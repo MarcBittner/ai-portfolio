@@ -1,45 +1,94 @@
-# interview-evidence-matrix
+# Interview evidence matrix
 
-![A skills matrix in which every rating quotes a line of the interview](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://interview-evidence-matrix.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-An interview has just ended. This page turns the transcript into a skills matrix for the job: each skill is rated demonstrated, claimed, gap or not discussed, and every rating quotes the candidate's own line. A model proposes the matrix; code checks each quote against the transcript and rejects any claim the interview does not support. It also gives the interviewer short coaching notes and the questions to ask next round.
+After a job interview, this page turns the transcript into a table of the skills the job needs.
+Each skill is marked as shown, only mentioned, missing or not discussed. A rated skill points to
+a line the candidate said, so the hiring team can read it.
 
-**Live:** https://interview-evidence-matrix.demo.tanglement.ai · all interviews are fictional; adding to a candidate file is simulated.
+**Live demo: [interview-evidence-matrix.demo.tanglement.ai](https://interview-evidence-matrix.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All interviews and candidates are invented.
 
-1. **Read the matrix.** It is built when the page opens. Click a row to see the quoted line in the transcript. "I've read about vector search" is rated *claimed*, not *demonstrated*, and SQL is *not discussed*.
-2. **Break it.** Under *Unsupported claims*, press "Invents a quote", then "Counts reading about it as doing it". Each is rejected with the reason.
-3. **Keyword dropper.** All the right words and no work: nothing is rated demonstrated.
-4. **The interviewer did the talking.** Skills that appear only in the questions get no rating, and the coaching note names the leading questions.
-5. **Off-limits question.** The coaching panel flags it and says what to ask instead.
-6. **Ask the model first.** A model writes the matrix and the same checks run on it. If it fails them, the page says why and shows the built-in answer.
+![A skills matrix in which each rating quotes a line of the interview](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/interview-evidence-matrix/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- A rating a hiring team acts on has to be traceable to something the candidate said.
-- The model reads and proposes; code decides whether the evidence holds.
-- A skill nobody asked about is not a low score. It is a question for the next round.
-- The skill list belongs to the job, so the same checks work for an engineering role and a customer success role.
+1. The matrix is built when the page opens. Click the first row to see its line in the transcript. Reading about vector search is rated "claimed", and SQL "not discussed".
+2. Under "Unsupported claims", press "Invents a quote", then "Counts reading about it as doing it". Each is rejected with the reason.
+3. Pick "Names every tool, shows no work" and press **Build the matrix**. No skill is rated "demonstrated".
+4. Pick "The interviewer did the talking" and press **Build the matrix**. The coaching panel names the leading questions.
+5. Pick the first interview and press **Ask the model first**. The result heading says whether the model or the rules built the matrix.
 
-## Run it locally
+## What it does
+
+| Part of the page | What it shows |
+|---|---|
+| Interviews | Six invented interviews, one of them with nothing to rate |
+| Interview transcript | The numbered lines. Clicking a rated row highlights its line |
+| Unsupported claims | Six wrong matrices that the checks reject |
+| Interviewer coaching | Share of words spoken, and some off-limits or leading questions |
+| Audit | Approve or reject decisions, which change nothing outside the app |
+| Eval | The offline results for the interviews and wrong matrices |
+
+## How the AI is kept honest
+
+- **Code sets the bar for each rating.** Phrase patterns derive a rating from the transcript, and a model matrix with a different rating is rejected. The patterns are written for these interviews and are untested on real ones.
+- **A rated skill quotes the candidate.** The quoted text is matched against a candidate line that mentions the skill, ignoring case and reading most punctuation as a space. Fragments of words can pass. Rows marked "not discussed" are not checked for a quote.
+- **The summary gets a light check.** Each run of digits in it must appear somewhere in the transcript, line numbers included. Its words are not checked.
+- **A rejected answer is not used.** Code runs the same checks on a model matrix as on the rules' matrix. Some malformed model replies end in a server error.
+- **Silence is not a low score.** In a matrix, a skill with no matching candidate line is "not discussed" and becomes a question. A skill described in other words can be missed.
+
+![A rejected claim with the failed check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/interview-evidence-matrix/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> R[Rules that rate the transcript]
+  A -.->|optional| M[Chat completions endpoint]
+  R --> V[Checks on the matrix]
+  M --> V
+  V --> Q[Questions for the next round]
+  A --> L[Decision list in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Server | FastAPI, Uvicorn and Pydantic |
+| Page | One static HTML file with inline script |
+| Data | Invented transcripts in code, no database |
+| AI | Optional chat completions endpoint |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
 
 ```bash
 cd projects/interview-evidence-matrix
-pip install -e ".[dev]"
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+PYTHONPATH=src pytest -q
+PYTHONPATH=src python -m gate.evaluate
 PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
-pytest -q
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else works without it.
+Then open http://localhost:8080 in a browser. To use a model, set `LLM_GATEWAY_URL` to the base address, without /v1, of an OpenAI-style chat completions service that needs no key and no model name.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Checks** (`domain.py`, `verify`): one row per skill; each rating cites an existing line; the line is the candidate's; the quote is verbatim; the line mentions the skill; the rating equals the one re-derived from the transcript; the summary adds no numbers.
-- **Rating rules:** phrase patterns separate first-person work from naming, hedging and saying no. They are sized to these transcripts and would need a labelled set of real interviews before anyone trusted them.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`. The `offline` tier counts as no answer and the page says so. Anything but one JSON object falls back to the built-in answer.
-- **Eval** (`evaluate.py`): every interview plus every unsupported-claim matrix, offline. Gate: all pass. The cases are written for this repo, so the eval gates the checks, not accuracy on real data.
-- **API:** `GET /health`, `/api/meta`, `/api/cases`, `POST /api/run`, `/api/decide` (409 on a second decision), `GET`/`POST /api/bad-proposals`, `GET /api/audit`, `/api/eval`.
-- **Limits:** text transcripts only, no audio or speech recognition; restart clears the audit list.
+- **Roles:** an engineering role with five skills and a customer success role with three.
+- **Model:** the checks expect a row for each skill and a short summary, as JSON.
+- **Privacy:** a configured endpoint receives the whole transcript and a visitor id taken from the request.
+- **State:** decisions are shared by all visitors and reset on restart.
+- **Eval:** the cases are written for this project, so a pass shows the checks work on them, not accuracy on real interviews.
+- **Limits:** built-in text transcripts only, no audio, no sign-in and no real candidate file.

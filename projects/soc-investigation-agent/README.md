@@ -1,49 +1,91 @@
-# soc-investigation-agent
+# SOC investigation agent
 
-![An investigated signal with verdict, scope and evidence](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://soc-investigation-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-An agent that takes a security signal and investigates it end to end. It gathers telemetry with tools, rebuilds the timeline, says which machines and accounts are affected, and gives a verdict where every claim points at an event. When the evidence does not settle it, an analyst gets the case already assembled.
+A security alert fires and an analyst has to work out what happened. This app gathers the
+records, rebuilds the timeline and gives a verdict with the events behind it. Where the measured
+record is thin, a person decides.
 
-**Live:** https://soc-investigation-agent.demo.tanglement.ai · every customer, user, machine and event is invented.
+**Live demo: [soc-investigation-agent.demo.tanglement.ai](https://soc-investigation-agent.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All customers, users, machines and events are invented.
 
-1. Open **SIG-101**, encoded PowerShell. The vendor rated it low. The agent follows the file hash to a second machine and proposes isolating both. Click an evidence id to jump to the event.
-2. Open **SIG-102**, a process reading password memory. A command line contains a note telling the AI to close the case. It is highlighted and counts as evidence of an attack.
-3. Open **SIG-104**, a signed Microsoft tool doing the same. The evidence does not settle it, so it goes to an analyst with the open questions written out.
-4. In any case, press **Try to read another customer's data**. The tool layer refuses.
-5. Press **Simulate a wrong model**, then **Simulate model outage**. Invented evidence is rejected; with no model the investigation still completes.
-6. Tab 2: what the agent may do on its own, per kind of signal. Mailbox rules are not yet allowed to act alone because there are too few measured cases.
-7. Tab 3: try four changes. Adding a VPN lookup ships. Trusting vendor severity, following notes in telemetry and dropping the fleet search are blocked, with the reason.
+![An investigated signal with verdict, scope and evidence](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soc-investigation-agent/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model words it.** Collection, scoring, verdict and actions are plain tested code. The model writes the summary, and it is shown only if every citation exists and it agrees with the verdict.
-- **Telemetry is attacker-controlled.** Nothing read from an event is treated as an instruction.
-- **Tenant isolation sits in the tool layer**, not in a prompt.
-- **Autonomy is earned.** A kind of signal may be closed or acted on automatically only after enough measured decisions with none wrong.
-- **A change must prove itself** on labelled cases before it replaces what is running.
+1. Press the first signal, SIG-101. The verdict is malicious, two machines are in scope, and the evidence ids jump to their events in the timeline.
+2. Press the second signal. A command line holds a note telling an AI to close the case. It is highlighted and counts against the program.
+3. Press the fourth signal. The evidence does not settle it, so the open questions are listed for an analyst. Press **Try to read another customer's data**. It is refused.
+4. Press **Simulate a wrong model** and see the invented evidence rejected. Then press **Simulate model outage**.
+5. Open **2 · What it may do alone**, then **3 · Gate a change** and try the four changes. The VPN lookup ships and the other three are blocked, with reasons.
 
-## Limits
+## Screens
 
-The labelled cases come from a generator in this project, so zero errors shows that the gate and the autonomy rule work, not how this would score on real telemetry. The investigation plan is fixed per kind of signal; the model does not choose tools. State is in memory and actions are simulated.
+| Screen | What it does |
+|---|---|
+| Investigate | Eight signals with verdict, scope, findings, timeline, summary, tool calls and audit trail |
+| What it may do alone | For each kind of signal, whether closing and acting need an analyst |
+| Gate a change | Replays four proposed changes on 222 labelled cases |
+
+## How the AI is kept honest
+
+- **Code decides the verdict.** On the Investigate tab, a score of 70 or more is malicious, 15 or less is benign, and the rest go to a person. The flags come with the invented events and the weights are set by hand.
+- **The model is not given event text.** It gets the verdict and up to five findings, each with one id. A signal with a note matching one of three phrasings gets 40 extra points. Other phrasings add nothing.
+- **A wrong citation can reject the summary.** It needs at least one id alone in brackets, and each such id must be in the timeline, or the text is struck through. A simple pattern looks for wording that contradicts a malicious verdict.
+- **The tools read one customer's records.** The toolbox is bound to the signal's customer and refuses a request naming another. There is no sign-in, so a visitor can open each signal.
+- **Acting alone needs a clean record.** It takes at least 20 such decisions on that kind of signal with none wrong. Mailbox rules have 16 actions, so those wait for an analyst.
+
+![A simulated wrong model answer rejected by the citation check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soc-investigation-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> I[Investigation plan and scoring]
+  I --> T[Customer-bound toolbox]
+  T --> E[Generated events]
+  I --> N[Summary and citation check]
+  N -.->|optional| M[Chat completions endpoint]
+  A --> G[Autonomy rule and change gate]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Server | FastAPI, Uvicorn and Pydantic |
+| Page | One static HTML file with inline script |
+| Data | Events built in memory from fixed seeds, no database |
+| AI | Optional chat completions endpoint for the summary |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
+cd projects/soc-investigation-agent
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+pytest -q
+uvicorn socagent.api:app --app-dir src --port 8080
+```
+
+Then open http://localhost:8080 in a browser. To have a model write summaries, set `LLM_GATEWAY_URL` to the base address, without /v1, of an OpenAI-style chat completions service that needs no key and no model name.
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page.
-
-| File | What it does |
-|---|---|
-| `src/socagent/tools.py` | Tenant-bound data access, every call recorded |
-| `src/socagent/agent.py` | Collection plan, cited findings, verdict, action, hash-chained audit |
-| `src/socagent/narrate.py` | Model summary and the citation check |
-| `src/socagent/evaluate.py` | Labelled-case scoring, autonomy rule, change gate |
-| `src/socagent/world.py` | Synthetic telemetry and answer key |
-
-```
-docker build -t soc-investigation-agent .
-docker run -p 8080:8080 -e PORT=8080 soc-investigation-agent
-pip install -e ".[dev]" && pytest -q && ruff check src tests
-```
-
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to get model summaries.
+- **Plan:** the tool calls are fixed in code. The model does not choose them.
+- **Scope:** other machines are found through a shared file hash or a logon flagged as using the same credentials.
+- **Actions:** isolating, revoking and closing are simulated. Nothing outside the app changes.
+- **Gate:** a change is blocked if it closes more attacks, raises more false alarms, finds fewer affected machines or improves no verdict or handoff.
+- **Privacy:** a configured endpoint receives the findings and a visitor id taken from the request.
+- **Audit:** each entry's hash includes the one before. The app shows the chain and does not check it.
+- **Limits:** the labelled cases come from a generator in this project, so zero errors shows how the gate works, not how it would score on real records.
