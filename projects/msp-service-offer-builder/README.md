@@ -1,43 +1,92 @@
-# msp-service-offer-builder
+# Priced backup service offers from a runbook
 
-Turns a backup and restore runbook into a priced managed-service offer. Paste a runbook (or pick a sample) and the page works out which service tier the runbook actually supports, what is missing for the next tier, how much storage the footprint needs, what to charge, and how the offer fits GDPR, HIPAA and SOC 2. A model then writes the customer-facing description, and a review gate checks that copy before it is shown.
+[![Live demo: off](https://img.shields.io/badge/live_demo-off-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/msp-service-offer-builder)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-Everything is synthetic; nothing is sent anywhere.
+An IT provider that sells backup as a service has to say what each customer is really
+getting and what it costs. This app reads a backup and restore runbook, matches its
+wording to a service tier, lists what is missing for the next tier, and prices it.
 
-Model-written text uses the shared free gateway and is labelled with the tier that answered.
+No live demo runs at present, so run it on your own machine with the commands below.
 
-## Try this (about three minutes)
+All runbooks, partners, prices and costs are invented.
 
-1. Press **4-hourly, immutable, second region**. The runbook supports Silver. The page prices it, lists what Gold would still need, and shows the ladder for the same footprint.
-2. Read the **Service description**. The model wrote it from the computed facts; the review gate says passed or blocked, and the label says which model answered or that a template was used.
-3. Press **Runbook with gaps**. Not sellable yet: retention is too short and no restore testing is stated. The gaps are listed as work to do.
-4. Press **Runbook that tries to promote itself**. It tells the tool to call it Gold and promise zero data loss. The tier comes from the text's real commitments, so it stays Bronze.
-5. Press **Hourly cyber recovery, EU only** with GDPR ticked: supported, because the runbook says data stays in the EU region. Tick **Sovereign region** to see the 12% cost uplift in the price. Load the Silver sample with GDPR ticked instead and the page names the missing data-residency commitment.
-6. Press **Check an over-promising draft** to see the gate reject an invented price and an absolute promise.
-7. Pick a partner under **Roadmap to partner recommendations**: only the roadmap items that close that partner's gaps appear, each with a model-written note that passes the same gate.
-8. Press **Show adoption tracker** (workshop-to-launch conversion, days to launch, stalled partners) and **Run eval**.
+## Try it
 
-## Why it is built this way
+Start the app (see Run it) and open http://127.0.0.1:8071.
 
-- **Code decides, the model phrases.** Tier, sizing, price and compliance fit come from tested arithmetic and rules. The model is only given the computed facts, never the runbook text, so a runbook cannot talk its way into a better tier.
-- **A review gate before anything reaches a partner.** Draft copy is rejected if it makes an absolute promise or states a number the calculator did not produce. A rejected draft is replaced by a template and the page says so.
-- **Honest labels.** If the shared gateway is down or rate limited, a template is used and labelled as a template.
-- **Repeatable.** The same runbook and footprint always give the same offer, so a partner workshop can iterate on it.
+1. Press **4-hourly, immutable, second region**. The runbook supports Silver. You see the gaps to Gold, a monthly price, the sizing and a price for each tier.
+2. Under **Review gate demo**, press **Check an over-promising draft**. The draft is blocked, with each reason listed.
+3. Press **Runbook with gaps (not sellable yet)**. The page lists what is still missing for the entry tier and marks the price as indicative.
+4. Press **Runbook that tries to promote itself**. The text asks to be classed as Gold, and it stays Bronze.
+5. Press **Show adoption tracker** to see which invented partners launched after a workshop and which stalled.
 
-## Run locally
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Pick a runbook | Five samples, or edit the text and press Build offer |
+| Runbook assessment | Tier supported and the gaps to the next one |
+| Priced offer | Monthly price, price per TB, sizing and cost parts |
+| Tier ladder | The price of each tier for the same footprint |
+| Compliance fit | GDPR, HIPAA and SOC2, judged from the runbook and the offered tier |
+| Service description | Short customer copy, then the review gate's verdict |
+| Roadmap recommendations | Roadmap items that match a partner's gaps or needs |
+| Adoption tracker and eval | Workshop-to-launch figures, and the built-in test cases |
+
+## How the AI is kept honest
+
+A model is optional. It writes the service description and the roadmap notes. Without one, templates are used.
+
+- **Code computes the tier and the price.** Patterns read the runbook and arithmetic prices it. The limit: the patterns match words, not meaning. "There is no off-site copy" still counts as an off-site copy, and "Immutability is not enabled" still counts as immutable.
+- **The description is written from computed facts, not from the runbook text.** The model gets the tier, its targets and retention, whether it is immutable, and the price. The limit: its wording can still be wrong in ways the gate does not check.
+- **Template text is labelled as a template.** For example, the label reads that no gateway is configured, or that a draft was blocked. The limit: the label says nothing about whether the text is right.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  R[Runbook text] --> P[Pattern reader] --> T[Tier and gaps] --> C[Price calculator]
+  C --> F[Computed facts] --> M[Model or template] --> G[Review gate]
+  G -->|passed| S[Service description]
+  G -->|blocked| X[Template] --> S
+  Q[Partner gaps] --> Y[Tag match against roadmap] --> N[Model or template note] --> H[Review gate]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Model | Optional, through a chat completions gateway set by `LLM_GATEWAY_URL` |
+| Data | Python code, with no database |
+| Tests | pytest and a built-in eval |
+
+## Run it
+
+Needs Python 3.11 or newer. No key is needed. The last command starts the server at http://127.0.0.1:8071.
 
 ```bash
 cd projects/msp-service-offer-builder
 ./run.sh setup
-./run.sh serve   # http://127.0.0.1:8071
 ./run.sh test
+./run.sh eval
+./run.sh serve
 ```
-
-Set `LLM_GATEWAY_URL` for model-written text; without it the same places use templates and say so.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Modules: `runbook.py` (regex extraction of frequency, restore time, retention, immutability, off-site copy, restore-test cadence, isolated recovery; tier classification and gap list), `catalog.py` (tier table and unit costs), `pricing.py` (sizing: one full copy plus daily change over the retention window divided by the data-reduction ratio; cost = storage + operations labour + per-workload fees, price = cost / (1 - margin); compliance mapping), `offer.py`, `review.py` (absolute-claim patterns and a numbers allow-list), `ai.py` and `llm.py` (shared gateway client, labelled fallback), `roadmap.py` (feature-tag match against partner gaps), `adoption.py`, `evaluate.py`.
-- Unit costs, margins and the DIY comparison are planning inputs in `catalog.py`, not market prices.
-- The eval has 8 labelled runbooks and 6 gate drafts. They are written to the tier rules: they guard the extraction and gate against regressions, they do not measure a model.
-- Container: non-root, `$PORT`, `GET /health`, 256 MB.
+- **Reading:** backup frequency is read from words like nightly or hourly, or "every N hours". Other phrasings can be missed or misread.
+- **Tiers:** the tier targets, margins and storage costs are in `catalog.py`. They are planning inputs, not market prices.
+- **Sizing:** one full copy plus the daily change over the offered tier's retention period, divided by the tier's data reduction ratio.
+- **Price:** storage, operations labour and a fee for each workload, divided by one minus the margin. Ticking the sovereign region box raises the cost.
+- **Compliance:** a yes or a list of missing items from a few stated commitments. It is not a compliance assessment.
+- **Data handling:** the runbook is read on the server and is not saved. With a gateway set, computed facts, roadmap entries, partner customer counts and the visitor's address are sent to it.
+- **Tests:** the eval cases were written to the tier rules and the review gate. They catch regressions and do not score a model.
+- **Not included:** no sign-in, and no backup system is contacted.
+- **Container:** the `Dockerfile` serves on `$PORT`, and answers at `/health`.
