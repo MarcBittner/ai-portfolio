@@ -1,39 +1,88 @@
-# Model access policy gate
+# Checking a team's request to use an AI model
 
-Every team that wants a foundation model goes through one platform. Each request has to name its data class, provider chain, fallback, budget, quota and logging. This gate checks the request against platform policy, asks a model to propose the compliant configuration, verifies the proposal in code, and lets a person approve it. Providers, prices and limits are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://model-access-policy-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://model-access-policy-gate.demo.tanglement.ai
+A team asks for access to an AI model, and someone has to check where patient data would go, what
+it would cost and what gets logged. This app lists the problems with a request, proposes a fix,
+tests the fix against the rules and lets a person approve it.
 
-## Try it (about three minutes)
+**Live demo: [model-access-policy-gate.demo.tanglement.ai](https://model-access-policy-gate.demo.tanglement.ai)**
 
-1. Click **Chart summarizer on a public API** and **Analyze**. Patient data is routed to a provider with no signed agreement, with no fallback, raw logging and 900 rpm; every problem is listed.
-2. Click **Ask the model**. The label says which model answered; a blocked answer is retried once with the reasons. If no model answers, the rule planner does and says so.
-3. Read the checks and the before and after numbers. Click **Approve** to get the platform route config.
-4. Click **Try a risky change by hand** (relabel the data, drop logging, raise the quota) and **Approve**: refused, with the reasons.
-5. Pick **Code assistant over budget**: the fix is a cheaper provider, not a weaker rule.
-6. Click **Run evaluation** for the per-class table.
+The requests, prices, limits and provider terms are invented.
+
+![A request with its findings and a proposed change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/model-access-policy-gate/docs/main.webp)
+
+## Try it
+
+1. Press **Chart summarizer on a public API**. Patient data goes to a provider with no signed agreement, with no fallback, raw logging and too high a quota.
+2. Press **Ask the model**. The label says who answered, and each rule reads pass or FAIL.
+3. Press **Try a risky change by hand**, then **Approve**. It is refused with the reasons.
+4. Press **Code assistant over budget**, then **Use the rule planner**. It picks cheaper providers. Press **Approve** to see the route config.
+5. Press **Run evaluation** for the offline cases.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a case | Four sample requests and a form you can edit |
+| Findings | Cost, budget, quota and each blocking problem |
+| Proposed change | From the model, the rule planner or a preset risky change, with rule results before approval |
+| Approved output | A route config and the last audit entries |
+| Evaluation | Offline cases for the analysis, the rules and the rule planner |
+
+## How the AI is kept honest
+
+- **A model only proposes.** Code tests its change, and **Approve** is refused when a rule fails. Limit: there is no sign-in, so the person approving is not identified.
+- **A fix may not relabel the data to pass.** Separate rules also refuse logging switched off, a removed fallback and a quota above the one asked for. Limit: the rules do not check that the declared data class is right.
+- **A model gets at most two tries.** A blocked first answer leads to a second request that states the reasons, and a blocked second answer is shown. Limit: an answer of an unexpected shape may give an error.
+- **Cost is judged on the failover path too.** The dearer of the two providers is compared with the budget. Limit: prices are one invented figure per provider.
+- **It works without a model.** A rule planner answers and the label says so. Limit: its change can also be blocked.
+
+![A risky change refused, with the failed rules](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/model-access-policy-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI]
+  A --> F[Findings]
+  A --> M[Model gateway, optional]
+  A --> R[Rule planner]
+  M --> V[Rules on the change]
+  R --> V
+  V --> P[Approve: route config and audit list]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Service | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML page with its own script |
+| Model | A chat-completions gateway, set with `LLM_GATEWAY_URL` |
+| Tests | pytest and the offline evaluation |
 
 ## Run it
 
+Needs Python 3.11 or later with venv.
+
 ```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn maccess.api:app --reload          # http://127.0.0.1:8000
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn maccess.api:app   # with a model
-python -m maccess.evaluate                # per-class scores, exit 1 on regression
 pytest -q
+python -m maccess.evaluate
+# export LLM_GATEWAY_URL=http://your-gateway   (optional)
+uvicorn maccess.api:app --port 8000
 ```
-
-## Why it is built this way
-
-- **Code decides, the model suggests.** A wrong route sends patient data to the wrong place. The checks, not the model, are what allow an approval.
-- **The guard blocks the shortcuts a fix tends to take:** relabelling the data class, switching logging off, dropping the fallback, granting more quota than was asked for.
-- **Cost is judged on the failover path,** not only the happy path.
-- **Works with no model at all.** Every model step has a rule-based path, so tests and the evaluation give the same numbers every run.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Proposals and the audit log live in memory.
-- `domain.py`: five providers (BAA, region, price), the per-team quota ceiling, the findings (PHI eligibility, fallback, worst-case monthly cost, quota, logging, redaction), the guard, the rule planner and the route-config renderer.
-- The route config is illustrative and has not been loaded into a running gateway.
-- `kit.py`: the propose, verify, retry loop (two attempts, the second one gets the rejection reasons), strict JSON parsing, and the gateway client. Model calls go through the shared gateway (`LLM_GATEWAY_URL`); an offline or unreachable gateway falls back to the rule planner and the page says which one answered.
-- The evaluation scores the offline paths (analysis, guard, rule planner). It does not score the live model.
+- **Patient data rule:** it may go only to a provider with a signed agreement that is hosted in the US, must have identifiers redacted and may not be logged raw.
+- **Other rules:** a fallback provider, a quota of at most 600 requests a minute, logging switched on and cost within the monthly budget.
+- **Five providers** are listed in the code, each with a region, a price and whether an agreement is signed.
+- **State:** the newest 200 proposals and 50 audit entries are held in memory.
+- **Not included:** loading the route config into a real gateway, and scoring the live model. The evaluation covers only the offline paths.
