@@ -7,6 +7,7 @@
 - "The rebuild splits by drive. Clips from one drive share road, light and weather, so they stay on one side. Limit: clips added by hand afterwards are not checked, and can make a gate fail again." | src/drivedata/store.py:33 | after rebuild, adding three safety-test clips to training turned the first gate to FAIL with 1 drive on both sides
 
 ## Not run
+- This session could not reach a live address. A second reader called the API routes on a local copy, without clicking the page.
 - `docker build`: not printed, not run.
 - Try it: run on the live address.
 

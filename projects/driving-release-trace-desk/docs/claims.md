@@ -11,6 +11,7 @@
 - "Privacy: there is no sign-in. The text you type is sent to the server and returned, not stored by the app." | src/tracedesk/api.py:39 | read all handlers
 
 ## Not run
+- This session could not reach a live address. A second reader walked all five Try it steps in Chrome on a local copy.
 - `docker build`: not printed, not run.
 - Try it: run on the live address.
 

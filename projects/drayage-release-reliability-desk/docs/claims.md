@@ -9,6 +9,7 @@
 - "The image scan blocks it." | src/drayrel/core.py:40 | live page: R-481 blocked by the image scan
 
 ## Not run
+- This session could not reach a live address. A second reader went through the Try it actions over the API on a local copy, without clicking the page.
 - `docker build` and `deploy/render.sh`: not printed; Helm is not installed, so the render test was skipped (13 passed, 1 skipped).
 
 ## Pictures

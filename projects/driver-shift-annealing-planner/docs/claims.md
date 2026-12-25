@@ -12,6 +12,7 @@
 - "Privacy: there is no sign-in, and the app writes no roster to disk." | src/shiftplan/app.py:1 | read all handlers
 
 ## Not run
+- This session could not reach a live address. A second reader did all five Try it steps in a browser on a local copy.
 - `docker build`: not printed, not run.
 - Try it: run on the live address.
 

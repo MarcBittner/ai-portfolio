@@ -13,6 +13,7 @@
 - "The eval command exits with 1 if a bad scorecard is accepted." | src/gate/evaluate.py:44 | ran it with a passing result (exit 0); the failing exit is read from the code
 
 ## Not run
+- This session's second reader ran the cases over HTTP on a local server and did not click through the page.
 - Try it steps: run on a local server, as there is no live address.
 - `docker build`: not printed, not run.
 - The eval's failing exit and the 200-run limit: read in the code only.

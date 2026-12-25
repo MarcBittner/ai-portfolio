@@ -9,6 +9,7 @@
 - "Three invented drawings: a clean motor plate, a scanned cover and a scanned vent panel" | src/drawing_to_solid/drawings.py:131 | built all three: 5, 9 and 18 holes with v1
 
 ## Not run
+- This session could not reach a live address. A second reader walked the Try it steps in a headless browser on a local copy.
 - `docker build`: not printed, not run.
 - Upload limits: width below 5 mm, a 2.1 MB body and a junk file were tried; the pixel limit was read in the code.
 

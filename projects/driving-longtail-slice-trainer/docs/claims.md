@@ -12,6 +12,7 @@
 - "NumPy network with 8 hidden units on 11 features" | src/ltslice/model.py:10 | read the hidden size and counted the 11 names in FEATURES
 
 ## Not run
+- This session could not reach a live address. A second reader did all five Try it steps in Chromium on a local copy.
 - `docker build`: not printed, not run.
 - Try it: run on the live address. The live page labels the recipe buttons differently from this code ("mine + and + reweight").
 
