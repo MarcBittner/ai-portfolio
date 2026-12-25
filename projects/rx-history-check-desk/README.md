@@ -1,55 +1,96 @@
 # Prescription history check desk
 
-[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg?branch=main)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://rx-history-check-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-**Live:** https://rx-history-check-demo.tanglement.dev
+Before a pharmacist hands out an opioid or another controlled drug, someone has to look at what
+the patient already takes. This app does that first pass: it lists waiting prescriptions with the
+riskiest first, marks the fill records that its warnings use, and drafts a chart note.
 
-![The queue of waiting prescriptions beside one patient's findings and fill history](docs/screenshot.png)
+**Live demo: [rx-history-check-demo.tanglement.dev](https://rx-history-check-demo.tanglement.dev)**
 
-Before a pharmacist dispenses an opioid or another controlled substance, someone has to look at what the patient already
-has, including fills from pharmacies outside the health system. This demo does that first pass. It puts the riskiest
-prescriptions at the top, shows which records caused each warning, drafts a chart note and refuses any sentence the
-records do not back up. All patients, prescribers, pharmacies and records are invented.
+All patients, prescribers, pharmacies and records are invented.
+
+![The queue of waiting prescriptions beside one patient's findings and fill history](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rx-history-check-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset demo data**. **Harold Vance** is first in the queue, marked **High risk**, with five findings.
-2. Press **Draft with a planted error**. Six sentences are marked **Supported**. One, about fentanyl, is marked
-   **Refused** with the reason.
+1. Press **Reset demo data**. The first patient in the queue is marked **High risk**, with five findings.
+2. Press **Draft with a planted error**. Six sentences are marked **Supported**. A seventh, about fentanyl, is marked **Refused** with the reason.
 3. Press **Release to dispense** with the reason box empty. You will see "Write a reason of at least 15 characters".
-4. In **Reason**, type `Call Dr. Amari about the alprazolam overlap`, then press **Hold and call prescriber**.
-5. Read the **Audit log**. It has your decision and the saved note. The fentanyl sentence is not in it.
+4. In the reason box type "Call the prescriber about the overlap", then press **Hold and call prescriber**.
+5. Read the **Audit log**. It has your decision and the saved note, without the refused sentence.
 
-## Why it is built this way
+## What it does
 
-- **Fixed rules decide the risk, not a model.** Dose, overlap, early refill and multiple prescriber checks give the same
-  answer every time, and each one has tests.
-- **The model only writes, and its writing is checked.** A sentence must cite a record, and every drug name, number and
-  date in it must appear in the records it cites. The server checks again when the note is saved.
-- **The drafter never sees who the patient is.** It is given record numbers and clinical fields, with no name, birth date
-  or patient number. The screen shows exactly what it was given.
-- **The audit log cannot be edited.** A database trigger rejects changes and deletions, so the rule holds even if the
-  application code is wrong. Reset demo data rebuilds the whole demo database, log included.
+| Part | What it does |
+|---|---|
+| Queue | Waiting prescriptions first, ordered high risk, needs review, then no findings |
+| Findings | Daily opioid dose, opioid with a sedative, early refill, several prescribers or pharmacies |
+| Fill history | The patient's records, with those used by a finding marked |
+| Chart note | A draft in which each sentence cites records and is checked against them |
+| Decision | Hold or release, with a reason where needed, written to an audit log |
+
+## How the AI is kept honest
+
+- **Fixed rules decide the risk, not a model.** The same records on the same day give the same findings. The dose total counts only the opioids in its factor table.
+- **A sentence is checked against the records it cites.** The check refuses a sentence with no citation, or with a listed drug name, a plain number or a year-month-day date that the cited records do not contain. It reads words and digits, not meaning: other date forms, numbers with commas, spelled-out numbers, plurals and unlisted drugs can pass. The server runs it again on saving.
+- **The drafter is not given the patient's name or birth date.** It receives record ids, drug, dose, quantity, days, fill date, source and the findings. The screen shows what was sent.
+- **The database refuses to edit or delete audit rows.** A trigger does this, so it holds if the application code is wrong. It does not stop a truncate, a schema owner, or the demo reset, which rebuilds the log too.
+
+![A draft with one sentence refused because it names a drug missing from the records](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rx-history-check-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> A[FastAPI app]
+  A --> R[Risk rules]
+  A --> D[Note drafter]
+  D -->|if a key is set| M[Claude]
+  D --> V[Sentence check]
+  A --> P[(PostgreSQL with audit trigger)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | React, TypeScript, Vite |
+| Server | Python, FastAPI, psycopg |
+| Data | PostgreSQL |
+| Model | Claude when `ANTHROPIC_API_KEY` is set, otherwise a built-in drafter |
+| Tests | pytest and Vitest |
+
+## Run it
+
+Needs Python 3.11 or newer, Node, and an empty PostgreSQL database. The app drops and rebuilds its tables each time it starts, so do not point it at data you want to keep.
+
+```bash
+export DATABASE_URL=postgresql://localhost/rxdesk
+cd web
+npm ci
+npm run build
+npm test
+cd ..
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+python -m rxdesk
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-**Stack:** Python 3.11, FastAPI, PostgreSQL, React 18, TypeScript, Vite.
-
-**How it is put together:** `src/rxdesk/rules.py` holds the checks, `note.py` the drafter and the sentence check,
-`api.py` the REST endpoints, `schema.sql` the tables and the trigger. `web/` is the screen. One container serves both
-and carries its own PostgreSQL. Set `DATABASE_URL` to use another server.
-
-**Drafting:** with `ANTHROPIC_API_KEY` set, the server asks a Claude model for the note. Without it, as on the live demo,
-a built-in drafter writes the note from the findings, and the screen says so. The sentence check is the same for both.
-
-**Morphine milligram equivalents** use the factors in the CDC Clinical Practice Guideline for Prescribing Opioids (2022).
-
-**Tests:** each rule, the refusal of unsupported sentences, that no identity reaches the drafter, the model reply parser
-(with a stand-in for the model), the decision rules, the audit trigger and the screen's helpers. The code was written
-with Claude Code, and these tests are how its output is checked. API tests need `DATABASE_URL`.
-
-**Not included:** sign-in and user roles, HL7 or FHIR interfaces, a connection to a real monitoring program, and drugs
-outside the demo data. The sentence check does not judge meaning, so a pharmacist still reads the note. This is not a
-clinical tool.
-
-**Run it:** `docker build -t rxdesk . && docker run --rm -p 8080:8080 rxdesk`, then open http://localhost:8080
+- **Dose:** opioid strength is converted to morphine milligram equivalents (MME) with factors from the 2022 federal opioid guideline. The total is rounded to a whole number; 50 or more needs review and 90 or more is high.
+- **Other rules:** only fills from the last 90 days are read. An early refill means more than a quarter of the latest unfinished supply of that drug remains. Three or more prescribers or pharmacies among those controlled fills needs review.
+- **Decisions:** holding, or releasing a high risk prescription, needs a reason of at least 15 characters.
+- **Model replies:** if the call fails or the reply cannot be read, the built-in drafter is used. Some odd reply shapes still end in an error.
+- **Not included:** sign-in and user roles, hospital system interfaces, a real monitoring program, and drugs outside the demo data. This is not a clinical tool.
