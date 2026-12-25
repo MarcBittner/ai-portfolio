@@ -37,10 +37,10 @@ The two sample questions are about health plan diagnostics. The teams, scores an
 
 ## Why it is built this way
 
-- **The desk says what would change the answer.** It tries each weight at 0 and at 5 and names the new winner. Limit: it moves one weight at a time, and the scores of the options are typed by hand in `data.go`.
-- **Standards are data, and they are checked for each option.** A departure from a normal standard needs a written reason. A departure from a blocking one, such as the shared login, makes the record "rejected" even with approvals. Limit: the desk checks that a reason is there, not that it is good. A single letter passes.
-- **Acceptance follows fixed rules.** It takes two approvals, one from an architect, and no open change request. The author is refused as a reviewer. Limit: names and roles are typed in, so one person can review under two names.
-- **The record lists tests and rollout for the chosen option.** An option with a queue gets a test for repeated messages, and one without audit logging is told to add it. Limit: these are written templates and are not linked to real tests.
+- **The desk says what would change the answer.** It tries weights at 0 and at 5, skipping a set that is all zeros, and names the first change of winner it finds for each. Limit: it moves one weight at a time, and the scores of the options are typed by hand in `data.go`.
+- **Standards are data, and they are checked for each option.** For the chosen option, a departure from a warning standard needs a written reason. A departure from a blocking one, such as the shared login, makes the record "rejected" even with approvals. Limit: the desk checks that a reason is there, not that it is good. A single letter passes.
+- **Acceptance follows fixed rules.** It takes two approvals, one from an architect, and no open change request. The author's name is refused as a reviewer. Limit: names and roles are typed in, so a trailing space or a second name gets past this.
+- **The record lists tests and rollout for the chosen option.** An option that uses SQS gets a test for repeated messages, and one without audit logging is told to add it. Limit: these are written templates and are not linked to real tests.
 
 ![An accepted decision record with its exception and review log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/platform-decision-record-desk/docs/after.webp)
 
