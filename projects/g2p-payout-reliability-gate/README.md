@@ -1,47 +1,94 @@
-# g2p-payout-reliability-gate
+# Payout reliability gate for government payments
 
-![review screen](docs/screenshot.png)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)
 
-A reliability gate for a digital-payments team that sends government-to-person payments (benefits, refunds, instant pay) over ACH, push-to-card, RTP and FedNow. It reads one row per payout flow and checks the practices that keep money right: idempotency keys so a retry cannot pay twice, retries with backoff, a ledger that always balances, reconciliation inside its target, identity verification, and a dead-letter queue for payouts that keep failing. A language model explains each problem in plain words; it never decides whether something is a problem, and nothing changes until a person approves it.
+A team that sends benefits and refunds to people must not pay twice or lose a payment. This app
+checks a list of payout flows for reliability gaps and asks a person to approve each fix.
 
-All data is synthetic (made-up payout flows, no real rails or people).
+All flows, figures and results are invented. No payment is made.
 
-## Try it in three minutes
+![Findings on the sample payout flows](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/g2p-payout-reliability-gate/docs/main.webp)
 
-1. Press **Analyze the sample**. Six flows load and nine problems appear, ranked by a computed priority. Press **Explain** on any card: the label says which model wrote the sentence.
-1. Find **No retry policy while payouts are failing** on state-benefit-batch. Type a name, press **Approve**, then **Apply (simulated)**. The finding disappears and the Audit tab shows two hash-chained entries. Press Apply before Approve on another card: it is refused.
-2. Open **Payout has no idempotency key** on push-to-card-payout. It runs 12,000 payouts a day, so approval is blocked: the change needs a payout freeze window. The same finding on the 800-a-day RTP flow can be approved.
-3. Pick the **edge cases** sample: exactly 10,000 payouts a day is already a freeze-window change, 9,999 is not; a failure rate of exactly 1.0 percent does not need a dead-letter queue, 1.01 does.
-5. Open the **Eval** tab: per-rule precision and recall against hand-written answer keys, and whether every proposed fix really clears its finding without creating a new one.
-6. Or paste your own list as JSON on **Bring your data**.
+## Try it
 
-## Why it is built this way
+1. Keep the first sample and press **Analyze the sample**. The **Findings** tab lists nine findings on three of the six flows. Press **Explain** on a card.
+2. On the retry card for state-benefit-batch, press **Apply (simulated)**. It is refused, because nothing is approved yet.
+3. Type a name in that card's **approver name** box, press **Approve**, then **Apply (simulated)**. The card goes, and the **Audit** tab shows two entries.
+4. On the idempotency card for push-to-card-payout, press **Approve**. It is refused: that flow needs a payout freeze window.
+5. Open **Eval** for the score of each rule. **Bring your data** takes your own JSON list.
 
-- Code decides, the model narrates. Rules, priorities and gates are plain tested functions. The model's reply is shown only if every number in it appears in the facts; otherwise a template is shown and the label says so.
-- Payment correctness is code: idempotency, ledger balance and reconciliation are checked rules, never something the model judges.
-- High-volume flows are changed only in a freeze window, so the gate blocks the approval and says why.
-- A fix is only offered if it verifies: the patched list is re-run through the same rules and must clear its finding without creating a new one.
-- The demo runs with no model at all. The eval and the tests never call one.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Findings | Cards with priority, proposed fix, explain, approve, apply and reject |
+| Data | The flows as a table |
+| Audit | Approvals, rejections and simulated applies, each with a hash |
+| Eval | Each rule scored against answer keys, and fixes re-checked |
+| Bring your data | A box for a pasted JSON list |
+
+## How the AI is kept honest
+
+- **Code decides what is a problem.** Six rules produce the findings; a model only writes the explanation when you press the button. The limit: the rules trust the input. A flow that sends the text "false" for its idempotency key is read as having one.
+- **A reply is checked for new digits.** A run of digits that the prompt lacks gets the reply replaced by a template. The limit: runs are compared, not numbers. With a fact of 0.6, "6 percent" passes, and so do numbers in words.
+- **Applying a fix needs an approval first.** The server refuses it otherwise, and approval refuses an empty name. The limit: the name is typed and there is no login.
+- **A missing idempotency key on a busy flow blocks approval.** At 10,000 payouts a day or more, approval is refused. The limit: this covers that one rule. Other fixes on that flow can be approved, and the block assumes unique flow names, which the app does not check.
+- **A fix is checked before it is applied.** The changed list goes back through the rules, and the finding must clear with no new one. The limit: the change is to the list, not to a payment system.
+
+![A blocked finding on a high-volume flow](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/g2p-payout-reliability-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[api.py: FastAPI]
+  A --> S[session.py: approve, apply, audit]
+  A --> E
+  S --> E[engine.py: six rules]
+  A --> V[evaluate.py: scores]
+  V --> E
+  A -. explain .-> L[llm.py: model or template]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Model | A chat completions endpoint, optional |
+| Page | One HTML file with inline script |
+| State | In memory |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/g2p-payout-reliability-gate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn payoutgate.api:app --port 8030      # open http://127.0.0.1:8030
 pytest -q
-python -m payoutgate.evaluate               # rewrites eval-report.md, exit 1 below the floors
+python -m payoutgate.evaluate
+uvicorn payoutgate.api:app --port 8030
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model explanations.
+The evaluation rewrites `eval-report.md`. For model explanations, set `LLM_GATEWAY_URL` to the endpoint's base address. The request carries no API key and no model name.
 
 ## Technical details
 
-- **Input.** A JSON list of payout flows: `name`, `rail`, `volume_per_day`, `idempotency_key`, `retry_policy` (none, fixed or backoff), `failure_rate_pct`, `dead_letter`, `ledger_balanced`, `recon_lag_hours`, `recon_sla_hours`, `kyc_verified`.
-- **Rules** (`engine.py`): `PAY-IDEM-001` no idempotency key, `PAY-RETRY-001` no retry with a failure rate above 0.5 percent, `PAY-LEDGER-001` unbalanced ledger, `PAY-RECON-001` reconciliation slower than target, `PAY-KYC-001` no identity verification, `PAY-DLQ-001` no dead-letter queue above 1 percent failures. Priority is severity times 10, plus one per 10,000 daily payouts for the idempotency rule.
-- **Gate.** A missing idempotency key on a flow with 10,000 or more payouts a day cannot be approved here; it needs a payout freeze window.
-- **Model path.** One call per finding to `{LLM_GATEWAY_URL}/v1/chat/completions`, `max_tokens` 60, visitor id forwarded. On a gateway error, an offline tier, or an ungrounded reply, the template is used.
-- **Session state** is in memory (200 sessions, least recently used evicted). The audit log is a SHA-256 chain per session. Uploads are capped at 200 KB and 500 rows; the UI renders text with `textContent` only.
-- **Eval** (`evaluate.py`, report in `eval-report.md`): three lists (main, clean, hold-out with exact limits); per-rule precision, recall and F1; fix re-verification. Floors: F1 0.95, fixes 100 percent. The tests also break a rule on purpose to prove the eval fails.
-- **Limits.** Flow properties are inputs, not read from a live ledger or rail. No payment is made. Fixes are simulated changes to the list.
-- **Stack.** Python 3.11, FastAPI, a single static page. One container, `$PORT`, `GET /health`, 192 MB.
+- **Rules:** no idempotency key; a retry policy of "none" with failures above 0.5 percent; unbalanced ledger; reconciliation later than its target; no identity check; no dead-letter queue with failures above 1 percent.
+- **Priority:** severity times 10. The idempotency rule adds daily volume divided by 10,000, rounded down.
+- **Privacy:** with a model set, **Explain** sends the finding's text to it.
+- **Fallback:** a refused connection or an HTTP error shows the template. Some bad addresses or replies give a server error.
+- **Limits:** each analyze run gets 30 explanations. A pasted list over 500 flows, or a request declaring over 200,000 bytes, is refused.
+- **Audit:** entries are hash-chained, but the app has no step that verifies the chain.
+- **State:** the newest 200 used sessions are held in memory. A restart clears them.
+- **Eval:** three sample lists with hand-written answer keys. Blocked findings are left out of the fix check. A score on samples written with the rules is a regression check.
+- **Tests:** cover the limits of the rules, approval, apply, the eval and the model checks.
+- **Not included:** payment rails, a real ledger or a database.
