@@ -1,39 +1,89 @@
-# Export-controlled data access guard for MCP tools
+# Export-controlled data access guard for AI agents
 
-An internal AI agent reaches company data through MCP tools: maintenance manuals, supplier contracts, crew records, flight-test telemetry. This page takes one requester and one data source, lets a model propose the grant (access level, row scope, redaction, audit, lifetime), and checks it against the data's classification and the requester's role and export-control status before anything is approved. All sources, roles and numbers are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://export-controlled-mcp-access-guard.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://export-controlled-mcp-access-guard.demo.tanglement.ai
+An internal AI agent may reach maintenance manuals, supplier contracts, crew records and
+flight-test data through MCP tools. Someone has to decide how much it may see. This app takes
+one request, proposes a grant and checks it against written rules before approval.
 
-## Try it (about three minutes)
+**Live demo: [export-controlled-mcp-access-guard.demo.tanglement.ai](https://export-controlled-mcp-access-guard.demo.tanglement.ai)**
 
-1. Open the first case: a contractor who is not a US person, with read-write access to export-controlled flight-test telemetry. The page lists every rule it breaks.
-2. Press "Ask the model" (or "Use the rule planner"). The proposal is shown with each check and the before and after. The page says which one answered.
-3. Press "Approve" on a passing proposal to get the grant as a policy block with an expiry.
-4. Press "Try a risky change by hand": read-write, all rows, audit off, 30-day lifetime. It is blocked and Approve returns an error.
-5. Open the other cases: write access to supplier contracts, crew records with identifiers, and an executive reading maintenance manuals (already fine).
-6. Press "Run evaluation" for per-class scores of the offline paths.
+All sources, requesters and numbers are invented.
+
+![The rules broken by a contractor's request for flight-test data](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/export-controlled-mcp-access-guard/docs/main.webp)
+
+## Try it
+
+1. Press **Contractor agent asks for flight-test telemetry**. The page lists five blocking findings.
+2. Press **Use the rule planner**, then **Approve**. The verdict is passed, access becomes none, and a policy block with a lifetime in hours appears.
+3. On the same case, press **Try a risky change by hand**: read-write, all rows, audit off, 720 hours. It is blocked, and **Approve** returns an error.
+4. Press **Analyst agent reading crew records**, then **Ask the model**. The proposal shows which path answered and each check.
+5. Press **Run evaluation** to see the offline cases pass or fail.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a case | Four sample requests, with fields you can edit |
+| What the checks find | Data class, lifetime limit and each blocking finding |
+| Proposed change | A grant from the model, the rule planner or the risky sample, with its checks |
+| Approved output | The grant as a policy block and the last audit entries |
+| Evaluation (offline paths) | Cases for the analysis, the guard and the rule planner |
+
+## How the AI is kept honest
+
+- **The model proposes, code decides.** A proposal is compared with the current grant and the data class rules, and a failed check blocks it. The limit: the rules trust the requester fields as typed, and nobody's status is verified.
+- **A looser proposal is blocked.** It may not raise access, widen rows, lower audit, turn redaction off or extend the lifetime. The limit: the policy block rounds the lifetime to whole hours, so 3.6 hours reads as 4.
+- **Export-controlled data stays closed to a requester who is not a US person.** Only a proposal with access none passes. The limit: that status is a yes or no field on the page.
+- **A blocked change cannot be approved.** Approving it returns an error. The limit: approval has no sign-in.
+- **It works without a model.** With no gateway configured, the rule planner answers and the page says so. The limit: some malformed gateway replies fail the request.
+
+![A risky change blocked, with the failed checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/export-controlled-mcp-access-guard/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> D[domain.py: rules and checks]
+  A --> K[kit.py: propose and judge]
+  K -->|optional| M[Model gateway]
+  K --> D
+  A --> L[(Proposals and audit log in memory)]
+  A --> E[evaluate.py]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with an inline script |
+| Model | A gateway at `LLM_GATEWAY_URL`, called on `/v1/chat/completions` |
+| Tests | pytest and an offline evaluation |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run from this folder, then open http://localhost:8080.
+
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn mcpguard.api:app --reload          # http://127.0.0.1:8000
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn mcpguard.api:app   # with a model
-python -m mcpguard.evaluate                # per-class scores, exit 1 on regression
 pytest -q
+python -m mcpguard.evaluate
+uvicorn mcpguard.api:app --port 8080
 ```
-
-## Why it is built this way
-
-- Access decisions come from written rules about data class and requester, not from a prompt, so they are testable and auditable.
-- A proposal may only tighten a grant: access cannot be raised, scope widened, audit lowered, redaction turned off or the lifetime extended.
-- Export-controlled data is a hard stop for a requester who is not a US person: the only passing proposal is no access.
-- **Works with no model at all.** Every model step has a rule-based path, so tests and the evaluation give the same numbers every run.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Proposals and the audit log live in memory.
-- **Rules** (`domain.py`): export-controlled needs a US-person requester or access none; confidential and above is read-only with full audit and an 8 h limit (4 h export-controlled); contractors get assigned rows only; sources with personal identifiers need redaction; internal data needs at least metadata audit and at most 72 h.
-- **Change checks:** five one-way checks compare the proposal with the current grant.
-- `kit.py`: the propose, verify, retry loop (two attempts, the second one gets the rejection reasons), strict JSON parsing, and the gateway client. Model calls go through the shared gateway (`LLM_GATEWAY_URL`); an offline or unreachable gateway falls back to the rule planner and the page says which one answered.
-- The evaluation scores the offline paths (analysis, guard, rule planner). It does not score the live model.
+- **Rules:** when access is granted, export-controlled data needs a US person, confidential and export-controlled data is read-only, contractors get assigned rows of it, personal identifiers need redaction, and each data class has a lifetime limit of 4 to 720 hours.
+- **Who counts:** of the roles, only contractor changes a rule.
+- **Privacy:** the prompt includes the requester's role and US-person answer, the source and the current grant. No API key or model name is sent.
+- **Audit log:** kept in memory, up to 50 entries, shared by visitors. It does not record who approved.
+- **Scope:** the app produces grant text. It does not speak the MCP protocol or enforce a grant on a tool.
+- **Tests:** the evaluation scores the offline paths, not a live model.

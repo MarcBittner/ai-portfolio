@@ -1,56 +1,96 @@
 # Expense card reconciliation SLO board
 
-An expense card API can answer every request and still leave the books wrong. This board treats "every card transaction reaches the ledger, at the same amount, within 15 minutes" as a service level objective with its own error budget, next to the usual availability ones. When it burns too fast it pages, a model investigates, and only a safe fix runs, after a named person approves it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://expense-reconciliation-slo-board-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-All services, transactions, telemetry and incidents are fictional. Every production action is simulated.
+A card payment service can be up while the books are wrong. This app pages when card
+transactions stop reaching the ledger and lets a person run a simulated fix that the rules allow.
 
-![The board paging on a reconciliation backlog](docs/screenshot.png)
+**Live demo: [expense-reconciliation-slo-board-demo.tanglement.dev](https://expense-reconciliation-slo-board-demo.tanglement.dev)**
 
-## Try it (about 3 minutes)
+All data is invented.
 
-1. The page opens on *Card transactions stop matching the ledger*. Card authorization is quiet; reconciliation is paging, and the check lists the transactions missing from the ledger.
-2. Click **Run the investigation**. The rules give a verdict, the model gives its own, the cited evidence lights up and the next `gcloud` and `kubectl` commands are listed.
-3. Click **Roll the Helm release back on GKE**. It is blocked, with the reason. Then click **Restart the matcher and let Pub/Sub redeliver**: it runs, and the reconciliation check comes back clean.
-4. Click **Write the postmortem** for the timeline, follow-ups and a tamper-evident audit log.
-5. Try the other incidents. A deploy near a processor outage is not blamed for it. Failed requests without an idempotency key cannot be replayed. A two-minute spike pages nobody.
+![The board paging on transactions missing from the ledger](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/expense-reconciliation-slo-board/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-For software that moves money, uptime is not the whole promise: finance needs the ledger to agree with the card network. Making that agreement an indicator means a silent backlog pages someone the same way an error spike does.
+1. The page opens on **Card transactions stop matching the ledger**. Card authorization is quiet, reconciliation is paging, and the check lists transactions missing from the ledger.
+2. Press **Run the investigation**. The rules say "matcher stalled", two evidence lines light up and the next commands appear.
+3. Press **Roll the Helm release back on GKE**: it is blocked, with the reason. Press **Restart the matcher and let Pub/Sub redeliver**: all 240 sampled transactions match and the result shows the alert at ticket.
+4. Press **Write the postmortem** for a summary, timeline, follow-ups, audit log and control table.
+5. Pick **Spend checks fail under a month-end spike**, run the investigation and press **Replay the failed requests**. It is blocked because some requests carry no idempotency key.
 
-A model should not decide what happens to money. Code computes the burn rates, picks the verdict and holds the gate. The model adds a second reading that has to cite real evidence ids, and a summary whose numbers must match the computed facts. When it disagrees or fails those checks, the page says so and the rules stand.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick an incident | Six seeded incidents, from a stalled worker to a two-minute spike |
+| Error budget | Objective, burn rates, budget left and alert state for four services |
+| Reconciliation check | Finds missing, wrong-amount and double-posted entries |
+| Investigate | Rules verdict, model reading, evidence and on-call commands |
+| Act | Runs a simulated fix, or says why it is blocked |
+| Postmortem | Summary, timeline, hashed audit log and a sample control mapping |
+| Check the checker | Re-runs the rules and gate over 48 variants |
+
+## How the AI is kept honest
+
+- **Rules pick the cause, not the model.** The suggested action and the gate use the rules' cause, and a model that disagrees is marked as disagreeing. The limit: the rules read evidence fields written for these incidents, not on real ones.
+- **A model reading must name a listed cause.** A reply that names a cause outside the list, or cites no evidence, is shown as rejected. The limit: a cited id that exists passes whether or not it supports the cause, and some malformed replies crash the request.
+- **Summary numbers are compared with the facts.** Code looks up the digits of a model's postmortem summary among the facts and writes its own summary when some are missing. The limit: commas are dropped first, so a wrong figure can pass, as can "Nothing was lost."
+- **A fix is checked before it runs.** Restart, rollback, failover and scale-out each need their matching cause, and replay is blocked if a failed request lacks an idempotency key. The limit: the approver name is not verified, and two spaces are accepted.
+- **A blip gets no action.** If no page was firing when the incident opened, the verdict is transient and each action is blocked, including paging the owner. The limit: the gate does not read the alerts again after a fix.
+
+![A rollback blocked with its reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/expense-reconciliation-slo-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[sim.py: seeded telemetry]
+  S --> L[slo.py and recon.py]
+  A --> I[investigate.py: rules]
+  I -->|optional| M[Model gateway]
+  A --> G[gate.py: allow or block]
+  A --> R[record.py: audit and postmortem]
+  R -->|optional| M
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with an inline script |
+| Model | A gateway at `LLM_GATEWAY_URL`, called on `/v1/chat/completions` |
+| Cloud files | Terraform, a Helm chart and generated alert rules under `deploy` |
+| Tests | pytest and a seeded regression gate |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run from this folder, then open http://localhost:8080.
+
 ```bash
-pip install -e '.[dev]'
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m reconboard.evaluate
 uvicorn reconboard.api:app --port 8080
-pytest -q && python -m reconboard.evaluate
 ```
 
-Without `LLM_GATEWAY_URL` it runs on the rules alone and says so on the page.
+To add a model, set `LLM_GATEWAY_URL` before the last command.
 
 ## Technical details
 
-| Part | File |
-|---|---|
-| SLIs, SLOs, multiwindow burn-rate alerts (14.4x over 1h and 5m, 6x over 6h and 30m, 1x over 3d and 6h), rule generation | `src/reconboard/slo.py` |
-| Reconciliation check: missing, wrong amount, posted twice, with a 15-minute grace window | `src/reconboard/recon.py` |
-| Seeded three-day telemetry for six incident classes | `src/reconboard/sim.py` |
-| Rules verdict, model prompt, reply validation, on-call commands | `src/reconboard/investigate.py` |
-| Action gate and simulated execution | `src/reconboard/gate.py` |
-| Hash-chained audit log, postmortem, control mapping | `src/reconboard/record.py` |
-| Regression gate over 48 variants | `src/reconboard/evaluate.py` |
-
-Google Cloud files. None of them has been applied to a real project or cluster.
-
-- `deploy/rules.yaml`: a Managed Service for Prometheus `Rules` resource generated from the SLO definitions (a test keeps them in step). It expects a counter `payments_requests_total{service, outcome}`.
-- `deploy/terraform`: Cloud Monitoring services, 30-day SLOs, fast-burn alert policies and a PagerDuty channel (`terraform validate` passes).
-- `deploy/helm/reconciliation-matcher`: the matcher on GKE with a liveness probe and a `PodMonitoring` resource (`helm lint` passes).
-
-Limits:
-
-- The reconciliation table is a one-hour sample of synthetic transactions. The burn rates come from the simulated request counts, not from that sample.
-- Model calls go through an OpenAI-compatible gateway; the page shows which model and tier answered.
-- The eval scores the rules and gate on synthetic variants written alongside them. It catches regressions; it says nothing about accuracy on real incidents.
-- The control mapping is illustrative, not an audit opinion. Incident sessions live in memory.
+- **Alerts:** a page needs burn of 14.4x over both 1 hour and 5 minutes, or 6x over 6 hours and 30 minutes. A ticket needs 1x over 3 days and 6 hours.
+- **Two separate data sets:** the reconciliation table is a one-hour sample of transactions. Burn rates come from simulated request counts, not from that sample.
+- **Budget left:** the part of the 30-day window with no data is assumed to have burned at 20% of budget.
+- **Model input:** includes the service, alert state, burn rates, evidence and time since errors began; for the summary, the incident facts. Requests carry an incident id, no API key and no model name.
+- **Privacy:** there is no login. Incident sessions stay in memory, newest 200 kept.
+- **Audit log:** each entry is hashed with the one before it. An entry changed without redoing its hash fails the check. Removing the last entry does not.
+- **Cloud files:** the app does not run the Terraform or Helm files. The chart names a placeholder image.
+- **Tests:** the gate runs six incidents with eight seeds each, not real ones.
