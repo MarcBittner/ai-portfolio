@@ -1,34 +1,92 @@
-# location-campaign-workspace
+# Location Campaign Workspace
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://location-campaign-workspace.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Fastify](https://img.shields.io/badge/Fastify-000000?logo=fastify&logoColor=white)](https://fastify.dev/)
+[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Live: https://location-campaign-workspace.demo.tanglement.ai
+A restaurant marketer wants to know whether an ad brought people into the stores. Separate
+tools each count a "visit" their own way, so their answers do not match. This app puts
+places, audiences, campaigns and results in one place, and says so when the result is unclear.
 
-![store foot traffic counted four ways, with one shared visit rule selected](docs/screenshot.png)
+**Live demo: [location-campaign-workspace.demo.tanglement.ai](https://location-campaign-workspace.demo.tanglement.ai)**
 
-A restaurant marketer wants to know whether a campaign brought people into the stores. When places, audiences, campaigns and measurement live in separate tools, each one counts a "visit" its own way and the answers do not match. This workspace puts all four on one place list and one visit rule, and it will not claim a lift the numbers cannot support. All the data is invented.
+All stores, devices, visits and campaign results are invented.
+
+![Store visits counted by four different rules, with the shared rule selected](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/location-campaign-workspace/docs/main.webp)
 
 ## Try it
-1. Under **1. Places and foot traffic**, press **Old insights tool**. The store table changes and the card reads 36,481 visits, 58% above the shared rule. Press **This workspace** to go back to 23,019.
-2. Under **2. Build an audience from visits**, read **4,558 devices match**. Change **At least this many visits** to 2 and it reads 2,464. Change it back to 1 and press **Save audience**.
-3. Under **3. Run a campaign and measure visit lift**, press **Run campaign**. You see the visit rate with and without the ad, the 95% range of the difference, and the cost of each extra visitor.
-4. Change **Budget, USD** to 100 and press **Run campaign** again. It says **No clear lift. Do not report one.** and withholds the cost.
-5. Under **Ask a question about visits**, press **Ask** and open **Query that ran**. Then press the example **What will sales be next month?** and **Ask**: it answers **Not answered** and runs no query.
 
-## Why it is built this way
-- The visit rule is written once, in `src/server/visits.ts`, and places, audiences and measurement all read through it. Two screens cannot disagree about what a visit is.
-- Every campaign keeps a holdout group that is not shown the ad. Lift is the difference between the two groups, so people who would have come anyway are not credited to the campaign.
-- Below 100 devices in either group, or when the range includes zero, there is no cost per visitor. A confident wrong number costs more than a blank.
-- Plain rules answer the questions they can read. A language model is asked only about a visit question whose places the rules cannot name, its reply is checked against a schema and the real place list, and the screen says the model wrote the query.
+1. Under **1. Places and foot traffic**, press **Old insights tool**. The store table changes: this tool counts 36,481 visits, against 23,019 under the shared rule. Press **This workspace** to go back.
+2. Under **2. Build an audience from visits**, read the count of 4,558 devices. Set **At least this many visits** to 2 and it drops to 2,464. Set it back to 1 and press **Save audience**.
+3. Press **Run campaign**. You see the visit rate with and without the ad, the 95% range of the difference and the cost of each extra visitor.
+4. Set **Budget, USD** to 100 and press **Run campaign** again. The usual answer is now **No clear lift. Do not report one.**, with no cost.
+5. Under **Ask a question about visits**, press **Ask** and open **Query that ran**. Then press **What will sales be next month?** and **Ask**. It answers **Not answered**.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Places and foot traffic | Visits, visitors and median stay for six stores, under four counting rules |
+| Audience | Picks devices by stores visited and number of visits, and can leave out your own visitors |
+| Campaign and visit lift | Holds back part of the audience, runs a simulated campaign and compares both groups |
+| Ask a question | Turns a question about visits into a query, shows the query and the device count |
+
+## How the AI is kept honest
+
+- **Plain rules go first.** The model is asked only when a question is about visits and the rules cannot tell which places it means. The limit: the rules are simple. "Not" is read as "leave out visitors to your own stores", whichever chain you name.
+- **A model reply must name real places.** The reply must fit a fixed format and use store ids from the list, or the app answers **Not answered**. A valid reply can still misread the question, so the page says when a model wrote the query.
+- **The model writes the query, not the number.** The count comes from the database. It is only as right as the query, which you can open and read.
+- **A weak result gets no cost figure.** Cost per extra visitor is withheld if either group has fewer than 100 devices, or if the 95% range includes zero. Chance can still produce a range above zero.
+
+![A campaign with a small budget, answered with no clear lift and no cost per visitor](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/location-campaign-workspace/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React screen] --> A[Fastify API]
+  A --> V[Shared visit rule]
+  V --> D[(SQLite in memory)]
+  A --> L[Holdout split and lift]
+  L --> D
+  A --> Q[Question rules]
+  Q -->|places not understood| M[Model endpoint, optional]
+  Q --> V
+  M -->|checked query| V
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript, Node, Fastify, zod for input checks |
+| Screen | React 18, Vite |
+| Data | SQLite through `better-sqlite3` |
+| Tests | Vitest |
+
+## Run it
+
+Needs Node 22.
+
+```bash
+npm ci
+npm test
+npm run build
+npm start   # http://localhost:8080
+```
+
+Set `LLM_GATEWAY_URL` to a chat completions endpoint that needs no key to add the model. Without it, questions the rules cannot read are not answered.
 
 ## Technical details
-- TypeScript throughout. React 18 built with Vite, a Fastify REST API, zod for input checks, shared types between the two.
-- SQLite (in memory) with parameterised queries. It is filled from a fixed seed at start, so everyone sees the same stores and audiences; saved audiences reset on restart.
-- Campaign response is simulated. There is no ad delivery behind this demo.
-- Tests (Vitest) cover the four visit rules, audience filters, the holdout split, when a lift or cost is withheld, input rejection, and what the model may and may not answer.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it only the plain rules answer.
-- Not included: sign-in, separate customer accounts, real location data, maps, a cloud data pipeline.
 
-```sh
-npm ci && npm run build && npm start   # http://localhost:8080
-```
+- **One visit rule:** a stay of 5 minutes or more, once per device, store and day. It is written in `src/server/visits.ts`, and audiences and questions read through it. The store table can also show the other tools' rules.
+- **Campaign results are simulated:** they come from a formula in `src/server/measure.ts`, not from the visits table. A larger budget per device gives a larger effect.
+- **Holdout:** a hash of campaign and device picks who is held back, so the same campaign gives the same split.
+- **Privacy:** the model gets the question and the store list, not device rows.
+- **Data:** 20,000 devices over 30 days from a fixed seed. Saved audiences are shared by visitors, capped at 200, and lost on restart.
+- **Tests:** they cover the four rules, audience filters, the split, withheld costs, bad input and what the model may answer.
+- **Not included:** sign-in, separate customer accounts, maps, ad delivery and real location data.

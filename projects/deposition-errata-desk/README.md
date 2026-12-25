@@ -1,41 +1,90 @@
-# deposition-errata-desk
+# Deposition Errata Desk
 
-After a deposition the witness reads the transcript and may ask for corrections. This desk files each one against a page and line, classes it as a typo or a substantive change, lets the attorney accept or reject it, keeps the original wording intact, and locks the record when the transcript is certified.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://deposition-errata-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Fastify](https://img.shields.io/badge/Fastify-000000?logo=fastify&logoColor=white)](https://fastify.dev/)
+[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![PGlite](https://img.shields.io/badge/PGlite-4169E1?logo=postgresql&logoColor=white)](https://pglite.dev/)
 
-**Live:** https://deposition-errata-desk.demo.tanglement.ai · all names, cases and transcripts are made up.
+A deposition is a witness's spoken testimony, written down line by line. Afterwards the witness may ask for corrections.
+Fixing a spelling slip is harmless. Changing "4:30" to "2:30" is not.
+This app sorts the two, lets an attorney decide, and keeps the original words.
 
-## Try this (about three minutes)
+**Live demo: [deposition-errata-desk.demo.tanglement.ai](https://deposition-errata-desk.demo.tanglement.ai)**
 
-1. Open **M. Okafor**. Click line **15:1** (the misspelled "recieved"), set it right and press *File this change*. It is filed as a **typo**.
-2. Click **14:4** ("About 4:30") and change it to 2:30 without a reason. The database refuses it: a change that alters meaning needs a stated reason. Add one and file it: now **substantive**.
-3. Click **14:6** ("No, I did not inspect it") and try to turn it into a yes. A removed negation is substantive too.
-4. File a second change on a line that already has one waiting. It is refused until the first is decided.
-5. Press *Certify transcript* while changes are open. It is refused and names the lines. Accept or reject each, then certify. The transcript locks.
-6. Open **R. Lindqvist**. The review window closed three days ago, so new changes are refused.
+All people, cases and transcripts are invented.
 
-## Why this fits a litigation-technology full-stack role
+![The transcript with a change waiting on one line, next to the attorney's list](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/deposition-errata-desk/docs/main.webp)
 
-A court-reporting product lives or dies on a reliable transcript and a lawyer workflow with no surprises. This demo owns one feature from pixels to queries: a React page and line picker, a Fastify API, and PostgreSQL constraints and a trigger that enforce the rules (reason required for a meaning change, one waiting change per line, no changes after certification) so the record cannot be corrupted by a handler bug. Tests run against the real database.
+## Try it
+
+1. Press **Reset demo data**, because visitors share it. Click line 15:1, correct the misspelled "recieved" and press **File this change**. It is filed as a typo.
+2. Click line 14:4 and change 4:30 to 2:30. Press **File this change** without a reason: it is refused. Write a reason and file it again. It is now filed as substantive, which means it changes the meaning.
+3. Press **Certify transcript**. It is refused, and the message names the two lines that still wait.
+4. Under **Attorney: decide**, press **Accept** for the typo and **Reject** for the other. The accepted line shows the old words struck through beside the new ones.
+5. Press **Certify transcript** again. Now try to change another line: it is refused, because the transcript is locked.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Transcript | Shows each line with its page and number, and marks a line with a change waiting |
+| Witness: ask for a change | Files new wording with a reason |
+| Attorney: decide | Accepts or rejects each change, then certifies the transcript |
+| Audit trail | Lists what was submitted, accepted, rejected and certified |
+
+A second transcript has a review window that is already closed, so new changes to it are refused.
 
 ## Why it is built this way
 
-- The transcript is the record, so a correction never overwrites it. The accepted change is shown struck through beside the original, and the server, not the browser, supplies the original text.
-- The rules that must never be broken live in PostgreSQL, not only in the handler: a check constraint for the reason, a partial unique index for one waiting change per line, a trigger that blocks inserts after certification. The API turns each violation into a plain message.
-- The typo-or-substantive call is a short readable rule (numbers, negations, how many words move), not a model. A person decides in the end.
-- A row lock on the line and a transaction around each filing keep two simultaneous requests from both winning.
+- **The original words stay.** A change is stored beside the line, and the server supplies the original text itself. A line can collect more than one accepted change over time. The transcript then shows the first one.
+- **A change of meaning needs a reason.** The database refuses it without at least ten characters. It does not judge the reason: ten times the letter x was accepted.
+- **Typo or meaning is decided by simple rules.** A changed number, an added or removed "not", or many changed words count as meaning. One swapped word can slip through: "desk" changed to "dock" was filed as a typo. That is why a person decides in the end.
+- **One change waits per line.** A second one is refused until the first is decided. The database enforces this, so six requests sent together still left one waiting.
+- **Certifying locks the transcript.** It needs a decision on each open change first. After that the database blocks new changes. There is no way to reopen it except the demo reset.
 
-## Run it locally
+![A certified transcript with one accepted change shown beside the original words](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/deposition-errata-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[React page] --> A[Fastify API]
+  A --> D[Desk: file, decide, certify]
+  D --> K[Typo or meaning rules]
+  D --> S[(PostgreSQL in process)]
+  S --> R[Reason check, one waiting change per line, lock after certifying]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript, Node 22, Fastify |
+| Screen | React 18, bundled with esbuild |
+| Database | PostgreSQL through PGlite, inside the server process |
+| Tests | The Node test runner, on the same kind of database |
+
+## Run it
+
+Needs Node 22. No database server is needed.
 
 ```bash
-cd projects/deposition-errata-desk
-npm ci
+npm install
 npm test
-npm run build && npm start      # http://localhost:8080
+npm run build
+npm start   # http://localhost:8080
 ```
 
 ## Technical details
 
-- TypeScript throughout: a Fastify API and a React front end bundled with esbuild.
-- PostgreSQL through PGlite, the real Postgres engine running in process, so the demo needs no database server. State resets on restart; a production version would point the same schema at a hosted Postgres.
-- `src/schema.ts` is the schema with its constraints and trigger, `src/store.ts` the transactions, `src/classify.ts` the typo rule.
-- Tests (`node --test`) run against the real database: the typo rule, original preserved, reason check, one pending per line, closed window, missing line, certify gate and trigger, and the HTTP routes.
+- **Where the rules live:** `src/schema.ts` has the tables, the checks and the lock. `src/classify.ts` has the typo rule. `src/store.ts` files, decides and certifies.
+- **Typo rule:** if fewer than three quarters of the words stay the same, the change counts as meaning.
+- **Lock:** the database blocks new changes after certifying. Late decisions are blocked by the server code.
+- **Privacy:** there is no sign-in, and one visitor can act as both witness and attorney. Do not enter real testimony.
+- **Limits:** visitors share the data, and it resets on restart.
+- **Tests:** they cover the typo rule, the kept original, the reason, one waiting change, the closed window, a missing line, the lock and the web routes.
+- **Not included:** sign-in and roles, uploading a transcript, exporting a signed errata sheet and stored files.

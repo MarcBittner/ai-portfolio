@@ -1,56 +1,96 @@
-# Ingest Desk: events in, answers out
+# Event Ingestion and Incident Desk
 
-Independent portfolio demo built for Databuddy; not affiliated with Databuddy and not their product.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://databuddy-demo.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Bun](https://img.shields.io/badge/Bun-000000?logo=bun&logoColor=white)](https://bun.sh/)
+[![Elysia](https://img.shields.io/badge/Elysia-7E22CE)](https://elysiajs.com/)
+[![React 19](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Drizzle](https://img.shields.io/badge/Drizzle-C5F74F?logo=drizzle&logoColor=black)](https://orm.drizzle.team/)
 
-A working miniature of the loop an analytics product runs, built for the Databuddy founding engineer posting. A fictional notes app, Lumen Notes, sends cookieless events to an ingestion API. They are validated, de-duplicated and rate limited, written in batches to a sorted warehouse with rollups, compared with each metric's own normal, and when something breaks the app says what changed, who it affects, why, and what to do.
+Websites send small events: a page was viewed, a person signed up, an error appeared.
+This app collects them without cookies, notices when something is off, and says what changed, who is affected and what to do.
+It follows one invented notes app through a broken release.
 
-**Live:** https://databuddy-demo.demo.tanglement.ai (all data is synthetic and generated in code; nothing is sent anywhere, the Slack post is simulated)
+**Live demo: [databuddy-demo.demo.tanglement.ai](https://databuddy-demo.demo.tanglement.ai)**
 
-## Why this fits Databuddy
+All events, visitors and releases are invented and generated in code.
 
-The posting asks for end-to-end features across the dashboard, API, ingestion and warehouse, with judgment on SQL, APIs and performance, small PRs and deleted complexity, and a nice-to-have in ClickHouse, high-volume ingestion and cookieless analytics. This demo is that stack in miniature:
-
-- **Ingestion and reliability.** `POST /api/collect` takes batches, rejects bad events with a reason each, drops bots and Do-Not-Track, absorbs retried ids, rate limits per site with `429` and `Retry-After`, and flushes to the warehouse in one transaction per batch. Its own latency, SLO and error budget are measured live.
-- **Query performance.** One dashboard question is run three ways with the SQL and the engine's query plan on screen: a read that hides the sort key, a range read on it, and a rollup. Same answer, about 180 times less time.
-- **Privacy.** No cookies and no stored IP. The visitor id is a hash of a daily-rotating salt, the site, a truncated IP and the user agent.
-- **Product question to production.** One schema, API, UI and observability path, in about 1,400 lines of TypeScript.
-- **"What changed, who, why, what to do."** The detector baselines every metric and every device and release slice on its own history. It finds a broken release hitting one browser, ties it to the deploy and the error message, explains a Hacker News traffic spike as benign, offers a targeted flag change, applies it, and shows the recovery.
+![The open incident, with a chart of errors far outside their normal range](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/databuddy-demo/docs/main.webp)
 
 ## Try it
 
-About three minutes; the page has the same guided walk.
+1. Press **Reset demo**, because visitors share one data set. **Investigation** shows an open incident. Press **Signups, iOS Safari only**: signups fall to almost zero right after a release.
+2. Under **What to do**, press the button that starts with "Apply". It turns the new checkout off for that browser only. Then press **Advance demo clock +3 h**. The incident changes to **Resolved**.
+3. Open **Ingestion and privacy**. Press **A normal pageview**, then **Send the same event again**. The first is accepted and the second is counted as a duplicate.
+4. Press **Run burst**. The page sends 30,000 events, repeats some on purpose, and shows how many were stored.
+5. Open **Query speed** and press **Run the three queries**. The answers match, and the times do not.
 
-1. **Investigation.** An incident is open. On the chart, switch to "Signups, iOS Safari only": the all-traffic signup rate moved by less than its noise, the slice moved by eleven standard deviations.
-2. **Apply the fix**: turn the checkout flag off for iOS Safari only, then advance the demo clock 3 hours. The incident resolves. Reset demo starts over.
-3. **Ingestion.** Send a normal pageview, then the same event again (one stored, one duplicate). Try the crawler, Do-Not-Track, old timestamp and malformed cases. Derive cookieless ids and see them change by day and by site.
-4. **Burst test.** 30,000 events in parallel batches, with 15% of responses "lost" and resent. The stored count must equal the unique ids sent.
-5. **Query speed.** Run the three queries and compare plans and timings.
-6. **Reliability.** The SLO and per-route latency the burst just used.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Investigation | Shows the incident, its likely cause, a suggested fix and the alert text |
+| Ingestion and privacy | Sends good, bad and repeated events, and shows how visitor ids are made |
+| Query speed | Runs one question in three ways and shows each query plan |
+| Reliability | Shows response times and the error budget of the event API |
+| How it is built | Draws the parts and explains the trade-offs |
+
+## Why it is built this way
+
+No language model is used. The alert is a text template filled with counted numbers.
+
+- **Each group is compared with its own past.** The signup rate of all visitors barely moved, but one browser's rate fell from 8.0% to 0.4%. The past is the same hour on the seven days before, so a quiet weekend can look like a problem. In our run a normal Saturday evening was flagged.
+- **A repeated event is stored once.** The app remembers event ids for ten minutes. After that, the same id with a new time is stored again.
+- **Visitors are counted without cookies or stored addresses.** The visitor id is a hash of a daily secret, the site, a shortened address and the browser text. Two people on one network with the same browser count as one visitor.
+- **Dashboards read small hourly tables.** The answer is the same as from the raw events, from far fewer rows. This works for the questions the tables were built for, and each stored event costs extra writes.
+
+![The incident after the fix: resolved, with errors back in their normal range](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/databuddy-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  W[React page] -->|events| A[Elysia API on Bun]
+  A --> C[Checks: key, shape, bots, repeats, rate limit]
+  C --> Q[Write queue]
+  Q --> D[(SQLite: events and hourly tables)]
+  D --> I[Investigation: compare, find the group, explain]
+  I --> W
+  W -->|fix or clock step| F[Flag and demo clock]
+  F --> D
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Bun, Elysia |
+| Screen | React 19, charts drawn as SVG without a chart library |
+| Data | SQLite in memory, with Drizzle ORM for sites, flags and releases |
+| Tests | `bun test` |
+
+## Run it
+
+Needs Bun.
+
+```bash
+bun install
+bun run build
+bun test
+bun run start   # http://localhost:8080
+```
 
 ## Technical details
 
-- Stack: TypeScript, Bun, Elysia (API), Drizzle ORM (sites, flags, deploys), SQLite (`bun:sqlite`) as the warehouse, React 19 with hand-drawn SVG charts. No charting or state library.
-- Warehouse: `events` is `WITHOUT ROWID` with primary key `(site, ts, id)`, which stores rows in that order the way a ClickHouse `ORDER BY` does. Four rollup tables (`r_total`, `r_country`, `r_ref`, `r_dev_rel`) are written in the same transaction as the raw rows, like materialized views. Sessions are counted as the sum of a 0/1 `session start` column so every rollup stays additive. The same schema as ClickHouse DDL is on the "How it is built" tab.
-- Detection (`src/detect.ts`): expected value is the median of the same hour of day over the previous 7 days; spread is the larger of the median absolute deviation and the metric's sampling noise (Poisson for counts, binomial for rates). Episodes are runs of hours at least 4 sigma out. Attribution compares each slice's signups with its own history times its current sessions; a slice counts as a cause only at z of -3 or lower. A slice with no history (a new release) borrows its device's baseline. Every number in the alert is a query result; there is no model in the loop.
-- Routes: `POST /api/collect`, `GET /api/event`, `GET /api/series`, `GET /api/investigate`, `POST /api/flags/apply`, `POST /api/sim/advance`, `POST /api/sim/reset`, `GET /api/perf`, `POST /api/privacy/derive`, `GET /api/ingest/stats`, `POST /api/ingest/verify`, `POST /api/slack/post`, `GET /health`.
-- Demo clock: fixed at Fri 2026-12-11 17:00 UTC with 14 days of seeded history (about 347,000 events, seeded in about a second at start). Advancing it generates new hours with the current flag state. Reset deletes everything after the seed point.
-- Security headers: strict Content-Security-Policy with no inline script or style.
-- Tests: `bun test` (rollups equal the raw table, plan assertions, validation and dedupe, bot and DNT, rate limit, visitor id rotation, the detector finds the injected incident in the right slice, calls the traffic spike benign, raises no alarm on a quiet day, resolves after the fix, reset is exact); `bun run typecheck`.
-
-## Trade-offs and what is simulated
-
-- The warehouse is SQLite, not ClickHouse, so the demo runs as one container with no services. Sort key, range read and rollup behave the same way, the absolute timings do not transfer.
-- Dedupe, the rate limiter and the write queue are in process. In production they are Redis (SET NX with a TTL, a Lua token bucket, a stream) so every API instance shares them.
-- The dashboard is a React single page; the data contracts carry over to Next.js unchanged.
-- The rollups move work to the write path: one event is one row plus four upserts. Questions no rollup covers fall back to a range read on the sorted table.
-- Idempotency is a 10 minute window plus the primary key. A retry with a different timestamp after the window would double count, so an SDK must resend the original timestamp.
-- Events older than 24 hours are rejected rather than rewriting hours that dashboards and alerts already used.
-- The all-traffic signup rate does not alert on this incident. That is deliberate and shown: it is why detection runs per slice.
-- The sandbox is shared: everyone sees the same data, and Reset demo restores it.
-
-## Run locally
-
-```
-bun install
-bun run build && bun src/server.ts   # PORT, default 8080
-```
+- **Data:** 14 days of events are made at each start, about 347,000 rows. The clock stands still until you move it, by at most 48 hours.
+- **Cause:** the app names the group with the most missing signups, the last release before the drop and the most common error. That is a strong hint, not proof.
+- **Rejected events:** events with an unknown type, a bad path or a time older than 24 hours get a reason each. Known bots and visitors who ask not to be tracked are dropped.
+- **Limits per site:** 12,000 events at once, then 4,000 per second. Above that the API answers 429 with a time to retry.
+- **Privacy:** paths and error texts are stored as they arrive, so a site must keep personal data out of them. Visitors of the demo can read stored events by id.
+- **Reset:** it removes events dated after the starting point. An event you sent before moving the clock is dated one second earlier and stays until a restart.
+- **Simulated:** the alert is not sent anywhere, and the flag change only affects generated events.
+- **Tests:** they cover the hourly tables, repeats, bots, rate limits, visitor ids, the incident, the traffic spike, a quiet day and the fix.
+- **Not included:** sign-in, a tracking script, a shared cache and storage on disk.
