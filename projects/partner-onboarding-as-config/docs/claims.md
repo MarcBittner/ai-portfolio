@@ -1,7 +1,7 @@
 # Claims
 
 - "A model's column pick is checked." | src/partnercfg/mapping.py:115 | live app Cedar draft; pytest 20 passed
-- "It is kept when the column exists, is not already used and passes a test on its first six values." | src/partnercfg/mapping.py:119 | read of propose
+- "It is dropped when the column does not exist or is already used." | src/partnercfg/mapping.py:119 | read of propose
 - "Business terms do not come from the model." | src/partnercfg/views.py:100 | draft_config writes fixed terms
 - "A second person must approve a new version." | src/partnercfg/views.py:135 | approver equal to author is refused in code; pytest passed
 - "Misreading some eligibility fields blocks a version." | src/partnercfg/mapping.py:160 | live app refused v3 on cedar hire_date

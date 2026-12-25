@@ -36,7 +36,7 @@ All partners, members and pets are invented.
 
 ## How the AI is kept honest
 
-- **A model's column pick is checked.** It is kept when the column exists, is not already used and passes a test on its first six values. The limit: the tests are simple, so a real column can fail them.
+- **A model's column pick is checked.** It is dropped when the column does not exist or is already used. The limit: a pick that passes can still be the wrong column.
 - **Business terms do not come from the model.** The draft writes fixed default eligibility and renewal terms, marked for editing. The limit: someone must still change them to match the contract.
 - **A second person must approve a new version.** The approver name may not match the author's name. The limit: names are typed, with no sign-in.
 - **Misreading some eligibility fields blocks a version.** A wrong column for hire date, employment, state or pet age stops the promotion. The limit: pet species is not on that list, and the score comes from fixed matching rules for each version, not from a live model, on four labelled layouts.
