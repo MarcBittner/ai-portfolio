@@ -153,11 +153,11 @@ export function SolutionOverview({
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="text-brand-accent mt-1">✓</span>
-                    <span className="text-gray-700 dark:text-gray-300">99.9% uptime through redundancy</span>
+                    <span className="text-gray-700 dark:text-gray-300">Failover through redundancy</span>
                   </div>
                   <div className="flex items-start gap-3">
                     <span className="text-brand-accent mt-1">✓</span>
-                    <span className="text-gray-700 dark:text-gray-300">20-40% cost savings through optimization</span>
+                    <span className="text-gray-700 dark:text-gray-300">Cost target: 20-40% lower through optimization</span>
                   </div>
                 </div>
               </div>

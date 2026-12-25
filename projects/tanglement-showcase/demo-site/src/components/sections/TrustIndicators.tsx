@@ -1,15 +1,15 @@
 'use client';
 
 import * as React from 'react';
-import { Section, Container, Grid, Stack } from '@/components/layout';
+import { Section, Container, Grid } from '@/components/layout';
 import { cn } from '@/lib/utils';
-import { Shield, Lock, Code, Users, Award, CheckCircle } from 'lucide-react';
+import { Shield, Lock, Code, CheckCircle } from 'lucide-react';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 
 /**
  * TrustIndicators Component
  *
- * Build trust through security commitments, team transparency, and roadmap
+ * Security commitments, public specification and roadmap
  */
 
 export interface TrustIndicatorsProps {
@@ -31,13 +31,8 @@ const securityCommitments = [
   },
   {
     icon: <Code className="h-6 w-6" />,
-    title: 'Open Source Core',
-    description: 'SDK and routing logic are open source. Audit our code, verify our promises.',
-  },
-  {
-    icon: <Award className="h-6 w-6" />,
-    title: 'SOC 2 Type II Compliant',
-    description: 'Enterprise-grade security controls verified by independent auditors.',
+    title: 'Open Specification',
+    description: 'Architecture, routing, security model and protocols are written down in the public specification.',
   },
 ];
 
@@ -65,21 +60,6 @@ const roadmapPhases = [
     status: 'planned',
     description: 'Production-ready launch',
     date: 'Q3 2026',
-  },
-];
-
-const teamHighlights = [
-  {
-    role: 'Engineering Leadership',
-    description: 'Former infrastructure leads from Stripe, Cloudflare, and AWS',
-  },
-  {
-    role: 'AI/ML Expertise',
-    description: 'Research backgrounds from OpenAI, Google Brain, and Anthropic',
-  },
-  {
-    role: 'Distributed Systems',
-    description: 'Built P2P networks serving 100M+ users at scale',
   },
 ];
 
@@ -154,44 +134,6 @@ function RoadmapTimeline() {
   );
 }
 
-function TeamSection() {
-  return (
-    <div className="group p-8 rounded-xl bg-gradient-to-br from-brand-primary/5 to-brand-secondary/5 border border-brand-accent/20 hover:border-brand-accent/40 transition-all duration-500 hover:shadow-lg hover:shadow-brand-accent/10">
-      <div className="flex items-center gap-3 mb-6">
-        <Users className="h-6 w-6 text-brand-accent" />
-        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">World-Class Team</h3>
-      </div>
-
-      <Stack spacing="md">
-        {teamHighlights.map((highlight, index) => (
-          <div
-            key={index}
-            className="flex gap-3 animate-slide-up"
-            style={{ animationDelay: `${index * 100}ms` }}
-          >
-            <div className="flex-shrink-0 mt-1">
-              <div className="h-2 w-2 rounded-full bg-brand-accent animate-pulse" />
-            </div>
-            <div>
-              <div className="font-medium text-gray-900 dark:text-white">{highlight.role}</div>
-              <div className="text-sm text-gray-600 dark:text-gray-400">{highlight.description}</div>
-            </div>
-          </div>
-        ))}
-      </Stack>
-
-      <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          We're backed by top-tier investors including Sequoia, a16z, and Y Combinator. Learn more about our{' '}
-          <a href="/about" className="text-brand-accent hover:underline font-medium">
-            team and mission →
-          </a>
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export function TrustIndicators({
   title = 'Built on Trust, Transparency, and Security',
   subtitle = 'Why Developers Trust Us',
@@ -233,7 +175,7 @@ export function TrustIndicators({
             securityVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
           )}
         >
-          <div ref={securityRef} className="col-span-2 grid grid-cols-2 gap-4">
+          <div ref={securityRef} className="col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
             {securityCommitments.map((item, index) => (
               <div
                 key={index}
@@ -266,26 +208,23 @@ export function TrustIndicators({
             <RoadmapTimeline />
           </div>
 
-          {/* Team */}
+          {/* Open specification */}
           <div className="col-span-1">
-            <TeamSection />
-
-            {/* Open Source Commitment */}
-            <div className="mt-6 p-6 rounded-xl bg-gray-900 dark:bg-gray-800 text-white hover:shadow-xl hover:shadow-brand-accent/10 transition-all duration-500">
+            <div className="p-6 rounded-xl bg-gray-900 dark:bg-gray-800 text-white hover:shadow-xl hover:shadow-brand-accent/10 transition-all duration-500">
               <div className="flex items-center gap-3 mb-4">
                 <Code className="h-6 w-6 text-brand-accent" />
-                <h3 className="text-lg font-semibold">Open Source Commitment</h3>
+                <h3 className="text-lg font-semibold">Open Specification</h3>
               </div>
               <p className="text-sm text-gray-300 mb-4">
-                Our SDK and routing algorithms are open source. We believe transparency builds trust, and trust builds better infrastructure.
+                The full technical specification is public: system overview, routing, security, performance, protocols and API.
               </p>
               <a
-                href="https://github.com/tanglement-ai"
+                href="https://github.com/MarcBittner/tanglement-showcase/tree/main/docs/spec"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-sm font-medium text-brand-accent hover:underline"
               >
-                View on GitHub →
+                Read the specification →
               </a>
             </div>
           </div>

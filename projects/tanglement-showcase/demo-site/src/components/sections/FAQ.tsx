@@ -19,12 +19,12 @@ const defaultFAQItems: FAQItem[] = [
   {
     question: 'What is Tanglement.ai?',
     answer:
-      'Tanglement.ai is a decentralized routing layer for LLM access that connects you to multiple AI providers (OpenAI, Anthropic, Google, and more) through a single interface. By routing requests intelligently across providers, we reduce costs by 20-40% while eliminating vendor lock-in and ensuring your API keys never leave your device.',
+      'Tanglement.ai is a decentralized routing layer for LLM access that connects you to multiple AI providers (OpenAI, Anthropic, Google, and more) through a single interface. By routing requests intelligently across providers, we aim to reduce costs by 20-40% while eliminating vendor lock-in and ensuring your API keys never leave your device.',
   },
   {
     question: 'How much can I save?',
     answer:
-      'Most users save 20-40% on their LLM access costs compared to using a single provider directly. Savings come from intelligent multi-provider routing, automatic failover to lower-cost providers when quality is equivalent, and elimination of vendor markup. The exact savings depend on your usage patterns and tier selection.',
+      'The design target is 20-40% lower LLM access costs than using a single provider directly. Savings come from intelligent multi-provider routing, automatic failover to lower-cost providers when quality is equivalent, and elimination of vendor markup. The exact savings depend on your usage patterns and tier selection.',
   },
   {
     question: 'Is my data private?',
@@ -39,12 +39,12 @@ const defaultFAQItems: FAQItem[] = [
   {
     question: 'What are the three tiers?',
     answer:
-      'We offer three tiers to match different priorities: Premium Reliability (99.9% uptime SLA, multi-provider redundancy, ideal for production systems), Premium Performance (optimized for lowest latency, best for real-time applications), and Economy Pricing (maximize cost savings, perfect for research and batch processing). You choose exactly one tier based on your application needs.',
+      'We offer three tiers to match different priorities: Premium Reliability (multi-provider redundancy, ideal for production systems), Premium Performance (optimized for lowest latency, best for real-time applications), and Economy Pricing (maximize cost savings, perfect for research and batch processing). You choose exactly one tier based on your application needs.',
   },
   {
     question: 'When will it launch?',
     answer:
-      'We\'re targeting early 2026 for our public launch. We\'re currently in private alpha testing with select partners to refine the platform and ensure enterprise-grade reliability. Join our waitlist to be among the first to access the beta program and get early adopter benefits including discounted pricing and priority support.',
+      'We\'re targeting early 2026 for our public launch. We\'re currently in private alpha testing with select partners to refine the platform and its reliability. Join our waitlist to be among the first to access the beta program and get early adopter benefits including discounted pricing and priority support.',
   },
 ];
 

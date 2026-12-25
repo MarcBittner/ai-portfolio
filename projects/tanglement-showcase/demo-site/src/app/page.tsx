@@ -5,7 +5,6 @@ import {
   Features,
   CodeSamples,
   NetworkStatus,
-  Testimonials,
   TrustIndicators,
   FAQ,
   Footer,
@@ -40,9 +39,9 @@ export default function Home() {
     },
     {
       icon: '⚡',
-      title: '99.9% Uptime SLA',
+      title: 'Automatic Failover',
       description:
-        'Enterprise-grade reliability with multi-provider redundancy. When one provider fails, traffic routes automatically.',
+        'Several providers behind one interface. When one provider fails, traffic routes to another automatically.',
     },
     {
       icon: '🛡️',
@@ -84,11 +83,6 @@ export default function Home() {
       <CodeSamples />
 
       <NetworkStatus />
-
-      <Testimonials
-        variant="default"
-        columns={3}
-      />
 
       <TrustIndicators />
 
