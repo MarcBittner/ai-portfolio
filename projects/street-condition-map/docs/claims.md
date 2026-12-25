@@ -15,7 +15,7 @@
 - "It can refuse an innocent question that uses one of them, and a request worded another way gets through, though the service has no way to change the data." | src/street_condition_map/nl.py:19 | local: "how many potholes did residents call in" refused, "wipe the pothole records" not refused
 - "18 labelled questions, correct counts for each field and two known gaps" | src/street_condition_map/evalrun.py:1 | live: Show the eval; local evalrun exit 0
 - "Hexagon bins at three zoom steps and single sightings at the fourth" | src/street_condition_map/tiles.py:12 | live walk zoomed to points
-- "Hexagons measure 320, 160 and 80 metres from centre to corner." | src/street_condition_map/geo.py:12 | live zoom line showed 320, 160 and 80 m
+- "the hexagons measure 320, 160 and 80 metres from centre to corner." | src/street_condition_map/geo.py:12 | live zoom line showed 320, 160 and 80 m
 
 ## Not run
 
