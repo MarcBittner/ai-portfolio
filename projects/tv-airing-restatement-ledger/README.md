@@ -40,7 +40,7 @@ The campaign, the stations and the amounts are invented.
 - **A contradiction is held, not guessed.** Two different files with one revision number are both set aside. The day falls back to an older agreed log, or to detections, and the report waits for a higher revision.
 - **The changes add up.** The ledger is worked out before and after each delivery since the sent version. The steps are the differences, so their sum is the whole change. Which message gets the credit does depend on the order they came in.
 - **One airing is paid once.** A log entry and a detection pair when they are at most 180 seconds apart, with as many pairs as possible. Once a log is in, it decides what is paid. A detection it lacks becomes a question to the station.
-- **The model may word the note, not the figures.** A note with a dollar amount that is not in the ledger, or without one of the changed lines, is thrown away for a fixed template. The page says which one you read. The check covers figures, not tone.
+- **The model may word the note, not the figures.** A note with a dollar amount that is not in the ledger, or without one of the changed lines, is thrown away for a fixed template. The page says which one you read. The check does not see a right amount beside the wrong words, so a person reads the note first.
 
 ![The full path: a conflict held and cleared, and 100 shuffled replays that end in one ledger](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tv-airing-restatement-ledger/docs/detail.png)
 
@@ -82,6 +82,6 @@ uvicorn airledger.main:app --app-dir src --port 8080
 - **Placing spots:** an airing goes to the narrowest time window with room. An earlier spot moves to another line when that makes room for one more.
 - **Privacy:** each visitor has a separate copy. The server keeps pasted messages until it restarts or 300 copies used more recently push it out.
 - **After a sleep:** the browser keeps your steps and the server repeats them, which gives the same ledger.
-- **Limits:** 400 deliveries and 200 KB per copy. A report covers the whole campaign, not one week of several.
+- **Limits:** 400 messages, 1,500 logged spots and 200 KB per copy, unreadable lines included in the 400. A report covers the whole campaign, not one week of several.
 - **Model:** `LLM_GATEWAY_URL` points at an OpenAI-compatible address, with `LLM_MODEL` and `LLM_API_KEY` if needed.
 - **Not included:** sign-in, a real queue, station file formats, and response or audience data.

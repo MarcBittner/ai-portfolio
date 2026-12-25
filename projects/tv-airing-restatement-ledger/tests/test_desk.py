@@ -1,9 +1,11 @@
 import json
+import threading
+import time
 
 import pytest
 
 from airledger import desk, sample
-from airledger.store import MAX_DELIVERIES, Full, Store
+from airledger.store import MAX_DELIVERIES, MAX_SPOTS, Full, Store
 
 
 @pytest.fixture
@@ -128,3 +130,60 @@ def test_workspaces_do_not_see_each_other(store):
     a, b = desk.start(store), desk.start(store)
     deliver(store, a)
     assert desk.view(store, b)["counts"]["deliveries"] == 85
+
+
+def test_lines_that_cannot_be_read_count_towards_the_limit(store):
+    w = desk.start(store)
+    with pytest.raises(Full):
+        desk.paste(store, w, "x\n" * MAX_DELIVERIES)
+    assert len(desk.view(store, w)["refused"]) == 1
+    desk.paste(store, w, "x\n" * 100)
+    assert len(desk.view(store, w)["refused"]) == 101
+
+
+def test_more_steps_than_a_browser_can_rebuild_are_refused(store):
+    w = desk.start(store, "empty")
+    for _ in range(desk.MAX_KEPT):
+        desk._note_step(store, w, {"paste": "x"})
+    with pytest.raises(Full):
+        desk.paste(store, w, "x")
+
+
+def crowded(store):
+    """As many spots as a copy may hold, on full lines, with room for only some of them."""
+    w = desk.start(store, "empty")
+    rows = [{"kind": "station", "station": "S", "revision": 1, "tz": "America/Denver"}]
+    rows += [{"kind": "line", "line": f"L{i}", "revision": 1, "station": "S", "creative": "C", "first": "2026-01-01", "last": "2026-01-05",
+              "from": "06:00", "to": "30:00", "rate": 10, "spots": MAX_SPOTS // 10} for i in range(5)]
+    rows += [{"kind": "log", "station": "S", "date": f"2026-01-0{d}", "revision": 1,
+              "spots": [[f"{6 + k // 60:02d}:{k % 60:02d}", "C"] for k in range(MAX_SPOTS // 5)]} for d in range(1, 6)]
+    for row in rows:
+        desk.paste(store, w, json.dumps(row))
+    return w
+
+
+def test_a_full_copy_is_still_worked_out_quickly(store):
+    w = crowded(store)
+    begin = time.perf_counter()
+    assert desk.view(store, w)["now"]["spots"] == MAX_SPOTS // 10 * 5
+    assert time.perf_counter() - begin < 1
+    more = {"kind": "log", "station": "S", "date": "2026-01-06", "revision": 1, "spots": [["07:00", "C"]]}
+    with pytest.raises(Full, match="spots"):
+        desk.paste(store, w, json.dumps(more))
+
+
+def test_one_visitors_sums_do_not_stop_another(store, monkeypatch):
+    w, seen = desk.start(store), []
+    real = desk.resolve
+
+    def slow(*rows):
+        other = threading.Thread(target=lambda: seen.append(store.exists(w)))
+        other.start()
+        other.join(2)
+        return real(*rows)
+
+    monkeypatch.setattr(desk, "resolve", slow)
+    monkeypatch.setattr(desk, "MAX_STEPS", 120)
+    desk.view(store, w)
+    assert seen and len(seen) >= 2 and all(seen)
+    assert not store.lock._is_owned()

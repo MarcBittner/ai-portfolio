@@ -23,6 +23,7 @@ let note = null;
 let message = null;
 let open = new Set();
 let busy = false;
+let lost = "";
 
 function kept() {
   try { return JSON.parse(localStorage.getItem(KEEP)) || {}; } catch { return {}; }
@@ -52,12 +53,14 @@ async function rebuild() {
   } catch (e) {
     if (!e.status) throw e;
     view = await ask("/api/workspaces", { started: "sample", steps: [] });
+    lost = "Your earlier steps could not be repeated. This is a new copy of the sample.";
   }
   base = view.reports.some((r) => r.version === last) ? last : null;
 }
 
 /* Calls the workspace. If the server slept and lost it, rebuilds it from this browser's steps and calls again. */
 async function call(tail, body) {
+  if (!view) await rebuild();
   const at = () => `/api/workspaces/${view.id}${tail}${base ? `?base=${base}` : ""}`;
   try {
     return await ask(at(), body);
@@ -86,6 +89,11 @@ async function run(work, onFault) {
   busy = false;
   document.body.classList.remove("busy");
   if (view) { keep(); draw(); }
+  if (lost) {
+    $("#problem").textContent = lost;
+    $("#problem").hidden = false;
+    lost = "";
+  }
 }
 
 function moveText(m) {
@@ -115,7 +123,7 @@ function figures() {
 function verdict() {
   const n = view.reports.length + 1;
   const resting = view.holds.reduce((t, h) => t + h.cents, 0);
-  let kind = "go", head = `Version ${n} may go out`, text = "<p>Each ordered station day has one agreed log, and no two files contradict each other.</p>";
+  let kind = "go", head = `Version ${n} may go out`, text = "<p>Each ordered station day has one agreed log, and no contradiction is open.</p>";
   if (!view.lines.length) {
     [kind, head, text] = ["wait", "Nothing to report on", "<p>File a station, an order and a log.</p>"];
   } else if (view.holds.length) {
@@ -149,7 +157,7 @@ function bridge() {
       <td class="soft">${esc(s.received)}</td><td>${esc(s.title)}</td>
       <td>${esc(s.result)}${s.moves.length ? `<ul>${s.moves.map(moveText).join("")}</ul>` : ""}
         ${s.held.map((t) => `<p class="held">Hold: ${esc(t)}</p>`).join("")}
-        ${s.cleared.map((t) => `<p class="cleared">Cleared: ${esc(t)}</p>`).join("")}</td>
+        ${s.cleared.map((t) => `<p class="cleared">Hold cleared: ${esc(t)}</p>`).join("")}</td>
       <td class="num" data-name="Ledger">${money(s.cents, true)}</td>
       <td class="num ${s.shortcut === s.cents ? "soft" : "wrong"}" data-name="Overwrite">${money(s.shortcut, true)}</td></tr>`).join("");
   const others = view.steps.reduce((t, s) => t + s.shortcut, 0);
@@ -164,6 +172,7 @@ function bridge() {
 }
 
 function replayed() {
+  if (!view.counts.deliveries) return "";
   let result = "";
   if (trial) {
     const theirs = trial.shortcut;
@@ -200,9 +209,9 @@ function lines() {
     const was = l.sent ? l.sent.cents : 0;
     const shown = open.has(l.line);
     return `<tr><td><button class="link" data-line="${esc(l.line)}" aria-expanded="${shown}">${esc(l.line)}</button> ${esc(l.name)}</td>
-      <td>${esc(l.station)}</td><td>${esc(l.from)} to ${esc(l.to)}</td><td class="num">${money(l.rate)}</td><td class="num">${l.ordered}</td>
-      <td class="num">${l.spots}${l.unlogged ? ` <span class="soft">(${l.unlogged} not logged)</span>` : ""}</td><td class="num">${money(l.cents)}</td>
-      <td class="num">${view.base && l.cents !== was ? money(l.cents - was, true) : "$0"}</td></tr>
+      <td data-name="Station">${esc(l.station)}</td><td data-name="Window">${esc(l.from)} to ${esc(l.to)}</td><td class="num" data-name="Rate">${money(l.rate)}</td><td class="num" data-name="Ordered">${l.ordered}</td>
+      <td class="num" data-name="Aired">${l.spots}${l.unlogged ? ` <span class="soft">(${l.unlogged} not logged)</span>` : ""}</td><td class="num" data-name="Spend">${money(l.cents)}</td>
+      <td class="num" data-name="Since sent">${view.base && l.cents !== was ? money(l.cents - was, true) : "$0"}</td></tr>
       ${shown ? `<tr class="open"><td colspan="8">${airingRows(view.airings.filter((a) => a.line === l.line))}</td></tr>` : ""}`;
   }).join("");
   return `<section><h2>Order lines</h2><p>Press a line to see its airings. 25:30 is half past one at night: a broadcast day runs from 06:00 to 30:00.</p>
@@ -220,7 +229,7 @@ function leftovers() {
 function draw() {
   const focused = document.activeElement?.dataset;
   const where = focused?.do ? `[data-do="${focused.do}"]` : focused?.line ? `[data-line="${CSS.escape(focused.line)}"]` : null;
-  $("#app").innerHTML = `<p class="campaign">${esc(view.campaign)}</p>` + figures() + verdict() + bridge() + replayed() + lines() + leftovers();
+  $("#app").innerHTML = `<p class="campaign">${esc(view.campaign)}${view.started === "sample" ? " (invented sample)" : ""}</p>` + figures() + verdict() + bridge() + replayed() + lines() + leftovers();
   if (where) $(where)?.focus({ preventScroll: true });
 }
 

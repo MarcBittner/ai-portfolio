@@ -15,6 +15,7 @@ from .store import Full, Store
 
 HERE = Path(__file__).parent
 MAX_PASTE = 60_000
+GONE = "This copy is gone. The page rebuilds it from your browser."
 
 
 def _fresh_store() -> Store:
@@ -42,7 +43,7 @@ class SendStep(BaseModel):
 
 class Start(BaseModel):
     started: Literal["sample", "empty"] = "sample"
-    steps: list[NextStep | PasteStep | SendStep] = Field(default=[], max_length=200)
+    steps: list[NextStep | PasteStep | SendStep] = Field(default=[], max_length=desk.MAX_KEPT)
 
 
 class Send(BaseModel):
@@ -69,6 +70,8 @@ async def unreadable(_: Request, e: RequestValidationError):
 
 @app.middleware("http")
 async def limits(request: Request, call_next):
+    if request.method == "POST" and "content-length" not in request.headers:
+        return JSONResponse({"detail": "The request does not say its length."}, 411)
     if int(request.headers.get("content-length") or 0) > 2_000_000:
         return JSONResponse({"detail": "That is too much for one request."}, 413)
     response = await call_next(request)
@@ -76,9 +79,14 @@ async def limits(request: Request, call_next):
     return response
 
 
+@app.exception_handler(desk.Gone)
+async def gone(_: Request, __: Exception):
+    return JSONResponse({"detail": GONE}, 404)
+
+
 def _known(w: str) -> None:
     if not store.exists(w):
-        raise HTTPException(404, "This workspace is gone. The page rebuilds it from your browser.")
+        raise desk.Gone
 
 
 @app.get("/health")
@@ -129,9 +137,10 @@ async def client_note(w: str, base: int | None = None):
     view = await run_in_threadpool(desk.view, store, w, base)
     if not view["base"]:
         raise HTTPException(409, "There is no earlier version to explain a change from.")
-    if not any(s["moves"] for s in view["steps"]):
+    facts = note.facts(view)
+    if not facts["changes"]:
         raise HTTPException(409, "No amount has changed since that version, so there is nothing to explain.")
-    return await note.write(note.facts(view))
+    return await note.write(facts)
 
 
 @app.get("/api/query", response_class=PlainTextResponse)

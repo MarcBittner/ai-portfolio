@@ -18,21 +18,31 @@ def dollars(cents: int, sign: bool = False) -> str:
 
 
 def facts(view: dict) -> dict:
-    base, now = view["base"], view["now"]
-    changes = []
+    """One change per order line and cause. What a later message took back again is left out: the client never saw it."""
+    base, now, net = view["base"], view["now"], {}
     for s in view["steps"]:
         for m in s["moves"]:
-            (a, b), (ra, rb) = m["spots"], m["rate"]
-            what = f"{a} to {b} paid spots" if a != b else f"rate {dollars(ra)} to {dollars(rb)} on {b} spots"
-            changes.append({"cause": s["title"], "line": m["line"], "change": what, "amount": dollars(m["cents"], sign=True)})
-    return {"old_total": dollars(base["cents"]), "new_total": dollars(now["cents"]),
+            c = net.setdefault((s["about"], m["line"]), {"rate": m["rate"][0], "spots": 0, "cents": 0})
+            c |= {"cause": s["title"], "now": m["rate"][1], "on": m["spots"][1],
+                  "spots": c["spots"] + m["spots"][1] - m["spots"][0], "cents": c["cents"] + m["cents"]}
+    changes = []
+    for (_, line), c in net.items():
+        what = []
+        if n := c["spots"]:
+            what.append(f"{abs(n)} paid spot{'' if abs(n) == 1 else 's'} {'more' if n > 0 else 'fewer'}")
+        if c["rate"] != c["now"] and c["rate"] and c["now"]:
+            what.append(f"rate {dollars(c['rate'])} to {dollars(c['now'])} on {c['on']} spot{'' if c['on'] == 1 else 's'}")
+        if what or c["cents"]:
+            changes.append({"cause": c["cause"], "line": line, "change": ", ".join(what) or "amount changed",
+                            "amount": dollars(c["cents"], sign=True)})
+    return {"old_version": f"version {base['version']}", "old_total": dollars(base["cents"]), "new_total": dollars(now["cents"]),
             "difference": dollars(now["cents"] - base["cents"], sign=True), "changes": changes}
 
 
 def template(f: dict) -> str:
     rows = [f"- {c['cause']}: {c['line']}, {c['change']}, {c['amount']}" for c in f["changes"]]
     return "\n".join([(f"The spend report for this campaign has been corrected. The total was {f['old_total']} and is now "
-                      f"{f['new_total']} ({f['difference']})."), "", "What changed since the last version:", *rows])
+                      f"{f['new_total']} ({f['difference']})."), "", f"What changed since {f['old_version']}:", *rows])
 
 
 def faults(text: str, f: dict) -> list[str]:
@@ -74,4 +84,4 @@ async def write(f: dict) -> dict:
         return {"text": plain, "source": "template", "why": "The model did not answer."}
     if found := faults(text, f):
         return {"text": plain, "source": "template", "why": f"The model's note was thrown away: {found[0]}."}
-    return {"text": text, "source": "model", "why": "Each figure in it was checked against the ledger."}
+    return {"text": text, "source": "model", "why": "Each dollar amount in it was checked to be in the ledger. The wording was not checked, so read it first."}

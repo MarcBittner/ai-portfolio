@@ -59,3 +59,26 @@ def test_without_a_model_or_with_a_dead_one_the_template_answers(facts, monkeypa
         monkeypatch.setenv("LLM_GATEWAY_URL", dead)
         assert asyncio.run(note.write(facts))["source"] == "template"
     assert "$21,190" in json.dumps(facts)
+
+
+def test_a_change_that_was_taken_back_is_not_told_to_the_client():
+    s = Store(":memory:")
+    w = desk.start(s)
+    for i in range(4):
+        desk.deliver_next(s, w, i)
+    desk.send(s, w, s.last(w))
+    f = note.facts(desk.view(s, w, 1))
+    # The Sunday log took a $1,600 spot off L-402 and its conflict put it back.
+    assert [(c["line"], c["amount"]) for c in f["changes"]] == [("L-201", "-$1,200"), ("L-202", "+$110"), ("L-101", "-$280"), ("L-101", "+$780")]
+    assert "since version 1" in note.template(f) and "L-402" not in note.template(f)
+    assert note.faults(note.template(f), f) == []
+
+
+def test_two_revisions_of_one_log_become_one_change():
+    s = Store(":memory:")
+    w = desk.start(s)
+    log = {"kind": "log", "station": "KVX4", "date": "2026-10-29", "revision": 3, "spots": [["15:40:20", "LARK30A"]]}
+    desk.paste(s, w, json.dumps(log))
+    f = note.facts(desk.view(s, w))
+    assert next((c["line"], c["change"], c["amount"]) for c in f["changes"]) == ("L-201", "1 paid spot fewer", "-$1,200")
+    assert "L-202" not in {c["line"] for c in f["changes"]}

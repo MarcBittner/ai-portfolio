@@ -12,7 +12,10 @@ HERE = Path(__file__).parent
 WINNERS = (HERE / "winners.sql").read_text()
 MAX_DELIVERIES = 400
 MAX_BYTES = 200_000
+MAX_SPOTS = 1_500
 KEEP = 300
+LIMITS = (f"This page holds {MAX_DELIVERIES} messages, {MAX_SPOTS:,} logged spots or {MAX_BYTES // 1000} KB. "
+          "Nothing from this step was filed. Reset the sample data to go on.")
 
 
 class Full(ValueError):
@@ -54,6 +57,10 @@ class Store:
     def deliver(self, w: str, raw: dict | str, received: str = "") -> str | None:
         """Files one message. Returns the reason when it cannot be read; it is then kept apart."""
         with self.transaction() as db:
+            count = db.execute("SELECT (SELECT COUNT(*) FROM delivery WHERE workspace = ?1) + "
+                               "(SELECT COUNT(*) FROM refused WHERE workspace = ?1)", (w,)).fetchone()[0]
+            if count >= MAX_DELIVERIES:
+                raise Full(LIMITS)
             try:
                 m = parse(raw)
             except Bad as e:
@@ -61,10 +68,10 @@ class Store:
                 db.execute("INSERT INTO refused VALUES (?, ?, ?, ?)", (w, text[:300], str(e), received))
                 return str(e)
             body = json.dumps(m.body, separators=(",", ":"))
-            used = db.execute("SELECT (SELECT COUNT(*) FROM delivery WHERE workspace = ?1), "
-                              "(SELECT COALESCE(SUM(LENGTH(body)), 0) FROM message WHERE workspace = ?1)", (w,)).fetchone()
-            if used[0] >= MAX_DELIVERIES or used[1] + len(body) > MAX_BYTES:
-                raise Full(f"This page holds {MAX_DELIVERIES} deliveries or {MAX_BYTES // 1000} KB. Reset it to go on.")
+            size, spots = db.execute("SELECT COALESCE(SUM(LENGTH(body)), 0), COALESCE(SUM(json_array_length(body, '$.spots')), 0) "
+                                     "FROM message WHERE workspace = ?", (w,)).fetchone()
+            if size + len(body) > MAX_BYTES or spots + (len(m.body["spots"]) if m.kind == "log" else 0) > MAX_SPOTS:
+                raise Full(LIMITS)
             db.execute("INSERT INTO message (workspace, kind, key, revision, station, hash, body) VALUES (?, ?, ?, ?, ?, ?, ?) "
                        "ON CONFLICT (workspace, hash) DO NOTHING", (w, m.kind, m.key, m.revision, m.station, m.hash, body))
             db.execute("INSERT INTO delivery SELECT ?1, (SELECT COALESCE(MAX(seq), 0) + 1 FROM delivery WHERE workspace = ?1), id, ?2 "

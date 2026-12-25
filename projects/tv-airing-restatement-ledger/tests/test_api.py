@@ -64,3 +64,8 @@ def test_what_a_visitor_pastes_is_not_cached():
     v = open_page()
     r = client.get(f"/api/workspaces/{v['id']}")
     assert r.headers["cache-control"] == "private, no-store" and json.loads(r.text)["id"] == v["id"]
+
+
+def test_a_request_that_hides_its_size_is_turned_away():
+    r = client.post("/api/workspaces", content=iter([b"{}"]), headers={"content-type": "application/json"})
+    assert r.status_code == 411 and "length" in r.json()["detail"]

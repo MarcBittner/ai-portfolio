@@ -1,4 +1,5 @@
 """What a visitor does with the ledger: compare reports, take in messages, send a corrected report, replay."""
+import hashlib
 import json
 import random
 from collections import Counter
@@ -9,14 +10,37 @@ from .messages import clock, local, short_day
 from .store import Full, Store
 
 MAX_STEPS = 120
+MAX_KEPT = 200  # Steps a browser can send back to rebuild its copy; main.Start takes as many.
+MAX_KEPT_CHARS = 1_000_000
 
 
 class Refused(ValueError):
     pass
 
 
+class Gone(LookupError):
+    """The copy was pushed out by newer ones."""
+
+
 def state(store: Store, w: str, upto: int | None = None, rule: str = "revision") -> State:
     return resolve(*store.winners(w, upto, rule))
+
+
+def _sums(store: Store, w: str):
+    """The ledger under both rules at a delivery number. Most deliveries leave the messages that speak alone,
+    so a result is worked out again only when its input has changed."""
+    last: dict[str, tuple] = {}
+
+    def at(seq: int) -> tuple[State, int]:
+        found = []
+        for rule in ("revision", "arrival"):
+            rows = store.winners(w, seq, rule)
+            known = next((s for r, s in last.values() if r == rows), None)
+            last[rule] = (rows, known or resolve(*rows))
+            found.append(last[rule][1])
+        return found[0], found[1].total
+
+    return at
 
 
 def _facts(s: State) -> list[dict]:
@@ -25,8 +49,12 @@ def _facts(s: State) -> list[dict]:
 
 
 def _note_step(store: Store, w: str, what: dict) -> None:
+    text = json.dumps(what)
     with store.transaction() as db:
-        db.execute("INSERT INTO step SELECT ?1, (SELECT COUNT(*) FROM step WHERE workspace = ?1), ?2", (w, json.dumps(what)))
+        kept, size = db.execute("SELECT COUNT(*), COALESCE(SUM(LENGTH(what)), 0) FROM step WHERE workspace = ?", (w,)).fetchone()
+        if kept >= MAX_KEPT or size + len(text) > MAX_KEPT_CHARS:
+            raise Full(f"This page keeps {MAX_KEPT} steps or {MAX_KEPT_CHARS // 1000} KB of pasted text. Reset the sample data to go on.")
+        db.execute("INSERT INTO step SELECT ?1, (SELECT COUNT(*) FROM step WHERE workspace = ?1), ?2", (w, text))
 
 
 def _file_report(store: Store, w: str, sent: str) -> None:
@@ -134,9 +162,10 @@ def _bridge(store: Store, w: str, first: int, last: int) -> list[dict]:
     if len(rows) > MAX_STEPS:
         raise Full(f"More than {MAX_STEPS} messages since the last report. Reset the page and paste fewer.")
     zones = {m["station"]: m["body"]["tz"] for m in store.winners(w, last)[0] if m["kind"] == "station"}
-    before, shortcut, out = state(store, w, first), state(store, w, first, "arrival").total, []
+    sums, out = _sums(store, w), []
+    before, shortcut = sums(first)
     for m in rows:
-        after, other = state(store, w, m["seq"]), state(store, w, m["seq"], "arrival").total
+        after, other = sums(m["seq"])
         had, has = {h["text"] for h in before.holds}, {h["text"] for h in after.holds}
         clash = any(h["why"] == "conflict" and h["text"] not in had for h in after.holds)
         if m["again"]:
@@ -148,6 +177,7 @@ def _bridge(store: Store, w: str, first: int, last: int) -> list[dict]:
         else:
             result = "Used."
         out.append({"seq": m["seq"], "received": m["received"], "title": _title(m, zones), "result": result,
+                    "about": f"{m['kind']} {m['key']}",
                     "cents": after.total - before.total, "spots": after.spots - before.spots, "moves": _moves(before, after),
                     "held": sorted(has - had), "cleared": sorted(had - has),
                     "shortcut": other - shortcut})
@@ -157,39 +187,45 @@ def _bridge(store: Store, w: str, first: int, last: int) -> list[dict]:
 
 def view(store: Store, w: str, base: int | None = None) -> dict:
     """Everything the page shows. `base` is the sent version to compare with; the last one by default."""
+    # Only the reads that can change are taken together. The sums look at deliveries up to `seq`, which stay
+    # as they are, and run without the lock, so that a large copy does not stop other visitors.
     with store.lock:
-        seq, now = store.last(w), state(store, w)
+        seq = store.last(w)
         reports = store.all("SELECT version, seq, sent, cents, spots, lines FROM report WHERE workspace = ? ORDER BY version", w)
-        chosen = next((r for r in reports if r["version"] == base), reports[-1] if reports else None)
-        steps, sent_lines, same = [], {}, None
-        if chosen:
-            stored = json.loads(chosen["lines"])
-            sent_lines = {r["line"]: r for r in stored}
-            same = _facts(state(store, w, chosen["seq"])) == stored
-            steps = _bridge(store, w, chosen["seq"], seq)
         taken = _taken(store, w)
-        started = store.one("SELECT started FROM workspace WHERE id = ?", w)["started"]
-        coming = sample.QUEUE[taken] if started == "sample" and taken < len(sample.QUEUE) else None
+        space = store.one("SELECT started FROM workspace WHERE id = ?", w)
         counts = store.one("SELECT COUNT(*) AS deliveries, COUNT(DISTINCT message) AS messages FROM delivery WHERE workspace = ?", w)
-        zones = {**sample.ZONES}
-        return {
-            "id": w, "seq": seq, "started": started, "campaign": sample.CAMPAIGN if started == "sample" else "Your messages",
-            "now": {"cents": now.total, "spots": now.spots, "fingerprint": now.fingerprint},
-            "shortcut": state(store, w, None, "arrival").total,
-            "base": chosen and {k: chosen[k] for k in ("version", "seq", "sent", "cents", "spots")},
-            "base_recomputed": same,
-            "reports": [{k: r[k] for k in ("version", "sent", "cents", "spots")} for r in reports],
-            "current": bool(reports) and json.loads(reports[-1]["lines"]) == _facts(now),
-            "steps": steps, "holds": now.holds, "questions": now.questions,
-            "lines": [{**r, "sent": sent_lines.get(r["line"])} for r in now.lines],
-            "airings": [{**vars(a), "time": clock(a.second), "day": short_day(a.date)} for a in now.airings],
-            "refused": store.all("SELECT text, reason, received FROM refused WHERE workspace = ? ORDER BY rowid", w),
-            "queue": {"place": taken, "left": len(sample.QUEUE) - taken if started == "sample" else 0,
-                      "next": coming and {"title": _title({**_as_row(coming["message"])}, zones),
-                                          "hint": coming["hint"], "message": coming["message"]}},
-            "counts": counts,
-            "history": [json.loads(r["what"]) for r in store.all("SELECT what FROM step WHERE workspace = ? ORDER BY n", w)],
-        }
+        refused = store.all("SELECT text, reason, received FROM refused WHERE workspace = ? ORDER BY rowid", w)
+        history = [json.loads(r["what"]) for r in store.all("SELECT what FROM step WHERE workspace = ? ORDER BY n", w)]
+    if not space:
+        raise Gone
+    started = space["started"]
+    now, shortcut = _sums(store, w)(seq)
+    chosen = next((r for r in reports if r["version"] == base), reports[-1] if reports else None)
+    steps, sent_lines, same = [], {}, None
+    if chosen:
+        stored = json.loads(chosen["lines"])
+        sent_lines = {r["line"]: r for r in stored}
+        same = _facts(state(store, w, chosen["seq"])) == stored
+        steps = _bridge(store, w, chosen["seq"], seq)
+    coming = sample.QUEUE[taken] if started == "sample" and taken < len(sample.QUEUE) else None
+    return {
+        "id": w, "seq": seq, "started": started, "campaign": sample.CAMPAIGN if started == "sample" else "Your messages",
+        "now": {"cents": now.total, "spots": now.spots, "fingerprint": now.fingerprint},
+        "shortcut": shortcut,
+        "base": chosen and {k: chosen[k] for k in ("version", "seq", "sent", "cents", "spots")},
+        "base_recomputed": same,
+        "reports": [{k: r[k] for k in ("version", "sent", "cents", "spots")} for r in reports],
+        "current": bool(reports) and json.loads(reports[-1]["lines"]) == _facts(now),
+        "steps": steps, "holds": now.holds, "questions": now.questions,
+        "lines": [{**r, "sent": sent_lines.get(r["line"])} for r in now.lines],
+        "airings": [{**vars(a), "time": clock(a.second), "day": short_day(a.date)} for a in now.airings],
+        "refused": refused,
+        "queue": {"place": taken, "left": len(sample.QUEUE) - taken if started == "sample" else 0,
+                  "next": coming and {"title": _title(_as_row(coming["message"]), sample.ZONES),
+                                      "hint": coming["hint"], "message": coming["message"]}},
+        "counts": counts, "history": history,
+    }
 
 
 def _as_row(raw: dict) -> dict:
@@ -203,6 +239,16 @@ def replay(store: Store, w: str, orders: int) -> dict:
     ours, theirs = Counter(), Counter()
     now = state(store, w)
     shelf = Store(":memory:")
+    solved: dict[str, tuple[str, int]] = {}  # The same speaking messages give the same sums, so work them out once.
+
+    def result(copy: str, rule: str) -> tuple[str, int]:
+        rows = shelf.winners(copy, None, rule)
+        key = hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+        if key not in solved:
+            s = resolve(*rows)
+            solved[key] = s.fingerprint, s.total
+        return solved[key]
+
     for n in range(orders):
         rng = random.Random(n)
         mixed = raws + rng.sample(raws, len(raws) // 10)
@@ -214,14 +260,11 @@ def replay(store: Store, w: str, orders: int) -> dict:
                            [(copy, m["kind"], m["key"], m["revision"], m["station"], m["hash"], m["body"]) for m in mixed])
             db.executemany("INSERT INTO delivery SELECT ?1, ?2, id, '' FROM message WHERE workspace = ?1 AND hash = ?3",
                            [(copy, i, m["hash"]) for i, m in enumerate(mixed, 1)])
-        s = state(shelf, copy)
-        ours[s.fingerprint, s.total] += 1
-        theirs[state(shelf, copy, None, "arrival").total] += 1
+        ours[result(copy, "revision")] += 1
+        theirs[result(copy, "arrival")[1]] += 1
         with shelf.transaction() as db:
             db.execute("DELETE FROM workspace WHERE id = ?", (copy,))
     shelf.db.close()
     return {"orders": orders, "deliveries": len(raws) + len(raws) // 10,
             "ledger": [{"cents": c, "orders": k, "same": f == now.fingerprint} for (f, c), k in ours.most_common()],
             "shortcut": [{"cents": c, "orders": k} for c, k in sorted(theirs.items())]}
-
-

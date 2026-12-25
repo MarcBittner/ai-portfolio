@@ -89,9 +89,10 @@ def place(airings: list[Airing], lines: list[dict]) -> None:
     """Puts as many airings on lines as the orders allow. The narrowest time window is filled first."""
     lines = sorted(lines, key=lambda x: (x["to"] - x["from"], x["last"] > x["first"], x["line"]))
     taken: dict[str, list[Airing]] = {x["line"]: [] for x in lines}
+    full: set[str] = set()  # Lines that a failed search reached. No later search can find room through them.
 
     def fits(a: Airing) -> list[dict]:
-        return [x for x in lines if x["first"] <= a.date <= x["last"] and x["from"] <= a.second < x["to"]]
+        return [x for x in lines if x["first"] <= a.date <= x["last"] and x["from"] <= a.second < x["to"] and x["line"] not in full]
 
     for a in airings:
         # Breadth first over lines: a full line may pass one of its airings on to another line.
@@ -107,11 +108,15 @@ def place(airings: list[Airing], lines: list[dict]) -> None:
                     taken[line["line"]].append(mover)
                     step = before
                 break
+            if len(known) == len(lines):
+                continue
             for other in taken[line["line"]]:
                 for x in fits(other):
                     if x["line"] not in known:
                         known.add(x["line"])
                         queue.append((x, other, step))
+        else:
+            full |= known
     for x in lines:
         for a in taken[x["line"]]:
             a.line, a.cents = x["line"], x["cents"]
