@@ -1,39 +1,81 @@
-# money-path-design-review
+# A design review for a change to a service that moves money
 
-A design review for a change to a service that moves money. It takes one proposed design with several options and does what a staff engineer does before anyone writes code: ranks the options on speed, scalability, reliability, cost and maintainability, keeps out any option that fails a hard gate, lists the testing, security, observability and rollout gaps in the option the team chose, turns those gaps into a plan that is checked against the deadline, and writes the decision record. A language model words the one-paragraph rationale; it never decides anything.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** see the link in the kit. All data is synthetic (a made-up insurer's premium ledger and claims payout service).
+A team wants to change how it takes premiums or pays claims, and a mistake there can charge or pay
+twice. This app compares the design options, lists what is missing from the chosen one, checks the
+work against the deadline and writes the decision record.
 
-## Try it in three minutes
+There is no public demo: run it on your own machine. The designs and figures are invented.
 
-1. Open the page. **Premium collection ledger** is loaded with the event-sourced option chosen. The table ranks three options; the Postgres-with-outbox option is first and the sharded option is marked *intake is not idempotent, so a retry can post twice*: a hard gate, whatever the weights.
-2. Drag the **scalability** slider to 5 and the others to 0. The ranking re-runs and the event-sourced option wins on raw capacity, yet the gated option never moves ahead of an eligible one.
-3. Read the gaps for the chosen option: no ledger invariant tests, no threat model, no tested rollback. Each has a severity, a fix and a number of days. The plan groups them into phases and says whether the work fits the 8-week deadline.
-4. Switch to **Claims payout**, choose `batch-rerun` and watch the verdict become *reject*: 150 tps is below the 300 tps target and the batch is not idempotent.
-5. Press **Phrase the rationale**. The label says which model wrote it, or that a template was used.
+## Try it
 
-## Why it is built this way
+Start it as shown under Run it, then open http://127.0.0.1:8040.
 
-- Code decides, the model narrates. Scores, gates, findings and the plan are plain tested functions; the model's reply is shown only if every number in it appears in the facts.
-- Trade-offs are explicit: weights are yours, gates are not. A weighted sum alone would let a cheap, fast option win while it can double-post.
-- Quality is part of the design: testing, security, observability and rollback gaps are findings with a cost in days, so "raise the bar" shows up in the plan and the deadline check.
-- The demo runs with no model at all, and the tests never call one.
+1. The premium ledger design is loaded, and **Review this design** runs it again. The sharded option fails a gate: a retry can post twice.
+2. Set the scalability slider to 5 and the other sliders to 0. The event-sourced option moves to first place. The sharded one stays below both eligible options.
+3. Choose the claims payout design, then "chosen: batch-rerun". The verdict is reject: 150 transactions a second is below the target of 300, and a retry can post twice.
+4. Press **Phrase the rationale**. Without a gateway, the label says the built-in text was used.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a design | Two sample designs and the option the team chose |
+| Weigh the trade-offs | Five sliders, a ranked table and the gates each option fails |
+| Gaps | Missing testing, security, observability and rollout practices, with a fix and days of work |
+| Execution plan | The gaps grouped in phases, against the days before the deadline |
+| Decision record | Verdict, options, conditions and plan as text |
+
+## How the AI is kept honest
+
+- **Code decides, the model only words it.** Scores, gates, gaps, plan and verdict are computed without a model. Limit: the inputs for each option are written by hand and are not checked against any system.
+- **A gate beats the weights.** An option that is too slow for the target, can post twice on retry or costs over 1.5 times the budget ranks below the eligible ones. Limit: there are three gates, and no others.
+- **A model reply is screened for new numbers.** It is dropped when it has a run of digits that the computed facts do not have. Limit: a new number built from whole runs already in the facts passes, and words are not checked.
+- **It runs without a model.** The built-in text states the computed facts. Limit: it is one plain line, not an argument.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI]
+  A --> E[Scores, gates, gaps, plan, verdict]
+  E --> D[Decision record]
+  A --> R[Rationale]
+  E --> R
+  R --> G[Model gateway, optional]
+  G --> C[Number check]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Service | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML page with its own script |
+| Rationale | A chat-completions gateway, set with `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
-```bash
-cd projects/money-path-design-review
-pip install -e ".[dev]"
-uvicorn mpdr.api:app --port 8040      # open http://127.0.0.1:8040
-pytest -q
-```
+Needs Python 3.11 or later with venv.
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model-worded rationales.
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+# export LLM_GATEWAY_URL=http://your-gateway   (optional)
+uvicorn mpdr.api:app --port 8040
+```
 
 ## Technical details
 
-- **Input.** A design: `target_tps`, `budget`, `deadline_weeks`, `chosen`, and `options`, each with `components`, `new_to_team`, `max_tps`, `monthly_cost`, `idempotent_intake`, `retry_dedupe`, `reconciliation`, `single_writer` and a `practices` map of eight booleans.
-- **Scores (0 to 100).** speed = 100 - 8 per component - 12 per component new to the team; scalability = capacity against twice the target; reliability = 40 idempotent intake + 20 retry de-duplication + 25 reconciliation + 15 single authoritative writer; cost = 100 x (1.5 - cost/budget); maintainability = 100 - 10 per component - 5 per new component. Totals use `math.fsum`.
-- **Gates.** Capacity below target, non-idempotent intake, cost above 1.5 times budget.
-- **API.** `GET /health`, `GET /api/meta`, `POST /api/review` (design name or custom JSON, `chosen`, `weights`), `POST /api/rationale`.
-- **Stack.** Python 3.11, FastAPI, one static page, no database; requests over 100 kB are refused.
+- **Input:** a target in transactions a second, a budget, a deadline in weeks, the chosen option and the options. Each option lists components, capacity, monthly cost, four safety properties and eight practices.
+- **Scores:** speed, scalability, reliability, cost and maintainability, each from 0 to 100, combined with the slider weights.
+- **Plan:** a week counts as 5 working days. It adds up the days for the findings, not the work of building the design.
+- **Your own design:** `POST /api/review` accepts one as JSON with up to 12 options. The page offers only the two samples.
+- **Other routes:** `GET /health`, `GET /api/meta` and `POST /api/rationale`.
+- **Not included:** saving reviews, sign-in, or reading a real system.
