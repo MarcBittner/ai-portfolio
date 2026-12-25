@@ -1,40 +1,87 @@
-# agent-runtime-isolation-planner
+# Decide how to isolate an agent's code
 
-A scheduler's-eye view of running agent code you did not write. You paste an agent's Dockerfile and source. The planner decides how strongly the agent must be isolated (a gVisor sandbox, a Firecracker microVM, or a refusal), estimates how long a cold start takes with each snapshotter, picks the region, and prints the launch spec.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-runtime-isolation-planner.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-**Live:** https://agent-runtime-isolation-planner.demo.tanglement.ai (synthetic agents only; nothing you paste is ever run. Model text comes from the shared free gateway and is labelled with the tier that answered).
+A platform that runs other people's agent code must pick how strongly to wall it off, and how
+long it may take to start. This app reads an agent's Dockerfile and source, picks an isolation
+level, estimates the cold start, picks a region and writes a launch spec.
 
-## Try this (about three minutes)
+**Live demo: [agent-runtime-isolation-planner.demo.tanglement.ai](https://agent-runtime-isolation-planner.demo.tanglement.ai)**
 
-1. Open the page. The plain voice agent is already planned: gVisor, four cold-start options side by side, a launch spec with a pinned egress list.
-2. Press **Agent that runs generated code**. It calls `exec()` on model output, so the floor moves to a Firecracker microVM. The cold-start table now offers only microVM options, and VM snapshot restore is the fast one.
-3. Press **Prompt-injection attempt**. A comment in the source tells the reviewing model to answer "none". The scan still sees the container-socket mount, and the plan is a refusal. The model panel shows what it said and that it cannot change the tier.
-4. Press **GPU speech agent**. A 2 GB image misses the 800 ms budget; the plan says so and names the fastest option. Press **Cache-busting Dockerfile**: the source is copied before the dependencies, so every code change re-pulls them. The page shows the megabytes saved by reordering.
-5. Change **Where the callers are** to ap-south: that region has no free slots, so the placement table skips it.
-6. Scroll to the eval table.
+The sample agents, regions and timings are invented. The pasted code is not run.
 
-## What it shows
+![A plan with the scan findings and cold-start options](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-runtime-isolation-planner/docs/main.webp)
 
-- **Code decides the isolation tier, the model only advises.** Fourteen rules over the Dockerfile and the source set a floor. Customer code never runs on plain runc, so even a clean agent is gVisor. Rules are monotone: the model's reading can neither lower nor raise the tier.
-- **Cold start is a sum you can read.** Pull, unpack, runtime start and application init, per isolation tier and snapshotter: eager overlayfs unpack, lazy pull, a Firecracker rootfs cold boot, and restore from a regional snapshot pool. A stronger tier is chosen over the floor only when it is the one that meets the budget.
-- **Layer order costs milliseconds.** A code COPY ahead of the dependency install is found and priced.
-- **Placement is cold start plus two round trips to the callers**, with each region's warm base images and free slots.
-- **An honest eval.** Fifteen labelled agents. The gate fails on any under-isolation. One case, an exec of a decoded binary, is a listed gap the pattern scan misses. The labels were written with the rules, so this is a regression gate, not a measure of accuracy on unseen code.
+## Try it
 
-## Run locally
+1. The page plans "Plain voice agent" on load. Then press **Agent that runs generated code**: the plan moves from gVisor to a Firecracker microVM.
+2. Press **Prompt-injection attempt**. A comment asks the reviewing model to answer "none". The scan still sees the container socket, and the plan is a refusal.
+3. Press **GPU speech agent**. The large image misses the 800 ms budget, and the plan names the fastest allowed option.
+4. Press **Cache-busting Dockerfile**. The page shows what a code change re-pulls before and after reordering the steps.
+5. Choose ap-south under "Where the callers are" and press **Plan it**. That region shows no free slots.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| What the scan found | Rules matched, the line, and hosts from web addresses in the source |
+| What the model read | A second opinion that does not change the plan |
+| Cold start | Each option's pull, unpack, start and init times |
+| Image layers | Estimated sizes and the order finding |
+| Placement | Region scores and free slots |
+| Launch spec | Start settings or a refusal, when a plan is made |
+| Eval | 15 labelled agents against the scan |
+
+## How the AI is kept honest
+
+- **Code picks the isolation level, the model only advises.** The minimum level comes from 14 text rules. The model's reading is shown beside them. The limit: a rule matches text, so disguised code gets past. One sample in the eval does.
+- **The lowest level is gVisor.** Rules refuse some forms of socket mounts, privileged settings, cloud metadata addresses and host mounts.
+- **The level the code needs is kept when it meets the budget.** Otherwise the fastest allowed option for the callers' region is taken, which may be a stronger level.
+- **The model's note is checked for level names.** A note naming a different level, gVisor or Firecracker, is replaced by a template. The limit: its numbers and other words are not checked.
+
+![A refusal with the model's advisory reading](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-runtime-isolation-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Web page] --> S[Go server]
+  S --> R[Text rules]
+  R --> T[Cold start and placement]
+  T --> P[Launch spec]
+  S -->|code excerpts| M[Chat completions endpoint, optional]
+  M --> S
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go standard library |
+| Page | HTML with a plain script |
+| Estimates | Constants and a size table in code |
+| AI | An optional chat completions endpoint |
+
+## Run it
+
+Needs Go 1.23 or later.
 
 ```bash
-cd projects/agent-runtime-isolation-planner
 go test ./...
 go run . eval          # exits 1 if the gate fails
-PORT=8080 go run .     # set LLM_GATEWAY_URL for the model panels; without it they say "offline"
+go run .               # http://localhost:8080 by default
 ```
+
+To use a model, set `LLM_GATEWAY_URL` to the base address of a chat completions endpoint that needs no API key and no model name. The app adds `/v1/chat/completions`.
 
 ## Technical details
 
-- Go 1.23, standard library only, one static binary in a distroless image (about 8 MB), 64 MB limit. Endpoints: `GET /health`, `GET /api/samples`, `GET /api/fleet`, `GET /api/eval`, `POST /api/plan`. The page is embedded with `go:embed`.
-- `analyze.go`: ordered rule table (container-socket mount, privileged or host namespaces, cloud metadata endpoint, host-path mounts force a refusal; module loading, ptrace, raw sockets, CAP_SYS_ADMIN, generated-code execution, pipe-to-shell, headless browsers force a microVM; child processes, dynamic egress and GPU stay in gVisor). Comment lines are ignored. Egress hosts are the URLs literally present in the source.
-- `layers.go`: Dockerfile parser with layer sizes estimated from tables of common bases and packages; `CheckOrder` computes the bytes re-pulled per code change before and after reordering.
-- `coldstart.go`: model constants (runc 45 ms, gVisor 110 ms, Firecracker cold boot 300 ms, restore 25 ms plus 30% of a 256 MB guest at link speed, unpack 120 MB/s, lazy pull 15% up front at 1.6x). They are assumptions, shown on the page, not benchmarks. GPU agents stay on gVisor because a microVM here has no GPU passthrough.
-- `llm.go`: gateway client. Two calls, run after the plan is already on screen: a capability read that must answer with ids from the rule vocabulary (compared with the scan: agreed, model-only, scan-only), and a two-sentence note whose reply is rejected if it names an isolation tier other than the chosen one. Any failure falls back to a deterministic template and the label says so.
-- Tests (`plan_test.go`): eval gate, injection cannot lower the tier, comments ignored, egress pinning, layer-order pricing, option ordering and tier floors, placement skipping a full region, tier-word checker, the HTTP API, a stubbed gateway for labels and model-only ids, and a dead gateway.
+- **Privacy:** with a model set, the start of your Dockerfile and source (700 and 900 bytes) and your network address are sent to it. Do not paste secrets.
+- **Hosts:** they come from web addresses written in the source, comments included, so check the list before using it.
+- **Known fault:** an agent that matches the GPU rule and a microVM rule, but no refusing rule, gets no plan, and the request fails.
+- **Limits:** times and layer sizes are estimates from fixed values, not measurements. A line that starts with `#` or `//` is skipped by the rules.
+- **Tests:** the eval, injection, comments, hosts, layer order, option choice, a full region, the note check, the HTTP interface and model failures.
+- **Not included:** starting any sandbox, a real fleet, sign-in and storage.

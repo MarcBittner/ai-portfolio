@@ -1,39 +1,87 @@
-# search-node-autoscaler
+# Search node autoscaler
 
-A search cluster that runs self-hosted, in a cloud, or both has to grow when queries pile up and shrink when they stop, without anyone watching. This demo is that control loop for a Lucene-style search cluster, written in Go: every minute it reads query load and p95 latency on the data nodes and adds nodes, drains one, holds, or says it cannot act. Every decision carries the rule that fired and the numbers behind it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://search-node-autoscaler.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-**Live:** https://search-node-autoscaler.demo.tanglement.ai (simulated cluster; nothing touches a real one)
+A search service slows down when too many people search at once, and idle machines cost
+money. This app plays through busy and quiet hours on a pretend search cluster, adds or
+removes machines, and writes down why at each step.
 
-## Try it in three minutes
+**Live demo: [search-node-autoscaler.demo.tanglement.ai](https://search-node-autoscaler.demo.tanglement.ai)**
 
-1. The page opens on **Flash spike**: load jumps from 600 to 2400 queries per second at minute 20. The controller adds 6 nodes in one step. Latency stays high for two minutes while the new nodes restore their shards from the object-store snapshot, then drops back under target.
-2. In the decision table, press **Explain** on minute 20. A small model rewrites the controller's reason for a teammate. If it states a number the controller did not compute, its text is replaced by a fixed template and the page says so.
-3. Watch the scale-downs after the spike: one node at a time, five minutes apart, each only after latency has stayed low and the busiest recent minute would still fit on one node fewer.
-4. Pick **Night lull**. The cluster shrinks to 3 nodes, not the policy minimum of 2: 360 GB of shards only fit under the 85% disk watermark on 3 nodes.
-5. Pick **Disconnected site**: fixed hardware, 4 nodes. Load climbs past what 4 nodes can serve and the controller reports **blocked** with what would fix it instead of pretending.
-6. Change the target, the cooldowns or the cap and run again; the custom resource at the bottom changes with it. Press **Review this run** for a short review of latency against cost.
-7. Press **Run the cases** to compare the controller with answers worked out by hand.
+The cluster, the traffic and the prices are invented. Nothing touches a real system.
 
-## Why it is built this way
+![Load, latency and node count during a sudden spike](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/search-node-autoscaler/docs/main.webp)
 
-- The control loop decides; the model only phrases what the loop already decided, and the demo works with no model at all.
-- Scale up in one step to the size the load needs, scale down one node at a time: adding too little during a spike costs users, removing too much costs a shard relocation storm.
-- New nodes count as capacity on the way, so the controller does not keep adding while they warm up.
-- Safety floors come from the data, not only the policy: each copy of a shard on its own node, and all shards under the disk watermark.
-- The cost of autoscaling is shown against running the peak size all the time, because that is the trade a team is actually making.
+## Try it
 
-## Technical details
+1. The page opens on **Flash spike**: load jumps from 600 to 2400 queries per second at minute 20. The table shows 6 nodes added at once.
+2. In the minute 20 row, press **Explain**. A model rewrites the reason for a teammate. A label says whether a model wrote it.
+3. Press **Night lull**. The cluster shrinks from 8 nodes to 3, one node at a time.
+4. Press **Disconnected site**: the hardware is fixed at 4 nodes. The table shows "blocked" and says what would help. Then press **Review this run**.
+5. Change a value such as **Max nodes**, press **Run the controller**, and read the new resource further down. **Run the cases** checks the controller against answers worked out by hand.
 
-Go, standard library only; one static binary in a distroless image.
+## What it does
 
-- `internal/scale`: latency model (p95 = base / (1 - utilisation), saturating at 95%), node count needed for a target, floors (policy minimum, replicas + 1, disk watermark), warm-up time from shard size and snapshot recovery rate, and the per-minute reconcile loop with scale-up cooldown, scale-down cooldown and a calm window. `Resource` renders the policy as a `SearchCluster` custom resource.
-- `internal/llm`: client for the shared model gateway (`LLM_GATEWAY_URL`) that rejects replies stating numbers absent from the facts, with a labelled template fallback.
-- API: `GET /api/scenarios`, `POST /api/run`, `POST /api/explain`, `POST /api/summary`, `GET /api/eval`, `GET /health`.
+| Part | What it does |
+|---|---|
+| Pick a situation | Four load traces, and a policy you can edit |
+| What happened | Minutes over target, worst latency, node counts, cost and a chart |
+| Every decision, with the rule and the numbers | A table of actions with the rule that fired, and an explain button per row |
+| The resource the operator reconciles | The policy written as a `SearchCluster` custom resource, for reading only |
+| Check the controller | Seven hand-worked cases, run on demand |
 
-Limits: one index and one node type; load is a fixed trace, not a live metric feed; shard placement within nodes and query fan-out per shard are not modelled.
+## How the AI is kept honest
+
+- **Code decides, the model only words it.** The controller computes each action from the load, the policy and the size of the data. The model is asked afterwards, to explain one decision or to review a run. The limit: the model's wording can still misread a decision.
+- **A new number means the text is dropped.** Each run of digits in a reply is looked up in the facts the model was given, and a reply with a missing one is replaced with a template. A number with a comma is read as two, so it can pass in parts. Numbers written as words, and real figures used wrongly, pass too.
+- **The review must repeat the verdict.** A model review is kept only if it contains the controller's sentence about minutes over target. The rest of the review is checked for new figures only.
+- **It works without a model.** With no endpoint set, an endpoint that does not answer or a rejected reply, a fixed text is shown and labelled as not from the model.
+
+It adds the nodes its formula asks for in one step, up to the cap, and counts nodes still warming up. With a latency target of several hundred ms that formula can ask for too few. It removes one node at a time, after a calm window and a cooldown. It does not drain below a floor set by the policy minimum, the number of shard copies and the disk limit.
+
+![A fixed four node site where the controller reports it is blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/search-node-autoscaler/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> S[Go server]
+  T[Fixed load traces] --> C[Control loop]
+  S --> C --> D[Decisions, cost, resource text]
+  S -->|optional| M[Chat completions endpoint]
+  M --> V[Number check] --> S
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go standard library, serving the page and a JSON API |
+| Page | One HTML file with inline styles and script, and a hand-drawn SVG chart |
+| Latency model | p95 = base / (1 - utilisation), with a ceiling near full load |
+| AI | An optional chat completions endpoint |
+| Tests | Go's built-in tests, plus an `eval` command for the hand-worked cases |
+
+## Run it
+
+Needs Go 1.22 or later.
 
 ```bash
 go test ./...
-go run . eval
-go run .          # http://127.0.0.1:8080
+go run . eval   # the hand-worked cases
+go run .        # http://localhost:8080
 ```
+
+To use a model, set `LLM_GATEWAY_URL` to the full base address, scheme included, of a chat completions endpoint that needs no API key and no model name. The app adds `/v1/chat/completions`.
+
+## Technical details
+
+- **Privacy:** there are no accounts and runs are not saved. A model request carries the simulated facts and, in an `x-visitor-id` header, the first `X-Forwarded-For` value.
+- **Data:** one index of 6 primary shards with 1 replica, 30 GB each, on one node type. Load is a fixed trace per minute.
+- **Policy limits:** the server turns down values outside set ranges, for example more than 40 nodes or a latency target under 60 ms.
+- **Warm-up:** a new node restores shards from an object-store snapshot before it serves.
+- **Tests:** the arithmetic, scale-down spacing, the number check and the API.
+- **Not included:** a live metric feed, shard placement inside nodes, query fan-out, and applying the resource to a real cluster.
