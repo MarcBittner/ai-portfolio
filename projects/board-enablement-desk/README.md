@@ -1,35 +1,88 @@
-# board-enablement-desk
+# Can this new board ship with Ubuntu?
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://board-enablement-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://board-enablement-desk-demo.tanglement.dev
+A chip maker sends a new board, and someone has to find out whether Linux will drive it. This
+desk lists what each part still needs, such as a driver patch or a firmware file, and ends in a
+go or no-go.
 
-![board check screen](docs/screenshot.png)
+**Live demo: [board-enablement-desk.demo.tanglement.ai](https://board-enablement-desk.demo.tanglement.ai)**
 
-A chip maker sends a new board and asks whether Ubuntu will run well on it. Someone has to find which parts already work, which need driver code from a newer Linux kernel, which cannot be shipped for licence reasons, and whether the result passes its tests. This desk does that and gives a go or no-go. All boards, parts, drivers and test numbers are invented.
+The boards, device IDs, Calder drivers and lab numbers are invented.
+
+![The ship gate and the hardware table after a check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/board-enablement-desk/docs/main.webp)
 
 ## Try it
 
-1. Leave **Board** on *Edge robot controller* and **Target release** on *Ubuntu 24.04 LTS (kernel 6.8)*. Press **Check hardware**. The result is NO-GO with 1 of 5 drivers ready.
-2. Press **Load lab results**. The network port passes. The other four cannot be tested yet.
-3. Press **Apply backport** on each of the three rows that offer it, then **Defer from release** on the camera. The result turns to GO, and **Files for the build** lists the patches and the image definition.
-4. Set **Board** to *2U inference server*, press **Check hardware**, then **Load lab results**, **Add firmware** and **Apply backport**. The fast network adapter now runs but misses its speed target. Press **Apply tuning** to reach GO.
-5. Set **Target release** to *HWE (kernel 6.14)*. The same board is checked again against the newer kernel, and the speed target blocks it until tuned.
+1. Leave **Board** on the edge robot controller and **Target release** on kernel 6.8. Press **Check hardware**. The result is NO-GO with 1 of 5 drivers ready.
+2. Press **Load lab results**. The network port passes and the other parts cannot run yet.
+3. Press **Apply backport** on the three rows that offer it, then **Defer from release** on the camera. The result turns to GO.
+4. Set **Board** to the inference server. Press **Check hardware**, **Load lab results**, **Add firmware** and **Apply backport**. The fast adapter misses its speed target until you press **Apply tuning**.
+5. Set **Target release** to the newer kernel 6.14. The board is checked again and needs tuning again.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Probe output | The device IDs of the board, which you can edit |
+| Ship gate | GO or NO-GO, the blockers, and parts left out |
+| Hardware coverage and test plan | Driver, status, next step and test result for each part |
+| Files for the build | Patch names and an image package list, as the board needs |
 
 ## Why it is built this way
 
-- Driver matching is a small C program that reads an alias table in the kernel's own `modules.alias` format, so real probe output can be pasted in.
-- A part is only ready when both its driver and its firmware file are in the release. A backport that leaves the firmware out still adds it to the image list.
-- A driver with a proprietary licence is never packaged. It blocks the release until someone records that the part is left out.
-- The server keeps no state. Each visitor's choices stay in their own browser.
+- **Driver matching is a small C program.** It reads a table in the kernel's `modules.alias` format. The limit: the first matching line wins, and the two tables are invented samples.
+- **A missing firmware file holds a listed part back until you apply its fix.** The image list names the file for parts kept in the release. The limit: an unlisted device ID that matches a driver pattern has no firmware check and no test, and can pass.
+- **A partner driver under a licence off the allowed list is not turned into a package.** If the newer kernel tables hold no driver either, the part blocks until it is left out. The limit: the server accepts leaving out any part, not only that one.
+- **The server keeps no state between requests.** Each check carries your choices with it. The limit: reload the page and they are gone.
+
+![A NO-GO result with its blockers](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/board-enablement-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> M[C matcher and alias table]
+  A --> C[Status per part] --> G[Ship gate]
+  C --> F[Build files as text]
+  G --> B
+  F --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
+| Matcher | C using `fnmatch`, compiled on first use unless `HWMATCH` points to a build |
+| Screen | One static HTML page |
+| State | Files of sample data, no database |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer and a C compiler.
+
+```bash
+cd projects/board-enablement-desk
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn enable.app:app --port 8080
+```
+
+Then open http://127.0.0.1:8080.
 
 ## Technical details
 
-- Python 3.11 and FastAPI (`/docs`), a C11 matcher using `fnmatch`, one static page.
-- Output files: a quilt `series` file, `dkms.conf` and `debian/control` for partner drivers, and an image package list for Core, Server or Desktop.
-- Tests: pytest covers the matcher, each device status, the ship gate, the files and the API.
-- Not included: real kernel tables, patch contents, package builds, running tests on hardware. Lab results and tuning are simulated.
-
-```sh
-docker build -t board-enablement-desk . && docker run -p 8080:8080 board-enablement-desk
-```
+- **Privacy:** there is no sign-in. The page sends the probe text and your choices to the server.
+- **Limits:** a probe is at most 8000 characters and 40 devices. An unknown board or release is refused.
+- **Build files:** they are text. The patch list names patches that have no content here, and it is shown before you apply a backport.
+- **Lab results:** they are fixed numbers, and tuning sets a value just past the target.
+- **Tests:** pytest covers the matcher, part statuses, the ship gate, the files and the API.
+- **Not included:** real kernel tables, package builds and tests on hardware. No model is used.
