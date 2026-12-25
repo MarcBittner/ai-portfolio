@@ -22,7 +22,7 @@ The batch data, customer brands and incidents are invented. A sleeping demo take
 2. In the conclusion, click the evidence id c1 to jump to its cell. Edit a query there and press **Rerun edited query** to see the new result.
 3. Under **Proposed action**, read the draft pull request and press **Approve**. The status changes to "approved (simulated)". Nothing is applied.
 4. Pick **One ad platform stopped answering** and press **Investigate**: it proposes silencing that source and replaying the missed batches. Pick **Serve latency alert blip**: it proposes no action.
-5. Open **Eval**. The first load takes a while, then a table scores the agent on 48 generated incidents.
+5. Open **Eval**. A table scores the agent on 48 generated incidents.
 
 ## Screens
 

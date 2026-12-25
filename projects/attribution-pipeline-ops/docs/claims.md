@@ -1,7 +1,7 @@
 # Claims and how each was checked
 
 - "Press **Investigate**. The flash-sale incident is already selected. Cells appear one by one, and the conclusion says that node pool "pool-spot-b" explains 90% of the bad batches." | src/pipe_ops/agent.py:256 | live page in Chromium: flash sale preselected, conclusion read "explains 90% of the bad events"
-- "Open **Eval**. The first load takes a while, then a table scores the agent on 48 generated incidents." | src/pipe_ops/evaluate.py:34 | live page: Eval showed Loading for several seconds, then 8 incidents for each of 6 kinds, all row 48
+- "Open **Eval**. A table scores the agent on 48 generated incidents." | src/pipe_ops/evaluate.py:34 | live page: Eval showed 8 incidents for each of 6 kinds, all row 48
 - "Code picks the cause, not the model." | src/pipe_ops/agent.py:92 | ran investigate() with no gateway set: same headline as the live page with a model
 - "Limit: the incidents are generated, with faults planted by this project's own code." | src/pipe_ops/events.py:102 | read the generator, which holds each fault
 - "A model summary is checked before it shows." | src/pipe_ops/narrate.py:38 | tests/test_narrate.py: missing cell, no citation and invented number are rejected; 61 tests passed
