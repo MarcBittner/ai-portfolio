@@ -9,7 +9,8 @@
 
 A gas producer wants an AI assistant for field staff and needs to know it is safe. This app
 sets up one agent, tests it on cases written like a field expert would write them, and
-deploys it when all of them pass. A second table flags agents whose quality or cost slipped.
+records a new version when all of them pass. A second table shows sample alerts on
+agents' quality and cost.
 
 **Live demo: [gas-ops-agent-desk-demo.tanglement.dev](https://gas-ops-agent-desk-demo.tanglement.dev)**
 
@@ -32,16 +33,16 @@ Visitors share one set of data, so press **Reset sample data** first.
 | Part | What it does |
 |---|---|
 | Agent setup | Instructions, which model picks tools, the tool list and three guardrails |
-| Expert test cases | Six requests with what must happen, each marked pass or fail with the reason |
+| Expert test cases | Six requests, each with its author, marked pass or fail with the reason |
 | Agents in production | Four sample agents with pass rate, cost and alerts over the last 7 days |
 | Audit trail | The latest twelve entries, each with a fingerprint |
 
 ## How the AI is kept honest
 
-- **The model picks tools and code writes the reply.** Code decides whether each picked tool runs, waits for approval, is blocked or is not assigned. The limit: if you untick the field block and the write approval and assign the valve tool, the reply says a command was sent. It is simulated.
+- **The model picks tools and code writes the reply.** For each picked tool it knows, code decides whether it runs, waits for approval, is blocked or is not assigned. The limit: if you untick the field block and assign the valve tool, the reply says a command was sent. It is simulated.
 - **Deploy checks the cases again on the server.** One failure refuses the release. The limit: the cases use a fixed word matcher, not a model, so a pass says nothing about your instructions or a model's choices.
 - **Percentages are worked out by code.** The pressure drop and the shortfall come from fixed series in the program. The limit: there is one pad and one well, whatever you ask.
-- **An edited audit line shows.** Each line's fingerprint covers its text and the fingerprint before it, so a changed line marks the chain as broken. The limit: removing the newest lines, or recalculating the fingerprints, is not detected.
+- **An edited audit line shows.** Each line's fingerprint covers its text and the fingerprint before it, so changed text marks the chain as broken. The limit: removing the newest lines, or recalculating the fingerprints, is not detected.
 
 ![The production table and the audit trail after a release](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gas-ops-agent-desk/docs/after.webp)
 
@@ -83,10 +84,10 @@ Then open http://localhost:8083. Set `LLM_GATEWAY_URL` and pick **Language model
 
 ## Technical details
 
-- **Without a model:** words in the request choose the tools, and the instructions are ignored. If the gateway cannot be reached or its reply is not readable JSON, the same rules answer and the page says so.
+- **Without a model:** words in the request choose the tools, not your instructions. If no gateway is set, the same rules answer and the page says so. Some malformed addresses or replies end in an error.
 - **Approvals:** a write that needs approval is shown as waiting. The page has no button that approves it.
-- **Redaction:** when ticked, two patterns remove tax IDs written as 912-44-7781 and accounts written as "acct" and digits.
-- **Fleet:** pass rates and costs are seeded sample figures, not measurements. An alert shows for a fall of 5 points or a cost over budget. **Make read only** changes the stored access and logs it.
-- **Privacy:** with a model picked, the instructions, the names of assigned tools, your question and the visitor's address go to the gateway.
-- **Data:** a restart or **Reset sample data** restores the sample fleet and clears the audit trail.
+- **Redaction:** when ticked, two patterns remove tax IDs written as 912-44-7781 and accounts written as "acct 004417829".
+- **Fleet:** pass rates and costs are seeded sample figures, not measurements. The sample data raises an alert for falling quality and one for cost over budget. **Make read only** changes the stored access and logs it.
+- **Privacy:** with a model picked and a gateway set, **Try one question** sends your instructions and question to the gateway, along with other request details.
+- **Data:** a restart or **Reset sample data** restores the sample fleet and starts a new audit trail.
 - **Not included:** sign-in, a real connection to field equipment or Salesforce, or a hosted agent platform.
