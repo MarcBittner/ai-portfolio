@@ -1,48 +1,92 @@
-# Source collection replay desk
+# Source Collection Replay Desk
 
-Collecting data from other people's systems fails in ways you do not control. A web page is redesigned. An API starts sending numbers in thousands without saying so. A feed returns half a page. A platform rate limits you and expires your token in the same night.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://source-collection-replay-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-This app collects from four such sources. A batch that fails a check is held whole, with the raw pages saved. An agent proposes a new extractor, the checks judge it, a person approves it, and the held pages are replayed so nothing is lost and nothing is written twice. All sources and records are invented and bundled with the app.
+Anyone who collects data from other people's systems finds that pages get redesigned and numbers change units without notice. This app holds back a batch that fails its checks, proposes a new extractor for a person to approve, and then loads the saved pages.
 
-![Sources held after an overnight change, with a proposed repair](docs/screenshot.png)
+**Live demo: [source-collection-replay-desk.demo.tanglement.ai](https://source-collection-replay-desk.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+The sources and records are invented and built into the app.
 
-1. Press **1. The sources change overnight**. Three sources are held. The fourth hit a rate limit and an expired token and recovered by itself; select it to read the attempts.
-2. With **Port arrival notices** selected, press **2. Propose a fix**. Columns were renamed and dates flipped. Read the rejected candidates and the one that passes, then press **3. Approve and replay**.
-3. Select **Vessel registry changes** and press 2 again. Nothing looks broken, but every number is 1000 times too small. It was caught because records already held no longer read the same. Approve it.
-4. Select **Navigation warnings**. Its second page returns 503, so no code change is proposed. Press **4. Source recovers: backfill**.
-5. Press **5. Replay everything again**: every record is recognised and the store checksum does not change.
-6. Press **Run the eval** for all four sources against all seven kinds of upstream change.
+![Three sources held after an overnight change, with their quality figures](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/source-collection-replay-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Hold the batch, keep the raw pages.** A half-loaded batch is harder to repair than a missing one. With the raw pages saved, a parser fixed tomorrow still applies to today's data.
-- **"200 OK" is not success.** Each batch is checked for completeness, schema, believable dates, and agreement with records already held. The last one catches the quiet unit change.
-- **The model proposes, code decides.** A model may map renamed columns. Its mapping is used only if it passes the same checks as the rules writer's, and the page says which one answered.
-- **Replay must be safe.** Records are keyed by source and record id and compared by content hash, so retries, overlaps and replays cannot create duplicates.
-- **Not everything is a code problem.** Rate limits and expired tokens are retried, an outage waits for a backfill, and a CAPTCHA goes to a person. It is never bypassed.
-- **Collect as often as it is worth.** The schedule comes from how often a source changes, how soon its users need the data, and what its rate limit allows.
+1. Press **1. The sources change overnight**. Three sources are held. The fourth met a rate limit and an expired token and recovered by itself.
+2. Select "Port arrival notices" and press **2. Propose a fix**. You see rejected candidates, the one that passes and the change to the extractor. Press **3. Approve and replay**.
+3. Select "Vessel registry changes" and press **2. Propose a fix** again. The page loads and the columns match, but the numbers are 1000 times too small. Approve it.
+4. Select "Navigation warnings" and press **2. Propose a fix**. Part of the batch is missing, so no code change is offered. Press **4. Source recovers: backfill**.
+5. Press **5. Replay everything again**, then **Run the eval**. The replay adds nothing and the store checksum is unchanged. It reloads only batches loaded with the current extractor.
 
-## Run it locally
+## What it does
 
-```bash
-cd projects/source-collection-replay-desk
-pip install -e ".[dev]"
-uvicorn collector.api:app --app-dir src --port 8080   # http://127.0.0.1:8080
-PYTHONPATH=src python -m collector.evaluate           # offline eval, exit 1 on a regression
-pytest -q
+| Part | What it does |
+|---|---|
+| Sources | Status, completeness, correctness, freshness and extractor version of four sources |
+| Checks on the last batch | Each check with its evidence, and the fetch attempts |
+| Repair | Diagnosis, the last few candidates tried, the proposed change and sample rows |
+| Provenance | Records, with the batch and hash each came from |
+| Collection schedule | How often to collect, given change rate, user need and rate limit |
+| Eval | Four sources against seven kinds of upstream change, using the rules writer |
+
+The four sources are a web page, a JSON API, an XML feed and a CSV export.
+
+## How the AI is kept honest
+
+- **A model only proposes a column mapping.** It is asked only when a failed batch has every row fetched but changed column names, and its answer must name five different real columns. The mapping then faces the same checks as the rules writer's. The limit: the checks can pass a mapping that is wrong in a way they do not test.
+- **A batch that fails a check loads no rows.** The checks cover completeness, parsing, believable dates and agreement with records already held. The limit: up to a fifth of the overlapping records may differ and still pass, and new records are not compared with any held record.
+- **A new extractor needs an approval.** The server runs the checks again on the newest held batch before it accepts one. The limit: there is no sign-in, so whoever uses the page is the approver.
+
+![The repair view: rejected candidates and the proposed change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/source-collection-replay-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[pipeline.py: fetch, snapshot, check, load]
+  P --> S[sources.py: invented sources]
+  P --> Q[(SQLite in memory)]
+  A --> R[repair.py: propose extractor]
+  R --> L[llm.py] -->|LLM_GATEWAY_URL| M[Model gateway]
+  A --> E[evaluate.py]
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to let a model propose column mappings. Without it the rules writer proposes.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn |
+| Store | SQLite in memory, one for each session id the browser keeps |
+| Page | One static HTML file |
+| AI | A chat completions request to a gateway you configure |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later. Run these from this project's folder.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+PYTHONPATH=src python -m collector.evaluate
+uvicorn collector.api:app --app-dir src --port 8080
+```
+
+Open http://localhost:8080. For model proposals, set `LLM_GATEWAY_URL` to a gateway that serves `/v1/chat/completions` and picks the model. Without it the rules writer proposes alone.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, SQLite in memory (one store per browser session, 100 kept), one static page.
-- **Sources** (`sources.py`): HTML table, JSON, XML and CSV, each a sliding window of 12 records that gains 4 per cycle, so consecutive fetches overlap.
-- **Pipeline** (`pipeline.py`): fetch with up to three attempts per page, snapshot (raw pages, SHA-256, expected count), extract, check, load. Loading is an upsert on `(source, key)`; an unchanged content hash counts as a duplicate. Approval adds a new extractor version and replays held snapshots oldest first, re-running the checks on each.
-- **Quality measures:** completeness against what the source currently publishes, correctness against the same, age of the last good load against the users' need, duplicates absorbed, and the share of records traceable to a snapshot and extractor version. Completeness and correctness can be exact here only because the sources are simulated.
-- **Repair** (`repair.py`): the rules writer matches columns by overlap with values already held, then by value shape; date format and scale are searched, and every candidate runs through the checks.
-- **Eval** (`evaluate.py`): 28 cases, rules writer only. A case passes if it is handled as expected, no wrong row reaches the store, and (unless escalated) the store ends up equal to everything the source published.
-- **Limits:** sources are bundled stand-ins, with no real network collection or headless browser. The agreement check assumes consecutive fetches overlap and that real revisions are rare. A production version would put snapshots in object storage and run sources on a task queue.
-- **Deploy contract:** `GET /health`, `$PORT`, `oracle.conf` (256 MB, 0.5 CPU).
+- **Fetching:** a page is tried up to 3 times. An expired token is refreshed and a rate limit is waited out, both simulated. A CAPTCHA wall goes to a person and is not retried. You see that case in the eval.
+- **The rules writer:** for renamed columns, it matches by overlap with values already held, then by the shape of the values. Date format and scale are tried until a candidate passes.
+- **Data:** each source shows a sliding window of 12 records that gains 4 each cycle, so fetches overlap.
+- **Privacy:** the browser keeps a random session id. With a gateway set, column names, a sample value of each and that id go to it.
+- **Sessions:** the server keeps 100, and a restart clears them.
+- **Eval:** 28 cases. It shows that these planted changes are handled, not how real sources behave.
+- **Not included:** network collection, a headless browser, a task queue and durable storage.
