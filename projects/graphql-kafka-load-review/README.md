@@ -1,6 +1,6 @@
 # GraphQL and Kafka Load Review
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://graphql-kafka-load-review.demo.tanglement.ai)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
@@ -9,8 +9,6 @@
 A loan service answers offer requests and emails each applicant through a queue. A team wants to
 know where it breaks under load before customers do. This app simulates the load, takes a proposed
 fix from a model or from fixed rules, and judges the fix with the same test.
-
-**Live demo: [graphql-kafka-load-review.demo.tanglement.ai](https://graphql-kafka-load-review.demo.tanglement.ai)**
 
 The service, its traffic and all figures are invented. No real broker, gateway or email sender runs.
 
