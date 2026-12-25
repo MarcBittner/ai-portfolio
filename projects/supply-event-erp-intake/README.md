@@ -19,7 +19,7 @@ All data is invented. The ERP is a stand-in built into the app.
 
 ## Try it
 
-1. Press **Send event 1**, then **Send it again**. The event posts to the ERP, and the repeat is answered as a duplicate with no second ERP transaction.
+1. Press **Reset demo**, then **Send event 1**, then **Send it again**. The event posts to the ERP, and the repeat is answered as a duplicate with no second ERP transaction.
 2. Press **Same id, other quantity**. The answer is 409, because one id now carries two different payloads.
 3. Press **Send seq 3 before seq 2**, then **Send seq 2**. The first one waits, then both post in order.
 4. Press **Send incomplete event**, then **Fix the location**. The event is held with the missing field named, then posts.
@@ -31,8 +31,8 @@ Then press **Lose next ERP reply**, **Send event** and **Run retry pass**. Here 
 
 | Part | What it does |
 |---|---|
-| Data contract | Checks each event's fields; an event with a new text id that fails is held, with the field named |
-| Order | Numbers events per item and room, and holds a later one until the earlier one posts |
+| Data contract | Checks each event's fields |
+| Order | Uses the sender's sequence number for each item and room, and holds a later event until the earlier one posts |
 | Post | Sends the event id to the ERP as the transaction key |
 | Retry | An operator's retry pass resends failed events; after 5 failed attempts an event moves to dead letter for replay |
 | Dashboard | Counts events by state, lists failure reasons and compares posted events with the ERP |
@@ -41,9 +41,9 @@ Then press **Lose next ERP reply**, **Send event** and **Run retry pass**. Here 
 ## Why it is built this way
 
 - **The event id is the transaction key.** A repeat of a posted event with the same content adds no transaction, and a retry sends the same id. This relies on the ERP ignoring a key it has seen, which the stand-in does.
-- **A lost reply shows up as a gap.** The sender cannot tell "not saved" from "saved, no answer". The dashboard shows events and ERP apart until a retry pass resends the same id.
-- **A held event can be corrected.** One with a new text id that fails the contract is kept with its reason. One without a text id is refused and not kept.
-- **Order is kept per item and room.** An event waits for the number before it. The limit: a dead-letter event blocks the later ones of that item and room until an operator replays it.
+- **A lost reply is not a new event.** The sender cannot tell "not saved" from "saved, no answer", so a retry or a replay sends the same id again.
+- **A held event can be corrected.** An event that fails on a field such as location is kept with its reason and can be sent again with the field filled in. The id itself cannot be changed this way.
+- **Order is kept per item and room.** An event waits for the number before it. The limit: a dead-letter event blocks the later ones of that item and room.
 
 ![The trace of an event that needed a retry](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/supply-event-erp-intake/docs/after.webp)
 
@@ -64,7 +64,7 @@ flowchart LR
 |---|---|
 | Language | Python 3.11 or newer |
 | Web | FastAPI, Uvicorn, one HTML page |
-| Contract | Pydantic, published as JSON Schema at `/contract` |
+| Contract | Pydantic and a quantity check in code, with JSON Schema at `/contract` |
 | Tokens | HS256, written with the standard library |
 | Storage | In the server process, no database |
 
@@ -88,9 +88,9 @@ Then open http://127.0.0.1:8000.
 
 **Scopes.** `events:write` sends and corrects events, `events:read` reads them and the dashboard, and `ops:admin` switches the ERP, retries, replays and resets.
 
-**Data.** The page invents events for one supply item in one room. There is one shared state for all visitors, so another visitor's events can appear beside yours. **Reset demo** clears it.
+**Data.** The page invents events for one supply item in one room. There is one shared state for all visitors, so another visitor's events can appear beside yours or use the same ids.
 
-**Retries.** There is no timer. A failed event waits for **Run retry pass**.
+**Retries.** There is no timer. A failed event waits for **Run retry pass**. After 5 failed attempts it needs a replay call, which the page has no button for.
 
 **Restart.** State is in memory and is lost when the server stops.
 
