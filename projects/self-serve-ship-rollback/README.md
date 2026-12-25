@@ -1,38 +1,90 @@
-# self-serve-ship-rollback
+# Releasing a Change Without Waiting on Anyone
 
-![release desk](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://self-serve-ship-rollback.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-An engineer, or an AI agent working for one, wants to release a change to a platform that handles returns, exchanges and refunds. This is the path that lets them do it without waiting on anyone, and without being able to hurt much.
+An engineer, or an AI agent working for one, wants to release a change to a platform that
+handles returns and refunds. This app runs deploy checks, sends traffic to the new version in
+steps, and rolls it back when
+errors, latency or restarts cross set limits.
 
-**Live:** https://self-serve-ship-rollback.demo.tanglement.ai. All services and metrics are synthetic; nothing touches a cluster.
+**Live demo: [self-serve-ship-rollback.demo.tanglement.ai](https://self-serve-ship-rollback.demo.tanglement.ai)**
 
-## Try it in three minutes
+All services, changes, metrics and logs are invented, and nothing touches a cluster.
 
-1. **C-101**, a screen change. Press **Ship it**. Checks pass, traffic moves 5%, 25%, 50%, 100%, nobody was asked.
-2. **C-103**, an agent's store-credit bonus. Press **Ship it**. Errors jump on the first 5% and it is rolled back on its own. Press **Ask the model what happened**.
-3. **C-104**, an in-memory cache. It looks fine at 5%, then containers run out of memory at 25% and it is rolled back.
-4. **C-102**, a column rename. A check blocks it because old and new code run side by side during a release. Press **Apply the suggested fix**, then ship.
-5. **C-105**, automatic refund retries. Blocked because a retry could pay a customer twice. Fix it and it still needs a person, because it asks to issue refunds.
-6. **C-106**, an agent asking to read order history. Press **Approve** with the agent's name: refused. Type your own name, then ship.
-7. **C-107**, a library upgrade during a carrier outage. Old and new versions fail alike, so the release is paused instead of blamed.
+![A change rolled back at the first traffic step](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/self-serve-ship-rollback/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Self-service is the default.** Most changes need no approval. A person is asked only when a change wants new access, so the question is rare enough to be read.
-- **Checks explain themselves.** Every failed check says what to do, so the fix does not become a ticket to the platform team.
-- **Compare with the old version, not a fixed line.** If both are failing, rolling back would not help.
-- **Agents get the same path with one limit.** They can ship; they cannot grant themselves access.
-- **Code decides, the model explains.** The model's explanation is shown only if it is backed by the log lines; otherwise a rule-written one is shown and labelled.
+1. Click **C-101** and press **Ship it**. Traffic goes 5%, 25%, 50%, 100% and no approval is asked.
+2. Click **C-103** and press **Ship it**. It is rolled back at 5%. Press **Ask the model what happened**.
+3. Click **C-102**, press **Ship it** and see it refused. Press **Apply the suggested fix**, then **Ship it**.
+4. Click **C-106** and press **Approve** with the filled-in name "release-agent". It is refused. Type the name "Sam", press **Approve**, then **Ship it**.
+5. Click **C-107** and press **Ship it**. Old and new versions fail alike, so it is paused.
 
-## Technical details
+## What it does
 
-- Python 3.11, FastAPI, one static page. State is in memory per browser session.
-- `engine.py`: six deploy checks, the approval rule, and the rollout. Limits per step: error rate more than 1 point above the old version, p95 latency more than 1.3 times, or more than 2 restarts.
-- The GitLab CI and Argo Rollouts YAML shown in the app is generated as an illustration of how the same rules would be wired; it is not applied anywhere.
-- `llm.py` calls a shared gateway (`LLM_GATEWAY_URL`). With no gateway the app works fully and says the text is rule-written.
+| Part of the page | What it does |
+|---|---|
+| Tally | Rollouts run, those without an approval, and rollbacks |
+| Queue | Seven prepared changes and their state |
+| Detail | Checks, access requested, rollout table and log lines |
+| **Audit log** | Fixes, approvals and release results |
+| **Generated GitLab pipeline and Kubernetes rollout** | Example files, applied nowhere |
+
+## How the AI is kept honest
+
+- **Code decides what ships.** Six checks, the approval rule and the step limits are plain functions. The model is asked for an explanation after a rollout stops. Limit: the rollout numbers are simulated.
+- **New access needs an approver's name.** A name containing "agent" or "bot" is refused. Limit: that is a text match with no sign-in, so another name passes, whoever types it.
+- **Set limits trigger the rollback.** A step is rolled back when errors are over 1 point above the old version's, p95 latency over 1.3 times it, or new restarts over 2. Limit: there are four fixed steps and no real monitoring.
+- **A sick old version pauses the release.** This happens when its errors exceed 3% and the new version stays within the limits. Limit: a fault in the change that stays within them is not told apart.
+- **The explanation is screened against the logs.** It must use one of the longer words from the log lines, and no run of digits missing from the evidence. Limit: a wrong cause that uses such a word can pass.
+
+![A change paused because the old version is failing too](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/self-serve-ship-rollback/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Session state in memory]
+  S --> C[Checks and approval]
+  C --> R[Simulated rollout]
+  A -->|on request| M[Model gateway, optional]
+  M --> V[Log screen]
+  V --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, uvicorn, one static HTML page |
+| Data | Services, changes and log lines in `data.py` |
+| AI | An optional chat completions endpoint for the explanation |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. No model is required.
 
 ```bash
-pip install -e '.[dev]'
+cd projects/self-serve-ship-rollback
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
 pytest -q
 uvicorn shipdesk.api:app --port 8080
 ```
+
+Set `LLM_GATEWAY_URL` to have a model write the explanation.
+
+## Technical details
+
+- **Without a model:** with no gateway, an error status or a reply that fails the screen, a rule-written explanation is shown and labelled. Some replies of the wrong shape make the request fail.
+- **Limits:** a session gets 15 requests for an explanation, and the server holds 300 sessions, dropping the least recently used.
+- **Privacy:** the change title, service, stop reason and log lines go to the gateway with your address as the request reports it.
+- **State:** in memory, one session per page load.
+- **Not included:** a real cluster, a real pipeline, sign-in, storage.
