@@ -1,48 +1,89 @@
-# object-storage-workload-validator
+# Object Storage Workload Validator
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://object-storage-workload-validator.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![boto3](https://img.shields.io/badge/boto3-S3-569A31?logo=amazons3&logoColor=white)](https://boto3.amazonaws.com/)
 
-![a backup workload validated against an S3-compatible endpoint](docs/screenshot.png)
+A customer wants to move a workload onto an object store, and someone has to say whether it will
+work. This app reads a short description of the workload, estimates its size, runs pass or fail
+tests against a storage endpoint and lists what is missing.
 
-The first thing to build when a customer says "we want to put this workload on your object store". Paste the customer's brief. The tool reads out the workload (capacity, object size, throughput, migration, the S3 features it depends on), sizes it, and writes pass/fail criteria before anything runs. It then runs those criteria with boto3 against a live S3-compatible endpoint and reports what the endpoint actually answered. A failure is classified: a `501 NotImplemented` is a product gap, anything else is a configuration or workload problem. Product gaps come out as an evidence record (the customer's need, the exact answer observed, an interim workaround) ready to hand to Product. A language model proposes extra S3 features from the brief and writes the handover summary; it never decides a number or a verdict.
+**Live demo: [object-storage-workload-validator.demo.tanglement.ai](https://object-storage-workload-validator.demo.tanglement.ai)**
 
-**Live:** https://object-storage-workload-validator.demo.tanglement.ai. All workloads are invented. The endpoint under test is a small built-in S3 subset, so the results describe that endpoint, not any vendor's product.
+The workloads are invented. The tested endpoint is a small stand-in inside the app, not a real product.
 
-## Try it in three minutes
+![A backup workload blocked on missing features](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/object-storage-workload-validator/docs/main.webp)
 
-1. Press **2. Backup vendor with immutability**. The page reads the brief (3 PB, 16 MB objects, 90-day retention, restore of 200 TB in 48 hours needs about 9 Gbps sustained), lists the criteria it will test, runs them and shows the answers. Object lock, lifecycle rules and KMS encryption fail with `501 NotImplemented`: **blocked on product gaps**. Below, each gap is an evidence record with an interim workaround.
-2. Press **3. Media archive migration**. 800 TB, 60 million objects, presigned URLs and range reads. Every criterion passes: **ready for a production review**. The page also gives the migration window (about 11 days on a 10 Gbps link), the copy count and the cutover and rollback steps.
-3. Press **1. Training checkpoints and datasets**. Multipart upload and range reads pass; versioning does not. Then press **Handover summary**: the text is labelled with the tier that wrote it, and it is replaced by a template if it states a number that is not in the computed facts.
-4. Open **Eval** for the eight labelled briefs and the harness table. Or type your own brief in the box.
+## Try it
 
-## Why it is built this way
+1. Untick **Let the model propose features (every proposal must quote the brief)** so results repeat, then press **2. Backup vendor with immutability**. You see the sized workload, the criteria and the results: "Blocked on product gaps", 3 of 6 passed.
+2. Scroll to **Evidence for Product and Engineering**. Each missing feature has the need, the answer observed and an interim workaround.
+3. Press **3. Media archive migration**. It reads "Ready for a production review", with a migration window of about 10.6 days.
+4. Press **1. Training checkpoints and datasets**, then **3. Handover summary** for a short written verdict.
+5. Open the **Eval** tab. Or type your own text, then press **1. Analyze the brief** and **2. Run the validation**.
 
-- Code decides, the model proposes. Numbers come from rules; a feature the model finds is kept only if the words it quotes are really in the brief and are about that feature. Its pattern guess is shown but never applied.
-- Criteria are written down before anything runs, each with the sentence in the brief that made it necessary.
-- The results come from real S3 traffic (boto3, path-style, multipart, ranged reads, listing pagination, presigned URLs), so the harness can be pointed at another endpoint with `S3_VALIDATE_ENDPOINT` and used as it is.
-- Gaps are separated from configuration problems because the follow-up differs: one goes to Product, the other goes back to the customer.
-- The demo runs with no model at all. The tests and the eval never call one.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Validate a workload | Profile, size estimate, pass criteria, test results, gap evidence and handover summary |
+| Eval | Scores the text reading on labelled briefs and the test results against expected outcomes |
+
+## How the AI is kept honest
+
+- **Rules read the numbers.** Text patterns read capacity, throughput, retention and object size when the brief words them much as the samples do. The model may only suggest S3 features and a workload type, and the type is not applied. The limit: the patterns do not understand "not", so "without object lock" still adds object lock.
+- **A suggested feature needs a quote.** It is kept only if the quoted words are in the brief and contain a hint word for that feature. The limit: hints match inside words, so "We design a mobile app" passes as a hint for presigned URLs.
+- **Results come from real S3 requests.** A `501 NotImplemented` answer inside a test made with boto3 is filed as a product gap, and other protocol errors there as configuration or workload problems. The limit: the default endpoint is this app's own, and it does not verify signatures.
+- **The summary's digits are checked.** A model summary with a run of digits that is not in the facts is swapped for a template. The limit: wording is not checked. On the live demo a model wrote "ready for a production review" about a blocked workload.
+
+![Evidence records for three missing features](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/object-storage-workload-validator/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Brief profile rules]
+  P -.-> M[Optional model gateway]
+  P --> Z[Sizing]
+  P --> H[Test harness with boto3]
+  H --> S[Built-in S3 subset in memory]
+  H --> V[Verdict and gap evidence]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11+, FastAPI, Pydantic, uvicorn |
+| Tests against storage | boto3 |
+| Page | One static HTML file |
+| AI | Optional chat completions gateway, called with the standard library |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/object-storage-workload-validator
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn osv.api:app --port 8060      # open http://127.0.0.1:8060
 pytest -q
-python -m osv.evaluate               # rewrites eval-report.md, exit 1 if the gate fails
+uvicorn osv.api:app --port 8080   # open http://127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model proposals and model-written summaries. Set `S3_VALIDATE_ENDPOINT=https://host/prefix` to validate another S3-compatible endpoint (it must accept the harness's bucket and keys; the harness creates a bucket of its own and deletes what it wrote).
+For another port, set `PORT` to match. `S3_VALIDATE_ENDPOINT` points the validation run at another S3-compatible endpoint that accepts the demo keys; the Eval tab keeps using the built-in one. `LLM_GATEWAY_URL` turns on the model.
 
 ## Technical details
 
-- **Profile** (`profile.py`). Regex rules read capacity (TB/PB), average object size, peak throughput (GB/s to Gbps), retention, restore size and window, yearly growth, migration, source, tools and ten S3 features, each with the quoted evidence. `merge_model` accepts a model feature only when its quote is in the brief and contains a word that speaks to that feature, rejects unknown names, and never overrides the pattern. Known limit: negation is not understood ("7-day retention is not needed" still reads as 7 days; the eval lists it as a miss).
-- **Sizing** (`sizing.py`). Object count, 12-month capacity, multipart layout (8 MB minimum part, 10,000-part ceiling), GETs per second from the throughput, listing pages of 1,000 keys, migration time at 70% of the link, restore throughput. The constants are stated assumptions in the output, not measurements.
-- **Endpoint** (`s3store.py`). In-memory, 96 MB total and 40 MB per object. PutObject, GetObject with ranges, HeadObject, DeleteObject, ListObjectsV2 with continuation tokens, CopyObject, multipart (5 MiB minimum part, S3-style multipart ETag), CreateBucket. Versioning, object lock and retention, lifecycle, replication, notifications and KMS answer 501. Signatures are not verified, so the presigned check proves URL shape only (the result says so).
-- **Harness** (`harness.py`). Thirteen criteria; the baseline three (integrity with MD5/ETag, listing completeness over three pages, delete) run for every workload and the rest only when the brief needs them. Outcomes: pass, or fail classified as `product_gap` (501), `configuration_or_workload` (any other protocol error), `wrong_result` (the call succeeded with wrong data) or `harness_error`.
-- **Verdict** (`plan.verdict`). All pass: ready. Only product gaps: blocked on product. Any other failure: fix and re-run.
-- **Model path** (`llm.py`). Two calls through `{LLM_GATEWAY_URL}/v1/chat/completions`: extraction (`max_tokens` 140, JSON only) and handover (90, three sentences, numbers checked against the facts). Tier and label are shown; busy, offline, unreachable, invalid-JSON and ungrounded replies fall back to the rule result or the template and say so. Guided inputs are fixed, so they are served from the gateway cache.
-- **Eval** (`evaluate.py`, `eval-report.md`). Eight hand-labelled briefs for field accuracy and feature precision/recall, plus the harness on the three samples against the live endpoint with the expected pass/fail per criterion. Gate: fields at least 95%, features at least 90%, harness matches exactly. Briefs and labels are the author's; this checks known phrasings, not real customers.
-- **Limits.** One endpoint, no authentication, no performance numbers (a loopback run says nothing about a real network), no real object counts or concurrency.
-- **Hosting.** One container, 384 MB, no database, state in memory and cleaned after each run. Python 3.11, FastAPI, boto3, a single static page.
+- **Privacy:** with a gateway set, the brief (when the model box is ticked) or the result facts, and a visitor address, are sent to it.
+- **Endpoint:** in memory, 96 MiB in total and 40 MiB per object. It is a small subset built for these tests, not a full S3 service.
+- **Shared store:** runs at the same time share it and can fail for lack of room.
+- **Missing on purpose:** the tests for versioning, object lock, lifecycle rules, replication, event notifications and KMS keys get a 501.
+- **Sizing:** migration assumes a 10 Gbps link at 70% use. These are stated assumptions, not measurements.
+- **Eval:** 8 hand-labelled briefs, three of them the samples. It checks known phrasings, not real customers. One retention case is a known miss.
+- **Not included:** no sign-in, no performance testing, no saved history.

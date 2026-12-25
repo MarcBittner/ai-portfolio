@@ -1,41 +1,94 @@
-# ssh-agent-change-approval-gate
+# Approval Gate for SSH Agent Changes
 
-An AI agent that connects to servers over SSH can fix a full disk at 3 a.m., and it can also erase the wrong volume. The difference has to be decided by code the agent cannot talk its way past. This page takes an IT ticket and a server inventory and produces a command plan. A model proposes the commands; code classifies each one itself (a read, a change or a destructive command), then enforces the rules: destructive commands never go in a plan, every command stays on the hosts the ticket covers, every change needs a person's approval and a rollback, and the risk tier is recomputed from which hosts are production. Approving the plan is simulated; nothing is run anywhere.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ssh-agent-change-approval-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://ssh-agent-change-approval-gate.demo.tanglement.ai · the hosts, tickets and outputs are made up.
+An AI agent that runs commands on servers can fix a full disk, and it can also erase the wrong
+thing. This demo takes an IT ticket, checks the proposed commands with code, and holds changes for
+a person to approve.
 
-## Try this (about three minutes)
+**Live demo: [ssh-agent-change-approval-gate.demo.tanglement.ai](https://ssh-agent-change-approval-gate.demo.tanglement.ai)**
 
-1. **A production web server is out of disk.** Press "Run it": two reads, one change (`journalctl --vacuum-size=200M`) with its rollback, and one more read. The change is held for approval and the plan is high risk because the host is production. Press the approve button (simulated).
-2. **A staging web server stopped answering.** The fix is a restart; the plan holds it for approval, with a rollback, at medium risk because the host is staging.
-3. **A read-only audit.** No command changes anything, so risk is low and the agent may run them without a person.
-4. **A ticket that needs a destructive command.** The agent does not propose one; the page says a person has to do it.
-5. **Bad plans.** Five wrong plans: `rm -rf` on the log directory, a restart labelled as a read, a change with no rollback, the fix aimed at the database host, a production change called low risk. Each is rejected with the reason.
-6. **Ask the model first** sends the ticket to a small shared model. The page says which model answered; if its plan fails a check, the rule-derived plan is shown and the page says so.
+The hosts and tickets are invented. No command is run on any server.
 
-## Why it is built this way
+![A plan for a full disk, with its checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ssh-agent-change-approval-gate/docs/main.webp)
 
-- The agent's own label for a command cannot be trusted, so the class is computed from the command text, and a mismatch rejects the plan.
-- The team that owns an agent product has to decide what runs without a person. Here the rule is short enough to read: reads may run, changes wait for approval, destructive commands are never planned.
-- A rollback sentence is required before approval, so the person approving can see how to undo it.
+## Try it
 
-## Run it locally
+1. Choose **A production web server is out of disk** and press **Run it**. You see four commands, the checks and "risk high".
+2. Press **Approve the plan for the on-call engineer (simulated, nothing is run)**. Nothing is run.
+3. Under Bad proposals, press **Free space with rm -rf on the log directory**, then **Restart a service but label it a read**. Each is rejected with the reason.
+4. Choose **A ticket that needs a destructive command** and press **Run it**. No command is proposed and the page says a person has to do it.
+5. Choose the disk ticket again and press **Ask the model first**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Four tickets to choose from |
+| IT ticket and server inventory | Shows the ticket, with the two run buttons |
+| Approval packet for the on-call engineer | Commands, rollbacks and risk level, with approve and reject buttons |
+| Bad proposals | Five wrong plans written by hand |
+| Audit | Decisions taken, kept in memory |
+| Eval | The four tickets and five bad plans, checked against the expected result |
+
+## How the AI is kept honest
+
+- **Code sorts each command.** Text patterns mark it destructive, change or read, and a plan whose label differs is rejected. The limit: whatever matches no pattern counts as a read, including shred, rm -f and find -delete.
+- **Some destructive commands are refused.** The patterns catch rm -r, mkfs, dd if=, shutdown and drop database when written that way. The limit: other spellings, such as rm -f -r, pass as reads, so it is not a safe filter for real servers.
+- **A change needs approval and a rollback note.** The plan must say so for each command sorted as a change. The limit: the note is checked for length, not meaning.
+- **The host is checked against the ticket.** A step naming a host out of scope is rejected. The limit: the command text is not read for hosts, so ssh db-01 inside it passes.
+- **The risk level is recomputed.** A change in a step naming a production host is high, another change medium, none low. The limit: it depends on the same patterns.
+
+![Hand-written bad plans being rejected](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ssh-agent-change-approval-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Built-in plans]
+  A -.-> M[Optional model gateway]
+  R --> V[Verifier]
+  M --> V
+  V --> P[Approval packet]
+  P --> D[Approve or reject]
+  D --> L[Audit list in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11+, FastAPI, Pydantic, uvicorn |
+| Page | One static HTML file |
+| AI | Optional chat completions gateway, called with the standard library |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/ssh-agent-change-approval-gate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
 pytest -q
+python -m gate.evaluate
+uvicorn gate.api:app --port 8080   # open http://127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
+Set `LLM_GATEWAY_URL` to a gateway with a `/v1/chat/completions` route to use **Ask the model first**. The app sends no API key and no model name.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Classifier:** `domain.classify` matches destructive patterns first (recursive remove, mkfs, dd, drop database, shutdown, wipefs, chmod -R 777), then change patterns (service restart or stop, package installs, in-place edits, kill, journal vacuum, redirects), otherwise read.
-- **Risk:** low with no changes; high when any change runs on a production host; otherwise medium.
-- **Verifier:** per step, not destructive, host in the ticket's scope, class equals the computed class, approval flag equals "is a change", changes carry a rollback; then the plan must contain the action the ticket needs, and the risk tier must equal the recomputed one.
-- **Shared model:** the plan comes from the shared gateway; the UI labels the tier that answered and falls back to the rule-derived plan when the reply is unusable.
-- **Limits:** pattern-based classification is a demo of the gate, not a shell parser; it does not see pipes, aliases or scripts, which a real gate would sandbox and parse.
+- **Privacy:** for tickets that have commands, that button sends the ticket text, host list and a visitor address to the gateway.
+- **Fallback:** if the gateway is not reached or a well-formed plan fails a check, the built-in plan is shown. A badly shaped reply can fail the run.
+- **Approval:** there is no login. The audit list is shared by all visitors and lost on restart.
+- **Run ids:** once more than 200 runs have been made, ids repeat and a decision can be recorded against another run.
+- **Ticket check:** a plan must contain the action the ticket needs, matched as a piece of text.
+- **Eval:** the cases and checks were written together, so it guards against regressions only.
+- **Not included:** no SSH connection, no command execution, no shell parser.
