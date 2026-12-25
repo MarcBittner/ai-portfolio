@@ -40,7 +40,7 @@ The numbers below are for a first visit.
 - **Prod needs a passing pre-prod result.** The server reads the check result stored for that release and takes no result from the browser. The limit: the error rate and latency of each release are fixed numbers in the code, not measurements, and rollback skips the gate.
 - **A retried event is counted once.** The usage ledger is keyed on event id. The same id with different values is rejected. The limit: the ledger is in memory, so a restart forgets it.
 - **A provider outage keeps events queued.** Delivery returns an error and leaves the queue as it was, and a later delivery sends it. The limit: the provider is a stand-in inside the same program.
-- **Money is held as whole millionths of a dollar.** Each invoice line is a whole quantity times a whole rate, so the server does no rounding. The limit: the browser divides by a million to show dollars.
+- **Money is held as whole millionths of a dollar.** Each invoice line is a whole quantity times a whole rate, so the server does no rounding. The limit: quantities have no upper bound, so an absurdly large one overflows, and the browser divides by a million to show dollars.
 
 ![Usage billing after a late event and a delivery](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cluster-release-billing-console/docs/after.webp)
 
@@ -89,6 +89,6 @@ docker run -p 8080:8080 cluster-release-billing-console
 - **Cluster rules:** names are 3 to 24 lowercase letters, digits or dashes, starting with a letter. A tenant holds at most 4 clusters. A region must belong to the chosen cloud.
 - **Comparison:** the ledger and the provider are compared by quantity per metric, summed over tenants. Amounts are not compared.
 - **Events:** an event is rejected if it has no id, a quantity below one, an unknown metric, or a cluster that belongs to another tenant.
-- **Limits:** state is lost on restart. The server holds 300 sessions; a new one beyond that clears them. The server reads at most 4096 bytes of a request body.
+- **Limits:** state is lost on restart. The server holds 300 sessions; a new one beyond that clears them. A JSON object longer than 4096 bytes is refused.
 - **Tests:** they cover retry storms, another tenant's event, a provider outage, a late event, the pre-prod gate, rollback, session separation and the wrong-cloud region.
 - **Not included:** real cloud provisioning, sign-in and a database.

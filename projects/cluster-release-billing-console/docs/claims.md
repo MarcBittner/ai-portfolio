@@ -6,7 +6,7 @@
 - "A provider outage keeps events queued." | internal/cp/meter.go:102 | Provider down, storm, deliver: 50 events stay queued; brought back and delivered: match
 - "Money is held as whole millionths of a dollar." | internal/cp/meter.go:197 | read Rates and the line sum; all integers
 - "The server holds 300 sessions; a new one beyond that clears them." | internal/server/server.go:29 | read
-- "The server reads at most 4096 bytes of a request body." | internal/server/server.go:74 | read
+- "A JSON object longer than 4096 bytes is refused." | internal/server/server.go:74 | read
 - "A tenant holds at most 4 clusters." | internal/cp/cluster.go:135 | third new acme-research cluster over the API: quota refusal
 - "Press Send retry storm: 250 events are sent, 50 recorded and 200 ignored as duplicates." | internal/server/server.go:106 | pressed it on a first visit: Sent 250 events: 50 recorded, 200 duplicates ignored
 

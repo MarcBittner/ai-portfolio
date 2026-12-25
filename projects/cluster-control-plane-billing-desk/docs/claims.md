@@ -7,6 +7,7 @@
 - "Clusters: three regions and three sizes of one, three or six nodes." | internal/cp/cp.go:18 | read the maps.
 - "Names are 3 to 32 lowercase letters, digits or dashes." | internal/cp/cp.go:87 | read validName.
 - "Billing: compute costs $0.40 per node-hour and storage $0.0002 per GB-hour, with 100 GB per node." | internal/cp/billing.go:14 | 400000 and 200 micro-dollars; the local invoice showed those rates.
+- "It keeps up to 200 copies; one more drops the copy whose id was seen first, even if that copy was reset since." | cmd/server/main.go:37 | second reader: filled 200 sessions, reset the first, opened one more; the first was dropped
 
 ## Not run
 - The Dockerfile was not built.

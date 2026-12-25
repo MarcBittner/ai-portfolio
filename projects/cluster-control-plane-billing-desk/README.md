@@ -77,7 +77,7 @@ PORT=8080 go run ./cmd/server      # then open http://127.0.0.1:8080
 
 - **Clusters:** three regions and three sizes of one, three or six nodes. Names are 3 to 32 lowercase letters, digits or dashes, with no dash at either end. A plane holds at most 12 clusters. A resize is refused unless the cluster is running.
 - **Billing:** compute costs $0.40 per node-hour and storage $0.0002 per GB-hour, with 100 GB per node. **Advance 1 hour** emits events for clusters that were running during that hour.
-- **Sessions:** the page keeps an id in session storage, and the server keeps a copy of the data for it. It keeps up to 200 copies and drops the oldest. Calls with no id share one copy.
+- **Sessions:** the page keeps an id in session storage, and the server keeps a copy of the data for it. It keeps up to 200 copies; one more drops the copy whose id was seen first, even if that copy was reset since. Calls with no id share one copy.
 - **Privacy:** there is no login, and state is held in memory.
 - **API:** routes are under `/api/v1`, and `GET /health` reports that the server is up.
 - **Not included:** real clusters, a promotion tool, a payment service and a database.
