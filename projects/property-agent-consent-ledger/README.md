@@ -38,10 +38,10 @@ All people, homes and contractors are invented. No real message is sent.
 
 ## Why it is built this way
 
-- **The agent gets the user's rights, limited to its own tool list.** A step needs a tool the agent has, a parcel the user holds and a right the user holds. The limit: the demo has no sign-in, so the user is whoever the request names.
+- **The agent gets the user's rights, limited to its own tool list.** A step needs a tool the agent has, a parcel the user holds and a right the user holds. The limit: the demo has no sign-in, so a caller can act as any of the three users.
 - **Steps that act for the user wait for approval.** The search runs at once. Quote requests, filing and follow-up wait. The limit: one button can approve the remaining steps together.
 - **Resume does not repeat a finished call.** Each action is stored under a key made from the run, step and tool. The limit: keys live in memory, so a server restart loses the run.
-- **Each log entry holds the hash of the one before it.** An edited entry fails the check. The limit: the hash uses no secret, and cutting entries off the end is not detected.
+- **Each log entry holds the hash of the one before it.** The limit: the hash uses no secret, and cutting entries off the end is not detected.
 
 ![A poisoned receipt filed after approval, with the email and title transfer blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/property-agent-consent-ledger/docs/after.webp)
 
@@ -83,7 +83,7 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **No AI model.** The planner is a small set of text rules. It plans the two hidden orders on purpose when a document holds certain phrases, so that the permission check is what gets tested.
-- **Filed text is not cleaned.** The poisoned receipt, orders included, is stored in the record once the owner approves it.
+- **A bad document is not refused.** A receipt that carries orders can still be filed once the owner approves.
 - **Shared server:** runs have sequential ids and no owner check, so another visitor who names a run can read or approve it. Do not enter anything private.
 - **Limits:** the server keeps 200 runs and drops the oldest. Undo covers quote requests and filed documents, not the follow-up. It only marks the item, since nothing real was sent.
 - **Code:** `src/consent_ledger/core.py` holds the decision, planner, step runner, undo, log and evaluation.

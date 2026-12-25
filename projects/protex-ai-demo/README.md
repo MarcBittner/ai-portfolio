@@ -34,8 +34,8 @@ There is no hosted demo; run it on your own machine. All sites, figures and clip
 
 A model is used in one place: the words of the incident summary.
 
-- **The halt is decided by code.** A function compares the ring's bad-event ratio with a 1% budget and halts at 2.0x or more. The limit: it judges the ring as a whole, so a small group's fault can hide in a large healthy ring, and it does not read latency.
-- **The summary comes after the decision.** It is built from the finished result and does not feed back into the gate. The limit: a model's text is shown as written, so its figures are not checked.
+- **The halt is decided by code.** A function compares the ring's bad-event ratio with a 1% budget and decides whether to halt. The limit: it judges the ring as a whole, so a small group's fault can hide in a large healthy ring, and it does not read latency.
+- **The summary comes after the decision.** It is built from the finished result and does not feed back into the gate. The limit: a model's text is trimmed and shortened if long, but its figures are not checked.
 - **It still works without a model.** With no gateway set, or no usable reply, a template writes the summary and the page says so. The limit: the template knows only this one kind of incident.
 - **The residency check reads where each EU clip is recorded.** It names a clip whose bucket is outside the EU. The limit: it reports a misplaced clip and does not block the move.
 
@@ -59,7 +59,7 @@ flowchart LR
 |---|---|
 | Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
 | Screen | One HTML page with its own script and styles |
-| Model | Optional, any gateway with a chat completions address |
+| Model | Optional, a gateway that answers at `/v1/chat/completions` with no model name or key sent |
 | Shown for review | Terraform and a GitHub Actions release workflow |
 | Tests | pytest |
 
@@ -70,17 +70,17 @@ Needs Python 3.11 or newer.
 ```bash
 cd projects/protex-ai-demo
 pip install -e ".[dev]"
-pytest
 uvicorn protex_fleet.api:app --port 8080
 ```
 
-Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to have a model write the summary.
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to the base address of such a gateway to have a model write the summary.
 
 ## Technical details
 
 - **Data:** hourly figures for 7 days, built from a fixed seed. Three faults are planted: stream drops at one site, a disk filling at another, and a bad build on one device type.
 - **Rollout:** rings of 2, 5 and 24 sites, each watched for 6 simulated hours. The whole run is computed at once; the page then reveals it step by step.
 - **Cost:** a day is flagged above 1.5x the region's median. The one flagged day is planted, and the note linking it to the disk fault is fixed text.
-- **State:** rollout results and clip places are kept in memory for each browser session and reset when the page loads.
+- **State:** rollout results and clip places are kept in memory under a new random id for each page load.
+- **Tests:** run `pytest`. One test still expects text from the earlier README and fails.
 - **Pipeline files:** the Terraform and workflow in `src/protex_fleet/files` are shown on the page and never applied.
 - **Not included:** real devices, cameras, cloud resources, a database and sign-in.

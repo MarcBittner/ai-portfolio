@@ -1,7 +1,7 @@
 # Claims
 
 - "The halt is decided by code." | src/protex_fleet/rollout.py:62 | local app: v2.14 halted at ring 2, burn 6.27x
-- "A function compares the ring's bad-event ratio with a 1% budget and halts at 2.0x or more." | src/protex_fleet/rollout.py:67 | local app: ring 1 passed at 0.32x, ring 2 halted
+- "A function compares the ring's bad-event ratio with a 1% budget and decides whether to halt." | src/protex_fleet/rollout.py:67 | local app: ring 1 passed at 0.32x, ring 2 halted
 - "The limit: it judges the ring as a whole, so a small group's fault can hide in a large healthy ring, and it does not read latency." | src/protex_fleet/rollout.py:67 | read of evaluate_gate(): halt uses the total burn only
 - "It is built from the finished result and does not feed back into the gate." | src/protex_fleet/api.py:84 | local app: summary after the halt
 - "With no gateway set, or no usable reply, a template writes the summary and the page says so." | src/protex_fleet/summary.py:62 | local app with no gateway: "Template text (no model configured)"
