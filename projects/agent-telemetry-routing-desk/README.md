@@ -35,10 +35,10 @@ The cluster, agent runs, logs and prices are invented. The app connects to no re
 
 ## Why it is built this way
 
-- **A broken trace names the service.** A step with no parent, an unknown parent or a new trace id counts as a break. A step linked to the wrong parent is not caught, as long as that parent is in the run.
+- **A broken trace names the service.** A step after the first with a `None` parent or a new trace id counts as a break. A step linked to the wrong parent is not caught, as long as that parent is in the run.
 - **Identity is checked apart from the trace.** The desk compares the identity on each step with the one the run started with. A run can read as connected and still show "no" for identity, so read both.
 - **Audit events have their own check.** The result turns red when a rule sends one anywhere but the SIEM, even if the cost looks good. It relies on the level written in the event, so an audit event labelled as something else is missed.
-- **The boundary check reads the host name.** It accepts three endings: `.azure.us`, `.usgovcloudapi.net` and `.cluster.local`. It looks at the configured address and does not watch real traffic.
+- **The boundary check reads the host name.** It reads the host from a full URL and accepts three endings: `.azure.us`, `.usgovcloudapi.net` and `.cluster.local`. It looks at the configured address and does not watch real traffic.
 
 ![Log routing, with the monthly cost and the check on audit events](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-telemetry-routing-desk/docs/after.webp)
 
@@ -47,8 +47,8 @@ The cluster, agent runs, logs and prices are invented. The app connects to no re
 ```mermaid
 flowchart LR
   B[Browser page] --> A[FastAPI app]
-  G[Sample runs, events, nodes and exporters] --> C[Rules in core.py]
-  A --> C
+  G[Sample runs, events, nodes and exporters] --> A
+  A --> C[Rules in core.py]
   C --> T[Trace and identity check]
   C --> R[Routing, cost and audit check]
   C --> L[Alert thresholds]
@@ -86,9 +86,9 @@ Then open http://localhost:8080.
 
 - **No model:** the agent runs are generated records. The app calls no language model.
 - **Routing:** the first matching rule wins. A rule can match on `service` and `level` and send to `siem`, `local` or `drop`. An event that matches no rule stays local.
-- **Cost:** a flat price of $2.76 per GB, with the 1000 sample events scaled to about 39 GB of logs a day. It is a model and not a quote.
+- **Cost:** a flat price of $2.76 per GB sent to the SIEM, with the 1000 sample events scaled to about 39 GB of logs a day. It is a model and not a quote.
 - **Alerts:** the expressions are shown for reuse. The app does not run Prometheus, and compares simple thresholds with a sample table.
-- **Data:** generated from fixed seeds, so the numbers are the same on each start.
+- **Data:** the sample records come from fixed seeds and hand-written values, so the numbers are the same on each start.
 - **Privacy:** there is no sign-in. The rules you type are evaluated and not stored.
-- **Tests:** trace breaks, routing presets, refused rules, the three alerts and the boundary check.
+- **Tests:** a missing parent step, routing presets, refused rules, the three alerts, the boundary check and the web routes.
 - **Not included:** collecting real telemetry, setting up exporters, and a security compliance assessment.
