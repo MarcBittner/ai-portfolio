@@ -38,10 +38,10 @@ All incidents and signals are invented.
 ## How the AI is kept honest
 
 - **Code works out the answer itself.** Severity, first action, update timing and page list are derived from the signals by written rules. The limit: there are four fixed cases and no way to type your own.
-- **A model proposal has to match all four values.** It also needs a summary of 1 to 300 characters. A proposal rejected by a check is replaced by the rule answer, with the reason. The limit: what the summary says is not checked.
+- **A model proposal has to match all four values.** It also needs a summary of 1 to 300 characters. A failed check usually brings up the rule answer with the reason; some oddly shaped replies fail the request instead. The limit: what the summary says is not checked.
 - **Code writes the plan steps.** The steps are fixed wording around the checked values. The model's order of the roles can show through.
 - **Wrong plans are tried against the same check.** Five are made by hand, such as investigating before rolling back a fresh deploy. The limit: passing them says nothing about mistakes nobody wrote down.
-- **Opening the incident is simulated.** Approving writes an audit line and pages no one. The limit: there is no sign-in, and after the first 200 runs, new runs get the same id, so a decision can land on another visitor's run.
+- **Opening the incident is simulated.** Approving a run that is still undecided writes an audit line and pages no one. The limit: there is no sign-in, and after the first 200 runs, new runs get the same id, so a decision can land on another visitor's run.
 
 ![A rejected bad proposal with its reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/data-api-incident-commander-desk/docs/after.webp)
 
