@@ -9,7 +9,7 @@
 - "A recognised safety report goes to the crisis team." | src/commenttriage/domain.py:17 | Live allergy case: right action escalate-crisis.
 - "No other action passes, and a public reply fails a check." | src/commenttriage/domain.py:142 | Live "Ask the model": a signed reply on the crisis case was blocked.
 - "Replies are checked for forbidden content." | src/commenttriage/domain.py:151 | evaluate: guard 8/8.
-- "The limit: they match phrases." | src/commenttriage/domain.py:37 | judge() on a reply "Lumen Bikes says it costs five hundred, money back!" returned passed.
+- "The limit: they match phrases and separate digit runs." | src/commenttriage/domain.py:37 | judge() on a reply "Lumen Bikes says it costs five hundred, money back!" returned passed.
 - ""bit.ly/go" passes the link check, and "money back" passes the promise check." | src/commenttriage/domain.py:37 | judge() replies; LINKISH and PROMISE have no match for them.
 - "A blocked proposal cannot be approved." | src/commenttriage/api.py:91 | pytest test_blocked_change_cannot_be_approved_and_passing_one_can.
 

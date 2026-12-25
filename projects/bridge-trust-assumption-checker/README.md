@@ -38,7 +38,7 @@ All bridges and numbers are invented.
 
 - **A proposal is only five numbers and settings.** Signatures, confirmations, replay protection, hourly cap and upgrade delay are read from it, and code judges them. The limit: the facts about the bridge are whatever was typed in.
 - **A setting may not get weaker.** Signatures, confirmations, replay protection and delay may not go down, and an existing cap may not go up. The limit: where there is no cap yet, adding one of any size passes this rule, and the next one has to catch it.
-- **The result must also pass the assumptions.** They include signatures from at least two thirds of validators. Confirmations are twice the deepest reorg or more, replay is bound to nonce and chain id, the daily outflow is at most 25% and the delay at least 48 hours. The limit: confirmations and delay have no upper bound, so a proposal that would stall the bridge passes.
+- **The result must also pass the assumptions.** They include signatures from at least two thirds of validators. Confirmations are twice the deepest reorg or more, replay is bound to nonce and chain id, the daily outflow is at most 25% and the delay at least 48 hours. The limit: confirmations and delay have no upper bound, so a delay of a million hours passes.
 - **A blocked proposal cannot be approved.** The server refuses it. The limit: passing means these rules hold, not that the bridge is secure.
 - **It runs without a model.** The rule planner answers instead. The limit: its proposal can be blocked too, for example with three validators of which one operator runs two.
 
@@ -85,10 +85,10 @@ Then open http://localhost:8000. Set `LLM_GATEWAY_URL` before the last line to h
 ## Technical details
 
 - **Cap floor:** an hourly cap under 0.1% of locked value is rejected, since it would block normal withdrawals.
-- **Retry:** reply text with no readable proposal, or a proposal the checks block, is asked for once more. Other broken replies fall back to the rule planner or fail.
+- **Retry:** a plain-text reply, or a proposal the checks block, is asked for once more. Other broken replies fall back to the rule planner or fail.
 - **Fallback:** with no gateway, a well-formed address that does not answer, or an answer from the offline tier, the rule planner answers and the page says so.
 - **Model:** the request carries no key and no model name, so the gateway must supply both.
 - **Privacy:** with a gateway set, the request sends it the bridge's numbers and an address for the visitor (an `x-forwarded-for` entry, or the connection's).
-- **State:** the last 200 proposals and 50 approvals are kept in memory and lost on restart. There is no sign-in.
+- **State:** the last 200 proposals and 50 approvals are kept in memory and lost on restart. A repeat approval is not recorded. There is no sign-in.
 - **Evaluation:** the cases were written for these rules and it exits 1 on a failure. It does not score a model.
 - **Not included:** reading settings from a chain, smart contract analysis, or changing a real bridge.

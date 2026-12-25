@@ -39,7 +39,7 @@ All brands, customers and comments are invented. Nothing is posted anywhere.
 - **Code decides what kind of comment it is.** Text patterns set the class, and a proposal with another class is blocked. The limit: the patterns are a short word list. "It gave me hives" is read as unknown, and "trash" as a safety report because it contains "rash".
 - **A complaint cannot be hidden when it is read as a complaint.** It may only be answered or sent to support. The limit: an angry one that calls people idiots is read as abuse, and one with an http link as spam, and both may be hidden.
 - **A recognised safety report goes to the crisis team.** No other action passes, and a public reply fails a check. The limit: a report in words the patterns do not know is not recognised.
-- **Replies are checked for forbidden content.** The checks look for links and handles, refund or discount promises, stock or shipping claims, numbers not in the comment and a missing brand name. The limit: they match phrases. "bit.ly/go" passes the link check, and "money back" passes the promise check.
+- **Replies are checked for forbidden content.** The checks look for links and handles, refund or discount promises, stock or shipping claims, numbers not in the comment and a missing brand name. The limit: they match phrases and separate digit runs. "bit.ly/go" passes the link check, and "money back" passes the promise check.
 - **A blocked proposal cannot be approved.** The server refuses it. The limit: a passed check means the patterns found nothing, so a person still has to read the reply.
 
 ![A model proposal blocked, with the failed check shown](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/brand-comment-triage-desk/docs/after.webp)
