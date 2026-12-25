@@ -1,39 +1,84 @@
-# fleet-upgrade-rollout-desk
+# Fleet Upgrade Rollout Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fleet-upgrade-rollout-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
-Live: https://fleet-upgrade-rollout-desk-demo.tanglement.dev
+A platform team has to move many services to a new version of a shared library. By hand it
+takes months, and letting software push straight to production is not safe. This app writes each
+change, checks it, asks the owning team, and releases it to a little traffic first.
 
-![fleet upgrade screen after the first rollout](docs/screenshot.png)
+**Live demo: [fleet-upgrade-rollout-desk-demo.tanglement.dev](https://fleet-upgrade-rollout-desk-demo.tanglement.dev)**
 
-A platform team has to move 214 services to a new version of a shared library. Doing it by hand takes months, and letting agents push straight to production is not safe. Here agents write each change, checks prove it, the team that owns the service approves it, and it goes out to a little traffic first and rolls back on its own if errors rise. All services, teams and code are invented.
+The 214 services, teams, code and traffic are invented.
+
+![The fleet after the first rollout, with rolled back services listed first](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fleet-upgrade-rollout-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset fleet**, then **Run agents**. The tiles show 202 waiting for owner and 7 needing a person. The other 5 were already on the new version.
-2. Leave the list on **every team** and press **Approve**, then **Roll out approved**. 190 go live and 12 roll back.
-3. Click the top row, a rolled back service. The reason is a slow dependency and a default timeout that the new version shortened, which no compiler can see. Press **Let the agent repair it**, then **Approve this change**, then **Roll out approved**. It goes live.
-4. In the **Services** list choose **needs a person**, click a row and press **Ask a model for a fix**. The answer goes through the same checks. It is either sent to the owner or rejected with a reason.
-5. Under **Try to misuse the agent's token**, press each button. Every attempt is refused and written to the activity log.
+1. Press **Reset fleet**, then **Run agents**. The tiles show 202 waiting for an owner and 7 needing a person.
+2. With the team list on "every team", press **Approve**, then **Roll out approved**. 190 go live and 12 roll back.
+3. Press the top row, a rolled back service. Its new default timeout is too short for a slow dependency. Press **Let the agent repair it**, **Approve this change**, then **Roll out approved**. It goes live.
+4. Set the list beside **Services** to **needs a person**, press a row, then **Ask a model for a fix**. With a model, its code is checked. Without one, the page says no model is configured.
+5. Under **Try to misuse the agent's token**, press the buttons. Each attempt is refused and logged.
 
-## Why it is built this way
+## What it does
 
-- The check is a real type check of each rewritten file against the new library, so a change that does not compile can never reach an owner.
-- Compiling is not enough, so every release is staged at 5, 25 and 100 percent with an error limit. The timeout used is read from the compiled code, not typed into the test data.
-- The agent's token names the person it works for, one repository and five minutes. It can open a change but cannot approve one, and a deploy token exists only after a person approves.
-- Common changes are made by a fixed rewrite rule, so they repeat exactly. A model is asked only about the cases the rule cannot do, and its answer gets no extra trust.
+| Part | What it does |
+|---|---|
+| Run agents | Rewrites services that are "not started" and still on version 2, and checks them |
+| Services | The list with status and reason, and a filter by status |
+| Change | Diff, checks, rollout result and token for one service |
+| Try to misuse the agent's token | Five attempts to step outside the token |
+| Activity log | The latest 15 events |
+
+## How the AI is kept honest
+
+- **A change reaches an owner after it type-checks against version 3.** The check uses Go's type checker on a short stand-in for the library, written into the code. The context check is weaker: it searches the file for the text "client.Get(ctx", so a comment can satisfy it.
+- **A change that compiles is still rolled out in stages.** It gets 5, 25 and 100 percent of traffic and rolls back when errors pass 0.5 percent. The rollout reads a timeout written as `httpkit.Timeout(httpkit.Seconds(30))`. The traffic is simulated from a latency figure given to each service.
+- **A model's answer goes through the same checks and waits for the same approval.** The checks do not compare behaviour, so an answer that changes the upstream address still reaches the owner.
+- **The agent's token cannot approve a change.** It is signed, names one repository and lasts five minutes. The limit: the approve route asks for no token and there is no sign-in, so whoever can reach the server can approve.
+
+![One repaired service with its diff, checks and rollout stages](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fleet-upgrade-rollout-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Go server, state in memory]
+  S --> R[Rewrite rule] --> C[Type check]
+  S -->|button press| M[Model gateway] --> C
+  C --> O[Owner approval] --> G[Simulated staged rollout]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go 1.22, standard library `net/http` |
+| Rewrite and checks | `go/parser`, `go/format` and `go/types` |
+| Tokens | HMAC signature with `sha256`; claims name who the work is for and who does it |
+| Model | A chat completions gateway at `LLM_GATEWAY_URL`, not required |
+| Page | One embedded HTML file with inline script |
+| Container | Docker, on a distroless base image |
+
+## Run it
+
+Needs Go 1.22 or later. No database is required.
+
+```bash
+go test ./...
+go run .
+```
+
+Then open http://localhost:8080, or the port you set in `PORT`.
 
 ## Technical details
 
-- Go 1.22, standard library only: `go/parser` and `go/types` for the rewrite and checks, `net/http` for the API, one embedded HTML page.
-- Tokens are HMAC signed and follow the delegation claims of OAuth token exchange (RFC 8693).
-- State is in memory, shared by visitors, and cleared by Reset fleet or a restart.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it, those cases stay with the owning team.
-- Tests cover the whole campaign, context threading, rejected bad fixes, token refusals and the HTTP routes.
-- Not included: real repositories or pull requests, real traffic (latency is simulated), sign-in, or storage.
-
-With Go 1.22 installed, this runs it on http://localhost:8080:
-
-```sh
-go run .
-```
+- **Data:** the fleet is built from fixed rules, and the simulated traffic is seeded by service name, so a first run gives the same counts each time.
+- **Model:** asked when someone presses the button, for a service marked "needs a person". The service's source file is sent. The request names no model.
+- **Privacy:** state is in memory and shared by visitors. **Reset fleet** or a restart clears it.
+- **Tests:** the whole campaign, context threading, rejected bad fixes, token refusals and some HTTP routes.
+- **Not included:** real repositories or pull requests, real traffic, sign-in and storage.
