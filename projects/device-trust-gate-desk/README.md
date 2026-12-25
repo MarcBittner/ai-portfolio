@@ -1,49 +1,90 @@
-# device-trust-gate-desk
+# Device trust gate desk
 
-A device-trust gate for single sign-on, with the remediation desk behind it. Each sign-in is decided from the state of the laptop it comes from, as reported by the device manager (Jamf on Mac, Intune on Windows): allow, ask for a stronger second step, or block. A scan finds every device that fails a posture check, a second pass drops the false alarms, and each real problem becomes a ticket with the exact device-manager action, a deadline and a control id. A named approver signs the fix off, the sign-in decision for that person flips from block to allow, and everything lands in a hash-chained audit log that exports as an evidence bundle.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://device-trust-gate-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-The company is fictional and bundled in the app: 16 laptops, 16 people, 6 apps in three tiers (three of them in audit scope). It runs in process: nothing real is read or changed.
+A company wants to block sign-ins from laptops that are out of date or unencrypted, and fix them. This app decides sign-ins from app assignment and laptop state, and opens a
+repair ticket that a named approver signs off.
 
-**Live:** https://device-trust-gate-desk.demo.tanglement.ai (synthetic data only; model-written text uses the shared free gateway and is labelled with the tier that answered).
+**Live demo: [device-trust-gate-desk.demo.tanglement.ai](https://device-trust-gate-desk.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The company, people and laptops are invented. No real system is read or changed.
 
-1. Press **1. Scan the fleet**. The scanner raises 14 problems. The second pass drops three: a laptop that has been silent for 38 days because its owner is on approved leave (two findings), and a loaner whose missing EDR sensor has a valid, unexpired exception. A fourth look-alike stays: an exception that expired on 20 November. Eight tickets open.
-2. Press **2. Check a sign-in**. Omar Haddad opening the ledger-close app is blocked: his macOS is below the minimum. The page lists each failing check and a plain-English explanation.
-3. Press **3. Fix his laptop**. The model drafts the note to Omar, code checks it, the IT admin approves with a change record, and Omar's decision for the ledger changes. Try approving as Omar himself through the API: refused.
-4. Press **4. Simulate turning enforcement on**. See who would be blocked or asked for a step-up before anything is switched, with the audit-scope blocks called out. Switching needs the IT manager and a change record.
-5. Press **5. Intune webhook**. A compliance event for one device opens a ticket once, never twice; for a device the verifier finds fine, it opens nothing.
-6. Open **Okta policy as Terraform** and the **evidence bundle**. Read the eval table: with the second pass precision is 1.0, without it 0.786.
+![The fleet after a scan, with sign-in decisions and tickets](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/device-trust-gate-desk/docs/main.webp)
 
-## What it shows
+## Try it
 
-- **The sign-in decision is code.** Six checks (enrolment, disk encryption, EDR sensor, OS version, patch age, device-manager check-in), each ok, soft or hard; each app tier requires a different subset; the worst failing check sets allow, step-up or block.
-- **Look-alikes are rejected for a stated reason.** A threshold scanner flags leave and exceptions as problems; the verifier checks the leave record and the exceptions register and says why it drops each.
-- **The model writes words, code checks them.** The note to the user may not mention a check that did not fail, and may not carry numbers or links. A rejected reply falls back to a template and the page says so.
-- **Changes need a human and a record.** The device owner cannot approve their own fix, audit-scope tickets need a change reference, only the IT manager can turn enforcement on, and each step is in the audit chain.
-- **Policy as code.** The same thresholds render as Okta device-assurance and sign-on policy Terraform.
+1. Press **1. Scan the fleet**. You see 14 raw findings, 11 verified and 3 dropped: two for a laptop whose owner is on leave, one covered by a dated exception. Eight tickets open.
+2. Press **2. Check a sign-in (Omar to the ledger)**. The decision reads block, with the failing checks and an explanation. A note says the mode is audit, so it is not yet enforced.
+3. Press **3. Fix his laptop (draft and approve)**. A note to Omar is drafted, the IT admin approves with a change record, and the ledger decision becomes allow.
+4. Press **4. Simulate turning enforcement on**. You see 8 sign-in pairs blocked, 2 asked for a second step and 25 allowed.
+5. Press **5. Intune webhook for a new problem**. A healthy laptop opens no ticket. A laptop that already has an open ticket is reported as a duplicate.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Fleet posture and sign-in decisions | One row per laptop: owner, device manager, scan marks and app decisions |
+| What just happened | The result of the step you pressed |
+| Remediation tickets | Priority, deadline, device manager action and control id, with draft and approve buttons |
+| Evidence | Audit chain status, links to JSON and Terraform, and a scored test against hand-written answers |
+
+Checks cover enrolment, disk encryption, the security sensor, operating system version, patch age and device manager check-in. Top tier apps check all six, the middle tier the first four, and the low tier the first two. A dated exception can waive a check. An unenrolled laptop is checked for enrolment only.
+
+## How the AI is kept honest
+
+- **The model does not decide.** Plain code turns check results into allow, step-up or block, and picks priorities and actions. A configured model writes the explanation and the note. Limit: the explanation is shown without a fact check, so read the listed checks.
+- **The note to the employee is checked.** Unless the gateway labels a note offline, code swaps it for a template if it has a listed word for a check not on the ticket. Limit: the word list is short.
+- **Some findings are dropped for a stated reason.** Leave excuses patch age and check-in findings. A dated exception excuses its own check until its date, judged against a fixed demo date. Limit: the sign-in gate honours exceptions but not leave.
+- **A ticket needs a listed approver.** The name must be one of two approvers, the device owner is refused, and approving a ticket for an owner with a financial reporting app needs a change reference. Limit: there is no login, so anyone calling the API can send an approver's name.
+- **The audit log is hash chained.** Each entry stores a hash covering the one before, so changing its text without new hashes breaks the check. Limit: dropping the last entries, or recomputing hashes, can pass.
+
+![The explanation and the repair ticket for one laptop](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/device-trust-gate-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> C[Checks and decision]
+  A --> T[Tickets, approval, audit chain]
+  C --> D[(Invented tenant in memory)]
+  T --> D
+  A -.explanation and note.-> G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Server | FastAPI with Pydantic, run by Uvicorn |
+| Page | One HTML file with its script inline |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
 
 ```bash
 cd projects/device-trust-gate-desk
 ./run.sh setup
-./run.sh eval        # offline, prints the eval table, exit code is the gate
-./run.sh serve       # http://127.0.0.1:8071
 ./run.sh test
+./run.sh eval
+./run.sh serve
 ```
 
-Set `LLM_GATEWAY_URL` to the shared gateway for model-written text; without it the same places use templates and say so.
+Then open http://127.0.0.1:8071. Set `LLM_GATEWAY_URL` to use a model through a gateway that needs no key and no model name. Otherwise templates answer.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. One container, `$PORT`, `GET /health`, no GPU, no database, 256 MB; state is in memory, one tenant per `x-session` header (50 kept).
-- **Checks (`checks.py`):** managed, encryption, edr (stale after 3 days is soft), os (macOS 14.6, Windows build 22631), patch (soft over 30 days, hard over 60), checkin (soft over 7, hard over 30). Tier 1 requires all six, tier 2 the first four, tier 3 enrolment and encryption. A valid exception waives its check for the gate; leave does not, because a signed-in device is not on leave.
-- **Verifier:** leave excuses only `patch` and `checkin`; an exception excuses its own check until its date; an expired exception is reported with that fact.
-- **Tickets (`remediate.py`):** one per device, priority P1 (hard failure and the owner holds a tier 1 app, 3-day SLA), P2 (7 days), P3 (14 days); the action is Jamf or Intune specific; every item carries an ITGC control id.
-- **Gate (`gate.py`):** approver list, no self-approval, change reference for audit-scope tickets, before and after decisions stored on the ticket, SHA-256 chained audit log, evidence bundle with a digest over all of it. Enforcement is an audit/enforce switch with a simulation of every user and app pair.
-- **Webhook:** `POST /api/webhooks/intune {device, state}` is idempotent per device.
-- **Terraform:** `GET /api/policy.tf` renders `okta_policy_device_assurance_macos`, `okta_policy_device_assurance_windows` and two `okta_app_signon_policy_rule` resources. It is generated text; it is not applied or run through `terraform validate` here.
-- **Eval (`evaluate.py`, `truth.py`):** the expected findings and 15 sign-in decisions are written by hand in `truth.py`, which the core modules never import. Gate: precision 1.0, recall 1.0, no look-alike reported, 15 of 15 decisions, every template note valid, self-approval refused, audit chain verifies.
-- **Honest labels:** the gateway reports the tier that answered; `fallback` and `offline` are shown next to the text.
-- **Tests:** `tests/` covers each check, each labelled sign-in, the verifier, tickets and SLAs, the note validator including a rejected model reply, the approval refusals, enforcement, the webhook, the tamper check on the audit chain and the API.
+- **State:** in memory, with no database. The page sends a random id in an `x-session` header to pick its copy.
+- **Evidence links:** the plain links to the evidence bundle and audit log send no session header. They show the shared default session, not what you did on the page.
+- **Privacy:** with a gateway set, each model request carries a visitor id taken from `X-Forwarded-For` or your address.
+- **Webhook:** `POST /api/webhooks/intune` answers a noncompliant event with duplicate while a ticket for that device is open.
+- **Terraform:** `GET /api/policy.tf` renders two Okta device assurance resources (minimum OS version and disk encryption) and two sign-on rules. It is text only, refers to a policy it does not define, and was not applied or validated.
+- **Scored test:** the expected answers are written by hand. With the second pass precision is 1.0; without it, 0.786.
+- **Not included:** real Jamf, Intune or Okta links, or login.
