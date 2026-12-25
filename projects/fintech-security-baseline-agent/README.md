@@ -38,10 +38,10 @@ The company, its cloud setup, people and laptops are invented.
 
 ## How the AI is kept honest
 
-- **Severity is set by code.** The checks decide it from the sample data, and no model is asked for it. The limit: an optional model explanation is shown under a finding and is not checked against the evidence.
-- **The answer on Ask is written by code.** Optional model phrasing appears under it, and is dropped if it adds new digits, cites no id, or cites an id it was not given. An id here is capitals, digits, dots and hyphens in brackets. The limit: other bracketed text, numbers written as words and the claims themselves are not checked.
+- **Severity is set by code.** The check code sets it, and no model is asked for it. The limit: an optional model explanation is shown under a finding and is not checked against the evidence.
+- **The answer on Ask is written by code.** Optional model phrasing appears under it, and is dropped if it adds new digits, cites no id, or cites an id it was not given. An id here is capitals, digits, dots and hyphens in brackets. The limit: numbers written as words and the claims themselves are not checked.
 - **Each finding carries its evidence.** It is a cited line, a cited record, or a search that found no matching record. A second lookup must give the same result for the finding to read "evidence verified". The limit: it reads the same loaded copy, so it does not show that the check cited the right place or that its rule is right.
-- **The checks ask for data through one gate.** It refuses writes, unknown tools, other accounts, calls past the budget or after the kill switch, and logs attempts. The limit: it runs in the same program. Quoting and the inventory read sample files directly.
+- **The checks ask for data through one gate.** It refuses writes, unknown tools, other accounts, calls past the budget or after the kill switch, and logs attempts. The limit: it runs in the same program. Quoting and the inventory read the sample data directly.
 
 ![A finding with the Terraform lines behind it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fintech-security-baseline-agent/docs/after.webp)
 
@@ -86,7 +86,7 @@ Then open http://localhost:8000.
 
 ## Technical details
 
-- **Privacy:** no sign-in. When a model is configured, it receives the finding title, control id and up to 120 characters of evidence, or your question and one control's status. A visitor id goes with it, taken from the forwarding header or the connection address.
+- **Privacy:** no sign-in. When a model is configured, it receives the finding title, control id and up to 120 characters of evidence, or your question and one control's status. With a question or an explanation goes a visitor id, taken from the forwarding header or the connection address. Opening **Eval** also sends one finding, with an empty id.
 - **Stopped runs:** after a stopped run, a control that has an evidence source and no finding reads "passing" even if its check did not run. Read the roll-up after a complete run.
 - **Ask:** it matches words and answers with up to two controls that share enough of them, whatever you meant. The server rejects a question under 3 characters.
 - **Work queue:** risk weights are 5, 4, 3 and 2 from critical to low. A fix is deferred when friction exceeds the weight by 2 or more.

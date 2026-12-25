@@ -1,53 +1,93 @@
-# flow-abuse-detection-platform
+# Flow abuse detection platform
 
-A network abuse detection desk for a cloud provider. It reads **sampled flow records** (NetFlow-style: who talked to whom, on which port, how many packets) and finds five kinds of abuse: outbound scanning, botnet command and control, outbound spam, proxy farming, and DDoS against a tenant. Each finding comes with evidence, a score, and a response ladder from "notify the tenant" up to Flowspec filters, scrubbing diversion, null routing and suspension. Narrow, reversible filters can be pre-approved by policy; everything that can hurt a customer waits for a person. Tenants can appeal, and a restored tenant gets a ready-to-send delisting packet.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://flow-abuse-detection-platform.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-**Live:** https://flow-abuse-detection-platform.demo.tanglement.ai. The network is synthetic: 44 tenant hosts, 12 egress points, one hour of fictional traffic, sampled 1 in 100.
+A cloud provider has to spot customers' machines that are scanning, spamming or being attacked.
+This app reads sampled traffic records, opens cases for suspicious hosts and proposes a
+response. The drastic steps wait for a person.
 
-## Try this (about 3 minutes)
+**Live demo: [flow-abuse-detection-platform.demo.tanglement.ai](https://flow-abuse-detection-platform.demo.tanglement.ai)**
 
-1. Press **1. Open the botnet C2 case**. A tenant VM contacts one address on a fixed rhythm and that address is on the threat feed. The page shows the measured period, the traffic chart, the flow records behind the finding (click a chip) and the case brief.
-2. Press **2. Respond**. The policy auto-approves two narrow actions (notify the tenant, discard that VM's traffic to the feed-listed address) and leaves suspension waiting. Use **Try to run without approval**: it is refused and logged. Approve it and it runs in the simulator. The audit log is hash-chained.
-3. Press **3. DDoS victim: try to null-route it**. A SYN flood hits a host that serves other tenants (shared DNS). The guard refuses the null route and says why; Flowspec and scrubbing diversion are still offered. Open the other DDoS case (an NTP-reflection flood) to see the Flowspec rule built for the exact source port and the edges it is installed on.
-4. Press **4. Registry off: a legit mailer is flagged**. A verified newsletter sender looks like spam on volume and fan-out. With the tenant registry on, the page lists it under "held back by the registry"; with it off, it is a case.
-5. Press **5. Appeal it**. The appeal rubric restores it and prepares a delisting packet. Open a real spam case and press **Tenant appeals**: denied, with a list of what would change the decision.
-6. Press **6. Show the eval**: precision and recall per class, the lookalike hosts that must not be flagged, a threshold sweep (false positives against false negatives), and what sampling costs.
-7. Change **Sampling** to 1 in 1000 or 1 in 4000 and watch the slow scanner and the quiet botnet disappear from the queue. That is the honest limit of flow telemetry.
-8. Optional: tick the model box. A free hosted model words the case brief and appeal reply; the page names the model, says when a small fallback model answered, and falls back to the rules text if the model names the wrong host or invents a number.
+The network, tenants and traffic are invented.
 
-## Why it is built this way
+![The detection queue of suspicious hosts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/flow-abuse-detection-platform/docs/main.webp)
 
-- **Flow data is sampled, so every number is an estimate.** Detectors scale by the sampling rate and the page shows how recall falls at 1 in 1000 and 1 in 4000.
-- **Lookalikes are first-class.** A recursive DNS resolver, a web crawler, a bulk backup ingest, a verified mailer, a registered VPN, a monitoring agent with a fixed rhythm and an authorised scanner all resemble abuse. The eval tracks each one, with the registry on and off.
-- **Code decides, the model words.** Scores, rules and Flowspec text come from tested code. A model only phrases the brief and the appeal reply, and its text is kept only if it names the right host and uses no number the code did not produce.
-- **A policy, not a pile of alerts.** Thresholds, the response ladder, escalation level and the appeal rule are one table (`/api/policy`).
-- **Blast radius is checked.** Null routing is refused for a host that serves other tenants.
-- **Works offline.** No key is needed; the model switch is optional.
+## Try it
 
-## Run locally
+1. Press **1. Open the botnet C2 case**. You see a machine calling one address on a fixed rhythm, with the records behind it. C2 means command and control.
+2. Press **2. Respond**. Two narrow actions run at once and suspension waits. Under it, press **Try to run without approval**, which is refused, then **Approve**.
+3. Press **3. DDoS victim: try to null-route it**. The host serves other tenants, so the null route is refused.
+4. Press **4. Registry off: a legit mailer is flagged**, then **5. Appeal it**. The appeal restores the newsletter sender.
+5. Press **6. Show the eval**, then open **Cases** and set **Sampling** to 1 in 1000. The botnet cases and the slow scanner leave the queue.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | The queue, each case with its numbers and records, a brief, an appeal and a response ladder |
+| Eval | Scores on generated traffic, lookalike hosts, threshold and sampling sweeps |
+| Policy | What may run by itself, what needs a person, and how a case escalates |
+
+## How the AI is kept honest
+
+The optional model only words the case brief and the appeal reply.
+
+- **Code decides the finding and the response.** Five detectors score scanning, botnet control, spam, proxy farming and DDoS from sampled records, scaled by the sampling rate. The limit: the thresholds are set by hand against the same generator that makes the test traffic.
+- **The model's text is checked.** A brief must name the host, a reply must name the tenant, and neither may add a number in digits. The limit: a reply saying "fully restored" on a denied appeal passes, and so do numbers written as words.
+- **Some actions wait for a person.** Suspension, null routing and scrubbing need approval, and running an unapproved one is refused. The limit: there is no sign-in, so any visitor can approve, and nothing touches a router.
+- **A shared host is not null-routed.** The guard refuses it and says why. The limit: it knows a host is shared only from a flag in its profile.
+- **Registry facts hold back known lookalikes.** A verified mailer, registered VPN, authorised scanner or known service scores lower, and the page lists those held back. The limit: a wrong registry entry hides real abuse.
+
+![A case with its evidence and response ladder](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/flow-abuse-detection-platform/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Static page] --> A[FastAPI app]
+  G[Flow generator] --> D[Detectors]
+  A --> D --> R[Policy and response ladder]
+  A --> X[Approval gate and audit chain]
+  A --> C[Cases and appeals]
+  C -. optional .-> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn, Pydantic |
+| Page | One HTML file with inline charts, no build step |
+| Data | Generated in code, state in memory |
+| AI | Optional gateway, `LLM_GATEWAY_URL` |
+| Tests | pytest and a labelled evaluation |
+
+## Run it
+
+You need Python 3.11 or later and bash. Run these from the repository root.
 
 ```bash
 cd projects/flow-abuse-detection-platform
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8098
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
+
+Then open http://127.0.0.1:8098. A Dockerfile is included.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page (inline SVG, no build step, no database). State is in memory; the container is read-only apart from `/tmp`. `GET /health`, serves on `$PORT`.
-- `generate.py`: a seeded estate of 44 tenant hosts: web servers, API clients, game servers, idle VMs and the lookalikes above, plus scanners (one fast, one slow), three botnet hosts (beacon periods 17 s, 25 s and 90 s, the 90 s one with a feed-listed controller), two spam senders, a proxy farm, an NTP-reflection victim and a SYN-flood victim on shared infrastructure. Records are sampled per packet (`Poisson(true packets / N)`), as an exporter does; addresses are documentation or benchmark ranges. Truth labels stay server-side.
-- `detect.py`: one detector per class.
-  - scan: SYN-only probes per minute (sampled packets x N), distinct-target ratio.
-  - C2: repeat connections to one destination, with a Rayleigh phase-concentration test over candidate periods (needs n x R^2 of at least 14 to count as a rhythm), plus a threat-feed hit that stands on its own.
-  - spam: estimated SMTP sessions per minute (about 10 packets each), distinct-MX ratio, complaint feed.
-  - proxy: fan-in on a non-standard port, fan-out of connections the host initiates, inbound/outbound byte symmetry.
-  - DDoS: per-minute estimated bits per second from amplification source ports (19, 53, 123, 161, 389, 1900, 11211) or SYN-only packets per second; time-to-detect is the end of the first minute over 500 Mbps or 100 kpps.
-  - Registry enrichment (verified sender, registered VPN or scanner, known SaaS destination) multiplies the score by 0.2 to 0.3; the raw score stays visible.
-- `policy.py`: flag threshold 0.4, ladder per class, pre-approval rules (rate limit at 0.8, SMTP block at 0.7, C2 discard on a feed hit), suspension at 0.9, escalation level, RTBH guard. Flowspec rules and the blackhole route (community 65535:666) are generated as text; nothing talks to a router.
-- `actions.py`: propose, decide, execute; `NotApproved` and guard refusals are logged; audit entries are chained with SHA-256 and verified on read; state is per browser session.
-- `cases.py`: queue, case detail, evidence resolution (`f:<n>` flow records, `i:` intel), model-worded brief and appeal reply with the validator, appeal rubric, delisting packet.
-- `evaluate.py`: 4 estates x 44 hosts at 1 in 100. Gate: precision at least 0.9, recall at least 0.75, every class recall at least 0.5, zero lookalike hosts flagged with the registry on, every human-approved action refused without approval, the shared-infrastructure guard fires, every evidence id resolves. Result at the default threshold: precision 1.0, recall 0.975 (39 of 40 abusive hosts); without the registry, precision 0.71 (16 false positives, all lookalikes). The flag threshold was chosen from the sweep on the same generator, and the estates are authored alongside the detectors, so this is a regression guard, not a benchmark on real traffic. Sampling sweep: recall 0.975, 0.675 and 0.6 at 1 in 100, 1000 and 4000.
-- `llm.py`: client for the shared gateway (`LLM_GATEWAY_URL`); the visitor id is forwarded, a `fallback` or `offline` tier is labelled, and a 429 falls back to the rules text.
-- Limits: no real collector (NetFlow, IPFIX, sFlow or Kafka and ClickHouse in the loop), no BGP, RPKI or DNS data, no learned model; the statistical detectors are hand-set. Time-to-detect assumes one-minute aggregation.
+**Traffic.** One hour, 44 tenant hosts and 12 egress points, sampled 1 in 100. Lookalikes include a DNS resolver, a web crawler and a backup server.
+
+**Evaluation.** On four generated networks, 176 hosts, precision is 1.0 and recall 0.975. Without the registry, precision is 0.709. At 1 in 1000 and 1 in 4000, recall falls to 0.675 and 0.6. These are regression checks, not a measure of real traffic.
+
+**Audit.** Entries are chained with SHA-256 and checked when read. The chain lives in memory.
+
+**Privacy.** With the model box ticked, host, tenant and measured values go to the gateway, with the forwarded-for or connection address as `x-visitor-id`.
+
+**Limits.** A model reply with no choices or null content gives a server error. No real collector, router, BGP data or learned model.
