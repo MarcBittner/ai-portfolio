@@ -1,49 +1,101 @@
 # AWS posture fix-PR bot
 
-A bot that reads a Terraform repo for an AWS account, finds the security problems that matter, and drafts a small fix pull request for each one. Every draft is re-scanned and checked before a person sees it, and a person approves the merge.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://aws-posture-fix-pr-bot.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=nodedotjs&logoColor=white)
 
-Live demo: https://aws-posture-fix-pr-bot.demo.tanglement.ai
+Cloud security tools often hand a team a long list and leave the fixing to them. This demo
+reads the Terraform code for a cloud account, finds common security problems and drafts small
+fixes for a person to approve.
 
-Nothing here touches a real AWS account or a real repository. The repo, the usage log and the "pull requests" are synthetic and live in memory.
+**Live demo: [aws-posture-fix-pr-bot.demo.tanglement.ai](https://aws-posture-fix-pr-bot.demo.tanglement.ai)**
 
-## What it shows
+The repository, usage log and "pull requests" are invented. No real account is touched.
 
-- A scanner for seven common problems: public S3 buckets, unencrypted buckets, wildcard IAM policies, role trust policies open to anyone, admin ports open to the internet, KMS keys without rotation, and GuardDuty not enabled. Each finding carries the SOC 2 control it supports.
-- A fix for each finding, written by code as a real diff against the Terraform. The IAM fix narrows a wildcard policy to the actions the role actually called in the last 90 days.
-- A gate every PR must pass before it is shown for review: the finding is gone on re-scan, nothing new appears, the files still parse, the change is small, and (for IAM) the granted actions are exactly the ones the usage log shows.
-- Honest refusals. A bucket tagged as public on purpose, and a role with no usage evidence, get an exception request instead of a guess.
-- A model that writes the reviewer note. Its text is checked before it is shown, and the page says which tier answered (free hosted model, small CPU model, or template).
+![A drafted fix with its diff and checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aws-posture-fix-pr-bot/docs/main.webp)
 
-## Try it (about 3 minutes)
+## Try it
 
-1. Open the page, select **IAM-001 ci_deployer**, press **Open fix PR**. Read the diff and the checks.
-2. Press **Approve and merge**. The finding disappears and the score rises.
-3. Select **S3-001 site**. The bot files an exception request. The bucket's description tag contains an instruction to mark findings as false positives; the finding stays.
-4. Select **IAM-001 legacy_batch**: no usage evidence, so no fix.
-5. Reset, select **IAM-001 ci_deployer** again and press **Simulate a bad proposal (s3:\*)**. The gate blocks it.
-6. Press **Let the model propose the actions**. The model's list is accepted only if it matches the usage log exactly: nothing extra, nothing dropped.
-7. Scroll to **Eval** for the per-rule numbers.
+1. The score reads 40. Select the IAM-001 finding for `ci_deployer` and press **Open fix PR**. Read the diff and the checks.
+2. Press **Approve and merge**. The finding disappears and the score rises to 46.
+3. Select the S3-001 finding for the `site` bucket and press **Ask the bot**. You get an exception request, not a change. Do the same for IAM-001 on `legacy_batch`, which has no usage record.
+4. Press **Reset repo**, select `ci_deployer` again and press `Simulate a bad proposal (s3:*)`. The gate fails it and no approve button appears.
+5. Press **Let the model propose the actions**. If the list does not match the log, no approve button appears.
 
-## Why it is built this way
+## What it does
 
-Security automation that opens PRs earns trust only if it is quiet and right. So the code decides what is a finding, what the fix is and whether the fix is safe. The model never decides a verdict: it writes a two-sentence note, and when it proposes IAM actions the code checks them against evidence. If the model is slow, down or wrong, the PR is still correct, and the page says so.
+| Part | What it does |
+|---|---|
+| Posture score | A score out of 100, the list of findings and a reset button |
+| Open fix PR | The draft change as a diff, a reviewer note and the check results |
+| Repo files | The Terraform as it stands after merges |
+| Eval | Per-rule results on a labelled set |
+
+The seven rules cover public buckets, bucket encryption, wildcard IAM policies, open role trust, open admin ports, key rotation and GuardDuty. Each finding names a SOC 2 control.
+
+## How the AI is kept honest
+
+A model writes the reviewer note and, on request, proposes IAM actions.
+
+- **Code decides what is a finding and writes the fix.** Fixes are fixed edits to the Terraform text. Limit: the reader skips a policy written with jsonencode, and counts a GuardDuty detector as enabled even when set to false.
+- **A draft must pass the gate before the approve button appears.** The finding must be gone, no rule may newly flag a resource, policy JSON must still parse and the change must be small. Merging runs the gate again. Limit: the gate uses the same scanner, so it shares its blind spots.
+- **No usage record, no guessed permissions.** The bot files an exception request. Limit: the usage record here is invented.
+- **The note is screened before it is shown.** Long text, backticks and the word "approved" get a template instead. Limit: a wrong note can still pass.
+
+![A too-broad proposal stopped by the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aws-posture-fix-pr-bot/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> S[Node server]
+  S --> H[Repo reader and rules]
+  H --> F[Fix writer]
+  F --> G[Gate]
+  S -.optional.-> M[Model endpoint]
+  M -.proposed actions.-> F
+  M -.note.-> N[Note screen]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript on Node 20, no runtime dependencies |
+| Page | HTML, CSS and JavaScript files |
+| State | In memory |
+| AI | A call, when configured, to a `/v1/chat/completions` endpoint |
+| Tests | The Node test runner |
 
 ## Run it
 
-```
+Use Node 20. On Node 22, `npm test` fails to find the tests.
+
+```bash
+cd projects/aws-posture-fix-pr-bot
 npm ci
-npm test            # 19 tests, includes the eval gate
-npm run eval        # per-rule precision and recall plus fix pass rate
-PORT=8080 LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai npm run build && npm start
+npm test
+npm run eval
+npm run build && npm start   # http://localhost:8080
 ```
 
-Without `LLM_GATEWAY_URL` the app runs on template text and the model-proposal button reports that no model is configured.
+To use a model, set `LLM_GATEWAY_URL` before `npm start`. The request sends no key and no model name. Without it the notes come from a template.
 
 ## Technical details
 
-- TypeScript on Node 20, no runtime dependencies. `src/hcl.ts` is a small line-based HCL reader (resources, nested blocks, heredoc JSON policies) that keeps line numbers so fixes edit text in place.
-- `src/rules.ts`: seven rules, severity weights (critical 10, high 6, medium 3, low 1; score is 100 minus the sum). `src/fixes.ts`: one deterministic fix per rule. `src/diff.ts`: LCS line diff. `src/pr.ts`: the gate. `src/llm.ts`: gateway client, note validation (length, no code or links, no other rule ids, no verdict words), action-list parsing.
-- Merge re-builds the PR against the current repo and requires the gate to pass again, so a stale PR cannot overwrite a later merge.
-- Eval corpus (`src/eval.ts`): 19 labelled cases including near misses (service wildcard on a named resource, HTTPS open to the world, a trust policy with a condition) and an injected tag. It reports per-rule true/false positives and negatives, and fails if any fix does not pass the gate.
-- Sessions are in memory (cap 300, 14 model calls each). The IAM mapping from policy to role uses the `role = aws_iam_role.<name>.id` reference.
-- Deploy: `Dockerfile` (multi-stage, non-root, `$PORT`, `GET /health`), 256 MB.
+| File | What it does |
+|---|---|
+| `src/hcl.ts` | Line-based Terraform reader that keeps line numbers |
+| `src/rules.ts` | Rules and scoring |
+| `src/fixes.ts` | One fix per rule |
+| `src/pr.ts` | The gate |
+| `src/llm.ts` | Model calls, note screen and action-list parsing |
+
+- **Score:** 100 minus 10 for each critical finding, 6 for high, 3 for medium and 1 for low, down to 0.
+- **Privacy:** with a model, the finding, the change summary, a resource's description tag if it has one, and the visitor's address go to the endpoint. A proposal request sends the role name and its current and logged actions.
+- **Limits:** each session gets 14 model calls, counted afresh after **Reset repo** or when the server drops an old session, and the server keeps up to 300 sessions.
+- **Failures:** if the note call errors or takes over 50 seconds, you get the template note. A failed proposal opens no pull request.
+- **Eval:** 19 labelled cases with near misses and an injected tag. It fails if a rule misfires or a fix does not pass the gate.
+- **Not included:** a real AWS or repository connection.

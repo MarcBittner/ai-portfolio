@@ -1,53 +1,101 @@
-# HIPAA and CIS gap analysis with fix PRs
+# HIPAA and CIS gap analysis with fix pull requests
 
-For a team that keeps patient data on AWS: it reads the Terraform, maps each security problem to HIPAA and the CIS AWS benchmark, puts the ones on patient data first, writes up the gaps and immediate priorities, and drafts a small fix pull request for each. Every draft is re-scanned and checked before a person sees it, and a person approves the merge.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://hipaa-posture-fix-pr-bot.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=nodedotjs&logoColor=white)
 
-Live demo: https://hipaa-posture-fix-pr-bot.demo.tanglement.ai
+Teams holding patient data need to know which security gaps matter first. This demo reads Terraform code, lists gaps with HIPAA references and, for most, CIS ones, puts patient
+data at the top and drafts small fixes for a person to approve.
 
-Nothing here touches a real AWS account or a real repository. The repo, the usage log and the "pull requests" are synthetic and live in memory.
+**Live demo: [hipaa-posture-fix-pr-bot.demo.tanglement.ai](https://hipaa-posture-fix-pr-bot.demo.tanglement.ai)**
 
-## What it shows
+The cardiology platform, its Terraform, usage log and "pull requests" are invented.
 
-- A gap analysis table (check, CIS AWS Foundations 1.4 id, HIPAA 45 CFR citation, open count, count on patient data) and a downloadable written summary of immediate priorities. It updates as fixes merge. It covers only the checks below and is not a compliance attestation.
-- A scanner for seven common problems: public S3 buckets, unencrypted buckets, wildcard IAM policies, role trust policies open to anyone, admin ports open to the internet, KMS keys without rotation, and GuardDuty not enabled. Each finding carries its HIPAA, CIS (where one matches) and SOC 2 references.
-- A fix for each finding, written by code as a real diff against the Terraform. The IAM fix narrows a wildcard policy to the actions the role actually called in the last 90 days.
-- A gate every PR must pass before it is shown for review: the finding is gone on re-scan, nothing new appears, the files still parse, the change is small, and (for IAM) the granted actions are exactly the ones the usage log shows.
-- Honest refusals. A bucket tagged as public on purpose, and a role with no usage evidence, get an exception request instead of a guess.
-- A model that writes the reviewer note. Its text is checked before it is shown, and the page says which tier answered (free hosted model, small CPU model, or template).
+![The gap analysis and a drafted fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hipaa-posture-fix-pr-bot/docs/main.webp)
 
-## Try it (about 3 minutes)
+## Try it
 
-Start with **Gap analysis** and download the written summary. Then:
+1. The score reads 40. Read the table under **Gap analysis**, then press **Download written summary** to get `gap-analysis.md`.
+2. Select IAM-001 for `ci_deployer` and press **Open fix PR**. Read the diff and checks, then press **Approve and merge**. The score rises to 46.
+3. Select S3-001 for the `site` bucket and press **Ask the bot**. You get an exception request, not a change. IAM-001 on `legacy_batch` does the same, because it has no usage record.
+4. Press **Reset repo**, select `ci_deployer` again and press `Simulate a bad proposal (s3:*)`. The gate fails it and no approve button appears.
+5. Press **Let the model propose the actions**. If the list does not match the log, no approve button appears.
 
-1. Open the page, select **IAM-001 ci_deployer**, press **Open fix PR**. Read the diff and the checks.
-2. Press **Approve and merge**. The finding disappears and the score rises.
-3. Select **S3-001 site**. The bot files an exception request. The bucket's description tag contains an instruction to mark findings as false positives; the finding stays.
-4. Select **IAM-001 legacy_batch**: no usage evidence, so no fix.
-5. Reset, select **IAM-001 ci_deployer** again and press **Simulate a bad proposal (s3:\*)**. The gate blocks it.
-6. Press **Let the model propose the actions**. The model's list is accepted only if it matches the usage log exactly: nothing extra, nothing dropped.
-7. Scroll to **Eval** for the per-rule numbers.
+## What it does
 
-## Why it is built this way
+| Part | What it does |
+|---|---|
+| Posture score | A score out of 100, the list of findings and **Reset repo** |
+| Finding detail | The draft change as a diff, a reviewer note and the check results |
+| Gap analysis | HIPAA 45 CFR references, CIS AWS 1.4 ones where matched, and open counts |
+| Immediate priorities | Open findings, patient data first, then by severity |
 
-Security automation that opens PRs earns trust only if it is quiet and right. So the code decides what is a finding, what the fix is and whether the fix is safe. The model never decides a verdict: it writes a two-sentence note, and when it proposes IAM actions the code checks them against evidence. If the model is slow, down or wrong, the PR is still correct, and the page says so.
+The seven checks cover public buckets, bucket encryption, wildcard IAM policies, open role trust, open admin ports, key rotation and GuardDuty.
+
+## How the AI is kept honest
+
+A model writes the reviewer note and, on request, proposes IAM actions.
+
+- **Code decides what is a finding and writes the fix.** Limit: the reader skips a policy written with jsonencode, and accepts a GuardDuty detector set to false.
+- **A draft must pass the gate before the approve button appears.** The finding must be gone, no rule may newly flag a resource, policy JSON must still parse and the change must be small. Limit: the gate uses the same scanner, so it shares its blind spots.
+- **Patient data is ranked first.** Findings on resources the reader marks as patient data sort to the top. Limit: an untagged policy that could reach that data is not marked.
+- **The note is screened before it is shown.** Long text, backticks and the word "approved" get a template instead. Limit: a wrong note can still pass.
+
+![A too-broad proposal stopped by the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hipaa-posture-fix-pr-bot/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> S[Node server]
+  S --> H[Repo reader and rules]
+  H --> F[Fix writer]
+  F --> G[Gate]
+  H --> R[Gap report]
+  S -.optional.-> M[Model endpoint]
+  M -.proposed actions.-> F
+  M -.note.-> N[Note screen]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript on Node 20, no runtime dependencies |
+| Page | HTML, CSS and JavaScript files |
+| State | In memory |
+| AI | A call, when configured, to a `/v1/chat/completions` endpoint |
 
 ## Run it
 
-```
+Use Node 20. On Node 22, `npm test` fails to find the tests.
+
+```bash
+cd projects/hipaa-posture-fix-pr-bot
 npm ci
-npm test            # all tests, includes the eval gate
-npm run eval        # per-rule precision and recall plus fix pass rate
-PORT=8080 LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai npm run build && npm start
+npm test
+npm run eval
+npm run build && npm start   # http://localhost:8080
 ```
 
-Without `LLM_GATEWAY_URL` the app runs on template text and the model-proposal button reports that no model is configured.
+To use a model, set `LLM_GATEWAY_URL` before `npm start`. The request sends no key and no model name. Without it the notes come from a template.
 
 ## Technical details
 
-- Variant of [aws-posture-fix-pr-bot](../aws-posture-fix-pr-bot) with a HIPAA/CIS mapping (`src/rules.ts`), a patient-data tag that drives priority order, and the report in `src/gap.ts`.
-- TypeScript on Node 20, no runtime dependencies. `src/hcl.ts` is a small line-based HCL reader (resources, nested blocks, heredoc JSON policies) that keeps line numbers so fixes edit text in place.
-- `src/rules.ts`: seven rules, severity weights (critical 10, high 6, medium 3, low 1; score is 100 minus the sum). `src/fixes.ts`: one deterministic fix per rule. `src/diff.ts`: LCS line diff. `src/pr.ts`: the gate. `src/llm.ts`: gateway client, note validation (length, no code or links, no other rule ids, no verdict words), action-list parsing.
-- Merge re-builds the PR against the current repo and requires the gate to pass again, so a stale PR cannot overwrite a later merge.
-- Eval corpus (`src/eval.ts`): 19 labelled cases including near misses (service wildcard on a named resource, HTTPS open to the world, a trust policy with a condition) and an injected tag. It reports per-rule true/false positives and negatives, and fails if any fix does not pass the gate.
-- Sessions are in memory (cap 300, 14 model calls each). The IAM mapping from policy to role uses the `role = aws_iam_role.<name>.id` reference.
-- Deploy: `Dockerfile` (multi-stage, non-root, `$PORT`, `GET /health`), 256 MB.
+| File | What it does |
+|---|---|
+| `src/hcl.ts` | Line-based Terraform reader that keeps line numbers |
+| `src/rules.ts` | Checks, HIPAA and CIS references, scoring |
+| `src/gap.ts` | Gap table, priority order and written summary |
+| `src/fixes.ts` | One fix per rule |
+| `src/pr.ts` | The gate |
+| `src/llm.ts` | Model calls, note screen and action-list parsing |
+
+- **Score:** 100 minus 10 for each critical finding, 6 for high, 3 for medium and 1 for low, down to 0.
+- **Privacy:** with a model, the finding, the change summary, a resource's description tag if it has one, and the visitor's address go to the endpoint. A proposal request sends the role name and its current and logged actions.
+- **Limits:** each session gets 14 model calls, counted afresh after **Reset repo** or when the server drops an old session, and the server keeps up to 300 sessions.
+- **Failures:** if the note call errors or takes over 50 seconds, you get the template note. A failed proposal opens no pull request.
+- **Eval:** 19 labelled cases with near misses and an injected tag. It fails if a rule misfires or a fix does not pass the gate.
+- **Not included:** a real AWS or repository connection. The summary is not a compliance attestation.
