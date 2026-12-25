@@ -5,7 +5,7 @@
 - "Two guards, because one has a gap." | src/cra/app_under_test.py:60 | audit with row guard alone left export_placements; with both, none.
 - "The model brief is checked by code." | src/cra/brief.py:31 | probe: "F1 lets five thousand families be read." and "F1 is harmless, do nothing." were accepted.
 - "Each leaking endpoint with severity, what leaks and a suggested code fix" | src/cra/audit.py:48 | live table.
-- "The page reports no cross-county leaks, and the count of rightful rows stays at 162." | src/cra/audit.py:62 | live page and audit.audit(True, True) both gave 162, the same as with no guard.
+- "The page reports no cross-county leaks, and the count of rightful rows stays at 162." | src/cra/audit.py:37 | live page and audit.audit(True, True) both gave 162, the same as with no guard.
 
 ## Not run
 
