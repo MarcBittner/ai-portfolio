@@ -1,36 +1,89 @@
-# Approval flow bridge
+# Approval flows that post to Teams and SharePoint
 
-Forms, approvals and reminders that run on a Node.js backend and reach Microsoft 365 (Teams and SharePoint) through a Graph-style API, with a React console on top.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://approval-flow-graph-bridge-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 
-## What it shows
+Requests for money or system access sit in inboxes while people wait. This app routes a
+request by its amount or number of days, reminds a silent approver, escalates and records
+the result. It talks to a stand-in for Microsoft Teams and SharePoint.
 
-A person submits a request. A small flow decides who has to approve it, posts a card to a Teams channel, waits, nags when the approver is slow, escalates when they stay silent, and writes the result to a SharePoint list. Every call to the Microsoft-style API carries a short-lived bearer token that only holds the scopes that step needs.
+**Live demo: [approval-flow-graph-bridge-demo.tanglement.dev](https://approval-flow-graph-bridge-demo.tanglement.dev)**
 
-The Microsoft Graph side is a stand-in served by this app. It copies the URL shape, status codes and scope rules, but it is not a Microsoft tenant and holds no real data. The flow runtime is Node-RED style (nodes wired by output), not Node-RED itself.
+The people, requests and amounts are invented.
 
-## Try it (about 3 minutes)
+![A waiting request, the Teams messages and the reminder](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/approval-flow-graph-bridge/docs/main.webp)
 
-1. On **Approvals**, press **Start the flow** (a $1,800 expense from Alex). It waits for a manager.
-2. Under "Act as" pick Raj (finance) and press Approve. It is refused: Raj is not the approver for this step.
-3. Press **+24 h**. A reminder lands in the Teams card on the right.
-4. Pick Mia (line manager) and press Approve. The SharePoint list gets an item.
-5. Open **Flow definition** to see the nodes the run went through, then **Sign-in checks** and press each button: a missing, tampered, expired or under-scoped token is refused.
+## Try it
 
-Try the access request flow too: under 7 days goes to the manager, more goes to a director.
+The demo is shared by its visitors. Press **Reset** first.
+
+1. On **Approvals**, press **Start the flow**. It sends an expense of 1800 dollars from Alex, which waits for a manager.
+2. Under **Act as** pick "Raj (finance)" and press **Approve**. It is refused, because Raj cannot decide this step.
+3. Press **+24 h**. A reminder appears in the #reminders channel.
+4. Pick "Mia (line manager)" and press **Approve**. The SharePoint list gets an item.
+5. Open **Sign-in checks** and press **No token**, **Tampered token**, **Expired token** and **Token without the Teams scope**. Each call is refused.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Approvals | Start a request, decide it, move the clock and read the channel and list |
+| Flow definition | The steps of a flow, with the ones a run has reached highlighted |
+| Sign-in checks | Send bad tokens to the stand-in and see the replies |
 
 ## Why it is built this way
 
-- Routing, approvers and deadlines live in flow data, so a new approval path is a new flow, not new code.
-- The flow runtime calls the Graph API over HTTP with a token per scope, the same way it would call a real tenant, so swapping in a real tenant changes the base URL and the token source.
-- Time is a clock the runtime owns, so reminders and escalations can be tested and demonstrated without waiting.
-- The approver must hold the role for the step (or be the escalation target after the deadline), and nobody approves their own request.
+- **The route is data.** Steps, roles and deadlines are lists in `src/flows.js`, so a new path is mostly a new entry. Limit: only the step types in `src/engine.js` run.
+- **Calls go over HTTP with a scoped token.** The runtime asks for a token with the one scope a call needs. Limit: the token issuer and the Teams and SharePoint side are stand-ins inside this app.
+- **Time is a clock the app moves.** Reminders and escalation happen when you press a button, not after a day of waiting. Limit: the clock moves for everyone using that server.
+- **The step decides who may approve.** The approver needs the step's role, or the escalation role after the deadline. Limit: there is no sign-in, so a caller can name any person.
+
+![The refused replies on the sign-in checks screen](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/approval-flow-graph-bridge/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React console] --> S[Node HTTP server]
+  S --> E[Flow runtime]
+  E -->|token request| T[Token issuer stand-in]
+  E -->|bearer token| G[Graph-style stand-in]
+  S -->|server-sent events| B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | JavaScript on Node.js with `node:http`, no package dependencies |
+| Console | React, bundled with esbuild in the Docker build |
+| Tokens | HS256 signed with `node:crypto` |
+| Tests | `node:test` |
+
+## Run it
+
+Use Node.js 22.
+
+```bash
+cd projects/approval-flow-graph-bridge
+npm install --no-save react@18.3.1 react-dom@18.3.1 esbuild@0.24.2
+npx esbuild web/app.jsx --bundle --outfile=public/app.js
+node --test tests/engine.test.js
+npm start
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Node 20, no runtime dependencies; the server is `node:http` plus a server-sent events stream for live updates.
-- `src/engine.js`: flow runner (start, validate, switch, teams-post, sp-item, approval, end), reminders and escalation on `tick`.
-- `src/graph.js`: Graph-style endpoints `POST /graph/v1.0/teams/{t}/channels/{c}/messages` (scope `ChatMessage.Send`) and `POST /graph/v1.0/sites/{s}/lists/{l}/items` (scope `Sites.ReadWrite.All`).
-- `src/jwt.js`: HS256 tokens with issuer, audience, expiry and scope checks, constant-time signature compare; `POST /auth/token` issues scoped tokens for a client-credentials style client.
-- `web/app.jsx`: React 18 console, bundled with esbuild in the Docker build.
-- State is in memory and resets on restart. `GET /health` returns 200.
-- Tests: `npm test` (node:test, 8 cases: routing, role checks, reminders and escalation, double decision, input validation, token checks).
+- **Routes:** an expense up to 500 dollars is approved without a person, up to 2,500 goes to a manager, and above that to finance. Access for up to 7 days goes to a manager, longer to a director.
+- **Deadlines:** a manager's expense step is due a reminder 24 hours after it starts and escalation 48 hours after. Other steps have their own times in `src/flows.js`.
+- **Stand-in API:** it takes a channel message with the scope `ChatMessage.Send` and a list item with `Sites.ReadWrite.All`, using Graph-style paths. It is not a Microsoft tenant.
+- **Flow style:** nodes are wired by output, the way Node-RED wires them. It is not Node-RED.
+- **Data:** kept in memory and lost on restart.
+- **Tests:** `tests/engine.test.js` covers routing, roles, reminders, escalation, a second decision, bad input and bad tokens.
+- **Not included:** sign-in for people, a database, and a connection to a real Microsoft 365.
