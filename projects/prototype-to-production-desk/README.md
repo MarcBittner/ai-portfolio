@@ -38,7 +38,7 @@ The tools, teams, datasets and figures are invented.
 A model only words the note to leaders. Code works out the plan.
 
 - **A tool is ready only when its conditions hold.** It needs an owner, a runbook, monitoring, certified data and, for sensitive data, a security review. The limit: these are flags in the sample data, not checks of a real system.
-- **Figures in digits are checked against the plan.** A note with a digit number or tool id that fails the check is not used. The limit: a right number in the wrong place passes, and numbers written as words are not checked.
+- **A model's note is screened before use.** A note that fails the check is not used. The limit: it can miss a number, or accept a right number in the wrong place.
 - **A blocked plan has to read as blocked.** A model note about a blocked plan needs words such as blocked or cannot. The limit: this is a word match, so a sentence can pass it and still mislead.
 - **The page works without a model.** With no gateway, or when the gateway reports an error, the note written by code stays. The limit: an oddly shaped reply may fail the request.
 
@@ -83,6 +83,6 @@ Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to let a model word the n
 
 - **Certified data** means a named steward, refreshed within 7 days, at least 95% complete and one agreed definition.
 - **Plan:** support capacity is 12 hours a week. A tool's hours are fixed figures in the sample.
-- **Privacy:** what goes to the model is the note about invented tools. No box takes free text.
+- **Privacy:** the model gets writing instructions and the note about invented tools. No box takes free text.
 - **Visitor limits:** the app sets none of its own.
 - **Not included:** sign-in, a database, editing the tools or datasets, and links to real systems.

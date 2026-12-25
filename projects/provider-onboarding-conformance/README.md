@@ -32,16 +32,16 @@ The simulated providers and their prices are invented. One optional real model i
 | Onboard a provider | Runs checks on a pasted spec, then offers go live and a launch brief |
 | Fleet and endpoint lifecycle | Probes each simulated provider and hides or restores it |
 | Router playground and decision log | Ranks providers for a request and records why |
-| Savings and benchmark | Spend against the most expensive eligible choice, and quality scores |
+| Savings and benchmark | Spend against the eligible provider with the highest output price, and quality scores |
 
 ## How the AI is kept honest
 
 The routing, checks and readiness are code. A model is used for the launch brief and as one optional live provider.
 
-- **Readiness comes from checks, not from the model.** The server refuses go live until its own report is ready. The limit: the context window, pricing and embargo lines of the checklist pass without a test.
-- **A model brief is screened before it is shown.** An unknown check id, no check id, or more than 600 characters means a template is shown instead. The limit: it does not prove the sentences are right.
+- **Readiness comes from checks, not from the model.** The server refuses go live until its own report is ready. The limit: the checklist lines for context window, pricing and embargo are always marked as passed.
+- **A model brief is screened before it is shown.** A brief longer than 600 characters is replaced by a template. The limit: it does not prove the sentences are right.
 - **The brief uses the report the browser sends back.** The limit: a caller can send a made-up report, so read the table, not the brief.
-- **A secret-shaped prompt is blocked before routing.** It covers key prefixes such as sk and ghp followed by 16 or more characters. The limit: other secret formats pass.
+- **A secret-shaped prompt is blocked before routing.** The limit: some other key formats pass.
 - **A routing choice can be replayed.** The log stores the inputs and the fleet as it was. The limit: replay covers the ranking and policy, not the provider's answer.
 
 ![The decision log after a fallback and a blocked request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/provider-onboarding-conformance/docs/after.webp)
@@ -84,8 +84,8 @@ Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to add the real model and
 
 ## Technical details
 
-- **Checks:** chat shape, usage counts, finish reasons, error format, streaming, tool calls, reasoning text, cached tokens and context window.
-- **Adapter:** rewrites known differences. A wrong context window is corrected in the spec, not on the wire.
-- **Lifecycle:** each tick runs a health probe, a latency check and 20 test prompts. Two bad rounds in a row hide a provider and two clean ones restore it.
-- **Privacy:** each browser tab gets its own sandbox in memory. Text sent to the real model goes to the gateway, so type nothing private.
+- **Checks:** chat shape, response id, usage counts and total, finish reasons, error format, streaming, tool calls and their arguments, reasoning text, cached tokens, context window and latency.
+- **Adapter:** rewrites several known differences. A model that ignores tools has no fix.
+- **Lifecycle:** each tick probes each simulated provider, and when the probe succeeds it checks latency and 20 test prompts. Two bad rounds in a row hide a provider and two clean ones restore it.
+- **Privacy:** the sandbox is kept in memory under a random id held by the browser tab. Text sent to the real model goes to the gateway, so type nothing private.
 - **Not included:** sign-in, a database and real provider accounts.
