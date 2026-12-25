@@ -1,49 +1,90 @@
-# terraform-org-landing-zone
+# AWS landing zone planner
 
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://terraform-org-landing-zone-demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Terraform](https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white)](https://developer.hashicorp.com/terraform)
 
-Plan a multi-account AWS landing zone and the Terraform that runs on it. Given a service, its environments and a region, the planner lays out AWS Organizations accounts and OUs, chooses the remote state backend and workspace strategy, renders the Terraform modules and backend files for dev, staging and production, and finds the guardrail gaps before anything is applied. Code decides what is allowed; a language model only explains the proposal to a reviewer.
+A platform team often runs production beside test systems in one cloud account, so one
+mistake can reach both. This app plans a layout with separate accounts, lists the missing
+safeguards, and lets a reviewer apply each fix in a simulation.
 
-![The landing zone plan, guardrail findings, Terraform files and evidence](docs/screenshot.png)
+**Live demo: [terraform-org-landing-zone-demo.tanglement.ai](https://terraform-org-landing-zone-demo.tanglement.ai)**
 
-## Try it in three minutes
+The service, resource counts, costs and account names are invented. Nothing touches a real AWS account.
 
-1. Press **Plan the landing zone**. The page shows the Accounts layout (management, security, infrastructure, and workload accounts under Workloads/Prod and Workloads/NonProd), the state bucket and key, the workspace policy, and how the organization grows when more services onboard.
-2. Open **Prod shares a workload account with non-prod**. The direct move is blocked: it would move 42 live resources without a rehearsal. Press **Use the safe alternative**: create the prod account through the account factory, start a fresh state key, and keep the old workspace read-only for a scheduled migration.
-3. Press **Approve and apply**, then **Generate the Terraform**. The files show the S3 backend (`encrypt = true`, locking, KMS key), the pinned module calls, and the account-factory entry.
-4. Apply the remaining findings one by one: state bucket into the workload account, customer-managed KMS key, lock file, bucket hardening, organization CloudTrail, region SCP, and the scoped IAM role. Every apply is written to the audit log.
-5. Press **Draft the PR note** (or open any finding with the model checkbox on) to get a short explanation. Every number in the model text must appear in the computed facts.
-6. **Guardrail evidence** maps the current configuration to four control areas; **Eval** scores the planner on generated configurations.
+![The account layout and the open guardrail findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/terraform-org-landing-zone/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Environment isolation is an account boundary, not a Terraform workspace. Workspaces are keys in one state bucket, so they stay for short-lived previews only.
-- State lives with the resources. Each workload account owns its state bucket, encrypted with a customer-managed key and locked, with Block Public Access and versioning on.
-- Guardrails attach at the OU once. An account created later by the account factory inherits the SCPs and the organization trail, so the multi-account layout scales without per-account drift.
-- A change that touches live production state is blocked unless it is staged: the direct move fails the blast-radius checks and the safe alternative passes.
-- The model never decides. Its paragraph is shown only if every figure in it appears in the computed facts; otherwise the built-in rationale is shown and labelled.
+1. Press **1. Plan the landing zone**. A table shows the accounts in each group below the management account, and 8 findings are open.
+2. Press the finding **Prod shares a workload account with non-prod**. It is marked blocked, because it would move 42 live resources without a rehearsal, and **Approve and apply** is greyed out.
+3. Press **Use the safe alternative**, then **Approve and apply**. The count goes from 6 accounts to 8, and from 8 open findings to 7.
+4. Press **Render Terraform**. The backend, module, account and organization files appear.
+5. Press **Show evidence** for four control checks, then **Run eval** for the planner's score.
+
+## What it does
+
+- **Layout.** Lists the groups (organizational units) under the management account, the accounts in each and the blocking policies listed beside each.
+- **State.** Shows where Terraform keeps its record of what exists: bucket, key, encryption and lock.
+- **Findings.** Checks 8 safeguards. Opening a finding shows the planned change lines, plus pass or fail checks.
+- **Audit log.** Records approvals, applies, and refusals of blocked or unapproved changes for your browser session.
+- **Files.** Writes backend, module, account and organization guardrail files as Terraform text.
+- **Evidence.** Marks four controls pass or fail, with a JSON download.
+
+## How the AI is kept honest
+
+A language model writes one short note about the finding you open. Rules in Python do the planning.
+
+- **The model explains, the rules decide.** Findings, checks and files are computed in code. The model receives the finding's title, reason and check results, and its reply is shown only as the AI note. The limit: what the note says in words is not checked.
+- **A made-up large figure drops the note.** A reply is kept only if it quotes a figure of two or more digits, and each such figure appears in the finding. Single digits and numbers written as words are not checked.
+- **The direct prod move cannot be approved here.** Its button is greyed out, and the approve call refuses it. The limit: the server trusts the list of applied changes that the page sends, so a hand-made request can plan as if the move had happened.
+- **Apply needs an approval first.** The apply call refuses a change with no approval under the same session id; callers who send no id share one. The page makes both calls from one button, so there is no second reviewer.
+
+![The blocked direct move with its failed check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/terraform-org-landing-zone/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> M[Planning rules]
+  A --> R[Terraform text writer]
+  A --> X[Note checker]
+  X -->|optional| G[Model gateway]
+  A --> L[Session log in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, one static page |
+| Files | Generated Terraform text, plus reference modules in `terraform/modules/` |
+| AI | A model gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and Ruff |
 
 ## Run it
 
+Needs Python 3.11 or later.
+
 ```bash
 cd projects/terraform-org-landing-zone
-./run.sh setup
-./run.sh test && ./run.sh lint
-./run.sh eval
-./run.sh serve                       # http://127.0.0.1:8024
+bash run.sh setup
+bash run.sh test
+bash run.sh lint
+bash run.sh eval
+bash run.sh serve   # http://127.0.0.1:8024
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model-written explanations.
+Without `LLM_GATEWAY_URL` the note is the built-in reason.
 
 ## Technical details
 
-- **Stack.** Python 3.11, FastAPI, one static page, a small container. Reference Terraform modules live in `terraform/modules/`.
-- **Model** (`src/terraform_org_landing_zone/model.py`). Accounts and OUs from the request (shared account or one account per environment, plus extra services), state strategy (bucket, key, encryption, lock, workspace policy), eight guardrails, findings with diffs, and blast-radius checks (guardrails never removed, live state moves, accounts touched, approved region, state cost).
-- **Terraform rendering** (`render.py`). Generates `versions.tf` (S3 backend with key, region, KMS, lock file or DynamoDB table), `main.tf` (pinned `service-baseline` and optional `network-baseline` modules and scoped IAM actions), `state.tf`, `prod.tfvars`, the account-factory entry and the organization guardrails.
-- **Fixes and convergence** (`model.findings`, `model.convergence`). Each finding carries one change; the prod account split also offers a safe staged alternative. Applying every safe fix clears all findings.
-- **Blast-radius guard** (`api.py`). A change needs approval before apply, a blocked change cannot be approved, and every approve, refuse and apply is written to the session audit log.
-- **Explain** (`explain.py`, `llm.py`). Client for the shared free gateway (`POST /v1/chat/completions`), visitor id forwarded; `fallback` and `offline` tiers are labelled. Number validator: every figure of two or more digits in the reply must occur in the computed facts or check details.
-- **Eval** (`evaluate.py`). The seeded landing zone plus 60 generated configurations with gaps injected at 45%, scored on finding precision and recall, convergence after safe fixes, and the blocked-shortcut decision. Gate: precision and recall at least 0.95, convergence at least 0.95, shortcut accuracy 1.0. The generators were written alongside the rule table, so this is a regression guard, not a benchmark.
-- **Limits.** The plan is a model of the landing zone, not a live AWS call. Account IDs, email addresses and resource counts are synthetic; the IAM baseline is one role, not a full policy tree; Terraform files are rendered and structurally tested, not run against AWS.
+- **Privacy.** There are no accounts. The audit log lives in server memory under a random id kept by your browser tab, for the 300 most recent sessions. With the model on, the finding text and your network address go to the gateway.
+- **Score.** The eval runs the planner on the seeded setup and 60 generated ones. The generator was written alongside the rules, so it catches regressions and is not a benchmark.
+- **Limits.** This is a model of a landing zone, not a live AWS call. The generated files are not run against AWS, and their module sources point to an example address. The organization guardrail file does not change when you apply fixes.
+- **Data.** Service name, region and environments start from fixed defaults. The page has no form to change them; the API accepts other values.
+- **Not included.** Real account creation, state migration and sign-in.

@@ -1,51 +1,92 @@
-# terraform-policy-review-agent
+# Terraform plan reviewer
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://terraform-policy-review-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-![review screen](docs/screenshot.png)
+Teams that manage cloud servers with Terraform can approve a risky change without seeing it.
+This app reads a Terraform plan, flags risky settings, shows what each fix would touch,
+and waits for a person to approve it.
 
-A reviewer for Terraform plans that span AWS and Azure. It reads a plan, checks it against policy rules, shows what each fix would touch, and lets a person approve or refuse it. A language model explains the risk in plain words; it never decides whether something is a problem.
+**Live demo: [terraform-policy-review-agent.demo.tanglement.ai](https://terraform-policy-review-agent.demo.tanglement.ai)**
 
-**Live:** https://terraform-policy-review-agent.demo.tanglement.ai. All data is synthetic.
+The sample plans, resource names and accounts are invented. No real cloud is touched.
 
-## Try it in three minutes
+![Ranked findings from the sample plan, each with a short explanation](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/terraform-policy-review-agent/docs/main.webp)
 
-1. Press **Analyze the sample plan**. Twenty-three resources load and five problems appear, ranked by a computed priority. Each card gets a short model explanation with a label that says which model wrote it.
-2. Open the **wildcard IAM policy** finding. You see the exact diff, the resources it touches (one), and a generated `terraform test` file for it.
-3. Type a name and press **Approve**, then **Apply (simulated)**. The finding disappears and the Audit tab shows two hash-chained entries. Try Apply before Approve: it is refused.
-4. Open the **unencrypted database** finding. Turning on encryption forces Terraform to replace the database, which touches four resources. The limit is three, so approval is blocked.
-5. Scroll to the refactor card: three copy-pasted log buckets become one module with `for_each`, with the `moved` blocks that keep state intact.
-6. Open the **Eval** tab for per-rule precision and recall against hand-written answer keys. Or paste your own `terraform show -json` output on **Bring your plan**.
+## Try it
 
-## Why it is built this way
+1. Press **Analyze the sample plan**. Five findings appear, ranked by a computed priority, with 23 resources listed beside them.
+2. On the wildcard IAM policy finding, press **Open recommendation**. You see the diff, the one resource it touches and a generated test.
+3. Press **Approve**, then **Apply (simulated)**. The finding goes away, and the **Audit** tab shows two entries.
+4. Open the unencrypted database finding and press **Approve**. It is refused: encrypting it replaces the database, which touches 4 resources, and the limit is 3.
+5. Open the **Eval** tab for scores per rule against hand-written answer keys.
 
-- Code decides, the model narrates. Rules, priorities, blast radius and patches are plain tested functions. The model only phrases the facts. Its reply is shown only if every number in it appears in the facts; otherwise a template is shown and the label says so.
-- Nothing changes without a human. Fixes are proposals. Approve, apply and reject are separate steps, each written to a tamper-evident audit log.
-- A fix is only offered if it checks out: the patched plan is re-run through the same rules, and the fix must clear its finding without creating a new one.
-- The same review is available to other agents over MCP (`POST /mcp`). There is deliberately no approve tool.
-- The demo runs with no model at all. The eval and the tests never call one.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| 1. Review | Findings, recommendation, resource list and a suggested refactor of copied buckets |
+| Bring your plan | Paste output from `terraform show -json`, or load a sample |
+| Audit | Approve, reject and apply entries since your last analysis |
+| Eval | Scores for each rule and a pass or fail gate |
+
+## How the AI is kept honest
+
+A model writes short risk notes on findings. Rules in Python decide what counts as a problem.
+
+- **The model narrates, the rules judge.** The five rules, the priority, the fix and the blocked state come from code. The limit: the rules are narrow. A policy allowing every S3 action on all resources passes, and so does a security group open to all ports with a zero port range.
+- **Some invented numbers drop the note.** A reply is replaced with a template, and labelled, when a run of digits in it appears nowhere in the facts. A digit from a resource name counts as a fact. Numbers written as words are not checked. Apart from length, neither is the rest of the sentence.
+- **Apply waits for approval.** The apply call refuses a proposal that is not approved. The limit: the approver is whatever name is typed, since there is no sign-in.
+- **A wide fix blocks approval.** The sample database fix touches 4 resources, over the limit of 3, so approval is refused. The limit: the count can miss references, such as those made through `depends_on`.
+- **Agents get a review tool, not an approve tool.** The `POST /mcp` endpoint lists two tools: review a plan and list the rules.
+
+![The blocked database fix with its four touched resources](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/terraform-policy-review-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  G[Other agents] -->|MCP| A
+  A --> P[Plan parser and rules]
+  A --> S[Session with audit chain]
+  A --> C[Number check]
+  C -->|optional| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, one static page |
+| Input | Plan JSON with AWS and Azure resource types |
+| AI | A model gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or later.
+
 ```bash
 cd projects/terraform-policy-review-agent
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn tfpolicy.api:app --port 8030      # open http://127.0.0.1:8030
 pytest -q
-python -m tfpolicy.evaluate               # rewrites eval-report.md, exit 1 below the floors
+python -m tfpolicy.evaluate   # rewrites eval-report.md
+uvicorn tfpolicy.api:app --port 8030
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model explanations.
+Open http://127.0.0.1:8030. Without `LLM_GATEWAY_URL` the notes are the template.
 
 ## Technical details
 
-- **Input.** `terraform show -json` plans: `resource_changes` for the values and actions, `configuration.root_module.resources[].expressions` for references. References become a dependency graph. Deleted resources are not checked; replaced ones are.
-- **Rules** (`policies.py`): `AWS-S3-001` public access block, `AWS-IAM-001` allow-all policy, `AWS-NET-001` SSH or RDP open to the internet (IPv4 or IPv6, port ranges included), `AZ-STG-001` public blob access, `AWS-RDS-001` unencrypted storage. Each rule is a check, a fix and metadata. Priority is severity weight plus 5 per dependent resource.
-- **Blast radius.** An in-place change touches one resource. A change to an attribute listed in `FORCE_NEW` replaces the resource and touches it plus all transitive dependents. More than 3 is blocked.
-- **Generated tests.** A `terraform test` run block per finding, and one for the module refactor. They are text; this demo does not run Terraform.
-- **Composition.** Resources of one type that differ only by name and `Name` tag, three or more, are reported as a `for_each` module with `moved` blocks (`compose.py`).
-- **Model path.** One call per finding to `{LLM_GATEWAY_URL}/v1/chat/completions`, `max_tokens` 60, visitor id forwarded. The reply tier and label are shown in the UI. On a gateway error, an offline tier, or an ungrounded reply, the template is used.
-- **Session state** is in memory (200 sessions, least recently used evicted). The audit log is a SHA-256 chain per session. Plan uploads are capped at 500 KB and 2,000 resources; the UI renders model text with `textContent` only.
-- **Eval** (`evaluate.py`, report in `eval-report.md`): three plans (main, clean, hold-out with deleted, replaced, unset and partially configured resources); per-rule precision, recall and F1; fix re-verification; blast-radius gating against the expected blocked set; refactor detection. Floors: F1 0.95, the rest 1.0. The tests also break a rule on purpose to prove the eval fails.
-- **Limits.** The IAM fix is a fixed least-privilege starting point, not inferred from usage. Terraform itself is not executed, so this reviews a plan; it does not replace `terraform validate` or a policy engine in CI.
-- **Stack.** Python 3.11, FastAPI, a single static page. One container, `$PORT`, `GET /health`, 192 MB.
+- **Rules.** Public access block on S3, an IAM policy that allows the literal star action on the literal star resource, SSH or RDP open to the whole internet, public blob access on Azure storage, and unencrypted database storage.
+- **Fixes.** Each fix is re-run through the same rules, and the page shows whether it cleared the finding without adding one. The IAM fix is a fixed starting policy, not one inferred from use.
+- **Refactor.** Copied resources of one type, three or more, can be offered as one module with `for_each` and `moved` blocks. It is a suggestion with no apply button.
+- **Audit.** Entries are chained by SHA-256 hash and kept in memory.
+- **Privacy.** Sessions live in memory, at most 200, oldest dropped first. With the model on, the finding, its meaning, the resource address, the number of dependents and your network address go to the gateway.
+- **Limits.** Terraform is not run, so the generated tests are text. Uploads are capped by the declared request size at 500 KB and at 2,000 resources. Each analysis allows 30 explanations.
+- **Not included.** Sign-in, a database, and any change to real infrastructure.
