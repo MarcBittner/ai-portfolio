@@ -1,77 +1,91 @@
-# design-to-code-agent
+# Design-to-Code Agent
 
-A design page built from real React components, and an agent that edits it from a plain-language
-request. The agent does not rewrite the file. It proposes small, checked edits to the component
-tree, shows the code diff and a before/after preview, and a person accepts or rejects each edit.
-Every accepted edit can be undone, and every step is written to a tamper-evident audit log.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://design-to-code.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live demo: https://design-to-code.demo.tanglement.ai  (see [Technical details](#technical-details) to run it yourself).
-The sample page, its owners and its prices are made up.
+A designer wants to change a web page without breaking the code engineers own. In this
+app you describe the change in plain words, see the edits it proposes to the page's code, and
+tick the ones to keep.
 
-## Try it (about three minutes)
+**Live demo: [design-to-code.demo.tanglement.ai](https://design-to-code.demo.tanglement.ai)**
 
-1. Open the page. A sample landing page with three pricing cards is already loaded, and the
-   **Designer** seat is selected.
-2. **Edit.** Press the first guided prompt, *make the main call to action larger and say
-   "Start free trial"*. Two edits appear with a code diff and an after-preview. Untick one and watch
-   the diff shrink, apply the rest, then press **Undo last change**: the source is byte-identical to
-   the start.
-3. **Add.** Press the second prompt, *add a "Most popular" badge to the Pro card*. A new component is
-   inserted under the Pro plan with a fresh id. Reject it and nothing changes.
-4. **Blocked.** Press the third prompt, *change the checkout button to red*. The checkout belongs to
-   engineering and red is not a colour in the design system, so the edit is shown as blocked with
-   the reason. Switch the seat to **Engineer** and ask *make the pay button secondary*: it goes through.
-5. Open the **Audit log** tab (every proposal and decision, hash-chained) and the **Eval** tab
-   (per-class numbers for the planner, with a regression gate).
+The sample page, its plans and its prices are made up.
 
-The planner selector chooses who proposes the edits: a language model through the shared free
-gateway, or the instant offline rules. The page prints which tier answered. When only the small CPU
-model is available it says so, and a prompt can take 20 to 40 seconds.
+![Two proposed edits with a code diff and before and after previews](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/design-to-code-agent/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The model proposes, code decides.** The model returns operations (`set_prop`, `set_text`,
-  `insert`, `remove`) as JSON. Each one is checked against the design system: known component, known
-  prop, allowed value, allowed nesting, node-count limit, no markup characters in text. Anything
-  that fails is shown as blocked and never applied. If the model's reply fails validation, one repair
-  round sends the validator's messages back to it.
-- **Edits are structural, not text patches.** The page source is parsed into a tree, edited by node
-  id and printed back, so an edit cannot produce broken JSX or touch anything it did not name.
-- **Ownership is a permission, not a suggestion.** A node marked `owner="engineering"` (and
-  everything under it) cannot be changed from the Designer seat, whatever the model says. A model
-  reply that tries to rewrite the checkout is blocked exactly like a human would be.
-- **Reviewable and reversible.** Per-change checkboxes, a live diff, undo, and an audit log where
-  each entry carries the hash of the one before it.
-- **Honest about the model.** The planner falls back to the rules planner if the gateway is down,
-  over its limit, or returns something unusable, and the page says so.
+1. In the planner list, choose **Planner: rules only (instant, offline)**.
+2. Under **Try this**, press **Use this prompt** on "1. Edit". Two changes appear with a code diff and an after picture. Untick one, press **Apply ticked changes**, then **Undo last change**. The page is back as it was.
+3. Press **Use this prompt** on "2. Add" to see a badge proposed for the Pro card, then press **Reject all**.
+4. Press **Use this prompt** on "3. Blocked". The edit is blocked because engineering owns the pay button. Now press **Engineer**, type "Make the pay button secondary" into **Your request** and press **Ask the agent**. This one passes.
+5. Open the **Audit log** tab, then the **Eval** tab and press **Run eval (rules)**.
+
+## What it does
+
+One screen. The planner is a language model or written rules, and the page says which answered.
+
+| Part | What it does |
+|---|---|
+| Proposed changes | Each edit, with a tick box |
+| Code diff | The proposed change to the source, line by line |
+| Source | The page as it stands |
+| Audit log | The latest 40 entries: proposals, decisions, undos and resets, each with a hash |
+| Eval | Scores the planner on labelled prompts and says if it passes a fixed bar |
+
+
+## How the AI is kept honest
+
+- **The model proposes, code decides.** A reply is a short list of operations: set a property, set text, insert or remove. Each is checked for a known component and property, an allowed value and allowed nesting. A failed one is not applied. With the model, some kinds of failure are first sent back once for a new reply. The checks do not judge whether the edit is what you asked for.
+- **The Designer seat is refused engineering's parts.** An edit proposed from that seat to a part owned by engineering, or inside one, is blocked. The limit: the seat is a switch anyone can flip, and **Undo last change** and **Reset sample** do not check it, so a designer can undo an engineer's edit. **Apply ticked changes** uses the seat that asked, and removing a part does not check what sits inside it.
+- **Edits change a tree, not the text.** The source is parsed, edited by part id and printed again. It covers a small form of JSX: elements, text and plain values.
+- **The log flags a plain edit to an entry.** The server checks a chain of hashes and the page shows the result. The hash has no key, so a redone hash, a deleted newest entry or a changed time can pass. The log lives in memory.
+- **A failed model call can fall back to rules.** On the first call, an HTTP error or a refused connection hands the request to the rules planner, and the page says so. A dropped connection, empty content or an empty list of choices can make the request fail.
+
+![A change to the pay button blocked because engineering owns it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/design-to-code-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Planner: rules or model]
+  P -->|operations| V[Design system checks]
+  P -.-> G[Model gateway]
+  V --> W[(Versions and audit log in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Page | HTML, CSS and JavaScript files, no build step |
+| AI | A `/v1/chat/completions` gateway set in `LLM_GATEWAY_URL`; the code names no model |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/design-to-code-agent
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+python -m design_to_code_agent.evaluate
+export DESIGN_PLANNER=rules    # leave out to call the model gateway
+uvicorn design_to_code_agent.api:app --port 8080
+```
+
+Then open port 8080.
 
 ## Technical details
 
-- Stack: Python 3.11, FastAPI, a static single-page UI, no database. State is per browser session,
-  in memory, capped at 300 sessions. The preview is HTML rendered by the server and shown in a
-  sandboxed iframe with scripts disabled.
-- Source model: a small JSX subset (`jsx.py`): elements, string, number and boolean props, text.
-  Expressions are rejected at parse time. The sample round-trips byte for byte.
-- Design system: `schema.py` lists components, props with value types and enums, allowed children.
-  `ops.py` applies one operation to a copy of the tree and returns a result code
-  (`locked`, `unknown_prop`, `bad_value`, `bad_nesting`, ...).
-- Planners: `planner.py`. Rules planner: clause splitting that protects quoted text, target
-  resolution by alias and token overlap (ambiguous targets abstain with a note), then intent
-  patterns. Model planner: the gateway at `LLM_GATEWAY_URL` (default the shared gateway), with
-  the design system and examples in the system prompt and the page outline in the user prompt.
-  `DESIGN_PLANNER=rules` disables model calls.
-- Eval: `python -m design_to_code_agent.evaluate` runs 29 labelled prompts offline and prints
-  accuracy per class (edit, insert, remove, multi, boundary, abstain, paraphrase). A case passes
-  only when the set of operations that would actually be applied, and the set of block codes, both
-  match exactly. The first six classes were written together with the rules, so they are a
-  regression gate, not a quality claim. The paraphrase class was written afterwards and the rules
-  planner misses some of it; its gate is set at the measured floor.
-- Limits to know: the 3B fallback model gets simple requests right and some wrong; the rules
-  planner knows a fixed vocabulary; there is no multi-user sync and no persistence.
-- Run locally: `pip install -e ".[dev]"`, then `uvicorn design_to_code_agent.api:app` and `pytest`.
-  Container: `docker build -t design-to-code-agent .`, listens on `$PORT`, `GET /health`.
-- Tests: `tests/` covers the parser, every blocked-operation code, the designer/engineer boundary,
-  undo and partial accept, the audit chain, the model-reply validation and repair path (with the
-  gateway stubbed), isolation between sessions, and the eval gate.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **What leaves the app:** with the model planner, your request, an outline of the page and the design rules go to a shared gateway, with your browser's random session id. A second try adds the rejected edits. `DESIGN_PLANNER=rules` stops requests from calling it, but the Eval tab's **Run guided prompts through the gateway model** button still does.
+- **Limits:** a tree holds up to 120 parts when inserting, text up to 80 characters, a model reply up to 8 operations. Memory holds 300 sessions and is lost on restart.
+- **Eval:** 29 labelled prompts in seven classes. The rules were written together with six of the classes, so those guard against regressions and do not measure quality. The paraphrase class came later, and the rules miss some of it.
+- **Not included:** sign-in, shared editing, saving between restarts.
