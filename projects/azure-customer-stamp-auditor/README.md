@@ -1,41 +1,91 @@
-# azure-customer-stamp-auditor
+# Customer stamp auditor: is each customer's cloud environment really separate?
 
-Some platforms give every customer its own isolated environment in the cloud: its own subscription, network, encryption key and data store. This tool audits a fleet of those environments ("stamps") on Azure, stamps out a new customer that passes the same audit, and drills a regional failover against the recovery targets. An AI writes the evidence text a security reviewer asks for, and code checks every number in it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://azure-customer-stamp-auditor.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://azure-customer-stamp-auditor.demo.tanglement.ai · Customers, subscription ids and figures are fictional; nothing is deployed to Azure.
+Some platforms give each customer its own Azure environment, called a stamp. This tool audits
+a described fleet of stamps, drafts a new one and walks through a regional failover. It is for
+the people who run such a platform and answer security reviews.
 
-## Try this (about 3 minutes)
+**Live demo: [azure-customer-stamp-auditor.demo.tanglement.ai](https://azure-customer-stamp-auditor.demo.tanglement.ai)**
 
-1. Press **1. Audit the five-customer fleet**. Four of the five customers have planted problems, one is clean. High findings include: two customers sharing one encryption key, a data store open to the public network, a permanent subscription Owner, a replication lag of 45 minutes against a 15-minute target.
-2. Press **2. Explain the shared-key finding**. Pick who it is written for (security reviewer, architect, on-call team). The page says which model answered; if the model's reply contains a number that is not in the facts, it is replaced by the plain text.
-3. Press **3. Stamp a new customer**. The next free address block, a new subscription, key vault and data store are chosen, a Terraform module call is generated, and the whole fleet is audited again: the new stamp has no findings. Press "Add to the fleet" and the audit now covers six stamps.
-4. Press **4. Drill a failover**. For one customer the recovery steps add up to 190 minutes against a 120-minute target. The drill lists each step with elapsed time and picks the manual steps to automate, and says honestly that automating them still leaves 135 minutes.
-5. Press **5. Eval** to see recall per rule on generated stamps with one injected fault each, plus near-miss stamps that must stay quiet.
+Customers, ids and figures are invented.
 
-You can also edit the fleet JSON and audit your own changes.
+![Audit results for a five-customer fleet with the findings listed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/azure-customer-stamp-auditor/docs/main.webp)
+
+## Try it
+
+1. Press **1. Audit the five-customer fleet**. You see 5 stamps, 13 findings, 7 of them high, and one clean customer.
+2. Press **2. Explain the shared-key finding**. A short text appears with a "Written by:" line.
+3. Press **3. Stamp a new customer**, then **Add to the fleet above**. The new stamp has no findings and the fleet now counts 6.
+4. Press **4. Drill a failover**. One customer's recovery takes 190 minutes against 120. Automating two manual steps still leaves 135.
+5. Press **5. Eval** to run the built-in fault test.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Audit | Lists findings with severity, reason, fix and control family |
+| Fleet box | Holds the fleet as JSON that you can edit and audit |
+| Explain | Words one finding for a security reviewer, an architect or the on-call team |
+| Stamp a new customer | Picks a subscription number and address block, and prints a Terraform module call |
+| Failover drill | Shows each step with elapsed time |
+| Eval | Runs the rules on generated stamps with planted faults |
 
 ## Why it is built this way
 
-- **The code decides, the model words it.** Every finding, address block and minute count comes from tested rules. The model only writes the sentence for the reader you picked.
-- **One stamp definition feeds everything.** The audit, the new-customer stamp and the drill read the same fields, so they cannot disagree.
-- **Isolation is checked across customers, not just inside one.** A shared key, a shared subscription, a shared data store or an overlapping address block is only visible when you look at the fleet together.
-- **No long-lived credentials.** Pipelines are expected to use a federated workload identity; a client secret, or one older than 90 days, is flagged.
+- **Rules in code produce the findings.** There are 21 of them, and the model is asked only to write. Limit: the fleet is a description you supply, and Azure is not read.
+- **Some checks look across customers.** Shared subscriptions, keys and data stores, and overlapping address blocks, are found. Limit: names are compared as text, so a key id with an extra slash counts as another key.
+- **A new stamp is audited with the fleet before you see it.** It takes the first free /22 inside 10.20.0.0/16. Limit: nothing is deployed, and the Terraform is text.
+- **A model figure of two or more digits is checked.** If its digits are not among the facts, the built text is shown. Limit: single digits and words are not checked, and a sign, comma or leading point is ignored.
+- **The drill adds up step times.** Limit: the step times are inputs, and no failover happens.
 
-## Run locally
+![A failover drill that misses the recovery time target](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/azure-customer-stamp-auditor/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  F[Fleet JSON] --> A
+  A --> R[Audit rules]
+  A --> O[New stamp]
+  A --> D[Failover drill]
+  A --> M[Model gateway over HTTP]
+  M --> N[Number check]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, pydantic |
+| Page | One static HTML file |
+| AI | A chat completions service whose base address is `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. The model is optional.
 
 ```bash
 cd projects/azure-customer-stamp-auditor
-./run.sh setup && ./run.sh serve   # http://127.0.0.1:8032
-./run.sh test
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn stamp_auditor.api:app --port 8032
 ```
+
+Then open http://localhost:8032.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page, no database, nothing stored on the server. Container: `Dockerfile`, serves on `$PORT`, `GET /health`.
-- `fleet.py`: the stamp model (subscription, region and paired region, address block, key vault and key, data store, replication, recovery targets, pipeline auth, runner, approval and scan gates, role assignments, SIEM forwarding, failover steps) and the sample fleet.
-- `checks.py`: 21 rules. Per stamp: client-secret pipeline (P1), secret age over 90 days (P2), shared runner (P3), missing approval or scan (P4), standing subscription Owner (A1), standing privileged role on a person (A2), no break-glass (A3), public data store (N1), platform-managed key (K1), no purge protection (K2), no zone redundancy (D1), no or unpaired recovery region (D2, D3), lag over RPO (D4), plan over RTO (D5), failover test older than 180 days (D6), logs not in the SIEM (O1). Across the fleet: shared subscription (I1), overlapping address blocks (I2, `ipaddress`), shared key (I3), shared data store (I4). Each finding has the evidence values, the fix as a Terraform or Azure setting, and the control family it supports.
-- `onboard.py`: first free /22 inside 10.20.0.0/16, next subscription number, a stamp that satisfies every rule, rendered as a module call; the fleet is re-audited with the new stamp before the result is returned.
-- `drill.py`: elapsed time per step, RTO as the sum, RPO as replication lag; greedy choice of the manual steps with the largest saving until the target fits or nothing is left.
-- `explain.py`, `llm.py`: client for the shared free gateway (`LLM_GATEWAY_URL`); fallback and offline tiers are labelled; every figure of two or more digits in a reply must occur in the facts.
-- `evaluate.py`: 13 injected faults x 6 stamps, 18 clean stamps and 5 near-misses (lag exactly at the target, a test exactly 180 days old, a 400-day-old secret that is not used, a plan exactly at the RTO); gate is recall of at least 0.95 and no extra rule firing. The generator was written alongside the rules, so this is a regression guard, not a benchmark.
-- Limits: a fleet description is read statically; nothing is created in Azure, no real failover happens, step durations are inputs. Control names are families to cite, not a compliance claim.
+- **Per stamp rules:** pipeline sign-in, client secret age over 90 days, shared runner, approval and scan gates, some standing privileged roles, emergency access account, public data store, key ownership and purge protection, zone redundancy, recovery region, replication lag, listed plan length, test older than 180 days and log forwarding.
+- **Eval:** 101 generated cases. Faults are planted for 13 of the 21 rules. It was written alongside the rules, so it guards against regressions and is not a benchmark.
+- **Bad input:** text that is not valid JSON is reported in the page. Some bad fields are reported poorly or cause a server error.
+- **Privacy:** no database. With a gateway set and the model box ticked, it is sent the finding or drill facts, which include the customer name, and the request's forwarded or client address as an id.
+- **Tests:** they cover the planted findings, onboarding, drill figures, the number check and the eval.
+- **Not included:** no Azure calls, and the control family names are not a compliance claim.
