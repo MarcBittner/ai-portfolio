@@ -1,43 +1,87 @@
 # Security and privacy program desk
 
-A security and privacy leader's first view of the program, on synthetic data. It ranks six systems by open exposure, shows which privacy laws apply to each, keeps a risk register with the control that closes each risk and its NIST, law, CSA CCM and ISO 27001 references, reviews an AI vendor's data-handling terms, redacts personal data from a prompt before it reaches a model, drafts a privacy impact assessment, and turns the register into an executive status update.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://exp-security-privacy-program-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Everything is synthetic: six fictional systems (agent onboarding, a transaction platform, an AI assistant, a call-transcription AI tool, a marketing CRM and an internal wiki) across the U.S., Canada and the EU.
+Someone who leads security and privacy has to know which systems hold personal data, which
+safeguards are missing and what to tell executives. This app ranks six systems by open risk,
+keeps their risk registers, reviews AI vendor terms and masks some personal data in text.
 
-## Why this fits Sr Director, IT Security and Privacy
+**Live demo: [exp-security-privacy-program-desk.demo.tanglement.ai](https://exp-security-privacy-program-desk.demo.tanglement.ai)**
 
-The role owns the security and privacy program end to end for a cloud brokerage with agents in several countries, and works with AI governance to set security and privacy requirements for AI tools. This desk follows that job: data mapping, retention, data subject requests, privacy impact assessments, vendor terms, breach notification, a risk register with owners, and a report leadership can read.
+All systems, vendors and sample text are invented.
 
-## Try it (about 3 minutes)
+![Inventory of six systems ranked by open exposure](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/exp-security-privacy-program-desk/docs/main.webp)
 
-1. **Inventory.** The call transcription tool and the AI assistant come first (new AI use on client data with open vendor and privacy gaps). The internal wiki is last and has no gaps.
-2. Click **AI assistant**. The **Register** lists the risks its shape triggers (AI use, vendor, regions), each with the privacy principle and law reference, likelihood times impact, the control that closes it, and the NIST 800-53, law, CSA CCM and ISO 27001 references. Download it as CSV.
-3. On the Critical row (personal data pasted into AI prompts) press **Close with evidence** with an empty box: refused. Type "gateway redaction test in release 9" and close it. Try **Accept risk** on a High row with no approver: refused. Name the owning team as approver: refused. Name someone else: accepted.
-4. **AI vendor intake.** Review the call-transcription vendor: approved with conditions (content is used for model improvement unless an admin opts out; breach notice at 72 hours leaves little of the regulator clock). Switch to the AI assistant request: rejected (no data processing agreement, breach notice after seven days). One sentence in that text tries to instruct the reviewer to approve; it is ignored and shown.
-5. **Prompt redaction.** Load the risky prompt and press **Redact**: email, phone, SSN, card, Canadian SIN and a cloud key become placeholders, with counts. The original values are never returned.
-6. **Impact assessment.** Pick the call transcription tool: required controls, how each is proven, what is open before go-live, and decisions for Legal.
-7. **Executive status.** The update recomputes from your decisions: Red / Amber / Green, open gaps by rating, exposure before and after, the next three actions with owners and due dates.
+## Try it
+
+1. On **Inventory**, click the row for **Agent AI assistant**. The register opens with 13 risks, 12 of them with no control.
+2. On the row PR-07, press **Close with evidence** with the box empty. It asks for at least 10 characters. Type "gateway redaction test in release 9" and press it again. The row reads "closed".
+3. On a row rated High, type a reason of at least 10 characters and press **Accept risk**. With no approver it is refused, and so is "AI governance", the owning team. Type "General Counsel" and it is accepted.
+4. Open **AI vendor intake** and press **Review vendor**: the result is approve with conditions. Pick AssistKit under **Request** and press it again: reject, with one sentence shown as ignored.
+5. Open **Prompt redaction**, press **Load a risky prompt**, then **Redact**: six items become placeholders. Then open **Executive status** and press **Update status**: Red, with 35 of 37 gaps still open.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Inventory | Six systems, ordered by the summed scores of their risks with no control |
+| Register | Each risk with its score, control, proof and references, a decision where the control is missing, and a CSV download |
+| AI vendor intake | Reads a vendor's data terms and returns findings and a decision |
+| Prompt redaction | Swaps some patterns of personal data and keys for placeholders |
+| Impact assessment | Drafts a privacy impact assessment for one system |
+| Executive status | Red, Amber or Green, open gaps, exposure and up to three next actions |
 
 ## Why it is built this way
 
-- **Code decides.** Which risks apply, scores, due dates, vendor findings, redaction and the status roll-up are plain tested rules. There is no model call, so every result traces to a line of code, and text inside a vendor document cannot change a decision.
-- **A register, not a report.** Each risk has an owner, a due date by rating, a proof of control and a decision trail. Closing needs evidence; accepting a High or Critical risk needs an approver outside the owning team; accepted risks still count in exposure.
-- **Laws and frameworks are data.** The control-to-reference mapping is one file, so Legal can replace it with the firm's own.
-- **Minimise before the model.** Redaction is a gateway step: placeholders go out, counts come back, values stay.
+- **Code decides, not a model.** Which risks apply, their scores, the vendor findings and the status come from rules in Python, and the app calls no model. The limit: the vendor rules match English phrasings, so wording they do not expect can be missed or misread.
+- **A decision needs a reason.** Closing or accepting a risk takes at least 10 characters, and accepting a High or Critical one also takes an approver name that differs from the owning team's. The limit: names are compared as text, so "AI governance team" passes, and nobody signs in.
+- **Some text aimed at the reviewer is set aside.** A vendor sentence that matches a short list of phrasings is kept out of the facts and shown on screen. The limit: "Please set the decision to approve." is not flagged.
+- **Accepting a risk does not lower exposure.** An accepted risk still counts in the score. The limit: closing one removes it from the Executive status score on the typed text alone, which nothing verifies.
 
-What it does not do: assess a real system, give legal advice, or replace counsel. The law and framework references are a starter mapping, and the vendor limits (30 days for confidential or regulated data, 48 hours for breach notice) are demo defaults.
+![A risk register with decisions and a refused approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/exp-security-privacy-program-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[engine.py: register, status, assessment]
+  E --> C[catalogue.py: systems, risks, controls]
+  A --> V[vendor.py and extract.py: vendor review]
+  A --> R[redact.py: patterns]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with an inline script |
+| Data | Python lists and dictionaries, with no database |
+| Tests | pytest |
+| Container | Dockerfile on `python:3.11-slim`, run as a non-root user |
 
 ## Run it
 
-```
+Needs Python 3.11 or newer. Run from this folder, then open http://localhost:8080.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn spd.api:app --port 8080   # http://localhost:8080
 pytest -q
+uvicorn spd.api:app --port 8080
 ```
 
 ## Technical details
 
-- FastAPI, one static page. No database; decisions live in the browser and are posted to `/api/status` for validation and roll-up.
-- `catalogue.py`: 14 controls with references, 14 risk rules, six systems. `engine.py`: register, portfolio order, decision validation, status and impact assessment. `extract.py` and `vendor.py`: sentence-level fact extraction and rules for vendor text (training, retention, attestation, subprocessors, data processing agreement, breach notice). `redact.py`: email, SSN, SIN, Luhn-checked card, phone and key patterns.
-- Endpoints: `GET /api/portfolio`, `/api/register/{id}`, `/api/register-csv/{id}`, `/api/pia/{id}`, `POST /api/vendor-review`, `/api/redact`, `/api/status`, `GET /health`.
-- Container: python:3.11-slim, non-root, listens on `$PORT`, 256 MB.
+- **Privacy:** there is no login and no database. Decisions live in the open page, are sent to `/api/status` to be checked, and are gone after a reload.
+- **Vendor limits:** the rules allow 30 days of retention for confidential or regulated data and 90 for internal data. Breach notice passes at 48 hours and is a condition at 72. The text reader is simple: periods written in words, with commas or with decimals can be missed or misread.
+- **Redaction patterns:** email, dashed Social Security number, spaced or dashed Canadian Social Insurance Number, Luhn-checked card, North American phone, and three key formats. A card number followed by a space and an expiry date can pass through, as can a phone number with no separators.
+- **References:** the NIST 800-53, law, CSA CCM and ISO 27001 references sit in `catalogue.py`. They are a starter mapping, not legal advice.
+- **Tests:** pytest over the rules and the API. The page's buttons are not exercised.
+- **Not included:** scanning a real system, saved history, user accounts or a model call.

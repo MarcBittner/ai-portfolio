@@ -1,45 +1,93 @@
-# fde-deployment-tracker
+# Customer deployment workbench
 
-A workbench for the engineer who takes an AI product into a customer's environment. Feed it the customer's call notes and a few recorded sample events; it writes the deployment plan with owners and sourced risks, generates the intake configuration and checks it against the recordings, flags what has drifted, diagnoses failing deliveries, and turns what repeats across customers into a playbook.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://deployment-tracker.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** not deployed yet. Run it locally (below). Three fictional customers; nothing here is real data.
+An engineer rolling a software product out at a customer has to keep promises, rules and
+failures straight across many calls. This app turns call notes and sample events into a plan,
+a checked intake setup, a list of what has drifted and a cause for failing deliveries.
 
-## Try this (about 3 minutes)
+**Live demo: [deployment-tracker.demo.tanglement.ai](https://deployment-tracker.demo.tanglement.ai)**
 
-1. Press **1. Alder: a clean rollout**. The notes become tasks with owners and due dates, and risks that quote the sentence they came from. The generated configuration is marked READY only after every check passed against the recorded samples.
-2. Press **2. Cinder: deliveries are failing**. The configuration is BLOCKED, never marked ready, because 8 of 20 recorded deliveries were rejected. The diagnosis names the cause (a signing secret rotated), quotes the log lines, links the call note that explains it, and proposes the fix.
-3. Press **3. Brightwave: what has drifted?** Compare what was agreed with what is deployed: an overdue commitment, a region that contradicts the data rules, a field that should be masked, and a requirement raised after kickoff.
-4. Press **4. Playbooks across customers**. Topics that came up with two or more customers become checklists; each customer also gets the questions it has not been asked yet.
-5. Press **5. Show the eval**: per-topic numbers, the cases it gets wrong, and the gate.
-6. Paste your own log lines into step 4. Unknown failures get "inconclusive", not a guess.
+The customers, notes, samples and logs are invented.
 
-Tick the optional box to let a free hosted model read the notes and word the diagnosis. The page says which model answered and says so when its answer was rejected.
+![A customer's tasks and risks, each tied to a call note](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fde-deployment-tracker/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The code decides; the model proposes.** Ready, risk and cause come from tested rules. A model-proposed item is kept only if its quote appears word for word in the notes; its wording is kept only if it names the cause the rules found.
-- **Everything shown has a source:** a note id, a sentence, or a log line number.
-- **Nothing is ready without a validator pass.** A blocked configuration is not offered as an artefact.
-- **Works offline.** No key is needed.
+1. Press **1. Alder: a clean rollout**. The notes become tasks with owners, some with dates, and risks that quote a sentence. The configuration reads READY.
+2. Press **2. Cinder: deliveries are failing**. It reads blocked because 60% of 20 recorded deliveries succeeded. The diagnosis says a signing secret rotated, lists log lines and links call note C4.
+3. Press **3. Brightwave: what has drifted?** You see a new uptime demand, an overdue promise, a wrong region and an unmasked email field.
+4. Press **4. Playbooks across customers**. Topics found in the notes of two or more customers become checklists.
+5. Press **5. Show the eval**. The gate reads PASS, with the known misses listed.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Customer call notes | Shows the notes for one of three customers |
+| Plan and risks | Tasks with owner, state and any "by" date from the note, and ranked risks |
+| Drift and questions not yet asked | Compares plan, promises and the deployed setup |
+| Intake configuration | Builds a field mapping and settings |
+| Diagnose failing deliveries | Matches log lines against known failures; you can paste your own |
+| Playbooks mined from all customers | Checklists for repeated topics |
+| Eval | Fixed labelled cases and their misses |
+
+## How the AI is kept honest
+
+- **Code decides ready and cause.** Fixed rules set them. A model can add note items, and its diagnosis wording is kept only if it contains the cause's keyword. The limit: a sentence with that word can still say the wrong thing.
+- **A model item needs a real sentence.** Its quote must be a whole sentence of the cited note, under a known topic. The limit: that does not show the topic is right, and added items can change tasks and risks.
+- **READY means the listed checks passed.** They include timestamps and recorded deliveries. The limit: open blockers are not checked, so Brightwave reads READY while legal sign-off is pending.
+- **A named fault needs a matching pattern.** The limit: "500 internal error after 250 ms" reads as healthy, and "order 429 shipped" as a rate limit.
+
+![A blocked configuration with the failing check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fde-deployment-tracker/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[HTML page] --> A[api.py: FastAPI]
+  D[data.py: invented customers] --> A
+  A --> X[extract.py: notes to items]
+  A --> P[plan.py and drift.py]
+  A --> I[integrate.py: build and check]
+  A --> G[diagnose.py]
+  A --> Y[playbook.py]
+  X -->|optional| L[llm.py]
+  G -->|optional| L
+  L --> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Data | Python objects in memory |
+| Tests | pytest, plus an offline eval |
+| Container | A Dockerfile that runs the server |
+
+## Run it
+
+Needs Python 3.11 or newer. Run from this folder, then open http://127.0.0.1:8022.
 
 ```bash
-cd projects/fde-deployment-tracker
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8022
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; static page, no build step. In-memory data, no database. Container: `Dockerfile`, serves on `$PORT`, `GET /health`.
-- `extract.py`: sentence-level signatures for ten topics (SSO, data residency, personal data, IP allowlist, rate limit, legacy format, security review, handover, secret rotation, uptime target); kind (blocker, commitment, requirement, context) and owner from wording and who spoke; due dates parsed. `propose_with_model` accepts model items only when `quote` is a sentence of the cited note and the tag is known.
-- `plan.py`: tasks and risks with sources; severity from kind and topic.
-- `integrate.py`: discovers the field mapping from recorded payloads of three different shapes, builds the configuration (region from the residency note, auth from the SSO note, masking from the personal-data note), and validates mapping coverage, timestamps, region, auth, masking, allowlist and the recorded delivery success rate (95% needed).
-- `diagnose.py`: regex signatures over delivery logs (expired certificate, rotated secret, region mismatch, schema change, IP block, rate limit, upstream timeout) with a fixed priority; correlates the first failure with a call note on the related topic.
-- `drift.py`: scope added since the kickoff baseline, commitments past due and not done, deployed region/masking/auth against what the notes imply. `playbook.py`: topics seen with at least two customers, and per-customer unasked questions.
-- `llm.py`: client for the shared free gateway (`LLM_GATEWAY_URL`); fallback or offline tiers are labelled.
-- `evaluate.py`: 25 labelled sentences, 14 labelled logs, 13 validator cases (including mutated configurations that must stay blocked), playbook and grounding checks. Gate: extraction F1 at least 0.9, diagnosis accuracy at least 0.85, no configuration wrongly marked ready, every item grounded and every risk sourced. Cases are written alongside the rules, so this is a regression guard, not a benchmark; known misses (a paraphrased blocker, a rotation that surfaces as "token expired") are listed.
-- Limits: signatures are regex, not semantic understanding; the extra model pass can add items but never remove or overrule a rule.
+- **Extraction:** patterns find ten topics in each sentence, then classify it as blocker, commitment, requirement or context.
+- **Delivery check:** at least 5 recorded deliveries, and 95% of them successful. Text you paste does not change this check.
+- **Drift:** dates are compared with the fixed day 2026-12-01.
+- **Eval:** 25 labelled sentences, 14 logs and 13 configuration cases. One blocker sentence and one "token expired" log are missed. The cases were written alongside the rules, so it is a regression check, not a benchmark.
+- **Model:** set `LLM_GATEWAY_URL` to enable the checkbox. The notes go to the model, and for a diagnosis up to three matching log lines, including pasted ones, with a visitor value in a header. A refused connection or HTTP error leaves the built-in text; a reply in an unexpected shape can make the request fail.
+- **Privacy:** there is no sign-in. A pasted log is sent to the server.
+- **Not included:** real integrations, stored data, or sending anything to a customer.
