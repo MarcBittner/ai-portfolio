@@ -72,7 +72,7 @@ flowchart LR
 
 ## Run it
 
-You need Node.js 22.18 or newer and the npm registry.
+Tried on Node.js 22; the manifest asks for 22.18 or newer. You also need the npm registry.
 
 ```bash
 cd projects/demurrage-invoice-auditor-ts

@@ -65,7 +65,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 22.18 or later and an empty PostgreSQL database. The tests clear its tables.
+Tried on Node 22; the manifest asks for 22.18 or newer. It needs an empty PostgreSQL database. The tests clear its tables.
 
 ```bash
 export DATABASE_URL=postgresql://user:password@localhost:5432/dbname
