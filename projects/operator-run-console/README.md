@@ -1,43 +1,92 @@
-# operator-run-console
+# A console for an AI operator that works card disputes
 
-A console for an AI operator that works a bank's card-dispute queue. You pick a case, watch the operator work it live, and approve or reject any refund over its limit. Every customer, card and policy is invented.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python_3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React_18-20232a?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-## Try this (about three minutes)
+A bank's staff need to see what an automated operator does with a customer's dispute, and stop
+it before money moves. This console shows each step as it happens and waits for a person on
+large refunds and flagged cards.
 
-1. **Simple refund.** Press **D-1001**. The operator opens the case on a simulated case screen, reads the transaction on a simulated banking screen, and the steps appear one by one. Notice the "redact" step: the customer's card number, email and name are replaced with placeholders, and only the placeholder text is ever sent to a model.
-2. **Needs a human.** Press **D-1003** (a 742 dollar refund). The operator finds the refund policy, decides, and then stops: refunds above 500 dollars need a person. Press **Approve** and it posts the credit; run it again and press **Reject**, and no money moves and no note is written.
-3. **Card block.** Press **D-1005**. The account has a compromise flag, so the card is blocked and a human reviews it whatever the amount.
-4. **Declined dispute.** Press **D-1006**. The purchase used chip and PIN on the cardholder's known device, so the dispute is declined and the reason is explained.
-5. **Audit.** After any run press **Verify audit chain**, then **Forge entry 2, then verify**. Changing one recorded action breaks the chain at that entry.
-6. **Eval.** The table at the bottom runs the twelve labelled disputes through the decision rules with no model: verdict accuracy per dispute type, policy-citation recall, retrieval recall (is the deciding policy in the top three passages) and approval-gate accuracy.
+The hosted demo is switched off, so run it on your own machine. Customers, cards and policies are invented.
 
-## Why it is built this way
+![A dispute run with its steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/operator-run-console/docs/main.webp)
 
-- **Code decides, the model writes.** The verdict, the cited policy numbers and the approval gate come from tested rules. The model drafts only the customer note. Its draft is checked: no personal data, no number except the amount and case reference, and it must not promise a refund the verdict does not grant. A draft that fails a check is shown as rejected and a template note is used, so the page tells you which one you are reading.
-- **Personal data never reaches the model.** Redaction happens before retrieval and drafting; placeholders are swapped back only after the checks pass.
-- **Money moves only through the gate.** The run waits on the WebSocket for a human decision; reject or a timeout ends the run with nothing executed.
-- **The operator's actions are the product.** Each step streams to the browser as it happens and is written to a hash-chained log you can verify from the page.
-- **Honest model label.** The note shows which model answered and on which tier. The shared free model is small, so a rejected draft is a normal outcome.
+## Try it
 
-## Run it locally
+1. Start the app as under Run it, then press **D-1001**. You watch it open the case, read the transaction, redact the message, find policy, decide and post a simulated credit.
+2. Press **D-1003**, a refund of 742 dollars. It stops with "Approval needed". Press **Reject**: nothing is executed. Run it again and press **Approve** to post the credit.
+3. Press **D-1005**. The account has a compromise flag, so it waits for approval before blocking the card.
+4. Press **D-1006**. The dispute is declined and the reason is given.
+5. After a finished run press **Verify audit chain**, then **Forge entry 2, then verify**. The check reports where the chain broke.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Case queue | The sample disputes, with the suggested ones marked |
+| Live run | Each step as it arrives, with a status and the approval buttons |
+| Audit check | Verifies the run's log and a forged copy of it |
+| Evaluation table | Scores the decision rules on the labelled disputes |
+
+## How the AI is kept honest
+
+- **Rules decide and the model writes the note.** Verdict, cited policy and approval need come from code. Limit: the rules cover only the dispute types in the sample data.
+- **The customer's message is not sent to the model.** The prompt holds a name placeholder, the case id, the amount, the outcome and the reason. Limit: your network address goes to the gateway as a visitor id.
+- **A draft that fails the checks is replaced by a template.** It fails on patterns for national ID, card, email or phone, on digit figures it cannot match to the case number or amount, on a refund verdict with no "refund" in the note, and on a deny or wait note saying "refund of". Limit: a promise in other words passes, and so do some wrong amounts.
+- **The page asks a person before large refunds and flagged cards.** For a refund over 500 dollars, or a flagged card, a rejection or three minutes of silence ends the run with nothing executed. Limit: smaller refunds post unasked, anyone at the page can approve, and an approval sent over the socket ahead of the question is accepted.
+- **The action log is hash-chained.** Changing an entry's actor, action or detail without redoing the hashes fails the check. Limit: no final hash is stored, so a rewritten and rehashed log passes, and so does one cut short.
+
+![The approval step before money moves](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/operator-run-console/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React console] <-->|WebSocket| A[FastAPI app]
+  A --> R[Redaction]
+  A --> S[BM25 policy search]
+  A --> D[Decision rules] --> H[Approval when needed]
+  A --> L[Hash-chained log of the steps]
+  A -->|optional| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, uvicorn, one WebSocket endpoint |
+| Page | React 18 and TypeScript, built with Vite |
+| Search | BM25 written in the project over ten policy passages |
+| AI | An optional model gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and an offline evaluation |
+
+## Run it
+
+Needs Python 3.11 or newer with the venv module, and Node 20.
 
 ```bash
 cd projects/operator-run-console
-pip install -e ".[dev]"
-(cd frontend && npm install && npm run build) && STATIC_DIR=frontend/dist PYTHONPATH=src uvicorn operator_run.api:app --port 8080
-pytest -q && ruff check src tests && python -m operator_run.evaluate
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+PYTHONPATH=src .venv/bin/python -m operator_run.evaluate
+cd frontend
+npm ci
+npm run build
+cd ..
+PYTHONPATH=src STATIC_DIR=frontend/dist .venv/bin/uvicorn operator_run.api:app --port 8080
 ```
-
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to have a model write the customer note; without it the template note is used and the page says so.
 
 ## Technical details
 
-- Backend: Python 3.11, FastAPI, one WebSocket endpoint `/ws/run` (client sends `{"case_id"}`, then `{"decision": "approve"|"reject"}`; server streams one JSON event per operator action). REST: `GET /api/cases`, `/api/policy`, `/api/eval`, `POST /api/verify`, `GET /health`.
-- Frontend: React 18 and TypeScript (strict) built with Vite; one `useRun` hook owns the socket and the status machine (`idle`, `running`, `awaiting`, `done`, `error`). The only runtime dependencies are React and ReactDOM.
-- `operator.py` is an async generator; the approval step awaits a callback, which the API wires to the socket. The model call runs in an executor so the stream stays responsive.
-- Retrieval is BM25 over ten policy passages, in pure Python; the query is built from the dispute type and the case facts (fraud flag, chip and PIN, amount, age), not from the customer text.
-- Redaction patterns: national ID, card numbers (15 and 16 digit), email, phone, plus the customer's name.
-- Audit: SHA-256 over the canonical JSON of each entry plus the previous hash; `POST /api/verify` recomputes it.
-- Note drafting uses `max_tokens=60`, which the shared gateway sends to its small CPU lane.
-- Container: multi-stage (node build, then python:3.11-slim), non-root, `$PORT`, `GET /health`, 256 MB.
-- Tests (`tests/`): decision rules and the 500 dollar boundary, fraud-flag precedence, redaction round trip, retrieval, audit tamper detection, draft checks, full runs with a stub gateway (model note accepted, bad note rejected, no gateway), approve and reject paths, a WebSocket round trip, the eval gate.
+- **Protocol:** the page sends a case id, then approve or reject, over `/ws/run`. The server sends one event for each step.
+- **Without a gateway:** the template writes the note, and the page labels it a template.
+- **Redaction:** the redact step replaces the customer's name, and ID, card, email and phone patterns. Other formats are missed.
+- **Screens:** the case and banking tools are simulated, and nothing reaches a real account.
+- **Evaluation:** the disputes and rules were written together, so a full score proves little.
+- **Container:** a two-stage build, run as a non-root user with `GET /health`.
+- **Not included:** no sign-in and no stored history.
