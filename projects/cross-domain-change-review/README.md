@@ -40,8 +40,8 @@ All names, networks, images and merge requests are invented.
 ## Why it is built this way
 
 - **The verdict is read from a real plan.** `scripts/make_plans.py` runs `terraform plan` for the 96 combinations of settings and the app serves the recorded result. The plans are made from an empty state without a cloud account, so they show what would be created and not drift.
-- **One gate for the page and the pipeline.** `gate.py` answers the browser, the command line and the policy stage in the `Jenkinsfile`. A Jenkins server is not included.
-- **The sides meet at the guard.** A peering connection, a transit gateway VPC attachment or a separate inbound rule that lists an IPv4 range overlapping the low side fails the first rule. The limit: rules inside a security group block, rules that name a group or prefix list, and other routes are not detected.
+- **One gate for the page and the pipeline.** `gate.py` answers the browser, the command line and the policy stage in the `Jenkinsfile`.
+- **The sides meet at the guard.** A peering connection, a transit gateway VPC attachment or a separate inbound rule that lists an IPv4 range overlapping the low side fails the first rule when the plan creates or keeps it. The limit: rules inside a security group block, rules that name a group or prefix list, and other routes are not detected.
 - **A finding teaches.** Each rule carries its reason and a next step, and the draft review is assembled from them. The text is written by hand, not by a model.
 
 ![A cost cutting change: the zone failure table and the drafted review](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cross-domain-change-review/docs/after.webp)
@@ -81,7 +81,7 @@ python scripts/make_plans.py   # optional, records the plans again
 uvicorn changereview.api:app --port 8080
 ```
 
-To gate a plan from the command line: `python -m changereview.gate plan.json`. It exits 1 when a rule fails.
+To gate a plan from the command line: `python -m changereview.gate plan.json`. When it can read the plan, it exits 1 if a rule fails.
 
 ## Technical details
 

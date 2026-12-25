@@ -14,7 +14,7 @@
 - "One gate for the page and the pipeline." | src/changereview/gate.py:152 | called from api.py, the command line and the Jenkinsfile
 - "The sides meet at the guard." | src/changereview/gate.py:49 | live change 41 failed the first rule; a local plan with an inline ingress block passed
 - "A finding teaches." | src/changereview/gate.py:124 | read the rules; live draft carried why and try lines
-- "It exits 1 when a rule fails." | src/changereview/gate.py:197 | pytest test_gate_command_exit_codes
+- "When it can read the plan, it exits 1 if a rule fails." | src/changereview/gate.py:197 | pytest test_gate_command_exit_codes
 - "A plan that deletes a data store without replacing it is not caught." | src/changereview/gate.py:29 | local review of a delete-only plan returned not blocked
 
 ## Not run

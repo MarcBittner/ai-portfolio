@@ -6,7 +6,6 @@
 - "The totals are the same, and the last column counts the calls that were retried." | src/crm_sync/sync.py:58 | local run with the box ticked: 1 and 2 retries, 1022 deals
 - "The first source fetches 5 records and updates 4; the second fetches 6 and updates 5. Each rejects one." | src/crm_sync/sync.py:84 | local run in a browser after step 2
 - "Five ready-made queries or your own SQL" | src/crm_sync/warehouse.py:22 | five buttons on the page
-- "One row per source for each run" | src/crm_sync/sync.py:111 | read the insert into sync_log
 - "Each source has its own mapping." | src/crm_sync/sync.py:37 | read norm_salesforce and norm_hubspot; test_upper_case_account_name_resolves_to_same_domain passed
 - "A rate limit is retried." | src/crm_sync/sync.py:58 | every third call refused: retried; every call refused: both sources reported an error and 0 deals
 - "Re-running a sync does not duplicate deals." | src/crm_sync/sync.py:68 | repeated syncs kept 1022 deals
