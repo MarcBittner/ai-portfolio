@@ -87,7 +87,7 @@ python3 -m venv .venv
 - **Scoring:** each seed draws 50 training and 40 validation points, and candidate and baseline are compared by R² on the same points.
 - **Agents:** two test on one seed and two on three. Two pick at random. Two change the best claim from earlier rounds, or pick at random when there is none. Over 6 rounds they make 24 attempts.
 - **Repeatable:** the fleet runs from a fixed seed, and the same choice under **Be the scientist** gives the same result.
-- **Privacy:** there is no sign-in. With a gateway set, the claim's facts go to it, with an address taken from the request or connection.
+- **Privacy:** there is no sign-in. With a gateway set, the claim's facts go to it. So does the first address in the forwarded-for header or, without that header, the connection's address.
 - **Limits:** a gateway reply of an unexpected shape can make the note request fail.
 - **API:** JSON endpoints under `/api`, and `/health`.
 - **Not included:** no language-model agents and no real research data. The agents are a small random search.
