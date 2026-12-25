@@ -20,7 +20,7 @@ The agencies, patients and visits are invented.
 ## Try it
 
 1. On **1 Kickoff plan**, choose the Pinecrest agency and press **Build the kickoff plan**. You get an integration map, risks with the customer's own sentences, phases and a follow-up note.
-2. Open **2 Map EHR visits**. Each record becomes one visit payload or is rejected with the reason. A converted record with a doubt carries a flag.
+2. Open **2 Map EHR visits**. Each record becomes one visit payload or is rejected with the reason.
 3. Open **3 Run the sandbox**, choose Lakeshore, keep "stale_secret" and press **Load visits and replay the EHR change feed**. Each delivery is rejected, and the agency's screen says "never updated".
 4. Open **4 Diagnose + query**. The verdict names the stale secret, with event ids and a fix. Press **Events applied more than once**: no rows.
 5. Back on **3 Run the sandbox**, choose "late_retry" and run it again. A cancelled visit now shows as rescheduled on the agency's screen.
@@ -42,7 +42,6 @@ A model is optional. Tick its box to have it word the kickoff note, or the diagn
 - **The verdict comes from rules.** The rules read the delivery log and name the fault; the model is not asked. The limit: they know a fixed list of fault types, built around this simulation.
 - **A model diagnosis that cites an unknown event id made of evt_ and digits is replaced.** It also has to use a word tied to the fault. The limit: a reply that cites no event, or writes an id another way, passes if it has that word, and numbers are not checked.
 - **A model kickoff note is checked for new numbers and for the integration type.** A note that fails is replaced. The limit: numbers are compared as runs of digits and commas, so some new ones pass, as do numbers written as words. The words around them are not checked.
-- **A record that cannot be mapped is stopped with its reason.** A bad clinician NPI check digit or an unknown visit code gives no payload. The limit: a missing zone is assumed to be UTC-8, the same offset for every agency.
 - **The query box takes one statement that starts with SELECT, on a read-only connection.** Other statements are refused, and so is a semicolon inside the query. The limit: at most 50 rows come back.
 
 ![The diagnosis of a late retry with its evidence](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ehr-visit-sync-sandbox/docs/after.webp)

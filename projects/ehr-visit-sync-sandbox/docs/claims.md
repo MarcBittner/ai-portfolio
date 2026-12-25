@@ -7,8 +7,6 @@
 - "A model kickoff note is checked for new numbers and for the integration type." | src/ehr_sync/plan.py:89 | fake reply "fhir for 99 people" was replaced
 - "A note that fails is replaced." | src/ehr_sync/plan.py:91 | same run
 - "The limit: numbers are compared as runs of digits and commas, so some new ones pass, as do numbers written as words." | src/ehr_sync/plan.py:87 | read the sets; a second reader had "7 engineers" kept for an HL7 agency
-- "A record that cannot be mapped is stopped with its reason." | src/ehr_sync/ehr.py:104 | opened 2 Map EHR visits: three records rejected with reasons
-- "The limit: a missing zone is assumed to be UTC-8, the same offset for every agency." | src/ehr_sync/ehr.py:10 | read the constant; two records showed the warning
 - "The query box takes one statement that starts with SELECT, on a read-only connection." | src/ehr_sync/sandbox.py:148 | DELETE, UPDATE, PRAGMA and a second statement raised an error
 - "Other statements are refused, and so is a semicolon inside the query." | src/ehr_sync/sandbox.py:143 | same calls
 - "The limit: at most 50 rows come back." | src/ehr_sync/sandbox.py:158 | read fetchmany(50)
