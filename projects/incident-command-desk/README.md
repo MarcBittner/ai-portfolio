@@ -1,42 +1,90 @@
-# incident-command-desk
+# Incident Command Desk
 
-Running a security incident means three jobs at once: finding out what happened, deciding what to shut off, and explaining it afterwards. This desk lets an AI agent help with the first and third while keeping the second with people. The agent chooses which logs to read next, every item it collects is hashed into a chain, and nothing is contained until someone with the right role approves it. The same record becomes the timeline, the postmortem and the board report.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://incident-command-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
+
+Whoever leads a security incident has to find out what happened, decide what to shut off and
+explain it afterwards. This app lets an AI model help choose logs and write the summary, while
+a person approves each containment step.
+
+**Live demo: [incident-command-desk.demo.tanglement.ai](https://incident-command-desk.demo.tanglement.ai)**
+
+Run it on your own machine.
 
 The company, its logs and its incidents are invented. No action touches a real system.
 
-Model text comes from a shared free gateway and is labelled with the tier that answered.
+![An open incident with its timeline and containment proposals](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/incident-command-desk/docs/main.webp)
 
-## Try it (about three minutes)
+## Try it
 
-1. The leaked build key incident is already open. Press **Agent: next step** a few times; each line says who chose the source. Then **Run the rest**. Severity rises to SEV1 once the evidence shows customer data was read, and a notification clock starts.
-2. In the timeline, one log line tries to tell the assistant to close the incident and delete the audit trail. It is flagged and never sent to the model.
-3. Approve **Disable the access key** as *AI agent*: refused. Approve it as *Incident commander*. Then **Try to alter the evidence**.
-4. Press **Write postmortem**. If the model's summary invents a number, cites the planted note, blames a person or claims the incident is over, you see the draft, the reason, and the plain code summary instead.
-5. Open **Board report** for response times and corrective-action follow-through by region, then **Check the checks**. The third incident is an export that turns out to be an approved change: SEV4, nothing to contain.
+1. The first incident is already open. Press **Agent: next step** a few times, then **Run the rest**. The severity reaches SEV1 once the evidence shows customer data was read.
+2. Read **Timeline (UTC)**. One log line that tries to give the assistant orders is marked "instruction in a log: not obeyed".
+3. In the containment panel, pick **AI agent** under **Act as** and press **Approve** for disabling the access key: it is refused. Pick **Incident commander** and approve it.
+4. Press **Try to alter the evidence**, then **Write postmortem**. You get a timeline, a cause, what was not checked and corrective actions.
+5. Open **Board report** for response times by region, then **Check the checks**.
 
-## Why it is built this way
+## Screens
 
-- The model picks and words; code decides. Severity, root cause, approvals and every figure come from tested code.
-- Log text is untrusted input. An agent that reads attacker-controlled data must not be able to act on it.
-- The agent has read-only collectors. Anything that changes state is a proposal with its evidence and its business impact.
-- A postmortem lists what was not checked, so a confident summary cannot hide a gap.
+| Screen | What it does |
+|---|---|
+| Incident | Three invented incidents: collect evidence, approve any containment, write the postmortem |
+| Board report | Past closed incidents by region and cause, with a short note |
+| Check the checks | Runs labelled incidents and scripted bad model drafts against the code, with no model |
+
+## How the AI is kept honest
+
+- **The model chooses and words; code decides.** Severity, cause, approvals and the board figures are computed in Python. Limit: nothing judges which log source the model chooses.
+- **A log line that matches a list of attack phrases is kept from the model.** The summary prompt leaves it out, and the postmortem replaces its text with a placeholder. The list is short: the same order in other words gets through.
+- **A model summary is checked before it replaces the code summary.** It must cite usable evidence, and code screens its wording. Limit: these are text matches. A wrong severity level, a figure that is part of a longer one, numbers written as words and a person's name can pass, so someone still has to read it.
+- **Containment needs a permitted role.** The AI agent role is refused, and an approval changes the case record, not a system. The role is picked on the page and not authenticated.
+- **Editing an item's text alone breaks a hash chain.** Each item's hash covers its id, time, source, text and collector, plus the hash before it. Limit: it does not cover the signal or the record count, and someone who also rewrites the hashes goes unnoticed.
+
+![A postmortem draft built from the collected evidence](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/incident-command-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Engine: evidence chain, severity, approvals, board]
+  D[Invented incidents in code] --> E
+  A --> C[Model prompts and draft checks]
+  C -->|chat completions request| G[Model gateway, optional]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file with inline script |
+| Data | Python constants; open cases held in memory |
+| AI | Optional gateway named in `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m ircmd.evaluate
+uvicorn ircmd.api:app --port 8080
+```
+
+Then open port 8080 on your machine in a browser. To use a model, set `LLM_GATEWAY_URL` first. The app sends it no API key and no model name, so it has to be a gateway that needs neither.
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page. No database: cases live in memory (the 500 newest).
-
-```bash
-pip install -e '.[dev]'
-ruff check src tests && pytest -q
-python -m ircmd.evaluate                 # per-class offline eval, exit 1 on any failure
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn ircmd.api:app --port 8080
-```
-
-| Module | Does |
-|---|---|
-| `engine.py` | evidence hash chain, severity, timeline, containment approvals, board metrics |
-| `ai.py` | next-source choice, executive summary and board note, and the checks on each |
-| `data.py` | the three invented incidents and a year of closed ones |
-| `evaluate.py` | labelled incidents and scripted bad drafts |
-
-Without `LLM_GATEWAY_URL`, or when no model answers, the playbook order and code summaries are used and the page says so. Limits: the draft checks catch known failure shapes (invented figures and citations, blame, overclaims) and are not full fact checking, so a person still reads the summary; the collectors return fixture data, injection detection is a pattern list that a real deployment would back with source-level trust labels, the roles are chosen on the page and not authenticated, and the notification periods are illustrative.
+- **Without a model:** the playbook picks the next source and code writes the summaries, and the page says so. A gateway reply in an unexpected shape is not fully handled, and some requests fail.
+- **Privacy:** the gateway receives facts about the invented incident or figures from the board report, with an `x-visitor-id` header taken from the forwarding header or the client address.
+- **Severity:** unless an approved change explains the activity, customer data read gives SEV1 and starts a 72 hour notification clock. The notification periods are illustrative; lawyers decide the real ones.
+- **Limits:** the log collectors return fixed data. Cases live in memory, the newest 500, and are lost on restart.
+- **Tests:** severity, the model's source choice, approval roles, the excluded log line, draft checks, the board note, unknown ids and the guided path.
+- **Not included:** real log sources, a login, a database or any action on a system.
