@@ -12,7 +12,7 @@
 - "Re-running a sync does not duplicate deals." | src/crm_sync/sync.py:68 | repeated syncs kept 1022 deals
 - "The SQL box only reads." | src/crm_sync/warehouse.py:43 | tried DELETE, replace after WITH, load_extension, two statements: each refused
 - "At present two of the nine tests fail: each expects a count of saved records that the sample data does not give, because some records are rejected by design." | tests/test_sync.py:19 | pytest: 7 passed, 2 failed (437 saved where 450 expected; 4 updated where 5 expected)
-- "The limits: after a query reaches the database, even one with a mistake, syncing fails until you press **Reset warehouse**; some harmless queries are refused, such as one that holds the word create; and one function call can use a lot of memory." | src/crm_sync/warehouse.py:50 | local run: sync 200, query 200, sync 500, reset 200, sync 200
+- "The limits: after a query reaches the database, even one with a mistake, syncing fails, and pressing **Reset warehouse** restores it; some harmless queries are refused, such as one that holds the word create; and one function call can use a lot of memory." | src/crm_sync/warehouse.py:50 | local run: sync 200, query 200, sync 500, reset 200, sync 200
 - "600 deals from the first source, 450 from the second and 300,000 activity rows, all generated in code." | src/crm_sync/sources.py:52 | local run fetched 600 and 450; the tests count 300,000 activity rows
 
 ## Not run

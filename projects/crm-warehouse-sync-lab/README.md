@@ -36,10 +36,10 @@ It is one page with a sync panel, a SQL console and a sync history.
 
 ## Why it is built this way
 
-- **Each source has its own mapping.** A function per source turns its records into one deal shape, gives stages one set of names; the second source's text amounts become numbers. The limit: accounts are matched on a domain, built for the first source from the company name by lowercasing it and keeping only the letters a to z and digits, so different spellings can make two accounts, or two names can share one.
+- **Each source has its own mapping.** A function per source turns its records into one deal shape, gives stages one set of names; the second source's text amounts become numbers, or stay empty. The limit: accounts are matched on a domain, built for the first source from the company name by lowercasing it and keeping only the letters a to z and digits, so different spellings can make two accounts, or two names can share one.
 - **A rate limit is retried.** The client tries up to four more times and adds up a doubling wait without sleeping. The limit: if a source still refuses, it reports an error and saves nothing from that run.
 - **Re-running a sync does not duplicate deals.** Rows are written by source and record id, and each source keeps the time of the newest change saved. The limit: a deal removed at the source stays in the warehouse.
-- **The SQL box only reads.** It takes one SELECT or WITH statement, turns on SQLite's read-only mode, returns at most 200 rows and checks a 4 second budget between steps. The limits: after a query reaches the database, even one with a mistake, syncing fails until you press **Reset warehouse**; some harmless queries are refused, such as one that holds the word create; and one function call can use a lot of memory.
+- **The SQL box only reads.** It takes one SELECT or WITH statement, turns on SQLite's read-only mode, returns at most 200 rows and checks a 4 second budget between steps. The limits: after a query reaches the database, even one with a mistake, syncing fails, and pressing **Reset warehouse** restores it; some harmless queries are refused, such as one that holds the word create; and one function call can use a lot of memory.
 
 ![A refused statement in the SQL console](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/crm-warehouse-sync-lab/docs/after.webp)
 
@@ -86,7 +86,7 @@ of saved records that the sample data does not give, because some records are re
 
 - **Data:** 600 deals from the first source, 450 from the second and 300,000 activity rows, all generated in code. The warehouse is rebuilt when the server starts.
 - **Shared state:** one warehouse serves whoever is using the server.
-- **API:** `GET /api/queries`, `/api/log` and `/health`; `POST /api/sync`, `/api/reset` and `/api/sql`.
+- **API:** the data routes are `GET /api/queries`, `/api/log` and `/health`; `POST /api/sync`, `/api/reset` and `/api/sql`.
 - **Tests:** they cover paging, account matching, incremental sync, rate limits, empty amounts and the read-only console.
-- **Privacy:** the SQL you type is run and not saved by the server code.
+- **Privacy:** the server code does not save the SQL you type.
 - **Not included:** real CRM connections, a real data warehouse, a scheduled sync and sign-in.
