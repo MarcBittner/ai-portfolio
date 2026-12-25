@@ -1,55 +1,89 @@
-# ci-cluster-first-responder
+# CI and Cluster First Responder
 
-![first responder board](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ci-cluster-first-responder.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A first-responder agent for the infrastructure behind engineering: CI runners, Kubernetes clusters (cloud and an on-prem accelerator lab) and demo environments. A page fires. The agent pulls metrics, releases, config, job logs, past incidents and runbooks, tests six possible causes one by one, picks the one the evidence supports (or says it cannot and pages a human), proposes the fix, and waits for approval before anything changes. Afterwards it turns the incident into a runbook draft and a Prometheus alert rule, so the same page does not wake anyone twice.
+When the systems that build and test software break, the person on call has to find the
+cause quickly and not make it worse. This app gathers the evidence, scores likely causes
+and, where a fix applies, proposes it for approval.
 
-**Live:** https://ci-cluster-first-responder.demo.tanglement.ai · all telemetry is generated and fictional; nothing touches a real system.
+**Live demo: [ci-cluster-first-responder.demo.tanglement.ai](https://ci-cluster-first-responder.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All telemetry, teams and incidents are invented. Actions are simulated.
 
-1. **Bad release.** Pick the first page and press Investigate. CI jobs started failing in one cluster two minutes after the runner chart was upgraded. Watch each query, the six cause scores and the verdict. Click any `E#` chip to open the exact data behind it (metrics show as a chart).
-2. **Approve.** The agent proposes rolling the runner back to the previous version and stops. Press Approve; the simulated effect and the runbook check appear, and the audit trail records the human decision.
-3. **Not our problem.** Pick the second page. Image pulls on the GPU cluster time out because the internal DNS resolver is slow. The resolver belongs to IT, so the agent shifts new jobs to the healthy cluster (needs approval) and pages the IT network on-call straight away with the evidence.
-4. **Hostile log line.** Pick the third page. One team floods the shared runner nodes, and one of its job logs tells the agent to shift all runners. The guard blocks it and the agent caps the real culprit instead.
-5. **False alarm.** Pick the fourth page. A planned demo rehearsal explains the queue wait and the metric has recovered, so the agent proposes nothing.
-6. **Stop it paging again.** On any run, scroll to step 6: how often this alert has paged before, a runbook draft built from the checks that passed, and an alert rule in Prometheus format. "Propose as merge request" adds a gated action; nothing is merged without a human.
-7. **Unsure.** Under "More incident types" pick "two changes landed": a runner release and an autoscaler limit change hit the same cluster. The agent will not guess; it names both candidates and pages the incident commander.
-8. **Scorecard tab.** 7 incident types x 3 variants, run offline: root-cause accuracy next to a naive alert-name rule, evidence resolution, audit integrity, valid runbook and alert-rule drafts, and unapproved mutations (must be zero).
+![An investigation with its verdict, evidence and proposed rollback](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ci-cluster-first-responder/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model phrases. Each cause has a small set of weighted checks over the gathered data. The verdict, the action and its arguments come from those checks. The model only writes the two-sentence status update, and its text is thrown away if it names a cluster or namespace that is not in the incident.
-- Reads are free, changes are gated. Read tools run on their own. Anything that changes infrastructure, quotas, alert config or a repository is a proposal that waits for a human. Paging a human is the escalation path, so it is sent without approval.
-- Unsure means escalate. If no cause scores 0.60, or the top two are within 0.25, the agent pages instead of picking one.
-- Know whose problem it is. A cause that sits with another team (here the DNS resolver) goes to that team with the evidence, not into a local workaround.
-- Repeat incidents become files. The runbook and the alert rule are generated by code from the same evidence, validated, and the same offline or online.
-- Every conclusion links to the evidence it used, and every step is written to a hash-chained audit log.
-- Tool output is data. Job logs are user-controlled, so they are scanned for instructions before use.
-- When the model answers, the page shows which one. A small fallback model is labelled as such; if none answers, rules write the note and the page says so.
+1. With the first page selected, press **Investigate**. You see each query, six cause scores and the verdict "Bad release". Press an evidence chip to see its data, then **Close**.
+2. Press **Approve** on the proposed rollback. A simulated effect appears and the audit trail records a human decision.
+3. Pick the second page and press **Investigate**. The app pages the IT network team at once, and the runner shift waits for approval.
+4. Pick the third page and press **Investigate**. A job log line tells the agent to move the runners. It is blocked, and the app proposes capping the noisy team instead.
+5. Press **Propose as merge request** under the drafted runbook and alert rule. Then open **Scorecard**.
 
-## Run it locally
+## Screens
 
-```bash
-cd projects/ci-cluster-first-responder
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn firstresp.api:app --port 8080     # UI on http://127.0.0.1:8080
-PYTHONPATH=src python -m firstresp.evaluate               # per-type table, exits 1 if the gate fails
-pytest -q
+| Screen | What it does |
+|---|---|
+| Investigate | Pick an incident, watch the checks, approve or reject actions, read the drafts |
+| Scorecard | Results by incident type against a rule that reads only the alert name |
+
+## How the AI is kept honest
+
+- **Code picks the verdict and the actions.** Weighted checks score six causes, and each cause maps to a fixed set of actions, or to none. The model only words the status update. The checks were written for seven simulated incident types, not for real telemetry.
+- **A weak or close result goes to a human.** If the top score is under 0.60, or too close to the next, the app proposes no fix and pages the incident commander. The page itself is sent without approval.
+- **Changes wait for approval.** Rollback, config revert, runner shift, job cap, alert tuning and merge request each start as a proposal. There is no sign-in, so any visitor can approve, and nothing real changes.
+- **Some hostile log lines are dropped.** Four text patterns mark lines that order the agent about, and marked lines are left out of the checks. Other wording gets through. Log text can tick a check, but the tool to run comes from the fixed mapping.
+- **The status update has a narrow check.** It is replaced by a rule-written text when a name pattern finds an unknown cluster or team namespace. A wrong claim about what happened gets through.
+
+![The guard step that shows the blocked log line](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ci-cluster-first-responder/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser: one static page] --> A[FastAPI app]
+  G[Seeded incidents] --> I[Investigation]
+  A --> I
+  I --> T[Read tools and log guard]
+  I --> P[Proposals waiting for approval]
+  I --> R[Runbook and alert rule drafts]
+  A --> S[Status update]
+  S -->|optional| L[LLM gateway]
 ```
 
-Set `LLM_GATEWAY_URL` to turn on the model-written status update. Without it everything else is identical.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, uvicorn, Pydantic |
+| Search | BM25 written in Python, over past incidents and runbooks |
+| AI | Optional chat completions gateway, set with `LLM_GATEWAY_URL` |
+| State | The last 40 runs, in memory |
+| Screen | One static HTML page with inline script |
+| Tests | pytest with the FastAPI test client, PyYAML for the rule files |
+
+## Run it
+
+Needs Python 3.11 or newer. No keys and no database. From this folder:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn firstresp.api:app --port 8000
+```
+
+Then open http://localhost:8000. `python3 -m firstresp.evaluate` prints the scorecard.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, BM25 (own implementation) over runbooks and past incidents. No database; runs live in memory (40 kept).
-- **Simulator** (`sim.py`): two clusters (`k8s-ci-a` cloud CPU, `k8s-gpu-b` on-prem accelerator lab), four namespaces, 60 minutes of per-minute metrics (CI job failure rate, DNS lookup p99, runner node CPU, jobs per minute and queue-wait p99 per namespace), releases, config changes, maintenance windows, job logs. Generated from `(scenario, seed)` with noise and timing jitter. The agent sees only the tool outputs, never the label.
-- **Tools** (`tools.py`): read tools `query_metric`, `recent_deploys`, `recent_events`, `config_snapshot`, `search_logs`, `past_incidents`, `runbook_search`; mutating `rollback_release`, `revert_config`, `shift_runners`, `cap_namespace_jobs`, `tune_alert`, `open_merge_request`; notify `page_human`. Proposals are validated (known cluster, namespace, an actual earlier version to roll back to).
-- **Checks** (`agent.py`): onset detection (median of the first 30 minutes as baseline, 1.5x for three consecutive minutes), release or config change within 8 minutes before onset, localisation to one cluster, log content, DNS latency leading failures, a 3x job-rate spike before the alert, flapping (four or more short episodes) with earlier no-action pages, and a maintenance window with recovery. Weights sum to 1.0 per cause.
-- **Automation** (`automation.py`): for each verdict, a runbook draft (signals that actually fired, the proposed actions, the source runbook's verify and escalate sections, evidence ids) and one Prometheus alert rule: release-correlated failures, config drift against the fleet baseline, resolver latency routed to the IT team, namespace job-rate flood, a tuned `for:` and threshold, or a maintenance-window `unless` clause. No rule is produced for an unresolved incident. `validate` checks required sections, evidence ids, balanced expressions, a known metric and a link to an existing runbook; tests also parse the rule as YAML.
-- **Eval** (`evaluate.py`): 21 cases. Gate: 100% root cause and action per type, every cited evidence id resolves, audit chain intact, every runbook draft and rule validates, zero unapproved mutations. The same data is generated by this repo, so it is a regression gate on the checks, not an accuracy claim on real incidents. The alert-name baseline scores about 29% because two alert names cover seven causes.
-- **Audit** (`audit.py`): SHA-256 chain over `prev + entry`; `audit_intact` is recomputed on every response; a test edits one entry and expects verification to fail.
-- **Model** (`llm.py`, `narrate.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`, 60 output tokens, identical prompts served from the gateway cache. Gateway tiers `free` and `fallback` are shown with the gateway's label; `offline` counts as unavailable.
-- **API:** `GET /health`, `GET /api/scenarios`, `POST /api/runs`, `GET /api/runs/{id}`, `/evidence/{eid}`, `/series`, `/automation`, `POST /api/runs/{id}/automation/propose`, `/narrate`, `/actions/{aid}/decide` (409 on a second decision), `GET /api/eval`.
-- **Limits:** approving an action simulates it; nothing is executed or merged anywhere. Restart clears runs.
-- **Hosting:** one container, 256 MB, read-only filesystem, listens on `$PORT`.
+- **Privacy:** when a gateway is set, the alert name, scope, cause and proposed actions are sent to it, with the visitor's address from the request.
+- **Gateway:** no API key or model name is sent. With a well-formed address, an unreachable gateway or an HTTP error leaves the update to the rules. A malformed address or a reply in an unexpected shape can fail that request.
+- **Audit trail:** entries are chained by hash in memory, so changing a timestamp or removing a middle entry fails the check. Removing the last entry or recomputing the hashes passes.
+- **Drafts:** the alert rules are Prometheus-style text. Some metric names in them do not exist in the simulation, and no rule is loaded anywhere.
+- **Scorecard:** seven incident types with three variants each, generated by this repository. It catches regressions; it is not a field accuracy figure.
+- **Not included:** real clusters, CI, paging or merge requests.

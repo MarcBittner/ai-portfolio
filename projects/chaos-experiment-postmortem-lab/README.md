@@ -1,33 +1,88 @@
-# chaos-experiment-postmortem-lab
+# Chaos Experiment and Postmortem Lab
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://chaos-experiment-postmortem-lab.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A chaos-engineering and disaster-recovery lab for a small service that runs partly in the cloud and partly in on-premises data centers. You pick a failure (kill a pod, slow a database, stress the CPU, lose an availability zone, cut the link to the data center), run it against a simulated service graph, and watch the error budget burn. An abort rule stops the experiment when the burn rate says so. The lab then suggests fixes by re-running the simulation with each one applied, and drafts a blameless postmortem.
+Teams that run online services need to know what breaks when one part fails. This app
+breaks a small pretend service on purpose, shows how much damage follows, tries fixes,
+and drafts a write-up that describes systems rather than blaming people.
 
-**Live:** https://chaos-experiment-postmortem-lab.demo.tanglement.ai. The service is a toy and every result is computed by a small model, not measured.
+**Live demo: [chaos-experiment-postmortem-lab.demo.tanglement.ai](https://chaos-experiment-postmortem-lab.demo.tanglement.ai)**
 
-## Try it in three minutes
+The service and its traffic are invented, and each result is simulated, not measured.
 
-1. Read the service map: six services, which zone each replica lives in, and how each caller retries. The objective is 99.9% success, with a steady-state hypothesis of 99.5% success and p99 under 300 ms.
-2. In the ranked list click **pod_kill-session-cache** and press **Run experiment**. The cache is optional, so losing it should be harmless. It is not: the caller retries three times with no circuit breaker, workers pile up, and the API saturates. The chart shows the abort rule firing and the budget burned with and without it.
-3. Press **Draft postmortem**: the timeline, the contributing factors derived from the run, and action items. Press **AI note** for a plain-language summary from the shared model, labelled with the tier that answered.
-4. Press **Apply** on a suggested fix. The same experiment now holds. Applying the circuit breaker holds it too, at the cost of higher latency, which the numbers show.
-5. Run **partition-onprem-link**, the disaster-recovery drill. One fix is not enough (the signing agent is also on-premises); the lab suggests the second one after you apply the first.
-6. Open **Experiment as code** under any run: the Chaos Mesh style manifest and the abort rule, ready for a GitOps repository.
+![A cache failure that violates the objective, with the error chart and suggested fixes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/chaos-experiment-postmortem-lab/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- A chaos tool that only injects faults teaches little. The loop that matters is hypothesis, experiment, abort guard, finding, fix, re-run, so each step is one click.
-- The simulator is small enough to read in one sitting, so every number can be explained. Retries, timeouts, worker limits and replica placement are the causes of the cascades it shows.
-- The model only phrases results the code already computed. A reply is shown only if every number in it appears in the facts and it passes a blameless check; otherwise a template is shown and the label says so.
-- Fix suggestions are not hand-written per experiment: each candidate fix is applied and the simulation re-run, and only fixes that improve the outcome are offered.
+1. In the experiments table, click "pod_kill-session-cache" and press **Run experiment**. Losing an optional cache breaks the objective: success falls to 75.7% during the fault.
+2. Press **Draft postmortem** for the timeline, contributing factors and action items. Press **AI note** for two short summaries, each with a source line.
+3. Press **Apply** under the first suggested fix. The same experiment now holds.
+4. Click "partition-onprem-link", press **Run experiment**, then **Apply**. It still fails, and a second fix appears. Press **Apply** again and it holds.
+5. Open **Experiment as code (GitOps manifest and abort rule)** to read the manifest. Press **Reset fixes** to start over.
+
+## What it does
+
+| Part of the page | What it shows |
+|---|---|
+| Service map and objectives | Six services, their zones, how each one retries, and the success and latency targets |
+| Experiments | Pod kill, added latency, CPU stress, zone loss and a cut link to the data center, ranked by budget burned |
+| Run | The result, an error chart, suggested fixes, the manifest, the postmortem draft and the AI note |
+| Self-check | Known-answer checks on the simulator and their pass or fail |
+
+## How the AI is kept honest
+
+- **The simulator produces the numbers, not the model.** Code works out success rate, p99 latency and error budget from replicas, retries, timeouts and worker limits. The model is only asked to phrase facts from that run. It is a toy model, so the numbers do not predict a real system.
+- **A reply is checked against those facts.** Each run of digits in it must appear in the facts, it must pass a blame word list, and it must be 600 characters or fewer. Otherwise the plain template is shown and labelled. This does not check meaning: a number written in words passes.
+- **A fix is simulated before it is offered.** On a failing run, each built-in fix not yet applied is simulated on top of the applied ones. It cannot propose anything outside those four.
+- **The abort rule stops a bad experiment.** In the simulation, the fault is removed after two minutes above a 14.4x burn rate. The rule watches errors only, so a run that is slow but succeeds runs its full window.
+
+![The same experiment holding after the fix is applied](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/chaos-experiment-postmortem-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser: one static page] --> A[FastAPI app]
+  A --> L[Experiment list and fixes]
+  L --> S[Simulator]
+  A --> P[Postmortem and manifest]
+  A --> N[Note check]
+  N -->|optional| G[LLM gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, uvicorn, Pydantic |
+| State | No database; applied fixes live in the open page |
+| AI | Optional chat completions gateway, set with `LLM_GATEWAY_URL` |
+| Screen | One static HTML page with inline script |
+| Tests | pytest with the FastAPI test client |
+
+## Run it
+
+Needs Python 3.11 or newer. No keys and no database. From this folder:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn chaoslab.api:app --port 8000
+```
+
+Then open http://localhost:8000. Without `LLM_GATEWAY_URL` the notes are templates built from the run.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. State is rebuilt on start.
-- `sim.py`: fixed-point solver over the dependency graph. Per service: replicas by zone, worker concurrency, base latency; per call: fan-out, timeout, retries, criticality, breaker. Faults: pod kill, added latency, CPU stress, zone loss, cloud to on-premises partition.
-- Timeline: 30 minutes, fault from minute 10 for 10 minutes. Abort guard: burn rate above 14.4x for 2 minutes, the fast-burn paging rule. Recovery is 2 minutes, or 6 when a retry storm is detected (modelling assumption).
-- `lab.py`: ranking by budget burned, what-if fixes. `manifest.py`: Chaos Mesh custom resources plus the abort rule. `postmortem.py`: draft from the run. `llm.py`: shared gateway client with grounding check. `evaluate.py`: known-answer checks (four seeded weaknesses found, each fix clears its experiment, nothing else regresses).
-- Endpoints: `/api/topology`, `/api/experiments?fixes=`, `/api/run/{id}?fixes=`, `/api/postmortem/{id}`, `/api/narrate`, `/api/eval`, `/health`.
-- Not modelled: real Kubernetes, request-level variance, multi-region replication lag. Latency-only experiments have no automatic fix on purpose.
-- Tests: `pytest -q` (core, API, eval). Deploy: `Dockerfile`, listens on `$PORT`, 192 MB.
+- **Privacy:** when a gateway is set, the run's facts are sent to it, with an `x-visitor-id` header taken from the request.
+- **Gateway:** the request carries no API key and no model name, so it needs a gateway that fills those in. If it is unreachable or answers with an HTTP error, the template is shown. A reply in an unexpected shape can fail the request. The source line comes from two extra reply fields; without them a model reply reads as offline.
+- **Timeline:** 30 simulated minutes, with the fault planned from minute 10 to minute 20. Recovery takes longer after a retry storm, which is a modelling assumption.
+- **Fixes:** a circuit breaker on the cache calls, a second cache replica, a second signing agent and a cloud read replica. The two added latency experiments get no fix.
+- **Manifest:** written in the Chaos Mesh style, with the abort rule below it. It has not been applied to a real cluster.
+- **Tests:** simulator, API and known-answer checks.
+- **Not included:** real Kubernetes, request-level variance and replication lag between regions.

@@ -1,50 +1,88 @@
-# ci-workload-engagement-kit
+# CI Workload Engagement Kit
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ci-workload-engagement-kit.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-![a broken customer diagnosed](docs/screenshot.png)
+A customer's software builds are slow or costly, and someone has to agree what will be
+done about it before work starts. This app reads their build history, finds the gaps,
+writes the exit criteria and checks the proposed setup.
 
-The first thing to build for a large customer whose CI workload is growing. Give it a customer's queue inventory and 30 days of recorded pipeline runs. It finds what stands between the customer and a faster, cheaper pipeline, writes the engagement the way both sides would sign it (a deliverable, an estimate, exit criteria written first), generates the pipeline and queue files, and checks them against the recorded jobs before calling them ready. A language model then writes the scope statement for an executive, a platform lead or the product team; it never decides anything.
+**Live demo: [ci-workload-engagement-kit.demo.tanglement.ai](https://ci-workload-engagement-kit.demo.tanglement.ai)**
 
-**Live:** https://ci-workload-engagement-kit.demo.tanglement.ai (once deployed). All customers are invented.
+All three customers and their build histories are invented.
 
-## Try it in three minutes
+![A customer's gaps, exit criteria and before and after figures](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ci-workload-engagement-kit/docs/main.webp)
 
-1. Press **1. Clean customer**. Two pipelines share a fixed pool; mornings are slow. The page lists the gaps with the runs they came from, the exit criteria, a before/after replayed on the recorded runs (p95 build 73 to 21 minutes, monthly compute $3,917 to $726), the generated files and ten validator checks, all passing. At the bottom, press a chip under **A new ask arrives**: "Add arm64 runners" is priced as added scope (+24 hours), "Two-day workshop" is routed out, "Quarantine flaky tests" goes to Product because other customers asked for it too.
-2. Press **2. Broken integration**. A customer moving off a legacy CI server built its image queue without a container runtime. The files are *not* ready. Three failing steps are grouped into one cause with the log lines. Press **Apply this fix in the simulation and re-run**: the files turn ready.
-3. Press **3. Nothing to build**. The pool already scales and builds are fast. The verdict is *decline*: the asks are a dashboard, training and a bulk migration, none of which moves a measured number.
-4. Pick an audience and press **Write**; the text is labelled with the tier that wrote it. Open **Eval** for fourteen labelled scenarios.
+## Try it
 
-## Why it is built this way
+1. Once the page has loaded, press **1. Clean customer: gaps, scope, files that pass**. You get the gaps, some with sample runs, the exit criteria, and monthly compute falling from $3,917 to $726 in the replay.
+2. Lower down, press **Add arm64 runners**. It comes back as a change request of 24 extra hours.
+3. Press **2. Broken integration: diagnose, then fix**. The files are not ready. Press **Apply this fix in the simulation and re-run** and they become ready.
+4. Press **3. Nothing to build: decline**. The app advises against the work.
+5. Pick a reader and press **Write** for a short scope statement. Then open **Eval**.
 
-- Code decides, the model narrates. Gaps, estimate, readiness and verdict come from tested functions. The model's reply is shown only if every number in it is in those facts; otherwise a template is shown and the label says so.
-- The deliverable is only ready when the validator passes on the YAML you can see and every agreed criterion is met.
-- The before/after is a replay of the customer's own recorded runs, not a rule of thumb, and the replay must first reproduce the recorded p95 within 5% or the estimate is refused.
-- Scope is policed: every ask is routed as in scope, a priced change request, routed out (training, bulk migration, hourly work) or a product gap seen at other customers.
-- The demo runs with no model at all. The eval and the tests never call one.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Scope an engagement | Gaps, criteria, estimate, risks, generated files, checks, diagnosis, new asks and the statement |
+| Eval | Labelled scenarios, ask routing and precision and recall per cause |
+
+## How the AI is kept honest
+
+- **Code decides the figures and the verdict.** It computes the gaps, estimate, readiness and verdict. With a gateway, the model is sent a short summary and asked for at most three sentences, and its text can still argue otherwise. The estimate rests on assumed constants, not measurements.
+- **A reply with an unknown run of plain digits is replaced.** Each run must appear in the facts, so a new number built from known runs passes. Once trimmed, the reply must be 600 characters or fewer, or a template is shown. A number written in words passes, and so does a wrong sentence built from the right numbers.
+- **Files are ready only when the validator and every agreed criterion pass.** The validator reads the generated YAML back and checks queues, tools, secrets, artifacts, timeouts and quotas. The files have not been run on a real CI service.
+- **A replay that does not match history blocks the files.** The replayed p95 build time must be within 5% of the recorded one, though accepting a history refresh replaces the record with the replay. The sample histories were made by the same replay model, so they match by construction.
+- **New asks are sorted by rules.** No model sorts them. Wording misleads them: a request to speed up "the training job queue" is routed out as training.
+
+![A broken setup with its failing checks and proposed fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ci-workload-engagement-kit/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser: one static page] --> A[FastAPI app]
+  D[Generated histories] --> E[Replay and rules]
+  A --> E
+  E --> Y[Pipeline and queue YAML]
+  Y --> V[Validator]
+  A --> M[Statement and number check]
+  M -->|optional| G[LLM gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, uvicorn, Pydantic |
+| Files | PyYAML for the pipeline and queue files |
+| AI | Optional chat completions gateway, set with `LLM_GATEWAY_URL` |
+| State | In memory, no database |
+| Screen | One static HTML page with inline script |
+| Tests | pytest with the FastAPI test client |
 
 ## Run it
 
+Needs Python 3.11 or newer. No keys and no database. From this folder:
+
 ```bash
-cd projects/ci-workload-engagement-kit
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn ciengage.api:app --port 8050      # open http://127.0.0.1:8050
-pytest -q
-python -m ciengage.evaluate               # rewrites eval-report.md, exit 1 if the gate fails
+pytest
+uvicorn ciengage.api:app --port 8000
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model-written statements.
+Then open http://localhost:8000. `python3 -m ciengage.evaluate` rewrites `eval-report.md` and fails if the gate fails.
 
 ## Technical details
 
-- **Data** (`data.py`). Three customers: queues (agents, account quota, price, tools, exposed secrets, static or autoscaled), pipelines with steps (duration, tools, secrets and artifacts the old jobs used, timeout) and about 8,600 recorded runs with arrival times, step durations and whole-pipeline retries. History is generated once by the replay model itself, so on this data the calibration check cannot fail by itself; the eval injects a stale export to show it firing. With a real export it would be a real test.
-- **Replay** (`engine.simulate`). Event-driven, FIFO per queue; a sharded step takes N agents at once and adds 25 s of setup; autoscaled agents pay a 40 s cold start after 5 idle minutes. Static pools cost agents x price x 720 h; autoscaled cost busy agent-seconds x price x 1.1. Constants are assumptions, not measurements.
-- **Gaps** (`engine.analyze`). Queue starvation (p95 wait above 20% of p95 build and above 2 min), a serial parallelisable step of at least 10 min and 40% of the pipeline, whole-pipeline retry waste, an idle static pool (under 35% busy).
-- **Deliverable** (`engine._choose`). Searches shards and autoscale ceilings, within each queue's quota, for the cheapest setup that cuts p95 by 40%, keeps p95 wait under 120 s and stays within the budget cap. Emits one pipeline YAML per target pipeline plus `queues.yml`.
-- **Validator** (`engine.validate`). Re-reads the YAML text: parses, queues exist, tools and secrets the old jobs used are on the queue, artifacts still collected, timeouts cover the replayed p95 plus 25%, ceilings within quota, replay matches history, every recorded run replays. Seven causes: `queue_unknown`, `tool_missing_on_queue`, `env_secret_missing`, `artifact_path_mismatch`, `timeout_below_p95`, `quota_ceiling`, `history_stale`; each carries a fix id that the simulation can apply.
-- **Verdict** (`engine.decide`). No gap: decline. Unmet deal-breaker (budget cap): decline. Open causes or unmet criteria: proceed after a fix. Otherwise proceed. The effort estimate is a rule table (24 h base, 12 per pipeline, 8 per queue, 16 for legacy translation), not a prediction.
-- **Scope guard** (`engine.classify`). Keyword routing of free-text asks; product gaps need the same pattern asked by at least one other customer.
-- **Model path** (`llm.py`). One call per statement to `{LLM_GATEWAY_URL}/v1/chat/completions`, `max_tokens` 90, visitor id forwarded; tier and label shown. Guided inputs are fixed, so they are served from the gateway cache (`llm-gateway/prewarm.jsonl`). A busy, offline, unreachable or ungrounded reply falls back to the template.
-- **Eval** (`evaluate.py`, report in `eval-report.md`). 14 scenarios of customer plus hand-injected faults, 3 gap-detection checks and 10 labelled asks. Gate: verdict and readiness 100%, causes at least 90%, gaps match, asks at least 90%. The faults and labels are the author's, so this checks the logic on known cases, not coverage of real customers.
-- **Limits.** No live CI connection; FIFO replay ignores priorities and job dependencies across pipelines; YAML is Buildkite-shaped but not run against a real account.
-- **Hosting.** One container, 256 MB, no database, state rebuilt on start. Python 3.11, FastAPI, PyYAML, a single static page.
+- **Privacy:** when a gateway is set, the statement facts, including the customer name, go to it with the visitor's address from the request. No API key or model name is sent. An HTTP error or unreachable gateway gives the template. A broken or unexpectedly shaped reply can fail the request.
+- **Gaps:** queue starvation, a long serial step, whole-pipeline retry waste and an idle fixed pool.
+- **Replay:** first in, first out per queue, over a 30 day window of runs. Priorities and dependencies between pipelines are ignored.
+- **Effort:** a fixed rule of hours, not a prediction.
+- **Evaluation:** 14 scenarios, ten of them with faults injected by hand. It checks the logic on known cases, not real customers.
+- **Not included:** a connection to any CI service.
