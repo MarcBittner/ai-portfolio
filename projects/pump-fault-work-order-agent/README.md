@@ -37,7 +37,7 @@ The plants, readings, records and costs are invented.
 ## How the AI is kept honest
 
 - **The model only words the handover note.** Fixed code reads the trends, scores the causes, and writes the steps, parts and permits. The scores come from three hand-written fault patterns, so a fault outside them can be missed or read as one of the three.
-- **The note is checked before it is shown.** A pump or sensor tag, or a number in digits, that is not in the case sends the note back to a fixed template, and the screen gives the reason. The check does not read meaning. In a test, a note calling the faulty pump healthy got through, so compare it with the charts.
+- **The note is checked before it is shown.** The check looks for tags and numbers that are not in the facts sent to the model, and misses some. A note that fails is replaced by a fixed template, and the screen gives the reason. The check does not read meaning. In a test, a note calling the faulty pump healthy got through, so compare it with the charts.
 - **A cause needs a clear lead.** It has to score at least 70% and be 20 points ahead of the next one. If not, the draft asks for an inspection. The score measures fit with a pattern and is not a probability.
 - **Value waits for a technician.** A job counts only after a person approves it and the fault is confirmed. The amount rests on an assumed cost per hour, and on the pump failing without the repair.
 
@@ -53,7 +53,7 @@ flowchart LR
   A --> S
   S --> O[Draft work order]
   S --> M[Language model writes the note]
-  M --> C{Tags and numbers match?}
+  M --> C{Note passes the checks?}
   C -->|yes| N[Note shown]
   C -->|no| T[Fixed template shown]
   O --> H[Person approves or rejects]
@@ -67,7 +67,7 @@ flowchart LR
 | App | Python 3.11, FastAPI, Uvicorn |
 | Page | React 18 and TypeScript, built with Vite |
 | Search | BM25 over the records, written in the project |
-| Model | Any gateway that answers at `/v1/chat/completions`, optional |
+| Model | Optional chat endpoint at `/v1/chat/completions`, sent no key or model name |
 | Tests | pytest and Vitest |
 
 ## Run it
@@ -92,9 +92,9 @@ Then open http://localhost:8080. Without a model, the fixed template writes the 
 ## Technical details
 
 - **Five steps, one order:** connected equipment, sensor trends, records, causes, draft. The page lists what each step returned.
-- **Trends:** the last 12 hours are compared with the first 72 of a seven-day history. Small changes within the sensor's noise count as steady.
-- **Connected pumps:** readings from connected equipment are included, so a fault on a standby pump can be blamed on the pump you opened.
-- **Model settings:** set `LLM_GATEWAY_URL` to use a model. The app waits eight seconds, then uses the template.
+- **Trends:** the last 12 hours are compared with the first 72 of a seven-day history. Changes smaller than four times the sensor's noise setting count as steady.
+- **Connected pumps:** readings from directly connected equipment are included, so a fault on a standby pump can be blamed on the pump you opened.
+- **Model settings:** set `LLM_GATEWAY_URL` to use a model. A refused connection, or eight seconds of silence, leads to the template. A reply of the wrong shape can give an error instead.
 - **Storage:** reviews stay in memory, are shared by all visitors, and are lost on restart.
 - **Tests:** four alarm cases, the note check, the approval and value rules, site files and chart scaling. The readings and the rules were written together, so the tests say little about accuracy in a real plant.
 - **Not included:** a link to a real plant data or maintenance system, sign-in and saved history.

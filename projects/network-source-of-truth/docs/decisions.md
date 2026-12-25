@@ -2,8 +2,8 @@
 
 Each entry: the choice, why, and what it costs.
 
-## 1. One service layer owns every write
-The API, the seed and jobs share `dcim/services.py`, so a rule cannot be skipped by a new entry point.
+## 1. Device and address writes go through a service layer
+The API places devices and allocates addresses through `dcim/services.py`. The seed writes directly, so it skips these checks.
 Cost: model `save()` alone does not validate, so new write paths must call a service.
 
 ## 2. Explicit change records, not signals
