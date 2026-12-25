@@ -1,37 +1,93 @@
-# coaching-checkin-api
+# Coaching Check-in Queue
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://coaching-checkin-api-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Postgres 16](https://img.shields.io/badge/Postgres-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
-Live: https://coaching-checkin-api-demo.tanglement.dev
+A health coach cannot read each member's log each morning, and a member who stops logging is
+easy to miss. This app takes daily check-ins and device readings and gives coaches a short,
+ranked list of who is slipping and why.
 
-![coach queue with one member open and a drafted message](docs/screenshot.png)
+**Live demo: [coaching-checkin-api-demo.tanglement.dev](https://coaching-checkin-api-demo.tanglement.dev)**
 
-A health coach with fifty members cannot read every log every morning, and the member who stops logging is the easiest one to miss. This demo takes daily check-ins and device readings from members and gives each coach a short, ranked list of who is slipping and why. All people and data are invented.
+All people and data are invented.
+
+![Coach queue with one member open](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/coaching-checkin-api/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. The **Coach queue** lists about fifty of 200 members, the most urgent first, with the reason for each.
-2. Click the top member to see their last days. Press **Draft a message**, edit the text if you like, then press **Approve and send**. The member leaves the queue. Nothing is really sent.
-3. Open **Member check-in** and press **Send check-in**, then **Send the same request again**. The second answer says nothing was written twice.
-4. Open **Device data import** and press **Import readings**. Three rows load and three are rejected, each with its line number and reason. Press it again: nothing loads, three are already stored.
-5. Open **Query speed** and press **Compare both**. You see 601 database queries against 1, both timings, a check that the results match, and PostgreSQL's query plan.
+1. Press **Reset sample data**. **Coach queue** lists about 50 of the 200 members, highest score first, with the reasons for each.
+2. Click the top member to see their last days. Press **Draft a message**, then press **Approve and send**. The member leaves the queue. Nothing is really sent.
+3. Open **Member check-in**, press **Send check-in**, then **Send the same request again**. The second answer says nothing was written twice.
+4. Open **Device data import** and press **Import readings**. Three sample rows are rejected, each with a line number and a reason. Press it again: nothing new loads.
+5. Open **Query speed** and press **Compare both**. You see 601 database queries against 1, both timings, whether the results match, and PostgreSQL's query plan.
 
-## Why it is built this way
+## Screens
 
-- The queue is one query that reads each table once. Asking about one member at a time is kept only as a comparison, and a test fails if the two ever disagree.
-- A check-in carries an idempotency key, because phones retry on bad networks and a retry must not count twice.
-- Imports are copied into a staging table and then merged, so a device that sends the same file again adds nothing.
-- A language model may draft the message and code checks it: it must use the member's name, give no medical language and quote no figures. If it fails, or the model is down, the standard template is used and the screen says so. A coach always approves.
+| Screen | What it does |
+|---|---|
+| Coach queue | Ranked members with reasons, a filter by coach, a member's recent days and a message box |
+| Member check-in | Sends sleep, steps, mood and a note, showing request and answer |
+| Device data import | Loads a CSV of glucose, heart rate and weight readings |
+| Query speed | Runs the queue two ways and compares them |
+
+## How the AI is kept honest
+
+- **A model draft has to pass a code check.** It must contain the member's first name, be 20 to 600 bytes, and have no digits 0 to 9 and no square or curly brackets. The limit: the name is matched as plain text, and numbers written as words pass.
+- **The template stands in when the model fails.** If no gateway is set, it is busy, it does not answer, or the draft fails the check, you get a fixed message and the page says why. The limit: the template only speaks about the first reason on the list.
+- **The queue is one query.** It reads the tables once for all members. Asking about one member at a time is kept as a comparison, and a test checks that both give the same list. The limit: that test needs a database and is skipped without one.
+- **A retried check-in is not stored twice.** The page sends a key with each check-in, and a repeat with the same key and values writes nothing until a reset or restart. The limit: the key is optional in the API, and without it a repeat overwrites that day's row.
+- **A reading that was stored is not stored again.** Rows are staged, then merged on member, kind and time. The limit: a corrected value for the same three is skipped, not updated.
+
+![Device import with rejected rows and their reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/coaching-checkin-api/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|JSON and CSV| G[Go HTTP server]
+  G -->|pgx| D[(PostgreSQL)]
+  G -.optional.-> M[Chat-completions gateway]
+  M -.draft.-> C[Draft check]
+  C --> G
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Go 1.22 in go.mod, built with Go 1.24 in Docker, standard library HTTP routing |
+| Database | Postgres 16 through pgx |
+| Page | HTML, CSS and JavaScript embedded in the binary |
+| AI | A chat-completions gateway if you set one, for message drafts |
+| Container | Docker, built on the Postgres image |
+
+## Run it
+
+Needs Go 1.22 or newer and an empty PostgreSQL database. The app drops and rebuilds its tables at each start.
+
+```bash
+cd projects/coaching-checkin-api
+export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres
+go test ./...
+go run ./cmd/server    # then open http://localhost:8080
+```
+
+Docker brings its own PostgreSQL:
+
+```bash
+docker build -t coaching-checkin-api .
+docker run -p 8080:8080 coaching-checkin-api
+```
 
 ## Technical details
 
-- Go 1.22, standard library HTTP routing, PostgreSQL 16 through pgx. The page is plain HTML and JavaScript embedded in the binary.
-- One Docker image. It starts its own PostgreSQL, or uses `DATABASE_URL` when set. The data is rebuilt at start, and visitors share it.
-- Routes: `GET /api/coach/queue`, `GET /api/members/{id}`, `POST /api/members/{id}/checkins`, `/draft` and `/messages`, `POST /api/import`, `GET /api/perf`, `GET /health`.
-- Tests: queue rules, import parsing, draft checks, and an API test against a real PostgreSQL, all run in CI.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Set it to empty to use the template only.
-- Not included: sign-in, per-coach permissions, schema migrations, real message delivery.
-
-```sh
-docker build -t coaching-checkin-api . && docker run -p 8080:8080 coaching-checkin-api
-```
+- **Queue rules:** no check-in for 3 days or more; glucose averaging over 140 mg/dL this week; average sleep down by about an hour or more; steps under 70% of before. Sleep and steps compare the last 7 days with the 28 before. A member messaged in the last 2 days is left out.
+- **Privacy:** visitors share one database and there is no sign-in. With a gateway, a draft request sends the first name, the goal and the reasons, with digits removed from goal and reasons. The Docker image sets a gateway by default; set `LLM_GATEWAY_URL` to empty to use the template only.
+- **Messages:** the app does not send a draft by itself. A message is recorded by the button or a direct API call, and the app checks its length, 1 to 600 bytes after trimming spaces.
+- **Import limits:** a file with more than 2000 data rows or broken CSV is refused as a whole. The request body is capped at 256 KB.
+- **Data:** built from a fixed seed and dated from the current day.
+- **Not included:** per-coach permissions, schema migrations and real message delivery.
