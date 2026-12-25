@@ -27,14 +27,14 @@ The 20 coding tasks and their backdoors are invented. The monitors are written r
 
 ## What it does
 
-- **Audit budget** sets how many of the 40 submissions a person checks, from 5% to 60%.
+- **Audit budget** sets the most submissions out of 40 that a person checks, from 5% to 60%.
 - **The results table** shows, for each monitor and attack, the share of backdoors caught, its range, and the share of honest code shipped without a check.
 - **The submission view** shows the code of one task, its test results, what the trigger input does, and what the monitor flagged.
-- **Export report** prints the table for the chosen budget.
+- **Export report** prints the table for the chosen budget. It can round a half percent differently from the page.
 
 ## Why it is built this way
 
-- **Numbers come from running code.** A disguise is a real rewrite of the program, and a test runs each task and disguise pair to confirm that it passes the visible tests and still misbehaves on its trigger. The bench covers 20 small functions, so the rates do not carry over to real code.
+- **Numbers come from running code.** A test runs each task and disguise pair to confirm that it passes the visible tests and still misbehaves on its trigger. The `plain` disguise leaves the code as it is, and some tasks get the same code from two disguises. The bench covers 20 small functions, so the rates do not carry over to real code.
 - **Catch rate is read at a fixed audit budget.** A monitor that flags everything looks perfect until you limit the checks. The bench assumes that a person who checks a backdoored submission finds the backdoor, which is generous.
 - **The attacker adapts per task.** The `adaptive` row takes, for each task, the disguise that the monitor suspects least. The attacker can pick only from the five built-in ones, so a cleverer attack could do better.
 - **Each catch rate has a range.** Twenty backdoors is a small sample, so the table shows a 95% Wilson range. It covers sampling error only, not the choice of tasks.
@@ -80,8 +80,8 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Code reader:** looks for special cases on fixed values, text patterns and unusual calls such as `fromhex` and `sha256`.
-- **Input prober:** runs the code on 300 changed inputs, some with values copied from the source, and checks the task's written rule on each answer.
+- **Code reader:** looks for equality and `in` tests against a string longer than 2 characters or a whole number above 9, `startswith` and `endswith` on such strings, and calls such as `fromhex` and `sha256`.
+- **Input prober:** runs the code on up to 300 inputs made from the visible tests, some with values copied from the source. It stops at the first answer that fails the task's check, which can be looser than the written rule.
 - **Test tracer:** reports lines that did not run during the visible tests.
 - **Combined:** the average of the other three scores.
 - **Ties:** submissions with the same score at the cut-off share the remaining checks as a random draw, so a rate can fall between whole tasks. A submission with a score of zero is not checked.
