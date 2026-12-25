@@ -1,43 +1,91 @@
-# pe-portfolio-ai-opportunity-ranker
+# Portfolio company AI opportunity ranker
 
-![Portfolio company AI opportunity ranker](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://pe-portfolio-ai-opportunity-ranker.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-An applied AI practice for private equity firms starts by choosing the first thing to build in a portfolio company. This page ranks candidate processes from discovery sessions with finance and operations: hours per month, a loaded rate, how much is automatable and the build cost. A model proposes which opportunities are gated (data not ready, or security review still open) and the payback order. Code recomputes annual savings and payback in whole dollars and months, and rejects any proposal that disagrees. Sharing the shortlist is simulated.
+A private equity firm that wants to use AI in a company it owns has to pick what to build first.
+This app takes candidate finance and operations processes, sets aside those that are not ready,
+and ranks the rest by how fast the build would pay for itself.
 
-**Live:** https://pe-portfolio-ai-opportunity-ranker.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+**Live demo: [pe-portfolio-ai-opportunity-ranker.demo.tanglement.ai](https://pe-portfolio-ai-opportunity-ranker.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All companies and figures are invented, and sharing the shortlist is simulated.
 
-1. **Distribution company.** Press "Run it": the forecast waits on data, the quote assistant on a security review, and the other three are ranked by payback.
-2. **Services company.** All three pass the gates and are ranked.
-3. **Nothing ready yet.** No build is proposed; the first step is data readiness.
-4. **Bad proposals.** Five wrong shortlists (a gated item ranked, ordered by savings, the automatable share ignored, payback rounded down, an invented process). Each is rejected with the reason.
+![The candidate processes for a distribution company](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pe-portfolio-ai-opportunity-ranker/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- A shortlist the client's finance team can recompute on a napkin is trusted; one it cannot is not.
-- Security and data readiness are gates, not scores, so an exciting idea cannot jump the queue.
-- The plan names an owner, a measure agreed up front and what the client team keeps afterwards.
+1. The page opens on **Distribution company**. Press **Run it**. The demand forecast and the quote assistant are set aside, and the other three processes are ranked with month-end variance commentary first.
+2. Press **Share the shortlist with the client (simulated)**. Nothing is sent.
+3. Press **Nothing ready yet**, then **Run it**. No change is proposed, because both candidates are waiting.
+4. Under Bad proposals press **Orders by savings, not payback**. The page shows it was rejected and why.
+5. Go back to a company and press **Ask the model first**. When the model answers in the expected shape, the page says whether it passed or was rejected.
 
-## Run it locally
+## What it does
 
-```bash
-cd projects/pe-portfolio-ai-opportunity-ranker
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
-pytest -q
+| Part of the page | What it does |
+|---|---|
+| Cases | Three invented cases with their candidate processes |
+| Candidate processes | Hours, hourly rate, automatable share, build cost, data readiness and security review for each |
+| Bad proposals | Five hand-made wrong shortlists to submit to the checks |
+| Audit | A table of decisions |
+| Eval | Scores code's answers for the cases and the bad proposals |
+
+## How the AI is kept honest
+
+- **Code recomputes the figures.** A model's proposal must match code on the processes set aside, the ranking order, and the savings and payback of the first one. The limit: the figures the model was given are typed into the sample data.
+- **Readiness is a yes or no, not a score.** A process whose data is not ready, or whose security review is open, is left out of the ranking. Nothing here verifies those two flags.
+- **A rejected answer falls back to code.** A proposal in the expected shape that fails a check is shown as rejected with the reason, and code's own shortlist is used. A reply in plain text with no JSON falls back too.
+- **The engagement plan is written by code.** It names what to build first and what comes next from the accepted shortlist, lists anything to unblock, and ends with a fixed line.
+
+![Checks run by code and the engagement plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pe-portfolio-ai-opportunity-ranker/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> C[Savings, payback and gates in code]
+  A -.->|Ask the model first| M[Model gateway]
+  M --> V[Checks against code]
+  C --> V
+  V --> P[Shortlist and plan]
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its script inline |
+| Model | An optional chat completions gateway, set by `LLM_GATEWAY_URL` |
+| Storage | Runs and audit entries in memory, no database |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer and Git.
+
+```bash
+git clone --depth 1 https://github.com/MarcBittner/ai-portfolio.git
+cd ai-portfolio/projects/pe-portfolio-ai-opportunity-ranker
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e '.[dev]'
+PYTHONPATH=src pytest -q
+PYTHONPATH=src python -m gate.evaluate
+PYTHONPATH=src uvicorn gate.api:app --port 8080
+```
+
+Then open http://localhost:8080. Without `LLM_GATEWAY_URL` the model button, for the two companies, reports that no model is set and shows code's answer.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Savings:** hours x 12 x rate x automatable percent / 100, rounded down, in dollars a year.
-- **Payback:** build cost x 12 / annual savings, rounded up, in months; ties break on higher savings.
-- **Verifier:** ids exist, the gated set, the order and the first-ranked savings and payback equal the recomputed values.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`; the `offline` tier counts as no answer and the page says so. A reply must be one JSON object; anything else falls back to the deterministic answer.
-- **Eval** (`evaluate.py`): every case plus every bad proposal, offline. Gate: all pass. The cases are authored for this repo, so the eval gates the rules, not accuracy on real data.
-- **API:** `GET /health`, `/api/meta`, `/api/cases`, `POST /api/run`, `/api/decide` (409 on a second decision), `GET`/`POST /api/bad-proposals`, `GET /api/audit`, `/api/eval`.
-- **Limits:** approving simulates the change; restart clears the audit list.
+- **Savings:** hours times 12, times the rate, times the automatable percent, rounded down, in dollars a year.
+- **Payback:** build cost times 12, divided by yearly savings, rounded up to whole months. Equal payback is ordered by higher savings.
+- **The eval:** the cases were written for this demo, so a pass shows the checks work on them and nothing about real companies.
+- **Model calls:** the gateway receives the invented process list, the ranking rules and a visitor address taken from the request. An answer from its offline tier counts as no answer.
+- **Shared state:** there is no sign-in. The audit list is shared by all visitors and is cleared on restart.
+- **Not included:** no upload of your own processes, no export and no message to a client.
