@@ -30,14 +30,14 @@ The company, plan, rates and fee are invented.
 |---|---|
 | Release cards | Forecast and target date for two releases, and the estimated cost at completion with margin |
 | Decision table | Three options: keep the plan or move the date, narrow Release 2, or add a test environment |
-| Release plan | Tasks by workstream, with role, dates, a timeline and what each waits on |
+| Release plan | Tasks by workstream, with role, dates, a timeline and, where something held a start, what it was |
 | Is the release ready? | Four launch checks for each release and a verdict |
 | Client update | A short note built from the current figures, with a copy button |
 
 ## Why it is built this way
 
-- **Dates are calculated from the plan.** A task starts when its inputs, a person with the role and, for testing, an environment are free. Limit: it is one pass in a fixed priority order, not the best possible schedule.
-- **Each option carries its money.** The table shows cost at completion and margin beside the date. Limit: deferred work stays in the cost, because it still has to be done.
+- **Dates are calculated from the plan.** Limit: it places tasks one at a time and does not search for the best schedule.
+- **Each option carries its money.** The table shows cost at completion and margin beside the date. Limit: deferred task days stay in the cost, because the work still has to be done.
 - **The recommendation is a stated rule.** Keep the plan if it is on time. Otherwise take the on-time option with the best margin, otherwise the least late. Limit: it weighs date and margin, not what users lose.
 - **Ready needs a date and ticks.** A release reads ready when its forecast meets the target and its four boxes are ticked. Limit: a tick is someone's word, and the app does not check it.
 
@@ -84,9 +84,9 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Cost at completion:** money already spent, plus task days at a day rate for each role, plus a weekly program team cost, plus the second environment if chosen.
-- **Second environment:** usable from the fifteenth working day, with a one-off cost.
+- **Second environment:** usable after fifteen working days, with a one-off cost.
 - **State:** the server keeps none. The delay, option and ticks travel with each request.
-- **API:** `/api/plan` and `/docs`. A delay outside 0 to 40 working days is refused.
+- **API:** a delay outside 0 to 40 working days is refused.
 - **Privacy:** there is no sign-in and nothing is saved.
 - **Tests:** dependency and capacity limits, the delay, the recommendation rule, the readiness verdict and the HTTP limits.
 - **Not included:** editing tasks, saving decisions and links to an issue tracker.

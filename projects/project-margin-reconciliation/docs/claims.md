@@ -1,7 +1,7 @@
 # Claims
 
 - "Source rows are not edited." | src/margin/db.py:66 | live: applied three fixes, then refresh; tests passed
-- "Dropped lines are counted on screen." | src/margin/schema.sql:66 | live: 2 source lines dropped before, 0 after
+- "Dropped lines are counted in the all-practices view." | src/margin/schema.sql:66 | live: 2 source lines dropped before, 0 after
 - "The database filters a practice view." | src/margin/db.py:28 | live: Geospatial lead showed two projects
 - "The measures are kept as text." | src/margin/api.py:33 | live: nine measures listed
 - "A red line says 3 month and account lines differ from the ledger, $73,000 in total." | src/margin/seed.sql:31 | live: after Reset data

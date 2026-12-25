@@ -38,9 +38,9 @@ The firm, projects, people and figures are invented.
 ## Why it is built this way
 
 - **Source rows are not edited.** A correction is its own row: an excluded batch, a code mapping or an included accrual. Limit: the page has no undo for one correction, only **Reset data**.
-- **Dropped lines are counted on screen.** A refresh leaves out lines with an unknown project code and shows how many. Limit: the report stays short until the code is mapped and refreshed.
-- **The database filters a practice view.** Report queries run as a role under PostgreSQL row-level security. Limit: there is no sign-in, so any visitor can choose the view or apply a fix.
-- **The measures are kept as text.** The DAX sits in TMDL files that can be reviewed like code. Limit: they have not been opened in Power BI, and the figures on screen come from SQL.
+- **Dropped lines are counted in the all-practices view.** A refresh leaves out lines with an unknown project code and shows how many. Limit: the report stays short until the code is mapped and refreshed.
+- **The database filters a practice view.** The project queries run as a role under PostgreSQL row-level security. Limit: there is no sign-in, so any visitor can choose the view or apply a fix.
+- **The measures are kept as text.** The DAX sits in TMDL files that can be reviewed like code. Limit: they have not been opened in Power BI, and the figures on screen do not come from them.
 
 ![The report tying to the ledger after the corrections](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/project-margin-reconciliation/docs/after.webp)
 
@@ -56,6 +56,8 @@ flowchart LR
   M --> C[Ledger check]
   M --> V[Project views]
   G[General ledger] --> C
+  G --> E
+  G --> R
 ```
 
 ## Stack
@@ -70,7 +72,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11 or later and an empty PostgreSQL database with a superuser login.
+Needs Python 3.11 or later and an empty PostgreSQL 15 or later database. The commands were tried with a superuser login.
 
 ```bash
 export DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/DBNAME
@@ -84,9 +86,9 @@ Then open http://localhost:8080. The tests and **Reset data** drop and recreate 
 
 ## Technical details
 
-- **Findings:** a timesheet batch that repeats another, a project code not in the project list, and a manual journal that no source system holds.
+- **Findings:** a timesheet batch that repeats another, a project code not in the project list, and a manual journal in the ledger.
 - **Code suggestion:** the target offered for an unknown code swaps the letters I and O for 1 and 0.
 - **Cost at completion:** cost to date divided by percent complete. Forecast margin is the contract value less that.
 - **Privacy:** visitors share one database.
-- **Tests:** the three gaps, the fixes, the measures, row-level security, and that the model files name columns that exist.
+- **Tests:** the three gaps, the fixes, some of the measure results, row-level security and column names in the model's tables.
 - **Not included:** sign-in, a scheduled refresh and deployment pipelines.
