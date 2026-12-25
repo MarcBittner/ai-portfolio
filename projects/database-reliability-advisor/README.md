@@ -20,7 +20,7 @@ All hosts and measurements are invented.
 ## Try it
 
 1. The incident "Orders database p95 up after a release" is already picked. Press **Investigate**. Numbered cells appear, then a conclusion: a new query has no usable index.
-2. Press **Ask the model to propose the index**. The page says whether the model's index was kept, or why the app used its own.
+2. Press **Ask the model to propose the index**. If the request succeeds, the page says whether the model's index was kept, or why the app used its own.
 3. Press **Approve**. The status reads "executed (simulated)".
 4. Pick "Replica latency alert at night" and press **Investigate**. The alert is not confirmed and no action is proposed.
 5. Press the **Eval** tab. A table scores the six incident types.
@@ -36,7 +36,7 @@ All hosts and measurements are invented.
 ## How the AI is kept honest
 
 - **Code picks the cause.** Stated tests run in a fixed order and the first cause they support wins; a model only writes a summary and may suggest an index. The limit: a confirmed alert with no supported cause is also called a false alarm.
-- **A model index must pass a plan analysis.** It is kept if its estimated cost is close to the best candidate's and no existing index covers it. The limit: this is a cost model on table figures, not a database, and an index with a spare column can pass.
+- **A model index must pass a plan analysis.** Columns past the fourth are dropped; the rest are kept if their estimated cost is close to the best candidate's and no existing index covers them. The limit: this is a cost model on table figures, not a database, and an index with a spare column can pass.
 - **A model summary is checked before it is shown.** It needs a citation such as [c4], and a citation in that form to a missing cell rejects it. Figures other than 2 and 3 are compared with the evidence. The limit: words and some forms of number or citation slip through.
 - **A change waits for a decision.** A proposal can be approved or rejected once, and each decision goes on an audit list. The limit: approval only changes a status, and there is no sign-in.
 

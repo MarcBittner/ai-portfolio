@@ -7,7 +7,7 @@
 - "Six invented pipeline specs, one of them with no faults" | src/pavegate/domain.py:152 | six buttons on the live page
 - "The checker lists three findings, and a corrected spec follows." | src/pavegate/domain.py:156 | live page
 - "A table shows results for each kind of finding over six labelled specs." | src/pavegate/engine.py:70 | pressed Run eval live
-- "text that is not valid INI makes the review request fail, and the page stays on \"Running...\"." | src/pavegate/domain.py:50 | typed "hello" live: HTTP 500
+- "text within the length limit that is not valid INI makes the review request fail, and the page stays on \"Running...\"." | src/pavegate/domain.py:50 | typed "hello" live: HTTP 500
 - "a spec longer than 8000 characters is refused." | src/pavegate/api.py:18 | posted 8001 characters: 422
 
 ## Not run

@@ -37,8 +37,8 @@ All pipeline specs are invented.
 
 - **Code decides what is wrong.** The findings come from fixed rules before the model is asked. The limit: the rules are simple, and tags with empty values pass.
 - **Model fix codes are filtered.** A code that is not among the findings is not applied. The limit: the note is not checked.
-- **A rule table backs up the model.** It applies its own fixes to findings the model plan leaves open, and the page says so. The limit: it makes one pass, and its values are placeholders for a person to change.
-- **The model request is small.** For a spec that parses, it holds finding codes and standard fix text, not the spec. The limit: the visitor's forwarded address goes with it.
+- **A rule table backs up the model.** It applies its own fixes to findings the model plan leaves open, and the page says so. The limit: it makes one pass, and some of its values, such as the owner and on-call route, are placeholders for a person to change.
+- **The model request is small.** For a spec that parses, it holds a fixed instruction, finding codes and standard fix text, not the spec. The limit: the visitor's forwarded address goes with it.
 
 ![The corrected spec and the model's plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/data-pipeline-paved-road-gate/docs/after.webp)
 
@@ -78,7 +78,7 @@ Open http://127.0.0.1:8080. Set `LLM_GATEWAY_URL` before the last command to get
 
 ## Technical details
 
-- **Known fault:** text that is not valid INI makes the review request fail, and the page stays on "Running...". Fix the text and press the button again.
+- **Known fault:** text within the length limit that is not valid INI makes the review request fail, and the page stays on "Running...". Fix the text and press the button again.
 - **Corrected spec:** comment lines in the original are dropped.
 - **Limits:** a spec longer than 8000 characters is refused. Nothing is deployed, and no storage or pipeline is touched.
 - **Offline replies:** a reply the gateway marks as its offline tier is treated as no model.
