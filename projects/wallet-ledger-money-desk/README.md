@@ -1,46 +1,85 @@
-# Wallet ledger: money is the source of truth
+# A wallet ledger where the balance cannot be edited
 
-[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-![Node 22](https://img.shields.io/badge/node-22-339933)
-![SQLite](https://img.shields.io/badge/db-SQLite-003B57)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://wallet-ledger-money-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 
-When an app holds people's money, the balance cannot be a number someone edits. It has to be the sum of entries that were written together or not at all. This demo is a small Node.js wallet ledger that shows how that stays true when requests are retried, raced, reversed and when the schema is rolled back.
+When an app holds people's money, a balance that someone can overwrite will one day be wrong.
+In this wallet the balance is the sum of its entries. The page lets you retry, race, undo and
+damage payments and see what happens to the books.
 
-**Live demo:** https://wallet-ledger-money-desk.demo.tanglement.ai (all money is made up)
+**Live demo: [wallet-ledger-money-desk.demo.tanglement.ai](https://wallet-ledger-money-desk.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All accounts and money are invented.
 
-1. The page opens with three accounts and a **Books: balanced** badge.
-2. **Retry the same payment**: send one transfer three times with one key. One transfer posts, the other two return the first result. Then send it three times with a new key each time and watch the double charge a client without keys would cause.
-3. **Spend more than you have**: an overdraft is refused with no partial entries. **Race two withdrawals** of the whole balance: one wins, one is refused, the balance never goes negative.
-4. **Undo a payment**: press **Reverse** on a history row. A new row with opposite entries appears; the old row stays. A second reversal is refused.
-5. **Ship and roll back**: roll the schema back to v1, post a transfer, migrate to v2. Every balance is unchanged. **Hand-edit a bad row** to see the reconcile check turn the badge red.
+![Three retries of one payment posted once](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/wallet-ledger-money-desk/docs/main.webp)
 
-## What keeps the books right
+## Try it
 
-| Risk | What stops it |
+1. Press **Reset demo**. The badge reads "Books: balanced".
+2. Press **Send it 3 times, same key**. One transfer posts and the other two return it. Then press **Send 3 times, new key each time**: two more payments post before the money runs out.
+3. Press **Race two withdrawals**. One withdraws the whole balance and the other is refused.
+4. Press **Deposit 20.00 to ben**, then **Reverse** on that row twice. A row with opposite entries appears, and the second try is refused.
+5. Press **Roll back to v1**, then **Migrate to v2**. Balances are unchanged. Then press **Hand-edit a bad row**: the badge says the books are broken.
+
+## What it does
+
+| Part | What it does |
 |---|---|
-| A client retries after a timeout | A unique idempotency key per transfer; the retry returns the first result |
-| The same key with a different amount | Refused with a conflict, never silently replayed |
-| Overdraft or two requests racing | The balance check and the write share one `BEGIN IMMEDIATE` transaction |
-| A half-written transfer | Entries are inserted in the same transaction; any failure rolls all of them back |
-| A mistaken payment | A reversal posts opposite entries; history is append-only and a transfer reverses once |
-| A bad deploy | Versioned migrations with a tested down step, and posting works on both versions |
-| Drift | `reconcile` checks every transfer nets to zero, no user is overdrawn, and the house mirrors the users |
+| Retry | Sends one payment three times, with one key or three |
+| Spend more than you have | Tries to overdraw an account and races two withdrawals |
+| Undo | Posts a deposit or payment and reverses it from the history |
+| Ship and roll back | Changes the schema version, adds a broken row and resets |
+| Balances and history | Shows each balance and the 25 newest transfers |
+
+## Why it is built this way
+
+- **A balance is a sum of entries.** No balance column exists. Limit: the demo's own button can write a one-sided entry, which the check then reports.
+- **A transfer and its entries are written in one database transaction.** A failure rolls the whole write back. Limit: the database is in memory, so a restart starts over.
+- **A repeated key returns the transfer it first posted.** The same key with other accounts or amounts is then refused. Limit: a refused request does not use up its key, the memo is not compared, and a client that sends a new key each time is charged again.
+- **A withdrawal that would leave a user below zero is refused.** The check runs in the same transaction as the write. Limit: one server process handles one write at a time, so the race here is not a test of a multi-server setup.
+- **Undo adds rows.** A reversal posts opposite entries, and a second reversal under a new key is refused. Limit: it also fails if the receiver has already spent the money.
+
+![The badge reporting broken books after a hand edit](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/wallet-ledger-money-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Page] --> S[Node server] --> L[Ledger]
+  L --> D[(SQLite: accounts, transfers, entries)]
+  D --> R[Reconcile check] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | JavaScript on Node.js, its built-in web server |
+| Database | SQLite through the built-in `node:sqlite` module |
+| Page | One HTML file with its script inside |
+| Tests | Node's test runner |
 
 ## Run it
 
-Needs Node 22.13 or later. No dependencies.
+Needs Node 22.13 or later. There is nothing to install.
 
 ```bash
 cd projects/wallet-ledger-money-desk
-npm start        # http://localhost:8080
 npm test
+npm start   # http://localhost:8080
 ```
 
 ## Technical details
 
-- `src/ledger.js`: double-entry schema (`accounts`, `transfers`, `entries`), integer cents only, `node:sqlite`, migrations v1 and v2 with `down` steps.
-- `src/server.js`: plain `node:http` JSON API and the page; `/health` for the host.
-- `test/`: ledger invariants (idempotency, rollback, reversal, reconcile, migrate down and up, 200-transfer conservation) and API races.
-- The demo runs one process and one SQLite file in memory, so a restart resets it. A production wallet would use Postgres with row locks or serializable transactions for the same checks.
+- **Amounts** are whole cents, and the entries of one transfer must add to zero.
+- **The check** looks for transfers that do not add to zero, users below zero, and house and user totals that do not mirror each other.
+- **Privacy and safety:** there is no sign-in. Anyone can call the API, and a negative transfer amount moves money the other way.
+- **State:** one ledger shared by all visitors. **Reset demo** resets it for everyone.
+- **Schema:** version 2 adds one column and an index. Rolling back drops them, and any value in that column with them.
+- **Code:** `src/ledger.js` holds the rules and `src/server.js` the API.
+- **Tests:** they cover repeated keys, rollback, reversal, the check, schema changes and two withdrawals sent at once.
+- **Not included:** users, currencies, fees and a payment processor. A real wallet would need a server database that locks rows.
