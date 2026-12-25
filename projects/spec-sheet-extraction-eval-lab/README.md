@@ -1,39 +1,87 @@
-# spec-sheet-extraction-eval-lab
+# Spec Sheet Extraction Lab
 
-Turns messy product spec sheets and safety data sheets into structured fields, and shows how you would know the extraction is any good.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://spec-sheet-extraction-eval-lab.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 20](https://img.shields.io/badge/Node-20-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Distributors of lab and industrial products hold millions of SKUs, each with a PDF that says things like "Store between two and eight degrees Celsius" or "Max. working pressure 120 psi". Asking a model about every sheet is slow, costly and inconsistent. This demo does it in layers:
+A distributor of lab supplies gets product sheets that all say the same things in different
+words. This app pulls set fields out of them, asks an AI model for some of what simple rules
+miss, and scores the results against answers labelled by hand.
 
-- **Rules read what rules can read.** CAS numbers (checksum-validated, so a part number that looks like one is ignored), purity, hazard codes, storage temperature, container volume, working pressure and wetted material, with units converted to one form. Every value points at the exact words it came from.
-- **The model only sees leftovers.** If a sheet mentions a field but the rules found no value, one short call asks for just those fields. A model answer is kept only if its quote is really in the sheet and every number in its answer appears in that quote. A made-up or converted number is rejected on screen.
-- **Everything is measured.** 20 hand-labelled sheets, per-field precision and recall, and a pull-request gate: a change that improves the average but lowers precision on one field is blocked.
-- **Records from two feeds are matched.** The same chemical arrives from two distributors under different names; CAS number and pack size merge them, weak evidence goes to a review queue.
+**Live demo: [spec-sheet-extraction-eval-lab.demo.tanglement.ai](https://spec-sheet-extraction-eval-lab.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All sheets and records are invented.
 
-1. **Extract tab.** The page opens on a trypsin sheet. Press *Run rules only*: green highlights show what the rules found and where. Storage temperature is missing because the sheet says it in words.
-2. Press *+ model for leftovers*. Only the missing field is sent. The page names the model tier that answered (often a small CPU model on the shared free path) and shows each answer with its quote and a kept or rejected verdict.
-3. Press *Simulate a wrong model answer*. An invented "99 bar" is injected and is rejected because its quote is not in the sheet.
-4. Switch the sheet to *Ethanol absolute (US gallon, Fahrenheit)* and compare rules *v1* with *v2*: v2 converts gallons and degrees Fahrenheit.
-5. **Eval and PR gate tab.** *PR: add unit conversion and ranges* passes. *PR: loosen the rules* barely changes the overall precision but fails on CAS and purity, so it is blocked. Scroll to see how many model calls the routing saves against one call per sheet.
-6. **Match across feeds tab.** Seven merges, three review items, one record with no match; a no-CAS record is never merged automatically.
+![A sheet with the fields the rules found highlighted](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/spec-sheet-extraction-eval-lab/docs/main.webp)
+
+## Try it
+
+1. On **Extract**, the page opens on a trypsin sheet. Press **Run rules only**. Highlights show what the rules found. Storage temperature is missing because the sheet says it in words.
+2. Press **+ model for leftovers**. The page names the model tier that answered.
+3. Press **Simulate a wrong model answer**. An invented 99 bar quote is rejected because it is not in the sheet.
+4. On **Eval and PR gate**, press **PR: add unit conversion and ranges**: it passes. Press **PR: loosen the rules**: it is blocked, with CAS and purity among the failed checks.
+5. Open **Match across feeds**. Seven records are merged, three go to review and one has no match.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Extract | Runs the rules on a sheet or pasted text; the model button works on listed sheets |
+| Eval and PR gate | Scores each rule version per field and passes or blocks a change |
+| Match across feeds | Matches the same chemicals listed by two suppliers |
+
+![The gate blocking a loosened rule change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/spec-sheet-extraction-eval-lab/docs/after.webp)
+
+## How the AI is kept honest
+
+- **The model is asked only for fields the rules left empty.** A field counts when the sheet has its cue word, and it is not asked for CAS numbers or hazard codes. The limit: a field with no cue word is not asked for.
+- **A model answer is kept only if its quote is in the sheet.** The limit: the check cannot tell whether the quote is about that field.
+- **The gate compares two rule versions field by field.** The limit: it scores rules only, on 20 invented sheets, and `npm run eval` compares a version with itself by default.
+- **A record without a valid CAS number on both sides is not merged automatically.** Its score is capped below the merge line. The limit: a person still has to work the review list, which the app only shows.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  S[Sheet text] --> R[Rules]
+  R --> F[Fields]
+  R -->|leftovers| M[Model gateway]
+  M --> V[Quote and number check]
+  V --> F
+  R --> E[Eval and gate]
+  A[Two supplier feeds] --> X[Matcher]
+```
+
+## Stack
+
+| Part | Used |
+|---|---|
+| Server | Node 20 HTTP server in TypeScript, no runtime dependencies |
+| Page | One HTML file |
+| Model | A chat gateway set by `LLM_GATEWAY_URL` |
+| Tests | Node test runner |
 
 ## Run it
 
-```bash
+You need Node 20.
+
+```sh
+cd projects/spec-sheet-extraction-eval-lab
 npm ci
-npm test                 # compiles, then node --test
-npm run eval             # per-field scores and the gate on v2
-npm run build && PORT=8080 LLM_GATEWAY_URL=<gateway> npm start
+npm test
+npm run eval
+npm run build
+npm start
 ```
+
+Then open http://localhost:8080. The model button needs `LLM_GATEWAY_URL` to be set. The rest works without it.
 
 ## Technical details
 
-- **Stack:** TypeScript on Node 20, no runtime dependencies (`node:http`, `fetch`), a single static page. One container, 192 MB, `GET /health`, listens on `$PORT`. State is in memory; there is no Postgres or BigQuery here, only the data shapes a catalog pipeline would load into them.
-- **Extractor** (`src/extract.ts`): three rule versions behind one entry point. `v1` baseline, `v2` adds comma decimals, "4 x 2.5 L", gallons, fluid ounces, microlitres, psi/MPa/kPa, Fahrenheit, "between X and Y", "below X", and a material lexicon, `v3` is a deliberately loosened change (no CAS checksum, a bare percent counts as purity). Values are normalised (mL, bar, °C as `low/high`, hazard codes sorted).
-- **Routing** (`leftovers`): a field is a leftover when its cue word is in the sheet and no rule produced a value. One batched call per sheet at most.
-- **Verification** (`src/verify.ts`): the quote must occur in the sheet (whitespace and case folded); numeric values must use only numbers present in the quote, including number words ("two", "sixteen"); text values must appear in the quote. A converted number therefore goes to review rather than being trusted.
-- **Model path** (`src/llm.ts`): shared gateway, OpenAI-compatible, `LLM_GATEWAY_URL`. The tier and label are shown in the page. If the gateway is busy, over the visitor limit or only has canned text, the rules result stands and the page says why. The guided requests are in the gateway's pre-warm list so they answer from cache.
-- **Eval** (`src/evalrun.ts`, `src/docs.ts`): 20 synthetic sheets (11 reagent, 9 equipment) with hand labels; a value counts only if it equals the label exactly. Rules only, so results are identical on every run. Gate: no field's precision may drop by more than 0.02, overall F1 may not drop, overall precision stays at 0.95. `npm run eval` exits non-zero on failure and runs in CI.
-- **Matching** (`src/resolve.ts`): block on CAS (or a shared name word when CAS is missing), weighted score over CAS 0.5, pack size 0.25, purity 0.1, name overlap 0.15, redistributed over the fields present; at 0.80 or above merge, 0.50 to 0.80 review; without a valid CAS on both sides the score is capped at review.
-- **Limits:** synthetic sheets as plain text (no PDF or table parsing), 20 labelled sheets, English only, fixed list of seven fields and six materials. The numbers describe this small set, not catalog-scale accuracy.
+- **Rules:** three versions. the third is loosened on purpose.
+- **Model path:** if the call fails, the rules result stands and the page shows an error.
+- **Privacy:** pasted text is cut at 4000 characters and very large requests are refused. When a model call is needed, the whole sheet text goes to the gateway.
+- **Tests:** CAS checksums, unit conversion, the model check, the gate and matching.
+- **Not included:** PDF or table parsing, languages other than English, a database. The scores describe this small set, not a real catalog.
