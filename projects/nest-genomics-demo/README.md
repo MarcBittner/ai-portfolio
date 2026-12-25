@@ -1,54 +1,93 @@
-# nest-genomics-demo
+# Genetic test order and results desk
 
-A genetic test order and results desk where an order or a result is never lost or duplicated across the EHR, the lab and the patient, built on synthetic data with NestJS, GraphQL, PostgreSQL and React.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com/)
+[![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white)](https://graphql.org/)
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Independent portfolio demo built for Nest Genomics; not affiliated with Nest Genomics and not their product.
+A clinic that orders genetic tests must not lose an order, send it twice, or lose a result.
+This desk takes a patient from consent to order to result, and shows where something went
+missing so a person can repair it.
 
-Every patient, lab, price and result in this demo is synthetic and invented. The triage criteria are illustrative and are not clinical guidance. No HIPAA compliance is claimed. No AI model is used on the guided path.
+Every patient, lab, price and result is invented. The criteria are not clinical guidance, no
+HIPAA compliance is claimed, and no AI model is used.
 
-## Why this fits Nest Genomics
+![The order desk with a list of orders and their states](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/nest-genomics-demo/docs/main.webp)
 
-The role is a senior full-stack engineer on a small team working in TypeScript, React, GraphQL, NestJS and Node, with testing and continuous integration, on one platform that sits between EHRs, labs and patients. The stated problem is that an order or a result is never lost or duplicated. This demo is that problem, small enough to read in an afternoon:
+## Try it
 
-- Triage worklist of 40 synthetic patients, each with the reason it was flagged, and a patient education and consent page. The Order button stays disabled until consent is recorded, and the server refuses the order mutation too.
-- Smart order across three fictional labs, with the order state machine (draft, consented, submitted, accepted, resulted), an idempotency key so a resubmit returns the same order, an outbox with retry and backoff, and a dead-letter state with Retry.
-- Results inbox: an HMAC-signed lab webhook (a bad signature gets 401), matched to patient and order and delivered as a FHIR R4 DiagnosticReport to a mock EHR pane. Reconciliation lists orders with no result after N days and results with no order, each with Repair.
+1. Start it as in Run it. On the triage tab, press a patient marked needed. Tick **The patient reviewed this education page.**, fill **Signed by**, and press **Record consent**.
+2. Press **Go to the order desk**, choose a lab, and press **Double-submit (same key)**. Two requests go out and one order is made.
+3. Press **Lab API fails 3 times**, then **Place order**. The order stops after three attempts. Press **Retry** on it in the list.
+4. Open the results tab. Press **Deliver twice (duplicate)**, and the second copy is ignored. Press **Bad signature**, and the desk answers 401.
+5. Under the reconciliation heading, press a Repair button to link a result that has no order, or to ask again for a missing result.
 
-Where the stack is concerned, be plain about it: GraphQL and NestJS are not in my production record. This build is the proof that I can work in them, not a claim of years of use. The idempotency, outbox, signed webhook and reconcile-and-repair patterns are ported from my C# order-to-ERP ledger sync project (`order-erp-ledger-sync`) to TypeScript.
+## Screens
 
-Where AI is used: nowhere on this page. Flags come from a rules engine (no model); the consent gate, the order state machine, signature checks, de-duplication and reconciliation are tested code that decides. A model could draft patient-friendly education text or summarise a result for the clinician in a real build, and that is exactly where I would put a human review step; it is not part of this demo.
+| Screen | What it does |
+|---|---|
+| Triage and consent | Forty invented patients, each listed with invented reasons for a flag, and a consent form |
+| Smart order | A choice of three invented labs, the order list with its states, and fault buttons |
+| Results and reconciliation | A signed lab webhook, a mock health record, and lists of what is missing |
 
-## Try this (about 3 minutes)
+## Why it is built this way
 
-1. Triage: click a patient marked "needed", tick the education box, type a name, Record consent.
-2. Order: pick a lab, Place order, then Double-submit (same key): two requests, one order.
-3. "Lab API fails once", then place an order: the desk retries with backoff and the order is accepted. "Fails 3 times" dead-letters it; use Retry.
-4. Results: Deliver result, Deliver twice (one result stored), Bad signature (HTTP 401).
-5. Reconciliation: Repair the result with no order, and an order with no result; open the report in the mock EHR.
+- **No order without consent.** The order button on the worklist stays disabled, and the server also refuses to make a new order for a patient with no recorded consent. The consent itself is a typed name, not a verified signature.
+- **The same key gives the same order.** A database constraint allows one order per key in a visitor's copy. A repeat returns the first order, even if it names another patient or lab. A new key makes a new order.
+- **A lab outage does not lose the order.** The desk tries three times in a row, then marks the order dead and offers Retry. The send runs inside the request, so if the process stops midway, no worker picks the order up.
+- **A result is stored once.** A repeat of the same lab result id is ignored. A result with no matching order is kept for a person to link.
+- **Lab results must be signed.** The webhook checks an HMAC-SHA256 signature over the body of a JSON request. The demo keys are written in the source, so anyone who reads it can sign a result.
 
-Each visitor gets their own seeded copy (header `x-demo-session`, one per browser tab). "Reset demo data" restores the seed.
+![Results inbox with a rejected signature and the lists of missing items](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/nest-genomics-demo/docs/after.webp)
 
-## Technical details
+## Architecture
 
-- API: NestJS 10 with a schema-first GraphQL API (`@nestjs/graphql`, Apollo Server 4) and one REST route, `POST /webhooks/lab`, for the signed lab webhook. `GET /health` returns 200.
-- Data: PostgreSQL via `pg`. Every table is keyed by a session id; a session is seeded on first use under an advisory lock and purged after two hours.
-- Idempotency: `UNIQUE (sid, idempotency_key)` plus `INSERT ... ON CONFLICT DO NOTHING`. Three concurrent submits with one key give one order, and only the winner dispatches. Dispatch is claimed with an atomic `UPDATE ... WHERE outbox_status <> 'sending'`, so two concurrent Retry calls send once.
-- Webhook: HMAC-SHA256 over the raw body (`rawBody: true`), compared with `timingSafeEqual`. Duplicate lab result ids hit `UNIQUE (sid, lab_code, external_id)` and are stored once. A result whose lab reference matches no order is stored unlinked and shown in reconciliation.
-- FHIR: each delivered report is built as a DiagnosticReport and validated with ajv against the vendored HL7 FHIR R4 JSON schema (`src/fhir/fhir.schema.json`, from hl7.org/fhir/R4) before it is stored. The tests validate every delivered report again, and check that a malformed one fails.
-- Scripted faults: a lab timeout (dead-lettered order), a duplicate webhook, a result for an unknown order.
-- Web: React 18 and Vite in `web/`, served by the API from `web/dist`.
-- Tests: Jest against a real PostgreSQL (`npm test` reads `DATABASE_URL`, or the usual `PG*` variables), Vitest for the web helpers. CI lists the database in `ci-services`.
-- Container: one image, PostgreSQL runs inside it on a unix socket with its data in `/data`, state is rebuilt on start (`DEMO_RESET_DB=1`). `Dockerfile` is arm64-buildable, runs as a non-root user and listens on `$PORT`.
+```mermaid
+flowchart LR
+  B[React page] -->|GraphQL| A[NestJS API]
+  L[Signed lab webhook] --> A
+  A --> D[(PostgreSQL)]
+  A --> E[Mock health record]
+  E --> D
+```
+
+The labs are simulated inside the same process. No outside service is called.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| API | TypeScript, NestJS, GraphQL with Apollo Server, one REST webhook route |
+| Page | React, built with Vite |
+| Data | PostgreSQL through pg |
+| Report format | FHIR R4 DiagnosticReport, new ones checked with Ajv against a JSON schema |
+| Tests | Jest with Supertest for the API, Vitest for page helpers |
 
 ## Run it
 
-```
-export DATABASE_URL=...   # a PostgreSQL you can write to
-npm ci && npm --prefix web ci
-npm run build && npm start        # http://<host>:8080
-npm test && npm --prefix web test
+Needs Node and the PostgreSQL server programs under /usr/lib/postgresql, as on Debian or
+Ubuntu. Run this from the project folder. The script creates a local database in the folder
+named .pg and starts it.
+
+```bash
+cd web && npm ci && cd ..
+npm ci
+npm run build
+PORT=8080 PGHOST=/tmp PGUSER=app PGDATABASE=nestgen PGDATA_DIR="$PWD/.pg" sh bin/start.sh   # http://localhost:8080
 ```
 
-## Not claimed
+With the database running, run npm test with PGHOST, PGUSER and PGDATABASE set as above. The page tests are
+run with npm test in the web folder.
 
-Real patients, real labs, real EHR connections, clinical decision support, SOC 2, HIPAA compliance, or production use of NestJS and GraphQL.
+## Technical details
+
+- **Privacy:** there is no sign-in. A new browser tab gets its own copy of the data, named by a request header. A duplicated tab shares it. Requests with no valid header share one copy. Do not enter real patient data.
+- **Cleanup:** copies older than two hours can be removed when a new copy is made, up to 200 at once.
+- **Retries:** the event notes name a wait of 200 and 400 ms, but the code does not wait. The faults are scripted by the buttons.
+- **Reconciliation:** lists submitted or accepted orders with no result after a chosen number of days, five by default, and results with no order. A dead order is not in that list. Repairing a missing result makes the simulated lab send it again.
+- **Report check:** a report built from a lab result is checked against the FHIR R4 schema before it is stored. The seeded reports are not.
+- **Not included:** a real lab or health record connection, user roles, and a background worker for the outbox.
