@@ -18,7 +18,7 @@ All names, records and systems are invented.
 
 ## Try it
 
-1. Press **Reset sample data**, then **Refresh from production**. It is refused, because someone changed a validation rule by hand in staging.
+1. Press **Reset sample data**, leave **Sandbox** on staging, then press **Refresh from production**. It is refused, because someone changed a validation rule by hand in staging.
 2. Tick **discard hand edits** and press **Refresh from production** again. A list of steps appears, and the case names become "Test Person" with a number.
 3. Open **Sign-in problems**. Three people are locked out. Press the button under each cause, four in all, until the page says **Everyone can sign in to this sandbox.**
 4. Open **Release** and press **Deploy to staging**. Set **Approver** to **R. Okafor**, who wrote the change, and press **Approve and deploy to production**: it is blocked. Choose **D. Alvarez** and it goes through.
@@ -31,14 +31,14 @@ All names, records and systems are invented.
 | Environments | Refreshes a sandbox, shows its case records, and marks settings that differ from git |
 | Sign-in problems | Lists who is locked out of a sandbox, each cause, and a button to fix it |
 | Release | Runs the checks for staging and production, and takes the approver |
-| Evidence | Lists refreshes, access fixes, releases and blocked releases, with a CSV download |
+| Evidence | Lists refreshes, access fixes, saved or restored settings, releases and blocked releases, with a CSV download |
 
 ## Why it is built this way
 
-- **A refresh stops before it wipes out hand work.** It compares the sandbox with git first and names what would be lost. You can save the edit to git or choose to discard it. It watches five listed settings, not the case records.
-- **Masking is checked after it runs.** The refresh stops if a production name, birth date or phone number is still there. Case number, condition, status and birth year stay as they were, and so do the staff names. A stop does not undo what was already copied.
-- **A sign-in fix gives only what the work needs.** One request asked for administrator rights, and the fix assigns the investigator permission instead. The server accepts only a fix for a problem that is open. The list covers four known causes.
-- **The author is refused as approver.** The server checks this, not just the page. There is no sign-in, though: the approver is picked from a list, and the app does not prove who picked it.
+- **The sample's hand edit stops a refresh.** A validation rule in staging differs from git, and the refresh names it and stops. You can save it to git or tick discard. Sign-in fixes and case records are overwritten without a warning.
+- **Masking is checked after it runs.** The check compares whole name, birth date and phone fields only. Case number, condition, status and birth year stay as they were, and so do the staff names.
+- **A sign-in fix changes one thing.** One request asked for administrator rights, and the fix assigns the investigator permission instead. The server accepts only a fix for a problem that is open. The list covers four known causes.
+- **The author is refused as production approver.** The server checks this, not just the page. There is no sign-in, though: the approver is picked from a list, and the app does not prove who picked it.
 
 ![A release blocked because the author tried to approve it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sandbox-refresh-desk/docs/after.webp)
 
@@ -49,7 +49,7 @@ flowchart LR
   B[Page] --> A[FastAPI]
   C[Command line] --> O[Rules: refresh, sign-in, release]
   A --> O
-  O --> S[State in memory, one copy per browser tab]
+  O --> S[State in memory]
   O --> E[Evidence CSV]
   W[Example release workflow] -.calls.-> C
 ```
@@ -61,12 +61,12 @@ flowchart LR
 | Page | One static HTML page, no build step |
 | Server | Python 3.11, FastAPI |
 | Data | In memory, no database |
-| Command line | `python -m refreshdesk.cli`, with the same rules as the page |
+| Command line | `python -m refreshdesk.cli`: the hand-edit list and release checks, from the same rules as the page |
 | Tests | pytest |
 
 ## Run it
 
-Needs Python 3.11. No database and no key.
+Needs Python 3.11 or later. No database and no key.
 
 ```bash
 cd projects/sandbox-refresh-desk
@@ -74,7 +74,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
 pytest
-python -m refreshdesk.cli plan --sandbox staging   # what a refresh would overwrite
+python -m refreshdesk.cli plan --sandbox staging   # hand edits a refresh would overwrite
 uvicorn refreshdesk.api:app --port 8080            # http://localhost:8080
 ```
 
@@ -82,10 +82,9 @@ uvicorn refreshdesk.api:app --port 8080            # http://localhost:8080
 
 ## Technical details
 
-- **Privacy:** each browser tab gets its own copy of the sample data. The server keeps the newest 500 copies in memory and loses them on restart.
-- **What a refresh does:** it copies settings, users and cases from production, masks the cases, turns off outbound messages, points the lab feed at a test address, puts back work saved in git, and restores the logins of listed testers.
-- **Release checks:** staging needs no hand edits, a refresh in the last 30 days and masked records. Production needs no hand edits, staging first and a second person.
-- **Evidence:** a refused refresh is not recorded, only a refused release is. Cells that start like a spreadsheet formula are made harmless in the CSV.
+- **Privacy:** the server keeps a separate copy of the sample data for each session id the page sends. It holds the 500 most recently used copies and loses them on restart.
+- **What a refresh does:** it copies settings, users and cases from production, masks the cases, turns off outbound messages, points the lab feed at a test address, puts back work saved in git, and restores the emails of listed testers.
+- **Evidence:** a release blocked by a check is recorded, a refused refresh or fix is not. In the CSV, a cell starting with =, +, - or @ gets a leading apostrophe.
 - **Workflow:** `src/refreshdesk/static/release.yml` is an example shown on the Release tab. This repository does not run it.
 - **Tests:** they cover the refresh, masking, sign-in fixes, release checks, separate sessions, and that the workflow's commands match the command line.
 - **Not included:** a link to a real case system or cloud account, sign-in and stored history. This is not a compliance control.
