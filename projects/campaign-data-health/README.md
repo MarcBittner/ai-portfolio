@@ -1,47 +1,95 @@
-# campaign-data-health
+# Is this number real, or did a data feed break?
 
-A client's ad spend is up a hundredfold this morning. Is that real, or did a data feed break? This app answers before the report reaches the client: it tests the data, decides whether to publish, and has a model write the explanation.
+[![Live demo: not deployed](https://img.shields.io/badge/live_demo-not_deployed-lightgrey)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![Django 5](https://img.shields.io/badge/Django-5-092E20?logo=django&logoColor=white)
+![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 
-Synthetic data, fictional clients, no sign-in.
+A client's ad spend looks far higher than usual this morning. This app tests the data before
+the report goes out, says whether to publish, hold or ask an analyst, and drafts the note that
+explains it.
 
-![The held report after a unit error in the social ads feed](docs/screenshot.png)
+**Live demo: [none yet, run it locally](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/campaign-data-health#run-it)**
 
-## Try this (about three minutes)
+The clients and their data are invented.
 
-1. Open the page. Case 1 is already loaded: social ad spend jumped overnight. The verdict is **Do not publish**, because cost per click is far outside its usual range: the feed sent cents that were read as dollars.
-2. Look at **What bad data would do to the next 14 days**: the spend forecast if the number is trusted, next to the forecast with the broken feed set aside.
-3. Press **Approve** to hold the feed out of reports. The decision is logged; nothing real is changed.
-4. Press **Draft client note**. The model writes it, code checks it, and the line under it says which model answered or why its draft was thrown away.
-5. Pick **5. Social spend more than doubles**. It looks just as alarming, but ads, site visits and orders moved together and every data test passes, so the verdict is **publish, with an explanation**.
-6. Pick **6. Sessions fall, nothing else does**. The tests pass and nothing else confirms the move, so the app says it is **not sure** and routes it to a person.
-7. Ask the data a question, then press **Run the evaluation** at the bottom.
+![A held report after a unit error in the social ads feed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/campaign-data-health/docs/main.webp)
 
-## What it shows
+## Try it
 
-- **A bad number and a big number look the same on a chart.** An alert that only says "a metric moved" cannot tell them apart. Data tests and agreement between independent systems can.
-- **Code decides, the model writes.** The verdict comes from tested rules. The model drafts notes and turns a question into a query. A draft with a number that is not in the evidence is rejected. A client note is never given the figures that are being held.
-- **One client cannot see another.** Each client has its own database, and the client comes from the page, never from the model.
-- **Saying "I don't know" is an answer.** When the evidence does not settle it, a person gets it.
-- **Reliability is a promise with a budget.** Each feed has an on-time target and shows how much of its error budget is left.
+Start the app as shown under Run it, then open http://127.0.0.1:8040.
+
+1. The page opens on the case where social ad spend jumped overnight. The verdict reads "Do not publish: social ads data is wrong", because the feed sent cents that were read as dollars.
+2. Press **Approve**. The line beside it says the decision was logged and the action is simulated.
+3. Press **Draft client note**. The line under the note says whether a model wrote it or the built-in template is shown.
+4. Press **Social spend more than doubles**. Ads, site and orders moved together and the data tests pass, so the change is called real. **Sessions fall, nothing else does** is called "Not sure".
+5. Press **Ask** to run the sample question, then **Run the evaluation** at the bottom.
+
+## What it does
+
+| Part of the page | What it shows |
+|---|---|
+| Verdict | Publish, hold or ask an analyst, with the reason |
+| This morning's run | Load, test and publish steps with their states |
+| Last 21 days | Four measures against the usual for that weekday |
+| Data tests | Test results with their SQL |
+| Next 14 days | The forecast with today trusted, and with the failed sources set aside |
+| Let the model write it up | A client note or an engineer note |
+| Ask this client's data | A plain question turned into a total for spend, clicks, sessions or revenue |
+| Delivery promise | On-time share for each feed and the error budget left |
+| How often is the verdict right? | The rules scored against planted problems, beside a plain alert |
+
+## How the AI is kept honest
+
+- **Code gives the verdict, and the model is not asked.** Data tests run as SQL, and a move must pass both a statistical score and a 25% size limit. The limits are fixed and were written for the planted problems, so they say nothing about new kinds of failure.
+- **A note's digits are checked against the facts.** The check does not read units or meaning, so wrong sentences can get through and are labelled as checked.
+- **A client note is not sent the held figures.** Unless the verdict is a real change, the client facts carry no measure values. The Ask box is different: it returns totals that include failed data, with a warning.
+- **The model does not pick the client.** Each client and case has its own in-memory database, and the client comes from the page. There is no sign-in, so a visitor can select any client, and, without a model, "revenue of juniper" with another client selected returns the selected client's total.
+- **With the tests passing, an unconfirmed move is marked "Not sure".** A move is flagged when it passes both limits. It counts as real when the flagged measures move the same way and include an ad measure and a site or order measure. With no flagged move the result is all clear. A failed test holds the feed, whatever moved. No analyst queue exists: the page only says so.
+
+![Data tests with their SQL and the failed cost per click check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/campaign-data-health/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  G[Seeded generator] --> S[(SQLite, one per client and case)]
+  R[React page] --> D[Django JSON views]
+  D --> C[Tests, anomalies, verdict]
+  C --> S
+  D --> A[Note and question code]
+  A --> S
+  A --> M[Model gateway, optional]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, Django 5 with JSON views and no ORM, Gunicorn |
+| Page | React 18, built with esbuild |
+| Data | SQLite in memory |
+| Model | Optional chat gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest, and ruff for lint |
 
 ## Run it
 
-```bash
-./run.sh setup
-./run.sh serve    # http://127.0.0.1:8040
-./run.sh test
-./run.sh eval     # verdict accuracy per case, with a pass/fail gate
-```
+Needs Python 3.11 or newer, Node and npm.
 
-Set `LLM_GATEWAY_URL` to use a model; without it the app works the same and labels its text as a template.
+```bash
+cd projects/campaign-data-health
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve   # http://127.0.0.1:8040
+```
 
 ## Technical details
 
-- Python 3.11, Django 5 (JSON views, no ORM), React 18 built with esbuild in the image, SQLite in memory. One container, 256 MB.
-- `data.py`: seeded generator. Four feeds (search ads, social ads, web analytics, commerce) normalized into one `facts` table, 56 days per client, one planted problem on the last day. Connections are set to `query_only`.
-- `checks.py`: data tests written as SQL (unique key, required field, freshness, row count, cost per click), in the spirit of dbt tests. Anomalies compare today with the median of the last four same weekdays and need both a robust z-score above 4 and a move above 25%. The verdict order is: failed test, then a move confirmed by ads and by site or orders, then an unconfirmed move, then healthy.
-- The forecast is a deliberately simple weekday profile scaled by recent level. It is there to show the cost of one bad day, not to be a forecasting model.
-- `ai.py` and `llm.py`: calls to a shared OpenAI-compatible gateway. The number check catches invented figures; it does not catch a wrong sentence with no number in it, which is why a person approves.
-- `evaluate.py`: 7 cases x 3 clients x 8 seeds, scored on verdict and, for faults, the feed blamed. The planted problems are large and the rules were written for them, so a high score shows the rules behave as intended and nothing about unseen kinds of failure.
-- In production the same shape would be: loads and tests as orchestrated tasks, tests in the warehouse, the publish step blocked on them. Here the task graph is drawn from the test results; no scheduler runs.
-- Deploy: Dockerfile, `$PORT`, `GET /health`.
+- **Privacy:** the gateway receives the facts for a note or the question you type, and, in `x-visitor-id`, the last `x-forwarded-for` entry or else the connection address. Decisions are held in memory, at most the last 500, with that address.
+- **Limits:** a question must be 3 to 200 characters. A query names one of four measures and may name one feed. A badly shaped model reply can cause a server error.
+- **Data:** three clients, four feeds and 56 days each, from a seeded generator, with at most one planted problem on the last day.
+- **Evaluation:** seven cases, three clients and eight seeds. It passes when each case reaches 95% on verdict and blamed feed.
+- **Not included:** real feeds and sign-in.
