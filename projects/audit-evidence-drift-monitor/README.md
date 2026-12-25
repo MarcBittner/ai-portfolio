@@ -36,7 +36,7 @@ The account, changes and results are invented. Nothing here is a certification.
 ## How the AI is kept honest
 
 - **Code decides what passes.** Each control is a field, an operator and a limit, and a missing field fails. Limit: the four weekly snapshots are generated in code, not collected from a cloud.
-- **An answer draft is checked.** It is rejected if it brackets no control id, brackets one outside the facts, has a digit string not found in them, or uses "all", "every", "fully" or "always". It also needs a word such as "fails" or "not" when something fails. Limit: the check looks at words, so "No bucket fails [C03]" would pass.
+- **An answer draft is checked.** It is rejected if it brackets no control id, puts a control id from outside the facts in square brackets, has a digit string not found in them, or uses "all", "every", "fully" or "always". It also needs a word such as "fails" or "not" when something fails. Limit: the check looks at words, so "No bucket fails [C03]" would pass.
 - **An owner note is checked too.** The model's step is rejected for more than 30 words, square brackets, digits the code did not give it, no mention of the team's first word, or the words "decrypt" or "disable". Limit: a harmful step in other words, such as "remove encryption", passes.
 - **Questions with certain words skip the model.** A request containing words such as "authorized" or "certified" gets a fixed reply. Limit: it is a word list, so a question about an "ATO" is treated as an ordinary request.
 
