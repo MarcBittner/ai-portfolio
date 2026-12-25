@@ -1,48 +1,90 @@
-# recruiting-job-agent-orchestrator
+# Hiring Search Agent
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://recruiting-job-agent-orchestrator.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A recruiting team opens a search and the pipeline stalls: too few candidates sourced, candidates not replying, interviews not booked. This demo shows one Job Agent that owns the search. It reads the funnel, finds the bottleneck, hands the fix to a specialist agent (sourcing, outreach or interview scheduling), checks whether the fix worked, remembers what failed so it does not repeat it, and never contacts a candidate without a recruiter's approval. Agents start with no freedom and earn more only after a clean record.
+A search for a new hire stalls: too few people found, few replies, interviews not booked.
+This app spots the stall, proposes a fix, waits for a recruiter to approve anything that
+contacts a candidate, and remembers what did not work.
 
-**Live:** https://recruiting-job-agent-orchestrator.demo.tanglement.ai. The recruiting environment is simulated and all data is synthetic.
+**Live demo: [recruiting-job-agent-orchestrator.demo.tanglement.ai](https://recruiting-job-agent-orchestrator.demo.tanglement.ai)**
 
-## Try it in three minutes
+The searches, candidates and outcomes are invented and simulated.
 
-1. Pick **Low replies** and press **Analyze the sample search**. The Job Agent finds that 4 of 80 contacted candidates replied, against a floor of 15 percent, and plans an outreach strategy. Press **Explain**: the label says which model wrote the sentence.
-2. Press **Run the agent** first: it is refused, because this agent contacts candidates. Type a name, press **Approve**, then **Run the agent**. The first strategy lifts replies to 12 percent, which is still below the floor. The card now shows the next strategy, and the **Memory** tab says the first one failed. Approve and run again: it clears.
-3. Open **Events**: the plan, the specialist agent's call, the check that the finding cleared, and the memory write, in order.
-4. Pick **Stalled scheduling**. The calendar tool times out on its first call. The **Events** tab shows the error, the retry under the same key, and exactly one booking.
-5. Pick **Thin pipeline**. Sourcing touches no candidate, but still needs approval at level 1. Approve and run two strategies, then open **Agents** and press **Promote to level 2**: from then on sourcing plans run without approval. Outreach and scheduling never do.
-6. Press **Reject** on any plan, then open **Memory**: your reason is stored with emails and phone numbers masked, and the next plan uses a different strategy.
-7. Open **Audit** for the hash-chained record of every approval and run, and **Eval** for the answer-key results. Or paste your own search on **Bring your data**.
+![A stalled search with its funnel and the proposed plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/recruiting-job-agent-orchestrator/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model narrates. Thresholds, strategy choice, approval and promotion are plain tested functions. The model's sentence is shown only if every number in it appears in the facts.
-- The agent adapts from evidence. A strategy that did not clear the finding is written to shared memory and never proposed again for that search.
-- Autonomy is earned and capped. Two approved runs and no rejection unlock level 2, and level 2 never covers an action that contacts a candidate.
-- Retries are safe. Each run carries an idempotency key, so a retried booking does not book twice.
+1. Pick "Low replies" and press **Analyze the sample search**. The reply rate reads 5 percent against a floor of 15. Press **Explain** for a sentence about the stall.
+2. Press **Run the agent (simulated)**. It is refused: the plan has no approval yet.
+3. Type a name under **approver name**, press **Approve**, then run it. Replies reach 12 percent, still short, so a second plan appears. Type the name again, approve and run, and the stall clears.
+4. Pick "Stalled scheduling", analyze, approve and run, then open **Events**. The calendar tool times out once, is tried again and books.
+5. Analyze any stalled search again, press **Reject**, and open **Memory**. The next plan uses a different approach.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Diagnosis and plans | The funnel, each stall found, its plan and the approval buttons |
+| Agents | The three specialist agents, their level and their record |
+| Memory | What was tried and how it ended |
+| Events | The steps of each run in order |
+| Audit | Approvals, rejections, runs and promotions, chained by hash |
+| Eval | Scores for the three stall rules on the samples, and whether each sample ends clean |
+| Bring your data | Paste one search as JSON, shaped like the samples |
+
+## How the AI is kept honest
+
+- **Code decides, the model explains.** The stalls and plans come from fixed rules, and a person gives each approval. The model only writes the sentence behind **Explain**. The limit: that sentence can still be worded badly.
+- **Numbers are checked.** A reply with digits that appear nowhere in the facts is replaced by a fixed sentence. The limit: runs of digits are compared one at a time, so a changed decimal, a number written as a word or a real number used wrongly can pass.
+- **Candidates are contacted only after approval.** Outreach and scheduling plans need an approval of that exact plan, at either level. The limit: the name is free text and there is no sign-in.
+- **A tried approach is not proposed again.** Failed, rejected and successful runs are written to memory, and the next plan skips them. The limit: memory is lost when you analyze again.
+- **Freedom is earned.** Two approved runs and no rejection allow promotion, and level 2 only skips approval for sourcing, which contacts nobody. The limit: the level also resets when you analyze again.
+
+![The event list of a run](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/recruiting-job-agent-orchestrator/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> R[Stall rules]
+  R --> P[Plan and approval]
+  P --> S[Simulated specialist agent]
+  S --> M[Memory, events, audit]
+  A -->|Explain| G[Model gateway]
+  G --> C[Number check]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, one static page |
+| State | In memory, up to 200 sessions |
+| Model | An optional gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/recruiting-job-agent-orchestrator
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn jobagent.api:app --port 8030      # open http://127.0.0.1:8030
-pytest -q
-python -m jobagent.evaluate               # rewrites eval-report.md, exit 1 below the floors
+pytest
+uvicorn jobagent.api:app --port 8030   # http://127.0.0.1:8030
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model explanations.
+Without `LLM_GATEWAY_URL` set, **Explain** shows a fixed sentence built from the facts.
 
 ## Technical details
 
-- **Input.** One search as JSON: `search`, `target` (sourced, reply_floor, max_wait_days), `funnel`, `waiting`, `memory`, and `world`, the simulated outcome of each agent strategy.
-- **Rules** (`engine.py`): `JA-PIPE-001` fewer than half the target sourced; `JA-REPLY-001` reply rate below the floor once 20 are contacted; `JA-WAIT-001` replied candidates waiting beyond the limit. Each maps to one specialist agent and an ordered list of strategies. Thresholds are exclusive: exactly on the line passes.
-- **Loop** (`session.py`): diagnose, plan, approval check, specialist run, re-diagnose to verify, write the result to memory. Events (`plan.accepted`, `agent.start`, `tool.error`, `retry`, `tool.ok`, `verify`, `memory.write`) go to an ordered log.
-- **Memory** is per search and shared by all agents. Each agent's prompt context is its own last five entries. Free-text notes are masked for emails and phone numbers before storage.
-- **Autonomy.** Level 1: every action needs approval. Level 2: actions that touch no candidate run without approval. Promotion needs 2 approved runs and 0 rejections.
-- **Model path.** One call per finding to `{LLM_GATEWAY_URL}/v1/chat/completions`, `max_tokens` 60. On a gateway error, an offline tier or an ungrounded reply, a template is used and labelled.
-- **Eval** (`evaluate.py`, `eval-report.md`): per-rule precision and recall on labelled samples, plus a loop check that every sample search ends clean in at most 4 ticks with no duplicate effect. The tests break a rule on purpose to prove the eval fails.
-- **Limits.** The environment is simulated; no ATS, calendar or mail system is called. Session state is in memory (200 sessions, least recently used evicted). Uploads are capped at 200 KB and the page renders text with `textContent` only.
-- **Stack.** Python 3.11, FastAPI, a single static page. One container, `$PORT`, `GET /health`, 192 MB.
+- **Stall rules:** fewer than half the target sourced; a reply rate under the floor once at least 20 are contacted; a candidate waiting longer than the limit. A search exactly at half, at the floor or at the waiting limit raises nothing.
+- **Privacy:** some email addresses and phone numbers typed as a name are masked, and other shapes are not. With a gateway set, **Explain** sends the finding, its proposed fix and the visitor's address to it.
+- **Limits:** up to 30 explanations per analysis. The outcomes of each approach are written into the search data, so a run shows the loop, not real recruiting.
+- **Not included:** real candidate systems, sign-in, a database, and a check of the audit chain.

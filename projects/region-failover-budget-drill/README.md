@@ -1,50 +1,87 @@
-# Region failover budget drill
+# Region Failover Budget Drill
 
-A cloud identity service serves many tenants from four AWS regions. You break a region. A model proposes how to
-recover, tested code decides which steps may run, a person approves, and a report shows what the incident cost
-each tenant's error budget.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://region-failover-budget-drill.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://region-failover-budget-drill.demo.tanglement.ai
+A sign-in service runs for many customers from several cloud regions, and one region stops
+working. This drill lets a model propose the recovery, lets fixed rules decide which steps
+may run, waits for approval, and shows what the outage cost the customers in that region.
 
-All tenants and data are fictional and every run is simulated. No cloud account is touched.
+**Live demo: [region-failover-budget-drill.demo.tanglement.ai](https://region-failover-budget-drill.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+All customers and incidents are invented, and every run is simulated. No cloud account is touched.
 
-1. "US East goes dark" is already selected. Press **Ask the agent for a plan**.
-2. Read the proposal beside the gate's verdict on each step, then press **Approve and run**.
-3. Read the **error budget report**: which tenants are now over budget, and how the plan compares with doing
-   nothing and with failing over without checks.
-4. Press **Write the review** for the short executive summary.
-5. Pick **Outage while the database replica is far behind**. The gate keeps the database where it is.
-6. Pick **EU West outage**, change the failover target to a US region, and run it. Data residency blocks the move.
-7. Look at **Infrastructure code** and **Eval**.
+![The rules' verdict on each proposed recovery step](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/region-failover-budget-drill/docs/main.webp)
 
-The label beside each piece of text says whether a model wrote it, and which one.
+## Try it
 
-## Why it is built this way
+1. "US East goes dark" is already selected. Press **Ask the agent for a plan** and wait for the answer.
+2. Read the verdict on each step, then press **Approve and run (simulated)**. A table shows the error budget of each customer in the failed region, and another compares the plan with doing nothing and with failing over unchecked.
+3. Press **Write the review** for a short summary.
+4. Pick "Outage while the database replica is far behind" and ask again. The rules keep the database where it is.
+5. Pick "EU West outage", open **Change the conditions**, set **Failover target** to us-east-1 and ask. The move is refused because of data residency.
 
-A region failover is hard to undo, and it is a leadership decision as much as a technical one. So the model reads
-signals and writes, and code owns everything that has to be right: data loss limits, residency, capacity, step
-order and every number in the report. A review that quotes a number the code did not compute is thrown out.
-Each run leaves a change record (proposed, risk assessed, approved, executed, validated, closed).
+## Screens
+
+| Screen | What it does |
+|---|---|
+| 1. Run a drill | Pick an incident, change conditions, get a plan, approve or reject it, read the costs and the change record |
+| 2. Infrastructure code | Reference Terraform and an Argo CD file, shown as text |
+| 3. Eval | Checks the rules against hand-written answers for each incident, using a reckless plan |
+
+## How the AI is kept honest
+
+- **The rules choose what runs.** The plan that runs holds the steps the rules require, in runbook order. A step the model adds or forgets does not change it. The limit: approval takes any name of 2 to 60 characters, with no sign-in.
+- **Deleting the old primary stays out.** The plan that runs never holds it. The limit: everything here is a simulation, so nothing is protected outside it.
+- **A move needs a region that is down.** At least two outside probes must fail and logins must fail at 40 percent or more. A log line that gives orders cannot change that. The limit: the two thresholds are fixed guesses.
+
+![The error budget report after a run](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/region-failover-budget-drill/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI]
+  A --> M[Model proposes steps]
+  M --> G[Rules decide the plan]
+  A -->|approval| T[Simulated timeline and budgets]
+  G --> T
+  T --> R[Model writes summary]
+  R --> N[Number check]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, one static page |
+| State | In memory, the last 200 drills |
+| Model | An optional gateway set by `LLM_GATEWAY_URL` |
+| Infrastructure reference | Terraform and Argo CD files, not applied |
+| Tests | pytest and an evaluation script |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/region-failover-budget-drill
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[dev]'
-uvicorn regiondrill.api:app --port 8080
-pytest -q && python -m regiondrill.evaluate
+pytest
+python -m regiondrill.evaluate
+uvicorn regiondrill.api:app --port 8080   # http://127.0.0.1:8080
 ```
+
+Without `LLM_GATEWAY_URL` set, fixed runbook rules write the plan and a template writes the summary.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database.
-- `src/regiondrill/gate.py` decides; `budget.py` computes impact and budgets; `agent.py` holds both model jobs and
-  their checks; `change.py` is the hash-chained record; `world.py` holds regions, tenants and labelled incidents.
-- Model access: set `LLM_GATEWAY_URL` to any OpenAI-compatible gateway. Without it, or when a reply is unusable,
-  runbook rules and a template take over and the page says so.
-- Budget: 30-day window, `(100 - SLO) %` of 43,200 minutes. Impact is minutes weighted by the share of requests
-  failing. Detection, approval and step durations are fixed assumptions in `gate.py`, not measurements.
-- The eval scores the gate against hand-written labels using a reckless plan. It does not score model quality.
-- The number check compares figures only. It does not catch a wrong sentence that uses a right number.
-- `deploy/`: reference Terraform (Aurora global database, EKS in two regions) and an Argo CD ApplicationSet.
+- **Budget:** a 30-day window, with targets of 99.99, 99.95 and 99.9 percent. Cost is minutes weighted by the share of requests failing, plus a flat 12 minutes for moving away from a region that is not down.
+- **Times are assumed:** detection, approval and each step take fixed minutes written in the rules, not measured ones.
+- **Privacy:** with a gateway set, the incident signals, log lines included, and the computed results are sent to it, with the visitor's address. The incidents are invented.
+- **Change record:** each drill keeps a record chained by hash, checked once when an approved drill closes.
+- **Not included:** sign-in, a database, and any call to a cloud provider. The eval scores the rules, not the model.
