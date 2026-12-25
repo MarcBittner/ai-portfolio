@@ -32,12 +32,12 @@ All members, code changes and review history are invented.
 | Run required checks | Golden cases for decision and code changes, an identifier scan for the logging change, a render check for the letter |
 | Release-day forecast | For decision changes, runs old and new code over 2,000 seeded sample requests |
 | Review policy | Replays your settings over 120 invented past changes, beside three fixed policies |
-| Decision note | A text summary of the chosen policy, its cost and its known gap |
+| Decision note | A text summary of the chosen policy and its cost |
 
 ## Why it is built this way
 
 - **Review level follows harm, not size.** A change that touches decisions, code mapping or member data is tagged "Always verify". Limit: each change carries a hand-written list of what it touches.
-- **Checks run the old and new functions.** Results are compared with hand-checked answers. Limit: a fault that no golden case reaches passes.
+- **Decision and code changes are checked against hand-checked answers.** The table shows the answer now and with the change. Limit: a fault that no golden case reaches passes, and the logging and letter checks run only the proposed function.
 - **The code lookup is checked in one process.** The cases share one cache, so a lookup that forgets the model year gives a wrong answer. Limit: it shows because the cases repeat a diagnosis code across two years.
 - **The policy replay states its assumptions.** The page lists what each check is assumed to find. Limit: these rates are not measured, so the hours and defect counts are an argument, not evidence.
 
@@ -48,7 +48,7 @@ All members, code changes and review history are invented.
 ```mermaid
 flowchart LR
   L[List of proposed changes] --> T[Review level from what it touches]
-  L --> C[Checks run old and new functions]
+  L --> C[Checks run the proposed functions]
   G[Hand-checked golden cases] --> C
   S[Seeded sample requests] --> F[Release-day forecast]
   L --> F
@@ -83,7 +83,7 @@ Then open http://localhost:8080.
 - **The diff** on screen is built from the source of the current and proposed functions in `src/authgate/logic.py`.
 - **Identifier scan:** it runs the proposed function on one golden request and searches the log text for that member ID, name and date of birth. A reformatted or partial identifier would pass.
 - **Letter check:** it renders the new letter for approve, deny and pend. It does not judge the wording.
-- **Replay assumptions:** a golden case or scan finds each defect in its area. A person finds 70% of defects in changes up to 150 lines and 35% in longer ones. A golden check takes 5 minutes, a scan 2 and a person 45.
+- **Replay assumptions:** a golden case or scan finds each defect in its area. The chance that a person finds a defect is set at 70% for changes up to 150 lines and 35% for longer ones, drawn once per defect from a fixed seed. A golden check takes 5 minutes, a scan 2 and a person 45.
 - **Verdict only:** the app reports blocked or passed. It is not connected to a repository, so it does not stop a real merge.
 - **Privacy:** there is no sign-in and no stored state.
 - **Tests:** they cover which changes are blocked, the six-week boundary, the cached lookup, the log scan and the replay totals.

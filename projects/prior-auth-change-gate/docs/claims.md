@@ -1,7 +1,7 @@
 # Claims
 
 - "Review level follows harm, not size." | src/authgate/changes.py:81 | live: PA-412 tagged Always verify, PA-423 Trust with a light review
-- "Checks run the old and new functions." | src/authgate/changes.py:100 | live: PA-412 blocked, 2 of 10 cases wrong
+- "Decision and code changes are checked against hand-checked answers." | src/authgate/changes.py:127 | live: PA-412 blocked, 2 of 10 cases wrong; RA-198 blocked, 3 of 6
 - "The code lookup is checked in one process." | src/authgate/changes.py:138 | live: RA-198 blocked, 3 of 6 wrong
 - "The policy replay states its assumptions." | src/authgate/static/index.html:1 | live: the Assumed line is shown under the table
 - "Member M-1001, at exactly six weeks, goes from approve to deny, and the forecast denial rate rises from 38.4% to 43.5%." | src/authgate/logic.py:19 | live: pressed Run required checks on PA-412
