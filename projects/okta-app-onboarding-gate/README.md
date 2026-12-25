@@ -1,39 +1,89 @@
-# okta-app-onboarding-gate
+# App onboarding gate for company sign-in
 
-Built for a security engineer who owns application onboarding and identity integration: Okta (SAML and OIDC apps, provisioning, factor policy), Azure and AWS workload identity, Kubernetes, CI/CD policy checks and Splunk detections, all in Python. This is a variant of idp-tenant-governance-desk with a new first tab, **App onboarding**.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://okta-app-onboarding-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-## Why this fits an identity and DevSecOps role
+Someone wants to connect a new app to the company's sign-in system. This desk checks the request
+against written security rules and says approve, change or block. It also finds settings that
+drifted, accounts that should be closed and changes that would lock people out.
 
-- An app request is checked by written rules: SAML signing, audience and ACS URLs; OIDC exact redirects, no implicit flow, PKCE for public clients; a named owner; SCIM or a written exemption; phishing-resistant factors on the restricted tier; federated or managed cloud workload identity instead of static keys; secrets under 90 days; a Kubernetes service account bound by OIDC federation; a CI check on the app definition.
-- Each request yields a verdict (approve, changes, block), the Okta app config, the Terraform for it and a Splunk alert for failed-SSO bursts. Nothing is sent anywhere.
-- Try the three requests: a payroll portal that passes, a data notebook that is blocked (implicit flow, wildcard and http redirects, no owner, SMS, static AWS key), and a Kubernetes batch runner blocked for a 211-day Azure client secret.
-- `onboard.py` holds the rules; `POST /api/onboard {"sample": "batch"}` runs them. The drift, lifecycle, change-gate and token-debugger tabs below are unchanged.
+**Live demo: [okta-app-onboarding-gate.demo.tanglement.ai](https://okta-app-onboarding-gate.demo.tanglement.ai)**
 
-A desk for the person who owns a company's workforce sign-in system. It looks at a synthetic tenant and does four jobs: finds where the live configuration has drifted from the baseline kept as code, turns HR events into the provisioning operations that should follow, tells you who would be locked out before a policy change goes live, and explains why a SAML or OIDC login fails. A language model writes the change tickets; code checks every number and name in them.
+The company, its people and its tokens are invented. No real company system is connected.
 
-**Live:** https://okta-app-onboarding-gate.demo.tanglement.ai (synthetic tenant only; nothing real is read or changed; the model uses the shared free gateway and the page labels which tier answered).
+![An app request with its verdict and checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/okta-app-onboarding-gate/docs/main.webp)
 
-## Try this (about three minutes)
+## Try it
 
-1. **Drift.** Press "Check the tenant against the baseline". Eight findings: an admin policy that stopped requiring managed devices, SMS allowed again, a 72-hour session, an app with no owner and no provisioning, an API token that never expires, and an AI agent holding a scope it should not have. The wiki and the admin console have no provisioning on purpose; they are not flagged.
-2. Press **Write ticket** on the agent finding. The model drafts a two-sentence ticket; the page shows whether code accepted it.
-3. **Lifecycle.** Press "Reconcile". A leaver still active nine days after leaving, a mover who kept old access, a joiner without an account, and an account with no HR record. Each has its SCIM operation.
-4. **Change gate.** Simulate "WebAuthn only": 7 of 15 accounts locked out, so it is staged with a rollout plan. Simulate "push only": the break-glass accounts would be locked out, so it is blocked.
-5. **Token debugger.** Pick "issuer with a trailing slash", then "invalid audience after an app clone". The failing check, the cause and the fix are shown.
-6. **Eval.** The numbers, and what a plain field-by-field diff scores on the same cases.
+1. On **App onboarding**, press **Check the request**. The payroll portal gets APPROVE with no failed checks.
+2. Pick the data notebook, then the batch runner, and check each. Both are blocked. The batch runner's cloud secret is 211 days old.
+3. Open **Drift** and press **Check the tenant against the baseline**. Eight findings appear. Press **Write ticket** on one and read what the page reports.
+4. Open **Change gate** and press **Require phishing-resistant sign-in (WebAuthn only) for every app**: 7 of 15 accounts would be locked out. The push-only change is blocked.
+5. Open **Token debugger** and press **Diagnose** on the sample already picked, a failed login. It names an issuer mismatch.
 
-## Why it is built this way
+## Screens
 
-Identity changes fail in two ways: nobody notices a slow drift, or one policy change locks everyone out. So the verdicts come from small tested functions, and the model never decides. It phrases tickets from facts the code hands it, and a checker rejects any text that states a number or a name that is not in those facts.
+| Screen | What it does |
+|---|---|
+| App onboarding | Checks one of three app requests and writes an app config, a short Terraform file and a log-search alert |
+| Drift | Compares the live settings with the baseline kept as code |
+| Lifecycle | Turns joiners, movers and leavers into account operations |
+| Change gate | Shows who a proposed sign-in policy would lock out |
+| Token debugger | Checks a SAML or OIDC login token and names a cause |
+| Eval | Scores on labelled cases |
+
+## How the AI is kept honest
+
+- **Verdicts come from written rules.** The model only drafts tickets for findings, gate changes and failed sample logins.
+- **One serious failure blocks a request.** Lesser failures alone ask for changes. The gate trusts what the request declares; the CI check is a yes or no field.
+- **A change that locks out an emergency admin account is blocked.** This covers the two such accounts in the sample tenant, for factor and device rules.
+- **Tickets get simple text checks.** They compare numbers and account names with the facts. Wrong wording and invented names can pass.
+- **The token debugger does not verify signatures.** A passing result is not proof that a token is genuine.
+
+![A policy change that would lock people out](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/okta-app-onboarding-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Rules: onboarding, drift, lifecycle, gate, tokens]
+  R --> D[Sample tenant in code]
+  A -->|Write ticket| M[Model gateway] --> C[Ticket check] --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One HTML file with inline script |
+| Data | sample tenant in code, no database |
+| AI | An external model gateway, or the code's own text |
+| Tests | pytest and an offline eval |
+
+## Run it
+
+Needs Python 3.11 or newer. Run these from the project folder.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m itgd.evaluation
+uvicorn itgd.api:app --port 8042
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. State is rebuilt on start. One container, 256 MB.
-- `tenant.py`: synthetic HR records, IdP accounts, baseline and live configuration shaped like an Okta tenant (sign-on policies, apps, API tokens, OAuth grants).
-- `drift.py`: six classes (policy weakened, session too long, no owner, provisioning gap, unbounded credential, agent over-scoped). Exemptions come from the baseline, not from the code.
-- `lifecycle.py`: department rules give desired access; the diff against the IdP becomes `create`, `patch`, `deactivate` or `suspend` operations with an SLA flag.
-- `blast.py`: runs a proposed policy against every active account; more than 10% affected means stage, any break-glass account affected means block.
-- `tokens.py`: SAML assertion and OIDC token checks (issuer, audience, recipient, validity window with 120 s skew, NameID format, required attributes, nonce, key id, scopes). Signatures are checked for presence, algorithm and key id; no cryptographic verification, the demo has no keys. SAML input is rejected if it has a DOCTYPE or exceeds 8 KB.
-- `narrate.py` and `gateway.py`: tickets through the shared gateway; offline-tier answers are labelled and not used.
-- Eval: `python -m itgd.evaluation` (exit 1 on regression). 16 drift snapshots (7 benign look-alikes), 15 token samples, 4 lifecycle events, 4 gate verdicts. The cases were written alongside the rules, so the scores show the rules are consistent, not how they would do on a real tenant.
-- Tests: `pip install -e .[dev] && ruff check src tests && pytest -q`.
+- **Onboarding checks:** SAML signing, audience and reply address; OIDC redirect addresses, implicit flow and PKCE; owner, provisioning, sign-in factors, cloud identity, secret age, Kubernetes and CI.
+- **Change gate:** if no emergency account is hit, a lockout of more than 10% of active accounts, rounded to one decimal, means the change is staged.
+- **Leavers:** an account still active more than one day after the leave date is flagged late.
+- **Own token:** you can paste one. SAML with a DOCTYPE is refused.
+- **Model use:** set `LLM_GATEWAY_URL`. If it is unset or the connection is refused, the page says the model was not used. The facts and an address read from the request are sent to it.
+- **Eval:** 16 drift snapshots, 15 token samples, 4 lifecycle events and 4 gate verdicts. The cases were written alongside the rules, so the scores do not show how it would do on a real tenant.
+- **State:** counters and ticket jobs are in memory and shared by all visitors.
+- **Not included:** a connection to a real sign-in or log system, applying changes, sign-in to the desk and custom app requests.
