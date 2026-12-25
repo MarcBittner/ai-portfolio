@@ -1,39 +1,87 @@
-# financial-product-security-design-desk
+# Financial Product Security Design Desk
 
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://financial-product-security-design-desk-demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Security design done with the business instead of after it. A bank wants to launch a product; the desk takes the customer journey, the revenue model and the regulatory intent, and works out which security controls to build, what each costs in lost customers as well as in dollars, and what the business is agreeing to accept. The output is a decision record the delivery team can build from.
+A bank wants to launch a product. Security controls stop fraud, but some of them also drive
+customers away and take time to build. This demo puts those costs side by side and writes a
+decision record for the recommended option.
 
-**Live:** https://financial-product-security-design-desk.demo.tanglement.ai (synthetic data for a fictional retail bank, no sign-in)
+**Live demo: [financial-product-security-design-desk-demo.tanglement.ai](https://financial-product-security-design-desk-demo.tanglement.ai)**
 
-## Try this (3 minutes)
+The bank, its products and all the figures are invented.
 
-1. Open the page with **Instant payout to a debit card**. Read the revenue model and the questions to settle with the business owner first: the answers set how often a control fires.
-2. In the journey table, see where each step can be attacked: a stolen login at "add a card", a customer talked into sending money at "confirm".
-3. In the options table, compare three designs per year. "Everything the checklist lists" puts a step-up on every payout and costs about $216,000 a year in customers who give up. The risk-based option steps up only on risky sessions and costs less overall. At the default 6-week window the checklist option is also too slow to build.
-4. Move **Launch window** to 8 weeks, then **Fraud vs plan** to 2x: the recommendation changes, and the table in section 4 shows where.
-5. Switch to **Raise mobile check deposit limit** and **Online small-business loan application**. The same engine gives different answers because the exposure, revenue and regulations differ (funds-availability rules for deposits, business due diligence for lending).
-6. Read the decision record: owner, requirements for the delivery team, the risk the business accepts, rejected options with their numbers and the loss rate at which to revisit.
+![Three control options costed per year, with the recommended one highlighted](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/financial-product-security-design-desk/docs/main.webp)
 
-## What it shows
+## Try it
 
-- **Design and implementation:** every option is a concrete list of controls placed on journey steps, with build weeks and run cost, and the record lists them as requirements.
-- **Domain context:** threats are written in the product's words (account takeover at card add, funds availability on a new account), and each control states which regulatory intent it serves.
-- **Partner, not reviewer:** the business changes volume, fraud rate and launch window, and sees the recommendation move. A control that costs more in lost customers than it saves in loss does not get recommended.
+1. Open the page. Under **Initiative** you see **Instant payout to a debit card**. The risk-based option is recommended at $666,476 a year. The checklist option is too slow for the window.
+2. Move **Launch window** to 8 weeks. The checklist option now fits, but still costs more, at $775,909.
+3. Move **Fraud vs plan** to 2x. The recommendation changes to **Everything the control checklist lists**.
+4. Choose **Raise mobile check deposit limit from $5,000 to $10,000** in **Initiative**. The window resets for that product and fraud stays at 2x.
+5. Read the **Decision record** at the bottom and press **Copy** to take it with you.
 
-## Technical details
+## What it does
 
-- Python 3.11, FastAPI, one static page. No model call: every number is computed by `designdesk/model.py`, so the page is identical offline.
-- Expected loss per threat = volume x exposure (bps) x fraud multiplier x product of (1 - effect) over the option's controls.
-- Lost customers = sum of session share x abandonment x revenue. Run cost is the sum of control run costs. Build weeks = max(longest control, ceil(total / 2 engineers)).
-- Recommendation = lowest total cost among options that fit the launch window; the sensitivity table reruns it at 0.5x to 4x planned fraud.
-- All exposure, effect and cost figures are assumptions in `designdesk/data.py`, not measurements.
+| Part | What it does |
+|---|---|
+| What the business is trying to do | Shows the owner, revenue model, acceptable loss, regulatory intent and questions to settle |
+| The customer journey and where it can be attacked | Lists threats at each step and the controls of the recommended option |
+| Options, costed per year | Compares expected loss, lost customers, run cost and build weeks |
+| What would change the recommendation | Reruns the choice at several fraud levels |
+| Decision record | Writes the decision, or says that no option fits the window |
+
+## Why it is built this way
+
+- **The recommendation is the cheapest option that fits the window.** Its yearly cost is expected loss plus lost customers plus run cost. The acceptable loss figure is shown but does not drive the choice.
+- **Lost customers are priced next to fraud loss.** For each control, code multiplies the share of sessions it touches, the share that give up and the revenue. The shares are assumptions, and adding controls up can count a customer twice.
+- **Build time assumes two parallel streams.** It is the longest control, or half the total rounded up if that is more. It ignores dependencies between controls.
+- **The choice is rerun at other fraud levels.** The table covers 0.5x, 1x, 2x, 3x and 4x, using your volume and window. Levels between those are not shown.
+
+![The fraud level table and the decision record](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/financial-product-security-design-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  D[Initiative data] --> M[Cost model]
+  A --> M
+  M --> O[Options and recommendation]
+  M --> S[Fraud level table]
+  M --> R[Decision record]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its script inline |
+| Data | Sample initiatives written in one Python file |
+| Tests | pytest |
+| Container | Dockerfile that runs as a non-root user |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/financial-product-security-design-desk
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn designdesk.api:app --port 8080
-pytest -q && ruff check src tests
+pytest -q
+uvicorn designdesk.api:app --port 8080
 ```
+
+## Technical details
+
+- **No model:** the numbers come from the cost model, so the same inputs give the same results.
+- **Expected loss:** for each threat, volume times an assumed exposure rate times the fraud level, reduced by the assumed effect of each control in the option.
+- **Changing things:** the sliders set volume, fraud and launch window. New products and controls mean editing the data file.
+- **Known limit:** when nothing fits the window, the record's revisit note still says the recommendation holds.
+- **Privacy:** the page sends the chosen initiative and slider values to the app. The app code does not store them.
+- **Not included:** sign-in, saved decisions, measured fraud data and legal advice. The regulatory notes are short summaries written for the demo.
+- **App endpoints:** `GET /`, `/health`, `/api/initiatives` and `POST /api/analyze`. API docs are at `/docs`.
