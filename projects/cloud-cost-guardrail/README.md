@@ -82,7 +82,7 @@ Set `LLM_GATEWAY_URL` to use a model. The request names no model.
 
 - **Forecast:** the month is paused on day 18 of 30. Spent so far, plus the last seven days' average for the days left, plus granted requests, minus applied savings. Above 90% of budget is "at risk", and above 100% is "projected over".
 - **Findings:** among tagged resources, idle means use above zero and under 10% at a cost of at least $100 a day, and an orphaned volume is unattached and at least 30 days old. A spike needs the last three days to be at least 1.5 times the earlier level and $50 a day higher, and one where idle cost is at least 80% of the rise is not listed.
-- **Policy:** an instance type with no price is not allowed. GPU types are for ml-research. A count outside 1 to 64, or a length outside 1 to 90 days, is denied. So is a forecast over budget. Otherwise, above 90% or above $5,000 this month needs approval. Only the days left in the month are charged.
+- **Policy:** an instance type with no price is not allowed. GPU types are for ml-research. The policy denies a parsed count outside 1 to 64 or a parsed length outside 1 to 90 days, and a forecast over budget. A number typed with a comma or minus sign can be misread, so check the reading shown with each request. Otherwise, above 90% or above $5,000 this month needs approval. Only the days left in the month are charged.
 - **Request reading:** when the rules and the model can both read a request, the rules' reading is used.
 - **Privacy:** the gateway receives your request text or the finding's facts, plus a visitor id taken from your address or the forwarding header.
 - **Sharing:** one state per server, so visitors see each other's changes.
