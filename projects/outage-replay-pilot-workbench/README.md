@@ -1,44 +1,85 @@
-# outage-replay-pilot-workbench
+# Replay an outage and check what the agent cites
 
-Replay a production outage through a root-cause agent, check every piece of evidence it cites, then scope a customer pilot from the tools that customer actually runs.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://outage-replay-pilot-workbench.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python_3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://outage-replay-pilot-workbench.demo.tanglement.ai (synthetic data, no sign-in)
+A team weighing a root-cause tool wants to see whether it can be believed, and what it needs
+to read. This app replays an outage, shows the evidence behind each finding and turns the
+customer's tool list into a pilot plan.
 
-## Try this (about three minutes)
+**Live demo: [outage-replay-pilot-workbench.demo.tanglement.ai](https://outage-replay-pilot-workbench.demo.tanglement.ai)**
 
-1. Open the page. The first outage, orders timing out after a release, and a profile for a payments company on Kubernetes are already selected. Press **Play replay**.
-2. Watch the agent go through four points in time. It starts unsure and says so. Once enough new error patterns have appeared after a change, it names that change and lists the log lines, the slow trace span and the change record behind it. Decoy changes (a docs deploy, a log-level tweak, an autoscaler event) are listed as ruled out.
-3. Press **Write the RCA**. A model names the cause and the evidence ids. Code keeps the draft only if it cites the causing change, every id it cites is in the evidence, every number is one it was given and the direction of the change is right; otherwise you see the deterministic text and the reason. The label says which model answered.
-4. Switch the profile to **Marketplace on a log platform** and pick **Payments cannot reach the database**. This customer has no infrastructure-as-code change feed, so the agent abstains and says which feed is missing. The scorecard shows the miss.
-5. Open **Pilot plan**: read-only connectors for the chosen tools, which incident classes that setup can and cannot diagnose, success criteria, a four-week plan, a security and procurement checklist, and a drafted follow-up note.
-6. Open **Eval** for accuracy over 32 seeded outages and a table that removes one signal at a time.
+The outages, logs and customer profiles are invented.
 
-## What it shows
+![A replay naming the cause with its evidence](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/outage-replay-pilot-workbench/docs/main.webp)
 
-- **Evidence you can check.** Every claim points at a log line, trace span or change record by id. The ids resolve to the underlying record on the page.
-- **Code decides, the model narrates.** Which change is the cause is decided by tested code: a change is a candidate when a new error pattern first appears within five minutes after it, near it in the service graph, and shares a distinctive word with it. The agent abstains when the best score is low or two changes are close. The model only phrases the result.
-- **Pilots are scoped from the customer's stack.** Each tool provides some signals (logs, traces, deploy, infrastructure-as-code or flag changes). Remove a signal and the agent loses the incident classes that need it, which is what a pilot plan has to say before the first call.
-- **It can say "I do not know".** The fourth outage has no cause; the agent must abstain, and the eval fails if it names one.
+## Try it
+
+1. Open the page. An outage after a release is already selected. Press **Play replay**. It names the release as the cause at the alert and at later points, with log and trace ids you can check.
+2. Press **Write the RCA**. A model drafts the write-up, or the label says why the built text is shown instead.
+3. Press **Marketplace on a log platform**, pick **Payments cannot reach the database** and press **Play replay**. It abstains and says which change feeds are not connected.
+4. Open **Pilot plan** and press **Build pilot plan**, then **Draft the follow-up note**.
+5. Open **Eval** to see the scores and what happens when one signal is removed.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Replay | Outage and profile pickers, the timeline, candidate causes, evidence and a scorecard |
+| Pilot plan | Connectors, which incident classes the profile can diagnose, success criteria, a four week plan and a checklist |
+| Eval | Accuracy on the seeded outages, with a table that drops one signal at a time |
+
+## How the AI is kept honest
+
+- **Code decides which change is the cause.** A change is a candidate when a new error pattern appears within five minutes after it, nearby in the service graph, sharing a word with the change other than common words and most service names. Limit: word matching is simple, and real incidents would need more.
+- **It can abstain.** It names no cause when the best score is low or a second change scores close. Limit: a wrong change that matches the errors well enough would still be named.
+- **The model's write-up is checked before it shows.** A draft without the causing change, or with a capital-letter id in brackets that it was not given, or a new number that starts with a digit and stands alone, is set aside for the built text. Limit: other forms of id or number, 2, 3 and wrong wording can pass.
+- **Missing signals are shown.** The pilot plan lists the incident classes a profile cannot diagnose and the feed each one lacks. Limit: it knows only the classes seeded here.
+
+![The pilot plan showing coverage gaps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/outage-replay-pilot-workbench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Seeded outages] --> N[Analysis and grading]
+  A --> P[Pilot scope from tool list] --> N
+  N --> C[Draft checks]
+  A -->|optional| G[Model gateway] --> C
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, pydantic, served by uvicorn |
+| Page | One static HTML page with its own script |
+| Data | Generated from seeds, with no database |
+| AI | An optional model gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
-```bash
-./run.sh setup
-./run.sh serve    # http://127.0.0.1:8032
-./run.sh test
-./run.sh eval     # prints the tables and writes eval-report.md
-```
+Needs Python 3.11 or newer with the venv module.
 
-Set `LLM_GATEWAY_URL` to use a model; without it everything still works with deterministic text.
+```bash
+cd projects/outage-replay-pilot-workbench
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+PYTHONPATH=src .venv/bin/python -m replay.evaluate
+PYTHONPATH=src .venv/bin/uvicorn replay.api:app --port 8032
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, standard library only beyond that, one static page. State is in memory; each outage is regenerated from its seed.
-- `scenarios.py`: four seeded 30-minute outages (logs, spans, change events). Minutes 0 to 8 are the baseline; the fault starts at minute 10 to 13 and the alert fires three minutes later. Ground truth is stored beside the data and used only for grading. Decoys: an unrelated deploy, a config change before the fault, an autoscaler event after it, and baseline warnings that repeat in every window.
-- `analysis.py`: templates are log lines with digits masked. A template is new if it never appears in the baseline and appears at least four times. Score is shared words times log2(1 + count), summed over linked templates. Cause needs a score of 5 and 1.5 times the runner-up. Evidence is the change, up to four log lines (earliest per template) and the slowest trace edge.
-- `replay.py`: replays at the alert, +2, +5 and +10 minutes using only data ingested by then, resolves ids, and grades against the truth (minutes to correct, evidence recall and precision, wrong causes).
-- `pilot.py`: tool to signal table, coverage per incident class, checklist items with ids the note can cite.
-- `narrate.py`: gateway call plus the check above. The gateway reports which tier answered; the page shows it.
-- `evaluate.py`: 4 classes x 8 seeds plus a one-signal-removed table. The gate is correct at least 0.95, recall and precision at least 0.8, zero wrong causes. A test weakens the analysis on purpose to show the gate can fail.
-- Limits: the incidents and the analysis were written together, so the eval measures consistency on synthetic outages, not real-world accuracy. The word-overlap link is simple on purpose and would need log-template mining and service topology on real data. The "manual minutes" figures are the recorded timelines of the synthetic incidents.
-- Deploy: Dockerfile, `$PORT`, `GET /health`, 256 MB. The guided gateway requests are in `projects/llm-gateway/prewarm.jsonl`.
+- **Outages:** four scenarios of thirty minutes each. The fault starts between minutes ten and fourteen, and the alert follows three minutes later. One scenario has no cause.
+- **Gate:** at least 0.95 correct, at least 0.8 for evidence recall and precision, and no wrong cause. It runs on 32 seeded outages.
+- **What the score means:** the outages and the analysis were written together, so it shows consistency, not accuracy on real systems.
+- **Manual times:** the minutes shown for manual diagnosis are part of the invented story.
+- **Model input:** the finding and its evidence lines, or pilot items, go to the gateway with your network address.
+- **Not included:** no live connectors. The pilot plan describes them.
