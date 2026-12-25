@@ -101,9 +101,10 @@ npm start   # http://localhost:8080
   run the code, so inner classes and dynamic queries can slip past it.
 - **Checks:** these block the release: a portal user gaining a case with personal data, a permission
   set newly adding View All on Case, Modify All on Case or View All Data, a looser org-wide default,
-  and a changed Apex class where the check finds `FROM Case` with `without sharing` or no sharing
-  keyword. New staff access to personal data and lost read access ask for review.
-- **Privacy:** edits are sent to the server, checked and discarded. Do not paste real org files.
+  and a changed Apex class where the check finds `FROM Case` with `without sharing` or with no sharing
+  declaration that the check can read. New staff access to personal data and lost read access ask for review.
+- **Privacy:** edits are sent to the server to be checked and are not saved, though a parser
+  error can reach the server log. Do not paste real org files.
   A check request over 100 KB is refused.
 - **Data:** seven people, one integration account and six cases in `org/data.json`.
 - **Not included:** a connection to a Salesforce org, deployment through DevOps Center, sign-in and an

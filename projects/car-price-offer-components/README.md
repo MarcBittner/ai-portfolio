@@ -78,7 +78,7 @@ npm run build && npm start   # http://localhost:8080
 
 ## Technical details
 
-- **Known defect.** Change the vehicle, area or program, then go back to an earlier choice, and the offer cards can show the choice you just left. **Dealer desk** can also show the member price of the program you picked. Reload the page to fix it.
+- **Known defect.** Change the vehicle, area or program, then go back to an earlier choice, and the offer cards can show the choice you just left. **Dealer desk** can also show the member price of the program you picked, and a visit there and back can leave public prices under a member banner. Reload the page to fix it.
 - **Price rating.** The server rates a price. Great means at most 35% of local sales were below the price after any program saving. Fair means at most 65%. Above market is the rest.
 - **Sales data.** Each vehicle and area gets 180 invented sales from a seeded generator, so the numbers repeat after a restart.
 - **Privacy and limits.** A cookie holding a random id keeps your published offers apart from other visitors'. They live in memory, for up to 500 visitors, and go when the server restarts. The cookie lasts a day. A dealer offer must be between 90% and 115% of MSRP, with each bound rounded to the nearest $50.
