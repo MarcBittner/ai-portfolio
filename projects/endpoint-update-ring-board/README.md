@@ -7,8 +7,8 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 A company has thousands of laptops and phones, and each update must reach most of them by a set day.
-This board rolls updates out in rings, shows which one will miss its target, and previews who a
-security rule would lock out.
+This board rolls updates out in rings, shows which one will miss its target, and counts the devices
+a security rule would lock out.
 
 **Live demo: [endpoint-update-ring-board-demo.tanglement.dev](https://endpoint-update-ring-board-demo.tanglement.dev)**
 
@@ -39,7 +39,7 @@ The fleet and all its data are invented; no real device is contacted.
 - **A draft is checked before it shows.** It is rejected for new digits, or for a missing macOS, Windows, Ubuntu or iOS. It also rejects the exact strings "due to", "because" and "caused by" when the facts lack them. Two platforms with swapped figures pass, and so does "thanks to".
 - **Promotion needs a passing gate.** The gate checks waiting time, installed share, fault share, open blockers, a clean day after a fix and whether the ring is stopped. Installed and fault shares count only devices that are online.
 - **Rollback differs by platform.** On Windows and Linux, rolling back removes the update from the current ring. On macOS and phones it only stops the ring. Earlier rings keep the update.
-- **The forecast uses the same gate.** Before the deadline, it runs a copy of the fleet forward and opens a ring when the checks pass. It assumes no new fixes or rollbacks.
+- **The forecast uses the same gate.** Before the deadline, it runs a copy of the fleet forward a day at a time, and after each day opens a ring if its checks pass. It assumes no new fixes or rollbacks.
 
 ![The access rule preview refusing to enforce](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/endpoint-update-ring-board/docs/after.webp)
 
@@ -89,6 +89,6 @@ For model text, set `LLM_GATEWAY_URL` to the base address of a server that answe
 - **Exceptions:** one needs a reason, an owner, a compensating control and a length of 1 to 30 days. It raises the percentage by taking held devices out of the count. It does not patch them.
 - **Access preview:** it counts who would be blocked and changes no device. The limit for enforcing is 2% of the fleet, compared after rounding to one decimal.
 - **Policy check:** your edit is not applied. `rollback_tested` is a flag in the file, and no rollback is run to prove it. The check skips `clean_days_after_fix` and reads the first 10,000 characters.
-- **Model failures:** an HTTP error, an unreachable server or a web page in reply leaves the built-in text. Some malformed replies can cause a server error.
+- **Model failures:** an HTTP error, a refused connection, an unknown host or a full web page in reply leaves the built-in text. A bad address or a cut-off or malformed reply can cause a server error.
 - **Tests:** 21 tests cover gates, the forecast, exceptions, rollback, the preview, the policy check and the draft checks.
 - **Not included:** real device management connections, sign-in, storage.
