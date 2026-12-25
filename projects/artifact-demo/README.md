@@ -1,67 +1,97 @@
-# artifact-demo
+# Verified copilot on a schematic canvas
 
-![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg) ![FastAPI](https://img.shields.io/badge/FastAPI-checks%20API-009688.svg) ![React](https://img.shields.io/badge/React%2018-TypeScript%20SVG%20canvas-61dafb.svg)
+[![Live demo: none listed](https://img.shields.io/badge/live_demo-none_listed-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/artifact-demo#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-A verified copilot on a live schematic canvas: a synthetic sensor board is drawn as a pannable, zoomable system schematic, design-check findings pin to their parts, a proposed fix appears as a dashed ghost edit, the rules re-check the edited design, and a named reviewer approves it into a checkpoint with a diff. The bill of materials stays blocked until every finding is cleared. All boards, parts and people are synthetic.
+An engineer checking a circuit board design has to find the faults, fix them and get the fix
+signed off. This app marks faults on a drawing of the board, suggests a part change, checks it
+with code, and will not export the parts list until the faults are cleared.
 
-Independent portfolio demo built for Artifact; not affiliated with Artifact and not their product.
+**Live demo: [no public address is listed, run it locally](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/artifact-demo#run-it)**
 
-## Try it (about three minutes)
+The board, its parts and the reviewers are invented.
 
-1. Hover a finding in the list: its net lights up on the canvas. Drag to pan, scroll or use the buttons to zoom.
-2. Pick the U3 decoupling finding and press **Propose a fix**. A dashed capacitor C4 appears beside U3.
-3. Press **Re-check**: the Decoupling rule flips to pass and the other four rules are unchanged.
-4. **Send to review**, sign as the required reviewer (the page names who, per rule) and **Approve**. Checkpoint v2 lists the added part. Signing as the wrong reviewer is refused.
-5. Clear the remaining findings, then **Export BOM**. Before that the export returns 409.
+![The board drawing with its findings and a proposed capacitor](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/artifact-demo/docs/main.webp)
 
-## Why this fits Artifact
+## Try it
 
-Artifact builds a collaborative, version-controlled ECAD tool with automated design checks, an AI copilot, checkpoints and release with required reviewers, in React, TypeScript and Python. This demo builds that loop at small scale, as a working system:
+1. In the findings list, choose "U3 has no decoupling capacitor" and press **Propose a fix**. A dashed capacitor marked "proposed" appears on the drawing.
+2. Press **Re-check**. The Decoupling row turns to Pass and the other four rows are unchanged.
+3. Press **Send to review**. Pick the other lead under **Reviewer** and press **Approve**: it is refused. Then press **Sign as** and **Approve**. Checkpoint v2 lists the added part.
+4. Press **Clear the remaining** to approve a fix for each open finding, then press **Export BOM**. The parts list appears as CSV.
 
-- **A canvas, not a form.** Findings sit on a rendered system schematic (SVG, React and TypeScript), pinned to the part or net they concern.
-- **The copilot proposes, code decides.** Each finding is a calculation you can read. A proposed change is applied to a copy of the design as a ghost edit, and every rule runs again on the edited graph. It can be approved only if the finding clears and nothing new appears.
-- **Checkpoints and required reviewers.** Approving creates a named version with a diff. Power rules need the power lead, signal rules the signal lead.
-- **Release gate.** The BOM export is refused until no finding is open.
+## What it does
 
-Not claimed: real-time multi-user collaboration, physics simulation beyond the rule checks, ECAD library depth. Everything runs on one invented board.
+| Part | What it does |
+|---|---|
+| Canvas | Draws the board; drag to pan, scroll to zoom |
+| Findings | Lists the open faults; choosing one shows its figures |
+| Propose and verify | Shows a suggested change as a dashed edit and re-runs the five rules |
+| Review and release | Takes a reviewer's approval or rejection |
+| Checkpoints | Lists the imported board and each approved version with what changed |
+| Bill of materials | Lists the parts and exports them once findings are cleared |
+| Reset the board | Restores the starting design |
 
-## Where AI is used
+## How the AI is kept honest
 
-Nowhere on the guided path. Proposals come from a rules engine, labelled "Rules engine (no model)". If `LLM_GATEWAY_URL` is set, the page offers to ask a model for the proposal instead; the answer is applied to a copy, re-checked by the same rules, and thrown away if it fails. A model never decides a pass, a fail or an approval.
+- **Code computes the findings.** Five rules cover regulator heat, capacitor voltage margin, LED current, pull-up timing and decoupling. A change of an allowed kind passes when its finding clears and no new one appears. Limit: no check that such a part exists, so a thermal resistance of 0 passes.
+- **The server re-checks a change at approval.** Limit: the page lets you open the review tab and approve without pressing **Re-check** first.
+- **Each rule needs one named lead.** Power rules need the power lead and signal rules the signal lead. The other lead's name gets a 403. Limit: there is no login, so a caller can send that name. **Clear the remaining** approves each fix under the required lead's name with no one signing.
+- **The parts list export waits for the findings.** It answers 409 while any finding is open. Limit: the parts table itself is visible before that.
+- **A model is optional and its change is re-checked.** A change that fails the check is dropped and code proposes instead, with a note. Limit: some badly shaped replies, such as an empty list of choices, end in a server error.
+
+![The five rules re-run on the edited design](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/artifact-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> A[FastAPI app]
+  A --> N[Netlist reader]
+  A --> R[Electrical rules]
+  A --> P[Proposer]
+  P -->|optional| G[LLM gateway]
+  P --> R
+  A --> S[(Sessions in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Page | React, TypeScript, Vite, an SVG drawing |
+| Model | optional, reached through `LLM_GATEWAY_URL` |
+| Tests | pytest, Vitest |
 
 ## Run it
 
+Needs Python 3.11 or newer, and Node with npm.
+
 ```bash
 cd projects/artifact-demo
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-(cd web && npm ci && npm run build && npm test)
-STATIC_DIR=web/dist uvicorn artifactdemo.api:app --port 8080
 pytest -q
+cd web
+npm ci
+npm run build
+npm test
+cd ..
+STATIC_DIR=web/dist uvicorn artifactdemo.api:app --port 8080
 ```
 
-State is per visitor session (a cookie) and held in memory; **Reset the board** restores the seed.
+Then open port 8080 on your machine. With `LLM_GATEWAY_URL` set, a selected finding offers a box to ask a model for the proposal.
 
 ## Technical details
 
-| Piece | File |
-| --- | --- |
-| KiCad netlist (S-expression) reader | `src/artifactdemo/netlist.py` |
-| Electrical checks and change verification | `src/artifactdemo/physics.py` |
-| Component coordinates and bus rows for the SVG | `src/artifactdemo/layout.json` |
-| Proposals: rules engine, optional model answer re-checked | `src/artifactdemo/proposer.py` |
-| Ghost edit, per-rule re-check, checkpoint diff, BOM, sessions | `src/artifactdemo/review.py` |
-| REST API and static page | `src/artifactdemo/api.py` |
-| SVG canvas (pan, zoom, pins, ghost parts) | `web/src/Canvas.tsx`, `web/src/wires.ts` |
-| Panels and review flow | `web/src/App.tsx` |
-
-| Endpoint | What it does |
-| --- | --- |
-| `GET /api/state` | design, layout, findings, proposals, checkpoints, BOM gate |
-| `POST /api/proposals` | propose a fix and return its ghost edit |
-| `POST /api/proposals/{id}/recheck` | rule-by-rule pass or fail on the edited design |
-| `POST /api/proposals/{id}/decision` | approve or reject; needs the required reviewer (403 otherwise, 422 if missing) |
-| `GET /api/bom/export` | BOM as CSV, 409 while findings are open |
-| `POST /api/reset` | restore the seeded board for this session |
-| `GET /health` | 200 |
-
-The board is the same invented sensor board as the schematic intake demo (regulator, MCU, I2C sensor, LED), ported into this project with its own layout. Tests: `pytest` for the checks and review flow, `vitest` for the canvas and the ghost edit.
+- **Board:** one invented sensor board with five planted faults, written in KiCad netlist text and read back by the app.
+- **State:** each visitor gets a session, found by a cookie and kept in memory. Past 300 sessions, the least recently used one is dropped.
+- **Waiting:** if the server sends nothing for 6 seconds, the page tries once more, and after a second silence shows an error. A slow model can trigger this.
+- **Privacy:** when you ask the model, your address (from `x-forwarded-for`, or "anon") goes to the gateway as `x-visitor-id`, with the finding and part.
+- **Not included:** user accounts, several people editing together, uploading your own design, circuit simulation beyond the rules.
