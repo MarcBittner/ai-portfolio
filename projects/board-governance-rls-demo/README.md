@@ -1,43 +1,87 @@
-# board-governance-rls-demo
+# Board meeting minutes, with each organisation's records kept apart
 
-A small governance workspace for nonprofit boards, built the way a production system should start: each organisation's data is walled off from the others, login needs a one-time code, every change is written to a tamper-evident log, and an AI turns meeting transcripts into minutes whose action items point at the exact line that produced them.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://board-governance-rls-demo.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://board-governance-rls-demo.demo.tanglement.ai (fictional organisations, no real data)
+A nonprofit board keeps confidential notes, and a funder may see only part of them. This app
+signs people in with a password and a one-time code, turns a transcript into action items that
+point at their line, and records changes in a hashed log.
 
-## Try this (about three minutes)
+**Live demo: [board-governance-rls-demo.demo.tanglement.ai](https://board-governance-rls-demo.demo.tanglement.ai)**
 
-1. **Sign in.** Pick *Maya Chen* (chair of one board). The password is shown on the page. The next step asks for a one-time code: press *Show my authenticator code*, or press *Try a wrong code* first to see a refusal land in the audit log.
-2. **Generate minutes.** Open *Board meeting, Q4* and press **Generate minutes**. Four action items and two decisions appear. Each carries a link such as `[L5]` that jumps to the transcript line it came from. The summary says whether a model or plain code wrote it.
-3. **Reject and undo.** Accept one item, reject another, then press **Undo**. The item returns to its previous state. Open the **Audit log** tab: each step is there, marked AI-assisted, with a hash chain that verifies.
-4. **Hit the wall.** Press **Try to read it** under *Cross-tenant probe*: the other board's meeting exists, but you get the same "not found" as for an id that does not exist. Sign out, sign in as *Grace Liu* (a funder): she sees only the meetings the chair shared, not the confidential one.
-5. **Check the evidence.** The **Security sheet** tab runs 27 probes live (cross-tenant reads, role limits, MFA, lockout, audit tampering). The **Eval** tab shows how well the extraction matches a hand-written answer key, including the things it misses.
-6. **Paste your own.** As a chair or secretary, add a meeting from the sample text. It contains a line that tries to hijack the summariser; the action items are unchanged.
+The organisations, people and meetings are invented.
 
-## Why it is built this way
+![A meeting with its summary and proposed action items](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/board-governance-rls-demo/docs/main.webp)
 
-- **The model writes prose; code owns everything that matters.** Owners, due dates, decisions and permissions come from tested code. The model (through the shared gateway) only drafts a short summary, and the page keeps it only if every `[L#]` it cites exists and every number it states is in the transcript. If a small fallback model answered, or nothing did, the page says so.
-- **The database enforces isolation, not the UI.** `supabase/migrations/0001_foundation.sql` is a Postgres migration for Supabase: row-level security on every table, role checks, a trigger that limits what a member may edit, and an audit log that hashes each entry into the previous one. The running demo uses an in-memory copy of the same rules so it needs no database; `./run.sh pg` applies the real migration to a throwaway Postgres and runs the same probes against it.
-- **Not found beats forbidden.** A row you cannot see is reported as missing, so ids leak nothing about other organisations.
+## Try it
+
+1. Pick **Maya Chen**. Press **Show my authenticator code**, then **Sign in**.
+2. Open the Q4 board meeting and press **Generate minutes**. Four action items appear, each with a line number you can press.
+3. Press **Accept** on one item and **Undo** to return it. Open **Audit log** to see both steps.
+4. Press **Try to read it** under the cross-tenant probe. The other organisation's meeting is reported as not found.
+5. Open **Security sheet** and **Eval** to see the probes and the extraction scores.
+
+## Screens
+
+| Screen | What it shows |
+|---|---|
+| Workspace | Sign in, meetings, minutes, action items, transcript and a paste box for chair or secretary |
+| Security sheet | 27 access, role, login and log probes with expected and actual results |
+| Audit log | The organisation's entries and whether the hash chain verifies, for the chair |
+| Eval | Extraction compared with a hand-written answer key on five meetings |
+
+## How the AI is kept honest
+
+- **Code finds the action items, owners, dates and decisions.** The model is given some of them and asked only for a short summary. The limit: the rules follow set phrasings and miss others, such as "has taken on" or a request that opens with a full name.
+- **A model summary is checked before it is shown.** It needs a tag such as `[L5]`, and a tag in that form must name a real line. The limit: the words are not checked against the transcript.
+- **A hidden meeting is reported as not found.** The check is made in the data layer for each signed-in user. The limit: this demo lists its people and some meeting ids without sign-in, so the probe can use them.
+- **The audit log chains its entries by hash.** The limit: the hash has no secret key, and removing the newest entries is not detected.
+
+![The security sheet with expected and actual results](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/board-governance-rls-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Password and one-time code] --> R[Data layer with access rules] --> D[(SQLite in memory)]
+  A --> M[Extraction rules] --> R
+  M -. summary only .-> G[Model gateway]
+  P[Postgres migration] -. not used by the demo .- R
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
+| Demo store | SQLite in memory |
+| Policies | A Postgres migration with row-level security, written for Supabase |
+| Screen | One static HTML page |
+| Model | Text built by code by default; a chat completions gateway if `LLM_GATEWAY_URL` is set |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer and a shell that runs bash scripts.
+
 ```bash
+cd projects/board-governance-rls-demo
 ./run.sh setup
-./run.sh serve    # http://127.0.0.1:8040
 ./run.sh test
-./run.sh eval     # prints the table and writes eval-report.md
-./run.sh pg       # needs Docker: migration + policy probes on real Postgres
+./run.sh serve
 ```
 
-Set `LLM_GATEWAY_URL` to use a model. Without it everything works with deterministic text.
+Then open http://127.0.0.1:8040. `./run.sh pg` needs Docker. It applies the migration to a temporary Postgres and runs 18 probes and a log edit check.
 
 ## Technical details
 
-- Python 3.11, FastAPI, SQLite in memory, one static page. Each visitor gets their own workspace (header `x-workspace`, at most 40, one hour); nothing a visitor does is visible to another.
-- `store.py`: every read and write goes through `Repo`, built for one principal. Visibility is `own org OR (shared AND grantee of the caller's funder org)`, applied to meetings and, through them, to transcript lines, decisions and items. Writes need chair or secretary and the caller's own org; sharing is chair only; a member may only toggle `done` on an item they own. The audit log is per organisation, hashed (`sha256(prev || fields)`), and readable by the chair only.
-- `auth.py`: PBKDF2 password check, RFC 6238 TOTP (SHA-1, 30 s, 6 digits, one step either side; the RFC test vectors are in the tests), five failures lock an account for a minute. A password-only session token never resolves to data. The page offers a "demo authenticator" because the accounts are synthetic; it is not part of a real deployment.
-- `minutes.py`: sentence-level cues for action items ("I will", "Name will", "Name, can you", "Action: Name to") and decisions ("motion carried", "resolved:", "agreed", "approved"); due dates from "by 28 November", "by Friday", "by end of month", "before the next meeting". A name that is not a member of the organisation produces a flagged item with no owner, and such an item cannot be accepted.
-- `evaluate.py`: 5 synthetic meetings, 15 gold action items, 6 gold decisions, plus 6 known good and bad summaries for the guard. The gate is item precision >= 0.95, item recall >= 0.80, owner and due accuracy >= 0.95, decision recall 1.0, decision precision >= 0.80, guard 1.0. Current recall is 0.867 and decision precision 0.857: "has taken on" and an unowned imperative are missed, and a past-tense "agreed" is read as a decision. The numbers measure this extractor on these transcripts, not real meetings, and a test breaks the extractor on purpose to show the gate can fail.
-- `sheet.py`: the 27 probes run against a fresh workspace on each call, so they never change what a visitor sees. `supabase/tests` holds 18 of the same probes for Postgres (the SQL-only ones), plus a check that editing an audit row breaks the chain.
-- Not built: TOTP replay protection, key rotation, real Supabase Auth, an independent penetration test. The front end is plain JavaScript, not React.
-- Deploy: Dockerfile, `$PORT`, `GET /health`, 256 MB.
+- **Demo sign-in:** every account shares the password shown on the page, and the page hands out the one-time code. It is not real protection.
+- **Workspaces:** data is held in memory under an id kept in your browser, and at most 40 are kept. Anyone with the id shares it.
+- **Privacy:** with a gateway set, up to four decision lines and five action sentences, including pasted ones, go to it.
+- **Pasting:** 1 to 60 lines like `Name: text`; a line with no colon is skipped. An action dated "by 31 November" makes **Generate minutes** fail.
+- **Not included:** one-time code replay protection, key rotation, real Supabase sign-in or an outside security test.
