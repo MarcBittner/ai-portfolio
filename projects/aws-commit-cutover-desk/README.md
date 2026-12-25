@@ -21,7 +21,7 @@ The company, its clients and all figures are invented. Visitors share one demo s
 1. Press **Reset sample data**. Contract year 2 is $96,858 short on plan. Set **Slip open cutovers by** to **3 months**: it is now $537,858 short, and a banner reports the Oracle renewal of $640,000.
 2. In the **Analytics feed** row, tick **Clients notified** and press **Cut over**. The year 2 shortfall falls to $461,858.
 3. In the **Points ledger database** row, tick the three empty boxes and press **Cut over**. It is refused, because one bank client has no error budget left.
-4. In the **Exception reason** box, type a sentence saying who accepted the risk and press **Cut over** again. The renewal banner goes away and year 2 reads $150,142 over.
+4. In the **Exception reason** box, type a sentence of at least 10 characters saying who accepted the risk and press **Cut over** again. The renewal banner goes away and year 2 reads $150,142 over.
 5. Under **Savings**, press **Apply** on **Right-size over-provisioned client databases**. It is $693,000 on paper and $546,142 off the total bill, and year 2 is short again.
 
 ## What it does
@@ -37,7 +37,7 @@ The company, its clients and all figures are invented. Visitors share one demo s
 
 - **A saving counts only if the bill falls.** Total cost is AWS spend, plus any shortfall, plus Oracle. Limit: discounts and credits inside a commitment are not modelled.
 - **A missing check cannot be overridden by a reason.** The server refuses a cutover while one of the four boxes is empty. Limit: the boxes are ticked by hand and no evidence is checked.
-- **A spent error budget needs a written reason.** Below 25% left, a cutover needs a written reason. Limit: the words and the person are not checked.
+- **A spent error budget needs a written reason.** If a client of the service has below 25% left, its cutover needs a written reason of at least 10 characters. Limit: the words and the person are not checked.
 - **The cutover month is paid twice.** The old system stays up until the new one takes the load. Limit: the model counts whole months.
 
 ![A refused cutover and the savings table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aws-commit-cutover-desk/docs/after.webp)

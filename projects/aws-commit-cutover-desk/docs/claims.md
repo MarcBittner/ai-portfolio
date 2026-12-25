@@ -8,7 +8,7 @@
 - "A saving counts only if the bill falls." | src/desk/model.py:108 | pytest test_saving_under_commitment_is_worth_less_than_on_paper (7 passed)
 - "A missing check cannot be overridden by a reason." | src/desk/model.py:55 | pytest test_spent_error_budget_needs_an_exception_but_gates_never_waive
 - "The server refuses a cutover while one of the four boxes is empty." | src/desk/model.py:55 | pytest test_cutover_needs_every_gate
-- "Below 25% left, a cutover needs a written reason." | src/desk/model.py:55 | live page and pytest
+- "If a client of the service has below 25% left, its cutover needs a written reason of at least 10 characters." | src/desk/model.py:55 | live page and pytest
 - "The cutover month is paid twice." | src/desk/model.py:88 | read the code
 - "An accepted change returns the whole recalculated state from the server." | src/desk/api.py:28 | read the code
 - "**Time:** months run from 1 to 36, the sample sits at month 16 and the Oracle term ends at month 24. A service still on Oracle after that adds the renewal to year 3." | src/desk/model.py:107 | read the code
