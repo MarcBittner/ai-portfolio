@@ -8,13 +8,13 @@
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Postgres](https://img.shields.io/badge/Postgres-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Before a homeowner can be funded, someone has to read the mortgage payoff letter, the insurance
-policy and the tax bill, and compare each with the file. This app does the reading and comparing.
-Clean documents clear on their own, and a person sees the rest, with the reason.
+Before funding, someone must compare a homeowner's mortgage payoff letter, insurance policy
+and tax bill with the file. This app does it.
+Clean documents clear on their own.
 
 **Live demo: [funding-docket-desk-demo.tanglement.dev](https://funding-docket-desk-demo.tanglement.dev)**
 
-The homeowners, companies and documents are invented.
+All names and documents are invented.
 
 ![The list of homeowner files, with the reason each one is held](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/funding-docket-desk/docs/main.webp)
 
@@ -23,25 +23,24 @@ The homeowners, companies and documents are invented.
 1. Press **Reset sample data**, then "Read 23 new documents". Three files are ready to fund, four need review and one is waiting. 18 of 22 documents cleared with no hand work, and the one sent twice is ignored.
 2. Press **HF-2042**. Its payoff letter runs out too soon. Press "Load: New payoff letter for HF-2042" and then **Read and check**. The file is now **Ready to fund**.
 3. Press **HF-2048**. Its insurance letter is in plain sentences, so it waits for a person. Read it under **Document text**, type a reason in **Reason to accept** and press **Accept**. The file is **Ready to fund**.
-4. Set **Days insurance must outlast funding** to 90 and **Highest combined loan-to-value (%)** to 75, and press **Preview impact**. Three files would go back to review, each with its reason. The files stay as they are until you press **Apply rules**.
+4. Set **Days insurance must outlast funding** to 90 and **Highest combined loan-to-value (%)** to 75, and press **Preview impact**. Three files would go back to review, each with its reason. Nothing changes until **Apply rules**.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
 | Docket | Lists each file with its stage, the reason, the funding date and the amount |
-| File detail | Shows each document's checks, its text, and buttons to accept it or ask for a new copy |
+| File detail | Shows the checks and text of one document per type, with buttons to accept or ask for a new copy while it is in review |
 | Add a document | Takes pasted text for a file and checks it |
-| Change a rule: see who it hits first | Previews which files a rule change would move, before it is applied |
-| History | Lists what was read, accepted, rejected and changed |
+| Change a rule: see who it hits first | Previews which files a rule change would move |
+| History | Lists the 30 latest events, such as documents read, accepted or rejected, ignored repeats and rule changes |
 
 ## How the AI is kept honest
 
-- **Known layouts are read without a model.** If code finds the labelled lines it needs, the document does not go to the model. Only other wording does, and only when a gateway is set.
-- **A model reading waits for a person.** The values it proposes go through the same checks, and the document stays in review until someone accepts it with a reason.
-- **Each proposed value must be in the document.** A name, address, amount or date that is not in the text is refused. This does not prove the value is in the right role: an insurer named as the homeowner passes here, and then fails the check against the file.
-- **Code decides what clears, not the model.** The checks compare names, addresses, dates and amounts with the file and the rules. A person can still accept a document that fails, and it then stays accepted when the rules change.
-- **The preview uses the same calculation as the real change.** What it lists is what would happen now. If someone adds a document before you apply, the result can differ.
+- **Known layouts are read without a model.** No model is called when text patterns find each field the document type needs and each value passes a second check against the text.
+- **A model's values are looked for in the document.** If a name, address, amount or date that a check needs is not found, the whole reading is dropped. The match is not exact, and it does not prove a value is in the right role.
+- **Code decides what clears, not the model.** The checks compare names, addresses, dates and amounts with the file and the rules. A person can still accept a document that fails, and a later rule change does not send it back to review.
+- **The preview uses the same calculation as the real change.**
 
 ![A rule change previewed, with the files it would send back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/funding-docket-desk/docs/after.webp)
 
@@ -51,11 +50,11 @@ The homeowners, companies and documents are invented.
 flowchart LR
   D[Document text] --> P{Labelled lines found?}
   P -->|yes| C[Checks against file and rules]
-  P -->|no| M[Model proposes values]
+  P -->|no, with a gateway| M[Model proposes values]
+  P -->|no gateway| C
   M --> V{Values in the text?}
   V -->|yes| C
-  V -->|no| H[Person reviews]
-  C -->|a check fails, or a model read it| H
+  V -->|no, keep what patterns found| C
   C -->|pass| R[Cleared]
   C --> S[(Postgres)]
 ```
@@ -72,7 +71,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11, Node 22 and an empty Postgres database. The app drops and rebuilds its tables at each start.
+Needs Python 3.11, Node 22 and a Postgres database. The app and its tests drop and rebuild its tables.
 
 ```bash
 cd projects/funding-docket-desk
@@ -88,10 +87,11 @@ python -m docket               # http://localhost:8080
 
 ## Technical details
 
-- **Privacy:** there is no sign-in, and visitors share one set of data. Do not paste real documents: with a gateway set, text the code cannot read goes to the model.
-- **Without a model:** a document in unknown wording goes to a person, marked as not read.
-- **Repeats:** the same text for the same file is ignored, even with different spacing. One changed letter makes it a new document.
-- **Hand work figure:** it counts documents whose checks pass, so a model reading counts once a person has accepted it.
-- **Data:** eight files, dated from the day the app starts. A restart brings them back, and the demo holds 200 documents at most.
-- **Tests:** they cover clearing, a repeated letter, accept and reject, the rule preview and made-up model answers. They do not call a real model.
-- **Not included:** sign-in, file upload, scanned pages, links to outside systems and schema migrations.
+- **Privacy:** there is no sign-in, and visitors share one set of data. Do not paste real documents: with a gateway set, text the code cannot read goes to the model, with the first address in the `x-forwarded-for` header.
+- **Without a model:** a document the patterns cannot fully read is marked as not read by a model. Checks use what the patterns found.
+- **Rejecting:** **Ask for a new copy** withdraws that type for the file.
+- **Hand work figure:** it counts current documents that pass each of their checks.
+- **Data:** eight files, dated from the day of the last start or reset. Either brings them back, and the demo stops taking documents at about 200.
+- **Tests:** they cover clearing, a repeated letter, accept and reject, the rule preview and made-up model answers. No real model is called.
+- **Not handled:** a labelled amount written as a dollar sign and a comma, with no digits, gives a server error.
+- **Not included:** sign-in, file upload, scans, outside systems and migrations.
