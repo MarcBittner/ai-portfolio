@@ -9,7 +9,7 @@
 - "Candidate B passes every check on the six stress briefs, but that says nothing about a real model." | tests/test_forge.py:19 | pytest passed; also no B failure for 22 prompts at five budgets
 - "The same brief gives the same files." | src/game_asset_forge/generators.py:36 | two separate Python processes downloaded /api/pack.zip for A and for B: the 8 file hashes matched
 - "Your own files reach the same checking code." | src/game_asset_forge/app.py:80 | posted rock.glb, png and wav files to /api/check
-- "A `.glb` check measures only the first triangle part in the file." | src/game_asset_forge/gates.py:24 | read of prims[0]; upload of rock.glb with 3 meshes gave one set of rows and no LOD row
+- "A `.glb` check measures only the first plain triangle list in the file." | src/game_asset_forge/gates.py:24 | read of prims[0]; upload of rock.glb with 3 meshes gave one set of rows and no LOD row
 - "A `.wav` is read as 16-bit audio, so an 8-bit file at full volume can pass the clipping check." | src/game_asset_forge/gates.py:87 | posted an 8-bit file alternating 255 and 0: clipping 0.0, pass
 - "**Limits:** uploads over 4 MiB are refused." | src/game_asset_forge/app.py:14 | pytest posts 4 MB plus 1 byte and gets 413
 - "Uploaded sounds are allowed 2 seconds plus 15%." | src/game_asset_forge/app.py:92 | posted a 3 second wav: length follows request failed

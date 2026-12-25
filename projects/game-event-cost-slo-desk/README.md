@@ -35,9 +35,9 @@ All traffic is invented, and the prices are illustrative list prices.
 
 A model is optional. Without one, the search does the work.
 
-- **A model's setting is used when it passes the replay.** Fractions in its times are cut off first. It must hold valid values, meet the completeness and freshness targets as rounded by the replay, and save at least 5%. A setting that fails leaves the search to answer. The limit: an accepted model setting is shown even if the search found a cheaper one, and the replay is a simplified model.
-- **A roadmap note with a stray figure is dropped.** The note's digits are compared with the run's figures and 1, 2, 3, 24 and 95, and a stray one puts the template note in its place. The limit: swapped figures, numbers as words, forms such as 3e2 and wrong wording can pass.
-- **The tournament is part of the replayed day.** Traffic is higher from 18:00 to 21:00 UTC, so a stream sized for the average shows its losses. A longer or bigger event is not tested.
+- **A model's setting is used when it passes the replay.** Its times may be cut to whole numbers first. It must hold valid values, meet the completeness and freshness targets as rounded by the replay, and save at least 5%. A setting that fails leaves the search to answer. The limit: an accepted model setting is shown even if the search found a cheaper one, and the replay is a simplified model.
+- **A roadmap note's digits are checked.** The note's digits are compared with a short list of the run's figures and 1, 2, 3, 24 and 95. A note that fails gives way to a template note. The limit: swapped figures, numbers as words, forms such as 3e2 and wrong wording can pass.
+- **The tournament is part of the replayed day.** Traffic is higher from 18:00 to 21:00 UTC, so on `GAMEPLAY_EVENTS` a stream sized for the average shows its losses. A longer or bigger event is not tested.
 - **Revenue pipelines refuse sampling.** A proposal that keeps only part of the debug logs is rejected on `AD_REVENUE_EVENTS` and `STORE_RECEIPTS`. This rests on how each pipeline is marked. On `GAMEPLAY_EVENTS`, sampled logs do not count as lost, even if none are kept.
 
 ![Why the pick stops where it does, and the rollout plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/game-event-cost-slo-desk/docs/after.webp)
@@ -84,7 +84,7 @@ Then open http://localhost:8080. `./run.sh eval` runs the same checks as the Eva
 - **Replay:** hour by hour. Each provisioned shard takes 1,000 records a second, and traffic is assumed to burst 1.3 times the hourly mean. Events over that rate are dropped. An on-demand stream drops none.
 - **Freshness:** buffer time, one minute for Snowpipe, the longer of merge interval and merge run time, then the run time. The p95 is weighted by delivered events.
 - **Search:** tries shard counts, buffer times, merge intervals and warehouse sizes, and debug sampling rates where the pipeline allows them. Among passing settings within 1% of the cheapest, it takes the freshest.
-- **Rollout steps:** Terraform and Snowflake settings shown as text, plus a client setting when logs are sampled. The app runs none of them.
+- **Rollout steps:** Terraform and Snowflake settings shown as text, a client setting when logs are sampled, and a watch step with checks. The app runs none of them.
 - **Privacy:** the invented traffic holds no player records. With a model on, the pipeline's figures go to the gateway with the first address in the request's forwarding header, or else the caller's.
-- **Limits:** state is in memory, so a restart clears runs and the audit list. The audit view shows the last 50 decisions. After 200 runs, new runs share one id, so an approval can reach a later run. A model reply with an endless number ends in an error.
+- **Limits:** state is in memory, so a restart clears runs and the audit list. The audit view shows the last 50 decisions. After 200 runs, new runs share one id, so an approval can reach a later run. Some odd numbers in a model reply end in an error.
 - **Not modelled:** enhanced fan-out, stream consumers, Snowpipe Streaming and warehouse queueing.
