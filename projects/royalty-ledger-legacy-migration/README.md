@@ -1,35 +1,89 @@
-# Royalty ledger: legacy migration, exact allocation and versioned contracts
+# Royalty ledger: legacy migration and allocation
 
-A Django service that takes over from an old royalty-processing system. It does the three jobs a platform like this has to get right at the same time: move the data across without losing or doubling anything while the old system is still taking writes, split each period's revenue among rights owners with rules that add up to the cent, and publish an API contract that the portals on top of it can rely on.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://royalty-ledger-legacy-migration-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
 
-Open the live page and walk six steps. Every button calls the real API.
+A service takes over from an old royalty system. It moves the usage reports across while
+the old system keeps writing, splits revenue among rights owners to the cent, and serves
+statements through two API versions.
 
-1. **The legacy system.** 60 usage reports (plays of recordings on three services, July to September) as the old system wrote them: three period formats, recording codes with and without dashes, play counts with commas, two shards, and a payout rounded one row at a time. Two rows are unreadable on purpose.
-2. **Migrate.** The sync is keyed on the legacy id and compares a checksum, so a second run reports 58 unchanged. The two unreadable rows go to a quarantine table with the reason; they are not dropped and not guessed.
-3. **The old system keeps changing.** Apply a batch of legacy writes (four edited rows, two new reports, one purged row). Reconcile names each difference: changed since sync, not yet migrated, orphaned in the new system. Sync closes the first two. The orphan stays listed for a person to review, because the sync never deletes.
-4. **Allocate.** Each service's revenue pool is split by plays, then by ownership share (some recordings have two owners). Largest-remainder rounding makes the parts add back to the pool exactly. A recording with no registered owner goes to escrow; an owner under $1.00 is held for the next period. Running it again on the same inputs records nothing new; changed inputs make a new run and mark the old one stale. Parity then compares every owner with what the old system paid and shows where its row-by-row rounding drifted.
-5. **Volume.** The same allocation core runs over 50,000 or 120,000 synthetic usage rows, checks the cents still add up and reports how long it took on this host.
-6. **Versioned contracts.** The same statement line through `/api/v1` (flat, amount as text, deprecated, `Deprecation` and `Sunset` headers, link to its successor) and `/api/v2` (structured amount, rule version, staleness, cursor paging, one error shape). A contract check validates live responses against the published OpenAPI schemas.
+**Live demo: [royalty-ledger-legacy-migration-demo.tanglement.ai](https://royalty-ledger-legacy-migration-demo.tanglement.ai)**
 
-The data is generated for the demo. The revenue pools, the $1.00 minimum and the ownership splits are invented and are not any real rate or statute.
+All data, revenue figures and ownership shares are invented.
 
-## Run
+![The first steps of the migration walk-through](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/royalty-ledger-legacy-migration/docs/main.webp)
 
+## Try it
+
+1. Press **Reset the demo**, then **Show legacy rows**. There are 60 rows with mixed formats.
+2. Press **Run sync**, then **Run sync again**. The first run inserts 58 and quarantines two unreadable rows. The second reports 58 unchanged.
+3. Press **Apply legacy writes**, **Reconcile** and **Sync**. Reconcile names four changed rows, two new ones and one orphan.
+4. Press **Allocate all periods**, **Allocate again**, then **Parity with legacy**. The second allocation creates no new run.
+5. Press **50,000 rows**, then **Compare v1 and v2** and **Run contract check**.
+
+## What it does
+
+| Step on the page | What it shows |
+|---|---|
+| The legacy system | The first 12 exported rows and the total |
+| Migrate into the relational model | Insert, update, unchanged and quarantine counts |
+| The old system keeps changing | Differences between the two systems, then a sync |
+| Allocate and compare with the old payouts | Paid, held and escrow amounts, and each owner against the old payouts |
+| The same rules at volume | The split run on synthetic rows, with its time |
+| Versioned contracts | One statement line in both versions and a check of the replies |
+
+## Why it is built this way
+
+- **The sync compares checksums.** A checksum covers the id, service, period, recording code, plays and old payout. The limit: a migrated row that is later purged from the old system stays in the new one.
+- **Split money is rounded by largest remainder.** A run is rejected if paid, held and escrow do not add up to the pool. The limit: a row that breaks after it was migrated is quarantined but still paid on its old values.
+- **Stale statements are marked.** Usage, ownership and the rule version are hashed, and version 2 marks a statement stale once those inputs change. The limit: an owner under $1.00 is marked held, and nothing carries it to a later period.
+- **The old API stays while the new one is used.** A version 1 statement GET sends deprecation and sunset headers, and version 2 returns structured amounts with cursor paging. The limit: there is no sign-in, so any visitor can sync or reset.
+
+![The parity and contract results after the walk-through](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/royalty-ledger-legacy-migration/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> V[Django views]
+  V --> S[Sync, reconcile, allocate]
+  L[Legacy rows] --> S
+  S --> D[(Database)]
+  V --> D
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, Django, gunicorn |
+| Database | `django.db.backends.sqlite3` by default, PostgreSQL by `DATABASE_URL` |
+| Page | One static HTML file with its own script |
+| Tests | pytest and pytest-django |
+
+## Run it
+
+Needs Python 3.11 or newer. From this folder:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e '.[dev]'
 pytest -q
+export DJANGO_SETTINGS_MODULE=royalty_ledger.settings
 gunicorn royalty_ledger.wsgi:application --bind 0.0.0.0:8080
 ```
 
-To run on PostgreSQL install the `postgres` extra and set `DATABASE_URL=postgresql://user:pass@host/db`. The live demo uses SQLite in a temp file and resets on restart.
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Django 5, no REST framework: plain views, one JSON error shape on v2. State lives in models: `LegacyUsage` (the export, values kept raw), `Usage` (typed columns, indexes on period and service and on recording), `Ownership` (share per owner, check constraint 1 to 100), `AllocRun` and `Line` (append-only, one run per period and input checksum), `Quarantine`, `SyncRun`.
-- `service.sync` runs in one transaction. Insert, update or skip is decided by the SHA-256 of the legacy fields. A quarantined row is released the next time its legacy row parses.
-- `service.compute` is a pure function over `(service, recording, plays)` tuples, so the same rules run on the 60 demo rows, on a 120,000-row batch and in tests. `largest_remainder` guarantees the parts sum to the total; the run raises if pool, paid, held and escrow ever disagree.
-- The run's input checksum covers the period's usage checksums, the ownership table and the rule version. A different checksum means a new run; `stale` on v2 is set when the stored checksum no longer matches the current inputs.
-- The step 5 volume run is in-process on synthetic rows and is not persisted; on a database the same work is bulk inserts plus the two indexes above.
-- `infra/main.tf` sketches how the three seams in `service.py` (ingest and reconcile, allocation, statements) would run as separate ECS services over one Postgres instance. It has not been applied.
-- The interface is plain HTML with labelled buttons and live regions.
-- Deployment: one container, gunicorn with one worker and four threads, read-only root, state under `/tmp`.
+- **Pools:** webcast, simulcast and background each have a fixed revenue, split by plays and then by ownership share in a month where the service has plays. A recording with no registered owner goes to escrow.
+- **Parity:** the old payouts used the first owner of a recording and rounded row by row, so the differences are not from rounding alone.
+- **Contract check:** after an allocation, six replies are checked against the schema definitions with a small validator in `contracts.py`.
+- **API:** `/api/v1/statements` and `/api/v2/statements`, each with an `openapi.json`.
+- **PostgreSQL:** install the `postgres` extra and set `DATABASE_URL`. It was not tested for this page.
+- **Terraform:** `infra/main.tf` is a sketch of a cloud layout and has not been applied.
