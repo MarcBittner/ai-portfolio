@@ -1,45 +1,95 @@
-# gpu-node-qualifier
+# GPU node fault checker
 
-A qualification advisor for bare-metal GPU clusters. It reads what a node reports (DCGM-style GPU health, kernel and BMC logs, the driver and firmware versions against the image manifest), names each fault with the evidence behind it, and proposes the fix as a change that a human must approve before anything is drained.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gpu-node-qualifier.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://gpu-node-qualifier.demo.tanglement.ai · Synthetic, fictional cluster; nothing here is real data.
+People who run clusters of graphics card (GPU) servers need to know which machine is broken
+before it ruins a long job. This app reads each server's health readings and logs, names the
+fault with its evidence, and proposes a repair.
 
-![The cluster after one approved fix and one blocked rack drain](docs/screenshot.png)
+**Live demo: [gpu-node-qualifier.demo.tanglement.ai](https://gpu-node-qualifier.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The cluster, its readings and its job names are invented. No real machine is touched.
 
-1. Press **1. Qualify the cluster**. Five nodes of eight have a fault: a GPU that fell off the PCIe bus, failing GPU memory with no spare rows, a degraded NVLink, a node running an older driver and BMC firmware than the image manifest, and a GPU throttling on a dead fan. Each finding quotes its numbers and log lines. Two nodes with harmless noise (a few corrected memory errors, an application crash) are listed under "looked at and left alone", not flagged.
-2. Press **2. Fix the dead GPU**. The advisor proposes the change with its diff and blast radius (nodes, GPUs, running jobs, share of the cluster out of service), then approves and applies it in simulation. The audit log records each step. Try pressing Apply on a fresh proposal before approving: it is refused.
-3. Press **3. Try draining a whole rack**. Half the cluster would go out of service; the blast-radius check blocks it and the change cannot be approved.
-4. Paste or load kernel log lines into the **Xid decoder**: hardware faults and application errors are told apart, and unknown codes give "inconclusive".
-5. Press **4. Show the eval**: per-class recall and precision, the safety gates, and the faults the rules miss.
+![Findings table and fleet overview](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-node-qualifier/docs/main.webp)
 
-Tick the optional box to let a free hosted model word the top finding. The page says which model answered, and says so when its answer was rejected.
+## Try it
 
-## Why it is built this way
+The demo is shared by visitors. Press **Reset** first.
 
-- **The code decides; the model words it.** Fault classes, severity and the blast-radius verdict come from tested rules over the telemetry. A model's explanation is kept only if it names the same node and GPU; otherwise the rule-written text is shown and labelled.
-- **No action without approval.** Every change is proposed, checked, approved by a person, applied in simulation and logged.
-- **Noise is not a fault.** Corrected single-bit errors and application Xids are deliberately not escalated: false cordons cost capacity.
-- **Works offline.** No key is needed.
+1. Press **1. Qualify the cluster**. It reports 5 findings on 5 of 8 nodes, each with numbers and log lines.
+2. Press **Propose** on the first finding, then **Apply (simulated)**. It is refused because nobody has approved. Press **Approve**, then **Apply (simulated)** again.
+3. Press **3. Try draining a whole rack**. The change is blocked: it would leave 50% of nodes out of service.
+4. Press **Load application-error sample**, then **Decode**. The verdict is that the cause is an application or harmless.
+5. Press **4. Show the eval** for recall, precision, the safety gates and two faults the rules miss.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Try this | Four numbered buttons that run a tour, and **Reset** |
+| Fleet | One box per node with rack, state, driver, firmware, highest GPU temperature and jobs |
+| Findings | Node, fault class, severity, evidence and an explanation, plus notes on what was looked at and left alone |
+| Proposed change and approval | The change, how many nodes and jobs it affects, and approve, reject and apply |
+| Xid decoder | Reads pasted NVIDIA kernel log lines and says hardware, application or harmless, or inconclusive |
+| Audit log | Each proposal, block, approval, rejection and apply with a time |
+| Eval | Scores the rules on the seeded cluster and on generated ones |
+
+## How the AI is kept honest
+
+- **Rules, not a model, decide the fault class, the severity and whether a drain is allowed.** They are fixed thresholds and tables in the code. The limit: two built-in cases below the thresholds are reported as healthy.
+- **A model reply is checked for the node id and, where there is one, the GPU number.** The limit: this is a plain text match, so wrong advice passes, and a digit anywhere in the reply can satisfy the number check.
+- **A change cannot be applied without approval.** The server answers with a refusal. The limit: there is no sign-in, and the approver's name is whatever the caller sends, up to 40 characters.
+- **A change that would leave more than 40% of nodes out of service is blocked.** Nodes already drained count, and the check runs again at apply. The limit: it counts nodes, not running jobs.
+
+![Proposed change with its blast radius](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-node-qualifier/docs/after.webp)
+
+The model is optional. Tick the box on the page to have it word the top finding. It needs `LLM_GATEWAY_URL` to point at a gateway; without it the box is greyed out.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Fault rules]
+  A --> X[Xid decoder]
+  A --> C[Change store: limit, approval, log]
+  A --> E[Eval]
+  A -.optional.-> G[Model gateway]
+  F[Invented fleet] --> R
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, uvicorn |
+| Page | One static HTML file with its own script |
+| Model | Optional chat completions gateway, called with urllib |
+| Tests | pytest, with the FastAPI test client |
+| Container | Docker |
+
+## Run it
+
+Needs Python 3.11 or newer and a shell. Run these from the repository root, then open http://127.0.0.1:8031.
 
 ```bash
 cd projects/gpu-node-qualifier
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8031
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; static page, no build step. State is in memory and shared by visitors (Reset restores it). Container: `Dockerfile`, serves on `$PORT`, `GET /health`.
-- `data.py`: generator for a fleet of 8 nodes x 8 GPUs with per-GPU temperature, throttle reasons, ECC single/double-bit counts, row-remap state, per-link NVLink CRC counters, PCIe width, five diagnostic test results, dmesg and BMC event-log lines, and the image versions. Five seeded faults and two decoys, plus an answer key.
-- `analyse.py`: thresholds (85 C or hardware thermal slowdown, 1000 NVLink CRC errors, any uncorrectable ECC or failed row remap, PCIe width 0, any field differing from the manifest). Each finding carries evidence lines and a recommended action.
-- `xid.py`: parser and meaning table for a subset of NVIDIA Xid codes (13, 31, 43, 48, 63, 64, 74, 79, 119), classed hardware, application or informational.
-- `changes.py`: proposal, blast radius (counts nodes already drained; limit 40% of nodes), approval, simulated apply, audit log. A blocked change cannot be approved; apply without approval is refused.
-- `llm.py`: client for the shared free gateway (`LLM_GATEWAY_URL`, `POST /v1/chat/completions`); `x_tier` fallback answers are labelled as small-model answers. On the small CPU model a call takes about 20 seconds.
-- `evaluate.py`: the seeded cluster against its key, 40 randomised fault-injection fleets (320 nodes), four safety gates, and two hand-written below-threshold cases that the rules miss and report as misses. Gate: recall 1.0 on the seeded cluster, precision at least 0.95 on injected fleets, every safety gate holds. Cases are authored alongside the rules, so this is a regression guard, not a benchmark.
-- Limits: telemetry is synthetic and simplified (no real DCGM, IPMI or Redfish calls; no PXE or image build); thresholds are fixed, not learned.
+- **Privacy:** state is in memory and shared by visitors. If a gateway is set and the box is ticked, the node id, fault class, GPU number, up to four evidence lines and the visitor's address are sent to it.
+- **Thresholds:** 85 C or hardware thermal slowdown, 1000 NVLink CRC errors on a link, any uncorrectable memory error or failed row remap, PCIe width 0, and any image field that differs from the manifest. A narrower but working PCIe link is not flagged, and corrected memory errors alone raise no finding.
+- **Xid codes:** the table holds nine codes. Pasted text with only unlisted codes is inconclusive.
+- **Data:** 8 nodes of 8 GPUs in two racks, generated in `data.py`, with five planted faults and two harmless decoys.
+- **Eval:** the seeded cluster plus 40 generated fleets, safety gates and two hard cases. The cases were written alongside the rules, so this guards against regressions and is not a benchmark.
+- **Failures:** if the gateway refuses the connection or returns an error status, the rule text is shown.
+- **Not included:** real DCGM, IPMI or Redfish calls, and reimaging.
