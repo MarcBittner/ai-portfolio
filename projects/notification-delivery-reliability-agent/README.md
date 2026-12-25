@@ -35,7 +35,7 @@ The delivery records and tenants are invented.
 ## How the AI is kept honest
 
 - **Code picks the cause.** It compares bad events with normal ones and tests a candidate against thresholds. The action comes from the runbook that matches the finding. The model writes the summary and turns questions into queries. It does not choose the cause.
-- **A summary is checked before it is shown.** It is rejected if it has no citation like [c1], cites a missing cell that way, leaves out the cause value, or has a free-standing number that the evidence lacks. The digits 2 and 3 are let through. Wrong wording, other number forms or a cut-off sentence can pass.
+- **A summary is checked before it is shown.** It is rejected if it has no citation like [c1], cites a missing cell that way, or leaves out the cause value. Its numbers are compared with the evidence too, but some digit forms get through, and so can wrong wording or a cut-off sentence.
 - **A model query is checked against a column list.** A reply that fails that check is replaced by a keyword translator, and the page says which one wrote the query. Some malformed replies cause an error instead, and a valid query can answer a different question.
 - **The fix waits for a click.** Approval only records a decision and marks it simulated. There is no sign-in, so it does not show who approved.
 

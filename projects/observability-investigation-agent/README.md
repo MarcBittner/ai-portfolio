@@ -1,44 +1,88 @@
-# observability-investigation-agent
+# Observability investigation agent
 
-An alert fires. This agent finds out why, and shows every step of its working.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://observability-investigation-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://observability-investigation-agent.demo.tanglement.ai (synthetic telemetry, no sign-in)
+An error alert fires for an online shop, and someone on call has to find out why. This app
+searches the request records for what the failing requests share, shows its working as
+numbered cells, and proposes a fix for a person to approve.
 
-## Try this (about three minutes)
+**Live demo: [observability-investigation-agent.demo.tanglement.ai](https://observability-investigation-agent.demo.tanglement.ai)**
 
-1. Open the page. The first incident, errors on checkout after a rollout, is already selected. Press **Investigate**.
-2. Watch the notebook fill in. The agent confirms the alert, checks the blast radius, runs a comparison of the bad events against normal traffic, then three agents on a shared board each test one hypothesis. Edit any query in a cell and press **Rerun**.
-3. Read the conclusion. Click the evidence ids (`c1`, `c3`, ...) to jump to the exact cell behind each claim, and read the runbook section it came from.
-4. Press **Approve** on the proposed rollback. It was proposed, not run; approval is logged and the run is simulated.
-5. Pick ★2 (gateway errors that keep paging): one customer out of 400 causes it, and the proposed action is to rate limit them, not to roll anything back. Pick ★3 (a short latency blip): the agent confirms nothing, stands its hypothesis agents down and proposes no action.
-6. Open the **Eval** tab for root-cause accuracy over 48 seeded incidents.
+The services, customers and request records are invented.
 
-## What it shows
+![An investigation of checkout errors with its conclusion and proposed fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/observability-investigation-agent/docs/main.webp)
 
-- **Queries over wide, high-cardinality events.** Each event carries 13 fields, including customer, pod, node, build and config version. Cardinality is what makes the cause findable: a customer id or a config version is invisible once data is pre-aggregated.
-- **Code decides, the model narrates.** Which query to run, which hypothesis to accept and what to recommend come from tested code and from thresholds written in skill files. The model, through the shared gateway, writes the short summary and can turn a plain question into a query. Code checks both: a summary is kept only if every cell it cites exists and every number in it is in the evidence; a query is kept only if every column is known. When a draft is rejected, or only the small fallback model or no model answered, the page says so.
-- **Trust gate.** Read tools run freely. Anything that changes production (rollback, cordon a node, open a circuit breaker, rate limit a customer, revert a config) is proposed with its evidence and waits for approval; the decision is written to an audit log.
-- **Skills.** Team knowledge lives in markdown files (for example Kubernetes node thresholds). The agent reads its thresholds from them and retrieves the matching runbook section.
-- **MCP.** The read tools are also served over MCP at `/mcp`.
+## Try it
+
+1. The incident about checkout errors is already selected. Press **Investigate** and watch numbered cells appear, from c1.
+2. Read the conclusion: one build of checkout explains 96% of the bad requests. Press an evidence id to jump to its cell.
+3. In a query cell, change the query and press **Rerun edited query**. The table changes and the conclusion stays.
+4. Press **Approve** on the proposed rollback. The status reads executed (simulated) and an audit entry is shown.
+5. Pick **Gateway error alert keeps firing**: one customer is the cause. Then pick **p95 alert on inventory**: the alert is not confirmed and no action is proposed.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Investigate | Six incidents, the query notebook, the hypothesis board, the conclusion and a question box |
+| Eval | Scores the agent on 48 generated incidents with a stored answer |
+| Skills and MCP | Lists the runbook files and the three tools offered over MCP |
+
+## How the AI is kept honest
+
+- **Code picks the cause.** It compares bad requests with normal ones and tests a candidate against thresholds. The action comes from the runbook that matches the finding. The model writes the summary and turns questions into queries. It does not choose the cause.
+- **A summary is checked before it is shown.** It is rejected if it has no citation like [c1] or cites a missing cell that way. Its numbers are compared with the evidence too, but some digit forms get through, and so can a wrong cause in words.
+- **A model query is checked against a column list.** A reply that fails that check is replaced by a keyword translator, and the page says which one wrote the query. Some malformed replies cause an error instead, and a valid query can answer a different question.
+- **The fix waits for a click.** Approval only records a decision and marks it simulated. There is no sign-in, so it does not show who approved.
+
+![The notebook cells that compare bad requests with normal traffic](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/observability-investigation-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Web page] --> A[FastAPI app]
+  G[Generated events] --> Q[Query engine]
+  R[Runbook files] --> I[Investigation loop]
+  A --> I --> Q
+  I -->|facts| N[Model gateway, optional]
+  N --> C[Summary check] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic |
+| Data | Events generated in memory, no database |
+| Knowledge | Markdown runbooks with thresholds, searched with BM25 |
+| Page | One static HTML file with inline scripts |
+| Model | Optional, through a gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/observability-investigation-agent
 ./run.sh setup
-./run.sh serve    # http://127.0.0.1:8031
 ./run.sh test
-./run.sh eval     # prints the table and writes eval-report.md
+./run.sh serve
 ```
 
-Set `LLM_GATEWAY_URL` to use a model; without it everything still works, with deterministic text.
+Then open http://127.0.0.1:8031.
 
 ## Technical details
 
-- Python 3.11, FastAPI, stdlib only beyond that, one static page. State is in memory and rebuilt on start.
-- `events.py`: seeded generator. Six scenarios over a 60-minute window, 40 minutes of baseline and 20 of incident, with one fault injected into one value of one dimension and the ground truth stored beside it. Confounders (other dimensions) stay random.
-- `query.py`: JSON query spec (`calc`, `window`, `group_by`, `where`), validated against a column allow-list; `contrast` scores each dimension value by how much more common it is among bad events than in the baseline.
-- `agent.py`: confirm (ratio against baseline), blast radius, a contrast of bad against normal events (`contrast`), then three hypothesis agents (deploy, infrastructure, traffic) ordered by their best candidate. A candidate is supported when it explains at least the skill's share of bad events, the inside-versus-outside ratio clears the skill's minimum, and the rest of the traffic is back near baseline. A supported claim is excluded for the agents after it, so the search narrows; they close when under 15% of the bad events remain.
-- `skills.py` and `skills/*.md`: front matter holds thresholds, sections are retrieved with BM25. The skill is looked up from the observed dimension name, so retrieval is a check on that mapping, not an independent test.
-- `narrate.py`: gateway call and the checks above. The gateway reports which tier answered; the label shows it.
-- `evaluate.py`: 6 scenarios x 8 seeds. Per scenario: cause, localization (dimension and value), action, retrieval, evidence. The gate is every overall metric at or above 0.95. A test breaks the agent on purpose to show the eval can fail. All results are synthetic; this measures the agent against these generated incidents, not real traffic.
-- Deploy: Dockerfile, `$PORT`, `GET /health`, 256 MB.
+- **Events.** Each request record has 13 fields. A scenario is 40 minutes of baseline and 20 of incident. Five have a fault in one value of one field. The sixth is a false alarm, a short slowdown with no faulty field.
+- **Agents.** Deploy, infrastructure and traffic are three groups of fields, tried in order of their best candidate. Once one group explains the failures, the others can be closed or skipped.
+- **Runbooks.** Most thresholds come from the files in [skills](src/obs_agent/skills). A few are fixed in [agent.py](src/obs_agent/agent.py). The runbook is found by the field name, or by a fixed phrase for the false alarm, so the retrieval score tests that mapping.
+- **Eval.** 6 scenarios at 8 seeds each. It measures the agent against generated data, not real traffic.
+- **State.** Investigations and the audit log are held in memory and lost on restart.
+- **Privacy.** When a gateway is set, questions and the visitor's address are sent to it.
+- **Not included.** Real telemetry sources, running any action, sign-in.

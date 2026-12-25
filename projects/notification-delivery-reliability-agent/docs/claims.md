@@ -2,8 +2,7 @@
 
 - "Code picks the cause." | src/notif_agent/agent.py:93 | live app without reading the model text: cause, value and action come from the investigation; eval 56 of 56
 - "A summary is checked before it is shown." | src/notif_agent/narrate.py:39 | pytest; live app showed a checked summary
-- "It is rejected if it has no citation like [c1], cites a missing cell that way, leaves out the cause value, or has a free-standing number that the evidence lacks." | src/notif_agent/narrate.py:39 | read the four branches; test_narrate.py passed
-- "The digits 2 and 3 are let through." | src/notif_agent/narrate.py:49 | read the allowed set
+- "It is rejected if it has no citation like [c1], cites a missing cell that way, or leaves out the cause value." | src/notif_agent/narrate.py:39 | read the four branches; test_narrate.py passed
 - "A model query is checked against a column list." | src/notif_agent/query.py:31 | live Ask: a reply with a bad calc was replaced by the keyword translator
 - "The fix waits for a click." | src/notif_agent/api.py:128 | live Approve: status executed (simulated), audit entry shown
 - "The incident about late SMS codes is already selected." | src/notif_agent/static/index.html:220 | live app on load
