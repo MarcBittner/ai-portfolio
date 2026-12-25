@@ -1,45 +1,91 @@
-# biotech-filing-alert-desk
+# Alerts from therapeutics company news, with the evidence marked
 
-A small pipeline that reads the news an investor in therapeutics companies has to watch (press releases, SEC filings, regulator pages, earnings-call transcripts) and turns each item into a ranked alert. It works out which company the item is about, pulls out the trial facts with the exact text each one came from, folds the second copy of the same news into the first, and scores how much it matters. A live stream, a sortable table, a document viewer with highlighted evidence, an eval table and an MCP endpoint all read the same alerts.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Every company, drug and number is made up.
+An investor in drug companies has to read press releases, filings, regulator pages and call
+transcripts. This app turns them into alerts with an event type and a severity. It names the
+company when it can tell which one.
 
-## Try it in three minutes
+There is no live demo of this one. Run it on your own machine.
 
-1. Press **Start live stream**. Twenty-two items arrive in time order; the table and the weekly chart fill in.
-2. Click the **Phase 3 ORCHID-2** alert. Each highlighted piece (company, phase, drug, sample size, p-value, outcome, indication with a code) is a character span that was read back from the text.
-3. The company filed the same news again as an SEC form. It shows as **+1 duplicate** under the press release instead of a second alert.
-4. Click **Calder announced a $75 million offering**. Two companies share that name, so the system **abstains** and says so. Click **Calder Biologics (CLDB) priced...**: the full name resolves.
-5. Click the **clinical hold lifted** page. It uses a company's old name after a rename, so it is flagged `stale_alias` but resolved to the renamed company. Items dated before the rename resolve cleanly; the acquired-company name follows the acquirer after the deal date.
-6. Click **Write analyst note**. The page says which tier answered (a small CPU model, an offline text, or the template used when no model answered). A note that uses a number not in the source is rejected.
-7. Press **Run eval** (per event class, entity resolution, abstention, field extraction, span read-back, duplicates, note grounding) and **Call search_alerts** (the same alerts through MCP). Paste your own press release in the box on the left.
+Every company, drug and number is invented.
+
+![The alert table and a document with highlighted fields](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/biotech-filing-alert-desk/docs/main.webp)
+
+## Try it
+
+1. Press **Start live stream**. The 22 bundled items arrive in date order, and two of them fold into earlier ones.
+2. In the table, click the alert about the Phase 3 ORCHID-2 trial. The viewer highlights each field and names the folded filing.
+3. Click the alert that starts "Calder announced". Two companies share that name, so the company shows as abstained.
+4. Press **Process it** to read the pasted sample about a missed trial goal. It is rated critical and is not stored.
+5. Press **Run eval**, then **Call search_alerts (high and above)**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Live alert stream | Replays the bundled items into the alert table |
+| Alerts | A table you can sort and filter by severity or ticker, with a weekly chart |
+| Document viewer | Highlighted fields, the reasons for the company match, and **Write analyst note** |
+| Paste your own item | Reads your text and shows the result, without saving it |
+| Eval (labelled set, runs offline) | Scores the rules against hand-written answers |
+| MCP: the same alerts for an AI client | Three tools: search, fetch one item, match a company |
 
 ## Why it is built this way
 
-- Code decides, the model narrates. Entity, fields, event type, severity and duplicates come from tested rules. The model only writes a one-sentence note and, for text no rule fits, suggests an event type that is shown but never applied.
-- Aliases have dates. "Which company is this?" depends on when the text was published, so a rename or an acquisition changes the answer without rewriting history.
-- Every extracted field carries its span. A field that does not read back from the text is dropped, so the viewer can always show the evidence.
-- Abstain rather than guess. Ambiguous names and unknown companies go to a review state.
-- The page, the tests and the eval run with no model at all.
+- **Rules decide the company, the fields, the event and the severity.** With a model gateway set, the model only writes a note and may suggest an event type, which is shown and not applied. The limit: the rules match keywords. "The clinical hold has not been lifted" is rated medium, the same as a lifted hold.
+- **A shared company name is not guessed.** If the text has no other known name or ticker, the app abstains and lists the candidates. The limit: in "Zephyr Newco signed a license agreement with Orrin Cardio", the subject is Orrin Cardio.
+- **A repeated story is folded into the first.** It needs the same company, within 72 hours, and 60% overlap between the longer words. The limit: a report with a changed p-value can be folded into the older one.
+- **A model note is checked for digits before it is shown.** A template replaces a note that fails. The limit: runs of digits are compared one by one, so "p=0.412" passes for an item with "n=412" and "p=0.003". Numbers written as words pass too.
+
+![An abstained company with the reason shown](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/biotech-filing-alert-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  I[Bundled or pasted items] --> R[Match company by date] --> X[Extract fields] --> C[Event and severity]
+  C --> F[Fold repeats, bundled only] --> S[(In memory)]
+  S --> P[Browser page]
+  S --> M[MCP endpoint]
+  P -. write note .-> G[Model gateway, if set]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
+| Screen | One static HTML page with its own script |
+| Model | A one-line template by default; a chat completions gateway if `LLM_GATEWAY_URL` is set |
+| State | In memory, no database |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/biotech-filing-alert-desk
+python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn bioalert.api:app --port 8060      # open http://127.0.0.1:8060
 pytest -q
-python -m bioalert.evaluate               # exit 1 if a gate fails
+python -m bioalert.evaluate
+uvicorn bioalert.api:app --port 8060
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to turn the model on.
+Then open http://127.0.0.1:8060.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page (plain JavaScript, no build step), no database. All state is the in-memory result of running `pipeline.run` over the bundled items at start. Container: non-root, `$PORT`, `GET /health`, 192 MB.
-- `pipeline.py`: `resolve` (dated alias table, shared-alias detection, first named company is the subject, stale-alias fallback), `extract` (regex fields with spans plus a small illustrative indication-code table), `classify` (weighted keyword scores, below 3 is `other` and flagged `needs_review`), `severity`, `quotes` (timestamped speaker turns with guidance language), `run` (duplicate folding: same entity, within 72 h, token Jaccard of at least 0.6).
-- `llm.py` / `enrich.py`: gateway calls at `temperature 0`, 60 tokens for the note and 6 for the type; `grounded` (digits subset, at most 240 characters) and `one_type` (vocabulary) gate the replies; any gateway error falls back to a template and says so.
-- `api.py`: `/api/alerts`, `/api/stream` (server-sent events replaying the feed), `/api/items/{id}`, `/api/items/{id}/note`, `/api/ingest` (ephemeral, nothing stored), `/api/eval`, `/mcp`.
-- `mcp.py`: stateless JSON-RPC 2.0 over HTTP: `initialize`, `ping`, `tools/list`, `tools/call` with `search_alerts`, `get_item`, `resolve_entity`.
-- Eval: 22 hand-written items with gold labels (two are deliberately missed by the rules, so event and severity accuracy are 0.909 against 0.85 gates), 6 grounding cases. The set is small and written by the author; treat it as a regression gate, not as accuracy.
-- Not in scope: real feeds, speech-to-text (transcripts arrive already speaker-labelled), a real clinical terminology (the codes are made up), a database, and a React/TypeScript front end. A production version would put a queue and an idempotent write (`(source, document id)`) between ingestion and enrichment.
+- **Privacy:** there is no sign-in. With a gateway set and the model box ticked, **Write analyst note** sends up to 900 characters of a bundled item, and a visitor address taken from the request, to the gateway. **Process it** does not call the gateway.
+- **Aliases:** company names carry dates, so a rename or an acquisition changes the match. When a text has only a company's old name after a rename, it is matched and flagged `stale_alias`.
+- **Fields:** phase, p-value, sample size, drug code, indication and trial outcome. Each is listed once at most. The indication codes are made up.
+- **Outcome limit:** "has not yet met its primary endpoint" is read as met.
+- **Data:** the bundled items are processed at start and held in memory.
+- **Input limits:** pasted text is at most 4000 characters.
+- **Evaluation:** it scores 22 hand-written items and six note checks. The set is small, so it catches regressions and does not measure accuracy.
+- **Not included:** real news feeds, speech to text, a real clinical vocabulary or a database.
