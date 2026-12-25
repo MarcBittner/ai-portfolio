@@ -1,5 +1,6 @@
 # A check on what AI coding agents are really gaining
 
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,6 +11,8 @@ per team and flags problems such as teams nobody measured, spend above the value
 and stale data.
 
 The live demo of this app is switched off; run it on your own machine with the steps below. All data is invented.
+
+![The main screen](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-adoption-roi-scorecard/docs/main.webp)
 
 ## Try it
 
@@ -34,6 +37,8 @@ The live demo of this app is switched off; run it on your own machine with the s
 - **Code finds the problems, not a model.** The rules are plain functions, and the model is asked only to explain one finding. Limit: the rules see only the fields in each row and trust what the row says.
 - **A fix waits for an approval.** **Apply (simulated)** is refused until **Approve** was pressed with a name. Limit: the name is not checked against anyone, and the fix is only simulated.
 - **A fix is checked before it is kept.** The changed rows go through the rules again, and a fix that leaves the finding or adds one is refused. Limit: the check knows only these rules.
+
+![The page after steps of Try it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-adoption-roi-scorecard/docs/after.webp)
 
 ## Architecture
 
