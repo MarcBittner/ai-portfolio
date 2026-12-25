@@ -37,10 +37,10 @@ All people, roles and numbers are invented.
 
 A model does one job: drafting the first message. Search and scoring are plain code.
 
-- **The search is parsed, not guessed.** It reads AND, OR, NOT, quotes, brackets and a minus before a word, and matches whole words. A search ending in AND, or with an unclosed bracket, gives an error. The limit: operators must be capitals, so a lowercase "or" is searched as a word, and some odd strings are accepted.
+- **The search is parsed, not guessed.** It reads AND, OR, NOT, quotes, brackets and a minus before a word, and a word counts where no plain letter a to z or digit touches it. A search ending in AND, or with an unclosed bracket, gives an error. The limit: operators must be capitals, so a lowercase "or" is searched as a word, and some odd strings are accepted.
 - **Qualified means each requirement has public text behind it.** The handoff button stays disabled until then, and gaps become questions for the first call. The limit: a headline alone can meet a requirement, and a matching word does not test the skill.
 - **Code checks the model's message.** The draft must contain the title of the person's work and the role, stay within 110 words and avoid a "$", "£" or "€" just before a digit, "salary" and "guarantee". The limit: these are text patterns, so "200k dollars" or "200€" passes.
-- **A failed draft gives the template.** So does an unset endpoint or one that refuses the connection, and a person with no public work gets a generic one. The limit: a malformed address or a reply in an unexpected shape can make the request fail instead.
+- **A failed draft gives the template.** So does an unset endpoint or one that refuses the connection, and a person with no public work gets a generic one. The limit: a malformed address, a cut-off reply or one in an unexpected shape can make the request fail instead.
 - **A reply rate comes with a 95% range.** The test names a winner when p is below 0.05. The limit: it does not correct for scoring the same test again and again.
 
 ![The outreach tab with a drafted message](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ml-talent-sourcing-desk/docs/after.webp)
