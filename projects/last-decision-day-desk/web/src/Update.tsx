@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { chain, dateOf, type Event, indexOf, type Initiative } from "./engine";
+import { chain, dateOf, type Event, fit, indexOf, type Initiative } from "./engine";
 import { at, type Picture, plural, type State } from "./view";
 
 interface Item {
@@ -45,6 +45,7 @@ export function Update({ initiative, state, now, onNews, onText }: Props) {
       const near = new Set([...state.plan.tasks.filter((t) => t.initiative === initiative.id), ...chain(state.plan, state.events, initiative.id)]);
       const r = await fetch("/api/read", {
         method: "POST", headers: { "content-type": "application/json" },
+        signal: AbortSignal.timeout(40_000),
         body: JSON.stringify({ text, today: dateOf(state.plan.start, state.today), tasks: [...near].map((t) => ({ id: t.id, name: t.name })) }),
       });
       const answer = await r.json().catch(() => null);
@@ -57,19 +58,32 @@ export function Update({ initiative, state, now, onNews, onText }: Props) {
   };
 
   const name = (id: string) => state.plan.tasks.find((t) => t.id === id)!.name;
-  const change = (i: Item): { event: Event | null; says: string } => {
+  const change = (i: Item, events: Event[]): { event: Event | null; says: string } => {
     const finish = now.finish.get(i.task)!;
-    if (i.kind === "vague") return { event: null, says: `No date in it. Ask ${state.plan.tasks.find((t) => t.id === i.task)!.team} for one.` };
+    if (i.kind === "vague") return { event: null, says: `No clear new date in it. Ask ${state.plan.tasks.find((t) => t.id === i.task)!.team} for one.` };
     if (finish < state.today) return { event: null, says: "The plan has this work as done already." };
-    if (i.kind === "done") return { event: { kind: "news", task: i.task, day: state.today, add: -999, quote: i.quote }, says: "Done." };
+    const again = state.events.some((e) => e.kind === "news" && e.task === i.task && e.quote === i.quote);
+    if (i.kind === "days" && again) return { event: null, says: "This is in the plan already." };
+    if (i.kind === "done") {
+      return fit(state.plan, events, i.task, state.today, state.today - 1) === null
+        ? { event: null, says: "The plan has work before it that is not done. Read news about that work first." }
+        : { event: { kind: "news", task: i.task, day: state.today, add: -999, quote: i.quote }, says: "Done." };
+    }
     const to = i.kind === "date" ? indexOf(state.plan.start, i.date!) : finish + i.days!;
     if (to < state.today) return { event: null, says: "This date is in the past. Ask again." };
-    const add = to - finish;
-    if (add === 0) return { event: null, says: `${at(state, to)}, as the plan has it.` };
-    return { event: { kind: "news", task: i.task, day: state.today, add, quote: i.quote }, says: `Done by ${at(state, to)}, ${plural(Math.abs(add), "working day")} ${add > 0 ? "later" : "earlier"} than in the plan.` };
+    const moved = to - finish;
+    if (moved === 0) return { event: null, says: `${at(state, to)}, as the plan has it.` };
+    const add = fit(state.plan, events, i.task, state.today, to);
+    if (add === null) return { event: null, says: moved > 0 ? "This date is too far away for this plan. Ask again." : "This is earlier than the work it waits for allows. Ask again." };
+    return { event: { kind: "news", task: i.task, day: state.today, add, quote: i.quote }, says: `Done by ${at(state, to)}, ${plural(Math.abs(moved), "working day")} ${moved > 0 ? "later" : "earlier"} than in the plan.` };
   };
-  const changes = (reading?.items ?? []).map((i) => ({ item: i, ...change(i) }));
-  const events = changes.flatMap((c) => (c.event ? [c.event] : []));
+  // Earlier work first: news about it can move the work that waits for it.
+  const events: Event[] = [];
+  const changes = [...(reading?.items ?? [])].sort((a, b) => now.finish.get(a.task)! - now.finish.get(b.task)!).map((i) => {
+    const c = change(i, [...state.events, ...events]);
+    if (c.event) events.push(c.event);
+    return { item: i, ...c };
+  });
 
   return (
     <div className="update">

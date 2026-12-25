@@ -30,6 +30,8 @@ WORRY = re.compile(r"\b(late|later|slip\w*|delay\w*|block\w*|stuck|waiting|risk|
 NOT_YET = re.compile(
     r"\b(not|no|never|nearly|almost|half|partly|will|should|would|could|may|might|until|when|once|if|soon|expect\w*|hope\w*|before|to be)\b"
     r"|n['’]t\b|\d ?%", re.I)
+# With one of these left over, the date or the number is not the new finish.
+DENIED = re.compile(r"\b(not|never|cannot|unlikely|miss\w*|start\w*|begin\w*)\b|n['’]t\b", re.I)
 SMALL = set("a an the of for to in on and with all from by at our each".split())
 
 
@@ -113,14 +115,16 @@ def _days(sentence: str) -> int | None:
 def _news(sentence: str, task: Task, today: dt.date) -> Item | None:
     """What one sentence says about one task."""
     new, seen = _dates(sentence, today)
-    if len(new) == 1:
+    rest = DATE.sub(lambda m: "" if OLD.search(sentence[: m.start()]) else m[0], sentence)
+    denied = DENIED.search(re.sub(r"\bnot\s+(on\s+|the\s+)?(?=[,.;]|$)", "", rest, flags=re.I))
+    if len(new) == 1 and not denied:
         return Item(task=task.id, kind="date", date=new.pop(), quote=sentence)
     if not seen:
-        if (n := _days(sentence)) is not None:
+        if (n := _days(sentence)) is not None and not denied:
             return Item(task=task.id, kind="days", days=n, quote=sentence)
-        if DONE.search(sentence) and not NOT_YET.search(sentence):
+        if DONE.search(sentence) and not NOT_YET.search(sentence) and not DAYS.search(sentence):
             return Item(task=task.id, kind="done", quote=sentence)
-    if seen or WORRY.search(sentence) or DONE.search(sentence):
+    if seen or WORRY.search(sentence) or DONE.search(sentence) or DAYS.search(sentence):
         return Item(task=task.id, kind="vague", quote=sentence)
     return None
 
@@ -195,7 +199,7 @@ def _ask_model(url: str, text: str, tasks: list[Task], today: str) -> list:
     if model := os.environ.get("LLM_MODEL"):
         body["model"] = model
     key = os.environ.get("LLM_API_KEY")
-    r = httpx.post(base, timeout=float(os.environ.get("LLM_TIMEOUT", "20")), json=body,
+    r = httpx.post(base, timeout=httpx.Timeout(float(os.environ.get("LLM_TIMEOUT", "20")), connect=3), json=body,
                    headers={"Authorization": f"Bearer {key}"} if key else {})
     r.raise_for_status()
     answer = r.json()

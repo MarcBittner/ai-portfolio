@@ -133,7 +133,7 @@ export function run(plan: Plan, events: Event[]): Map<string, number> {
       if (day !== d) continue;
       if (!option) left[task] = Math.max(0, left[task] + news);
       else if (option.kind === "cut") left[task] = Math.max(0, left[task] - option.amount);
-      else if (option.kind === "help") speed[task] = option.amount;
+      else if (option.kind === "help") speed[task] = Math.max(speed[task], option.amount);
       else after[task] = after[task].filter((b) => b !== at.get(option.skips!));
     }
     let closed = false;
@@ -189,21 +189,47 @@ export function best(plan: Plan, events: Event[], day: number): Best {
   return winner!;
 }
 
-/** The last day on which `option` still keeps on time what the whole set keeps on time. */
-export function lastDay(plan: Plan, events: Event[], set: string[], option: string, today: number): number | null {
-  const at = (day: number) =>
-    lateness(plan, [...events, ...set.map((o) => ({ kind: "decide" as const, option: o, day: o === option ? day : today }))]);
-  const without = lateness(plan, [...events, ...set.filter((o) => o !== option).map((o) => ({ kind: "decide" as const, option: o, day: today }))]);
-  const now = at(today);
-  const saved = plan.initiatives.filter((i) => now.get(i.id)! <= 0 && without.get(i.id)! > 0);
-  if (!saved.length) return null;
-  let day = today;
-  for (let d = today + 1; d <= HORIZON / 2; d++) {
-    const late = at(d);
-    if (saved.some((i) => late.get(i.id)! > 0)) break;
-    day = d;
+/**
+ * The last day for each decision of the set, or null for one that no longer saves a date. All move one day later in turn
+ * while each date that the set keeps still holds, so the days are safe together and not only one by one.
+ */
+export function lastDays(plan: Plan, events: Event[], set: string[], today: number): Map<string, number | null> {
+  const late = (days: [string, number][]) => lateness(plan, [...events, ...days.map(([option, day]) => ({ kind: "decide" as const, option, day }))]);
+  const days = new Map(set.map((o) => [o, today]));
+  const now = late([...days]);
+  const kept = plan.initiatives.filter((i) => now.get(i.id)! <= 0);
+  const breaks = (d: [string, number][]) => {
+    const l = late(d);
+    return kept.some((i) => l.get(i.id)! > 0);
+  };
+  const saving = set.filter((o) => breaks([...days].filter(([x]) => x !== o)));
+  for (let open = saving; open.length;) {
+    open = open.filter((o) => {
+      const next = days.get(o)! + 1;
+      if (next > today + HORIZON / 2 || breaks([...days].map(([x, d]) => [x, x === o ? next : d]))) return false;
+      days.set(o, next);
+      return true;
+    });
   }
-  return day;
+  return new Map(set.map((o) => [o, saving.includes(o) ? days.get(o)! : null]));
+}
+
+/** Days of work to add to (or take from) a task today so that it ends on day `to`; null when the plan cannot end it then. */
+export function fit(plan: Plan, events: Event[], task: string, day: number, to: number): number | null {
+  const ends = (add: number) => {
+    try {
+      return run(plan, [...events, { kind: "news", task, day, add }]).get(task)!;
+    } catch {
+      return Infinity;
+    }
+  };
+  let low = -HORIZON, high = HORIZON * 10;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (ends(mid) >= to) high = mid;
+    else low = mid + 1;
+  }
+  return ends(low) === to ? low : null;
 }
 
 /** What the year costs when everybody waits with the open decisions, for each day from today on. */

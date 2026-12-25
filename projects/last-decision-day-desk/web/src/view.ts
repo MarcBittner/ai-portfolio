@@ -1,4 +1,4 @@
-import { type Best, best, chain, dateOf, type Event, indexOf, type Initiative, lastDay, lateness, type Option, type Plan, run, type Task } from "./engine";
+import { type Best, best, chain, dateOf, type Event, indexOf, type Initiative, lastDays, lateness, type Option, type Plan, run, type Task } from "./engine";
 
 export interface State {
   plan: Plan;
@@ -6,6 +6,8 @@ export interface State {
   today: number;
   /** The dates lost by letting the last week go by. */
   lost: string[];
+  /** The visitor's own program, not the sample. */
+  own?: boolean;
 }
 
 const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -42,7 +44,7 @@ export interface Picture {
   asks: Ask[];
   /** Late now, on time with the asks. */
   saved: Initiative[];
-  /** Late even with them. */
+  /** Late even with them, and not launched yet. */
   slipping: Initiative[];
 }
 
@@ -50,9 +52,10 @@ export function picture(s: State): Picture {
   const { plan, events, today } = s;
   const late = lateness(plan, events);
   const b = best(plan, events, today);
+  const days = lastDays(plan, events, b.options, today);
   const asks = b.options.map((id): Ask => {
     const rest = lateness(plan, [...events, ...b.options.filter((o) => o !== id).map((o) => ({ kind: "decide" as const, option: o, day: today }))]);
-    const last = lastDay(plan, events, b.options, id, today);
+    const last = days.get(id) ?? null;
     return {
       option: plan.options.find((o) => o.id === id)!,
       last: last ?? today,
@@ -65,18 +68,25 @@ export function picture(s: State): Picture {
     };
   }).sort((x, y) => x.last - y.last || y.saves.reduce((n, v) => n + v.cost_k, 0) - x.saves.reduce((n, v) => n + v.cost_k, 0));
   const missing = plan.initiatives.filter((i) => late.get(i.id)! > 0);
+  const finish = run(plan, events);
   return {
-    finish: run(plan, events), late, best: b, asks,
-    saved: missing.filter((i) => b.late.get(i.id)! <= 0), slipping: missing.filter((i) => b.late.get(i.id)! > 0),
+    finish, late, best: b, asks,
+    saved: missing.filter((i) => b.late.get(i.id)! <= 0), slipping: missing.filter((i) => b.late.get(i.id)! > 0 && finish.get(i.launch)! >= today),
   };
 }
 
 export function headline(s: State, p: Picture): { title: string; sub: string } {
   const all = s.plan.initiatives.length;
   const green = s.plan.initiatives.filter((i) => i.reported === "green").length;
-  const miss = p.saved.length + p.slipping.length;
-  const title = `${green} of ${all} report green. ${miss === 0 ? "All will make their date." : `${miss} will miss ${miss === 1 ? "its" : "their"} date.`}`;
+  const late = s.plan.initiatives.filter((i) => p.late.get(i.id)! > 0);
+  const miss = late.length;
+  const past = late.filter((i) => indexOf(s.plan.start, i.commit) < s.today).length;
+  const their = (n: number) => `${n === 1 ? "its" : "their"} date`;
+  const news = miss === 0 ? "All make their date." : past === 0 ? `${miss} will miss ${their(miss)}.`
+    : `${past} missed ${their(past)}${miss > past ? `, ${miss - past} more will` : ""}.`;
+  const title = `${green} of ${plural(all, "initiative")} report${all === 1 ? "s" : ""} green. ${news}`;
   if (miss === 0) return { title, sub: "No decision is needed today." };
+  if (!p.saved.length && !p.slipping.length) return { title, sub: "All of them have launched, late." };
   if (!p.asks.length) return { title, sub: "No decision that is still open is worth its cost. Give the new dates now." };
   const less = p.slipping.filter((i) => p.best.late.get(i.id)! < p.late.get(i.id)!).length;
   const saved = p.saved.length ? `${p.saved.length} can still be saved` : "";
@@ -109,7 +119,7 @@ export function cause(s: State, i: Initiative): Task | null {
 
 export function causeText(s: State, i: Initiative): string {
   const t = cause(s, i);
-  if (!t) return "Its own plan is longer than its date allows.";
+  if (!t) return "The planned work is longer than the date allows.";
   const other = t.initiative !== i.id ? s.plan.initiatives.find((x) => x.id === t.initiative)!.name : "";
   return `${t.team} needs ${plural(overrun(s, t), "more day")} for "${t.name}"${other ? `, part of ${other}` : ""}.`;
 }
@@ -118,7 +128,7 @@ export function causeText(s: State, i: Initiative): string {
 export function whyNot(s: State, p: Picture, o: Option): string {
   const used = o.uses && s.plan.options.find((x) => x.uses === o.uses && x.id !== o.id
     && (p.best.options.includes(x.id) || s.events.some((e) => e.kind === "decide" && e.option === x.id)));
-  if (used) return `It needs ${o.uses}, who goes to: ${used.label}.`;
+  if (used) return `It needs ${o.uses}, and that is for: ${lower(used.label)}.`;
   const events = [...s.events, { kind: "decide" as const, option: o.id, day: s.today }];
   const now = p.late, then = lateness(s.plan, events);
   const gain = s.plan.initiatives.reduce((n, i) => n + ((Math.max(0, now.get(i.id)!) - Math.max(0, then.get(i.id)!)) * i.weekly_k) / 5, 0);

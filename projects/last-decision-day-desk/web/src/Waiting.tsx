@@ -4,7 +4,7 @@ import { at, money, type State } from "./view";
 
 const DAYS = 14;
 
-/** One bar per working day: the bill if every open decision is taken on that day and not before. */
+/** One bar per working day: the bill if nothing is decided before that day. */
 export function Waiting({ state }: { state: State }) {
   const costs = useMemo(() => waiting(state.plan, state.events, state.today, DAYS), [state]);
   const [picked, setPicked] = useState<number | null>(null);
@@ -15,7 +15,7 @@ export function Waiting({ state }: { state: State }) {
   return (
     <section className="waiting">
       <h2>What waiting costs</h2>
-      <p>Delay plus the price of the decisions, if all of them are taken on that day.</p>
+      <p>The delays, plus the price of the decisions still worth taking, if nothing is decided before that day. Marked: the biggest jump.</p>
       {costs[0] === costs[DAYS] ? <p><b>Waiting changes nothing now.</b> The bill stays at {money(costs[0])}.</p> : (
         <>
           <p className="readout" aria-live="polite"><b>{at(state, state.today + d)}: {money(costs[d])}</b> {more > 0 ? `${money(more)} more than today.` : "The same as today."}</p>

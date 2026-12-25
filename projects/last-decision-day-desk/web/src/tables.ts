@@ -38,9 +38,9 @@ function table(text: string, known: string[], needed: string[], where: string): 
   if (!head) throw new Error("The table is empty.");
   const names = head.cells.map((h) => h.toLowerCase());
   const missing = needed.filter((n) => !names.includes(n));
-  if (missing.length) throw new Error(`${where}the first line must name the columns. Missing: ${missing.join(", ")}.`);
+  if (missing.length) throw new Error(`${where ? `${where}the` : "The"} first line must name the columns. Missing: ${missing.join(", ")}.`);
   const odd = names.filter((n) => n && !known.includes(n));
-  if (odd.length) throw new Error(`${where}unknown column: ${odd[0].slice(0, 40)}.`);
+  if (odd.length) throw new Error(`${where}${where ? "unknown" : "Unknown"} column: ${odd[0].slice(0, 40)}.`);
   return rows.map((r) => {
     const at = where ? `${where}line ${r.line}` : `Line ${r.line}`;
     if (r.cells.length !== names.length) throw new Error(`${at} has ${r.cells.length} cells, the first line has ${names.length}.`);
@@ -73,6 +73,7 @@ export function fromTables(taskText: string, optionText: string, start: string):
   for (const [n, r] of rows.entries()) {
     const name = r.get("task");
     if (!name || !r.get("initiative")) throw new Error(`${r.at}: initiative and task need a name.`);
+    if (name.length > 120 || r.get("initiative").length > 120) throw new Error(`${r.at}: names can have at most 120 characters.`);
     if (ids.has(name.toLowerCase())) throw new Error(`${r.at}: the task '${name.slice(0, 60)}' is there twice.`);
     ids.set(name.toLowerCase(), `t${n + 1}`);
   }

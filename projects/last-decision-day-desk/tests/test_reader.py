@@ -131,3 +131,29 @@ def test_the_address_answers_and_refuses_in_words(monkeypatch):
 def test_a_worry_that_names_no_work_is_shown_and_not_swallowed():
     r = read_by_rules("We may be a few days late.", TASKS, TODAY)
     assert r.items == [] and "names no work" in r.left_out[0]
+
+
+@pytest.mark.parametrize("text", [
+    "The clean-up of help articles will not be ready on 29 January.",
+    "The clean-up of help articles cannot be ready by 20 January.",
+    "The clean-up of help articles won't make 20 January.",
+    "The clean-up of help articles will miss 20 January.",
+    "We start the clean-up of help articles on 29 January.",
+    "The clean-up of help articles is not 3 days late.",
+    "Clean-up of help articles done in two weeks.",
+])
+def test_a_date_that_is_denied_or_a_start_is_not_taken_as_the_new_finish(text):
+    assert one(text).kind == "vague"
+
+
+def test_a_dead_model_is_given_up_after_a_few_seconds(monkeypatch):
+    seen = {}
+
+    def slow(*a, **k):
+        seen.update(k)
+        raise httpx.ConnectTimeout("dead")
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.test")
+    monkeypatch.setattr(reader.httpx, "post", slow)
+    assert read(GOOD, TASKS, TODAY).source == "rules"
+    assert seen["timeout"].connect <= 3

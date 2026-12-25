@@ -8,7 +8,7 @@ const flat = (t: string) => t.replace(/\u00a0/g, " ");
 test("the first screen names the problem, the way out and the first deadline", () => {
   const s = state();
   const h = headline(s, picture(s));
-  expect(h.title).toBe("8 of 10 report green. 5 will miss their date.");
+  expect(h.title).toBe("8 of 10 initiatives report green. 5 will miss their date.");
   expect(flat(h.sub)).toBe("4 can still be saved, with 4 decisions. The first is due by Wed 13 Jan.");
 });
 
@@ -52,4 +52,12 @@ test("the message and the report carry the date and the decider", () => {
   const s = state(), p = picture(s);
   expect(message(s, p.asks[0])).toContain("by Wed 13 Jan: lend the spare reviewer");
   expect(report(s, p)).toContain("- Machine fault alerts: Fri 29 Jan becomes Thu 4 Feb.");
+});
+
+test("when the dates are past, the page says so and asks for nothing new", () => {
+  const s = state({ today: 25 }), p = picture(s), h = headline(s, p);
+  expect(h.title).toBe("8 of 10 initiatives report green. 5 missed their date.");
+  expect(h.sub).toBe("All of them have launched, late.");
+  expect(p.slipping).toEqual([]);
+  expect(report(s, p)).not.toContain("New dates to give now");
 });

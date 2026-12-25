@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { best, chain, dateOf, type Event, indexOf, lastDay, type Option, type Plan, run, type Task, waiting } from "./engine";
+import { best, chain, dateOf, type Event, fit, indexOf, lastDays, type Option, type Plan, run, type Task, waiting } from "./engine";
 
 // Day 0 is Monday 11 January 2027. Days are working days, so day 5 is the next Monday.
 const task = (id: string, days: number, after: string[] = [], x: Partial<Task> = {}): Task =>
@@ -72,13 +72,43 @@ describe("the last useful day", () => {
   test("is the last day on which the decision still saves the date", () => {
     // z must end on day 9, so b must end on day 8: 9 days of work. The cut of 5 needs 5 days left on its first day.
     // Decided on day d it works from day d+1; b then ends no earlier than day d. Decided on day 8: b ends day 8. Day 9 is too late.
-    expect(lastDay(p, [], ["cut"], "cut", 0)).toBe(8);
+    expect(lastDays(p, [], ["cut"], 0).get("cut")).toBe(8);
     expect(run(p, [decide("cut", 8)]).get("z")).toBe(9);
     expect(run(p, [decide("cut", 9)]).get("z")).toBe(10);
   });
   test("is nothing when even today is too late", () => {
-    expect(lastDay(plan([task("b", 20), task("z", 1, ["b"])], p.options), [], ["cut"], "cut", 0)).toBeNull();
+    expect(lastDays(plan([task("b", 20), task("z", 1, ["b"])], p.options), [], ["cut"], 0).get("cut")).toBeNull();
   });
+});
+
+test("two decisions on one chain: when each is taken on its own last day, the date still holds", () => {
+  // b 10, c 6, z 1 end on day 16 and must end on day 11. Both helpers are needed, and they share the slack.
+  const p = plan([task("b", 10), task("c", 6, ["b"]), task("z", 1, ["c"])],
+    [option("one", { kind: "help", lead: 1, amount: 2 }), option("two", { task: "c", kind: "help", lead: 1, amount: 2 })], { a: ["z", 11, 90] });
+  expect(best(p, [], 0).options).toEqual(["one", "two"]);
+  const days = lastDays(p, [], ["one", "two"], 0);
+  const all = (shift: Record<string, number> = {}) => run(p, ["one", "two"].map((o) => decide(o, days.get(o)! + (shift[o] ?? 0)))).get("z")!;
+  expect(all()).toBeLessThanOrEqual(11);
+  expect(all({ one: 1 })).toBeGreaterThan(11);
+  expect(all({ two: 1 })).toBeGreaterThan(11);
+});
+
+describe("news about a finish date", () => {
+  const p = plan([task("b", 10), task("z", 1, ["b"])], [option("help", { kind: "help", amount: 2 })]);
+  test("lands on that date, also when the work runs twice as fast", () => {
+    const now = [decide("help", 0)];
+    const add = fit(p, now, "b", 0, 8)!;
+    expect(run(p, [...now, { kind: "news", task: "b", day: 0, add }]).get("b")).toBe(8);
+  });
+  test("is refused when the work before it ends later, or when it is years away", () => {
+    expect(fit(p, [], "z", 0, 5)).toBeNull();
+    expect(fit(p, [], "b", 0, 2000)).toBeNull();
+  });
+});
+
+test("a second helper does not slow the work down", () => {
+  const p = plan([task("b", 12), task("z", 1, ["b"])], [option("x", { kind: "help", amount: 3 }), option("y", { kind: "help", amount: 2, lead: 1 })]);
+  expect(run(p, [decide("x", 0), decide("y", 0)]).get("b")).toBe(3);
 });
 
 describe("which decisions to ask for", () => {

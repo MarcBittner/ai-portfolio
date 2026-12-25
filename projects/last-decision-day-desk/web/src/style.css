@@ -3,7 +3,7 @@
   font-family: "Schibsted Grotesk Variable", system-ui, sans-serif; color: var(--ink); background: #fff; line-height: 1.45; font-size: 15px;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; overflow-wrap: anywhere; }
 h1, h2, h3, p, ul, ol { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 button, .button, input, textarea { font: inherit; color: inherit; max-width: 100%; }
@@ -14,7 +14,7 @@ button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 12px 28px; background: var(--ink); color: #fff; }
 header b { font-size: 17px; }
-header span { color: #cfc9d8; }
+header span { color: #cfc9d8; flex: 1 1 320px; }
 header nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 header button, header .button { background: transparent; border-color: #7d7687; color: #fff; }
 header button:hover, header .button:hover { border-color: #fff; }
@@ -29,7 +29,7 @@ h2 { font-size: 21px; letter-spacing: -.01em; }
 h3 { font-size: 15px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .say:empty { display: none; }
-.say { position: fixed; z-index: 2; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: min(760px, calc(100% - 28px)); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 6px; font-weight: 600; }
+.say { pointer-events: none; position: fixed; z-index: 2; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: min(760px, calc(100% - 28px)); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 6px; font-weight: 600; }
 .lost { background: #fbeae8; padding: 12px 14px; border-radius: 4px; }
 .late { color: var(--late); font-weight: 600; }
 .fine { color: var(--fine); font-weight: 600; }
@@ -71,7 +71,7 @@ button.line:hover, .open { background: var(--band); }
 .detail { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 36px; padding: 8px 10px 24px; }
 .detail > div { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .scroll { overflow-x: auto; max-width: 100%; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table { overflow-wrap: break-word; border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); }
 th { font-weight: 400; color: var(--soft); font-size: 13px; }
 td:nth-child(3), td:nth-child(4) { white-space: nowrap; }

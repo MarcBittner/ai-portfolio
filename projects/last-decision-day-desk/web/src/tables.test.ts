@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { best, indexOf, lastDay, lateness, run } from "./engine";
+import { best, indexOf, lastDays, lateness, run, waiting } from "./engine";
 import { sample } from "./sample";
 import { fromTables, toTables } from "./tables";
 
@@ -25,6 +25,7 @@ test.each([
   [`${HEAD}\nA,Build,3,Launch,,\nA,Launch,3,Build,2027-01-21,1`, "circle"],
   [`${HEAD}\nA,Build,3,,2027-01-20,1\nA,Build,3,,,`, "Line 3: the task 'Build' is there twice"],
   [`${HEAD}\nA,Build,3`, "Line 2 has 3 cells"],
+  [`${HEAD}\nA,${"B".repeat(121)},3,,2027-01-20,1`, "Line 2: names can have at most 120 characters"],
   [`${HEAD}\nA,"Build,3,,2027-01-20,1`, "quote"],
 ])("a wrong table gets its line and a reason: %s", (tasks, says) => {
   expect(() => fromTables(tasks, "", "2027-01-11")).toThrow(says);
@@ -48,8 +49,20 @@ test("the sample: five launches will miss, four are worth saving, and news from 
   expect([...b.late].filter(([, d]) => d > 0).map(([i]) => i)).toEqual(["fault-forecast"]);
   // The one spare reviewer goes to the coding agents; the recordings get the outside one.
   expect(b.options.sort()).toEqual(["lend-access", "outside-voice", "pilot-gateway", "standard-terms"]);
-  expect(Math.min(...b.options.map((o) => lastDay(p, [], b.options, o, 0)!))).toBe(2);
+  expect(Math.min(...[...lastDays(p, [], b.options, 0).values()].map((d) => d!))).toBe(2);
   const news = { kind: "news" as const, task: "help-articles", day: 0, add: indexOf(p.start, "2027-01-29") - run(p, []).get("help-articles")! };
   expect(lateness(p, [news]).get("ticket-answers")).toBeLessThanOrEqual(0);
   expect(best(p, [news], 0).options).toContain("booking-articles");
+});
+
+test("the largest program that is allowed is answered in a few seconds", () => {
+  const tasks = Array.from({ length: 100 }, (_, n) => `I${n % 20},T${n},5,${n >= 20 ? `T${n - 20}` : ""},${n >= 80 ? "2027-02-05,50" : ","}`);
+  const options = Array.from({ length: 8 }, (_, n) => `T${n},cut,d${n},x,1,3,5`);
+  const p = fromTables(`${HEAD}\n${tasks.join("\n")}`, `task,action,decision,decider,lead,amount,cost_k\n${options.join("\n")}`, "2027-01-11");
+  const from = performance.now();
+  const b = best(p, [], 0);
+  lastDays(p, [], b.options, 0);
+  waiting(p, [], 0, 14);
+  expect(b.options).toHaveLength(8);
+  expect(performance.now() - from).toBeLessThan(8000);
 });

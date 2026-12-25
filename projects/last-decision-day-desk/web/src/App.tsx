@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { chain, dateOf, type Event, type Initiative, lateness } from "./engine";
 import { Own } from "./Own";
 import { sample } from "./sample";
@@ -43,7 +43,11 @@ export function App() {
     return () => clearTimeout(t);
   }, [say]);
 
+  // The list moves up after a click, so the second half of a double click would hit the next decision.
+  const lastStep = useRef(0);
   const go = (next: State, words: string) => {
+    if (Date.now() - lastStep.current < 500) return;
+    lastStep.current = Date.now();
     setPast([...past.slice(-19), state]);
     setState(next);
     setSay(words);
@@ -81,10 +85,8 @@ export function App() {
   };
 
   const reset = () => {
-    setPast([]);
-    setState(fresh());
     setOpen(null);
-    setSay("The sample is back.");
+    go(fresh(), "The sample is back. Undo returns to what you had.");
   };
 
   const last = Math.max(...now.finish.values());
@@ -94,7 +96,7 @@ export function App() {
     <>
       <header>
         <b>Last decision day</b>
-        <span>For program managers whose launches depend on other teams. All data is invented.</span>
+        <span>For program managers: which launches will be late, and the last day to save each one. {state.own ? "This is your own program." : "All data is invented."}</span>
         <nav>
           <a className="button" href="#own">Use your own program</a>
           <button onClick={reset}>Reset sample data</button>
@@ -105,9 +107,10 @@ export function App() {
           <p className="today">Today is {day(dateOf(state.plan.start, state.today))}</p>
           <h1>{head.title}</h1>
           <p className="sub">{head.sub}</p>
+          {now.asks.length > 0 && <p>Start with the first decision below. Or let a week go by and see what is lost.</p>}
           <div className="actions">
-            <button className="main" onClick={() => copy(report(state, now), "Monday report")}>Copy Monday report</button>
-            <button onClick={week} disabled={state.today >= last}>Let a week go by</button>
+            <button className="main" onClick={week} disabled={state.today >= last}>Let a week go by</button>
+            <button onClick={() => copy(report(state, now), "Monday report")}>Copy Monday report</button>
             <button disabled={!past.length} onClick={() => { setState(past[past.length - 1]); setPast(past.slice(0, -1)); setSay("Undone."); }}>Undo</button>
           </div>
           <p role="status" aria-live="polite" className="say">{say}</p>
@@ -163,7 +166,7 @@ export function App() {
           </div>
         </section>
 
-        <Own plan={state.plan} onTake={(plan) => { setOpen(null); go({ plan, events: [], today: 0, lost: [] }, "Your program is in. The answer stands at the top."); scrollTo({ top: 0 }); }} />
+        <Own plan={state.plan} onTake={(plan) => { setOpen(null); go({ plan, events: [], today: 0, lost: [], own: true }, "Your program is in. The answer stands at the top."); scrollTo({ top: 0 }); }} />
       </main>
     </>
   );
@@ -178,7 +181,7 @@ function AskCard({ ask, state, onDecide, onCopy }: { ask: Ask; state: State; onD
       <div>
         <p className="what">{ask.option.label}</p>
         <p>
-          <b>{ask.option.decider}</b> decides. {!ask.holds ? "Each day of waiting makes the delay longer." : left === 0 ? "Today is the last day." : `${plural(left, "working day")} left.`} Costs {money(ask.option.cost_k)}.
+          <b>{ask.option.decider}</b> decides. {!ask.holds ? "Too late to save the date, but it still makes the delay shorter." : left === 0 ? "Today is the last day." : `${plural(left, "working day")} left.`} Costs {money(ask.option.cost_k)}.
         </p>
         <p>{ask.holds ? "Saves" : "Shortens"} {ask.saves.map((x) => `${x.initiative.name}, ${plural(x.days, "day")} ${ask.holds ? "late without it" : "less late"}, ${money(x.cost_k)}`).join("; ")}.</p>
         <div className="actions">
