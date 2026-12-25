@@ -30,17 +30,17 @@ All orders, carriers and tracking updates are invented.
 
 | Part | What it does |
 |---|---|
-| Order queue | Each job with its state, number of attempts, and booking number or last error |
+| Order queue | Each job with its state, number of attempts, and booking number, last error or "waiting" |
 | Dead-letter queue | Orders that failed for good, with the reason and a replay button |
-| Attempt log | Each call to a carrier, the time on a virtual clock, and what came back |
+| Attempt log | Each carrier reply, with the job and the time on a virtual clock |
 | Tracking documents | Status and events of a shipment, in order |
-| Event rollup | How many events each carrier had for each status |
+| Event rollup | Event counts. An unknown shipment counts as `steady` |
 
 ## Why it is built this way
 
-- **One key makes one job.** The sender puts an `Idempotency-Key` on each order, and the app looks it up before it creates a job. The limit: the key is trusted. The same order with a new key is booked again.
+- **One key makes one job.** The sender puts an `Idempotency-Key` on each order, and the app looks it up before it creates a job. The limit: the key is trusted. The same order with a new key becomes a new job.
 - **A lost reply does not book twice.** The same key goes to the carrier on each retry, so the carrier returns the first booking. This holds only if the carrier honours the key, as the simulated ones do.
-- **Hopeless errors are not retried.** An overload or timeout is retried after 2, 4, 8 and 16 seconds. A bad customs code goes straight to the dead-letter queue. The carrier's reply decides which kind it is, so a wrong reply is treated wrongly.
+- **Hopeless errors are not retried.** An overload or timeout is retried after 2, 4, 8 and 16 seconds. A customs code that a carrier refuses goes straight to the dead-letter queue. The carrier's reply decides which kind it is, so a wrong reply is treated wrongly.
 - **A late update does not turn the status back.** Events are sorted by the carrier's sequence number, and the highest one sets the status. If the carrier numbers its events wrongly, the status is wrong too.
 
 ![The attempt log with waits that double, and the two failed orders waiting for a replay](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cross-border-order-sync-dlq-desk/docs/after.webp)
@@ -54,7 +54,7 @@ flowchart LR
   Q --> W[Worker on a virtual clock]
   W -->|same key on each try| C[Simulated carriers]
   C -->|overload or timeout| Q
-  C -->|bad data or fifth failure| D[Dead-letter queue]
+  C -->|refused code or fifth failure| D[Dead-letter queue]
   D -->|replay| Q
   A --> T[Tracking documents]
 ```
@@ -84,9 +84,9 @@ npm start   # http://localhost:8080
 - **Virtual clock:** the worker jumps to the next due time, so 30 seconds of waiting pass at once. Attempts still run in time order.
 - **Data:** five sample orders in `src/engine.ts`. Each page load gets its own state, chosen by an `x-session` header. The server keeps 200 of these and drops the oldest. A restart clears them.
 - **Labels on the page:** headings such as "PostgreSQL role" say what a full system would use there. No database or cloud service is called.
-- **Duplicate events:** an event id is remembered for the whole session. The same id on another shipment is dropped too.
+- **Duplicate events:** an event id is remembered until **Reset**, a restart or the 200-session limit clears the state. The same id on another shipment is dropped too.
 - **Replay:** it resets the attempt count and can carry a corrected customs code. Only a dead job can be replayed.
-- **Customs check:** it looks only at the shape of the code, four digits, a dot and two digits.
+- **Customs check:** one simulated carrier checks the code, and only its shape: four digits, a dot and two digits.
 - **Privacy:** the sample orders hold no names or addresses. The session header is not a sign-in.
 - **Tests:** they cover repeated webhooks, retries, the lost reply, the attempt limit, replay and tracking order.
 - **Not included:** sign-in, webhook signatures, real carriers and a lasting store.

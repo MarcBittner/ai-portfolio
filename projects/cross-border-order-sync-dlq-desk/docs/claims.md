@@ -11,7 +11,7 @@ Run locally on 2026-12-24 with Node 22: `npm ci`, `npm run typecheck`, `npm test
 
 ## Not run
 
-- Live address: this session's network refuses it. All Try it steps were done in a browser on the local build.
+- Nothing in Try it. All Try it steps were done in a browser on the local build and on the live address.
 
 ## Pictures
 

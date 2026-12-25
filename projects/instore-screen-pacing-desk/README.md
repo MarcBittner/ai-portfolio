@@ -37,9 +37,9 @@ All stores, vendors, campaigns and play counts are invented.
 ## Why it is built this way
 
 - **Booking cannot oversell a screen.** Free time is counted in seconds from the vendor's loop, so 10, 15 and 30 second spots share one budget. The limit: it is counted per four-hour daypart. Fitting the spots into each single loop is left to the vendor.
-- **A play without proof does not count as run.** When a daypart closes, plays without proof are released and moved. The app trusts the count a vendor sends. It has no way to see the screen.
-- **Missed plays move close by.** The app tries other zones in the same store first, then the same zone in the region, and respects category exclusivity. This works only while the campaign has dayparts left. After that the plays are owed.
-- **A proof sent twice counts once.** The vendor and event id are remembered. The same plays under a new event id are counted again, but only up to the plays still open.
+- **A play without proof does not count as run.** When a daypart closes, plays without proof are released and placed again where there is room. The app trusts the count a vendor sends. It has no way to see the screen.
+- **Missed plays move close by.** The app looks in the same store first, then at the same zone elsewhere in the region. It skips offline screens and respects category exclusivity. Plays that cannot be placed are owed.
+- **A proof sent twice counts once.** The vendor and event id are remembered. A new event id is treated as a new proof.
 
 ![The end of the day: one screen stayed offline, with plays moved, owed and explained in notes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/instore-screen-pacing-desk/docs/after.webp)
 
@@ -50,7 +50,7 @@ flowchart LR
   B[Browser page] --> A[Fastify API]
   A --> E[Engine: avails, booking, pacing, make-goods]
   E --> S[(State in memory)]
-  A -->|delivery intent| V[Screen vendors, simulated]
+  A -->|delivery intent| V[Screen vendors, outside callers]
   V -->|proof of play| A
 ```
 
@@ -77,10 +77,10 @@ npm start   # http://localhost:8080
 ## Technical details
 
 - **Vendor API:** `GET /vendor/:vendorId/delivery-intent` and `POST /vendor/:vendorId/proof-of-play`. `GET /api/contract` returns the proof schema.
-- **Rejected proofs:** another vendor's screen, unknown fields, a daypart that has not started, and more plays than are open. A proof that arrives after its daypart closed is refused too, because those plays were already moved.
+- **Rejected proofs:** unknown fields are refused. With a new event id, so are another vendor's screen, a daypart that has not started and more plays than are open. A new proof for a closed daypart is refused too.
 - **Balance:** when the day is over, booked plays equal confirmed plus owed plays for each campaign. A test checks this with two screens offline.
-- **Simulation:** the page's vendors report full play on each screen that is online. Real vendors would call the proof address themselves.
+- **Simulation:** real vendors would call the proof address themselves.
 - **Privacy:** the app holds no shopper data.
 - **Limits:** at most 20 campaigns a day. State is shared by visitors and resets on restart.
-- **Tests:** they cover capacity, exclusivity, make-goods, the balance, resent proofs and rejected proofs. The rules are in `src/engine.ts`.
+- **Tests:** they cover capacity, exclusivity, make-goods, the balance, resent proofs and rejected proofs. Most booking and pacing rules are in `src/engine.ts`.
 - **Not included:** sign-in, keys for the vendor addresses, a database, real screens and traffic forecasts.

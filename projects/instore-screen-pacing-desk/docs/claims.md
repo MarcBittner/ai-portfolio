@@ -9,11 +9,11 @@ Run locally on 2026-12-24 with Node 22: `npm ci`, `npm run typecheck`, `npm run 
 - "**A play without proof does not count as run.**" | src/engine.ts:153 | took a screen offline and played on: its 192 plays moved to Released, Confirmed did not include them
 - "**Missed plays move close by.**" | src/engine.ts:166 | step 3 note names two other screens in the same store; random days: 0 cases of two brands of one exclusive category on a screen and daypart; after the evening: "192 still owed"
 - "**A proof sent twice counts once.**" | src/engine.ts:131 | posted one event id twice: 201 accepted, then 200 duplicate; a new event id with the same plays: accepted, which is the stated limit
-- "A proof that arrives after its daypart closed is refused too, because those plays were already moved." | src/engine.ts:140 | posted a morning proof after the morning closed: 409, "exceeds the 0 still open"
+- "A new proof for a closed daypart is refused too." | src/engine.ts:140 | posted a morning proof after the morning closed: 409, "exceeds the 0 still open"
 
 ## Not run
 
-- Live address: this session's network refuses it. All Try it steps were done in a browser on the local build.
+- Nothing in Try it. All Try it steps were done in a browser on the local build and on the live address.
 
 ## Pictures
 
