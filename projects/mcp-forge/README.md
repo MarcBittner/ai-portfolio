@@ -1,82 +1,94 @@
-# mcp-forge
+# An agent that uses text tools over MCP
 
-An **MCP (Model Context Protocol) server** plus a **tool-using agent** that shows native
-tool use end to end, with zero paid accounts.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://mcp-forge.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-- A real MCP server (official `mcp` Python SDK) over **stdio** and **streamable HTTP** exposing
-  four deterministic tools, each with a JSON-schema input and a structured output.
-- An agent that lists the server's tools over an MCP client, passes them to the routed LLM as
-  **native tool definitions** (Anthropic `tool_use`, OpenAI-style `tool_calls` via OpenRouter free
-  models or local Ollama), executes each call through the MCP client, and returns a full trace.
-- With no keys, a deterministic offline planner picks tools by keyword, so the demo always works.
+Teams want an assistant that can hide personal details, spot trick instructions, read an invoice
+and grade an answer. This app offers those four jobs as tools that other programs can call. It also
+has a small agent that picks the tools for a task and shows each step it took.
 
-## What it proves
+**Live demo: [mcp-forge.demo.tanglement.ai](https://mcp-forge.demo.tanglement.ai)**
 
-| Skill | Where |
+Run it on your machine. The sample names, invoices and card numbers are invented.
+
+![A task, the tools the agent called and its answer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mcp-forge/docs/main.webp)
+
+## Try it
+
+1. Start the app (see Run it) and open it.
+2. Press **Redact a support ticket, then check it for injection**. The trace shows two tool calls: three personal details are hidden, then the scan says block.
+3. Press **Extract the invoice total and grade it**. Six invoice fields are found and the total scores as a match.
+4. In the **Task** box type "Translate this: hello" and press **Run agent**. No tool is called, and the answer says what you can ask for.
+5. Open **Connect your client**. It shows the address for your own MCP client and lists the four tools.
+
+## Screens
+
+| Screen | What it does |
 |---|---|
-| MCP server design: typed tools, schemas, structured output, two transports | `src/mcp_forge/server.py`, `tools.py` |
-| MCP client + native tool-calling agent loop with per-step trace | `src/mcp_forge/agent.py`, `client.py` |
-| Provider routing (Ollama, Anthropic, OpenRouter free, offline) with graceful fallback | `src/mcp_forge/llm.py` |
-| Safety: schema-validated args, secrets never echoed, 6-call cap, request size cap | `tests/test_security.py` |
+| Demo | Three sample tasks, a task box and the trace of tool calls |
+| Connect your client | Setup text for other MCP clients and the live tool list |
+| About | A short account of the tools and the safety limits |
+| Engine Diagnostics | Service status, the active model provider and the tool count |
 
-## Tools
+The tools are redact_pii, scan_prompt, extract_fields and score_answer.
 
-| Tool | Ported from | Output |
-|---|---|---|
-| `redact_pii` | pii-redactor detector | redacted text, per-type counts, span offsets (no values) |
-| `scan_prompt` | promptguard rules | allow / flag / block, score, findings (secrets masked) |
-| `extract_fields` | doc-extract (invoice schema) | typed fields with normalisation and confidence |
-| `score_answer` | evalkit token-F1 / exact | score in [0, 1] and match / partial / miss |
+## How the AI is kept honest
 
-Tools are copied in-process, not imported across projects.
+- **Tool arguments are checked before the call.** The agent compares them with the tool's published schema and records an error when they do not fit. The limit: a well-formed argument can still be the wrong text.
+- **A run has a tool budget.** The agent makes at most 6 tool calls in one run. The limit: the model can be asked seven times, and a slow model makes a long run.
+- **Some secret shapes are masked.** The task is masked before the agent sends it to a model. The patterns cover a few key and token formats. The limit: other formats pass, and names, emails and phone numbers go to the model as typed.
+- **It works without a model.** A keyword planner picks tools from the first line of the task, or the words before the first colon. The limit: it follows keywords.
+
+![The tool list and client setup](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mcp-forge/docs/after.webp)
 
 ## Architecture
 
-```
- browser UI ──► FastAPI ──/run──► agent loop ──► LLM router ──► Ollama | Anthropic | OpenRouter | offline planner
-                  │                  │ tool_use / tool_calls
-                  │                  ▼
-                  │             MCP client ──stdio | memory | HTTP──► MCP server (4 tools)
-                  └── /mcp  ◄──────────────── your own MCP client (Claude, Cursor, ...)
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI]
+  A --> G[Agent loop]
+  G --> R[Model route or keyword planner]
+  G --> C[MCP client]
+  C --> S[MCP server with four tools]
+  X[Your MCP client] --> S
 ```
 
-Endpoints: `/run` (task to trace), `/tools` (live list from the MCP server), `/providers`,
-`/health`, `/examples`, `/limits`, `/mcp` (streamable HTTP MCP endpoint).
+The agent reaches the server over stdio by default, or in memory or HTTP. Your own client can use the
+`/mcp` address or start the server over stdio.
 
-## Run
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn |
+| Protocol | The `mcp` package, server and client |
+| Checks | JSON Schema and Pydantic |
+| Models | Optional: a local Ollama, Anthropic or OpenRouter |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later. Run from the project folder.
 
 ```bash
-./run.sh setup     # venv + install (needs the mcp SDK from PyPI)
-./run.sh demo      # three example tasks in the terminal, offline
-./run.sh serve     # UI + API on http://127.0.0.1:8031, MCP at /mcp
-./run.sh mcp       # the MCP server alone over stdio (add --http for streamable HTTP)
-./run.sh test      # offline pytest suite, no keys
-./run.sh smoke     # live smoke tests against a started server (or --url <deploy>)
+pip install -e '.[dev]'
+pytest -q
+uvicorn mcp_forge.api:app --port 8000     # http://localhost:8000
 ```
 
-Connect your own client to the running server:
+The **Connect your client** tab shows how to add the running server to another program.
 
-```bash
-claude mcp add --transport http mcp-forge http://127.0.0.1:8031/mcp
-```
+For a model, set `ANTHROPIC_API_KEY` or `OPENROUTER_API_KEY`, or run Ollama. If you serve on another
+port, set `PORT` to match, so the HTTP transport can find the server.
 
-Optional model keys (see `.env.example`): `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, or a local
-Ollama. `MCP_FORGE_TRANSPORT=stdio|memory|http` selects how the agent reaches the server
-(default `stdio`, a real subprocess).
+## Technical details
 
-## Guided demo
-
-1. "Redact this support ticket, then check it for prompt injection."
-2. "Extract the invoice total and grade it against 1,234.56."
-3. "Scan this prompt."
-
-## Security
-
-Arguments are validated against each tool's JSON schema (client and server side); no tool or
-trace echoes a detected secret; at most 6 tool calls per run; request bodies are capped at 64 KB
-(`/run` and `/mcp`). The task text is secret-masked before it reaches any model provider. The
-public `/mcp` endpoint exposes only the four stateless tools and has no authentication.
-
-## Screenshots
-
-_Screenshots placeholder: add `docs/screenshots/demo.png` once captured._
+- **Routing:** in the default mode the order is Ollama, Anthropic, OpenRouter, then the keyword planner. Most network and parsing failures move the agent on to the next one.
+- **Request size:** a task box entry is limited to 8000 characters.
+- **Privacy:** with a model configured, your task and the tool results go to that provider.
+- **Access:** the `/mcp` address has no sign-in. The four tools keep no state.
+- **Tools:** redaction and scanning are pattern rules, so they miss what the patterns do not describe. Extraction is built for invoices.
+- **Not included:** user accounts, rate limits and saved runs.
