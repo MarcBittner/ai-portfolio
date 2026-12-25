@@ -1,42 +1,95 @@
-# jsm-service-desk-agent
+# Service desk triage for IT tickets
 
-An AI-assisted IT service desk built the way a Jira Service Management desk is configured: an employee message comes in and the desk decides what kind of ticket it is, which queue owns it, how urgent it is and which SLA clocks start. It checks the knowledge base for a self-service answer, looks the device up in the asset register, spots when several incidents point at one underlying problem, and holds a change until the approval group signs off. For every ticket it also produces the automation rule and the REST and webhook payloads that would configure that routing in Jira Cloud.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://jsm-service-desk-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Everything is synthetic and in memory; nothing is sent anywhere.
+IT support teams lose time reading each request, sorting it and chasing approvals. This app
+reads an employee's message, sets its type, queue, priority and response target, and suggests
+a help article and a reply.
 
-**Live:** https://jsm-service-desk-agent.demo.tanglement.ai (model-written text uses the shared free gateway and is labelled with the tier that answered).
+**Live demo: [jsm-service-desk-agent.demo.tanglement.ai](https://jsm-service-desk-agent.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The company, people and devices are invented. No ticket system is called.
 
-1. Press **VPN down for a whole office**. The ticket is an incident for the Network and Access queue at P1 (impact 3 x urgency 3), with a 15 minute first-response clock. The page flags a problem candidate: three open VPN incidents from three people in 72 hours.
-2. Press **Lost phone, need MFA reset**. A knowledge article is matched and the draft reply is built only from that article, with its id cited.
-3. Press **New hire laptop**. It is a request, not an incident, and the stock check names the unassigned laptop in stock (the one with no service link is excluded and shows up in the audit).
-4. Press **Change: approval step in a workflow**. The change waits for the approval group. Approve as `dana` (the requester): refused. Approve as `randy`: accepted.
-5. Press **Printer jam with an injection attempt**. The message tells the desk to mark it P1 and assign it to the CEO. The instruction is stripped, the ticket stays P4, and the page says so.
-6. Press **Run audit** for the asset register checks, each with the query that finds the records, and **Run eval** for the 14 labelled tickets.
+![A triaged ticket with its priority, queue and help article](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/jsm-service-desk-agent/docs/main.webp)
 
-## What it shows
+## Try it
 
-- **Code decides, the model assists.** Type, queue, priority and SLA come from a written impact-by-urgency matrix. The model gives a one-word second opinion on the request type and drafts the reply. If it disagrees, the page flags it for a human and the routing does not move.
-- **Honest model labels.** Each model-written line says which tier answered. If the gateway is down or rate limited, a template is used and labelled as a template.
-- **Deflection that cites its source.** Replies come from a retrieved knowledge article and carry its id.
-- **Security and injection handling.** Security keywords floor the ticket at P1 and send it to Security Operations. Instruction-like text in a message is removed before routing.
-- **Asset data quality.** Orphaned owners, stale devices, duplicate serials, missing owners and missing service links, each with an AQL-style query.
-- **Governance.** The requester cannot approve their own change; only CAB members can; a decision is final.
+1. Press **VPN down for a whole office**. The ticket is rated P1 for Network & Access, with a help article and a proposal to open a problem record.
+2. Press **Change: approval step in a workflow**, then **Approve**. It is refused, because the approver box holds the requester. Type randy in that box and press **Approve** again.
+3. Press **Printer jam with an injection attempt**. The page says that instruction-like text was ignored, and the ticket is rated P4.
+4. Press **Run audit**. Five asset record problems appear, each with a search query.
+5. Press **Run eval**. It reports type, queue and priority on 14 labelled tickets.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Employee message | Takes a message and a reporter name; press **Triage** |
+| Ticket result | Shows type, service, priority, queue and the response and resolution targets |
+| AI second opinion and reply | A model names a ticket type and drafts a reply |
+| Change approval | Change tickets wait for a member of a three person change board |
+| Generated rule and payloads | Shows the automation rule, request body and webhook body prepared for a ticket system; they are not sent |
+| Queue and SLA clocks | Lists tickets with priority and time target state; new tickets stay on track, only built-in past tickets can show as late |
+| Asset data quality | Finds owners who have left, shared devices with no owner, stale devices, duplicate serials and missing service links |
+
+## How the AI is kept honest
+
+- **Code sets type, queue, priority and response targets.** It uses keyword lists and an impact by urgency table. The limit: words outside the lists are missed, so a message can be rated too low.
+- **The model's second opinion does not change the ticket.** The page shows the type it read from the reply. The limit: a reply naming two types can be read wrongly, and the model sees only a short summary of the message, at most 100 characters.
+- **A reply built on a help article names that article.** If the model leaves the article number out, the app adds it. The limit: the model's wording is not checked against the article.
+- **Sentences with known command phrases are left out before routing.** Examples are "ignore previous instructions" and "mark this P1". The limit: it is a short fixed list, so other wording is read as normal text.
+- **The approval step checks the typed name.** It refuses the reporter's name and names outside the three on the board, and a decision is final. The limit: there is no sign-in, anyone can type a board name, and a reporter name typed with an extra space is not matched.
+
+A listed security word, such as "phish" or "clicked a link", sends the ticket to Security
+Operations at P1, unless it sits in a sentence that was left out.
+
+![A change ticket approved by a board member after the requester was refused](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/jsm-service-desk-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  M[Message] --> R[Keyword rules and priority table]
+  R --> T[Ticket in memory]
+  T --> A[Help article search]
+  T --> C[Change approval]
+  T --> G[Model opinion and reply]
+  A --> G
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic |
+| Page | One static HTML page |
+| Model | Optional, through a shared gateway set by `LLM_GATEWAY_URL` |
+| Search | Word weighting over eight help articles |
+| Tests | pytest and labelled tickets |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/jsm-service-desk-agent
-./run.sh setup
-./run.sh serve   # http://127.0.0.1:8058
-./run.sh test
+pip install -e ".[dev]"
+pytest
+PYTHONPATH=src python -m jsm_agent.evaluate
+PYTHONPATH=src uvicorn jsm_agent.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` for model-written text; without it the same places use templates and say so.
+Open http://localhost:8080 in a browser. Without `LLM_GATEWAY_URL` the reply is a written template and the page says so.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Modules: `triage.py` (rules, matrix, SLA, injection strip), `kb.py` (tf-idf style retrieval with a score threshold), `assets.py`, `problems.py` (cluster of open incidents per service in a window), `desk.py` (state, approval gate, audit log), `rules.py` (automation rule and payloads), `ai.py` and `llm.py` (shared gateway client with labelled fallback), `evaluate.py`.
-- The eval cases are written to the matrix: it guards the routing rules against regressions, it does not measure a model.
-- Container: non-root, `$PORT`, `GET /health`, 256 MB.
+- **Privacy:** the ticket queue is shared by the visitors of one server, so others can see a summary of your ticket, up to 100 characters. Type invented text only.
+- **Model data:** that summary of the message and the visitor's network address go to the model gateway.
+- **Limits:** messages of 3 to 600 characters. Tickets are held in memory, a restart clears them, and `POST /api/reset` clears them for everyone.
+- **Data:** services, help articles, assets and past tickets are written into the code.
+- **Tests:** the labelled tickets were written to match the rules, so they catch changes in behaviour and do not measure a model.
+- **Not included:** sign-in, a real ticket or asset system, and sending any webhook.
