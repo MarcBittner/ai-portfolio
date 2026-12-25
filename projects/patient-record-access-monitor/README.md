@@ -1,37 +1,90 @@
-# Patient record access monitor
+# Find chart reads that have no care reason
 
-Who opened a patient's chart without a reason to? This demo reads two weeks of access logs from a made-up virtual care practice, cuts 553 chart opens down to 5 cases worth a person's time, explains each one, and shows the control that would have stopped it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://patient-record-access-monitor.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live demo:** https://patient-record-access-monitor.demo.tanglement.ai
+A clinic's staff can open many patient charts, and someone has to notice the reads that
+had no reason. This app reads two weeks of access logs and groups what looks wrong into a few
+ranked cases.
 
-![Cases ranked by risk](docs/screenshot.png)
+**Live demo: [patient-record-access-monitor.demo.tanglement.ai](https://patient-record-access-monitor.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+All staff, patients and records are invented.
 
-1. Read the top three cases: a bulk export at 4am, a nurse reading a relative's pregnancy history, a therapist reading a coworker's notes. Press **Explain with AI** on one.
-2. Open **Looked odd, was fine**. A 2am read after a patient's message, an emergency read with a written reason and a shift cover are all left alone.
-3. Under **Close it**, tick the three controls. The same two weeks are replayed: 55 accesses refused, no legitimate one blocked.
+![Cases ranked by risk, each with its evidence](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/patient-record-access-monitor/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **A care reason, not a clock.** A practice that runs around the clock reads charts at night. Flagging after-hours access buries the reviewer in innocent rows and still misses a daytime incident; the scorecard on the page shows both.
-- **Few cases, ranked.** Log lines are grouped into one case per incident, so the reviewer sees what to do first.
-- **Every alert ends in a control.** Care-reason checks with a break-glass path, narrow service tokens and an export limit turn a finding into something that cannot happen again.
-- **Rules decide, the model explains.** A language model only rephrases the explanation. Code rejects it if it adds a number, guesses a motive or tries to clear the alert.
+1. Open the page. It reads 553 chart accesses and 5 cases to look at, worst first.
+2. Press **Explain with AI** on the first case. A second explanation appears if a model answers and passes the check. With no model, or a text that fails the check, the card says it was not used.
+3. Press **Looked odd, was fine**. You see a night read after an on-call page, an emergency read with a written reason and a shift cover.
+4. Under **Close it**, tick the three boxes. The page shows 55 accesses refused and 0 legitimate ones blocked.
+5. Read the scorecard. This monitor catches 5 of 5 planted incidents. An after-hours rule catches 4 and makes a person read 116 log lines.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases, worst first | Flagged reads grouped into scored cases, with the evidence and the log lines |
+| Looked odd, was fine | Unflagged reads that rest on a break-glass note, a page or a shift cover |
+| Close it | Replays the same log with controls switched on and counts refused reads |
+| Scorecard on the planted incidents | Compares the monitor with a rule that flags after-hours reads |
+
+## How the AI is kept honest
+
+- **Rules decide what is flagged.** Plain code checks for bulk exports, service accounts out of scope and missing care reasons, and then for a personal link. The model is only asked to explain a case the rules already made. The limit: the rules were written for this invented log.
+- **The model's text is checked before it is shown.** It is set aside if it holds a run of digits that is not in the evidence, contains no word of the staff member's name, uses a listed motive or clearing phrase, or runs past 600 characters. The limit: a name word hidden inside a longer word counts, and a number written as a word or "did this on purpose" passes.
+- **A care reason counts, the hour does not.** A read is not flagged for being at night. The limit: a care reason does not lift the bulk or scope flags, the records must be right, and any note that starts "break-glass:" is accepted.
+- **A control is tried on the log before anyone turns it on.** The replay counts what each would have refused. The limit: it changes no real system, and "legitimate" means a read the monitor did not flag.
+
+![The controls replayed over the same two weeks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/patient-record-access-monitor/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  S[Seeded staff, patients, care reasons and log] --> M[Signals, cases and replay]
+  A --> M
+  A --> X[Explanation and checks]
+  X -.->|if configured| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with inline script |
+| Data | invented records from a fixed seed, held in memory |
+| AI | A model behind the address in `LLM_GATEWAY_URL`, optional |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Without `LLM_GATEWAY_URL` the code-written explanation stands and the page says the model was not used.
 
 ```bash
-pip install -e .[dev]
-uvicorn pram.api:app --port 8080
+cd projects/patient-record-access-monitor
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
 pytest -q
+python -m pram.evaluate
+uvicorn pram.api:app --app-dir src --port 8080
 ```
+
+Then open http://localhost:8080 in a browser.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. No database; all data is synthetic, seeded and in memory.
-- `seed.py`: staff, patients, dated care reasons (care team, open claim, appointment, on-call page, shift cover) and the access log, with five planted incidents and three legitimate look-alikes.
-- `monitor.py`: signals per event (no care reason, personal link, ended relationship, bulk export, service account out of scope, sensitive section), additive scores, grouping into cases, and `replay`, which runs the log through the chosen controls.
-- Evaluation (`GET /api/eval`, `python -m pram.evaluate`): a hand-typed list of the planted incidents, scored for the monitor and for an after-hours rule. It is a regression check on seeded data, not a measure of accuracy on real logs.
-- Model calls go through a shared gateway (`LLM_GATEWAY_URL`). Without it the code-written explanation is shown and the page says so.
-- Not covered: streaming ingestion, learned per-user baselines, real identity or EHR connectors, authentication.
+- **Privacy:** the model is sent the case title and its evidence, which name the staff member and can name a patient. The caller's forwarded or direct address goes along in an `x-visitor-id` header.
+- **Bulk limit:** 15 charts an hour for one person. In the replay all three controls together refuse 43 of the 46 bulk exports.
+- **Evaluation:** `GET /api/eval` scores the monitor against a typed list of planted incidents. It is a check on seeded data, not a measure of accuracy on real logs.
+- **Model call:** no API key and no model name are sent, so the gateway supplies them. `LLM_TIMEOUT` sets the network timeout in seconds (default 170).
+- **State:** model jobs are held in memory, and old ones are dropped as new ones start.
+- **Tests:** they cover the planted incidents, the look-alikes, the controls, the text check and parts of the API.
+- **Not included:** live log intake, learned baselines, real identity or record system links, and sign-in.
