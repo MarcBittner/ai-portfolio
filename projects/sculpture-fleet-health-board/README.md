@@ -1,34 +1,82 @@
-# Sculpture fleet health board
+# Sculpture Fleet Health Board
 
-Hundreds of Linux controllers drive kinetic sculptures on other people's networks, and each one calls home over a VPN. This board shows which ones went quiet, whose certificate is running out, which layer of a broken piece actually failed, and whether a new release is safe to send to the rest. The fleet is invented and its telemetry is simulated.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-## Try it (about three minutes)
+Controllers that drive moving sculptures sit on other people's networks and report home.
+This board shows which ones went quiet or need a new certificate, which layer of a broken
+piece failed, and whether a software release is safe to send to the rest.
 
-1. Look at the board: 240 controllers at eight sites. One whole site has stopped calling home.
-2. Under "Something broke", pick the hotel site, read its three log lines, and press "Find the failed layer". The built-in rules answer at once, then a model; the page says who answered and which checks the answer passed. Try the museum bus fault too.
-3. Read the certificate list: which ones can be renewed over the VPN and which need a person on site.
-4. Roll release 2.9.0 to the canary. It fails on the ARM controllers and is rolled back.
-5. Roll release 2.8.1, then promote it to a quarter of the fleet and then to every eligible controller. The page says what it held back and why.
+There is no live demo at present; it runs on your machine. The fleet and its data are invented.
 
-## Why it is built this way
+![The board with sites, incidents and certificates](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sculpture-fleet-health-board/docs/main.webp)
 
-- A model can propose which layer failed, but the telemetry rules have to agree, every log line it cites has to exist, and it has to end in a recommendation. Otherwise the page shows the rule answer and says why.
-- The recommendation in bold is the written playbook for that layer. The model's own wording is shown under it, because a small model can name the right layer and still give weak advice.
-- The rules read from the outside in. A controller that cannot be reached says nothing about its motors, and a whole site going quiet at once points at the venue's network, not at twenty broken machines.
-- A controller is left alone during show hours, with an open fault, or with a certificate about to expire, because an update that strands it means a site visit.
+## Try it
+
+1. Start the app and open it. The board shows 240 controllers at eight sites, and the hotel site has stopped calling home.
+2. Under "Something broke", pick the hotel incident and press **Find the failed layer**. The answer is the client's network, with three log lines and a recommendation.
+3. Read "Certificates running out": each row says whether to renew now, wait for the site or send a person.
+4. Choose release 2.9.0 and press **Roll to canary**. It fails on the ARM controllers and is rolled back.
+5. Choose 2.8.1, press **Roll to canary**, then the next two buttons. 173 controllers end on the new release and the page says why 67 were held back.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Site tiles | One square for each controller, marked healthy, expiring, faulty or silent |
+| Something broke | Six invented incidents, each with log lines and a failed layer |
+| Certificates running out | Controllers with 30 days or fewer left, and what to do |
+| Update the fleet | Canary, then a quarter of eligible controllers, then the rest of them |
+
+## How the AI is kept honest
+
+- **A model's layer is used only if the telemetry rules agree.** The model reads the log lines; rules read the controller's numbers. The rules are hand-written for these faults.
+- **Cited log lines have to exist.** An answer citing a line that is not there is refused. The check does not ask whether the line supports the layer.
+- **The rules read from the outside in.** An unreachable controller is judged on its certificate and its neighbours, not its motors. For a silent controller with a valid certificate, more than half its site with the tunnel down is read as the venue's network.
+- **Risky controllers are left alone.** Updates skip those not calling home, with an open fault, with a certificate under 14 days, or in show hours. Show hours are a fixed flag in the invented data.
+
+![A release failing on the canary controllers and being rolled back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sculpture-fleet-health-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Invented fleet telemetry] --> R[Layer rules] --> B[Board]
+  L[Log lines] -->|if configured| M[Model gateway]
+  M --> C[Three checks]
+  R --> C --> B
+  F --> U[Canary and rollout rules] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| API | FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Model | A gateway set with `LLM_GATEWAY_URL`; rules only without it |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. The model is optional.
+
 ```bash
+cd projects/sculpture-fleet-health-board
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn fleet.api:app --reload                                   # http://127.0.0.1:8000, rules only
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn fleet.api:app      # with a model
 pytest -q
+uvicorn fleet.api:app       # http://127.0.0.1:8000
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Rollouts are computed per request, so one visitor cannot change what another sees.
-- `domain.py`: the fleet, the layer rules, the canary picker (one eligible controller per site, alternating ARM and x86) and the three rollout stages.
-- `diagnose.py`: the prompt, strict JSON parsing and the three checks. Model calls go through an OpenAI-compatible gateway (`LLM_GATEWAY_URL`).
-- Simulated: the controllers, the VPN, the certificates, the soak results and release 2.9.0's memory leak. No real device, bus or certificate authority is involved.
+- **Canary:** one eligible controller per site, preferring ARM or x86 by the site's place in the list. A site with no eligible controller is skipped.
+- **Rollout:** each request is computed afresh and nothing is saved, so no release is really installed.
+- **Model checks:** the layer matches, the cited lines exist, and the recommendation, after that cut, is at least 20 characters with no question mark.
+- **Simulated:** the controllers, the VPN, the certificates, the soak results and the memory leak in release 2.9.0.
+- **Not included:** real devices, a certificate authority, a database or sign-in.
