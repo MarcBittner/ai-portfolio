@@ -1,37 +1,92 @@
-# journey-slo-release-gate
+# Release gate and error budget for a banking sign-in path
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://journey-slo-release-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://journey-slo-release-gate-demo.tanglement.dev
+A team wants to release often without breaking sign in and the account summary. This app
+decides whether a build may take traffic, pages on-call when customers start failing, takes
+the release back and tells the owner what happened.
 
-![release gate and error budget screen](docs/screenshot.png)
+**Live demo: [journey-slo-release-gate.demo.tanglement.ai](https://journey-slo-release-gate.demo.tanglement.ai)**
 
-A bank's application team wants to release often without breaking the path customers care about: sign in, pass the second factor, see the account summary. This page decides whether a build may go out, pages on-call when customers start failing, takes the release back, and tells the app owner what happened in plain words. The bank and all data are invented.
+The bank, its builds and its traffic are invented. Nothing is sent to an outside system.
+
+![The release gate with one build blocked and the error budget beside it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/journey-slo-release-gate/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset the day**. All four journey steps are healthy and nothing is paging.
-2. Under **4.12.0**, press **Run release gate**. It is blocked: the slowest requests got 35% slower.
-3. Under **4.12.1**, press **Run release gate**. It is blocked because nobody has tried the rollback. Press **Rehearse rollback**, then **Run release gate** again. It passes.
-4. Press **Send traffic to green**. Account summary turns red, on-call is paged on error budget burn, and the ServiceNow event appears with its runbook link.
-5. Press **Roll back to blue**, then **Write blameless review**. The page clears, the DORA figures change and the review lists three backlog items.
+1. Press **Reset the day**. Version 4.11.3 is serving customers.
+2. Under build 4.12.0, press **Run release gate**. It is blocked: the slowest requests are 35% slower.
+3. Under build 4.12.1, press **Run release gate**. It is blocked because the rollback was not tried. Press **Rehearse rollback**, then **Run release gate** again. It passes.
+4. Press **Send traffic to green**. The account summary step turns red, on-call is paged, and the incident event appears.
+5. Press **Roll back to blue**, then **Write blameless review**. On this first run the page clears, and the review lists three follow-up items.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| User journey | Shows four steps, what each depends on, and errors in the last 30 minutes |
+| Release gate (blue-green) | Checks a build before it gets traffic |
+| Error budget, 28 days | Shows how much failure is still allowed, the burn rate and any page |
+| On-call event | The event an incident system would get, with a runbook link |
+| Update and DORA report | A plain update for owners and four delivery measures |
+| Templates | The **SLO file**, **Dynatrace SLO objects** and **GitLab pipeline** buttons show each file |
+
+The gate has four checks: the scripted test journey passes, the error rate and the slow end of response times stay under set limits, the rollback was tried, and at least 10% of the error budget is left.
 
 ## Why it is built this way
 
-- Objectives start at the customer's journey, not at CPU. They live in one YAML file, so non-production and production get the same targets.
-- On-call is paged when a long and a short window both burn the budget fast. One bad five minutes does not wake anyone.
-- The screen and the pipeline job call the same gate function, so a build cannot pass in one place and fail in the other.
-- A passed gate is not a promise. Release 4.12.1 passes and still fails under real load, which is why the old version stays ready to take traffic back.
+- **Targets start at the customer's path.** Sign in, second factor, account summary and recent activity share one YAML file with the targets. The limit: the targets are for the whole path, not for each step.
+- **A page needs a long and a short window both burning fast.** For the fastest rule both the last hour and the last five minutes must be at 14.4 times the allowed rate. The limit: the slow rule asks for a ticket, and the page does not show it.
+- **The screen and the pipeline command call one gate function.** The limit: the command judges the evidence file you give it, and does not collect that evidence.
+- **The server refuses traffic for a build whose gate has not passed.** The limit: there is no sign-in, and state is held in memory.
+- **A passed gate is not a promise.** Build 4.12.1 passes and then fails under load, so the old version stays ready. The limit: that failure is scripted.
+
+![The page after the switch, with the incident event](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/journey-slo-release-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Y[SLO file] --> G[Release gate]
+  E[Build evidence] --> G
+  G -->|passed| S[Switch traffic]
+  S --> T[Invented traffic]
+  T --> B[Burn rate and page]
+  B --> R[Roll back and review]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, PyYAML |
+| Page | One static HTML page |
+| Targets | A YAML file in the project |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/journey-slo-release-gate
+pip install -e ".[dev]"
+pytest
+PYTHONPATH=src python -m journeygate gate ci/evidence.example.json
+PYTHONPATH=src uvicorn journeygate.api:app --port 8080
+```
+
+The gate command prints the four checks and exits with 1, because the example build is slower. Open http://localhost:8080 in a browser.
 
 ## Technical details
 
-- Python 3.11, FastAPI (`/docs`), one plain HTML and JavaScript page. No database: each visitor gets a day held in memory.
-- `src/journeygate/slo/account-access.yaml`: journey, objectives, burn alerts (14.4x over 1 h and 5 min, 6x over 6 h and 30 min, 1x over 3 days and 6 h) and gate rules.
-- `python -m journeygate gate evidence.json` exits 1 on a blocked build. `python -m journeygate dynatrace` prints one SLO settings object per objective and stage.
-- `src/journeygate/gitlab-ci.yml`: synthetic, rollback rehearsal, gate, then a manual switch to green.
-- Tests (pytest): quiet day and single spike do not page, the full gate to review path, visitors do not share state, the pipeline exit codes.
-- Not included: a real Dynatrace tenant or ServiceNow instance (the objects follow their field names and are not sent or validated), real synthetics, sign-in.
-
-```sh
-docker build -t journey-slo-release-gate . && docker run -p 8080:8080 journey-slo-release-gate
-```
+- **Data:** telemetry comes in five minute steps and is generated by code, with one earlier bad day so the budget is not full.
+- **State:** each browser gets its own day through a cookie. The server keeps the 100 most recently used, and a restart clears them.
+- **Burn rules:** 14.4 times over 1 hour and 5 minutes, 6 times over 6 hours and 30 minutes, and 1 time over 3 days and 6 hours.
+- **Exports:** `python -m journeygate dynatrace` prints one SLO object for each target in two environments. The objects are not sent or validated.
+- **Pipeline file:** the scripts it calls are not included, so it is a template.
+- **Not included:** a monitoring or incident system, real test journeys, and sign-in.
