@@ -1,39 +1,96 @@
-# llm-feature-platform
+# LLM Feature Platform
 
-A small platform for shipping an LLM feature to many customers safely. The feature is one people-software task: label an anonymous employee survey comment with a theme (workload, recognition, growth, manager, pay, other). Around it sit the three things a platform team owns: a versioned **prompt registry**, an **eval gate** that decides whether a new prompt may go to production, and **per-tenant cost metering** with budgets.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://llm-feature-platform.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://llm-feature-platform.demo.tanglement.ai (always on; all data is made up).
+A team shipping one AI feature to many customers needs to stop a worse prompt and know what each
+customer costs. This app sorts employee survey comments into themes and wraps that job in a prompt
+list, a release test and a spending limit per customer.
 
-## Try it in three minutes
+**Live demo: [llm-feature-platform.demo.tanglement.ai](https://llm-feature-platform.demo.tanglement.ai)**
 
-1. **Good change.** In the registry, press *Run gate* on v2, then *Promote*. The gate shows accuracy, recall per theme and prompt cost against production. Tenants that follow production now use v2.
-2. **Bad change.** Press *Run gate* on v3. It clears the accuracy floor overall but is blocked: the manager theme lost all its recall (and against v1 the prompt would also cost five times more). *Promote* is refused with the reasons.
-3. **Edit a prompt.** Press "edit a copy" on any version, change a theme's keywords, save, run the gate. The result moves with the text.
-4. **Tenant isolation.** Classify a sample comment as each tenant. One tenant is pinned to v1 and keeps it after the promotion; the others follow production.
-5. **Metering.** Press *Replay a week of traffic*. One tenant passes 80% of its budget, the busiest one hits 100% and further calls are refused with a 429 while the others carry on.
-6. **Tenant view.** Read usage with a tenant's key: only that tenant's numbers come back. The next tenant's numbers with the same key are refused.
-7. **Live model.** Tick "use the live model" on a classification, or press *Spot-check on the live model* in a gate report. The page names the tier that answered. If the model's answer is not one of the themes, or the gateway is down, the offline model answers and the page says so.
+The comments and customers are invented, and nothing is billed.
 
-## Why it is built this way
+![A blocked prompt version with its gate report](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-feature-platform/docs/main.webp)
 
-- **The gate runs the same code in CI and in the page.** `lfp-gate <prompt file>` prints the report and exits 1 when blocked, so a pull request that edits a prompt file can fail the build.
-- **Promotion needs a gate report for the exact prompt text** against the current production version. Editing the text by one character, or promoting something else first, invalidates it.
-- **The decision never depends on a model being up.** The offline reference model reads the theme definitions from the prompt text, so editing the prompt changes its behaviour. It is a keyword classifier, not a language model, and the page says so. The live model is a spot check next to it.
-- **Cost is a per-call event.** Every call writes tenant, prompt version, tier, tokens and cost; the dashboards are SQL rollups over those events. A prompt change shows up as a cost change per tenant.
+## Try it
+
+The demo is shared by visitors, so press **Reset demo** first.
+
+1. Press **Run gate** on v2, then **Promote**. The report says it passed, and v2 becomes production.
+2. Press **Run gate** on v3, then **Promote**. It is refused because the manager theme lost its recall.
+3. Press **Replay a week of traffic**. Two customers reach their budget and their later calls are refused. The third carries on.
+4. Under the tenant view press **Read with its key**, then **Read the next tenant with that key**. The second is refused.
+5. Pick pine-logistics and press **Classify**. It still uses v1 because it is pinned.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Prompt registry | Keeps each version of the prompt, its note and its status |
+| Eval gate | Tests a version on 30 labelled comments and compares a candidate with production |
+| Classify | Labels one comment as a chosen customer, on the keyword model or a live one |
+| Metering | Counts calls, tokens, cost and budget used per customer |
+| Tenant view | Reads one customer's usage with that customer's demo key |
+
+## How the AI is kept honest
+
+- **Promotion needs a passing report.** The report must match the exact prompt text and the current production version. The limit: the report comes from a keyword model, not from the live model.
+- **A candidate is checked theme by theme.** The gate blocks accuracy under 80%, a recall drop over 0.15 in one theme, or over 2.5 times the estimated prompt tokens. The limit: 30 comments is a small set, and v2 scores full marks on it.
+- **A live answer with no theme word is not used.** In Classify the keyword model then answers and the page says so. The limit: the first theme word in a reply counts, so "not about pay" reads as pay, and a reply with null content fails the request.
+- **A spent budget stops new calls.** A customer at its limit gets an error and others carry on. The limit: calls already under way still finish, so spend can go far past the limit, and the total never resets on its own.
+
+![Usage per customer after a week of traffic](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-feature-platform/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[One web page] --> API[FastAPI app]
+  CLI[Gate command] --> G[Gate rules]
+  API --> P[Platform]
+  P --> G
+  CLI --> K[Keyword model]
+  P --> K
+  P --> E[Usage events in SQLite]
+  API --> M[Model gateway, optional]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web server | FastAPI with Uvicorn |
+| Database | SQLite, in memory |
+| Page | One HTML file with its own script |
+| Model | A keyword classifier, plus an optional chat gateway |
+| Tests | pytest and ruff |
+
+## Run it
+
+You need Python 3.11 or newer. Run these in the project folder, then open http://localhost:8080.
 
 ```bash
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-lfp-gate src/feature_platform/prompts/comment-theme/v3.json   # exit 1, with reasons
-pytest -q
 uvicorn feature_platform.api:app --port 8080
 ```
 
+The `lfp-gate` command tests a prompt file and exits 1 when it is blocked. Its default baseline is the first version. For the web app, set `LLM_GATEWAY_URL` to use a live model.
+
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, SQLite in memory for the event table. State resets on restart. The image is non-root and listens on `$PORT`; `GET /health` returns 200. About 256 MB.
-- `engine.py`: `Platform` holds versions, the production alias, per-tenant pins, gate reports and the event table. `gate()` checks the accuracy floor (0.80 on 30 labelled comments), the largest per-theme recall drop against production (limit 0.15) and prompt tokens against production (limit 2.5x). `promote()` requires a report whose hash matches the text and whose baseline is the current production.
-- Metering: tokens are estimated at four characters each unless the gateway returns usage. Cost uses a fixed reference price ($3 per million input, $15 per million output tokens) whichever tier answered, so the figures are what the call would cost on a hosted model; actual spend here is zero. Budgets are monthly per tenant: 80% flags a warning, 100% refuses calls (HTTP 429) and counts them as throttled.
-- Tenant keys on `/api/tenant/usage` are public demo values listed by `/api/tenant-keys`; they exist to show the isolation check, not as secrets.
-- `llm.py`: classification through the shared gateway (`LLM_GATEWAY_URL`, OpenAI-compatible, `max_tokens` 8, temperature 0). Labels come back with `x_tier` and `x_label`.
-- API: `GET /api/state`, `POST /api/versions`, `POST /api/versions/{v}/gate|promote|live-check`, `POST /api/classify`, `POST /api/tenants/{t}/pin`, `POST /api/simulate`, `GET /api/usage`, `GET /api/tenant/usage`, `POST /api/reset`.
-- Limits: 30 labelled comments is a demo-sized set (v2 scores 1.00 on it, which a real set would not allow); the offline model is rule based; metering is in memory, with no export to a warehouse.
+- **Keyword model.** It reads the theme words from the theme lines of the prompt, so editing those lines can change its answers. It is not a language model.
+- **Cost.** Tokens are estimated at four characters each unless the gateway reports a nonzero count for a used reply. The keyword model's answer counts as 2. Price is a fixed $3 per million input and $15 per million output tokens, whichever model answered.
+- **Budget states.** Warning at 80% and refused at 100%.
+- **Keys.** The tenant keys are public demo values that the app lists itself. They show the check, not real security.
+- **Privacy.** With the live model on, the prompt and comment go to the gateway, with the visitor address in a header.
+- **State.** Versions, reports and usage live in memory and clear on restart or reset.
+- **Tests.** Run `pytest` for the gate, the metering, the command and the web routes.
+- **Not included.** Sign-in, stored history and export to a data warehouse.

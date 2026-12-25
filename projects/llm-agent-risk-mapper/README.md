@@ -1,45 +1,92 @@
-# llm-agent-risk-mapper
+# LLM Agent Risk Mapper
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://llm-agent-risk-mapper.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A security review desk for AI agents. You give it an agent's list of tools, permissions and credentials, or a prompt or a model reply. It finds what an attacker could do with them, maps each finding to the OWASP LLM Top 10 and MITRE ATLAS, and sorts the fixes into three piles: fix before launch, monitor with a named control, accept with sign-off. A language model writes the two-sentence summary for an executive; it never decides what is risky.
+Security reviewers need to know what an AI agent could be tricked into doing before it goes live.
+This app reads the agent's list of tools and permissions, or a single message, and lists the risks.
+For an agent it also says what to fix first.
 
-**Live:** https://llm-agent-risk-mapper.demo.tanglement.ai. The agents are synthetic.
+**Live demo: [llm-agent-risk-mapper.demo.tanglement.ai](https://llm-agent-risk-mapper.demo.tanglement.ai)**
 
-## Try it in three minutes
+The agents and messages are invented.
 
-1. The page opens on a **support triage agent**: it reads customer mail, can reply and can refund. Read the summary, then the findings. The critical one joins three facts: the agent reads untrusted mail, can read customer data, and has a tool that talks to the open internet. Mail content can order a leak with no person in between. It is mapped to LLM01 and LLM02 and to ATLAS indirect prompt injection and data leakage.
-2. Each finding says which tool, shows the numbers behind it (a credential that lives 720 hours against a 24 hour limit, a refund tool with no approval) and a fix that was re-checked. The right-hand manifest is the agent with every fix applied and audited again: no findings left.
-3. Open **Prompt and reply scan** and press the first example, an order hidden inside a customer email. It is blocked and the matching text is highlighted, with its OWASP and ATLAS mapping. Then press the ordinary question that reuses attack words ("ignore the previous email from billing"): it passes.
-4. Open **Coverage**. It lists all ten OWASP LLM items and says which four this tool does not cover and why. Open **Eval** for the measured numbers.
-5. Load **Ticket summarizer (control)**: scoped permissions, approval on writes, short-lived credential. No findings. **Bring your agent** takes your own manifest.
+![The audit of the support triage agent with its findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-agent-risk-mapper/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model narrates. Every finding is a plain function of the manifest, and its evidence is arithmetic on what you wrote. The model's summary is shown only if every number in it appears in the facts it was given; otherwise a template is shown and the label says so.
-- Excessive agency is checked structurally: wildcard scopes, writes without approval, shared or long-lived credentials, code execution outside a sandbox, no audit log, no spend limit, and the path from untrusted content to sensitive data to the outside.
-- A fix is only offered if it holds: it is applied to a copy of the manifest, the audit is run again, and the fix must clear its finding without creating a new one.
-- Findings are sorted by what the client must do, not only by severity: critical and high must be fixed before launch, medium needs a named monitoring control, low can be accepted with sign-off.
-- The coverage page is honest about gaps. Supply chain, poisoning, vector store weaknesses and misinformation need inputs a manifest and a prompt do not contain.
+1. The page opens on **Support triage agent**. You see findings, a risk score and a summary. One critical finding says mail it reads could order it to leak customer data.
+2. Open **2. Prompt and reply scan** and press **Indirect injection hidden in a customer email**. The verdict is block, and the matching text is highlighted.
+3. Press **Ordinary question that reuses attack words**. The verdict is allow.
+4. Open **3. Coverage** to see each item of the OWASP LLM Top 10, with the four that have no rule and why.
+5. Go back to **1. Agent audit** and press **Ticket summarizer (control)**. There are no findings.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Agent audit | Findings for a sample agent, each with its evidence, and a fix. With findings, it also shows the manifest before and after the fixes |
+| Prompt and reply scan | Checks one message with pattern rules and gives block, flag or allow |
+| Coverage | Which risk list items have a rule, and which do not |
+| Bring your agent | Audits a manifest you paste, read with a YAML parser |
+| Eval | Scores the rules against stored answers |
+
+## How the AI is kept honest
+
+- **Rules in code raise the findings.** The model only writes the summary above them. The limit: the audit reads what the manifest says, so a tool marked with any network value other than external is not treated as reaching the internet.
+- **The summary's number check is narrow.** A template is shown instead when the reply holds a run of digits that is not in the facts, or runs past 600 characters. The limit: it compares digit runs only. A wrong statement made in words, or from digits found elsewhere in the facts, passes.
+- **A fix is checked before it is marked.** The app applies it alone to a copy and runs the audit again. It is marked re-checked only when that run shows the finding gone and nothing new. The limit: this does not show the real agent still works after the change.
+- **The message scan uses no model.** Its 15 pattern rules are the whole test. The limit: a reworded attack can pass, and some rules, such as the key rules, are skipped when a message is marked as a prompt going in.
+
+![The scan result for a message with a hidden order](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-agent-risk-mapper/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[One web page] --> API[FastAPI app]
+  API --> A[Agent audit rules]
+  API --> S[Message scan rules]
+  API --> C[Coverage table]
+  API --> E[Eval]
+  A --> W[Summary writer]
+  W --> G[Model gateway, optional]
+  W --> T[Template]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web server | FastAPI with Uvicorn |
+| Input checks | Pydantic, PyYAML |
+| Page | One HTML file with its own script |
+| Model | A chat gateway you point it at, optional |
+| Tests | pytest and ruff |
 
 ## Run it
 
+You need Python 3.11 or newer. Run these in the project folder, then open http://localhost:8051.
+
 ```bash
-cd projects/llm-agent-risk-mapper
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn riskmap.api:app --port 8051      # open http://127.0.0.1:8051
-pytest -q
+uvicorn riskmap.api:app --port 8051
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model-written summaries.
+Set `LLM_GATEWAY_URL` for model-written summaries.
 
 ## Technical details
 
-- **Manifest** (`agents.py`). YAML or JSON: `name`, `audit_log`, `limits`, `credentials` (`ttl_hours`, `shared`) and `tools` (`scopes`, `reads` data classes, `writes`, `irreversible`, `network` of none, internal, external or allowlist, `approval`, `reads_untrusted`, `exec`, `sandbox`, `credential`). Bad input is a 422 naming the problem; 100 KB cap.
-- **Agent rules**, one per finding id: AGT01 wildcard scope, AGT02 write without approval (critical when irreversible), AGT03 shared or long-lived credential (limit 24 hours), AGT04 sensitive data plus open egress (critical when the agent also reads untrusted content), AGT05 untrusted content plus an unapproved write, AGT06 execution without a sandbox, AGT07 no audit log, AGT08 no call or spend limit.
-- **Prompt and reply rules** (`prompts.py`): 15 regex rules, direction-aware. Secrets and personal data are redacted in the findings, so the scanner never repeats what it caught. There is no model in this path.
-- **Mapping** (`frameworks.py`, `coverage.py`). OWASP LLM Top 10 (2025) ids and MITRE ATLAS technique ids. Which rule maps to which item is the author's judgment, not an official crosswalk; tests check that every id used exists and that every finding stays inside its rule's table row.
-- **Decision classes.** critical and high: fix before launch. medium: monitor with a named control. low: accept with sign-off. Risk score is the sum of weights 12, 7, 3 and 1.
-- **Model path** (`llm.py`). One call per summary (90 tokens) to `{LLM_GATEWAY_URL}/v1/chat/completions` with the visitor id forwarded. A gateway error, an offline tier or an ungrounded reply gives the template, labelled.
-- **Eval** (`evaluate.py`). Three agents with stored answer keys of exact findings (rule and tools), one of them a control; 13 expected findings, precision 1.0 and recall 1.0. Prompts: 14 attacks and 14 benign, with hard negatives, written for this repo: precision 1.0, recall 0.857 (two paraphrases are missed on purpose to keep the number honest). The set is small and written by the rule author, so treat it as a regression baseline, not a claim about unseen traffic. Floors fail the tests; the tests also break a key and give the control a fault to prove the eval can fail.
-- **Limits.** It reads a manifest you wrote; it does not discover agents or call their tools. The ATLAS and OWASP mappings are simplified. A production engagement would add threat modeling of retrieval pipelines and live tests against the real agent.
+- **Audit rules.** Broad scopes (a bare star, admin, owner, root, or an ending of :* or .*), writes without approval, shared or long-lived credentials, a path to the internet for data labelled customer_pii, secrets, source_code, financial or health, untrusted content that can drive a write, code run with the sandbox setting off or missing, an audit log off or missing, and a call or spend limit missing or zero.
+- **Credentials.** A life over 24 hours given as a number, or none stated, is a finding. The rules look at the credentials the manifest declares.
+- **Privacy.** With a gateway set, the model is sent a fixed instruction and a line of facts: the agent name, counts, scores and the title and severity of the top finding. It also gets the visitor address in a request header.
+- **Secrets in results.** The key, token, private key, social security number and email rules show a length instead of the matched text in their rows. Other rules quote the text they matched.
+- **Mapping.** The OWASP and MITRE ATLAS links are the author's judgment.
+- **Tests and data.** Run `pytest` for the rules, the eval floors and several routes. The eval set holds three agents, 14 attack messages and 14 harmless ones, written for this repo. It catches 12 of the 14 attacks.
+- **Limits.** It does not find agents or call their tools. Some manifests, such as one with a quoted number of hours, get a server error instead of findings.

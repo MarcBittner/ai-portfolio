@@ -1,55 +1,90 @@
-# LLM gateway surge lab
+# AI gateway surge lab
 
-One gateway carries all of a company's model traffic. Agent features arrive and token volume goes up
-ten times while a vendor is down. What breaks first, what does it cost, and which change fixes it?
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://llm-gateway-surge-lab.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-This lab simulates one hour of that gateway and lets a model propose the fix. The model never decides:
-the proposal is run in the simulator, checked against safety rules, and only a passing change can be
-approved by a person. All vendors, prices and limits are invented.
+One gateway carries all of a company's AI model traffic. Usage jumps ten times while a supplier is
+down, and someone has to know what breaks and what a fix would cost. This lab simulates that hour,
+lets a model suggest a change and lets code judge it.
 
-Live: https://llm-gateway-surge-lab.demo.tanglement.ai
+**Live demo: [llm-gateway-surge-lab.demo.tanglement.ai](https://llm-gateway-surge-lab.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All suppliers, prices, limits and traffic are invented.
 
-1. Click **10x agent surge + vendor outage**. Rejected tokens, queue depth and per-class latency turn red.
-2. Click **Ask the model**. Read the change it proposes and the verdict. A rejected change goes back to
-   the model with the reasons, up to three attempts. The label says which model answered; if none did,
-   the rule planner answers and says so.
-3. Click **Use the rule planner**, then **Approve**. The change is logged and rendered as router config.
-4. Click **Try a risky change by hand** and then **Approve**. It is refused, with reasons.
-5. Type your own what-if in plain English.
-6. Read the evaluation table, including the case the keyword parser misses.
+![The gateway under a tenfold surge with a supplier down](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-gateway-surge-lab/docs/main.webp)
+
+## Try it
+
+1. Press **10x agent surge + vendor outage**. On a fresh page you see 5 service targets broken and 40.43% of tokens rejected.
+2. Press **Ask the model**. You see its change, the simulator's verdict and which model answered.
+3. Press **Use the rule planner (no model)**, then **Approve**. The change is logged and shown as router config.
+4. Press **Try a risky change by hand**, then **Approve**. It is refused, with reasons.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Break the gateway | Set surge, agent share, a failed supplier and routing settings, then **Run** |
+| Ask for a fix | A change from the model, the rule planner or your risky test, judged by simulation |
+| Describe your own what-if | Plain English to a scenario |
+| Evaluation | Scores for reading scenarios, planning fixes and blocking unsafe changes |
+
+## How the AI is kept honest
+
+- **The model suggests, the simulator judges.** The valid settings in a suggestion are run through the same simulator as your current ones. The limit: the simulator moves token volume, not single requests.
+- **Some unsafe changes are blocked.** Turning fallback off, moving agent traffic to a weaker tier, or growing cost per answered token above 1.6 times blocks approval. The limit: all three compare with your current settings, so what you changed yourself is not flagged, and when nothing is broken beforehand a change that breaks a target can pass.
+- **A passing fix need not fix everything.** It must break fewer targets than before when some are broken. The limit: the model's fix can pass with targets still broken, and the page shows the count.
+
+![A model suggestion with its verdict](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-gateway-surge-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[One web page] --> API[FastAPI app]
+  API --> S[Simulator]
+  API --> P[Planner and guard]
+  API --> Q[Scenario reader]
+  P --> S
+  P --> M[Model gateway, optional]
+  Q --> M
+  API --> E[Config export and audit]
+  API --> V[Evaluation]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web server | FastAPI with Uvicorn |
+| State | In memory, no database |
+| Page | One HTML file with its own script |
+| Model | A chat gateway you point it at |
+| Tests | pytest and ruff |
 
 ## Run it
 
+You need Python 3.11 or newer. Run these in the project folder, then open http://localhost:8000.
+
 ```bash
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn gwlab.api:app --reload          # http://127.0.0.1:8000
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn gwlab.api:app   # with a model
-python -m gwlab.evaluate                # per-class scores, exit 1 on regression
-pytest -q
+uvicorn gwlab.api:app
 ```
 
-## Why it is built this way
-
-- **Code decides, the model suggests.** A routing change can take a product down. A suggestion is
-  cheap; the simulator and the guard rules are what make it safe to act on.
-- **Works with no model at all.** Every model step has a deterministic path, so tests and the
-  evaluation give the same numbers every run.
-- **Cost is part of the verdict.** A fix that raises cost per answered token past a limit is blocked.
+Set `LLM_GATEWAY_URL` to use a model. `python -m gwlab.evaluate` prints the scores and exits 1 when a class drops under its floor.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Proposals and the audit log live in memory.
-- `catalog.py`: 6 vendors, 50 models, three tiers, each with price, latency and a tokens-per-minute limit.
-- `sim.py`: a fluid-flow model in one-minute steps over three traffic classes: cache, routing
-  (cheapest, fastest, headroom), vendor rate limits, fallback, bounded queueing, shedding, and cost
-  by team. It models token volume, not individual requests, so it says nothing about per-request
-  routing overhead.
-- `planner.py`: prompt, retry with the rejection reasons, strict JSON parsing, range validation, and the guard (no turning off fallback,
-  no moving agent traffic to a weaker tier, breaches must drop, cost per answered token at most 1.6x).
-- `scenario.py`: plain English to a scenario; values are clamped and a vendor the text never named is dropped.
-- `export.py`: LiteLLM-style YAML for the approved policy. It is illustrative and has not been loaded
-  into a running proxy.
-- Model calls go through the shared gateway in `projects/llm-gateway` (`LLM_GATEWAY_URL`).
-- The evaluation scores the offline paths. It does not score the live model.
+- **Catalogue.** Six invented suppliers and 50 models in three tiers, each with a price, a delay and a tokens per minute limit.
+- **Simulation.** One hour in one minute steps over three kinds of traffic, with caching, routing, rate limits, fallback, queues, rejection and cost by team.
+- **Model call.** The model sees the surge, any failed supplier, the current settings, the broken targets and the queue peak. It gets up to three tries, and each retry carries the reasons for the rejection before it. An unusable reply ends the tries.
+- **Evaluation.** It scores the offline paths, not the live model. The offline scenario reader misses one of its six cases.
+- **Export.** The router config is LiteLLM style and has not been loaded into a running proxy.
+- **Privacy.** No sign-in. The audit list is shared by visitors, and the visitor address goes to the gateway in a header.
+- **Tests.** Run `pytest` for the simulator, the planner, the reader, the export and some of the web routes.
