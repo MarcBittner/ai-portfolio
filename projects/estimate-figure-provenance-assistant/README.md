@@ -36,7 +36,7 @@ The five tools cover unit cost by trade, an estimate total, why a total changed,
 ## How the AI is kept honest
 
 - **The model picks a tool, code writes the answer.** With the model on, its reply must name one tool with allowed arguments, or say none. The limit: a valid but wrong pick answers a different question, and the small model on the live demo has refused questions the rules handle.
-- **Current totals and per-estimate rates are compared with the grid.** The limit: the weighted average, line changes and a proposal's new total are not compared.
+- **Current totals and per-estimate rates are compared with the grid.** The limit: other figures are not compared, such as the weighted average, line changes and a proposal's new total.
 - **A change is only proposed.** There is no tool that applies, deletes or sends. The limit: approval has no login, takes any approver name and only records an entry.
 
 ![A withheld answer showing two different totals](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/estimate-figure-provenance-assistant/docs/after.webp)
