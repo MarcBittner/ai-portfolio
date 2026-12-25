@@ -1,44 +1,93 @@
-# gpu-npi-fleet-health
+# GPU qualification gate and fleet health
 
-A qualification gate for new GPUs, and a health view for the ones already in production. Both compare against the same baseline, which is learned from known-good units rather than typed in by hand. When something fails it becomes a ticket with an owner, a next step and a post-mortem draft.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gpu-npi-fleet-health.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://gpu-npi-fleet-health.demo.tanglement.ai · Synthetic, fictional hardware; nothing here is real data.
+Teams that buy graphics cards (GPUs) by the rack need to know which new ones are bad before
+they go into service, and which working ones are starting to fail. This app compares both
+with a set of known-good cards and writes a ticket with an owner and a next step.
 
-![A lot qualified, with its systemic finding](docs/screenshot.png)
+**Live demo: [gpu-npi-fleet-health.demo.tanglement.ai](https://gpu-npi-fleet-health.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+All hardware, readings and lots are invented.
 
-1. Press **1. Qualify lot A**. Twenty-four new GPUs were burned in. Each is compared with the baseline table at the top of the page. Seventeen pass, three are held for a firmware reflash (the same stale firmware on one rack, so one change rather than three tickets), two are retested (one throttling on temperature, one unstable between runs) and two fail (slow silicon, failing memory). Two GPUs deviate a little and are deliberately not flagged. The lot is accepted with holds.
-2. Press **2. Open the ticket for the bad-memory GPU**. The ticket carries the class, the owner (vendor return), the evidence with the numbers, the next step and a timeline. Tick the model box first to have a free hosted model write the summary; the page says which model answered, and says so if its wording was rejected.
-3. Press **3. Qualify lot B**. Eight GPUs fail, six of them in one rack. The gate does not open eight tickets: it rejects the lot and points at the rack.
-4. Press **4. Scan the production fleet**. Forty GPUs, fourteen days of daily readings. One GPU is losing speed a little each day and is flagged two days before a fixed floor would have caught it. One has a burst of memory errors. A GPU with a noisy but flat reading is left alone.
-5. Press **5. Show the eval**: per-class recall and precision on 40 random lots, the gates, and a case the gate lets through.
+![A qualified lot with its systemic finding](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-npi-fleet-health/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **"Good" is measured, not asserted.** The limits come from the spread of a reference population. A new SKU needs a new reference run, not new code.
-- **The code decides; the model words it.** Classes, dispositions, owners and verdicts come from tested rules. A model's summary is kept only if it names the GPU and adds no number that is not in the evidence.
-- **One cause, one ticket.** A throttling GPU is not also reported as slow. Several GPUs with the same cause become one finding about the lot or rack.
-- **A trend is a detection.** Waiting for a fixed floor means finding out after the damage.
-- **Works offline.** No key is needed.
+1. Press **1. Qualify lot A**. The lot is accepted with holds: 17 of 24 GPUs pass, three need a firmware reflash, two a retest and two fail.
+2. Press **2. Open the ticket for the bad-memory GPU**. The ticket for g15 names the owner, the evidence, the next step and a timeline.
+3. Press **3. Qualify lot B**. The lot is rejected: 6 of the 8 GPUs in one rack have memory errors.
+4. Press **4. Scan the production fleet**. One GPU losing speed is flagged on day 8. The fixed floor check alone would have fired on day 10. Another has a burst of memory errors.
+5. Press **5. Show the eval** for recall and precision on random lots, the gates and a known miss.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Baseline | Shows the median and limits of each metric, learned from 32 reference units |
+| Burn-in gate | Gives each GPU of a lot pass, reflash, retest or fail, then a verdict for the lot |
+| Triage ticket | Class, owner, evidence, next step, timeline and a summary for one flagged GPU |
+| Production fleet health | Level, trend and memory-error checks on 40 GPUs over 14 days |
+| Eval | Scores the rules and shows one case they let through |
+
+## How the AI is kept honest
+
+- **Rules, not a model, set the class, the owner and the lot verdict.** The optional model writes only the summary. The limit: the faults and the rules were written together on invented data.
+- **A model summary is checked for the GPU id, the fault word and its digits before it is shown.** It must contain the id and the first word of the fault class, and its numbers must be written as in the ticket. Otherwise the rule-written summary is shown with a label. The limit: this is a text match. It does not check the advice or how digits are combined, and a number spelled as a word passes.
+- **Most performance limits are learned from good units, not typed in.** Each is the median plus or minus a multiple of the spread, with a minimum spread. The limit: the throttle share, the variation between runs and uncorrectable errors use fixed rules, and firmware must equal that of the good units.
+- **A trend check can flag a slowing GPU before it drops below the floor.** It fits a line to the last seven readings. The limit: the line must imply a drop of more than 2% and fit well, so a noisy decline can be missed.
+
+![A triage ticket](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-npi-fleet-health/docs/after.webp)
+
+Tick the model box to ask for a model summary. It needs `LLM_GATEWAY_URL`; without it the page says no model answered.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  D[Invented readings] --> L[Baseline]
+  L --> Q[Burn-in gate]
+  L --> F[Fleet checks]
+  A --> Q
+  A --> F
+  A --> T[Tickets]
+  T -.optional.-> G[Model gateway]
+  A --> E[Eval]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, uvicorn |
+| Page | One static HTML file with its own script |
+| Model | Optional chat completions gateway, called with urllib |
+| Tests | pytest, with the FastAPI test client |
+| Container | Docker |
+
+## Run it
+
+Needs Python 3.11 or newer and a shell. Run these from the repository root, then open http://127.0.0.1:8032.
 
 ```bash
 cd projects/gpu-npi-fleet-health
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8032
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page, no build step; stateless (everything is generated deterministically on request). Container: `Dockerfile`, serves on `$PORT`, `GET /health`.
-- `data.py`: seeded generator. A golden population of 32 units, two lots of 24 GPUs with faults injected (stale firmware, slow silicon, thermal throttling, correctable and uncorrectable ECC, run-to-run instability, and two harmless decoys), and a fleet of 40 GPUs with 14 daily readings (one gradual decline, one ECC burst, one noisy decoy).
-- `baseline.py`: median and MAD-based spread per metric, limit = median ± 4 spread, one-sided where only one direction is a defect, with a minimum relative spread of 0.4%. Learning refuses a reference set with mixed firmware.
-- `qualify.py`: first matching cause wins (memory, then thermal, then firmware, then performance, then instability), so shortfalls explained by throttling or firmware are not double-counted. Lot verdict: `REJECT_LOT` when 3 or more hardware faults are in one rack at 50% or more, or fails plus retests reach 25%; otherwise `ACCEPT_WITH_HOLDS` or `ACCEPT`. Three or more stale-firmware GPUs become one systemic finding.
-- `fleet.py`: level detector (3-day mean under the floor, or ECC over the limit), trend detector (7-day least-squares slope, flagged when it implies a drop of more than 2% and r² is above 0.6), and a replay that reports the first day each detector would have fired.
-- `triage.py` / `llm.py`: tickets and the post-mortem summary. The shared free gateway is called through `LLM_GATEWAY_URL`; `x_tier` marks small-model answers, which the page labels. The reply is rejected unless it contains the GPU id and every number in it appears in the evidence, timeline or id.
-- `evaluate.py`: seeded lots against their key, 40 random injected lots, five lot and fleet gates, and one case the gate passes by design. Faults and thresholds are authored together, so this is a regression guard, not a benchmark.
-- Limits: no real DCGM, IPMI or Redfish; the readings are simplified; limits are fixed multiples of spread, not learned per rack.
+- **Privacy:** if a gateway is set and the box is ticked, the GPU id, class, state, owner, up to four evidence lines, the timeline and the visitor's address are sent to it.
+- **Lot rule:** a lot is rejected when three or more hardware failures make up at least half of a rack, or when fails and retests reach 25% of the lot. Three or more cards classed as stale firmware become one finding.
+- **Cause order:** memory is checked first, then heat, firmware, speed and variation, and the first match gives the class. So a throttled card is not also reported as slow.
+- **Data:** two seeded lots of 24 GPUs and a fleet of 40, generated in `data.py`.
+- **Eval:** on 40 random lots, one healthy GPU of 834 is flagged, and the gate allows up to 0.5%. This is a regression guard, not a benchmark.
+- **Failures:** if the gateway refuses the connection or returns an error status, the rule summary is shown.
+- **Not included:** real DCGM, IPMI or Redfish readings, and no ticket system.
