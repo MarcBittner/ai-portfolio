@@ -35,7 +35,7 @@ All recordings are invented. The rules that name a state are illustrative and no
 
 ## Why it is built this way
 
-- **A doubtful window gets a reason and no state.** A window is withheld below 50 Hz, with more than 30% of samples lost, or with no stable fixation. The limit: these thresholds are set by hand.
+- **A doubtful window gets a reason and no state.** The core checks the sample count, the samples marked lost and the fixations before it names a state. The limit: these thresholds are set by hand.
 - **Two versions of the signal code run side by side.** A C++ core and a Python reference process each analysis, and for the built-in recordings the page says whether their results match. The limit: a match does not show that the rules are right.
 - **Sending samples needs a token with the right scope.** The server checks signature, issuer, audience, expiry and scope. The limit: the demo gives a token to whoever asks, and reading the built-in recordings needs none.
 - **Some broken input is turned down.** The core refuses timestamps that do not increase and a recording longer than 10 minutes. The limit: under 1.8 seconds of samples gives no window at all.
@@ -79,8 +79,8 @@ Then open http://localhost:8085.
 
 ## Technical details
 
-- **Method:** a sample counts as a saccade, a quick jump of the eye, when the sample just before it was not lost and it moved from there faster than 30 degrees per second. Within a window, a run of still samples of at least 60 ms counts as a fixation.
-- **States:** a mean fixation of 320 ms or more reads as sustained attention. Otherwise 11 or more saccades in a window read as visual search, and the rest as reading-like.
+- **Method:** within a window, a run of still samples of at least 60 ms counts as a fixation.
+- **States:** a mean fixation of 320 ms or more reads as sustained attention.
 - **Sessions:** `POST /v1/sessions/analyze` takes from 2 to 20,000 samples.
 - **Tokens:** signed with a key made when the server starts, so a restart ends them. The two working clients get tokens that last 300 seconds. The third gets an expired one.
 - **Timing:** the times shown are measured on the server that answers.
