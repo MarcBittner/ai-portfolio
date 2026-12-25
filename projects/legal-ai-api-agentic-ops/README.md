@@ -1,49 +1,93 @@
-# legal-ai-api-agentic-ops
+# Finding what broke when a legal AI agent fails
 
-A legal AI platform exposes research, drafting and citation-check agents through one API. This is the operations side: an ops agent triages each alert, gathers evidence from the model and tool traces, names the release or prompt version at fault, and runs the matching runbook skill only when it is safe to undo. Anything that changes what lawyers receive waits for a person. It is a variant of [agent-run-tracing-runbooks](../agent-run-tracing-runbooks) with legal API agents and tools.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://legal-ai-api-agentic-ops.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-000000?logo=opentelemetry&logoColor=white)](https://opentelemetry.io/)
 
-AI agents fail in ways request logs do not show. A tool times out in step three, or an agent calls the same tool ten times, spends five times the money and still reports success. This traces every model call and tool call with OpenTelemetry, raises an alert from the traces, and starts a runbook with the evidence attached.
+AI agents can fail quietly: a search tool times out halfway through a job, or an agent repeats one step and runs up the bill.
+This app watches three legal AI agents, raises an alert, shows the evidence, and suggests a fix. Fixes that change the
+model or the prompt wait for a person.
 
-**Live:** https://legal-ai-api-agentic-ops.demo.tanglement.ai (synthetic data, no sign-in)
+**Live demo: [legal-ai-api-agentic-ops.demo.tanglement.ai](https://legal-ai-api-agentic-ops.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All traffic and prices are invented, and each fix is simulated.
 
-1. **Legal research answers start failing** is already selected. Two agents are alerting. Press **Investigate**: the case-law search tool and its new release are named, each claim links to a trace, and the runbook that is safe to undo has already run.
-2. Click **open trace** to see the five second timeout inside one run.
-3. Pick **The bill jumps, nothing errors** and investigate: the contract drafting agent loops on clause extraction after a prompt change. No error alert would catch this; cost per run does. Rolling back a prompt changes what users get, so it waits for **Approve**.
-4. Pick **A short burst of errors**. Nothing pages.
-5. In **What can you afford to keep?**, untick the keep rules and drag the slider to 1%. The storage bill collapses and so do the alerts.
+![An alert investigated, with evidence and a runbook](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/legal-ai-api-agentic-ops/docs/main.webp)
 
-## Why this fits a Lead SRE, agentic operations role
+## Try it
 
-- **Agent-first operations:** the agent triages the alert and gathers the evidence from traces before anyone is paged.
-- **Runbooks as executable skills:** each runbook is code with an undo step, not a wiki page.
-- **Limits set by a person:** reversible steps such as opening a circuit breaker run by themselves; a prompt rollback or a model reroute waits for approval, and when the model and the rules disagree a person decides.
-- **Evals that gate changes:** 48 seeded hours are replayed at four fault strengths so a runbook or rule change cannot quietly get worse.
-- **Following one request:** every model call and tool call is an OpenTelemetry span with its release, prompt version, tokens and cost, so a customer report maps to one run.
+1. **Legal research answers start failing** is selected. Two agents are alerting. Press **Investigate**. You see the failing search tool and its release, evidence rows, and a runbook.
+2. Each evidence row has **open trace**, which shows one run step by step.
+3. Pick **The bill jumps, nothing errors** and press **Investigate**. The drafting agent is looping, and the fix shows **Approve** and **Reject**.
+4. Pick **A short burst of errors**. The page shows no alert.
+5. Pick the first scenario again. Untick **always keep errors**, **always keep slow runs** and **always keep runs with many tool calls**, then drag the slider to 1%. Stored spans and cost fall, and **Alerts still firing** drops to 0 of 2.
 
-## Why it is built this way
+## What it does
 
-- **One span per model call and per tool call.** An agent run is only debuggable if you can see each step, what it cost and which release served it.
-- **Code decides, the model explains.** Alerts, diagnosis and runbook choice are tested code. A model reads the same evidence and gives its own answer; if it cites evidence that does not exist the answer is thrown away, and if it disagrees a person decides.
-- **Reversible steps run, the rest wait.** Opening a circuit breaker runs by itself. A prompt rollback or a model reroute needs a name on it.
-- **Sampling after the run.** Failed, slow and runaway runs are always kept; ordinary runs are sampled and re-weighted so rates stay honest.
+One page in five numbered sections and a log.
+
+| Part | What it does |
+|---|---|
+| Traffic | Shows one hour of runs for three agents, before and after minute 30 |
+| Investigate | For an alert, names a cause, lists evidence with a trace for each row, and proposes a runbook |
+| Keep or drop | Shows what sampling does to cost, estimates and alerts |
+| Instrumentation | A short code sample of how a run is traced |
+| Rule score | Replays seeded hours and counts correct diagnoses |
+| Runbook log | Records runbook actions |
+
+## How the AI is kept honest
+
+- **Code decides first, the model gives a second reading.** Alerts, cause and runbook come from plain rules. The model sees the alerts and evidence rows. Its reply can stop an automatic run, but cannot start one the rules would not.
+- **A reply is checked before it counts.** The check looks for a cause label and an evidence number. Whether the text matches the evidence is not checked.
+- **A disagreeing model hands the choice to a person.** This applies to an accepted reply that names another cause. If no model is set, the rules alone decide.
+- **Model and prompt changes wait.** The prompt and route runbooks show as waiting. All steps are simulated, and there is no sign-in.
+
+![A looping agent with its runbook waiting for approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/legal-ai-api-agentic-ops/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Seeded fleet of 3 agents] -->|OpenTelemetry spans| A[Alerts and diagnosis rules]
+  A --> M[Model gateway, optional]
+  M --> C[Reply check]
+  A --> R[Runbook plan]
+  C --> R
+  R --> W[FastAPI and one web page]
+  F --> S[Tail sampling]
+  S --> W
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, one static HTML page |
+| Tracing | OpenTelemetry SDK, with spans held in memory |
+| Model | A chat completions endpoint set with `LLM_GATEWAY_URL`, optional |
+| Tests | pytest, plus a replay in `evaluate.py` |
 
 ## Run it
 
+Needs Python 3.11 or later.
+
 ```bash
-pip install -e .[dev]
-PYTHONPATH=src uvicorn agentspans.api:app --port 8080
+pip install -e '.[dev]'
 pytest -q
 python -m agentspans.evaluate
+uvicorn agentspans.api:app --app-dir src --port 8080
 ```
+
+Then open port 8080. Without `LLM_GATEWAY_URL` the page shows the rules' diagnosis and says so.
 
 ## Technical details
 
-- `instrument.py` is the API a product engineer calls. Span names and attributes follow the OpenTelemetry GenAI semantic conventions (`invoke_agent`, `chat`, `execute_tool`, `gen_ai.usage.*`); local ones are under `app.`.
-- `fleet.py` generates one hour of three agents through the real OpenTelemetry SDK with seeded ids, so every run of the demo is identical.
-- `analyze.py` computes rollups, three alert types (success target burn rate, cost per run, p95 run time), the evidence rows and tail sampling.
-- `runbooks.py` holds the runbooks and the rule for which may run unattended.
-- `diagnosis_llm.py` sends the evidence to a model through the shared free gateway (`LLM_GATEWAY_URL`) and validates the reply. Without a model the rules' diagnosis is shown and the page says so.
-- The evaluation runs 48 seeded hours, 12 per class, at four fault strengths. All 48 are diagnosed correctly. The data comes from the same generator the rules were written against, so read it as a regression gate, not as accuracy on production traffic.
-- Not included: a collector, a trace store, or real remediation. Storage prices and token prices are illustrative.
+- **Alerts:** failed runs that burn a 98% success target too fast, or cost per run at least doubled. Where neither fired, a 95th percentile run time at least doubled.
+- **Sampling:** the keep rules hold runs with an error, runs over 5 seconds and runs with more than 5 tool calls.
+- **Cost figures:** they assume 2 billion spans a day at $0.30 per million. Token prices are illustrative.
+- **Rule score:** 48 seeded hours, 12 per case, the faulty ones at four strengths, all diagnosed correctly. The rules were written against the same generator, so this catches changes and does not measure real traffic. It does not score the model.
+- **Log:** kept in memory, holds the last 100 entries, shows the last 8, and is shared by all visitors.
+- **Not included:** no trace collector or store, no real remediation and no sign-in.
