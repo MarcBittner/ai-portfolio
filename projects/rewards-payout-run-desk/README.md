@@ -37,7 +37,7 @@ The app is one page with two parts.
 
 - **Code writes the note first.** The reconciliation is worked out and put into sentences by code. The model rewrites that text when you press the button.
 - **The note is compared with the facts.** The check looks up `PAY-` ids and plain numbers in the reconciliation text and rejects a note on a mismatch it finds. It is a rough match: some wrong figures pass, such as one written with a comma or in words.
-- **A rejected draft keeps the code's note.** So does an HTTP or network error. The page says why, and shows rejected text below the reason. Malformed model replies are not all handled.
+- **A rejected draft keeps the code's note.** The page says why, and shows rejected text below the reason. Malformed model replies are not all handled.
 - **The same recipient gets the same key.** With keys on, a second submission in the same run returns the first payment. A new run starts from an empty ledger.
 - **Money is booked twice over.** Each movement debits one account and credits another, and the page checks that funding equals paid out plus in flight. That balance also holds when someone is paid twice.
 
