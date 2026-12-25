@@ -1,37 +1,82 @@
-# self-serve-listing-revenue-desk
+# Self-Serve Listing Revenue Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://listing-revenue-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 
-Live: https://listing-revenue-desk.demo.tanglement.ai
+A local media company sells promoted events and business listings to small businesses each
+month. Some buyers stay and others cancel. This app groups them by the job they bought for,
+tests whether a checkout change earned money, and lets you place an order as a buyer would.
 
-![revenue by job screen](docs/screenshot.png)
+**Live demo: [listing-revenue-desk.demo.tanglement.ai](https://listing-revenue-desk.demo.tanglement.ai)**
 
-A local media company sells promoted events and featured business listings to small businesses, self-serve, at a low monthly price. Its product leader needs to know why some buyers stay, why others cancel, and which changes really made money. This demo groups every subscription by the job the buyer hired it for (Clayton Christensen's jobs-to-be-done idea), shows what a holdout test can prove, and lets you buy as a customer would. All businesses, figures and quotes are invented.
+All businesses, figures and quotes are invented.
+
+![Revenue by job, with the renewal table and monthly revenue](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/self-serve-listing-revenue-desk/docs/main.webp)
 
 ## Try it
 
-1. Open the page. In **Which jobs renew**, the row **Announce we are new or changed** shows the weakest **Month 2** and **Month 4** figures.
-2. Click **Fill the room for a date**. The card below shows the four forces (push, pull, habit, anxiety), the next bet with its stop rule, and recent orders and cancellations.
-3. Press **Holdout proof**. **All visitors** reads **Ship it**. Set **Segment** to **Bring people in on slow days**: it reads **Not proven yet** and no revenue is credited.
-4. Press **Self-serve checkout**, keep **Fill the room for a date**, and press **Place test order**. An order number appears and **Monthly recurring revenue** rises by $29.
-5. Set **What do you need done?** to **Announce we are new or changed**. **Plan** offers **$49 once**. Press **Reset sample data** to start over.
+1. Press **Reset sample data**, then open **Revenue by job**. In **Which jobs renew**, the row **Announce we are new or changed** has the weakest **Month 2** and **Month 4** figures.
+2. Press **Fill the room for a date** in the table. The card below shows push, pull, habit and anxiety, a **Next bet** with its stop rule, and recent orders and cancellations.
+3. Press **Holdout proof**. With **All visitors** selected it reads **Ship it**. Set **Segment** to **Bring people in on slow days**: it reads **Not proven yet** and credits no revenue.
+4. Press **Self-serve checkout**, keep the filled-in values and press **Place test order**. An order number appears and **Monthly recurring revenue** rises by $29.
+5. Set **What do you need done?** to **Announce we are new or changed**. **Plan** offers $49 once. Press **Reset sample data** to clear test orders.
+
+## What it does
+
+- **Revenue by job.** Paying subscriptions, revenue and renewal for four jobs, with a card for the job you pick.
+- **Holdout proof.** Compares the old checkout with one that asks the job first.
+- **Self-serve checkout.** Places a test order. No card is asked for.
 
 ## Why it is built this way
 
-- Revenue is grouped by job, not by product. The same listing renews for a plumber waiting for calls and gets cancelled by a bakery that only wanted to announce an opening.
-- Only the gap against a holdout counts as attributed revenue, and only when the whole 95% interval is above zero. Growth on the chart alone proves nothing about a change.
-- A one-time price is offered, and accepted by the server, only for a job that happens once.
-- Each job carries one next bet with an owner, a measure and a stop rule, so a team can act on the table.
+- **Jobs can show what products hide.** The featured listing serves two jobs: one keeps 88% of buyers into month 2, the other 41%. The limit: the sample data was generated with different cancel rates for each job.
+- **Revenue is credited only when the 95% interval sits above zero.** The app compares 90-day revenue per visitor in two groups. The limit: it is a normal approximation on invented visitors.
+- **A one-time price is only for a job that happens once.** The server refuses it for the other jobs. The limit: the buyer picks the job, and nothing checks that the pick is honest.
+- **A reset gives back the same starting data.** A seeded generator builds it. The limit: orders placed since the start are lost.
+
+![Holdout proof showing a segment that is not proven](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/self-serve-listing-revenue-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Seeded sample data] --> S[In-memory store]
+  S --> M[Revenue and holdout math]
+  M --> A[Next.js API routes]
+  A --> P[Single web page]
+  P -->|test order, reset| A
+```
+
+## Stack
+
+| Part | Used |
+|---|---|
+| App | Next.js 15, React 19 |
+| Language | TypeScript |
+| Data | In memory |
+| Tests | Vitest |
+
+## Run it
+
+Tested with Node 22.
+
+```sh
+cd projects/self-serve-listing-revenue-desk
+npm ci
+npm test
+npm run dev
+```
+
+Then open http://localhost:3000.
 
 ## Technical details
 
-- TypeScript, Next.js 15 (App Router), React 19, Node.js 22.
-- `lib/metrics.ts` holds recurring revenue, retention, churn and the holdout readout (difference in mean 90-day revenue per visitor, normal 95% interval; credited revenue is that lift times the visitors who saw the change). `lib/data.ts` generates the same sample data on every start.
-- API: `GET /api/state`, `POST /api/order`, `POST /api/reset`, `GET /health`.
-- State is held in memory, is shared by all visitors and resets on restart.
-- Tests (Vitest) cover recurring revenue, retention of young cohorts, the holdout rule and order validation.
-- Not included: payments, sign-in, a database, analytics integrations.
-
-```sh
-docker build -t self-serve-listing-revenue-desk . && docker run -p 8080:8080 self-serve-listing-revenue-desk
-```
+- **Data:** the orders and visitors are generated. State is shared by all visitors. It resets on restart, and when an order arrives after the list passes 5000.
+- **API:** `GET /api/state`, `POST /api/order`, `POST /api/reset` and `GET /health`.
+- **Limits:** a business name is required, and very long names are refused. The five towns are a fixed list.
+- **Tests:** recurring revenue, renewal of young groups, the holdout rule and order checks.
+- **Not included:** payments, sign-in, a database and analytics links.
