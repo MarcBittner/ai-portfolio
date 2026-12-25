@@ -5,10 +5,12 @@
 - "Money is handled as a decimal. Amounts are read as Python Decimal values and sent back as strings such as "61.30". Limit: item quantities are whole numbers." | src/document_to_json/transform.py:52 | transform() of the receipt sample returned total '61.30' as str, unit_price '9.49', quantity 2 as int
 - "Fill the text box with one of five invented documents" | src/document_to_json/samples.py:3 | counted the sample buttons on the live page and in SAMPLES
 - "Press Run batch of 500." | src/document_to_json/static/app.js:79 | pressed it on the live page: 500 documents, 300 OK, 200 need review, 0 rejected
+- "Known failures: some input passes these limits and gets a 500 error, such as an item quantity of 5,000 digits." | src/document_to_json/parsers/items.py:25 | second reader sent the receipt sample with such a row to the running app: HTTP 500
+- "In a batch, the whole batch then fails." | src/document_to_json/app.py:89 | only BadDocument is caught for one batch item; second reader saw a batch with a lone surrogate return 500
 
 ## Not run
 - `docker build`: not printed under Run it, not run.
-- Try it step 5 and the other steps: run on the live address. Upload PDF was run only by the tests.
+- Try it: the earlier session ran the steps on the live address; this session could not reach it, and a second reader walked all five steps in a headless browser on a local copy. Upload PDF was run only by the tests.
 - Run it block: run in a copy of the folder; gunicorn was started with `-b` rather than `--bind=`, the same setting.
 
 ## Pictures

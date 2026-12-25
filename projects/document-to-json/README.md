@@ -28,7 +28,7 @@ The sample documents, names and amounts are invented.
 | Part | What it does |
 |---|---|
 | Sample buttons | Fill the text box with one of five invented documents |
-| Extract JSON | For text it accepts, returns a status and reasons, and for a clear type the fields, lines, item rows and checks |
+| Extract JSON | Reads the text box and returns a status and reasons, and for a clear type the fields, lines, item rows and checks |
 | Upload PDF | Reads the text layer of a PDF of up to 5 pages |
 | Run batch of 500 | Repeats the samples to 500 documents and counts results |
 | Raw JSON response | Shows the reply, indented, cut at 20,000 characters |
@@ -79,9 +79,10 @@ gunicorn --bind=127.0.0.1:8080 'document_to_json.app:create_app()'
 ## Technical details
 
 - **API:** `POST /api/v1/documents` takes JSON with a `text` field, or a PDF in the `file` form field. `POST /api/v1/documents/batch` takes a `documents` list of text strings.
-- **Result:** A parsed or unknown document gets an `id` from a SHA-256 hash of its text, so the same text gets the same id. A batch item refused before that has none. `status` is `ok`, `needs_review` or `rejected`.
+- **Result:** In a successful reply, a parsed or unknown document has an `id` made from a SHA-256 hash of its text, so the same text gets the same id. A batch item refused before that has none. `status` is `ok`, `needs_review` or `rejected`.
 - **Privacy:** the app has no database, no sign-in and no code of its own that saves a document. Use invented text on the demo.
 - **Limits:** 2,000,000 bytes per request, 20,000 characters per document, 500 documents per batch and 5 pages per PDF.
-- **Layout:** `app.py` handles HTTP and refuses bad input, `transform.py` picks the type and status of what it receives, and `parsers/` has a file for each type plus one for item rows.
+- **Known failures:** some input passes these limits and gets a 500 error, such as an item quantity of 5,000 digits. In a batch, the whole batch then fails.
+- **Layout:** `app.py` handles HTTP and refuses empty or oversized text, `transform.py` picks the type and status of what it receives, and `parsers/` has a file for each type plus one for item rows.
 - **Tests:** they cover the samples, wrong totals, unclear types, bad input, PDF upload and the batch limit.
 - **Not included:** no OCR. Most fields come from labelled lines, the first line gives the merchant, vendor, buyer or payer, and an item row reads like `2 x Deck screws 1 lb @ 9.49 18.98`.
