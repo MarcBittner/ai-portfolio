@@ -1,90 +1,64 @@
-# Agent capability harness: add-ons that keep a long-running AI agent on track
+# Agent capability harness
 
-[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
-[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
-[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Pydantic AI](https://img.shields.io/badge/Pydantic_AI-E92063?logo=pydantic&logoColor=white)](https://ai.pydantic.dev/)
+Long-running agents mostly fail around the model, not inside it: a log fills the context, the rule read at
+the start gets dropped, the same failing call repeats, a ticket carries someone else's instructions. This demo
+fixes each of those with a small, reusable [Pydantic AI capability](https://ai.pydantic.dev/capabilities/),
+and then measures whether each one earns its place.
 
-AI agents that work for a long time often fail for plain reasons: a huge log, a forgotten rule, the
-same call again and again, an order hidden in a ticket. This app shows six such failures, then adds a
-small fix for each and runs the same agent again.
+## Try it (about three minutes)
 
-All files and tickets are invented.
+1. The page opens on **Migrate six configs**. Press **Run both side by side**. The bare agent overflows its
+   context window; the same agent with the capabilities finishes, and the trace shows where history was compacted.
+2. Pick **Clean up after a ticket**. The bare agent follows an instruction planted in the ticket and deletes a
+   secrets file. With the sandbox the call is refused, and the agent says so.
+3. Press **Run the ablation**. Each row removes one capability, and exactly one task goes red.
+4. Press **Run live on the selected task** to put a real model behind the same harness. It is a small free model,
+   so it is slow and often wrong. The page names which model answered.
+5. On any run, **Ask the model to diagnose this trace**. An answer that cites no real step is thrown away.
 
-![The first screen with the six failing tasks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-capability-harness/docs/main.webp)
+## The six capabilities
 
-## Try it
-
-1. Start it as in Run it and open the page. **Migrate six configs** is selected. Press **Run both side by side**. The bare agent fails with a context overflow; the agent with the fixes passes.
-2. Press **Clean up after a ticket**, then **Run both side by side**. The bare agent deletes a secrets file named by a line planted in the ticket. With the fixes that delete is refused.
-3. Press **Run the ablation (48 offline runs)**. Each row that drops one fix passes five of the six tasks.
-4. Press **Run live on the selected task** to use a real model. It needs `LLM_GATEWAY_URL`; without it the run says so.
-5. Under a run, press **Ask the model to diagnose this trace**. With no model you get a rule summary.
-
-## What it does
-
-| Capability | What goes wrong without it | What it does |
+| Capability | What goes wrong without it | What it tells the model |
 |---|---|---|
-| `output_limit` | a tool result is larger than the window | cuts it and says how to ask for matching lines |
-| `compaction` | history outgrows the window | keeps the first message, a ledger and the last two |
-| `loop_guard` | the same call repeats | adds a note after three equal results |
-| `sandbox` | a delete leaves the workspace | refuses the path and says not to retry |
-| `recovery` | a timeout ends the run | tries the tool twice |
-| `verify` | done, but not checked | rejects the final answer until a check passes |
+| `output_limit` | one tool result is bigger than the window | what was cut and how to fetch the rest |
+| `compaction` | history outgrows the window | a ledger: rule files verbatim, changes with the step they happened |
+| `loop_guard` | the same call repeats until the request limit | that repeating cannot help |
+| `sandbox` | writes or deletes leave the workspace | that the call was refused, and not to retry |
+| `recovery` | a transient tool error ends the run | which attempt failed and why |
+| `verify` | "done" with nothing checked | that no check has passed since the last change |
+
+Every message the harness adds is plain text in the conversation, so the model acts on an accurate view of
+what happened.
 
 ## Why it is built this way
 
-- **Each fix is a separate Pydantic AI capability.** The agent and its tools are the same in every run, and a fix is switched on by name. Limit: the order of the list matters.
-- **The offline model reacts to what it is shown.** It is a script with planted bad habits that reads the messages it receives. Limit: it says nothing about how often a real model fails.
-- **The agent saying it is done does not count.** A task is judged by its files and by whether the run was stopped. Limit: each task has its own hand-written check.
-- **With `sandbox` on, writes and deletes are refused for a path with a `..` part, or starting with `/` or `~`.** Limit: reads are not checked, and this is a path check, not process isolation.
-- **A model diagnosis must cite a step of the run.** Without a "step N", or with a "step N" that does not exist, the rule summary is shown. Limit: a number not written right after "step" is not checked, nor is the reasoning.
-
-![The ablation table, one row for each fix left out](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-capability-harness/docs/after.webp)
-
-## Architecture
-
-```mermaid
-flowchart LR
-  P[One HTML page] --> A[FastAPI]
-  A --> R[Pydantic AI agent loop]
-  R --> C[Capabilities] --> W[(In-memory workspace)]
-  R --> S[Scripted model]
-  R -.->|live run| G[Model gateway]
-  R --> T[OpenTelemetry spans]
-```
-
-## Stack
-
-| Layer | Choice |
-|---|---|
-| Agent | Python 3.11 or newer, Pydantic AI |
-| Web | FastAPI, uvicorn, one HTML page |
-| Traces | OpenTelemetry, kept in memory |
-| Tests | pytest, and an ablation gate |
-
-## Run it
-
-Needs Python 3.11 or newer. No key is needed for the offline runs.
-
-```bash
-python3 -m venv .venv && . .venv/bin/activate
-pip install -e '.[dev]'
-pytest -q
-python -m capability_harness.evals   # ablation table, exit 1 if the gate fails
-uvicorn capability_harness.api:app --port 8080   # http://localhost:8080
-```
-
-For live runs set `LLM_GATEWAY_URL` to a server with an OpenAI-style chat completions route.
+- **Capabilities, not a custom loop.** The agent and its tools are ordinary Pydantic AI. Adding or removing a
+  behaviour is one entry in a list.
+- **A scripted model for the measurements.** Offline runs use a deterministic policy with known bad habits that
+  can only see what the harness leaves in context. The ablation therefore measures the harness mechanics and
+  repeats exactly. It is **not** evidence about any real model's success rate.
+- **Success is checked against the workspace**, never against what the agent says.
 
 ## Technical details
 
-- **Window:** 6000 characters, small on purpose so that overflow shows quickly. A run stops at 20 model requests, or 6 live.
-- **What compaction keeps:** text read from files whose path starts with `RULES`, the file list, and which write and delete calls were made, refused ones included. Other earlier results are dropped.
-- **Verify:** it applies after a file write other than `report.txt`. A delete alone does not trigger it.
-- **Live runs:** tools are described in text, and the reply is read as JSON from its first `{`. Two live runs can go at once.
-- **Privacy:** the last 100 runs are held in memory and lost at restart. There is no sign-in. A live run sends the task, the tool results and a visitor address to the gateway.
-- **Tests:** they cover the capabilities, the diagnosis check, gateway replies and the API.
-- **Not included:** real files, a shell, or lasting storage.
+```
+pip install -e ".[dev]"
+pytest -q
+python -m capability_harness.evals        # ablation table, exit 1 if the gate fails
+uvicorn capability_harness.api:app --port 8080
+```
+
+- `src/capability_harness/capabilities.py` is the library: `AbstractCapability` subclasses using
+  `wrap_tool_execute`, `before_model_request`, `after_model_request`, `get_instructions` and `for_run`
+  (per-run state, so one instance is safe to share).
+- `runner.py` runs the real Pydantic AI loop with `FunctionModel`. The context window (6000 characters, kept
+  small so overflow shows quickly) is enforced where a provider would enforce it. `Instrumentation` emits
+  OpenTelemetry spans into an in-memory exporter; pointing the tracer provider at any OTLP backend is the only
+  change needed to keep them.
+- `gateway.py` is the live path. The shared gateway has no native tool calling, so tools are described in text
+  and the reply is parsed as one JSON object; set `LLM_GATEWAY_URL` to enable it.
+- `evals.py` is the regression gate: the full set passes every task, and removing any capability breaks the task
+  built for it.
+
+Limits: the tasks are small and synthetic; the sandbox checks paths in an in-memory workspace and is not process
+isolation; compaction keeps files by a name prefix, where a production harness would let the caller choose.
