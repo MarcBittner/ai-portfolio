@@ -1,42 +1,81 @@
-# channel-stock-drift-agent
+# Stock Count Drift Finder
 
-An online seller keeps one stock count in a warehouse and shows it on a webstore, two marketplaces and an accounting ledger. Over a day those numbers drift apart: a marketplace refuses updates during a rush, an order notification never arrives, another arrives twice, a seller types a new count by hand. Someone then spends the morning working out which number is right and why.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-This demo is the first pass of that job. It replays a synthetic day, finds every place where a channel disagrees with the true count, says why in plain words, and proposes a repair. Nothing is applied until you approve it.
+An online seller shows one stock count in a webstore, two marketplaces and an accounting
+ledger. Over a day those numbers drift apart. This app replays an invented day, finds
+where they disagree, says why, and proposes repairs that wait for your approval.
 
-## Try it (about three minutes)
+There is no live demo. Run it on your own computer with the commands under Run it.
+All products, orders and channels are invented.
 
-1. Open the page. *Flash sale: Marketplace B rate-limits the updates* is already selected. Press **Run the day**.
-2. The counts table shows one red cell: Marketplace B still shows 10 posters when 5 are left. Its API refused the updates and the retries ran out. Press **Explain** to read the cause, then **Approve repair**. The cell turns green and the audit log records the change.
-3. Reset, pick *A webhook is lost, another arrives twice*, and run. Two findings with different causes: one order never reached the master ledger, one order was counted twice. Each repair also fixes the channels that had followed the wrong master number.
-4. Pick *Two channels sell the last units*. The agent reports the shortfall and offers no repair, because cancelling or back-ordering a customer's order is a person's call.
-5. Pick *Sellers change counts by hand*. One note is plain ("edited manually"); code reads it. The other note ("sells by the carton") is wording the rules do not know, so the model is asked, and the page shows which model tier answered. If the model is off or fails, the agent says it abstained.
-6. Open **Eval** for the per-fault table: every injected fault, found and classified correctly, with no wrong answers.
+![Stock counts per channel with one wrong cell and the finding below](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/channel-stock-drift-agent/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model explains.** The true count is stock minus every real order. Master ledger, channel counts, retry log and order list are compared by tested code, which also builds each repair. The model writes one sentence per finding and reads free-text channel notes. Its sentence is thrown away if it states a number that is not in the evidence, and a note classification is accepted only if it is one of the allowed causes.
-- **The sync is idempotent on purpose.** Every update sets an absolute count rather than adding or subtracting, retries on a fixed schedule, and gives up cleanly. A failure leaves a stale value that reconciliation can find, never a half-applied delta.
-- **Duplicates are told apart from losses.** Webhooks are deduplicated by event id, which is what most integrations do. A retry carrying a new event id for the same order still gets through, and the reconciler catches it by order id.
-- **Abstaining is a feature.** Overselling, pack-size mismatches and unexplained differences are escalated with the evidence. Pushing the number anyway would hide the problem.
-- **Honest labels.** The page shows the model tier that answered. With no gateway configured it runs entirely on fixed templates and says so.
+1. The flash sale day is already picked. Press **Run the day**. One count is red: Marketplace B shows 10 posters when 5 are left.
+2. Press **Explain** to read the cause, then **Approve repair**. The cell turns green and the **Audit log** records the change.
+3. Press **Reset demo**, pick **A webhook is lost, another arrives twice**, and press **Run the day**. Two findings appear: one order never reached the master ledger, and one was counted twice.
+4. Press **Reset demo**, pick **Two channels sell the last units** and run it. The finding says it needs a person and offers no repair.
+5. Open **Eval**. The table shows each injected fault and how many cases passed.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Stock | Pick a day, see counts per channel, read findings, approve or reject repairs, and read the audit log |
+| Eval | Scores the finding rules on seeded days, most with one injected fault |
+
+## How the AI is kept honest
+
+- **Code finds the drift and builds the repair.** It compares the master ledger, channel counts, retry log, order list and channel notes. Limit: it knows only the fault kinds written into it.
+- **A model sentence is checked for numbers.** Each run of the digits 0 to 9 in it must appear in the finding's facts or evidence, or a template is shown. An empty or very long reply is replaced too. Limit: a number written as a word passes, and so can a wrong sentence.
+- **An unfamiliar note can go to the model.** With a gateway set and the box ticked, a note the word rules do not know is sent to it, and a cause word found in the reply is used. A hand edit then offers a repair. Limit: the model can be wrong, so read the note before you approve.
+- **Some findings are left to a person.** Overselling, pack-size mismatches and unexplained differences carry evidence and no repair. Limit: a person has to act outside this app.
+
+![A webhook day with two findings and their proposed repairs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/channel-stock-drift-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[Web page] --> S[Node HTTP server]
+  S --> P[Pipeline]
+  P --> Sim[Simulated day]
+  P --> R[Reconciler]
+  P -. optional .-> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | TypeScript |
+| Server | Node `http` |
+| Page | HTML and plain JavaScript |
+| Tests | Node test runner |
 
 ## Run it
 
-```
+Use Node 20. On Node 22 the `npm test` command fails to find its test folder. Then open port 8080.
+
+```bash
 npm ci
-npm test        # builds, then runs the node test runner
-npm run eval    # per-fault table and the regression gate
-PORT=8080 LLM_GATEWAY_URL=<gateway> npm start
+npm test
+npm run eval
+npm start
 ```
 
 ## Technical details
 
-- **Stack:** TypeScript (strict) on Node 20, built-in `http` server and test runner, no runtime dependencies, static single-page UI.
-- **Simulation (`src/sim.ts`):** four channels, a master ledger fed by webhook deliveries (deduplicated by event id), absolute-count pushes with retries at 0, 1, 3 and 7 simulated seconds, outage windows that return 429, optional hand edits with an activity note. The true count is `initial - sum(distinct orders)`.
-- **Reconciler (`src/reconcile.ts`):** pure function from a world to findings. Master too high: missing orders must sum to the gap. Master too low: repeated order ids must sum to the gap. Otherwise the finding is `unexplained` and escalated. Channel drift that merely follows a wrong master is folded into the master finding as repushes.
-- **Model use (`src/explain.ts`):** calls go through the shared gateway (`LLM_GATEWAY_URL`, `max_tokens` 60, temperature 0). Number check: every digit run in the answer must appear in the facts or evidence.
-- **Pipeline (`src/pipeline.ts`):** per-session state, propose, approve or reject, apply, then reconcile again to prove the drift is gone; a repair that does not clear its finding is an error.
-- **Eval (`src/eval.ts`):** 9 fault classes x 12 seeds, expected findings exactly equal to the injected fault, automatic repairs must converge. Gate in `eval-baseline.json`. Offline and deterministic.
-- **Not covered:** real marketplace APIs, auth, rate-limit headers, partial order edits and returns. The adapters are simulated.
-- **Deploy:** one container, 192 MB, `GET /health`, listens on `$PORT`.
+- **Simulation:** a webhook is counted once per event id. A push sets the channel's count outright. A blocked channel answers with status 429, and the push tries again 1, 3 and 7 simulated seconds after the first call.
+- **True count:** starting stock minus the orders in the day's order list.
+- **Repairs:** approving applies the steps and reconciles again. A finding left to a person has nothing to approve.
+- **Eval:** 9 classes of day, one of them with no fault, with 12 seeds each. `npm run eval` fails if a case is wrong or fewer than 108 pass. It runs without a model.
+- **Model:** set `LLM_GATEWAY_URL` to use it. The checkbox on the page turns it off. Without a gateway, explanations come from templates, and an unfamiliar note stays unexplained.
+- **State:** held in memory per browser and dropped after 30 minutes without use, or sooner when many browsers are connected.
+- **Not included:** real marketplace connections, sign-in, returns and partial order edits.
