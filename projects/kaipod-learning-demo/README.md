@@ -1,96 +1,55 @@
-# Microschool back office: applications, waitlist, attendance and billing
+# kaipod-learning-demo
 
-[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
-[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
-[![Ruby](https://img.shields.io/badge/Ruby-CC342D?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
-[![Rails](https://img.shields.io/badge/Rails-D30001?logo=rubyonrails&logoColor=white)](https://rubyonrails.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)](https://redis.io/)
+A back office for a microschool founder, built the way the job description describes the work: from a customer's feedback line to a shipped feature. The school (Harbor Light), its families and its children are synthetic. It is a Ruby on Rails 8 app with Hotwire, PostgreSQL and Redis: a director reviews each application against the school's rules, a full class gets a waitlist that promotes the next family when a seat opens, and every move lands in a hash-chained audit log.
 
-The founder of a small school has to review applications, keep a waitlist, mark attendance and charge
-tuition, often alone. This app does those jobs on one site and keeps a record of who decided what.
+Independent portfolio demo built for KaiPod Learning; not affiliated with KaiPod Learning and not their product.
 
-The school, the families and the children are invented.
+## Why this fits KaiPod Learning
 
-![The application review page with the first flagged application open](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/kaipod-learning-demo/docs/main.webp)
+KaiPod Learning's software is for microschool founders who launch and run schools. This demo is the operating loop of one such founder, in the stack the role names (Rails, Hotwire, Hotwire Native, Postgres, Redis):
 
-## Try it
+- **Idea to deployment, from a customer line.** The home page opens with a fictional director's quote ("When a seat opens I call the next family myself, and then I forget who I already called") and links to the changelog entry that shipped the waitlist. The feature is real: a `WaitlistEntry` model, a promotion service, a Turbo Stream broadcast and tests.
+- **LLMs used with judgment.** Code decides who is promoted: the first waitlisted family with no open rule, inside a row lock, exactly once. A model, when a gateway is configured, only writes the words of the family notice; the director edits the notice and marks it sent, and nothing leaves the app. Any model text with a wrong name or an invented number is dropped for the template. The page says this where it happens.
+- **Full stack on an existing component set.** Server-rendered pages, Turbo Frames and Streams, one small Stimulus controller, no custom front-end build.
+- **Native-ready.** `/configurations/ios_v1` serves a Hotwire Native path configuration as JSON to a native client and as a readable page to a browser: which routes are web views, which are native screens, which bridge components are planned. No iOS or Android app is built here, and neither are the bridge controllers.
 
-1. Start it as in Run it and open the page. A flagged application is already open, with rules R1 (class full) and R3 (records missing) open and its approve button disabled.
-2. Open **Classes and waitlist**, then the Explorers class (6 of 6 seats). Press **Enroll** with the filled-in student: the family goes on the waitlist at position 1.
-3. Press **Withdraw** on any student. The waiting family gets the seat and a draft notice appears. Press **Mark as sent**; nothing is really sent.
-4. Open **Family billing** and press **Run monthly invoices**. After the job ends it says how many charges were created. Press it again right away: it creates none.
-5. Open **Audit trail** to see your moves and the line saying the chain is intact.
+## Try it (about three minutes)
 
-## Screens
+1. **Enrollment gate** opens on Maya Okafor, the first flagged application. Rules R1 (class full) and R3 (records missing) are open and Approve is disabled. The server also refuses a forged approve request and writes the refusal to the audit trail.
+2. **Classes and waitlist**, then Explorers (6 of 6 seats). Press *Enroll* to add a seventh student: the new family is waitlisted at position 1.
+3. Press *Withdraw* on any student. The next eligible family is promoted live over a Turbo Stream, a notice draft appears, and an audit row is appended. Edit the notice and press *Mark as sent*.
+4. **Hotwire Native screens** (`/configurations/ios_v1`), best at phone width.
+5. **Audit trail** shows each row's first 8 hash characters and a live chain check. **Reset demo data** in the footer restores the seed; the data also resets on container start and after 30 idle minutes.
 
-| Screen | What it does |
+## Where AI is used and where tested code decides
+
+| Step | Who decides |
 |---|---|
-| Applications | Lists applications and shows broken rules for those in review |
-| Classes and waitlist | Seats, waiting families, withdrawals and family notices |
-| Attendance | Mark present, late or absent and get a weekly note |
-| Family billing | Run monthly invoices and post payments |
-| Audit trail | Lists decisions, promotions, payments and invoice runs |
+| Rule flags, approval gate, waitlist order, promotion, seat counts, audit chain, billing | Plain Ruby, tested, no model |
+| Family notice wording | Template ("Template draft (no model)"); with `LLM_GATEWAY_URL` set, a model rewords it and code checks names and digits |
+| Attendance note wording | Same pattern |
 
-The four rules are: class full, outside the age band, records missing and unpaid balance. The age
-and balance rules can be waived with a written reason of 12 characters or more.
-
-## Why it is built this way
-
-- **Code decides approvals and promotions.** A model, if one is set up, only words the family notice and the attendance note. Limit: its wording is checked only in part, see below.
-- **Approving from the review page is refused on the server while a rule is open.** The disabled button is not the only guard. Limit: the **Enroll** form on a class page checks names, age and seats, not unpaid balances.
-- **One withdrawal fills one seat.** It runs inside a lock on the class, and withdrawing the same student again does nothing. Limit: a waiting family with an open rule is skipped.
-- **Each audit row is chained to the one before it.** It stores a SHA-256 of its text and of the earlier row, and the page says intact or BROKEN. Limit: times are not covered, removing the newest rows goes unnoticed, and text with a `|` in it can be moved between fields unnoticed.
-- **A repeated payment key credits nothing twice.** The same key with another amount is turned down. Limit: a new key is a new payment.
-
-![The class page after a withdrawal, with the promoted family's notice](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/kaipod-learning-demo/docs/after.webp)
-
-## Architecture
-
-```mermaid
-flowchart LR
-  B[Browser with Turbo] --> R[Rails app]
-  R --> P[(PostgreSQL)]
-  R --> Q[(Redis)]
-  Q --> S[Sidekiq jobs]
-  S --> P
-  S -.->|optional| M[Model gateway]
-  S --> Q
-  R -->|live updates| B
-```
-
-## Stack
-
-| Layer | Choice |
-|---|---|
-| App | Ruby 3.3, Rails 8.1, Puma |
-| Screen | Pages built on the server, Turbo, one Stimulus controller |
-| Data | PostgreSQL 17 |
-| Jobs and live updates | Sidekiq and Action Cable on Redis |
-| Tests | Minitest |
-
-## Run it
-
-Needs Ruby 3.3, Docker for the two databases, and the PostgreSQL client library.
-
-```bash
-docker run -d -p 127.0.0.1:5432:5432 -e POSTGRES_USER=app -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
-docker run -d -p 127.0.0.1:6379:6379 redis:7
-export PGHOST=localhost PGUSER=app
-# give the database a few seconds to start, then:
-bundle install
-bin/rails db:prepare demo:reset
-bin/rails test
-bundle exec sidekiq &
-bin/rails server -p 3000   # http://localhost:3000
-```
+The guided path needs no model call.
 
 ## Technical details
 
-- **Model:** off unless `LLM_GATEWAY_URL` is set. Only the first line of a reply is used. A notice is dropped if that line lacks the child's first name or is over 600 characters. An attendance sentence is dropped if it is over 300. Other names, and numbers written as words, are not checked.
-- **Data:** one seeded school, shared by all visitors. **Reset demo data** restores it. So does a visit more than 30 minutes after the newest audit row, if there is more than one row; attendance marks write no audit row.
-- **Billing:** after a sibling is withdrawn, running the same month again can fail, because a discounted charge changes under the same key.
-- **Access:** there is no sign-in.
-- **Phone apps:** `/configurations/ios_v1` serves a Hotwire Native path configuration. No phone app is included.
-- **Tests:** they cover the rules, the waitlist, the audit chain, the jobs and the pages.
+Ruby 3.3, Rails 8.1 (Propshaft, importmap, turbo-rails, stimulus-rails), PostgreSQL 17 (jsonb waivers, unique indexes, advisory locks, row locks), Redis 7 (Sidekiq 7 queue and the Action Cable adapter), Puma. In the demo container Postgres and Redis run beside the app and the data is rebuilt on start; set `DATABASE_URL` and `REDIS_URL` for external ones. The demo state is shared by all visitors; *Reset demo data* restores it.
+
+| Path | What it does |
+|---|---|
+| `app/services/policy.rb` | The four enrollment rules |
+| `app/services/waitlist.rb` | Enroll, withdraw and promote under a class row lock; Turbo Stream broadcast |
+| `app/models/waitlist_entry.rb` | Waitlist position and eligibility |
+| `app/services/promotion_notice.rb`, `app/jobs/promotion_notice_job.rb` | Notice template and the checked model rewording |
+| `app/services/hotwire_native/path_config.rb` | The path configuration and the screens page |
+| `app/models/audit_event.rb` | SHA-256 hash-chained audit log |
+| `app/services/demo.rb` | Seed reset |
+
+```bash
+cd projects/kaipod-learning-demo
+bundle install
+export DATABASE_URL=postgres://postgres:postgres@localhost:5432/kaipod_test
+RAILS_ENV=test bin/rails db:create db:schema:load test
+```
+
+Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to enable model wording. Originally derived from `projects/microschool-ops-rails`, which is unchanged.
