@@ -50,20 +50,30 @@ def _date_styles(book):
     return out
 
 
+def _number(text, kind):
+    try:
+        n = kind(text)
+    except ValueError:
+        n = None
+    if n is None or not abs(n) < float("inf"):
+        raise ValueError("The workbook has a number that cannot be read. Open it in Excel and save it again.")
+    return n
+
+
 def _value(cell, shared, dates):
     kind, v = cell.get("t"), cell.findtext("m:v", None, NS)
     if kind == "inlineStr":
         return "".join(t.text or "" for t in cell.iterfind(".//m:t", NS))
-    if v is None:
+    if not v:
         return None
     if kind == "s":
-        return shared[int(v)]
+        return shared[_number(v, int)]
     if kind in ("str", "e", "d"):
         return v
     if kind == "b":
         return v == "1"
-    n = float(v)
-    if int(cell.get("s") or 0) in dates and 1 <= n < 2_958_466:
+    n = _number(v, float)
+    if _number(cell.get("s") or 0, int) in dates and 1 <= n < 2_958_466:
         return (datetime(1899, 12, 30) + timedelta(days=n)).date().isoformat()
     return int(n) if n.is_integer() else n
 

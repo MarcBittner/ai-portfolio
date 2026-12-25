@@ -6,6 +6,7 @@ import zipfile
 import pytest
 
 from sheetrules import xlsx
+from sheetrules.main import SAMPLE
 from sheetrules.mine import measure, place, round_between, suggest, words
 from sheetrules.table import Rule, Table
 
@@ -167,8 +168,39 @@ def test_shared_formulas_are_copied_down_like_excel_does():
     assert s.formulas == {("B", 2): "A2*$C$1", ("B", 3): "A3*$C$1"} and s.values["B", 3] == 6
 
 
-@pytest.mark.parametrize("data", [b"", b"not a zip", workbook('<c r="B2"><v>x</v></c>'), workbook("<c><v>1</v></c>"),
+@pytest.mark.parametrize("data", [b"", b"not a zip", workbook('<c r="B2"><v>x</v></c>'), workbook('<c r="B2" t="s"><v>x</v></c>'), workbook("<c><v>1</v></c>"),
                                   workbook("", '<!DOCTYPE x [<!ENTITY a "b">]>'), workbook("<broken")])
 def test_broken_files_are_refused_in_plain_words(data):
-    with pytest.raises(ValueError, match=r"workbook|could not"):
+    with pytest.raises(ValueError, match=r"workbook"):
         xlsx.read(data)
+
+
+def filled(formula, value):
+    head = '<c r="A1" t="inlineStr"><is><t>In</t></is></c><c r="B1" t="inlineStr"><is><t>Out</t></is></c>'
+    return workbook(head + "".join(f'<c r="A{r}"><v>{r}</v></c><c r="B{r}"><f>{formula.replace("#", str(r))}</f><v>{value}</v></c>'
+                                   for r in range(2, 8)))
+
+
+def test_a_workbook_never_calculated_says_what_to_do():
+    with pytest.raises(ValueError, match="no saved results"):
+        Table(xlsx.read(filled("A#*2", "")))
+
+
+def test_a_sheet_with_no_readable_column_is_not_called_clean():
+    with pytest.raises(ValueError, match="Out.*OFFSET"):
+        Table(xlsx.read(filled("OFFSET(A#,0,0)", 1)))
+
+
+@pytest.mark.parametrize("formula", ["ROUND(A#,400)", "ROUND(A#*1E300,5)", "LEFT(A#,1E400)", "INDEX($A$1:$B$3,1E308*10)", "2^A#^A#^9",
+                                     "ROUND(A#,-999999999)", "SUM($A$1:$XFD$9000)", "SUM($A$1:$A$99999999)"])
+def test_extreme_formulas_do_not_break_the_reader(formula):
+    try:
+        Table(xlsx.read(filled(formula, 1)))
+    except ValueError as e:
+        assert "Out" in str(e)
+
+
+def test_the_sample_workbook_has_the_styles_a_strict_reader_asks_for():
+    """Excel offers to repair a workbook whose fills, fonts or borders are empty."""
+    styles = zipfile.ZipFile(SAMPLE).read("xl/styles.xml").decode()
+    assert styles.count("<patternFill") == 2 and styles.count("<sz ") == 2 and "<left/>" in styles and "<cellStyles" in styles

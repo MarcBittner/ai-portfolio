@@ -8,6 +8,8 @@ import httpx
 from .mine import MIN_CASES, measure, words
 from .table import Rule
 
+LARGEST = 1e12
+
 SYSTEM = """You help rebuild a spreadsheet as an app. Some cells of a formula column were typed over by hand.
 Find the unwritten rules people followed. Use the comments and the other columns.
 Answer with JSON only: {"rules": [{"target": "...", "when": [["column", "is", "value"]], "effect": "set", "value": "..."}]}
@@ -62,20 +64,28 @@ def rule_of(raw):
     when = tuple((str(t), str(op), v) for t, op, v in raw["when"])
     if not all(isinstance(v, (str, int, float)) for *_, v in when) or not isinstance(raw["value"], (str, int, float)):
         raise ValueError("A rule holds words and numbers only.")
+    if any(isinstance(v, (int, float)) and not abs(v) <= LARGEST for v in (*(v for *_, v in when), raw["value"])):
+        raise ValueError("A rule has a number that is too large for a sheet.")
     return Rule(str(raw["target"]), when, str(raw["effect"]), raw["value"])
 
 
-def ask(table, rules, chat=gateway):
-    if chat is gateway and not os.environ.get("LLM_GATEWAY_URL"):
-        return {"by": None, "note": "No model is connected here. The suggestions on this page come from the fixed search.",
-                "kept": [], "refused": []}
+NOTHING = {"by": None, "kept": [], "refused": []}
+NO_MODEL = {**NOTHING, "note": "No model is connected here. The suggestions on this page come from the fixed search."}
+NO_ANSWER = {**NOTHING, "note": "The model did not answer. The suggestions on this page come from the fixed search."}
+
+
+def consult(text, chat=None):
+    """What the model proposes and its name, or None when it does not answer."""
     try:
-        text, label = chat([{"role": "system", "content": SYSTEM}, {"role": "user", "content": facts(table, rules)}],
-                           float(os.environ.get("LLM_TIMEOUT", "40")))
-        ideas = read_rules(text)
-    except (httpx.HTTPError, RuntimeError, KeyError, IndexError, TypeError, ValueError):
-        return {"by": None, "note": "The model did not answer. The suggestions on this page come from the fixed search.",
-                "kept": [], "refused": []}
+        reply, label = (chat or gateway)([{"role": "system", "content": SYSTEM}, {"role": "user", "content": text}],
+                                         float(os.environ.get("LLM_TIMEOUT", "40")))
+        return read_rules(reply), label
+    except (httpx.HTTPError, httpx.InvalidURL, RuntimeError, KeyError, IndexError, TypeError, ValueError, AttributeError):
+        return None
+
+
+def judge(table, rules, ideas, label):
+    """Run each idea over the history. Only code decides what is shown as a suggestion."""
     kept, refused = [], []
     for rule in ideas:
         if rule is None:
@@ -88,10 +98,10 @@ def ask(table, rules, chat=gateway):
             continue
         m = measure(table, rules, rule)
         if len(m["fixes"]) < MIN_CASES or len(m["fixes"]) <= 2 * len(m["breaks"]):
-            refused.append(f"{words(rule)}: settles {len(m['fixes'])} rows and breaks {len(m['breaks'])}.")
+            refused.append(f"{words(rule)}: rows settled {len(m['fixes'])}, rows broken {len(m['breaks'])}.")
         else:
             kept.append({**m, "twins": []})
-    return {"by": label, "note": f"{label} had {len(ideas)} ideas. {len(kept)} hold on this sheet's history.",
+    return {"by": label, "note": f"{label} had {len(ideas)} ideas. Kept after the replay: {len(kept)}.",
             "kept": kept, "refused": refused}
 
 

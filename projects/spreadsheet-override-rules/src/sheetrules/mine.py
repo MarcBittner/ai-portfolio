@@ -2,7 +2,7 @@
 from itertools import combinations, pairwise
 
 from .formula import number
-from .table import OPS, Rule, apply, near
+from .table import OPS, Rule, apply, near, same
 
 MIN_CASES = 3
 MAX_VALUES = 40
@@ -161,14 +161,51 @@ def place(table, rules, rule):
     return best
 
 
+def both_hold(first, second):
+    return (*first.when, *(w for w in second.when if w not in first.when))
+
+
 def answers(first, second):
     """What a person can answer when two rules meet for the first time, as a rule for exactly that case."""
-    when = (*first.when, *(w for w in second.when if w not in first.when))
-    out = [("The second rule wins", Rule(first.target, when, second.effect, second.value))]
-    if first.effect == second.effect == "times":
-        out.insert(0, ("Both count", Rule(first.target, when, "times", round(first.value * second.value, 6))))
-    elif first.effect == second.effect == "plus":
-        out.insert(0, ("Both count", Rule(first.target, when, "plus", first.value + second.value)))
+    when = both_hold(first, second)
+    if len(when) > 4:
+        return []
+    out = [Rule(first.target, when, r.effect, r.value) for r in (first, second)]
+    only = "" if first.effect == second.effect == "set" else "Only "
+    named = [(only + change(r), r) for r in out]
+    if first.effect == second.effect != "set":
+        value = round(first.value * second.value, 6) if first.effect == "times" else first.value + second.value
+        added = Rule(first.target, when, first.effect, value)
+        named.insert(0, (f"Both count: {change(added)}", added))
+    return named
+
+
+def can_meet(when):
+    """Whether one row could fulfil all these conditions, as far as the conditions themselves say."""
+    for title in {t for t, *_ in when}:
+        here = [(op, v) for t, op, v in when if t == title]
+        fixed = [v for op, v in here if op == "is"]
+        low = max((v for op, v in here if op == "from"), default=float("-inf"))
+        high = min((v for op, v in here if op == "below"), default=float("inf"))
+        if low >= high or any(not same(v, fixed[0]) or not isinstance(v, str) and not low <= v < high for v in fixed):
+            return False
+    return True
+
+
+def questions(table, rules):
+    """Pairs of rules for one column that could meet but never did, so that only their order decides."""
+    out = []
+    for (i, a), (_, b) in combinations(enumerate(rules), 2):
+        if a.target != b.target or (a.effect, a.value) == (b.effect, b.value) or table.hits(a) & table.hits(b):
+            continue
+        # A rule nobody ever used is a person's answer already, not a habit that can clash.
+        if not table.hits(a) or not table.hits(b) or set(a.when) <= set(b.when) or not can_meet(both_hold(a, b)):
+            continue
+        case = set(both_hold(a, b))
+        if any(r.target == a.target and set(r.when) == case for r in rules[:i]):
+            continue
+        out.append({"words": conditions(both_hold(a, b)), "target": a.target, "first": change(a),
+                    "answers": answers(a, b)})
     return out
 
 
@@ -198,15 +235,20 @@ def gap(table, rule):
 
 def words(rule):
     """The rule as a sentence a user of the sheet can confirm or deny."""
-    when = " and ".join(f"{t} {OPS[op]} {show(v)}" for t, op, v in rule.when)
+    than = "" if rule.effect == "set" else " than the formula"
+    return f"When {conditions(rule.when)}, {rule.target} is {change(rule)}{than}"
+
+
+def conditions(when):
+    return " and ".join(f"{t} {OPS[op]} {show(v)}" for t, op, v in when)
+
+
+def change(rule):
     if rule.effect == "set":
-        then = f"{rule.target} is {show(rule.value)}"
-    elif rule.effect == "times":
-        change = round((rule.value - 1) * 100, 2)
-        then = f"{rule.target} is {abs(change):g}% {'higher' if change > 0 else 'lower'} than the formula"
-    else:
-        then = f"{rule.target} is {show(abs(rule.value))} {'higher' if number(rule.value) > 0 else 'lower'} than the formula"
-    return f"When {when}, {then}"
+        return show(rule.value)
+    up = "higher" if number(rule.value) > (1 if rule.effect == "times" else 0) else "lower"
+    size = f"{abs(round((rule.value - 1) * 100, 2)):g}%" if rule.effect == "times" else show(abs(rule.value))
+    return f"{size} {up}"
 
 
 def show(v):

@@ -19,6 +19,7 @@ TOKEN = re.compile(r"""\s*(?:
     (?P<name>[A-Za-z_][\w.]*) |
     (?P<op><>|<=|>=|[-+*/^&=<>%(),])
 )""", re.VERBOSE)
+MAX_RANGE = 200_000  # cells
 CELL = re.compile(r"(\$?)([A-Za-z]{1,3})(?:(\$?)(\d+))?$")
 
 
@@ -248,6 +249,8 @@ class _Reader:
 
         def run():
             end = self.row(b) if b[4] else self.last_row(sheet)
+            if end * (col_number(b[2]) - col_number(a[2]) + 1) > MAX_RANGE:
+                raise Unsupported(f"the range {value}, which is too large")
             columns = [col_letters(n) for n in range(col_number(a[2]), col_number(b[2]) + 1)]
             return _Range([self.cell(sheet, c, r) for c in columns] for r in range(self.row(a) if a[4] else 1, end + 1))
         return run
@@ -373,6 +376,8 @@ class Formula:
             return _one(self.run())
         except CellError as e:
             return str(e)
+        except ArithmeticError:
+            return "#NUM!"
         except (IndexError, TypeError, AttributeError):
             return "#VALUE!"
         except RecursionError:

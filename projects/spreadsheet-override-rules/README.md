@@ -20,11 +20,11 @@ The machine shop, its customers and all prices are invented.
 
 ## Try it
 
-1. Look at the yellow cells. Someone typed over the formula there. Press **Add the clear rules**, and the count goes from 102 to 160 of 184 rows.
-2. The rush charge does not fit row 107. Follow its link to read why, then press **Make it a rule**.
+1. Look at the yellow cells. Someone typed over the formula there. Press **Add the clear rules** at the top, and the count goes from 102 to 160 of 184 rows.
+2. The rush charge does not fit row 107. Follow its link to read why, then press **Make it a rule**. **Not a rule** puts a suggestion aside and says so on the rule sheet.
 3. The last suggestion has two readings: price from 50,000 or cost from 35,000. The past rows cannot tell them apart. Pick one, and 180 of 184 rows match.
 4. Four cells are left. One price has a digit missing. Mark each one **A mistake** or **Right, only once**.
-5. Under **Try the new app**, set **Ship to** to Mexico and **Rush** to Yes, then press **Work it out**. No past quote had both, so the app asks. Press **Both count** to record the answer as a rule.
+5. Three questions are left, because those rules never met in a past quote. Under **Try the new app**, set **Ship to** to Mexico and **Rush** to Yes, then press **Work it out**. Press **Both count** to record the answer as a rule.
 
 Or press **Use your own workbook** and load an `.xlsx` file with a formula column.
 
@@ -35,9 +35,10 @@ Or press **Use your own workbook** and load an `.xlsx` file with a formula colum
 | Sheet | Shows each typed-over cell next to what its formula gives |
 | Suggestions | Rules that explain at least three rows, with the rows that speak against them |
 | Rules in the new app | The rules in the order they apply, and a form to write your own |
+| Questions | Pairs of rules that never met, with one button for each answer |
 | Leftover cells | Cells no rule explains, with who typed them and the comment |
 | Try the new app | A form built from the formulas and rules, with the reason for each result |
-| Rule sheet | Text for the sheet's owner to sign, with open cells named |
+| Rule sheet | Text for the sheet's owner to sign, with open cells and open questions named |
 
 ## How the AI is kept honest
 
@@ -45,9 +46,9 @@ Or press **Use your own workbook** and load an `.xlsx` file with a formula colum
 - **A model may only propose.** It reads the comments and returns rules. Each one is run over all past rows. An idea that settles fewer than three rows is refused on screen. Without a model the page says so.
 - **Formulas are proven before they are used.** The app must reproduce each untouched cell. A column it cannot reproduce is named and left out.
 - **A limit is a guess, and it says so.** The page shows the two past values a limit lies between. The round number in between is only the likely one.
-- **Silence is not a yes.** When two rules meet that never met before, the app asks a person. It compares conditions with past rows only, so it cannot warn about a rule nobody ever used.
+- **Silence is not a yes.** When two rules never met in the past rows, the app asks a person which one counts. It compares two rules at a time, and it does not see a habit nobody ever used.
 
-![Two rules that never met before, and the question the app asks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/spreadsheet-override-rules/docs/detail.png)
+![Three pairs of rules that never met, and a button for each answer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/spreadsheet-override-rules/docs/detail.png)
 
 ## Architecture
 

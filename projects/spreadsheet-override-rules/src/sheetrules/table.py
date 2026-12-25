@@ -1,6 +1,7 @@
 """The working sheet as a table: which columns are formulas, which cells were typed over, and the sheet run as an app."""
 from collections import Counter
 from dataclasses import dataclass
+from threading import Lock
 
 from .formula import Formula, Unsupported, number, refs, relative
 
@@ -65,6 +66,8 @@ class Table:
         self.rows = [r for r in rows if r > self.head and sum((c, r) in s.values for c in self.titles) >= 2]
         if len(self.rows) > 3000:
             raise ValueError("The sheet has more than 3,000 rows. Send a shorter period.")
+        if not any(v not in (None, "") for v in (s.values.get(at) for at in s.formulas)):
+            raise ValueError("The formulas in this file have no saved results. Open it in Excel, save it and load it again.")
         self.model = {}  # header -> (shape, formula, its home row)
         self.read = {}
         self.proof = 0  # untouched cells that this reader reproduced
@@ -79,8 +82,12 @@ class Table:
         self.unread = {}
         for title in list(self.model):
             self._probe(title)
+        if not self.model:
+            raise ValueError("No formula column of this sheet can be read. " +
+                             " ".join(f"Column {c}: {why}." for c, why in self.unread.items()))
         self.base = {t: {r: self._formula(t, r, self._raw(r)) for r in self.rows} for t in self.model}
         self.masks = {}
+        self.running = Lock()  # the formula readers hold the row they work on, and the sample is shared by all visitors
 
     def _texts(self, row):
         return sum(isinstance(self.sheet.values.get((c, row)), str) for c in self.sheet.columns)
@@ -172,7 +179,8 @@ class Table:
             busy.discard(title)
             done[title] = value
             return value
-        return {t: own(t) for t in self.model}, trace
+        with self.running:
+            return {t: own(t) for t in self.model}, trace
 
     def check_rules(self, rules):
         for rule in rules:
@@ -202,8 +210,11 @@ class Table:
     def where(self, condition):
         """Rows of the history a condition holds for, judged on what the sheet shows."""
         if condition not in self.masks:
+            if len(self.masks) > 2000:  # the sample stays in memory, so what visitors type must not pile up
+                self.masks = {}
             rule = Rule("", (condition,), "set", None)
-            self.masks[condition] = frozenset(r for r in self.rows if holds(rule, self._raw(r)))
+            rows = self.masks[condition] = frozenset(r for r in self.rows if holds(rule, self._raw(r)))
+            return rows
         return self.masks[condition]
 
     def hits(self, rule):

@@ -10,13 +10,15 @@ export type Study = {
   rows: { row: number; cells: Value[] }[];
   overrides: { row: number; column: string; formula: Value }[];
   before: number; right: number; wrong: { row: number; gaps: Gap[] }[]; both: number[]; off: Record<string, number>;
-  rules: (Rule & { words: string; used: number })[]; suggestions: Suggestion[]; model: boolean;
+  rules: (Rule & { words: string; used: number })[]; suggestions: Suggestion[]; questions: Question[]; model: boolean;
 };
+export type Answer = { label: string; rule: Rule; words: string };
+export type Question = { words: string; target: string; first: string; answers: Answer[] };
 export type Field = { column: string; number: boolean; last: string | number; choices: string[] };
 export type Tried = { values: { column: string; value: Value }[];
-  steps: { column: string; formula: Value; value: Value; words: string; others: string[]; seen: number; answers: { label: string; rule: Rule; words: string }[] }[] };
+  steps: { column: string; formula: Value; value: Value; words: string; others: string[]; seen: number; answers: Answer[] }[] };
 export type Ideas = { by: string | null; note: string; kept: Suggestion[]; refused: string[] };
-export type Work = { file: string | null; name: string; sheet: string | null; rules: Rule[]; decided: Record<string, string> };
+export type Work = { file: string | null; name: string; sheet: string | null; rules: Rule[]; decided: Record<string, string>; refused: string[] };
 
 export async function post<T>(path: string, work: Work, more: object = {}): Promise<T> {
   let r: Response;

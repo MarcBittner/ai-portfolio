@@ -42,6 +42,8 @@ class Ask(BaseModel):
 
 @app.middleware("http")
 async def headers(request: Request, call_next):
+    if request.method == "POST" and "content-length" not in request.headers:
+        return JSONResponse({"detail": "Send the request with its length."}, 411)
     if int(request.headers.get("content-length") or 0) > MAX_BODY:
         return JSONResponse({"detail": "The workbook is larger than 2 MB. Send only the sheet and its lists."}, 413)
     response = await call_next(request)
@@ -56,7 +58,14 @@ async def headers(request: Request, call_next):
 @app.exception_handler(RequestValidationError)
 async def bad_request(_, error):
     first = error.errors()[0]
+    if first["type"].startswith(("int", "float", "finite", "json")):
+        return JSONResponse({"detail": "A value is not a number a sheet can hold."}, 422)
     return JSONResponse({"detail": f"{first['loc'][-1]}: {first['msg'].replace('Input', 'the value')}."}, 422)
+
+
+@app.exception_handler(Exception)
+async def broken(_, error):
+    return JSONResponse({"detail": "The server could not work this out. Your work is still on this page."}, 500)
 
 
 @app.exception_handler(ValueError)
@@ -86,6 +95,10 @@ def rules_of(ask):
     return [ideas.rule_of(r.model_dump()) for r in ask.rules]
 
 
+def shown_answers(listed):
+    return [{"label": label, "rule": r.as_dict(), "words": mine.words(r)} for label, r in listed]
+
+
 def shown_rule(m):
     return {"rule": m["rule"].as_dict(), "words": mine.words(m["rule"]), "at": m["at"], "fixes": m["fixes"],
             "breaks": m["breaks"], "against": m["against"], "gap": m["gap"],
@@ -112,7 +125,10 @@ def study(ask: Ask):
         first, now = t.replay([]), t.replay(rules)
         typed = {(o["row"], o["column"]): o["formula"] for o in t.overrides()}
         rows = sorted({r for r, _ in typed} | {w["row"] for w in now["wrong"]})
-        listed = sorted({*rows[:SHOWN], *t.rows[:max(0, SHOWN - len(rows))]})
+        suggestions = mine.suggest(t, rules)
+        # The page links to some rows of each suggestion, so these are sent also when the sheet is long.
+        linked = {r for m in suggestions for r in (*m["fixes"][:3], *m["against"][:6])}
+        listed = sorted({*rows[:SHOWN], *t.rows[:max(0, SHOWN - len(rows))], *linked})
         money = {c: sum(abs(g["kept"] - g["app"]) for w in first["wrong"] for g in w["gaps"] if g["column"] == c
                         and isinstance(g["kept"], (int, float)) and isinstance(g["app"], (int, float))) for c in t.model}
         return {
@@ -125,7 +141,8 @@ def study(ask: Ask):
             "before": first["right"], "right": now["right"], "wrong": now["wrong"], "both": now["both"],
             "off": {c: v for c, v in money.items() if v},
             "rules": [{**r.as_dict(), "words": mine.words(r), "used": n} for r, n in zip(rules, now["used"], strict=True)],
-            "suggestions": [shown_rule(m) for m in mine.suggest(t, rules)], "ops": OPS,
+            "suggestions": [shown_rule(m) for m in suggestions], "ops": OPS,
+            "questions": [{**q, "answers": shown_answers(q["answers"])} for q in mine.questions(t, rules)],
             "model": bool(os.environ.get("LLM_GATEWAY_URL")),
         }
     return with_table(ask, work)
@@ -155,12 +172,20 @@ def add(ask: Ask):
 
 @app.post("/api/ideas")
 def model_ideas(ask: Ask):
-    def work(t):
+    if not os.environ.get("LLM_GATEWAY_URL"):
+        return ideas.NO_MODEL
+
+    def facts(t):
         rules = rules_of(ask)
         t.check_rules(rules)
-        out = ideas.ask(t, rules)
+        return ideas.facts(t, rules)
+
+    def judge(t):
+        out = ideas.judge(t, rules_of(ask), *answer)
         return {**out, "kept": [shown_rule(m) for m in out["kept"]]}
-    return with_table(ask, work)
+    # The model is asked between two readings of the workbook, so a slow one holds up nobody else.
+    answer = ideas.consult(with_table(ask, facts))
+    return with_table(ask, judge) if answer else ideas.NO_ANSWER
 
 
 @app.post("/api/try")
@@ -191,10 +216,8 @@ def try_app(ask: Ask):
             s["also"] = [i for i in s["also"] if not set(rules[i].when) < set(rules[s["rule"]].when)]
             meet = [r for r in t.rows if all(r in t.hits(rules[i]) for i in [s["rule"], *s["also"]])]
             steps.append({**s, "words": mine.words(rules[s["rule"]]), "others": [mine.words(rules[i]) for i in s["also"]],
-                          "seen": len(meet), "answers": [
-                              {"label": label, "rule": r.as_dict(), "words": mine.words(r)}
-                              for label, r in (mine.answers(rules[s["rule"]], rules[s["also"][0]])
-                                               if s["also"] and not meet else [])]})
+                          "seen": len(meet), "answers": shown_answers(
+                              mine.answers(rules[s["rule"]], rules[s["also"][0]]) if s["also"] and not meet else [])})
         return {"values": [{"column": c, "value": made[c]} for c in t.model], "steps": steps}
     return with_table(ask, work)
 

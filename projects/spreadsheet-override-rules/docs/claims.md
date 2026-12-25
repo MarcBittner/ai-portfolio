@@ -1,21 +1,23 @@
 # Where the claims are backed
 
 - "The machine shop, its customers and all prices are invented." | tools/make_sample.py:5 | read: the script makes every row from fixed lists and a seed
-- "Press **Add the clear rules**, and the count goes from 102 to 160 of 184 rows." | web/src/text.ts:12 | clicked in a browser at 1360 and 390 px, the counter shows 160 of 184
-- "The rush charge does not fit row 107." | tests/test_flow.py:34 | `pytest -q`, and the comment read after pressing "row 107"
-- "Pick one, and 180 of 184 rows match." | tests/test_flow.py:34 | `pytest -q`
-- "The past rows cannot tell them apart." | tests/test_flow.py:42 | `pytest -q`
-- "No past quote had both, so the app asks." | tests/test_flow.py:63 | `pytest -q`, 1,350 x 1.08 x 1.15 = 1,676.7 by hand
+- "Press **Add the clear rules** at the top, and the count goes from 102 to 160 of 184 rows." | web/src/text.ts:12 | clicked in a browser at 1360 and 390 px, the counter shows 160 of 184
+- "The rush charge does not fit row 107." | tests/test_flow.py:36 | `pytest -q`, and the comment read after pressing "row 107"
+- "Pick one, and 180 of 184 rows match." | tests/test_flow.py:36 | `pytest -q`; both readings clicked in a browser, each gives 180
+- "The past rows cannot tell them apart." | tests/test_flow.py:44 | `pytest -q`
+- "Three questions are left, because those rules never met in a past quote." | tests/test_flow.py:178 | `pytest -q`; three with either reading of the last suggestion
+- "Press **Both count** to record the answer as a rule." | tests/test_flow.py:65 | `pytest -q`, 1,350 x 1.08 x 1.15 = 1,676.7 by hand
 - "Rules that explain at least three rows, with the rows that speak against them" | src/sheetrules/mine.py:7 | `pytest -q`, "test_the_search_finds_the_habit_and_reports_what_speaks_against_it"
-- "The suggestions on the first screen need no model." | tests/test_flow.py:27 | `pytest -q` without LLM_GATEWAY_URL
-- "Each one is run over all past rows." | tests/test_flow.py:120 | `pytest -q`, and a stand-in model that sent one good, one wrong and one impossible rule
-- "Without a model the page says so." | tests/test_flow.py:135 | `pytest -q`, and the button pressed in a browser without a model
-- "The app must reproduce each untouched cell." | tests/test_table.py:138 | `pytest -q`; the sample was also recalculated by LibreOffice with no difference
-- "A column it cannot reproduce is named and left out." | tests/test_table.py:132 | `pytest -q`
-- "The page shows the two past values a limit lies between." | src/sheetrules/mine.py:187 | `pytest -q`, "test_a_rule_the_history_cannot_settle_shows_the_other_reading"
-- "When two rules meet that never met before, the app asks a person." | src/sheetrules/mine.py:164 | `pytest -q`, "test_trying_the_new_app_by_hand"
+- "Pairs of rules that never met, with one button for each answer" | src/sheetrules/mine.py:195 | `pytest -q`, "test_rules_that_never_met_are_questions_until_a_person_answers"
+- "The suggestions on the first screen need no model." | tests/test_flow.py:29 | `pytest -q` without LLM_GATEWAY_URL
+- "Each one is run over all past rows." | tests/test_flow.py:122 | `pytest -q`, and a stand-in model in a browser: one good rule kept, one wrong rule refused
+- "Without a model the page says so." | tests/test_flow.py:151 | `pytest -q`, and the button pressed in a browser without a model and with one that hangs
+- "The app must reproduce each untouched cell." | tests/test_table.py:139 | `pytest -q`; the sample was also saved again by LibreOffice and gives the same 829 cells
+- "A column it cannot reproduce is named and left out." | tests/test_table.py:133 | `pytest -q`
+- "The page shows the two past values a limit lies between." | src/sheetrules/mine.py:232 | `pytest -q`, "test_a_rule_the_history_cannot_settle_shows_the_other_reading"
+- "When two rules never met in the past rows, the app asks a person which one counts." | src/sheetrules/mine.py:195 | `pytest -q`, "test_rules_that_never_met_are_questions_until_a_person_answers"
 - "the server stores no file." | src/sheetrules/main.py:35 | read: no write to disk in src/
-- "one table with a row of column names, at most 2 MB and 3,000 rows." | src/sheetrules/main.py:19 | 3,000 messy rows in the container at 0.25 CPU and 192 MB: 10 s, 73 MB
-- "a typed number follows a rule when it is within half a percent, because people round." | src/sheetrules/table.py:7 | `pytest -q`
-- "each column is judged with the kept values of the columns before it, so one odd price counts once." | src/sheetrules/table.py:212 | `pytest -q`, row 57 shows one difference, in Price
-- "the replay is tested on a 12-row order sheet with two habits, worked out by hand." | tests/test_table.py:61 | `pytest -q`
+- "one table with a row of column names, at most 2 MB and 3,000 rows." | src/sheetrules/main.py:19 | 3,000 messy rows in the container at 0.25 CPU and 192 MB: 7 s, 79 MB
+- "a typed number follows a rule when it is within half a percent, because people round." | src/sheetrules/table.py:8 | `pytest -q`
+- "each column is judged with the kept values of the columns before it, so one odd price counts once." | src/sheetrules/table.py:223 | `pytest -q`, row 57 shows one difference, in Price
+- "the replay is tested on a 12-row order sheet with two habits, worked out by hand." | tests/test_table.py:62 | `pytest -q`
