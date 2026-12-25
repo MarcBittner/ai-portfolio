@@ -38,7 +38,7 @@ Every company, drug and number is invented.
 
 - **Rules decide the company, the fields, the event and the severity.** With a model gateway set, the model only writes a note and may suggest an event type, which is shown and not applied. The limit: the rules match keywords. "The clinical hold has not been lifted" is rated medium, the same as a lifted hold.
 - **A shared company name is not guessed.** If the text has no other known name or ticker, the app abstains and lists the candidates. The limit: in "Zephyr Newco signed a license agreement with Orrin Cardio", the subject is Orrin Cardio.
-- **A repeated story is folded into the first.** It needs the same company, within 72 hours, and 60% overlap between the longer words. The limit: a report with a changed p-value can be folded into the older one.
+- **A repeated story is folded into the first.** It needs the same company, dates a few days apart at most, and 60% overlap between the longer words. The limit: a report with a changed p-value can be folded into the older one.
 - **A model note is checked for digits before it is shown.** A template replaces a note that fails. The limit: runs of digits are compared one by one, so "p=0.412" passes for an item with "n=412" and "p=0.003". Numbers written as words pass too.
 
 ![An abstained company with the reason shown](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/biotech-filing-alert-desk/docs/after.webp)
@@ -48,8 +48,9 @@ Every company, drug and number is invented.
 ```mermaid
 flowchart LR
   I[Bundled or pasted items] --> R[Match company by date] --> X[Extract fields] --> C[Event and severity]
-  C --> F[Fold repeats, bundled only] --> S[(In memory)]
-  S --> P[Browser page]
+  C -->|bundled| F[Fold repeats] --> S[(In memory)]
+  C -->|pasted, not stored| P[Browser page]
+  S --> P
   S --> M[MCP endpoint]
   P -. write note .-> G[Model gateway, if set]
 ```
@@ -82,10 +83,10 @@ Then open http://127.0.0.1:8060.
 ## Technical details
 
 - **Privacy:** there is no sign-in. With a gateway set and the model box ticked, **Write analyst note** sends up to 900 characters of a bundled item, and a visitor address taken from the request, to the gateway. **Process it** does not call the gateway.
-- **Aliases:** company names carry dates, so a rename or an acquisition changes the match. When a text has only a company's old name after a rename, it is matched and flagged `stale_alias`.
+- **Aliases:** some company names carry start or end dates. After the acquisition date, the name Palisade Genetics points to the buyer. When a text has only a company's old name after a rename, it is matched and flagged `stale_alias`.
 - **Fields:** phase, p-value, sample size, drug code, indication and trial outcome. Each is listed once at most. The indication codes are made up.
 - **Outcome limit:** "has not yet met its primary endpoint" is read as met.
 - **Data:** the bundled items are processed at start and held in memory.
 - **Input limits:** pasted text is at most 4000 characters.
-- **Evaluation:** it scores 22 hand-written items and six note checks. The set is small, so it catches regressions and does not measure accuracy.
+- **Evaluation:** it scores 22 hand-written items and six note checks. The set is small. It can catch some regressions and does not measure accuracy.
 - **Not included:** real news feeds, speech to text, a real clinical vocabulary or a database.

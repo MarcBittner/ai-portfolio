@@ -5,7 +5,7 @@
 - "With a model gateway set, the model only writes a note and may suggest an event type, which is shown and not applied." | src/bioalert/enrich.py:8 | tests passed
 - ""The clinical hold has not been lifted" is rated medium, the same as a lifted hold." | src/bioalert/pipeline.py:131 | process() on the sentence with a company name
 - "If the text has no other known name or ticker, the app abstains and lists the candidates." | src/bioalert/pipeline.py:72 | the Calder item abstained; "Calder and Orrin Cardio" resolved to Orrin
-- "It needs the same company, within 72 hours, and 60% overlap between the longer words." | src/bioalert/pipeline.py:218 | read; longer means four characters or more
+- "It needs the same company, dates a few days apart at most, and 60% overlap between the longer words." | src/bioalert/pipeline.py:218 | read; longer means four characters or more; the date window is in src/bioalert/pipeline.py:217
 - "a report with a changed p-value can be folded into the older one." | src/bioalert/pipeline.py:218 | run() on two such items folded the second
 - ""has not yet met its primary endpoint" is read as met." | src/bioalert/pipeline.py:30 | process() returned outcome met
 - "pasted text is at most 4000 characters." | src/bioalert/api.py:92 | read; tests passed
