@@ -1,58 +1,85 @@
-# Voice API support automation
+# Voice API Support Automation
 
-A pooled book of customers writes in about a speech-to-text API. For each ticket this app finds the cause, reproduces it on a recorded audio sample, checks its own fix on the same sample, drafts the reply, and says which part it handled alone and which part a person has to decide. Every name and number in it is made up.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://voice-agent-support-automation.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live demo:** https://voice-agent-support-automation.demo.tanglement.ai
+A support team for a speech-to-text service answers the same setup mistakes again and again. This
+app finds the cause of a ticket, tests a fix, drafts the reply, and marks what still needs a person.
 
-![A ticket with its six steps, the replay and the routing decision](docs/screenshot.png)
+**Live demo: [voice-agent-support-automation.demo.tanglement.ai](https://voice-agent-support-automation.demo.tanglement.ai)**
 
-## What it shows
+All accounts, tickets and logs are invented. No message is sent anywhere.
 
-The same dozen problems account for most of the questions a developer-facing support queue gets: raw audio sent without a sample rate, a socket that closes during silence, the wrong language, a retired model. The work of answering them is the same each time, so it should be done once, by a system, and the person's time should go to the tickets that need judgment.
+![A ticket with its cause, fix and routing decision](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/voice-agent-support-automation/docs/main.webp)
 
-The demo holds 31 tickets from 15 fictional accounts. Each ticket goes through six steps, and the page marks who does each one:
+## Try it
 
-1. **Classify** from the ticket text and the pasted log lines (code).
-2. **Reproduce** by replaying the customer's request against a recorded audio sample in a small stand-in for the API (code).
-3. **Propose the fix** as exact settings, such as `sample_rate=8000` (code).
-4. **Verify** by replaying the same sample with the fix applied (code).
-5. **Draft the reply** from those verified facts (a model; the wording is checked and a template replaces it if it is wrong).
-6. **Send or hand over.** A ticket is sent without a person only when the cause is on the safe list, the text-and-log reading and the replay agree, the fix verified, and the account is not at risk.
+1. The first ticket, T-101, is already open. Its transcripts come back empty. The fix found is sample_rate=8000, and the ticket is marked as handled automatically.
+2. Press **Draft reply**. A shared model words the reply. With no gateway set, a template is shown instead.
+3. Open ticket T-107. The text and logs point to the wrong language, but the replay finds the wrong sample rate, so a person decides.
+4. Open **Recurring work** to see causes that repeat across accounts, then **Eval** to see the classifier scored against hand labels.
+5. Open **Try your own**, change the settings and press **Replay and fix**.
 
-Always a person: credentials and scopes, limit increases (a sales signal), billing, security, incidents (one message, not one reply per ticket), feature requests, anything the system cannot classify, and an account whose usage fell by 30% or more.
+## Screens
 
-## Try it in three minutes
+| Screen | What it does |
+|---|---|
+| Ticket queue | Tickets, the cause, the steps and who does each, and the reply draft |
+| Recurring work | Causes both readings agree on, seen three or more times across at least two accounts, with a snippet |
+| Eval | Per-class scores for the classifier and a text-only keyword router, and the pass gate |
+| Try your own | Request settings run against a recorded sample description |
 
-1. Open the live page. Ticket **T-101** is loaded: empty transcripts from a phone-call integration. Read the six steps and the replay: the stream sends mu-law audio with no sample rate, the fix is `sample_rate=8000`, and the same recording then transcribes.
-2. Press **Draft reply**. A model writes the reply from the verified facts and the page says which model and which tier answered. The small fallback model is slower and is labelled as such.
-3. Open **T-107**. The ticket text says the language is wrong, the replay says the sample rate is wrong. Two independent checks disagree, so no reply is sent and a person decides. Open **T-125**, an incident, and **T-112**, a safe fix on an account whose usage has fallen 42%.
-4. Open **Recurring work**. Causes that show up three or more times across at least two accounts become a self-serve asset with a snippet, and the page lists other accounts whose recent requests carry the same fault before they write in.
-5. Open **Eval**. The classifier is scored against hand-labelled tickets next to a text-only keyword router, per class, with the gate: no unsafe automatic send, and every ticket that needs a person goes to one.
-6. Open **Try your own**: set an encoding, sample rate, language or keepalive against a recorded sample and watch the replay find the fault and verify the fix.
+## How the AI is kept honest
 
-## Why it is built this way
+- **The model only words the reply.** Code picks the cause and the fix. A model draft containing a banned string such as refund is rejected. The draft is not fact-checked.
+- **Two readings must agree.** A ticket is marked automatic only if the cause read from text and logs matches the cause found by the replay, the fix passes, the cause is on the safe list, and the account's usage has not fallen 30% or more.
+- **The replay is a set of rules, not a speech engine.** Each sample is a short record of encoding, rate, language and longest pause. There is no audio. A pass means the rules are satisfied.
+- **The score is small.** The classifier matches 30 of 31 hand-labelled tickets against 26 for the keyword router. Rules and tickets were written for this project, so this is not a measure on real traffic.
 
-- **Code decides, the model phrases.** Cause, fix and routing are tested code. The model only writes the reply, and its text is rejected unless it repeats every setting of the verified fix and promises nothing (credits, refunds, dates).
-- **Two independent checks must agree.** The classifier reads text and logs; the replay reads the request and the sample. If they disagree, a person is asked. One planted case (T-107) shows this: the classifier is wrong on purpose and the system still does the safe thing.
-- **The time saved is counted, not claimed.** The page shows how many tickets left the human queue. The minutes per ticket are assumptions written in one file, and the page says so.
-- **The eval can fail.** Labels were written by hand before the code, the text-only router is scored on the same tickets, and misses are listed rather than hidden. Without a model it reproduces to the digit.
+![The evaluation gate and per-class scores](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/voice-agent-support-automation/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  T[Ticket] --> C[Classifier rules]
+  T --> R[Replay rules]
+  C --> P[Routing policy]
+  R --> P
+  R --> D[Template or model draft]
+  D -.on request.-> G[Shared model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, pydantic, Uvicorn |
+| Page | One static HTML file with a plain script |
+| Model | An optional chat-completions gateway |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/voice-agent-support-automation
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 pytest -q
-uvicorn voice_support.api:app --port 8080       # open http://localhost:8080
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn voice_support.api:app
-docker build -t voice-support . && docker run -p 8080:8080 voice-support
+uvicorn voice_support.api:app --port 8080
 ```
+
+Set `LLM_GATEWAY_URL` before starting to get model drafts.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic, one static HTML page. No database: the data is a Python module and every analysis is computed at start. Container under 256 MB, `GET /health`, `$PORT`.
-- `data.py` holds accounts, recorded-sample descriptors, the 31 tickets with their labels, and the assumed handling minutes. Log lines are generated from templates for most tickets; a few are written by hand for the planted cases.
-- `simulate.py` is the stand-in API. It checks in a fixed order (scope, retired model, concurrency, sample rate present, sample rate matches, language, keepalive during silence, first-word latency) and returns the first failing cause. `diagnose_and_fix` applies a patch per cause and replays until clean; a fix counts only if the final replay is clean, and extra faults found on the way are reported.
-- `classify.py` scores each category: 2 points for a text pattern, 3 for a log pattern, incident only with a 5xx burst inside a known incident window for the same region. It returns `unknown` when the top score is under 2 or the margin is under 1. The control is a keyword router over the text alone.
-- `pipeline.py` combines the two and applies the routing policy; `measure.py` computes removed work, recurring causes and the proactive scan over accounts that have not written in; `evaluate.py` scores the classifier, the control and the routing gates.
-- `narrate.py` sends the verified facts to the shared gateway (`LLM_GATEWAY_URL`, OpenAI-compatible, cache first, free models, then a small CPU model, then offline text). Identical guided requests are served from its cache. The reply is accepted only if it states every setting of the fix with its verified value (`sample_rate=8000`, `sample_rate to 8000` and `sample rate: 8000` all count) and none of a list of promise words; otherwise the template is used and the label says why. Rate limits and busy answers (HTTP 429) are shown as such.
-- Not claimed: the stand-in API is a simplified model of the failures, not the real service; the eval set is 31 tickets, enough to check the logic, not to estimate production accuracy.
+- **Data:** 31 tickets from 12 accounts. The queue marks 17 as automatic and 14 for a person.
+- **Person causes:** a strongest reading of key scopes, a limit increase, billing, security, an incident, a feature request or unclear sends a ticket to a person. A ticket that mentions one of these but reads more strongly as a safe cause can be marked automatic.
+- **Minutes saved:** the screen's figures rest on assumed minutes per cause and an assumed share for person tickets, listed in `data.py`.
+- **Privacy:** there is no sign-in and no database. A model draft sends the cause, the fix and the replay result to the gateway, with the request's forwarded or network address for rate limits.
+- **Not included:** no help desk, mail or real speech service is connected. The line about weekly audit sampling on the page describes a process that is not built.
