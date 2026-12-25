@@ -1,26 +1,83 @@
-# session-token-auth-service
+# Sign-in and Permission Service
 
-An authentication and authorization service for a multi-tenant product, written in TypeScript on Node with no auth framework and no dependencies: login, short-lived access tokens, one-time refresh tokens that detect theft, role-based permissions with tenant isolation, service-to-service tokens, and signing-key rotation. Every decision is written to an audit log and counted, so the page doubles as the health view an on-call engineer would watch.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://session-token-auth-service.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live:** https://session-token-auth-service.demo.tanglement.ai · fictional restaurant tenants and staff; nothing is real.
+A company that serves many restaurants must know who is signing in, what each person may
+do, and when a login has been copied. This app is a small service that does that, with a
+page where you sign in as sample staff and watch an audit log fill as you go.
 
-## Try this (about three minutes)
+**Live demo: [session-token-auth-service.demo.tanglement.ai](https://session-token-auth-service.demo.tanglement.ai)**
 
-1. **Sign in** as the cashier, then **Authorize** `payouts:read` on `corner-diner`: denied, the role lacks it. Try `orders:write`: allowed. Switch the tenant to `harbor-tacos`: denied, the token belongs to another tenant.
-2. **Sign in as support**: it may read orders in any tenant but cannot write there.
-3. **Refresh** twice, then **Replay the previous refresh token**. The service treats a reused one-time token as theft, revokes the whole session, and the next refresh with even the newest token fails with `session_revoked`. The audit log shows `refresh_reuse_detected`.
-4. **Advance clock 301 s** and check an action: the access token has expired.
-5. **Service-to-service**: the printer client gets `orders:read`; asking for `payouts:read` is refused because the client does not hold that scope.
-6. **Rotate key**: tokens signed with the old key still verify while it is verify-only. **Retire old keys** and the same token fails with `unknown_kid`.
+The restaurants and staff are invented.
+
+![Sign in, refresh, permission check and audit log panels](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/session-token-auth-service/docs/main.webp)
+
+## Try it
+
+1. Pick `sam@corner-diner.example` in the sign-in list and press **Log in**. In the two lists under **3. Authorize an action**, choose `payouts:read` and `corner-diner`, then press **Check**: denied. Choose `orders:write`: allowed. Choose `harbor-tacos`: denied.
+2. Sign in as `kai@support.internal.example`. Support may check `orders:read` on `harbor-tacos`, but `orders:write` is denied.
+3. Press **Refresh (rotates)** twice, then **Replay the previous refresh token**. The whole session is revoked. Press **Refresh (rotates)** again: it fails with `session_revoked`.
+4. Sign in again, press **Advance clock 301 s**, then **Check**: the access token has expired. Then press **Printer asks for orders:read**, which returns a token; **Printer asks for payouts:read** is refused.
+5. Sign in once more, press **Rotate key**, then **Verify my current token**: it still passes. Press **Retire old keys** and verify again: `unknown_kid`. **Reset demo** starts over.
+
+## What it does
+
+- **Sign-in.** Email and password give a short access token and a one-time refresh token.
+- **Permissions.** A table of four roles says which actions each may take, and tenants are kept apart.
+- **Service tokens.** A program trades its client secret for a token with only the scopes it holds.
+- **Key rotation.** A signing key is active, then verify-only, then retired.
+- **Audit and counters.** The page lists recent events and counts allowed and denied checks.
+
+![A reused refresh token revoking the session](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/session-token-auth-service/docs/after.webp)
 
 ## Why it is built this way
 
-- **Refresh tokens are stored hashed and rotate on every use.** Reuse revokes the session family, which limits what a stolen refresh token is worth.
-- **Access tokens are short and self-contained;** revocation is checked against the session on every authorize call.
-- **Verification is strict:** only HS256 is accepted (`alg: none` and tampered claims are rejected), the key id must be known and not retired, expiry is enforced.
-- **Key rotation has an overlap window** (active, verify-only, retired) so a rotation does not log everyone out.
-- **Permissions are data** (a role table), enforced with tenant checks in one function that the tests cover.
+- **Refresh tokens are stored as hashes and work once.** Each refresh hands out a new one. The limit: a refresh token has no expiry time of its own.
+- **A reused refresh token revokes the whole session.** The limit: a copy is noticed only when a used token comes back.
+- **A token needs the right algorithm, key and signature.** A token that names no algorithm, or has edited claims, is rejected. The limit: one shared secret signs and verifies.
+- **The permission check reads the session state.** After you sign out with your own access token, it refuses that token. The limit: the token verify endpoint does not check for sign-out.
+- **A staff token stays in its own tenant, apart from support reading orders.** The limit: service tokens are not tied to a tenant.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> H[Node HTTP server]
+  H --> A[Auth service]
+  A --> S[(In-memory users and sessions)]
+  A --> K[(Signing keys)]
+  A --> L[Audit log and counters]
+```
+
+## Stack
+
+| Part | Used |
+|---|---|
+| Server | Node 22 running TypeScript directly, no runtime dependencies |
+| Cryptography | Node crypto: HMAC, scrypt, timing-safe compare |
+| Page | One HTML file |
+| Tests | Node test runner |
+
+## Run it
+
+You need Node 22.18 or newer.
+
+```sh
+cd projects/session-token-auth-service
+npm test
+npm start
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-Node 22 with native TypeScript, `node:crypto` (HMAC-SHA256, scrypt, timing-safe compares), `node:test`. Run `npm test` and `npm run typecheck`; the Docker build runs both before producing the image. State is in memory and resets with the Reset button. Signing here is symmetric to keep the demo dependency-free; a multi-service deployment would use asymmetric keys and a JWKS endpoint.
+- **Data:** users and sessions are held in memory. All visitors share them, and **Reset demo** reloads them.
+- **Passwords:** the sample staff are built into the code and hashed with scrypt.
+- **Limits:** POST bodies over 4000 characters are refused. The audit log keeps the last 200 events.
+- **Tests:** sign-in, roles, refresh reuse, expiry, key rotation, tampering, service scopes and sign-out.
+- **Not included:** rate limiting on sign-in, a database, and public-key signing for several services.
