@@ -1,48 +1,93 @@
-# reasoning-step-tutor
+# Algebra tutor that finds the first wrong line
 
-A small tutoring product, built as one thin slice from database to screen. A student writes a worked solution to an algebra problem, one line per step. The app finds the first line where the reasoning went wrong, names the misconception, and asks one guiding question instead of giving the answer. Mastery per skill moves with every check, and a teacher can see the whole class.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://reasoning-step-tutor.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://reasoning-step-tutor.demo.tanglement.ai
+A student who gets an algebra answer wrong often cannot see where it went wrong. This app reads the
+working line by line, marks the first wrong line, names the likely mistake where it can and asks a
+guiding question. A teacher sees the class.
 
-All learners and data are synthetic.
+**Live demo: [reasoning-step-tutor.demo.tanglement.ai](https://reasoning-step-tutor.demo.tanglement.ai)**
 
-## What it shows
+The learners and their results are invented.
 
-- **Code checks the maths; the model only teaches.** Every line is parsed and compared exactly (fractions, no rounding). The model never decides whether a step is right.
-- **It names the mistake, not just "wrong".** From the line before and the line written, code tests known slips: multiplying into only part of a bracket, moving a term without flipping its sign, dividing only some terms, changing one side only.
-- **The model's hint is checked before a student sees it.** It must be a question, short, and must not contain the final answer or the corrected line. If it fails, or no model answers, a built-in question is shown and the page says so. The page also says which model tier wrote a shown hint.
-- **Progress comes from an event log.** Each check appends an event. Two consumers (mastery, class board) read the log with their own offsets and can be rebuilt by replaying it. The teacher view has a button that does exactly that and confirms the result is identical.
-- **Roles are enforced on the server.** Students can check work and see their own mastery; teachers see the class and the log. A student calling a teacher endpoint gets a 403, and the page shows it.
-- **You can see what a request did.** Each check returns its spans and event offset; `/metrics` serves Prometheus-format counters and latency buckets.
+![A worked solution with the first wrong line marked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/reasoning-step-tutor/docs/main.webp)
 
-## Try it (about three minutes)
+## Try it
 
-1. Press **Sign in as student** (name Ana).
-2. Keep the first problem, press **Slip: 3 times the bracket, second term forgotten**, then **Check my steps**. Line 1 is flagged as a partial distribution, the model's question appears with its tier label, and the later lines are marked as carrying the slip.
-3. Press **Correct worked solution**, then Check. It is solved, mastery rises, and the page suggests the problem for your weakest skill.
-4. Try the slip samples on other problems: sign slips, one-sided changes, partial division.
-5. Type your own lines, including a broken one such as `3x - 7 =`.
-6. Press **Sign in as teacher**, **Class board**, then **Rebuild from event log** (replayed, identical). Press **Call teacher endpoint as a student** to see the 403.
+1. Press **Sign in as student**.
+2. Press **Slip: 3 times the bracket, second term forgotten**, then **Check my steps**. Line 1 is marked wrong, the later lines carry the slip, and a question appears with a note of who wrote it.
+3. Press **Correct worked solution**, then **Check my steps**. It reads "Solved: x = 11" and suggests what to try next.
+4. Press **Sign in as teacher**, then **Class board**, then **Rebuild from event log**. The board is rebuilt from the log of checks.
+5. Press **Call teacher endpoint as a student**. The server answers 403.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Sign in | A name and a role, with no password |
+| Problem and steps | A box for the worked solution, with verdicts under it |
+| Guiding question | A model's question if it passes the screen, or a built-in one |
+| My mastery | A score per skill, updated when a check solves the problem or names a mistake |
+| Class board | Each learner's solved count, weakest scored skill and counted mistakes |
+
+## How the AI is kept honest
+
+- **Code marks the lines.** Lines are compared with the one before by exact fractions, until one cannot be read. A model has no say in the mark. Limit: only linear equations in one unknown are handled.
+- **Mistakes come from known slips.** Code tries a few common errors against your line. Limit: an error that fits none gets a general label.
+- **A model hint is screened.** A hint with no question mark, or one that trips the length or answer checks, is not shown. Limit: the answer in other words, or the corrected line, can pass.
+- **Roles are checked on the server.** A student token cannot open the class board. Limit: anyone can sign in as a teacher.
+
+![The class board rebuilt from the event log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/reasoning-step-tutor/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI]
+  A --> C[Line checker]
+  C --> H[Hint: model or built-in]
+  A --> L[(SQLite event log)]
+  L --> M[Mastery]
+  L --> B[Class board]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web | FastAPI and Uvicorn |
+| Store | SQLite in memory |
+| Model | Optional chat completions gateway in `LLM_GATEWAY_URL` |
+| Page | One HTML file with a script |
+| Tests | pytest |
 
 ## Run it
 
+You need Python 3.11 or newer. From this folder:
+
 ```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn tutor.api:app --port 8080
 pytest -q
+PYTHONPATH=src uvicorn tutor.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to let the model write the hints; without it the built-in questions are used.
+Then open http://127.0.0.1:8080.
 
 ## Technical details
 
-- **Stack.** Python 3.11, FastAPI, SQLite (stdlib), one static page. Container is non-root, listens on `$PORT`, `GET /health`, 256 MB.
-- **Layout.** `expr.py` (parser to exact linear forms), `checker.py` (step verification and misconception diagnosis), `hints.py` (prompt, leak check, fallbacks), `store.py` (migrations, event log, consumers), `auth.py` (signed tokens, role table), `obs.py` (spans, metrics), `api.py`, `problems.py`.
-- **Checker.** Each side of an equation becomes `a*x + b` with `Fraction` coefficients, so only one-variable linear equations are in scope. A line is correct when its solution set equals the previous line's. For a wrong line, a list of candidate slips is generated from the previous line (a bracket parsed with the first-term-only bug, each term move without the sign flip, each division with one term left alone) and the first that reproduces the written line names the slip. When none does, one-sided change is reported if only one side differs, otherwise an arithmetic slip. Diagnosis is a heuristic: a student line can match a slip by coincidence.
-- **Hint check.** Rejects empty text, text without a question mark, over 320 characters or 4 sentences, `x = <answer>`, "the answer/solution ... <answer>", and "the correct line / should be / the answer is". It cannot catch every leak; the built-in template is the safe fallback.
-- **Event log.** Table `events` with an autoincrement offset; table `consumers` holds each consumer's next offset. `drain()` applies each event once per consumer and advances the offset in the same transaction. It is Kafka-shaped but runs in one process on SQLite; there is no broker, partitioning or concurrent consumer.
-- **Mastery.** Score per skill starts at 0.5; solving a problem closes 15% of the gap to 1 for each skill it uses, a slip multiplies the score by 0.8 down. It is a simple running estimate, not a calibrated learner model.
-- **Migrations.** Three versioned steps recorded in `schema_version`; running them again does nothing.
-- **Auth.** Demo sign-in with no password: the server signs `role.name` with HMAC-SHA256 using a per-process secret (`TUTOR_SECRET` to pin it). Anyone can choose the teacher role, so this shows the enforcement path, not identity.
-- **Observability.** Spans are plain records (name, start, duration) shaped like OpenTelemetry spans, not exported to a collector. Counters and a latency histogram per route are in `/metrics`.
-- **State.** In memory; restarting the container resets the class and event log to the seeded three learners.
+**Mastery.** A skill starts at 0.5. Solving a problem raises its listed skills by 0.15 of the gap to 1, and the first mistake in a check lowers its skill by 0.2 of its value, rounded to four places.
+
+**Event log.** A completed check appends an event. Two readers keep the mastery and board tables, each with its own position. The rebuild button replays the log and compares the mastery figures.
+
+**What you can inspect.** A check returns its timing spans, and `/metrics` gives counters and latency buckets.
+
+**Privacy.** With a gateway set, a wrong line can send it the equation, lines of your work and the mistake, with your name and network address in a header. Results are filed under the name you type and are shared by all who use that name. Do not use a real name.
+
+**Limits.** Lines are at most 80 characters and a check takes at most 12 lines. The data is held in memory and is lost on restart.
