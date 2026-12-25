@@ -1,35 +1,92 @@
-# holdings-feed-incremental-lab
+# Holdings Feed Incremental Lab
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://holdings-feed-incremental-lab-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
 
-Live: https://holdings-feed-incremental-lab-demo.tanglement.dev
+An investment data team gets position files every day, and some rows are wrong or repeated.
+This app loads them, sets bad rows aside with the reason, and passes on only what changed.
 
-![run log, quarantined rows and changed rows after three daily feeds](docs/screenshot.png)
+**Live demo: [holdings-feed-incremental-lab-demo.tanglement.dev](https://holdings-feed-incremental-lab-demo.tanglement.dev)**
 
-An investment data team receives position files every day, and some rows are wrong, repeated or sent twice. This demo loads those files, sets bad rows aside with the reason, updates only what changed and passes only the changes on to the teams that use them. All holdings are invented.
+All holdings and prices are invented.
+
+![The run log, quarantine and downstream changes after loading feeds](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/holdings-feed-incremental-lab/docs/main.webp)
 
 ## Try it
-1. Press **Reset**, then **Load batch 1** and **Load batch 2**. The **Quarantine** table names the rule that stopped each bad row, and the run log counts one duplicate.
-2. Press **Load batch 3**, then **Replay batch 2**. The replay line shows 0 inserted, 0 updated and 0 downstream rows.
-3. Click a row under **Quarantine** or **Downstream changes**. **Lineage** shows that holding from raw file to published change.
-4. Press **Pipeline review**. Full refresh and incremental load give the same result, and the incremental load scans fewer rows (51 against 86).
 
-The data is shared by all visitors, so **Reset** first.
+The data is shared by all visitors, so start with **Reset**.
+
+1. Press **Reset**, then **Load batch 1**, then **Load batch 2**. The quarantine table lists four bad rows, each with the rule that stopped it. The run log counts one duplicate.
+2. Press **Load batch 3**, then **Replay batch 2**. The new run log line reads replay, with 0 inserted and 0 updated.
+3. Click a row in the quarantine table. The lineage panel shows what the raw, quarantine, curated and downstream layers hold for it.
+4. Press **Pipeline review**. Both load styles give the same curated result. The page reports 51 rows scanned for the incremental one and 86 for a full refresh, without counting the curated rows the incremental load compares against.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Load buttons | Run one of three fixed daily files through the pipeline |
+| Run log | Counts rows in, quarantined, duplicate, inserted, updated, unchanged and scanned for each run |
+| Quarantine | Holds rows that failed a check, with the rule name and a short detail |
+| Downstream changes | Lists the inserts and updates that other teams would receive |
+| Lineage | Follows one holding from raw row to published change |
+| Pipeline review | Runs the three files both ways and prints four written recommendations |
+
+The checks look for a missing price, a negative quantity, a security missing from the reference list, and a price far from its reference price.
 
 ## Why it is built this way
-- Rows merge on portfolio and security, so a repeated file cannot count a position twice.
-- Bad rows are kept with a named rule, so the feed owner can fix the source and nothing vanishes silently.
-- Downstream teams get only changed rows, which keeps their jobs small.
-- The recommendation to load incrementally rests on running both ways over the same input.
+
+- **One curated row per portfolio and security.** The curated table has that pair as its primary key, so replaying a file does not add a second position. The limit: the load does not catch two different quantities for the same pair inside one file.
+
+- **Bad rows are kept, not dropped.** A row that fails a check is written to the quarantine table with the name of the first rule it broke. The limit: there are four rules, so other kinds of bad data pass.
+
+- **Old files do not undo new ones.** The load behind the buttons skips a row dated before the curated one and counts it as unchanged. The limit: the full refresh used in the review has no date check.
+
+![The lineage of one holding and the comparison of the two load styles](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/holdings-feed-incremental-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Three daily files] --> R[Raw table] --> C{Checks}
+  C -->|fail| Q[Quarantine]
+  C -->|pass| M[Merge into curated table]
+  M -->|inserts and updates| D[Downstream changes]
+  M --> L[Run log]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, served by Uvicorn |
+| Data | DuckDB held in memory, with the transformations written in SQL |
+| Screen | One HTML page with its own script, no framework |
+| Tests | pytest, including a replay test and an API walk |
+
+## Run it
+
+Needs Python 3.11 or newer. Run these from the project folder.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn lab.api:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
-- Python 3.11, FastAPI, in-memory DuckDB. Every transformation is SQL, with an upsert merge and row hashes to detect change.
-- Layers: raw, curated, changes, plus quarantine and a run log. `feeds.py` holds the batches and `pipeline.py` the load, gates, merge, lineage and review.
-- State resets on restart.
-- A row with an older as-of date than the curated one is skipped, so replaying an old batch cannot put old values back.
-- Tests: pytest on each batch, replay safety, incremental against full refresh and the API, run in CI.
-- Not included: file ingestion from storage, scheduling, a warehouse, sign-in.
 
-```sh
-docker build -t holdings-feed-incremental-lab . && docker run -p 8080:8080 holdings-feed-incremental-lab
-```
+- **Data:** three fixed batches built in `feeds.py`. Batch 2 carries a changed quantity, bad rows and a repeated row.
+- **Code:** `pipeline.py` holds the load, checks, merge, lineage and review.
+- **Privacy:** there is no sign-in and no upload. The one database is shared by every visitor.
+- **Limits:** state is lost on restart. The page offers three batches, and **Replay batch 2** loads batch 2 as new data if you press it before **Load batch 2**.
+- **Tests:** they cover the checks, replays of older batches, lineage, and incremental against full refresh.
+- **Not included:** reading files from storage, scheduling, a warehouse.
