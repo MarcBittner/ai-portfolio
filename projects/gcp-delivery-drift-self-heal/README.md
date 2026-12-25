@@ -35,8 +35,8 @@ The platform and its signals are invented. The app is a simulation and touches n
 ## Why it is built this way
 
 - **A failing gate skips the promotion.** A failed test or a failed last gate skips the stages after it. A failed last gate also adds a rollback step. The limit: the chosen change type fixes the result, so no real traffic is measured.
-- **A resource with an unknown name is kept.** The plan updates the names the code describes and leaves other names for a person. The limit: resources are matched by name and not by type, and only listed settings are compared.
-- **A fix is checked against the signal.** The app looks for a reading over the threshold in a short window after the fix, and pages a person if it finds one. The limit: the signals are generated, and each scenario says whether its fix works.
+- **A resource with an unknown name is kept.** The plan creates or updates the names the code describes and leaves other names for a person. The limit: resources are matched by name and not by type, only listed settings are compared, and a setting added by hand is dropped on apply without being reported.
+- **A fix that does not work pages a person.** For a fix marked as working, the app checks a short window of the signal after it. A fix marked as not working pages without that check. The limit: the signals are generated, and each scenario says whether its fix works.
 - **One-person services are listed.** The coverage table marks `field-app`, which one person can deploy and which has no runbook. The limit: the names come from a list written in the code.
 
 ![A failed automatic fix passed up to the second person on call](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gcp-delivery-drift-self-heal/docs/after.webp)
