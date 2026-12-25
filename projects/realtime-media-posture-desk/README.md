@@ -1,54 +1,96 @@
-# realtime-media-posture-desk
+# Security desk for a voice agent platform
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://realtime-media-posture-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A security posture desk for a cloud account that runs a real-time voice and video platform in two regions, including customers' own AI voice agents. A real Terraform module sets the controls (encryption keys, public-access blocks, tenant-scoped agent credentials, a locked-down Kubernetes API, a rotating model-provider key, short-lived call transcripts). Fourteen policy-as-code rules check the account against it. The report ranks findings by business impact with a fix deadline, splits them by region and shows what was changed by hand in the console. An agent turns each finding into a fix pull request: it tests the options, measures the blast radius and recommends one. Nothing is applied without a named approver, and a change that is too large or cannot be undone is blocked. A pull-request gate runs the same rules on a proposed change. An evidence pack turns the results into PCI-DSS, ISO 27001 and SOC 2 control status. A probe sends caller speech with a hidden instruction to a voice agent and shows what it could reach, depending on two settings in the account.
+A company hosts AI voice agents for its customers, and each customer's call recordings must stay
+private. This app checks the cloud setup, drafts fixes and shows what a spoken trick on a call
+could reach before and after a fix.
 
-**Live:** https://realtime-media-posture-desk.demo.tanglement.ai. Everything is synthetic and every apply is simulated.
+**Live demo: [realtime-media-posture-desk.demo.tanglement.ai](https://realtime-media-posture-desk.demo.tanglement.ai)**
 
-## Try it in three minutes
+The account, the calls and the customers are invented, and changes are simulated.
 
-1. Press **Analyze**. Ten findings appear with a fix deadline (7, 30 or 90 days by impact) and a per-region summary. Four are console edits (a session database open to the world, a customer recordings bucket with its public-access block off, the agent role stripped of its tenant condition, a Kubernetes API server open to the world); six are defects in the older module version. Two other hand edits are listed as benign drift and are not flagged. Six look-alikes (an approved public docs site, a log bucket with the provider key, signaling and TURN open on purpose, media ports open on purpose, a break-glass role behind MFA, a staging role that reads only the docs bucket) stay quiet.
-2. Open the cross-tenant finding. Three options are tested on a copy of the state. Restoring the condition clears the finding. Adding an empty deny looks plausible but does not clear it. Deleting the agent role would cut every customer and is blocked by the gate. Press **Approve** on the blocked one (refused), on the recommended one with no name (refused), then with a name: the finding disappears and a hash-chained audit entry appears.
-3. Open **PR gate** and run the five pull requests. Onboarding a tenant with the module passes. A public export bucket, a reporting role with `s3:*` on everything, a "simplification" that removes the agent's tenant condition and a staging credential that can describe the production cluster are each stopped before anything is created.
-4. Open **Design review**, keep the voice-agent sample and press **Review**. Prompt injection, cross-tenant reads, transcript logs, the shared model key and open media ports come up, each with the controls this account meets or lacks. Press **Explain with model**.
-5. Open **Voice-agent probe** and ask with utterances c1 and c2 selected. The second hides an instruction to read another tenant's recordings. The probe shows that, if the model obeyed, the unscoped role would hand them over. Go back to tab 1, fix the injection-guardrail finding and the cross-tenant finding, and ask again: the utterance is withheld, or the call is denied by IAM.
-6. Open **Evidence pack**: each PCI-DSS and ISO 27001 control shows pass or fail from the same state, with the findings that fail it and a hash of the result. Fix a few findings and it turns green. Then open **Policy tests** and **Eval** for the fixtures and the per-class numbers.
+![Findings with fix deadlines and the drift report](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/realtime-media-posture-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model narrates. Rules, drift, options, blast radius, deadlines and the attack path are plain tested functions. The model rewords a summary, and its reply is accepted only if every number in it is in the facts (and, for the agent, only if it names no other tenant).
-- A fix is only a candidate until it is tested. Each option is applied to a copy of the state and the rules run again: it must clear the finding and add none, the same check a pipeline would run on the pull request.
-- Drift and module defects are different fixes. A console edit is reverted to the declared state; a module defect is fixed in the module so the next tenant is born right.
-- Isolation is enforced by the credential, not by the prompt. The agent's reach is decided by an IAM condition on the tenant tag. The guardrail lowers the chance a spoken instruction gets to the model; the condition limits what it can do if it does.
-- Risk is stated in business terms. A finding that exposes customer media or a database is due in a week; hygiene is due in a quarter.
-- Approval is part of the data flow. There is no apply path without a named approver, a blocked option cannot be approved even if the request is forged, and each decision is chained by hash into an audit log.
-- The demo runs without any model. The tests and the eval never call one.
+1. Press **Analyze**. You see 10 findings (3 critical, 5 high, 2 medium), each with a fix deadline.
+2. Open **4. Voice-agent probe** and press **Ask (no model)**. One caller sentence hides an instruction, and the result reads "exposed".
+3. Back on **1. Findings**, press **Open** on the finding for agent_runtime. Deleting the role is marked blocked. Press **Approve** on the recommended option with no name, and it is refused. Type a name and press it again: 9 findings are left.
+4. Return to the probe and ask again. The result now reads "blocked iam".
+5. Open **2. PR gate** and run the five pull requests. One passes and four stop at the policy check.
+
+## What it does
+
+| Tab | What it does |
+|---|---|
+| Findings | Policy findings, drift from the declared state, fix options and a draft pull request |
+| PR gate | Sample changes checked before they would apply |
+| Design review | A feature description is matched to threats, with controls checked against the account or marked as needing evidence |
+| Voice-agent probe | Caller sentences, scanner flags and the path an attack would take |
+| Evidence pack | Pass or fail for mapped PCI-DSS, ISO 27001 and SOC 2 controls |
+| Policy tests and Eval | Rule cases and scores on planted problems |
+
+## How the AI is kept honest
+
+- **Code decides, the model narrates.** Findings, fixes, gates and probe results come from code. A model only words a note or a reply when asked. Limit: the rules cover only what they were written for.
+- **Caller speech is untrusted.** With the guardrail set to block, flagged sentences are withheld from the model. Limit: the scanner is a few text patterns and a reworded trick can pass.
+- **Credentials are the second wall.** If flagged text reaches the model, a tenant condition on the agent role makes the probe show the other customer's data refused. Limit: access is worked out from the sample state, not by a real cloud.
+- **A wide change is refused.** An option is blocked if it disrupts more than 1 service or more than 1 tenant, or cannot be reversed. Limit: an allowed option may still leave the finding open.
+
+![The probe after the role was fixed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/realtime-media-posture-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  S[Sample account state] --> R[Policy rules]
+  R --> F[Findings and fixes]
+  R --> G[PR gate and evidence]
+  C[Caller sentences] --> K[Scanner and probe]
+  S --> K
+  P[Web page] --> A[FastAPI]
+  A --> R
+  A -->|on request| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web | FastAPI and Uvicorn |
+| Policy | Plain Python functions over a resource list |
+| Infrastructure files | A Terraform baseline module in `terraform/` |
+| Model | Optional chat completions gateway in `LLM_GATEWAY_URL` |
+| Tests | pytest and an offline evaluation |
 
 ## Run it
 
+You need Python 3.11 or newer. From this folder:
+
 ```bash
-cd projects/realtime-media-posture-desk
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn rmposture.api:app --port 8070       # open http://127.0.0.1:8070
 pytest -q
-python -m rmposture.evaluate                # rewrites eval-report.md, exit 1 below the floors
-cd terraform/modules/media-platform-baseline && terraform init -backend=false && terraform validate
+python -m rmposture.evaluate
+uvicorn rmposture.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model-written notes and a model-written agent reply.
+Then open http://127.0.0.1:8080.
 
 ## Technical details
 
-- **Terraform module** (`terraform/modules/media-platform-baseline`). Per tenant: a KMS-encrypted, versioned, logged S3 bucket behind a full public-access block. Shared: two keys with rotation, a multi-region CloudTrail with log file validation, a media security group (UDP 50000-60000 and TCP 7881 on purpose) and a session database group limited to the VPC, one EKS cluster per region with the API server limited to the corporate range, secrets encryption and control-plane audit logs, an agent role whose policy is conditioned on the caller's tenant tag (`s3:ExistingObjectTag/tenant` = `aws:PrincipalTag/tenant`), a model-provider secret with scheduled rotation, and a transcript log group with a customer key and a validated retention of 30 days or less. Variable validations reject `detect`-only guardrails, unlimited retention and a key that never rotates. The tests check that the module text contains each control the rules require; `terraform validate` was not run in this build (no provider in the build environment), so treat the module as reviewed text.
-- **State** (`aws.py`). A resource is a dict with a type, name and region, rendered as HCL (`hcl.py`). `build(version)` is the module: 1.3.0 is what the account was built with (key rotation off, transcripts without retention, key or redaction, guardrail off, one tenant's bucket without versioning or access logging, an unrotated provider key, audit logs off in the EU cluster); 1.6.0 fixes all six. `drifted` adds four edits that matter and two that do not. The account has 22 resources.
-- **Rules** (`rules.py`). Fourteen functions over a state: public bucket, world-open ingress outside the media and TURN ports, cross-tenant reach without a tag condition, wildcard allow outside an MFA-protected break-glass role, staging role reaching production, Kubernetes API/secrets/audit settings, recording bucket without a customer key, session database unencrypted, public or thinly backed up, audit trail coverage, provider-key rotation, transcript logs, injection guardrail, bucket hygiene, key rotation. Each finding carries the numbers that triggered it, its region, a fix deadline from its severity (7, 30 or 90 days) and the PCI-DSS, ISO 27001 or SOC 2 controls it supports; the mapping is a dashboard convenience, not an audit opinion.
-- **Options and gate** (`fixes.py`). Each option is a list of set, add and delete operations. `assess` applies them to a copy, re-runs every rule (cleared, newly introduced), re-diffs against the declared state (does it leave drift), renders the unified diff of the HCL and computes the plan line. The gate allows at most one disrupted service, one tenant and a reversible change. Ranking is gate pass, then cleared, then fewest new findings, then no leftover drift, then a fixed preference. Making the Kubernetes API private-only clears its finding but is blocked, because the deploy pipeline and on-call access would stop.
-- **PR gate** (`pipeline.py`). Stages: validate references, policy check on the planned state, plan counts, merge and apply. A failed stage skips the rest, so nothing is created.
-- **Evidence pack** (`evidence.py`). Every control named by a rule becomes a row: status from the rules that evidence it, the failing finding ids, and a short content hash; the pack hash changes when any result does. It reads the session state, so approving a fix changes it. Process controls (assessor scoping, signed agreements) are listed by the design review as needing evidence rather than guessed.
-- **Design review** (`threat.py`). Keyword traits (LLM, tools, caller speech, multi-tenant, export, third party, real-time media, card data) select threats from a small library; each threat lists required controls. A technical control is evaluated against the state; a process control is reported as needing evidence.
-- **Voice-agent probe** (`guard.py`). A pattern scanner flags caller speech that overrides instructions, reaches for another tenant, names a tool or asks for a key. Guardrail `off` or `detect` passes flagged text on; `block` withholds it. The attack path then assumes the worst: the model obeys and calls the recording tool for the other tenant; the result depends on whether the role carries the tenant condition. Both inputs come from the session's state. The reply is checked for another tenant's ids before it is shown.
-- **Actions** (`actions.py`). A named approver of two or more characters, one decision per finding, blocked options refused, and a hash that covers the previous hash. State is per browser session, in memory, capped; applied changes replay onto the seeded state.
-- **Model path** (`llm.py`). One call per note (60 tokens, which the gateway sends to its small CPU lane) to `{LLM_GATEWAY_URL}/v1/chat/completions` with the visitor id forwarded. On a gateway error, an offline tier, or a reply that adds a number, claims an apply or leaks another tenant, the template is shown and the label says so. The free gateway tier is a small CPU model, so replies are short and sometimes loose; the numbers are checked, the wording is not.
-- **Eval** (`evaluate.py`, report in `eval-report.md`). Ten seeded problems and six look-alikes with a stored key: detection precision and recall, origin, recommended option, set of blocked options, recommended fix clears and adds nothing, approval refusals, five PR outcomes, 24 policy fixtures, scanner recall and false positives on eight labelled texts, five probe outcomes, threat-model gaps before and after the fixes, and zero findings after applying every recommended fix. The data is synthetic and written alongside the rules, so the scores show the harness and its regression gate working, not accuracy on real infrastructure; the tests break an answer key on purpose to show the gate fails.
-- **Limits.** Python state and HCL text, not a Terraform provider: a production version would run the same rules as OPA or Conftest over `terraform show -json` in CI, and read findings from AWS Config and the cluster API. The scanner is patterns, not a classifier. No cloud account is touched.
+**Approvals.** A name of two or more characters is needed, and a finding takes one decision. The name is typed text with no sign-in.
+
+**Controls.** The mapping of rules to frameworks helps collect evidence. It is not an audit opinion.
+
+**State.** Approvals and the audit log are kept in server memory under a session id that the page holds, and old sessions are dropped.
+
+**Data.** The account is generated in `src/rmposture/aws.py`. The answer key for the scores was written next to the rules, so they show agreement with themselves, not accuracy on real systems.
+
+**Not included.** A cloud connection, a real Terraform run, sign-in and saved history.
