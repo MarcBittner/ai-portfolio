@@ -37,7 +37,7 @@ The network, tenants and traffic are invented.
 The optional model only words the case brief and the appeal reply.
 
 - **Code decides the finding and the response.** Five detectors score scanning, botnet control, spam, proxy farming and DDoS from sampled records. Scan, spam and DDoS scale counts up by the sampling rate. The limit: the thresholds are set by hand against the same generator that makes the test traffic.
-- **The model's text is checked.** A brief must name the host, a reply must name the tenant, and neither may add a string of digits that the built-in text lacks. The limit: a reply saying "fully restored" on a denied appeal passes, and so do numbers written as words.
+- **The model's text is checked.** A brief must name the host, a reply must name the tenant, and neither may add a string of the digits 0 to 9 that the built-in text lacks. The limit: a reply saying "fully restored" on a denied appeal passes, and so do numbers written as words or in superscript.
 - **Some actions wait for a person.** Suspension, null routing and scrubbing need approval, and running an unapproved one is refused. The limit: there is no sign-in, so any visitor can approve, and nothing touches a router.
 - **A shared host is not null-routed.** The guard refuses it and says why. The limit: it knows a host is shared only from a flag in its profile.
 - **Registry facts hold back known lookalikes.** A registered VPN, an authorised scanner, a known service off the threat feed, or a verified mailer over 180 days old with no complaints scores lower, and the page lists those held back. The limit: a wrong registry entry hides real abuse.
