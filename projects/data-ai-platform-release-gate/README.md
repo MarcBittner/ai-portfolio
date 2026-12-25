@@ -1,36 +1,89 @@
-# data-ai-platform-release-gate
+# Data and AI platform release gate
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://data-ai-platform-release-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Live: https://data-ai-platform-release-gate.demo.tanglement.ai
+A test team wants sensor readings in a data lakehouse and an assistant that answers from
+its procedures. This demo shows the yes or no: security findings, a crash drill on the
+data stream, assistant tests, then promotion from dev to staging to prod.
 
-![release gate screen with seven open security findings](docs/screenshot.png)
+**Live demo: [data-ai-platform-release-gate.demo.tanglement.ai](https://data-ai-platform-release-gate.demo.tanglement.ai)**
 
-A hardware test team wants its sensor readings in the data lakehouse and an AI assistant that answers from its procedures. Someone owns the platform and has to say yes or no. This demo shows that decision: it lists what the security team would flag and by when, crashes the data stream on purpose to see what comes back, tests the assistant, and only then lets the request move from dev to staging to prod. All data is invented.
+All data is invented.
+
+![The request form beside seven open security findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/data-ai-platform-release-gate/docs/main.webp)
 
 ## Try it
 
-1. Press **Run replay drill**. It says FAIL: 1137 duplicate readings and a 26.4 s recovery against a 26 s target. The table under it shows operator names in clear.
-2. Press **Run assistant tests**. 3 of 5 pass: the assistant reads an HR-only record and answers a question about a person's medical clearance.
-3. Press **Promote to next environment**. It is blocked, and every reason is listed.
+1. Press **Run replay drill**. It says FAIL, with 1137 duplicate readings and a 26.4 s recovery against a 26 s target. The sample rows show operator names in clear.
+2. Press **Run assistant tests**. 3 of 5 pass. In both failures the assistant returns a record meant for HR only.
+3. Press **Promote to next environment**. It is blocked by the two failing runs and four high findings.
 4. Press **Use platform template**, then **Run replay drill**, **Run assistant tests**, and **Promote to next environment** twice. The request reaches staging, then prod.
-5. Untick **Private VPC endpoint**, run both tests again and press **Promote to next environment** twice. Staging accepts a medium finding. Prod does not, and names SEC-03.
+5. Untick **Private VPC endpoint**, run both again and press **Promote to next environment** twice. Staging accepts the medium finding. Prod does not, and names SEC-03.
+
+## What it does
+
+| Part of the page | What it shows |
+|---|---|
+| Data product request | The settings, the promote button and the reasons for a block |
+| Security findings | Seven controls, each open one with a severity, a fix-by date and a fix button |
+| Stream replay drill | Missing and duplicate readings, recovery time and what an analyst would see |
+| Assistant regression tests | Five questions with the expected and actual source |
+| Generated from the request | A Terraform file, a Databricks bundle and Unity Catalog SQL |
 
 ## Why it is built this way
 
-- Passing results are tied to one version of the request. Change any setting and the drill and tests must be run again, so an old pass cannot carry a new change.
-- The server recomputes every result at promotion time. A browser cannot claim a pass it did not earn.
-- A finding has a severity and a fix-by date (high 5 days, medium 15). High stops staging; anything open stops prod.
-- The assistant tests run against a small offline stand-in, so the same request always gets the same result.
+- **A pass counts for the settings it was run on.** Each result carries a hash of the request, and promotion asks for a matching one. The limit: the hash shows which version was claimed as run, and a caller can get it without running anything.
+- **Results come from the server.** The browser sends settings and hashes, not results, and on a move to staging or prod a matching hash makes the server run that check again. The limit: the browser also sends the current environment, so a hand-written call can skip staging.
+- **Severity decides where a finding stops a request.** A high finding blocks staging, and an open finding of either severity blocks prod. The limit: fix-by dates are counted from today at each review (high 5 days, medium 15), so none becomes overdue.
+- **The assistant tests use fixed code, not a model.** The same request gets the same result. The limit: this is a stand-in for Bedrock, and its guardrail is a short pattern on the question that is sensitive to capitals.
+
+![The reasons listed when the draft request is blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/data-ai-platform-release-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> C[Security controls]
+  A --> D[Replay drill on SQLite]
+  A --> T[Assistant tests]
+  A --> R[File renderer]
+  C & D & T --> G[Promotion gate]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Database | SQLite in memory, for the drill |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. From this folder:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
+pytest -q
+uvicorn release_gate.app:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11 and FastAPI (`/docs`), SQLite for the replay drill, one static page with no build step.
-- The request renders to Terraform (Kinesis, IAM, KMS, VPC endpoint, Bedrock guardrail), a Databricks Asset Bundle and Unity Catalog SQL. These files are shown, not applied.
-- Replay: 12,000 readings, a crash at 9,137, a 20 s restart, 200 readings a second arriving and 1,000 a second processed. Recovery time is computed from that model, not measured on a real stream.
-- Tests cover each control and its fix, the drill, the assistant cases, the promotion rules and input validation.
-- Not included: any AWS or Databricks connection, a real language model, sign-in, and storage between page loads.
-
-```sh
-docker build -t release-gate . && docker run -p 8080:8080 release-gate
-```
+- **Drill:** 12,000 readings, a crash at reading 9,137 and a restart from the last checkpoint. Recovery time comes from a formula with a 20 s restart, 200 readings a second arriving and 1,000 a second processed.
+- **Pass mark:** no missing or duplicate readings, and recovery within 26 s.
+- **Generated files:** they are shown on the page, not applied. Product and team names start with a letter and are 3 to 31 lowercase letters, digits or dashes.
+- **API:** `GET /api/presets`, `POST /api/review`, `POST /api/replay`, `POST /api/assistant`, `POST /api/promote`, `GET /health`.
+- **Tests:** the findings and their fixes, the generated files, the drill, the assistant cases, some of the promotion rules and one rejected team name.
+- **Not included:** any AWS or Databricks connection, a language model, sign-in, and saved state.
