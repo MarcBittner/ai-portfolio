@@ -39,7 +39,7 @@ The parts list, suppliers and emission factors are made up. Do not report these 
 - **A model pick must come from that line's options.** The model is sent the lines the rules flag, and its picks stay flagged for review. The limit: a line with no keyword match is offered the whole factor table, and a reply can also change a line that was not sent.
 - **Some claim requests are refused by pattern.** "Carbon neutral" and "net zero" are on the list. The limit: "Is it carbon free?" does not match.
 
-![A wrong model answer caught and corrected](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/bom-carbon-footprint-agent/docs/after.webp)
+![A wrong model answer flagged](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/bom-carbon-footprint-agent/docs/after.webp)
 
 ## Architecture
 
@@ -79,7 +79,7 @@ Then open http://127.0.0.1:8080.
 
 ## Technical details
 
-- **Supplier chaser:** code asks for each missing weight up to two times. A missing or implausible answer becomes a category default, marked as an estimate. The suppliers are simulated.
+- **Supplier chaser:** code asks for each missing weight up to two times. A missing answer, or one outside the range for the keyword rules' factor, becomes that factor's default weight, marked as an estimate. An override does not change that range. The suppliers are simulated.
 - **Evaluation:** 52 lines written with the rules score 1.0. On 16 other lines accuracy is 0.5625, and the misses are flagged for review.
 - **Privacy:** there is no sign-in. With the free model chosen, line text, figures, supplier names and a visitor address taken from the request go to the gateway. The question box does not call it.
 - **State:** overrides and weights are kept by a session id from your browser. A restart clears them by default.

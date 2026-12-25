@@ -7,7 +7,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-A nonprofit board keeps confidential notes, and a funder may see only part of them. This app
+A nonprofit board keeps confidential notes, and a funder should get only the board meetings the chair shares. This app
 signs people in with a password and a one-time code, turns a transcript into action items that
 point at their line, and records changes in a hashed log.
 
@@ -36,7 +36,7 @@ The organisations, people and meetings are invented.
 
 ## How the AI is kept honest
 
-- **Code finds the action items, owners, dates and decisions.** The model is given some of them and asked only for a short summary. The limit: the rules follow set phrasings and miss others, such as "has taken on" or a request that opens with a full name.
+- **Code finds the action items, owners, dates and decisions.** The model is given up to four decisions and five action items, and asked only for a short summary. The limit: the rules follow set phrasings and miss others, such as "has taken on" or "Priya Raman, can you".
 - **A model summary is checked before it is shown.** It needs a tag such as `[L5]`, and a tag in that form must name a real line. The limit: the words are not checked against the transcript.
 - **A hidden meeting is reported as not found.** The check is made in the data layer for each signed-in user. The limit: this demo lists its people and some meeting ids without sign-in, so the probe can use them.
 - **The audit log chains its entries by hash.** The limit: the hash has no secret key, and removing the newest entries is not detected.
@@ -50,7 +50,7 @@ flowchart LR
   B[Browser page] --> A[FastAPI app]
   A --> S[Password and one-time code] --> R[Data layer with access rules] --> D[(SQLite in memory)]
   A --> M[Extraction rules] --> R
-  M -. summary only .-> G[Model gateway]
+  M -. decisions and actions .-> G[Model gateway]
   P[Postgres migration] -. not used by the demo .- R
 ```
 
@@ -82,6 +82,6 @@ Then open http://127.0.0.1:8040. `./run.sh pg` needs Docker. It applies the migr
 
 - **Demo sign-in:** every account shares the password shown on the page, and the page hands out the one-time code. It is not real protection.
 - **Workspaces:** data is held in memory under an id kept in your browser, and at most 40 are kept. Anyone with the id shares it.
-- **Privacy:** with a gateway set, up to four decision lines and five action sentences, including pasted ones, go to it.
-- **Pasting:** 1 to 60 lines like `Name: text`; a line with no colon is skipped. An action dated "by 31 November" makes **Generate minutes** fail.
+- **Privacy:** with a gateway set, up to four decision lines and five action sentences, including pasted ones, go to it, with owner names, due phrases and your IP address.
+- **Pasting:** 1 to 60 lines like `Name: text`; a line with no colon is skipped. An action the rules find, dated "by 31 November", makes **Generate minutes** fail.
 - **Not included:** one-time code replay protection, key rotation, real Supabase sign-in or an outside security test.
