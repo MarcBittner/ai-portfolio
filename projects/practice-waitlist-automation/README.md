@@ -1,51 +1,89 @@
-# practice-waitlist-automation
+# Waitlist and rebooking automation for a practice
 
-![practice-waitlist-automation](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://practice-waitlist-automation.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Software at the doctor's or dentist's office is often dated, and the front desk spends its day on busy-work: a patient cancels, someone works down the waitlist by phone, someone else remembers to send the reminder. This demo is a variant of [clinic-automation-builder](../clinic-automation-builder) aimed at that patient experience. The practice states the rule once in plain English ("when a patient cancels, offer the slot to the waitlist and text them to rebook"), a model drafts it, code checks it, and the run survives duplicate webhooks, crashes and a provider outage without a patient getting the same offer twice.
+When a patient cancels, someone at the front desk phones down the waitlist. This app turns
+a rule written in plain English into an automation, checks it, and shows what happens when
+message delivery goes wrong.
 
-**Live:** https://practice-waitlist-automation.demo.tanglement.ai (fictional patients; nothing is really sent or charged)
+**Live demo: [practice-waitlist-automation.demo.tanglement.ai](https://practice-waitlist-automation.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All patients and events are invented. Nothing is sent or charged.
 
-1. The page opens with a cancellation rule: a cleaning visit is cancelled, the open slot is offered to the waitlist, the patient gets a text to rebook, and the front desk gets a task. Press **Draft the rule** to have a model draft it from the sentence. The page says who drafted it.
-2. Under **Run it, and break it**, press **Same webhook delivered three times**: one run, each action once, so the waitlist gets one offer.
-3. Press **Worker crashes mid-step**: the offer had already left. The step is repeated with the same key and the provider drops the copy.
-4. Press **Message provider is down**. The practice gets a plain sentence about what did not happen. Press **Retry**.
-5. Press **Failed payment** at the top. The card is not charged until a person presses **Approve**.
-6. Press **Something it must refuse**, then **Run the checks** at the bottom.
+![A rule drafted from one sentence, with its trigger and three actions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/practice-waitlist-automation/docs/main.webp)
 
-## Why this fits a staff full-stack role on a patient-experience product
+## Try it
 
-- It is the product shape: a modern layer that plugs into a practice's legacy system and takes over scheduling busy-work, with online booking, reminders, an automated waitlist and payments as the events it reacts to.
-- One person owns the whole slice: Python and FastAPI service, the rule catalog and validator, the event runner, and the page the front desk uses.
-- AI is used where it helps and boxed in where it could hurt: the model turns a sentence into a rule; tested code decides whether that rule can run, and anything touching money or the medical record waits for a person.
-- The failure modes are the ones a practice notices: a patient offered the same slot twice, or silently offered nothing.
+1. The page opens with a cancellation rule already drafted. Press **Draft the rule** to have the model draft it from the sentence. The page says who drafted it.
+2. Press **Same webhook delivered three times**, then **Worker crashes mid-step**. The log shows one run, and a repeat is not sent again.
+3. Press **Message provider is down**. The page says what did not go through. Press **Retry (provider is back)**.
+4. Press **Failed payment**. If the draft charges the card, it waits for **Approve** or **Decline**.
+5. Press **Something it must refuse**, then **Run the checks**.
 
-## Why it is built this way
+The model is a shared one, so a draft can be slow.
 
-- **The model drafts, code decides.** A draft is saved only if every trigger, condition and action is on the allowed list and the trigger agrees with what was asked. Otherwise fixed rules answer and the page says so.
-- **No surprises before switching on.** A new rule is replayed against a sample month of events: how often it fires and how often it will ask for approval.
-- **Failures are for the customer to read.** A run that gives up says what was done, what was not, and that retrying is safe.
-- **Money and the medical record need a person.** Those two actions always wait.
+## What it does
+
+The app is one page with these parts.
+
+- **Describe the workflow:** a sentence box and example buttons.
+- **Before you switch it on:** how often the rule fires on 200 made-up events, and an estimate of approvals.
+- **Run it, and break it:** normal delivery, repeats, rate limit, worker crash and provider outage, with a log.
+- **Reliability checks:** 15 fixed checks on delivery, failure, approval, loops and the draft checker.
+
+## How the AI is kept honest
+
+- **The model drafts from a fixed list.** A readable draft that names an unlisted action is normally rejected, and fixed rules are tried instead. The check does not tell whether the actions match what you asked for.
+- **Some requests are refused before the model sees them.** Word patterns look for words such as prescribe, delete, diagnose and refund. A request worded another way is limited by the action list.
+- **Charges and chart notes wait for a person.** The engine holds those two actions until someone approves. It does not check who that person is.
+- **A repeat is not sent twice.** Each step has its own key, and the stand-in provider drops a key it has seen. This depends on the provider keeping those keys, and it covers one run of the page.
+
+![A charge held until a person approves it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/practice-waitlist-automation/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI]
+  A --> R[Refusal patterns] --> M[Model gateway] --> V[Rule checker]
+  R --> F[Fixed rules] --> V
+  V --> E[Event runner]
+  E --> S[Stand-in provider]
+  E --> P
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic |
+| Rules and runner | Python standard library |
+| Page | One HTML file with its own script |
+| Model | A gateway with a chat completions API |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. `LLM_GATEWAY_URL` is optional.
+
+```bash
+cd projects/practice-waitlist-automation
+pip install -e ".[dev]"
+pytest -q
+uvicorn automate.api:app --port 8080
+```
+
+Then open http://127.0.0.1:8080.
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page. No database: state is in memory and bounded, and time is simulated so retry delays show without waiting.
-
-| File | What it holds |
-| --- | --- |
-| `catalog.py` | Allowed triggers, conditions and actions, and the validator |
-| `builder.py` | Plain English to a rule: refusals, model call, checks, fixed-rules fallback |
-| `engine.py` | Event runner: dedupe by event id, an idempotency key per step, rate-limit and backoff retries, approval holds, loop cut-off, dry run |
-| `evals.py` | The checks shown on the page |
-
-In production the in-memory pieces would become a job queue and PostgreSQL rows (the waitlist ranked in SQL by visit type, provider and time window) with a unique key on (rule, event). The provider here is a stand-in that honours idempotency keys; one that does not would need a send ledger written before the call.
-
-```bash
-pip install -e '.[dev]'
-pytest -q
-PYTHONPATH=src uvicorn automate.api:app --port 8080
-```
-
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to turn the model on.
+- **Delivery:** after 4 failed tries the run stops and waits for a retry. Time is simulated, so nothing sleeps.
+- **Storage:** recent runs are held in memory and are lost on restart.
+- **Privacy:** there is no sign-in.
+- **Without a model:** fixed rules read the sentence, and the page says so.
+- **Tests:** pytest covers the rules, the runner and the API.
+- **Not included:** a real booking system, a real message or card provider, and a saved waitlist.
