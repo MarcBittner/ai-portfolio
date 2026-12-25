@@ -1,40 +1,85 @@
-# provider-event-orchestrator
+# Provider event orchestrator
 
-A people-and-payments platform that relies on outside providers (payroll, benefits, bank payouts) has to turn their messy event streams into one trustworthy ledger. This demo is that layer. It plans a hire across the providers, absorbs a scripted day of provider traffic, finds the mismatches against the company's own ledger, and lets a model propose fixes that code checks before a person approves them.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://provider-event-orchestrator.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Kotlin](https://img.shields.io/badge/Kotlin-1.9-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Spring Boot 3.3](https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 
-Always on; made-up providers, amounts and people, no sign-in.
+A company that pays people through outside payroll, benefits and bank providers gets a messy
+stream of events back. This demo turns that stream into something to check against its own
+ledger, lists what does not match, and lets a model suggest a fix for a person to approve.
 
-## Try it in three minutes
+**Live demo: [provider-event-orchestrator.demo.tanglement.ai](https://provider-event-orchestrator.demo.tanglement.ai)**
 
-1. **Plan a hire.** The box is pre-filled: *a full-time engineer in Germany, starting 2027-02-01, 6,500 EUR a month*. Press *Plan it*. The model reads the sentence into country, worker type, date and amount. Code compares each of those against the text and keeps the model's answer only if they agree. Then code, not the model, builds the steps: payroll provider, benefits provider, bank payout, with human gates where a rule says so. *Contractor in Germany* shows the classification review gate. *City we do not cover* is declined with a reason and no steps.
-2. **Replay a day of provider traffic.** Press *Replay and reconcile*. Seventeen webhook events and four outbound calls are processed. One event is delivered twice (absorbed), one arrives before the one it depends on (held, then released in order), a bank outage burns three retries, trips a circuit breaker and dead-letters the call, and one event carries a memo that tries to give the system orders (kept as text, ignored as a command).
-3. **Fix the mismatches.** Six lines do not match the ledger: two amount differences (one small, one large), a duplicate charge, a missing payout, a wrong currency and a settlement with no ledger line. For each, *Ask the model* returns one action from a closed list. *Wrong draft* feeds the checker a bad answer on purpose: the checks reject it with the reason and a replacement from fixed rules takes its place. Approve or decline; each decision is a hash-chained audit entry.
-4. **Eval table.** Five suites run with no model: discrepancy classes, ingest behaviour, a proposal validator (7 accept, 8 reject cases), offline drafts, and hire-request parsing.
+All providers, amounts and people are invented.
 
-Every model answer is labelled with the tier that produced it. The shared gateway tries free hosted models first and falls back to a small CPU model; when that happens the page says so. If the model's answer is not JSON, or fails a check, the page shows what failed and uses the fixed-rules answer, labelled as such.
+![Mismatches against the ledger with a proposed fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/provider-event-orchestrator/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The model reads and proposes; code decides.** Amounts, countries, gates and verdicts come from tested code. A model proposal is only a candidate.
-- **Provider events are untrusted.** Idempotency by event id, per-entity ordering, bounded retries with backoff, and a circuit breaker per provider are the boring parts that keep a platform that composes third parties from corrupting its own books.
-- **No automatic money moves.** A ledger edit is allowed only within 1% of the expected amount; a refund must equal the overcharge exactly; a currency mismatch can only be escalated.
-- **Free text from a provider never becomes an instruction.** Memo fields are matched against instruction patterns, quarantined and never put into the model's prompt.
+1. Press **Plan it** on the filled-in hire request. You get the reading of the sentence and the provider steps. **Contractor in Germany** adds a human review, and **City we do not cover** is declined with no steps.
+2. Press **Replay and reconcile**. The log shows a repeat ignored, an early event held, a bank call failing three times and a memo treated as text.
+3. Six ledger mismatches appear. Press **Wrong draft** on the first: the checks reject it, show why, and a replacement from fixed rules takes its place.
+4. Press **Approve** or **Decline**. The **Audit trail** adds a chained entry.
+5. Press **Show eval table** to run the five check suites without a model.
+
+## What it does
+
+| Part | What it shows |
+|---|---|
+| Plan a hire | A sentence read into country, worker type, date and pay, then steps with their gates |
+| Replay a day of provider traffic | What happened to each call and event |
+| Mismatches against the ledger | Expected and actual amounts, a proposed action and its check |
+| Audit trail | Each decision, linked to the one before by a hash |
+| Checks that run without a model | A table of five suites and what passed |
+
+## How the AI is kept honest
+
+- **A model reading of the request must agree with fixed rules.** Country, worker type, start date and pay are compared. The limit: the currency is not compared.
+- **A model's proposed action has to pass code checks.** A ledger edit must be within 1% of the expected amount, and a currency mismatch allows no ledger edit. The limit: an allowed action can still be the wrong choice.
+- **Approving moves no money.** It records your decision in the audit trail. The limit: the trail is in memory and is lost on restart.
+- **A provider's memo is not put in the model's prompt.** The fix request is built from the mismatch's kind, provider, ids, amounts, currencies and a note written by the code. The limit: the memo warning matches only a few phrases.
+
+![A hire plan and the replay log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/provider-event-orchestrator/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  H[Hire request] --> P[Planner] -->|optional| M[LLM gateway]
+  P --> S[Provider steps]
+  E[Scripted calls and events] --> I[Ingest] --> R[Reconcile] --> F[Proposals]
+  F -->|optional| M
+  F --> A[Person decides] --> T[Audit chain]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Kotlin 1.9 on JDK 21 |
+| Server | Spring Boot 3.3 |
+| Page | One HTML file with an inline script |
+| Build and tests | Gradle |
+| State | In memory, one session shared by visitors |
 
 ## Run it
 
-```
-docker build -t provider-event-orchestrator .
-docker run -p 8080:8080 -e LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai provider-event-orchestrator
+You need JDK 21 and Gradle 8.10. From this folder:
+
+```sh
+gradle test
+gradle bootRun
 ```
 
-Without `LLM_GATEWAY_URL` everything works on the fixed-rules path. Tests: `gradle test` (JDK 21).
+Then open http://localhost:8080. Set LLM_GATEWAY_URL to an OpenAI-compatible gateway that needs no key or model name to use a model; without it the fixed rules answer.
 
 ## Technical details
 
-- Kotlin 1.9, Spring Boot 3.3 (web only), JDK 21, Gradle. State is in memory and rebuilt on start; one global session, so concurrent visitors share the replay and the audit trail.
-- `Ingest.kt`: dedupe on event id, per-entity sequence with a hold buffer, retries 1s/2s/4s on a logical clock (no sleeping), breaker opens after 3 consecutive failures for 30 s and short-circuits later calls.
-- `Reconcile.kt`: ledger vs settled events, five discrepancy kinds. `Proposals.kt`: per-kind allowed actions and amount rules, offline proposer, scripted wrong drafts, model path via `Llm.kt` (OpenAI-compatible gateway, 45 s read timeout, up to 3 tries when the gateway answers busy (429), visitor id forwarded).
-- `Planner.kt`: rule extraction as ground truth, model extraction accepted only on exact agreement, step builder with gates (classification review, local entity, 14-day provider lead time, finance approval over 20,000 a month).
-- `Audit.kt`: SHA-256 chain, truncated to 16 hex characters for display. `Eval.kt`: the five suites; `OrchTest` runs them and the unit cases.
-- Container: multi-stage, runs the tests during build, non-root, `-Xmx256m`, about 115 MB resident at idle, `GET /health`.
-- Known limits: providers are scripted, not live APIs; the eval cases are labelled by hand from the same scripted day and guard regressions rather than measure the model; the ledger-edit threshold is a policy chosen for the demo.
+- **Ingest.** Events are deduplicated by id and applied in sequence per record, with early ones held.
+- **Failed calls.** Up to three attempts with waits of 1, 2 and 4 seconds on a simulated clock. After three failures in a row the provider's circuit opens for 30 seconds.
+- **Model answers.** The page shows the tier and label that the gateway returns. A gateway that answers 429 is tried up to three times.
+- **Mismatch kinds.** Amount, duplicate charge, missing settlement, wrong currency and a settlement with no ledger line.
+- **Tests.** The five suites and unit cases. They guard against regressions and do not measure the model.
+- **Not included.** Real provider connections, sign in or a database.
