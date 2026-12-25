@@ -9,84 +9,87 @@
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 
 A health plan's machine learning team runs models that pick which members get a call or a
-reminder. This desk shows the team's manager which models can go to production, which are
-slipping, and what is blocking the team.
+reminder. This desk shows the team's manager which candidate models pass their checks, which
+serving models are slipping, and what is blocking the team.
 
 **Live demo: [member-risk-release-desk-demo.tanglement.dev](https://member-risk-release-desk-demo.tanglement.dev)**
 
 All members and claims are invented.
 
-![Models screen showing three member risk models that need action](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/member-risk-release-desk/docs/board.webp)
+![Models screen showing three member risk models that need action](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/member-risk-release-desk/docs/main.webp)
 
 ## Try it
 
-1. On **Models**, press **Reset sample data**. All three models read **Needs action**, and the **Team work** table lists why.
-2. Press **Repeat emergency room use**. On **Monitor**, 2026-04 is below the accuracy floor, its emergency visit counts have drifted and its scores arrived late. In 2026-05 the members' ages have drifted.
-3. Press **Retrain on May members**. Every gate reads **Pass**. Press **Sign as Business owner**, **Sign as Legal** and **Sign as Compliance**, then **Release 1.1**. On **Monitor**, 2026-05 now reads **Within limits**.
-4. On **Release**, tick **Include the leaky feature** and press **Train candidate**. Accuracy jumps, but the first gate reads **Fail**. Press **Release 1.2** and it is refused.
+1. On **Models**, press **Reset sample data**. The three models read Needs action, and the team work table lists why.
+2. Press **Repeat emergency room use**. On **Monitor**, 2026-04 is below the accuracy floor, the past year's emergency visit count has drifted and its scores arrived late. In 2026-05 the members' ages have drifted.
+3. Press **Retrain on May members**. The gates read Pass. Sign as business owner, legal and compliance with the three buttons, then release 1.1. On **Monitor**, 2026-05 now reads Within limits.
+4. On **Release**, tick **Include the leaky feature** and press **Train candidate**. Accuracy jumps, but the first gate reads Fail. Press the release button for 1.2 and it is refused.
 5. Open **Dataset** to read the SQL and the leak check, then **Audit log** to see the refusal.
 
-## Screens
+## What it does
 
-| Screen | What it does |
+| Part | What it does |
 | --- | --- |
-| **Models** | Each model's version, accuracy against its floor, drift, scoring time and status, plus the team's open work |
-| **Dataset** | The DuckDB query that builds the features, the first rows and the leak check |
-| **Release** | Train a candidate, compare it with the serving model, clear the gates, sign off and release, with a one page memo for leaders |
-| **Monitor** | Six months of service levels, with retrain, roll back and retire |
-| **Audit log** | Who did what, including refused releases |
+| Models | Each model's version, accuracy against its floor, drift, scoring time and status, plus open team work |
+| Dataset | The DuckDB query that builds the features, the first rows and the leak check |
+| Release | Train a candidate, compare it with the serving model, read the gates, sign, release and download a short memo |
+| Monitor | Six months of service levels, with retrain, roll back and retire |
+| Audit log | A hashed list of what was done to the models |
 
 ## Why it is built this way
 
-- **A model that sees the future is stopped.** The features are rebuilt from claims dated before the scoring date only. Any column that changes used later claims, and the gate fails.
-- **Accuracy alone does not ship a model.** It must also match the serving model, give calibrated probabilities, reach rural and Spanish speaking members about as often as others, and score 100,000 rows in time.
-- **The author cannot approve their own work.** Release needs business, legal and compliance sign-offs, and the author can give neither a sign-off nor the release.
-- **Leaders get the decision in plain words.** The memo states what the model does, how often it is right, where it is weakest and what it must not be used for.
-- **The record is hard to rewrite quietly.** Each log entry carries a hash of the one before it.
+- **A claim column that uses later claims fails a gate.** The features are built again from claims dated before the scoring date, and a column that changes is named. The check covers claim columns, not other sources of leakage.
+- **Accuracy alone does not release a model.** When trained, it must reach its accuracy floor, score no more than 0.005 below the model then serving, stay within a calibration error of 0.04, keep the recall gap between urban and rural and between English and Spanish speaking members at 0.12 or less, and score 100,000 rows within 2 seconds. Measured values are rounded to three places first.
+- **The author's name is refused for sign-off and release.** Release needs business, legal and compliance sign-offs. The page trains as "Model author". Names are not checked, so one other name can give all three.
+- **The log entries are chained.** Each entry carries a short hash over the one before it and itself. The app does not check the chain.
 
-![Release gates with a failed leak check and higher accuracy](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/member-risk-release-desk/docs/gates.webp)
+![Release gates with a failed leak check and higher accuracy](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/member-risk-release-desk/docs/after.webp)
+
+A memo on the Release screen says what the model does, how often the contacted members go on to
+have the outcome, which group it reaches least, and that it must not be used to deny or limit care.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
+  U[Browser] --> A[FastAPI]
+  A --> K[Desk state]
   G[Invented members and claims] --> D[DuckDB feature SQL]
   D --> T[scikit-learn training]
   T --> R[Release gates]
-  R --> S[Sign-offs and release]
-  S --> M[Monthly service levels]
-  M -->|retrain| T
-  U[Browser] --> A[FastAPI] --> S
+  R --> K
+  K --> M[Monthly service levels]
 ```
 
 ## Stack
 
 | Layer | Choice |
 | --- | --- |
-| Web | FastAPI and one static page, no build step |
+| Web | FastAPI and one static page |
 | Data | DuckDB, in memory |
 | Models | scikit-learn logistic regression and gradient boosted trees |
-| Container | Python 3.12 slim |
+| Tests | pytest |
 
 ## Run it
 
 Needs Python 3.11 or later.
 
 ```bash
-cd projects/member-risk-release-desk
-python -m venv .venv && . .venv/bin/activate
+git clone https://github.com/MarcBittner/ai-portfolio.git
+cd ai-portfolio/projects/member-risk-release-desk
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-pytest
+pytest -q
 uvicorn riskdesk.api:app --port 8080
 ```
 
-Then open http://localhost:8080.
+Then open http://localhost:8080 in a browser.
 
 ## Technical details
 
-- **Data.** A seeded generator makes 48,000 member records: 12,000 for training and 6,000 for each of six months, with about half a million claim rows. It plants a claim coding fault in 2026-04 and a newly enrolled, younger and more rural group in 2026-05.
-- **Invented service record.** The times the monthly scoring job finished are fixed sample values. The gate that times scoring is measured live.
-- **Models.** Held-out data is 30 percent of the population trained on. Drift is the population stability index per feature, with a limit of 0.20.
-- **State.** Versions, sign-offs and the log sit in memory, are shared by all visitors and clear on restart or reset. There is no login; the name box stands in for one.
-- **Limits.** No real health data, no scheduled jobs, no R code and no cluster computing. A model here must not be used to deny or limit care.
-- **Tests.** pytest covers the floors, the leak check, the sign-off rules, the planted faults, retraining and the memo.
+- **Data:** a seeded generator makes 48,000 member records, 12,000 for training and 6,000 for each of six months, with about half a million claim rows. It plants a claim coding fault in 2026-04 and a younger, more rural group in 2026-05.
+- **Service record:** the times the monthly scoring job finished are fixed sample values. The scoring speed gate is measured live, so its result depends on the machine.
+- **Models:** 30 percent of the data a candidate is trained on is held out. Drift is the population stability index per feature. The largest one in a month is flagged when it reaches 0.20.
+- **State:** versions, sign-offs and the log are in memory, shared by all visitors and cleared on restart or reset. There is no sign in, and roll back and retire need no sign-off.
+- **Limits:** no real health data and no scheduled jobs. A model here must not be used to deny or limit care.
+- **Tests:** the floors, the leak check, the sign-off rules, the planted faults, retraining, the memo and the log.
