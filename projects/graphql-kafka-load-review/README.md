@@ -1,64 +1,86 @@
-# GraphQL + Kafka load review
+# GraphQL and Kafka Load Review
 
-A design-review desk for a loan-offer API: a GraphQL gateway answers offer queries and publishes one Kafka event per
-request, and a consumer group emails the applicant. You load-test it, see where it breaks, ask a model for a change,
-and the same load test decides whether the change is any good. Approved changes go into a tamper-evident log with the
-Helm values to apply.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://graphql-kafka-load-review.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
-## Try it (3 minutes)
+A loan service answers offer requests and emails each applicant through a queue. A team wants to
+know where it breaks under load before customers do. This app simulates the load, takes a proposed
+fix from a model or from fixed rules, and judges the fix with the same test.
 
-1. Keep **Rate-drop email spike** selected and press **Run load test**. Latency, errors and consumer lag all breach.
-2. Press **Just add consumers**. The re-run still fails: the gateway problem is untouched.
-3. Press **Ask the model**. The label shows who answered; the re-run says whether the answer holds up.
-4. If it fails, press **Use rules advisor**, then **Approve change**. Try approving as the same person who proposed it:
-   it is refused.
-5. Pick **One partner floods one partition** and see why more consumers cannot drain a hot partition.
-6. The eval table at the bottom shows that bad fixes fail and good ones pass.
+**Live demo: [graphql-kafka-load-review.demo.tanglement.ai](https://graphql-kafka-load-review.demo.tanglement.ai)**
 
-## Why it is built this way
+The service, its traffic and all figures are invented. No real broker, gateway or email sender runs.
 
-- **Stability first.** A proposal is judged by four service-level limits, not by how convincing it sounds.
-- **The model proposes, code decides.** It may only pick from a fixed list of changes with bounded values. A reason
-  that quotes a number the test did not measure is withheld.
-- **A design review you can read.** Every change shows what it buys, what it costs and how to roll it back. One-way
-  changes need an explicit acknowledgement.
-- **Change control.** The proposer cannot approve, approval re-runs the test on the server, and log entries are
-  hash-chained.
-- **Honest limits.** The load is a model in virtual time. No broker, gateway or email vendor runs here, so the numbers
-  show behaviour and trade-offs, not capacity of a real system.
+![A failing load test with its charts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/graphql-kafka-load-review/docs/main.webp)
 
-## Run locally
+## Try it
 
+1. Keep **Rate-drop email spike** selected and press **Run load test**. All four checks fail.
+2. Press **Just add consumers**. The queue drains, but response time and errors still fail.
+3. Press **Use rules advisor**. The same load now passes, with each change's cost and rollback listed.
+4. Under **Change control**, type "oncall-engineer" in the approver box and press **Approve change**. It is refused. Put back platform-director and approve: you get a log entry and Helm values.
+5. Choose **One partner floods one partition**, run the test, then press **Just add consumers**. The queue still fails.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Run the load test | Charts response time, errors and queue lag for one of three scenarios |
+| Propose a change | Asks a model, uses the rules advisor, or just adds consumers |
+| The proposal | Lists each change with its gain, cost and rollback, and the new test result |
+| Change control | Takes an approver name, with an optional proposer, then tests the change again |
+| Eval | Checks that the starting setups fail, more consumers alone fails and the rules fix passes |
+
+## How the AI is kept honest
+
+- **A model picks from a fixed list of changes.** The server checks each name and value it reads against the list. One bad one rejects the whole set, and the rules answer with a label saying why. The choice within the list is the model's, and costs such as stale offers are not judged.
+- **The load test judges the proposal.** Approval runs it again on the server from the changes sent. It checks four limits in a simulation, nothing about a real system.
+- **The approver's name must differ from the proposer's.** Outer spaces are trimmed and simple differences of case are ignored. Both are typed text with no sign-in, so one person can use two names.
+
+![A proposal judged by the same load test](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/graphql-kafka-load-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[Go HTTP server]
+  A --> S[Load simulation]
+  A -. optional .-> G[Model gateway]
+  A --> R[Change list, rules and approval]
+  R --> S
+  R --> L[Hash chained log in memory]
 ```
-./run.sh                          # http://localhost:8080
-./run.sh eval                     # regression gate
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai ./run.sh
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go 1.22, standard library only |
+| Page | One embedded HTML file with inline script |
+| Log | `crypto/sha256` chain, in memory |
+| Container | Docker, on a distroless base image |
+
+## Run it
+
+Needs Go 1.22 or later. No database is required.
+
+```bash
+go test ./...
+go run ./cmd/loadreview eval
+go run ./cmd/loadreview
 ```
 
-Without `LLM_GATEWAY_URL` the rules advisor answers and says it is not a model.
+Then open http://localhost:8080, or the port you set in `PORT`.
 
 ## Technical details
 
-Go standard library only, one static binary, page embedded, no database.
-
-| Path | Holds |
-|---|---|
-| `internal/sim` | load model: resolver calls, backend pool queueing and shedding, partitions, consumer group, rebalance pauses |
-| `internal/review` | change allowlist, rules advisor, design record, SLO and change-control gates, hash-chained log, eval |
-| `internal/llm` | gateway call, JSON parsing, number check |
-| `cmd/loadreview` | HTTP API and page |
-
-Model assumptions, per one-second tick:
-
-- Offer query: 8 lenders, 25 ms per backend call. Without batching it makes 9 sequential calls, with batching 2.
-- Pool capacity is `pool_size / 25 ms`; excess calls queue and are shed after 2 s. p95 is derived from the median path
-  with a fixed multiplier, not sampled.
-- A consumer handles 50 records/s when it calls the vendor inline, 250 with batched hand-off. A partition is read by
-  one consumer.
-- A rollout step pauses the whole group for 15 s (eager) or one consumer's partitions for 4 s (cooperative-sticky).
-
-Limits: p95 400 ms, errors 1 %, peak lag 2000 records, lag left at end 200.
-
-API: `GET /api/scenarios`, `POST /api/run`, `POST /api/propose` (`model`, `rules`, `consumers`), `POST /api/approve`,
-`GET /api/audit`, `GET /api/eval`, `GET /health`. The log lives in memory and resets on restart; reviewer names are
-typed in, so a real deployment would take them from single sign-on.
+- **Model:** set `LLM_GATEWAY_URL` to a chat completions gateway that needs no key and picks the model itself. Without it the rules advisor answers and says it is not a model.
+- **Privacy:** with a gateway set, the server sends it the test facts and a visitor id. Names on approved changes are kept in the log, which other visitors can read.
+- **Simulation:** one-second steps over 150 seconds, with eight lenders per request. The response time figure is derived from the median path, not sampled.
+- **Limits:** p95 response time 400 ms, errors 1 %, peak lag 2000 records, lag left at end 200.
+- **Log:** up to 200 entries, lost on restart. Someone able to rewrite it could recompute the hashes.
+- **Tests:** the eval gate, the change list, approval rules, the labels for who answered, a busy gateway and the simulation.
+- **Not included:** a real broker or gateway, sign-in and storage.
