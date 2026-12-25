@@ -1,34 +1,86 @@
-# frontend-vitals-pipeline-lab
+# Frontend vitals and pipeline lab
 
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=000)
-![Vite](https://img.shields.io/badge/build-Vite-646cff?logo=vite&logoColor=fff)
-![Vitest](https://img.shields.io/badge/tests-Vitest-6e9f18)
-![axe-core](https://img.shields.io/badge/a11y-axe--core-8a2be2)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://frontend-vitals-pipeline-lab-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
-A front end for an insurance-style product team that wants three things at once: a small set of reusable, accessible components; a build pipeline that refuses to ship anything that breaks them; and real measurements of how fast and how stable the result feels to people using it.
+A team that ships web screens wants them usable by people on keyboards and screen
+readers, and quick and steady on screen. This app shows shared parts checked for
+accessibility, the build checks behind the page, and a slow, jumpy form being measured.
 
-**Live:** https://frontend-vitals-pipeline-lab-demo.tanglement.ai (always on, no signup, nothing stored but anonymous timing numbers).
+**Live demo: [frontend-vitals-pipeline-lab-demo.tanglement.ai](https://frontend-vitals-pipeline-lab-demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The checkout form and its order are invented. The timings are measured in your browser.
 
-1. **1. Components.** In the first card press **Audit broken variant**. axe-core runs in your browser on a hand-written icon button and reports `button-name`. Press **Audit component** to see the shared `Button` pass; its types make a name mandatory. Do the same for the text field and the colour contrast card (that check needs a real browser layout, so it only works live). Open the dialog and try Tab and Escape.
-2. **2. Pipeline.** The table is the report of the build that produced this page: lint, format check, type check, unit tests, build, and a gzip bundle budget. The image only exists if all of them passed. The accessibility engine is a lazy chunk and is not counted against the budget.
-3. **3. Vitals and traces.** The top table shows your own Core Web Vitals from the web-vitals library. Press **Run baseline build**, then **Run regressed build** twice. The regressed build blocks the main thread on click (slow interaction) and inserts banners above the form without reserving space (layout shift). The p75 table flips those rows to _regression_ against the standard budgets (CLS 0.1, interaction 200 ms). The spans table lists the requests this tab made, with the server's own timing next to the browser's.
+![The component catalogue with an accessibility finding on a broken button](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/frontend-vitals-pipeline-lab/docs/main.webp)
+
+## Try it
+
+1. On **1. Components**, in the first card press **Audit broken variant**. You see a button-name finding. Press **Audit component** and it reports 0 violations.
+2. Press **Open dialog**. Focus lands in **Quote name**, Tab from the last button returns to it, and Escape closes the box.
+3. Open **2. Pipeline** and read **Pipeline stages** and **Bundle budget**.
+4. Open **3. Vitals and traces**. Press **Run baseline build**, wait two seconds, then press **Run regressed build**. Read **Collected p75 against the budget**, where a row reads "within budget" or "regression". Whether the CLS row fails depends on your window size and scroll position.
+
+## Screens
+
+| Screen               | What it does                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1. Components        | Runs axe-core on an icon button, a text field and a contrast case, each with a broken variant; opens a dialog |
+| 2. Pipeline          | Shows the report file written by the build script: stages, last output and bundle sizes                       |
+| 3. Vitals and traces | Shows your page timings, two form builds to run, the collected results and recent trace spans                 |
 
 ## Why it is built this way
 
-- **Accessibility is in the component contract.** A button must have text or a `label`, a field must have a label, and the dialog manages focus. The catalogue then proves it with axe-core instead of trusting the author, and shows what the same screen looks like written by hand.
-- **The pipeline is the product's gatekeeper.** Lint (with accessibility rules), Prettier, TypeScript, Vitest and the bundle budget run in one script that stops at the first failure and writes the report this page shows.
-- **Performance is measured where it happens.** Real browsers report the numbers; the server only stores them and computes p75 per route and build, which is what the budget is judged on. Spans are also written with `performance.measure` so they appear in browser dev tools.
-- **No invented data.** The only fixtures are the sample form and the two deliberately regressed behaviours, and both are labelled as such.
+- **The shared parts ask for a name in their types.** A `TextField` needs a `label`, and a `Button` written with no content needs one too, or the type check fails. The limit: an empty label, an icon or content that draws nothing still passes.
+- **The catalogue checks what is rendered.** Each card runs axe-core in your browser on the component as drawn. The limit: the dialog and the tabs have no audit button, and unit tests skip the contrast rule.
+- **The Docker image is built only if the checks pass.** The image build runs `npm run ci`: ESLint, Prettier, type check, Vitest, build, then a 90 kB gzip budget. The first failure stops it. The limit: the budget leaves out the axe-core chunk, and there are no end-to-end browser tests.
+- **The server does the percentile sums.** The browser posts page timings and lab results, the server groups them by route, build and metric, and compares the 75th percentile with the budget. The limit: anyone can post or clear results, and they are lost on restart.
+
+The lab watches layout shifts and click delay through `PerformanceObserver`. A browser without those entry types would report zero, which reads as within budget.
+
+![The collected results after a baseline run and a regressed run](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/frontend-vitals-pipeline-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React app in the browser] -->|POST /api/rum| S[Node server]
+  S -->|GET /api/rum/summary| B
+  C[npm run ci] -->|build-report.json| S
+  S -->|GET /api/build-report| B
+```
+
+## Stack
+
+| Layer         | Choice                                                   |
+| ------------- | -------------------------------------------------------- |
+| Front end     | TypeScript, React 18, Vite                               |
+| Measurements  | web-vitals, `PerformanceObserver`, `performance.measure` |
+| Accessibility | axe-core                                                 |
+| Server        | Node `http` module, results held in memory               |
+| Checks        | Vitest, ESLint, Prettier, Docker build                   |
+
+## Run it
+
+Tried with Node 22.
+
+```bash
+cd projects/frontend-vitals-pipeline-lab
+npm ci
+npm run ci
+npm start
+```
+
+Then open http://localhost:8080. Once its first five stages pass, `npm run ci` also writes the report that the Pipeline screen shows.
 
 ## Technical details
 
-- React 18 and TypeScript (strict) on Vite; a small dependency-free Node server (`src/main.ts`) serves the build, `GET /health`, `POST /api/rum`, `GET /api/rum/summary`, `GET /api/build-report` and adds a `Server-Timing` header.
-- Components live in `web/ds` (Button, TextField, Tabs with roving tabindex, Dialog with focus trap); stories in `web/stories.tsx`.
-- Metrics: web-vitals for LCP, CLS, INP and TTFB of the page; `PerformanceObserver` (`layout-shift`, `event`) for the lab, so the lab does not depend on page-level finalisation rules. CLS from the lab depends on your viewport height; shifts outside it are not counted.
-- Beacons are validated and capped (2,000 in memory, reset button); `src/rum.ts` holds the percentile and budget logic with tests.
-- `npm run ci` runs `scripts/ci-report.mjs`: eslint (typescript-eslint, jsx-a11y), `prettier --check`, `tsc` for server and web, `vitest`, `vite build`, gzip budget of 90 kB for the initial bundle. The Dockerfile runs it, so a failing stage fails the image.
-- Tests: `web/tests` (percentile and gate logic, beacon validation, axe checks on good and broken stories, tab and dialog keyboard behaviour).
-- Not included: end-to-end browser tests in this repo's CI; the guided path was walked in headless Chromium by hand.
+- **Privacy:** a posted result holds a route name, a metric, a number and the build. No accounts or cookies are set by the app.
+- **Limits:** the server keeps the last 2,000 results. It answers 400 to an unknown metric, an unknown build or a route longer than 40 characters. A route containing `|` is accepted, and it can garble the summary or stop the server.
+- **Budgets:** LCP 2500 ms, CLS 0.1, INP 200 ms, TTFB 800 ms.
+- **Page timings:** LCP, CLS, INP and TTFB of your own visit come from web-vitals.
+- **Tests:** percentile and pass or fail logic, result validation, axe checks on the button and field variants, and keyboard behaviour of tabs and dialog.
+- **Not included:** stored history, rate limits or alerting.
