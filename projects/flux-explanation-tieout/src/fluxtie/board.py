@@ -27,24 +27,26 @@ def correction(books, account, result):
             if not wrong or not home:
                 continue
             amount, bad = sum(x.cents for x in wrong), wrong[0]
-            lines = [_line(bad, bad.account, -amount), _line(bad, home, amount)]
+            lines = [_line(bad, bad.account, -amount, "out"), _line(bad, home, amount, "in")]
             return {"why": f"Move {d['party']} from {bad.account} back to {home}.", "lines": lines,
                     "debit": home, "credit": bad.account, "cents": amount}
         proof = books.duplicate(rows) if d["kind"] == "duplicate" else books.unreversed(rows)
         if not proof:
             continue
-        bad = proof[1] if d["kind"] == "duplicate" else proof[0]
+        # A bill posted three times needs two entries: skip the postings that are already taken out.
+        done = sum(x.month == books.current and x.ref == proof[0].ref and x.cents == -proof[0].cents for x in rows)
+        bad = proof[1 + done] if d["kind"] == "duplicate" else proof[0]
         other = "2000 Accounts payable" if d["kind"] == "duplicate" else "2100 Accrued liabilities"
-        why = f"Take out the second posting of bill {bad.ref}." if d["kind"] == "duplicate" else \
+        why = f"Take out the extra posting of bill {bad.ref}." if d["kind"] == "duplicate" else \
               f"Reverse last month's accrual for {bad.counterparty}."
-        return {"why": why, "lines": [_line(bad, account, -bad.cents, books.current)], "debit": other,
+        return {"why": why, "lines": [_line(bad, account, -bad.cents, "1", books.current)], "debit": other,
                 "credit": account, "cents": bad.cents}
     return None
 
 
-def _line(bad, account, amount, month=None):
+def _line(bad, account, amount, part, month=None):
     day = f"{month}-28" if month else bad.date
-    return Line(f"FIX-{bad.id}-{account.split()[0]}", day, account, bad.counterparty, "CORRECTION", bad.ref,
+    return Line(f"FIX-{bad.id}-{part}", day, account, bad.counterparty, "CORRECTION", bad.ref,
                 f"Corrects {bad.id}", amount)
 
 

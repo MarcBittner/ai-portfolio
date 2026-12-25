@@ -12,7 +12,7 @@ export type Account = {
   result: { change: number; explained: number; unexplained: number; drivers: Checked[]; checks: Check[]; ok: boolean } | null;
   questions: { party: string; question: string; answer: string }[]; entry: Entry | null; seal: string | null;
 };
-export type Board = { prior: string; current: string; accounts: Account[]; lines: Line[] };
+export type Board = { prior: string; current: string; accounts: Account[]; lines: Line[]; line_count: number };
 export type Attempt = { by: string; attempt: number; ok: boolean; problems: string[] };
 export type Written = { draft: Draft; by: string; model: boolean; trail: Attempt[] };
 export type Broken = { name: string; caught: boolean; by: string[] };
@@ -21,8 +21,10 @@ export type Sample = { drafts: Record<string, Draft>; open: string; late_bill: L
 export async function call<T>(path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api/${path}`, body === undefined ? undefined : {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    // The model gets 45 seconds; past 90 nothing useful comes back.
+    const signal = AbortSignal.timeout(90_000);
+    res = await fetch(`/api/${path}`, body === undefined ? { signal } : {
+      signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
   } catch {
     throw new Error("The server did not answer. Check your connection and press the button again.");

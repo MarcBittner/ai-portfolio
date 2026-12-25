@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from datetime import date
 
 MAX_LINES = 20_000
+LONGEST = {"id": 40, "account": 100, "counterparty": 100, "source": 20, "ref": 60, "memo": 500}
 COLUMNS = ["id", "date", "account", "counterparty", "source", "ref", "memo", "amount"]
 
 
@@ -59,7 +60,12 @@ def parse(text):
             if len(row) != len(head):
                 raise ValueError(f"Line {n}: {len(row)} values, but the first line names {len(head)} columns.")
             r = {h: v.strip() for h, v in zip(head, row, strict=True)}
+            for name, most in LONGEST.items():
+                if len(r[name]) > most:
+                    raise ValueError(f"Line {n}: {name} is longer than {most} characters.")
             try:
+                if not re.fullmatch(r"\d{4}-\d\d-\d\d", r["date"], re.ASCII):
+                    raise ValueError
                 date.fromisoformat(r["date"])
             except ValueError:
                 raise ValueError(f"Line {n}: date is \"{r['date'][:30]}\". Write dates as 2026-11-30.") from None
@@ -88,6 +94,13 @@ def as_csv(lines):
     return out.getvalue()
 
 
+def _lower(names):
+    out = defaultdict(set)
+    for n in names:
+        out[n.lower()].add(n)
+    return out
+
+
 class Books:
     """The two latest months of a ledger."""
 
@@ -96,9 +109,12 @@ class Books:
         self.prior, self.current = months[-2:]
         self.lines = [x for x in lines if x.month in (self.prior, self.current)]
         self.by_id = {x.id: x for x in self.lines}
-        self.accounts = defaultdict(list)
+        self.accounts, self.by_party, self._parties = defaultdict(list), defaultdict(list), {}
         for x in self.lines:
             self.accounts[x.account].append(x)
+            self.by_party[x.counterparty].append(x)
+        self.party_names = _lower(self.by_party)
+        self.account_names = _lower({n for a in self.accounts for n in (a, re.sub(r"^\d+\s+", "", a))})
 
     def total(self, lines, month):
         return sum(x.cents for x in lines if x.month == month)
@@ -107,10 +123,22 @@ class Books:
         return self.total(lines, self.current) - self.total(lines, self.prior)
 
     def parties(self, account):
-        out = defaultdict(list)
-        for x in self.accounts[account]:
-            out[x.counterparty].append(x)
-        return out
+        if account not in self._parties:
+            out = self._parties[account] = defaultdict(list)
+            for x in self.accounts[account]:
+                out[x.counterparty].append(x)
+        return self._parties[account]
+
+    def named_in(self, text, names):
+        """The names that stand in the text as whole words. Looks up pieces of the text, so 10,000 names cost no more than 10."""
+        low, found = text.lower(), set()
+        starts = [m.start() for m in re.finditer(r"(?<!\w)\S", low)]
+        ends = [m.end() for m in re.finditer(r"\S(?!\w)", low)]
+        for a in starts:
+            for b in ends:
+                if a < b <= a + LONGEST["account"] and low[a:b] in names:
+                    found |= names[low[a:b]]
+        return found
 
     def stamp(self, account):
         """Fingerprint of the account's lines: a signature given to one set of lines is void for another."""
@@ -134,7 +162,7 @@ class Books:
     def unreversed(self, lines):
         """Last month's accrual still stands although this month holds the bill for it."""
         for a in lines:
-            if a.source != "ACCRUAL" or a.month != self.prior or a.cents <= 0:
+            if not a.ref or a.source != "ACCRUAL" or a.month != self.prior or a.cents <= 0:
                 continue
             mine = [x for x in lines if x.month == self.current and x.counterparty == a.counterparty]
             gone = any(x.cents == -a.cents and x.source in ("REVERSAL", "CORRECTION") for x in mine)
@@ -145,14 +173,14 @@ class Books:
 
     def moved(self, account, party):
         """The same counterparty and amount left one account and turned up in another."""
-        mine = [x for x in self.accounts[account] if x.counterparty == party]
+        mine = self.parties(account).get(party, [])
         delta = self.change(mine)
         if not delta or (self.total(mine, self.prior) and self.total(mine, self.current)):
             return []
-        for other, rows in self.accounts.items():
+        for other in dict.fromkeys(x.account for x in self.by_party[party]):
             if other == account:
                 continue
-            theirs = [x for x in rows if x.counterparty == party]
+            theirs = self.parties(other)[party]
             if theirs and self.change(theirs) == -delta and not (
                     self.total(theirs, self.prior) and self.total(theirs, self.current)):
                 return mine + theirs

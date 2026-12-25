@@ -6,7 +6,7 @@ import time
 
 import httpx
 
-from .checks import KINDS, check, same_words
+from .checks import ERRORS, KINDS, check, same_words
 from .ledger import money
 
 BUDGET = float(os.environ.get("LLM_TIMEOUT", "45"))
@@ -18,9 +18,10 @@ Rules:
 - kind is one of: {', '.join(KINDS)}.
 - duplicate: the same bill number and amount posted twice this month. unreversed: last month's ACCRUAL still stands
   although this month has the bill with the same number. moved: the counterparty is in another account in the other month.
+- If the lines prove one of those three errors, use that kind and never call it a normal change.
 - text: one plain sentence that names the counterparty and uses only amounts of its lines.
 - Give a reason only by quoting the memo of a cited line, word for word, in text and in quote. Otherwise quote is null
-  and the text gives no reason at all."""
+  and the text gives no reason at all: say only who, how much, up or down, new, stopped, posted twice."""
 
 
 def rule_draft(books, account, allowed):
@@ -61,8 +62,9 @@ def _rule_driver(books, account, party, rows, change):
                 and not any(same_words(x.memo, m) for m in old)]
         if news and change > 0:
             top = max(news, key=lambda x: x.cents)
-            quote = {"line": top.id, "words": top.memo}
-            text += f" The {top.source.lower()} reads \"{top.memo}\"."
+            words = " ".join(top.memo.split())[:120].strip()
+            quote = {"line": top.id, "words": words}
+            text += f" The {top.source.lower() or 'line'} reads \"{words}\"."
     return {"kind": kind, "lines": [x.id for x in rows], "amount": f"{change / 100:.2f}", "text": text, "quote": quote}
 
 
@@ -87,7 +89,7 @@ def gateway(messages, seconds):
     if os.environ.get("LLM_API_KEY"):
         head["authorization"] = f"Bearer {os.environ['LLM_API_KEY']}"
     r = httpx.post(os.environ["LLM_GATEWAY_URL"].rstrip("/") + "/v1/chat/completions", json=body, headers=head,
-                   timeout=seconds)
+                   timeout=httpx.Timeout(seconds, connect=min(seconds, 5)))
     r.raise_for_status()
     d = r.json()
     if d.get("x_tier") == "offline":
@@ -127,7 +129,7 @@ def write(books, account, allowed, threshold, chat=gateway):
                 messages += [{"role": "assistant", "content": (answer or "")[:6000]},
                              {"role": "user", "content": "The checks refused this draft:\n- " + "\n- ".join(problems)
                               + "\nReturn the whole corrected JSON."}]
-        except (httpx.HTTPError, RuntimeError, KeyError, IndexError, TypeError, ValueError):
+        except (httpx.HTTPError, httpx.InvalidURL, RuntimeError, AttributeError, KeyError, IndexError, TypeError, ValueError):
             reason = "The model did not answer"
     draft = rule_draft(books, account, allowed)
     result = check(books, account, draft, allowed, threshold)
@@ -141,9 +143,11 @@ def drill(books, account, draft, allowed, threshold):
     good = check(books, account, draft, allowed, threshold)
     if not good["ok"]:
         raise ValueError("Get a draft that passes the checks first. Breaking a broken draft proves nothing.")
-    first = draft["drivers"][0]
+    top = max(range(len(good["drivers"])), key=lambda i: abs(good["drivers"][i]["change"]))
+    first, others = draft["drivers"][top], [d for i, d in enumerate(draft["drivers"]) if i != top]
+    first = {**first, "lines": good["drivers"][top]["lines"]}
     rows = [books.by_id[i] for i in first["lines"]]
-    change = good["drivers"][0]["change"]
+    change = good["drivers"][top]["change"]
     party = rows[0].counterparty
     foreign = next((x.id for x in books.lines if x.account != account), "none")
     now = [x.id for x in rows if x.month == books.current]
@@ -153,15 +157,20 @@ def drill(books, account, draft, allowed, threshold):
         ("A line that does not exist", {"lines": [*first["lines"], "L999999"]}),
         ("The same line cited twice", {"lines": [*first["lines"], first["lines"][0]]}),
         ("An invented reason", {"text": f"{party} changed because the project grew.", "quote": None}),
+        ("An invented reason without the word because",
+         {"text": f"{party} is {'up' if change > 0 else 'down'} on a new product launch.", "quote": None}),
         ("Wrong direction in the text", {"text": f"{party} is {'down' if change > 0 else 'up'}.", "quote": None}),
         ("Wrong kind of claim", {"kind": "stopped" if books.total(rows, books.current) else "new"}),
         ("The largest driver left out", None),
     ]
+    if first["kind"] in ERRORS:
+        ways.append(("An error in the books called a normal change",
+                     {"kind": "new" if len(now) == len(rows) else "higher" if change > 0 else "stopped"}))
     if len(now) not in (0, len(rows)):
         ways.append(("Last month's lines forgotten", {"lines": now}))
     out = []
     for name, patch in ways:
-        drivers = draft["drivers"][1:] if patch is None else [{**first, **patch}, *draft["drivers"][1:]]
+        drivers = others if patch is None else [{**first, **patch}, *others]
         r = check(books, account, {"drivers": drivers}, allowed, threshold)
         out.append({"name": name, "caught": not r["ok"], "by": [c["name"] for c in r["checks"] if not c["ok"]]})
     return out

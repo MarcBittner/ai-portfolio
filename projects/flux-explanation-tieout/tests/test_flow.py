@@ -33,7 +33,7 @@ def test_the_first_screen_shows_a_draft_whose_total_ties_and_which_is_still_wron
     # 27,800 more legal, 18,600 interim staff gone, 19,500 consultant, 240 notary = 28,940
     assert s["change"] == 28940_00 and s["status"] == "refused"
     failed = {c["id"]: c["problems"] for c in s["result"]["checks"] if not c["ok"]}
-    assert set(failed) == {"amounts", "hidden", "reason", "words"}
+    assert set(failed) == {"amounts", "hidden", "kind", "reason", "words"}
     assert "Tally Interim Staff" in " ".join(failed["hidden"]) and "Oakline Consulting" in " ".join(failed["hidden"])
 
 

@@ -1,3 +1,4 @@
+import asyncio
 import os
 from dataclasses import asdict
 from pathlib import Path
@@ -15,18 +16,20 @@ from .ledger import Books, Line, as_csv, parse
 
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
 MAX_BODY = 4_000_000
+LARGE = 200_000
+one_large = asyncio.Semaphore(1)  # several large ledgers at once do not fit into the 128 MB of the container
 
 app = FastAPI(title="Flux explanation tie-out", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 class LineIn(BaseModel):
-    id: str = Field(max_length=60)
+    id: str = Field(max_length=60)  # room for FIX-<id>-out
     date: str = Field(pattern=r"^\d{4}-\d\d-\d\d$")
     account: str = Field(max_length=120)
     counterparty: str = Field(max_length=120)
     source: str = Field(max_length=20)
     ref: str = Field(max_length=60)
-    memo: str = Field(max_length=200)
+    memo: str = Field(max_length=500)
     cents: int = Field(ge=-10**14, le=10**14)
 
 
@@ -47,7 +50,22 @@ class Ask(BaseModel):
 async def headers(request: Request, call_next):
     if int(request.headers.get("content-length") or 0) > MAX_BODY:
         return JSONResponse({"detail": "The file is larger than 4 MB. Send two months only."}, 413)
-    response = await call_next(request)
+    if request.method == "POST" and "content-length" not in request.headers:
+        return JSONResponse({"detail": "The request must say how long it is."}, 411)
+    if int(request.headers.get("content-length") or 0) <= LARGE:
+        response = await call_next(request)
+    else:
+        try:
+            await asyncio.wait_for(one_large.acquire(), 60)
+        except TimeoutError:
+            return JSONResponse({"detail": "Other large ledgers are being read. Press the button again in a minute."}, 503)
+        try:
+            await asyncio.wait_for(request.body(), 30)
+            response = await call_next(request)
+        except TimeoutError:
+            return JSONResponse({"detail": "The file took too long to arrive. Press the button again."}, 408)
+        finally:
+            one_large.release()
     response.headers["X-Content-Type-Options"] = "nosniff"
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "private, no-store"
@@ -109,7 +127,8 @@ def board(ask: Ask):
         shown = sorted(books.accounts[ask.account], key=lambda x: (x.counterparty, x.date, x.id))[:400]
     else:
         shown = []
-    return {"prior": books.prior, "current": books.current, "accounts": states, "lines": [asdict(x) for x in shown]}
+    return {"prior": books.prior, "current": books.current, "accounts": states,
+            "line_count": len(books.accounts[ask.account]) if ask.account in books.accounts else 0, "lines": [asdict(x) for x in shown]}
 
 
 @app.post("/api/draft")
