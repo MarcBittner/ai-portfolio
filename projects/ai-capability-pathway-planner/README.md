@@ -19,9 +19,9 @@ The employers, notes, courses and figures are invented.
 
 ## Try it
 
-1. On **1. Employer discovery**, keep **Brightwater Health** and press **Find capability needs**. If a model is connected this can take up to 45 seconds. The blueprint opens with six needs, each quoting its note.
+1. On **1. Employer discovery**, keep **Brightwater Health** and press **Find capability needs**. With a model connected this can take a while. The blueprint opens with six needs, each quoting its note.
 2. Press **Approve blueprint**. It is refused, with a list of gaps to decide and success measures to add.
-3. Press **Fill suggested decisions and measures**, then **Approve blueprint**. The approved pathway lists the training for each workforce group, in three tiers.
+3. Press **Fill suggested decisions and measures**, then **Approve blueprint**. The approved pathway lists the training by workforce group, in three tiers.
 4. Open **3. Evidence and roadmap**. Each course has a call of Keep, Improve or Retire, with the reason under it.
 5. Move **Differentiation** to 5. The work item "Develop: Supervising AI agents" climbs from fourth to second.
 
@@ -35,11 +35,11 @@ The employers, notes, courses and figures are invented.
 
 ## How the AI is kept honest
 
-- **The quote comes from the notes, not from the model.** The model returns a note number and codes, and the server looks the sentence up itself. A line with an unknown note, skill, group or level is dropped. This proves where a need came from, not that the skill was read correctly.
-- **The rules read first and the model reads second.** Where the model picks a different skill, the page offers its reading as a button and keeps the rules' choice until a person presses it. If both pick the same skill but a different group or level, the page counts that as agreement and does not show the difference.
+- **The quote comes from the notes, not from the model.** The model returns a note number and codes, and the server looks the sentence up itself. The server checks the note number and codes it reads from each line against the known lists. The skill may still be read wrong.
+- **The rules read first and the model reads second.** The model's reply does not overwrite a need the rules found. If both pick the same skill but a different group or level, the page counts that as agreement and does not show the difference.
 - **Approval is refused while a gap is open.** A need the catalog does not cover needs a decision, and each need in scope needs a success measure. The check wants a measure to be there, and does not judge whether it is a good one.
-- **Course calls and roadmap scores are plain rules.** Courses are judged on skill gain and use on the job, and the roadmap is a weighted average. The limits are printed on the page. They are chosen numbers, not findings from real learners.
-- **It works without a model.** If no model answers, the keyword rules stand alone and the page says so. A note with none of the known keywords is then listed as not read.
+- **Course calls and roadmap scores are plain rules.** Courses are judged on skill gain and use on the job, and the roadmap is a weighted average, scored 0 when all weights are 0. The limits for Keep, Improve and Retire are printed on the page. They are chosen numbers, not findings from real learners.
+- **It works without a model.** With none set, or when the connection is refused, the keyword rules stand alone and the first tab says so. A note with none of the known keywords is then listed as not read. Some replies in the wrong shape, such as an empty list of choices, make the request fail instead.
 
 ![Course calls and the roadmap, reordered by the weights](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-capability-pathway-planner/docs/after.webp)
 
@@ -81,14 +81,13 @@ pytest
 python -m pathways
 ```
 
-Then open http://localhost:8080. To add a second reader, set `LLM_GATEWAY_URL` to an address that answers `/v1/chat/completions` without a key or a model name.
+Then open http://localhost:8080. To add a second reader, set `LLM_GATEWAY_URL`. The app posts to `/v1/chat/completions` under that address and sends no key and no model name.
 
 ## Technical details
 
 - **Privacy:** the server keeps no blueprint. Your needs, decisions and extra notes live in the browser tab and go when you reload. With a model connected, the notes are sent to that endpoint.
-- **Limits:** up to 12 notes of 400 characters each. The model call has a 45 second timeout.
-- **Code:** `discovery.py` reads the notes, `planning.py` holds the coverage, approval, course and roadmap rules, and `data.py` holds the invented data.
+- **Limits:** up to 12 notes of 400 characters each. The model call is set to a 45 second timeout.
 - **Coverage:** a course covers a need when it teaches the skill to that group at that level or higher. Otherwise the planner suggests adapting the nearest course, or building a new one if the skill is not taught.
-- **Roadmap demand:** counted from the notes of the three sample employers. Notes you add do not change it.
+- **Roadmap demand:** how many of the three sample employers ask for the skill. A work item labelled Retire gets no demand in its score. Notes you add do not change it.
 - **Tests:** note reading, checks on model output, the approval gate, course calls and roadmap order. They run without a model.
 - **Not included:** sign-in, saved blueprints and real learner data.

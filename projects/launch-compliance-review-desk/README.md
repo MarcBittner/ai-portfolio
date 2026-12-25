@@ -30,17 +30,17 @@ The firm, products, policies and people are invented.
 
 | Screen | What it does |
 |---|---|
-| Launch requirements | Three launches, each requirement with its policy section, finding, owner, due date and reviewer decision |
+| Launch requirements | Three launches, each requirement with its policy section, finding and reviewer decision |
 | Ask the policy files | Quotes an answer, or declines, and shows the search steps that led there |
 | Benchmark | Scores three search setups by kind of question and lists the remaining failures |
-| Audit trail | Who accepted, overrode, closed or signed what, and whether the hash chain is intact |
+| Audit trail | The newest 50 entries of the trail, and whether the hash chain is intact |
 
 ## How the AI is kept honest
 
-- **Answers are quoted, not written.** The main answer is made of whole sentences copied from the policy files, each with its section number. If the best section matches too little of the question, the desk declines. It can still quote the wrong section, and the benchmark lists where it does.
-- **A model draft is checked sentence by sentence.** A sentence is marked rejected if it cites no retrieved section, states a figure that section lacks, or shares too few words with it. The check compares words and digits, not meaning: a sentence with an added "not", or a number spelled out, can pass.
-- **Code decides the findings and a person decides on them.** A written rule compares each launch fact with a limit. A reviewer accepts the result or overrides it with a reason. The reviewer name is free text, so it is a record and not proof of identity.
-- **Sign-off is blocked while work is open.** The server refuses it until every finding is reviewed and every action closed. This is checked at the moment of signing: a finding overridden afterwards does not withdraw the signature.
+- **Answers are quoted, not written.** The main answer is made of whole sentences copied from the policy files, each with its section number. If the search finds too little to go on, the desk declines. It can still answer from the wrong section.
+- **A model draft is checked against the sections it cites.** The page marks parts of the draft as supported or rejected by comparing cited ids, numbers and words with the text sent to the model. The test is rough, so read the cited section: an added "not" or a spelled-out number can pass, and an uncited sentence can be joined to the one before it.
+- **Code decides the findings and a person decides on them.** Each requirement has a written rule that tests one launch fact. A reviewer accepts the result or overrides it with a reason. The reviewer name is free text, so it is a record and not proof of identity.
+- **Sign-off is blocked while work is open.** The server refuses it while a finding is unreviewed or an action is open. This is checked at the moment of signing: a finding overridden afterwards does not withdraw the signature.
 
 ![An answer quoted from two linked policy sections, with the search steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/launch-compliance-review-desk/docs/after.webp)
 
@@ -55,7 +55,7 @@ flowchart LR
   L[Launch facts and rules] --> D[Findings, actions, sign-off] --> H[Hash-chained audit trail]
   R --> D
   A --> D
-  Q -->|draft on request| M[Language model] --> C[Sentence check]
+  R -->|sections, on request| M[Language model] --> C[Sentence check]
 ```
 
 ## Stack
@@ -70,7 +70,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11 or newer. The first start downloads the embedding model. Run from this folder.
+Needs Python 3.11 or newer. The first run downloads the model.
 
 ```bash
 python3 -m venv .venv
@@ -80,13 +80,11 @@ pytest
 uvicorn --factory launchdesk.api:create_app --port 8080
 ```
 
-Then open http://localhost:8080. The **Draft in plain words with a language model** button also needs `LLM_GATEWAY_URL`, an address that answers `/v1/chat/completions` without a key or a model name.
+Then open http://localhost:8080. The **Draft in plain words with a language model** button also needs `LLM_GATEWAY_URL`. The app posts to `/v1/chat/completions` under that address and sends no key and no model name.
 
 ## Technical details
 
-- **Search:** each policy section is one chunk. Keyword and vector ranks are fused, then reordered by a formula over question coverage, similarity and title words. If the evidence is weak, the question is retried with policy terms from a fixed word list. References are followed one step.
-- **Benchmark limits:** the word list contains terms from the benchmark's own questions, such as `sure-fire` and `embargoed`. The score says little about new questions.
-- **Privacy:** there is no sign-in, and visitors share one set of data. **Reset sample data** clears it for everyone. A draft request sends the question, the policy text and the visitor's network address to the model endpoint.
-- **Data:** kept in memory and lost on restart. Confirmed answers come back when the same question is asked again.
-- **Tests:** search, references, declining, sign-off rules, audit chain and draft check.
-- **Not included:** sign-in, a database, and reading of PDF or image files.
+- **Search:** each policy section is one chunk. Keyword and vector ranks are fused, then reordered by a formula over question coverage, similarity and title words. If the evidence is weak and the question holds a word from a fixed list, it is retried with policy terms. When the top section is strong evidence, its references are followed one step.
+- **Benchmark limits:** the word list contains terms from the benchmark's own questions. Do not read the score as accuracy on new questions.
+- **Privacy:** there is no sign-in, and visitors share the data. **Reset sample data** clears it for everyone. A draft request sends the question and up to three retrieved policy sections to the model endpoint, with the first address in the `X-Forwarded-For` header, or the word `local` when that header is missing.
+- **Data:** lost on restart.
