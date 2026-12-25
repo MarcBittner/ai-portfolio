@@ -1,34 +1,88 @@
-# clinical-order-intake-api
+# Clinical order intake: lab test orders in plain words
 
-A genetic-testing lab takes orders from clinicians and gets status back from the lab floor. Both sides are messy: people type orders in their own words, lab systems send the same event twice or send step 3 before step 2, and every log line is a place where a patient's name can leak. This demo is the small microservice in the middle: a clear API contract for the clinician-facing screen, patient identity kept out of the order, status events that are safe to receive twice, and a log with nothing identifiable in it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://clinical-order-intake-api-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00)
+![Spring Boot 3.3](https://img.shields.io/badge/Spring_Boot-3.3-6DB33F)
 
-**Live:** https://clinical-order-intake-api-demo.tanglement.ai (always on; made-up people, no sign-in).
+A genetic testing lab takes orders from clinicians and status updates from the lab floor.
+People type orders in their own words, and lab systems repeat messages or send them in the
+wrong order. This app turns a typed request into a checked order and keeps the status straight.
 
-## Try it in three minutes
+**Live demo: [clinical-order-intake-api-demo.tanglement.ai](https://clinical-order-intake-api-demo.tanglement.ai)**
 
-1. **Place an order.** The box holds a clinician's request in plain words. *Draft the order* pulls out clinician, patient and date of birth with code, and asks a model for the panel and sample type from the same text with names and dates already blanked (the page shows exactly what the model saw). The model's answer is kept only if that panel accepts that sample type; otherwise fixed rules answer and the page says so. *Send to API* returns 201 with a patient token, never the name. *Retry same Idempotency-Key* returns the first order with 200. *Send a bad order* returns 422 with one error per field.
-2. **Replay lab events.** Step 3 arrives first and is held; step 1 applies; step 1 again is absorbed as a duplicate; step 2 applies and releases the held 3, so the order jumps two steps; step 4 finishes it.
-3. **Prove nothing leaked.** The log shows the same run with the name and birth date replaced, the hash-chained audit trail verifies, and the status topic lists what downstream consumers would receive.
+The clinicians and patients are invented.
 
-## Why it is built this way
+![The order form filled from a clinician's typed request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/clinical-order-intake-api/docs/main.webp)
 
-- **The contract is the product.** Validation rules (clinician id shape, date of birth in the past, which sample types each panel accepts) live in one place and come back as field-level errors a front end can show next to the right input.
-- **Identity is a separate table.** The order row holds a token; name and date of birth sit in their own table and are never returned by the API.
-- **Events arrive at least once.** Dedupe on event id, apply strictly in sequence, hold a gap, refuse a stale step. Retries are safe.
-- **A model proposes, code checks.** The model never sees identifiers, and its answer must pass the panel/sample rule.
+## Try it
+
+1. Press **Draft the order**. The clinician, patient, date of birth, panel and sample fields fill in. Below them, the page shows who chose the panel and the text prepared for a model, with this name and date blanked.
+2. Press **Send to API (201)**. You see the new order with a patient token and no name.
+3. Press **Retry same Idempotency-Key (200)**. The same order comes back and nothing new is created. Then press **Send a bad order (422)** to see errors for the clinician id, birth date and sample type.
+4. Press **Replay lab events**. Step 3 arrives first and is held. Step 1 applies, its copy is marked a duplicate, and step 2 also releases step 3. Step 4 finishes the order.
+5. Press **Show log, audit chain and topic** to read the log, check the audit chain and see the status messages sent out.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Place an order | Drafts an order from text, then sends it, retries it or breaks it |
+| Lab events | Sends five status events out of order, with one repeat |
+| Log, audit chain and topic | Shows the masked log, the hash chain and the outgoing status messages |
+| Contract | Lists the main API routes and the rule each follows |
+
+## How the AI is kept honest
+
+- **The model is sent masked text.** Before a model call, code swaps common shapes of email, SSN, phone number, record number and date for tags, along with some names it has learned. This is pattern matching with gaps, so some names, dates and numbers reach the model as typed.
+- **The answer must be a pair the lab accepts.** Prenatal screening on urine is thrown out, fixed rules answer instead, and the page says so. An accepted pair can still be wrong: the model can call a pregnancy request tumor monitoring, and that is kept.
+- **A retry with the same key returns the first order.** This holds for a retry sent after the first answer. A changed order that still passes the checks returns the first one under that key. Without a key, each send makes a new order.
+- **Lab events move an order one step at a time.** Sending an accepted event again, unchanged, marks it a duplicate. Event ids are shared across all orders.
+- **Order responses carry a token instead of the patient.** The log is weaker and can hold a patient name.
+
+![Lab events arriving out of order, each with its outcome](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/clinical-order-intake-api/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[Spring Boot API]
+  A --> I[Draft: rules and masking]
+  I -->|masked text| G[Model gateway, optional]
+  A --> O[Order service]
+  O --> D[(H2 tables)]
+  O --> L[Audit chain and masked log]
+  O --> T[In-memory status topic]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Java 21, Spring Boot 3.3 |
+| Data | H2 in memory through JDBC, schema in `schema.sql` |
+| AI | An HTTP gateway named by `LLM_GATEWAY_URL` |
+| Page | One static HTML file |
+| Tests | JUnit |
 
 ## Run it
 
-```
-docker build -t clinical-order-intake-api .
-docker run -p 8080:8080 clinical-order-intake-api
+Needs JDK 21 and Gradle. The page is then at http://localhost:8080.
+
+```bash
+cd projects/clinical-order-intake-api
+gradle test bootJar
+java -jar build/libs/app.jar
 ```
 
-Tests: `gradle test` (JDK 21). Without `LLM_GATEWAY_URL` the draft uses fixed rules only.
+Set `LLM_GATEWAY_URL` to use a model. The app posts to `/v1/chat/completions` under that address, with no API key and no model name. Without it, fixed rules choose the panel and sample.
 
 ## Technical details
 
-- Java 21, Spring Boot 3.3 (web, JDBC), H2 in memory, plain SQL schema in `schema.sql` (orders, separate PHI table, event table with unique event id). State resets on restart; one shared session for all visitors.
-- `OrderService`: transactional create with `Idempotency-Key` (unique column), event drain loop that applies consecutive sequence numbers. `OrderRequest`: validation. `Phi`: regex masking for dates, SSN, phone, email, MRN and remembered names. `Audit`: SHA-256 chain (16 hex characters shown) and the masked log buffer. `Intake` and `Llm`: draft path through an OpenAI-compatible gateway with a 45 s timeout.
-- The status topic and the queue are in-process lists standing in for a managed topic and queue; no cloud service is called. Name masking only knows names it has seen, so it is a demo of the control, not a certified de-identification.
-- Container: multi-stage, runs seven tests during build, non-root, `-Xmx150m`, about 125 MB resident, `GET /health`.
+- **Privacy:** there is no sign-in, and all visitors share one set of orders, one log and one audit chain. Do not type real patient details.
+- **Checks on an order:** the clinician id looks like `CL-1234`, the birth date is in the past and at most 120 years ago, and the sample type fits the panel.
+- **Audit:** each entry for a new order or a status change is chained to the one before with SHA-256, cut to 16 characters. It is held in memory and is not tamper proof.
+- **Model calls:** if the gateway has not started to answer within 45 seconds, the call is dropped and the rules answer.
+- **Tests:** seven JUnit tests cover field errors, retries, event order, masking and the audit chain.
+- **Not included:** sign-in, a real queue or message topic, and certified de-identification.
