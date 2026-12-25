@@ -1,72 +1,96 @@
-# Contract clause negotiator
+# Contract clause negotiator: find risky clauses and draft a reply
 
-Paste a contract. It finds the risky clauses, says why in plain words, drafts counter-wording, answers questions
-with the clause number, and sends nothing until a person approves it.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white)](https://graphql.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 
-## Try it (about three minutes)
+Someone handed a contract needs to know what could hurt and what to ask for.
+Paste the text: the app flags risky clauses, says why in plain words, drafts counter-wording, answers
+questions with a clause number, and holds the reply until the drafts are decided.
 
-1. The one-sided subscription draft is already loaded. Click **Review contract**.
-2. Read the findings. "show clause" jumps to the wording each one came from.
-3. On **Termination For Convenience**, click **Draft counter-wording**. The label says which model answered.
-4. Click **Send to counterparty**: it is blocked. Approve the draft and send again.
-5. Click **Ask** to use the prepared question. The answer cites a clause.
-6. Load **Draft with a trap for AI reviewers** and review it. The planted instruction is flagged and changes nothing.
-7. Load **Balanced services agreement** and ask its prepared question. It says the contract does not cover it.
-8. Scroll to the score table.
+The sample contracts on screen are fictional. Not legal advice.
 
-## How good it is
+![A reviewed contract with findings beside the clauses](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/contract-clause-negotiator/docs/main.webp)
 
-Scored on 51 real contracts the classifier never saw, from the public CUAD set. Recall is the share of
-lawyer-labelled clauses found, averaged over 12 clause types.
+## Try it
 
-| Method | Recall | Precision |
-|---|---|---|
-| Keyword patterns | 38% | 45% |
-| BM25 search | 68% | 21% |
-| Trained classifier | 80% | 34% |
+Start the app (see Run it). A one-sided sample is loaded.
 
-Precision is low. The classifier is tuned to miss less, and a playbook rule must also match the wording before the
-app raises a finding. Two clause types have only six test examples, so their numbers are noisy. The table scores
-clause finding only, not the playbook rules or the model's drafting.
+1. Press **Review contract**. **show clause** jumps to a finding's wording, where there is one.
+2. On **Termination For Convenience**, press **Draft counter-wording**. A label shows what the gateway reports about the model, or says none answered.
+3. Press **Send to counterparty**: it says one draft still needs a decision. Press **Approve** and send again.
+4. Press **Ask** to use the prepared question. You get an answer with a clause number, or the closest clause quoted.
+5. Choose **Draft with a trap for AI reviewers** and review it: the planted text is flagged and marked **withheld from the model**. Then choose **Balanced services agreement**, review it and ask: it says the contract does not appear to say.
 
-## Why it is built this way
+## What it does
 
-- **A trained classifier finds clauses.** It is fast, costs nothing per contract and can be measured.
-- **Code decides the risk.** Severity and the negotiating position come from rules a lawyer can read.
-- **The model only writes.** Its draft is rejected if it changes a number, drops the position or is cut off; its
-  answer is rejected if it cites a clause it was not given. The playbook wording or the clause itself is shown instead.
-- **A person sends.** Every draft needs an approve or reject, and each step is written to an audit trail.
+| Part | What it does |
+|---|---|
+| Review contract | Splits the text into clauses, labels them and lists findings by severity |
+| Draft counter-wording | Proposes new wording or a deletion, to approve or reject |
+| Ask the contract | Answers from up to three matching clauses |
+| Send to counterparty | A simulated send with an audit trail of reviews, drafts, decisions and sends |
+| How good is the clause finder? | Scores for the classifier, keyword patterns and BM25 search |
 
-Not legal advice. The sample contracts are fictional. Do not paste confidential text into the public demo.
+On 51 real public contracts held out from training, averaged over 12 clause types, recall and precision
+were: keyword patterns 38% and 45%, BM25 search 68% and 21%, the trained classifier 80% and 34%. Two types
+have only six test examples.
+
+## How the AI is kept honest
+
+- **A trained classifier finds the clauses, not a chat model.** One small classifier per clause type runs in the app. The limit: it misses clauses and flags wrong ones. The app also lets a keyword match through at a lower score, which the scores above leave out.
+- **Code decides the risk.** Severity and our position come from rules in code, and a labelled clause must also match the rule's wording. The limit: the rules are text patterns, so other phrasing slips past.
+- **A model draft is checked before you see it.** The playbook wording replaces it if it drops a figure of the position, is very short, ends without a full stop or shares too few words with the position. The limit: meaning is not checked.
+- **A model answer must cite a clause it was given.** Otherwise the closest clause is quoted instead. The limit: the sentence itself is not compared with the clause.
+- **Send waits for a decision.** It is blocked while a draft is undecided or nothing is approved. The limit: findings you never drafted do not block it, and there is no sign-in to show who decided.
+
+![A counter-wording draft waiting for approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/contract-clause-negotiator/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] -->|GraphQL| S[Express server]
+  S --> C[Segment and classify]
+  C --> P[Playbook rules]
+  S --> N[Draft and answer checks]
+  N -->|optional| G[Model gateway]
+  S --> D[(Memory or MongoDB)]
+  T[CUAD training clauses] --> C
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript, Express, GraphQL |
+| Page | React 18 |
+| Finding and retrieval | logistic regression in `src/ml.ts`; BM25 for example wording; word overlap for questions |
+| Sessions | Memory, or MongoDB when `MONGODB_URI` is set |
+
+## Run it
+
+Needs Node 22 or later.
+
+```bash
+npm ci
+npm run build
+npm run train
+npm test
+npm start
+```
+
+Open http://localhost:8080. Set `LLM_GATEWAY_URL` to a chat completions gateway to get model drafts and answers; the app sends it no key and no model name. Without it you see playbook wording and quotes.
 
 ## Technical details
 
-**Stack:** TypeScript, Express, GraphQL (`/graphql`), React, optional MongoDB, Docker on Node 22.
-
-```
-docker build -t negotiator . && docker run -p 8080:8080 negotiator
-# or
-npm ci && npm run build && npm run train && npm start
-npm test                                                    # includes the recall gate
-MONGODB_TEST_URI=mongodb://localhost:27017 npm test         # API flow on a real MongoDB
-```
-
-| Variable | Effect |
-|---|---|
-| `LLM_GATEWAY_URL` | OpenAI-compatible endpoint. Unset: playbook wording and quoted clauses only. |
-| `MONGODB_URI` | Keep review sessions in MongoDB (expire after a day). Unset: in memory, as in the live demo. |
-
-**Classifier:** one logistic regression per clause type over word and word-pair TF-IDF, written in
-`src/ml.ts` with no ML library. Training takes seconds and runs at image build. Decision thresholds are chosen for
-F2 on training contracts held back for that purpose; the test contracts are not used for any choice. In the app, a
-clause whose wording also matches the type's keyword pattern passes at a third of the threshold; the table above is
-the classifier alone. The test gate fails below 75% average recall or 60% for any type.
-
-**Retrieval:** drafting retrieves wording of the same clause type from the training contracts (BM25). Questions
-retrieve clauses of the current contract and abstain, with no model call, when too little of the question matches.
-
-**Data:** [CUAD v1](https://www.atticusprojectai.org/cuad) by The Atticus Project, CC BY 4.0. Changes made: split
-into clauses, 12 of 41 label types kept, party names, emails and phone numbers masked, unlabelled training clauses
-sampled, every second test contract used. Rebuild with `scripts/prepare-data.ts`.
-
-**Limits:** English only; plain text only; a 60,000 character cap; the playbook is a sample, not a firm's real one.
+- **Privacy:** there is no sign-in. With a gateway set, clause text, questions and the visitor's address are sent to it. Sessions are held in memory, or in MongoDB.
+- **Planted instructions:** a few phrasings are detected; reworded ones get through.
+- **Limits:** English plain text, at most 60,000 characters. The playbook is a sample.
+- **Data:** [CUAD v1](https://www.atticusprojectai.org/cuad), CC BY 4.0. A script splits it into clauses, keeps 12 label types, tries to mask party names, email addresses and phone numbers (some slip through), samples unlabelled training clauses and takes every second test contract.
+- **Tests:** the clause finder must reach 75% average recall and 60% for each type, plus checks on drafts, answers and the send step.
