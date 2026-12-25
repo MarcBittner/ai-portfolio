@@ -6,40 +6,40 @@
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Security teams want to stop confidential data from being pasted into outside AI tools. Tools
-that only scan the text miss a customer list that was retyped as a summary. This app decides
-from where the data came from, and shows what a content-only check would have done.
+Security teams want to keep confidential data out of outside AI tools. A check that reads
+only the text can miss a retyped customer list. This demo also looks at where the data
+came from.
 
 **Live demo: [ai-data-exfiltration-lineage-demo.demo.tanglement.ai](https://ai-data-exfiltration-lineage-demo.demo.tanglement.ai)**
 
-All data is invented: 18 cases, the people and devices in them, and test card numbers. No real computer is monitored.
+The data is invented: 18 cases.
 
 ![The Walkthrough tab with a retyped customer list blocked by its origin](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-data-exfiltration-lineage-demo/docs/main.webp)
 
 ## Try it
 
-1. The page opens on **Walkthrough**, with **Same customer list, retyped as a summary**. The lineage decision is "Block". The **Content-only control** allows it, because no name or number pattern is left.
-2. Choose **Press release text after the approved publish step**. Now the lineage decision allows the text, and the content-only check blocks it.
-3. Choose **Roadmap pasted by someone who gave notice last week**. The risk signal raises a warning to a block. Switch to **Monitor first (typical POC start)**: the page then says what it would have blocked.
-4. Open **Try your own**, pick a source, the steps on the way and a destination, and press **Evaluate**.
-5. Open **Scorecard** to compare both methods on the same labelled cases.
+1. The page opens on **Walkthrough**, with **Same customer list, retyped as a summary**. **Lineage-aware decision** says block. **Content-only control** says allow, because the rewritten text matches none of its patterns.
+2. Choose **Press release text after the approved publish step**. The two sides now swap: lineage allows, content-only blocks.
+3. Choose **Roadmap pasted by someone who gave notice last week**. The lineage side says block, raised from a warning by the risk signal. Select **Monitor first (typical POC start)**: the line under the decision now says it would block.
+4. Open **Try your own** and press **Evaluate**. The preset customer list, copied into a consumer chat, is blocked. Set **Where the data came from** to "unknown (no trail)", leave the text as it is, and evaluate again: it is allowed, and the reason calls this a known gap.
+5. Open **Scorecard**.
 
 ## Screens
 
 | Screen | What it does |
 |---|---|
-| Walkthrough | Plays a prepared case step by step, with both decisions |
-| Try your own | Builds a case from your choices and evaluates it |
-| Scorecard | Counts caught, missed and falsely blocked cases for both methods |
-| Policy | Shows the decision table for labels and destinations |
+| Walkthrough | A prepared case, with both decisions and the trail where there is one |
+| Try your own | A case built from your choices and text |
+| Scorecard | Both methods scored on labelled cases |
+| Policy | Decisions by label level and destination |
 
 ## How the AI is kept honest
 
-- **Code decides; the model only words the explanation.** The decision is made from the policy table before a model is asked. With no model, a fixed template explains it. Limit: a wrong label or a wrong table entry still gives a wrong decision.
-- **An explanation without the right decision word is replaced.** A test reply saying "Allowed, no problem." for a blocked case was rejected, and the template appeared with the reason. Limit: only decision words are checked. Replies with an invented customer count, or saying "This was not blocked.", got through.
-- **Labels follow the data through copies and rewrites.** The customer list keeps its label through four steps. An unapproved redaction does not remove it; an approved one does. Limit: when the trail is lost, so is the label. A screen that was photographed and retyped is allowed.
-- **Approved publishing clears the labels.** That is why the press release passes. Limit: the clearance is total. After an approved publish step, a pasted access key was allowed too.
-- **The scorecard shows the misses.** On 16 cases in scope, lineage gets 15 exactly right and misses one risky case. The content-only check gets 4. Limit: the cases were written for this demo, so the gap between the methods is not a field result.
+- **Code decides; the model words the explanation.** The server decides from labels, a policy table and a risk signal before it asks a model. With no model, a template explains it. Limit: a wrong label or table entry still gives a wrong decision.
+- **The reply has to carry the right decision word.** The template replaces a reply that lacks the decided word ("block", "warn" or "allow") or contains one of the other two. Limit: this is a match on letters. For a blocked case, "This was not blocked." passes, and so does an invented customer count. A reply of an unexpected shape can fail the request.
+- **Labels travel with the data.** Copy, summarize, rename and encode steps keep the source's labels. An approved redact step removes the customer-data and secrets labels, but the pasted text is still scanned. Limit: the steps are given as data, not observed. With no known source, there are no labels to carry.
+- **Two exemptions let pasted text through.** They are an approved publish step and the registered test-fixture source. Limit: with either one, a pasted access key is allowed.
+- **The scorecard shows the miss.** On 16 cases in scope, lineage gets 15 exactly right and allows one risky case, a photographed screen retyped by hand. The content-only check gets 4 exactly right. Limit: these cases were written for the demo, not sampled from real use.
 
 ![The Scorecard with both methods side by side](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-data-exfiltration-lineage-demo/docs/after.webp)
 
@@ -47,51 +47,44 @@ All data is invented: 18 cases, the people and devices in them, and test card nu
 
 ```mermaid
 flowchart LR
-  B[Browser page] --> A[FastAPI]
-  F[Invented cases] --> A
-  A --> L[Lineage: labels carried step by step]
+  B[Browser] --> A[FastAPI] --> L[Source labels carried through steps]
+  A --> C[Text patterns on pasted content]
   L --> P[Policy table and risk signal]
-  A --> C[Content-only patterns]
-  P --> D[Decision]
-  D --> T[Template explanation]
-  D -.->|optional| M[Model gateway]
+  C --> P
+  P --> T[Template explanation]
+  T -.->|if configured| M[Model gateway]
   M --> W[Decision word check]
-  W -->|rejected| T
-  T --> B
-  W --> B
-  C --> B
 ```
 
 ## Stack
 
 | Layer | Choice |
 |---|---|
-| Page | One HTML file with its own script, no framework |
+| Page | One HTML file with its own script |
 | API | Python, FastAPI, Pydantic, Uvicorn |
 | Data | Python data in `data.py`; no database |
-| Model | Optional; the server calls a chat gateway at `LLM_GATEWAY_URL` |
-| Tests | pytest, and Ruff for linting |
+| Model | Optional chat gateway |
+| Tests | pytest; Ruff for linting |
 
 ## Run it
 
-Needs Python 3.11 or newer. The model is optional.
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/ai-data-exfiltration-lineage-demo
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 python3 -m pytest -q
-uvicorn exfil_lineage.api:app --port 8080
+uvicorn exfil_lineage.api:app --port 8317
 ```
 
-Then open http://localhost:8080.
+Then open http://localhost:8317. For an optional model, set `LLM_GATEWAY_URL` to the base address of a server that answers `/v1/chat/completions` with no API key and no model name in the request.
 
 ## Technical details
 
-- **Privacy:** there is no sign-in. The model gets the case title, the user's role, labels, destination and reason, not the pasted text. The visitor's network address goes along in a request header.
-- **Labels:** each source has starting labels with a severity. Copy, rewrite and export steps keep them; approved redact and publish steps remove them. See `src/exfil_lineage/`.
-- **Policy:** outside destinations block high and critical data and warn on medium. The approved AI tool allows everything except secrets, which bring a warning.
-- **Scope:** personal devices outside the pilot group are reported as out of scope, not as safe. A source with no trail is allowed with a note calling it a known gap.
-- **Model:** a reply is capped at 110 tokens, with one retry when the gateway is busy.
-- **Tests:** `tests/` covers labels, decisions, the scorecard, the text check and the API.
-- **Not included:** an agent on real computers, browser or file system hooks, sign-in, and storage of past decisions.
+- **Privacy:** pasted text goes to this app's server. The model request holds the decision, the user's role, department and operating system, the labels, the destination and the reason, not the pasted text. A request header carries the visitor address, as read from the incoming request.
+- **Text patterns:** access keys and similar secrets, dashed US social security numbers, some card numbers that pass a checksum, three or more email addresses, some finance and internal-document phrases, pay terms with an employee id, and several lines that look like code. Other wording or formats slip through.
+- **Content-only control:** those patterns alone, with each destination treated as an unvetted AI website.
+- **Policy:** consumer AI, AI extensions and outbound agent calls block high and critical labels and warn on medium. The company-approved workspace warns on secrets and allows the rest. A risk flag on the user turns a warning into a block.
+- **Scope:** devices outside the Windows, macOS and Linux pilot groups are reported as out of scope, with no decision on the data.
+- **Not included:** monitoring of real computers, sign-in, and storage of past decisions.

@@ -9,42 +9,39 @@
 [![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Before a bank opens an account for a business, someone checks the owners, screens them against
-sanctions lists and types three years of financial statements into a table. This app does the
-routine part, shows the source line behind each figure, and hands the doubtful cases to a person.
+Before a bank opens a business account, someone checks the owners and copies years of financial
+statements into a table. This app does the routine part and hands doubtful cases to a person.
 
 **Live demo: [kyb-spreading-desk.demo.tanglement.ai](https://kyb-spreading-desk.demo.tanglement.ai)**
 
-All applicants, owners, lists and statements are invented. The outside registry and screening services are simulated.
+The data is invented and the registry and screening services are simulated.
 
 ![A case whose printed total does not match its parts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/kyb-spreading-desk/docs/main.webp)
 
 ## Try it
 
-1. The page opens on **Cases** with **Redwood Auto Parts Co**, marked "Refer to analyst". One printed total is off by 3,600.
-2. Open **Spread**. The app found that two swapped digits in the inventory line explain the gap. Press the button that starts with **Apply**. The case runs again and becomes "Cleared".
-3. Click a number in the table to see the printed line it came from.
-4. Open **Lumen Freight Logistics LLC**, on hold because an owner's name resembles a list entry. Type a reason and press **Not the same person**. The case is cleared, and the reason goes to the **Audit** tab.
-5. Open **Workflow**, choose the second customer and press **Replay all cases**. The page lists which decisions move under looser rules.
+1. The page opens on **Cases** with Redwood Auto Parts Co marked "Refer to analyst". One printed total is off by 3,600.
+2. Open **Spread**. Swapping two digits in the inventory line would close the gap. Press the button that starts with **Apply:**. The case runs again and becomes "Cleared".
+3. Click a revenue figure in the table. **Source document** opens with its printed line highlighted.
+4. Open Lumen Freight, held because an owner's name resembles a list entry. Type a reason of at least 3 characters and press **Not the same person**. It becomes "Cleared", and the reason appears under **Audit**.
+5. Open **Workflow**, press the Northwind Cards card, then **Replay all cases**. Bluewater Marine becomes "Cleared" because this customer's statements are not read, and Quill & Ledger moves to "Refer to analyst".
 
 ## Screens
 
 | Screen | What it does |
 |---|---|
-| Cases | Six applicants, each with overview, spread, source document, memo, trace and audit |
-| Workflow | Switches steps and limits per customer, then replays the cases |
-| API and webhooks | Sends a real request, and shows signed messages being retried or refused |
-| Engineering | Breaks a simulated service, shows step times, runs the extraction test |
+| Cases | Applicants, each with Overview, Spread, Source document, Memo, Trace and Audit tabs |
+| Workflow | Switches steps and limits for each customer, then replays the cases |
+| API and webhooks | Posts an applicant to the API, and sends test events that show webhook retries and refusals |
+| Engineering | Makes a simulated service time out, shows step times and runs the extraction test |
 
 ## How the AI is kept honest
 
-- **Code decides each case; the model drafts and suggests.** The outcome comes from checks on owners, screening, totals and limits. Limit: "cleared" means these checks passed, not that the business is safe.
-- **A memo with a number that is in no fact is rejected.** A test draft with revenue of $9,999,999 was replaced by the code-written memo, and so was one calling coverage "healthy". Limit: a real number on the wrong fact passes. "Net income was $1,204,331" was accepted, although that is revenue. The word "excellent" also got through.
-- **The model may only pick an account from the right section.** Asked about a lease line among the liabilities, a test reply of "revenue" was rejected and the rule's suggestion was shown. A person still places the line. Limit: a wrong account inside the section is offered as is.
-- **When screening is down, cases are held.** With the service timing out, a re-run put the six cases on hold. Limit: the services are simulated here.
-- **The table reader is tested against damaged files.** In the built-in test it detected 30 of 30 planted faults and suggested the right value for 17 of 18 keying errors. Limit: it checks totals, so two errors that cancel out are not seen. One of the 82 labels was accepted wrongly.
+- **Code works out the recommendation; the model drafts and suggests.** It comes from the checks the customer's workflow switches on. Limit: it covers only those checks, and an analyst can overrule it.
+- **A case re-run while screening times out is not recommended as cleared.** Limit: a case keeps its old result until it runs again, and a workflow with screening switched off skips the check.
+- **The table reader has a built-in test with damaged statements.** It detected 30 of 30 planted faults and suggested the right value for 17 of 18 keying errors. Limit: the set is small and written by the author, and two errors that cancel out inside a total go unseen.
 
-![The Engineering screen with screening turned off and cases on hold](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/kyb-spreading-desk/docs/after.webp)
+![The Engineering screen, where a simulated service can be made to time out](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/kyb-spreading-desk/docs/after.webp)
 
 ## Architecture
 
@@ -53,14 +50,13 @@ flowchart LR
   B[React page] --> A[FastAPI]
   A --> W[Workflow: entity, ownership, screening, spreading, policy]
   V[Simulated registry and screening] --> W
-  W --> O[Outcome with reasons]
-  O --> D[(SQLite in memory, one per visitor)]
-  D --> A
-  O --> F[Numbered facts]
+  W --> D[(SQLite in memory)]
+  D --> F[Numbered facts]
   F --> T[Code-written memo]
   F -.->|optional| M[Model gateway]
   M --> K[Number, citation and wording check]
   K -->|rejected| T
+  D -.->|unplaced lines| M2[Model gateway] --> S[Section check]
 ```
 
 ## Stack
@@ -69,13 +65,13 @@ flowchart LR
 |---|---|
 | Page | TypeScript, React 18, Vite |
 | API | Python, FastAPI, Pydantic, Uvicorn |
-| Data | SQLite in memory, one database per visitor |
-| Model | Optional; the server calls a chat gateway at `LLM_GATEWAY_URL` |
-| Tests | pytest, and Ruff for linting |
+| Data | SQLite in memory |
+| Model | Optional chat gateway, set with `LLM_GATEWAY_URL` |
+| Tests | pytest, with Ruff for linting |
 
 ## Run it
 
-Needs Python 3.11 or newer, and Node 20 or newer. The model is optional.
+Needs Python 3.11 or newer and Node 20 or newer.
 
 ```bash
 cd projects/kyb-spreading-desk
@@ -90,11 +86,10 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** there is no sign-in. A visitor's database lives in memory and is removed after two idle hours. The model gets the numbered facts, or the unplaced line labels.
-- **Reading statements:** `extract.py` parses printed text, adds up the parts of each total and tests digit swaps and sign flips as explanations.
-- **Screening:** names are compared by similarity, and the hold limit is set per customer.
-- **API:** the page uses the same routes as an outside caller. An `Idempotency-Key` header makes a repeated request return the first answer. Interactive documentation is at `/docs`.
-- **Webhooks:** the body is signed with HMAC-SHA256. A message is tried up to four times when the receiver fails, and the receiver refuses a changed body.
-- **Tests:** `tests/` covers extraction, the workflow and the API.
-- **Not included:** scanned documents, real registries or sanctions lists, sign-in, and permanent storage.
-- **Known gap:** the API lets a caller place a line in an account outside its section. The page does not offer that, and the totals then stop matching.
+- **Privacy:** there is no sign-in. Requests with the demo API key, including **Send request**, share one database: others can read what you post there, and it does not join your case list.
+- **Model input:** numbered facts, which can name the business and owners, or unplaced line labels with line numbers, sections and allowed accounts. Calls also carry the visitor's session id.
+- **Model failures:** with no gateway set, or one that answers with an error status, the code-written memo or the rules remain. A reply in an unexpected shape can cause a server error.
+- **Reading statements:** expects printed text in the demo's layout.
+- **Webhooks:** signed with HMAC-SHA256. Server errors from the built-in receiver get up to four tries per delivery, and a healthy receiver refuses a body changed after signing.
+- **Not included:** scans, real registries and permanent storage.
+- **Known gap:** an API caller can place a line outside its section, and the totals can then stop matching.

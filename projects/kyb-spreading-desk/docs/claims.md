@@ -1,22 +1,18 @@
 # Claims behind the README
 
-App runs used the "Run it" commands on Python 3.13 and Node 22, driven in a local Chromium. Model runs used a local stand-in gateway with fixed replies.
+"Local" means the "Run it" commands on a copy of the project (Python 3.13, Node 22), with a local stand-in model gateway giving fixed replies. "Live" means the live address, driven with Chromium. Try it was done on both.
 
-- "One printed total is off by 3,600." | src/kyb_desk/extract.py:141 | Opened the case: "printed 856,824, parts add to 860,424"
-- "Code decides each case; the model drafts and suggests." | src/kyb_desk/workspace.py:131 | `run_case` calls no model. Ran the seeded cases with no gateway set: outcomes are the ones in the README
-- "A memo with a number that is in no fact is rejected." | src/kyb_desk/memo.py:63 | Stand-in drafts "$9,999,999 [F3]" and "Coverage is healthy [F5]": rejected. Attempts to break it: "Net income was $1,204,331" and "Coverage is excellent" were accepted, which is the stated limit
-- "The model may only pick an account from the right section." | src/kyb_desk/workspace.py:334 | Stand-in reply "revenue" for line 40: "not allowed in this section", rule suggestion shown. Reply "shareholder_loans" was offered, which is the stated limit. Sent "revenue" straight to the map route: accepted, which is the known gap
-- "When screening is down, cases are held." | src/kyb_desk/workspace.py:199 | Engineering, screening made to time out, Re-run all cases now: hold 6, cleared 0
-- "The table reader is tested against damaged files." | src/kyb_desk/evalset.py:89 | Run the eval: see the next line
-- "In the built-in test it detected 30 of 30 planted faults and suggested the right value for 17 of 18 keying errors." | src/kyb_desk/evalset.py:89 | Run the eval: "Faults detected 30/30", "Keying errors fixed 17/18"
-- "One of the 82 labels was accepted wrongly." | src/kyb_desk/evalset.py:40 | Run the eval: 82 labels tried, unsafe auto-accepts 1
-- "A message is tried up to four times when the receiver fails, and the receiver refuses a changed body." | src/kyb_desk/workspace.py:324 | Receiver set to fail twice: two HTTP 503, then delivered. Send a tampered event: HTTP 400, signature does not match
-- "Limit: it checks totals, so two errors that cancel out are not seen." | src/kyb_desk/extract.py:141 | Raised cash by 1,000 in a clean file and ran `tie_out`: one finding. Lowered receivables by 1,000 as well: no finding
+- "One printed total is off by 3,600." | src/kyb_desk/extract.py:153 | Live and local: "printed 856,824, parts add to 860,424, off by 3,600"
+- "Code works out the recommendation; the model drafts and suggests." | src/kyb_desk/workspace.py:265 | `run_case` calls no model; outcomes follow from step statuses
+- "A case re-run while screening times out is not recommended as cleared." | src/kyb_desk/workspace.py:265 | Live and local: screening set to time out, Re-run all cases now: hold 6, cleared 0
+- "The table reader has a built-in test with damaged statements." | src/kyb_desk/evalset.py:89 | Live and local: Run the eval
+- "It detected 30 of 30 planted faults and suggested the right value for 17 of 18 keying errors." | src/kyb_desk/evalset.py:89 | Run the eval: "Faults detected 30/30", "Keying errors fixed 17/18"
+- "Limit: the set is small and written by the author, and two errors that cancel out inside a total go unseen." | src/kyb_desk/extract.py:153 | Cash raised by 1,000 in a clean file: one finding. Receivables lowered by 1,000 as well: none
+- "Server errors from the built-in receiver get up to four tries per delivery, and a healthy receiver refuses a body changed after signing." | src/kyb_desk/workspace.py:315 | Local: fails twice then works: delivered on try 3; down: 4 tries, dead letter; tampered: rejected on try 1
 
 ## Not run
 
-- The live address: this network refuses outside hosts. The Try it steps were done on a local run instead.
-- A real language model: a stand-in gateway with fixed replies was used.
+- No Try it step was skipped. On the live address one real model memo and one suggestion request were made; the memo was accepted although it was cut off and called a total "overvalued" that is below its parts.
 
 ## Pictures
 

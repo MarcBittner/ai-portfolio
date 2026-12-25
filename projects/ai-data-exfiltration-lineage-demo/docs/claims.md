@@ -1,20 +1,21 @@
 # Claims behind the README
 
-App runs used the "Run it" commands on Python 3.13, driven in a local Chromium. Model runs used a local stand-in gateway with fixed replies.
+Local runs used the "Run it" commands on Python 3.13. API attempts used FastAPI's test client; model replies were stand-ins set in place of the gateway call. The Try it steps on the live address were driven in Chromium.
 
-- "Code decides; the model only words the explanation." | src/exfil_lineage/narrate.py:20 | Ran with no gateway ("Template text: no model gateway configured.") and with a stand-in: the decision was the same in both
-- "An explanation without the right decision word is replaced." | src/exfil_lineage/narrate.py:32 | Stand-in reply "Allowed, no problem." on a blocked case: template shown with the reason. Attempts to break it: "lost 5,000 customers", "This was not blocked." and "fine to let through" were accepted, which is the stated limit
-- "Labels follow the data through copies and rewrites." | src/exfil_lineage/data.py:107 | Opened the case: label customer-pii after 4 steps, decision block. Attempts to break it: unapproved redact kept the label, approved redact removed it, source "unknown (no trail)" was allowed
-- "Approved publishing clears the labels." | src/exfil_lineage/data.py:174 | Try your own: approved publish, then an access key as pasted text: allowed, which is the stated limit
-- "The scorecard shows the misses." | src/exfil_lineage/data.py:164 | Opened Scorecard: the photographed screen is listed as missed
-- "On 16 cases in scope, lineage gets 15 exactly right and misses one risky case." | src/exfil_lineage/data.py:164 | Scorecard: 15 of 16 exact, 1 missed, 0 false alarms
-- "The content-only check gets 4." | src/exfil_lineage/data.py:164 | Scorecard: 4 of 16 exact, 8 missed, 3 false alarms
-- "The approved AI tool allows everything except secrets, which bring a warning." | src/exfil_lineage/policy.py:15 | Read the table and opened the Policy tab
+- "Code decides; the model words the explanation." | src/exfil_lineage/api.py:126 | Narrate evaluates first, then asks; stand-in replies did not change the decision
+- "The reply has to carry the right decision word." | src/exfil_lineage/narrate.py:32 | Blocked case: "Allowed, no problem." replaced. Accepted, as the limit says: "This was not blocked.", "Blocked: 5,000 customers lost.", "Unblocked, go ahead.". A list reply and a null content both gave HTTP 500
+- "Labels travel with the data." | src/exfil_lineage/lineage.py:19 | Customer list through copy, summarize, rename, encode, export, paste: still blocked. Approved redact cleared it; with three emails pasted it was blocked again. Approved redact on the payments source kept source-code
+- "Two exemptions let pasted text through." | src/exfil_lineage/lineage.py:54 | Example access key with approved publish: allow. Same key with the test-fixture source: allow
+- "The scorecard shows the miss." | src/exfil_lineage/scoring.py:23 | Live Scorecard: 15 of 16 exact and 1 missed; content-only 4 of 16
+- "On 16 cases in scope, lineage gets 15 exactly right and allows one risky case, a photographed screen retyped by hand." | src/exfil_lineage/scoring.py:23 | Live Scorecard; the one differing row is the photographed screen
+- "The content-only check gets 4 exactly right." | src/exfil_lineage/scoring.py:23 | Live Scorecard: 4 of 16
+- "devices outside the Windows, macOS and Linux pilot groups are reported as out of scope, with no decision on the data." | src/exfil_lineage/lineage.py:39 | Device group eu-entity in a custom case: out_of_scope, no labels
+- "dashed US social security numbers, some card numbers that pass a checksum, three or more email addresses" | src/exfil_lineage/classify.py:59 | Three addresses pasted: customer-pii
 
 ## Not run
 
-- The live address: this network refuses outside hosts. The Try it steps were done on a local run instead.
-- A real language model: a stand-in gateway with fixed replies was used.
+- A real gateway on the local run. On the live address one explanation request returned model-written text.
+- The Dockerfile was not built.
 
 ## Pictures
 
