@@ -1,36 +1,87 @@
-# schedule-change-fanout
+# Schedule change fan-out
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://schedule-change-fanout-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Live: https://schedule-change-fanout-demo.tanglement.dev
+A coach moves or cancels a youth sports game shortly before kickoff. Both teams need to hear
+about it once, and a broken notification provider must not hold up the other channels. This app
+is the back end for that.
 
-![push notification in the dead-letter queue while email and text were sent](docs/screenshot.png)
+**Live demo: [schedule-change-fanout-demo.tanglement.dev](https://schedule-change-fanout-demo.tanglement.dev)**
 
-A coach moves or cancels a youth sports game shortly before kickoff. Both teams need to hear about it once, the shared calendar has to be right, and a broken push notification service must not hold up email or text messages. This demo is the back end for that. All teams and people are invented.
+The teams, families and messages are invented. Nothing is sent to anyone.
+
+![One delivery row per service, with push waiting to retry](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/schedule-change-fanout/docs/main.webp)
 
 ## Try it
 
-1. In the kickoff time list (the third one) choose **Sat 13:00**, press **Move game**, then **Run workers**. Five services handle the one change and 30 messages go to the two teams.
-2. Press **Take push provider down**, **Cancel game**, then **Run workers** four times. Email and text messages go out on the first press. Push retries and then shows **dead** after four attempts.
+1. In the kickoff list, the third one, choose `Sat 13:00`, press **Move game**, then **Run workers**. Five services handle the change and 30 messages go to the two teams.
+2. Press **Take push provider down**, **Cancel game**, then **Run workers**. Email and text go out. Press **Run workers** three more times and push is marked dead after four attempts.
 3. Press **Restore push provider**, **Replay dead letters**, then **Run workers**. The missing push messages are sent.
-4. Press **Deliver every event again**, then **Run workers**. The message count does not change and **duplicates blocked** rises.
-5. Press **Rain out every field**, then **Run workers**. All remaining games are cancelled in one transaction and everyone is told.
+4. Press **Deliver every event again**, then **Run workers**. The message count stays and duplicates blocked rises.
+5. Press **Rain out every field**, then **Run workers**. The remaining games are cancelled together and both teams of each are told.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Change the schedule | Move a game to another field or time, cancel it, or rain out the games left |
+| Services | Calendar feed, double booking check, and notices by push, email and text |
+| Deliveries | One row per event and service with status, attempts and result |
+| Games | The schedule of record beside the calendar feed |
+| Latest messages | Who got what, on which channel |
 
 ## Why it is built this way
 
-- The schedule row, the event and the outbox row are saved in one transaction, so a change cannot be saved without its notice.
-- Each service has its own delivery row, so one can fail and retry without stopping the others.
-- A unique key on event and person makes a repeated delivery harmless.
-- Each game carries a version. A late retry of an older change is dropped instead of telling families the wrong time.
+- **The change and its event are saved together.** The game row, the event and the outbox row share one database transaction. The limit: the database is in memory, so a restart loses both.
+- **A broken provider delays its own channel.** Each service has its own delivery row, retried up to four times and then set aside for replay. The limit: the services run one after another in one process.
+- **A repeated delivery sends no second message.** A unique key on event and person refuses the duplicate. The limit: a real provider call would need the same protection on its side.
+- **An overtaken change is not sent.** A notice checks the game's version first, so a late retry of an older time is dropped. The limit: families then hear the newest change, not the steps between.
+
+![Games beside the calendar feed and the latest messages](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/schedule-change-fanout/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Node HTTP server]
+  S --> T[(Games, events and outbox)]
+  T --> R[Relay]
+  R --> D[(Delivery rows)]
+  D --> C[Calendar feed]
+  D --> F[Field check]
+  D --> N[Push, email and text]
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Language | TypeScript, run by Node without a build step |
+| Server | Node 22 built-in HTTP server |
+| Database | SQLite through `node:sqlite` |
+| Page | One static HTML file |
+| Tests | Node test runner |
+
+## Run it
+
+Needs Node 22.18 or newer.
+
+```sh
+npm ci
+npm test
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- TypeScript on Node.js 22, run directly with no build step and no runtime dependencies. SQL through `node:sqlite`.
-- `src/schema.sql` holds the tables and keys, `src/desk.ts` the outbox, the five services, retries and dead letters, and `src/server.ts` the HTTP API.
-- Each visitor gets a separate in-memory database.
-- Tests cover the outbox, repeat delivery, a dead provider and replay, overtaken changes, field conflicts, rejected input, session separation and a full rainout.
-- Not included: real message providers, a real queue between separately deployed services, and sign-in. The retry clock jumps forward instead of waiting.
-
-```sh
-docker build -t schedule-change-fanout . && docker run -p 8080:8080 schedule-change-fanout
-```
+- **Data:** 16 teams of 15 members and 8 games. Each browser session gets its own database, and the least recently used is dropped past 100.
+- **Retries:** the clock jumps to the next retry that is due, so nothing waits in real time.
+- **Limits:** a session stops taking changes once it holds 200 events. A request body over 2000 characters is refused.
+- **API:** `GET /api/state` and `POST` to `move`, `cancel`, `rainout`, `work`, `provider`, `redeliver`, `replay` and `reset` under `/api`, plus `GET /health`.
+- **Tests:** the outbox, repeated delivery, a dead provider and replay, overtaken changes, field conflicts, rejected input, session separation and a full rainout.
+- **Not included:** real message providers, a queue between separately deployed services and sign-in.

@@ -6,7 +6,8 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-A phone service that carries calls over satellite has faults that do not show on office Wi-Fi: a call billed twice, a handset that cannot sign in, an incoming call that rings out. This desk replays four such faults, shows the call messages and logs, names the cause and lets you test the fix.
+A phone service that carries calls over satellite can bill a call twice, fail to sign a handset in,
+or let an incoming call ring out. This desk replays four faults, shows the call messages and logs, names the cause and lets you test the fix.
 
 **Live demo: [satellite-voice-incident-desk-demo.tanglement.dev](https://satellite-voice-incident-desk-demo.tanglement.dev)**
 
@@ -28,12 +29,12 @@ All callers, numbers and tickets are invented, and the network is simulated.
 | --- | --- | --- |
 | INC-4117 | A repeated INVITE opens a second PSTN leg | Match the repeat to its transaction |
 | INC-4123 | The sign-in challenge expires in flight | Longer nonce lifetime |
-| INC-4130 | The call is rejected while the pushed app wakes | Hold the call until REGISTER arrives |
+| INC-4130 | The hold timer runs out and the caller is turned away | Hold the call until REGISTER arrives |
 | INC-4138 | Provider webhooks arrive late and twice | Event ids and a status that moves forward |
 
 ## Why it is built this way
 
-- **The faults come out of protocol behaviour.** Requests are resent on the RFC 3261 timer T1 and sign-in uses digest authentication, over a virtual clock with a set round trip. It is a subset of SIP, enough for these four faults.
+- **Three faults come out of the call simulation.** The handset's REGISTER and outbound INVITE are resent on the RFC 3261 timer T1 and sign-in uses digest authentication, over a virtual clock with a set round trip. The limit: it is a subset of SIP, and the webhook ticket replays a fixed script.
 - **The cause is read from the logs.** The diagnosis function takes the log lines and not the ticket number. It knows these four patterns and no others.
 - **A replay gives the same result each time.** The clock is virtual and there is no random loss. A real link loses packets and varies, which this does not model.
 - **The fix is checked at six round trips.** The sweep runs 80, 300, 600, 900, 1200 and 1800 ms. A pass says nothing about speeds between or beyond them.
@@ -62,7 +63,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node.js 20 or newer.
+Use Node.js 22, as the Dockerfile does.
 
 ```sh
 npm ci
@@ -72,7 +73,7 @@ npm run build && npm start   # http://localhost:8080
 
 ## Technical details
 
-- **Endpoints:** `GET /health`, `/api/incidents`, `/api/run`, `/api/sweep` and `/api/report`, the last three with `incident`, `rtt` (40 to 2000) and `fix`. The report is plain Markdown text.
+- **Endpoints:** `GET /health`, `/api/incidents`, `/api/run`, `/api/sweep` and `/api/report`. The last three need `incident` and `rtt` (40 to 2000); run and sweep also take `fix`, and the sweep uses its own six speeds. The report is plain Markdown text.
 - **Data:** nothing is stored. Each request builds its own run in memory.
 - **Not included:** a real SIP server or border controller, RTP or WebRTC media, codecs, a database, queues, cloud services and real push or telephony providers. The log names stand for the parts they model.
-- **Tests:** `test/incidents.test.ts` covers each fault with and without its fix, the digest calculation, the report and the HTTP routes.
+- **Tests:** `test/incidents.test.ts` covers each fault with and without its fix, the digest calculation, the report, and the health, page and run routes.

@@ -22,7 +22,7 @@ The products, suppliers and advisories are invented. Visitors share one set of d
 
 1. Press **Reset sample data**. Five products appear, and two AI models are listed, one in a weights format that can run code when loaded.
 2. Press **Publish critical advisory for parsekit**. Four products are listed, each with the chain of dependencies that pulls parsekit in.
-3. Press **Crash a worker mid-job**. The newest job stops half written. After a few seconds another worker takes it over and publishes it.
+3. Press **Crash a worker mid-job**. The newest job stops half written. After a few seconds its lease expires, a worker takes it again and publishes it.
 4. Press **Fail database writes**. The job is tried three times and moves to dead letter. Press **Replay** and it is published.
 5. Press **Send 500 SBOMs**. The counters move, and a line reports the components per second on this instance.
 
@@ -30,18 +30,18 @@ The products, suppliers and advisories are invented. Visitors share one set of d
 
 | Part | What it does |
 |---|---|
-| Advisories | For each, the affected products and one shortest chain to the flawed part, first six shown |
-| Ingest pipeline | Queue counters, write times, fault buttons and the latest jobs with their history |
-| Products | Each product's newest version, format, component count and open advisories |
+| Advisories | For each, the affected components and a chain where the file's `DEPENDS_ON` or `dependsOn` links reach the part, first six shown |
+| Ingest pipeline | Queue counters, write times, fault buttons and the latest jobs other than load tests |
+| Products | The latest published upload of each product, load test ones left out, with format, component count and open advisories |
 | AI models | Models inside current products, with supplier, license and weights format |
 
 ## Why it is built this way
 
-- **One database update claims a job.** A worker takes the oldest waiting job in a single step, so two workers do not claim it at once. The limit: a worker that stalls past its 4 second lease can be working beside its replacement.
-- **A dead worker's job is taken over.** A live worker renews its lease, and an expired lease lets another repeat the job. The limit: a job that kills its worker each time is taken again with no cap.
-- **Errors are retried, then parked.** A write error gets three attempts with growing waits. A document that cannot be parsed as an SBOM goes to dead letter at once.
+- **One database update claims a job.** A worker takes the oldest job that is ready to run in a single step, so two workers do not claim it at once. The limit: a worker that stalls past its 4 second lease can be working beside its replacement.
+- **A dead worker's job is taken over.** A live worker renews its lease, and an expired lease lets the job be taken again. The limit: a job that kills its worker each time is taken again with no cap.
+- **Errors are retried, then parked.** A write error is retried with growing waits, up to three attempts in all, takeovers included. A document that fails the parser's own checks goes to dead letter at once.
 - **A late finish does not restore old data.** A product is replaced only by an upload that arrived later. The limit: order means arrival, not the version number.
-- **A full queue answers 429.** It holds 200 waiting or running jobs. The limit: uploads arriving together can push it past that.
+- **A full queue turns new uploads away.** A new document gets 429 when 200 jobs are waiting or running. The limit: uploads arriving together can push it past that.
 
 ![The job history after a worker crash and a parked job](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sbom-ingest-pipeline/docs/after.webp)
 
@@ -81,8 +81,8 @@ npm start   # http://localhost:8080
 
 ## Technical details
 
-- **Input:** `POST /api/sboms` takes CycloneDX JSON or SPDX JSON, up to 1 MB and 5000 components. The same bytes sent again are not queued twice.
-- **Queries:** `GET /api/exposure?component=name` lists where a component ships, any version. `GET /metrics` gives queue depth and stage times as text.
+- **Input:** `POST /api/sboms` takes CycloneDX JSON or SPDX JSON, up to 1 MB and 5000 components. The same bytes are not queued again while the first job's record is kept.
+- **Queries:** `GET /api/exposure?component=name` lists up to 50 places a component ships, any version. `GET /metrics` gives queue depth and stage times as text.
 - **Versions:** an advisory compares version numbers only, part by part.
 - **Data:** the raw document is cleared once a job is published. Four workers run in the web process.
 - **Tests:** parsing, duplicate uploads, two workers on one queue, crash takeover, retry and replay, late uploads, a full queue and the API, against a real MongoDB.
