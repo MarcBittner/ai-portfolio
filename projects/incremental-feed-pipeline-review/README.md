@@ -29,16 +29,16 @@ All data is fictional.
 | Part | What it does |
 |---|---|
 | Pick a sample | Loads one of five pipeline configs, which you can edit |
-| Run the review | Lists the findings, the model step and the corrected config |
-| Run on three days of position files (SQL) | Shows rows read and written, duplicate keys, bad rows, quarantined rows and the retry result for both versions |
-| Eval on the labelled samples | Shows a table per finding type and a pass or fail gate |
+| Run the review | Lists the findings, and shows a corrected config when there are some |
+| Run on three days of position files (SQL) | Shows rows read, written and held, duplicate keys, bad, quarantined and dropped rows and the retry result for both versions |
+| Eval on the labelled samples | Shows a table by finding type and a pass or fail gate |
 
 ## How the AI is kept honest
 
 - **Findings come from code, not the model.** Nine checks read the config's settings. Limit: they ask whether a setting is filled in or holds an expected word. A quality check list naming checks that do not exist passes, and bad rows stay in the table.
-- **The model is asked for an order and a note.** A code in its plan that is not a finding is rejected and listed, and the rule table repairs what the plan leaves open. Limit: the note is shown as the model wrote it.
-- **The review works without a model.** With no gateway, or an answer from its offline tier, the rule table makes the fixes and the page says so. Limit: a reply with empty content gets a server error.
-- **Both versions are run, not described.** SQLite loads three days of files and then repeats day 3 from the day 2 mark. Limit: the run always tracks the file day and keys on account and security, whatever column names you type.
+- **The model is asked for an order and a note.** A code in its plan that is not a finding is rejected and listed, and the rule table makes one repair pass over what the plan leaves. Limit: one pass can leave a finding. With no model, no quality checks and failed rows set to drop, the drop finding remains.
+- **The review works without a model.** With no gateway, or an answer from its offline tier, the rule table makes the repairs and the page says so. Limit: a reply from another tier whose content is null gets a server error.
+- **Both versions are run, not described.** SQLite loads three days of files and then retries the load. With incremental mode and a watermark it repeats day 3, and otherwise all three days. Limit: the column names you type for the watermark and key are not used.
 
 ![The corrected pipeline compared with the submitted one](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/incremental-feed-pipeline-review/docs/after.webp)
 
@@ -80,9 +80,9 @@ Then open port 8080 on your machine in a browser. To add the model step, set `LL
 
 ## Technical details
 
-- **Privacy:** there is no sign-in and the app keeps no copy of your config. For a config that parses, the model gets the finding codes and descriptions, not the config. A visitor id taken from the forwarding header is sent along.
+- **Privacy:** there is no sign-in and the app does not save a config that parses. For a config that parses, the model gets the finding codes and descriptions, not the config. A visitor id taken from the forwarding header is sent along.
 - **Limits:** the config may be up to 8000 characters. Text that is not a valid INI file gets a server error, and the page stays on "Running...".
-- **SQL:** the runs use `ROW_NUMBER` to keep the latest line for a key and `ON CONFLICT` to update it.
+- **SQL:** runs with a key and upsert use `ROW_NUMBER` to keep the latest line and `ON CONFLICT` to update it.
 - **Code:** `domain.py` holds the checks, fixes and samples, `loader.py` runs the loads and `engine.py` ties the review together.
 - **Tests:** they cover the labelled findings, the fixes, the plan check, a comment that tries to switch findings off, the API and the load results.
 - **Not included:** connections to a real feed or warehouse, scheduling or sign-in.
