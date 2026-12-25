@@ -1,34 +1,80 @@
-# negotiated-rate-explorer
+# Compare what each insurer pays for the same procedure
 
-![explorer](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://negotiated-rate-explorer.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-Hospitals and insurers publish what they have agreed to pay, but the files are huge and hard to read. This app answers the question people actually have: **what does each payer pay for the same procedure, and where?**
+Insurers and hospitals agree on prices that differ widely, and the published files are too large to read. This app shows what each insurer pays for one procedure, by region and plan type, and which providers push the price up.
 
-All providers, payers and rates are synthetic.
+**Live demo: [negotiated-rate-explorer.demo.tanglement.ai](https://negotiated-rate-explorer.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+All providers, insurers and prices are invented.
 
-1. Open the page and select **How much does Crestline pay for a head CT in the South?** The question becomes filters you can see and change.
-2. Read the chart: each bar is the middle half of one payer's rates and the dot is the median. The same numbers are in the table under it.
-3. See **Crestline by provider** to find which providers drive the rate up.
-4. Press **Summarize this comparison** for the answer in two or three sentences.
-5. Change the procedure, region or plan type and watch the row counts and timing.
+![Price range and median for each insurer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/negotiated-rate-explorer/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- A range and a median say more than an average: one contract can be several times another.
-- Published files contain placeholder values such as $0.01 or $999,999.99. They are removed before any statistic, and the page says how many were removed.
-- The AI only does language: it reads the question and words the summary. A filter it proposes must use real catalog values that match the question, and a summary with a number the query did not produce is rejected. When the free model is busy or wrong, code answers and the page says so.
+1. Press the example "How much does Crestline pay for a head CT in the South?". The **Procedure** and **Region** boxes change to show how it was read.
+2. Look at the chart under **Compare payers**. Each bar is the middle half of one insurer's rates and the dot is the median. The table below has the same numbers.
+3. Scroll to the Crestline by provider table to see which providers cost most.
+4. Press **Summarize this comparison**. A short summary appears.
+5. Change **Region** or **Plan type** and watch the counts change.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Ask a question | Turns a plain question into procedure, region, plan and payer filters |
+| Compare payers | Charts and lists the 25th, median and 75th price for each insurer |
+| By provider | Lists one insurer's median price at each provider, highest first |
+| Put it in plain words | Summarizes the comparison in a few sentences |
+
+## How the AI is kept honest
+
+- **The numbers come from the query.** Code computes each median and range before any model is asked to reword them. The limit: the model writes the words around them, and a wrong sentence with right numbers gets through.
+- **A summary is screened for new numbers.** Runs of plain digits in the reply are compared with the facts, and an unknown one brings back the built-in text. The limit: number words, facts rejoined with commas and digits from other scripts can pass.
+- **A model's filters are checked against your question.** Region, plan and payer must match what the keyword reader finds, and so must a procedure it recognizes. The limit: when it recognizes no procedure, any listed code the model picks is accepted.
+- **Placeholder prices are left out and counted.** A price under an eighth or over eight times the typical rate for that code is dropped. The limit: a real price that far off is dropped too.
+
+![One insurer's median price at each provider](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/negotiated-rate-explorer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Go server]
+  S --> A[ask: keyword reader and checks]
+  S --> R[rates: columns in memory]
+  S --> L[llm: number check]
+  L -->|LLM_GATEWAY_URL| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go 1.22, standard library only |
+| Page | One HTML file and two copied-in script libraries, built in with `embed` |
+| Data | 1.2 million generated rows held in columns, grouped by billing code |
+| Model | A chat endpoint set by `LLM_GATEWAY_URL`, if you have one |
+
+## Run it
+
+Needs Go 1.22 or newer.
+
+```bash
+go test ./...
+go run ./cmd/rateexplorer eval
+go run ./cmd/rateexplorer   # then open http://localhost:8080
+```
+
+Without `LLM_GATEWAY_URL` the keyword reader and built-in text answer. `PORT` changes the port.
 
 ## Technical details
 
-- **Go**, standard library only. 1.2 million rates are generated from a fixed seed at startup and held in columns in memory, indexed by billing code, in well under 100 MB.
-- **Vue 3** front end and **Chart.js**, both vendored and embedded in the one binary; no front-end build step.
-- API: `GET /api/meta`, `GET /api/compare?code=&region=&plan=`, `GET /api/providers?code=&payer=`, `POST /api/ask`, `POST /api/explain`, `GET /health`.
-- Model calls go through the shared [llm-gateway](../llm-gateway) (`LLM_GATEWAY_URL`). Without it the app runs fully on the keyword reader and templates.
-- Scale-up path, not built here: load rate files into Postgres or a columnar store partitioned by billing code and precompute the percentiles per payer and region.
-
-```bash
-./run.sh serve   # http://127.0.0.1:8080
-./run.sh test    # gofmt, vet, tests with the race detector, question-reader eval
-```
+- **Data:** generated from a fixed seed at startup, over 12 billing codes, 6 insurers, 4 regions and 3 plan types. Some rows are deliberate placeholders or far off values.
+- **API:** `GET /api/meta`, `GET /api/compare`, `GET /api/providers`, `POST /api/ask`, `POST /api/explain` and `GET /health`.
+- **Questions:** up to 300 characters. The reader looks for known words for procedures, insurers, regions and plans.
+- **Data handling:** questions go to the model when one is set up, with an id hashed from a request header or the connection address.
+- **Not included:** reading real price files, a database, sign-in.

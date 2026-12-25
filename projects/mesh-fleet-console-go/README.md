@@ -1,36 +1,80 @@
-# mesh-fleet-console-go
+# A console for a private network, built on its own API
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://mesh-fleet-console-go-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-A small control plane for a mesh network and the customer console built on top of it. A Go service exposes a versioned REST API for peers, links and routes. A browser console uses only that API: it draws the topology, adds peers, takes them up and down, finds the lowest-latency route and shows what a failure does. A last panel turns a plain-language product requirement into an API, console and test checklist, with the questions product and design still have to answer.
+A company that links its sites over a private network needs to see which machines are connected and what happens when one stops. This app draws that network, lets you take machines down, finds the quickest route, and turns a written request into a work checklist.
 
-**Live:** see the link in the repository list. All data is synthetic; nothing touches a real network.
+**Live demo: [mesh-fleet-console-go-demo.tanglement.ai](https://mesh-fleet-console-go-demo.tanglement.ai)**
 
-## Try it in three minutes
+The network is invented and nothing touches a real one.
 
-1. **Services and APIs.** Press *Add peer* twice with the same key. The second call returns the first peer instead of creating a duplicate, and the API log shows `Idempotent-Replay: true`. Change the name but keep the key and the API refuses with 409.
-2. **Customer-facing feature.** Take `lab-edge` down, then ask for a route `hq-gateway` to `branch-sf`. The route moves to a longer path and says what it cost in milliseconds. Take down `hq-gateway` and `warehouse-gw` as well and the console shows a partition banner.
-3. **Requirement to software.** Press *Make plan* on the sample requirement. You get the endpoints to add, the console changes, the tests to write first, and the open questions.
+![The network drawing, the peer list and the route tester](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mesh-fleet-console-go/docs/main.webp)
+
+## Try it
+
+1. Under **Peers**, press **Add peer** twice without changing the fields. One new peer appears, and the **API log** shows `Idempotent-Replay: true` for the second call.
+2. Change the name, keep the key and press **Add peer**. A message says the key was already used with a different request.
+3. Under **Route tester**, leave hq-gateway and branch-sf selected and press **Find route**. It reads 70 ms through lab-edge.
+4. Press "Take down" on the lab-edge row, then **Find route** again. The route now goes through warehouse-gw at 75 ms.
+5. Take down hq-gateway and warehouse-gw. A banner says the network is partitioned. Then press **Make plan** to get a checklist for the sample request.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Topology | Draws the peers and links, with links to a stopped peer dashed |
+| Peers | Lists peers, adds one and takes each up or down |
+| Route tester | Finds the route with the lowest total latency between two peers |
+| API log | Shows the last 8 calls the page made, with the start of each answer |
+| From requirement to working software | Matches words in a request and lists API, screen and test work with open questions |
+| Events | Lists the latest changes to the network |
 
 ## Why it is built this way
 
-- The console has no private back door. Everything it shows comes from `/api/v1`, so a customer integration sees the same data.
-- Writes that a client may retry carry an `Idempotency-Key`. A replay returns the original result; the same key with a different body is a conflict.
-- Routing explains itself: a missing path says whether an end is down or no live links connect the peers.
-- The requirement planner is rule-based on purpose, so the same text always gives the same checklist and the checklist can be tested. It says so when nothing matches instead of inventing a plan.
-- Each browser gets its own copy of the network (200 at most), so one visitor cannot change another's demo.
+- **The page works through the public API.** Peers, routes, events and the checklist come from addresses under `/api/v1`, which another program can call too. The limit: the page draws the layout itself, and there is no sign-in.
+- **A blocked route says why.** Between two known peers, the answer tells apart an end that is down from no live path between the two. The limit: the route is chosen by latency alone, and packet loss is ignored.
+- **The checklist comes from fixed rules.** The same text gives the same list. The limit: it matches pieces of words, so "address" counts as "add".
+
+![The network split into groups after three peers are down](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mesh-fleet-console-go/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|/api/v1| S[Go server]
+  P[Other programs] -->|/api/v1| S
+  S --> N[mesh: peers, links, routes]
+  S --> R[mesh: checklist rules]
+  N --> M[(Memory, one network per session)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go 1.22, standard library only |
+| Page | One HTML file with its own script, built into the program with `embed` |
+| Tests | Go tests for the network rules and the HTTP answers |
 
 ## Run it
 
+Needs Go 1.22 or newer.
+
 ```bash
-cd projects/mesh-fleet-console-go
 go test ./...
-PORT=8080 go run ./cmd/server      # open http://127.0.0.1:8080
+go run ./cmd/server   # then open http://localhost:8080
 ```
+
+`PORT` changes the port.
 
 ## Technical details
 
-- **Stack:** Go 1.22 standard library only (`net/http` method routing, `embed`), one static page, no database. State is in memory. Container: multi-stage build, non-root, 128 MB, `GET /health`.
-- **API:** `GET /api/v1/network`, `GET /api/v1/events`, `GET /api/v1/route?from=&to=`, `POST /api/v1/peers` (name 2-31 chars, `Idempotency-Key` header, 201 or 200 on replay, 409 on conflict, 422 on bad input), `POST /api/v1/peers/{id}/state`, `POST /api/v1/requirements`, `POST /api/v1/reset`. Bodies are limited to 8 KB; sessions are chosen by the `X-Session` header.
-- **Routing:** Dijkstra over links whose two ends are both up, ties broken by peer id. Partitions are connected components of live peers.
-- **Tests:** `internal/mesh` covers idempotency, validation, rerouting, partition counting and the planner; `cmd/server` covers status codes, replay headers and session isolation.
+- **API:** `GET /api/v1/network`, `GET /api/v1/events`, `GET /api/v1/route?from=&to=`, `POST /api/v1/peers`, `POST /api/v1/peers/{id}/state`, `POST /api/v1/requirements` and `POST /api/v1/reset`.
+- **Inputs:** names are 2 to 31 lowercase letters, digits or dashes, starting with a letter. Sites follow the same rule up to 21. A network holds up to 40 peers. A checklist request takes up to 600 bytes, at least 8 of them inside any outer spaces.
+- **New peers:** each is added with at most two links, to peers that are up, with made-up latencies.
+- **Routing:** Dijkstra's shortest path over links whose two ends are up. Partitions are the separate groups of live peers.
+- **Sessions:** the page keeps a random id in the browser and sends it, so each browser gets its own network. Calls with no id share one. The server writes nothing to disk and keeps at most 200 networks. The id is not a password.
+- **Not included:** real machines, a database, sign-in and measured latency.
