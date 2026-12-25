@@ -84,6 +84,6 @@ python3 -m venv .venv
 - **Scenarios:** server login, a role denied on a bucket, a private server that cannot reach storage, and a public-bucket audit.
 - **Access rules:** explicit deny, permission boundary and identity policy, with two condition operators.
 - **Eval:** it compares the found cause with the planted fault, and requires a proven fix, a valid record and no false alarms.
-- **Privacy:** there is no sign-in. With a gateway set, facts from a faulty case go to it when a note is not already cached. Startup requests are turned off by `PREWARM`.
+- **Privacy:** there is no sign-in. With a gateway set, facts from a faulty case go to it when a note is not already cached. Startup requests are sent only when `PREWARM` is unset or `1`.
 - **Limits:** a gateway reply of an unexpected shape can make the note request fail.
 - **Not included:** a second region or account, IPv6, organisation-wide policies and real cloud calls.

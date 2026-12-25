@@ -15,6 +15,7 @@
 
 ## Not run
 
+- "live page" results in this file come from the earlier session of this batch. In the later session the network refused the live address; a second reader checked the Try it steps on a local server, run over HTTP, without clicking the page.
 - All Try it steps were run on the live address. The uvicorn command and the Dockerfile were not run. venv, install and pytest were run on a copy.
 
 ## Pictures

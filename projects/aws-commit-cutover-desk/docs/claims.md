@@ -8,7 +8,7 @@
 - "A saving counts only if the bill falls." | src/desk/model.py:108 | pytest test_saving_under_commitment_is_worth_less_than_on_paper (7 passed)
 - "A missing check cannot be overridden by a reason." | src/desk/model.py:55 | pytest test_spent_error_budget_needs_an_exception_but_gates_never_waive
 - "The server refuses a cutover while one of the four boxes is empty." | src/desk/model.py:55 | pytest test_cutover_needs_every_gate
-- "If a client of the service has below 25% left, its cutover needs a written reason of at least 10 characters." | src/desk/model.py:55 | live page and pytest
+- "If a client of the service has below 25% left, its cutover needs a written reason of at least 10 characters." | src/desk/model.py:55 | local API: 9 characters refused, 10 accepted; pytest
 - "The cutover month is paid twice." | src/desk/model.py:88 | read the code
 - "An accepted change returns the whole recalculated state from the server." | src/desk/api.py:28 | read the code
 - "**Time:** months run from 1 to 36, the sample sits at month 16 and the Oracle term ends at month 24. A service still on Oracle after that adds the renewal to year 3." | src/desk/model.py:107 | read the code
@@ -16,6 +16,7 @@
 
 ## Not run
 
+- "live page" results in this file come from the earlier session of this batch. In the later session the network refused the live address; a second reader checked the Try it steps on a local server, clicked through in a headless browser.
 - All Try it steps were run on the live address. The uvicorn command and the Dockerfile were not run. venv, install and pytest were run on a copy.
 
 ## Pictures
