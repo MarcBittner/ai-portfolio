@@ -1,22 +1,24 @@
 # Claims behind the README
 
-App runs used the "Run it" commands on Python 3.13 with a local PostgreSQL 16 on another port, driven in a local Chromium.
+Behaviour was checked on the live demo (Chromium for the Try it steps, plain HTTP requests for the break attempts). See "Not run".
 
-- "A model is promoted only after the gate passes." | src/shopline/registry.py:152 | Trained on the default features: gate passed, promoted. `python3 -m pytest -q` passed, including the promotion of a blocked run being refused
-- "Without the gas readings, the score fell from 0.796 to 0.649 and the model was blocked." | src/shopline/registry.py:112 | Unticked Shielding gas and trained: AUC 0.649 against 0.796, three gate checks failed
-- "Training and test data do not share a job." | src/shopline/features.py:84 | Default split: "no job appears on both sides". Random split: "100 jobs appear on both sides", gate blocked
-- "Samples sent twice are stored once." | src/shopline/ingest.py:23 | W-04 fault: 51 duplicates counted, no extra rows. Attempt to break it: sent seq 1 again with another current value, counted as a duplicate and not stored, which is the stated limit
-- "Samples that break the data rules are set aside with a reason." | src/shopline/contract.py:58 | W-02 fault: 4 samples quarantined. Attempts to break it: device "NOT-A-STATION" with a date in 1900 was accepted, which is the stated limit; "NaN" as current was rejected
-- "So did an unknown device name and a date in 1900." | src/shopline/contract.py:45 | Same run: "accepted": 1 for that sample
-- "A drifting sensor is flagged, but it still misleads the model." | src/shopline/line.py:72 | W-07 fault: "Sensor drift", then live scores: 100% of its 2 joints flagged against 9% in history
-- "The weld history and the two practice indexes on the data tab are the same for all visitors." | src/shopline/perf.py:66 | Read the code: the index is created on one shared table with no session in it
-- "100 jobs and 1,506 welds." | src/shopline/seed.py:63 | Start page facts, and the dataset build: 1,499 labelled and 7 awaiting inspection
-- "On 374 held-out welds, flagging the riskiest 20% found 62% of the defects, against 50% for the simple rules it replaced." | src/shopline/registry.py:67 | First training run on the page
+- "Promotion needs a passed gate." | src/shopline/registry.py:152 | Live: default model passed and was promoted; with Shielding gas unticked the gate blocked and the button was disabled
+- "Without gas readings, AUC fell from 0.796 to 0.649 and the model was blocked." | src/shopline/registry.py:112 | Live: unticked Shielding gas after promoting, trained: 0.649 against 0.796
+- "A model that passed earlier can still be promoted later and replace a better champion." | src/shopline/registry.py:152 | Live: trained L2 1 and L2 5, promoted the first (AUC 0.796), then the second (0.789) was accepted
+- "The default split is by job." | src/shopline/features.py:84 | Live: "no job appears on both sides"; random split: "100 jobs appear on both sides", blocked
+- "A resent sample is stored once." | src/shopline/ingest.py:23 | Live: same sample sent again with another current: accepted 0, duplicates 1
+- "A 9999 A reading is kept out of the samples table." | src/shopline/contract.py:58 | Live: quarantined 1, accepted 0. An unknown device with a 1900 date was accepted
+- "A second bad sample with the same device, number and error type is not saved while the first is open." | src/shopline/ingest.py:70 | Live: 8888 A after 9999 A under one number: new_dead_letters 0
+- "A large gas-flow drift can be flagged." | src/shopline/line.py:72 | Live: W-07 "Sensor drift"; live scores 50% of 2 welds flagged against 18% in history
+- "The weld history and the two practice indexes on the data tab are the same for all visitors." | src/shopline/perf.py:66 | Read the code: the index is made on one shared table with no visit column
+- "100 jobs and 1,506 welds." | src/shopline/seed.py:63 | Seed script on the generator: 1,506 joints, 1,499 inspections
+- "First model: on 374 held-out welds, flagging the riskiest 20% found 62% of the defects, against 50% for the simple rules it replaced." | src/shopline/registry.py:67 | Live: first training run, "62% against 50%" on 374 joints
+- "some malformed values, such as a number too large to be finite, make the whole batch fail with a server error." | src/shopline/ingest.py:70 | Live: amps 1e400 returned 500
 
 ## Not run
 
-- The live address: this network refuses outside hosts. The Try it steps were done on a local run instead.
-- The container image: no Docker daemon was available.
+- The "Run it" test and server commands against a real PostgreSQL: the session runs as root, which the installed server refuses to start under, and an in-process substitute could not handle concurrent connections. The virtual environment and install commands ran.
+- The container image: not built.
 
 ## Pictures
 
