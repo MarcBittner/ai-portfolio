@@ -1,6 +1,6 @@
 # Claims
 
-- "**Scheduling and cancelling share one permission check.** It tests sign-in, membership and role, and for a new post the plan." | src/core.ts:82 | GraphQL calls as cleo, dev and ben; read schedulePost and cancelPost
+- "**Scheduling and cancelling share one permission check.** It tests sign-in, membership and role, and for a new post the plan." | src/core.ts:82 | GraphQL calls as a viewer, an outsider and an editor; read schedulePost and cancelPost
 - "The limit: cancelling looks the post up before that check, and publishing later does not check again, so a post scheduled on pro still goes out after a downgrade." | src/core.ts:210 | scheduled tiktok on pro, sent a downgrade, ran a tick: published 1
 - "**A repeated billing event id is ignored.** Ids are stored, and a plan change is skipped if its timestamp is not newer than the stored one." | src/core.ts:169 | sent an event twice on the page; npm test billing cases
 - "**A retry after a lost reply reuses the same key.** The simulated channel looks the key up before storing a post." | src/core.ts:195 | lost-reply post on the page, published after 2 tries; npm test

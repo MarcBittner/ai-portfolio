@@ -1,6 +1,6 @@
 # Creator commission: who earned this sale, and why
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://creator-sales-attribution-worker-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://creator-sales-attribution-worker.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -11,7 +11,7 @@ A brand pays creators a share of the sales their codes and links bring in. When 
 not paid for that order?", someone has to answer. This service takes sales and refunds from a store, works
 out who earned each one and keeps a readable history for each order.
 
-**Live demo: [creator-sales-attribution-worker-demo.tanglement.dev](https://creator-sales-attribution-worker-demo.tanglement.dev)**
+**Live demo: [creator-sales-attribution-worker.demo.tanglement.ai](https://creator-sales-attribution-worker.demo.tanglement.ai)**
 
 The campaigns, creators and orders are invented.
 

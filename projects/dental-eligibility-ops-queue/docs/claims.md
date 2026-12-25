@@ -3,7 +3,7 @@
 - "You see \"10 checks queued, 0 duplicates ignored.\"" | src/payer.ts:35 | local step 1
 - "Within about 20 seconds the statuses settle." | src/queue.ts:7 | local run: all ten settled within 16 s
 - "You see \"0 checks queued, 10 duplicates ignored.\"" | src/queue.ts:19 | local step 2; npm test
-- "Open `D. Lindqvist`, where the insurer failed on all 4 tries." | src/payer.ts:64 | local step 4
+- "Open the row where the insurer failed on all 4 tries." | src/payer.ts:64 | local step 4
 - "**The model's reading changes no status.** Verified or needs review is set by code from the insurer's answer, or from the lack of one." | src/queue.ts:64 | read process and read-note route
 - "**A model claim needs a quote.** A claimed referral, prior authorization or visit limit is dropped unless its quote is found in the note." | src/domain.ts:62 | npm test invented quote
 - "**A failed model call is labelled.**" | src/llm.ts:25 | npm test 503 case; read the catch

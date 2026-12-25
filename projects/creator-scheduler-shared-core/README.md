@@ -20,8 +20,8 @@ The people, workspaces and posts are invented, and the social channels are simul
 
 The demo is shared, so start clean.
 
-1. Press `Reset the demo data`. Then press `Cleo (viewer)`, `Mobile` and `Schedule`. The answer is DENIED ROLE_TOO_LOW, and the audit log shows the request came from mobile.
-2. Press `Ben (editor)`, type 30 in the minutes box, and press `Schedule` four times. Three posts are stored. The fourth is refused with PLAN_LIMIT.
+1. Press `Reset the demo data`. Then press the button marked `(viewer)`, then `Mobile` and `Schedule`. The answer is DENIED ROLE_TOO_LOW, and the audit log shows the request came from mobile.
+2. Press the button marked `(editor)`, type 30 in the minutes box, and press `Schedule` four times. Three posts are stored. The fourth is refused with PLAN_LIMIT.
 3. Press `Upgrade to pro`, then `Send the last event again`. You see "plan set to pro", then "duplicate event ignored".
 4. In the second dropdown pick `Channel accepts it but the reply is lost`, type 5 in the minutes box, and press `Schedule`. Press `Advance 5 min` twice. The post shows as published after 2 tries.
 
@@ -31,10 +31,10 @@ The demo is shared, so start clean.
 |---|---|
 | `Guided path (about three minutes)` | Six buttons that run ready-made sequences |
 | `1. Who is calling?` | Choose who calls, and from which client |
-| `2. Fern Studio: schedule a post` | Schedule a post and move the simulated clock |
+| `schedule a post` | Schedule a post and move the simulated clock |
 | `Payment provider events (signed)` | Upgrade, downgrade, repeat an event, fail a payment |
 | `The request and the decision` | Shows the server's answers |
-| `Posts in Fern Studio` | Status and tries of each post, and the last error of one not yet published |
+| `Posts` | Status and tries of each post, and the last error of one not yet published |
 | `Notifications for the signed-in person` | Recorded in-app and email copies for the picked person, taken from the newest 30 |
 | `Audit log` | Recent entries from the permission check |
 

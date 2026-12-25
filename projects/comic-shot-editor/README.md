@@ -1,6 +1,6 @@
 # Comic shot editor: make a web comic without drawing
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://comic-shot-editor-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://comic-shot-editor.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -12,7 +12,7 @@ Someone has a story for a web comic but cannot draw. Here they direct it like a 
 shot, the scene, the characters, their moods and their lines, and the panel is drawn for them. Two
 people saving at once do not silently overwrite each other, and published episodes scroll on a phone.
 
-**Live demo: [comic-shot-editor-demo.tanglement.dev](https://comic-shot-editor-demo.tanglement.dev)**
+**Live demo: [comic-shot-editor.demo.tanglement.ai](https://comic-shot-editor.demo.tanglement.ai)**
 
 The story and the characters are invented.
 

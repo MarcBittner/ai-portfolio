@@ -22,9 +22,9 @@ Start the app as shown under Run it, then open http://localhost:8080.
 
 1. Press `1. Load tomorrow's appointments`. You see "10 checks queued, 0 duplicates ignored." Within about 20 seconds the statuses settle.
 2. Press `2. Send the same file again`. You see "0 checks queued, 10 duplicates ignored."
-3. Open `C. Haddad`. Press `Ask the model to read the note`. Type a reason in the note box and press `Approve appointment`. The status becomes approved.
-4. Open `D. Lindqvist`, where the insurer failed on all 4 tries. Press `Retry check`. It becomes verified.
-5. Open `J. Osei`. The reason reads "Prior authorization required, none on file".
+3. Open the third row, flagged for a referral. Press `Ask the model to read the note`. Type a reason in the note box and press `Approve appointment`. The status becomes approved.
+4. Open the row where the insurer failed on all 4 tries. Press `Retry check`. It becomes verified.
+5. Open the last row. The reason reads "Prior authorization required, none on file".
 
 ## What it does
 
