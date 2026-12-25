@@ -5,10 +5,10 @@
 - "Most performance limits are learned from good units, not typed in." | src/gpu_npi/baseline.py:27 | loaded the page: floors and ceilings match GET /api/baseline
 - "A trend check can flag a slowing GPU before it drops below the floor." | src/gpu_npi/fleet.py:56 | pressed button 4: p23 day 8, fixed floor day 10
 - "The lot is accepted with holds: 17 of 24 GPUs pass, three need a firmware reflash, two a retest and two fail." | src/gpu_npi/qualify.py:84 | pressed button 1
-- "The lot is rejected: 6 of the 8 GPUs in one rack have memory errors." | src/gpu_npi/qualify.py:103 | pressed button 3
+- "The lot is rejected: 6 of the 8 GPUs in one rack have memory errors." | src/gpu_npi/qualify.py:79 | pressed button 3
 - "One GPU losing speed is flagged on day 8." | src/gpu_npi/fleet.py:60 | pressed button 4
 - "Shows the median and limits of each metric, learned from 32 reference units" | src/gpu_npi/data.py:66 | loaded the page
-- "Lot rule: a lot is rejected when three or more hardware failures make up at least half of a rack, or when fails and retests reach 25% of the lot." | src/gpu_npi/qualify.py:98 | read the code
+- "Lot rule: a lot is rejected when three or more hardware failures make up at least half of a rack, or when fails and retests reach 25% of the lot." | src/gpu_npi/qualify.py:84 | read the code
 - "Eval: on 40 random lots, one healthy GPU of 834 is flagged, and the gate allows up to 0.5%." | src/gpu_npi/evaluate.py:64 | ./run.sh eval
 - "Data: two seeded lots of 24 GPUs and a fleet of 40, generated in data.py." | src/gpu_npi/data.py:100 | read the file
 

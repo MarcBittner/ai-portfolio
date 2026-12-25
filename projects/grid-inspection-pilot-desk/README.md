@@ -1,47 +1,95 @@
-# grid-inspection-pilot-desk
+# Grid inspection pilot desk
 
-A pilot kit for an inspection-AI product sold to power utilities: size the work on the discovery call, prove the model on the customer's own labelled photos, push approved findings into their asset system, and answer the security review from facts you can cite.
+[![Live demo: not running](https://img.shields.io/badge/live_demo-not_running-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/grid-inspection-pilot-desk#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Synthetic data, no sign-in.
+A team selling photo inspection of power lines has to tell a utility what a trial will cost,
+whether the findings are good enough, and what happens to its data. This app walks through
+that trial: it sizes the work, scores sample findings, sends ticked repair orders to a stand-in
+system and answers security questions from a fixed table.
 
-## Try this (about three minutes)
+**Live demo: [not running, run it from the code](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/grid-inspection-pilot-desk#run-it)**
 
-1. Open the page. A transmission utility that flies helicopter surveys is selected. Press **Size the pilot**: days of integration work, calendar weeks, reviewer hours saved per month, and what is out of reach. Press **Write the call note** for a two-sentence summary a model writes and code checks.
-2. Switch the customer to the **distribution utility** (drone photos on a local share, a different asset system, thermal imagery) and size it again. The effort grows and thermal imagery shows up under "out of reach".
-3. Open **Pilot validation** and press **Run the pilot on this sample**. First the data reality: how many asset ids in the export match the GIS register as exported, what the proposed fixes recover, photos taken far from their asset, duplicate rows. Then per-class precision and recall at the threshold that meets the reviewers' precision target, with a verdict per class. Change the threshold and watch recall trade against reviewer load. The map shows correct findings, false alarms and missed defects along the line.
-4. Open **Work orders**, press **Propose**, tick two or three, tick *make the first send fail* and *send twice*, press **Send approved**. You see a 503 then a retry that succeeds, and the second send suppressed as a duplicate. Untick those, tick *tamper*, send again: the signature check rejects it. Unticked orders are never sent.
-5. Open **Security review** and click the first question. The answer cites the fact it used. On the third question the small model often cites a fact id it was not given: the draft is rejected, the deterministic answer is shown and the label says why. Click the last one (a contract question): nothing in the table covers it, so the desk declines.
-6. Open **Eval** for the numbers behind all of this.
+The utilities, assets and labels are invented. No photo is analysed: the findings are generated.
 
-## What it shows
+![Effort and timeline for a distribution utility](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/grid-inspection-pilot-desk/docs/main.webp)
 
-- **Scoping is arithmetic, not a vibe.** Effort comes from a table keyed on the customer's storage, GIS and asset system, plus a data-quality bill taken from their own export. The model only phrases it.
-- **The pilot is run on the customer's own labelled sample.** Findings are joined to their asset register before they are scored, because that join is where real projects stall. A class that misses its target is reported as a request for more labelled imagery.
-- **Nothing reaches the customer's system without a human.** Work orders are proposed per asset, approved by a reviewer, signed, and sent with an idempotency key so retries cannot duplicate.
-- **It says "I do not know".** Security questions are answered from a table of facts; a question the table does not cover is declined and sent to a person. A model draft that cites a missing fact id or states a number that is not in the facts is thrown away, and the label says so.
-- **Honest model label.** Every model-written line says which tier answered. The shared gateway's CPU fallback model is small; when no model answers, the deterministic text is shown and labelled.
+## Try it
+
+Start the app as shown under Run it, then open http://127.0.0.1:8033.
+
+1. Press **Size the pilot**, then **Write the call note**. You see days of work, weeks, reviewer hours and a short note.
+2. Under **Customer**, pick the distribution utility and press **Size the pilot** again. The effort grows and thermal imagery is out of reach.
+3. Open **2 Pilot validation** and press **Run the pilot on this sample**. Read the asset id matches before and after the fixes, then precision and recall per class.
+4. Open **3 Work orders** and press **Propose work orders**. Tick the first two, tick **make the first send fail (503)** and **send twice**, and press **Send approved**. You see a retry, then duplicates suppressed.
+5. Open **4 Security review**. Click the question about a work order made twice, then **What does the contract cost?**, which is declined.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Scope | Days per work item, calendar weeks, reviewer hours, what is out of reach |
+| Pilot validation | Data problems in the export, a threshold sweep, a verdict per class and a map |
+| Work orders | One proposed order per asset, showing up to 12, with delivery results |
+| Security review | Answers with the fact ids they rest on, or a refusal to guess |
+| Eval | Scores for retrieval, data checks, delivery checks and the chosen threshold |
+
+## How the AI is kept honest
+
+- **The model only writes two kinds of text.** It drafts the call note and rewords a security answer. Sizing, scores and order delivery are plain code. The limit: the findings being scored come from a random generator, not a vision model.
+- **A draft is checked before it is shown.** It must cite an id it was given, such as [F4]. An unknown id in that form, or an unlisted number such as 7, gets it rejected, though 2 and 3 pass. The limit: other ways of writing ids and numbers pass, and meaning is not checked.
+- **A question that matches the table too weakly is declined with no model call.** Matching compares shortened words, weighted by rarity. The limit: an unrelated question with the right words is still answered, such as one about promising delivery in two weeks.
+- **An order without a tick is not sent.** The server rebuilds the first 12 orders and sends those whose ids arrive as ticked. The limit: changing the threshold after proposing can drop ticked orders, and there is no sign-in.
+
+![Data problems and per class results on the distribution sample](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/grid-inspection-pilot-desk/docs/after.webp)
+
+To use a model, set `LLM_GATEWAY_URL` to a gateway. If it refuses the connection or returns an error status, the plain text is shown and labelled.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Sizing tables]
+  A --> V[Data checks and scoring]
+  V --> D[Generated sample]
+  A --> W[Work orders and stand-in receiver]
+  A --> F[Fact table]
+  A -.optional.-> G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, uvicorn |
+| Page | One static HTML file with its own script |
+| Model | Optional chat completions gateway, called with urllib |
+| Tests | pytest, with the FastAPI test client |
+| Container | Docker |
 
 ## Run it
 
+Needs Python 3.11 or newer and bash. Run these from the repository root.
+
 ```bash
+cd projects/grid-inspection-pilot-desk
 ./run.sh setup
-./run.sh serve    # http://127.0.0.1:8033
 ./run.sh test
-./run.sh eval     # prints the tables and writes eval-report.md
+./run.sh eval
+./run.sh serve
 ```
 
-Set `LLM_GATEWAY_URL` to use a model; without it everything works with deterministic text.
+The eval command rewrites eval-report.md.
 
 ## Technical details
 
-- Python 3.11, FastAPI, standard library otherwise, one static page. State is in memory; samples are regenerated from a seed.
-- `data.py`: two seeded samples of 240 images each. Each image gets a reviewer label (or none) and a noisy model output: per-class recall from 0.55 to 0.90, 8% false alarms, 4% wrong-class labels, confidence drawn from class-specific distributions. The distribution sample injects messy asset ids (45%), unknown assets, GPS outliers (12%), duplicate rows and missing timestamps; the transmission sample is nearly clean. The generator records what it injected.
-- `quality.py`: normalises asset references (prefix, zero padding), joins to the register, flags photos more than 75 m from their asset, drops repeated image ids and repeated detections. It does not read the injected-issue record.
-- `validate.py`: scores by (image, class); a wrong class is a false alarm and a miss. Threshold sweep 0.30 to 0.95; the operating point is the highest recall that still meets the precision target. Per-class verdict: ready, needs tuning (recall under target), or out of reach (under 70% of the target).
-- `scope.py`: effort table in days per integration, data-quality remediation from the report, 1.5 effective engineers, hours saved at 90 s per image by hand against 1 s plus a 30 s review of each flagged image. These numbers are this demo's assumptions, to be replaced with a real product's.
-- `workorders.py`: one order per asset, priority from the worst class, idempotency key from the asset and its findings, HMAC-SHA256 over the body, up to 3 attempts with 1, 2, 4 s waits (recorded, not slept), and a simulated receiver that verifies the signature, dedupes on the key and can answer 503 once.
-- `facts.py`: 17 facts, retrieval by word overlap weighted by rarity (first six letters of each word), decline below a score of 2.4, second fact only if within 70% of the first.
-- `narrate.py`: gateway call (max 60 tokens) plus the check: at least one cited id, all ids among those given, every number present in the facts. The memo must also cite the weakest-class line.
-- `evaluate.py`: 28 questions (16 dev, 12 held-out; 3 of the 12 are out of scope), data-quality precision and recall against injected issues over 16 samples, 64 delivery-safety checks, pilot precision. Gates are in the output; a test weakens retrieval to show the gate can fail.
-- Limits: the facts, questions, generator and checks were written together, so the Q&A rows measure consistency, not coverage of real security reviews. One held-out out-of-scope question ("Can you promise delivery in two weeks?") is answered from the accuracy-guarantee fact; it is left in the set and listed as a miss. One retrieval fact (the outage-retry wording) was changed after a held-out question missed it, so that question is no longer a clean held-out example. Samples of 240 images are noisy: per-class numbers move between seeds.
-- Deploy: Dockerfile, `$PORT`, `GET /health`, 256 MB. Guided gateway requests are in `projects/llm-gateway/prewarm.jsonl`.
+- **Samples:** two seeded sets of 240 images each, with invented asset registers. The distribution one has messy ids, GPS outliers and repeated rows.
+- **Sizing:** the days and seconds per image are this demo's assumptions, not measurements.
+- **Delivery:** orders are signed with HMAC-SHA256 and tried up to 3 times. The receiver is rebuilt on each press, so duplicates are caught only within one press.
+- **Privacy:** with a gateway set, a call note sends its facts, and an answered question sends the question and matched facts. Both send a visitor id taken from the request.
+- **Evaluation:** 28 questions and 64 delivery checks. The questions and facts were written together, so the scores show consistency only.
+- **Not included:** the security facts describe a planned deployment. This demo has no sign-in and writes no audit log.
