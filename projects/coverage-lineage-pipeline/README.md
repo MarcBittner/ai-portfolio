@@ -36,15 +36,15 @@ It is one page with numbered parts.
 | Rejected at the quality gate | Rows with an error; click one to see the failed rule |
 | Change the contract safely | Compare three proposed field changes with the current version |
 
-The rules reject a row whose carrier code maps to no coverage type, whose limit is zero or less,
-or whose expiry date is not after the start date. On its own, a missing deductible is a warning, and the row is still published.
+The rules reject a row whose carrier code maps to no coverage type, whose limit is empty or is a number of zero or less,
+or whose expiry date is not after the start date. On its own, an empty deductible is a warning, and the row is still published.
 
 ## Why it is built this way
 
-- **Code mappings carry dates.** A carrier code can change meaning, so each mapping has a start date, a version and an optional end date. The limit: in the sample data a single code changes, and by default each policy is read as of its own start date.
-- **A row with an error is kept out of the published table.** It stays in the rejected list, and a click shows the reason. The limit: a limit written as n/a, or a date that cannot be read, is not rejected. It stops the whole run with an error.
+- **Code mappings carry dates.** A carrier code can change meaning, so each mapping has a start date, a version and an optional end date. The limit: in the sample data a single code changes.
+- **A row with an error is kept out of the published table.** It stays in the rejected list, and a click shows the reason. The limit: a limit written as n/a, or a date that cannot be read, is not rejected. It stops the whole run with an error. A limit written as nan or inf passes the limit rule.
 - **The published shape has a version.** A checker reports removed fields, changed types and new required fields as breaking. The limit: it does not notice a required field becoming optional, or a number-or-empty field narrowed to only one of the two.
-- **Source fields keep their history.** For each one the app records the raw field name, the raw value and the step applied. The limit: the feeds are records written in code, so the hash is of that record and not of a delivered file.
+- **Source fields keep their history.** For each one the app records a raw field name, the raw value and a step label fixed per feed. A mapped coverage type gets the word code in place of the field name, and a null value is stored as the text None. The limit: the feeds are records written in code, so the hash is of that record and not of a delivered file.
 
 ![A rejected row with its failed rule](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/coverage-lineage-pipeline/docs/after.webp)
 
@@ -53,9 +53,10 @@ or whose expiry date is not after the start date. On its own, a missing deductib
 ```mermaid
 flowchart LR
   F[Three sample feeds in code] --> E[Field mapping]
-  R[Dated code mappings] --> E
-  E --> Q[Quality rules]
-  Q --> S[(SQLite in memory)]
+  R[Dated code mappings] --> S[(SQLite in memory)]
+  E --> Q[Code lookup and quality rules]
+  S --> Q
+  Q --> S
   S --> A[FastAPI]
   A --> B[Browser page]
   A --> C[Contract checker]
@@ -90,7 +91,7 @@ Then open port 8080 on your own machine.
 
 - **Feeds:** records shaped like a CSV export, a JSON API and an ACORD form. No file is parsed; they are Python dictionaries.
 - **Pipeline:** it rebuilds the whole store when coverage, quality, trace or reference data is asked for.
-- **API:** `GET /api/coverage`, `/api/quality`, `/api/contract`, `/api/reference`, `/api/trace/{coverage_id}` and `POST /api/contract/check`.
+- **API:** the data routes are `GET /api/coverage`, `/api/quality`, `/api/contract`, `/api/reference`, `/api/trace/{coverage_id}`, `POST /api/contract/check` and `GET /health`.
 - **Tests:** they cover the rejections, dated mappings, tracing of published rows, number and date formats, and the contract comparison.
-- **Privacy:** the server code keeps nothing you send after the request ends.
+- **Privacy:** the app code writes nothing to disk. The web server can still print request addresses in its log.
 - **Not included:** real carrier feeds, a scheduler, a database that persists, and sign-in.

@@ -7,6 +7,8 @@
 - "Open the page. The top card shows 10 records in, 7 published and 3 rejected, with a count for each rule that failed." | src/coverage_lineage/pipeline.py:133 | live page top card
 - "The top card shows 10 records in, 7 published and 3 rejected, with a count for each rule that failed." | src/coverage_lineage/pipeline.py:133 | live page top card
 
+- "A limit written as nan or inf passes the limit rule." | src/coverage_lineage/pipeline.py:82 | second reader set the limit to nan and inf: no limit_positive issue
+
 ## Not run
 
 - Docker build.
