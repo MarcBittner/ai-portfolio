@@ -36,7 +36,7 @@ All drill timelines are invented, and filing a scorecard is simulated.
 
 ## How the AI is kept honest
 
-- **Code recomputes RTO and RPO from the timestamps.** A model scorecard whose times, missed targets or verdict disagree is rejected, and the computed one is shown. Limit: the model's summary sentence is shown after a length check only, so it can say something untrue.
+- **Code recomputes RTO and RPO from the timestamps.** A model scorecard whose RTO or RPO differs is rejected, and the computed one is shown. Its missed target names and verdict are compared too. Limit: the model's summary sentence is shown after a length check only, so it can say something untrue.
 - **A restore that was not validated fails the drill.** Validation counts as a missed target beside RTO and RPO. Limit: validation is a yes or no written into the case; the app does not inspect restored data.
 - **The targets are inclusive.** RTO of 60 minutes and RPO of 15 minutes pass, and the fourth case sits exactly on both. Limit: times are hours and minutes with no date, so a drill that crosses midnight would be measured wrong.
 - **Follow-up actions follow from what was missed.** A missed RTO, RPO or validation each adds its own line, and a failed drill adds a re-run line. Limit: the wording is fixed apart from the minutes missed, and the app does not track whether a re-run happens.
@@ -78,13 +78,13 @@ python -m gate.evaluate
 uvicorn gate.api:app --port 8080
 ```
 
-The eval command exits with 1 if a case or bad scorecard gets the wrong answer.
+The eval command exits with 1 if a bad scorecard is accepted.
 
 ## Technical details
 
 - **Definitions:** RTO runs from the start of the outage to healthy services. RPO runs from the last good backup to the start of the outage.
 - **Model call:** the app posts to `/v1/chat/completions` under `LLM_GATEWAY_URL`, asking for at most 200 tokens. It sends no key and no model name, so the endpoint must accept that.
 - **Privacy:** the model call carries the case text and, in an `x-visitor-id` header, the visitor's network address or the first forwarded one.
-- **Shared state:** runs and the audit list live in memory and are shared by everyone using the server. A restart clears them. The app holds 200 runs.
+- **Shared state:** runs and the audit list live in memory and are shared by everyone using the server. A restart clears them. The app holds 200 runs; past that, new runs reuse an id, so one run can replace another.
 - **No sign-in:** anyone who can reach the server can file or reject a run.
 - **Not included:** no connection to real backup or cloud systems, no way to enter your own timeline, and no stored history.
