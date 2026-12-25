@@ -44,7 +44,7 @@ A second transcript has a review window that is already closed, so new changes t
 - **A change of meaning needs a reason.** The database refuses it without at least ten characters. It does not judge the reason: ten times the letter x was accepted.
 - **Typo or meaning is decided by simple rules.** A changed number, an added or removed "not", or many changed words count as meaning. One swapped word can slip through: "desk" changed to "dock" was filed as a typo. That is why a person decides in the end.
 - **One change waits per line.** A second one is refused until the first is decided. The database enforces this, so six requests sent together still left one waiting.
-- **Certifying locks the transcript.** It needs a decision on each open change first. After that the database blocks new changes. There is no way to reopen it except the demo reset.
+- **Certifying locks the transcript.** It needs a decision on each open change first. After that the database blocks new changes. The app has no button to reopen it. The demo reset and a restart bring back the sample data, uncertified.
 
 ![A certified transcript with one accepted change shown beside the original words](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/deposition-errata-desk/docs/after.webp)
 

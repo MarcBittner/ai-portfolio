@@ -38,7 +38,7 @@ All stores, vendors, campaigns and play counts are invented.
 
 - **Booking cannot oversell a screen.** Free time is counted in seconds from the vendor's loop, so 10, 15 and 30 second spots share one budget. The limit: it is counted per four-hour daypart. Fitting the spots into each single loop is left to the vendor.
 - **A play without proof does not count as run.** When a daypart closes, plays without proof are released and moved. The app trusts the count a vendor sends. It has no way to see the screen.
-- **Missed plays move close by.** The app tries other zones in the same store first, then the same zone in the region, and respects category exclusivity. This works only while the campaign has dayparts left. After that the plays are owed.
+- **Missed plays move close by.** The app tries other zones in the same store first, then the same zone in the region, and respects category exclusivity. This needs free time on one of those screens in a later daypart of the campaign. Plays that do not fit are owed.
 - **A proof sent twice counts once.** The vendor and event id are remembered. The same plays under a new event id are counted again, but only up to the plays still open.
 
 ![The end of the day: one screen stayed offline, with plays moved, owed and explained in notes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/instore-screen-pacing-desk/docs/after.webp)

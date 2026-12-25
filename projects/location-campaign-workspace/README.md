@@ -79,7 +79,7 @@ npm run build
 npm start   # http://localhost:8080
 ```
 
-Set `LLM_GATEWAY_URL` to a chat completions endpoint that needs no key to add the model. Without it, questions the rules cannot read are not answered.
+Set `LLM_GATEWAY_URL` to a chat completions endpoint that needs no key and accepts the model name "auto" to add the model. Without it, questions the rules cannot read are not answered.
 
 ## Technical details
 

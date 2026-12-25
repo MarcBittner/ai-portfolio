@@ -33,7 +33,7 @@ All patients, insurers and replies are invented. The insurer connection and the 
 | Verify an appointment | Seven example appointments, from a clean answer to a payer that is down |
 | Agent runs and exception queue | The steps of each run, who chose each step, and why a person is needed |
 | Practice management system | The benefit values written so far, with version, writer and note |
-| Replay the 271 | Reads the stored reply again and says whether a wrong value came from this app or from the insurer |
+| Replay the 271 | Reads the stored reply again. It blames this app if the run's values differ, and the insurer if they match, even when nothing is wrong |
 | Raw 270 and 271 | The question sent to the insurer and the reply, as text |
 
 ## How the AI is kept honest
@@ -82,7 +82,7 @@ npm run build
 npm start   # http://localhost:8080
 ```
 
-Set `LLM_GATEWAY_URL` to a chat completions endpoint that needs no key to add the model.
+Set `LLM_GATEWAY_URL` to a chat completions endpoint that needs no key and no model name to add the model.
 
 ## Technical details
 

@@ -12,6 +12,8 @@ Run locally on 2026-12-24 with Node 22: `npm ci`, `npm run typecheck`, `npm test
 - "Seven example appointments, from a clean answer to a payer that is down" | src/scenarios.ts:33 | counted the list and the buttons: 7
 - "**Data:** seven fixed appointments in `src/scenarios.ts`." | src/scenarios.ts:33 | counted the list: 7
 - "**Newer results win:** a write from an older verification is refused if a newer one is already stored for that patient." | src/pms.ts:10 | two runs for one patient, confirmed the newer first: the older one answered 409
+- "It blames this app if the run's values differ, and the insurer if they match, even when nothing is wrong" | src/service.ts:66 | replayed a clean verified run: "Their side"; the wrong draft: "Our side"; a run whose remaining amount a person had corrected: "Our side"
+- "Set `LLM_GATEWAY_URL` to a chat completions endpoint that needs no key and no model name to add the model." | src/model.ts:13 | the stub logged no key and no model name in the request; made it require one, then the other: the rules decided both times
 
 ## Not run
 

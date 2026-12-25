@@ -20,7 +20,7 @@ All names, parcels and deeds are invented.
 
 ## Try it
 
-1. Keep the sample "A clean warranty deed" and press **Read the deed**. Each field passes. Press **Approve and update the tax roll** and the new owners appear in **Tax roll (sample county)**.
+1. Press **Start over** if it is shown, because visitors share one queue. Keep the sample "A clean warranty deed" and press **Read the deed**. Each field passes. Press **Approve and update the tax roll** and the new owners appear in **Tax roll (sample county)**.
 2. Pick **2. A smudged scan** and read it. The parcel number has letters in it. Press the button that suggests 14-032-019, then approve.
 3. Pick **3. The seller is not the owner on record** and read it. The reason beside the seller names the owner on the list. Press **Return to filer**.
 4. Pick **4. Only half the property changes hands** and read it. Tick **I checked this** beside the price and approve. The old owner stays on the list next to the new one.
@@ -42,7 +42,7 @@ The model is optional. Fixed rules read the deed first, and the model only gives
 - **The model cannot change the tax roll.** It returns six values, and only a person's approval writes a new owner. The model can still raise or lower a confidence score, which decides what the clerk is asked to check.
 - **An invented value is thrown away.** Code looks for each value in the deed text and drops it if it is not there. A real piece of text in the wrong field passes this test: a document number offered as the price was kept, at 70% confidence.
 - **Disagreement goes to a clerk.** If the model and the rules read different values, confidence falls below the 85% line. If both make the same mistake, the score goes up instead.
-- **Unclear fields block approval.** The clerk must correct or tick each one. A tick is trusted, and so is a typed parcel number. The app does not compare the seller again after such a correction.
+- **Unclear fields block approval.** The clerk must correct or tick each one. A tick is trusted, but approval is still refused if the parcel number is not on the tax roll or the new owner is empty. The number of another parcel on the roll is accepted. The app does not compare the seller again after such a correction.
 - **A partial sale keeps the current owner.** This depends on the word "undivided" before "interest". A deed that said only "a one-half interest" was marked ready.
 
 ![A half share after approval, with both owners on the tax roll](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/deed-reader-clerk-queue/docs/after.webp)
@@ -67,7 +67,7 @@ flowchart LR
 |---|---|
 | Server | TypeScript, Node 22, Fastify |
 | Screen | React 18, bundled with esbuild |
-| Model | Any chat model behind a gateway address, optional |
+| Model | A chat completions gateway that needs no key and no model name, optional |
 | Data | In memory |
 | Tests | The Node test runner |
 

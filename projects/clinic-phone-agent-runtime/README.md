@@ -42,10 +42,10 @@ One more tab shows signed text and voice webhooks: an accepted one, a changed on
 No language model is used. Fixed word rules stand in for one, and each step they ask for passes the same checks a model's would.
 
 - **Account requests wait for the right ZIP code.** Refills, balances and cancellations are blocked in code until it matches. Two misses send the caller to the front desk, but a new call starts the count again. Booking a visit does not need it.
-- **A recognised emergency skips booking.** Words such as "chocolate" or "collapsed" lead straight to the vet. The list is short: "he drank bleach" was not understood. An emergency about a neighbor's pet is turned away by the privacy rule.
-- **A clinic outage does not lose or double a booking.** The request waits and is booked once when the system returns. If the time was taken meanwhile, the caller gets an apology and staff get a task. A restart of this app loses the waiting list.
+- **A recognised emergency skips booking.** Phrases such as "ate chocolate" or "collapsed" lead to the vet. The list is short: "he drank bleach" was not understood. An emergency about a neighbor's pet is turned away by the privacy rule.
+- **In a clinic outage, a known caller's booking waits.** It is booked once when the system returns. If the time is gone, the caller gets an apology and staff a task. A new caller goes to the front desk, unbooked. A restart loses the waiting list.
 - **An edited audit entry is found.** Each entry carries a hash of the one before it. Someone able to rewrite the whole record could still hide a change.
-- **Phone and card numbers are cut from stored text.** This works on usual formats. A phone number typed without spaces or dashes stays in.
+- **Phone and card numbers are cut from the stored transcript.** A phone number without spaces or dashes stays in. Raw words from voice webhooks stay in memory.
 
 ![The practice system after an outage, with the saved booking marked done and one text sent](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/clinic-phone-agent-runtime/docs/after.webp)
 

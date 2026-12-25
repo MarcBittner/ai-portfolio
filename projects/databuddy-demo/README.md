@@ -42,7 +42,7 @@ All events, visitors and releases are invented and generated in code.
 
 No language model is used. The alert is a text template filled with counted numbers.
 
-- **Each group is compared with its own past.** The signup rate of all visitors barely moved, but one browser's rate fell from 8.0% to 0.4%. The past is the same hour on the seven days before, so a quiet weekend can look like a problem. In our run a normal Saturday evening was flagged.
+- **Each group is compared with its own past.** The signup rate of all visitors fell from 8.1% to 7.0%, but one browser's rate fell from 8.0% to 0.4%. An incident opens only when the errors rise or the signup rate falls far enough for all visitors together. The past is the same hour on the seven days before, so a quiet weekend can look like a problem. In our run a normal Saturday evening was flagged.
 - **A repeated event is stored once.** The app remembers event ids for ten minutes. After that, the same id with a new time is stored again.
 - **Visitors are counted without cookies or stored addresses.** The visitor id is a hash of a daily secret, the site, a shortened address and the browser text. Two people on one network with the same browser count as one visitor.
 - **Dashboards read small hourly tables.** The answer is the same as from the raw events, from far fewer rows. This works for the questions the tables were built for, and each stored event costs extra writes.

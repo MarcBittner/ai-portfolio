@@ -20,7 +20,7 @@ All companies, people and contact details are invented. No message leaves the ap
 
 1. Press **Reset everything**, because visitors share one lab. Press **Revoke email consent for acme-p1 (source)**, then **Deliver with a dropped event**. The copy is now wrong in one row. **Reconcile replica against source** repairs it.
 2. Press **Grant sms consent for acme-p3 (source)**, then **Deliver scrambled + one duplicate**. One change is applied, the old and repeated ones are ignored, and no row differs.
-3. Under **Contact gate**, send an **email** to **acme-p1**: refused, no consent. Send an **sms** to **acme-p6**: refused, because consent is unknown. Press **Set clock to 23:00** and send an **sms** to **acme-p2**: refused, quiet hours. Set the clock back to 14:00 and it is queued.
+3. Under **Contact gate**, pick **acme-p1** and **email** and press **Send as acme**: refused, no consent. Do the same with **acme-p6** and **sms**: refused, because consent is unknown. Press **Set clock to 23:00** and send an **sms** to **acme-p2**: refused, quiet hours. Press **Set clock to 14:00**, then **Send as acme** again: it is queued.
 4. Press **Burst 8 sends as acme, then 1 as globex**. After a few sends acme gets 429, too many requests. The send for globex still gets through.
 5. Press **Take the SMS/email provider down**, then **Run delivery worker** three times. The messages end as dead. Then press **Generate review from the audit log** to read what went wrong.
 
@@ -37,7 +37,7 @@ All companies, people and contact details are invented. No message leaves the ap
 ## Why it is built this way
 
 - **No clear yes means no message.** Unknown consent and unknown people are refused, not guessed. The gate reads the copy, not the source, and only when a message is queued. A person who says no after that moment still gets the message.
-- **Order and repeats do not change the result.** Each change carries a number and a row version, and older or repeated ones are ignored. A lost change is different: the copy stays wrong until a newer change for that person or a reconcile.
+- **Order and repeats do not change the result.** Each change carries a number and a row version, and older or repeated ones are ignored. A lost change is different: the copy stays wrong until that change is delivered again, a newer change for that person arrives, or you reconcile.
 - **One tenant cannot use up another's sends.** Each tenant has its own allowance. Refused sends count against it too, so a tenant that keeps asking about people without consent slows itself down.
 - **The same request is queued once.** Repeat a send with the same `Idempotency-Key` and you get the first result. The key alone decides, even if the second request names another person.
 - **A long outage does not cause double sends.** After 3 failed attempts a message is marked dead, and it stays dead when the provider returns. The price is that those messages are not delivered.

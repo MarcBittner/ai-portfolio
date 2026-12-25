@@ -9,7 +9,8 @@ Run locally on 2026-12-24 with Node 22: `npm install`, `npm run typecheck`, `npm
 - "**Typo or meaning is decided by simple rules.**" | src/classify.ts:9 | changed "loading desk" to "loading dock": filed as typo; test "spelling is a typo; a time, a negation or a rewrite is substantive" passes
 - "**One change waits per line.**" | src/schema.ts:35 | sent six changes for line 15:1 at the same moment: one 201, five 409
 - "**Certifying locks the transcript.**" | src/schema.ts:50 | did step 5 in the local app: refused; test "certify needs every change decided, then locks the record, trigger included" passes
-- "There is no way to reopen it except the demo reset." | src/app.ts:60 | read the routes: none clears the certified time; certifying twice answered 409
+- "The app has no button to reopen it." | src/app.ts:58 | read the routes: none clears the certified time; certifying twice answered 409
+- "The demo reset and a restart bring back the sample data, uncertified." | src/app.ts:60 | certified a transcript and restarted the server: uncertified; certified it again and called the reset: uncertified
 - "If fewer than three quarters of the words stay the same, the change counts as meaning." | src/classify.ts:15 | read in the code
 
 ## Not run

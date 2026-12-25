@@ -9,6 +9,7 @@ Run locally on 2026-12-24 with Node 22: `npm ci`, `npm run typecheck`, `npm test
 - "**A model reply must name real places.**" | src/server/ask.ts:68 | stub returned an unknown store, 99 visits, plain text, an empty object and HTTP 500: each ended "Not answered"; a valid reply that ignored part of the question was accepted, which is the stated limit
 - "**The model writes the query, not the number.**" | src/server/ask.ts:96 | stub returned a query for one store: the count 1,599 equals that store's visitors in the table
 - "**A weak result gets no cost figure.**" | src/server/measure.ts:49 | ran 600 campaigns with four budget and holdout pairs: no cost was given without a lift verdict; at budget 100, holdout 20, 144 of 150 had no clear lift and 6 showed a lift, which is why step 4 says "usual"; an audience of 289 devices was "too-small"
+- "Set `LLM_GATEWAY_URL` to a chat completions endpoint that needs no key and accepts the model name "auto" to add the model." | src/server/ask.ts:55 | the stub logged the model name "auto" and no key; made it refuse that name, then ask for a key: "Not answered" both times
 
 ## Not run
 
