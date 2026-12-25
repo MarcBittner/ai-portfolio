@@ -1,31 +1,90 @@
-# valuation-feed-monitor
+# Check the sales feed before home values are published
 
-The data feed and release path behind a home-value model, small enough to read. Every day's closed sales are cleaned, normalized, grouped into comparable homes, checked against a data contract, tested for drift and back-tested against what the homes actually sold for, and only then are scores published. A new model prototype goes live only if a gate says it is better everywhere and uses nothing that is unknown when a home is valued.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://valuation-feed-monitor.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python_3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-## What it shows
+A home-value model is only as good as the sales it is fed each day, and a new version can look better while being worse. This app holds a bad batch, warns on a changed one, and lets a new model through only if it passes a gate.
 
-- **A pipeline you can trust to feed a model.** Standardize (drop duplicate ids), normalize, cluster into comparable-home groups, contract check (missing fields, unit ranges), population drift, then score and back-test.
-- **Monitoring that stops bad data, not good days.** A re-sent file with 30% duplicates is cleaned and published. A source that switches to square metres, or a bedroom field that goes empty, is held with the reason and the damage it would have done.
-- **Three different answers, not one alarm.** Publish; publish with a retrain ticket (the sales mix drifted but accuracy held); hold (the market moved and the model is now 15% low).
-- **A promotion gate for prototypes.** A good prototype is promoted. One that uses the listing price scores a perfect 100% and is blocked for leakage. One that is only 2.6 points worse overall is blocked because the top area fell from 71% to 0%.
-- **A checked review note.** A model words the run review; code rejects the wording if it uses a number that is not in the run or contradicts the decision.
+**Live demo: [valuation-feed-monitor.demo.tanglement.ai](https://valuation-feed-monitor.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+All the data is invented.
 
-1. Press **Normal day**: five stages pass, decision PUBLISH.
-2. Press **Duplicate listings**: 90 duplicate ids are dropped, still PUBLISH.
-3. Press **Source switches to square metres**: the contract stage fails on the median living area and the back-test shows the score would have been wrong for every home. HOLD.
-4. Press **Sales shift to the top area**: PUBLISH WITH WARNING, with the drift number.
-5. Press **Market moves up 18%**: inputs are clean but the back-test fails. HOLD.
-6. In section 2 press **add a photo-derived condition score**: PROMOTE, with a table by area.
-7. Press **use the listing price as a feature**: BLOCK, because the listing price is not known when a home is valued.
-8. Press **trained without the smallest area**, then **Draft the review note with the model** and read the label under it.
+![The monitor after a feed run](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/valuation-feed-monitor/docs/main.webp)
+
+## Try it
+
+1. Press **Normal day**. Five stages are listed and the decision is publish.
+2. Press **Source switches to square metres**. The contract stage fails on the median living area, the back-test shows 0.0% of sales within 10% of price, and the day is held.
+3. Press **Market moves up 18%**. The inputs look fine but the back-test fails, so the day is held.
+4. Under **Move a prototype to production**, press **Prototype: use the listing price as a feature**. It scores 100% and is blocked, because a listing price is not known when a home is valued.
+5. Press **Prototype: condition score, trained without the smallest area**, then **Draft the review note with the model** and read the label beside the note.
+
+## What it does
+
+- **Run a day of the feed**: six prepared batches go through standardize, contract check, grouping, drift and back-test.
+- **Move a prototype to production**: three prepared prototypes are compared with the current model, by area.
+- **Draft the review note**: code writes the note, and a model may reword it.
+
+## How the AI is kept honest
+
+- **Code decides, the model only words it.** The verdict comes from fixed limits on missing bedrooms, living area units, drift and back-test results. Limit: the limits were chosen for this sample data.
+- **A feature must exist at valuation time.** Each model input is marked, and the gate blocks one that is not known when a home is valued. Limit: the mark is set by hand.
+- **An overall score is not enough.** The gate also compares each area, so a prototype that loses one area is blocked. Limit: a loss of 3 points or less in an area is allowed.
+
+![A blocked prototype with scores by area](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/valuation-feed-monitor/docs/after.webp)
+
+A missing or busy gateway leaves the note written by code, and the page says why.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Feed[Seeded sales batch] --> Std[Standardize]
+  Std --> Check[Contract check]
+  Std --> Drift[Drift measure]
+  Std --> Back[Score and back-test]
+  Check --> Verdict[Publish or hold]
+  Drift --> Verdict
+  Back --> Verdict
+  Proto[Prototype] --> Gate[Promotion gate]
+  Verdict --> Note[Note, optional model wording]
+  Gate --> Note
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python |
+| Web server | FastAPI with Uvicorn |
+| Input shapes | Pydantic |
+| Price model | Least squares on log price, in plain Python |
+| Page | One HTML file with its own script |
+| Model | An HTTP gateway set by `LLM_GATEWAY_URL` |
+
+## Run it
+
+You need Python 3.11 or later. No model is needed.
+
+```bash
+pip install -e '.[dev]'
+pytest -q
+uvicorn valpipe.api:app --port 8080
+```
+
+Then open the local address on port 8080.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. The price model is a least-squares fit on log price (living area, bedrooms, age, area) in plain Python on a seeded synthetic sales set (800 training sales, 500 held out); it fits in well under a second.
-- `pipeline.py`: standardize, z-score normalize, k-means (k=3) groups, population stability index (PSI) on living area, area mix and group mix, back-test on the batch's own sale prices (share within 10% of price, median error, bias). Limits: missing field 5%, drift 0.10, back-test drop 5 points warn and 15 points hold. `gate.py`: overall drop 1 point, any area 3 points, median error rise 0.3 points, and a feature registry that marks which fields exist at valuation time. `llm.py`: shared gateway client and the note checks.
-- If the gateway is missing, busy or offline, the page shows the code-written note and says so.
-- Endpoints: `GET /health`, `GET /api/scenarios`, `POST /api/feed`, `POST /api/promote`.
-- Tests: `pytest -q`; lint: `ruff check src tests`. Container listens on `$PORT`.
-- Not covered: a real warehouse, scheduler, model registry, cloud deployment or live data. Everything runs in memory per request.
+**Privacy.** Every sale is generated. With a gateway set, the run's facts are sent to it when you ask for a draft.
+
+**Limits.** The drift limit is a population stability index of 0.10. A back-test drop of 5 points warns and 15 points holds. Missing bedrooms above 5% hold the batch. The gate allows an overall drop of 1 point and a median error rise of 0.3 points. The back-test uses the batch's own sale prices.
+
+**Data.** The model is trained on 800 generated sales and compared on 500 held out. A daily batch has 300 sales before any repeats.
+
+**Tests.** `pytest -q` covers the pipeline, the gate, the note checks and the API.
+
+**Not included.** No real property data, scheduler, model registry or deployment of the promoted model.
