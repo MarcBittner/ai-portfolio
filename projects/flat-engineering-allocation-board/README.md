@@ -41,7 +41,7 @@ The insurer, engineers and figures are invented.
 
 - **The figures and verdicts come from code.** The forecast and the standards checks are plain rules, and the model is not asked for either. The limit: the rules are a deliberately simple model of a team.
 - **Review hours cap the agents.** An agent lane costs 4, 6 or 10 review hours a week by risk, and an engineer gives at most 24. Lanes beyond that add nothing. The limit: the costs and output rates are assumed, not measured.
-- **The model's sentence is checked before it is added.** It is dropped unless it has at most 40 words, names a late initiative when one is late, and has no digits or listed number words or status phrases. The limit: these are word lists. "Twelve" and "will make its date" pass.
+- **The model's text is checked before it is added.** It is dropped unless it starts with "next" in any case, has at most 40 words, names a late initiative when one is late, and has no ordinary digits. The limit: word lists cannot be relied on to catch figures or status claims. "Twelve" and "will make its date" pass.
 - **Teams are compared with each other.** Two changes can meet the standards and still disagree. The limit: two things are compared, how a policy is identified and how money is stored.
 
 ![A checked change with a broken standard and a team conflict](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/flat-engineering-allocation-board/docs/after.webp)
@@ -95,5 +95,5 @@ Then open http://localhost:8080.
 
 - **Assumptions:** an engineer has a 40 hour week and writes 10 points by hand. A fed agent lane adds 8 points, and review time comes out of hand-written work. A plan allows 0 to 8 lanes per initiative.
 - **Decisions:** a reason is required and is cut to 200 characters. The last 20 are kept. They are shared by visitors, cleared by **Reset sample data**, and lost when the app restarts.
-- **Privacy:** there is no sign-in, so do not type anything private as a reason. When a gateway is set, a model request names the late initiatives, if any are late. The reason text is not sent.
+- **Privacy:** there is no sign-in, so do not type anything private as a reason. When a gateway is set, a model request names the late initiatives, if any are late. The reason text is not sent. Some malformed gateway replies, such as an empty choices list, make the draft fail.
 - **Not included:** real project data, and reading standards from a repository.
