@@ -39,7 +39,7 @@ component. A new design can be sent to the API.
 - **Threats come from the design.** Rules run over flows, processes, stores, signers and outside parties, so a component sent through the API with its settings is scored by the same rules. They read what the design declares, not a real system.
 - **The verdict is a fixed rule.** Any open critical threat means HOLD, and so do three high ones. A remaining high or medium means SHIP WITH CONDITIONS. No model is involved.
 - **A suggested change is measured before it is shown.** The app applies it to a copy of the design and scores the copy. It tries one setting at a time, not combinations.
-- **Threats that are not open stay visible.** The register keeps them, marked mitigated. Plain traffic inside one zone shows there as mitigated.
+- **Threats that are not open stay visible.** The register keeps them, marked mitigated.
 
 ![The suggested changes after one has been applied](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/custody-dfd-threat-modeler/docs/after.webp)
 

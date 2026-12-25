@@ -9,7 +9,6 @@
 - "Any open critical threat means HOLD, and so do three high ones." | src/cdtm/engine.py:155 | read the branches; v1 and Lightning show HOLD with criticals
 - "A suggested change is measured before it is shown." | src/cdtm/engine.py:205 | tests/test_engine.py next-change test passes; Apply removed the listed 20
 - "Threats that are not open stay visible." | src/cdtm/engine.py:137 | v1 shows 28 mitigated; Apply moved one to mitigated
-- "Plain traffic inside one zone shows there as mitigated." | src/cdtm/engine.py:41 | v1 flow f5 is plain inside one zone; F1:f5 shows mitigated
 - "Result: the verdict, the open exposure (the sum of likelihood times impact), and counts by rating and by STRIDE, a common set of six threat types." | src/cdtm/engine.py:9 | STRIDE map has six entries
 - "Some bodies of the wrong shape, such as a component that is not an object, end in a server error." | src/cdtm/model.py:123 | POST /api/analyze with components ["x"]: HTTP 500
 
