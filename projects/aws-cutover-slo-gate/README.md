@@ -1,42 +1,92 @@
-# aws-cutover-slo-gate
+# Cloud cutover gate: move traffic in steps and check each one
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://aws-cutover-slo-gate-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://aws-cutover-slo-gate-demo.tanglement.dev
+A healthcare platform is moving its services from its own servers to AWS, and the people
+using them should not notice. This app shifts a simulated share of traffic, compares the new
+side with the promised speed and uptime, and says proceed, hold or roll back.
 
-![Migration board with a rolled back search service](docs/screenshot.png)
+**Live demo: [aws-cutover-slo-gate-demo.tanglement.dev](https://aws-cutover-slo-gate-demo.tanglement.dev)**
 
-A healthcare platform is moving from its own servers to AWS, and the people using it must not notice. This demo moves each service a little at a time, measures the new side against the promises made about speed and uptime, and says whether to go on, wait or go back. When it says go back, it shows the slow or failed request and drafts the review of what happened. All services and traffic are invented.
+All services and traffic are invented. Nothing calls AWS.
+
+![Migration board with a rolled back search service](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aws-cutover-slo-gate/docs/main.webp)
 
 ## Try it
 
-1. Open the page with **Clinical evidence search** selected. Press **Shift 5% to AWS and check 1 hour**. The banner reads ROLL BACK: AWS is spending the error budget 90 times too fast.
-2. Look at **Distributed trace of one AWS request**. Twenty four amber database queries cross the link back to on-premises, one per search result.
-3. Press **Post-incident review draft** to read the timeline, cause and corrective actions. Press **Prometheus alert rules** to read the rules behind the page.
-4. Press **Roll back to on-premises**, then **Apply fix: Add an RDS read replica in AWS**. Press the shift button four times. Each step reads PROCEED and the service ends fully on AWS.
-5. Click **Member report export** in the board and press the shift button. It reads HOLD: too few requests reached AWS to judge, so quiet traffic is not counted as a pass.
+1. Open the page. Clinical evidence search is selected. Press the blue button, "Shift 5% to AWS and check 1 hour". The banner reads ROLL BACK at 5%, and says AWS is spending error budget 90 times faster than allowed.
+2. Scroll to **Distributed trace of one AWS request**. Twenty four amber database queries cross the link back to on-premises, one per search result.
+3. Press **Post-incident review draft** to read a timeline, cause and corrective actions. Press **Prometheus alert rules** to read the alert rules for this service.
+4. Press **Roll back to on-premises**, then the button that starts "Apply fix". Press the shift button four times. Each step reads PROCEED and the service ends fully on AWS.
+5. Press **Member report export** in the board, then the shift button. It reads HOLD, because too few requests reached AWS to judge.
 
-**Device safety alert feed** fails for a different reason, and **Supply price benchmark API** moves cleanly.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Migration board | Lists the services with their targets, budget left, share on AWS and last decision |
+| Shift button | Runs one simulated hour at the share the button names: 5, 25, 50 or 100 percent |
+| Burn rate table | Shows how fast AWS spends its error budget over 1 hour and 5 minutes |
+| Distributed trace | Draws one modelled request, with calls to on-premises in amber, or red when they fail |
+| Terraform change | Shows the weight of the last run as a variables file for the Route 53 records |
+| Post-incident review draft | Writes a draft review for a step that was rolled back |
+
+A command line version runs one step. It exits with 0 on PROCEED and 1 on HOLD or ROLL BACK.
 
 ## Why it is built this way
 
-- **Traffic is split by weight.** The old side stays warm, so going back is one number (`aws_weight = 0`), not a redeploy.
-- **Burn rate, not raw error count.** A page needs both the 1 hour and the 5 minute windows over 14.4, which catches a real fault quickly and ignores a spike that has already ended.
-- **Latency is an objective of its own.** The search fault returns no errors at all. Availability alone would have passed it.
-- **One set of rules for people and pipelines.** `python -m cutovergate` gives the same decision as the page and exits 1 to stop a release.
+- **Slowness alone can roll a service back.** Latency has its own target next to availability, so the slow search fails while its errors stay normal. Limit: the slow share is estimated from a sample of up to 120 requests a minute.
+- **A rollback needs two windows to agree.** The 1 hour burn rate (so far) and the 5 minute burn rate must both reach 14.4 at the same minute. Limit: it looks from minute 5 onwards, so an early spike that has already ended can still roll the step back.
+- **Quiet traffic is not a pass.** With fewer than 1000 requests on AWS and no alert, the step reads HOLD. Limit: after a hold below 100 percent, the page still offers the next, larger share.
+- **A pipeline can use the same gate.** `python -m cutovergate` calls the same function as the page and exits 1 on hold or roll back. Limit: it judges one step and does not remember the steps before it.
+
+![Burn rates and the trace of a slow search request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aws-cutover-slo-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  C[Command line] --> G
+  A --> G[Traffic simulation and gate]
+  G --> S[Burn rate arithmetic]
+  A --> F[Alert rules, weight change, review draft]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, one static page with no build step |
+| Gate | Plain arithmetic in `slo.py`, traffic from a fixed seed in `canary.py` |
+| Infrastructure files | Terraform for weighted Route 53 records, alert rules in `monitoring` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/aws-cutover-slo-gate
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn cutovergate.api:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11 and FastAPI, with one static page and no front end build.
-- `slo.py` holds the arithmetic and the gate. `canary.py` generates one hour of split traffic from a fixed seed. `artifacts.py` writes the alert rules, the weight change and the review draft.
-- `monitoring/slo-rules.yml` holds Prometheus multiwindow burn rate rules for every service. A test fails if it drifts from the generator.
-- `infra/main.tf` holds the Route 53 weighted records that `aws_weight` drives.
-- `/metrics` exposes the 5% step of every service in Prometheus text format. `/health` answers the platform check.
-- Tests cover the burn rate arithmetic, both faults and their fixes, the hold on low traffic, the exit codes, the API and the match between the gate steps and Terraform.
-- Not included: nothing calls AWS, the Terraform has not been applied, no Prometheus server runs, and the traces are modelled rather than collected.
-
-Run it:
-
-```sh
-pip install -e . && uvicorn cutovergate.api:app --port 8080
-```
+- **Data:** four invented services. Traffic is generated from a seed made of the service, the share and the fix, so a run can be repeated.
+- **State:** the board lives in the browser. A reload or **Reset board** starts over.
+- **Order of steps:** the API and the command line accept any of the four shares directly.
+- **Hold rules:** with no page alert, a step also holds when less than 20% of the 30 day availability budget is left.
+- **Alert rules:** `monitoring/slo-rules.yml` holds page and ticket rules for each service. A test fails if the file differs from the generator. The simulation covers one hour and does not run the 6 hour ticket rules.
+- **Endpoints:** `/health` for health checks; `/metrics` gives each service's 5% step, before any fix, as Prometheus text.
+- **Tests:** they cover the arithmetic, both faults and fixes, the low traffic hold, exit codes, the API and the Terraform steps.
+- **Not included:** the Terraform has not been applied here, no Prometheus server runs, and the traces are modelled, not collected.
