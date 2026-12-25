@@ -1,46 +1,91 @@
-# merchant-integration-scoping-desk
+# Scoping a payment integration from a merchant's email and logs
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-![a merchant email read into a profile, a webhook replay with blocking findings, and an integration plan with days](docs/screenshot.png)
+A merchant asks to accept health savings card payments, and the team has to say what the work
+is before promising a date. This app reads the email, replays the merchant's payment events
+and drafts a plan with working days, problems found and questions to ask.
 
-The first hour of a merchant integration, done before the sales call is over. A merchant emails about accepting HSA/FSA funds at checkout. The desk reads the email, replays the merchant's payment webhooks against an order state machine, and produces an integration plan with working days, the problems found, and the questions still to ask.
+There is no live demo. It runs on your machine with the steps under Run it.
 
 All merchants, orders and logs are invented.
 
-## Try it in three minutes
+![A merchant profile, replay findings and an integration plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/merchant-integration-scoping-desk/docs/main.webp)
 
-1. Press **1. Supplement store, standard checkout**, then **Scope this merchant**. Rules read the platform, gateway and capture timing straight from the email, each shown with the words it relied on. The replay is clean and the plan is 3.5 working days.
-2. Press **2. Subscription brand, split payment**. The log has a duplicate delivery, a refund that arrives before its capture, a capture with no authorization, and a split payment whose parts do not add up to the order total. Each finding names the order and what happened, blocking ones first, and the plan grows a fix step for each.
-3. Press **3. Headless storefront, charge on shipment**. The merchant never says "custom" or "capture on ship". With the model box ticked, a model reads the email and proposes both, with a quote. A quote that is not in the email is thrown away. The replay shows the capture came 216 hours after authorization, past the window, and the plan adds re-authorization. Untick the box and run again: the fields stay unknown and the plan says what to ask the merchant instead of guessing.
-4. Press **Write the call brief** for three sentences you could say on the call. If the model states a number that is not in the computed facts, the template text is shown instead.
-5. **Show evaluation** lists what the rules alone get right, where they abstain, and how the replay checker scores against labelled logs.
+## Try it
 
-The page always says which tier answered (the free hosted models, the small fallback model, or no model).
+1. Press **1. Supplement store, standard checkout**, then **Scope this merchant**. The platform, gateway and charge timing each show the words they were read from. The replay is clean and the plan is 3.5 working days.
+2. Press **2. Subscription brand, split payment** and scope it. The findings list blocking problems first, each with its order, and the plan gains fix steps.
+3. Press **3. Headless storefront, charge on shipment** and scope it without a model. The platform and the charge timing stay unknown, the replay reports a capture 216 hours after authorization, and the plan asks both questions.
+4. Press **Write the call brief** for a short summary to use on the call.
+5. Press **Show evaluation** to see how the rules and the replay do on labelled examples.
 
-## Why it is built this way
+## What it does
 
-- Webhooks arrive twice, late and out of order. The replay treats arrival order as untrustworthy, counts each event id once, and checks capture, refund and split totals in cents.
-- Authorization windows differ by gateway, so the check takes the gateway from the email. The windows in the table are illustrative defaults, not any provider's current terms.
-- The model only fills fields the rules left unknown, and only with a quote found in the email. It never writes a finding, a day count or a decision.
-- When a field is still unknown the plan refuses to give a calendar date and lists the question. A confident wrong platform would cost more than a question.
-- The page works with no model at all. The tests and the evaluation never call one.
+| Part | What it does |
+|---|---|
+| Profile | Platform, gateway, charge timing, subscriptions and split payment from the email |
+| Webhook replay | Checks the payment events in the order they arrived |
+| Integration plan | Steps with planning days, and questions for unknown fields |
+| Call brief | A few sentences from the computed facts |
+| Evaluation | Rules on labelled emails and logs, without a model |
+
+## How the AI is kept honest
+
+- **Rules read the email first.** With the model box ticked, a model is asked when the rules leave the platform or the charge timing unknown. It fills only those two.
+- **Findings and days come from code.** The replay compares event ids, event times and amounts in cents. A field filled by the model can change which steps are planned.
+- **The brief is checked for new numbers.** If it holds a group of digits that is not in the facts, or runs over 600 characters, a template is shown. Numbers written as words and wrong wording get through.
+
+![A headless storefront with unknown fields and questions to ask](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/merchant-integration-scoping-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  E[Email] --> R[Rules]
+  R -.->|unknown fields| M[Model gateway]
+  M -.->|value and quote| R
+  W[Payment events] --> P[Replay]
+  R --> P
+  R --> S[Plan]
+  P --> S
+  S --> B[Call brief]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn |
+| Page | One static HTML file with its script inside |
+| Data | Invented samples in code, no database |
+| AI | An optional gateway with a chat completions endpoint |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
-cd projects/merchant-integration-scoping-desk
+git clone https://github.com/MarcBittner/ai-portfolio.git
+cd ai-portfolio/projects/merchant-integration-scoping-desk
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-ruff check src tests && pytest -q
-PORT=8080 uvicorn mis.api:app --app-dir src   # set LLM_GATEWAY_URL to enable the model path
+pytest -q
+uvicorn mis.api:app --app-dir src --port 8080
 ```
+
+Open http://localhost:8080 in a browser. Set `LLM_GATEWAY_URL` to turn on the model.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. `GET /health` for the host; 256 MB container; no database, no state.
-- `profile.py`: regex rules for platform (Shopify, BigCommerce, custom), gateway (six known), capture timing, subscriptions and split payment. `merge_model` accepts a model value for an unknown field only when the value is in the allowed set and its quote is a substring of the email.
-- `events.py`: replay in delivery order. Eight finding codes: duplicate delivery, out of order (per order), capture without authorization, refund before capture, over capture, over refund, authorization expired (per-gateway window), split-tender total mismatch.
-- `scope.py`: platform step table plus steps added for subscriptions, split payment, capture on ship and each distinct finding; calendar days assume 80 percent focus. Totals use `math.fsum`.
-- `llm.py`: stdlib client for the shared gateway (`LLM_GATEWAY_URL`), one extraction call and one brief call, both labelled with the gateway's tier. Brief output is accepted only if every number is in the facts.
-- `evaluate.py`: 12 labelled emails (platform and capture: right, abstained, wrong) and 8 labelled replay logs (true, false and missed findings). Rules only.
-- API: `POST /api/analyze`, `POST /api/brief`, `GET /api/samples`, `GET /api/eval`.
+- **Authorization windows:** some differ by gateway. They are illustrative, not any provider's terms. An unknown gateway gets 7 days.
+- **Readiness:** the plan shows calendar days once the platform is known, even if other fields are not. It is marked not ready to quote while a field is unknown.
+- **Days:** planning defaults written in the code, not measurements.
+- **Input:** an email of 10 to 1,500 characters and at most 200 events. A non-numeric event time can end in a server error.
+- **Model:** when set and asked, it receives the email to read fields, or the computed facts to write the brief. The gateway also gets the network address the request reports.
+- **Not included:** a sign in, saved results or a connection to any payment provider.
