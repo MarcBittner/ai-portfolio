@@ -1,21 +1,17 @@
 # Claims behind the README
 
-App runs used the "Run it" commands on Python 3.13, driven in a local Chromium. Model runs used a local stand-in gateway with fixed replies.
+The "Run it" commands were run in a copy of the project on Python 3.13, with port 18731 in place of 8080. The Try it steps were done in Chromium on the live address. The "probe" lines below are direct calls to `check()` and `live.run()` on a local copy.
 
-- "A number that is not in the lab results blocks the report." | src/biomarkerfacts/checker.py:54 | Changed 112 to 127 in the text box: "127 is not a value, prior value or reference bound in the panel". Attempts to break it: value and previous value swapped, and a number in words, gave no finding, which is the stated limit
-- "Status, trend and diagnosis wording are checked by code." | src/biomarkerfacts/checker.py:45 | Confident writer: 4 wrong trend, 5 overclaim. Attempts to break it: the three quoted sentences gave no finding, which is the stated limit
-- "A model's report is shown only if the checks pass." | src/biomarkerfacts/live.py:29 | Stand-in reply "Your ApoB is 500 mg/dL.": two findings, standard text shipped
-- "A test reply with a false value of 500 was blocked, and the standard text was shown." | tests/test_api.py:39 | Same run as the line above
-- "A writer with one failed check is refused." | src/biomarkerfacts/gate.py:25 | Promote on the confident writer: refused, production writer unchanged
-- "The checker is tested on planted faults." | src/biomarkerfacts/gate.py:76 | See the next line
-- "It finds 21 of 21 and raises no alarm on the clean reports." | src/biomarkerfacts/gate.py:76 | Page part 4: "21/21 seeded faults caught", 0 false alarms
-- "The page counts 4 invented numbers, 4 results left out, and 10 edge results stated without caution." | src/biomarkerfacts/writers.py:51 | Pressed the button: 1/5 passed, 4 ungrounded number, 4 omitted flag, 10 missing uncertainty
-- "the current production writer is one value in memory, shared by all visitors until **Reset production** or a restart." | src/biomarkerfacts/api.py:18 | Read the code: one module-level value, no session
+- "Some status, trend and diagnosis wording is flagged." | src/biomarkerfacts/checker.py:61 | Probe: the two quoted sentences were flagged; the two sentences under Limit raised no finding
+- "The member view takes the model's text only when no check fires." | src/biomarkerfacts/live.py:40 | Probe with stand-in replies: a false 500 gave the standard text; an empty reply for Member 5 was passed through
+- "The checker is tested on planted faults." | src/biomarkerfacts/gate.py:76 | Live page part 4: 21/21 caught, 0 false alarms
+- "It catches 21 of 21 and raises no alarm on the clean reports." | src/biomarkerfacts/gate.py:76 | Same
+- "The page counts 4 ungrounded numbers, 4 omitted flags and 10 cases of missing uncertainty." | src/biomarkerfacts/writers.py:51 | Live page, step 1: 1/5 passed, 4, 4, 10
+- "In the text box, change 104 to 127 and press Check my edit." | src/biomarkerfacts/data.py:25 | Member 1's previous ApoB is 104. The live run changed the current value to 127; the probe changed 104 to 127 and got the finding
 
 ## Not run
 
-- The live address: this network refuses outside hosts. The Try it steps were done on a local run instead.
-- A real language model: a stand-in gateway with fixed replies was used.
+Nothing in Try it was left unrun.
 
 ## Pictures
 
