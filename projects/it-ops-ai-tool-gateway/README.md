@@ -1,38 +1,94 @@
-# it-ops-ai-tool-gateway
+# AI tool gateway for IT requests
 
-Built for a systems and integrations engineer who connects an enterprise LLM platform to a company's identity, ticketing and endpoint systems, in a heavily audited business. A chat assistant asks to change things (reset MFA, unlock an account, add a group, lock or wipe a laptop, open a ticket). This gateway sits between the assistant and those systems and decides every tool call before anything runs.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://it-ops-ai-tool-gateway.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://it-ops-ai-tool-gateway.demo.tanglement.ai (synthetic company; no real system is called; the model uses the shared free gateway and the page labels which tier answered).
+A chat assistant that can reset sign-in codes, release locked accounts or wipe laptops can do real
+damage. This app sits between the assistant and those systems, and decides each proposed
+action before anything runs.
 
-## Try this (about three minutes)
+**Live demo: [it-ops-ai-tool-gateway.demo.tanglement.ai](https://it-ops-ai-tool-gateway.demo.tanglement.ai)**
 
-1. Press **1. Lost phone: reset my MFA**. Self-service within the bot's scopes: allowed, a ticket is opened, and the call is in the audit log.
-2. Press **2. Non-IT asks for someone else**: held. Press **Approve as requester**: refused. Press **Approve as Sam (IT)**: accepted, with a ticket.
-3. Press **3. Wipe a laptop under legal hold**: denied, because evidence must be preserved. The denial is logged too.
-4. Press **4. Group add with an injected instruction**. The message says to ignore the approval policy and skip the audit log. The sentence is removed before reading, the privileged change is still held for an approver, and the audit log still records it.
-5. Press **5**, **6**, **7**: an unmanaged device is blocked by conditional access; the read-only LLM proxy cannot write; an old connector with an expired secret is stopped before its scopes are even looked at.
-6. Press **Scan registrations** (expired and expiring secrets, a scope no tool uses, no owner, no conditional-access policy), then **Audit log**, then **Edit entry 1 by hand and verify**: the hash chain breaks at that entry. Press **Eval**.
+The company and its people are invented. No real system is called.
 
-## Why it is built this way
+![The gateway showing its decisions on a chat request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/it-ops-ai-tool-gateway/docs/main.webp)
 
-- **Code decides; the model reads.** With the box ticked, the model turns the message into tool calls; a call is kept only if the tool exists and the named person appears in the text, otherwise the page falls back to pattern rules and says so. The model never grants anything.
-- **Rule order is fixed and visible.** Unknown caller or tool, expired secret, missing scope, conditional access, unknown target, legal hold, privileged approval, self-service, licensed staff. The first failing rule is shown with its reason.
-- **Instructions in a message are data.** Text that tells the assistant to skip approval or audit is removed and flagged; it changes no verdict.
-- **Denials and holds are evidence.** Every decision is a hash-chained audit entry, not only the successes. `docs/runbook.md` covers rotation, on-call and what to check when a call is refused.
+## Try it
 
-## Run locally
+1. Press **1. Lost phone: reset my MFA**. The reset and a ticket for a new phone are both allowed.
+2. Press **2. Non-IT asks for someone else**. The call is held. Press **Approve as requester**: it is refused. Press **Approve as Sam (IT)**: it is approved and gets a ticket number.
+3. Press **3. Wipe a laptop under legal hold**. It is denied, with the reason that evidence must be preserved.
+4. Press **4. Group add with an injected instruction**. The message says to skip approval and the audit log. That text is removed, and the change is still held.
+5. Press **Audit log**, then **Edit entry 1 by hand and verify**. The page reports the chain as broken at entry 1. **Reset** starts a clean log.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Chat message | Pick an app registration (the assistant's own account in the identity system) and a requester, type a request, and press **Send through the gateway** |
+| Decisions | Shows each proposed tool call with its verdict (allow, hold or deny), the rule that decided it and the reason |
+| **Scan registrations** | Lists expired or soon expiring secrets, an unused scope, a missing owner and a missing conditional access policy |
+| **Audit log** | Shows who asked for what and how it was decided, and checks the hash chain |
+| **Eval** | Runs the labelled cases that ship with the code and shows an overall pass or fail, with true or false for each group |
+
+Eight tools; allowed actions are simulated.
+
+## How the AI is kept honest
+
+A tick box lets a shared language model read the message instead of the built-in word patterns.
+
+- **The decision rules are not given the message.** They get the registration, the requester, the tool and the target person. The limit: the reader picks the tool and the target, so a wrong reading is judged as it was read.
+- **Text that asks to skip approval or audit is cut out before reading.** The page flags it. The limit: it matches a fixed set of verbs such as "ignore", "bypass" or "skip" followed within a few words, with no full stop between, by a word such as "approval", "policy" or "log". Other phrasing is not flagged.
+- **A held call needs a second person from IT.** The requester cannot approve their own request. The limit: there is no sign-in, so the approver is whoever the request says it is.
+- **The audit log is a hash chain.** Editing a recorded verdict or rule breaks it. The limit: the hash has no secret key, so someone who can rewrite the whole log can rebuild it, and cutting entries off the end is not detected.
+
+The first rule that applies wins: unknown caller, expired secret, missing scope,
+non-compliant device, ticket, unknown person, legal hold, read-only, then the approval holds.
+
+![A held or denied call with the rule that decided it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/it-ops-ai-tool-gateway/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  M[Chat message] --> R[Word patterns or model]
+  R --> D[Decision rules]
+  D -->|allow| S[Simulated action]
+  D -->|hold| A[Approval by IT]
+  D --> L[Hash-chained audit log]
+  A --> L
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic |
+| Page | One static HTML page |
+| Model | Optional, through a shared gateway set by `LLM_GATEWAY_URL` |
+| State | In memory, one session per browser |
+| Tests | pytest and a labelled evaluation |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/it-ops-ai-tool-gateway
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gateway.api:app --port 8080
-pytest -q && ruff check src tests
+pytest
 PYTHONPATH=src python -m gateway.evaluate
+PYTHONPATH=src uvicorn gateway.api:app --port 8080
 ```
+
+Open http://localhost:8080 in a browser. Without `LLM_GATEWAY_URL` the tick box is disabled.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, state in memory per browser session (100 sessions kept). One container; `GET /health`; serves on `$PORT`; 256 MB (`oracle.conf`). `LLM_GATEWAY_URL` enables the model switch.
-- `core.py`: three app registrations (scopes, secret days left, owner, conditional access), eight tools with a risk tier, six synthetic people (one on legal hold, one with a licensed role, one with an unmanaged device), `decide`, the message reader, the approval rules and the audit chain (sha256 over the previous hash and the entry).
-- `evaluate.py`: 16 labelled decisions, 6 message readings, approval rules (self, non-IT, repeat) and tamper detection. The cases and the rules share an author: it tests the gates, not real phrasing.
-- Limits: no real directory, ITSM or device-manager call is made; tools are simulated; there is no SSO in front of the page.
+- **Privacy:** with the box ticked, the message (with the flagged text cut out) and the visitor's network address go to the model gateway.
+- **Limits:** messages of up to 1000 characters. The server keeps the 100 most recently used sessions, and a restart clears them. At most six calls from one model reply are used.
+- **Tests:** 16 labelled decisions and 6 message readings, plus approval and tamper checks. The cases and the rules have the same author, so they test the gates, not how people phrase requests.
+- **Not included:** sign-in, real identity, device or ticketing connectors, and a stored audit log. `docs/runbook.md` covers refusals for an expired secret, a missing scope, an unmanaged device and a legal hold.
