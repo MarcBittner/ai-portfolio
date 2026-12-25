@@ -1,52 +1,92 @@
-# fhir-pas-service-engine
+# FHIR Prior Authorization Service Engine
 
-AI service engines have to meet an enterprise service bus and a payer's prior-authorization format. This demo shows three working pieces of that bridge for a fictional health plan:
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fhir-pas-service-engine-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-1. **A bus adaptor that builds and validates FHIR PAS payloads.** An inbound bus event carrying a prior-authorization request is checked field by field, turned into a FHIR R4 collection Bundle with a `use=preauthorization` Claim, validated against the PAS elements, and published to the outbound topic. A bad request is dead-lettered with reasons. An incoming payer ClaimResponse is parsed into a normalized decision.
-2. **A synchronous service engine for real-time letter generation.** A decision notice is produced inside the request: patient identifiers are redacted before the shared model sees anything, the model returns a small structured JSON narrative, a guardrail checks it, and the notice is rendered from decision facts. A deadline protects the caller; when the model is slow or its reply fails the guardrail, a deterministic notice is returned and labelled as such.
-3. **An agent from configuration to production.** A candidate agent configuration is validated against a schema and tool registry, held behind an eval gate on labelled decision classes, checked by deploy smoke and canary requests, promoted as a revision, and can be rolled back. The same page shows per-request spans, latency percentiles, deterministic-path rate and alert rules.
+A health plan must often approve a treatment before it happens. This demo turns such a request
+into the standard health data format, reads the payer's answer, and writes the decision notice,
+with a model only for the plain-language part.
 
-The existing asynchronous Triage engine is shown beside the new synchronous engine: it queues the decision event and a worker drains it later, while the letter engine answers in the request.
+**Live demo: [fhir-pas-service-engine-demo.tanglement.ai](https://fhir-pas-service-engine-demo.tanglement.ai)**
 
-All names, identifiers and clinical details are synthetic. Nothing is sent to a real payer or a real patient.
+All names, identifiers and clinical details are invented, and nothing is sent to a real payer.
 
-**Live:** https://fhir-pas-service-engine-demo.tanglement.ai
+![The service engine page with the bus adaptor, letter engine and agent panels](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fhir-pas-service-engine/docs/main.webp)
 
-## Try it (about three minutes)
+## Try it
 
-1. Press **1. Bus event → FHIR PAS bundle**. The validation checks, the outgoing Bundle and the X12 278 crosswalk appear, and the bus log shows the message on `pas.request.outbound`.
-2. Press **2. Bad request → dead letter**. The request is missing a member id, has an invalid NPI, zero quantity, no diagnosis and no clinical note. Nothing goes to the payer; the dead-letter topic carries the field errors.
-3. Pick a payer response (`approved`, `denied` or `pended`) and press **3. Payer response → decision** to see the normalized decision. Try **Send to async Triage queue** and **Drain triage worker** to compare the queued engine with the synchronous one.
-4. Press **4. Letter (live model)**. The synchronous engine writes the notice, shows its spans and deadline, and labels which tier answered. The redacted payload shows that only the decision status, service description and plan reason were sent to the model.
-5. Press **5. Slow model → deadline template**. A 3000 ms model is simulated against a 1200 ms deadline; the deterministic notice comes back inside the budget and is labelled as a template.
-6. Press **6. Promote agent config → production**. Validation, the eval gate over labelled decision classes, and deploy checks run in order; revision 2 (v1.1.0) is promoted and answers a request. **Rollback** returns to revision 1. **Try broken config** shows a candidate refused at validation (blank prompt, unknown tool and route, PHI redaction off, zero deadline).
+1. Press **1. Bus event → FHIR PAS bundle**. The checks and the outgoing bundle appear, and the bus log shows a message on the outbound topic. A second press reports a duplicate.
+2. Press **2. Bad request → dead letter**. Five field errors are listed, and a rejection notice goes to the dead-letter topic. Nothing is published for the payer.
+3. Choose denied in the list next to "ClaimResponse" and press **3. Payer response → decision**. The reader sees code A3, the plan reason and the member.
+4. Press **4. Letter (live model)**, then **5. Slow model → deadline template**. The first writes a notice and says which path answered it. The second simulates a model that is too slow and returns the fixed notice.
+5. Press **6. Promote agent config → production**. On a fresh start, revision 2 goes live. Press **Rollback** to return to revision 1. **Try broken config** then **Validate config** shows a refusal.
 
-## Why it is built this way
+## What it does
 
-- **Facts from code, wording from the model.** Member id, request id, codes, quantities, authorization reference and reason are inserted from the decision object. The model only writes a short plain-language summary and next steps, as JSON with a fixed shape.
-- **PHI stays out of the prompt.** The model receives the decision status, the service description and the plan reason; names, member ids, dates and codes are never sent.
-- **Guardrails reject rather than repair.** A reply that is not the required JSON, contains a long number or an amount, promises an outcome, or contradicts the decision is thrown away and the deterministic template is used instead.
-- **A deadline is part of the engine contract.** The synchronous engine answers within its budget; the deterministic template is the floor, not an error path.
-- **Promotion is gated.** Configuration validation, labelled eval cases, smoke and canary checks each run before a revision serves production traffic, and every step is logged.
+| Part | What it does |
+|---|---|
+| Service bus adaptor → FHIR PAS | Dead-letters a bad request, or builds a FHIR bundle and publishes it; a repeat of an accepted event is marked duplicate |
+| Payer response → decision | Reads the payer's ClaimResponse into a decision; a separate button queues one for the older Triage engine |
+| Synchronous letter engine | Writes the decision notice inside the request, with timing spans |
+| Agent: config → production | Validates a configuration, runs an eval gate and deploy checks, promotes and rolls back |
+| Observability | Counts model and fixed answers, latency and guardrail rejects, with alerts |
+
+## How the AI is kept honest
+
+- **The fact lines of the notice come from the decision, not the model.** Member, codes, quantities and authorization reference are filled in by code. The summary and next steps come from the model when its reply passes; empty steps are filled with fixed ones.
+- **The model is sent three fields.** Status, service description and plan reason go into the prompt. The plan reason is the payer's free text and is sent as written, so a name in it goes too.
+- **A reply is checked before use.** It must hold the expected JSON. Some promises and some claims of a different outcome are rejected. "We will approve it" passes, and partial decisions have no outcome check.
+- **With no gateway set, the notice is fixed text.** The page labels it as a template. Some wrong shapes of gateway answer, such as a bare list, make the request fail instead.
+- **Promotion follows a fixed order.** The API refuses the eval gate before validation and promotion before the gate. The gate and smoke checks run without a model, so they do not test the prompt.
+
+![A generated decision notice with its timing spans and redacted payload](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fhir-pas-service-engine/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> D[Bus adaptor]
+  D --> P[PAS build and checks]
+  D --> Q[In-memory topics]
+  A --> L[Letter engine]
+  L -->|three fields| M[Model gateway, optional]
+  L --> G[Reply check or fixed notice]
+  A --> R[Triage queue]
+  A --> C[Agent lifecycle]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its script inline |
+| Model | Optional gateway called over HTTP |
+| State | Held in memory, lost on restart |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
-python3 -m venv .venv && . .venv/bin/activate
+cd projects/fhir-pas-service-engine
 pip install -e ".[dev]"
-pytest -q && ruff check src tests
-uvicorn pas_engine.api:app --port 8080   # http://127.0.0.1:8080
+pytest -q
+uvicorn pas_engine.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to a gateway exposing `POST /v1/chat/completions` (the shared gateway used in the deployed demo). Without it the page shows deterministic notices only and says so.
+To use a model, set `LLM_GATEWAY_URL` to a service that answers `POST /v1/chat/completions` before starting. The app sends no key and no model name.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. State is in memory and resets on restart.
-- `pas.py` builds the PAS Bundle (Claim, Patient, Coverage, Organization payer and provider, Practitioner), validates the elements this demo relies on, parses ClaimResponse bundles (X12 278 action codes A1 certified in total, A2 certified in part, A3 not certified, A4 pended), validates NPIs with a Luhn check over the 80840 prefix, and holds the X12 278 crosswalk. It is a simplified subset of the DaVinci PAS implementation guide, not a conformance test.
-- `bus.py` is an in-memory service bus with topics, message envelopes, an idempotency key per event and dead-letter topics. The adaptor validates before building, validates the built Bundle, and publishes or dead-letters.
-- `engines.py` holds the asynchronous `TriageEngine` (queue plus worker) and the synchronous `SyncLetterEngine` (PHI redaction, deadline-bounded model call, JSON parse, guardrail, deterministic letter render). `obs.py` collects per-request spans and rolling p50/p95, deterministic-path rate, guardrail reject rate and alert rules.
-- `agentcfg.py` holds the configuration schema checks, the labelled eval gate, the deployment lifecycle (`draft → validated → staged → production`), revisions, rollback and production requests. The seeded revision 1 is v1.0.0; the candidate is v1.1.0.
-- Endpoints: `GET /health`, `GET /api/samples`, `POST /api/adaptor/ingest`, `POST /api/adaptor/response`, `POST /api/engine/letter`, `POST /api/engine/triage`, `POST /api/engine/triage/drain`, `GET /api/agent/state`, `POST /api/agent/{validate,stage,promote,rollback,broken,reset,request}`, `GET /api/bus`, `GET /api/metrics`, `POST /api/reset`.
-- The model is reached through the shared [llm-gateway](../llm-gateway) when `LLM_GATEWAY_URL` is set. The page shows the gateway tier label when a model answers.
-- Container: `Dockerfile`, non-root, listens on `$PORT`, `GET /health`. Tests: `pytest`; lint: `ruff check`. CI runs the repository's `projects-ci` job (`ruff check src tests` and `pytest -q`).
+- **Privacy:** with a gateway set, the first `X-Forwarded-For` value, or the connection's address, is sent to it in a header. There is no database.
+- **PAS subset:** the bundle and checks cover the elements this demo relies on. It is not a conformance test for the implementation guide, and the X12 278 crosswalk is a fixed table.
+- **Field checks:** the provider number needs a valid check digit. A birth date only needs the YYYY-MM-DD shape, so 9999-99-99 passes. A wrongly shaped event can make the request fail.
+- **Deadline:** 12000 ms by default. It limits each wait on the gateway, so a reply that trickles in can take longer. The slow case is simulated and no model is called.
+- **Bus:** topics, message envelopes and a duplicate check, all in memory. It is not a real message broker.
+- **Shared state:** visitors of one running copy share the bus, the queue, the metrics and the agent. **Reset** clears them.
