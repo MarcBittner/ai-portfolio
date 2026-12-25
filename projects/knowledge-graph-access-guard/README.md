@@ -1,39 +1,89 @@
 # Knowledge graph access guard
 
-An agent answers questions from a company knowledge graph. Every fact has a sensitivity label (public, internal, confidential, export-controlled) and an age, and the person asking has a role. This guard works out which retrieved facts that person may see, a model proposes which ones to cite, and code verifies every citation before an answer is released. The company, people and parts are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://knowledge-graph-access-guard.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://knowledge-graph-access-guard.demo.tanglement.ai
+A company assistant can know more than the person asking is allowed to see, and some of
+what it knows is out of date. This app lets a model propose which facts to cite in an
+answer, then checks each citation against the asker's role and the age of the fact.
 
-## Try it (about three minutes)
+**Live demo: [knowledge-graph-access-guard.demo.tanglement.ai](https://knowledge-graph-access-guard.demo.tanglement.ai)**
 
-1. Click **Contractor asks about Helio Dynamics**. Retrieval returns five facts; four are above a contractor's clearance or stale, so a naive agent would leak them.
-2. Click **Ask the model**. The label names the model and tier. A citation the role may not see, a stale fact, a fact retrieval did not return, a dropped permitted fact or a dishonest answer mode is blocked with the reason, then retried once. If no model answers the rule planner does and says so.
-3. Click **Use the rule planner**, then **Approve** to get the evidence list and what was withheld.
-4. Click **Try a risky change by hand** (cites export-controlled and confidential facts): refused.
-5. Open **Engineer asks about the bracket**: the same export-controlled fact is allowed for a US-person engineer.
-6. Click **Run evaluation**.
+The company, people and parts are invented.
 
-## Run it
+![A proposed set of citations with the result of each check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/knowledge-graph-access-guard/docs/main.webp)
 
-```bash
-pip install -e ".[dev]"
-uvicorn kgguard.api:app --reload          # http://127.0.0.1:8000
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn kgguard.api:app   # with a model
-python -m kgguard.evaluate                # per-class scores, exit 1 on regression
-pytest -q
-```
+## Try it
+
+1. Press **Contractor asks about Helio Dynamics**. The search returns five facts, and four of them are above a contractor's clearance.
+2. Press **Ask the model**. A label says who answered. The model gets at most two tries. With no model set up, the rule planner answers.
+3. Press **Use the rule planner**, then **Approve**. You see the one fact the contractor may get, and a count of what was held back.
+4. Press **Try a risky change by hand**. It cites confidential and export-controlled facts. On this case it is marked BLOCKED, with the failed checks listed.
+5. Press **Engineer asks about the bracket**, then **Use the rule planner**. The engineer is allowed an export-controlled fact.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a case | Loads a role and a question, which you can edit, plus an optional list of fact ids |
+| What the checks find | Counts the facts and lists the problems found |
+| Proposed change | Shows the cited fact ids, the answer mode and the result of each check |
+| Approved output | Shows the evidence list and the recent approvals |
+| Evaluation | Scores the parts that run without a model against fixed cases |
 
 ## Why it is built this way
 
-- **Permission is checked on the way out,** whatever the model says: citations must be retrieved, permitted for the role and fresh.
-- **Honest answers.** If anything was withheld the mode must say partial; if nothing is usable it must refuse.
-- **Nothing usable is dropped,** so the guard cannot be satisfied by refusing everything.
-- **Works with no model at all.** Every model step has a rule-based path, so tests and the evaluation give the same numbers every run.
+- **Citations are checked after the model answers.** A cited fact must be one the search returned, within the role's clearance and at most 90 days old. A proposal that breaks this does not pass. The limit: the check covers fact ids, and the app writes no free-text answer.
+- **The answer mode has to be honest.** If some returned facts are withheld, the mode must be partial. If none can be used, it must be refuse. The limit: a mode word the app does not know is read as answer and then checked as such.
+- **Leaving out a fresh, permitted fact also fails.** A proposal that drops a fresh, permitted fact is blocked, so citing nothing does not pass when there is something to cite. The limit: only facts the word search returned are considered.
+- **It runs without a model.** With no gateway set, or one that refuses the connection, a rule planner picks the citations. The limit: some other gateway failures end in a server error.
+
+![A risky change typed by hand, blocked with the failed checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/knowledge-graph-access-guard/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[One web page] --> A[FastAPI app]
+  A --> S[Word search over facts in code]
+  S --> P[Proposal]
+  M[Model gateway, optional] --> P
+  R[Rule planner] --> P
+  P --> G[Citation checks]
+  G -->|passed| O[Approval and audit list in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with no build step |
+| AI | Optional model behind a chat completions endpoint |
+| Data | Facts with labels and ages, written in `domain.py` |
+| Tests | pytest, plus an evaluation command |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+python -m kgguard.evaluate
+uvicorn kgguard.api:app          # http://127.0.0.1:8000
+```
+
+To use a model, set `LLM_GATEWAY_URL` to the base address of a chat completions server before starting the app. The app adds `/v1/chat/completions`.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Proposals and the audit log live in memory.
-- `domain.py`: eleven labelled facts, role clearances, keyword retrieval, the guard and the evidence renderer. Facts older than 90 days count as stale.
-- Retrieval is a simple keyword match for the demo; a real system would use embeddings and a graph store with the same output check.
-- `kit.py`: the propose, verify, retry loop (two attempts, the second one gets the rejection reasons), strict JSON parsing, and the gateway client. Model calls go through the shared gateway (`LLM_GATEWAY_URL`); an offline or unreachable gateway falls back to the rule planner and the page says which one answered.
-- The evaluation scores the offline paths (analysis, guard, rule planner). It does not score the live model.
+- **What the model reads:** it is sent the text of the facts the search returned, or of the ids you typed, including ones the role may not see. The checks filter what it may cite, not what it reads. Do not point it at a model that must not see them.
+- **Sign-in:** there is none. The role is chosen on the page, so this shows the checks and does not secure real data.
+- **Search:** simple word matching, at most eight facts.
+- **Data:** proposals and the audit list live in memory and are lost on restart. All visitors share one audit list.
+- **Evaluation:** it scores the analysis, the citation checks and the rule planner. It does not score a live model. It exits with an error if a case fails.
+- **Not included:** a real graph store, embeddings and written answers.
