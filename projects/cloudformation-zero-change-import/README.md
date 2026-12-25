@@ -6,53 +6,55 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Old cloud stacks get changed by hand, and their templates fall out of date. Moving such a stack
-into Terraform can then delete a live database. This app writes the Terraform, shows where it
-differs from what is running, and refuses the import until the plan changes nothing.
+Cloud stacks get changed by hand, and templates fall out of date. Moving such a stack
+into Terraform can then replace a live database. This app writes the Terraform, shows where it
+differs from a description of what is running, and refuses the import while its predicted plan shows a difference.
 
 **Live demo: [cloudformation-zero-change-import-demo.tanglement.dev](https://cloudformation-zero-change-import-demo.tanglement.dev)**
 
-All data is invented: a classroom-supplies fundraising site. Nothing touches a real cloud.
+The example data is invented. No cloud account is called.
 
-![A blocked plan showing where the code differs from what is running](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloudformation-zero-change-import/docs/plan.png)
+![The plan for an example stack, showing where the code differs from what is running](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloudformation-zero-change-import/docs/main.webp)
 
 ## Try it
 
-1. The page opens on the **Core stack**, marked **Blocked**. The database was encrypted after the template was written, so applying it would destroy the database and create a new one.
+1. The page opens on the **Core stack**, marked **Blocked**. The database was encrypted after the template was written, so the plan says it would be destroyed and recreated.
 2. Press **Change the code to match what is running**. The plan becomes 5 to import, 0 to add, 0 to change, 0 to destroy.
-3. Type a name in **Your name** and press **Approve and import**.
-4. Press **Delete the old stack**. It is refused, because CloudFormation would delete the data on the way out. Tick **The stack was updated with `DeletionPolicy: Retain` first** and press it again.
-5. In the list at the top, pick the **Notifications stack** to see a custom resource that the app will not guess about.
+3. Type a name in **Your name** and press **Approve and import** (simulated).
+4. Press **Delete the old stack**. The app refuses, because CloudFormation would delete the resources. Tick the box that begins **The stack was updated with** and press it again. It now says deleting is safe.
+5. In the list at the top, pick the **Notifications stack**. Its custom resource stays in CloudFormation.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
 | Pick a stack | Three examples, or paste your own template and running state |
-| The plan | Each resource as import only, would change, or would destroy and recreate |
-| Import and retire | Approval by name, then a separate check before the old stack goes |
+| The plan | Marks each supported resource as import only, would change, would destroy and recreate, or unverified |
+| Import, then retire the old stack | Approval with a typed name, then a separate check before the old stack goes |
 | Pull request description | A language model drafts it on request |
-| Does it get it right? | Ten labelled cases against the shortcut of converting and applying |
-| Claude skill | The same procedure written for a coding agent |
+| Does it get it right? | Ten labelled cases, next to a shortcut that calls each stack ready |
+| Claude skill | The procedure, written for a coding agent |
 
 ## How the AI is kept honest
 
-- **Code makes every decision.** The Terraform, the plan and every refusal come from tested Python. The model only writes the pull request text.
-- **The text is checked against the plan.** It is thrown away if it names a resource that is not in the plan, calls a plan with changes safe, or gets the change or destroy count wrong.
-- **The source is shown.** The page says whether a model or the code wrote the text. Without a model, the code writes it.
-- **Accuracy is one button away.** Press **Run the labelled cases** to see the app and the shortcut side by side, by kind of case.
+- **The verdict comes from code, not from a model.** Python builds the plan and the refusals. The model is asked for pull request text. It is only as good as the running state you paste in.
+- **The import is refused while the predicted plan shows a difference.** It also needs a name, which is not verified. The limit: a fixed list of attributes per type is compared, and one that the template leaves out, with no known default, is skipped.
+- **The model's text gets a limited check.** It is dropped for some mistakes, such as naming `aws_s3_bucket.made_up`, writing "0 to destroy" when the plan destroys something, or calling a plan with differences "safe to apply". Other errors pass.
+- **The page shows when code wrote the text.** It does so when no gateway is set, and when the check rejects a reply. Some cut-off or malformed replies make the request fail instead.
+- **Retiring the old stack is checked apart from the import.** It answers "Refused" before an import. After one, it still refuses unless you tick the `DeletionPolicy: Retain` box or the template had that policy at import. The tick is taken on trust.
 
-![Ten labelled cases, this app against converting and applying](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloudformation-zero-change-import/docs/eval.png)
+![The same stack after the code was changed to match what is running](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloudformation-zero-change-import/docs/after.webp)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   B[Browser page] --> A[FastAPI]
-  A --> T[Read template] --> P[Compare with running state] --> H[Terraform and predicted plan]
+  C[Command line] --> T
+  A --> T[Read template] --> P[Compare with running state] --> H[HCL and predicted plan]
   P --> G[Import and retire checks]
-  A --> M[Language model] --> C[Check text against plan]
-  P --> C
+  A --> N[Pull request text] --> M[Model gateway]
+  N --> K[Check text against plan]
 ```
 
 ## Stack
@@ -61,9 +63,9 @@ flowchart LR
 |---|---|
 | App | Python 3.11, FastAPI, Pydantic, PyYAML |
 | Page | One static HTML file, no build step |
-| Output | Terraform with `import` blocks |
-| AI | A language model behind a gateway set by `LLM_GATEWAY_URL` |
-| Tests | pytest and ruff |
+| Output | HCL with `import` blocks |
+| AI | A chat completions gateway set by `LLM_GATEWAY_URL`, which picks the model |
+| Tests | pytest |
 
 ## Run it
 
@@ -72,20 +74,21 @@ Needs Python 3.11 or newer.
 ```bash
 pip install -e '.[dev]'
 pytest -q
-PYTHONPATH=src uvicorn cfnimport.api:app --port 8080
+uvicorn cfnimport.api:app --port 8080
 ```
 
-The same check runs as a pipeline step, given a template and a JSON file of what is running:
+As a command:
 
 ```bash
-python -m cfnimport template.yaml running.json   # exit 0 zero changes, 1 changes or unverified, 2 would destroy
+python -m cfnimport template.yaml running.json
 ```
 
 ## Technical details
 
-- **Coverage:** RDS instances, S3 buckets with versioning, SQS queues, security groups and SNS topics. Anything else stays in CloudFormation and is listed with the reason.
-- **Templates:** JSON or YAML with short tags such as `!Ref` and `!Sub`. YAML aliases are rejected.
-- **The plan is predicted** from the running state you give it. The app does not call AWS. On a real account, `terraform plan` has the last word.
-- **Why import first:** migrating and improving are separate changes. Risks such as an open SSH port are kept as they are and listed to fix afterwards.
-- **Data:** there is no database. The last 20 import attempts are held in memory.
-- **Not included:** real state import, remote state setup and drift detection after the move.
+- **Coverage:** RDS instances, S3 buckets with versioning, SQS queues, security groups and SNS topics. Other types stay in CloudFormation and do not block the rest.
+- **Security groups:** outbound rules are not compared.
+- **Templates:** Read as YAML, with short tags such as `!Ref`, so tab-indented JSON is refused. YAML aliases are rejected. Up to 60,000 characters and 60 resources.
+- **The plan is predicted** from the running state you give it. On a real account, `terraform plan` has the last word.
+- **Risks** such as port 22 open to `0.0.0.0/0` are kept, and listed once the plan is clean.
+- **Privacy:** the last 20 recorded import attempts, with the typed name cut to 40 characters, are held in memory and anyone can read them at `/api/audit`. With a gateway set, asking for the model's text sends plan facts and the caller's address to the gateway.
+- **Not included:** a database, reading cloud state, remote state setup, drift detection.

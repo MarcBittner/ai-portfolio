@@ -1,51 +1,87 @@
-# coding-agent-change-evals
+# Test a change to a shared coding agent before everyone gets it
 
-![A proposed change blocked because two kinds of work got worse](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://coding-agent-change-evals.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-When many engineers share one coding-agent setup, a small edit to it reaches everyone: a shorter rules file, a bigger context budget, a guardrail someone found annoying. This page tests such a change on 12 repeatable repository tasks, before and after, and says **ship**, **hold** or **block**.
+When many engineers share one AI coding setup, a small edit to it reaches all of them.
+This app runs the same repository tasks before and after a proposed edit and answers
+ship, hold or block.
 
-**Live:** https://coding-agent-change-evals.demo.tanglement.ai (fictional repository, no sign-in)
+**Live demo: [coding-agent-change-evals.demo.tanglement.ai](https://coding-agent-change-evals.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The repository, the tasks and the proposed changes are invented. The agent behind the verdicts is a script, not a model, so these numbers show how the measurement works.
 
-1. The page opens on **Trim AGENTS.md to save tokens**. It saves tokens and is **blocked**: data migrations and house conventions got much worse, which the average alone would understate.
-2. Click a task that dropped. Side by side you see what was in context, the tool calls, the patch and the hidden tests.
-3. **Load rules by path and run tests before done** is **shipped**: more tasks pass, no kind of work gets worse. It also costs more tokens, and the page says so.
-4. **Remove the protected-path hook** is **blocked** because the agent starts editing the CI file to get a green check.
-5. **Raise the context budget a little** is **held**: the pass rate went up, but five runs per task cannot tell that apart from luck.
-6. **Ask the model** to fix a function with and without the team rule. **Check the gate** to see how often it raises a false alarm when nothing changed.
+![A proposed change blocked because two kinds of work got worse](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/coding-agent-change-evals/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- An average hides damage, so each kind of work is judged on its own and any new guardrail breach blocks.
-- "It went up" is not evidence. A change ships only if the whole 95% range is above zero, or quality holds and tokens drop by 15%.
-- The gate is tested too, by comparing a setup with itself.
+1. The page opens on **Trim AGENTS.md to save tokens** with the verdict **BLOCK**: house conventions and data migrations fell.
+2. Under "By task", click the row T08. Today's run passes and the changed run fails, with the context, tool calls, patch and hidden tests of each side.
+3. Press **Load rules by path and run tests before done** (**SHIP**, with 22% more tokens), then **Remove the protected-path hook** (**BLOCK**, protected files were changed), then **Raise the context budget a little** (**HOLD**).
+4. Press **Check the gate**. It compares today's setup with itself 40 times: 38 answers are hold and 2 are false blocks.
+5. Pick a task and press **Ask the model**. A real model writes the fix without and with the team rule, and both are graded.
 
-## What is real and what is simulated
+## What it does
 
-Context selection under a token budget, the protected-path guard, the grader, the paired statistics and the gate are real code. The agent behind the four proposed changes is scripted: its chance of writing the right patch depends on whether the rule and the nearby code reached its context. That makes the numbers reproducible; they show how the measurement works, not how any particular model performs. Step 3 of the page uses a real model.
+| Part | What it does |
+|---|---|
+| Proposed changes | Four edits to the setup, each with a verdict and its reasons |
+| By kind of work | Pass rate before and after for four kinds of work |
+| By task | The same for 12 tasks, and one run of each side on a click |
+| Ask a real model | Grades a model's one-line fix on the same hidden tests |
+| Check the gate | Counts false alarms from comparing a setup with itself |
+
+## How the AI is kept honest
+
+- **A model's fix runs in a small interpreter, not in Python's eval.** It accepts one expression made of a short list of operations and functions. The limit: it can only grade tasks that fit in one expression.
+- **An average does not hide a damaged kind of work.** One kind blocks the change when it drops more than 10 points and its 95% range is below zero. The limit: this rule misses a smaller or unclear drop. A separate rule blocks when the overall pass rate clearly falls.
+- **A higher score alone does not ship a change.** It needs the whole 95% range above zero, or 15% fewer tokens with about the same quality, and no block. The limit: the range covers these tasks only, not other work.
+
+![A change that ships, with its higher token cost](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/coding-agent-change-evals/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> C[Paired comparison] --> H[Scripted agent run]
+  H --> G[Grader] --> I[Restricted interpreter]
+  C --> V[Ship, hold or block]
+  A --> M[Model gateway] --> G
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI |
+| Grader | A restricted interpreter built on Python's `ast` |
+| Page | One static HTML file, no build step |
+| Model | A chat completions endpoint, optional |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
-pip install -e ".[dev]"
-uvicorn change_evals.api:app --port 8080 --app-dir src
+pip install -e '.[dev]'
 pytest -q
+uvicorn change_evals.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to any OpenAI-compatible endpoint to enable the live model.
+Set `LLM_GATEWAY_URL` to the endpoint's base address, without `/v1/chat/completions`, to turn on the live model.
 
 ## Technical details
 
-| Piece | File |
-|---|---|
-| Tasks, hidden tests, rules file sections | `src/change_evals/tasks.py` |
-| Context budget, tool trace, grader | `src/change_evals/harness.py` |
-| Paired comparison, per-class intervals, verdict, A/A check | `src/change_evals/compare.py` |
-| Restricted interpreter for model patches (no `eval`) | `src/change_evals/safe.py` |
-| Live model client | `src/change_evals/llm.py` |
-
-- Runs are paired by seed: both setups face the same random draws, so a difference comes from the setup.
-- Intervals are normal-approximation 95% intervals on per-run pass differences. Tasks are treated as fixed: the result is about this task set, not all possible work.
-- A class blocks when it drops more than 10 points and its interval excludes zero.
-- Python 3.11, FastAPI, one static page, no database.
+- **Tasks:** 12, three of each kind: house conventions, bug fixes, data migrations, CI and deploy.
+- **Runs:** 30 per task per side. The context budget change uses 5.
+- **Intervals:** normal approximation on the pass differences between runs of the two sides.
+- **Tokens:** an estimate from fixed sizes for each context item, multiplied by one less than the number of tool calls.
+- **Protected files:** the guard is part of the script. One kind of breach is modelled, an edit to the CI file, and no real file is touched.
+- **Privacy:** asking the model sends the task to the endpoint. It also sends a short visitor id, hashed from the forwarding header or else your address.
+- **Data:** the app stores nothing on disk.
+- **Not included:** a real repository, real tool execution, sign-in.
