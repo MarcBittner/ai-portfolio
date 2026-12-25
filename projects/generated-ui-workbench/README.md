@@ -1,41 +1,90 @@
-# generated-ui-workbench
+# Generated UI workbench
 
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=000)
-![Zustand](https://img.shields.io/badge/state-Zustand-433e38)
-![React Query](https://img.shields.io/badge/data-React%20Query-ff4154)
-![Vite](https://img.shields.io/badge/build-Vite-646cff?logo=vite&logoColor=fff)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://generated-ui-workbench.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
-The front end for a product where an agent writes the UI. You describe a screen in plain language, the agent produces a component tree, and this app is the part that decides whether that tree is allowed to reach a user: every node is checked against the design system, rendered by one typed React renderer, audited for accessibility, and only then can it be published.
+When software builds a screen from a sentence, someone has to stop it using parts that
+do not exist or colours people cannot read. This app turns a request into edits, checks
+them against a parts list and an accessibility audit, and shows the result.
 
-**Live:** https://generated-ui-workbench.demo.tanglement.ai (always on, no signup, sample data only).
+**Live demo: [generated-ui-workbench.demo.tanglement.ai](https://generated-ui-workbench.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The products are invented, and no AI model is called: fixed rules read your words.
 
-1. Press the first guided prompt (the sign-up form). The agent step log says what it inserted, the preview renders it, and the **Generated TSX** tab shows the same tree as code.
-2. Press **Make the button yellow**. The design system allows `warning`, so the edit is applied, but the **Accessibility gate** tab shows a contrast finding (white on amber is 2.15:1, WCAG AA needs 4.5:1) and **Publish** is disabled.
-3. Press **Make the button red**. Red is not a design-system tone, so the step is shown as *blocked* with the reason and the page does not change.
-4. Press **Add a delete icon button**, then **Apply fix** on the two findings. The fixes are ordinary edits that go through the same checks. **Publish** turns on.
-5. Press **Add a carousel**. There is no such component in the library, so it is blocked rather than rendered.
-6. Press **Add a products table**, then **Undo**, then add it again. Open **Data layer**: one network fetch, and the second table was served from the React Query cache.
-7. Open **Performance** and compare rendering 5,000 rows against windowing them (about 14 row elements in the DOM).
+![A generated sign-up form with a contrast finding that turns Publish off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/generated-ui-workbench/docs/main.webp)
+
+## Try it
+
+1. Press the suggestion that begins **Add a sign-up form with email and password**. A form appears and the status reads "Audit clean."
+2. Press **Make the button yellow**. A contrast finding appears under **Accessibility gate** and **Publish** turns off.
+3. Press **Make the button red**. The step reads "blocked", because red is not one of the allowed tones, and the form does not change.
+4. Press **Add a delete icon button**, then press **Apply fix** on both findings. **Publish** turns on.
+5. Press **Add a carousel of featured items**. It is blocked: the library has no carousel.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Ask | A box and six suggestions, a log of applied, blocked and skipped steps, undo and reset |
+| Preview | Draws the page with the shared parts and holds the Publish button |
+| Accessibility gate | Lists findings, each with a fix button |
+| Generated TSX | Shows the page tree written out as code text |
+| Data layer | Counts successful product fetches and tables served from the cache |
+| Performance | Compares drawing 5,000 rows with drawing a window of them |
 
 ## Why it is built this way
 
-- **The agent proposes, code decides.** Agent output is data (insert a node, set a prop), never code that runs. Each operation is validated against a registry of components, props, allowed values and allowed nesting before it touches the page, so a model that invents a component or a colour cannot put it on screen.
-- **Accessibility is a gate, not a report.** Missing button names, unlabelled fields, heading jumps, uncaptioned tables and low contrast stop publishing, and each finding carries a fix that is itself a checked operation.
-- **One renderer, one library.** Generated pages use the same typed components a hand-written screen would, so styling, behaviour and tests live in one place.
-- **Server state is not UI state.** Zustand holds the page, history and undo. React Query owns the product data with a stale time and a visible cache count.
-- **Large lists are windowed.** The measurement is taken in the browser on your machine, so the numbers are yours.
-- **The planner is offline rules.** No model call is made in this demo, and the page says so. The validator and audit do not depend on who proposed the edits.
+- **Edits are data, checked against a parts list.** An edit inserts parts or sets a property. Eight part types have set properties, values and nesting, and a page is capped at 40 parts, counting its outer container. The limit: the planner is a small set of word rules, so many requests are skipped.
+- **Publish stays off while the audit has findings.** It checks button names, field labels, heading jumps, table captions and the contrast of button and badge tones. The limit: these are five narrow checks, a label of only spaces passes, and publishing only shows a message.
+- **One set of typed components draws the page.** The preview maps each part type to a React component, so parts are built the same way. The limit: the TSX tab is text for reading and is not compiled.
+- **Product data is kept apart from the page.** Zustand holds the page and undo history, and React Query treats the products as fresh for 60 seconds. The limit: after that, a new table fetches them again.
+
+![The performance tab comparing all rows with a windowed list](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/generated-ui-workbench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Your request] --> P[Word-rule planner]
+  P --> V[Parts list check]
+  V --> S[(Zustand page store)]
+  S --> R[React renderer]
+  S --> A[Accessibility audit]
+  R -->|GET /api/products| N[Node server]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Screen | TypeScript, React 18, Vite |
+| State | Zustand, React Query |
+| Server | Node `http` module |
+| Tests | Vitest, Testing Library |
+
+## Run it
+
+Needs Node 22.
+
+```bash
+cd projects/generated-ui-workbench
+npm install
+npm test
+npm run build
+npm start
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Stack: React 18, TypeScript (strict), Vite, Zustand, TanStack Query, Vitest and Testing Library; a small Node server serves the build, `/health` and `/api/products`.
-- `web/core/`: `schema.ts` (component registry and design tokens), `validate.ts` and `ops.ts` (checked operations), `planner.ts` (rules), `audit.ts` (WCAG contrast ratio and rules), `codegen.ts` (tree to TSX), `window.ts` (list windowing).
-- `web/store.ts`: Zustand store with history; `web/api.ts`: query hook and fetch/cache counters; `web/PerfLab.tsx`: render-all vs windowed.
-- Tests: `web/tests/` cover the validator (unknown component, bad value, nesting, size, markup), the planner, the audit and its fixes, windowing bounds, and the app through Testing Library (publish gate, blocked step, undo, query cache).
-- Run: `npm install`, `npm test`, `npm run build`, `npm start` (port `$PORT`, default 8080).
-- Limits: the planner understands a fixed vocabulary; one page, no persistence; state is per browser tab.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Privacy:** there is no sign-in, and your request is read in the browser and not sent to the server.
+- **Limits:** one page, held in the browser tab and lost on reload.
+- **Data:** the server makes 40 invented products and waits 350 milliseconds before answering. A table shows the first eight.
+- **Performance tab:** times are measured in your browser and will differ between machines. In windowed mode about 14 rows are in the page at the top of the list. Switching to it after scrolling can show an empty list until you scroll.
+- **Tests:** the parts check, planner, audit, the button name fix, window bounds, and the app's publish gate, blocked step, undo and cache.
+- **Not included:** a language model, saved pages or real publishing.
