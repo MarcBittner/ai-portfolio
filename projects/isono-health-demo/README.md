@@ -1,37 +1,91 @@
-# isono-health-demo: scan upload and review pipeline
+# Scan upload and review pipeline
 
-Independent portfolio demo built for iSono Health; not affiliated with iSono Health and not their product.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A simulation of the path a breast ultrasound scan takes from a clinic device that goes offline to a clinician's viewer: queued on the device, resumable chunked upload that is idempotent by scan id and checksum, verify, de-identify, convert, index, then a three-plane viewer, an audit log, an upload SLO and a model promotion gate. Every patient, clinic, scan and score is synthetic. The volume in the viewer is a procedurally generated phantom, not a medical image. This is not a medical product and makes no compliance claim.
+A clinic scanner can lose its connection halfway through sending a breast ultrasound scan.
+This app simulates how the scan still arrives once and intact, who may open it, and how allowed and refused access is recorded.
 
-## Three screens
+There is no live demo; run it on your own machine. All clinics, patients, scans and scores are invented. It is not a medical product.
 
-1. **Device queue and upload.** Three invented clinics, one device each, one offline with three scans waiting. Break it buttons create a new scan and upload it in 8 chunks: offline mid-upload (resume from the last stored chunk when the device returns), a corrupt chunk (rejected, retried with 1 s, 2 s, 4 s backoff, then indexed), a corrupt chunk on every retry (dead-letter, then Requeue on screen 3) and a duplicate upload (scan count unchanged). Click any scan for its stages, events and the de-identification before and after.
-2. **Viewer.** Axial, coronal, sagittal and radial planes of a synthetic volume with a slice slider, simulated load time, cache hit or miss, storage tier and an invented cost per scan per month. Cold scans restore into a 10-slot cache; opening again is a hit.
-3. **Ops and compliance.** Audit log of every access decision, a role test (front desk is denied), upload SLO with burn rate and error budget, the dead-letter queue, an investigational model with three versions where promotion is refused without a passing evaluation run, and the Terraform for GCP (Cloud Run, Cloud Storage with lifecycle tiers, Pub/Sub with a dead-letter topic), shown for review and not applied.
+![Clinics, devices and scans after a resumed upload](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/isono-health-demo/docs/main.webp)
 
-## Why this fits iSono Health
+## Try it
 
-The role is a cloud engineer for a device whose scans must arrive intact from clinics that go offline, be viewable quickly, and be handled securely. This demo builds that loop on GCP-shaped pieces: a Python FastAPI pipeline, a TypeScript viewer in a canvas, infrastructure as code, an SLO with an error budget, role-based access with an audit trail, and an MLOps gate where an investigational model cannot be promoted without a passing evaluation. It reuses patterns from the author's other portfolio projects (outbox, idempotency and dead-letter from order-erp-ledger-sync; the access and SLO checks from the data-pipeline and SLO kits; the eval gate from clinical-ai-eval-harness). It is a model built from public descriptions of the product and the job posting; nothing here is iSono's design, data or numbers, and the author has no production experience with their system.
+Start the app with the commands under Run it, then:
 
-## Where AI is used
+1. Press **Corrupt a chunk**. One chunk is rejected, sent again, and the scan reaches indexed.
+2. Press **Offline mid-upload**, then **Bring device online** on the Northgate Clinic card. The upload resumes from chunk 4.
+3. Press **Duplicate upload**. The same data is sent twice and the scan count does not rise for the second pass.
+4. Open **2. Viewer**, choose SCN-0001 and press **Open scan** twice: a cache miss, then a hit.
+5. Set **Acting as** to kim.frontdesk and press **Open scan**. Access is denied.
 
-Nowhere on the page. The model card is a registry entry with recorded scores on an invented evaluation set, and promotion is decided by a threshold check in code (Rules engine (no model)). There is no model call and no LLM gateway use. All AI features of the real product are described by the company as investigational; this demo treats the card the same way.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| **1. Device queue and upload** | Three clinics and their devices, buttons that break an upload, and each scan with its stages |
+| **2. Viewer** | Four viewing planes of a generated test volume with a slice slider, load time and storage tier |
+| **3. Ops and compliance** | Upload failure budget, a role test, the failed-upload queue, a model promotion gate, the audit log and a cloud layout file |
+
+## Why it is built this way
+
+- **A scan is identified by its id and checksum.**  The limit: state is held in memory, so a restart forgets it.
+- **The upload stores a chunk only after its SHA-256 digest matches.** The simulated device makes up to three attempts, waiting longer after each failure, then parks the scan in a failed queue. The limit: the sender supplies the digest, and a chunk sent again for a stored or finished scan is not checked.
+- **Access to an image is checked by role.** A clinician opens scans from their own clinic. Refusals by role and successful openings are logged. The limit: the caller names the user in a header with no sign-in, and the scan detail view, which shows the invented name and birth date, has no role check.
+- **A model version needs a passing evaluation to be promoted.** The limit: the scores are a fixed table and no model runs.
+
+![The viewer and audit of an access decision](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/isono-health-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Simulated device] -->|chunks| U[Upload API]
+  U --> V[Checksum check]
+  V --> S[Simulated stages]
+  S --> I[Indexed scan]
+  I --> W[Viewer in the browser]
+  U --> Q[Failed queue]
+  I --> L[Audit log]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic |
+| Viewer | TypeScript drawing on a canvas |
+| State | In memory |
+| Infrastructure | A Terraform file, shown and not applied |
+| Tests | pytest and Vitest |
+
+## Run it
+
+Needs Python 3.11 or newer and Node 20.
+
+```bash
+cd projects/isono-health-demo/web
+npm ci
+npm test
+npm run typecheck
+npx tsc -p tsconfig.build.json --outDir ../src/isono_health/static/js
+cd ..
+pip install -e ".[dev]"
+pytest
+PYTHONPATH=src uvicorn isono_health.api:app --port 8080
+```
+
+Open http://localhost:8080 in a browser.
 
 ## Technical details
 
-- `src/isono_health/pipeline.py`: the whole simulation on a virtual clock. Upload protocol: `begin` (idempotent by scan id and checksum, a different checksum under the same id is a 409), `put_chunk` (sha256 checked per chunk, 422 on mismatch, repeats ignored), `complete` (409 with the missing chunk list, a second complete returns the existing scan). The device simulator drives the same functions through retries with backoff and a dead-letter queue. SLO and error-budget maths, tier by age (hot to 30 days, nearline to 90, then coldline, matching the Terraform lifecycle), role policy and the model gate.
-- `src/isono_health/api.py`: JSON endpoints and the page. State is per visitor session (header `X-Session`); Reset restores the seed. `GET /health` returns 200.
-- `web/`: TypeScript viewer (strict, `tsc` build, Vitest). `volume.ts` generates the phantom from a seeded PRNG, `slicer.ts` returns slices for the four planes and has the slice cache, `viewer.ts` paints a canvas.
-- `src/isono_health/infra/main.tf`: GCP resources, not applied.
-- Constants on the page: 8 chunks per demo scan, 3 attempts, backoff 1, 2, 4 s, SLO 99% over 30 days (invented counts), tier prices invented.
-
-## Run and test
-
-```bash
-pip install -e ".[dev]" && pytest -q          # pipeline and API
-cd web && npm ci && npm test && npm run build  # viewer; build output goes to web/dist
-docker build -t isono-health-demo . && docker run --rm -p 8080:8080 isono-health-demo
-```
-
-The Docker image builds the viewer in a Node stage and serves it from the same FastAPI service on `$PORT`.
+- **Simulated:** removing identity, converting and indexing are steps with fixed times. No real image is processed.
+- **Data:** the server starts with 30 invented scans. The volume is drawn in the browser from a seed.
+- **Cache:** ten scans. A scan out of the cache is shown a load time set by its size and storage tier: hot, after 30 days nearline, after 90 days coldline.
+- **Access:** radiologists and operations staff may manage uploads, see the audit log and promote a model. The upload calls themselves carry no role check.
+- **Sessions:** the server keeps the 200 most recently used simulations.
+- **Not included:** sign-in, real storage, real de-identification, any medical image and any compliance claim.

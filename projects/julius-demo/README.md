@@ -1,27 +1,88 @@
-# julius-demo: a sandbox fleet for data-analysis sessions
+# Sandbox fleet simulator for data-analysis sessions
 
-A simulation, not real containers. Users upload a CSV, run Python and render a chart; every session is a sandbox started from a warm pool or cold-booted on a four-host fleet, reaped when idle, rate-limited per tenant, isolated by default-deny egress, and written to an append-only audit log. Constants are stated on screen: warm start 70 ms (claim 30 + network attach 40), cold boot 2.4 s (image pull 1.6 s, runtime 0.5 s, mount 0.3 s), 4 hosts, 3 tenants, warm pool target 20, idle reaper 10 min. Prices are invented. Names are invented.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-## Three screens
+A service that runs users' code needs each session to start fast, stay apart from other
+customers and not cost too much. This app simulates such a fleet, so an engineer can try a
+traffic burst or a host failure and see what happens.
 
-1. **Fleet**: hosts and their warm pools (python-slim, python-gpu), a virtual clock, and scenario buttons: burst of 200 sessions, host failure, noisy tenant. First load shows a labelled "pre-run example (wp-004)" banner over a seeded run.
-2. **Isolation**: tenant-pair matrix with default-deny egress, the NetworkPolicy and a Cilium-style FQDN policy rendered per tenant. Untick isolation and the cross-tenant cells turn red (LEAK). A probe checks any destination, and the node metadata address is blocked for everyone.
-3. **Ops**: startup p50/p95 against a 150 ms target, error-budget burn, cost per 1k sessions with Spot and rightsize toggles, the audit log (who, what, tenant, host, decision) with filters, refusals per tenant from the token-bucket limiter, and Helm values and Terraform generated from the scenario config.
+There is no live demo; run it on your own machine. It is a simulation with invented tenants and prices, and no real containers run.
 
-## Why this fits julius
+![Four hosts and their warm sandboxes after a burst of sessions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/julius-demo/docs/main.webp)
 
-The infrastructure role runs user code for a data-analyst product in managed remote container sandboxes, at a scale of about a million lines of code every 36 hours and hundreds of thousands of containers a month. The hard parts are the ones this demo exercises: start latency (warm pool versus cold boot, and what the queue does in a burst), tenant isolation that is checked rather than assumed, fair use so one tenant cannot starve the rest, an audit trail for every decision, SLOs with an error budget, and cost per unit of work (Spot, rightsizing). The Helm and Terraform tabs show the scenario as the config an engineer would review. Everything here is a model with stated constants; nothing is measured on real hosts, and the real system's numbers are not known to the author.
+## Try it
 
-## Run
+Start the app with the commands under Run it, then:
 
-```bash
-./run.sh setup && ./run.sh test && PORT=8071 ./run.sh serve
+1. Press **Burst of 200 sessions**. On a fresh start, 20 begin warm, 129 start cold and 51 are refused by the rate limiter.
+2. Press **Reset**, then **Noisy tenant**. One tenant sends 150 starts at once and 101 are refused; the other two lose none.
+3. Open **2 Isolation** and untick **isolation control (default-deny egress)**. Cells between tenants show a leak. Tick it again.
+4. Open **3 Ops**, tick **Spot hosts** and press **Apply**. The cost per 1,000 sessions falls.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| **1 Fleet** | Four hosts with their warm and running sandboxes, a simulated clock, and buttons for a burst, a host failure and a noisy tenant |
+| **2 Isolation** | A tenant to tenant reachability table, a probe for one destination and two kinds of network policy file |
+| **3 Ops** | Start times against a target, cost, the rate limiter, the audit log and generated configuration files |
+
+A warm start takes 70 ms. With default settings a cold start takes 2.4 s, or 3.6 s on the graphics class, plus any wait
+for a free boot lane.
+
+## Why it is built this way
+
+- **Start times are stated constants, not measurements.** The screen prints them. The limit: they show how queueing and pool size behave, not what a real host does.
+- **A cold session start waits for a boot lane.** Each host has 16 such lanes, and the wait counts in the start time. The limit: warm pool refills do not use the lanes.
+- **Each tenant has its own rate limit.** A burst of 50, then 10 starts a second. The limit: starts refused by this limit are left out of the start-time target and counted separately.
+- **The table and the probe apply one rule.** With the control on, traffic between tenants and to unlisted destinations is denied. The limit: it is a rule in the simulator, not a firewall.
+- **Starts, probes and settings changes go to an audit list.** Each entry says who, what and the decision. The limit: it is held in memory, keeps the last 5000, and **Reset** replaces it with the entries of the example run.
+
+![The isolation table with the control turned off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/julius-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Page buttons] --> A[API]
+  A --> S[Simulated scheduler]
+  S --> P[Warm pools and hosts]
+  S --> L[Audit list]
+  A --> M[Start times, cost and policy files]
+  M --> S
 ```
 
-`GET /health` returns 200. Each browser gets its own simulated fleet (header `X-Cluster`); **Reset** restores the seeded run. Stack: Python 3.11, FastAPI, one static page, no database, 128 MB.
+## Stack
 
-## How it works
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic |
+| Page | One static HTML page |
+| State | In memory, one simulated fleet per browser |
+| Tests | pytest |
 
-- `sim.py`: the scheduler loop on a virtual clock: warm claim, cold boot through per-host boot lanes (queue wait is part of start time), reconciling warm pools to target, idle reaper, host failure and rescheduling, token bucket per tenant, egress rule, and an append-only audit list that every decision writes to.
-- `metrics.py`: SLO from the start-event stream (refusals by the limiter are excluded and shown separately), cost model, scenarios with template narration (numbers are filled in from the run), policy YAML, Helm and Terraform export.
-- `api.py`: JSON endpoints and the page.
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/julius-demo
+pip install -e ".[dev]"
+pytest
+PYTHONPATH=src uvicorn julius_fleet.api:app --port 8080
+```
+
+Open http://localhost:8080 in a browser.
+
+## Technical details
+
+- **Fleet:** four hosts, two of them with graphics cards, 64 slots each, and three tenants.
+- **Start target:** 95 percent of starts within 150 ms. A burst of 200 sessions on a fresh fleet misses it, and the Ops screen shows how much of the allowed failure is used.
+- **State:** the page sends a random key in a header, and the server keeps the 200 most recently used fleets. A restart clears them.
+- **Generated files:** network policies, chart values and infrastructure code are text built from the settings. None of it is applied to anything.
+- **Data:** all tenants, hosts and prices are written into the code. Nothing is uploaded.
+- **Not included:** running user code, real isolation, sign-in and billing.
