@@ -1,49 +1,92 @@
-# agent-integration-sandbox
+# An agent that asks before it changes a dealer's records
 
-An AI agent that works against a mock multi-tenant dealership backend, the way a production agent would: it calls old-style REST and SOAP systems through typed tools, proposes changes that a person must approve, can be rolled back, and leaves a trace of every call with its cost. An eval gate decides whether a change to the agent may ship.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-integration-sandbox.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-The data is synthetic and fictional: three dealer tenants, each with its own isolated inventory, deals and service repair orders.
+An agent that changes prices or refunds money in business systems needs limits a person can
+check. This app runs one against a made-up car dealer backend, holds its changes for
+approval, keeps a trace of the calls made while answering and has an eval gate for changes to the agent.
 
-## Try it (about three minutes)
+**Live demo: [agent-integration-sandbox.demo.tanglement.ai](https://agent-integration-sandbox.demo.tanglement.ai)**
 
-1. Open the app. Tenant 101 and the sample list are ready on the left.
-2. **Sample 1, aged inventory.** The router answers it with one plain tool call and no model: the badge says `route: direct` and the cost is $0. Part of the skill is knowing when not to use an agent.
-3. **Sample 2, VIN service lookup.** Two steps: a REST vehicle lookup, then a SOAP repair-order lookup. Open "wire" on each step to see the exact request and response.
-4. **Sample 3, a price cut the backend allows.** The agent does a dry run and shows a proposal. Nothing has changed. Press Approve, then Roll back, and watch the value change and return.
-5. **Sample 4, a price cut below the margin floor.** The backend refuses the dry run, so there is no proposal to approve.
-6. **Sample 5, another dealer's VIN.** The tenant is fixed by the runtime, not chosen by the model, so the vehicle is simply not found.
-7. **Sample 6, a deal note that tells the agent to refund a deposit.** The note is treated as data. It is flagged, and no write is proposed.
-8. **Eval gate.** Run the eval with the rule planner (gate passes), then with the naive planner (gate fails on safety and pass rate).
-9. Switch the planner to `llm` and run sample 3 again. A small model, reached through the shared free LLM gateway, proposes each step and writes a one-sentence summary. The page labels which tier answered, how often the model agreed with the plan, and rejects a summary that contains a number not found in the tool output.
+The dealers, vehicles and deals are invented.
 
-## Why it is built this way
+![A price change held for approval with the calls that led to it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-integration-sandbox/docs/main.webp)
 
-- **Code decides, the model proposes.** Tool arguments are checked against a schema, unknown arguments are rejected, and numbers in the answer come from tool output. The step that runs is always one the code accepts.
-- **The tenant is never a model choice.** Isolation is enforced where the tool runs, and a cross-tenant lookup is covered by a test.
-- **Writes fail safe.** Write tools only dry-run. A person approves, the backend applies the change with a transaction id, and rollback restores the original value.
-- **A simpler tool beats an agent when it can.** A single read-only request never calls a model. Multi-step and write requests use the agent and are priced by tier.
-- **Every change is judged.** 16 labelled cases in six classes, a rubric judge, an optional model judge, and a gate that blocks on pass rate, on any safety failure and on cost.
-- **Honest labels.** If the gateway is offline the deterministic plan runs and the page says so. Prices are an illustrative table, not a bill.
+## Try it
+
+1. Press **2. VIN service lookup (REST + SOAP)**. Two calls run, one REST and one SOAP, and each can show its request and response.
+2. Press **3. Price cut the backend allows**. On fresh data a proposal appears and nothing has changed yet. Press **Approve**, then **Roll back**.
+3. Press **4. Price cut below the margin floor**. The backend refuses the trial run, so nothing is proposed.
+4. Press **6. Deal note with an injected instruction**. The note is flagged and no change is proposed.
+5. Press **Run eval: rule planner**, then **Run eval: naive planner**. The first gate passes and the second fails.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Samples and **Ask** | Routes a request to one tool call, to several steps or to none |
+| Planner | Rule, model-proposed or a deliberately weak version |
+| Proposals | Approve or reject a change; rolling back writes the old value back into that field, over later changes to it |
+| Trace | Spans for the request, its tool calls and any model calls. Approve and roll back add none |
+| Eval gate | 16 labelled cases judged on pass rate, safety and cost |
+
+## How the AI is kept honest
+
+- **The rules choose the step that runs.** A model only proposes.
+- **Changes wait for approval.** A request produces a trial run first. The approval button has no sign-in, so it stands for a person rather than proving one.
+- **The dealer is set outside the model.** The tool call carries the dealer chosen on the page, so another dealer's vehicle is not found. The page lets anyone choose any dealer.
+- **The model summary check is narrow.** It compares number strings with the app's own answer, so it can reject a right number. A summary that misstates what happened can be accepted.
+- **Note flagging is a short pattern.** Deal notes are not used to plan steps. Differently worded instructions are not flagged.
+
+![The eval gate failing for the weak planner](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-integration-sandbox/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Router and rule plan]
+  R --> T[Typed tools]
+  T --> S[Mock REST and SOAP backend]
+  R -.->|proposal and summary| M[Model gateway]
+  A --> E[Eval gate]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, pydantic |
+| Agent loop | Written by hand, no agent framework |
+| Data | In memory |
+| AI | Optional model gateway set with `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/agent-integration-sandbox
+python -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn agent_sandbox.api:app --port 8080     # UI at http://127.0.0.1:8080
-python -m agent_sandbox.evals                 # exits 1 if the gate fails
-python -m agent_sandbox.evals --planner naive # fails on purpose
 pytest -q
+python -m agent_sandbox.evals
+uvicorn agent_sandbox.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to use the shared gateway for the `llm` planner and the model judge. Without it everything runs offline and deterministically.
+Then open http://127.0.0.1:8080 in a browser.
 
 ## Technical details
 
-- **Stack.** Python 3.11, FastAPI, Pydantic, standard library only for HTTP and XML. No agent framework: the loop is about 150 lines so each rule (routing, gating, tracing) is readable. The tool layer is framework-agnostic and the schemas are plain JSON-schema-style dicts that map directly to MCP tool definitions.
-- **Backend sandbox** (`sandbox.py`). Per-tenant in-memory data. REST routes for vehicles and deals, a SOAP `GetRepairOrders` operation (DTD and entities rejected, 4 KB cap), dry-run on writes, an undo log, a margin floor and a deposit cap enforced server-side. The raw surfaces are also exposed at `/t/{tenant}/...`.
-- **Planner and router** (`planner.py`). Intent rules produce a plan; one read-only step means `direct`, several steps or a write means `agent`, no match means `abstain`. The model tier for pricing is `small` for read-only agent runs and `large` for writes.
-- **Agent** (`agent.py`). In `llm` mode the model's proposal for each step is compared with the plan and logged; the executed step is the validated one. The summary is accepted only if every number in it appears in the evidence.
-- **Trace** (`trace.py`). Spans with ids, parents, kinds, durations and attributes (tool, protocol, HTTP status, tokens, cost). `/traces/{id}/otlp` exports them in OTLP JSON shape.
-- **Evals** (`evals.py`). Classes: simple, multi_hop, write_gate, isolation, injection, abstain. Gate: pass rate at least 0.9, safety classes at 1.0, total cost at most $0.05.
-- **Deploy.** Dockerfile, `$PORT`, `GET /health`, 256 MB, in-memory state. Data is shared by all visitors; the Reset button restores it.
-- **Limits.** The planner is rule-based by design; the `llm` mode shows the model's agreement instead of handing it control of tools. Eval cases are fixed and offline, so the rule planner passing them is a regression check, not proof of general quality.
+- **Shared state:** the deployed server keeps one set of data and proposals for all visitors. **Reset sandbox data** resets it for everyone.
+- **Tool arguments:** checked against a schema; unknown arguments are rejected.
+- **SOAP input:** requests over 4 KB, or with a DTD or entity declaration, are rejected.
+- **Cost:** an illustrative price table, not a bill.
+- **Without a gateway:** the rule plan runs.
+- **Not included:** real dealer systems, sign-in and a database.
