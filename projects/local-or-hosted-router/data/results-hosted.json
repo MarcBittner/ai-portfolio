@@ -1,0 +1,198 @@
+{
+ "model": "Claude Haiku (Claude Code CLI)",
+ "measured": "2026-12-24",
+ "answers": {
+  "po-extract-1": {
+   "answer": "{\"sku\": \"GLV-4410\", \"qty\": 12, \"uom\": \"BX\"}",
+   "seconds": 1.55
+  },
+  "po-extract-2": {
+   "answer": "{\"sku\": \"SYR-0902\", \"qty\": 4, \"uom\": \"CS\"}",
+   "seconds": 1.31
+  },
+  "po-extract-3": {
+   "answer": "{\"sku\": \"CTH-7781\", \"qty\": 250, \"uom\": \"EA\"}",
+   "seconds": 1.9
+  },
+  "po-extract-4": {
+   "answer": "{\"sku\": \"MSK-1200\", \"qty\": 8, \"uom\": \"BX\"}",
+   "seconds": 1.64
+  },
+  "po-extract-5": {
+   "answer": "{\"sku\": \"DRP-3305\", \"qty\": 12, \"uom\": \"CS\"}",
+   "seconds": 1.55
+  },
+  "po-extract-6": {
+   "answer": "[\n  {\"sku\": \"SUT-5001\", \"qty\": 10, \"uom\": \"EA\"},\n  {\"sku\": \"SUT-5002\", \"qty\": 3, \"uom\": \"BX\"}\n]",
+   "seconds": 2.84
+  },
+  "ticket-triage-1": {
+   "answer": "auth",
+   "seconds": 1.5
+  },
+  "ticket-triage-2": {
+   "answer": "timeout",
+   "seconds": 1.45
+  },
+  "ticket-triage-3": {
+   "answer": "data",
+   "seconds": 1.47
+  },
+  "ticket-triage-4": {
+   "answer": "config",
+   "seconds": 1.7
+  },
+  "ticket-triage-5": {
+   "answer": "auth",
+   "seconds": 1.41
+  },
+  "ticket-triage-6": {
+   "answer": "timeout",
+   "seconds": 1.27
+  },
+  "uom-math-1": {
+   "answer": "3 cases \u00d7 10 boxes \u00d7 100 gloves = 3,000",
+   "seconds": 1.55
+  },
+  "uom-math-2": {
+   "answer": "96",
+   "seconds": 1.48
+  },
+  "uom-math-3": {
+   "answer": "5",
+   "seconds": 1.85
+  },
+  "uom-math-4": {
+   "answer": "14880",
+   "seconds": 1.76
+  },
+  "uom-math-5": {
+   "answer": "816",
+   "seconds": 1.75
+  },
+  "uom-math-6": {
+   "answer": "130",
+   "seconds": 1.69
+  },
+  "java-read-1": {
+   "answer": "12",
+   "seconds": 1.45
+  },
+  "java-read-2": {
+   "answer": "7",
+   "seconds": 1.71
+  },
+  "java-read-3": {
+   "answer": "35",
+   "seconds": 1.96
+  },
+  "java-read-4": {
+   "answer": "true,false",
+   "seconds": 2.04
+  },
+  "java-read-5": {
+   "answer": "8",
+   "seconds": 1.54
+  },
+  "java-read-6": {
+   "answer": "PO-1 PO-10",
+   "seconds": 1.51
+  },
+  "maven-resolve-1": {
+   "answer": "2.15.2",
+   "seconds": 1.45
+  },
+  "maven-resolve-2": {
+   "answer": "32.1.3-jre",
+   "seconds": 1.63
+  },
+  "maven-resolve-3": {
+   "answer": "1.7.36",
+   "seconds": 1.51
+  },
+  "maven-resolve-4": {
+   "answer": "2.8.0",
+   "seconds": 1.34
+  },
+  "maven-resolve-5": {
+   "answer": "5.10.1",
+   "seconds": 1.85
+  },
+  "maven-resolve-6": {
+   "answer": "4.1.90",
+   "seconds": 1.86
+  },
+  "sql-1": {
+   "answer": "SELECT COUNT(*) AS open_orders FROM orders WHERE status = 'open';",
+   "seconds": 1.41
+  },
+  "sql-2": {
+   "answer": "SELECT vendor, SUM(total) AS sum FROM orders GROUP BY vendor ORDER BY sum DESC;",
+   "seconds": 1.47
+  },
+  "sql-3": {
+   "answer": "```sql\nSELECT vendor FROM orders WHERE status = 'open' GROUP BY vendor HAVING COUNT(*) > 2;\n```",
+   "seconds": 2.22
+  },
+  "sql-4": {
+   "answer": "```sql\nSELECT vendor, id FROM (SELECT vendor, id, ROW_NUMBER() OVER (PARTITION BY vendor ORDER BY total DESC, id) AS rn FROM orders) WHERE rn = 1 ORDER BY vendor;\n```",
+   "seconds": 2.78
+  },
+  "sql-5": {
+   "answer": "```sql\nSELECT DISTINCT o.vendor FROM orders o WHERE NOT EXISTS (SELECT 1 FROM orders c WHERE c.vendor = o.vendor AND c.status = 'cancelled') ORDER BY o.vendor;\n```",
+   "seconds": 2.87
+  },
+  "sql-6": {
+   "answer": "```sql\nSELECT strftime('%Y-%m', created) AS month,\n       SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS share\nFROM orders\nGROUP BY month\nORDER BY month;\n```",
+   "seconds": 2.99
+  },
+  "regex-1": {
+   "answer": "^[A-Z]{3}-\\d{4}$",
+   "seconds": 1.57
+  },
+  "regex-2": {
+   "answer": "^PO-\\d{6}$",
+   "seconds": 1.38
+  },
+  "regex-3": {
+   "answer": "^[1-9][0-9]{13}$",
+   "seconds": 1.62
+  },
+  "regex-4": {
+   "answer": "^L202[0-9]-[A-Z0-9]{2,4}$",
+   "seconds": 1.43
+  },
+  "regex-5": {
+   "answer": "^(0|[1-9]\\d*)\\.\\d{2}$",
+   "seconds": 1.45
+  },
+  "regex-6": {
+   "answer": "^V(?!(\\d)\\1{4}$)\\d{5}$",
+   "seconds": 1.7
+  },
+  "contract-rule-1": {
+   "answer": "Yes",
+   "seconds": 1.5
+  },
+  "contract-rule-2": {
+   "answer": "No",
+   "seconds": 1.5
+  },
+  "contract-rule-3": {
+   "answer": "No",
+   "seconds": 1.5
+  },
+  "contract-rule-4": {
+   "answer": "No",
+   "seconds": 1.64
+  },
+  "contract-rule-5": {
+   "answer": "Yes",
+   "seconds": 1.49
+  },
+  "contract-rule-6": {
+   "answer": "No",
+   "seconds": 1.7
+  }
+ }
+}

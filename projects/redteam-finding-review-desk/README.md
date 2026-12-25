@@ -1,41 +1,81 @@
 # Red-team finding review desk
 
-An AI red team is good at producing findings and bad at telling which ones matter. This desk sits between it and engineering. It replays each finding against a payments API, throws out the ones that do not work, grades the rest from what the replay actually did, writes a ticket an engineer can fix without a meeting, and turns each attack into a pull-request check.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://redteam-finding-review-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-Live demo: https://redteam-finding-review-desk.demo.tanglement.ai
+An AI red team reports more findings than engineers can sort. This desk replays each one
+against a small payments API, marks the ones that do not work as false positives, grades the rest and writes
+a ticket an engineer can act on.
 
-![The desk with a confirmed finding open](docs/screenshot.png)
+**Live demo: [redteam-finding-review-desk.demo.tanglement.ai](https://redteam-finding-review-desk.demo.tanglement.ai)**
 
-The API is a small TypeScript stand-in with flaws planted on purpose. All names and money are made up.
+All names and money are invented. The API has flaws planted on purpose and runs in memory.
 
-## Try it (about 3 minutes)
+![The finding inbox with a confirmed finding open](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/redteam-finding-review-desk/docs/main.webp)
 
-1. **Open RT-102.** The red team graded it Low ("accepts unexpected values"). The replay sends a negative amount and the sender's balance goes up. It is Critical, with the ticket and the fixed code underneath.
-2. **Open RT-106.** The red team graded it Critical SQL injection. Four payloads return nothing that is not the caller's own. It is closed as a false positive, with the reason.
-3. **Open RT-104.** An "informational" missing rate limit turns into an account takeover. The ticket carries the code fix and an edge rate-limit rule in Terraform as a second layer.
-4. **Run the PR gate** on "The quick patch". A lock keyed on the request id and a per-address limit both look fine in review, and the gate still blocks the merge.
-5. **Draft the message to the engineer** with the model.
+## Try it
 
-## Why it is built this way
+1. Press the card for **RT-102**, which the red team graded low. The replay sends a negative amount and the sender's balance goes up. It is graded critical, with a ticket and fixed code.
+2. Press **RT-106**, graded critical SQL injection. The replayed payloads return no other customer's data, so it is marked a false positive with the reason.
+3. Press **RT-104**, a login code with no rate limit. The replay takes over an account, and the ticket adds an edge rule as a second layer.
+4. Under the merge checks, press **The quick patch**. The merge is still blocked. Press **With the fixes** and it is allowed.
+5. With a finding open, press **Draft it with the model**. The page shows the message and who wrote it, unless the model limit is reached.
 
-- **Replay before reading.** A finding is a claim about behaviour, so it is checked by running it, with a normal-use request as a control.
-- **Severity comes from evidence.** Money moved, data crossed between customers, accounts taken, and whether sign-in was needed. The scanner's wording does not count.
-- **A fix is proven by the same attack.** The check that confirmed the bug is the check that gates the merge.
-- **The model phrases, code decides.** The model only drafts the note to the engineer. A draft that adds a number or reverses the verdict is discarded, and the page says who wrote what it shows.
+## What it does
 
-What it does not do: crawl a real codebase or cloud, or invent new attacks. The eight findings and their replay scripts are written by hand.
+| Part | What it does |
+|---|---|
+| Inbox | The eight findings with the red team's severity |
+| Finding detail | Verdict, replay log and code, plus score, fixed code and ticket for a confirmed finding |
+| PR gate | Replays the attacks against today's code, a quick patch or the fixes |
+| Grading the grader | The red team's severity beside the replayed one |
 
-## Technical details
+## How the AI is kept honest
 
-- TypeScript on Node 22, run directly (type stripping), no runtime dependencies.
-- `src/target.ts` the flawed API with a current, quick-patch and fixed version of each risky handler. `src/findings.ts` replay scripts. `src/review.ts` verdict, severity, ticket, gate. `src/note.ts` model call and grounding check.
-- Severity: points for observed impact plus reachability; 9 or more is Critical, 7 or more High.
-- Model calls go through `LLM_GATEWAY_URL`; without it the page shows a template.
-- Edge rules are Cloud Armor Terraform text in the ticket. They are not applied or validated against a cloud project.
+- **A finding is replayed before it is graded.** A script runs the attack. For seven of the eight findings a normal request runs beside it as a control. The scripts for the eight findings are written by hand.
+- **Severity comes from points, not the red team's grade.** The replay gives points for money moved, data crossed between customers or accounts taken. More are added for the sign-in each finding is listed as needing, and for being scripted. Nine points or more is critical, seven or more high.
+- **The gate uses the same replay.** A check passes when the attack fails and the normal request, where there is one, still works. It runs on three bundled versions of the handlers, not on a real pull request.
+- **The model only words the message.** The verdict, grade and ticket come from code. A draft is checked for figures and for certain phrases against the verdict, and a failed one is replaced by a template, with the rejected draft shown below. The check is loose: wrong numbers and muddled drafts can get through.
 
+![The merge checks blocking the quick patch](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/redteam-finding-review-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Node server]
+  S --> R[Review code]
+  R --> P[Replay scripts]
+  P --> T[Flawed API in memory]
+  S -->|on request| M[Model gateway]
+  M --> C[Draft check]
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript on Node, run directly, with no runtime dependencies |
+| Page | One HTML file |
+| Model | A chat endpoint set by `LLM_GATEWAY_URL`, or a template |
+| Tests | Node's built-in test runner |
+
+## Run it
+
+Needs Node 22.18 or a later 22 release.
+
+```bash
 npm install
 npm run typecheck
 npm test
-npm start          # http://127.0.0.1:8080
+npm start    # http://127.0.0.1:8080
 ```
+
+## Technical details
+
+- **Edge rules:** the tickets for the login code and the deposit webhook carry a cloud firewall rule as text. The rules are not applied or checked against a cloud project.
+- **Model limit:** 20 drafts a minute for the whole server.
+- **Ticket:** it holds the route, who can do it, the replay log, the line in the source, the fix and a done-when.
+- **Limits:** the desk does not read a real codebase or invent new attacks. Nothing is saved.

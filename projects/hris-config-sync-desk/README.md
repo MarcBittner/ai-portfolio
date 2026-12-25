@@ -1,49 +1,88 @@
-# hris-config-sync-desk
+# HRIS and payroll sync desk
 
-People data reaches one employee record from several systems: an HRIS for who works here, a payroll system for what they are paid, an applicant tracking system for who starts next month. Each of those is a connector, and each connector here is a **configuration**, not code: how it authenticates, how it pages, how it retries, which of our fields it is allowed to write, and how each vendor field maps to ours. A new vendor is a new config.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://hris-config-sync-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-The page shows the parts that decide whether an integration can be trusted: retries that survive expired tokens, rate limits and 5xx errors; writes that are safe to repeat; records that are held instead of half written; and a trace for every employee that answers "where did this salary come from?". A model drafts connector configs and explains held records. It only proposes: code checks every line it writes before anything can change. All people and vendors are invented.
+Pay, job titles and new hires reach one employee record from separate systems, and they often
+disagree or break. This app syncs them, holds what it cannot trust, and shows where each value
+came from.
 
-**Live:** https://hris-config-sync-desk.demo.tanglement.ai (always on, no sign-in).
+**Live demo: [hris-config-sync-desk.demo.tanglement.ai](https://hris-config-sync-desk.demo.tanglement.ai)**
 
-## Try it in three minutes
+All people and vendors are invented.
 
-1. **Run HRIS sync.** The access token expires after page 1, so the run gets a 401, refreshes the token and retries. Page 3 answers 429 and the run waits the Retry-After it was given. 18 employees are created. Two are held, not guessed at: one with a hire date of February 30th, one with no work email.
-2. **Run payroll sync.** Page 2 fails with a 500 and then a 503 and is retried with backoff. Payroll may write only salary and pay frequency and may not create people, so an unknown employee number is held. Nine more are held because the vendor renamed `base_pay` to `annual_base_pay` for part of the file.
-3. **Ask the model about a held payroll row.** It names the field that replaced the missing one. Code turns that into a config change (read `base_pay`, or `annual_base_pay` when it is absent) and dry-runs it against every held and every already-good record. Only a change that fixes held records and alters no good one can be applied. Apply it and run payroll again: 7 people update, 10 are unchanged, 3 stay held for their own reasons.
-4. **Click an employee.** The trace lists every run that touched them, each field's raw vendor value, the transform, the result, and which connector owns each value now.
-5. **Draft a connector for a new vendor.** The ATS hire feed sample is filled in. The model writes the mapping one line per field; code checks each line against every sample (does the path exist, is the transform allowed, does the result validate). Failed lines go back to the model once with the reason, and passing lines are kept. **Add and run** creates the three new hires through the same engine.
+![The desk after both syncs, with the run log and the held records](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hris-config-sync-desk/docs/main.webp)
 
-The **Integration health** table shows runs, requests, errors, retries, error rate and held records per connector. Every model answer says which model answered; if the gateway is down or the box is unticked, a scripted fallback (name and value-shape matching) answers and says so.
+## Try it
 
-## Why it is built this way
+1. Press the "Run hris sync" button. The run log shows an expired token refreshed and a rate limit waited out. 18 employees are created and 2 are held.
+2. Press "Run payroll sync". One page fails twice and is retried. 10 rows are held: 9 use a renamed pay field and 1 is an unknown employee.
+3. In the held table, press **Ask the model** on the payroll row for E-1012. Check the dry run. If the renamed field was picked, press **Apply the fix** and run payroll again: 7 people update, 10 are unchanged and 3 stay held.
+4. Click the employee E-1012. The trace lists each run, the mapped fields, their raw vendor values and the result.
+5. Press **Draft a connector config** for the new-hire sample, then **Add and run this connector**. With a correct mapping, three new hires are created.
 
-- **Connectors are data.** Mapping, auth style, paging, retry policy and field ownership live in one JSON config per vendor, so adding a vendor or fixing a renamed field is a reviewed config change with a history, not a deploy.
-- **Field ownership.** Each connector may write only the fields it owns. Payroll cannot overwrite a title; the HRIS cannot overwrite pay. Two systems disagreeing becomes visible instead of a last-writer-wins race.
-- **Hold, do not guess.** A record that fails mapping or validation is held whole, with the reason and the raw record kept, and earlier good data stays as it was. Fixing the config and re-running is the recovery path, and it is safe because every write is an idempotent upsert keyed by employee id.
-- **The model drafts, code decides.** The model's output is parsed into a fixed shape (target, path, transform) and every line is executed against real sample records before it counts. Its picks for a renamed field must be one of the fields actually present. A small model that gets a line wrong costs one repair round, not bad data.
-- **One trace per person.** Support questions about integrations are almost always about one employee. The trace answers them without reading logs.
+## What it does
 
-## Technical details
+| Part | What it does |
+|---|---|
+| Connectors | One config per source: auth, retries, owned fields and field mapping |
+| Run log | Requests, retries and waits for the last 10 runs. Waits are recorded, not slept |
+| Held records | Rows that were not written, with the reason |
+| Employees | The merged record, and a trace when you click a row |
+| New vendor: draft a connector config | Sample records in, a checked mapping out |
+| Integration health | Runs, requests, errors, retries, error rate, written and held counts |
 
-Run it:
+## How the AI is kept honest
+
+- **Drafted mappings are run on the sample records.** A mapping that fails its check is left out of the connector. The check does not test meaning: a title read from the department field passes.
+- **A renamed field must be one that is really there.** The model's pick counts only if the held row has that field and the config did not map it when the row was held. Otherwise a name match in code may pick one. The explanation sentence beside it is not checked.
+- **A fix is dry-run before it is applied.** The server rejects a fix whose dry run frees no held record or changes good mapped values. It does not check settings: a direct API call can change the owned fields or the vendor.
+- **A run writes only the fields the connector owns, plus a new record's id.** Payroll owns salary and pay frequency and cannot create people. The limit is the config itself: a changed config sent straight to the API can add owned fields.
+
+![A held payroll row with the proposed config change and its dry run](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hris-config-sync-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  V[Stand-in vendor APIs] --> E[Sync engine]
+  A --> E --> S[(In-memory workspace)]
+  A --> G[Explain and draft] -->|optional| M[Model gateway]
+  G --> C[Code checks]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One HTML file with inline script |
+| Storage | in memory only |
+| AI | An external model gateway, with a scripted fallback |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Run these from the project folder.
 
 ```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[dev]'
 pytest -q
 PYTHONPATH=src uvicorn hrissync.api:app --port 8080
 ```
 
-| Piece | File |
-|---|---|
-| Canonical employee model, transform vocabulary, record mapping and validation | `src/hrissync/mapping.py` |
-| Sync runner: token refresh, Retry-After, backoff, field ownership, idempotent upserts, held records, traces, dry run | `src/hrissync/engine.py` |
-| Stand-in vendor APIs with injected faults, and the two connector configs | `src/hrissync/vendors.py` |
-| Explain-and-fix for held records; config drafting with per-line checks and a repair round | `src/hrissync/agent.py` |
-| HTTP API (OpenAPI at `/docs`) and the page | `src/hrissync/api.py`, `src/hrissync/static/index.html` |
+Set `LLM_GATEWAY_URL` to use a model. Without it, the scripted fallback answers.
 
-Transforms: `copy`, `trim`, `lower`, `upper`, `date:<strptime format>`, `dollars_to_cents` (exact decimal, rejects fractions of a cent), `enum` (normalised, with per-connector overrides such as `leave` to `ON_LEAVE`), `name_first`, `name_last`. A mapping's `source` may be a list; the first path present wins, which is how a vendor rename is absorbed without breaking older records.
+## Technical details
 
-Limits: state is in memory, one workspace per browser tab. Vendors are in-process stand-ins; waits are recorded, not slept. OAuth is the client-credentials shape only (no real token endpoint). The engine is Python for a small always-on container; the same design (config-driven connectors, ownership, idempotent upserts, held queue) carries directly to a JVM service.
-
-The model is reached through a shared OpenAI-compatible gateway (`LLM_GATEWAY_URL`). Replies from its small CPU fallback are labelled as such.
+- **Model use:** with **use the model** unticked, scripted name and value matching answers and says so.
+- **What leaves the server:** with a gateway set, held-row error messages, unmapped values or pasted sample values are sent to it, with a visitor id read from the request.
+- **State:** one workspace per page load, held in memory. The 200 most recently used are kept. A restart clears them.
+- **Transforms:** `copy`, `trim`, `lower`, `upper`, `date:<strptime format>`, `dollars_to_cents`, `enum`, `name_first` and `name_last`. A built-in config or an applied fix may list several source paths, and the first one present wins.
+- **Data:** fixed lists in `src/hrissync/vendors.py`, with faults placed on purpose.
+- **Not included:** real vendor connections, a real token endpoint, scheduling and sign-in. Only a connector named `ats` whose fields pass on the new-hire sample can be added. Drafting accepts at most 20 sample objects and 20,000 characters.

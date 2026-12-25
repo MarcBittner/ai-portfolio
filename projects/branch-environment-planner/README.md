@@ -1,43 +1,90 @@
-# branch-environment-planner
+# Plan a short-lived copy of a product for one branch
 
-Give every engineer, and every AI agent, an isolated, production-like copy of the product for one branch, and have it delete itself. You say which branch and which files changed; the app works out which services need their own copy, how the database is cloned and masked, how long it takes, what it costs, and what is not allowed. The example product is a card marketplace on AWS.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://branch-environment-planner.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live:** https://branch-environment-planner.demo.tanglement.ai. All data is synthetic and no cloud account is touched.
+Engineers and AI agents need a safe place to test one change without sharing a database.
+This app works out what such a test copy would contain, how long it takes, what it costs
+and what is not allowed, then plays out its life on a simulated account.
 
-![The plan for a pricing change](docs/screenshot.png)
+**Live demo: [branch-environment-planner.demo.tanglement.ai](https://branch-environment-planner.demo.tanglement.ai)**
 
-## Try it in three minutes
+The product, a card marketplace, and all figures are invented. No cloud account is touched.
 
-1. The page opens on an **engineer changing card pricing**. Only pricing and the two services that call it get their own copy; the rest are shared with staging. You see the time until ready, the cost, and what a full copy of staging would have cost instead.
-2. Press **Spin it up**. It appears under Running environments with its delete time.
-3. Press **AI agent changes loan terms**. It is blocked: an agent may hold an environment for 4 hours, not 12. Press **Use the safe version**, then spin it up.
-4. Press **Move the clock 4 hours**. The agent's environment deletes itself and the log shows nothing left behind.
-5. Press **Search bug, asks for real customer data**. Raw production data is refused; the safe version uses a masked copy and builds its own small search index.
-6. Under **Leftovers nobody owns**, remove the hand-made resources that have been billing for months.
-7. Type a request in plain words and press **Read my request**.
+![The plan for a pricing change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/branch-environment-planner/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Copy as little as possible. A branch gets the services it changed and whatever calls them, so a test request actually reaches the new code. Everything else is routed to staging, which keeps the bill and the wait small.
-- The database is never shared. Migrations run on the branch's own clone, and masking finishes before any service can connect.
-- Teardown is decided first. Every resource carries the environment's tag and the delete time is set at creation.
-- Agents get less than people: a shorter lifetime and a role that cannot change permissions or infrastructure.
-- Code decides, the model reads and words. The model turns a sentence into a request and phrases the result. It cannot remove a guardrail trigger that is plainly in the words, and a reply with a number that is not in the facts is thrown away.
+1. Open the page. The plan for **Engineer changes card pricing** appears, which can take a moment. Press **Spin it up (simulated)**.
+2. Press **AI agent changes loan terms, asks for 12 hours**. It is blocked. Press **Use the safe version**, then spin it up.
+3. Press **Move the clock 4 hours**. The log shows the agent's environment torn down.
+4. Press **Search bug, asks for real customer data**. Raw data is blocked, and the safe version uses a masked copy. Then press **Snapshot and remove** to clear the unowned resources.
+5. Press **Read my request**. The sentence above it fills in the form, and a new plan appears.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Plan the environment | Picks the services to copy, orders the build steps, prices them and checks the guardrails |
+| Running environments | Holds what you spun up, with the hours left and a delete button |
+| Leftovers nobody owns | Lists hand-made resources with their monthly cost and removes them |
+| Log | Shows the latest things the simulated account created and deleted |
+
+## How the AI is kept honest
+
+- **Code builds the plan and applies the guardrails.** The model is used to read a typed sentence into form fields and to word a finished plan. The server rejects a blocked request. The limit: three guardrails can block a request: raw data, lifetime and budget.
+- **The word rules hold on to what they spot.** An agent, a raw-data ask or a service area that they find is not removed by the model's answer. The limit: they miss wording such as the plural "agents", and the model sets the hours, so it can set fewer than you asked and pass the lifetime cap.
+- **A model note with a new run of the digits 0 to 9 is replaced.** A note over 600 characters is replaced too, and the template is shown. The limit: known digits can be joined into a wrong number, and a number written as a word or a wrong sentence without digits passes.
+- **The delete time is set when an environment is created.** Moving the simulated clock past it tears the environment down. The limit: it is all held in memory, and nothing runs in a cloud.
+
+![A blocked request from an AI agent with its safe version](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/branch-environment-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Planner and guardrails]
+  A --> F[Simulated account and clock]
+  F --> P
+  A --> L[Request reading and notes]
+  L -.->|if configured| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with inline script |
+| State | in memory, per open page |
+| AI | A model behind the address in `LLM_GATEWAY_URL`, optional |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. Without `LLM_GATEWAY_URL` word rules and a template do the two jobs.
+
 ```bash
 cd projects/branch-environment-planner
-pip install -e ".[dev]"
-uvicorn branchenv.api:app --port 8042      # open http://127.0.0.1:8042
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
 pytest -q
+uvicorn branchenv.api:app --app-dir src --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to use a model. Without it, built-in rules do both jobs and the page says so.
+Then open http://localhost:8080 in a browser.
 
 ## Technical details
 
-- `plan.py`: service graph, branch-copy selection (changed services plus transitive callers; a change under `libs/` copies all), build steps with start times, hourly cost lines, three guardrails (`RAW-DATA`, `TTL-CAP`, `BUDGET`) and the nearest request that passes them.
-- `fleet.py`: per-visitor simulated account with a clock, scheduled teardown and a leftover sweep. Held in memory.
-- `llm.py`: request reading and plan wording through the gateway, each with a rule-based fallback.
-- Prices and durations are illustrative constants, not a quote from AWS. Nothing here calls AWS; a real build would drive Terraform and Aurora cloning from the same plan.
+- **Copying:** a branch copies the services whose files changed and the services that call them. A change under `libs/` copies all six. With no service changed, web and api are copied.
+- **Database:** the plan gives each environment its own. For a masked copy, masking comes before the services start.
+- **Caps:** an engineer may ask for 72 hours and an agent for 4. One environment may cost up to 25 dollars. One open page can run 8 at once.
+- **Agent role:** the limited role for agents is described in the plan, not created.
+- **Model call:** no API key and no model name are sent. The gateway gets the typed sentence or the plan's summary, and the caller's forwarded or direct address in an `x-visitor-id` header.
+- **Figures:** prices and durations are made-up constants, not a quote from any cloud.
+- **Tests:** they cover copying, guardrails, teardown, the leftover sweep and the model checks.

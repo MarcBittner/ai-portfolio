@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wi-Fi 7 upgrade readiness desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#14202b;--mute:#5b6b79;--line:#d8e0e7;--bg:#f4f7f9;--card:#fff;--brand:#0b5cad;--ok:#146c43;--bad:#b42318;--warn:#8a5300}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1180px;margin:0 auto;padding:16px}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px}
+p{margin:4px 0 8px}.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:block;font-size:12px;color:var(--mute);font-weight:600}
+select,button{font:inherit;padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:#fff;max-width:100%}
+button{cursor:pointer}button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}nav button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mute)}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.verdict{font-size:18px;font-weight:700;border-left:6px solid var(--bad);padding:8px 12px;background:#fdf0ef;border-radius:6px}
+.verdict.pass{border-color:var(--ok);background:#ecf6f0}
+.warn{color:var(--warn);margin:4px 0}pre{background:#0f1c27;color:#dbe7f1;padding:12px;border-radius:8px;overflow:auto;max-height:320px;font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Will the Wi-Fi 7 upgrade work on the switches they already have?</h1>
+<p class="mute">For a network systems engineer scoping a customer upgrade: access points and channels, PoE and uplinks, role-based access, and the cloud rollout. Sites and equipment are invented.</p>
+<div class="card">
+  <div class="row">
+    <div><label for="site">Customer site</label><select id="site"></select></div>
+    <div><label for="model">Access points</label><select id="model"></select></div>
+    <div><label for="width">Channel width</label><select id="width"></select></div>
+    <button id="apply" class="primary">Replace only the failing switches</button>
+    <button id="keep">Keep all current switches</button>
+  </div>
+  <p id="ask" style="margin-top:10px"></p>
+  <div id="verdict" class="verdict" role="status">Loading</div>
+</div>
+<nav role="tablist" id="tabs">
+  <button role="tab" data-tab="radio">Wi-Fi plan</button><button role="tab" data-tab="switch">Switch check</button>
+  <button role="tab" data-tab="access">Zero Trust access</button><button role="tab" data-tab="cloud">Cloud rollout</button>
+</nav>
+
+<section data-panel="radio">
+  <div class="card"><h2>Access points per area</h2><p class="mute" id="band"></p><div class="scroll"><table id="areas"></table></div><div id="warnings"></div></div>
+  <div class="card"><h2>Same site, three generations</h2><div class="scroll"><table id="compare"></table></div></div>
+</section>
+<section data-panel="switch" hidden>
+  <div class="grid" id="switches"></div>
+  <div class="card"><h2>Bill of materials</h2><div class="scroll"><table id="bom"></table></div>
+    <h3>What to tell the customer</h3><button id="summarize" class="primary">Write customer summary</button><p id="summary"></p><p class="mute" id="summarylabel"></p></div>
+</section>
+<section data-panel="access" hidden>
+  <div class="card"><h2>Who connects, and how</h2><div class="scroll"><table id="roles"></table></div></div>
+  <div class="card"><h2>Test a connection</h2><div class="row">
+    <div><label for="from">From</label><select id="from"></select></div><div><label for="to">To</label><select id="to"></select></div>
+    <button id="probe" class="primary">Test</button></div><p id="probeout" role="status"></p></div>
+  <div class="card"><h2>Switch and wireless template</h2><pre id="config"></pre></div>
+</section>
+<section data-panel="cloud" hidden>
+  <div class="card"><h2>Zero-touch rollout</h2><p class="mute">The first closet is the pilot. An unhealthy pilot holds everything behind it.</p>
+    <button id="roll" class="primary">Run zero-touch rollout</button><div id="rollout"></div></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const table = (head, rows) => `<thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>`;
+const post = async (url, body) => {
+  const res = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!res.ok) throw new Error("request failed with " + res.status);
+  return res.json();
+};
+let options, current, replace = [];
+const choice = () => ({site: $("site").value, model: $("model").value, width: +$("width").value, replace});
+
+function widths() {
+  const list = options.models[$("model").value].widths;
+  $("width").innerHTML = list.map(w => `<option value="${w}">${w} MHz</option>`).join("");
+  $("width").value = list[1];
+}
+
+async function refresh() {
+  $("summary").textContent = $("summarylabel").textContent = $("probeout").textContent = $("rollout").innerHTML = "";
+  try { current = await post("/api/plan", choice()); } catch (e) { $("verdict").textContent = "Could not plan: " + e.message; return; }
+  const p = current, site = options.sites[p.site], rf = p.radio;
+  $("ask").innerHTML = `<b>${esc(site.name)}</b> <span class="mute">(${esc(site.kind)})</span>: ${esc(site.ask)}`;
+  const v = $("verdict");
+  v.className = "verdict" + (p.ready ? " pass" : "");
+  v.textContent = p.ready
+    ? `Works: ${rf.aps} access points, ${p.replace.length ? "after replacing " + p.replace.join(" and ") : "on the current switches"}.`
+    : `Does not work yet: ${rf.aps} access points, ${p.failing.join(" and ")} ${p.failing.length > 1 ? "fail" : "fails"} the switch check.`;
+  $("band").textContent = `${rf.band} at ${rf.width} MHz has ${rf.channels} non-overlapping channel(s). Each count is the largest of coverage, device count and traffic.`;
+  $("areas").innerHTML = table(["Area", "Active devices", "By coverage", "By devices", "By traffic", "Access points", "Set by", "Can use 6 GHz"],
+    rf.areas.map(a => [esc(a.area), a.active, a.by_coverage, a.by_clients, a.by_traffic, `<b>${a.aps}</b>`, esc(a.driver), Math.round(a.six_ghz_share * 100) + "%"]));
+  $("warnings").innerHTML = rf.warnings.map(w => `<p class="warn">${esc(w)}</p>`).join("");
+  $("compare").innerHTML = table(["Generation", "Width", "Access points", "Switches to replace", "After replacing them"],
+    p.compare.map(c => [esc(c.name), c.width + " MHz", c.aps, c.replace.length ? esc(c.replace.join(", ")) : "none", c.ready ? '<span class="ok">works</span>' : '<span class="bad">still fails</span>']));
+  $("switches").innerHTML = p.switches.map(s => `<div class="card"><h2>${esc(s.switch)} <span class="mute">${esc(s.closet)}${s.replaced ? ", replaced" : ""}</span></h2><div class="scroll"><table>${
+    table(["Check", "Result", "Detail"], s.checks.map(c => [esc(c.check), c.ok ? '<span class="ok">pass</span>' : '<span class="bad">FAIL</span>', esc(c.detail)]))}</table></div></div>`).join("");
+  $("bom").innerHTML = table(["Item", "Quantity"], p.bom.map(b => [esc(b.item), b.qty]));
+  const roles = p.access.roles;
+  $("roles").innerHTML = table(["Role", "VLAN", "Devices", "Sign-in", "QoS (DSCP)", "6 GHz", "May reach", "Note"],
+    roles.map(r => [esc(r.label), r.vlan, r.devices, esc(r.auth), r.dscp, r.six_ghz ? "yes" : "no", esc(r.reaches.map(t => p.access.resources[t]).join(", ")), esc(r.note)]));
+  const from = $("from").value, to = $("to").value;
+  $("from").innerHTML = roles.map(r => `<option value="${r.key}">${esc(r.label)}</option>`).join("");
+  $("to").innerHTML = Object.entries(p.access.resources).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("") + roles.map(r => `<option value="${r.key}">Another device: ${esc(r.label)}</option>`).join("");
+  if ([...$("from").options].some(o => o.value === from)) $("from").value = from; else $("from").value = "guest";
+  if ([...$("to").options].some(o => o.value === to)) $("to").value = to; else $("to").value = "files";
+  $("config").textContent = p.config;
+}
+
+function show(tab) {
+  document.querySelectorAll("[data-panel]").forEach(s => s.hidden = s.dataset.panel !== tab);
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+}
+
+$("tabs").addEventListener("click", e => e.target.dataset.tab && show(e.target.dataset.tab));
+$("site").addEventListener("change", () => { replace = []; refresh(); });
+$("model").addEventListener("change", () => { replace = []; widths(); refresh(); });
+$("width").addEventListener("change", () => { replace = []; refresh(); });
+$("apply").addEventListener("click", () => { if (current) { replace = current.recommended; refresh(); } });
+$("keep").addEventListener("click", () => { replace = []; refresh(); });
+$("probe").addEventListener("click", async () => {
+  try {
+    const r = await post("/api/probe", {site: $("site").value, source: $("from").value, target: $("to").value});
+    $("probeout").innerHTML = `<span class="${r.allowed ? "ok" : "bad"}">${r.allowed ? "ALLOWED" : "BLOCKED"}</span> ${esc(r.source)} to ${esc(r.target)}. Rule: <code>${esc(r.rule)}</code>`;
+  } catch (e) { $("probeout").textContent = e.message; }
+});
+$("roll").addEventListener("click", async () => {
+  try {
+    const r = await post("/api/rollout", choice());
+    $("rollout").innerHTML = `<ol>${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol><div class="scroll"><table>${table(["Wave", "Access points", "State"], r.waves.map(w => [w.wave, w.devices, esc(w.state)]))}</table></div>` +
+      (r.alerts.length ? `<h3>Alerts in the cloud dashboard</h3><div class="scroll"><table>${table(["Wave", "Switch", "Alert"], r.alerts.map(a => [a.wave, esc(a.switch), esc(a.alert)]))}</table></div>` : `<p class="ok">All ${r.total} access points healthy. No alerts.</p>`) +
+      `<h3>First devices claimed</h3><div class="scroll"><table>${table(["Serial", "Switch", "Wave"], r.devices.map(d => [esc(d.serial), esc(d.switch), d.wave]))}</table></div>`;
+  } catch (e) { $("rollout").textContent = e.message; }
+});
+$("summarize").addEventListener("click", async () => {
+  $("summary").textContent = "Writing"; $("summarylabel").textContent = "";
+  try { const r = await post("/api/summary", choice()); $("summary").textContent = r.text; $("summarylabel").textContent = r.label; }
+  catch (e) { $("summary").textContent = e.message; }
+});
+(async () => {
+  options = await (await fetch("/api/options")).json();
+  $("site").innerHTML = Object.entries(options.sites).map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join("");
+  $("model").innerHTML = Object.entries(options.models).map(([k, m]) => `<option value="${k}">${esc(m.name)}</option>`).join("");
+  $("model").value = "wifi7"; widths(); show("radio"); refresh();
+})();
+</script>
+</body>
+</html>

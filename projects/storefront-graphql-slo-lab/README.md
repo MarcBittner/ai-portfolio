@@ -1,45 +1,86 @@
-# storefront-graphql-slo-lab
+# Storefront reliability lab
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://storefront-graphql-slo-lab-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white)](https://graphql.org/)
 
-![Reliability tab after an orders-service outage: error budget spent, fast-burn page firing, breaker and structured logs](docs/screenshot.png)
+A shop's website depends on services for orders, stock, returns and more, and any of them
+can fail. This small storefront lets you break one and watch what customers lose and when
+the team gets paged.
 
-A retail storefront back end in miniature. One GraphQL schema sits in front of six upstream services (orders, catalog, returns policy, inventory, shopping lists, Pro accounts) and serves four customer experiences: self-service returns and order changes, shopping lists with a model-built starter list, and a Pro account dashboard. The point is how it behaves when things go wrong: you can break any upstream service and watch the service level objective, the error budget, the circuit breakers and the alerts react.
+**Live demo: [storefront-graphql-slo-lab-demo.tanglement.ai](https://storefront-graphql-slo-lab-demo.tanglement.ai)**
 
-**Live demo:** https://storefront-graphql-slo-lab-demo.tanglement.ai · synthetic orders, products and accounts.
+The orders, products and accounts are invented, and the services are simulated.
 
-## Try it in three minutes
+![The returns desk with an order and its lines](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/storefront-graphql-slo-lab/docs/main.webp)
 
-1. **Returns desk.** Pick order ord-1001 and return a line; ord-1002 is outside the 30-day window; ord-1003 is still processing, so change a quantity. One query fans out to four services.
-2. **List builder.** Describe a project ("build a deck and stain it"). A language model proposes a list, every SKU is checked against the catalog, and the label tells you whether the model or the keyword fallback answered.
-3. **Pro dashboard.** Credit, quotes and recent orders, behind a feature flag.
-4. **Reliability.** Send 30 requests, then run an experiment: stock service down (the desk stays up with stock shown as unknown), orders down (requests fail, the breaker opens, the fast-burn alert pages), catalog slow, returns policy flaky. Each run states what it expected and whether it got it.
-5. **Rollouts.** Drag `genai_list_builder` from 0 to 100% and see which customers are in. Use the kill switch.
+## Try it
 
-## Why it is built this way
+1. On **1 Returns desk**, press **Return** beside a line. A return ticket appears, with the query and reply under it.
+2. On **2 List builder**, describe a project and press **Build my list**. A list appears, labelled with who made it: a model or keyword rules. The model can take a while.
+3. On **4 Reliability**, press **Send 30 requests**, then **Experiment: orders down**. The requests fail, the breaker opens and an alert fires.
+4. Press **Experiment: stock down**. The returns desk keeps answering, with stock unknown.
+5. On **5 Rollouts**, move the genai_list_builder slider and see which customers are on.
 
-- **Partial data beats a failed page.** Optional upstreams degrade a field to `null` and are named in `extensions.degraded`; critical upstreams fail the request; mutations fail closed, so a return or quantity change is never applied on an unverified answer.
-- **Failure is bounded.** Each upstream has a 400 ms timeout and a circuit breaker (5 consecutive failures, then it sheds load for 8 calls).
-- **Reliability is measured the way an on-call team would.** The SLO is 99% of requests good (succeeded within 500 ms). Alerts are burn-rate based: a fast-burn page over the last 20 requests and a slow-burn ticket over the window. Customer mistakes (an ineligible return, an unknown order) do not spend the budget.
-- **Rollouts are stable.** A customer's bucket is a hash of flag and user, so raising a percentage only adds customers.
-- **AI is bounded.** The model suggests; code validates every SKU and quantity. A malformed reply or a gateway failure falls back to rules and says so.
+## Screens
 
-## Run it locally
+| Screen | What it does |
+|---|---|
+| Returns desk | Start a return, or change a quantity before shipping |
+| List builder | Turns a project description into a shopping list |
+| Pro dashboard | Credit, quotes and recent orders for a trade account |
+| Reliability | Error budget, breakers, alerts, logs and fault experiments |
+| Rollouts | Percentage and kill switch for each feature |
+
+## How the AI is kept honest
+
+- **List items come from the catalog.** A model item with an unknown product code is dropped and a numeric quantity is held between 1 and 50. The list can still be a poor fit for the job.
+- **Rules back up the model.** When the gateway cannot be reached or answers with an error status, or the reply has no usable item, keyword rules take over and the label says so. A description matching no keyword gets no list, and some broken replies fail the request.
+- **Changes are refused when their check is down.** A return needs the returns policy service and a quantity change needs inventory. If it does not answer, nothing is applied.
+- **Failure is bounded.** A service call that takes over 400 ms counts as a timeout. After 5 failures in a row the breaker skips the next 8 calls.
+
+![The reliability tab after the orders service fails](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/storefront-graphql-slo-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> F[Flask app]
+  F --> Q[GraphQL schema]
+  Q --> U[Six simulated services]
+  F --> M[SLO monitor]
+  Q --> L[List builder]
+  L -.-> G[LLM gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, Flask and graphql-core, served by Gunicorn |
+| Page | JavaScript with no build step |
+| Model | A gateway named by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/storefront-graphql-slo-lab
 pip install -e ".[dev]"
-PYTHONPATH=src flask --app "storefront_gql.app:create_app()" run --port 8080
 pytest -q
-ruff check src tests
+PYTHONPATH=src flask --app "storefront_gql.app:create_app()" run --port 8080
 ```
 
 ## Technical details
 
-- **Stack:** Python 3.11, Flask 3, graphql-core (schema-first SDL), gunicorn, plain JavaScript front end (no build step), `pytest`, `ruff`. Container: non-root, `$PORT`, `GET /health`, 128 MB guidance in `oracle.conf`. The structure maps directly onto a Java and Spring Boot service with a GraphQL gateway; the resilience and rollout logic is language-neutral.
-- **Schema:** queries `returnsDesk`, `lists`, `proDashboard`; mutations `startReturn`, `modifyOrder`, `buildList`. Errors carry a code: `BAD_REQUEST` (client), `UPSTREAM_UNAVAILABLE` (server, counts against the budget).
-- **Upstreams:** in-process simulations with a virtual latency clock (no sleeping), so fault experiments are instant and deterministic. Modes: ok, down, slow (+900 ms), flaky (50% 503).
-- **SLO:** rolling window of 400 requests; fast burn threshold 14.4x over 20 requests, slow burn 3x over at least 50. Structured JSON log lines per request with a trace id.
-- **Endpoints:** `POST /graphql`, `GET /api/state`, `POST /api/fault`, `POST /api/flag`, `POST /api/experiment`, `POST /api/traffic`, `POST /api/reset`.
-- **Tests:** aggregation, degradation, breaker, timeouts, fail-closed mutations, rollout proportions, list builder validation and fallback, and each fault experiment against its stated expectation. The model caller is injected, so no test touches the network.
-- **State:** in memory, one worker; reset from the Reliability tab.
+- **Critical services:** orders, catalog and lists fail a request that needs them. Returns policy, inventory and pro accounts leave a field empty on reads.
+- **Objective:** 99% of requests succeed within 500 ms. A page fires at a burn rate of 14.4 over the last 20 requests, a ticket when the rate passes 3 over a window of at least 50.
+- **Customer mistakes:** a request refused only as a bad request is left out of the budget.
+- **Rollouts:** a customer's bucket is a hash of flag and name, so raising a percentage adds customers and keeps those already in.
+- **Privacy:** without `LLM_GATEWAY_URL` set, a built-in public gateway address is used. The project description, up to 400 characters, and the user name are sent.
+- **State:** held in memory and shared by all visitors. **Reset** restores the sample data and clears the reliability figures.

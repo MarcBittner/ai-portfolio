@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metric gap explainer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23233044'/><path d='M3 12V7M7 12V3M12 12V9' stroke='%23f2b84b' stroke-width='2.4'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Metric gap explainer</h1>
+    <p>For the team that owns the Gold layer. Your reports show one metric with different numbers. See which rule in their SQL causes how much of the gap, settle one definition, and get it as a dbt project.</p>
+  </div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <section id="reports" aria-live="polite"><p>Loading the reports.</p></section>
+  <section id="why">
+    <h2>Why two of them differ</h2>
+    <div class="row pick">
+      <label>From <select id="left"></select></label>
+      <label>To <select id="right"></select></label>
+    </div>
+    <div id="bridge"></div>
+  </section>
+  <section id="settle">
+    <h2>Settle the definition</h2>
+    <p class="hint">These are the questions the reports answer differently. The percent beside an answer is the metric with that answer. An open question counts as the health plan scorecard has it.</p>
+    <div id="questions"></div>
+  </section>
+  <section id="golive"></section>
+  <section id="project" hidden></section>
+  <section id="check">
+    <h2>Check another report against the definition</h2>
+    <p class="hint">Paste the SQL behind a dashboard. It must return plan_id and one number, and read <span id="tables"></span>. Joins, filters, CTEs and queries in FROM work. The query runs here and is not stored.</p>
+    <form id="check-form">
+      <label>Report SQL <textarea id="sql" rows="14" spellcheck="false" maxlength="20000"></textarea></label>
+      <button>Check this report</button>
+    </form>
+    <div id="check-result" role="status"></div>
+  </section>
+</main>
+<div id="alert" role="alert"></div>
+<footer><p>The health plans, members, purchases and reports are invented. The queries run in DuckDB on this page's server.</p></footer>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

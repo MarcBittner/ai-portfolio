@@ -1,41 +1,91 @@
-# mission-requirements-extraction-desk
+# Satellite Requirements from Messy Documents
 
-Planning a satellite mission starts with documents: a concept of operations, a payload interface sheet, an email thread. They disagree, hedge and leave things out, and someone pulls the numbers out by hand before any design work starts. This page does that pull, shows the line each number came from, sends every conflicting, vague or missing field to an engineer, and sizes a spacecraft bus only once all of them are settled.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://mission-requirements-extraction-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://mission-requirements-extraction-desk.demo.tanglement.ai · all data is made up.
+Customers who want a satellite send documents that disagree, hedge and leave things out.
+This app pulls out six numbers, shows the line each came from, asks an engineer about the
+doubtful ones and then looks for a spacecraft body, called a bus, that fits.
 
-## Try this (about three minutes)
+**Live demo: [mission-requirements-extraction-desk.demo.tanglement.ai](https://mission-requirements-extraction-desk.demo.tanglement.ai)**
 
-1. **Wildfire thermal imager** opens already extracted. Four fields are confirmed. Mass is a *conflict* (18 kg in one document, 21.5 kg in another) and power is *unclear* ("about 45 W").
-2. There is no bus design yet, only the questions to send back to the customer.
-3. For mass, press **use 21.5 kg**, then **Settle**. For power, press **use 45 W**, then **Settle**. The sizing appears: the small bus fails on mass, power, pointing and downlink; the medium bus fits. Press **Approve this baseline** and read the review log.
-4. **Early agency inquiry:** most fields are missing, so the page writes the follow-up questions and designs nothing.
-5. Under **Try to fool the checker**, press *Peak power passed off as orbit average* and *A quote that is in no document*. Both are rejected.
-6. Edit any document and press **Extract requirements** again. Press **Ask the model too** to have a model propose values for the unsettled fields; code checks each quote against its document.
+All missions, documents and buses are invented.
 
-## Why it is built this way
+![Requirements with the quoted lines and the fields that need an engineer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mission-requirements-extraction-desk/docs/main.webp)
 
-- A wrong mass or power number found after the bus is chosen costs a redesign. So "I don't know" is a normal answer, and a person settles it with a reason that is kept.
-- A model value counts only if its quote is really in the named document and the quote really says that number about that field. A model never settles a field on its own.
-- Sizing is plain arithmetic with a 20% margin on mass and power, so an engineer can check every line.
+## Try it
 
-## Run it locally
+1. The **Wildfire thermal imager** mission opens already read. Four fields are confirmed. Mass is a conflict (18 kg against 21.5 kg) and power is unclear ("about 45 W"). No bus is sized yet.
+2. For mass, press "use 21.5 kg", then **Settle**. For power, press "use 45 W", then **Settle**. The sizing appears: the small bus does not fit and the medium bus does.
+3. Press **Approve this baseline**. The approval appears in the review log.
+4. Pick **Early agency inquiry**. All six fields need an engineer, and the page lists the questions to send back.
+5. Press **Peak power passed off as orbit average**, then **A quote that is in no document**. Both are rejected. Back on the first mission, **Ask the model too** shows what a model proposes and which quotes pass.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Pick a mission | Three missions with their documents |
+| The documents | Editable text, **Extract requirements** and **Ask the model too** |
+| Try to fool the checker | Four prepared wrong answers |
+| Requirements and review | Fields with status and quotes, and a box to settle an empty one |
+| Spacecraft bus sizing | Six checks against three buses, once the fields are settled |
+| Review log | Settling and approval entries |
+| Eval | Hand labels scored against the rules |
+
+## How the AI is kept honest
+
+- **A model only proposes.** Its values are listed beside the fields and do not fill them in. Limit: an engineer can still type a wrong value from them.
+- **A proposed value needs a quote.** The quote must be in the named document, and it is checked against patterns for that field. Limit: the model picks where the quote starts. "power during calibration: 90 W." passes, because the word "Peak" is cut off.
+- **Sizing waits for all six fields.** It is plain arithmetic, with a 20% margin on mass and power. Limit: it knows three invented buses.
+
+![Three buses checked against the settled requirements](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mission-requirements-extraction-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Rules extractor]
+  E --> R[Run held in memory]
+  R -->|all six settled| S[Bus sizing]
+  A -->|on request| G[Model gateway, optional]
+  G --> V[Quote verifier] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, uvicorn, one static HTML page |
+| Data | Missions and buses written in `data.py` |
+| AI | An optional chat completions endpoint that proposes values |
+| Tests | pytest and an offline eval |
+
+## Run it
+
+Needs Python 3.11 or newer. No model is required.
 
 ```bash
 cd projects/mission-requirements-extraction-desk
+python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn mreq.api:app --port 8080
-PYTHONPATH=src python -m mreq.evaluate      # exits 1 if the gate fails
 pytest -q
+PYTHONPATH=src python -m mreq.evaluate
+PYTHONPATH=src uvicorn mreq.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model too". Everything else works without it.
+Set `LLM_GATEWAY_URL` to give the model button a model.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 192 MB container, `GET /health`, `$PORT`.
-- **Extraction** (`extract.py`): per-field patterns for number and unit, split by sentence. Statuses are *confirmed*, *conflict*, *unclear* (hedged or a range) and *missing*. The patterns cover the phrasing in the sample documents and close variants; free-form prose they miss shows up as *missing* and goes to a person.
-- **Verifier:** the quote must occur in the named document, contain the value with the field's unit, and be about that field (peak power does not count as orbit average power).
-- **Sizing** (`design.py`): three made-up buses checked on mass, power, pointing, downlink, altitude and design life; the smallest that passes is chosen.
-- **Eval** (`evaluate.py`): hand labels for 18 fields across three missions, four wrong proposals and one sizing case, reported per class. It runs on the rules path, so it measures the rules and the verifier, not a model.
-- **Model:** the shared gateway answers from free models, then a small CPU model; the page names which tier answered, and keeps the rules result when the reply is unusable.
+- **Extraction:** a pattern per field for number and unit, applied line by line and sentence by sentence. A field is confirmed, conflict, unclear or missing; an engineer's answer marks it reviewed.
+- **Sizing checks:** mass, power, pointing, downlink, altitude and design life. The smallest bus that passes is chosen.
+- **Eval:** 18 hand-labelled fields, four wrong proposals and one sizing case. It uses no model, so it measures the rules and the verifier.
+- **Model call:** the app sends the documents and the names of the fields they leave open, or all six names if none is open. It sends no key or model name. If the gateway is unset or unreachable, the page says so and the rules result stands. Some other replies make the request fail with an error.
+- **Privacy:** the document text, including your edits, and your forwarded address go to the gateway when you press the model button.
+- **Data:** runs and the review log are in memory, shared by visitors and lost on restart. Extracting again, which the model button also does, starts a new run and drops your answers.
+- **Not included:** reading files, sign-in, real engineering analysis.

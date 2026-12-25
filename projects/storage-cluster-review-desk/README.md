@@ -1,40 +1,88 @@
-# storage-cluster-review-desk
+# Storage cluster weekly review
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://storage-cluster-review-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-Live: https://storage-cluster-review-desk-demo.tanglement.dev
+A manager of storage reliability has to tell leaders each week what will hurt customers
+next, which contracts are at risk and whether security patches will be done in time. This
+app works that out and drafts the report.
 
-![weekly review screen](docs/screenshot.png)
+**Live demo: [storage-cluster-review-desk.demo.tanglement.ai](https://storage-cluster-review-desk.demo.tanglement.ai)**
 
-A manager who runs reliability for a cloud storage service has to know which storage clusters will hurt customers next, whether the uptime promised in contracts will hold, and whether security patches will land on time. This demo puts those answers on one page, names who to escalate to, and drafts the weekly report to leadership. The clusters, incidents and vulnerabilities are invented.
+The clusters, incidents, vulnerabilities and figures are invented.
+
+![Six clusters with verdicts, and early warnings with their trends](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/storage-cluster-review-desk/docs/main.webp)
 
 ## Try it
 
-1. Open the page. In **Early warning**, find **eu-central-003**: upload latency is still under its paging threshold, and the row says how many days are left before the pager would fire.
-2. Read **Recurring causes and action plans**: repeated incidents are grouped by cause, each with an owner, a due date and a test that shows the fix worked.
-3. In **Security patch schedule**, note the missed deadlines. Set **Hosts drained per night** to 7 and press **Replan**: the line reads **0 deadlines missed**.
-4. Set it to 64 and press **Replan**: waves are marked **capped by capacity**, because no cluster may drop below the hosts it needs to serve peak load.
-5. Press **Draft weekly report**. The page says whether a model or the built-in rules wrote the summary, and shows the facts behind it. A rejected model draft is shown with the reason.
+1. Open the live demo and read **Clusters this week**. Five of the six clusters are marked to act now.
+2. Read **Early warning: caught before the pager**. One signal is already paging and four are on the way, each with an owner.
+3. Under **Security patch schedule**, four hosts a night misses four deadlines. Set **Hosts drained per night** to 7 and press **Replan**. No deadline is missed.
+4. Pick a cluster under **Runbook for** to read its patch steps.
+5. Press **Draft weekly report**. With the model ticked, allow a wait. A line says who wrote the summary, and the facts are listed under it.
 
-## Why it is built this way
+## What it does
 
-- A fixed threshold fires when customers already feel the problem. A straight-line fit over 14 days gives the owning team days of notice, and the same idea is exported as alert rules for the monitoring system to run.
-- Code computes every figure. The model only words the summary, and its draft is thrown away if it states a figure that is not in the facts, leaves out a cluster that needs action, reports a missed patch deadline when none is missed, or says a limit is exceeded where it is not.
-- Patching is planned against capacity, not only dates: a wave is limited to the spare hosts in that cluster, counting hosts already unhealthy.
-- A missed deadline is shown before the night it happens, while there is still time to change the plan.
+| Part | What it shows |
+|---|---|
+| Clusters this week | A verdict for each cluster: act now, watch or healthy |
+| Early warning | Signals that are paging or trending to their threshold |
+| Contract SLA | Downtime used and allowed this month |
+| Recurring causes and action plans | Causes behind two or more incidents, with owner and due date |
+| Security patch schedule | Finish dates, deadlines met or missed, and runbooks |
+| Report to leadership | A summary with its facts |
+| Take it to the monitoring stack | Metrics, alert rules and a Grafana dashboard |
+
+## How the AI is kept honest
+
+- **The facts come from code.** Verdicts, forecasts, downtime budgets and missed patches are computed before a model is asked. The model is given facts drawn from them and words the summary alone.
+- **A model draft is screened.** Simple checks look for unlisted figures, made-up cluster names, a missing act now cluster and some false lateness or limit claims, and drop a draft that fails one. Wrong statements can still pass, so a person reads it.
+- **A trend warns before the pager.** A straight line through the last 14 days flags a signal that would reach its threshold within 30 days, or 45 for disk. A steep turn inside the window is smoothed over.
+- **A planned patch wave keeps the serving floor.** The wave is cut to the hosts left above the number the cluster needs, after unhealthy ones. This shapes the plan and runbook; no real host is drained.
+
+![The patch schedule with missed deadlines](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/storage-cluster-review-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  D[Generated fleet data] --> R[Review rules]
+  A --> R
+  A --> W[Report writer and checks]
+  W -.optional.-> G[LLM gateway]
+  A --> E[Metrics, alert rules, dashboard]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 and FastAPI, served by Uvicorn |
+| Page | One static HTML file |
+| Model | A gateway named by `LLM_GATEWAY_URL`, optional |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/storage-cluster-review-desk
+pip install -e ".[dev]"
+pytest -q
+uvicorn clusterreview.api:app --port 8080
+```
 
 ## Technical details
 
-- Python 3.11 and FastAPI (`/docs`), one static page, no database. The figures are generated in code, so a restart changes nothing.
-- `/metrics` in Prometheus format, `/alert-rules.yml` using `predict_linear` for Prometheus or VictoriaMetrics, `/grafana-dashboard.json`.
-- Patch runbooks drain hosts through IPVS with `ipvsadm`. Nothing is run against real machines.
-- Tests cover the trend forecast, SLA states, the capacity floor in every wave, the report checker and each endpoint.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the rules summary is used.
-- The checker does not prove the wording is right, so a person reads the report before sending it.
-- Not included: sign-in, live metric collection, ticket creation, seasonal forecasting.
-
-One command to run it locally:
-
-```sh
-docker build -t storage-cluster-review-desk . && docker run -p 127.0.0.1:8080:8080 storage-cluster-review-desk
-```
+- **Data:** six clusters and 35 days of daily figures, built in code.
+- **Forecast:** a slope under 0.2% of the threshold per day is treated as noise.
+- **Exports:** `/metrics` in Prometheus format, `/alert-rules.yml` using `predict_linear`, and `/grafana-dashboard.json`.
+- **Runbooks:** text steps using `ipvsadm`, offered for critical vulnerabilities.
+- **Without a model:** a summary built from the facts is used.
+- **Not included:** sign-in, live metric collection, ticket creation and seasonal forecasting.

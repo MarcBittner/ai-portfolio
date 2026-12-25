@@ -1,40 +1,95 @@
-# tenant-scoped-event-api
+# One order service shared by three companies
 
-A small multi-tenant back end for orders, in TypeScript on Node. Three companies share one API and one PostgreSQL database. Each caller signs in with a JWT that names its tenant, and that claim is the only source of the tenant for every query, every queue message and every ledger line.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://tenant-scoped-event-api.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+![Node 22](https://img.shields.io/badge/Node_22-339933)
+![PGlite](https://img.shields.io/badge/PGlite-4169E1)
 
-**Live:** https://tenant-scoped-event-api.demo.tanglement.ai (made-up data, no sign-in; everything runs in memory).
+When several companies share one back end, one of them must not see another's orders. This
+demo takes the company from a signed token, posts orders to a ledger through a retrying
+queue, and lets you try to cross the line.
 
-## Try it in three minutes
+**Live demo: [tenant-scoped-event-api.demo.tanglement.ai](https://tenant-scoped-event-api.demo.tanglement.ai)**
 
-1. **Sign in.** Pick a tenant and press *Get a token*. The page shows the claims: issuer, audience, tenant, scope, expiry.
-2. **Create an order twice with the same Idempotency-Key.** The second call returns the same order with `idempotent-replay: true`, and only one order exists.
-3. **Read another tenant's order.** Press *Read order 1 with this token*: the answer is 404, the same as for an id that does not exist. Then press *Change the tenant inside the token*: the signature no longer matches and the call is refused with 401.
-4. **Run the worker.** Each order published an event. The worker posts three ledger lines for the order's own tenant. Pick the third tenant (no tax setup), send an order, then press *Run the worker* and *Wait 31 seconds* a few times: the event fails, is retried, and after three receives lands in that tenant's dead-letter queue. Other tenants cannot see it.
-5. **Stored procedure moved to PostgreSQL.** The tax rule started as a SQL Server stored procedure. *Check the faithful port* compares the PostgreSQL function with the TypeScript port over 77 amount and rate pairs: no differences. *Check a port that truncates* shows the check catching a port that rounds down.
-6. **Run every check.** Eleven isolation and token checks, each with the expected and actual result.
+The companies, orders and tax rates are invented. There is no password: the page hands you a token for whichever company you pick.
+
+![A token, an order sent twice and a refused read](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tenant-scoped-event-api/docs/main.webp)
+
+## Try it
+
+1. Pick Harbor Fuel and press **Get a token**. The token's claims appear: issuer, audience, company, scope and expiry.
+2. Press **Send order (key demo-1)**. It sends the order twice with one key, and both answers carry the same order.
+3. Press **Read order 1 with this token**. It asks for an order your company does not own and gets 404. Then **Change the tenant inside the token** gets 401.
+4. Pick Tidewater Oil, get a token and **Send with a new key**. If both answers are replays, press it again. Press **Run the worker**, then **Wait 31 seconds**, four times. The event fails three times and then moves to **My dead letters**.
+5. Press **Check the faithful port**, **Check a port that truncates** and **Run every check**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Sign in as a tenant | Issues a signed token, with a read-only option |
+| Create an order | Stores the order once per company and key, and publishes an event |
+| The queue and the worker | Posts three ledger lines, retries failures, parks dead letters |
+| Stored procedure moved to PostgreSQL | Compares the PostgreSQL function with a TypeScript copy |
+| Isolation and token checks | Runs eleven checks and shows expected and actual results |
+
+The queue and the dead letters live in memory and are shared by visitors, so your run may show their events.
 
 ## Why it is built this way
 
-- The tenant comes from the verified token and nowhere else. A `tenant_id` in the request body and an `x-tenant-id` header are ignored, and the tests prove it.
-- A foreign id answers 404, not 403, so a caller cannot learn that another tenant's record exists.
-- Tokens are checked for algorithm (only HS256, never `none`), signature, issuer, audience, expiry and a well-formed tenant claim. Scopes split read from write.
-- The queue follows SQS semantics: a visibility timeout, a receive count, de-duplication ids and a dead-letter queue after three receives. The ledger insert is idempotent, so a redelivered message does not post twice.
-- A migrated rule is only trusted after it is run against the old behaviour on a grid of inputs.
+- **The company comes from the verified token.** The order, ledger and dead letter routes read it from there. A company id in the request body or an extra header changes nothing. Anyone using the demo page can still ask for any company's token.
+- **A foreign order looks missing.** The lookup filters on company and id, so it answers 404 as for an unused id. Order ids come from one shared counter, so gaps still hint at other traffic.
+- **The token checks are explicit.** Only HS256 is accepted, and signature, issuer, audience, expiry and the shape of the company name are checked. There is no key rotation or token revocation.
+- **A repeated event does not double post.** Ledger lines are unique per company, order and account. The order and its event are not saved in one transaction, so a crash between them would lose the event.
+
+![The isolation checks with expected and actual results](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tenant-scoped-event-api/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Page[Web page] --> Server[Node server]
+  Server --> Auth[Token check]
+  Auth --> Service[Order service]
+  Service --> DB[PostgreSQL in process]
+  Service --> Queue[Queue]
+  Queue --> Worker[Worker]
+  Worker --> DB
+  Queue --> DLQ[Dead letter list]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | TypeScript, run by Node 22 without a build step |
+| Server | The Node `http` module |
+| Database | PostgreSQL through PGlite, inside the server process |
+| Tokens | HS256 with `node:crypto` |
+| Queue | An in-memory model with a logical clock |
+| Tests | The Node test runner |
 
 ## Run it
 
+Needs Node 22.18 or newer.
+
 ```bash
-cd projects/tenant-scoped-event-api
 npm ci
+npm run typecheck
 npm test
-npm start    # http://127.0.0.1:8080
+npm start
 ```
+
+Open http://localhost:8080. Set `PORT` to change the port.
 
 ## Technical details
 
-- **Runtime.** Node 22 running TypeScript directly, no framework; `GET /health`. PostgreSQL is PGlite (in-process), so the demo needs no database server.
-- **Isolation.** `src/service.ts` takes the tenant from verified claims and every SQL statement filters on it; the composite unique key `(tenant_id, idem_key)` scopes idempotency per tenant. A production version would add PostgreSQL row-level security as a second wall; this demo shows the application layer and tests it with probes (`GET /api/isolation`).
-- **JWT.** `src/jwt.ts` implements HS256 with `node:crypto` and constant-time signature comparison. A real deployment would verify RS256 tokens against an OIDC provider's JWKS (for example Cognito); the claim checks are the same.
-- **Queue.** `src/queue.ts` is an in-memory model of an SQS standard queue with a logical clock so retries can be shown in seconds instead of minutes.
-- **Migration check.** `calc_tax` is `((amount * rate_bp + 5000) / 10000)` in integer arithmetic, which equals the legacy `ROUND(amount * rate / 10000.0, 0)` for positive amounts. Both are run for every pair in the grid.
-- **Limits.** One process, one in-memory database, a demo signing key generated at start-up. Terraform, ECS or Lambda packaging and Cognito are not part of this demo.
+- **Isolation.** The order and ledger queries behind the signed routes in `src/service.ts` filter on the company. The database has no row level security, so a query that forgot the filter would leak.
+- **Queue.** A message is hidden for 30 seconds after a receive and, after three failed receives, moves to the dead letter list on a later worker run. **Wait 31 seconds** moves the logical clock, not real time.
+- **Tax rule.** The old SQL Server procedure is kept as text and is not run. The check compares the PostgreSQL function with the TypeScript copy over 77 amount and rate pairs.
+- **Key reuse.** A repeat with the same company and key, an order number and a valid amount returns the first order, even if the amount differs.
+- **Tests.** They cover token rejection, the isolation checks, replay, read-only scope, dead letters, the parity check and bad input.
+- **State.** Orders and the queue reset when the server restarts, and so does the signing key unless `JWT_SECRET` is set. A token lasts 15 minutes.
+- **Not included.** Real sign-in, a real cloud queue, payments and real company data.

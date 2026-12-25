@@ -1,56 +1,83 @@
 # Virtual card authorization: charge right, once
 
-A virtual card is asked to pay. The answer has about a quarter of a second, and it must not charge twice, pass the card's limit, or decline a good purchase. This demo breaks that path on purpose and shows what the cardholder ends up paying.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://virtual-card-authorization-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-**Live demo:** https://virtual-card-authorization-desk.demo.tanglement.ai (all cards, merchants and traffic are made up)
+A virtual card is asked to pay, and the answer has about a quarter of a second. It should not
+charge twice or pass the card's limit, or turn down a good purchase. This demo breaks that
+path on purpose and shows what the cardholder ends up paying.
 
-![The demo after a rule change is blocked](docs/screenshot.png)
+**Live demo: [virtual-card-authorization-desk.demo.tanglement.ai](https://virtual-card-authorization-desk.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All cards, merchants and traffic are invented.
+
+![A retried charge answered three times and charged once](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/virtual-card-authorization-desk/docs/main.webp)
+
+## Try it
 
 1. The page opens on **Network retries the charge**: three identical requests, one charge.
-2. Untick **Protections on**. The same cardholder now pays three times, and the service targets below turn red. Tick it again.
-3. Press **Two charges at the same instant**: only one fits under the monthly limit.
-4. Press **Stolen card number**, then **Explain this decline to the cardholder**.
-5. Under **Before a rule change ships**, press **Tighten merchant lock**. It sounds safer and is blocked, because it would decline most good charges.
+2. Untick **Protections on**. The same charge is now paid three times, and the service targets below are missed. Tick it again.
+3. Press **Two charges at the same instant**. Only one fits under the monthly limit.
+4. Press **Stolen card number**, then **Explain this decline to the cardholder**. The page shows a message and says whether the model or code wrote it.
+5. Under the rule change section, press **Tighten merchant lock**. It is blocked, because it would decline most charges that work today.
 
-## What it shows
+## What it does
 
-| Risk | What stops it |
+| Part | What it does |
 |---|---|
-| The network sends a charge again | The request id is recorded with its decision; a repeat gets the first answer |
-| A request id is reused for a different charge | Refused, and nothing is charged |
-| Two charges race past a limit | One decision at a time per card |
-| A slow dependency makes a good charge time out | A deadline: small charges are decided on the card's own rules, large ones are declined |
-| A rule change declines good customers | The change is replayed against traffic before it ships |
-| A model tells the cardholder something untrue | Code checks the draft for invented amounts; if it fails, a plain template is sent |
+| Failure buttons | Six prepared failures, each with its requests and the amount charged |
+| Reliability | A thousand simulated authorizations against four service targets |
+| Rule change check | Replays the same traffic through a proposed merchant rule |
+| Every failure table | The six failures with protections on and off |
+| API | A request endpoint that needs a request id, and a list of cards |
 
-The model never decides a charge. It only words the message, and the page says whether the model or the code wrote it.
+## How the AI is kept honest
+
+- **The model does not decide a charge.** It is asked only to word a decline. The answer to the card comes from code.
+- **A draft is checked before it is shown.** It is replaced by a plain template if it has an amount written like $99 that is neither the charge nor a card limit, has none of the words it looks for in a decline, or runs past 400 characters. The check is loose: other wrong statements can pass.
+- **One card is decided one charge at a time.** Two charges that arrive together cannot both pass the monthly limit of one card. This holds inside one server, between resets.
+- **A slow risk check has a fallback.** Once the card rules pass, a charge of 50 dollars or less is approved on them, and a larger one is declined, within the 250 ms deadline.
+
+![A stricter merchant rule blocked before it ships](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/virtual-card-authorization-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Node server]
+  C[API caller] --> S
+  S --> E[Authorizer: rules, request ids, per-card queue]
+  S --> T[Traffic replay]
+  T --> E
+  S -->|on request| M[Model gateway]
+  M --> V[Draft check]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript on Node, with no web framework and no runtime dependencies |
+| Page | One HTML file |
+| Model | A chat endpoint set by `LLM_GATEWAY_URL`, or a template |
+| Tests | Node's built-in test runner |
 
 ## Run it
 
-Needs Node 22.18 or later.
+Needs Node 22.18 or a later 22 release.
 
 ```bash
-cd projects/virtual-card-authorization-desk
 npm install
-npm start        # http://localhost:8080
 npm test
-npm run eval     # every failure, protections on and off
+npm run eval     # each failure, protections on and off
+npm start        # http://localhost:8080
 ```
 
 ## Technical details
 
-**Stack:** TypeScript on Node 22 (no web framework, no runtime dependencies), Docker.
-
-- `src/engine.ts`: card rules, idempotency, per-card ordering, the 250 ms deadline and stand-in approval.
-- `src/scenarios.ts`: the six failures. `src/evaluate.ts` runs each with protections on and off.
-- `src/traffic.ts`: 1,000 seeded authorizations, the service targets, and the release check (limit: 0.5% of good charges newly declined, no blocked charge newly approved).
-- `src/explain.ts`: asks a model for two sentences and validates them. Set `LLM_GATEWAY_URL` to any OpenAI-compatible endpoint.
-
-```bash
-curl -X POST https://virtual-card-authorization-desk.demo.tanglement.ai/v1/authorizations \
-  -H 'idempotency-key: demo-1' -d '{"card":"shopping","merchant":"Cartly","amountCents":2500}'
-```
-
-Limits: state is in memory in one process, and answer times are simulated, so they show the effect of the deadline rather than measure a server. With several instances on a document database, the per-card ordering would become a unique index on the request id and a conditional update on the card (`spent + amount <= limit`), written in one transaction.
+- **Release limit:** a change is blocked if more than 0.5% of charges approved today would be declined, or if a charge refused by the merchant lock would now pass.
+- **Request ids:** an id sent again with another amount on the same card is refused.
+- **API:** `POST /v1/authorizations` takes an `Idempotency-Key` header. Its cards are shared by all visitors and reset when about 500 request ids are stored.
+- **Limits:** state is in memory, and answer times are simulated. They show the effect of the deadline, not the speed of a server.

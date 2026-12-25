@@ -1,37 +1,87 @@
-# site-route-cutover
+# Site Route Cutover
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://site-route-cutover-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 
-Live: https://site-route-cutover-demo.tanglement.dev
+A team is rebuilding a membership website while people keep signing in and changing plans
+on it. This app moves one page at a time to the new version, and holds a page back when a
+check says the move would sign members out or change what search engines see.
 
-![migration board refusing to move sign-in while a check fails](docs/screenshot.png)
+**Live demo: [site-route-cutover-demo.tanglement.dev](https://site-route-cutover-demo.tanglement.dev)**
 
-A team is moving a membership website to Next.js while people keep signing up, signing in and paying on it. This board moves one page at a time, sends a chosen share of visitors to the new page, and refuses to move a page that would break something for them. The members, prices and both sites are invented.
+The members, prices and both sites are invented.
+
+![Migration board with a failing sign-in check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/site-route-cutover/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset demo**. In the **Sign in** row, the check **Stays signed in on old pages** fails.
-2. Press **50%** in that row. The move is refused and the message names the failing check.
-3. Press **Also write the old sign-in cookie**, then **50%** again. The message reads *Sign in: moved to 50% on the new page.*
-4. Press **Send 500 visitors**. The table shows how many used the new pages, and 0 signed out on the next page.
-5. In the **Sign in** row press **Open new page**, then **Sign in**, then **Open old account page**. You are still signed in as Sam Rider. Press **Change to Annual** and the message shows the charge after credit, $188.00.
+1. Press **Reset demo**. In the **Sign in** row, the check **Stays signed in on old pages** fails. Press **50%** in that row: the move is refused and the message names the check.
+2. Press **Also write the old sign-in cookie**, then **50%** again. The page moves to half of visitors.
+3. Press **Send 500 visitors**. The table shows how many used each new page, and 0 signed out on the next page.
+4. In the **Sign in** row press **Open new page**, then **Sign in**, then **Open old account page**. You are still signed in as Sam Rider.
+5. Press the button that changes to the annual plan. The charge after credit for unused days is $188.00.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Visitors on new page | Sets the share of visitors sent to each new page: 0, 10, 50 or 100 percent |
+| Checks before moving | Compares search title and address, and tests sign-in across old and new pages |
+| Old page | Removes the old version of a page |
+| Send 500 visitors | Runs test visitors through the current split and counts who is signed out |
+
+![The test visitors table after the sign-in page moved](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/site-route-cutover/docs/after.webp)
 
 ## Why it is built this way
 
-- Pages move one by one, so a problem is limited to one page and one share of visitors, and going back is one press.
-- A visitor is placed by a hash of their visitor id, so raising the share never flips someone back to the old page.
-- New pages accept both the old and the new sign-in cookie. New sign-in also writes the old one until the old account page is gone, so nobody is signed out halfway through.
-- An old page can only be removed at 100% with checks passing. After that there is no way back, and the board says so.
+- **A share cannot go up while a check on that page fails.** The server refuses the move and says which check. The limit: until the old page is removed, preview links open either version at any share.
+- **A visitor already on a new page stays there as the share grows.** A hash of a visitor cookie places them. The limit: clearing the cookie can change the side, and a rollback moves people back.
+- **The new pages accept the old sign-in cookie.** So people signed in on the old site stay signed in. The limit: old pages read only the old cookie, so while the old account page is live, new sign-in has to write it too.
+- **Removing an old page needs 100 percent and passing checks.** After that the share cannot be moved back. The limit: **Reset demo** restores it, which a real site could not.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  V[Visitor] --> M[Middleware sets visitor cookie]
+  M --> P[Old or new page]
+  B[Migration board] --> A[Server actions]
+  A --> R[(Routes, checks and members in memory)]
+  P --> R
+  P --> C[Signed cookies]
+```
+
+## Stack
+
+| Part | Used |
+|---|---|
+| App | Next.js 15, React 19, server components and server actions |
+| Language | TypeScript |
+| Sign-in cookies | HMAC signatures from Node crypto |
+| Tests | Vitest |
+
+## Run it
+
+Tested with Node 22.
+
+```sh
+cd projects/site-route-cutover
+npm ci
+npm test
+npm run build
+npm start
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Next.js 15 App Router, React 19, TypeScript. Server components and server actions; the forms work without client JavaScript.
-- `lib/session.ts` signs and reads both cookie formats. `lib/migration.ts` holds the traffic split, checks, removal rules and the 500-visitor run.
-- The "old site" is a small stand-in inside the same app, with its own look and its own cookie format.
-- State is in memory: it resets on restart and visitors share it.
-- Tests: Vitest for cookies, the traffic gate, removal rules and the plan-change charge; type check and build run in CI.
-- Not included: a real identity provider, a database, payments, a content system, a CDN.
-
-```sh
-docker build -t site-route-cutover . && docker run -p 8080:8080 site-route-cutover
-```
+- **Old site:** a small stand-in inside the same app, with its own look and cookie format.
+- **State:** held in memory, shared by all visitors and reset on restart.
+- **Sign-ins:** the new cookie expires after an hour. Set `SESSION_SECRET` to keep the signing key across restarts.
+- **Tests:** both cookie formats, the traffic gate, removal rules, the visitor run and the plan change charge.
+- **Not included:** a real identity provider, a database, payments and a content system.

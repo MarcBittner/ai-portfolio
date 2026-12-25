@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research desktop release planner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#12263a;color:#fff;padding:16px 20px}
+h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#b9c9da;max-width:760px}
+main{max-width:1320px;margin:0 auto;padding:16px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+nav button{background:#fff}nav button[aria-selected=true]{background:#12263a;color:#fff}
+button,select,input{font:inherit;padding:7px 12px;border:1px solid #9fb0c0;border-radius:6px;max-width:100%}
+button{cursor:pointer;background:#1b6ec2;color:#fff;border-color:#1b6ec2}
+nav button{color:#12263a;border-color:#9fb0c0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
+.bar label{display:flex;flex-direction:column;font-size:12px;color:#506273;gap:3px;min-width:0}
+.card{background:#fff;border:1px solid #d5dee7;border-radius:8px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{flex:1 1 140px;border:1px solid #d5dee7;border-radius:8px;padding:10px;background:#fff}
+.stat b{display:block;font-size:22px}
+.bad{color:#b3261e}.good{color:#1d7a3d}.warn{color:#8a5a00}
+.verdict{font-size:18px;font-weight:600;margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e3e9ef;vertical-align:top}
+.gantt{min-width:640px}
+.row{display:flex;align-items:center;gap:8px;margin:3px 0}
+.row span{width:64px;font-size:12px;flex:none}
+.cells{display:flex;flex:1;height:18px;gap:1px}
+.cells i{flex:1}
+.waiting{background:#c9d4de}.draining{background:#f0b429}.patching{background:#1b6ec2}.done{background:#2e9e57}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;margin-right:4px}
+ul{margin:6px 0;padding-left:20px}
+.note{font-size:16px;max-width:760px}
+.muted{color:#506273;font-size:13px}
+[hidden]{display:none!important}
+</style>
+<header>
+<h1>Research desktop release planner</h1>
+<p>A remote desktop service on your own virtualisation hosts, with its exit gateway in the cloud. Plan the next release so analysts keep their running sessions. All data is invented.</p>
+</header>
+<main>
+<nav role="tablist">
+<button role="tab" data-tab="roll" aria-selected="true">Rollout window</button>
+<button role="tab" data-tab="work" aria-selected="false">Team plan</button>
+<button role="tab" data-tab="note" aria-selected="false">Stakeholder update</button>
+</nav>
+
+<section id="roll">
+<div class="bar">
+<label>Order of work<select id="order"><option value="ticket">As the ticket was written</option><option value="safe" selected>Drain first, cloud before broker</option></select></label>
+<label>Window starts<select id="start"><option>06:00</option><option>18:00</option><option selected>22:00</option></select></label>
+<label>Hours<select id="hours"><option>4</option><option>6</option><option selected>8</option><option>10</option><option>12</option></select></label>
+<label>Hosts at once<select id="parallel"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+<label>Spare hosts kept free<select id="spare"><option>0</option><option selected>1</option><option>2</option></select></label>
+<button id="run">Run rollout</button>
+</div>
+<p class="verdict" id="verdict"></p>
+<div class="stats" id="stats"></div>
+<div class="card" style="margin-top:12px"><h2>Hosts through the window</h2>
+<div class="scroll"><div class="gantt" id="gantt"></div></div>
+<div class="key"><span><i class="waiting"></i>Old image, serving</span><span><i class="draining"></i>Draining</span><span><i class="patching"></i>Patching</span><span><i class="done"></i>Updated, serving</span></div></div>
+<div class="card" id="problems"></div>
+<div class="card"><h2>Run sheet</h2><div class="scroll"><table><thead><tr><th>Time</th><th>Step</th></tr></thead><tbody id="events"></tbody></table></div></div>
+</section>
+
+<section id="work" hidden>
+<div class="bar">
+<label>Platform engineers<input id="platform" type="number" min="1" max="8" value="2"></label>
+<label>Software engineers<input id="software" type="number" min="1" max="8" value="2"></label>
+<label>Share held for reliability: <b id="relval">50%</b><input id="reliability" type="range" min="0" max="100" step="10" value="50"></label>
+<button id="replan">Fit the release</button>
+</div>
+<div class="card"><h2>Six-week capacity, in engineer days</h2><div class="scroll"><table><thead><tr><th>Group</th><th>Capacity</th><th>Reliability</th><th>New features</th><th>Unused</th></tr></thead><tbody id="groups"></tbody></table></div></div>
+<div class="card"><h2>In this release</h2><div class="scroll"><table><thead><tr><th>Id</th><th>Task</th><th>Group</th><th>Kind</th><th>Days</th><th>Product goal</th></tr></thead><tbody id="placed"></tbody></table></div></div>
+<div class="card"><h2>Slips to the next release</h2><div class="scroll"><table><thead><tr><th>Id</th><th>Task</th><th>Group</th><th>Days</th><th>Why</th></tr></thead><tbody id="slipped"></tbody></table></div></div>
+<div class="card"><h2>Pair across the two groups</h2><ul id="pairing"></ul></div>
+</section>
+
+<section id="note" hidden>
+<div class="bar"><button id="write">Write the update</button></div>
+<p class="muted">Uses the rollout and team settings from the other two tabs.</p>
+<div class="card"><p class="note" id="text">No update written yet.</p><p class="muted" id="source"></p></div>
+<div class="card"><h2>Facts it was written from</h2><ul id="facts"></ul></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const row=cells=>{const tr=el('tr');cells.forEach(c=>tr.append(el('td',c)));return tr};
+const post=async(url,body)=>{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status===422?'Check the numbers: engineers 1 to 8.':'The server did not answer ('+r.status+'). Try again.');return r.json()};
+const rollBody=()=>({order:$('order').value,start:$('start').value,hours:+$('hours').value,parallel:+$('parallel').value,spare:+$('spare').value});
+const teamBody=()=>({platform:+$('platform').value,software:+$('software').value,reliability:+$('reliability').value});
+
+async function run(){
+  const d=await post('/api/rollout',rollBody()),s=d.summary;
+  $('verdict').textContent='Verdict: '+s.verdict;
+  $('verdict').className='verdict '+(s.verdict==='ready'?'good':s.verdict==='not safe to run'?'bad':'warn');
+  $('stats').replaceChildren(...[[s.hosts_done+' of '+s.hosts_total,'hosts updated',s.hosts_done<s.hosts_total?'warn':'good'],[s.dropped,'running sessions cut off',s.dropped?'bad':'good'],[s.refused,'new sessions turned away',s.refused?'bad':'good'],[s.peak_live,'most sessions at once','']].map(([v,l,c])=>{const b=el('div',undefined,'stat');b.append(el('b',v,c),el('span',l));return b}));
+  $('gantt').replaceChildren(...Object.keys(d.series[0].states).map(h=>{const r=el('div',undefined,'row'),c=el('div',undefined,'cells');d.series.forEach(p=>{const i=el('i',undefined,p.states[h]);i.title=p.at+' '+h+' '+p.states[h];c.append(i)});r.append(el('span',h),c);return r}),(()=>{const r=el('div',undefined,'row'),c=el('div',undefined,'muted');c.textContent=s.start+' to '+s.end;r.append(el('span',''),c);return r})());
+  const probs=[...d.violations.map(v=>v.at+'  '+v.text),...d.deferred.map(x=>x.host+' carries over: '+x.why+'.')];
+  const tenants=Object.entries(d.dropped_by_tenant).map(([k,v])=>k+' '+v).join(', ');
+  if(tenants)probs.unshift('Sessions cut off by customer: '+tenants+'.');
+  const ul=el('ul');probs.forEach(p=>ul.append(el('li',p)));
+  $('problems').replaceChildren(el('h2','What goes wrong'),probs.length?ul:el('p','Nothing: every host is updated, no session is cut off and no request is turned away.'));
+  $('events').replaceChildren(...d.events.map(e=>row([e.at,e.text])));
+}
+async function replan(){
+  const d=await post('/api/delivery',teamBody());
+  $('groups').replaceChildren(...d.groups.map(g=>row([g.group,g.capacity,g.reliability,g.feature,g.free])));
+  $('placed').replaceChildren(...d.placed.map(t=>row([t.id,t.title,t.group,t.kind,t.days,t.goal])));
+  $('slipped').replaceChildren(...(d.slipped.length?d.slipped.map(t=>row([t.id,t.title,t.group,t.days,t.why])):[row(['','Nothing slips.','','',''])]));
+  $('pairing').replaceChildren(...(d.pairing.length?d.pairing:['No task in this release depends on the other group.']).map(p=>el('li',p)));
+}
+async function write(){
+  $('write').disabled=true;$('text').textContent='Writing…';$('source').textContent='';$('facts').replaceChildren();
+  try{const d=await post('/api/update',{rollout:rollBody(),team:teamBody()});
+    $('text').textContent=d.text;$('source').textContent=d.source;$('facts').replaceChildren(...d.facts.map(f=>el('li',f)))}
+  catch(e){$('text').textContent=e.message}
+  $('write').disabled=false;
+}
+const guard=(fn,out)=>()=>fn().catch(e=>{$(out).textContent=e.message});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));['roll','work','note'].forEach(t=>$(t).hidden=t!==b.dataset.tab)});
+$('run').onclick=guard(run,'verdict');$('replan').onclick=guard(replan,'pairing');$('write').onclick=write;
+$('reliability').oninput=()=>$('relval').textContent=$('reliability').value+'%';
+guard(run,'verdict')();guard(replan,'pairing')();
+</script>
+</html>

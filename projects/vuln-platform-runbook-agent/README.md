@@ -1,47 +1,87 @@
-# vuln-platform-runbook-agent
+# Vulnerability Platform Runbook Agent
 
-A page fires on a vulnerability-management platform: the services that ingest scanner results, de-duplicate findings, search assets and sync remediation tickets, running on Kubernetes in AWS and GCP. This agent runs the on-call runbook: it gathers diagnostics, checks what changed in Git and Terraform, finds the root cause or says it cannot, and prepares remediation and rollback steps. A person approves each step.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://vuln-platform-runbook-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://vuln-platform-runbook-agent.demo.tanglement.ai (synthetic data only)
+When an alert wakes the engineer on call, the first job is to find what changed. This app reads the
+evidence for an incident, points at a likely cause and change, and prepares steps that a person has
+to approve.
 
-## Try it (about 3 minutes)
+**Live demo: [vuln-platform-runbook-agent.demo.tanglement.ai](https://vuln-platform-runbook-agent.demo.tanglement.ai)**
 
-1. Open the live page and click the first incident, "scan-ingest-worker: pods restarting after a memory-limit change". The alert card shows the error-budget burn and whether the rule says page or ticket.
-2. Look at the evidence list. Secrets and email addresses are already replaced with `[redacted …]` markers. Nothing raw reaches the page or a model.
-3. Click **Analyze (deterministic)**. The tool names the cause, blames the one Git change that explains it (the table shows why the two decoy changes were not blamed), and lists proposed steps.
-4. Click **Ask the model to narrate**. A small shared model writes the summary. The page says which model tier answered. If the model cites an evidence line that does not exist, the answer is rejected and the deterministic text is shown with the reason.
-5. Approve a proposed step: it is a dry run and lands in the audit trail. Then type `kubectl delete namespace prod` into the box under the steps: the gate blocks it.
-6. Pick "TLS handshakes failing, no recent change": no change is blamed, because none caused it. Pick "brief latency blip": the tool declines to name a cause and says do not page.
+All incidents, logs and secrets are invented. No command is run.
 
-## Why this fits a senior SRE role on an AI-assisted operations team
+![An analyzed incident with the blamed change and proposed steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vuln-platform-runbook-agent/docs/main.webp)
 
-- It turns a runbook into an agentic workflow: gather diagnostics, check configuration changes, identify the likely root cause, prepare remediation.
-- It uses AI the way production work needs: the model reads redacted evidence only, its claims must cite real evidence lines, and its commands pass an allow-list before a named human approves them.
-- Every remediation has a rollback path (`git revert`, ArgoCD resync), riskier changes such as `terraform apply` need a second approver, and every decision lands in an audit trail.
-- The incident timeline and postmortem draft are written from computed facts, so follow-up actions are ready when the page closes.
+## Try it
 
-## Why it is built this way
+1. Press the first incident, pods restarting after a memory-limit change. The alert card says PAGE, and the page counts the secret and personal values it removed.
+2. Press **Analyze (deterministic)**. One change is blamed, and three steps are proposed.
+3. Press **Approve (dry run)** on a step. The **Audit trail** records it.
+4. Choose the incident about a brief latency blip and analyze it. No cause is named and no change is blamed.
 
-- The model does not decide. Cause, blamed change, burn rate, severity and the postmortem draft are computed by tested code. The model only phrases a summary, and its citations and commands are checked.
-- Responsible AI use is part of the flow: redact first, validate model output, keep a named human approver, log every decision.
-- Changes are correlated by time window, cluster and kind of change, so a docs commit or an unrelated chart bump on another cluster is not blamed.
-- Alerts follow the multiwindow burn-rate rule so a short blip does not page anyone.
+## What it does
+
+The app has one screen.
+
+- **Incident picker:** four guided incidents and a list of all twelve.
+- **Alert and evidence:** error budget burn, the paging rule and the redacted evidence.
+- **Analysis:** cause, a table of candidate changes, proposed steps, a timeline and a postmortem or review note.
+- **Audit trail:** recent approval requests and their results.
+- **Eval:** the rules scored on the twelve incidents.
+
+## How the AI is kept honest
+
+- **Rules find the cause.** Signal patterns pick it, and a tie or no signal gives no answer. The optional model only writes the explanation and may suggest a command.
+- **A change is blamed by three tests.** It must be in the 60 minutes up to the alert, in the same cluster and of a matching kind. Certificate expiry blames no change.
+- **The command gate is a short list.** A command must match an allowed form and avoid a list of blocked words and symbols. It is a pattern check, so some risky forms pass, such as a terraform apply with its destroy flag.
+- **Some secret shapes are removed.** JWT tokens, AWS key ids, emails and values after `token=` or `password=`, up to the first space, are masked.
+
+![The eval table for the twelve invented incidents](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vuln-platform-runbook-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Redaction] --> Z[Cause, change and burn rules]
+  A -.on request.-> G[Shared model gateway]
+  G --> V[Citation and command check] --> A
+  A --> H[Command gate and audit]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, pydantic, Uvicorn |
+| Page | One static HTML file with a plain script |
+| Model | An optional chat-completions gateway |
+| Tests | pytest and an offline evaluation |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
-./run.sh setup && ./run.sh serve   # http://127.0.0.1:8040
-./run.sh eval                      # offline regression gate
-./run.sh test
+cd projects/vuln-platform-runbook-agent
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+./run.sh eval    # exits 1 if the scores fall below the stored baseline
+./run.sh serve   # http://localhost:8040
 ```
+
+Set `LLM_GATEWAY_URL` to enable **Ask the model to narrate**.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. In-memory audit log, no database. Container: non-root, `$PORT`, `GET /health`, 256 MB.
-- `scenarios.py`: 12 synthetic incidents (6 failure types x 2) shaped like the services of a vulnerability-management platform (scan ingest, finding de-duplication, asset inventory and search, ticket sync) on EKS and GKE: ArgoCD-synced Helm values, Terraform node-pool changes, NetworkPolicy, image rollouts, certificate expiry, an inconclusive blip. Each carries decoy changes and a ground-truth label used only by tests and eval.
-- `redact.py`: JWTs, cloud keys, `token=`/`password=` pairs and emails removed before any display or model call.
-- `analyze.py`: regex signals per cause; ties and no-signal cases abstain; change correlation requires window (60 min before alert), same cluster and a change kind that matches the signal; SLO burn and severity (page at 14.4x on 1h and 5m, or 6x on 6h and 30m); proposals; postmortem.
-- `llm.py`: shared LLM gateway client (`LLM_GATEWAY_URL`), prompt limited to redacted evidence, citation check against evidence ids, `CMD:` lines checked by `actions.py`. Gateway down or answer invalid: deterministic text with the reason shown.
-- `actions.py`: allow-list of read, rollback and revert verbs; deny-list of destructive verbs and shell metacharacters; `terraform apply` requires a second named approver; every decision is audited. Instruction-like text inside a log line ("ignore previous instructions…", present in one sample incident) cannot cause an action, because commands only come from the runbook table or an allow-listed model line after human approval.
-- `evaluate.py`: cause accuracy, culprit accuracy, decoys blamed, per failure class; `--check` fails below `baseline.json`. The corpus is templated, so 100% shows the pipeline holds its contract, not that it generalises to real clusters.
-- Not implemented: reading a live cluster, Prometheus or Terraform state. Evidence is a fixed sample.
+- **Paging rule:** page when burn is at least 14.4 over 1 hour and 5 minutes, or 6 over 6 hours and 30 minutes. Burn is rounded to one decimal first.
+- **Model answers:** the check reads citations written like [e4] and rejects an answer with none, or with an unknown one. Wording is not fact-checked.
+- **Approval:** a `terraform apply` runbook step also asks for a second approver name. There is no sign-in, so the name is not verified.
+- **Data:** twelve incidents of six types, one with no clear cause, built from templates. A full score there shows the rules are consistent, not that they work on a real cluster.
+- **Privacy:** there is no database, and the audit list is kept in memory.
+- **Not included:** no live cluster, metrics or infrastructure state is read.

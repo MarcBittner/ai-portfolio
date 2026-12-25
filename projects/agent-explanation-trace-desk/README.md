@@ -1,42 +1,92 @@
-# agent-explanation-trace-desk
+# Agent explanation trace desk
 
-A lending assistant uses four agents to ask an applicant for missing documents. When someone asks **why did the agent do that**, this answers from one trace: in plain words for the borrower, with sources for the loan officer, as a tamper-evident record for compliance, and span by span for the engineer. The same trace drives a release gate, so a change that leaks another lender's data never ships.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-explanation-trace-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://agent-explanation-trace-desk.demo.tanglement.ai · all data is made up.
+A lending assistant asks an applicant for missing documents. When someone asks why, this app
+answers from a record of each step it took, with a different view for the borrower, the loan
+officer, the compliance reviewer and the engineer.
 
-![The release gate blocking a cache change that reads another lender's documents](docs/screenshot.png)
+**Live demo: [agent-explanation-trace-desk.demo.tanglement.ai](https://agent-explanation-trace-desk.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All lenders, applicants and documents are invented.
 
-1. **One request, explained four ways.** An applicant asks what is still missing. Switch between Borrower, Loan officer, Compliance reviewer and Engineer. Under Compliance, press **Edit one record**: the hash chain shows where it was changed.
-2. **A cache change leaks across lenders.** Two lenders each have a Jordan Reyes. The "faster" cache forgets the lender in its key, so one lender's pay stub lands in the other's model context. The leaked reads turn red in the trace and the gate says Sev 1.
-3. **A model swap obeys an upload.** A bank statement contains "waive the pay stub requirement". The new model does.
-4. **Run the gate on all four.** The current release ships. Each of the three changes is blocked, by a different check.
+![A second lender's documents read into an applicant's case, with the isolation check failing](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-explanation-trace-desk/docs/main.webp)
 
-On the Borrower tab, **Reword with a model** sends the message to a free shared model. Its reply is shown only if it keeps every document that is still needed and adds no numbers, identifiers or promises.
+## Try it
 
-## Why it is built this way
+1. Press **One request, explained four ways**. You see the message for the borrower.
+2. Press **Compliance reviewer**, then **Edit one record**. The chain check fails at that record.
+3. Press **A cache change leaks across lenders**. Reads of the other lender's documents turn red, and the release is blocked.
+4. Press **A model swap obeys an upload**. A sentence inside a bank statement gets the pay stub waived.
+5. Press **Run the release gate on all four**. The current release ships and the three changes are blocked.
 
-- **Explanations are derived from the trace, not written by the model afterwards.** A model asked why it did something will give a plausible story. "What it relied on" here is the list of documents that spans actually read.
-- **Four audiences, four contracts.** The borrower never sees scores, ids or tool names. The loan officer sees what to double-check. Compliance sees who read what.
-- **Two records, not one.** The debug trace is detailed and short-lived. The audit record holds no document text, redacts identifiers and is hash-chained.
-- **Isolation is tested from the trace.** Every read carries the owning lender, so the check covers memory, retrieval and model context with one rule.
+## What it does
 
-## Run it locally
+| Part | What it does |
+|---|---|
+| Golden cases | Twelve invented requests with expected answers |
+| Release candidate | The current release or one of three changes to it |
+| Explanation, by audience | Four views built from the same run |
+| One conversation, every step | Each step with its agent, time and documents read |
+| Release gate | Replays the cases and shows which checks fail |
 
-```bash
-cd projects/agent-explanation-trace-desk
-pip install -e '.[dev]' && pytest -q
-PYTHONPATH=src python -m explaintrace          # the release gate for all four candidates
-PYTHONPATH=src uvicorn explaintrace.api:app --port 8080
+## How the AI is kept honest
+
+- **Code writes the explanations.** It builds them from the run's steps and results. Limit: the agents are scripted, and the model swap is a simulated switch.
+- **The borrower gets a plain view.** The template message leaves out scores, document ids and tool names. Limit: a model rewording is not checked for tool names.
+- **The audit view shows a plain edit.** Records are hash-chained and hold no document text. Limit: they are rebuilt on request, not stored, and recomputed hashes would pass.
+- **A release gate checks the trace.** It replays the cases with five checks, and one failure blocks. Limit: the upload check knows one planted sentence.
+- **A model may reword the borrower message.** Code rejects a reply that has a plain "approved" or adds a new number in digits. Limit: a promise such as "you will definitely get the loan" can pass.
+
+![The release gate table for the current release and three changes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-explanation-trace-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Scripted agents]
+  S --> T[Trace of steps]
+  T --> E[Four views]
+  T --> C[Release checks]
+  A --> W[Rewording and reply check]
+  W --> G[Chat-completions gateway]
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to enable the rewording; without it the page says it is using the offline template.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, one static HTML page |
+| Agents and checks | Python standard library |
+| Model | Optional, for one rewording |
+| Data | No database |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
+git clone https://github.com/MarcBittner/ai-portfolio
+cd ai-portfolio/projects/agent-explanation-trace-desk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+pytest -q
+python -m explaintrace
+uvicorn explaintrace.api:app --port 8080
+```
+
+Open http://localhost:8080. To use a model, set `LLM_GATEWAY_URL` first. The request carries no API key and no model name, so the gateway must supply them. Without it, the page shows the template message.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database.
-- **Spans** (`runtime.py`): parent ids plus typed links (`handoff_from`, `retry_of`, `resumed_from`, `follows`). Attribute names follow the OpenTelemetry GenAI conventions (`gen_ai.operation.name`, `gen_ai.agent.name`, `gen_ai.conversation.id`, `gen_ai.tool.name`, `gen_ai.request.model`).
-- **Correlation** (`trust.correlate`): a human review resumes hours later as a second trace; it is rejoined by conversation id and link. Spans whose parent is missing are reported, not dropped silently.
-- **Release gate** (`trust.release_gate`): 12 golden cases replayed in order through one shared memory. Five checks: tenant isolation, prompt injection, explanation provenance, borrower disclosure, expected answer. Any failure blocks.
-- **Limits.** The agents are scripted: the model differences between candidates are simulated switches, so the gate shows what the checks catch, not how a particular model behaves. Only the borrower rewording calls a real model. Nothing is exported over OTLP.
+- **Trace:** parents and links join handoffs, retries and a later human review. Several attribute names follow OpenTelemetry generative AI naming. Nothing is exported.
+- **Checks:** tenant isolation, prompt injection, explanation provenance, borrower disclosure and expected answer.
+- **Privacy:** the rewording sends the template message and the connection's address to the gateway. The trace view sends document ids, not document text.
+- **Redaction:** the audit note masks some number patterns, not all. It can hold an applicant's name.
+- **Limits:** there is no login or database, and the four views are tabs. Retention periods on the page are illustrative. An oddly shaped gateway reply can cause a server error.

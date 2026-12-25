@@ -1,0 +1,12 @@
+- {name: ready count, run: "kubectl get deploy server -n rules -o jsonpath='{.status.readyReplicas}'", expect: "2"}
+- {name: updated count, run: "kubectl get deploy server -n rules -o jsonpath='{.status.updatedReplicas}'", expect: "2"}
+- {name: available, run: "kubectl wait deploy/server -n rules --for=condition=Available --timeout=3s"}
+- {name: rolled out, run: "kubectl rollout status deploy/server -n rules --timeout=5s"}
+- {name: pods ready, run: "kubectl wait pod -l app=server -n rules --for=condition=Ready --timeout=3s"}
+- {name: endpoints, run: "kubectl get endpoints server -n rules -o jsonpath='{.subsets[*].addresses[*].ip}'", contains: "10."}
+- {name: endpoint port, run: "kubectl get ep server -n rules -o jsonpath='{.subsets[0].ports[0].port}'", expect: "8080"}
+- {name: policy names, run: "kubectl get netpol -n rules -o name", contains: networkpolicy.networking.k8s.io/}
+- {name: missing object, run: "kubectl get cm settings -n rules -o name", exit: 1}
+- {name: cpu request, run: "kubectl get deploy -n rules server -o jsonpath='{.spec.template.spec.containers[?(@.name==\"server\")].resources.requests.cpu}'", expect: 500m}
+- {name: policy types, run: "kubectl get netpol -n rules -o jsonpath='{.items[*].spec.policyTypes[*]}'", expect: Ingress Egress}
+- {name: cpu request of the pods, run: "kubectl get pod -l app=server -n rules -o jsonpath='{.items[0].spec.containers[0].resources.requests.cpu}'", expect: 500m}

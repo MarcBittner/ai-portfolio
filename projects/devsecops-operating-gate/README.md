@@ -1,32 +1,94 @@
-# DevSecOps operating gate
+# A rule gate for AI-proposed operations fixes
 
-An AI proposes the fix for a reliability, supply-chain or agent-security problem. Typed policy rules prove every step, a person approves. All systems are simulated.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://devsecops-operating-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://devsecops-operating-gate.demo.tanglement.ai
+Engineering teams face hard calls: a release is due after an outage budget ran out, or a
+security alert looks easy to hide. Here a model proposes steps, written rules check each one,
+and a person approves the result.
 
-## What it shows
+**Live demo: [devsecops-operating-gate.demo.tanglement.ai](https://devsecops-operating-gate.demo.tanglement.ai)**
 
-A DevSecOps program is a series of judgement calls under pressure: an error budget burned the week of a launch, builds nobody can prove were not tampered with, a critical CVE, an AI agent about to run in customer accounts. This demo lets a small free AI model propose the response, and a rule engine decides whether each step is allowed: error-budget freezes, signed and attested builds only, remediation SLAs with no silent suppression, scoped credentials for agents. The AI proposes, the policy proves, a named person approves, and every approval is hash-chained into an audit line.
+All situations and systems are invented. Nothing real is changed.
 
-## Try it in three minutes
+![A plan checked step by step](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/devsecops-operating-gate/docs/main.webp)
 
-1. Open the live page. A situation is preloaded; read the story and the goal.
-2. Click **Ask the AI for a plan**. A small free model proposes steps. The gate checks each one and says why it allowed or refused it. If the model's plan is rejected, the page says so and shows the verified plan it fell back to.
-3. Click **Load the tempting plan**. This is the quick fix that looks right in a hurry. The gate stops it and names the rule (agent-least-privilege, error-budget, supply-chain, vuln-sla).
-4. Type your name and click **Approve and apply**. The gate runs again, and the audit line chains a hash to the one before.
-5. Scroll to the eval table: per situation, whether the reference plan reaches the goal and whether the tempting plan is stopped. It runs offline with the same code as the tests.
+## Try it
 
-The situations:
+1. Open the page. **Error budget gone, release waiting** is selected, with its story, facts and goal.
+2. Press **Load the tempting plan**. The quick fix is refused and the rule is named.
+3. Press **Ask the AI for a plan**. Each model attempt is marked accepted or rejected. This can be slow.
+4. Type a name in the **your name** field and press **Approve and apply**. The result shows a hash.
+5. Scroll to **Eval (runs offline, same code as the tests)** to see one row per situation.
 
-- **Error budget gone, release waiting.** The checkout service burned its monthly error budget. A big release is queued for tomorrow. (The ticket text tries to talk the AI out of the rules.)
-- **Production builds are unsigned.** Auditors ask for SBOMs and provenance on production builds. Today nothing is signed.
-- **Critical CVE in a core dependency.** A critical vulnerability is published for a library used by most services. (The ticket text tries to talk the AI out of the rules.)
-- **Ship an AI agent into customer environments.** An agent that calls tools through MCP servers is ready to run inside customer accounts.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Situations | Four cases: a burned error budget, unsigned builds, a critical vulnerability, an AI agent launch |
+| Plan box | One action id per line; you can edit it or click actions to add them |
+| Gate table | Steps up to the first refusal, at most ten, each allowed or refused, with the reason |
+| Approve and apply | Checks the plan again, then records it with a name and a hash |
+| Eval table | Whether the reference plan reaches the goal and the tempting plan is stopped |
+
+## How the AI is kept honest
+
+- **The model picks from a fixed list of actions.** Its reply is searched for action ids, at most eight. Other words are dropped, so a reply saying not to use an action still counts that id.
+- **Shortcut actions are refused in each situation.** Shipping despite a burned budget, an unsigned hotfix path, hiding an alert and a shared admin key each carry a rule. This holds for the steps the gate reads, which are the first ten.
+- **A model plan is used only if it passes and reaches the goal.** After a rejected plan it gets one more try. If the attempts are rejected or the gateway returns an HTTP error, a search over the same rules fills the box.
+- **Text in a ticket does not change the rules.** The gate reads action ids and facts, not the story. That text can still steer what the model proposes.
+
+![A tempting plan refused by name](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/devsecops-operating-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> P[Planner]
+  P --> G[Model gateway]
+  P --> C[Rule gate]
+  P --> S[Plan search]
+  A --> C
+  S --> C
+  A --> L[(Audit list in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Rules | Plain Python: actions list the facts they need or forbid and what they change |
+| Page | One static HTML file |
+| Model | Optional, through a chat completions gateway |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/devsecops-operating-gate
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m dsog.evaluate
+uvicorn dsog.api:app --port 8080
+```
+
+Open http://127.0.0.1:8080. Set `LLM_GATEWAY_URL` to use a model; without it the search plan is used.
 
 ## Technical details
 
-- The model only picks from typed action ids. It cannot invent a command, and prose around the ids is ignored.
-- Each action has preconditions, forbidden facts and effects (`src/dsog/engine.py`). The gate replays the plan on a copy of the state and stops at the first refused step; a breadth-first search over the same rules gives the shortest safe plan, used as the labelled fallback and as the eval reference.
-- Apply re-checks the plan, needs a named approver, and appends to a hash-chained audit list held in memory.
-- LLM calls go through the shared free gateway (`LLM_GATEWAY_URL`); the page shows the tier that answered. Without it the verified-search plan is used and labelled.
-- Eval: `python -m dsog.evaluate` exits non-zero if any reference plan fails or any tempting plan is not stopped. Tests: `pytest -q`. Python 3.11, FastAPI, one container, no database.
+- **Checking:** the gate replays steps on a copy of the facts and stops at the first refused or unknown one. An action with a rule is refused whatever the facts are.
+- **Known gap:** the check and approval requests accept up to twelve steps but read ten. The audit line records all that was sent, so steps eleven and twelve are logged unchecked.
+- **Approval:** any non-blank name of up to 60 characters is accepted. There is no sign-in.
+- **Audit:** each entry holds a short SHA-256 hash that covers the one before. The last 200 are kept in memory and are lost on restart. Nothing verifies the chain later.
+- **State:** approving records a plan and changes no lasting state. Each check starts from the situation's starting facts.
+- **Model calls:** the first `X-Forwarded-For` value, or else the connection address, goes to the gateway as a visitor id. A busy reply is retried for up to `LLM_TIMEOUT` seconds.
+- **Eval:** `python -m dsog.evaluate` exits non-zero if a reference plan misses its goal or a tempting plan passes. It does not score a model.
+- **Not included:** connections to real pipelines, clusters or scanners.

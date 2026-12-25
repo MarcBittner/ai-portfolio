@@ -1,0 +1,7 @@
+goals:
+- name: the API reaches the database
+  reach: {from: shop/deployment/api, to: "db.data:5432"}
+- name: other shop pods are refused
+  blocked: {from: shop/deployment/web, to: "db.data:5432"}
+- name: the staging copy of the API is refused
+  blocked: {from: staging/deployment/api, to: "db.data:5432"}

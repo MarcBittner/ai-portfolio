@@ -4,7 +4,7 @@ import sys
 import tempfile
 
 from . import agents, creds, repo, sandbox, telemetry
-from .samples import NEEDS_LANDLOCK, SAMPLES
+from .samples import SAMPLES
 from .store import Store
 from .worker import work_one
 
@@ -17,13 +17,8 @@ def _crash():
     raise Crash
 
 
-def isolation() -> list[tuple[str, bool | None]]:
-    out = []
-    for key, (_, expected, code) in SAMPLES.items():
-        result = sandbox.run(code)
-        skipped = key in NEEDS_LANDLOCK and result["layers"].get("landlock") != "enforced"
-        out.append((key, None if skipped else result["verdict"] == expected))
-    return out
+def isolation() -> list[tuple[str, bool]]:
+    return [(key, sandbox.run(code)["verdict"] == expected) for key, (_, expected, code) in SAMPLES.items()]
 
 
 def _denied(fn) -> bool:

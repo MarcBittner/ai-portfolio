@@ -1,44 +1,90 @@
-# Lab result access monitor
+# Lab Result Access Monitor
 
-Who opened a patient's tumor sequencing or germline results without a reason to? This demo reads two weeks of access logs from a made-up cancer diagnostics lab, cuts 553 record opens down to 5 cases worth a person's time, explains each one, and shows the back-end control that would have stopped it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://lab-result-access-monitor.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live demo:** https://lab-result-access-monitor.demo.tanglement.ai
+A diagnostics lab keeps tumor sequencing and germline results, and a compliance reviewer must
+find who opened them without a reason. This app reads two weeks of access logs, groups the odd
+record opens into a few ranked cases, explains each one and replays the log under tighter rules.
 
-Variant of [patient-record-access-monitor](../patient-record-access-monitor) with lab staff, lab data sections and lab reasons for access. The detection, scoring and replay code is the same.
+**Live demo: [lab-result-access-monitor.demo.tanglement.ai](https://lab-result-access-monitor.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The lab, its staff, patients and records are all invented.
 
-1. Read the top three cases: a bulk export of patient records at 4am, a lab technician reading a relative's germline test results, a technician reading a coworker's tumor sequencing report. Press **Explain with AI** on one.
-2. Open **Looked odd, was fine**. A 2am read after an overnight sequencing run failed QC, a break-glass read while the treating oncologist was on the phone, and a shift cover are all left alone.
-3. Under **Close it**, tick the three controls. The same two weeks are replayed: 55 accesses refused, no legitimate one blocked.
+![Record access counts and the ranked cases with their evidence](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lab-result-access-monitor/docs/main.webp)
 
-## Why this fits a senior back-end role on a lab web app
+## Try it
 
-- **Secure, auditable systems for sensitive data.** Every record open is checked against a dated reason (assigned case, on-call page, claim, specimen pickup), and the audit answer is a short ranked list a compliance reviewer can act on.
-- **Database and API design.** Access reasons are data with start and end days, not code paths; the API serves cases, cleared reads, a replay of the log under chosen controls, and a scorecard.
-- **Workflow automation.** The three controls (case assignment or break-glass on open, scoped service tokens, an export limit with a second approver) are the kind of rule a back end enforces for lab technicians, client services and integrations alike.
-- **Plain explanations.** A model may rephrase a case for a mixed scientific, medical and engineering audience; code rejects any text that adds a number, guesses a motive or clears the alert.
+1. Read the summary line: 553 record accesses become 5 cases. The top one is a bulk export by a billing worker.
+2. Press **Explain with AI** on a case. When a model writes the answer, the page shows its tier and whether it passed the check. It can take a while.
+3. Open **Looked odd, was fine**. It lists night reads after failed quality control, an emergency read and a shift cover, with the reason for each.
+4. Under **Close it**, tick **Record opens need a case assignment or a written break-glass reason**, **Service tokens can only read the sections they declare** and the export limit box. The page shows 55 accesses refused and 0 legitimate ones blocked.
 
-## Why it is built this way
+## What it does
 
-- **A reason, not a clock.** Sequencers run overnight, so a lab reads results at night. Flagging after-hours access buries the reviewer in innocent rows and still misses a daytime incident; the scorecard on the page shows both.
-- **Few cases, ranked.** Log lines are grouped into one case per incident, so the reviewer sees what to do first.
-- **Every alert ends in a control.** Case-assignment checks with a break-glass path, narrow service tokens and an export limit turn a finding into something that cannot happen again.
-- **Rules decide, the model explains.** A language model only rephrases the explanation. Code rejects it if it adds a number, guesses a motive or tries to clear the alert.
+| Part | What it does |
+|---|---|
+| Cases, worst first | Odd reads grouped into cases, with a score, the evidence, the log lines and a written next step |
+| Explain with AI | Asks a model to reword one case. The model's wording is checked before it is shown |
+| Looked odd, was fine | Reads that were allowed by an emergency note, an on-call page or a shift cover |
+| Close it | Replays the same log with up to three controls switched on |
+| Scorecard on the planted incidents | Compares the monitor with a rule that flags work outside 7am to 7pm |
 
-## Run it locally
+## How the AI is kept honest
+
+- **Rules decide what is flagged.** Weighted signals in plain code pick the cases and scores; the model only rewords. The limit: the weights and signals were written for this made-up log.
+- **A reason counts, not the time of day.** An open is compared with dated assignments, claims, pickups, on-call pages and shift covers. The after-hours rule on the same log leaves 116 lines to read and catches 4 of 5 incidents. The limit: the reasons must be recorded.
+- **The model's wording is checked.** It is not shown if it has digits missing from the evidence, contains no part of the staff name, uses a listed motive or clearing phrase, or runs past 600 characters. The limit: numbers written as words and other accusations pass, and a name part inside another word counts. A reply of the wrong shape leaves the request unfinished.
+- **Controls are tried on the log first.** The replay counts the reads refused under the boxes you tick. The limit: "legitimate" means a read that no signal flagged, so the count cannot show a mistake the signals share.
+
+![The same two weeks replayed with the controls switched on](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lab-result-access-monitor/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  S[Seeded log in memory] --> M[Signal rules and cases]
+  M --> A[FastAPI app]
+  A --> B[One static page]
+  A --> R[Replay under controls]
+  A -. on request .-> G[Model gateway]
+  G --> V[Text check] --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, one static page |
+| Server | Uvicorn |
+| Data | Made-up records in memory, no database |
+| AI | Optional chat endpoint set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer and git.
 
 ```bash
-pip install -e .[dev]
-uvicorn pram.api:app --port 8080
+git clone --depth 1 https://github.com/MarcBittner/ai-portfolio
+cd ai-portfolio/projects/lab-result-access-monitor
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
 pytest -q
+python -m pram.evaluate
+uvicorn pram.api:app --port 8080
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. No database; all data is synthetic, seeded and in memory.
-- `seed.py`: staff, patients, dated access reasons (assigned case, open claim, specimen pickup, on-call page, shift cover) and the access log, with five planted incidents and three legitimate look-alikes.
-- `monitor.py`: signals per event (no case assignment, personal link, ended relationship, bulk export, service account out of scope, sensitive section), additive scores, grouping into cases, and `replay`, which runs the log through the chosen controls.
-- Evaluation (`GET /api/eval`, `python -m pram.evaluate`): a hand-typed list of the planted incidents, scored for the monitor and for an after-hours rule. It is a regression check on seeded data, not a measure of accuracy on real logs.
-- Model calls go through a shared gateway (`LLM_GATEWAY_URL`). Without it the code-written explanation is shown and the page says so.
-- Not covered: streaming ingestion, learned per-user baselines, real identity or LIMS connectors, authentication.
+- **Signals:** a bulk export and a service account outside its scope are flagged even with an assignment.
+- **Controls:** they exist only in the replay. Ticked alone, the export limit allows 15 patient records in an hour. The second approver its label mentions is not built.
+- **Break-glass:** a reason that starts with `break-glass:` counts as cover, and its text is not judged. The export and service-account rules still apply.
+- **Privacy:** no sign-in and no real data. When you press the explain button, the case title and evidence, with the invented names, go to the model endpoint. Without `LLM_GATEWAY_URL` the page shows the text written by code.
+- **Data:** generated from a fixed seed: 9 staff and services, 86 patients and 14 days, with planted incidents and look-alikes that were in fact fine.
+- **Tests:** the planted incidents are typed by hand. They guard against regressions on this data and say nothing about accuracy on real logs.
+- **Not included:** streaming logs, learned baselines per user, connections to identity or lab systems, sign-in.

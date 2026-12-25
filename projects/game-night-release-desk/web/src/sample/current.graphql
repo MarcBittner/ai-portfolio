@@ -1,0 +1,84 @@
+type Query {
+  event(id: ID!): Event
+  schedule(clubId: ID!, first: Int = 20): [Event!]!
+  me: Fan
+}
+
+type Mutation {
+  buyTicket(input: BuyTicketInput!): Order!
+  scanTicket(code: String!): ScanResult!
+}
+
+input BuyTicketInput {
+  eventId: ID!
+  tierId: ID!
+  quantity: Int!
+}
+
+type Event {
+  id: ID!
+  title: String!
+  startsAt: String!
+  status: EventStatus!
+  homeTeam: Team!
+  awayTeam: Team!
+  venueName: String!
+  venue: Venue!
+  tiers: [TicketTier!]!
+  stream: Stream
+}
+
+enum EventStatus {
+  SCHEDULED
+  LIVE
+  FINAL
+  CANCELLED
+}
+
+type Team {
+  id: ID!
+  name: String!
+  logoUrl: String
+}
+
+type Venue {
+  id: ID!
+  name: String!
+  address: String
+}
+
+type TicketTier {
+  id: ID!
+  name: String!
+  "In cents."
+  price: Int!
+  remaining: Int!
+}
+
+type Stream {
+  id: ID!
+  playbackUrl: String!
+  viewers: Int!
+}
+
+type Order {
+  id: ID!
+  total: Int!
+  tickets: [Ticket!]!
+}
+
+type Ticket {
+  id: ID!
+  code: String!
+}
+
+type ScanResult {
+  admitted: Boolean!
+  reason: String
+}
+
+type Fan {
+  id: ID!
+  email: String!
+  orders: [Order!]!
+}

@@ -1,158 +1,97 @@
-# Order to ERP ledger sync
+# Shop orders posted to the accounting ledger
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/order-erp-ledger-sync-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/order-erp-ledger-sync-ci.yml)
-[![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![C#](https://img.shields.io/badge/C%23-12-239120?logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
-[![SQL Server](https://img.shields.io/badge/SQL%20Server-2022%20%7C%202025-CC2927?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
-[![Angular](https://img.shields.io/badge/Angular-20-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
-[![Live demo](https://img.shields.io/badge/Live%20demo-open-2ea44f)](https://order-ledger-sync.demo.tanglement.ai)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://order-ledger-sync.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![C#](https://img.shields.io/badge/C%23-239120)
+![.NET 8](https://img.shields.io/badge/.NET-8-512BD4)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927)
+![Angular](https://img.shields.io/badge/Angular-DD0031)
 
-An online shop saves orders, and each one is posted to the accounting ledger, even when the accounting system fails.
+A shop's sales must reach the accounting system, even when a call fails.
+This app saves the order first, posts it in the background with retries,
+and shows mismatches.
 
-**Live demo:** https://order-ledger-sync.demo.tanglement.ai (all data is made up)
+**Live demo: [order-ledger-sync.demo.tanglement.ai](https://order-ledger-sync.demo.tanglement.ai)**
+
+The products and orders are invented, and the accounting system (ERP) is simulated.
+
+![The shop form, the buttons that break the ERP, and posted orders](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/order-erp-ledger-sync/docs/main.webp)
+
+## Try it
+
+1. Type 1 in a **Qty** box and press **Place order**. The order turns from Pending to Posted, and a ledger entry appears.
+2. Press **Resend same request**. A message confirms it.
+3. Press **ERP outage on**, press **Place order** twice, then **ERP back** within a few seconds. Each order posts at its next retry. If you wait about 30 seconds, they are set aside as DeadLetter, and **Repair** queues them again.
+4. Once the orders show Posted, press **Delete newest ERP journal**. Under Reconciliation a MissingInErp line appears. Press **Repair** and the order is posted again.
+5. Press **Send sample order webhook**, **Replay same webhook** and **Send with bad signature**. The results are HTTP 201, 200 and 401.
 
 ## What it does
 
-| Step | What happens |
+| Part | What it does |
 |---|---|
-| 1. Take the order | The order comes from the shop page or from Shopify, and is saved at once. |
-| 2. Post it | A background job sends it to the ledger in the accounting system (ERP). |
-| 3. Retry | If that fails, it tries again. After 5 failures it sets the order aside. |
-| 4. Reconcile | Compares the shop with the ledger, names any difference and repairs it. |
+| Shop | Takes an order for up to five sample products and reduces their stock |
+| Break the ERP | Buttons for an outage, failed posts, a lost reply, and edits inside the simulated ledger |
+| Shop webhook | Sends sample Shopify orders |
+| Orders | Latest orders with sync state, attempt count and last error |
+| ERP ledger | Sale and adjustment entries with debits and credits |
+| Reconciliation | Compares orders with the ledger; **Repair** shows when demo buttons are on |
+| JD Edwards F0911 batch | The ledger lines mapped to that system's import columns, also as CSV |
 
-What it guarantees:
+## Why it is built this way
 
-- A saved order is never lost.
-- Sending the same order twice creates it once.
-- A retry never posts the same order twice.
-- Every ledger entry balances. Posted entries are never edited, so mistakes get a correcting entry.
+- **The order and its posting job are saved together.** Order, lines, stock change and outbox row are written in one step (a SQL Server transaction). A background worker calls the ERP later. The limit: the default store is in memory, so a restart loses both.
+- **The same request sent again does not make a second order.** The caller sends an `Idempotency-Key`, and repeating the same request with it returns the saved order. The limit: a new key makes a new order, even for the same items.
+- **A lost reply does not post a second sale entry.** The ledger looks up the order reference before writing a sale, and SQL Server also has a unique index on it. The limit: the accounting system must support that lookup.
+- **Repair adds to the ledger instead of editing it.** A posted order with a wrong amount gets an adjusting entry, and a missing or set-aside order goes back to the queue. The limit: other kinds of finding are reported, not repaired.
 
-## Try the live demo
+![A reconciliation finding with the Repair button](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/order-erp-ledger-sync/docs/after.webp)
 
-The ERP is simulated, so you can break it.
+## Architecture
 
-1. Press **Place order**. It goes from Pending to Posted, and a journal (ledger entry) appears.
-2. Press **Resend same request**. You get the same order back.
-3. Press **ERP outage on** and place two orders. They wait and retry. Press **ERP back** and they post. After 5 failures an order is set aside.
-4. Press **Lose next reply** and place an order. The ERP saves it but never answers. The retry does not post it again.
-5. Press **Send sample order webhook** to receive an order as Shopify sends it. **Replay same webhook** creates nothing new, and **Send with bad signature** is rejected.
-6. Press **Delete newest ERP journal** or **Change newest ERP amount**. **Reconciliation** shows the difference, and **Repair** fixes it.
-7. Open **JD Edwards F0911 batch** to see the entries in the format that accounting system imports.
-
-## Run it locally
-
-Needs the .NET 8 SDK and Node 22. Run these from `projects/order-erp-ledger-sync`, then open http://localhost:5000.
-
-Without a database:
-
-```bash
-cd web && npm ci && npm run build && rm -rf ../src/OrderLedger.Api/wwwroot && cp -r dist/web/browser ../src/OrderLedger.Api/wwwroot && cd ..
-dotnet run --project src/OrderLedger.Api
+```mermaid
+flowchart LR
+  B[Angular page] --> A[ASP.NET Core API]
+  S[Shopify-style webhook] -->|HMAC signature| A
+  A --> D[(Orders and outbox: memory or SQL Server)]
+  W[Background worker] -->|claims due rows| D
+  W --> E[Simulated ERP ledger]
+  A --> R[Reconciliation] --> E
+  R --> D
 ```
 
-With SQL Server (needs Docker):
+## Stack
+
+| Layer | Choice |
+|---|---|
+| API and worker | C#, ASP.NET Core minimal API on .NET 8, `BackgroundService` |
+| Shared posting rules | A library for `netstandard2.0` and `net48` |
+| Data | SQL Server through stored procedures, or an in-memory store |
+| Front end | Angular and TypeScript |
+| Tests | xUnit |
+
+## Run it
+
+Needs .NET 8 SDK and Node 22. Then open http://localhost:5000.
 
 ```bash
-docker run -d -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='Your-Passw0rd!' -p 1433:1433 mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
-export SQL='Server=localhost,1433;Database=master;User Id=sa;Password=Your-Passw0rd!;TrustServerCertificate=True'
-Demo__Enabled=true Store__Kind=sqlserver ConnectionStrings__Sql="$SQL" dotnet run --project src/OrderLedger.Api
-```
-
-Tests (leave out `ORDERLEDGER_SQL` to skip the database tests):
-
-```bash
-ORDERLEDGER_SQL="$SQL" dotnet test tests/OrderLedger.Tests
-```
-
-As a container, on http://localhost:8080:
-
-```bash
-docker build -t order-ledger . && docker run -p 8080:8080 order-ledger
+cd projects/order-erp-ledger-sync
+cd web
+npm ci
+npm run build
+cd ..
+dotnet test tests/OrderLedger.Tests
+dotnet run --project src/OrderLedger.Api -- --webroot ../../web/dist/web/browser
 ```
 
 ## Technical details
 
-**Stack:** C# 12, ASP.NET Core 8, SQL Server, Angular 20. Money is integer cents; tax is 8.25%, rounded half-up.
-
-<h3>Layout</h3>
-
-- `src/OrderLedger.Api`: ASP.NET Core 8 minimal API, `BackgroundService` worker, SQL Server and in-memory stores that pass the same contract tests.
-- `src/OrderLedger.Contracts`: `netstandard2.0` and `net48` library with money, posting rules, webhook signing and the JD Edwards mapping. `tests/OrderLedger.Framework.Smoke` runs it on .NET Framework 4.8 in the Windows CI job.
-- `src/OrderLedger.Api/Db`: schema, triggers and stored procedures, applied at start (`Db:Migrate=false` turns that off).
-- `web/`: Angular 20, standalone component, signals, `OnPush`.
-- [`docs/REPOSITORY.md`](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/order-erp-ledger-sync/docs/REPOSITORY.md): moving from TFVC to Git.
-- The ERP is simulated in the same process. The demo holds at most 400 orders; reset clears it.
-
-<h3>Transactions and ledger</h3>
-
-- `usp_PlaceOrder` commits order, lines, stock and outbox row in one transaction. The ERP is never called inside it. The idempotency key is checked under `UPDLOCK, HOLDLOCK` with a binary collation; reuse with a different body is 409.
-- `usp_ClaimDue` uses `UPDLOCK, READPAST` and a lease, so parallel workers do not collide and a crashed worker's rows come back. Delivery is at-least-once; `usp_PostJournal` is idempotent on `ExternalRef` (filtered unique index).
-- Triggers reject unbalanced journals and any update or delete of a posted one. Only the demo fault and reset procedures lift this. Repair of a wrong amount calls `usp_PostAdjustment`.
-- Retries back off 2, 4, 8, 16 seconds; the fifth failure dead-letters.
-
-<h3>Database load</h3>
-
-- The worker sleeps until a write wakes it or the next row is due, with a 60 s fallback.
-- All reads come from one cached snapshot (`usp_Snapshot`, one round trip), refreshed after a write or after 5 s.
-- `SqlClient` retry logic covers deadlocks and transient faults; commands time out at 15 s.
-
-<h3>Security</h3>
-
-- Webhook: `X-Shopify-Hmac-Sha256` over the raw body, constant-time compare, 256 KB limit. A replay is harmless because the signed order id is the idempotency key. Keys starting `shopify-` are reserved. The public demo uses a published secret because its sample button signs with it.
-- Demo controls (faults, drift, repair, reset, sample webhook) are anonymous, so they exist only with `Demo:Enabled=true` (the default for the in-memory store only). With it off, the webhook is disabled until `Shopify:WebhookSecret` is set.
-- CSP without inline allowances, HSTS, per-client rate limits (120 writes, 600 reads a minute), errors as problem details.
-- Everything goes through stored procedures, so the app can run with an EXECUTE-only login (`deploy/sql/least-privilege.sql`, tested in CI). The demo database has a single owner login, so it does not use this.
-
-<h3>JD Edwards</h3>
-
-`/api/jde/f0911` and `.csv` map journals to F0911Z1 rows: document type `JE`, ledger `AA`, Julian dates, `business unit.object` accounts (1200 to 100.1200), credits negative. An unmapped account fails the batch. Not loaded into a live JD Edwards system.
-
-<h3>Endpoints</h3>
-
-`GET /health`, `/api/dashboard`, `/api/status`, `/api/products`, `/api/orders`, `/api/orders/{id}`, `/api/ledger`, `/api/reconciliation`, `/api/jde/f0911[.csv]`; `POST /api/orders` (`Idempotency-Key` required), `/api/webhooks/shopify/orders-create`. Demo only: `POST /api/webhooks/shopify/sample`, `/api/sync/run`, `/api/reconciliation/repair`, `/api/erp/{outage,fail-next,lose-reply,drift}`, `/api/demo/reset`.
-
-<h3>Outbox query performance</h3>
-
-The worker asks the database which orders are due. With 200,000 outbox rows and 40 pending, average of 50 runs on SQL Server 2022:
-
-| | logical reads | avg ms | plan |
-|---|---:|---:|---|
-| no index on due rows | 1,622 | 22.58 | Clustered Index Scan, Sort |
-| filtered index `IX_Outbox_Due` | 2 | 0.65 | Index Seek, Top |
-
-The index holds only unfinished rows, so it stays small as posted rows pile up. `PerfTests` fails if the seek or the 100x drop goes away, and CI writes the table to the job summary.
-
-<h3>Benchmarks</h3>
-
-BenchmarkDotNet 0.14.0 with `--job short` (3 iterations, wide error bars) on an AMD Ryzen 9 5950X, Ubuntu 24.04, .NET SDK 8.0.428. [Raw output](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/order-erp-ledger-sync/benchmarks/results.md).
-
-| Benchmark | Mean | Allocated |
-|---|---:|---:|
-| `OrderMath.Tax` | 0.4 ns | 0 |
-| Verify a webhook signature (HMAC-SHA256) | 1.9 us | 480 B |
-| Build an F0911 batch from 1,000 journals | 502 us | 654 KB |
-| Place 20 orders and post them, in memory | 19.9 us | 48 KB |
-
-The F0911 batch allocates the most. These numbers were measured before adjusting entries were added.
-
-```
-dotnet run -c Release --project benchmarks/OrderLedger.Bench -- --filter '*'
-```
-
-<h3>Tests and CI</h3>
-
-xUnit tests cover the order flow, webhooks, the JD Edwards mapping and the API. The SQL Server tests run when `ORDERLEDGER_SQL` is set.
-
-CI runs:
-
-- Build with warnings as errors, and tests against a SQL Server 2022 container.
-- Angular and Docker builds.
-- The shared library on .NET Framework 4.8 on Windows.
-- NuGet and npm audits, Trivy (secrets, dependencies, misconfiguration, image) and CodeQL (C# and TypeScript).
-
-<h3>Deploy</h3>
-
-- Live demo: a Docker container on an Oracle Cloud server, with a free SQL Server 2025 database at MonsterASP.NET (no uptime guarantee, no backups). [`/api/status`](https://order-ledger-sync.demo.tanglement.ai/api/status) reports `"store":"sqlserver"`.
-- Windows and IIS: `deploy/onprem/deploy-iis.ps1`. CI runs its publish step.
-- Linux and systemd: `deploy/onprem/deploy-systemd.sh`. Not run in production.
-- Azure: `scripts/deploy-azure.sh` and `infra/main.bicep`. Nothing is hosted on Azure.
+- **SQL Server:** set `Store:Kind` to `sqlserver` and `ConnectionStrings:Sql` to the connection string (in environment variables, write `__` for `:`). The schema is applied at start unless `Db:Migrate` is false.
+- **Privacy:** there is no sign-in. Whoever can reach the app can place orders and read them. Do not enter real customer data.
+- **Demo buttons:** by default on when `Store:Kind` is unset or `memory`. `Demo:Enabled` overrides this.
+- **Webhook:** with demo buttons on and no `Shopify:WebhookSecret`, the app uses a secret published in the code.
+- **Retries:** by default, after a failed post the worker waits 2, 4, 8 and 16 seconds. The fifth failure sets the order aside.
+- **Money:** integer cents, with 8.25% tax rounded half up.
+- **Limits:** 1 to 20 lines per order, quantity 1 to 1000. The memory store holds at most 400 orders. Each client address gets 120 writes and 600 API reads per one-minute window by default. A webhook body is at most 256 KB.
+- **Tests:** SQL Server cases run when `ORDERLEDGER_SQL` is set; without it, outside CI, they return early and still count as passed.
+- **Not included:** a real ERP, Shopify store or JD Edwards connection.

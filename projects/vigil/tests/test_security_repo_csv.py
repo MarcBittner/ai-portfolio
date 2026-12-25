@@ -24,7 +24,7 @@ def _client():
 
 
 def _admin(c):
-    c.post("/auth/signup",
+    c.post("/auth/login",
            json={"email": config.BOOTSTRAP_ADMIN_EMAIL, "password": "password1"})
 
 

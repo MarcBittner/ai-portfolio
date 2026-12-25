@@ -1,55 +1,88 @@
-# health-agent-merge-gate
+# A Merge Gate for Code Written by AI Agents
 
-When coding agents write the code, the code cannot also be the thing that says it is safe. This demo is a merge gate that sits outside the repository, for a member-facing health app. It blocks the flaws that matter most there (one member reading another's records, secrets in code, health data leaving the building), and it can take the agents' access away again.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://health-agent-merge-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://health-agent-merge-gate.demo.tanglement.ai (made-up data, no sign-in)
+Coding agents can open changes faster than people can check them. This demo is a gate for
+a health app's code: it blocks some dangerous changes, such as one member reading
+another's records, and can take the agents' access away.
 
-![The gate blocking an export endpoint with no ownership check](docs/screenshot.png)
+**Live demo: [health-agent-merge-gate.demo.tanglement.ai](https://health-agent-merge-gate.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+The changes, credentials and track record are invented.
 
-1. **One member can read another's diary.** A new export endpoint checks that someone is signed in, not that it is their diary. Blocked, with the line and the fix.
-2. **The agent switches off the scanner.** A "speed up CI" change removes code scanning and a code owner. Blocked: a change cannot weaken its own gate.
-3. **Health data sent to an outside model.** A name and date of birth go into a prompt. Blocked.
-4. **A safe change merges.** The same kind of endpoint, with the ownership check.
-5. **Risk spikes: claw back.** Agents drop to "suggest only", queued merges are pulled and machine credentials are revoked. Each step is followed by a probe that tries the old access and has to be refused.
-6. **Try your own change.** Paste a few diff lines.
-7. **Evaluation.** Labelled pull requests, including safe look-alikes.
+![An agent's change blocked, with the line and the fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/health-agent-merge-gate/docs/main.webp)
 
-Press **Ask a second model to review it** on any change. It has to quote a real line, and it can send a change to a person but can never unblock one.
+## Try it
 
-## Why it is built this way
+1. Press **One member can read another's diary**. The change is blocked, with the line and a fix.
+2. Press **The agent switches off the scanner**, then **Health data sent to an outside model**. Both are blocked.
+3. Press **A safe change merges**. The page says it merges itself; nothing is really merged.
+4. Press **Risk spikes: claw back**, then **Simulate a risk spike: claw back**. The agents drop to "Suggest only", two queued changes are pulled and three credentials are marked revoked. Press **A safe change merges** again: it is now held.
+5. Press **Try your own change**, then **Run the gate**. On the result, **Ask a second model to review it** shows up to two concerns it can tie to added lines.
 
-- **Out of band.** The rules are not in the repository the agent edits, and a change to the scanning setup or code owners is itself a finding.
-- **Code decides, a model only tightens.** The verdict is the same every time and can be tested.
-- **Autonomy is earned.** Each phase has written criteria, including how recently the clawback was rehearsed.
-- **A clawback that is not tested is a hope.** So every step has a probe.
+## What it does
 
-## Limits
+| Part of the page | What it does |
+|---|---|
+| Agent pull requests | Ten prepared changes, each with its verdict |
+| Try your own change | Runs the rules on a pasted diff |
+| Risk spikes: claw back | Phases, criteria, credentials and the clawback |
+| Evaluation | The rules scored on the ten labelled changes |
 
-The repository, pull requests, credentials and track record are invented, and nothing is really revoked. The rules are patterns over diff lines, not a replacement for CodeQL, secret scanning or a human threat model. The evaluation cases were written next to the rules, so they catch regressions and do not measure coverage.
+## How the AI is kept honest
+
+- **Code gives the verdict.** Patterns over the added and removed lines look for six kinds of flaw. A finding blocks; a clean change whose path starts with a sensitive folder goes to a code owner. Limit: a flaw the patterns do not describe is not found.
+- **A model can only tighten.** Its concern moves "May merge" to "Code owner" in the review result and changes nothing else. Limit: it does not move the badge above or block anything.
+- **Each clawback step is checked.** After each step the code tests that it took effect. Limit: the tests read the demo's own memory, not a real repository or cloud account.
+
+![The clawback with a check after each step](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/health-agent-merge-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> G[Gate rules]
+  A --> P[Phases and clawback, in memory]
+  A -->|on request| R[Model review]
+  R --> M[Model gateway, optional]
+  R --> V[Quote check] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, uvicorn, one static HTML page |
+| Data | Changes written in `cases.py` |
+| AI | An optional chat completions endpoint as a second reader |
+| Tests | pytest and an evaluation script |
 
 ## Run it
 
+Needs Python 3.11 or newer. No model is required.
+
 ```bash
 cd projects/health-agent-merge-gate
-pip install -e '.[dev]'
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
 pytest -q
 python -m agent_gate.evaluate
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn agent_gate.api:app --app-dir src --port 8080
+uvicorn agent_gate.api:app --port 8080
 ```
+
+Set `LLM_GATEWAY_URL` for the second reader.
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page, no database. Per-visitor clawback state is held in memory.
-
-| File | What it holds |
-|---|---|
-| `src/agent_gate/gate.py` | rules: object-level authorization, removed checks, secrets, identifiers sent to a model, wildcard IAM, gate tampering; lane decision |
-| `src/agent_gate/phases.py` | autonomy phases, exit criteria, clawback steps and their probes |
-| `src/agent_gate/review.py` | second-model prompt, quote validator, tighten-only rule |
-| `src/agent_gate/cases.py` | the labelled pull requests |
-
-`GET /health`, `GET /api/queue`, `GET /api/prs/{id}`, `POST /api/check`, `POST /api/review`, `GET /api/phases`, `POST /api/clawback`, `GET /api/eval`.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **The rules** are narrow text patterns for: a removed access check, a secret, health identifiers sent out, a wildcard in a `.tf` file and a removed line in the gate's own files. Each catches only some spellings.
+- **Sensitive paths:** `api/auth/`, `infra/iam/`, `.github/`, `api/integrations/` and `db/migrations/`.
+- **Phases:** the page starts at phase 2 with a clawback drill 90 days old, so one criterion is not met. A clawback sets the phase to 0. **Reset** restores the start.
+- **Evaluation:** the ten changes were written next to the rules, so it catches regressions and does not measure coverage.
+- **Privacy:** a review sends the change's title, description, file paths, added lines and your address to the gateway. Do not paste real secrets or health data.
+- **Model failures:** Some broken replies make the request fail.
+- **Not included:** a connection to a repository, a real credential system, sign-in.

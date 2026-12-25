@@ -1,35 +1,90 @@
-# Lambda finding fix desk
+# Rank security findings and test the fixes
 
-![Findings on Python Lambdas ranked with service context, with the attack replayed against the fix](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://lambda-finding-fix-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-An application security engineer gets more findings than engineering can fix, from code scanning, code review and the yearly penetration test. This desk merges them, ranks them by what each Python Lambda really exposes (who can reach it, what data it touches, how wide its IAM role is), shows the defect next to the fix, proves the fix by replaying the attack, writes the note to the team that owns it, and turns each defect class into a required pull-request check.
+A security engineer often has more findings than developers can fix. This app lists
+findings about small cloud functions, ranks them by what each function exposes, and replays
+the attack against the old and the fixed code.
 
-**Live:** https://lambda-finding-fix-desk.demo.tanglement.ai · all data is invented and nothing touches a real system.
+**Live demo: [lambda-finding-fix-desk.demo.tanglement.ai](https://lambda-finding-fix-desk.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All services, findings and data are invented.
 
-1. **Look at the queue.** Eight reports are six findings. A "medium" that lets one user read another's receipt is near the top. The scanner's only "critical" is last, because no outside input reaches it.
-2. **Click a finding, then Replay the attack.** The old code leaks. The fixed code blocks the attack and still serves the normal request.
-3. **Write the note to the engineer.** A model writes it and code checks it. **Show a bad draft being caught** shows a false all-clear being refused.
-4. **Run the required check** on the sample handler at the bottom. The merge is blocked on two lines. Fix them and run it again.
+![The ranked queue of findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lambda-finding-fix-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model writes.** Priority, the replay result and the merge check are plain tested code. The model only words the note, and a draft that does not name the function, invents a number or says the problem is gone is thrown away.
-- **A fix is verified, not claimed.** "Verified" means the attack worked before, fails after, and the normal request still works.
-- **Fix the class, not the ticket.** Each defect class has a rule that fails the next pull request that brings it back.
+1. Read the queue. It says 8 reports, merged into 6 findings. The scanner's "critical" is last.
+2. Click the row "Any signed-in user can read any receipt", then press **Replay the attack**. It says Fix verified.
+3. Press **Write the note to the engineer**. You see a note for the engineer and where it came from.
+4. Press **Show a bad draft being caught**. The sample draft claims the problem is fixed and is rejected.
+5. Under the required check at the bottom, press **Run the required check**. The merge is blocked on two lines.
 
-What it does not do: it does not read your repositories or call AWS (S3, DynamoDB and the logs are in-memory stand-ins), and its six rules are narrow patterns for this sample code, not a replacement for a scanner.
+## What it does
 
-## Technical details
+| Part | What it does |
+|---|---|
+| Queue, ranked with service context | Lists findings with score, owning team, sources and days to fix |
+| Replay the attack | Runs an attack and a normal request on each of the old and fixed handlers |
+| Write the note to the engineer | Writes a short message to the owning team |
+| Required check for pull requests | Reads pasted Python and names the lines that match a defect rule |
 
-- Python, FastAPI, one static page. `src/findfix/handlers.py` holds each handler as reported and as fixed; `engine.py` scores and replays; `guard.py` is the AST check (it parses pasted code and never runs it).
-- Score = reported severity + exposure + data sensitivity + wildcard IAM + pentest reproduction. P1 70 and up (fix in 7 days), P2 45 and up (30 days), else P3 (90 days). Every part is shown on screen.
-- The model is reached through a shared gateway (`LLM_GATEWAY_URL`). The page names the tier that answered; with no model it shows a template.
+## How the AI is kept honest
+
+- **The score comes from a fixed sum, not from the model.** It adds reported severity, exposure, data sensitivity, a wildcard permission and a pentest result. The limit: the facts about each service are typed in by hand.
+- **"Fix verified" is a test result.** The attack works before and fails after, the fixed code serves the normal request, and the rule for that defect fires only on the old code. The limit: each finding is tried with one attack, written by hand.
+- **The model's note is checked.** The sample bad draft, which says the problem is fixed, is rejected. The limit: the check matches text, so "nothing to worry about" and a number written in words pass.
+- **The check reads code without running it.** It parses the text and looks for six patterns. The limit: the patterns are narrow, and a query passed on through a second variable gets through.
+
+![The attack replayed against the old and fixed code](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lambda-finding-fix-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Score, replay and note check]
+  A --> G
+  E --> H[Handlers, old and fixed]
+  E --> G[Code check]
+  H --> C[In-memory cloud stand-ins]
+  A -.->|note, if configured| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with inline script |
+| Stand-ins | In-memory objects, with SQLite for the offers query |
+| AI | A model behind the address in `LLM_GATEWAY_URL`, optional |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Without `LLM_GATEWAY_URL` the note comes from a template and says so.
 
 ```bash
 cd projects/lambda-finding-fix-desk
-pip install -e ".[dev]"
-pytest -q && ruff check src tests
-PYTHONPATH=src uvicorn findfix.api:app --port 8080
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+pytest -q
+uvicorn findfix.api:app --app-dir src --port 8080
 ```
+
+Then open http://localhost:8080 in a browser.
+
+## Technical details
+
+- **Priority:** a score of 70 or more is P1, fixed within 7 days. 45 or more is P2, 30 days. Below that is P3, 90 days.
+- **Model call:** it gets the facts of one finding. No API key and no model name are sent. The caller's forwarded or direct address goes in an `x-visitor-id` header.
+- **Waiting:** `LLM_TIMEOUT` sets the network timeout in seconds (170 if unset; the container image sets 100). A 429 reply marked retryable is tried up to four times. A gateway reply in an unexpected shape can make the note fail.
+- **Pasted code:** up to 4,000 characters. Text that does not parse as Python gets an error.
+- **Tests:** they cover each replay, the ranking, the check and the note rules.
+- **Not included:** reading your repositories, calling a cloud provider, and wiring the check into a build. It does not replace a scanner.

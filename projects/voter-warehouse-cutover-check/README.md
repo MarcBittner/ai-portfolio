@@ -1,37 +1,85 @@
-# Voter warehouse cutover check
+# Voter Warehouse Cutover Check
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://voter-warehouse-cutover-check.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Live: https://voter-warehouse-cutover-check-demo.tanglement.dev
+A field organization is moving its records of door knocks, calls and texts to a new data warehouse.
+This app checks, before the switch, that no contact was lost, that partners cannot see phone
+numbers, and that a report query stays within budget.
 
-![cutover check screen](docs/screenshot.png)
+**Live demo: [voter-warehouse-cutover-check.demo.tanglement.ai](https://voter-warehouse-cutover-check.demo.tanglement.ai)**
 
-A field organization is moving the records of every door knock, call and text into a new BigQuery warehouse. Before partners and dashboards switch over, someone has to know that no contact was lost, that partners cannot read voters' phone numbers, and that the daily dashboard will not run up the bill. This page checks all three, shows what is wrong, and lets you fix it. All data is invented.
+All voters and contacts are invented.
+
+![Three failing checks before the warehouse switch](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/voter-warehouse-cutover-check/docs/main.webp)
 
 ## Try it
 
-1. Open the page. The banner reads **Not ready: 3 of 3 checks block the cutover** and **Cut over** is disabled.
-2. Press **Trace row**. The Attempt ID is already filled with a lost contact, and **New table** reads **MISSING: dropped by the loader**.
-3. Press **Dedupe on attempt ID**. The first card turns to **PASS** with 0 rows missing, and the traced row is now present.
-4. Press **Mask phone and email**, then **Partition by day**. Phone and email read **hidden**, and the query drops under its 250 MB limit.
-5. Press **Cut over** to get a cutover record with the row count and a fingerprint of the evidence. Press **Start over** to reset.
+1. Open the page. All three checks are blocked and **Cut over** is disabled.
+2. Press **Trace row**. The box already holds a lost contact, and the new table reads as missing it.
+3. Press **Dedupe on attempt ID**. The first check passes with no rows missing, and the traced row is back.
+4. Press **Mask phone and email**, then **Partition by day**. Phone numbers read hidden, and the report estimate drops from 1,646 MB to 99 MB.
+5. Press **Cut over** to see a record with the row count and a fingerprint of the evidence. **Start over** resets.
+
+## What it does
+
+The page is a single screen.
+
+- **Three checks:** every row arrived, partners cannot read contact details, and the report query fits its budget.
+- **Fixes:** a button on each failing check switches to the corrected version.
+- **Row trace:** follows one contact attempt from the landed file to the new table.
+- **Cutover record:** shown when you press **Cut over** after the checks pass.
 
 ## Why it is built this way
 
-- Row totals alone are not enough, so the old and new tables are compared field by field. The first loader treated a second call to the same voter on the same day as a duplicate.
-- The access check reads the data as the partner role would see it. A written policy does not prove that the view follows it.
-- One file, `policy.json`, names the private columns, the roles and the partition column. The app and the Terraform both read it, so they cannot drift apart.
-- Cut over is refused by the server while any check fails. The disabled button is only a convenience.
+- **Totals are not enough.** The old and new tables are compared on row counts and on five fields of each row. The first loader dropped a second try on the same voter, channel and day.
+- **The access check reads the view.** It counts readable phone numbers and emails in the view meant for the partner role. SQLite has no roles, so no real permission is tested.
+- **The server checks before cutover.** A cutover request is refused while a check fails for the fixes it names. The page sends that list, and the server does not remember it.
+- **Some settings live in one file.** The app and the Terraform both read `policy.json`. The SQL views and a Dataform file repeat parts of it by hand.
+
+![All checks passing with the cutover record](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/voter-warehouse-cutover-check/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> C[Three checks]
+  C --> D[(SQLite: old, landed, new)]
+  P[policy.json] --> C
+  P --> T[Terraform for BigQuery, not applied]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Uvicorn |
+| Data | SQLite in memory, standing in for both warehouses |
+| Infrastructure | Terraform and Dataform files, not applied or run |
+| Page | One static HTML file with a plain script |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/voter-warehouse-cutover-check
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn cutover.app:app --port 8080
+```
 
 ## Technical details
 
-- Python 3.12 and FastAPI, with a plain HTML and JavaScript page. API docs are at `/docs`.
-- SQLite stands in for both warehouses, so the checks are real SQL. Nothing connects to Google Cloud.
-- Query size is an estimate: rows in the partitions read, times 34 bytes, with the sample scaled up 1,000 times.
-- `infra/main.tf` defines the BigQuery datasets, partitioned tables, policy tags and access for dev, staging and prod. `definitions/` holds the Dataform version of the corrected load. Neither has been applied or run against a cloud project.
-- Tests: pytest covers each check, each fix, the refused cutover, row tracing and the shared policy.
-- Not included: sign-in, real data, a stored history of cutovers.
-
-```sh
-docker build -t voter-warehouse-cutover-check . && docker run -p 8080:8080 voter-warehouse-cutover-check
-```
+- **Data:** 4,000 invented voters and 120 days of contact attempts, built from a fixed seed. One day's file is delivered twice.
+- **Cost estimate:** rows the query reads, times 34 bytes, with the sample scaled up 1,000 times. It is not a BigQuery bill.
+- **Infrastructure:** `infra/main.tf` describes datasets, tables, a policy tag and access for dev, staging and prod. `definitions/` holds Dataform files for the load.
+- **Privacy:** there is no sign-in and nothing is stored between requests. No model is used.
+- **Not included:** no cloud connection, real data or stored history of cutovers.

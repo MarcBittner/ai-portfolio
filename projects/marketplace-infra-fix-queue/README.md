@@ -1,40 +1,93 @@
-# Marketplace infra fix queue
+# Marketplace infrastructure fix queue
 
-A home exchange marketplace runs on AWS, one person owns the infrastructure, and there are only so many engineer days in a month. This tool answers one question: what are the next five fixes? It ranks each one by the booking risk it removes and the dollars it saves per day of work.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://marketplace-infra-fix-queue.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://marketplace-infra-fix-queue.demo.tanglement.ai. All data is synthetic and every change is simulated. No cloud account is touched.
+One person looks after the servers of a home exchange marketplace and has a limited number of
+days each month. This app ranks up to five next fixes by the booking risk they remove and what
+they do to the bill, per day of work.
 
-## Try it in three minutes
+**Live demo: [marketplace-infra-fix-queue.demo.tanglement.ai](https://marketplace-infra-fix-queue.demo.tanglement.ai)**
 
-1. The page opens on a normal month with ten engineer days. Five fixes are listed in order, each with its evidence, its price and the days it takes.
-2. Switch **Traffic** to **Peak travel season**. Risk goes up and the order changes: capacity problems that could wait now cannot.
-3. Set **Engineer days** to 3. The plan shrinks to what fits.
-4. Under **Tempting cost cuts**, press **Run the API on one task**. The saving is real, and it is refused because the booking risk it adds is larger. **Smaller CI runners** is allowed.
-5. Open **Tradeoff and Terraform** on any fix, then press **Approve (simulated)**. Risk and bill update and the change is logged. After approving the database standby, try **Remove the database standby**: refused. The automatic rollback fix will not go in before the alarm it depends on.
-6. Press **Write the note to engineering** for a short plain-language note, then **Run the eval**.
+All data is invented and each change is simulated. The app calls no cloud account.
 
-## Why it is built this way
+![The ranked plan with risk and monthly bill](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/marketplace-infra-fix-queue/docs/main.webp)
 
-- Code decides, the model writes. Detection, prices, ranking and refusals are plain tested functions. The model only phrases them, and its reply is thrown out if it states a number the code did not give it.
-- Cost, reliability, security and delivery speed share one list. A standby database that raises the bill and a free network change that lowers it are compared in the same units.
-- A person approves every change.
-- It works with no model. If the model is busy, built-in text is shown and labelled as such.
+## Try it
+
+1. The page opens on a normal month. **Do these next** lists up to five fixes, each with its evidence and the engineer days it takes.
+2. Set **Traffic** to **Peak travel season**. The booking risk rises and the order changes.
+3. Under **Tempting cost cuts**, press **Run the API on one task**: refused. **Smaller CI runners** is allowed.
+4. In the peak plan, press **Approve (simulated)** on the standby database, then **Remove the database standby**. Removing it is now refused.
+5. Press **Write the note to engineering**, then **Run the eval**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Traffic and Engineer days this month | Change the season and the days available |
+| Do these next | The ranked plan, with tradeoff, Terraform sketch and approve button |
+| All open findings | The other problems found |
+| Tempting cost cuts | Savings judged against the risk they add |
+| Approved changes | Risk and bill before and after each approval |
+| Checks on this tool | Runs the labelled cases |
+
+## How the AI is kept honest
+
+- **Code ranks, the model only words it.** Each fix scores risk removed, plus any bill saving or minus any bill rise, divided by engineer days. The incident rates and values behind it are assumptions, not measurements.
+- **A note is checked for numbers.** Numbers in words pass, and so can a real number used wrongly or split differently.
+- **A cost cut is priced against its risk.** It is refused when the added booking risk is at least the saving. There are three prepared cuts, which are judged and not applied. Without a standby there is nothing to remove.
+- **A dependency comes first.** The automatic rollback fix is refused until the booking alarm is in. It is the one dependency in the list.
+- **It works without a model.** With no gateway set, a note on a plan is built-in text and labelled so, and the ranking is unchanged.
+
+![A tempting cost cut refused with the saving and the added risk](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/marketplace-infra-fix-queue/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  E[Invented estate] --> R[Checks, prices and rank]
+  A --> R
+  A --> W[Wording] --> G[Model gateway]
+  W --> N[Number check]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python |
+| API | FastAPI with Pydantic, served by Uvicorn |
+| Page | One static HTML file with its own script |
+| AI | Optional, over a chat completions gateway |
+| Data | Invented setup in the code, state in memory |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run these in the project folder.
+
 ```bash
-cd projects/marketplace-infra-fix-queue
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -e '.[dev]'
-uvicorn fixqueue.api:app --app-dir src --port 8080
 pytest -q
 python -m fixqueue.evals
+uvicorn fixqueue.api:app --port 8080
 ```
+
+Open http://localhost:8080. Set `LLM_GATEWAY_URL` to a chat completions gateway that needs no key and no model name. Without it, the notes use built-in text.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. In-memory state per browser session. One container, 192 MB.
-- `estate.py`: the synthetic setup (database, API service, CDN, functions, network, storage, pipeline, alarms, test environments) and the booking value per hour of four user journeys.
-- `engine.py`: twelve checks, each with its repair and a Terraform sketch. Risk per month is incidents per year times hours per incident times the booking value per hour of the journeys hit, divided by twelve; peak season triples traffic and raises some incident rates. Rank is (risk removed plus bill change) divided by engineer days. The plan takes fixes in rank order while they fit, pulling dependencies in first.
-- The incident rates, hours and dollar values are stated assumptions for the demo, not measurements. In a real system they would come from incident history, billing exports and product analytics.
-- `llm.py`: calls a shared model gateway (`LLM_GATEWAY_URL`) and applies the number check.
-- `evals.py`: labelled cases for detection, cost-cut verdicts, plan constraints and the number check. It exits non-zero on any miss.
+- **Checks:** `engine.py` holds twelve checks, each with a repair and a Terraform sketch that is shown, not run.
+- **Risk:** incidents per year times hours each, times a weighted booking value per hour of the journeys hit, divided by twelve. Peak season triples traffic and raises some incident rates.
+- **Plan:** fixes are tried in rank order, up to five, with dependencies pulled in first. One that does not fit the days left is skipped.
+- **Limits on notes:** 30 note requests per session; **Reset** starts the count again.
+- **Privacy:** there is no login. A note request sends the facts about the fixes and your network address or forwarded header to the gateway.
+- **State:** kept in memory per page load, up to 500 sessions, and cleared on restart.
+- **Tests:** cover the engine, the eval cases and the API, with no model call.

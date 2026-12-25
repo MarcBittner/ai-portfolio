@@ -1,43 +1,88 @@
-# scoring-pipeline-diligence-desk
+# Scoring Pipeline Review Desk
 
-A ranking job scores creators with a "momentum" number. It crashes, it ranks the wrong people, and it was patched by hand. This is the review a fractional technical lead runs in the first two weeks: find what crashes, rank the risks, harden the job, show the before and after, and write the talking points a founder can use with investors.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://scoring-pipeline-diligence-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Synthetic creators only.
+A job that ranks creators by "momentum" crashes on bad data and, worse, sometimes finishes
+with the wrong ranking. This app runs a first technical review of it: what breaks, which
+risks to fix first, and a hardened rerun beside the old one.
 
-## Try this (about 3 minutes)
+**Live demo: [scoring-pipeline-diligence-desk-demo.tanglement.dev](https://scoring-pipeline-diligence-desk-demo.tanglement.dev)**
 
-1. Press **Run technical review** with all seven defect boxes ticked. The inherited job crashes and no creator gets a score. The "What crashes" table names the real exceptions, grouped by signature, with the creators that cause them.
-2. Read the **Risk register**. Each finding has an id (F-1, F-2, ...), the evidence, impact times likelihood, and when to fix it: weeks 1-2, by day 30, by day 90. The order is computed, not written by a model.
-3. Compare **Inherited job vs hardened job**. The hardened job completes, leaves stale creators unscored on purpose, and its ranking agrees with the same job on a defect-free feed (0.89 rank correlation on the demo feed with every defect at once). Its property tests pass: scores stay in 0-100, same input gives same scores, row order and re-delivered rows change nothing.
-4. Untick everything except **unit drift** and run again. The inherited job does not crash. It completes and quietly produces a wrong ranking (rank agreement 0.54). That silent case is the dangerous one.
-5. **Write talking points.** A model phrases four lines for a non-technical investor from the top findings. The page says which model answered. Code rejects any finding id that does not exist and any number that is not in the register; a rejected answer is replaced by a plain template.
-6. Read the **eval table** at the bottom: each defect injected alone across three seeds, whether the review found that class and nothing else, and zero false findings on clean feeds.
+All creators and their numbers are invented.
 
-## Why it is built this way
+![The risk register with unit drift ranked first](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/scoring-pipeline-diligence-desk/docs/main.webp)
 
-- **Code decides, the model narrates.** Detection, scoring, ranking of risks and every number are plain tested functions. The model only phrases the investor points, and its output is validated.
-- **The failure is real, not scripted.** The crash table comes from running the inherited scorer on the data and reading the exceptions it raises.
-- **Silent failures count more than loud ones.** Unit drift, duplicates and a bot spike produce no error at all. The review measures them by how much the ranking moves.
-- **Fix, then prove.** The hardened job is judged on properties (bounds, determinism, order independence, idempotency) and on agreement with a clean run, not on "it did not crash".
-- **Honest labels.** The page says which model wrote the brief, or that a template did.
+## Try it
 
-## Run locally
+1. Press **Run technical review** with all seven defect boxes ticked. "What crashes" lists a type error and a divide-by-zero with the creators that cause them.
+2. Read **Risk register**. F-1 is unit drift in one source, with 8 creators affected and a risk of 20.
+3. Read **Inherited job vs hardened job**. The old job gives no scores. The hardened one scores 22 creators, leaves 2 stale ones unscored, and agrees with a clean feed at 0.892.
+4. Leave only the unit drift box ticked and run again. The old job now finishes, with rank agreement 0.538. The hardened job reaches 0.998.
+5. Press **Write talking points** for short lines a founder could use with investors. The "Written by" line says where the text came from.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Run technical review | Seven problems to add to a seeded feed of 24 creators over 30 days |
+| What crashes | Runs the old scorer one creator at a time and groups the errors |
+| Risk register | Impact times likelihood, with evidence, a fix and when to do it |
+| Old and hardened jobs | Scored counts, property checks and rank agreement, side by side |
+| Talking points | Phrases up to three of the highest-ranked findings |
+| Eval table | Each defect alone on three seeds, from a stored report |
+
+## How the AI is kept honest
+
+- **Code finds and ranks the risks; the model words the talking points.** Impact comes from a fixed table and likelihood from the share of creators affected. The impact values are judgement calls written into the code.
+- **The crash table comes from running the old scorer.** The errors are the ones Python raises on this data, shown with the line that raised them. It covers crashes only, not wrong results.
+- **The hardened job is checked for behaviour, not only for finishing.** Tests look at score range, repeat runs, row order and re-delivered rows. For one creator and day, the first valid row is kept, so a later correction is ignored.
+- **Silent errors are measured by how far the ranking moves.** The comparison point is the same hardened job on a defect-free feed, which is a reference and not proof of the right answer.
+
+![The old job and the hardened job side by side](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/scoring-pipeline-diligence-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  G[Seeded feed with chosen defects] --> D[Detectors] --> R[Risk register]
+  G --> O[Old job]
+  G --> H[Hardened job]
+  R --> A[Talking points]
+  A -->|if configured| M[Model gateway]
+  M --> V[Id and number check] --> P[Page]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| API | FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Model | A gateway set with `LLM_GATEWAY_URL`; a template without it |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. The model is optional.
 
 ```bash
 cd projects/scoring-pipeline-diligence-desk
 ./run.sh setup
-./run.sh serve          # http://127.0.0.1:8061
 ./run.sh test
-./run.sh eval gate      # exit 1 if the review misses a class or reports a false finding
+./run.sh eval gate   # exit 1 if the eval gate fails
+./run.sh serve       # http://127.0.0.1:8061
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page, no build step, no database. Reviews are pure functions of `(defects, seed)` and cached in memory. Container serves `$PORT`, `GET /health`.
-- `data.py`: 24 creators x 30 days, one row per day (views, followers, engagements, source, ingestion day), seeded. Seven switchable defects: duplicate deliveries, missing or negative counts, zero followers, a source reporting in thousands from day 23, two creators with no data for the last six days, a creator whose views jump 60x for three days, and rows ingested four days late and appended out of order.
-- `pipeline.py`: the inherited score is `0.5 * view growth + 0.3 * follower growth + 0.2 * engagement rate * 10`, windows taken by list position, min-max scaled across creators, and the whole batch dies on the first exception. The hardened version dedupes on `(creator, day)`, quarantines invalid rows, sorts by date and windows by date, corrects a unit drop of about 1000x for the source that has it, replaces views above 10x the creator's median, backfills zero follower counts, leaves creators with no recent data unscored, clips growth terms, and scales by rank so one outlier cannot stretch the others. Float totals use `math.fsum`.
-- `checks.py`: `detect` returns at most one finding per defect class with creators and a count; `crash_clusters` runs the inherited scorer per creator and groups exceptions by type and line; `properties` runs bounds, determinism, shuffle and re-delivery tests against either job.
-- `risk.py`: impact from a fixed rubric (1-5), likelihood from the share of creators affected (1-5), risk = impact x likelihood, ties broken by impact then a fixed order; phases at risk 15 and 9.
-- `advisor.py`: facts for the top three findings go to the shared gateway (`LLM_GATEWAY_URL`, 170 max tokens). The reply is accepted only if every `F-n` exists and every number is in the facts; otherwise the template is shown with the reason. Gateway tier is shown; offline is never presented as a model.
-- `evalrun.py`: each defect alone x seeds 7, 11, 23, plus clean feeds and all defects together. Gate: every class found, no other class flagged, 0 false findings on clean feeds, hardened rank agreement at least 0.85. `eval/stored-report.json` is compared with a fresh run in the tests.
-- Limits: the defects and the detectors were written together, so the eval guards the review rather than measuring it on real feeds. The score formula is invented for the demo and is not any real product's.
+- **Defects:** duplicate deliveries, missing or negative counts, zero followers, one source reporting in thousands, stale creators, a view spike and late rows.
+- **Hardened job:** drops repeat rows, quarantines missing or negative views and followers, sorts and windows by date, repairs a drop of about 1000 times in source B, replaces views above 10 times the median, fills zero follower counts from the same creator's other days and scores by rank.
+- **Some limits:** the unit repair looks at source B only and can miss a drop that covers most days. Engagement counts are not validated.
+- **Eval:** all seven classes are found on each seed, with no false findings on clean feeds. The gate checks those two things and a rank agreement of at least 0.85. The defects and detectors were written together, so this guards the review rather than measuring it on real data.
+- **Privacy:** the model receives up to three findings and a few counts, not the feed.
+- **Not included:** a database, uploads of your own feed, or any real product's score formula.

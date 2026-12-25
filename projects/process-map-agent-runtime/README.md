@@ -1,41 +1,95 @@
-# process-map-agent-runtime
+# Invoice Agent That Survives a Crash
 
-![A run whose worker was killed and replaced](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://process-map-agent-runtime.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 
-**Live:** https://process-map-agent-runtime.demo.tanglement.ai
+An accounts team pays invoices by hand. This app runs that job as an agent and
+lets you crash it halfway, to see whether an invoice is paid once, twice or not at all.
 
-Finding out how a team does a task is half the job. The other half is an agent that does it reliably. Here a recorded process (a supplier invoice arrives, someone checks it and pays it) is a map of eight steps, and a small async Python runtime runs that map as an agent. The page lets you kill the worker process in the middle of a run and watch a new one finish the job without paying twice. All data is synthetic.
+**Live demo: [process-map-agent-runtime.demo.tanglement.ai](https://process-map-agent-runtime.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All suppliers, emails, orders and timings are invented.
 
-1. Press **Run the agent**. Three steps run at the same time, and the trace shows them overlapping.
-2. Press **Kill the worker during the parallel steps**. Saved steps are restored, the ones that were in flight run again.
-3. Press **Kill it right after the payment is made**. The new worker repeats that step, and the payment is still made once.
-4. Pick **Invoice that asks for more than was ordered** and run it. Nothing is paid; the supplier is told it is on hold.
-5. Click any step on the map to see exactly what it was given and what it returned.
-6. Press **Run the 27-case check**: a real process is killed after every step of every case.
+![A run whose worker was killed and replaced](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/process-map-agent-runtime/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The map is the program.** Each step declares what it needs. The runtime starts everything that is ready, so parallelism comes from the map, not from hand-written glue.
-- **Each step sees only what it declared.** Context stays small, and any step can be replayed with the same input.
-- **Save after every step, assume the process will die.** A replacement worker reads the saved results and carries on.
-- **Writes carry a key made from the run and the step.** A crash between doing something and recording it cannot do it twice.
-- **The model reads, code decides.** A model pulls the invoice number and amount out of the email. Both must appear in the email word for word, or rules read it instead and the page says so. Whether to pay is plain tested code.
-- **You can see what happened.** Every step is a span, every log line carries the run's trace id, and `/metrics` serves Prometheus counters, step duration histograms and peak memory.
+1. Press **Run the agent**. The trace shows three steps running at the same time.
+2. Press **Kill the worker during the parallel steps**. The trace shows a second worker: saved steps are restored, unfinished ones run again.
+3. With the first invoice still selected, press **Kill it right after the payment is made**. The payment step repeats, the panel says nothing happened twice, and one payment is listed.
+4. Under **Incoming case**, pick **Invoice that asks for more than was ordered** and press **Run the agent**. The invoice is held and no payment is listed. Click a map step to see its input and output.
+5. Press **Run the 27-case check**. It runs three invoices, with and without a kill at each step, and shows how many passed.
 
-## Technical details
+## What it does
 
-- Python 3.11, asyncio, FastAPI, SQLite (WAL). No agent framework.
-- `engine.py`: the scheduler (ready steps as tasks, `asyncio.wait` on first completion), journal and replay.
-- `supervisor.py`: starts each worker as a separate OS process and replaces one that exits early, three attempts in all. The kill is a real `SIGKILL`.
-- `process.py`: the process map, the step handlers and the check on model output.
-- `evals.py`: 3 cases times 9 kill points, reported separately for invoices that should be paid and held. It runs without the model, so it tests the runtime, not extraction accuracy.
-- The model call goes to a shared gateway (`LLM_GATEWAY_URL`); unset means rules only.
-- Limits: one host, so no leases between machines and no detection of a worker that hangs short of a 90 second timeout. The payment and email are rows in a table, not calls to a real system. Spans and logs follow the usual trace id and span shape but are not exported to a collector.
+| Part of the page | What it does |
+|---|---|
+| Incoming case | Picks one of three invoice emails and starts a run, with or without a kill |
+| Process map | The eight steps, coloured by state. Click one for its input and output |
+| Trace | One bar per step and worker, with its time or state |
+| What it changed in the outside world | The payment and email rows the run wrote, and who read the invoice |
+| Structured logs | JSON lines with the run's trace id |
+| Does it hold at every step? | The kill check on three cases |
+| Metrics | Prometheus text, also served at `/metrics` |
+
+## How the AI is kept honest
+
+- **The model reads, code decides.** A model is asked only for the invoice number and amount. Plain code decides: the supplier and order must be found, and the amount must not exceed the approved order. Limit: a wrong reading that passes the check below still reaches that comparison.
+- **The reading is checked against the email.** The number must occur in the email, and the amount is compared with the amounts in it. A reading that fails is replaced by the rules, and the page says so. Limit: a shortened number, or a different amount from the same email, passes.
+- **A step is handed the outputs it names.** Each step in `process.py` lists what it needs, and the runtime passes those results. Limit: a step also gets the run's case id and store, so the code could read more.
+- **Progress is saved after each step.** A replacement worker loads the saved results and carries on. Limit: a run gets three workers, then it is marked failed.
+- **Each write has a key made from the run and the step.** The database refuses a second row with the same key. Limit: payments and emails here are rows in that database. A real payment system would have to honour the key itself.
+
+![The process map and trace after a kill](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/process-map-agent-runtime/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> V[Supervisor]
+  V -->|starts and replaces| W[Worker process]
+  W --> M[Process map steps]
+  M -->|invoice email| G[Model gateway, optional]
+  A --> D[(SQLite: runs, journal, spans, writes, logs)]
+  W --> D
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Runtime | Python with asyncio, one OS process per worker |
+| API | FastAPI and uvicorn, one static HTML page |
+| Data | SQLite in WAL mode |
+| AI | An optional chat completions endpoint, with a rule-based reader as fallback |
+| Tests | pytest, including a real worker kill |
+
+## Run it
+
+Needs Python 3.11 or newer; no model or key.
 
 ```bash
-pip install -e ".[dev]" && ruff check src tests && pytest -q
+cd projects/process-map-agent-runtime
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+python -m ruff check src tests
+pytest -q
 python -m processrun.evals
 uvicorn processrun.api:app --port 8080
 ```
+
+Set `LLM_GATEWAY_URL` to have a model read the invoice.
+
+## Technical details
+
+- **Model call:** the app posts to `/v1/chat/completions` at that address. It sends no key or model name. A refused connection or an HTTP error falls back to rules. Some other failures are not caught, such as a reply that is an empty JSON list: the worker exits, and after three workers the run fails.
+- **The kill:** a real `SIGKILL` that the worker sends to itself after a step's work and before its result is saved.
+- **Check:** `evals.py` runs three cases, with a kill at each of eight steps and once with none, without the model, so it tests the runtime, not reading accuracy.
+- **Timeout:** a worker still running after 90 seconds is killed. It counts as one of the three.
+- **Data:** run state is kept in a SQLite file, `RUN_DB`. Before a new run is added, old ones are pruned to the newest 200.
+- **Not included:** leases across machines, exported traces, real payments or mail, sign-in.

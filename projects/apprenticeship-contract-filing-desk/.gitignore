@@ -1,0 +1,4 @@
+node_modules
+dist
+web/out
+web/.next

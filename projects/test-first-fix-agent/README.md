@@ -1,53 +1,88 @@
-# Test-first fix agent
+# Test-first bug fix agent
 
-A coding agent for software where a wrong change moves money. It may propose a fix only after it has shown
-the bug with a test that **fails** on today's code, and nothing lands until people approve it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://test-first-fix-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?logo=langgraph&logoColor=white)](https://www.langchain.com/langgraph)
 
-Live: https://test-first-fix-agent.demo.tanglement.ai
+In software that moves money, a plausible but wrong fix is costly. This app lets an agent
+propose a fix only after a test has failed on today's code, then waits for people to approve it.
 
-## Try it (about 3 minutes)
+**Live demo: [test-first-fix-agent.demo.tanglement.ai](https://test-first-fix-agent.demo.tanglement.ai)**
 
-1. Leave **Settlement netting** selected and press **Run agent**. The existing test passes, yet the code lets
-   one asset cancel another. The agent writes a failing test, fixes the function and verifies the fix.
-2. Press **Approve**, then **Approve** again as the second person. Money paths need two different people.
-3. Switch to **Custody withdrawal approval** and press the planted patches. Each is blocked, with the reason.
-4. Switch to **Pre-trade exposure limit** and run it. There is no bug, so the agent changes nothing.
-5. Read the tables: how the gate does on labelled good and bad candidates, what happened so far, and the audit log.
+All code, names and data in it are invented.
 
-Every answer is labelled with where it came from. If the model's test or fix fails a check, the page shows
-the rejected attempt and then uses a prepared reference answer, labelled as such.
+![A failing test, its checks and the proposed fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/test-first-fix-agent/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **A passing test suite is not evidence.** Each sample bug survives its existing tests.
-- **The model proposes, code decides.** Acceptance is a fixed list of checks the model cannot argue with.
-- **Fixes are checked against tests the model never saw**, so a fix that only satisfies its own test is caught.
-- **Doing nothing is a valid result.** A claimed bug without a failing test is dropped.
-- **Impact is counted, not claimed.** The figures come from the runs on the page.
+1. Leave **Settlement netting** selected and press **Run agent**. The existing test passes, yet the run shows a failing test and a fix.
+2. Press **Approve**. The name box changes to a second name. Press **Approve** again. The merge is simulated.
+3. Choose Custody withdrawal approval and press the two Planted patch buttons. Both are blocked, with the failed check.
+4. Choose Pre-trade exposure limit and press **Run agent**. It has no known bug, and the agent changes nothing.
+5. Scroll down to the gate table, the run counts and the audit log.
 
-All modules and data are invented.
+## What it does
 
-## Technical details
+- **Modules.** Five small functions, each with a written rule. Four carry a planted bug.
+- **Run.** Runs the existing tests, asks for a failing test and, if one holds, asks for a fix.
+- **Approval.** Holds the fix, with its diff, for two names.
+- **Planted patch.** Sends a bad fix through the same checks.
+- **Tables.** Scores the checks, counts runs and lists the latest audit entries.
 
-| Part | File | What it does |
-|---|---|---|
-| Workflow | `src/fixagent/agent.py` | LangGraph graph: scan, write test, write patch, hold for approval |
-| Acceptance rules | `src/fixagent/gate.py` | Test must fail by assertion today and agree with the rule; patch keeps the signature and passes new, existing and held-out tests |
-| Sandbox | `src/fixagent/sandbox.py` | AST allowlist, then a subprocess with CPU, memory and file-size limits, trimmed builtins, empty environment |
-| Audit and approvals | `src/fixagent/ledger.py` | Hash-chained log, distinct approvers, the agent cannot approve |
-| Gate evaluation | `src/fixagent/evaluate.py` | Labelled candidates per class; exits 1 on any miss |
+## How the AI is kept honest
+
+- **The model proposes, code decides.** A test must fail by assertion on today's code and agree with a hand-written reference copy of the function.
+- **A fix meets tests the model does not see.** A held-out sweep runs on a patch that is one function, keeps its signature and passes the screen. The limit: it checks only the cases written into it.
+- **A rejected answer is shown, then replaced.** For a module with a bug, a prepared answer takes over and is labelled. With no model, the prepared answers are used.
+- **Money paths ask for two names.** The same name twice is refused. The limit: there is no sign-in, so one person can type both.
+- **Model code is screened before it runs.** The kept code is checked against a list of banned statements and names, and the run has time and memory limits. This is a demo guard, not a proven sandbox.
+
+![A planted patch blocked by the held-out sweep](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/test-first-fix-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> G[LangGraph workflow]
+  G -->|optional| M[Model gateway]
+  G --> C[Acceptance checks]
+  C --> S[Python subprocess]
+  A --> L[Approvals and audit in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, one static page |
+| Workflow | LangGraph |
+| AI | A model gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
 
 ```bash
-pip install -e '.[dev]'
+cd projects/test-first-fix-agent
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
 pytest -q
 python -m fixagent.evaluate
 uvicorn fixagent.api:app --port 8080 --app-dir src
 ```
 
-Set `LLM_GATEWAY_URL` to any OpenAI-compatible endpoint to use a model; without it every step uses the
-reference answers.
+Open http://127.0.0.1:8080.
 
-Limits: the "written rule" check and the held-out tests use a reference implementation that exists only
-because these are samples; in a real repository that role belongs to property tests and a reviewer. The
-sandbox is sized for short model-written functions, not hostile native code. Visitors cannot submit code.
-Runs and the audit log are held in memory and reset on restart. Merging is simulated.
+## Technical details
+
+- **Checks on a fix.** It must change only the named function, keep its arguments, pass the new test and the old ones, and pass the held-out sweep.
+- **Score.** The gate table runs hand-labelled good and bad tests and fixes through those rules. It is a regression check on a small set, not a benchmark.
+- **Audit.** Entries are chained by hash and live in memory, the last 500. Up to 200 runs are kept.
+- **Privacy.** The run counts and audit log are shared by all visitors, so do not type a real name. With the model on, the rule, the code and your network address go to the gateway.
+- **Limits.** Each module here has a hand-written reference copy. On real code, a person would have to judge whether a failing test states the rule correctly.
+- **Not included.** Real repositories, real merges and sign-in.

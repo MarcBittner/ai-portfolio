@@ -1,54 +1,88 @@
 # Change orders against the bid
 
-**Live demo: https://change-order-bid-reconciler.demo.tanglement.ai**
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://change-order-bid-reconciler.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-On a construction job, extra work often gets built before anyone writes the change order. If it is never written and approved, the builder does not get paid for it.
+On a construction job, extra work often gets built before anyone writes the change order.
+Until it is written and approved, the builder may not be paid for it. This app turns a field
+note into a priced change order and shows which bid lines have run over.
 
-This app takes a superintendent's note, turns it into a change order priced at the bid rate, and shows which bid lines have more installed than the bid and approved changes allow.
+**Live demo: [change-order-bid-reconciler.demo.tanglement.ai](https://change-order-bid-reconciler.demo.tanglement.ai)**
 
-## Try it (about two minutes)
+The job, its quantities and prices are invented. There is no sign-in, and visitors share one job.
 
-1. Look at the table. Drywall is 58 sheets over the bid, and nothing authorizes it.
-2. Keep the **Drywall overrun** note selected and press **Read note**. It becomes +58 sheets, priced.
-3. Press **Log as change order**. The line changes to *Awaiting approval*.
-4. Press **Approve**. The money moves from unauthorized to approved.
-5. Try **No quantity** and **Wrong unit**. The app refuses to price them and says what is missing.
-6. **Reset sample job** puts everything back.
+![The bid table with two lines over, above a box for a field note](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/change-order-bid-reconciler/docs/main.webp)
 
-All data is synthetic.
+## Try it
 
-## Why it is built this way
+1. Press **Reset sample job**. The drywall line shows 58 sheets over the bid.
+2. Press **Drywall overrun**, then **Read note**. It becomes 58 more sheets, priced at the bid rate.
+3. Press **Log as change order**. The drywall line changes to awaiting approval.
+4. Press **Approve** on the new change order. Its money moves from waiting to approved changes.
+5. Press **Wrong unit**, then **Read note**. It is not priced: the note is in square feet and the line is bid in cubic yards.
 
-- A language model reads the note, because field notes are free text. It only proposes a bid line and a quantity.
-- Code checks that proposal: the cost code must be on the bid, the quantity must be written in the note, and the unit must match. All pricing is arithmetic in code.
-- If the model is down or fails the check, a rules reader takes over, and the screen says which one answered and why.
-- A person approves every change order. A rejection needs a reason.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Original bid | Original bid, approved changes, money waiting, and work installed without approval |
+| Bid table | Bid, approved, installed and over quantities for six lines, with a status |
+| Field note | Five sample notes or your own, read into a bid line and a quantity |
+| Change orders | Each order with its note, and approve or reject while it is pending |
+
+## How the AI is kept honest
+
+- **The model proposes two things.** It picks a bid line and a quantity. The price is the quantity times the bid rate, done in code.
+- **The quantity must be written in the note.** Code looks for the number as digits. A number written as a word is not found. Code does not check that the model chose the right line.
+- **A rules reader is the fallback.** It takes over if no model is set, or the model is down, unusable or fails the check, and the screen says why. It matches keywords, one bid line per note.
+- **A new change order waits for a person.** It starts as pending until someone presses **Approve** or **Reject**. A rejection needs a reason of at least five characters.
+
+![A field note read into a priced change order, with the reader named](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/change-order-bid-reconciler/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[Next.js API routes]
+  A -->|optional| M[Model gateway]
+  M --> C[Check against the note]
+  A --> R[Rules reader]
+  R --> C
+  C --> A
+  A --> D[(PostgreSQL through Prisma)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript, Next.js 16, React 19 |
+| Data | PostgreSQL through Prisma |
+| Model | A chat endpoint set by `LLM_GATEWAY_URL`, or none |
+| Tests | Vitest, on the reader and the reconciliation |
+
+## Run it
+
+Needs Node 22 and an empty PostgreSQL database.
+
+```bash
+export DATABASE_URL=postgresql://user:password@localhost:5432/app
+npm ci
+npx prisma generate
+npx prisma db execute --file prisma/migrations/0001_init/migration.sql --schema prisma/schema.prisma
+npm test
+npm run dev    # http://localhost:3000
+```
 
 ## Technical details
 
-Next.js (App Router), TypeScript, Prisma, Postgres.
-
-| Path | What it holds |
-| --- | --- |
-| `lib/reader.ts` | Reads a note (model, then rules) and checks the result |
-| `lib/reconcile.ts` | Bid, approved, pending and installed quantities per line |
-| `prisma/schema.prisma` | `BidLine` and `ChangeOrder` |
-| `app/api/` | State, read, log, approve or reject, reset, health |
-| `tests/` | Reader and reconciliation tests |
-
-Run it:
-
-```sh
-docker build -t change-orders .
-docker run -p 8080:8080 change-orders
-```
-
-The image runs its own Postgres with disposable sample data. Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to use a model; without it the rules reader answers.
-
-Local development needs `DATABASE_URL` pointing at a Postgres database with `prisma/migrations/0001_init/migration.sql` applied:
-
-```sh
-npm ci && npx prisma generate && npm run dev
-```
-
-Limits: one sample job, six bid lines, no sign-in, and installed quantities are seeded rather than entered.
+- **Statuses:** a line is over, awaiting approval when pending orders cover the excess, near the limit from nine tenths of what is authorized, or on bid.
+- **Removals:** a word such as "deleted" or "omit" in the note makes the quantity negative.
+- **Checked again:** logging an order runs the same check on the server.
+- **Limits of the demo:** one sample job, installed quantities are seeded. A note is cut at 500 characters.
+- **Data:** one approved change order is there from the start.

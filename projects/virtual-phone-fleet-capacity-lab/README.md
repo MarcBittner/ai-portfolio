@@ -1,36 +1,88 @@
-# virtual-phone-fleet-capacity-lab
+# Virtual Phone Fleet Capacity Lab
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://virtual-phone-fleet-capacity-lab.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A capacity and cost lab for a secure cloud that runs virtual phones and streams only encrypted pixels to each user's device. Three pools: virtual phones on bare-metal hosts in an East region, virtual phones on cloud VMs in a West region, and GPU hosts that run approved AI workspaces. You load-test a fleet plan against four situations (a normal day, a large regulated customer bringing its staff online at once, six months of growth, losing two East hosts), see which pool breaks first, what each plan costs per hour against the slots it actually uses, and get a dated list of what capacity to reserve and when. A language model proposes a better plan and writes a three-line memo; code grades the plan in the simulator and rejects any memo line that cites a finding or a number that does not exist.
+A team running virtual phones needs to know when it will run out of machines,
+in time to reserve more. This app load-tests a fleet plan in a simulator, shows which pool
+of phones or workspaces breaks first, and prices the fix.
 
-**Live:** https://virtual-phone-fleet-capacity-lab.demo.tanglement.ai. The fleet, the prices and the traffic are invented; the arithmetic is real. It is a variant of device-fleet-capacity-lab with the same engine.
+**Live demo: [virtual-phone-fleet-capacity-lab.demo.tanglement.ai](https://virtual-phone-fleet-capacity-lab.demo.tanglement.ai)**
 
-## Try it in three minutes
+The fleet, the prices and the traffic are all invented.
 
-1. Open the page. A steady day is already run on the default plan: three pools, all meeting the target (95% of sessions wait under 30 seconds, under 1% rejected).
-2. Press **Agency onboarding**, then **Run load test**. Sign-ins step to 3.5x at minute 20. All three pools turn red: waits above two minutes, a third or more of sessions rejected or timed out. The queue charts show when it happened.
-3. Change **east hosts** to 16, **west hosts** to 20, **ai hosts** to 40 and run again: it passes, and the fleet cost shows what the onboarding costs per hour.
-4. Open **Capacity model**. Move the growth slider. The table says in how many months each pool breaks and when its hosts must be ordered, given that bare-metal and GPU capacity takes 8 weeks to reserve and cloud VMs take 1. At 25% a month two pools are already late. Below it, the closed-form formula and the simulator are compared: they agree within one host.
-5. Open **Planner (model)**, pick a scenario and press **Propose a plan** with *Offline* (a code search over 15 candidates), then switch to *Shared model* and press it again. The model's plan is graded by the same simulator, side by side with the code's. Press **Write the memo**: every line carries the finding it cites, and the page says whether the check passed.
+![Load test of the default plan during a sudden rise in sign-ins](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/virtual-phone-fleet-capacity-lab/docs/main.webp)
 
-If the shared model is busy or on its offline tier the page says so and shows the code answer instead.
+## Try it
 
-## Why this fits a cloud scalability role
+1. Open the page. The **Agency onboarding** situation has already run on the default plan. Sign-ins rise to 3.5 times normal for 40 minutes, and all three pools miss the target.
+2. Set "east hosts" to 16, "west hosts" to 20 and "ai hosts" to 40, then press **Run load test**. All three pools now pass, and the fleet costs $73.6 an hour instead of $27.3.
+3. Open **2 Capacity model**. At 25% growth a month, two pools are marked late: their hosts should already have been ordered. Move the growth slider to see the dates change.
+4. Open **3 Planner (model)** and press **Propose a plan**. A search in code finds a cheaper passing plan: $60.3 an hour.
+5. Press **Write the memo**. With the settings above you get three numbered lines, each tagged with the finding it came from.
 
-The role owns capacity planning, autoscaling and cost for a platform whose demand grows fast and arrives in steps when a large customer turns on. This lab is that job in small: it answers "when does each pool run out, and what must be reserved before then", shows the warm pool (autoscaling headroom) as a lever with its cost, prices every plan per hour so a production team can see cost against utilization, and treats a host failure as a scenario to plan for, not a surprise. The model only proposes and narrates; every number it states is checked against the simulator, which is how I use LLM tools in infrastructure work.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| 1 Load test | Four situations, five plan settings, and a result row for each pool with waits, rejections and a queue chart, and one fleet cost |
+| 2 Capacity model | When each pool runs short at your growth rate, if within 3 years, the order date, and a formula compared with the simulator |
+| 3 Planner (model) | A plan from a code search or a shared model, and a short memo of any findings |
 
 ## Why it is built this way
 
-An infrastructure owner has to answer "how much more traffic can this take, and when do we run out", not "what is the CPU now". So the numbers come from two independent methods that must agree (a queueing formula and a simulation), and the model only proposes and narrates. A model that suggests too few hosts fails visibly in the simulator; a model that invents a date or a host count is rejected by the memo check. The cheapest passing plan from the code search is the yardstick for any model proposal.
+- **The simulator grades the model's plan.** A plan from the shared model is run through the same simulator as yours, so its waits and cost come from code. A host count outside 1 to 60 is refused. A missing setting takes the default.
+- **A model memo line needs a finding tag.** A model memo with an untagged line is dropped for the code memo. The check does not read the words.
+- **A formula sits next to the simulator.** A standard queueing formula (Erlang C) says how many hosts each pool needs. At normal and double load the simulator needs the same number or one more. The formula ignores start-up and recycling.
+- **The same plan gives the same result.** Traffic is drawn from a fixed random seed for each pool and situation. One run is not a range of outcomes.
+
+![A plan proposed and graded on the planner screen](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/virtual-phone-fleet-capacity-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Simulator]
+  A --> C[Formula, plan search, findings]
+  C --> S
+  A -.optional.-> G[Shared model gateway]
+  G --> V[Bounds check and memo check] --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Uvicorn |
+| Page | One static HTML file with a plain script |
+| Model | An optional gateway with an OpenAI-style chat address |
+| Tests | pytest, and an offline evaluation script |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/virtual-phone-fleet-capacity-lab
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+./run.sh eval    # exits 1 if a check fails
+./run.sh serve   # http://localhost:8133
+```
+
+Set `LLM_GATEWAY_URL` to turn on the shared model. Without it, that choice is greyed out.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static HTML page, no database. State is rebuilt on start. Container: `Dockerfile`, listens on `$PORT`, `GET /health`, 256 MB.
-- `sim.py`: discrete-event simulation, 90 minutes per scenario, one pool per host type, independent pools. Slot lifecycle: *warm* (booted, idle) -> *busy* -> *recycling* -> *cold* (needs a boot). A request takes a warm slot at once, else a cold slot after the boot time, else waits in a bounded queue (`queue_cap`; a full queue rejects, a wait over 120 s times out). A warm pool of `warm_pct` percent is topped up in the background. Host loss removes slots (busy ones leave when their session ends) and a replacement host arrives after a delay. Session lengths are log-normal, arrivals Poisson with a step multiplier; the random seed is fixed so the same plan gives the same result.
-- Target (SLO): p95 wait of 30 s or less including boot, at most 1% rejected or timed out.
-- `capacity.py`: Erlang C for slots needed at a given load; growth curve versus current slots gives months to breach; order-by month is breach month minus host lead time. `tune` searches warm percentage and host counts per pool for the cheapest passing plan. `findings` builds the cited facts; `verify_memo` checks every line has a known finding id and that every number in the line appears in the cited findings.
-- `llm.py` calls the shared gateway (`LLM_GATEWAY_URL`) with short prompts; tier and label are shown in the UI. The plan answer must be one JSON object inside the bounds in `sim.BOUNDS`.
-- Endpoints: `GET /health`, `GET /api/config`, `POST /api/simulate`, `GET /api/capacity`, `POST /api/propose`, `POST /api/memo`.
-- Eval and gate: `./run.sh eval` prints default versus tuned plan per scenario, model versus simulator host counts and the memo-check controls, and exits non-zero on regression. Tests: `./run.sh setup && ./run.sh test`.
-- Limits: a model of a fleet, not a fleet. Pools do not share hosts, there is no network, storage or control-plane model, failures are host loss only, and all prices and lead times are invented.
+- **Pools:** East virtual phones on bare-metal hosts, 8 sessions a host, 8 weeks to get more. West virtual phones on cloud VMs, 6 a host, 1 week. AI workspaces on GPU hosts, 2 a host, 8 weeks.
+- **Target:** 95% of started sessions wait 30 seconds or less, and at most 1% of sessions are rejected or time out. A waiting session is timed out after 120 seconds when a slot frees up and it is still queued.
+- **Simulator:** 90 minutes of arrivals, session lengths that vary widely, a warm pool of started slots, and a queue with a size limit.
+- **Plan search:** tries five warm pool sizes, and for each takes the fewest hosts that pass per pool from a starting guess. It keeps the cheapest passing result. It does not try every combination.
+- **Privacy:** the app has no sign-in and no database. The request's forwarded or network address goes to the gateway for rate limiting.
+- **Limits:** a model reply containing a value that is not a finite number can fail the request. Prices, traffic and lead times are fixed in `sim.py`.
+- **Not included:** no real phones or cloud account.

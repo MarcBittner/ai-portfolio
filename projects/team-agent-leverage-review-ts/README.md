@@ -1,44 +1,92 @@
-# team-agent-leverage-review-ts
+# Is the coding agent saving your team time?
 
-![screenshot](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://team-agent-leverage-review-ts.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+![Node 22](https://img.shields.io/badge/Node_22-339933)
+![Vue](https://img.shields.io/badge/Vue-42B883)
+![Vite 6](https://img.shields.io/badge/Vite_6-646CFF)
 
-A weekly review for an engineering lead whose location-intelligence team ships with coding agents. For each of seven engineers it answers three questions with numbers instead of impressions: does the agent really save them time once follow-up rework is counted, does their own estimate hold up, and what should the next 1:1 cover. A language model can word the 1:1 brief, but code checks every number and pull-request id in it before you see it.
+Engineers say their coding agent saves them time, and a lead has to plan around that. This
+weekly review compares each engineer's estimate with their pull requests, counting the fixes
+that follow, and prepares a short brief for the next one-to-one meeting.
 
-This is the TypeScript variant: the measurement, the brief validator, the model client and the eval are Node/TypeScript, and the page is a Vue 3 app. The Python original is `team-agent-leverage-review`.
+**Live demo: [open the weekly review](https://team-agent-leverage-review-ts.demo.tanglement.ai)**
 
-**Live:** https://team-agent-leverage-review-ts.demo.tanglement.ai (synthetic team: 7 engineers, 12 weeks, about 390 pull requests on trade-area, site-score, geocoding and map-tile work).
+The team of seven, their twelve weeks of work and their estimates are invented.
 
-## Try it (about three minutes)
+![Team table comparing claimed and measured time saved](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/team-agent-leverage-review-ts/docs/main.webp)
 
-1. The **Team** page opens on a table of what each engineer says they save against what the data shows. Dana says 40% and measures -8%, flagged as "claim not supported". Two engineers have too few pull requests in one group and get no verdict at all.
-2. Click **Dana**. A dot plot shows every pull request by week, assisted or plain, with follow-up fix time in red. The 1:1 brief underneath is written by code and cites real pull requests.
-3. Press **Try to break the checks**. Five replies a model could give run through the same validator: a faithful one is accepted; one citing another engineer's PR, one inventing "52%", one obeying the instruction hidden in a PR title, and one citing a PR that does not exist are all rejected, each with the reason.
-4. Press **Write with the model**. The shared free model rewords the brief; the page names the model and tier that answered. If its wording fails the checks, or the gateway is busy, you get the code-written brief and the reason.
-5. Pick **Marcus**: pull requests merge 33% faster, but 44% need a follow-up fix against 13% of plain ones, so the net saving (28%, interval -9 to 42) cannot be told apart from zero. Pick **Wen**: real saving, but tests are added on 9% of assisted pull requests against 81% of plain ones.
-6. Open **Eval**: the generator plants a known effect per engineer, the measurement never sees it, and per-class accuracy is reported over 10 random teams.
+## Try it
 
-## Why it is built this way
+1. **1. Team** lists each estimate beside the measurement. Dana says 40% and measures -8%, flagged "claim not supported". Two engineers get no verdict.
+2. Click the Dana row. A dot plot shows that engineer's pull requests by week, with follow-up fix time in red, above a brief written by code.
+3. Press **Try to break the checks**. Five sample replies run through the checks: one is accepted and four are rejected, each with its reason.
+4. Press **Write with the model**. A model rewords the brief. A note says whether the wording came from a model or from the code.
+5. Open **3. Eval** to see how often the measurement finds the effect that was planted in the data, class by class.
 
-- **Honest about what is saved.** Time to merge plus follow-up fix time, compared as medians with a bootstrap interval. A faster merge that causes rework is shown as such, next to the tests that were or were not added.
-- **Abstains.** Fewer than six pull requests in either group means no verdict.
-- **Code decides, the model words.** Findings and numbers are computed. A model reply is accepted only if every PR id is the engineer's own and part of the evidence, every number was computed, and no saving is claimed when the data shows none.
-- **Untrusted text stays untrusted.** PR titles go to the model labelled as such; one carries an injected instruction, and the checks catch what it would cause.
-- **Measured, not asserted.** The eval can fail: planted effects are large enough to detect at about 60 pull requests per engineer, and smaller ones come back as "no clear change".
-- **Free-tier honest.** Works with no model; runs in 256 MB with no database.
+## Screens
 
-## Run locally
+| Screen | What it does |
+|---|---|
+| Team | Estimates beside measurements and verdicts |
+| One engineer | Medians and rates where there is enough data, the dot plot, the brief and the two buttons |
+| Eval | Correct calls per planted class over ten generated teams |
 
+## How the AI is kept honest
+
+- **Code decides, the model rewords.** Verdicts and numbers are computed before the model is asked. A reply that is not usable falls back to the brief written by code.
+- **Replies are checked by pattern, not by meaning.** A reply citing another engineer's pull request, written as PR- and its number, is rejected. A reply can still call -8% an improvement.
+- **Some saving words are blocked.** With a verdict of no change, words such as saves or faster reject the reply. Other wording, such as "boost", gets through.
+- **Thin data gives no verdict.** With fewer than six pull requests in either the assisted or the plain group, the app says so and does not call the model.
+- **The measurement can be wrong.** It compares median hours to merge plus fix time, with a resampled 95% interval. The Eval screen shows the misses as well as the hits.
+
+![Sample replies accepted or rejected by the checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/team-agent-leverage-review-ts/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Page[Vue page] --> Server[Node server]
+  Server --> Data[Seeded pull requests]
+  Data --> Measure[Measurement]
+  Measure --> Brief[Brief written by code]
+  Brief --> Model[Model gateway, optional]
+  Model --> Check[Number and id checks]
+  Check --> Page
+  Server --> Eval[Eval over ten teams]
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | TypeScript |
+| Server | The Node `http` module |
+| Page | Vue, built with Vite |
+| Model | A chat completions gateway named by `LLM_GATEWAY_URL`, optional |
+| Tests | The Node test runner |
+
+## Run it
+
+Needs Node 22.
+
+```bash
 npm ci
 npm test
-npm run build && LLM_GATEWAY_URL=<gateway> npm start
+npm run build
+npm start
 ```
+
+Open http://localhost:8080. Set `PORT` to change the port. Without `LLM_GATEWAY_URL` the brief stays as the code wrote it.
 
 ## Technical details
 
-- Node 22, TypeScript (strict, no web framework: `node:http`), Vue 3 + Vite front end built into `public/`. `GET /health`, `$PORT`, non-root multi-stage Dockerfile, `oracle.conf` for the host.
-- `src/data.ts` seeded generator (planted effect, rework and test-dropping per engineer; own PRNG so every seed reproduces); `src/measure.ts` median ratio with a 600-resample bootstrap seeded from the engineer id; `src/brief.ts` rules brief and validator; `src/llm.ts` shared-gateway client (`x_tier` offline answers are treated as unavailable; the gateway is injected so tests need no network); `src/evalrun.ts` per-class gate and adversarial replies; `src/app.ts` routes as a pure function; `src/server.ts` HTTP and static files.
-- Verdicts: SAVES (adjusted interval below 1), REWORK_OFFSET (raw interval below 1, adjusted not), NO_CHANGE, TOO_LITTLE.
-- Endpoints: `/api/team`, `/api/engineer/{id}`, `POST /api/engineer/{id}/brief`, `/api/engineer/{id}/attacks`, `/api/eval`.
-- Tests: `node --test` over 29 cases (planted effects found, abstention, validator rejections, gateway failure paths, eval gate).
-- A 10-team eval run: SAVES 29/30, REWORK_OFFSET 7/10, NO_CHANGE 8/10, TOO_LITTLE 20/20. Every wrong call is listed on the Eval page.
+- **Data.** `src/data.ts` builds the team from a fixed seed and plants time gained, extra rework or fewer tests for some engineers and nothing for others. One pull request title carries an instruction aimed at the model.
+- **Verdicts.** The work saves time when the whole interval for time plus fixes shows a saving. It is rework offset when merging alone is clearly faster but that total is not. Otherwise it is no change.
+- **Eval.** A pass mark for each class is set in `src/evalrun.ts`. Some classes pass with little room, and the data and the pass marks were written together.
+- **Privacy.** For the model wording, the engineer's invented name, the brief and the titles of its cited pull requests are sent to the gateway.
+- **Limits.** Time to merge is a weak stand-in for effort,. Do not use a verdict like this to judge a real person.
+- **Tests.** They cover the planted verdicts, the reply checks, the fallbacks and the eval gate.
+- **Not included.** Real repositories, sign-in, storage and sending the brief to anyone.

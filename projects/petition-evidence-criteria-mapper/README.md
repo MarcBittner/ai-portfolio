@@ -1,40 +1,92 @@
-# petition-evidence-criteria-mapper
+# Matching a visa applicant's documents to the legal criteria
 
-An extraordinary-ability visa petition is won on its exhibits: the attorney has to show that the client meets enough of eight legal criteria, and every claim has to point at a document. This page takes a client's exhibits, maps each one to the criterion it supports with the exact words that support it, and counts how many different criteria are covered. A model proposes the mapping; code checks that every quoted passage is really in the exhibit, that the criterion fits the exhibit, that nothing supporting was missed and no noise was mapped, and that the count and the "ready to file" call follow from the bar. Sending the packet to the attorney is simulated.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://petition-evidence-criteria-mapper.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://petition-evidence-criteria-mapper.demo.tanglement.ai · all clients, exhibits and numbers are made up.
+A visa for people of extraordinary ability turns on documents: enough different legal
+criteria, each backed by a passage a lawyer can check. This app maps a client's documents to
+those criteria, quotes the passage for each and counts them.
 
-## Try this (about three minutes)
+**Live demo: [petition-evidence-criteria-mapper.demo.tanglement.ai](https://petition-evidence-criteria-mapper.demo.tanglement.ai)**
 
-1. **A machine-learning researcher with a full file.** Press "Run it": four exhibits map to awards, judging, press and scholarly articles, each with its quoted passage; the lease and the holiday card are left out. Four distinct criteria against a bar of three means file-ready. Press "Send mapping to the reviewing attorney (simulated)".
-2. **A founder who is two criteria short.** The personal statement sounds persuasive but proves nothing, so it is not mapped. Two criteria means not ready, and the packet lists what to ask the client for.
-3. **Three exhibits, only two criteria.** Two awards and one article: three exhibits, two distinct criteria. Counting exhibits would say "ready"; the check says no.
-4. **Bad mappings.** Five wrong answers (an invented quote, a reviewer invitation filed as an award, exhibits counted instead of criteria, noise treated as proof, an exhibit that was never uploaded). Each is rejected with the reason.
-5. **Ask the model first** sends the exhibits to a small shared model. The page says which model answered; if its answer fails a check, the rule-derived mapping is shown instead and the page says so.
+All clients, documents and figures are invented. Nothing is filed, and the send button only records a decision.
 
-## Why it is built this way
+![Documents mapped to criteria with quotes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/petition-evidence-criteria-mapper/docs/main.webp)
 
-- An attorney reviewing AI-drafted work needs to see the source next to the claim. A quote that cannot be found in the exhibit is thrown away before anyone reads it.
-- Counting is where drafts go wrong: three exhibits are not three criteria. The count is code, not a model sentence.
-- A "needs more evidence" answer is as useful as "ready": it tells operations what to ask the client for.
-- Nothing is filed from this page; it prepares a review packet.
+## Try it
 
-## Run it locally
+1. Open the page. **A machine-learning researcher with a full file** is selected. Press **Run it**: four documents are mapped, the lease and the holiday card are left out.
+2. Press **Send mapping to the reviewing attorney (simulated)**. The **Audit** box records it.
+3. Press **Three exhibits, only two criteria**, then **Run it**. Two awards and one article count as two, so it needs more evidence.
+4. Press **Ask the model first**. A **Model:** note says what happened to the model's answer.
+5. Under **Bad proposals**, press an entry. It is rejected and the failed check is shown.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Four invented clients with their documents |
+| Mapping | Each supporting document, its criterion and a quoted passage |
+| Checks | What the code compared, one line per check |
+| Review packet | The mapping plus next steps, or what to ask the client for |
+| Bad proposals | Five wrong answers written by hand |
+| Audit and eval | Decisions taken, and the offline test results |
+
+## How the AI is kept honest
+
+- **A quote must be word for word from its document.** A passage that is not in the text fails. The check does not judge length, so a very short fragment passes.
+- **The answer key is written by hand.** Each invented document is labelled with a criterion or as noise. A model mapping is accepted only if it maps the labelled documents to their labels, so this works on these four cases, not on new files.
+- **The count is of different criteria.** Code computes it from the labels, with three as the bar. A model whose count differs from that is rejected.
+- **A failed answer is not used.** The page then shows the rule-based mapping and says why the model's was rejected.
+
+![A wrong mapping rejected](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/petition-evidence-criteria-mapper/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> E[Run logic]
+  E --> R[Labels and checks]
+  E --> G[Model gateway]
+  A --> L[(Runs and audit in memory)]
+  A --> V[Offline eval] --> E
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Checks | Python |
+| Page | One static HTML file |
+| Model | Optional, through a chat completions gateway |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/petition-evidence-criteria-mapper
+python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
 pytest -q
+python -m gate.evaluate
+uvicorn gate.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
+Open http://127.0.0.1:8080. Set `LLM_GATEWAY_URL` to use a model.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Criteria:** eight categories (awards, membership, press, judging, original contributions, scholarly articles, critical role, high salary); the bar is three distinct criteria.
-- **Verifier:** cited exhibit exists; criterion is one of the eight; quote is a verbatim substring of the exhibit; criterion equals the one the exhibit supports; the set of mapped exhibits equals the set of supporting exhibits; `criteria_met` equals the number of distinct criteria; the verdict follows the bar.
-- **Shared model:** the proposal comes from the shared gateway; the UI labels the tier that answered and falls back to the rule-derived mapping when the reply is unusable.
-- **Limits:** the exhibits are short synthetic texts with one labelled criterion each; a real exhibit can support several criteria and needs legal judgment this demo does not claim.
+- **Criteria:** the eight the app knows are awards, membership, press, judging, original contributions, scholarly articles, critical role and high salary. The bar is three.
+- **Next steps:** fixed wording. When short, the packet names the first three criteria not yet covered, in list order, not the ones most likely to be met.
+- **Model calls:** without a gateway, when its offline tier answers or when a text reply holds no JSON, the page shows the rule-based mapping. A reply of an unexpected shape can cause a server error.
+- **Storage:** runs and decisions are held in memory and lost on restart. Past 200 runs, new ones share an id and overwrite each other.
+- **Privacy:** in model mode the documents go to the gateway, with a visitor id taken from the `X-Forwarded-For` header or the connection.
+- **Eval:** nine rows: four cases and five wrong proposals. It tests the checks on these cases, not legal judgement.
+- **Not included:** document upload, real petitions or legal advice.

@@ -1,0 +1,8 @@
+web/node_modules
+web/dist
+tmp
+log
+public
+test
+docs
+db/*.sqlite3*

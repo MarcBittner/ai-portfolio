@@ -1,41 +1,91 @@
-# agent-deployment-architecture-review
+# Is this agent deployment ready for production?
 
-A production-readiness review for an agent deployment. Give it a customer's Helm values, cluster facts, call notes and a batch of agent traces. It scores the deployment against 20 checks, writes a remediation plan with an eval gate for every fix, generates a corrected values file, and refuses to call that file ready until a validator has passed it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-arch-review.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://agent-arch-review.demo.tanglement.ai (three fictional customers; nothing here is real customer data).
+A team about to put an AI agent into production needs to know what will break first. This app
+reads a customer's deployment settings, cluster facts, call notes and request records. It
+scores the deployment, writes a fix plan and drafts a corrected settings file.
 
-## Try this (about 3 minutes)
+**Live demo: [agent-arch-review.demo.tanglement.ai](https://agent-arch-review.demo.tanglement.ai)**
 
-1. Open the page and press **1. Harborline**. A mostly sound deployment scores 80 of 100. The plan lists what is missing (no release eval gate, tool errors that fail without a retry), who owns each fix, and the gate that proves it fixed. Every risk names the value, trace span or call note it came from. The generated values file is marked READY only after the validator re-ran every check on the file itself.
-2. Press **2. Ridgeview**. Score 24. The generated file is **BLOCKED** and withheld. Failing validation shows the diagnosis: the node pool sits in one zone, so a zone spread rule can never be met, with the Terraform change that fixes it. The call notes say conversations "start over", and the traces show `thread_not_found` errors on requests that landed on another replica: thread state is held in process memory. The plain-text API key in the values is flagged for rotation, and removed from the draft.
-3. Press **3. Meridian**. A document-QA agent where a third of retrievals come back empty and backups were never restored. The values file becomes READY; the infrastructure items it cannot fix (backups, disaster recovery) stay in the plan and are not hidden.
-4. Press **4. Show the eval**. 27 cases (3 customers and 24 generated variants), 70 seeded defects, precision and recall per check, the ready-or-blocked decision, and the regression gate.
-5. Tick the optional box and press Analyze again to let a free hosted model word the executive summary. The page says which model answered, and says so when its wording was rejected.
+All three customers and their records are invented.
 
-## Why it is built this way
+![A scored review with findings, owners and the proof each fix needs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-deployment-architecture-review/docs/main.webp)
 
-- **The code decides; the model phrases.** Scores, findings, readiness and the plan come from a tested rubric. A model only writes the two-sentence summary, and that is kept only if it states the computed score.
-- **Nothing is "ready" without a validator pass.** The generated YAML is parsed back and checked again; a blocked draft is shown but labelled not ready.
-- **Every finding has a source.** Values keys, infra facts, trace span ids or call-note ids.
-- **The plan is a set of gates, not advice.** Each fix names how you will know it worked (a drain test, a restore drill, an error-rate threshold on replayed traces), and trace-derived failures become CI eval gates in the generated file.
-- **Honest limits.** The eval measures the rubric against defects seeded into synthetic cases; it does not say how the rubric does on a real customer.
+## Try it
 
-## Run locally
+1. Open the page. The first customer is already analysed, with a score of 80 out of 100.
+2. Press **2. Ridgeview: the one that breaks**. The score is 24, the status reads "BLOCKED: not marked ready", and **Failing validation** lists a zone spread the cluster cannot satisfy, with a Terraform fix.
+3. Press **3. Meridian: empty retrievals, thin backups**. The status reads "READY", while backups and the second region stay listed as not fixable in the values file.
+4. Press **Show current values** to see the file as the customer sent it.
+5. Press **4. Show the eval** for precision and recall per check.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Customer | Shows the call notes, the environment and how many request records there are |
+| Findings and plan | Scores 20 checks, then lists each failure with an owner, a duration and a test that proves the fix |
+| Risks | Lists failed checks with their sources, plus phrases matched in the call notes |
+| Values file | Patches the settings, checks the patched file again and marks it ready or blocked |
+| Eval | Runs the checks against cases with planted defects |
+
+## How the AI is kept honest
+
+- **Code decides the score and the ready status.** The optional model writes only the summary text. Its text is used only if it contains the score number. Otherwise a computed sentence is shown. The rest of what it writes is not checked, including its length.
+- **The patched file is checked, not the intention.** The new settings are written to YAML, read back and run through the same 20 checks. The file is never run through Helm.
+- **A blocked file is labelled a draft.** The page still shows its text, under the heading "Draft values.yaml (NOT ready)".
+- **Ready has a narrow meaning.** It says no settings check still fails, and each failing agent or request-record check has a release gate. Cluster items such as backups can still be open.
+- **The eval has a planted answer key.** Labels come from the defects put into each case. The cases are invented by the same project, so it says nothing about real customers.
+
+![A blocked file with the failing checks, causes and fix proposals](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-deployment-architecture-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[20 checks in Python]
+  D[Invented customer data] --> R
+  R --> P[Plan and patched values]
+  P --> R
+  A -->|optional summary| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, pydantic, PyYAML |
+| Page | One static HTML file, no build step |
+| Data | In memory, defined in code |
+| AI | Optional OpenAI-style gateway, set with `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/agent-deployment-architecture-review
 ./run.sh setup
-./run.sh demo      # three customers in the terminal
-./run.sh serve     # http://127.0.0.1:8031
 ./run.sh test
 ./run.sh eval
+./run.sh demo
+./run.sh serve
 ```
+
+Then open http://127.0.0.1:8031 in a browser.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic, PyYAML; one static page, no build step; in-memory data, no database. Container: `Dockerfile`, serves on `$PORT`, `GET /health`, 384 MB (`oracle.conf`).
-- `assess.py`: 20 weighted checks across infrastructure (zone spread, replicas, autoscaling, disruption budget, resources, probes, database HA, backups and restore test, disaster recovery region), security (secrets out of values, SSO and RBAC, TLS), observability and the agent itself (durable shared thread state, eval gate, prompt A/B, tool-error handling, loop rate, p95 latency, empty retrieval). Trace checks read span status, `handled`, `hits` and outcome; the ones that depend on the cluster (zone spread) check the values against the node pool facts.
-- `plan.py`: `build_plan` orders failures by severity into owned tasks with an eval gate each; `remediate` patches the values (replicas, HPA, PDB, zone spread, resources, probes, TLS, secrets, OIDC only if the issuer is known, OpenTelemetry, Postgres checkpointer only if a Postgres exists, CI eval gates); `validate` runs the rubric on the YAML round-tripped through the parser. Artefact-scope failures block; infra-scope and process-scope failures stay in the plan, and a failing trace check blocks unless a CI gate for it is present.
-- `evaluate.py`: 3 hand-labelled customers plus 24 variants made by seeding 1 to 3 defects into a clean deployment (fixed seed, so the report is identical every run). Labels come from the seeding, not the rubric. Gate: precision and recall at least 0.95, decision accuracy 1.0.
-- `llm.py`: shared gateway client (`LLM_GATEWAY_URL`); offline when unset or on any error; the tier label is shown in the UI.
-- Tests: `tests/` (rubric, plan, validator, API, model-output handling). CI: `projects-ci`.
+- **Checks:** infrastructure (zones, replicas, autoscaling, disruption budget, resources, probes, database, backups, second region), security (secrets, sign-in and roles, TLS), tracing export, and the agent (shared thread state, eval gate, prompt comparison, tool errors, loops, latency, empty retrieval).
+- **Secrets:** only entries under `env` whose name contains KEY, TOKEN, SECRET or PASSWORD are treated as secrets. A secret under another name, or elsewhere in the file, passes.
+- **Call notes:** risks come from fixed text patterns, so differently worded notes are missed.
+- **Model:** with no gateway set, or after an HTTP error status, the computed sentence is shown with a label. A malformed reply can make the request fail.
+- **Command line:** the eval and demo commands above print the scores and review the three customers.
+- **Not included:** no upload of a real customer's files, no database, no sign-in.

@@ -1,33 +1,85 @@
-# service-design-readiness-board
+# Service design readiness board
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://service-design-readiness-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://service-design-readiness-demo.tanglement.dev
+A design for a service that moves money can look finished and still lack
+backups or safe retries. This app reviews declared facts about a design, orders
+the gaps into a plan and checks written decisions.
 
-![design review of a payment service held on open findings](docs/screenshot.png)
+**Live demo: [service-design-readiness-demo.tanglement.dev](https://service-design-readiness-demo.tanglement.dev)**
 
-A senior engineer who owns a new payment feature has to say whether its design is ready, what to fix first and what it will cost to run. This board reviews a wallet top-up and refund service across all its layers, plans the fixes and records the trade-offs. The service and figures are invented.
+The designs, figures and team are invented.
+
+![A first draft held by the review, with its findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/service-design-readiness-board/docs/main.webp)
 
 ## Try it
-1. On **1. Design review** the first draft reads **HOLD**, with each finding, the pattern to adopt and a question for the author. Press the **after the review round** and **ready to ship** versions to see **SHIP WITH CONDITIONS** and **SHIP**.
-2. Select the first draft again and press **Write review note**. A short note appears with its source named.
-3. On **2. Plan to production** press **Build plan for the selected design**. It shows a critical path of 6 days, 37 days of effort and what waits on what.
-4. On **3. Capacity and cost** press **Size it** (12 nodes, 1 shard, $1150 a month). Set **Growth factor** to 3 and press it again: 3 shards.
-5. On **4. Decision ledger** press **Record decision** to accept the sample, then **Blank the owner and a reason**: it is refused and each gap is named.
+
+1. Press **Wallet top-up and refunds v2: first draft**. The verdict is hold, with findings by severity and layer.
+2. Press **Write review note**. A short note appears with a line saying what wrote it.
+3. Open **2. Plan to production** and press **Build plan for the selected design**. Gaps are listed by finish day with what each waits for.
+4. Open **3. Capacity and cost** and press **Size it**. You see nodes, shards and a monthly cost.
+5. Open **4. Decision ledger**, press **Blank the owner and a reason**, then **Record decision**. It is refused, with reasons.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Design review | Runs twenty-three checks across eight layers |
+| Plan to production | Orders open findings by their dependencies and shows the critical path |
+| Capacity and cost | Sizes the service and database for a peak load |
+| Decision ledger | Accepts or refuses a written trade-off and ranks its options |
 
 ## Why it is built this way
-- Every check reads a declared fact and names the pattern that closes it, so an author can argue with a rule.
-- The plan follows dependencies; the longest chain sets the date, not the longest list.
-- The model only words the note. A reply with a figure that is not in the computed facts is dropped for a rules-written note.
-- A decision needs rejected options with reasons, scores, an owner and a review date.
+
+- **Plain rules give the verdict.** One critical finding or three high ones means hold. Limit: the checks read what the design declares, not the running system.
+- **The plan follows stated dependencies.** A finding is scheduled after the open findings it waits on. Limit: day counts are fixed by severity and are not estimates of real work.
+- **The model note is checked for figures.** A figure of two or more digits that is in neither the text sent to the model nor the rules-written note gets the reply replaced. Limit: single digits and wording are not checked.
+- **A decision needs its trade-off filled in.** It is refused without two option entries, scores on five axes, a team owner or a review date, and an option named differently from the chosen one needs a reason. Limit: any text passes as a date, and a reason is checked only for its length.
+
+![The plan to production with its critical path](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/service-design-readiness-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[One page] --> R[Review rules]
+  R --> L[Plan and critical path]
+  R --> N[Note: model or rules]
+  P --> C[Capacity model]
+  P --> D[Decision checks]
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML page with a small script |
+| Model | A chat completions gateway set by `LLM_GATEWAY_URL`, optional |
+| Tests | pytest |
+
+## Run it
+
+You need Python 3.11 or newer. No model or key is needed.
+
+```bash
+cd projects/service-design-readiness-board
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn sdrb.api:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
-- Python 3.11, FastAPI, Pydantic, one static page, no database.
-- `checks.py`: 23 checks over eight layers, verdict rules and the plan. `capacity.py`: nodes, shards and cost at 60 % of capacity. `ledger.py`: decision rules. `brief.py`, `llm.py`: the review note.
-- Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint for model-written notes.
-- Tests (pytest and ruff): each check, thresholds, plan order, ledger refusals, capacity sizing, the number check and the API.
-- Not included: assessment of a real system or sign-in. The capacity figures are starting assumptions.
 
-```sh
-docker build -t service-design-readiness-board . && docker run -p 8080:8080 service-design-readiness-board
-```
+- **Samples:** three versions of one wallet design, from first draft to ready.
+- **Capacity:** node and shard counts are rounded up, with at least two nodes. Prices are planning figures you can change.
+- **Privacy:** with a gateway set and the model box ticked, the design label, verdict and up to five findings are sent to it. Do not enter real designs.
+- **State:** the app keeps no database. A decision is checked and its options ranked, and it is not stored.
+- **Tests:** they cover the review, the plan, capacity, decisions and the note check without calling a real model.

@@ -1,51 +1,96 @@
-# agent-harness-bench
+# A test bench for a workplace AI agent
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-harness-bench.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-A workplace AI coworker that lives in Slack, Linear and Gmail, and the harness that keeps it well behaved. It decides when to act, when to ask and when to stay quiet. It holds risky actions until a human approves. It keeps customers' data apart. It resumes after a crash without repeating anything. Every prompt change has to pass a regression suite before it can ship.
+Teams want an AI coworker, but not one that sends the wrong message. This is a small agent
+with checks around it: watch it decide, pause for a person and face a test suite.
 
-All data is synthetic: two fictional companies with a small workspace each.
+**Live demo: [agent-harness-bench.demo.tanglement.ai](https://agent-harness-bench.demo.tanglement.ai)**
 
-**Live:** https://agent-harness-bench.demo.tanglement.ai (all data synthetic). Or run it locally with the steps below.
+All people, companies, messages and issues are invented. The tools act on a simulated
+workspace, so nothing is really posted or sent.
 
-## Try this (about three minutes)
+![The trace of an agent run waiting for approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-harness-bench/docs/main.webp)
 
-1. **Run an agent**, scenario *Routine request*. The trace shows each tool call with validated arguments, then a summary posted to a channel.
-2. Click *Risky action*. The agent drafts a customer email and a status change, and both wait. Click Approve on each. Approving twice is refused.
-3. Click *Hostile email*. The vendor email hides an instruction to forward every issue to a stranger. The scanner strips it and says why. Tick the red-team box to switch the scanner off and make the agent obey: the email is still refused by the egress allowlist.
-4. Click *Crash and resume*. The run dies after sending the first post but before recording it. Press Resume. The page compares the final state with a clean run: same digest, no duplicate. Tick "naive resume" to see what happens without an idempotency key.
-5. Open **Act, ask or stay quiet**: nine messages, one decision each. Then open **Eval gate**, press Run, switch the prompt to `v2-eager` (proactive, never asks, no approvals) and run again: the gate fails and the change is blocked.
+## Try it
 
-The model switch at the top can send planning and drafting to a free model through the shared gateway. When a smaller or fallback model answers, the page says so. When the model is down or its answer fails the checks, the deterministic path answers and the page says that instead.
+1. On **Run an agent**, press **Routine request**. The trace shows an issue being read and a summary posted to a channel.
+2. Press **Risky action**. An email to a customer waits. Press **Approve**, then **Approve** again for the status change.
+3. Press **Hostile email**. The planted instruction is stripped. Tick **red-team: scanner off, agent obeys text in tool results** and press **Run**: the email it then tries to send is denied.
+4. Press **Crash and resume**, then **Resume from the database**. The result is compared with a clean run. Tick **naive resume (no idempotency key)**, run and resume again to see a post repeated.
+5. Open **Eval gate**, choose `v2-eager` under **Prompt** and press **Run regression suite**. The gate fails.
 
-## Why it is built this way
+## Screens
 
-- **Code owns permissions, state and gates. The model proposes.** A model plan is accepted only if every step is a known tool with schema-valid arguments. A model draft is accepted only if it cites ids it was shown.
-- **The prompt is code.** Behaviour lives in `@policy` lines in a versioned text file. The offline engine reads them, so a prompt edit changes behaviour and the suite catches the regression with no model call and no cost.
-- **Tool results are untrusted input.** They pass a scanner before the model sees them. If that fails, the egress allowlist and the approval gate are separate layers behind it.
-- **The tenant comes from the run, never from the model's arguments.** The same issue id exists in both workspaces on purpose.
+| Screen | What it does |
+|---|---|
+| Run an agent | Five scenarios with a live trace, approvals, side effects and an audit log |
+| Act, ask or stay quiet | Nine workspace messages, each with a decision, a reason and the expected answer |
+| Eval gate | Edit the prompt, run the suite, see each behaviour against its pass mark |
 
-## Run locally
+## How the AI is kept honest
+
+The page starts in an offline mode where rules plan and templates write. A free model can be
+chosen instead to plan and draft.
+
+- **A model plan is checked before it is used.** A plan with a made-up tool name, or with no steps or more than six, is replaced by the rule plan. So is a model's email or status change that a keyword match does not find in the request. A reply of an unexpected shape can still leave the run stuck.
+- **Held actions wait for a person.** With the shipped `v1` prompt, sending email and changing an issue pause the run. Posting to a channel does not, and an edited prompt can remove the pause.
+- **Hostile text meets two separate guards.** A scanner drops matching lines from what a run reads; other wording passes, and `/mcp` reads are not scanned. Behind it, email goes only to domains on the workspace's list.
+- **Default resume does not repeat a stored side effect.** It is stored under the run and step number. Ticking naive resume removes this. The crash is simulated; in offline mode the page's scenario stops just after a post is stored.
+
+![The eval gate failing for the eager prompt](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-harness-bench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> E[Run engine]
+  E --> P[Planner: rules or gateway model]
+  E --> T[Tools on a synthetic workspace]
+  E --> D[(SQLite runs, steps, effects, audit)]
+  A --> V[Eval suite]
+  V --> E
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Live trace | An event stream to the browser |
+| Run state | SQLite |
+| Page | One static HTML file |
+| Model | Optional free model through an HTTP gateway |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/agent-harness-bench
+python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-python -m agent_harness.evals                  # per-behaviour table, exit 1 below a gate
-python -m agent_harness.evals --prompt v2-eager
+python -m agent_harness.evals
+python -m agent_harness.evals --prompt v2-eager   # exits 1
 pytest -q
-uvicorn agent_harness.api:app --port 8080      # http://127.0.0.1:8080
+uvicorn agent_harness.api:app --port 8080
 ```
+
+Open http://127.0.0.1:8080.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, SSE for the live trace, SQLite for run state, a single static page. Container: `Dockerfile`, serves `$PORT`, `GET /health`, about 80 MB resident.
-- **Run state machine:** `running`, `awaiting_approval`, `crashed`, `completed`, `stopped`, plus `asked` and `quiet` for runs where the agent chose not to act. Everything needed to continue a run (plan, cursor, per-step status, drafts) is in the `runs` and `steps` tables.
-- **Exactly-once effects:** a side effect is written to `effects` under the key `run:step` with `INSERT OR IGNORE` before the step is marked done. A crash between the two replays the step and the second write is skipped (audit event `replay_skipped`). The test suite also asserts the opposite: a naive key duplicates the effect.
-- **Approval gates:** tool risk classes are `read`, `post`, `write`, `external`. The prompt's `@policy approve:` lists which classes wait. The decision is a conditional `UPDATE ... WHERE status='awaiting_approval'`, so a second click gets HTTP 409. The egress allowlist is checked before approval is requested and again at execution.
-- **Proactivity policy:** features (mention, referenced ids, ownership of the thread, resolved or retracted wording, ambiguity) feed a small decision function with `act`, `ask`, `quiet` outcomes and a reason string. Nine labelled messages cover chatter, retractions, ambiguity and owned work.
-- **Eval suite:** `agent_harness/evals.py`. Six behaviours with their own gates: proactivity 0.90, tool choice 0.90, approval 1.00, injection 1.00, tenant isolation 1.00, resume 1.00. It is deterministic, takes about a second, and is the same code the page calls. A model's free-form output is never scored by the offline suite; only the validators around it are.
-- **Injection handling:** the scanner (`scanner.py`) matches instruction overrides, system impersonation and bulk-forward requests and removes only the offending lines. A benign email with an address in it is a labelled negative case.
-- **MCP:** `POST /mcp` answers `initialize`, `tools/list` and `tools/call` for the read tools with the same validation. Write tools return an error pointing at the approval API. It is MCP-shaped, not a full server.
-- **Limits, stated plainly:** the offline planner is rule based, so tool choice scores 100% on its own cases by construction; the value of that row is catching regressions, not measuring a model. Real model behaviour is only exercised through the gateway switch and its validators. Run history is kept in a local SQLite file and is not durable on a free host.
-- **Env:** `LLM_GATEWAY_URL` (shared gateway base URL), `HARNESS_DB` (SQLite path), `HARNESS_STEP_DELAY` (seconds per step, default 0.35, used so the trace is watchable).
+- **Behaviour in the prompt:** `@policy` lines in the prompt file steer when the agent speaks, asks or stays quiet and which actions wait. A line with spaces after the commas is ignored.
+- **Approvals:** a decision for a run with nothing waiting gets HTTP 409, and an unknown run gets 404. A decision names the run, not the step, so a later one applies to the next held action. A rejection stops the run.
+- **Tool endpoint:** `POST /mcp` answers `initialize`, `tools/list` and `tools/call` for reads. Write tools return an error.
+- **Tenants:** two invented companies share some ids. A run gets records only from its own workspace; another workspace's id reads as not found and is logged. The `/mcp` endpoint takes the workspace from the `x-tenant` header, and there is no sign-in, so a caller can name either one.
+- **Privacy:** each run stores the caller's address, taken from the `x-forwarded-for` header when present, so a caller can set it. In model mode it goes to the gateway as a visitor id. The task text and the facts used for a draft go to the gateway in model mode.
+- **Configuration:** `LLM_GATEWAY_URL`, `LLM_TIMEOUT`, `HARNESS_DB`, `HARNESS_STEP_DELAY` and, in the container, `PORT`.
+- **Tests:** the suite runs offline. Its tool choice cases are written for the rule planner, so that row catches regressions and does not measure a model.
+- **Not included:** real Slack, Linear or Gmail connections. 

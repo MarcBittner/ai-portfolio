@@ -1,48 +1,89 @@
-# team-scorecard-desk
+# Team scorecard desk
 
-An engineering manager's week for one team, on one page. Which services are healthy, whether a change written by a coding agent may merge, and what really fits in the quarter.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://team-scorecard-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-## What it shows
+An engineering manager has to know which services are healthy, whether a change written by a
+coding agent may merge, and what fits in the quarter. This app shows one team's answers to
+those three questions.
 
-- **Scorecards.** Six services graded Bronze, Silver or Gold by rules in code. The team owns one number: services at Silver or better.
-- **Review of AI-written changes.** Pattern checks run first, then a model reads the diff as a second reviewer. The model can add caution but never clear a finding. A person decides, and overriding the gate takes a written reason that is logged.
-- **An honest quarter plan.** Capacity is people times weeks, minus leave, minus the time pages actually took. The page shows when the product ask does not fit and what a counter-proposal does to the team's number.
+**Live demo: [team-scorecard-desk.demo.tanglement.ai](https://team-scorecard-desk.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The services, people, changes and plan are invented.
 
-1. On **Scorecards**, click `webhook-relay`: no owner, no runbook, most of the night pages.
-2. On **Review an AI change**, keep PR-412 (a retry around a card charge) and press *Review this change*. The pattern checks see nothing wrong with it; read what the model says, then judge it yourself. Pick PR-421 and review: string-built SQL is sent back. Try to approve it without a reason.
-3. On **Quarter plan**, look at the product ask (over capacity), switch to the counter-proposal, then have the model draft the note.
-4. On **Eval**, see which planted bugs the rules catch and which they miss.
+![The team's service levels](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/team-scorecard-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-Agents make writing code cheap, so review and operations become the limit. Anything that decides something (grade, gate, capacity) is plain tested code. The model reads and words, and what it returns is checked: findings must point at a line the change added, and numbers in the drafted note must match the computed plan. If no model answers, the page says so, shows the code-only result, and asks for a person instead of clearing the change.
+1. Under **1. Scorecards**, click the webhook-relay row. The list below shows the eight rules it fails, starting with a missing owner.
+2. Open **2. Review an AI change**, keep PR-412 (a retried card charge) and press **Review this change**. The pattern checks find nothing. Read what the model says, if it answers, and judge it yourself.
+3. Pick PR-421 and press **Review this change**: SQL built from a string is sent back. Press **Approve** with no reason, and it is refused.
+4. Open **3. Quarter plan**. The product's ask is over capacity by 7 engineer-weeks. Press **My counter-proposal**, then **Draft the note to product with the model**.
+5. Open **4. Eval** to see which planted bugs the pattern checks caught and which they missed.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Scorecards | Six services graded Bronze, Silver, Gold or none, with the rules each one fails |
+| Review an AI change | Runs pattern checks and a model over a diff, then records your decision |
+| Quarter plan | Compares chosen work with the weeks left after leave and on-call |
+| Eval | Scores the pattern checks on ten sample changes |
+
+## How the AI is kept honest
+
+- **A model can add a concern but cannot remove a pattern finding.** The limit: a model concern does not block the **Approve** button's request, which rechecks the patterns and service level.
+- **Approving against that recheck needs a reason of 10 characters or more.** The limit: the text is not judged.
+- **A model finding must point at a line the change added.** The limit: whether the stated bug is real is not checked.
+- **Numbers in a drafted note are compared with the computed plan, and a mismatch rejects it.** The limit: number words and some digit forms, such as .5, are not read, and it does not check how a number is used.
+
+![A change sent back for SQL built from a string](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/team-scorecard-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[One page] --> A[FastAPI]
+  A --> C[Scorecard rules]
+  A --> K[Pattern checks and merge gate]
+  A --> Q[Capacity and plan]
+  A -->|review or note| G[Model gateway]
+  G --> V[Checks on the reply] --> A
+  A --> L[(Decision log in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI and Pydantic |
+| Front end | One page of plain HTML with its own script |
+| AI | A model behind a gateway, for reviews and notes |
+| Data | Services and diffs written into the code |
+| Tests | pytest, ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. Run from the project folder, inside a virtual environment.
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+python -m ruff check src tests
+uvicorn scorecard_desk.api:app --port 8080
+```
+
+Then open port 8080 on your own machine. Set `LLM_GATEWAY_URL` to use a model, and `LLM_MODEL` if it needs a model name. Without a gateway the screens run on code alone.
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page. No database; the data is synthetic and decisions live in memory until restart.
-
-```bash
-pip install -e '.[dev]'
-pytest -q
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn scorecard_desk.api:app --port 8080
-```
-
-`LLM_GATEWAY_URL` takes any OpenAI-style endpoint; set `LLM_MODEL` if it needs a model name (a local Ollama does).
-
-| File | Role |
-|---|---|
-| `catalog.py` | services and Scorecard rules |
-| `changes.py` | ten sample changes with labelled defects |
-| `gate.py` | pattern checks and the merge gate |
-| `llm.py` | gateway client and the checks on model output |
-| `plan.py` | capacity, plan items, the code-written note |
-| `evalrun.py` | rules scored per defect class |
-
-Limits:
-
-- The pattern checks are a few regular expressions, written alongside the samples. The eval is a regression gate, not an accuracy claim.
-- The note check verifies numbers and item ids and a plain "it fits" contradiction. It does not verify every sentence.
-- The model is a small one on a shared gateway. It can miss bugs and invent them, which is why its findings only ever ask for a person.
-- There is no sign-in; the audit log is a demonstration, not a record.
+- **No model:** with no gateway, or a text reply that holds no JSON object, a change that would pass is marked for a person. A JSON object of the wrong shape still counts as a review.
+- **Capacity:** 5 engineers for 13 weeks, less 8 weeks of leave and the hours taken by pages in the last 90 days.
+- **Privacy:** there is no sign-in. Decisions and typed reasons are shared with other visitors, the last five are shown, and a restart clears them.
+- **Eval:** the patterns caught four of seven planted bugs and raised no alarm on three clean changes. They were written alongside the samples, so this is not an accuracy claim.
+- **Missed by the patterns:** the retried card charge, money in floating point and an inverted delete condition.
+- **Not included:** links to real services or code hosts, accounts and a permanent audit record.

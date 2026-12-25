@@ -1,0 +1,18 @@
+default: &default
+  adapter: sqlite3
+  max_connections: 5
+  timeout: 5000
+  # Write-ahead logging needs a writable folder even to read, and the image may be mounted read-only.
+  pragmas:
+    journal_mode: delete
+
+development:
+  <<: *default
+  database: db/sample.sqlite3
+test:
+  <<: *default
+  database: <%= ENV.fetch("SAMPLE_DB", "tmp/test.sqlite3") %>
+production:
+  <<: *default
+  database: db/sample.sqlite3
+  readonly: <%= ENV["BUILD_SAMPLE"].nil? %>

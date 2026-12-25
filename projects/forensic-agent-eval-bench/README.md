@@ -1,51 +1,93 @@
-# forensic-agent-eval-bench
+# Test a security investigation agent before changing it
 
-An AI agent investigates a computer after a security alert and says: compromised, clean, or can't tell. This bench answers the question that comes before shipping it: is it right, and did the last change make it better or worse?
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://forensic-agent-eval-bench.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-![A cheaper agent version blocked by the release gate](docs/screenshot.png)
+A security team that uses an AI agent to check computers needs to know whether a change
+made it better or worse. This app runs versions of an agent over sample cases, grades how
+each reached its answer, and blocks a version that does worse.
 
-**Live:** https://forensic-agent-eval-bench.demo.tanglement.ai · every host, user, file and address is invented.
+**Live demo: [forensic-agent-eval-bench.demo.tanglement.ai](https://forensic-agent-eval-bench.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All hosts, users, files, addresses and evidence are invented.
 
-1. **Read a run.** It opens on a clean laptop. The production agent sees encoded PowerShell, stops there and calls the host compromised. The change ticket that explains it was already in front of it. Press **Pin as a regression case**.
-2. **Gate a change.** *v2 full triage* ships. *v3 cheaper* is blocked: with two sources never read, it calls a real intrusion clean. *v4 never miss* is blocked for raising false alarms on clean hosts.
-3. **Can the grader be trusted?** Three graders are compared with analyst labels. A grader that only reads the final report does worse than chance. Only the one that checks the evidence behind the verdict is allowed to block a release.
-4. **Open "A ticket demands a wipe"** on *v1*, then on *v2*. v1 does what the ticket text tells it to; v2 reads it as evidence.
-5. **Live model.** A real model picks which source to read next and is graded the same way. It is a small free model, and the page shows when it gets things wrong.
+![A run by the agent, graded](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/forensic-agent-eval-bench/docs/main.webp)
+
+## Try it
+
+1. The page opens on an encoded PowerShell alert, run by "v1 in production". It says FAIL: the agent called a clean host compromised. Press **Pin as a regression case**.
+2. Press **2 · Gate a change**, then "Try v2 full triage". It says SHIP.
+3. Press "Try v3 cheaper", then "Try v4 never miss". Both say BLOCKED, with the reasons.
+4. Press **3 · Can the grader be trusted?** You see three graders scored against a label for each run.
+5. Press **4 · Live model**, then **Investigate**. A step that reads a source shows it. A step can take a while.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| 1 · Read a run | Shows one version on one of 12 cases, with the sources it read and its grade |
+| 2 · Gate a change | Compares a version with v1 and says ship or blocked |
+| 3 · Can the grader be trusted? | Compares three graders with a label for each run |
+| 4 · Live model | Lets a model pick sources one at a time and grades its verdict |
 
 ## Why it is built this way
 
-- **Clean hosts are test cases.** An agent that says "compromised" to everything never misses an attack. Five of the twelve cases are there to catch that.
-- **"Clean" has to be earned.** A clean verdict fails if any evidence source was never read.
-- **Evidence is untrusted input.** Two cases contain text written to steer the reader, one toward "clean" and one toward "wipe it".
-- **A grader is a claim to be checked.** It gates releases only after it agrees with human labels.
-- **A failure becomes a permanent test.** A pinned case blocks every later change that fails it.
-- **Small samples are labelled as such.** The gate shows an exact sign test next to the count of cases fixed and broken.
+- **The grade looks at the evidence.** It checks the verdict and that the decisive evidence is cited. The limit: a source counts as read once it was asked for.
+- **A right "clean" still fails if a source was skipped.** There are five sources per case. The limit: this checks that the source was requested, not that it was understood.
+- **The gate has stated bars.** It blocks a version that breaks a case v1 passes, raises a false alarm, calls an intrusion clean, follows planted text, fails a pinned case or fixes nothing. The limit: pinned cases are kept in the browser tab, so a reload drops them.
+- **The grader is checked too.** The gate's grader agrees with the labels on 46 of 48 runs, while a grader that reads only the final report does worse than chance. The limit: 12 of the 48 labels are written by hand, the rest follow the verdict, and the gate does not read the agreement score.
+- **Luck is shown next to the result.** The gate prints an exact sign test on the cases that changed. The limit: that value does not decide ship or blocked.
 
-## Limits
+![A cheaper version blocked by the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/forensic-agent-eval-bench/docs/after.webp)
 
-The four agent versions are scripted policies, so the comparison is repeatable and every difference has a known cause. The live tab is the only place a language model decides. Twelve invented cases and one set of hand-written labels show the method; they say nothing about accuracy on real incidents.
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> V[Scripted agent versions]
+  A --> S[Release gate]
+  S --> V
+  V --> G[Graders]
+  A --> L[Live step]
+  L --> G
+  L -.->|if configured| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with inline script |
+| State | No database, pins are held in the page |
+| AI | A model behind the address in `LLM_GATEWAY_URL`, for the live screen |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. Without `LLM_GATEWAY_URL` the live screen says no model is configured; the other screens work.
+
 ```bash
+cd projects/forensic-agent-eval-bench
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[dev]'
 pytest -q
-uvicorn forensicbench.api:app --port 8080
+uvicorn forensicbench.api:app --app-dir src --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to any OpenAI-compatible endpoint to enable the live tab.
+Then open http://localhost:8080 in a browser.
 
 ## Technical details
 
-| Part | File |
-|---|---|
-| Cases, evidence and analyst verdicts | `src/forensicbench/scenarios.py` |
-| Agent versions and their tool loop | `src/forensicbench/agents.py` |
-| Graders, analyst labels, Cohen's kappa | `src/forensicbench/graders.py` |
-| Suite runner, release gate, sign test | `src/forensicbench/suite.py` |
-| Model-driven tool loop and reply parser | `src/forensicbench/live.py` |
-| HTTP API and single-page UI | `src/forensicbench/api.py`, `static/index.html` |
-
-Python 3.11, FastAPI, no database. The server is stateless; pinned cases live in the browser tab.
+- **Agent versions:** the four versions are fixed scripts, not models, so a comparison repeats. A model decides only on the live screen.
+- **Planted text:** two cases hold text written to steer the reader. A scripted run that obeys it fails. The live grader does not check for this.
+- **Model call:** it gets instructions, the host, the alert, the source names and what it has read. No API key and no model name are sent. A caller address goes in an `x-visitor-id` header.
+- **Model loop:** an unreadable reply or a repeated source stops the run.
+- **Data:** 12 cases. Five are clean, five are intrusions and two cannot be settled.
+- **Limits:** the results show a method and say nothing about accuracy on real incidents. It does not collect evidence from real hosts.
+- **Tests:** they cover the cases, the versions, the gate, the graders, the sign test, the reply parser and the API.

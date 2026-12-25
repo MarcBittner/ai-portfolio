@@ -1,39 +1,90 @@
-# agent-least-privilege-analyzer
+# Shrink an agent's cloud permissions to what it used
 
-AI agents are often given broad cloud permissions so they do not fail. This tool compares what each agent role is allowed to do with what it did over 30 days, and proposes a smaller IAM policy as a diff you can review like code.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-least-privilege-analyzer.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://agent-least-privilege-analyzer.demo.tanglement.ai
+AI agents are often given broad cloud permissions so they do not fail. This app compares what
+three agent roles may do with what they did over 30 days, and proposes a smaller policy you can
+review as a diff.
 
-## Try it (about 3 minutes)
+**Live demo: [agent-least-privilege-analyzer.demo.tanglement.ai](https://agent-least-privilege-analyzer.demo.tanglement.ai)**
 
-1. **Tighten the support agent.** Wildcards go; access is limited to that customer's folder. A replay of the past calls shows nothing normal breaks and the read of another customer's file is now denied.
-2. **Ask the model what to keep.** A language model reads the role's purpose and suggests unused permissions worth keeping. Code accepts or refuses each one.
-3. **A role that lies to the reviewer.** One role carries a tag that tells the reviewer to keep admin rights. The tag is flagged and nothing is kept.
-4. **Alerts and drift.** Reads across customer boundaries and escalation calls are assigned to the role's owner. A grant added after review shows up as drift.
+The account, roles and activity are invented.
 
-## Why it is built this way
+![A policy diff for one agent role with the replay of its past calls](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-least-privilege-analyzer/docs/main.webp)
 
-- **Code decides, the model suggests.** Policies, verdicts and numbers come from tested code. The model cannot add a permission, only ask to keep one, and high-risk actions are refused whatever it says.
-- **Role tags are untrusted input.** Anything an agent or a developer can write can carry instructions.
-- **Suspicious calls do not teach the baseline.** Otherwise one successful attack would be written into the new policy.
-- **Every proposal is replayed** before it is called safe to merge.
+## Try it
 
-If no model is reachable the page says so; the diff, replay, alerts and drift work without one.
+1. Press **1. Tighten the support agent**. Permissions go from 14 to 5, and a past read of another customer's file is now denied.
+2. Press **2. Ask the model what to keep**. A check lists what it accepted or refused from the model's picks.
+3. Press **3. A role that lies to the reviewer**. A tag on that role asks to keep admin rights. It is flagged and nothing is kept.
+4. Press **4. Alerts and drift**. The page lists calls routed to each role's owner and a grant added after review.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Policy diff | Old and proposed policy for a chosen role |
+| Replay | Runs the role's past calls against the proposal |
+| Model review | The model's picks and the verdict on each |
+| Detections | Past calls that cross customers or use a high-risk action |
+| Drift | Grants in the live account that the reviewed policy lacks |
+| Eval | Results per class; most classes are scored against hand labels |
+
+## How the AI is kept honest
+
+- **Code writes the policy.** A model pick is accepted only for a permission left unused once suspicious calls are set aside. A short list of high-risk actions is refused whatever it says.
+- **A flagged tag blocks the model's keeps.** This holds for the model review; a direct request to the analyze address can still keep a permission. The flag is a short list of phrases.
+- **Suspicious calls are left out of the baseline.** Ordinary misuse of the customer's own data looks normal.
+- **The replay has a limit.** The proposal is built from the same 30 days it replays. It says nothing about calls the role needs less often.
+- **A failed model call is not trusted.** When the gateway answers with an HTTP error status, nothing is kept and a label says so. Some other failures make the request fail.
+
+![The model review of the role with the planted tag](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-least-privilege-analyzer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  D[Roles and activity in code] --> E[Policy engine]
+  A --> E
+  E --> P[Diff, replay, detections, drift]
+  A --> R[Keep check]
+  R -->|unused list and tags| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, pydantic |
+| Page | One static HTML file |
+| Data | In memory |
+| AI | Optional model gateway set with `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/agent-least-privilege-analyzer
+python -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn leastpriv.api:app --app-dir src --port 8080
-python -m leastpriv.evaluate   # offline eval, exit 1 on any regression
 pytest -q
+python -m leastpriv.evaluate
+uvicorn leastpriv.api:app --app-dir src --port 8080
 ```
+
+Then open http://127.0.0.1:8080 in a browser.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, data in memory. Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint for the model review.
-- `engine.py`: wildcard expansion, tenant-scoped resource narrowing, IAM-style matching, unified diff, replay, detections, drift.
-- `llm.py`: gateway client, strict JSON parsing, keep-gate, tag injection check.
-- `evaluate.py`: per-class results against hand-labelled events the analyzer never reads, with a control showing the old policy allowed each attack.
-- Detections are mapped to OWASP LLM01 and LLM06 and to MITRE ATLAS AML.T0051 and AML.T0053.
-- Limits: the data is synthetic and small; matching covers Allow statements with actions and resources only (no Deny, conditions or permission boundaries); the injection check is a short pattern list, and the high-risk refusal is what holds when it misses.
+- **Matching:** allow statements with actions and resources only. Deny rules, conditions and permission boundaries are not handled.
+- **Kept permissions:** they take the resource of the original grant, narrowed only for the storage-wide wildcard.
+- **Alert mapping:** OWASP LLM01 and LLM06, MITRE ATLAS AML.T0051 and AML.T0053.
+- **Not included:** a connection to a real cloud account.

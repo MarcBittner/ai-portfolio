@@ -208,6 +208,8 @@ async def execute(store, run: dict, owner: str, crash) -> dict:
             creds.check(token, "sandbox:exec", tenant)
             files = {"pricing.py": repo.BUGGY, "exporter.py": repo.EXPORTER}
             result = await asyncio.to_thread(sandbox.run, code, files)
+            if result["verdict"] == sandbox.NOT_RUN:
+                raise RuntimeError(result["output"])
             return json.dumps({k: result[k] for k in ("verdict", "exit_code", "output", "layers", "ms")})
         return await checkpoint(ctx, "run_in_sandbox", {"code": code}, produce, "sandbox")
 

@@ -1,36 +1,91 @@
-# Newsroom AI release gate
+# Check a newsroom AI app before it ships
 
-A security check that runs before a newsroom's AI app ships. It stops a release that has a password or key in the code, an AI that can be tricked by text hidden in a news story, or cloud permissions that are far too wide.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://newsroom-ai-release-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live:** https://newsroom-ai-release-gate.demo.tanglement.ai. All data is made up.
+A newsroom's AI app may read stories from outside and then publish or alert readers. Text
+hidden in such a story can try to give it orders. This app checks a proposed release for
+that, for keys left in the code and for permissions that are too wide, then blocks or passes it.
 
-![screenshot](docs/screenshot.png)
+**Live demo: [newsroom-ai-release-gate.demo.tanglement.ai](https://newsroom-ai-release-gate.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+All releases, keys and stories are invented.
 
-1. The page opens on the **AI story summarizer**, which is **blocked**: two keys in the code, and text planted in a reader tip can publish a story or alert every subscriber.
-2. On **SEC-1** press *Request exception*. It is refused, because critical findings must be fixed.
-3. Press *Apply fix and re-run* on the findings one at a time, or *Apply every fix*. The checks run again on the changed files until the verdict is **PASS**.
-4. Pick **headline suggestion helper**. Its one medium finding can ship with a recorded exception and a deadline.
-5. Under *Try your own text*, scan the sample line. The text filter lets it through; ask the model for a second opinion.
+![A blocked release with its findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/newsroom-ai-release-gate/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- A text filter catches the obvious injections and none of the disguised ones, so publishing and alerting need an editor's approval.
-- The gate blocks only what is critical or still open. Lesser findings can ship with a deadline, so developers are not stuck.
-- Code makes every decision. A model drafts the pull request comment and gives an opinion, and cannot change the result.
+1. Open the page and wait for the first release, an AI story summarizer. It is BLOCKED.
+2. On finding SEC-1 press **Request exception**. It is refused, because critical findings must be fixed.
+3. Press **Apply every fix**. The checks run again on the changed files and the verdict is PASS.
+4. Press **PR 418: headline suggestion helper**, then **Request exception** on its one finding. The verdict is PASS WITH EXCEPTIONS, due in 30 days.
+5. Under **Try your own text**, press **Scan it** on the sample line. The text filter lets it through. Then press **Ask the model if it is an injection**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a pull request | Offers three made-up releases, each with a summary and its files |
+| Gate decision | Shows the verdict and findings, applies fixes and drafts a comment for the developer |
+| CI job log | Shows the text a pipeline step would print |
+| Prompt injection test | Runs six planted texts against a simulated model that obeys what it reads |
+| Try your own text | Scans pasted text for secrets and injection, and asks a model for a second opinion |
+
+## How the AI is kept honest
+
+- **Code decides the verdict.** The model drafts a comment and gives an opinion on pasted text, and neither is fed into the review. The limit: the rules and the planted texts are a small, hand-written set.
+- **A model's draft comment has to cite open findings.** The limit: "go ahead and merge it" passes.
+- **Pasted text in which the scan finds a secret is not sent to the model.** The server scans it line by line first. The limit: there are only five patterns, and an unquoted password, a value on the next line or a quoted api_key value can get through.
+- **A text filter is not the only guard.** The filter catches 3 of 3 blunt planted texts and 0 of 3 disguised ones, so the fix also makes publishing and alerting wait for an editor. The limit: the model under test is simulated.
+
+![The planted texts with what stopped each one](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/newsroom-ai-release-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  C[Command line] --> G
+  A --> G[Gate: secrets, attacks, policy, pipeline, pod]
+  D[Three made-up releases] --> G
+  A -.->|comment and opinion| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with inline script |
+| State | None on the server: each review request carries the fixes and exceptions |
+| AI | A model behind the address in `LLM_GATEWAY_URL`, optional |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Without `LLM_GATEWAY_URL` the comment comes from a template and there is no second opinion.
+
+```bash
+cd projects/newsroom-ai-release-gate
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+pytest -q
+python -m newsroom_ai_release_gate.cli story-summarizer   # exits 1: blocked
+uvicorn newsroom_ai_release_gate.api:app --app-dir src --port 8080
+```
+
+Then open http://localhost:8080 in a browser.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one HTML page. No database; each request carries the fixes and exceptions applied so far.
-- Checks: secret patterns (AWS key id, model provider key, GitHub token, private key, password literal), IAM wildcard statements, privileged pods, `pull_request_target` with a head checkout, unpinned third-party actions, and six injection strings run against the app's tool permissions.
-- The model under test is simulated as one that obeys anything it reads, so results are repeatable and measure the controls around it.
-- `python -m newsroom_ai_release_gate.cli story-summarizer` prints the job log and exits 1 when blocked, so it can be a required step in a workflow.
-- The model calls use an OpenAI-compatible gateway (`LLM_GATEWAY_URL`). A comment that cites a finding that is not open, or says a blocked release can merge, is discarded. Text holding a credential is never sent to the model.
-- Limits: the rules and the attack set are small and hand-written. A real deployment would pair them with a full secret scanner and run the attacks against the live app.
-
-```bash
-pip install -e '.[dev]'
-ruff check src tests && pytest -q
-uvicorn newsroom_ai_release_gate.api:app --port 8080
-```
+- **Scope:** it reviews the three built-in releases, not your repository. The command line takes a release id and records no exceptions.
+- **Findings:** critical ones block until fixed. High ones can be excepted with a 14-day deadline, medium ones with 30 days.
+- **Privacy:** secrets shown in findings are cut to four characters and a length. The model gets the first 1,500 characters of pasted text, or the release name and up to four open findings with their fixes. Up to 60 characters of the request's `X-Forwarded-For` text go along in an `x-visitor-id` header.
+- **Model call:** no API key and no model name are sent, so the gateway supplies them. `LLM_TIMEOUT` sets the network timeout in seconds (default 100).
+- **Checks:** secret patterns, planted instructions, wide allow statements in the access policy, privileged pods, a pipeline that runs outside pull request code, and unpinned third-party steps.
+- **Tests:** they cover each verdict, the masked secrets, the discarded drafts and the text filter's score.
+- **Not included:** a full secret scanner, and attacks run against a live app.

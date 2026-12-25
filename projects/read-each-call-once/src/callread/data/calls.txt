@@ -1,0 +1,155 @@
+# 1 | Water heater, price and a time | agreed_time price_given
+A: Thanks for calling Fernhill Heating and Plumbing. How can I help?
+C: Hi, my water heater is about fifteen years old and it only runs lukewarm now.
+A: A new fifty gallon tank, fitted, is around 1,450 dollars. The visit fee comes off that.
+C: Okay. That is about what I expected.
+A: I can send Luis on Tuesday at ten. The visit fee is 89 dollars. Would you like to pay it now?
+C: Tuesday is good. I would rather pay when he is here.
+A: No problem. You're all set for Tuesday at ten.
+# 2 | Only asking for a price | price_given
+A: Fernhill Heating and Plumbing, good morning.
+C: Morning. What do you charge to swap a kitchen faucet?
+A: If you have the faucet already it is 180 dollars.
+C: All right. I'm asking around, so let me think about it.
+A: Of course. We are here until six.
+# 3 | Calls to cancel Friday | cancelled
+A: Fernhill Heating and Plumbing.
+C: Hi, you have me down for Friday at two, for the furnace check.
+A: Yes, I see it here.
+C: I need to cancel that. My brother-in-law fixed it.
+A: That's done. Thank you for letting us know.
+# 4 | Drain, paid on the call | agreed_time fee_paid price_given
+A: Fernhill Heating and Plumbing, how can I help?
+C: The shower drain backs up every time we use it.
+A: Clearing a drain is 220 dollars. I have tomorrow at nine.
+C: Let's do that. Can I pay the visit fee now?
+A: Sure, I just need the card number.
+C: It's 4242 4242 4242 4242, twelve twenty-eight.
+A: The payment went through. You're all set for tomorrow at nine.
+# 5 | Furnace check, price range | agreed_time price_given
+A: Fernhill Heating and Plumbing.
+C: I'd like the furnace looked at before winter.
+A: A tune-up runs between 140 and 170 dollars, depending on the model.
+C: Fine. Is Thursday possible?
+A: Thursday at one. We'll see you then, so you're all set for Thursday.
+C: Thank you.
+# 6 | Smell of gas | emergency
+A: Fernhill Heating and Plumbing.
+C: I think I smell gas near the stove.
+A: Please leave the house now and call the gas company from outside. Do you have their number?
+C: Yes, it's on the bill. I'm going out now.
+A: Good. Call us again once they say it is safe.
+# 7 | Toilet leak, "put you down" | agreed_time fee_paid price_given
+A: Fernhill Heating and Plumbing, good afternoon.
+C: One of the toilets is leaking at the base.
+A: Resetting it with a new seal is 195 dollars.
+C: Okay, when can someone come?
+A: I'll put you down for Wednesday at eleven. Would you like to pay the visit fee today?
+C: Yes, it's 4000 0566 5566 5556.
+A: Thank you, the payment went through.
+# 8 | Wrong number | -
+A: Fernhill Heating and Plumbing.
+C: Oh, I was trying to reach the pharmacy.
+A: That happens. Their number is one digit off ours.
+C: Sorry about that. Bye.
+# 9 | Call back on Thursday | price_given callback_wanted
+A: Fernhill Heating and Plumbing.
+C: I need a price for a tankless water heater.
+A: Most homes come out near 3,200 dollars, fitted.
+C: I have to talk to my wife. Can you call me back on Thursday?
+A: Sure. I'll put you down for a call back on Thursday at four.
+C: Great, thanks.
+# 10 | Two bathrooms, big job | agreed_time fee_paid price_given
+A: Fernhill Heating and Plumbing.
+C: We're redoing two bathrooms and need the pipes moved.
+A: Jobs like that start at 4,800 dollars. Someone has to look first.
+C: Makes sense. Can I pay the visit fee and get a date?
+A: Go ahead with the card.
+C: 5555 5555 5555 4444.
+A: The payment went through. You're booked for Monday at eight.
+# 11 | Too dear, and no more calls | price_given no_contact
+A: Fernhill Heating and Plumbing.
+C: You left me a message about the boiler quote.
+A: Yes, the new boiler comes to 5,900 dollars.
+C: That's far too much. Take me off your list, please.
+A: I understand. I'm sorry it didn't work out.
+# 12 | Asks about opening hours | -
+A: Fernhill Heating and Plumbing.
+C: Are you open on Saturdays?
+A: From eight until noon. Would you like a visit?
+C: Not yet. I'm only checking when I could bring in a part.
+A: Any time before noon is fine.
+# 13 | Radiator, two prices | agreed_time price_given
+A: Fernhill Heating and Plumbing.
+C: The radiator in the hall stays cold.
+A: Bleeding it is 90 dollars. If the valve is gone, it's 240 dollars.
+C: Okay, let's have it looked at.
+A: You're booked for Friday at three.
+C: See you Friday.
+# 14 | Stop the texts | no_contact
+A: Fernhill Heating and Plumbing.
+C: I keep getting texts from you. Please stop calling and texting me.
+A: I'll take care of that right away.
+C: Thank you.
+# 15 | Thermostat, "have you down" | agreed_time price_given
+A: Fernhill Heating and Plumbing.
+C: I bought a smart thermostat and I can't get it to work.
+A: We fit those for 130 dollars.
+C: Good. Next Monday, if you can.
+A: Then I have you down for Monday at two.
+C: Perfect.
+# 16 | Repeat customer, no price talk | agreed_time fee_paid
+A: Fernhill Heating and Plumbing.
+C: It's time for my yearly service. Same as last year.
+A: I can do the ninth at ten. The visit fee is 89 dollars.
+C: Fine, use the card you have.
+A: The payment went through. You're all set for the ninth at ten.
+# 17 | Leaves it open | price_given
+A: Fernhill Heating and Plumbing.
+C: How much is a sump pump?
+A: Fitted, 640 dollars. I could send someone on Wednesday.
+C: Wednesday doesn't work. I'll see how the rain goes.
+A: All right. You know where we are.
+# 18 | At work, call back after five | callback_wanted
+A: Fernhill Heating and Plumbing.
+C: I'm at work and can't talk long. The upstairs shower drips.
+A: We can help with that. When is a good time?
+C: Call me back after five, please.
+A: I'll put you down for a call back at five fifteen.
+# 19 | Burst pipe | emergency agreed_time price_given
+A: Fernhill Heating and Plumbing.
+C: A pipe burst in the basement, there's water everywhere!
+A: Turn the main valve off, it's by the meter. Can you reach it?
+C: Yes. It's off. How fast can you come?
+A: Emergency work is 260 dollars for the first hour. You're booked for today at noon.
+C: Please hurry.
+# 20 | Pays, in other words | agreed_time fee_paid price_given
+A: Fernhill Heating and Plumbing.
+C: The garbage disposal is stuck and it hums.
+A: A new one is 310 dollars, fitted.
+C: Okay. I'll pay the visit fee with the card on file.
+A: One moment. That worked, you'll get a receipt. You're all set for Friday at nine.
+# 21 | Books, then calls it off | agreed_time price_given cancelled
+A: Fernhill Heating and Plumbing.
+C: I need an outside tap put in.
+A: That's 275 dollars. You're booked for Saturday at nine.
+C: Oh, wait. We're away on Saturday. Let's cancel, I'll sort it out in spring.
+A: No problem, I've taken it out.
+# 22 | Waiting list | price_given callback_wanted
+A: Fernhill Heating and Plumbing.
+C: I need the air conditioner replaced before the holiday.
+A: It would be about 6,100 dollars, but we have no crew free before then.
+C: If someone drops out, call me back.
+A: I'll put you down for the waiting list.
+# 23 | Price is fine, no date yet | price_given
+A: Fernhill Heating and Plumbing.
+C: What's the price for a new shutoff valve?
+A: 165 dollars, including the part.
+C: That sounds fair. I need to look at my calendar first.
+A: Of course.
+# 24 | Selling something | -
+A: Fernhill Heating and Plumbing.
+C: Hello, I'm calling about your phone contract.
+A: We're happy with the one we have.
+C: Could I speak with the owner?
+A: No, thank you. Goodbye.

@@ -73,7 +73,7 @@ def test_signup_login_and_tier_gating():
 
 def test_bootstrap_admin_can_elevate_and_add_target():
     with _client() as c:
-        r = c.post("/auth/signup",
+        r = c.post("/auth/login",
                    json={"email": config.BOOTSTRAP_ADMIN_EMAIL, "password": "password1"})
         assert r.json()["role"] == "admin"
         # admin reaches elevated + admin surfaces
@@ -105,7 +105,7 @@ def test_signup_rate_limited():
 def test_incident_summary_requires_auth_then_works():
     with _client() as c:
         assert c.post("/api/incident/summary").status_code == 401
-        c.post("/auth/signup",
+        c.post("/auth/login",
                json={"email": config.BOOTSTRAP_ADMIN_EMAIL, "password": "password1"})
         out = c.post("/api/incident/summary", json={"mode": "offline"}).json()
         assert "severity" in out and out["provider"] == "offline"

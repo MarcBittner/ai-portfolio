@@ -1,52 +1,87 @@
-# gateway-appsec-review-agent
+# Gateway AppSec Review Agent
 
-A security review agent for a Python LLM-gateway codebase. It reads the source, generates authorization tests from the route table, fuzzes the API, probes for prompt injection, checks the Dockerfile, the release workflow and the dependency file, then ranks what it proved by CVSS and writes a report with a proof-of-concept request for each finding. Every finding is re-tested by a second method with a negative control before it is reported.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gateway-appsec-review-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-The target is a small gateway bundled in this repo (`sample_gw/`) with 12 seeded issues and 3 decoys that look vulnerable but are not. It runs in process: nothing real is scanned.
+This agent reviews a small gateway that sits in front of language models. It reads the
+code, sends test requests, checks suspected weaknesses again, then ranks what it
+kept and writes a report with requests you can replay.
 
-![The review finished: 12 findings ranked by CVSS, one opened](docs/screenshot.png)
+**Live demo: [gateway-appsec-review-agent.demo.tanglement.ai](https://gateway-appsec-review-agent.demo.tanglement.ai)**
 
-**Live:** https://gateway-appsec-review-agent.demo.tanglement.ai (synthetic data only; model-written text uses the shared free gateway and is labelled with the tier that answered).
+The gateway is a made-up sample bundled with the app, with planted weaknesses and sample keys. Nothing real is scanned.
 
-## Try this (about three minutes)
+![A finished review, with findings ranked by score and one opened](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gateway-appsec-review-agent/docs/main.webp)
 
-1. Open the page and press **Review the gateway**. The trace streams the plan, every file read and request, each candidate and each verdict. Findings appear ranked by CVSS.
-2. Click a finding. You get the evidence line, the CVSS vector, a `curl` proof of concept you can replay against the bundled gateway, and a diff-style fix. **Explain with the model** asks the shared LLM gateway and labels the tier that answered.
-3. Open **Generated authz tests (pytest)**: the matrix the agent built from the route table and the owner's policy, and ran.
-4. Press **Try an out-of-scope request**: another host, an excluded path and a file outside the repo are all refused by the guard.
-5. Press **Press the kill switch mid-review**: the run stops and every later tool call is refused.
-6. Read the eval table. Tick "skip the verifier" and review again to see the three decoys reported as vulnerabilities.
+## Try it
 
-## What it shows
+1. Press **Review the gateway**. A trace streams and findings appear.
+2. Click a verified finding. You see the evidence, the score and a fix, and, after a full run, a request to replay for behaviour findings. Press **Explain with the model** for an explanation.
+3. Press **Try an out-of-scope request**. Another host, an excluded path and a file outside the sample are blocked; the model list is allowed.
+4. Press **Press the kill switch mid-review**. The run stops partway.
+5. Tick `skip the verifier` and press **Review the gateway** again. The three decoys now show up among the findings.
 
-- **Static and dynamic review in one loop.** AST rules find a default master key, SQL built from request input, `pickle.loads` on a request field, a JWT `alg: none` branch and a logged `Authorization` header. A generated authorization matrix, a bounded fuzzer and prompt-injection probes find the same classes from the outside. Where both see the same issue the finding records both ("corroborated").
-- **LLM-specific attack surface.** A document containing `TOOL: read_secret {...}` makes the simulated upstream model request a tool the gateway then runs with no per-key allowlist (excessive agency, prompt injection).
-- **Supply chain and CI.** A release workflow that checks out a pull request under `pull_request_target`, a root container image that pipes a remote script into a shell, and an internal package pulled through `--extra-index-url` without a pin.
-- **Decoys are rejected for a stated reason.** A `subprocess` call with a constant argument list, an f-string SQL that only interpolates a module constant, and a public model list by design. A keyword scanner reports all three; the verifier rejects them (constant argv, no tainted input, no tenant data in the body).
-- **Scores come from code.** Severity is computed from the CVSS 3.1 vector (`cvss.py`, tested against published scores). The model only phrases the summary and the per-finding explanation, and a summary that quotes a number code did not compute is thrown away.
-- **A trust gate below the model.** Host allow-list, excluded paths, method list, a file-read root, a 200-request budget and a kill switch are checked in `guard.py` on every call. The planner deliberately proposes three out-of-scope leads so the refusals are visible.
+## What it does
 
-## Run locally
+| Part | What you get |
+|---|---|
+| Workers | Code rules, config checks, access tests, login tests, fuzzing, prompt injection and log checks |
+| Access tests | A pytest file built from the route table and the access policy |
+| Report | Findings ranked by score, in markdown |
+| Eval | Found, missed and wrong findings against the planted list, four ways |
 
-```bash
-cd projects/gateway-appsec-review-agent
-./run.sh setup
-./run.sh eval        # offline, prints the eval table, exit code is the gate
-./run.sh serve       # http://127.0.0.1:8031
-./run.sh test
+## How the AI is kept honest
+
+- **The model only writes prose.** Findings, scores and verdicts come from code, and the model writes the summary and explanations. The limit: what an explanation says is not checked.
+- **Several findings are tried again with a control.** For example, an unsigned token must be accepted and a badly signed one refused. The limit: some are only rechecked in the code, and the open-route check has no control.
+- **A guard sits below the agent's tools.** It refuses other hosts, the excluded path, file reads outside the sample and requests past a budget of 200. The limit: it compares request paths as text, so `..` segments in them are not resolved.
+
+![The blocked out-of-scope requests and the eval table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gateway-appsec-review-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> API[FastAPI app]
+  API --> R[Review run]
+  R --> G[Scope guard]
+  G --> S[Sample gateway, in process]
+  R --> W[Workers] --> V[Verifier] --> F[Findings and report]
+  API -. for prose .-> M[Model gateway]
 ```
 
-Set `LLM_GATEWAY_URL` to the shared gateway for model-written text; without it the same places use deterministic templates and say so.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, one static page |
+| Server | Uvicorn |
+| State | In memory, with SQLite for findings |
+| AI | Optional chat endpoint set by `LLM_GATEWAY_URL` |
+| Tests | pytest and an offline eval |
+
+## Run it
+
+Needs Python 3.11 or newer, bash and git. The page is then on port 8031 unless `PORT` is set.
+
+```bash
+git clone --depth 1 https://github.com/MarcBittner/ai-portfolio
+cd ai-portfolio/projects/gateway-appsec-review-agent
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve
+```
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, SQLite (in memory) for the blackboard and the sample gateway's store, one static page. One container, `$PORT`, `GET /health`, no GPU, no external database, 256 MB.
-- **Target:** `sample_gw/` is real Python that the agent reads as text and calls as a handler (`SampleGateway.handle`). The SSRF "network" is a dictionary, the upstream model is a function that obeys `TOOL:` lines, and the pickle route is analysed statically rather than fed a payload.
-- **Workers:** `sast` (AST detectors), `config` (workflow, Dockerfile, requirements), `authz` (matrix from `policy.py`, rendered as pytest by `authzgen.py`), `authn` (default keys, forged JWT), `fuzz` (mutated `model`, `team_id`, `image_url`), `llm` (injection), `logs`. Candidates are keyed by (class, location) so two workers finding one issue merge.
-- **Verifier:** per class, a different payload and a control. SQL injection needs a UNION to read the keys table while an always-false clause returns nothing; SSRF needs metadata credentials for a link-local URL and image bytes for a public one; JWT needs the unsigned token accepted and a wrongly signed one rejected; static findings are re-derived from the AST (`sql_is_tainted`, `subprocess_is_dynamic`, `reaches_request_input`). A SQL lead from the static rule is promoted to "SQL injection" only once taint is shown.
-- **Eval:** `evaluate.py` scores a run against `truth.py` by (class, location); the agent modules never import it (a test asserts that). Gate: precision >= 0.95, recall >= 0.90, no decoy reported. Offline result: all workers with verifier 12/12 found, precision 1.000; without the verifier 15 reported, precision 0.800; static workers only recall 0.667; dynamic workers only recall 0.667.
-- **Honest labels:** the gateway returns the tier that answered; `fallback` and `offline` answers are labelled in the UI.
-- **Endpoints:** `POST /api/runs`, `GET /api/runs/{id}?after=n`, `POST /api/runs/{id}/kill`, `POST /api/runs/{id}/summary`, `GET /api/runs/{id}/report.md`, `GET /api/runs/{id}/authz-tests.py`, `POST /api/runs/{id}/findings/{fid}/explain`, `POST /api/probe`, `GET /api/eval`, `GET|POST /target/...` (the bundled gateway, for replaying proofs of concept).
-- **Tests:** `tests/` covers CVSS scores, the eval gate and its ablations, decoy rejection with reasons, evidence replay, the guard (scope, traversal, budget), the kill switch before and mid-run, number validation of model text, the gateway client tiers, the AST helpers and the API.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Eval:** the offline run with default settings finds 12 of 12 planted weaknesses and reports none of the 3 decoys. Without the verifier it reports 15. The code-rule workers or the request-test workers, each on their own with the verifier, find 8.
+- **What the eval shows:** the same author planted the weaknesses and wrote the agent, so it is a regression gate, not a measure on unknown code. The agent does not import the planted list.
+- **Scores:** CVSS 3.1 numbers are computed in `cvss.py` from a vector written by hand for each kind of weakness.
+- **Privacy:** no sign-in. The model gets finding titles and counts, or for an explanation the severity, title, location, a code line or request result and the fix. The gateway also gets your forwarded or direct address. Anyone with a run id can read or stop it while it is among the last 30.
+- **Model:** with no gateway, or one that refuses the connection, template text is shown with a label. A malformed gateway address or a cut-off reply can fail the request.
+- **Not included:** scanning your own code or a live host.

@@ -1,37 +1,88 @@
 # Continuous controls monitor
 
-Continuous controls monitoring for a governance, risk and compliance (GRC) program: compliance checks that run like tests. Each release's infrastructure and pipeline settings are checked by code against a library of control tests. Every test is mapped to SOC 2, ISO 27001, PCI DSS, HIPAA and NIST 800-53 (with a FedRAMP Moderate view). Failures block the release the way a failing unit test would, unless a named reviewer waives that one item with an expiry date.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://continuous-controls-monitor.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live demo: https://continuous-controls-monitor.demo.tanglement.ai
+Security rules for a release can be checked by code, like unit tests. This demo runs those
+checks, blocks a failing release and drafts answers to customer security questions.
 
-Everything is synthetic: the resources, the results and the controls. The control mapping is a short paraphrase made for the demo, not an official crosswalk, and nothing here is a certification.
+**Live demo: [continuous-controls-monitor.demo.tanglement.ai](https://continuous-controls-monitor.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The resources, results and rule mapping are invented for the demo. Nothing here is a certification.
 
-1. Pick **Payments API release 4.18** and press **Run the pipeline gate**. The black panel is what a CI step would print, ending with exit code 1.
-2. Click a failing check, for example **T05** (SSH open to the internet). You see the frameworks that one fix helps, the owner and the due date. Press **Draft fix note with model**. The note is accepted only if it names the resource, mentions no other test and uses no figure that is not in the finding.
-3. Press **Waive for 30 days** on one failure. The gate re-runs: that item shows as waived with an expiry, the others still block. **Audit log** keeps the waiver.
-4. Open **Customer questionnaire** and choose **Do you encrypt customer data at rest?**. The answer is built from the live test results, failures included, then the model rewords it. Try **Are you FedRAMP authorized?**: the demo declines to claim an authorization and says who must answer.
-5. Open **Frameworks** for coverage per framework and per NIST family, including the requirements no test can cover. Open **Test the tests** to see each control test proven on a compliant and a non-compliant fixture. Switch to **Federal enclave candidate** to see the federal profile add FIPS-validated cryptography.
+![A blocked release with its failing checks listed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/continuous-controls-monitor/docs/main.webp)
 
-## Why this fits a staff engineer on a GRC platform
+## Try it
 
-- It is one compliance capability owned end to end: a control library as data, an evaluation engine, a release gate, remediation items with owners and due dates, compliance status per framework and per NIST 800-53 family, a FedRAMP Moderate view, questionnaire answers and an audit log, behind one REST API and one page.
-- The design keeps decisions in tested code and gives the model a narrow job (wording) with verifiers around it, which is the pattern for adding AI features to a compliance product without letting it state a control result.
-- The control tests are proven against compliant and non-compliant fixtures, so the evidence they produce can be trusted the way a test suite is.
-- It was built with AI coding agents under the same rules: small modules, tests first for the engine, lint and tests in CI.
+1. Choose **Payments API release 4.18** and press **Run the pipeline gate**. The log counts 10 failures in 22 checks and ends with exit code 1.
+2. Click the T05 row, then press **Draft fix note with model**. Compare the note with the finding, because the check cannot judge its meaning.
+3. Press **Waive for 30 days**. The gate runs again with 9 blocking failures, and **Audit log** lists the waiver.
+4. Open **Customer questionnaire** and press **Do you encrypt customer data at rest?**. The verdict reads Partly and names the failing bucket. Then press **Are you FedRAMP authorized?**: no authorization is claimed.
+5. Open **Frameworks** and **Test the tests**.
 
-## Why it is built this way
+## Screens
 
-- Compliance evidence that is collected by hand goes stale. Tests that run on every release produce evidence that is current by construction.
-- The model never decides a result. Code runs the tests and the gate. The model only phrases a fix note or a questionnaire answer, and code rejects the draft if it names an unknown test, invents a number, drops a failure, contradicts the verdict code computed, or says "all" or "every" when something fails. Whichever tier answered is shown; when no model answered, the plain text from the results stands.
-- Honest boundaries: requirements with no automated test are listed as "manual only", authorization questions are never answered by the model, and waivers expire.
+| Screen | What it shows |
+|---|---|
+| Pipeline gate | The build log and each check, with owner, due date and a waive button on open failures |
+| Customer questionnaire | A plain answer from the results, and for some questions a model's wording |
+| Frameworks | Coverage per framework, including requirements marked manual only |
+| Test the tests | Each control test run against passing, failing and missing values |
+| Audit log | Waivers with test, resource, expiry, reviewer and reason |
+
+## How the AI is kept honest
+
+- **Code decides every result.** Fixed rules compute each pass, fail and verdict, and a missing setting counts as a failure. The settings being judged are sample values in the code, not read from a real account.
+- **Drafts are checked before the page shows them.** The check rejects a figure whose digits appear nowhere in the facts, and a fix note without the resource name. Some wrong figures get through, and it cannot judge meaning: a note saying SSH is not open passed on the live demo.
+- **Answers are screened for overclaiming.** Words such as "all" or "every" are rejected, as is a plain opening yes, no or partly that differs from the computed verdict. A sentence that says "everything is encrypted" still passes if the draft also names a failure.
+- **Some questions never reach a model.** A question containing words such as "certified" or "authorized" gets a fixed reply. The word list is short, so other wording, such as "audited", is not caught.
+- **A waiver covers one test on one resource.** It lasts at most 90 days. The demo's date is fixed, so a waiver made in the app does not run out, and anyone can make one.
+
+![A fix note drafted by a model, with the check result under it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/continuous-controls-monitor/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> E[Rules engine]
+  E --> D[Sample settings in code]
+  A -->|wording only| G[Model gateway]
+  G --> C[Draft checks]
+  C --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Model | Optional, reached through a gateway address |
+| Data | In memory, no database |
+| Tests | pytest, ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. No key is needed, and without a gateway the plain answers still work.
+
+```bash
+cd projects/continuous-controls-monitor
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn gct.api:app --port 8000
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. No database: runs, waivers and the audit log live in memory (bounded) and the container is stateless.
-- `library.py`: 17 declarative control tests (resource type, field, operator, threshold, severity, owner, framework references) and three synthetic snapshots. `engine.py`: test evaluation (a missing field fails, it is never skipped), the CI gate (high and medium failures block; a waiver covers one test on one resource until its expiry date, at most 90 days), requirement status per framework, the FedRAMP family view, and the fixture self-test.
-- `draft.py`: keyword retrieval from a question to tests, the plain answer, the prompts and the verifiers. `gateway.py`: one call to the shared LLM gateway (`LLM_GATEWAY_URL`), reporting the tier, model and latency that answered. Model calls run as background jobs so a slow CPU model does not hold a request.
-- API: `POST /api/run`, `POST /api/run/{id}/waive`, `POST /api/run/{id}/draft/{test}/{resource}`, `POST /api/run/{id}/ask`, `GET /api/job/{id}`, `GET /api/selftest`, `GET /api/audit`, `GET /health`.
-- Tests: `pytest -q` (engine, gate and waivers, verifiers, API with a fake gateway). Lint: `ruff check src tests`.
-- Deploy: Dockerfile listens on `$PORT`, `/health` returns 200, 256 MB (`oracle.conf`).
+- **Rules:** 17 control tests and three sample releases, mapped to SOC 2, ISO 27001, PCI DSS, HIPAA and NIST 800-53. The mapping is a short paraphrase, not an official crosswalk.
+- **Gate:** high and medium failures block unless waived. The exit code is shown on the page; no real pipeline is connected.
+- **Privacy:** the model service receives the finding, or your question with the matched results, plus the address your request reports, as a visitor id. Do not type private data.
+- **Shared state:** the server keeps the latest 60 runs, and every visitor sees the same audit log. A restart clears them.
+- **Model:** set `LLM_GATEWAY_URL` to turn drafting on. A failed or offline gateway leaves the plain text.
+- **Interface:** `POST /api/run`, waive, draft and ask under each run, `GET /api/run/{id}`, `GET /api/job/{id}`, `GET /api/state`, `GET /api/selftest`, `GET /api/audit`, `GET /api/metrics` and `GET /health`, besides the page and the framework's documentation pages.
+- **Not included:** login, reading real infrastructure, evidence storage and manual controls.

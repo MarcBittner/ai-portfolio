@@ -1,40 +1,92 @@
-# vector-db-fleet-incident-desk
+# Fleet Incident Desk for a Vector Database Service
 
-A burst of alerts hits a fleet of managed vector-database clusters on three clouds. This tool groups the alerts into the few incidents that actually exist, reads the logs, names the failing component, counts how many tenants are hurt, and drafts the root-cause write-up. A person approves each fix.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://vector-db-fleet-incident-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://vector-db-fleet-incident-desk.demo.tanglement.ai (synthetic data only)
+One fault can set off dozens of alarms at once, and the on-call engineer has to work out
+how many real problems there are. This app groups them into incidents, names the failing
+part, counts the affected customers and drafts the write-up.
 
-## Try it (about 3 minutes)
+**Live demo: [vector-db-fleet-incident-desk.demo.tanglement.ai](https://vector-db-fleet-incident-desk.demo.tanglement.ai)**
 
-1. Open the live page and click the first storm, "Regional object-store throttling, an etcd disk alarm and two flapping warnings". Above the table you see how 25 alerts collapse into 2 incidents plus 2 suppressed warnings. Grouping by cluster alone would have opened 8.
-2. Click **Open** on the object-store incident. Five clusters in one cloud region are one incident, not five. The page shows the root component, the share of the fleet's tenants affected, and the error-budget burn with the paging rule's verdict.
-3. Read the log templates. Hundreds of lines reduce to a few patterns; known-harmless ones are greyed out. Secrets and emails are already removed.
-4. Click **Analyze (deterministic)**, then **Ask the model to narrate**. The page says which model tier answered. If the model cites an alert or log pattern that does not exist, its answer is rejected and the reason is shown.
-5. Approve a proposed step. Etcd defrag, scaling and Terraform apply need a second named approver. Then type `kubectl delete namespace milvus` into the box: the gate blocks it.
-6. Pick "A Helm rollout wave breaks four clusters": one incident, four clusters, and every cluster's upgrade is blamed while two unrelated changes are not. The queue backlog 40 minutes later stays a separate incident. Pick "Four flapping compaction warnings": nothing pages.
-7. Scroll to the eval table: per failure type, were the alerts grouped exactly, the cause found, the root component named, the right change blamed.
+All data is invented.
 
-## Why it is built this way
+![An alert storm grouped into two incidents and two suppressed warnings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vector-db-fleet-incident-desk/docs/main.webp)
 
-- **Code decides, the model narrates.** Grouping, root component, blast radius, burn rate and the RCA draft come from tested code. The model phrases a summary, and its citations and commands are checked.
-- **Correlation uses how the system is wired.** Alerts join an incident when they hit the same cluster close together, or when the same shared failure (a regional object-store throttle, one Helm release) shows up on several clusters. Two causes in one region stay two incidents.
-- **Fewer pages, not just fewer lines.** A lone warning with no known failure signature is suppressed with the reason shown. Two equally likely causes make the tool abstain instead of guessing.
-- **Runbooks are gated.** Read and rollback verbs pass; deletes, drains, shell tricks and scale-to-zero are blocked; etcd defrag, scaling and Terraform apply need a second person; every decision is audited. An instruction hidden in a log line cannot cause an action.
+## Try it
+
+1. Pick the first storm, about object-store throttling. Its 25 alerts become 2 incidents and 2 suppressed warnings. Grouping by cluster alone would have opened 8.
+2. Press **Open** on the first incident. You see the root component, tenants affected, error-budget burn, log templates, changes checked, proposed steps and a draft write-up.
+3. Still on that incident, press **Ask the model to narrate**. On the live site the page names the model tier, or says why it used the built-in text.
+4. Type `kubectl delete namespace milvus` into the empty box and press **Submit to the gate**. It answers "blocked".
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick an alert storm | Four guided storms as buttons, and a list of all eight |
+| Alerts become incidents | Cause, root component, clusters, tenants and the paging verdict |
+| Root component and blast radius | The named root and how many tenants and clusters it touches |
+| Error budget | Burn rates over four windows |
+| Log templates | Lines with numbers masked and counted; known harmless ones greyed |
+| Analyze | A short narrative, changes checked, proposed steps and a draft write-up |
+| Audit trail | Commands up to 300 characters, with results |
+
+## How the AI is kept honest
+
+- **Code decides, the model only words the summary.** Grouping, root component, tenant counts and burn rates are computed before any model call. The limit: a model command that passes the gate can be added to the proposed steps, marked as model suggested.
+
+- **A made-up reference gets the answer rejected.** The model must cite an alert id like `[a1]` or a log template id like `[t1]`. If it cites none in that form, or one the incident does not have, the built-in text is shown with the reason. The limit: it checks ids written in exactly that form, not whether the line supports the sentence.
+
+- **Nothing is executed.** An approval records a dry run in the audit trail. A command must match a short allow-list. Lowercase delete, destroy, drain or cordon as a separate word, `--replicas=0`, and semicolons, pipes, ampersands, dollar signs, backquotes or angle brackets are refused. The limit: `terraform plan` with a -destroy flag passes.
+
+
+![The gate blocking a destructive command beside the proposed steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vector-db-fleet-incident-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Alerts] --> G[Group per cluster, classify by log signatures]
+  B[Log lines] --> R[Redact secrets and emails]
+  R --> G
+  G --> M[Merge clusters that share a cause]
+  M --> D[Root, blast radius, burn rate, changes, draft]
+  D --> P[Page]
+  D -.alert names and templates.-> L[Model gateway]
+  L --> V[Check ids and commands]
+  V --> P
+  P --> K[Command gate] --> U[Audit trail in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, uvicorn |
+| Storage | None; the audit trail lives in memory |
+| Model | Optional OpenAI-style gateway set by `LLM_GATEWAY_URL` |
 
 ## Run it
 
+Needs Python 3.11+.
+
 ```bash
-./run.sh setup && ./run.sh serve   # http://127.0.0.1:8041
-./run.sh eval                      # offline regression gate
-./run.sh test
+./run.sh setup
+PYTHON=.venv/bin/python ./run.sh serve   # http://127.0.0.1:8041
+PYTHON=.venv/bin/python ./run.sh eval    # offline regression gate
+./run.sh test                            # lint and tests
 ```
+
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. In-memory audit log, no database. Container: non-root, `$PORT`, `GET /health`, 256 MB. Built from the incident-copilot gate, redaction and eval-gate code with a new fleet domain core.
-- `scenarios.py`: a 19-cluster fleet (3,700 tenants, about 1,700 nodes; EKS, GKE, AKS) and 8 seeded alert storms with 17 labelled incidents and 7 flapping warnings. Failure types: regional object-store throttling, etcd space alarm, message-queue backlog, query-node OOM, index builds starved by a node-pool cut, bad Helm rollout wave, plus a conflicting-signature case. Each alert carries a ground-truth key used only by tests and eval.
-- `analyze.py`: alerts are chained per cluster inside a 10-minute window; each local group is classified from its log lines by failure signatures (ties abstain); groups merge across clusters only for causes that are shared by construction (same cloud and region for object-store throttling, same release label for a rollout). Root component: alerting components with no alerting dependency (the frontier) are computed over the component graph, and the named root must be reachable from it. Log templates by masking digit-bearing tokens. Burn rates use the 14.4x/6x multiwindow rule over tenant-weighted error ratios. Blast radius is tenants, nodes and clusters against the fleet totals.
-- `llm.py`: shared LLM gateway client (`LLM_GATEWAY_URL`), prompt limited to redacted alert and template lines, `[aN]`/`[tN]` citation check, `CMD:` lines checked by `actions.py` and restricted to this incident's clusters. Gateway down or answer invalid: deterministic text with the reason shown.
-- `actions.py`: allow-list for `kubectl` read/rollout/scale (replicas of at least 1), `helm` history/status/rollback, `argocd`, `terraform`, `etcdctl` status/defrag/alarm; deny-list for destructive verbs and shell metacharacters; second approver for defrag, alarm disarm, compact, scale and apply.
-- `evaluate.py`: pairwise grouping precision and recall, cause, root component and change accuracy per failure type, flapping warnings suppressed, real alerts wrongly suppressed; `--check` fails below `baseline.json`. The corpus is templated, so 100% shows the pipeline holds its contract, not that it generalises to real clusters.
-- Not implemented: reading live Prometheus, Kubernetes or Terraform state, or a real vector database. Evidence is a fixed sample.
+- **Grouping.** Alerts on one cluster are chained when each follows the last within 10 minutes. A group takes the cause whose log signature matches most lines; a tie names no cause. Groups on different clusters merge only for two causes shared by design: object-store throttling in the same cloud and region, and bad rollouts whose release labels match. Their starts must be within 10 minutes, and such links chain.
+- **Suppression.** A lone warning with no dominant failure signature is suppressed.
+- **Data.** 19 clusters on three clouds and 8 seeded storms. They were written alongside the rules, so a full eval score shows the pipeline holds its contract, not that it works on real clusters.
+- **Privacy.** From log lines the app removes JWT-style tokens, email addresses with a dotted domain, and, up to the first space, values after `password=`, `secret=`, `token=` or an API key name; longer names such as db_password are missed. The model receives the likely cause, counts, cluster, component and alert names and log templates.  Your IP address goes to the gateway.
+- **Limits.** The audit trail keeps 200 rows until restart. No sign-in.
+- **Not included.** No live Prometheus, Kubernetes or Terraform.

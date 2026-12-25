@@ -1,44 +1,89 @@
 # Student loan program desk
 
-[![ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg?branch=main)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://student-loan-program-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django 5](https://img.shields.io/badge/Django-5-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 
-Live: https://student-loan-program-desk-demo.tanglement.dev
+A college that lends to its own students has to decide applications, pay out loans, take
+payments and follow up late borrowers. This desk does that in one place and refuses some steps
+that lending rules forbid, such as paying out too soon.
 
-![An approved application with its lending disclosure, and a disbursement refused because the borrower can still cancel](docs/screenshot.png)
+**Live demo: [student-loan-program-desk-demo.tanglement.dev](https://student-loan-program-desk-demo.tanglement.dev)**
 
-A college that lends to its own students needs one place where its finance team can decide applications, pay out loans, take payments, follow up late borrowers and report on the whole book. This demo is that desk, from application to collections. It refuses the steps lending rules forbid, such as paying out while the borrower can still cancel. All people, schools, loans and figures are invented.
+The people, schools, loans and figures are invented.
+
+![An approved application with its rule checks and lending disclosure](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/student-loan-program-desk/docs/main.webp)
 
 ## Try it
 
-The first visit after a quiet spell can take up to a minute. **Reset demo data** puts everything back.
+1. Press **Reset demo data**. On **Applications**, choose "Dana Whitfield", then press **Run decision**. Each rule shows its evidence, with an approval for $18,000.00 and a disclosure.
+2. Press **Record borrower acceptance**, then **Send final disclosure**. It is refused because self-certification is missing. Press **Record self-certification** and send it again.
+3. Press **Disburse**. It is refused and names the first allowed date, 2026-12-07. Set the date field to that day and press **Disburse** again.
+4. Open **Servicing and collections** and choose "Eli Brandt". Press **Post payment** twice. The second press says the reference was already posted and changes nothing.
+5. Open **Program settings**, set **Minimum credit score** to 705 and press **Preview impact**. Two undecided applications would change.
 
-1. Press **Reset demo data**. On **Applications**, click **Dana Whitfield**, then **Run decision**. You see each rule with its evidence, an approval for $18,000.00 and the Truth in Lending disclosure.
-2. Press **Record borrower acceptance**, then **Send final disclosure**. It is refused because self-certification is missing. Press **Record self-certification**, then **Send final disclosure** again.
-3. Press **Disburse**. It is refused and names the first allowed date, 2026-12-07. Put that in **Disbursement date** and press **Disburse** again.
-4. Open **Servicing and collections** and click **Eli Brandt**. Press **Post payment**, then press it again. The second press changes nothing because the processor reference was already posted.
-5. Open **Program settings**, set **Minimum credit score** to 705 and press **Preview impact**. It lists the two undecided applications that would change, before anything is published.
+The demo is shared, so another visitor's clicks can change what you see.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Applications | Intake, decision with rule checks, disclosure and the steps to disbursement |
+| Servicing and collections | Collections queue, payments, call log, forbearance and the loan ledger |
+| Program settings | Edit limits, preview the effect on new applications and publish a new version |
+| Reports | Portfolio by school, CSV download and decline reasons |
 
 ## Why it is built this way
 
-- **Balances are rebuilt from the ledger.** Principal, interest, days past due and the report all come from the same payment rows, so they cannot drift apart. The report shows the tie-out difference.
-- **Program settings are versioned.** Each decision records the version it was made under, so publishing a new credit floor never rewrites why an earlier borrower was approved or declined.
-- **Decision rules read a fixed list of facts.** Age, sex, marital status and other protected traits are not on the list, and a test checks that adding them changes nothing. Declines carry at most four specific reasons.
-- **Refusals live in the server.** Self-certification, the cancel period, duplicate payments and the call attempt limit are enforced where the data is written, not by hiding a button.
+- **Loan balances are rebuilt from the ledger.** Principal, interest and days past due come from replaying the ledger rows. The limit: the tie-out figure on the report checks the arithmetic, not whether a payment row is right.
+- **Program settings are versioned.** Each decision records its version, and a later publish does not rewrite it. The limit: the history is lost on a reset or restart.
+- **The decision reads a fixed list of facts.** Age, sex and marital status are not on it, and a test checks that adding them changes nothing. The limit: this is not a fair lending analysis of the facts that are used.
+- **Refusals happen on the server.** It refuses a disclosure without self-certification, a disbursement dated too early and an eighth call attempt. A repeated payment reference posts nothing. The limit: dates are a fixed book date and the date you type, not a clock.
+
+![The servicing screen for a late loan with its ledger](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/student-loan-program-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React screens] -->|JSON| V[Django views]
+  V --> S[Service: state changes]
+  S --> R[Rules: decision, disclosure, replay]
+  S --> D[(Database file)]
+  V --> D
+  V --> R
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Screen | React 18 and TypeScript, built with Vite |
+| Server | Django 5 JSON API, served by Gunicorn |
+| Data | A sqlite3 database file, seeded at start |
+| Tests | pytest with pytest-django |
+
+## Run it
+
+Needs Python 3.11 or newer and Node 22. Run these from this folder.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest
+cd web && npm ci && npm run build && cd ..
+. .venv/bin/activate
+export PYTHONPATH=src DJANGO_SETTINGS_MODULE=loandesk.settings
+sh start.sh   # http://localhost:8080
+```
 
 ## Technical details
 
-Django 5 JSON API and a React 18 + TypeScript front end built with Vite, served by one Gunicorn process. SQLite, reset and reseeded at each start. Money is held in whole cents.
-
-- `src/loandesk/rules.py`: decisions, APR (actuarial method), business days and ledger replay, with no database access.
-- `src/loandesk/service.py`: the state changes and what blocks them.
-- `web/src/`: one file per screen.
-
-Tests cover the decision rules, reason limits, protected traits, APR and finance charge, business days, payment allocation and ageing, forbearance, the path from application to loan, duplicate payments, the call limit, program preview and versioning, and the report tie-out.
-
-Not included: sign-in and roles, credit bureau, loan servicer and payment processor connections, document delivery, late fees, the 30 day acceptance expiry, and state-specific notice wording. The legal citations show where a rule comes from. This is a demo and not compliance advice.
-
-Run it:
-
-```
-docker build -t loan-desk . && docker run --rm -p 8080:8080 loan-desk
-```
+- **Money:** held in whole cents. The APR uses the actuarial method.
+- **Days:** the cancel period counts business days with a short list of holidays written in the code.
+- **Data:** `start.sh` deletes the database, then migrates and seeds it.
+- **Privacy:** there is no sign-in and no roles.
+- **Tests:** they cover decision rules, reason limits, protected traits, disclosure figures, business days, payment allocation, forbearance, duplicate payments, the call limit, program versions and the report tie-out.
+- **Not included:** links to a credit bureau, loan servicer or payment processor, document delivery, late fees and state notice wording. This is a demo and not compliance advice.

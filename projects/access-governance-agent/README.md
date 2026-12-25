@@ -1,52 +1,89 @@
-# access-governance-agent
+# An agent that reviews who can access what
 
-An access review agent for a company's people, service accounts and AI agents. It reads who holds what across five apps, checks the identity provider and the access logs, and finds access that is dormant, bigger than anyone uses, left behind by someone who quit, or owned by nobody. Each finding is re-checked with a second query before it is reported, gets a severity from a written rubric, and comes with a proposed fix. A human approves the fix, the change is simulated first, and everything lands in a hash-chained audit log that exports as an evidence bundle.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://access-governance-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-The tenant is fictional and bundled in the app: 28 grants across 5 apps, 12 seeded problems and 3 look-alikes that are fine. It runs in process: nothing real is read or changed.
+People leave, service accounts linger and software agents collect permissions they never use.
+This app reviews who holds what across a company's apps, proposes what to remove and waits for
+a reviewer to decide.
 
-![A review finished: 12 findings, the critical one open with its evidence and a proposed revocation](docs/screenshot.png)
+**Live demo: [access-governance-agent.demo.tanglement.ai](https://access-governance-agent.demo.tanglement.ai)**
 
-**Live:** https://access-governance-agent.demo.tanglement.ai (synthetic data only; model-written text uses the shared free gateway and is labelled with the tier that answered).
+The company is invented and held in the app. Nothing real is read or changed.
 
-## Try this (about three minutes)
+![A finished access review](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/access-governance-agent/docs/main.webp)
 
-1. Open the page and press **1. Run the access review**. The trace streams every tool call (grants, identity records, log queries), each candidate and each verdict. Three candidates are rejected with a reason: a break-glass admin that is unused by design, an admin on approved leave, and a backup role that really does use all four of its powers.
-2. Click a finding. You get the evidence (the exact tool call and a digest that replays to the same result), the severity and why, the proposed change with a 30-day impact simulation, and the reviewer it is assigned to. **Explain with the model** asks the shared LLM gateway.
-3. Press **2. Approve the top finding**. The terminated engineer's org-owner grant is revoked as the assigned reviewer. The campaign bar moves and the audit log gains an `approve` and an `apply` entry. Open an AI-agent finding instead and you must acknowledge that a live workload would lose calls before the gate accepts the approval.
-4. Open **Evidence bundle (JSON)** or **Evidence report (markdown)**: findings, evidence, decisions, the audit chain and a sha256 over all of it.
-5. Press **3. Try an out-of-scope request**: an app outside the review, another tenant and a direct revoke are all refused by the guard.
-6. Press **4. Kill switch mid-review**: the run stops and every later tool call is refused.
-7. Read the eval table. Tick "skip the verifier" and run again to see the three look-alikes reported as problems.
+## Try it
 
-## What it shows
+1. Press **1. Run the access review**. The trace lists tool calls and verdicts. It ends with 12 findings and 3 look-alikes rejected.
+2. Press **2. Approve the top finding**. The departed person's owner grant is revoked and the campaign bar moves.
+3. Press **3. Try an out-of-scope request**. Another app, another company and a direct revoke are blocked.
+4. Press **4. Kill switch mid-review**. The run stops.
+5. Tick **skip the verifier (shows the 3 look-alikes it removes)** and press the first button again.
 
-- **The same review for people and for AI agents.** Agent tokens are treated as identities with owners: one belongs to a person who left 33 days ago, one never expires, one is a review bot holding `admin:org` and `delete_repo` that only reads, one has `shell.exec`, `fs.write` and open fetch granted and never calls them.
-- **Code decides, the model phrases.** Detectors, the verifier, severity and the proposals are plain code. The model only writes the explanation and the summary, and the page says which tier answered.
-- **Look-alikes are rejected for a stated reason.** A threshold scanner flags all three; the verifier checks the exceptions register and the usage log.
-- **No write tool.** The agent can call four read-only tools. Changes exist only as proposals that a named reviewer approves, never a person on their own access, with an impact simulation and an acknowledgement when a live workload would be hit.
-- **Evidence an auditor can check.** Every evidence line stores the tool call and a digest; the bundle replays each call on a fresh tenant and the audit chain verifies end to end.
+## What it does
 
-## Run locally
+| Part | What it does |
+|---|---|
+| Agent trace | Each tool call and verdict as the run goes |
+| Findings | Severity, evidence, proposed change and a simulated impact; **Explain with the model** |
+| Review campaign | Items by reviewer, with links to **Evidence bundle (JSON)** and **Evidence report (markdown)** |
+| Scope guard and summary | What the agent may read, blocked requests and a written summary |
+| Eval | Scores with and without the second check |
+
+## How the AI is kept honest
+
+- **Findings and severity come from code.** The model writes the explanation and the summary. Its text is not checked against the findings.
+- **The agent has four read tools and no write tool.** Changes are proposals that wait for a decision. A tool call naming an app or company outside the review is refused.
+- **A second check runs before a finding is reported.** Look-alikes, such as an emergency account meant to sit unused, are rejected with a reason. The box above turns it off.
+- **Approval has limits.** It must name the assigned reviewer, not the account under review. A change that would deny a software identity's recent calls needs a tick. There is no sign-in, so a caller can type any reviewer's name.
+
+![The evidence and proposed change for one finding](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/access-governance-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> R[Review run]
+  R --> S[Scope guard] --> T[Four read tools] --> D[(Invented company in memory)]
+  A --> G[Approval gate] --> D
+  G --> L[(Hash-chained audit log)]
+  A --> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Checks | Python |
+| Page | One static HTML file |
+| Model | Optional, through a chat completions gateway |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer and bash.
 
 ```bash
 cd projects/access-governance-agent
 ./run.sh setup
-./run.sh eval        # offline, prints the eval table, exit code is the gate
-./run.sh serve       # http://127.0.0.1:8057
+./run.sh eval
 ./run.sh test
+./run.sh serve
 ```
 
-Set `LLM_GATEWAY_URL` to the shared gateway for model-written text; without it the same places use deterministic templates and say so.
+Open http://127.0.0.1:8057. Set `LLM_GATEWAY_URL` to use a model.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. One container, `$PORT`, `GET /health`, no GPU, no external database, 256 MB; state is in memory.
-- **Tenant:** `directory.py` holds 23 identities (human, service, agent), 28 grants in scope plus one in an out-of-scope payroll app, and an access log per grant. "Last used" is derived from log events, never stored.
-- **Tools and guard:** `tools.py` exposes `list_grants`, `idp_get`, `events` and `exceptions`. `guard.py` checks tenant, app allow-list, tool allow-list, a 400-call budget and the kill switch on every call, below the planner.
-- **Detectors (coarse, post candidates):** terminated-but-active, dormant (60 days privileged / 150 read), excessive (4+ permissions at write or admin), orphaned non-human identity, token without expiry, risky MCP tools, one credential used from several networks, toxic pair (create and approve payment).
-- **Verifier (different query per class):** dormant uses a 400-day log window, the break-glass drill record and the leave record, with 90/180-day limits; excessive recomputes used vs granted over 90 days (verified at 34% used or less); shared credential needs two people, not two networks; terminated-active counts events after the termination date and escalates to critical on live use.
-- **Gate:** `gate.py` proposes, simulates (calls in the last 30 days that would be denied), applies to the in-memory tenant on approval, and appends to a SHA-256 chained audit log. `campaign.py` routes each item to the manager or active owner (the security lead for orphans), refuses the wrong reviewer, and builds the evidence bundle.
-- **Eval:** `evaluate.py` scores a run against `truth.py` by (class, grant); the agent modules never import it (a test asserts that). Gate: precision 1.0, recall 1.0, no look-alike reported, every evidence digest replays, the three scope probes are blocked, a killed run reports nothing. Offline: with verifier 12/12 found, precision 1.000; without it 15 reported, precision 0.800.
-- **Honest labels:** the gateway returns the tier that answered; `fallback` and `offline` are shown in the UI. Model text that is a heading or cut mid-sentence is cleaned in `llm.py`.
-- **Endpoints:** `POST /api/runs`, `GET /api/runs/{id}?after=n`, `POST /api/runs/{id}/kill`, `POST /api/runs/{id}/decide/{fid}`, `GET /api/runs/{id}/evidence.json|md`, `POST /api/runs/{id}/findings/{fid}/explain`, `POST /api/runs/{id}/summary`, `POST /api/probe`, `GET /api/eval`.
-- **Tests:** `tests/` covers every seeded finding and decoy, severity labels, evidence replay and tamper detection, the guard, the kill switch before and mid-run, the gate (reviewer, self-approval, acknowledgement, narrow, keep), the audit chain, the bundle, the gateway client tiers and the API.
+- **Data:** 28 grants across the five apps in scope, with 12 planted problems and 3 look-alikes.
+- **Eval:** with the second check the 12 planted problems are reported; without it the 3 look-alikes are too. The problems were planted by the same author as the checks, so this shows the rules work on this data only.
+- **Evidence:** each line stores a tool call and a short digest, which can be replayed on a fresh copy of the data. The audit log chains SHA-256 hashes.
+- **Limits:** a run allows 400 tool calls. The server keeps the last 20 runs in memory.
+- **Model fallback:** without a gateway, a template is shown and labelled. Some broken gateway replies cause a server error.
+- **Privacy:** in model mode the finding and its identity name go to the gateway.

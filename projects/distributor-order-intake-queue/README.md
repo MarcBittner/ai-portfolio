@@ -1,36 +1,91 @@
-# distributor-order-intake-queue
+# Turn emailed purchase orders into priced lines
 
-Turns emailed purchase orders into ERP-ready lines, and keeps doing it when a big new customer arrives, the ERP errors and workers crash.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://distributor-order-intake-queue.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://distributor-order-intake-queue.demo.tanglement.ai (all data is made up).
+A supplier gets orders as emails, and someone has to type them into the order system. This
+app reads an email, matches its lines to a price list, and holds what it is unsure of for a
+person. It also shows how the order queue copes when a big new customer arrives.
 
-## Try it (about three minutes)
+**Live demo: [distributor-order-intake-queue.demo.tanglement.ai](https://distributor-order-intake-queue.demo.tanglement.ai)**
 
-1. The page opens on a plumbing order. Press **Read order**. Clear lines are matched and priced. "PEX tubing 1/2" comes in red and blue, so the order is held; the model suggests one from the hint in the email and you confirm it by clicking.
-2. Try the other two sample emails, or type your own lines as `quantity description`.
-3. Under **Onboard a big customer**, press **Run the surge**. 400 orders land at once while three existing customers keep ordering. Nothing is lost or duplicated, and the existing customers barely wait.
-4. Untick **fair share per customer** and run again: the existing customers now wait behind the whole backlog.
-5. Untick **one ERP order per PO** and run again: every crash after an ERP write becomes a duplicate order.
+All customers, orders, items and prices are invented.
 
-## Why it is built this way
+![An order email read into priced lines](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/distributor-order-intake-queue/docs/main.webp)
 
-A wrong item ships the wrong part to a job site, so code decides only what it is sure of. The model gets one narrow job, choosing between candidates the code found, and its choice is never applied without a person.
+## Try it
 
-Growth breaks the queue before it breaks the matching. One large customer onboarding should not slow everyone else down, and a worker that dies halfway must not create the same order twice or drop it.
+1. The page opens on a plumbing order. Press **Read order**. The PEX tubing line says "needs a person".
+2. Press the button for the red tubing under that line. It says "confirmed by you" and the order is ready to post.
+3. Press **HVAC and roofing**, then **Read order**. The skylight line says "not in catalog".
+4. Press **Run the surge**. With the default settings, 520 orders reach the simulated ERP with no duplicates and none lost.
+5. Untick **fair share per customer** and run again to see existing customers wait. Untick **one ERP order per PO (unique key)** and run again to see duplicates.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Sample buttons and text box | Holds the order email, which you can edit |
+| Read order | Shows quantity, status, catalog item and any price for the lines it reads |
+| Candidate buttons | Lets you pick the item for a line marked "needs a person" |
+| Onboard a big customer | Runs a queue simulation with your settings |
+| Result tiles and table | Shows orders in the ERP, duplicates, losses, retries and waits |
+
+## How the AI is kept honest
+
+- **A model choice waits for your click.** The server leaves that line unmatched and sends the choice as a suggestion. The limit: the click changes only the page, and no order is sent anywhere.
+- **Rules settle the clear lines.** A line is matched when one item scores clearly best on words and sizes. The limit: some sizes are misread, and a "1 in" ball valve matches the 3/4 in one.
+- **An unsettled line holds the order.** The limit: a line not written as a number and then a description is skipped, and a word such as "possible" can be read as a PO number.
+- **A unique key stops double orders.** The simulated ERP accepts a customer and PO once, so a replay after a worker crash is blocked. The limit: the ERP is a table in the same database.
+
+![The queue run with its results](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/distributor-order-intake-queue/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> I[Order reader and matcher]
+  I -.->|unclear lines, if configured| M[Model gateway]
+  A --> Q[Queue simulation]
+  Q --> S[(SQLite in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with inline script |
+| Queue | SQLite in memory |
+| AI | A model behind the address in `LLM_GATEWAY_URL`, optional |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. Without `LLM_GATEWAY_URL` no suggestion is made and you pick the item yourself.
+
 ```bash
-pip install -e ".[dev]"
-uvicorn orderintake.api:app --port 8080    # set LLM_GATEWAY_URL to use a model
+cd projects/distributor-order-intake-queue
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
 pytest -q
+uvicorn orderintake.api:app --app-dir src --port 8080
 ```
+
+Then open http://localhost:8080 in a browser.
 
 ## Technical details
 
-- `intake.py`: reads quantity and sizes (12/2, 3/4, 3 ton, 20 A) with rules. A catalog item whose declared size conflicts with the line is excluded. One clear winner is *matched*; a tie is *needs a person*; nothing is *not in catalog*.
-- The model call goes through a shared free gateway, at most three per order. A reply that is not one of the offered options is dropped. The page names the model that answered, or says it was unavailable.
-- `queue.py`: a SQLite job table with leases (30 s), exponential backoff, five attempts and then a dead-letter state. The ERP side has a unique key on customer and PO, which makes a replay after a crash harmless.
-- Fair share picks the customer with the fewest orders in flight, then the oldest order.
-- Time, ERP errors and crashes are simulated with a fixed seed, so a run takes milliseconds and the same settings give the same numbers. The SQL is real.
-- Limits: a 22-item catalog, a single process, and no real ERP. At production size the same claim query would run on Postgres with `FOR UPDATE SKIP LOCKED`.
+- **Model call:** at most three per order. It gets up to 300 characters of the email's other text, the line and the options. No API key and no model name are sent. A forwarded caller address, if there is one, goes in an `x-visitor-id` header.
+- **Queue:** leases of 30 seconds, a doubling delay after an ERP error, and after five tries the order can be set aside. Fair share picks the customer with the fewest orders marked as running, which includes a crashed one until its lease ends.
+- **Waits:** at the default settings the existing customers' 95th percentile wait is 1 simulated second with fair share on, and 110 or more with it off.
+- **Simulation:** time, ERP errors and worker crashes are simulated with a fixed seed. No real ERP is connected.
+- **Catalog:** 22 items in four trades.
+- **Input:** up to 2,000 characters.
+- **Tests:** they cover the samples, the model's choice, the unique key, fair share and the API.

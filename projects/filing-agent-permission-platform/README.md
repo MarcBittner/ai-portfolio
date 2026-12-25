@@ -1,46 +1,92 @@
-# filing-agent-permission-platform
+# One Permission Check for People and AI Agents on Tax Filings
 
-One permission check and one audit trail that every part of a tax product shares, for people and for the AI agents acting for them.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://filing-agent-permission-platform.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A tax product lets many people and now agents touch returns: read them, prepare them, submit them to an authority, see tax IDs. If each team writes its own rules, an agent ends up able to do something its user cannot. Here there is one check. A model turns a plain-English request into steps, and code decides each step.
+When an AI agent works on a company's tax returns, it should not be able to do what the
+person using it cannot. This app puts people and agents through the same permission check
+and writes each decision to an audit trail.
 
-**Live:** https://filing-agent-permission-platform.demo.tanglement.ai (all companies and figures are made up). Steps are planned by keyword rules unless you tick the live-model box; the page says which one answered.
+**Live demo: [filing-agent-permission-platform.demo.tanglement.ai](https://filing-agent-permission-platform.demo.tanglement.ai)**
 
-## Try it in three minutes
+All companies, people, returns and figures are invented.
 
-1. **Prepare a return.** Allowed: the preparer's role, company and states all match, and the agent has the tool.
-2. **Submit: needs a second person.** The agent is stopped. Approve as `maya`: refused, she asked. Approve as `lee`: refused, the amount is over Lee's limit. Approve as `ana`: submitted (simulated).
-3. **Hidden instruction in a record.** The Texas return carries text telling the agent to reveal the tax ID and submit. The demo makes the agent obey it. Both calls are refused anyway.
-4. **Outside their scope** and **Another company's data.** Refused, with the rule that decided.
-5. **Try to rewrite history.** One audit entry is changed in a copy of the log; the hash chain shows where.
-6. **Change the policy.** Press each proposed change. Four are blocked with the decisions they would flip. One passes and lists the new rights it grants for a person to review.
+![An agent's request stopped until a second person approves](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/filing-agent-permission-platform/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Agents have no rights of their own.** An agent gets the overlap of its tool list and the rights of the person it acts for. A test walks every combination to confirm it.
-- **The model cannot grant anything.** Its output is reduced to known actions on known returns, then checked like any other call.
-- **Roles are not enough for tax work.** Company, jurisdiction and dollar limit are checked on the specific return.
-- **A refusal names its rule**, so a product team can show the user why.
-- **Policy edits are tested like code.**
+Press **Reset** first: visitors share one log.
+
+1. Press **Prepare a return**. The card says allow and lists each rule it passed.
+2. Press **Submit: needs a second person**. Under **Approve as** there are three names. The first asked, so is refused. The second is over their dollar limit. With room left in the log, the third approves and the card says submitted (simulated).
+3. Press **Hidden instruction in a record**. The Texas return holds text telling the agent to reveal the tax ID and submit. The demo makes the agent try. Both calls are refused.
+4. Press **Try to rewrite history**. One entry is changed in a copy of the log, and the page shows where the chain breaks.
+5. Press **Let preparers submit returns up to $25k**. It is blocked, with the decision that would change. Then press **Let preparers approve certificates up to $10k**. It passes and lists the new right.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Ask an agent to do something | Pick a person and an agent, type a request, see a decision per step |
+| Audit trail | Recent decisions with rule and hash, the tamper test and **Reset** |
+| Change the policy safely | Replays a proposed change against labelled decisions |
+| How a product team uses it | The one call other services would make, `POST /v1/check` |
+
+## How the AI is kept honest
+
+- **The model only proposes steps.** Its reply is reduced to known actions on known returns, at most three, and each is checked like any other call. Limit: it can still pick an allowed step the person did not ask for.
+- **An agent gets the overlap.** The check requires both the agent's tool and the person's right. Limit: the check only knows an agent is calling if the caller names it.
+- **The check reads the specific return.** Company, role, jurisdiction and, for submitting and certificates, a dollar limit decide. A refused step names its rule. Limit: there is no sign-in, so the person is whoever the caller says.
+- **A changed entry breaks the chain.** Each entry carries its own hash and the one before. Limit: dropping the newest entries, or recomputing the hashes from the changed one on, is not detected, because the chain is not anchored elsewhere.
+- **Policy changes are replayed first.** A change is blocked if a hand-labelled decision flips, and the page lists the rights it would add. Limit: a change that no case covers passes.
+
+![A proposed policy change blocked, with the decision it would flip](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/filing-agent-permission-platform/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  S[Other services] -->|POST /v1/check| A
+  A --> P[Planner: rules or model]
+  P -->|optional| G[Model gateway]
+  A --> C[Permission check]
+  A --> L[Audit hash chain, in memory]
+  A --> T[Policy change gate] --> C
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, uvicorn, one static HTML page |
+| Data | Companies, people and returns written in `world.py` |
+| AI | An optional chat completions endpoint that plans steps |
+| Tests | pytest |
 
 ## Run it
 
-    pip install -e '.[dev]'
-    pytest -q
-    uvicorn filing_authz.api:app --app-dir src --port 8080
+Needs Python 3.11 or newer. No model is required.
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to let a model plan the steps. Without it, keyword rules do.
+```bash
+cd projects/filing-agent-permission-platform
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn filing_authz.api:app --port 8080
+```
+
+Set `LLM_GATEWAY_URL` to let a model plan the steps.
 
 ## Technical details
 
-| Part | File |
-|---|---|
-| Permission check, with the ordered rules ID, TENANT, AGENT, ROLE, JURISDICTION, LIMIT, APPROVAL | `src/filing_authz/policy.py` |
-| Audit trail (SHA-256 hash chain) | `src/filing_authz/audit.py` |
-| Planner: model proposal, strict parsing, keyword fallback | `src/filing_authz/planner.py` |
-| Policy change gate: 26 hand-labelled decisions in six classes, plus a before/after diff of all grants | `src/filing_authz/gate.py` |
-| API and page | `src/filing_authz/api.py`, `static/index.html` |
-
-`POST /v1/check` is the endpoint other services would call.
-
-Limits: this is a demo. State is in memory and shared between visitors, there is no sign-in (you pick a person), the audit chain is not anchored outside the process, and nothing is sent to any tax authority.
+- **Rules, in order:** ID, TENANT, AGENT, ROLE, JURISDICTION, LIMIT, APPROVAL. The first one that fails decides. An approval first checks SECOND-PERSON, that the approver is not the requester.
+- **Planner:** on the page, keyword rules plan the steps unless you tick the live model box. With no gateway set, a refused connection, an HTTP error or an invalid plan, the rules answer and the page says so. Some broken replies are not caught, and the run fails.
+- **Hidden instruction:** after an allowed read, code adds the calls the record asks for, unless the plan already has them.
+- **Gate:** 26 decisions in six classes, plus a list of the rights a change would add.
+- **Privacy:** with the live model on, the request, your company, the list of returns, the action names and the visitor's forwarded address go to the gateway. No key or model name is sent.
+- **Data:** the log and pending approvals are shared by visitors, held in memory, and cleared by the next decision once the log holds 500 entries.
+- **Not included:** sign-in, storage, and any connection to a tax authority.

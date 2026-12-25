@@ -1,30 +1,88 @@
-# Tour itinerary sync API
+# One tour schedule that every app can keep up with
 
-A small Python API for the data a touring crew depends on: the tour, its shows, who is on it and which flights each person is on. Phones, laptops and the web app all read the same record, so the API has to answer three questions well. Which version of this row is current? What changed since I last looked? Do our bookings still match what the airline says?
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://tour-itinerary-sync-api-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Open the live page and walk the five steps. Each one calls the real API.
+A touring crew reads the same schedule on phones and laptops while flights move under them.
+This service keeps one record of shows, people and flights, tells each app what changed and
+checks the bookings against a flight feed.
 
-1. **Data model.** Tour, shows, crew and flight legs, each row with a revision number.
-2. **Two apps sync.** Each client app keeps a cursor into a change feed and pulls only what is new.
-3. **Conflicting edits.** Two apps edit the same crew member from the same revision. The first write wins; the second gets a 409 with the current row, so the app can merge instead of overwriting.
-4. **Reconcile.** Our bookings are compared with the provider manifest: wrong departure time, passenger count mismatch, a booking the provider does not know, a person with no live leg into a show city.
-5. **Poll the flight feed.** Delay and cancel events change the legs and reach every client through the same change feed. Events are keyed by id, so a repeated poll changes nothing.
+**Live demo: [tour-itinerary-sync-api-demo.tanglement.ai](https://tour-itinerary-sync-api-demo.tanglement.ai)**
 
-The flight feed here is a fixed stand-in with the shape of a booking provider's status events. There is no real airline or booking account behind it.
+The tour, crew, bookings and flight feed are invented.
 
-## Run
+![The five steps with the results of loading and syncing the tour](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tour-itinerary-sync-api/docs/main.webp)
 
+## Try it
+
+1. Press **Reset demo data**, then **Load tour**. You see three shows, three crew members and seven flight legs.
+2. Press **Sync iOS**, then **Sync web**. Each pulls the whole tour. Press **Sync iOS** again and it pulls nothing new.
+3. Press **Edit from iOS, then web**. The first edit saves and the second is refused with a 409 and the current row.
+4. Press **Reconcile**, then **Poll feed**. You see the mismatches, then a delay and a cancellation applied.
+5. Press **Poll again**, then **Sync iOS**. The events count as duplicates and the sync brings the changed legs.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Data model | Shows the tour, its shows, the crew and the number of legs |
+| Two apps sync | Each app keeps its own place in one change feed |
+| Conflicting edits | Sends two edits made from the same revision |
+| Reconcile | Compares the bookings with the provider's list |
+| Flight feed | Applies delay and cancel events to the legs |
+
+The demo data is shared, so other visitors' presses change what you see.
+
+## Why it is built this way
+
+- **A stale edit is refused.** An edit carries the revision it was made from. If the row has moved on, an edit of listed fields with text values gets a 409 with the current row. It checks the revision, not whether the two edits touch the same field.
+- **Apps pull from a cursor.** Changes go into a numbered feed. A sync reads the entries after the app's number into a copy the server keeps for that app. Each entry carries the row as it is now, not as it was then.
+- **A repeated feed event is skipped.** Events are stored by id. The check is by id alone, so a corrected event with a used id is skipped too.
+- **Reconciling reports and does not fix.** It flags legs whose status is `cancelled`, passenger counts and departure times that differ from the provider's list, flights only one side has, and people with no live flight into a show's airport. A departure time passes if any traveller's matches, and a flight the provider does not know gets no other check. Airport ORD is skipped in the last check.
+
+![The second edit refused and the reconcile findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tour-itinerary-sync-api/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Browser page] --> A[FastAPI]
+  F[Stand-in flight feed] --> A
+  A --> D[(SQLite in memory)]
+  D --> C[Change feed]
+  C --> A
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn |
+| Data | SQLite in memory |
+| Page | One HTML file with its script inline |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. No key or account is needed.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[dev]'
-pytest -q
+pytest
 uvicorn tour_sync.app:app --port 8080
 ```
 
 ## Technical details
 
-- FastAPI, one process. State is an in-memory SQLite database with a relational schema (foreign keys, an index on person and departure, an append-only `changes` table); it resets on restart and is seeded with one tour. The SQL is plain enough to move to PostgreSQL unchanged apart from the key types.
-- Optimistic concurrency: `PATCH /api/{person|leg|show}/{id}` carries `rev`; a mismatch returns 409 with the current row. Only whitelisted fields are editable.
-- Sync: `GET /api/changes?since=<seq>` pages in `seq` order and returns the latest row state per change plus a cursor. `POST /api/clients/{name}/sync` runs a client replica against it; send `X-Full: 1` to rebuild from zero.
-- Integration: `POST /api/integrations/flights/poll` applies each event once (`provider_events` primary key). Events for a flight nobody is booked on are recorded and reported, not dropped silently.
-- Reconcile: `GET /api/tours/{id}/reconcile` returns findings with machine-readable issue names.
-- Tests: `tests/test_sync.py` covers stale writes, cursor paging, event idempotency, reconciliation and field whitelisting.
+- **Edits:** `PATCH /api/{person|leg|show}/{id}` takes a revision and fields. Only listed fields can change, and text values are not checked.
+- **Feed:** `GET /api/changes?since=` returns up to 200 changes and a cursor. A `more` flag is set when a page is full.
+- **Sync:** `POST /api/clients/{name}/sync` updates the copy for that name. A non-empty X-Full header rebuilds it from the start.
+- **Events:** the feed is a fixed list in the code. An event for a flight nobody is booked on is reported and changes no leg. Its id still counts as used.
+- **Data:** one seeded tour, held in memory and lost on restart.
+- **Tests:** stale writes, the sync cursor, repeated events, reconciliation, the field list and reset.
+- **Not included:** a real booking provider, sign-in or a lasting database.

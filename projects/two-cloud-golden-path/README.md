@@ -8,8 +8,8 @@
 
 A small platform team runs services on both Google Cloud and AWS, and those services hold
 sensitive support-line conversations. An engineer describes a new service in plain English.
-This app checks it against platform standards, writes the infrastructure code, and blocks
-any later change that would make production less safe.
+This app checks it against platform standards, writes the infrastructure code, and checks
+later changes against nine rules for unsafe edits.
 
 **Live demo: [two-cloud-golden-path-demo.tanglement.dev](https://two-cloud-golden-path-demo.tanglement.dev)**
 
@@ -19,7 +19,7 @@ All services, teams and requests are invented. Nothing is ever provisioned.
 
 ## Try it
 
-1. On **1. Request and review**, press **Call transcript scorer, both clouds (messy request)**. **What the platform understood** shows each field and the sentence it came from. **Findings against platform standards** shows six findings, five of them blocking.
+1. On **1. Request and review**, press **Call transcript scorer, both clouds (messy request)**. **What the platform understood** shows a table of what it read. **Findings against platform standards** shows six findings, five of them blocking.
 2. Press **Apply every platform default**. The findings clear.
 3. Open **2. Generated pack** and pick a file: a Terragrunt folder for each cloud and environment, a Cloud Run module, a Fargate module, Datadog monitors and a deploy pipeline. The permissions for each cloud are listed below.
 4. Open **3. Approval and audit**. **Provision (simulated)** stays off until you press **Approve**. Then press it and read the audit trail.
@@ -37,11 +37,11 @@ All services, teams and requests are invented. Nothing is ever provisioned.
 
 ## How the AI is kept honest
 
-- **Code decides, the model only narrates.** Reading the request, the nine platform rules, the generated files and the change gate are plain tested functions. The model writes a short note on each finding and changes nothing.
-- **A note with a new number is thrown away.** Every number in the reply must appear in the facts the code computed. Otherwise a fixed template is shown and the label says why.
-- **Permissions come from what the service uses.** A request for an admin role is reported, and the role list is built without ever reading it.
-- **One request drives both clouds.** The Cloud Run and Fargate modules come from the same spec, so a dead-letter queue or retention setting is not left to memory on one side.
-- **It works with no model.** With no gateway, or if it fails, every note is the template. The tests and the eval never call a model.
+- **Code decides, the model only narrates.** Reading the request, the nine platform rules, the generated files and the change gate are plain tested functions. The model writes a short note on each finding and changes nothing. Limit: the reading matches words, so "We do not use a database" counts as a database.
+- **A note with new digits is thrown away.** Each run of digits in the reply must appear in the facts sent to the model. Otherwise a fixed template is shown and the label says why. Limit: a number written in words passes.
+- **Permissions come from what the service uses.** A request worded as admin role or admin access is reported, and the role list is built without reading that wish. Limit: the roles follow what the reading found, so a missed database means a missing grant.
+- **One request drives both clouds.** The Cloud Run and Fargate modules come from the same spec, so dead letters on a named queue and audit retention are written for both sides. Limit: the files are a starting point and have not been applied to a real account.
+- **It works with no model.** With no gateway, or when it cannot be reached or returns an error status, the note is the template, and the eval does not call a model. Limit: some odd reply shapes, such as an empty list of choices, make the note request fail.
 
 ![The change gate blocking a diff that opens a database](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/two-cloud-golden-path/docs/gate.webp)
 
@@ -62,7 +62,7 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | App | Python 3.11, FastAPI, Pydantic, Uvicorn, one static HTML page |
-| Output | Terragrunt and Terraform text, Datadog monitor definitions, GitHub Actions YAML |
+| Output | Terragrunt and module files as text, Datadog monitor definitions, GitHub Actions YAML |
 | AI | An optional chat-completions gateway, set with `LLM_GATEWAY_URL` |
 | State | In memory, no database |
 | Tests | pytest and ruff |
@@ -79,11 +79,11 @@ python -m twocloud.evaluate
 uvicorn twocloud.api:app --port 8080
 ```
 
-Then open `http://localhost:8080`. The change gate also runs as a command, as the generated pipeline does: `git diff | python -m twocloud.gate`.
+Then open the local address on port 8080. The change gate also runs as a command: pipe a diff into python -m twocloud.gate.
 
 ## Technical details
 
 - **Privacy:** sessions live in memory, keyed by a random id the browser keeps, and at most 200 are held. With a gateway set, the finding facts and the visitor's network address (for rate limiting) are sent to it. The request text is not sent.
-- **Limits:** a request can be up to 4,000 characters, a diff up to 6,000, and each session gets 30 model notes.
+- **Limits:** a request can be up to 4,000 characters with repeated spaces counted once, a diff sent through the page up to 6,000, and each drafted request gets 30 model notes.
 - **Data:** four sample requests and five sample changes, all invented. Eval results are in `eval-report.md`; a regression fails the tests.
-- **Not included:** the generated code is a starting point. It has not been applied to a real account and module variables are not wired to a real network. The change gate matches known patterns line by line. It complements a plan-level policy engine and does not replace one.
+- **Not included:** the generated code is a starting point. Module variables are not wired to a real network. The change gate matches known patterns line by line, so some wildcards pass, such as an action of s3:Get followed by a star. It does not replace a plan-level policy engine.

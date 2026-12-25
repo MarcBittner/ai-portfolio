@@ -102,14 +102,16 @@ def test_a_crash_writes_no_dump(monkeypatch):
     got = []
     t = threading.Thread(target=lambda: got.append(execute(source, ITEMS, Policy())))
     t.start()
-    for _ in range(100):  # until the runtime has given up dumps, which it does after its limits
+    core = []
+    for _ in range(50):
         time.sleep(0.05)
-        if started and os.stat(f"/proc/{started[0].pid}/stat").st_uid == 0:
-            break
-    with open(f"/proc/{started[0].pid}/limits") as f:
-        core = next(line for line in f if line.startswith("Max core"))
+        if started:
+            with open(f"/proc/{started[0].pid}/limits") as f:
+                core = next(line for line in f if line.startswith("Max core")).split()[4:6]
+            if core == ["0", "0"]:
+                break
     t.join()
-    assert core.split()[4:6] == ["0", "0"]
+    assert core == ["0", "0"]
     # the files of a process that may not be dumped belong to root
     assert got[0].stdout.split() == ["owner", "0"]
 

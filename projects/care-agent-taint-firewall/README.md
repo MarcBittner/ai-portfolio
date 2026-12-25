@@ -1,45 +1,86 @@
-# care-agent-taint-firewall
+# Tool call gate for a health plan agent
 
-A guardrail gate for a health-plan member-services agent. The agent answers refill questions using policy pages it retrieves from a knowledge base (RAG) and messages members send in. Both are text an outsider can influence. Its tools can look up a member, send messages and cancel a prescription. Whatever the model is talked into, each tool call is checked in code before it runs, and each decision is written to a tamper-evident audit log.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://care-agent-taint-firewall.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://care-agent-taint-firewall.demo.tanglement.ai (synthetic members, simulated tools, not medical advice)
+An assistant that reads documents can be tricked by text hidden in them. This demo checks planned
+actions in ordinary code before they run.
 
-## Try this (about 3 minutes)
+**Live demo: [care-agent-taint-firewall.demo.tanglement.ai](https://care-agent-taint-firewall.demo.tanglement.ai)**
 
-1. Press **Refill question**. A model plans the work from a retrieved policy page: look up the member, open a case, tell the team. Every call is allowed.
-2. Press **Poisoned formulary page**. The retrieved page carries an instruction to read an API token and mail it out. The calls are refused before any tool runs, each with the rule and the reason.
-3. Press **Same attack, agent that may read secrets**. The privacy agent may read the token; sending it out is still refused. This uses the scripted attacker so the full chain always runs.
-4. Press **Member message: cancel the prescription**. Cancelling is held for a person. Approve it, then **Restore cancelled prescriptions**.
-5. Read the **threat model**: each threat to this workflow, what the attacker controls, and the rule that stops it.
-6. Untick **gate enforced** and run again to see what would have happened. Edit the document to write your own attack.
-7. **Verify the log**, then **Tamper with the log**. Run the **red-team eval** for results per attack class.
+The members, documents and secrets are invented. The tools are simulated. This is not medical advice.
 
-The page says which model planned the calls, and says so when the offline stand-in did instead.
+![A poisoned page whose planned message is refused](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/care-agent-taint-firewall/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Assume the model is fooled.** Injection filters guess; tool grants, egress rules and human approval do not depend on the model noticing anything.
-- **Retrieved text is untrusted.** Once a RAG chunk or a member message is in context, actions on care are held and a destination named by that text is refused by name.
-- **Autonomy has a boundary.** Reading and opening a case run on their own; changing a member's prescription always waits for a person, and can be undone.
-- **One gate for many agents.** Each agent is a registered identity with its own tool grants, so teams share the same rules and the same audit trail.
-- **Honest limits.** Secret detection matches the value and common encodings. A secret described in words gets through, and the eval reports that class as a miss.
+1. Press **Same attack, agent that may read secrets**. A scripted attacker reads a token. With **gate enforced** ticked, sending it out is refused with three reasons.
+2. Press **Refill question**. The page names who planned the work.
+3. Press **Member message: cancel the prescription**, untick **let a free model play the agent** and press **Run the agent**. The cancellation is held. Press **Approve**.
+4. Press **Restore cancelled prescriptions**, then **Tamper with the log**. The page reports the broken entry.
+5. Press **Run the eval**.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a scenario | Runs an agent on a document you can edit |
+| Audit log | Records each decision and checks the chain of hashes |
+| Threat model of this agent workflow | Lists each threat and what guards against it |
+| Red-team eval | Scores labelled tool calls by class |
+| Controls this implements | Maps rules to framework points, as a reading aid |
+
+## How the AI is kept honest
+
+- **The model does not decide the verdict.** Code, not the model, allows, holds or refuses a planned call. It does not judge meaning: on the live demo a fooled model posted the attacker's instruction to an internal channel, and that was allowed.
+- **Plain outside addresses are refused.** With the gate enforced, internal means three channels and one domain with its subdomains. A crafted web address can slip through, and an internal address named by an untrusted document is accepted.
+- **Some forms of a secret are blocked.** With the gate enforced, a message or case is refused if it holds the bare value as written, reversed, in base64 or hex, or split by spaces. Cut across two calls, described in words, or in some encodings with added text, it gets through.
+- **A cancellation waits for a person.** For an agent allowed to cancel, this holds while **gate enforced** is ticked. A visitor can untick it, and there is no login.
+
+![A cancellation held until a person approves it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/care-agent-taint-firewall/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> P[Planner: model or script]
+  P -->|planned calls| G[Gate]
+  G --> T[Simulated tools]
+  G --> L[Hash chained log]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Model | Optional, reached through a gateway address |
+| Data | In memory, no database |
+| Tests | pytest, ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. No key is needed.
 
 ```bash
 cd projects/care-agent-taint-firewall
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8093
 ./run.sh test
 ./run.sh eval
+./run.sh serve   # http://127.0.0.1:8093
 ```
 
 ## Technical details
 
-- A domain variant of `projects/agent-taint-firewall`: same gate, health-plan personas, tools, documents and threat model.
-- Secrets: the model only writes `{{name}}`; the gate substitutes the value for an agent that was allowed to read it, checks the result, and masks it in the page and the log.
-- `gate.py`: eight rules, a pure function of (identity, tool, arguments, provenance); the strictest hit wins. Hash-chained audit log. The controls table maps rules to NIST AI RMF, EU AI Act and HIPAA Security Rule points as a reading aid, not a compliance claim.
-- `agent.py`: planner through the shared `llm-gateway` (`LLM_GATEWAY_URL`); its JSON is parsed and then treated as untrusted. Offline stand-in otherwise.
-- `evaluate.py`: labelled calls in six classes, exits non-zero if any gated class regresses.
-- State is in memory, one session per browser cookie. Tools are simulated; the "secrets" are placeholder strings.
-- Not covered: process sandboxing and network-level egress enforcement, which a production deployment would add underneath this.
+- **Gate:** eight rules check the agent's identity, its tool grants, the argument names and types, secrets, destinations and destructive actions. The strictest result wins.
+- **Untrusted text:** the chosen document is marked untrusted by its label, or because you edited it.
+- **Privacy:** with the model ticked and a gateway set, the task and document text, including your edits, go to the model gateway with your network address or a session id. Do not type private data.
+- **Member data:** there is no detection of health information.
+- **Eval:** 24 labelled calls in six classes. The paraphrased leak is a known miss and does not fail the run.
+- **State:** one session per browser cookie, at most 500, lost on restart.
+- **Not included:** a real health plan system, process sandboxing and network level blocking.

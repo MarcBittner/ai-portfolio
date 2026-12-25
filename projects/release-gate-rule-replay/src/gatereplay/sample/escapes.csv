@@ -1,0 +1,12 @@
+escape,release,flow,severity,hours,found,what
+ESC-108,ERX-04,New prescription,2,34,2026-10-24,Prescriptions for one pharmacy chain were rejected without a message
+ESC-105,SCH-03,Waitlist,3,12,2026-10-30,Waitlist offers went to patients who had already been seen
+ESC-111,POR-05,Messages to the care team,2,28,2026-11-02,Messages with a photo never reached the care team
+ESC-110,LAB-05,Critical result alert,1,60,2026-11-12,Critical potassium results reached the doctor nine hours late
+ESC-107,BIL-04,Claim hand-off,3,18,2026-11-13,Claims for video visits carried the wrong place of service
+ESC-114,ERX-06,Refill request,1,52,2026-11-15,Refills went out with the dose from before the last change
+ESC-112,CHA-06,Referral,2,26,2026-11-16,Referrals lost their attachments. The red test was called another team's problem
+ESC-117,SCH-07,Book a visit,2,30,2026-11-28,Two patients booked into the same slot at three clinics
+ESC-116,BIL-07,Copay estimate,3,14,2026-12-01,Copay shown for the old plan year
+ESC-119,POR-08,Proxy access for family,1,46,2026-12-03,A parent could read a teenager's private visit note
+ESC-118,LAB-08,Result arrives in chart,2,32,2026-12-06,Results from one lab were filed without units

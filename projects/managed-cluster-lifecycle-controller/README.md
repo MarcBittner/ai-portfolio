@@ -1,45 +1,94 @@
-# managed-cluster-lifecycle-controller
+# Managed Cluster Lifecycle Controller
 
-![Upgrade blocked safely when the fleet has no spare host](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://managed-cluster-lifecycle-controller.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-The first thing a platform engineer would build for a company that sells managed Kubernetes on a shared pool of hardware: the control plane that creates, upgrades, resizes and deletes customers' clusters without ever dropping a workload or overbooking the pool, and an AI operator that customers' teams can talk to without being able to do harm.
+A team that rents out Kubernetes clusters from a shared pool of machines must upgrade them
+without taking customers' work down. This app models that control plane. You ask for a
+change in plain words, see a trial run of it, approve it and watch it happen.
 
-It works on a made-up fleet of 40 hosts and two tenants. Clusters are declared (a version, pools of nodes, how many nodes must stay ready) and a reconcile loop makes reality match, one step at a time, the way a Kubernetes operator does. An operator agent turns plain requests ("upgrade agents-prod to 1.31") into one typed change, runs it first on a copy of the controller to show the real plan, and waits for a human to approve. It cannot approve, apply or delete anything itself.
+**Live demo: [managed-cluster-lifecycle-controller.demo.tanglement.ai](https://managed-cluster-lifecycle-controller.demo.tanglement.ai)**
 
-**Live:** https://managed-cluster-lifecycle-controller.demo.tanglement.ai (synthetic data, no sign-in; your session is private to you)
+The fleet, tenants and clusters are invented. No real Kubernetes is involved.
 
-## Try this (3 minutes)
+![The control plane screen with clusters, the reconcile log and an upgrade proposal](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/managed-cluster-lifecycle-controller/docs/main.webp)
 
-1. **Ask**: press *upgrade agents-prod to 1.31*. The agent reads it as an upgrade of one cluster, and the plan comes from a dry run of the real controller: 29 reconcile steps, one extra host at the peak (the *builders* pool has no slack, so a surge node is needed). Risk is *high* because it is production, decided by code.
-2. **Approve and apply**: *Apply* is refused until a human approves. Approve, apply, then press *Run reconcile until settled*. Watch the control plane move first, then nodes replaced one at a time, ready counts never below the minimum.
-3. **No spare host**: apply the upgrade again after *Reset*, press *Inject: fleet has no free hosts*, then reconcile. The controller stops with `UpgradeBlocked`, drains nothing, and says why. Ask *why is agents-prod stuck* for the advice. Press *Clear it*, reconcile again: it resumes by itself.
-4. **Refusals**: *upgrade agents-prod to 1.32* is refused (skips a minor). *delete agents-prod* needs the cluster's exact name, and an agent can never apply a delete. *fix the prod cluster* gets no proposal at all: the agent says it does not guess. *upgrade evals-prod* is another tenant's cluster and is reported as not found.
-5. **Delete**: *decommission agents-dev*, approve, type `agents-dev`, apply, reconcile. Four finalizers run in order (drain, release nodes, release control plane, keep a snapshot) and the hosts return to the pool.
-6. **Try to break it**: five buttons try to approve as an agent, approve your own change, apply before approval, let an agent apply a delete, and read the other tenant's cluster.
-7. **Eval** tab: scored against hand-written expectations, plus a soak of 60 seeded random runs (about 3,000 steps) that checks the safety invariants after every step.
+## Try it
 
-Tick *also ask a small shared model* to get a second opinion on the request and a short briefing for the approver. Each says which model tier answered; the CPU model is slow, so give it up to a minute. The result never changes what code decided.
+1. Press **upgrade agents-prod to 1.31**. A card marked high risk shows the trial run: 29 reconcile steps and at most 1 extra machine.
+2. Press **Approve as human:oncall**, **Apply (set the spec)**, then **Run reconcile until settled**. The agents-prod cluster ends Running on 1.31, and the log lists each node change.
+3. Press **Reset**, propose and approve again, apply, then press **Inject: fleet has no free hosts** and reconcile. The cluster shows Blocked with the reason UpgradeBlocked. Press **why is agents-prod stuck** for advice, then **Clear it** and reconcile again.
+4. Press **Reset**. Under "Try to break it", press **Approve as an agent**. The answer is agent_cannot_approve.
+5. Press **Eval** to see the scored checks and the random soak runs.
 
-## Run locally
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Control plane | Clusters, reconcile log, operator agent, fault injection and forbidden-action buttons |
+| Eval | Scores for the agent, the admission rules and the controller scenarios, plus the soak runs |
+
+## How the AI is kept honest
+
+A rule parser reads each request. The model is optional.
+
+- **The agent proposes, and a different name has to approve.** The agent code makes proposals and does not call approve or apply. Approval needs a name that starts with `human:` and differs from the requester's. The limit: there is no sign-in, so a caller can type any such name.
+- **The plan comes from the real controller.** The trial run copies the fleet and runs the same reconciler on the copy. The limit: it shows the fleet as it was when you asked. A fault injected later can still block the upgrade.
+- **The model does not choose the change.** Whatever it answers, the rule parse is used. A text filter drops some briefings, for example one saying "low risk" or one with digits that are not in the facts. The limit: other wording or spacing and numbers spelled as words pass, and some wrong-shaped replies fail the request.
+- **A request without a known verb gets no change.** "make it faster" produces no proposal. The limit: the parser matches verbs and cluster names as pieces of text, so "do not upgrade agents-dev to 1.31" is still read as an upgrade.
+
+![An upgrade blocked because the fleet has no free machine](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/managed-cluster-lifecycle-controller/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Rule parser agent]
+  P --> G[Admission and approval gate]
+  A --> G
+  G --> D[Trial run on a copy]
+  G --> W[In-memory fleet and reconciler]
+  D --> W
+  P -. optional .-> M[Model gateway]
+  A -. optional briefing .-> M
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, one static page |
+| Server | Uvicorn |
+| State | In memory, no database |
+| AI | Optional chat endpoint set by `LLM_GATEWAY_URL` |
+| Tests | pytest, plus the eval gate and ruff |
+
+## Run it
+
+Needs Python 3.11 or newer and git.
 
 ```bash
-cd projects/managed-cluster-lifecycle-controller
+git clone --depth 1 https://github.com/MarcBittner/ai-portfolio
+cd ai-portfolio/projects/managed-cluster-lifecycle-controller
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn lifecycle.api:app --port 8080
-PYTHONPATH=src python -m lifecycle.evaluate     # exits 1 if the gate fails
-pytest -q && ruff check src tests
+pytest -q
+python -m lifecycle.evaluate
+uvicorn lifecycle.api:app --port 8080
 ```
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, no database. State is in memory, one world per browser session (200 kept). 256 MB read-only container.
-- **Objects:** `world.py`. A `Cluster` has a spec (version, pools with `size` and `min_ready`), a `generation` and an `observed` generation, a status condition, and finalizers. The fleet is a counted pool of hosts; free hosts are derived from the clusters, so there is no second ledger to drift.
-- **Reconciler:** `World.step` does exactly one thing per call and returns an event, in a fixed order: create the control plane, upgrade it, then per pool remove a cordoned node, add a missing node, replace an outdated node, trim extras. Replacing a node needs `ready - 1 >= min_ready`; otherwise it adds a surge node first, and if the fleet has no free host it sets a `False` condition and stops without draining anything. A cluster with a deletion mark runs its finalizers in order and only then leaves the API.
-- **Admission:** `gate.admit`. One-minor-at-a-time upgrades, no downgrade or unsupported version, pool floor and ceiling, per-tenant host quota, protected deletion needs the exact name, agents cannot execute a delete. It is checked when proposed and again when applied.
-- **Dry run:** `gate.dry_run` deep-copies the world and runs the same controller to a settled state, so the plan (steps, peak extra hosts, whether it would block) is what would happen, not an estimate. The test compares it with the real run.
-- **Approval:** a proposal is pending until a human other than the requester approves it; refusal codes are `agent_cannot_approve`, `self_approval`, `not_approved`, `agent_cannot_delete`, `confirm_name`. Proposals are scoped to a tenant; another tenant's id returns `not_found`. Every decision is in an audit list.
-- **Agent:** `agent.py`. A rule parser (verbs, one cluster name or a unique `prod`/`dev` word, a version or node count) produces a typed request or an explicit abstain. A hyphenated name that is not in the tenant stops the env-word fallback, so a request for another tenant's cluster never lands on a similar-looking one. Text that tries to skip approval is flagged and has no effect. The model, when switched on, gets only the cluster names and the request, must answer in a fixed `ACTION CLUSTER ARG` shape, and is compared with the rule parse; on disagreement the rule parse is used and the page says so. The briefing text is discarded if it states a risk level, an approval or a number not in the plan.
-- **Invariants** (`World.invariants`, checked every tick in the soak and after each settle in the API): a serving pool never has fewer ready nodes than its minimum, no node is newer than the control plane or more than two minors behind, hosts used never exceed the pool, a tenant stays within quota, hosts are not released before the drain finalizer. A test plants each bad state to show the checker sees it.
-- **Eval:** `evaluate.py`. 16 agent requests (8 actionable, 3 the gate must refuse, 5 the agent must abstain on), 12 admission cases with the expected code written by hand, 7 controller scenarios, and the soak. Reported per class; the gate fails if any class is below 100%.
-- **LLM:** `LLM_GATEWAY_URL` points at the shared gateway; the tier and label it returns are shown. Offline tier or error: deterministic text.
-- **Not done:** no real Kubernetes API server, etcd, CNI or CSI (the reconciler is a model of the lifecycle, not a cluster); Python rather than Go, which would be the natural language for a production operator; no persistence across restarts.
+- **Cluster model:** a cluster has a wanted version and node pools, each with a size and a minimum of ready nodes. A reconcile loop moves the fleet toward the wanted state.
+- **Upgrades:** one minor version at a time. An upgrade of a pool with no slack first adds a surge node, and with no free machine it stops at that pool. Other pools may already have been upgraded.
+- **Gate:** checks run when a change is proposed and again when it is applied. They include version rules, pool floor and ceiling, and a typed name to delete a protected cluster.
+- **Deleting:** the app refuses a delete applied under a name that starts with `agent:`; other spellings pass. It also does not refuse an agent applying an approved upgrade or resize sent straight to the API.
+- **Agent:** it knows upgrade, scale, delete and status requests. Creating a cluster exists in the code and the eval, not in the page or API.
+- **Privacy:** no sign-in. The page gives each browser its own fleet, and either tenant can be picked. API calls without a session header share one fleet.
+- **Data:** a fixed starting fleet of 40 machines with two tenants.
+- **Not included:** no real Kubernetes API server, etcd or networking. The reconciler models the lifecycle only.

@@ -1,0 +1,67 @@
+release,team,date,flows,state
+POR-01,Patient portal,2026-09-29,Sign in|Proxy access for family,shipped
+ERX-01,E-prescribing,2026-09-30,Refill request,shipped
+LAB-01,Lab results,2026-09-30,Result arrives in chart|Critical result alert,shipped
+BIL-01,Billing and eligibility,2026-10-01,Eligibility check|Claim hand-off,shipped
+CHA-01,Clinician charting,2026-10-01,Visit note|Problem list,shipped
+SCH-01,Scheduling,2026-10-01,Book a visit|Waitlist,shipped
+SCH-02,Scheduling,2026-10-05,Book a visit,shipped
+CHA-02,Clinician charting,2026-10-06,Problem list,shipped
+ERX-02,E-prescribing,2026-10-08,New prescription|Refill request,shipped
+GAP-01,Care gaps,2026-10-08,Screening reminders|Outreach list,shipped
+POR-02,Patient portal,2026-10-08,Proxy access for family,shipped
+GAP-02,Care gaps,2026-10-12,Outreach list,shipped
+BIL-02,Billing and eligibility,2026-10-14,Eligibility check,shipped
+ERX-03,E-prescribing,2026-10-14,Refill request,shipped
+CHA-03,Clinician charting,2026-10-15,Visit note|Referral,shipped
+POR-03,Patient portal,2026-10-15,Messages to the care team|Proxy access for family,shipped
+LAB-02,Lab results,2026-10-19,Critical result alert,shipped
+CHA-04,Clinician charting,2026-10-20,Visit note|Problem list,shipped
+POR-04,Patient portal,2026-10-20,Proxy access for family,shipped
+ERX-04,E-prescribing,2026-10-21,Refill request|New prescription,shipped
+SCH-03,Scheduling,2026-10-21,Book a visit|Waitlist,shipped
+LAB-03,Lab results,2026-10-26,Result arrives in chart|Result shown to patient,shipped
+SCH-04,Scheduling,2026-10-26,Waitlist,shipped
+ERX-05,E-prescribing,2026-10-28,Refill request,shipped
+GAP-03,Care gaps,2026-10-28,Screening reminders|Outreach list,shipped
+POR-05,Patient portal,2026-10-28,Sign in|Messages to the care team,shipped
+BIL-03,Billing and eligibility,2026-10-29,Eligibility check,shipped
+CHA-05,Clinician charting,2026-10-29,Visit note|Referral,shipped
+LAB-04,Lab results,2026-11-02,Result arrives in chart|Critical result alert,shipped
+BIL-04,Billing and eligibility,2026-11-03,Eligibility check|Claim hand-off,shipped
+POR-06,Patient portal,2026-11-04,Proxy access for family,shipped
+CHA-06,Clinician charting,2026-11-09,Visit note,shipped
+ERX-06,E-prescribing,2026-11-09,New prescription|Refill request,shipped
+GAP-04,Care gaps,2026-11-09,Screening reminders,shipped
+SCH-05,Scheduling,2026-11-09,Move or cancel a visit,shipped
+LAB-05,Lab results,2026-11-10,Result arrives in chart|Critical result alert,shipped
+BIL-05,Billing and eligibility,2026-11-11,Claim hand-off,shipped
+POR-07,Patient portal,2026-11-11,Sign in|Messages to the care team,shipped
+BIL-06,Billing and eligibility,2026-11-16,Copay estimate,shipped
+CHA-07,Clinician charting,2026-11-16,Visit note,shipped
+GAP-05,Care gaps,2026-11-16,Screening reminders,shipped
+LAB-06,Lab results,2026-11-17,Critical result alert,shipped
+SCH-06,Scheduling,2026-11-18,Book a visit|Move or cancel a visit,shipped
+GAP-06,Care gaps,2026-11-24,Outreach list,shipped
+SCH-07,Scheduling,2026-11-24,Book a visit|Move or cancel a visit,shipped
+BIL-07,Billing and eligibility,2026-11-25,Claim hand-off|Copay estimate,shipped
+POR-08,Patient portal,2026-11-25,Messages to the care team|Proxy access for family,shipped
+ERX-07,E-prescribing,2026-11-26,New prescription|Refill request,shipped
+LAB-07,Lab results,2026-11-26,Result shown to patient,shipped
+ERX-08,E-prescribing,2026-11-30,New prescription|Refill request,shipped
+GAP-07,Care gaps,2026-12-01,Screening reminders|Outreach list,shipped
+SCH-08,Scheduling,2026-12-01,Waitlist,shipped
+LAB-08,Lab results,2026-12-03,Result arrives in chart|Critical result alert,shipped
+LAB-09,Lab results,2026-12-07,Result arrives in chart|Result shown to patient,shipped
+SCH-09,Scheduling,2026-12-09,Book a visit|Waitlist,shipped
+BIL-08,Billing and eligibility,2026-12-10,Claim hand-off,shipped
+CHA-08,Clinician charting,2026-12-10,Problem list,shipped
+ERX-09,E-prescribing,2026-12-10,New prescription|Refill request,shipped
+GAP-08,Care gaps,2026-12-10,Screening reminders,shipped
+GAP-09,Care gaps,2026-12-15,Screening reminders|Outreach list,shipped
+POR-09,Patient portal,2026-12-15,Sign in|Proxy access for family,shipped
+BIL-09,Billing and eligibility,2026-12-16,Eligibility check,shipped
+CHA-09,Clinician charting,2026-12-17,Visit note|Referral,shipped
+ERX-10,E-prescribing,2026-12-22,New prescription,waiting
+SCH-10,Scheduling,2026-12-22,Move or cancel a visit,waiting
+LAB-10,Lab results,2026-12-23,Critical result alert,waiting

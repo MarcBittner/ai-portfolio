@@ -1,0 +1,61 @@
+# Every query the apps in use can send. "apps:" names the versions, "*" stands for all versions of an app.
+
+# apps: fan-ios 5.3, fan-ios 5.2, fan-android 5.2, web *
+query EventPage($id: ID!) {
+  event(id: $id) {
+    id title startsAt status
+    homeTeam { name logoUrl }
+    awayTeam { name logoUrl }
+    venue { name address }
+  }
+}
+
+# apps: fan-ios 4.8, fan-android 4.9
+query EventPageOld($id: ID!) {
+  event(id: $id) {
+    id title startsAt status venueName
+    homeTeam { name logoUrl }
+    awayTeam { name logoUrl }
+  }
+}
+
+# apps: fan-tv 3.1, fan-tv 2.6
+query TvSchedule($clubId: ID!) {
+  schedule(clubId: $clubId, first: 12) {
+    id title startsAt status venue { name }
+  }
+}
+
+# apps: fan-ios 5.2, fan-ios 4.8, fan-android 5.2, fan-android 4.9, fan-tv *, web *
+query Watch($id: ID!) {
+  event(id: $id) {
+    id status
+    stream { id playbackUrl viewers }
+  }
+}
+
+# apps: fan-ios *, fan-android *, web *
+query TicketPicker($id: ID!) {
+  event(id: $id) {
+    id
+    tiers { id name price remaining }
+  }
+}
+
+# apps: fan-ios *, fan-android *, web *
+mutation Buy($input: BuyTicketInput!) {
+  buyTicket(input: $input) { id total tickets { id code } }
+}
+
+# apps: gate-scan 1.9
+mutation Scan($code: String!) {
+  scanTicket(code: $code) { admitted reason }
+}
+
+# apps: fan-ios 5.3
+query WatchCameras($id: ID!) {
+  event(id: $id) {
+    id status
+    stream { id viewers cameras { label playbackUrl } }
+  }
+}

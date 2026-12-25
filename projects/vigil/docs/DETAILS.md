@@ -54,7 +54,7 @@ In the live console:
    vigil included.
 2. **Sign up** (top-right) — you get a `registered` account. With no SMTP
    configured, the verification link is logged to the server console **and** shown
-   in the modal (click it). Sign in as the configured bootstrap admin address (`VIGIL_ADMIN_EMAIL`) to land straight in
+   in the modal (click it). Set `VIGIL_ADMIN_PASSWORD` before the start and sign in to land straight in
    as **admin** (pre-verified).
 3. **Dashboard** — availability/error-rate/latency per app; click a row for the
    response-time sparkline + recent probe logs.
@@ -93,7 +93,7 @@ In the live console:
 - **Social OAuth** (Google + GitHub) via `authlib`; the redirect/callback code is
   present and each provider registers **only when its client id/secret exist**.
 - **Roles** guest/registered/elevated/admin. the configured bootstrap admin address (`VIGIL_ADMIN_EMAIL`) is the only
-  bootstrap admin (auto-elevated, pre-verified) and can promote others.
+  bootstrap admin (made at the start from `VIGIL_ADMIN_PASSWORD`, cannot sign up) and can promote others.
 - **Signup is rate-limited** per IP (token bucket) to resist abuse. Anyone may sign up.
 - Tiering is enforced by `require_role` dependencies (401/403) — **not** by the UI.
 

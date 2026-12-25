@@ -1,0 +1,5 @@
+channel,updates_per_minute,delay_minutes
+Webshop,20,0
+Marketplace,2,1
+Auction site,2,2
+Trade portal,1,5

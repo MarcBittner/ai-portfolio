@@ -1,0 +1,29 @@
+:root { --ink:#17202e; --mute:#5b6778; --line:#dde2ea; --bg:#f5f6f9; --card:#fff; --accent:#3443b8; --ok:#1d7a46; --bad:#b3261e; --wait:#8a5a00; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+main { max-width:1100px; margin:0 auto; padding:20px 16px 60px; }
+h1 { font-size:26px; line-height:1.25; margin:0 0 6px; }
+h2 { font-size:17px; margin:0 0 10px; }
+p { margin:0 0 10px; }
+.mute { color:var(--mute); }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:7px 14px; cursor:pointer; }
+button.on, button.main { background:var(--accent); border-color:var(--accent); color:#fff; }
+button:disabled { opacity:.55; cursor:default; }
+section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:14px; }
+form { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+label { display:flex; flex-direction:column; font-size:13px; color:var(--mute); gap:3px; max-width:100%; }
+input, select { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; max-width:100%; background:#fff; color:var(--ink); }
+.scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--mute); font-weight:600; font-size:12.5px; }
+.pill { display:inline-block; padding:1px 8px; border-radius:20px; font-size:12.5px; font-weight:600; white-space:nowrap; }
+.done, .filed, .pass { background:#e2f3e9; color:var(--ok); }
+.failed, .fail, .duplicate { background:#fbe5e3; color:var(--bad); }
+.doing, .filing, .received, .stuck, .unrecorded { background:#fdf0d2; color:var(--wait); }
+.todo { background:#eceef2; color:var(--mute); }
+.say { border-left:3px solid var(--accent); padding:8px 12px; background:#eef0fb; margin:10px 0 0; border-radius:4px; }
+tr.pick { cursor:pointer; }
+tr.sel td { background:#eef0fb; }
+code { background:#eceef2; padding:0 4px; border-radius:4px; font-size:13px; overflow-wrap:anywhere; }

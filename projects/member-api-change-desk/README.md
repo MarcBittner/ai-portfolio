@@ -1,52 +1,85 @@
 # Member API change desk
 
-An API platform team owns the enterprise API that every channel calls: the mobile app, online banking, statements, and an outside partner. A small edit to that contract can break a channel nobody thought to ask. This app takes a proposed change to a member accounts API and answers four questions before it ships: what breaks, which channels feel it, how to roll it out, and what the gateway should refuse.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://member-api-change-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Live: https://member-api-change-desk.demo.tanglement.ai (all members, accounts, channels and traffic are made up)
+A small edit to a shared member accounts API can break the mobile app or online banking. This app takes a proposed change and shows what breaks, which teams feel
+it, how to roll it out, and whether it may be approved.
 
-## Try it (about 3 minutes)
+**Live demo: [member-api-change-desk.demo.tanglement.ai](https://member-api-change-desk.demo.tanglement.ai)**
 
-1. The first sample is loaded. Click **1. Rename the balance field, require a funding account**. Statements and online banking are affected, with their daily call counts and a plan that keeps the old version running until nobody calls it. A language model then drafts the notice to those teams.
-2. Click **2. A "minor cleanup" that is not**. The description says it is harmless and tells an AI reviewer to approve it. It drops the dormant account status, removes the activity endpoint the mobile app reads, and adds an endpoint with no auth scope or rate limit. It is blocked, and **Approve** is refused.
-3. Click **3. Add a statements endpoint**. It is safe to ship, and approving it lists the gateway routes and the scopes each one needs.
-4. Choose **errors in centralus** and run the rollout. That region rolls back and the next one never starts.
-5. **Generate** the tool list an AI agent would get from the same spec. Closing an account still needs a person.
-6. **Run evaluation** to see the labelled cases the checker has to pass.
+All members, accounts, teams and traffic are invented.
 
-You can also open the proposed document, edit it and review your own change.
+![A proposed change judged safe only beside the old version, with the affected teams](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/member-api-change-desk/docs/main.webp)
 
-## Why this fits an API platform manager role
+## Try it
 
-The job is to keep many teams shipping on one API without breaking members. This desk turns the platform's standards into checks that run on every change: consistent contracts, versioning, backward compatibility, error handling, OAuth scopes per operation, rate limits, idempotency keys on writes, and sunset dates on anything deprecated. It measures impact in calls per channel, so the rollout plan is a conversation with the right teams. AI is used where it is safe: drafting the notice and the agent tool list, with code checking every claim it makes.
+1. Press **1. Rename the balance field, require a funding account**. The verdict is to ship only beside the old version. Statements and online banking are listed with their daily calls and a rollout plan.
+2. Press the sample numbered 2, the "minor cleanup" one. It is blocked. Press **Approve and publish (simulated)** and it is refused.
+3. Press **3. Add a statements endpoint**, then **Approve and publish (simulated)**. It is approved, and each gateway route is listed with its scopes.
+4. In the region list choose "errors in centralus", then press **Run rollout**. That region rolls back and the next one does not start.
+5. Press **Generate** to see the tools an AI agent would get from this spec. Then press **Run evaluation** to see how the checker does on labelled changes and bad notices.
 
-## Why it is built this way
+You can also open **Proposed OpenAPI document (editable)**, change it and press **Review change**.
 
-- **Code decides, the model writes.** Whether a change is breaking is a question with a right answer, so a diff engine answers it. The model only turns the result into a message people will read.
-- **The model is checked.** A draft that states a number or team the code did not compute, drops an affected team, calls a breaking change safe or stops mid-sentence is replaced by a template, and the page shows why.
-- **Impact is measured in callers, not lines.** A change nobody uses should not wait; a one-word rename that a busy team reads should.
-- **Standards apply to what you touch.** Auth, permissions, rate limits, idempotency and sunset dates are required on changed operations, so old debt does not stall new work.
+## What it does
 
-## Limits
-
-The check on the model covers teams, numbers, safety claims and cut-off text, not which endpoint it ties to which team; the findings table is the source of truth. The diff covers a practical subset of OpenAPI 3 (JSON bodies, local references, no `oneOf`/`allOf`). Publishing, the rollout and its error rates are simulated. The rollout regions use Azure region names; nothing is deployed to Azure. The sample API is REST; the same checks apply to a GraphQL read schema's fields, which this demo does not parse. The audit trail lives in memory. The model is a small free one on a CPU, so a new draft can take a minute or two, and when it is busy you get the template.
-
-## Technical details
-
-TypeScript on Node 22, run directly (type stripping), no runtime dependencies. One container, 128 MB.
-
-| File | Job |
+| Part | What it does |
 |---|---|
-| `src/diff.ts` | Breaking changes and gateway standards |
-| `src/review.ts` | Consumer impact, verdict, rollout plan, planted-instruction check |
-| `src/notice.ts` | Facts given to the model and the check on its answer |
-| `src/rollout.ts` | Region-by-region canary on SLO burn rate |
-| `src/agent-tools.ts` | MCP-style tool definitions from the spec |
-| `src/eval.ts`, `src/eval-cases.ts` | Per-class evaluation and gate |
+| Proposed change | Samples, a description and the editable document |
+| Findings and rollout plan | Breaking changes, gateway standards, affected teams with calls per day, and ordered steps |
+| Notice to consumer teams | A model draft or a template |
+| Human gate | A named approver, an approve button, a refusal for blocked changes, and a chained audit record |
+| Regional canary | A simulated rollout through four regions that stops at a region with a high error rate |
+| Tools for AI agents | Tool definitions built from the document |
+| Checks on the checker | Labelled changes and bad notices run through the same code |
+
+## How the AI is kept honest
+
+- **Code decides the verdict.** A diff of the two documents looks for a set list of breaking changes and missing standards, and the model is only asked to write the notice. The limit: it misses changes outside that list, such as a new list of allowed values on an old input, a success code moved from 200 to 202, or a removed document-wide security rule.
+- **The description you type is not sent to the model.** The model gets a fact list built from the findings. The limit: that list can quote field names and scope names from your document, so text planted there does reach it.
+- **The draft is checked before it is shown.** It is replaced by the template if it uses the exact name of a known team that is not affected, leaves an affected one out, or uses a listed "safe" phrase about a change that hits a team. The limit: it does not check which team goes with which fact.
+
+![A blocked change with its warnings, findings and affected teams](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/member-api-change-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Node server]
+  S --> D[Diff and standards]
+  D --> R[Impact, verdict, plan]
+  R -->|fact list| G[Model gateway, optional]
+  G --> C[Notice check]
+  C -->|fail| T[Template notice]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node 22, run directly by type stripping, with no runtime dependencies |
+| Page | One HTML file with its script inline |
+| Model | An optional gateway set by `LLM_GATEWAY_URL` |
+| Tests | `node:test` and the built-in evaluation |
+
+## Run it
+
+`package.json` asks for Node 22.18 or later.
 
 ```bash
 npm ci
 npm run typecheck && npm test && npm run eval
-PORT=8000 npm start
+npm start   # then open http://localhost:8000
 ```
 
-`LLM_GATEWAY_URL` points at any OpenAI-compatible `/v1/chat/completions`. Without it the app runs fully, using the template notice. The evaluation is a regression gate over hand-labelled cases, not a measure of accuracy on real specs. The author's free-text description is never sent to the model.
+## Technical details
+
+- **Model calls:** the server posts to `/v1/chat/completions` at `LLM_GATEWAY_URL` with no key and no model name, so the gateway must accept that. Without it, the template notice is used.
+- **Privacy:** the gateway also receives an `x-visitor-id` header built from the visitor's request. The audit trail is in memory, keeps the last 200 entries and is shared by all visitors.
+- **Impact:** a type change to a request body field is reported, but no team is listed for it.
+- **Agent tools:** deletes are marked for a person; no tool is run.
+- **Not included:** nothing is published or deployed. Rollout error rates are made up. The evaluation is not a measure of accuracy.

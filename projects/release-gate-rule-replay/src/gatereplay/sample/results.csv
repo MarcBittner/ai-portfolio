@@ -1,0 +1,191 @@
+release,test,flow,layer,result
+POR-01,Portal sign-in browsers,Sign in,ui,passed on rerun
+POR-01,Message thread end to end,Messages to the care team,ui,passed on rerun
+POR-01,Message delivery,Messages to the care team,api,passed
+ERX-01,Prescription to pharmacy,New prescription,integration,passed
+ERX-01,Dose and allergy checks,New prescription,api,passed
+ERX-01,Refill round trip,Refill request,integration,passed
+LAB-01,Lab interface replay,Result arrives in chart,integration,passed
+LAB-01,Critical alert end to end,Critical result alert,e2e,passed
+LAB-01,Result release rules,Result shown to patient,api,passed
+BIL-01,Eligibility transactions,Eligibility check,integration,passed on rerun
+BIL-01,Copay rules,Copay estimate,api,passed
+CHA-01,Visit note regression,Visit note,ui,passed
+CHA-01,Problem list rules,Problem list,api,passed
+CHA-01,Referral hand-off,Referral,integration,passed
+SCH-01,Book visit end to end,Book a visit,ui,passed on rerun
+SCH-01,Slot search contract,Book a visit,api,passed
+SCH-01,Move visit end to end,Move or cancel a visit,ui,passed
+SCH-01,Waitlist rules,Waitlist,api,passed
+SCH-02,Book visit end to end,Book a visit,ui,passed on rerun
+SCH-02,Slot search contract,Book a visit,api,passed
+SCH-02,Move visit end to end,Move or cancel a visit,ui,passed
+SCH-02,Waitlist rules,Waitlist,api,passed
+CHA-02,Visit note regression,Visit note,ui,passed
+CHA-02,Problem list rules,Problem list,api,passed
+CHA-02,Referral hand-off,Referral,integration,passed
+ERX-02,Prescription to pharmacy,New prescription,integration,passed
+ERX-02,Dose and allergy checks,New prescription,api,passed
+ERX-02,Refill round trip,Refill request,integration,passed
+GAP-01,Reminder campaign end to end,Screening reminders,ui,passed
+GAP-01,Outreach list refresh,Outreach list,integration,passed on rerun
+POR-02,Portal sign-in browsers,Sign in,ui,passed on rerun
+POR-02,Message thread end to end,Messages to the care team,ui,passed on rerun
+POR-02,Message delivery,Messages to the care team,api,passed
+GAP-02,Reminder campaign end to end,Screening reminders,ui,passed
+GAP-02,Outreach list refresh,Outreach list,integration,passed on rerun
+BIL-02,Eligibility transactions,Eligibility check,integration,passed
+BIL-02,Copay rules,Copay estimate,api,passed
+ERX-03,Prescription to pharmacy,New prescription,integration,passed
+ERX-03,Dose and allergy checks,New prescription,api,passed
+ERX-03,Refill round trip,Refill request,integration,passed
+CHA-03,Visit note regression,Visit note,ui,failed
+CHA-03,Problem list rules,Problem list,api,passed
+CHA-03,Referral hand-off,Referral,integration,passed
+POR-03,Portal sign-in browsers,Sign in,ui,passed
+POR-03,Message thread end to end,Messages to the care team,ui,passed on rerun
+POR-03,Message delivery,Messages to the care team,api,passed
+LAB-02,Lab interface replay,Result arrives in chart,integration,passed
+LAB-02,Critical alert end to end,Critical result alert,e2e,passed
+LAB-02,Result release rules,Result shown to patient,api,passed
+CHA-04,Visit note regression,Visit note,ui,passed
+CHA-04,Problem list rules,Problem list,api,passed
+CHA-04,Referral hand-off,Referral,integration,passed
+POR-04,Portal sign-in browsers,Sign in,ui,passed
+POR-04,Message thread end to end,Messages to the care team,ui,passed
+POR-04,Message delivery,Messages to the care team,api,passed
+ERX-04,Prescription to pharmacy,New prescription,integration,failed
+ERX-04,Dose and allergy checks,New prescription,api,passed
+ERX-04,Refill round trip,Refill request,integration,passed
+SCH-03,Book visit end to end,Book a visit,ui,passed on rerun
+SCH-03,Slot search contract,Book a visit,api,passed
+SCH-03,Move visit end to end,Move or cancel a visit,ui,passed on rerun
+SCH-03,Waitlist rules,Waitlist,api,passed
+LAB-03,Lab interface replay,Result arrives in chart,integration,passed
+LAB-03,Critical alert end to end,Critical result alert,e2e,blocked
+LAB-03,Result release rules,Result shown to patient,api,passed
+SCH-04,Book visit end to end,Book a visit,ui,passed
+SCH-04,Slot search contract,Book a visit,api,passed
+SCH-04,Move visit end to end,Move or cancel a visit,ui,passed on rerun
+SCH-04,Waitlist rules,Waitlist,api,passed
+ERX-05,Prescription to pharmacy,New prescription,integration,passed
+ERX-05,Dose and allergy checks,New prescription,api,passed
+ERX-05,Refill round trip,Refill request,integration,passed
+GAP-03,Reminder campaign end to end,Screening reminders,ui,passed
+GAP-03,Outreach list refresh,Outreach list,integration,passed
+POR-05,Portal sign-in browsers,Sign in,ui,passed on rerun
+POR-05,Message thread end to end,Messages to the care team,ui,passed
+POR-05,Message delivery,Messages to the care team,api,passed on rerun
+BIL-03,Eligibility transactions,Eligibility check,integration,passed
+BIL-03,Copay rules,Copay estimate,api,passed
+CHA-05,Visit note regression,Visit note,ui,passed
+CHA-05,Problem list rules,Problem list,api,passed
+CHA-05,Referral hand-off,Referral,integration,passed
+LAB-04,Lab interface replay,Result arrives in chart,integration,passed
+LAB-04,Critical alert end to end,Critical result alert,e2e,passed
+LAB-04,Result release rules,Result shown to patient,api,passed
+BIL-04,Eligibility transactions,Eligibility check,integration,passed
+BIL-04,Copay rules,Copay estimate,api,passed
+POR-06,Portal sign-in browsers,Sign in,ui,passed
+POR-06,Message thread end to end,Messages to the care team,ui,passed
+POR-06,Message delivery,Messages to the care team,api,passed
+CHA-06,Visit note regression,Visit note,ui,passed
+CHA-06,Problem list rules,Problem list,api,passed
+CHA-06,Referral hand-off,Referral,integration,failed
+ERX-06,Prescription to pharmacy,New prescription,integration,passed
+ERX-06,Dose and allergy checks,New prescription,api,passed
+ERX-06,Refill round trip,Refill request,integration,passed on rerun
+GAP-04,Reminder campaign end to end,Screening reminders,ui,passed on rerun
+GAP-04,Outreach list refresh,Outreach list,integration,passed
+SCH-05,Book visit end to end,Book a visit,ui,passed
+SCH-05,Slot search contract,Book a visit,api,passed
+SCH-05,Move visit end to end,Move or cancel a visit,ui,passed on rerun
+SCH-05,Waitlist rules,Waitlist,api,passed
+LAB-05,Lab interface replay,Result arrives in chart,integration,passed
+LAB-05,Critical alert end to end,Critical result alert,e2e,blocked
+LAB-05,Result release rules,Result shown to patient,api,passed
+BIL-05,Eligibility transactions,Eligibility check,integration,passed
+BIL-05,Copay rules,Copay estimate,api,passed
+POR-07,Portal sign-in browsers,Sign in,ui,passed
+POR-07,Message thread end to end,Messages to the care team,ui,passed
+POR-07,Message delivery,Messages to the care team,api,passed
+BIL-06,Eligibility transactions,Eligibility check,integration,passed
+BIL-06,Copay rules,Copay estimate,api,passed
+CHA-07,Visit note regression,Visit note,ui,passed
+CHA-07,Problem list rules,Problem list,api,passed
+CHA-07,Referral hand-off,Referral,integration,passed
+GAP-05,Reminder campaign end to end,Screening reminders,ui,passed on rerun
+GAP-05,Outreach list refresh,Outreach list,integration,passed
+LAB-06,Lab interface replay,Result arrives in chart,integration,passed
+LAB-06,Critical alert end to end,Critical result alert,e2e,passed
+LAB-06,Result release rules,Result shown to patient,api,passed
+SCH-06,Book visit end to end,Book a visit,ui,passed on rerun
+SCH-06,Slot search contract,Book a visit,api,passed
+SCH-06,Move visit end to end,Move or cancel a visit,ui,passed
+SCH-06,Waitlist rules,Waitlist,api,passed
+GAP-06,Reminder campaign end to end,Screening reminders,ui,passed on rerun
+GAP-06,Outreach list refresh,Outreach list,integration,passed
+SCH-07,Book visit end to end,Book a visit,ui,passed on rerun
+SCH-07,Slot search contract,Book a visit,api,passed
+SCH-07,Move visit end to end,Move or cancel a visit,ui,passed
+SCH-07,Waitlist rules,Waitlist,api,passed
+BIL-07,Eligibility transactions,Eligibility check,integration,passed
+BIL-07,Copay rules,Copay estimate,api,passed
+POR-08,Portal sign-in browsers,Sign in,ui,passed on rerun
+POR-08,Message thread end to end,Messages to the care team,ui,passed
+POR-08,Message delivery,Messages to the care team,api,passed
+ERX-07,Prescription to pharmacy,New prescription,integration,passed
+ERX-07,Dose and allergy checks,New prescription,api,passed
+ERX-07,Refill round trip,Refill request,integration,passed
+LAB-07,Lab interface replay,Result arrives in chart,integration,blocked
+LAB-07,Critical alert end to end,Critical result alert,e2e,passed
+LAB-07,Result release rules,Result shown to patient,api,passed
+ERX-08,Prescription to pharmacy,New prescription,integration,passed
+ERX-08,Dose and allergy checks,New prescription,api,passed
+ERX-08,Refill round trip,Refill request,integration,passed
+GAP-07,Reminder campaign end to end,Screening reminders,ui,passed on rerun
+GAP-07,Outreach list refresh,Outreach list,integration,passed on rerun
+SCH-08,Book visit end to end,Book a visit,ui,passed on rerun
+SCH-08,Slot search contract,Book a visit,api,passed
+SCH-08,Move visit end to end,Move or cancel a visit,ui,passed on rerun
+SCH-08,Waitlist rules,Waitlist,api,passed
+LAB-08,Lab interface replay,Result arrives in chart,integration,blocked
+LAB-08,Critical alert end to end,Critical result alert,e2e,passed
+LAB-08,Result release rules,Result shown to patient,api,passed
+LAB-09,Lab interface replay,Result arrives in chart,integration,passed
+LAB-09,Critical alert end to end,Critical result alert,e2e,passed
+LAB-09,Result release rules,Result shown to patient,api,passed
+SCH-09,Book visit end to end,Book a visit,ui,passed
+SCH-09,Slot search contract,Book a visit,api,passed
+SCH-09,Move visit end to end,Move or cancel a visit,ui,passed on rerun
+SCH-09,Waitlist rules,Waitlist,api,passed
+BIL-08,Eligibility transactions,Eligibility check,integration,passed on rerun
+BIL-08,Copay rules,Copay estimate,api,passed
+CHA-08,Visit note regression,Visit note,ui,passed on rerun
+CHA-08,Problem list rules,Problem list,api,passed
+CHA-08,Referral hand-off,Referral,integration,passed
+ERX-09,Prescription to pharmacy,New prescription,integration,passed
+ERX-09,Dose and allergy checks,New prescription,api,passed
+ERX-09,Refill round trip,Refill request,integration,passed
+GAP-08,Reminder campaign end to end,Screening reminders,ui,passed on rerun
+GAP-08,Outreach list refresh,Outreach list,integration,passed
+GAP-09,Reminder campaign end to end,Screening reminders,ui,passed on rerun
+GAP-09,Outreach list refresh,Outreach list,integration,passed
+POR-09,Portal sign-in browsers,Sign in,ui,passed
+POR-09,Message thread end to end,Messages to the care team,ui,passed
+POR-09,Message delivery,Messages to the care team,api,passed
+BIL-09,Eligibility transactions,Eligibility check,integration,passed
+BIL-09,Copay rules,Copay estimate,api,passed
+CHA-09,Visit note regression,Visit note,ui,passed
+CHA-09,Problem list rules,Problem list,api,passed
+CHA-09,Referral hand-off,Referral,integration,passed
+ERX-10,Prescription to pharmacy,New prescription,integration,passed
+ERX-10,Dose and allergy checks,New prescription,api,passed on rerun
+ERX-10,Refill round trip,Refill request,integration,passed
+SCH-10,Book visit end to end,Book a visit,ui,passed
+SCH-10,Slot search contract,Book a visit,api,passed
+SCH-10,Move visit end to end,Move or cancel a visit,ui,passed on rerun
+SCH-10,Waitlist rules,Waitlist,api,passed
+LAB-10,Lab interface replay,Result arrives in chart,integration,passed
+LAB-10,Critical alert end to end,Critical result alert,e2e,blocked
+LAB-10,Result release rules,Result shown to patient,api,passed

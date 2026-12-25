@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from vigil import config
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -24,5 +26,7 @@ def test_overrides_reference_live_slugs():
 
 def test_image_build_ships_live_urls():
     assert "live-urls.json" in (ROOT / "projects" / "vigil" / "Dockerfile").read_text()
-    wf = (ROOT / ".github" / "workflows" / "oracle-image.yml").read_text()
-    assert "scripts/live-urls.json" in wf
+    wf = ROOT / ".github" / "workflows" / "oracle-image.yml"
+    if not wf.exists():
+        pytest.skip("this checkout holds the project alone")
+    assert "scripts/live-urls.json" in wf.read_text()

@@ -1,0 +1,7 @@
+feature,worth_per_week,bridge_hours,changes
+Season passes,18000,10,TicketTier.price Query.passes SeasonPass
+Multi-camera streams,9000,8,Stream.playbackUrl Stream.cameras Camera
+Tournaments without an opponent,5000,6,Event.awayTeam
+Weather delays,4000,5,EventStatus.DELAYED
+Gate numbers in scan reports,3000,4,Mutation.scanTicket
+Schema cleanup,0,3,Event.venueName

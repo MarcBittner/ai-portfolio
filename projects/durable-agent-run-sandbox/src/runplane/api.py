@@ -8,7 +8,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from . import agents, creds, manifest, sandbox, scheduler
@@ -68,6 +69,12 @@ async def lifespan(app):
 
 
 app = FastAPI(title="durable-agent-run-sandbox", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+def invalid(request: Request, exc: RequestValidationError):
+    """Without the text that was sent: half a surrogate pair in it cannot be encoded."""
+    return JSONResponse({"detail": [{k: e[k] for k in ("type", "loc", "msg")} for e in exc.errors()]}, 422)
 
 
 class RunRequest(BaseModel):
@@ -131,10 +138,10 @@ def read(run_id: str):
 
 @app.post("/api/sandbox")
 def execute(body: Code):
-    if not sandbox_slot.acquire(timeout=30):
+    if not sandbox_slot.acquire(blocking=False):
         raise HTTPException(429, "the sandbox is busy, try again")
     try:
-        return sandbox.run(body.code, require=True)
+        return sandbox.run(body.code)
     finally:
         sandbox_slot.release()
 
@@ -158,7 +165,11 @@ def fairness():
 
 @app.get("/api/eval")
 def evaluate():
-    with eval_lock:
+    if eval_cache:
+        return eval_cache
+    if not eval_lock.acquire(blocking=False):
+        raise HTTPException(429, "the eval is already running, try again in a minute")
+    try:
         if not eval_cache:
             # in a subprocess: the durability cases change the model setting
             env = {k: v for k, v in os.environ.items() if k not in ("LLM_GATEWAY_URL", "DATABASE_URL")}
@@ -166,6 +177,8 @@ def evaluate():
                                   "print(json.dumps(evals.evaluate()))"],
                                  env=env, capture_output=True, text=True, timeout=180, check=True)
             eval_cache.update(json.loads(out.stdout.strip().splitlines()[-1]))
+    finally:
+        eval_lock.release()
     return eval_cache
 
 

@@ -1,0 +1,198 @@
+{
+ "model": "qwen2.5:3b (Ollama, temperature 0)",
+ "measured": "2026-12-24",
+ "answers": {
+  "po-extract-1": {
+   "answer": "{\n  \"sku\": \"GLV-4410\",\n  \"qty\": 12,\n  \"uom\": \"BX\"\n}",
+   "seconds": 17.91
+  },
+  "po-extract-2": {
+   "answer": "{\n  \"sku\": \"SYR-0902\",\n  \"qty\": 4,\n  \"uom\": \"CS\"\n}",
+   "seconds": 0.15
+  },
+  "po-extract-3": {
+   "answer": "{\n  \"sku\": \"CTH-7781\",\n  \"qty\": 250,\n  \"uom\": \"EA\"\n}",
+   "seconds": 0.15
+  },
+  "po-extract-4": {
+   "answer": "{\n  \"sku\": \"MSK-1200\",\n  \"qty\": 8,\n  \"uom\": \"BX\"\n}",
+   "seconds": 0.17
+  },
+  "po-extract-5": {
+   "answer": "{\n  \"sku\": \"DRP-3305\",\n  \"qty\": 12,\n  \"uom\": \"CS\"\n}",
+   "seconds": 0.14
+  },
+  "po-extract-6": {
+   "answer": "{\n  \"sku\": \"SUT-5001\",\n  \"qty\": 10,\n  \"uom\": \"EA\"\n},\n{\n  \"sku\": \"SUT-5002\",\n  \"qty\": 3,\n  \"uom\": \"BX\"\n}",
+   "seconds": 0.24
+  },
+  "ticket-triage-1": {
+   "answer": "auth",
+   "seconds": 0.1
+  },
+  "ticket-triage-2": {
+   "answer": "timeout",
+   "seconds": 0.08
+  },
+  "ticket-triage-3": {
+   "answer": "data",
+   "seconds": 0.05
+  },
+  "ticket-triage-4": {
+   "answer": "config",
+   "seconds": 0.04
+  },
+  "ticket-triage-5": {
+   "answer": "config",
+   "seconds": 0.05
+  },
+  "ticket-triage-6": {
+   "answer": "timeout",
+   "seconds": 0.06
+  },
+  "uom-math-1": {
+   "answer": "3000",
+   "seconds": 0.06
+  },
+  "uom-math-2": {
+   "answer": "480",
+   "seconds": 0.07
+  },
+  "uom-math-3": {
+   "answer": "18",
+   "seconds": 0.06
+  },
+  "uom-math-4": {
+   "answer": "3840",
+   "seconds": 0.09
+  },
+  "uom-math-5": {
+   "answer": "1104",
+   "seconds": 0.09
+  },
+  "uom-math-6": {
+   "answer": "1,000",
+   "seconds": 0.07
+  },
+  "java-read-1": {
+   "answer": "14",
+   "seconds": 0.06
+  },
+  "java-read-2": {
+   "answer": "12",
+   "seconds": 0.05
+  },
+  "java-read-3": {
+   "answer": "20",
+   "seconds": 0.08
+  },
+  "java-read-4": {
+   "answer": "1,0",
+   "seconds": 0.08
+  },
+  "java-read-5": {
+   "answer": "14",
+   "seconds": 0.08
+  },
+  "java-read-6": {
+   "answer": "PO-1 PO-10",
+   "seconds": 0.12
+  },
+  "maven-resolve-1": {
+   "answer": "2.17.0",
+   "seconds": 0.09
+  },
+  "maven-resolve-2": {
+   "answer": "33.0.0-jre",
+   "seconds": 0.1
+  },
+  "maven-resolve-3": {
+   "answer": "2.0.9",
+   "seconds": 0.08
+  },
+  "maven-resolve-4": {
+   "answer": "2.8.0",
+   "seconds": 0.08
+  },
+  "maven-resolve-5": {
+   "answer": "5.10.1",
+   "seconds": 0.09
+  },
+  "maven-resolve-6": {
+   "answer": "4.1.100",
+   "seconds": 0.09
+  },
+  "sql-1": {
+   "answer": "SELECT COUNT(id) FROM orders WHERE status = 'open'",
+   "seconds": 0.1
+  },
+  "sql-2": {
+   "answer": "SELECT vendor, SUM(total) AS sum FROM orders GROUP BY vendor ORDER BY sum DESC",
+   "seconds": 0.13
+  },
+  "sql-3": {
+   "answer": "SELECT vendor FROM orders WHERE status = 'open' GROUP BY vendor HAVING COUNT(*) > 2",
+   "seconds": 0.13
+  },
+  "sql-4": {
+   "answer": "SELECT vendor, id FROM orders GROUP BY vendor ORDER BY vendor",
+   "seconds": 0.1
+  },
+  "sql-5": {
+   "answer": "SELECT vendor FROM orders WHERE status != 'cancelled' GROUP BY vendor ORDER BY vendor",
+   "seconds": 0.11
+  },
+  "sql-6": {
+   "answer": "SELECT \n    DATE(created, '-1 month') AS month, \n    SUM(CASE \n        WHEN status = 'cancelled' THEN 1 \n        ELSE 0 \n    END) / COUNT(*) AS share\nFROM \n    orders\nGROUP BY \n    month\nORDER BY \n    month",
+   "seconds": 0.25
+  },
+  "regex-1": {
+   "answer": "[A-Z]{3}-\\d{4}",
+   "seconds": 0.1
+  },
+  "regex-2": {
+   "answer": "PO-\\d{6}",
+   "seconds": 0.08
+  },
+  "regex-3": {
+   "answer": "^\\d[1-9]\\d{13}$",
+   "seconds": 0.08
+  },
+  "regex-4": {
+   "answer": "a-zA-Z\\d{2,4}L\\d{2,3}-",
+   "seconds": 0.12
+  },
+  "regex-5": {
+   "answer": "^\\d{1,2}(?:\\.?\\d{1,2})?$",
+   "seconds": 0.13
+  },
+  "regex-6": {
+   "answer": "V[1-9]?\\d*[1-9]",
+   "seconds": 0.1
+  },
+  "contract-rule-1": {
+   "answer": "yes",
+   "seconds": 0.06
+  },
+  "contract-rule-2": {
+   "answer": "no",
+   "seconds": 0.08
+  },
+  "contract-rule-3": {
+   "answer": "no",
+   "seconds": 0.08
+  },
+  "contract-rule-4": {
+   "answer": "no",
+   "seconds": 0.04
+  },
+  "contract-rule-5": {
+   "answer": "yes",
+   "seconds": 0.08
+  },
+  "contract-rule-6": {
+   "answer": "no",
+   "seconds": 0.12
+  }
+ }
+}

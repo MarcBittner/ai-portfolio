@@ -1,50 +1,85 @@
-# agent-change-landing-gate
+# Deciding which changes by coding agents can merge unreviewed
 
-When AI agents write most of the changes, the question is no longer "who reviews this pull request" but "which changes can land without anyone looking, and how do we know." This is a small working version of that gate for a Go monorepo.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-change-landing-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Twelve changes written by four (fictional) agents are waiting. For each one the gate works out which shipped binaries it can reach, builds them twice in two different environments to prove the result is reproducible, lists what is inside them (an SBOM) and checks it against advisories and a licence policy, signs a statement about the result, and scores the risk. The change then goes to one of four lanes: **land on main**, **merge queue**, **human review**, or **blocked**. A model writes the short review note; code checks the note against the facts before it is shown.
+When software agents write many changes, a team cannot review each one by hand.
+This app sorts each change into one of four lanes: land at once, merge queue, a person reviews it, or blocked.
+It shows the checks behind each decision.
 
-**Live:** https://agent-change-landing-gate.demo.tanglement.ai (synthetic repository, no sign-in)
+**Live demo: [agent-change-landing-gate.demo.tanglement.ai](https://agent-change-landing-gate.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The code repository, the agents and the advisory ids are invented.
 
-1. **Run the whole queue.** Twelve changes sort themselves into lanes. A documentation typo and a new test land directly because no shipped artifact changes. A rename and two dependency bumps go to the merge queue. Five are blocked, one needs a person.
-2. **A build that is not reproducible.** Open *C-06*: an agent adds a build stamp from `time.Now()` at package level. Two builds give two different digests and the page names the file and line. Blocked.
-3. **A dependency bump that fixes a vulnerability.** Open *C-05*: the SBOM shows the advisory present before and gone after, so the change is welcome, not merely allowed.
-4. **Tamper with the SBOM.** Open *C-04*, press the verify button under the attestation: one component version is changed after signing and the check rejects it.
-5. **An auth change goes to a person.** *C-08* lets local runs skip token verification. It is in code owned by the security team, so no score can send it to the merge queue.
-6. **Review note from a model.** Tick "ask the shared model" and write the note again. The note is labelled with the model that wrote it. If it names no changed file, invents a number or makes the merge call itself, the code rejects it, shows what was rejected and why, and uses the rule-written note.
-7. **Evaluation.** 43 labelled changes with per-lane results, the count of unsafe changes that landed without a person (must be 0), and what a plain "CI is green and the change is small" rule would have let through.
-8. **Pipeline health.** A 30-day simulated change stream, every change through a PR versus the gate: lead time, change failure rate, restore time. Two sliders (how often a reviewer misses a defect, how many reviews a team finishes per day) change the comparison.
+![The queue of changes sorted into lanes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-change-landing-gate/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model words.** Lanes, risk, digests and signatures are deterministic and tested. The model only writes the review note, and the note is checked against the computed facts.
-- **"No shipped artifact changes" is measured, not guessed.** A comment-only or test-only change leaves every build digest identical to the base, and that is what lets it land directly.
-- **Reproducibility is checked by building twice in different environments.** A clock, a host name or a moving base-image tag changes the digest. A signed statement of a non-reproducible build would be worth nothing, so blocked changes are never signed.
-- **Owned code is never auto-merged.** Paths with a required owner go to that owner whatever the score.
-- **The agent's trust is part of the policy.** Each agent has a scope and a track record; leaving its scope sends the change to a person.
-- **Honest limits.** The repository is synthetic and the "builder" is a model of one (it hashes everything the build reads and folds in the environment for nondeterministic constructs), not a real Go toolchain. The signature is an HMAC with a demo key, not a transparency-log signature. The 43 evaluation cases were written next to the rules, so the evaluation is a regression gate, not evidence about unseen changes. The pipeline-health view is a simulation with stated assumptions, not measured data.
+1. Press **1. Run the whole queue**. Two changes land, four join the merge queue, one needs a person and five are blocked.
+2. Press **2. A build that is not reproducible**. The two digests differ and the page names the file and line.
+3. Press **4. Tamper with the SBOM**. One component version is changed after signing and the check rejects it.
+4. Press **5. Auth change goes to a person**. The change sits in code owned by the security team, so a person reviews it.
+5. Press **7. Evaluation**. It scores 43 labelled changes and reports 0 unsafe changes landed without a person.
 
-## Run locally
+## What it does
 
-```bash
-cd projects/agent-change-landing-gate
-pip install -e '.[dev]'
-pytest -q
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn landing_gate.api:app --port 8080
+| Part | What it does |
+|---|---|
+| Change queue | Twelve sample changes from four agents, run one at a time or together |
+| Change detail | Difference, risk items, affected programs, two builds, part changes, signature and review note |
+| Review note | Written from rules, or by a model on request |
+| Evaluation | Labelled changes scored by lane, beside a count for a plain size rule |
+| Pipeline health | A simulated month with and without the gate, with two sliders |
+
+## How the AI is kept honest
+
+- **Code picks the lane.** A failed hard check blocks, protected folders and agents outside their area go to a person, and the rest is scored. The model writes only the note. The limit: the checks are a short list of patterns and paths.
+- **A model note is checked before it is used.** It is rejected, for example, when it names no changed file or uses the word merge or approve. The limit: this is simple text matching and meaning is not checked, so a wrong note can pass.
+- **Landing at once needs no changed digest among the programs that remain.** The agent also needs a track record and a low risk score. The limit: removing a program does not count as a change, and an edit after `//` inside a quoted address can look unchanged.
+- **Each program is built twice in two settings.** Different digests block the change. The limit: the build is a model in code that hashes selected inputs and knows a few sources of difference. No compiler runs.
+- **The signature covers the digest and the parts list.** Changing a part afterwards fails the check. The limit: the demo signs with a shared key whose default is written in the code.
+
+![Two builds of one change giving different digests](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-change-landing-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  C[Sample change] --> I[Import graph] --> B[Two modelled builds] --> S[Parts list and advisories] --> P[Policy and risk score]
+  P -->|not blocked| A[Signed statement]
+  P --> N[Review note]
+  N -->|on request| M[Model gateway] --> V[Note checks]
+  P --> U[Browser page]
 ```
 
-Without `LLM_GATEWAY_URL` the review note comes from the rules and says so.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file with its own script |
+| Model | Optional, through a chat completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Run these from the project folder, then open http://localhost:8080.
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn landing_gate.api:app --port 8080
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, no database; state is rebuilt on start. Image: `python:3.11-slim`, non-root, `$PORT`, `GET /health`, 256 MB.
-- `repo.py` holds a synthetic Go monorepo (three services, shared packages, `go.mod`, a pinned-digest Dockerfile, an Actions workflow, CODEOWNERS). `graph.py` parses real Go import blocks and `go.mod` requirements to compute the closure of each release target.
-- `build.py`: digest = SHA-256 over the toolchain pin, comment-stripped non-test sources in the closure, the versions of imported modules and the Dockerfile; nondeterministic constructs (package-level `time.Now()`/`os.Hostname()`, `$(date)` in a build step, a base image without `@sha256:`) add the environment to the hash.
-- `sbom.py`: components per changed target (purl, licence), advisory check by version, delta against the base, attestation `{subject, sbom_sha256, source, builder, decision}` signed with HMAC-SHA256 (`ATTEST_KEY`, default is a public demo key).
-- `policy.py`: hard gates G1 reproducibility, G2 new vulnerable dependency, G3 licence, G4 secret-shaped string in added lines, G5 tests removed; then risk points (artifacts changed, size, owned paths, risky patterns, agent scope, agent trust) and the lane rules: `HUMAN_REVIEW` for owned paths, out-of-scope edits or risk above 45; `LAND_DIRECT` only with no artifact change, risk 10 or less and a trusted in-scope agent.
-- `review.py` + `llm.py`: shared gateway client; reply tier and label are shown; validator rejects a note that is too short or long, names no changed file, states a number that was not computed, or says merge/approve.
-- `pipeline.py` records a structured trace per run (step, milliseconds, tokens, notional cost against paid cost, always $0 here); `GET /api/traces` summarises recent runs.
-- `evaluate.py`: 43 cases from 23 templates, 7 look-alikes; `dora.py`: seeded 30-day queue simulation, deterministic for given sliders.
-- Tests: `pytest -q` (graph, builds, gates, attestation tamper, validator, evaluation gate, simulation, API). projects-ci runs `ruff check src tests` and `pytest -q`.
+- **Hard checks:** they look for builds that differ, advisory versions and denied licences that newly appear in rebuilt programs, credential shaped strings on added lines, and fewer test functions. They read the files as text, so unusual layouts can slip through.
+- **Risk score:** it rises with changed programs, larger differences, some owned paths, risky patterns, files outside the agent's area and an agent without a record. Above 45, a change that passed the hard checks goes to a person.
+- **Evaluation:** the expected lanes were written by hand next to the rules, so it guards against regressions and does not measure unseen changes.
+- **Pipeline health:** a seeded simulation on invented history, not measured data.
+- **Privacy:** there is no sign-in or text box. A model note request sends file names, the number of rebuilt programs, the score, any findings, the start of the difference and a visitor address to the gateway.
+- **Not included:** a real repository connection, a compiler, a real signing service or stored history.

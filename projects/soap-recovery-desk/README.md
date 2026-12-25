@@ -7,44 +7,45 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![PostgreSQL 15](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-For the person who keeps old SOAP services and their databases running while they are moved to a new
-platform. It is 3 AM and a clinic's requests are being refused. The desk shows why, proves the
-database can be restored, tracks the security fixes, and says whether the service is ready to move.
+For the person who keeps old SOAP services and their databases running while they move to a new
+platform. A clinic's requests are being refused. The desk shows which security check failed, tries
+to restore a backup, tracks overdue security fixes, and shows what still blocks the move.
 
 **Live demo: [soap-recovery-desk-demo.tanglement.dev](https://soap-recovery-desk-demo.tanglement.dev)**
 
 All clinics, members, certificates and finding ids are invented.
 
-![A SOAP request refused because the clinic's certificate has expired](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soap-recovery-desk/docs/call.webp)
+![The 3 AM call screen with a refused SOAP request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soap-recovery-desk/docs/main.webp)
 
 ## Try it
 
-1. On **3 AM call**, press **Send request**. The reply is `wsse:FailedCheck`: the certificate has expired. **Draft on-call note** writes a handover.
-2. Press **1. Generate new certificate**, then **3. Sign with new certificate**, then **Send request**. It is refused again, because the server does not trust the new certificate yet. Press **2. Import into server truststore** and send again: `200 OK`.
-3. On **Restore test**, press **Run backup**, which reports success. Press **Test restore**, which fails: the `message_log` table comes back empty. Press **Remove the exclude line**.
-4. On **STIG and IAVM**, press **Fix** on `EX-DB-01` and on `IAVM-EX-101`, the two overdue items.
-5. On **Migration**, press **Compare 200 members**, **Fix the member id mapping**, then compare again. Go back to **Restore test** and press **Run backup** and **Test restore**. On **Migration**, press **Cut over Eligibility lookup**.
+Press **Reset sample data** first, because visitors share one estate.
+
+1. On **3 AM call**, press **Send request**. The reply is a wsse:FailedCheck fault: the certificate has expired. **Draft on-call note** writes a short handover.
+2. Press **1. Generate new certificate**, then **3. Sign with new certificate**, then **Send request**. It is refused again, because the server does not trust the new certificate. Press **2. Import into server truststore** and send again: 200 OK.
+3. On **Restore test**, press **Run backup**, which exits 0. Press **Test restore**, which fails: the message_log table comes back empty. Press **Remove the exclude line**.
+4. On **STIG and IAVM**, press **Fix** on EX-DB-01 and on IAVM-EX-101, the two overdue items.
+5. On **Migration**, press **Compare 200 members**, then **Fix the member id mapping**, then compare again. Go back to **Restore test** and press **Run backup** and **Test restore**. On **Migration**, press the cut over button. It only marks the service as cut over.
 
 ## Screens
 
 | Screen | What it does |
 |---|---|
-| 3 AM call | Sends a signed SOAP request and lists the server's checks in order |
+| 3 AM call | Sends a signed SOAP request and lists the server's checks |
 | Restore test | Takes a backup, restores it into an empty database and compares |
 | STIG and IAVM | Findings with due dates, fixes and collected evidence |
-| Migration | Compares legacy and new replies, holds the cut over gates, shows the change history |
+| Migration | Compares old and new replies, holds the cut over button and the change history |
 
-The four boxes at the top are the gates. **Reset sample data** starts over.
+Four boxes at the top show the cut over gates.
 
 ## Why it is built this way
 
-- **A backup counts after it has been restored.** The test loads the dump into an empty database, compares row counts and checksums for three tables and runs the eligibility query. It checks data in those tables, not roles or server settings.
-- **A change makes the last restore test stale.** Fixes, certificate changes and mapping changes move a change counter, and the restore gate compares against it. Changes made outside the app are not seen.
-- **The server decides on the signature, not the screen.** Each request is checked for trust, validity dates, timestamp, digests and RSA signature. This covers one signing profile, not all of WS-Security.
-- **Evidence is read from the system.** Database findings record the output of `SHOW`, a time and a hash. Operating system patches are simulated and labelled.
-- **Code finds the cause, a model words the note.** A draft with a number that is not in the facts, or that suggests skipping a check, is replaced by a plain note. It cannot catch every wrong sentence.
+- **A backup counts only after a restore test.** It does not check roles or server settings.
+- **The server checks each message itself.** It checks that the certificate is trusted and in date, that the message has not expired, and that both digests and the RSA signature match. The sender sets the expiry, with no upper limit. This is one signing profile, not all of WS-Security.
+- **Database evidence is read from the running server.** It records the output of `SHOW`, a time and a short hash. Operating system patches are simulated and labelled.
+- **A model may word the note, inside limits.** A draft with digits found nowhere in the facts, or a plain word such as skip or disable, is replaced by a plain note. Other wrong sentences get through, so read it against the checks.
 
-![A backup that reported success and failed its restore test](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soap-recovery-desk/docs/restore.webp)
+![The restore test failing on the empty message_log table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soap-recovery-desk/docs/after.webp)
 
 ## Architecture
 
@@ -57,7 +58,7 @@ flowchart LR
   A --> P[(PostgreSQL)]
   A -->|pg_dump| F[Backup file]
   F -->|pg_restore| S[(Empty scratch database)]
-  A -.->|facts only| M[Language model gateway]
+  A -.->|facts of the failure| M[Language model gateway]
 ```
 
 ## Stack
@@ -71,20 +72,22 @@ flowchart LR
 
 ## Run it
 
-Needs Docker.
+Needs Python 3.11 or later and a throwaway PostgreSQL server with its `pg_dump` and `pg_restore` tools. The database user must be able to create databases and change system settings. The app drops and rebuilds its tables in that database.
 
 ```bash
-docker build -t soap-recovery-desk .
-docker run --rm -p 8080:8080 soap-recovery-desk
+pip install -e ".[dev]"
+export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres
+python -m soapdesk
 ```
 
-Then open `http://localhost:8080`. `label=local sh ci.sh` runs the lint and tests inside the image.
+Then open http://localhost:8080. Run `pytest` with the same `DATABASE_URL` set.
 
 ## Technical details
 
-- The database runs inside the container and is rebuilt at start. Set `DATABASE_URL` to use another server; it needs the right to create databases and change system settings, so use a throwaway one.
-- There is one shared sample estate. Two visitors at once see each other's actions.
-- `POST /soap/eligibility` accepts a signed envelope. The request shown under **SOAP request and reply** can be replayed there until its timestamp expires.
-- The note is the one call to a model. `LLM_GATEWAY_URL` names an OpenAI-style endpoint; leave it empty and code writes the note. The facts sent hold no member data.
+- The container image carries its own PostgreSQL. `start.sh` copies a fresh cluster at each start unless `DATABASE_URL` is set.
+- There is one sample estate. Visitors share its certificates, backups and findings.
+- `POST /soap/eligibility` accepts a signed envelope. The request under **SOAP request and reply** can be replayed there until it expires or the sample data is reset.
+- The note is the one call to a model. `LLM_GATEWAY_URL` names an OpenAI-style endpoint. Leave it empty and code writes the note. The facts sent hold no member data.
+- Evidence of a pass older than 30 days is marked out of date.
 - Not included: message encryption, replay protection, certificate revocation, Oracle databases, real patching and a real new platform. The new platform is a function in `desk.py`.
-- Tests cover the signature checks, the note filter and the whole guided path against a real PostgreSQL.
+- Tests refuse an altered body and a stale message, and cover the note filter and the guided path on a real PostgreSQL.

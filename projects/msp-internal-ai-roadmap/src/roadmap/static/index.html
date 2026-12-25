@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Internal AI roadmap for a managed service provider</title>
+<style>
+:root{--ink:#14212b;--mute:#5a6b78;--line:#dbe2e8;--accent:#0b5f86;--ok:#1c6b3a;--bad:#a3341f}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:#f5f7f9}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+p{margin:.35em 0}.mute{color:var(--mute);font-size:.9rem}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button,select,input,textarea{font:inherit;max-width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff;color:var(--ink)}
+button{cursor:pointer;border-color:var(--accent);color:var(--accent)}
+button.main{background:var(--accent);color:#fff}
+textarea{width:100%}input[type=number]{width:6em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.verdict{font-size:1.1rem;font-weight:700}
+ul{margin:.3em 0;padding-left:1.2em}
+</style>
+</head>
+<body>
+<main>
+<h1>Which internal AI agent do we ship next, and has it earned it?</h1>
+<p>A roadmap for a managed service provider with healthcare and financial clients. The ticket triage pilot is measured, and its result replaces the guess behind the return.</p>
+<p class="mute">All clients, tickets, volumes and costs are invented.</p>
+
+<section>
+<h2>1. Roadmap by return, data readiness and team size</h2>
+<div class="row">
+<label>AI engineers <input id="eng" type="number" min="1" max="12" value="2"></label>
+<label>Loaded hourly cost, $ <input id="rate" type="number" min="10" max="500" value="55"></label>
+<button id="assume" class="main">Use assumed triage share</button>
+<button id="measure">Use measured pilot share</button>
+</div>
+<p id="sum"></p>
+<div class="scroll"><table id="road"></table></div>
+</section>
+
+<section>
+<h2>2. Triage one ticket under the client's data rules</h2>
+<div class="row" id="samples"></div>
+<div class="row"><label>Client <select id="client"></select></label><label><input type="checkbox" id="model"> Ask a hosted model for a second opinion</label></div>
+<p class="mute" id="rule"></p>
+<p class="mute">Do not paste real customer data.</p>
+<textarea id="text" rows="3" maxlength="600" aria-label="Ticket text"></textarea>
+<div class="row"><button class="main" id="run">Triage ticket</button></div>
+<div id="out" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>3. Pilot scorecard: 24 labelled tickets</h2>
+<div class="row"><button class="main" id="pilot">Run the pilot</button></div>
+<div id="score" aria-live="polite"></div>
+<div class="scroll"><table id="tickets"></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=n=>"$"+n.toLocaleString("en-US");
+async function get(url,opt){const r=await fetch(url,opt);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"The request failed ("+r.status+").");return d}
+let measured=false,clients=[];
+async function road(){
+  try{
+    const d=await get(`/api/roadmap?engineers=${+$("eng").value}&rate=${+$("rate").value}&measured=${measured}`);
+    $("sum").innerHTML=`Work starting within four quarters is worth <b>${money(d.planned_value)}</b> of staff time a year. Build capacity: ${d.capacity} engineer weeks a quarter.`;
+    $("road").innerHTML="<tr><th>Start</th><th>Department</th><th>Use case</th><th>Share handled</th><th>Value a year</th><th>Build weeks</th><th>Data ready</th><th>Note</th></tr>"+
+      d.cases.map(c=>`<tr><td><b>${c.phase}</b></td><td>${c.department}</td><td>${c.name}</td><td>${Math.round(c.share*100)}% <span class="${c.measured?"ok":"mute"}">${c.measured?"measured":"assumed"}</span></td><td>${money(c.value)}</td><td>${c.weeks}</td><td>${c.ready} of 3</td><td class="mute">${c.note}</td></tr>`).join("");
+  }catch(e){$("sum").innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+}
+$("eng").onchange=$("rate").onchange=road;
+$("assume").onclick=()=>{measured=false;$("assume").className="main";$("measure").className="";road()};
+$("measure").onclick=()=>{measured=true;$("measure").className="main";$("assume").className="";road()};
+function rule(){const c=clients.find(c=>c.key===$("client").value);$("rule").textContent=c.sector+". "+c.rule}
+$("client").onchange=rule;
+$("run").onclick=async()=>{
+  $("out").textContent="Working…";
+  try{
+    const d=await get("/api/triage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({client:$("client").value,text:$("text").value,use_model:$("model").checked})});
+    const m=d.model;
+    $("out").innerHTML=`<p class="verdict ${d.action==="auto-route"?"ok":"bad"}">${d.action==="auto-route"?"Auto-route":"Send to a technician"}: ${esc(d.queue||"no queue")}, ${d.priority}</p>
+    ${d.holds.length?"<ul>"+d.holds.map(h=>`<li>${esc(h)}</li>`).join("")+"</ul>":""}
+    <p><b>Text after identifiers are removed</b> (${d.removed.length} removed): ${esc(d.redacted)}</p>
+    <p><b>Articles this client may see:</b></p><ul>${d.articles.map(a=>`<li>${a.id} ${a.title} <span class="mute">(${a.scope}; matched: ${a.matched.join(", ")})</span></li>`).join("")||"<li>None</li>"}</ul>
+    ${m?`<p><b>Model:</b> ${m.used?`${esc(m.queue)}, ${m.agrees?"agrees with the rules":"differs from the rules"}`:esc(m.why)} <span class="mute">${esc(m.label||"")}</span></p>`:""}`;
+  }catch(e){$("out").innerHTML=`<p class="bad">${esc(e.message||"Type a ticket of at least 3 characters.")}</p>`}
+};
+$("pilot").onclick=async()=>{
+  const d=await get("/api/pilot");
+  $("score").innerHTML=`<p class="verdict">${d.verdict}</p><p>${d.auto} of ${d.tickets} tickets auto-routed, ${d.auto_right} of those fully right. Right queue on ${d.queue_right} of ${d.tickets}.</p>
+  <ul>${d.gates.map(g=>`<li><span class="${g.passed?"ok":"bad"}">${g.passed?"Pass":"Fail"}</span> ${g.name}: ${g.value}</li>`).join("")}</ul>`;
+  $("tickets").innerHTML="<tr><th>Ticket</th><th>Client</th><th>Text</th><th>Agent</th><th>Labelled</th><th>Route</th><th>Result</th></tr>"+
+    d.rows.map(r=>`<tr><td>${r.id}</td><td>${r.client}</td><td>${esc(r.text)}</td><td>${esc(r.queue||"none")} ${r.priority}</td><td>${r.truth}</td><td>${r.action}</td><td class="${r.correct&&!r.leaked?"ok":"bad"}">${r.leaked?"Identifier left in":r.correct?"Right":"Wrong"}</td></tr>`).join("");
+};
+(async()=>{
+  const d=await get("/api/clients");clients=d.clients;
+  $("client").innerHTML=clients.map(c=>`<option value="${c.key}">${c.name}</option>`).join("");
+  const labels=["Credit union VPN","Clinic chart","Member name","Phishing"];
+  $("samples").innerHTML=d.samples.map((s,i)=>`<button data-i="${i}">${labels[i]}</button>`).join("");
+  $("samples").onclick=e=>{const s=d.samples[e.target.dataset.i];if(!s)return;$("client").value=s.client;$("text").value=s.text;rule()};
+  $("client").value=d.samples[0].client;$("text").value=d.samples[0].text;rule();road();
+})();
+</script>
+</body>
+</html>

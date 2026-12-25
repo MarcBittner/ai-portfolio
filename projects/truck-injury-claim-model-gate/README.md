@@ -1,54 +1,93 @@
-# truck-injury-claim-model-gate
+# A release gate for a claim-note reader
 
-In a commercial trucking bodily-injury claim, the first 72 hours decide most of the cost: once plaintiff counsel is involved, settlements multiply. A model that reads claim notes and flags attorney involvement, surgery, opioids and the injured body part is only useful if a change to it cannot quietly start missing those flags. This page shows the release path such a model goes through: the access it asks for is checked, its answers are scored field by field against labelled notes, it is rolled out in steps, and a second person signs it off.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://truck-injury-claim-model-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python_3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://truck-injury-claim-model-gate.demo.tanglement.ai (all claims, people and carriers are made up)
+An insurer reads truck crash injury claims early to spot a lawyer, surgery or opioids, because these drive the cost. This app shows how a change to the reading model is checked on labelled sample notes before a second person signs it off.
 
-## Try it (about 3 minutes)
+**Live demo: [truck-injury-claim-model-gate.demo.tanglement.ai](https://truck-injury-claim-model-gate.demo.tanglement.ai)**
 
-1. **Drug list cleanup** is already selected. Press **Run pipeline**. The eval blocks it: body part, surgery and attorney are unchanged, but opioid mentions are now being missed.
-2. Press **Investigate**. The agent reads the release through tools and says why it stopped. The table shows which steps the model chose and which fell back to a fixed rule.
-3. Choose **Quick fix for AccessDenied** and run it: the Terraform plan grants `bedrock:*` on everything and opens SSH to the internet. **Longer extraction prompt** passes the first two gates and is rolled back at 25% of traffic.
-4. Choose **Wider surgery phrasing**, run it, and approve it. As `dana`, the author, you are refused. As `lee`, it is promoted. Both attempts are recorded.
-5. Press **Read note** to have the live model read one note beside the rule extractor.
+All the data is invented.
+
+![The release gate page](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/truck-injury-claim-model-gate/docs/main.webp)
+
+## Try it
+
+1. **Drug list cleanup** is already selected. Press **Run pipeline**. The evaluation fails: some opioid mentions are now missed, while body part, surgery and attorney are unchanged.
+2. Press **Investigate**. A table shows which tools were read, whether the model or a fixed rule chose each one, and a short summary.
+3. Choose **Quick fix for AccessDenied** and run it: the plan grants "bedrock:*" on everything and opens SSH to the internet. **Longer extraction prompt** passes two gates and is rolled back at 25% of traffic.
+4. Choose **Wider surgery phrasing** and run it. Press **Approve** with the name dana, the author: refused. Type lee and press it again: promoted. Both attempts appear in the record.
+5. Press **Read note** to see the model and the fixed rules read one note side by side.
+
+## What it does
+
+- **Pick a change**: four prepared releases, each with a one-line description of what changed.
+- **Run pipeline**: a scan of the Terraform plan, then a field-by-field score on 40 labelled notes, then a canary. The first failure stops the line.
+- **Investigate**: an agent reads the results through four read-only tools.
+- **Approve**: a second typed name promotes a release that passed.
+- **Read note**: a live reading compared with the rules.
 
 ## Why it is built this way
 
-- Code decides every gate. The model investigates and explains; it has no tool that can approve or deploy.
-- Scores are per field with a recall floor on red flags, because one average hides the field that broke.
-- A model reply that does not fit the expected shape, or states a number that is not in the evidence, is discarded, and the page says so.
-- The page and the CI pipeline run the same gate code.
+- **Code decides each gate.** The model picks what to read and writes a summary; its tools only read. Limit: the approve request itself is open to whoever can reach the page.
+- **Fields are scored one by one.** Accuracy may drop at most 2 points per field, and each flag needs at least 95% recall. Here the shortened drug list leaves opioid recall at 47.8%. Limit: the notes are short generated sentences.
+- **Model output is checked before use.** A tool choice that names no unread tool is replaced by a fixed order. The summary is cut at its last full stop, and if a run of digits in it is nowhere in the evidence, rules write it instead. Limit: only digit runs are compared, so a wrong figure built from them, or a number in words, passes.
+- **The author cannot approve their own change.** The server compares the typed name with the author, ignoring capitals and outer spaces. Limit: names are not signed in, so the author can type another one.
 
-## Why this fits a claims-intelligence engineering lead
+![A blocked release with its scores](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/truck-injury-claim-model-gate/docs/after.webp)
 
-- **Decision intelligence in production, not a prototype.** The extractor feeds triage and settlement guidance, so a release is gated on per-field recall for the flags that move cost (attorney, surgery, opioids), not on one average.
-- **Evaluation and monitoring with data science.** The eval, the canary thresholds and the rollback rule are code that the page and CI share, which is how a model handed over by a data-science team reaches carriers safely.
-- **Sensitive claims and medical data.** Least-privilege model access (the IAM scan rejects wildcards and open network rules), a hash-chained change record and a two-person rule are the audit trail and access controls a SOC 2 path needs.
-- **Built on AWS terms.** The model access policy is a Bedrock Terraform module; the pipeline file runs the same gates in CI.
+The IAM scan flags an allowed action ending in a star, a resource of exactly a star, and a security group rule of type ingress that lists 0.0.0.0/0. Other wide grants, such as an inline ingress block, a resource ending in a star or an IPv6 opening, pass it.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Release[Prepared release] --> Scan[Plan scan]
+  Scan --> Eval[Field scores]
+  Eval --> Canary[Canary steps]
+  Canary --> Approve[Second name]
+  Approve --> Record[Hash-chained record]
+  Agent[Investigator agent] --> Tools[Read-only tools]
+  Tools --> Scan
+  Tools --> Eval
+  Tools --> Canary
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python |
+| Web server | FastAPI with Uvicorn |
+| Tool protocol | MCP over HTTP, JSON-RPC 2.0 |
+| Infrastructure file | Terraform policy for Bedrock invoke in `bedrock.tf` |
+| Pipeline file | `.gitlab-ci.yml` |
+| Model | An HTTP gateway set by `LLM_GATEWAY_URL` |
 
 ## Run it
+
+You need Python 3.11 or later. Without a gateway address the agent follows the fixed order and the note reading shows no model answer.
 
 ```bash
 pip install -e '.[dev]'
 pytest -q
-python -m claimpipe.cli eval --release opioid-regression   # exits 1
+python -m claimpipe.cli eval --release opioid-regression
 uvicorn claimpipe.api:app --port 8080
 ```
 
+The third command exits with 1 on purpose: that release fails the gate.
+
 ## Technical details
 
-| Part | Where |
-|---|---|
-| Gates (IAM and network scan, eval, canary) and the change record | `src/claimpipe/pipeline.py` |
-| Synthetic notes and the extractor versions | `src/claimpipe/notes.py` |
-| Releases, including Terraform plan JSON | `src/claimpipe/releases.py` |
-| Read-only MCP server (`POST /mcp`, JSON-RPC 2.0, request/response only) | `src/claimpipe/mcp.py` |
-| Agent loop and reply checks | `src/claimpipe/agent.py` |
-| GitLab pipeline for this directory as a repository | `.gitlab-ci.yml` |
-| Least-privilege Bedrock invoke policy module | `infra/terraform/bedrock.tf` |
+**Privacy.** With a gateway set, the note you type is sent to it, and so are the release facts. Use invented text.
 
-- Thresholds: accuracy may drop at most 2 points per field; flag recall at least 95%; canary error rate at most 1 point above baseline and p95 at most 1.25x.
-- The extractor versions under release are rule-based stand-ins, so the eval is reproducible to the digit and says nothing about how good any language model is.
-- Canary measurements are fixed sample data, not live traffic.
-- The model is reached through a shared gateway (`LLM_GATEWAY_URL`). The demo does not call AWS; the Terraform module and GitLab file are not applied or run by the demo.
-- The change record is held in memory and resets on restart. Approver names are typed, not authenticated.
+**Limits.** The extractor versions under release are fixed rules, so the scores say nothing about how good a language model is. Canary error rates and latencies are written into the releases file, not measured from traffic. Nothing is deployed when a release is promoted. The record keeps the latest 200 recorded approval attempts in memory, and the page shows the last 8.
+
+**Data.** The 40 notes and their labels are generated in `notes.py`.
+
+**Tests.** `pytest -q` covers the gates, the record, the command line, the tool server and the reply checks.
+
+**Not included.** No call to a cloud account. The demo does not apply the Terraform file or run the pipeline file.

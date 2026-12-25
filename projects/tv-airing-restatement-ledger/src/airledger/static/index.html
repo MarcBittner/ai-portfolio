@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV airing restatement ledger</title>
+<meta name="description" content="Shows which late station message changed a TV spend report, and whether a corrected one may go out.">
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="bar">
+  <strong>TV airing restatement ledger</strong>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <h1>The spend report was sent. Then the stations corrected their logs.</h1>
+  <p class="lead">For the backend team of a TV buying platform. See which late message moved which dollar, and whether a corrected report may go to the client. Press <b>Deliver next message</b> to take in the next late one.</p>
+  <p id="problem" class="problem" role="alert" hidden></p>
+  <div id="app"><p>Opening the sample week…</p></div>
+
+  <section id="own">
+    <h2>Use your own messages</h2>
+    <p>One JSON object per line. They join the week above. Press <b>Start empty</b> first to leave the sample out.</p>
+    <p class="row">
+      <button class="quiet" data-example="log">Add an example log</button>
+      <button class="quiet" data-example="line">Add an example order</button>
+      <button class="quiet" data-example="detection">Add an example detection</button>
+      <button class="quiet" data-example="station">Add an example station</button>
+    </p>
+    <label for="paste">Messages</label>
+    <textarea id="paste" rows="6" spellcheck="false" maxlength="60000"></textarea>
+    <p class="row">
+      <button id="file">File these messages</button>
+      <button id="empty" class="quiet">Start empty</button>
+    </p>
+    <div id="outcome" role="status"></div>
+  </section>
+
+  <section>
+    <details id="query">
+      <summary>Read the SQL that picks which message counts</summary>
+      <div class="scroll"><pre id="sql">Loading…</pre></div>
+    </details>
+  </section>
+  <footer>The campaign, the stations and the amounts are invented. Each visitor has a private copy. Do not paste client data: the server keeps what you paste until the copy is replaced or the server restarts.</footer>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

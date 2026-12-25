@@ -156,17 +156,16 @@ def register(email: str, password: str) -> tuple[dict | None, dict]:
     """Create a user (idempotent on email). Returns (user, verification_info)."""
     email = email.strip().lower()
     role = initial_role(email)
+    # Only ensure_bootstrap_admin makes the admin, or the first visitor could take it.
+    if role == "admin":
+        return None, {"error": "this address cannot sign up"}
     token = secrets.token_urlsafe(24)
-    # The bootstrap admin is pre-verified (it's the operator); others must verify.
-    pre_verified = role == "admin"
     user = store.create_user(
         email=email, password_hash=hash_password(password), role=role,
-        verified=pre_verified, verify_token=None if pre_verified else token,
+        verified=False, verify_token=token,
     )
     if user is None:
         return None, {"error": "email already registered"}
-    if pre_verified:
-        return user, {"delivered": True, "channel": "bootstrap", "link": None}
     return user, send_verification(email, token)
 
 

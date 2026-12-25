@@ -179,7 +179,6 @@ shadeform-demo  # not live: no live application points to it
 tanglement-showcase  # not live: no live application points to it
 third-chair-demo  # not live: no live application points to it
 vessel-ops-agent-approval-desk  # not live: no live application points to it
-vision-workflow-spec-builder  # not live: no live application points to it
 zentail-demo  # not live: no live application points to it
 agent-human-work-allocator  # not live: no live application points to it
 claim-origination-matching-desk  # not live: no live application points to it

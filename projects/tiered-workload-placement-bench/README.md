@@ -1,46 +1,91 @@
-# tiered-workload-placement-bench
+# Where should each analytics query live?
 
-An analytics store has to stay fast for customer-facing queries while a larger platform is built
-behind it. The hard part is deciding where each workload lives. This demo times five realistic
-workloads on three tiers (a row store, a columnar serving tier and a Parquet batch tier), then
-places each one by measured latency, cost and isolation instead of by vendor claims.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://tiered-workload-placement-bench.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-## Try it (about three minutes)
+A store that serves customers must stay fast while heavier reporting grows beside it. The hard
+choice is where each kind of query should run. This app times five sample queries on three
+kinds of storage, then places each one by speed, cost and how much it disturbs the others.
 
-1. Read the **Placement** table. Each row shows the tier chosen and the reason every other tier
-   lost (over the latency target, or a heavy scan that slows light queries there).
-2. Change the dashboard target to `0.5` and press **Re-place**. If no tier can meet it, the row turns
-   amber and says so; it does not pretend.
-3. Read **Isolation**: the dashboard query's p95 alone, then while two full-table scans run on the
-   same tier. This is why a heavy workload is kept off a tier that serves customers.
-4. Press **Draft the architecture note**. A model writes it from the table. Code rejects the draft
-   if it invents a number or leaves out a workload's measured p95, and the page says who wrote what you see.
-5. Describe a new workload in a sentence and press **Match**. The model picks the closest measured
-   shape from a closed list; the placement shown is that shape's measured result.
+**Live demo: [tiered-workload-placement-bench.demo.tanglement.ai](https://tiered-workload-placement-bench.demo.tanglement.ai)**
 
-## Why it is built this way
+The data is invented and generated from a fixed seed.
 
-- The three tiers are real engines on the same data: SQLite (row store, B-tree indexes), DuckDB over
-  an in-memory table (columnar serving) and DuckDB over a Parquet file on one thread (batch).
-  Every latency on the page was timed when the service started, or when you press **Re-run**.
-- Placement is a short rule in code: cheapest tier whose p95 meets the target, and heavy scans are
-  excluded from a shared tier whose measured slowdown is 1.5x or more.
-- The model never decides placement or makes up figures. It writes prose and chooses a workload
-  shape; code checks both.
-- If no model is reachable, the page says so and the rest keeps working.
+![The placement table with a tier chosen for each workload](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tiered-workload-placement-bench/docs/main.webp)
 
-## Limits
+## Try it
 
-One synthetic table (250,000 decisions) on one small container, so absolute times are small. Cost
-uses assumed hourly rates, not a price list. The engines stand in for the three roles and are not
-any particular vendor's product. Interference is measured with two scan threads, not production
-traffic.
+1. Read the **Placement** table. Each row shows the chosen tier and, for any tier ruled out, why.
+2. In the dashboard row, change **Target ms** to 0.5 and press **Re-place with these targets**. If no tier meets 0.5 ms, the row turns amber and says so.
+3. Read the table under "Isolation": the dashboard query's time alone, then while two full-table scans run on the same tier.
+4. Press **Draft the architecture note**. The reply says whether a model or code wrote it, and why a model draft was rejected.
+5. Type a new workload, 3 to 300 characters, in the box under "Where would a new workload go?" and press **Match**. You get the closest measured shape and where that shape was placed.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Placement | Each workload, its target, the tier, p95, cost and why any tier was ruled out |
+| Measured latency | Median and p95 for each workload on each tier |
+| Isolation | Dashboard p95 alone and under two scans, per tier |
+| Architecture note | A short note drafted from the placement table |
+| New workload | Matches a sentence to one of five measured shapes |
+
+## How the AI is kept honest
+
+- **Code decides the placement.** It takes the cheapest tier whose p95 meets the target. For a heavy scan, the row store or serving tier is ruled out if scans there slow light queries 1.5 times or more. If no tier qualifies, the fastest is shown and marked as missing the target.
+- **The timings are measured.** The three tiers are SQLite, DuckDB in memory and DuckDB over a Parquet file on one thread. They are timed when the app starts and when you press **Re-run the benchmark**. The table is small, so the times are too.
+- **The note's figures are checked, but not all of them.** The draft must quote each workload's p95. A figure such as 987654 rejects the draft when nothing measured, no cost, target or workload name is close to it. Numbers in words or with commas, small whole numbers and digits stuck to letters can slip through. It does not check that a figure sits beside the right workload.
+- **The model picks a shape, not a tier.** A reply with other text is dropped and a keyword count chooses instead, parts of words included. With no hit it picks the dashboard. The match uses the built-in targets, not the ones you typed.
+- **It works without a model.** Code writes the note and matches by words, and the page says so.
+
+![The isolation table and an architecture note](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tiered-workload-placement-bench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> R[Placement rule]
+  A --> M[Note and match checks]
+  M -.-> L[Model gateway, optional]
+  A --> Q[Benchmark runner]
+  Q --> S[(SQLite row store)]
+  Q --> D[(DuckDB in memory)]
+  Q --> P[(Parquet file)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn |
+| Engines | SQLite and DuckDB |
+| Page | One HTML file with its script inline |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. A model is optional.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+pytest
+uvicorn tierbench.api:app --port 8080
+```
 
 ## Technical details
 
-- `tiers.py` builds the data with DuckDB (seeded), writes Parquet and loads SQLite.
-- `bench.py` runs each workload on a fresh connection per tier (warm-up, then p50 and p95) and the
-  interference test with background threads.
-- `place.py` holds the rate table and the rule; `memo.py` the model calls and the number check.
-- Model calls go to the OpenAI-compatible gateway at `LLM_GATEWAY_URL`.
-- `./run.sh` starts it with Docker. `pytest` covers the engines, the rule, the number check and the API.
+- **Data:** 250,000 invented decisions for 200 tenants, built with a fixed seed. `TIERBENCH_ROWS` changes the size.
+- **Workloads:** one lookup by id, the 50 latest decisions of a tenant, a seven-day dashboard, a full-table rollup and an average of eight features for each tenant.
+- **Timing:** one warm-up run that is not counted, then repeated runs on a new connection for each tier.
+- **Cost:** median time multiplied by assumed hourly rates: row store 2.0, serving 3.5, batch 0.6. These are units, not a price list.
+- **Model:** `LLM_GATEWAY_URL` points at a chat-completions endpoint that needs no key. A rate-limited or offline answer counts as no model.
+- **Tests:** the engines agree on row count and total amount, the placement rule, the number check, and the API with no model.
+- **Limits:** the engines stand in for three roles and are not any vendor's product. Scan pressure comes from two threads, not real traffic.
