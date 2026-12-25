@@ -19,8 +19,8 @@ The platform and its signals are invented. The app is a simulation and touches n
 ## Try it
 
 1. On **1 · Ship**, press `bad-release`. For `ingest-api` the canary, a trial on 10% of traffic, fails with 6.4% errors. A rollback row follows.
-2. Press `failing-test`. The stages after the test are skipped, the build included.
-3. Open **2 · Infrastructure as code** and press `security-slip`. Loosened settings show as high risk, and an unknown bucket is left for a person.
+2. Press `failing-test`. For `ingest-api` the stages after the test are skipped, the build included.
+3. Open **2 · Infrastructure as code** and press `security-slip`. The public access setting and the database recovery setting show as high risk, and an unknown bucket is left for a person.
 4. Open **3 · Detect and self-heal**. Press **Orders pipeline stops loading**: it fixes itself and nobody is paged.
 5. Press **The AI agent's search tool is failing**. The fix does not work, the first on-call does not answer, and the second takes it 13 minutes after detection.
 
@@ -30,13 +30,13 @@ The platform and its signals are invented. The app is a simulation and touches n
 |---|---|
 | Ship | Plays a release of one of five services through its stages and shows its pipeline file |
 | Infrastructure as code | Compares the described setup with a live snapshot, plans a fix and renders `prod` or `staging` |
-| Detect and self-heal | Draws an hour of a signal, the alert, the fix and the check, and lists who can deploy what |
+| Detect and self-heal | Draws an hour of a signal, lists the steps that follow an alert, and lists who can deploy what |
 
 ## Why it is built this way
 
-- **A failing gate skips the promotion.** The last check before release decides, and a failure adds a rollback step. The limit: the chosen change type fixes the result, so no real traffic is measured.
-- **Unknown cloud resources are kept.** The plan updates what the code describes and leaves other resources for a person. The limit: only listed settings are compared, so a new setting added by hand to a known resource is not reported.
-- **A fix is checked against the signal.** It counts when the signal is back under its threshold for three minutes. Otherwise a person is paged. The limit: the signals are generated, and each scenario says whether its fix works.
+- **A failing gate skips the promotion.** A failed test or a failed last gate skips the stages after it. A failed last gate also adds a rollback step. The limit: the chosen change type fixes the result, so no real traffic is measured.
+- **A resource with an unknown name is kept.** The plan updates the names the code describes and leaves other names for a person. The limit: resources are matched by name and not by type, and only listed settings are compared.
+- **A fix is checked against the signal.** The app looks for a reading over the threshold in a short window after the fix, and pages a person if it finds one. The limit: the signals are generated, and each scenario says whether its fix works.
 - **One-person services are listed.** The coverage table marks `field-app`, which one person can deploy and which has no runbook. The limit: the names come from a list written in the code.
 
 ![A failed automatic fix passed up to the second person on call](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gcp-delivery-drift-self-heal/docs/after.webp)
@@ -80,7 +80,7 @@ Then open http://localhost:8086.
 - **Releases:** three kinds of service, a Cloud Run service, a web console and a mobile app, each with its own stages and rollback line.
 - **Pipeline files:** rendered text in the form of a GitHub Actions workflow. The app does not run them.
 - **Infrastructure code:** Terraform-style text for Cloud Run, BigQuery, Firestore, Cloud Storage and Vertex AI Search, rendered from one list. It is not applied, and has not been checked with Terraform.
-- **Environments:** `staging` adds the prefix `stg-` and scales maximum instances to a quarter.
+- **Environments:** `staging` adds the prefix `stg-` and scales maximum instances to a quarter, rounded down and at least 1.
 - **Alerts:** a rule fires when its threshold is passed for 3 minutes. The pager has three levels: primary, secondary and engineering manager.
 - **Data:** the snapshot of what is live and the hour of signals are generated in code, so a run repeats.
 - **Not included:** reading Cloud Monitoring or Google APIs, real deploys, sign-in and real paging.
