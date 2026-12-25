@@ -1,45 +1,93 @@
-# multitenant-cluster-planner
+# Which tenants can share one Kubernetes control plane
 
-A design review for a shared GPU Kubernetes cluster that hosts eight tenants. It answers one question: which tenants should stay in a shared control plane, which need their own virtual cluster, and which need a hosted control plane or a cluster of their own, and what breaks if you move them.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://multitenant-cluster-planner.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://multitenant-cluster-planner.demo.tanglement.ai (synthetic tenants, nothing real)
+Several teams share one GPU cluster until the shared parts run short. This app reviews
+eight tenants, finds what is over its limit, and proposes moves that a person approves
+before anything changes.
 
-## Try it in three minutes
+**Live demo: [multitenant-cluster-planner.demo.tanglement.ai](https://multitenant-cluster-planner.demo.tanglement.ai)**
 
-1. Open the page. The cluster is preloaded: the host API server is at 131% of capacity, etcd is at 87% of its quota, and GPU quota is over what the cluster has. Click a tenant to compare the four isolation models for it (feasibility, isolation score, cost per month, how many tenants share its failure domain).
-2. Press **Analyze**. Five problems appear with the numbers behind them, and four changes are proposed. One change fixes two problems at once.
-3. Read a change: the diff, and the blast radius (tenants, pods and GPUs it disrupts).
-4. Press **Apply** on a change straight away. It is refused: nothing is applied without approval. Press **Approve**, then **Apply**. The audit log records both, and the findings list shrinks.
-5. Press **Try an oversized change**. It proposes moving all eight tenants at once. The blast-radius gate blocks it and says why, and Approve is refused.
-6. Open **Decision record** and draft it. The table and numbers come from code. A model writes the rationale and risks. The page says which model answered, and shows a plain template instead if the model's text cites a number or tenant the code did not compute.
-7. Open **Eval** to see the planner scored against a hand-labelled answer key, with a floor on every row.
+The tenants, their loads and the prices are invented.
 
-## Why it is built this way
+![Findings and proposed changes after Analyze](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multitenant-cluster-planner/docs/main.webp)
 
-- Code decides, the model narrates. API load, etcd size, GPU quota, cost and blast radius are arithmetic, tested to the digit. The model only drafts prose, and its text is checked before it is shown.
-- A change is a proposal. It has a diff, a blast-radius check, an approval step and an audit entry. The apply step is a simulation.
-- The planner groups problems that share a fix. Moving the heaviest API caller out of the shared control plane also brings etcd back under its alert line.
-- The eval is honest about one disagreement: the key says a batch tenant should have its own virtual cluster (it installs scheduler CRDs), the planner's rules say shared. The score is 87.5% against a floor of 85%.
+## Try it
+
+1. Press **Analyze**. Five findings appear, with four proposed changes, each showing a diff and what it would disrupt.
+2. Press **Apply (simulated)** on the first change. It is refused. Press **Approve**, then **Apply (simulated)**, on each of the four. The findings drop to none.
+3. Press **Try an oversized change (all 8 tenants to hosted control planes)**. Then press **Approve** on it: it is refused, with the reasons.
+4. Open **Decision record** and press **Draft the decision record**. A table of moves appears with the text, and a line says where the text came from.
+5. Open **Eval** to see the planner scored against a hand-written answer key.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Cluster | Lists the tenants. Press one to compare four isolation models and their cost |
+| Findings and changes | Shows each problem with its evidence, and each change with its diff and gate result |
+| Decision record | A computed table of moves, with a short written rationale and risks |
+| Eval | Scores the planner against the answer key, with a floor for each row |
+| Audit log | Lists what you analyzed, proposed, approved and applied |
+
+## How the AI is kept honest
+
+- **Code decides and the model writes prose.** Load, etcd size, GPU quota, cost and the table of moves are arithmetic. The model only writes the rationale and risks.
+- **Model text is checked before it is shown.** A check compares its numbers with the prompt and looks for a claim that cost falls. It is narrow: some wrong figures and wordings pass.
+- **Approval comes before apply.** An unapproved change is refused. Apply is a simulation that edits your session's copy of the cluster.
+- **A large change is blocked.** One change may touch at most two tenants, 35% of pods and 25% of GPUs. The gate judges each change alone, so several small ones can follow each other.
+- **The score shows where it disagrees.** The planner matches 87.5% of the labelled models, above a floor of 85%. The page names the miss.
+
+![The oversized change blocked by the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multitenant-cluster-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI service]
+  A --> D[Detectors and planner]
+  D --> G[Blast radius gate]
+  A --> E[Eval against answer key]
+  A --> P[Decision record]
+  P -->|optional| L[Model gateway]
+  L --> C[Number and cost check]
+  C --> P
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Service | Python 3.11+, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Model | Optional, through a gateway address in `LLM_GATEWAY_URL` |
+| State | In memory, one copy per browser |
+| Tests | pytest and an offline eval |
 
 ## Run it
 
-```
+Needs Python 3.11 or newer with the venv module.
+
+```bash
+cd projects/multitenant-cluster-planner
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 pytest -q
-python -m clusterplan.evalrun          # offline eval, exits 1 below the floors
+python -m clusterplan.evalrun
 uvicorn clusterplan.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to use a model. Without it the decision record uses its deterministic template.
+Then open http://127.0.0.1:8080. The eval command exits with an error if a score is under its floor.
 
 ## Technical details
 
-- Python 3.11, FastAPI, a single static page. State is per browser session, in memory, and capped at 200 sessions.
-- The tenant model: namespaces in a shared control plane; a virtual cluster per tenant (its own API server on the host, syncing a share of objects to the host: 10% of API calls, 30% of objects); a hosted control plane per tenant on dedicated nodes (the Kamaji pattern, nothing on the host); a dedicated cluster. The shares and cost constants are in `data.py` and `model.py`.
-- Cost is control-plane vCPU and GiB per month at $0.03 per vCPU-hour and $0.004 per GiB-hour.
-- Limits: host API capacity 1600 qps, with the fix targeting 95%; etcd quota 2048 MiB with an alert at 85% at 3.5 KiB per object; 96 allocatable GPUs. The gate allows at most 2 tenants, 35% of pods and 25% of GPUs in one change.
-- Detectors (`detect.py`): API saturation, etcd pressure, conflicting CRD versions in one control plane, a regulated tenant on shared nodes, GPU quota over allocatable.
-- Grounding check (`adr.py`): every number in the model's text must appear in the facts given to it, and any hyphenated name that starts like a tenant must be a real tenant.
-- LLM: the shared gateway's `/v1/chat/completions`, with the visitor's address passed through. Tiers other than a hosted free model are labelled in the page. The gateway's offline tier is treated as no answer.
-- Container: non-root, listens on `$PORT`, `GET /health`, 256 MB.
-- The tenant data and the answer key are synthetic and shaped like a GPU cloud's tenant mix. Real use means replacing `data.py:seed` with a read of the cluster.
+- **Tenant models:** a namespace in the shared control plane, a virtual cluster, a hosted control plane on dedicated nodes, or a cluster of its own. A virtual cluster keeps 10% of API calls and 30% of objects on the host.
+- **Limits used:** host API capacity of 1600 queries a second, etcd quota of 2048 MiB with an alert at 85%, and 96 GPUs.
+- **Cost:** control plane only, at $0.03 per vCPU hour and $0.004 per GiB hour.
+- **Without a model:** with no gateway set, the record uses a built-in text.
+- **Sessions:** state is lost on restart, and only the 200 most recently used sessions are kept.
+- **Not included:** a real cluster, sign-in, or any change outside the app's memory.
