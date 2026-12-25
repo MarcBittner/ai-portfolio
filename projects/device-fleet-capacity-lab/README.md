@@ -1,32 +1,88 @@
-# device-fleet-capacity-lab
+# Device fleet capacity lab
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A capacity lab for a cloud of mobile devices: iOS simulators on Mac hosts, Android emulators on cloud VMs and build runners on Mac hosts. You load-test a fleet plan against four situations (a normal day, a partner launch that triples traffic, six months of growth, losing two Mac hosts), see which pool breaks first, and get a dated list of what to order and when. A language model proposes a better plan and writes a three-line memo; code grades the plan in the simulator and rejects any memo line that cites a finding or a number that does not exist.
+Whoever runs a cloud of test phones needs to know how much more traffic it can take, and when
+to order more machines. This app simulates iOS simulators, Android emulators and Mac build
+runners under load, shows which group breaks first, and says when hosts must be ordered.
 
-The fleet, the prices and the traffic are invented; the arithmetic is real.
+The fleet, the prices and the traffic are invented.
 
-## Try it in three minutes
+![Load test of the default plan during a partner launch](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/device-fleet-capacity-lab/docs/main.webp)
 
-1. Open the page. A steady day is already run on the default plan: three pools, all meeting the target (95% of sessions wait under 30 seconds, under 1% rejected).
-2. Press **Partner launch**, then **Run load test**. Traffic steps to 3.5x at minute 20. All three pools turn red: waits above two minutes, a third or more of sessions rejected or timed out. The queue charts show when it happened.
-3. Change **ios hosts** to 16, **android hosts** to 20, **build hosts** to 40 and run again: it passes, and the fleet cost shows what the launch costs per hour.
-4. Open **Capacity model**. Move the growth slider. The table says in how many months each pool breaks and when its hosts must be ordered, given that Mac hosts take 8 weeks to get and cloud VMs take 1. At 25% a month two pools are already late. Below it, the closed-form formula and the simulator are compared: they agree within one host.
-5. Open **Planner (model)**, pick a scenario and press **Propose a plan** with *Offline* (a code search over 15 candidates), then switch to *Shared model* and press it again. The model's plan is graded by the same simulator, side by side with the code's. Press **Write the memo**: every line carries the finding it cites, and the page says whether the check passed.
+## Try it
 
-If the shared model is busy or on its offline tier the page says so and shows the code answer instead.
+Start it with the commands under Run it, then open http://localhost:8133.
 
-## Why it is built this way
+1. The page opens with **Partner launch** selected and already run on the default plan. All three pools show "misses target": the target is 95% of sessions waiting 30 seconds or less, and at most 1% rejected or timed out.
+2. In the plan fields, set ios hosts to 16, android hosts to 20 and build hosts to 40, then press **Run load test**. Every pool meets the target, and the fleet cost reads $73.6 an hour.
+3. Open **Capacity model** and drag **Monthly demand growth**. The table shows how many months until each pool breaks, if within 3 years, and when to order. At 25% two pools are marked "late".
+4. Open **Planner (model)** and press **Propose a plan** with **Offline** chosen. You see the default plan, not your edits, and the cheapest passing plan the code search found.
+5. Press **Write the memo**. Three lines appear, each tagged with the finding it cites, and the page says whether the check passed.
 
-An infrastructure owner has to answer "how much more traffic can this take, and when do we run out", not "what is the CPU now". So the numbers come from two independent methods that must agree (a queueing formula and a simulation), and the model only proposes and narrates. A model that suggests too few hosts fails visibly in the simulator; a model that invents a date or a host count is rejected by the memo check. The cheapest passing plan from the code search is the yardstick for any model proposal.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Load test | Pick a steady day, partner launch, growth or host loss, edit the plan, and see waits, rejections, queue charts and cost per hour |
+| Capacity model | Months until each pool breaks, order dates, and the formula compared with the simulator |
+| Planner | A proposed fleet plan and a short memo, from code or from a model |
+
+## How the AI is kept honest
+
+- **A model's plan is graded by the simulator.** A plan value outside its fixed range rejects the reply; otherwise the simulator runs it next to the default plan. Limit: a key the model leaves out or misspells takes the default value.
+- **A model memo is checked against the findings.** A line with no finding tag, or an unknown one, rejects the memo, and the code memo is shown. Digits are compared with the tagged findings too. Limit: some wrong numbers pass, and so does a right number used for the wrong thing.
+- **Two methods size the fleet.** A queueing formula (Erlang C) and the simulator each count the hosts needed. In the six rows shown, steady and doubled load, the simulator needs the same number or one more. Limit: the launch and host loss scenarios are not compared.
+- **The page works without a model.** The plan then comes from a code search and the memo from code. If the gateway cannot be reached or answers with a server error, the page says so and shows the code answer. Limit: some other faults still fail the request.
+
+![A memo with its finding tags and the result of the check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/device-fleet-capacity-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Simulator]
+  A --> C[Erlang C, plan search, findings]
+  A -.optional.-> G[Model gateway]
+  G -.plan and memo.-> A
+  A --> V[Range check and memo check]
+  V --> S
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Server | FastAPI with Pydantic, run by Uvicorn |
+| Page | One HTML file with its script inline |
+| Tests | pytest and Ruff |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
+cd projects/device-fleet-capacity-lab
+./run.sh setup
+./run.sh test
+./run.sh eval
+PYTHON=.venv/bin/python ./run.sh serve
+```
+
+To use a model, set `LLM_GATEWAY_URL` to a gateway that takes chat requests with no key and no model name. Without it, that choice is off.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static HTML page, no database. State is rebuilt on start. Container: `Dockerfile`, listens on `$PORT`, `GET /health`, 256 MB.
-- `sim.py`: discrete-event simulation, 90 minutes per scenario, one pool per device type, independent pools. Slot lifecycle: *warm* (booted, idle) -> *busy* -> *recycling* -> *cold* (needs a boot). A request takes a warm slot at once, else a cold slot after the boot time, else waits in a bounded queue (`queue_cap`; a full queue rejects, a wait over 120 s times out). A warm pool of `warm_pct` percent is topped up in the background. Host loss removes slots (busy ones leave when their session ends) and a replacement host arrives after a delay. Session lengths are log-normal, arrivals Poisson with a step multiplier; the random seed is fixed so the same plan gives the same result.
-- Target (SLO): p95 wait of 30 s or less including boot, at most 1% rejected or timed out.
-- `capacity.py`: Erlang C for slots needed at a given load; growth curve versus current slots gives months to breach; order-by month is breach month minus host lead time. `tune` searches warm percentage and host counts per pool for the cheapest passing plan. `findings` builds the cited facts; `verify_memo` checks every line has a known finding id and that every number in the line appears in the cited findings.
-- `llm.py` calls the shared gateway (`LLM_GATEWAY_URL`) with short prompts; tier and label are shown in the UI. The plan answer must be one JSON object inside the bounds in `sim.BOUNDS`.
-- Endpoints: `GET /health`, `GET /api/config`, `POST /api/simulate`, `GET /api/capacity`, `POST /api/propose`, `POST /api/memo`.
-- Eval and gate: `./run.sh eval` prints default versus tuned plan per scenario, model versus simulator host counts and the memo-check controls, and exits non-zero on regression. Tests: `./run.sh setup && ./run.sh test`.
-- Limits: a model of a fleet, not a fleet. Pools do not share hosts, there is no network, storage or control-plane model, failures are host loss only, and all prices and lead times are invented.
+- **Simulator:** sessions arrive over 90 simulated minutes, one independent pool per device type. A request takes a booted slot, else boots a cold one, else waits in a queue of up to 40 by default. A queued request that has waited over 120 seconds is counted as timed out when its turn comes.
+- **Randomness:** the seed is fixed, so the same plan and scenario give the same result.
+- **Order dates:** the month a pool breaks minus the host lead time, 8 weeks for Mac hosts and 1 week for cloud VMs.
+- **Privacy:** no database and no accounts. With a gateway set, a model call sends your IP address, taken from `X-Forwarded-For` or the connection, as a visitor id, along with simulator results or findings.
+- **API:** the page calls `/api/config`, `/api/simulate`, `/api/capacity`, `/api/propose` and `/api/memo`.
+- **Tests:** they cover the simulator, the formula, the memo check and the API with a stand-in gateway. The eval command in `run.sh` fails if no passing plan is found or the memo check breaks.
+- **Not included:** network, storage, a control plane, or failures beyond host loss.
