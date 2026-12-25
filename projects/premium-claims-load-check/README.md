@@ -1,36 +1,94 @@
-# premium-claims-load-check
+# Premium and claims load check
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://premium-claims-load-check.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Live: https://premium-claims-load-check-demo.tanglement.dev
+A specialty insurer gets premium and claim files each month from the company that sells its
+policies. A wrong policy number or date can quietly change the loss ratio. This app loads the
+files, holds rows that fail its checks, and compares what arrived with what was loaded.
 
-![monthly load check screen](docs/screenshot.png)
+**Live demo: [premium-claims-load-check.demo.tanglement.ai](https://premium-claims-load-check.demo.tanglement.ai)**
 
-A specialty insurer gets premium and claim files every month from the company that writes its policies. One wrong policy number or date can quietly change the loss ratio that underwriting reads. This loads the files, holds the wrong rows with a reason, shows that no money went missing and reports loss ratio by program. All data is invented.
+All policies, claims and amounts are invented.
+
+![Loss ratio cards, the program table and the held rows](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/premium-claims-load-check/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. September and October are loaded and one claim is held.
-2. Press **Load November files**. The **Loss ratio** card changes and **Held rows** shows 5.
-3. Under **Held rows**, find claim **CL-11-003**, "No accepted policy has this number". The **policy number** field already holds a likely match. Press **Correct and reload**. The row leaves the list and the loss ratio rises.
-4. Under **Control totals**, read the **Difference** column: 0.00 for every file.
-5. Under **Semantic model measures (DAX)**, open **SQL: star schema and earned premium** to see how the figures are built.
+1. Press **Reset sample data**. September and October are loaded and the **Held rows** card reads 1.
+2. Press the button "Load November files". The **Loss ratio** card moves and **Held rows** reads 5.
+3. Under **Held rows**, find claim CL-11-003, "No accepted policy has this number". The policy number field already holds a likely match. Press **Correct and reload**. The claim leaves the list and the loss ratio rises.
+4. Under **Control totals: did every dollar arrive?**, read the **Difference** column. It shows 0.00 on each line.
+5. On claim CL-10-002, "Negative amount", delete the minus sign in the paid amount and press **Correct and reload**. The claim loads, and the October claims file now shows a difference of -2,142.88, because the sender's total counted the negative figure.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Summary cards | Loss ratio, earned premium, incurred losses, held rows and whether control totals tie |
+| Loss ratio by program | Written and earned premium, paid and incurred losses, claim count and loss ratio |
+| Held rows | The reason each row is held, with fields to correct it. A repeated policy has none |
+| Control totals | Rows and amounts sent, loaded and held for each file, with a link to the file |
+| Semantic model measures | Six DAX measures read from a model file, and the SQL that computes the figures |
 
 ## Why it is built this way
 
-- Wrong rows are held, not dropped or silently repaired. A report that hides them looks complete when it is not.
-- Every load rebuilds the tables from the files and the saved corrections, so loading again cannot count anything twice and the files are never edited.
-- Money is held in whole cents, so each control total ties exactly instead of within a rounding margin.
-- A suggested fix is only filled into the field. A person decides whether it is right.
+- **A failed row is held, not dropped.** It stays listed with a reason and is left out of the report. Limit: only the checks in the SQL hold a row. They cover repeated policy numbers, date order, the policy term, unknown policies, negative claim amounts and premium that is not positive. They do not check the state or program code.
+- **Loading rebuilds from the files.** Each action builds the tables again from the monthly files plus the saved corrections, so a month is not added twice. Limit: the files are generated in code, and corrections live in server memory until a reset or restart.
+- **Control totals are summed in whole cents.** Loaded plus held is compared with the sender's total for each file. Limit: a correction that changes an amount shows up as a difference, as in step 5.
+- **A suggested policy number is only filled in.** A person presses the button. Limit: a suggestion appears only when one accepted policy in the same program has the same sequence number and the same characters in another order.
+
+![A corrected amount shows as a difference in the control totals](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/premium-claims-load-check/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Monthly premium and claim rows] --> R[Raw rows as text]
+  C[Saved corrections] --> R
+  R --> T[Typed rows, amounts in cents]
+  T -->|fails a check| H[Held rows with a reason]
+  T -->|passes| S[Star schema]
+  S --> P[Report by program]
+  M[Model file with DAX measures] --> U[Web page]
+  P --> U
+  H --> U
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or later, FastAPI |
+| Data | SQLite in memory, with the checks and the star schema written in SQL |
+| Model | A short TMDL file with tables, relationships and DAX measures |
+| Page | One HTML file, no build step |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn claimload.app:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11, FastAPI and SQL on SQLite, in memory. One HTML page, no build step.
-- Three layers: raw rows as text, then typed and checked rows plus held rows, then a star schema (`fact_premium`, `fact_earned`, `fact_claim`, `dim_program`, `dim_month`). The SQL is in `src/claimload/sql/`.
-- `model/premium_claims.tmdl` is a short model definition in TMDL form with tables, relationships and DAX measures. The page reads the measures from it.
-- Tests (pytest, run in CI) cover control totals, each planted fault, corrections, earned premium, and that every table and column the model names exists.
-- Not included: Fabric, Data Factory or Power BI itself. The DAX is not executed; the SQL computes the figures. No sign-in; visitors share the data and a restart resets it.
-
-```sh
-docker build -t premium-claims-load-check . && docker run -p 8080:8080 premium-claims-load-check
-```
+- **Layers:** raw rows as text, then typed rows split into loaded and held, then `fact_premium`, `fact_earned`, `fact_claim`, `dim_program` and `dim_month`. The SQL is in `src/claimload/sql/`.
+- **Earned premium:** by days on risk, one row per policy per month. Each month is rounded as a running total.
+- **Loss ratio:** paid losses plus case reserve, divided by earned premium.
+- **Measures:** the page shows the DAX from `model/premium_claims.tmdl`. The DAX is not run. The SQL computes the figures.
+- **Cleaning:** state codes are upper-cased, spaces around policy numbers are trimmed and commas are removed from amounts.
+- **Privacy and limits:** there is no sign-in. Visitors share one set of loaded months and corrections, so another visitor can change what you see.
+- **Tests:** they cover control totals, the planted faults, a correction, earned premium, and that the tables and columns named in the model exist.
+- **Not included:** Fabric, Data Factory or Power BI.
