@@ -1,43 +1,88 @@
-# prototype-ab-significance-lab
+# Prototype A/B significance lab
 
-When a founder hands you a fuzzy idea and a week, the useful question at the end of the week is not "does it demo?" but "is version B actually better than version A, or did we get lucky on the examples we tried?" This lab answers that for one concrete job: labelling short messages (support email, inbound leads, invoice lines).
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Two working prototypes label the same cases. A is a short hand-written keyword list, the kind written on day one. B is a classifier learned from 120 labelled examples. You choose how many cases to label, and the page shows accuracy with honest intervals, the cases where they disagree, a paired significance test, and how many cases you would need to be sure. Then you can add a third prototype, a model behind the shared free LLM gateway, and see that 12 cases is nowhere near enough to rank it.
+A small team builds two versions of a feature and must pick one. Trying a few examples
+can fool you. This app scores both versions on the same labelled messages and says whether
+the gap is real or luck, and how many examples you would need to know.
 
-Synthetic messages; no real data.
+There is no hosted demo; run it on your own machine. All messages are invented.
 
-## Try this (about 3 minutes)
+![A verdict with both accuracy figures and their intervals](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/prototype-ab-significance-lab/docs/main.webp)
 
-1. Press **Support inbox triage**. At 200 cases B is right about 85% of the time and A about 62%. The verdict is "B is better" with a tiny p-value and an interval that stays above zero.
-2. Press **20 (a day)**. Same two prototypes, 20 cases: the page says "not enough evidence yet" and tells you how many cases to label to confirm a gap this size. This is the point of the lab: a small sample can look convincing and prove nothing.
-3. Switch to **Inbound lead qualification** and slide between 60 and 200 cases. The verdict flips from "no significant difference" to "B is better" as the evidence accumulates.
-4. Press **Run model on 12 cases**. A shared free model labels 12 messages. The page names the tier that answered (a small CPU model is labelled as such), scores unusable replies as wrong, and shows that the interval against B is wide.
-5. Press **Run the A/A and power check**. Two equal classifiers trained on different data should rarely be called different, and the real B-over-A gap should be detected almost every time. Both rates are gated.
+## Try it
 
-## Why it is built this way
+1. Press **Support inbox triage**. At 200 cases version A scores 62.5% and version B 85.0%, and the verdict is that B is better.
+2. Press **20 (a day)**. The same two versions now read "Not enough evidence yet", with an estimate of the cases needed.
+3. Press **Inbound lead qualification**, then **60**, then **200**. The verdict moves from no significant difference to B is better.
+4. Press **Run model on 12 cases**. It needs a model gateway. Without one, the page says none is configured. Six presses are allowed per visitor address.
+5. Press **Run the A/A and power check** to see how often the test calls a winner between two equal versions.
 
-- **Compare on the same cases.** Both prototypes score the same messages, so the test uses only the cases where they disagree (exact McNemar), plus a paired bootstrap interval for the accuracy gap.
-- **Say how much evidence is missing.** The page reports the number of cases needed to confirm the observed gap at 80% power.
-- **The test is tested.** The A/A check measures how often the test cries wolf, and a known-value check pins the exact p-value.
-- **A model answer counts only if it is usable.** A reply that names no label, or names two, or comes from the offline tier, is scored wrong and counted.
-- **Honest labels.** If a fallback model answered, the page says so.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Three ideas | Support email, inbound leads and invoice lines |
+| Two versions | A is a short keyword list, B a classifier learned from 120 labelled cases |
+| Case count | A slider from 10 to 400 cases |
+| Result | Accuracy with intervals, the verdict, and up to 6 messages where A and B differ |
+| Model version | An optional third version, compared with B |
+
+## How the AI is kept honest
+
+The model is the optional third version. It is compared with B by the same two tests, on 12 cases.
+
+- **Versions are compared case by case.** The verdict needs an exact McNemar test below 0.05 and a paired bootstrap interval that excludes zero. The limit: it measures accuracy only, on generated messages.
+- **The main result comes with a size estimate.** For A against B, the page estimates the cases needed to confirm the gap at 80% power. The limit: the estimate uses the gap just seen, which is noisy when cases are few, and a zero gap gives none.
+- **The test is checked against itself.** Two classifiers trained on different data are compared on 200 fresh datasets per idea, and the check fails above a 15% false alarm rate. The limit: that bar is looser than the usual 5%.
+- **A model reply counts only if it names one label.** A text reply with no label or two labels is scored wrong. The limit: the app cannot confirm which model answered.
+
+![The check of how often the test calls a false winner](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/prototype-ab-significance-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> G[Seeded case generator]
+  G --> V[Keyword rules and learned classifier]
+  A -.->|optional| M[LLM gateway]
+  V --> S[Statistics]
+  M --> S
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn |
+| Statistics | Python standard library |
+| Screen | One HTML page with its own script |
+| Model | Optional, through an LLM gateway |
+| Tests | pytest |
 
 ## Run it
 
-```
-pip install -e '.[dev]'
-pytest -q
-PYTHONPATH=src uvicorn abl.api:app --port 8080
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/prototype-ab-significance-lab
+pip install -e ".[dev]"
+pytest
+uvicorn abl.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to enable the model prototype. Without it the page says no gateway is configured; everything else runs offline.
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to use a model.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page; standard library for statistics. Container listens on `$PORT`, `GET /health`, 192 MB.
-- `data.py`: seeded generator, three vocabularies, two true words (or one, 40% of the time) plus noise and a distractor word from another class in half the messages. Labels come from the generator, not from either prototype.
-- `variants.py`: first-match keyword rules using the first three words of each class; multinomial naive Bayes with add-one smoothing trained on 120 cases.
-- `stats.py`: Wilson interval, exact two-sided McNemar test, paired bootstrap (2000 resamples, seeded), McNemar normal-approximation sample size. The verdict needs p < 0.05 and a bootstrap interval that excludes zero.
-- `llm.py`: gateway call with a 6-token cap, one label per reply, four parallel requests, six model runs per visitor.
-- `evaluate.py`: 200 fresh datasets per idea; A/A false-positive rate must stay at or under 15% (nominal 5%, inflated because two models trained on different data differ by more than test-set luck), A-vs-B detection at 200 cases at or above 60%.
-- Limits: the data is synthetic and easy to separate with the right vocabulary; the model comparison uses 12 cases because the free CPU model is slow, which the page says.
+- **Data:** a seeded generator gives each message one or two words of its class, two noise words and, about half the time, a word from another class. Labels come from the generator.
+- **Version A** uses the first three words of each class, taken from the generator's own lists. Both versions are simple on purpose; the subject is the test.
+- **Version B** is multinomial naive Bayes with add-one smoothing.
+- **Model calls:** each reply is capped at 6 tokens, with up to four requests at a time in each run. A caller can get round the six-press limit by changing a request header.
+- **Privacy:** messages sent to the model are the invented ones. No input box takes your text.
+- **Not included:** your own data, saved results, sign-in and tests of cost or speed.
