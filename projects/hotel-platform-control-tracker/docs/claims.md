@@ -8,7 +8,7 @@
 - "All three framework scores drop." | src/hpct/data.py:38 | live Expire EV-02: -1, -1, -1
 
 ## Not run
-- The pip install block: run at the end of the batch (see report).
+- Nothing: the Run it block was run in a clean copy on Python 3.11 with the port changed; the page answered 200.
 
 ## Pictures
 pending

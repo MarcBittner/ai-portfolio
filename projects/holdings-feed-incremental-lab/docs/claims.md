@@ -11,7 +11,7 @@
 - "The limit: the load does not catch two different quantities for the same pair inside one file." | src/lab/pipeline.py:68 | batch 1 plus a second quantity for one pair: applied, inserted 18, quarantined 1
 
 ## Not run
-- The pip install block: run at the end of the batch in a clean environment (see report).
+- Nothing: the Run it block was run in a clean copy on Python 3.11 with the port changed; the page answered 200.
 
 ## Pictures
 pending

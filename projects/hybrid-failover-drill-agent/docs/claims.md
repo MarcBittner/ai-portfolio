@@ -8,7 +8,7 @@
 - "drills are kept in memory, the last 200." | src/drill/api.py:18 | code read
 
 ## Not run
-- The pip install block: run at the end of the batch (see report).
+- Nothing: the Run it block was run in a clean copy on Python 3.11 with the port changed; the page answered 200.
 
 ## Pictures
 pending

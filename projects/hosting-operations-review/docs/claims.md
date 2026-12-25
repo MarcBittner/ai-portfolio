@@ -10,7 +10,7 @@
 - "Rates each change, and lets a waiting one take a rollback step and be approved when nothing blocks it" | src/hostops/rules.py:22 | live: CHG-214 stayed blocked after Save rollback; approve returned 409
 
 ## Not run
-- The pip install block: run at the end of the batch (see report).
+- Nothing: the Run it block was run in a clean copy on Python 3.11 with the port changed; the page answered 200.
 
 ## Pictures
 pending

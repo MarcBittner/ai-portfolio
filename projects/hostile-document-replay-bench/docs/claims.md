@@ -10,7 +10,7 @@
 - "Lists your own steps as a chain of hashes and shows the oldest twelve that are kept" | src/replaybench/guard.py:74 | code read: log trimmed to 200
 
 ## Not run
-- `./run.sh` block: run at the end of the batch (see report).
+- Nothing: the Run it block was run in a clean copy on Python 3.11 with the port changed; the page answered 200.
 
 ## Pictures
 pending

@@ -7,7 +7,7 @@
 - "Shows eight web, two database and two cache servers with their status" | src/hfw/fleet.py:9 | ROLES; live table
 
 ## Not run
-- The pip install block: run at the end of the batch (see report).
+- Nothing: the Run it block was run in a clean copy on Python 3.11 with the port changed; the page answered 200.
 
 ## Pictures
 pending

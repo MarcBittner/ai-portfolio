@@ -10,7 +10,7 @@
 - "A process accepts 200 sessions and does not free them." | src/hpgr/api.py:17 | code read: no removal from SESSIONS
 
 ## Not run
-- `./run.sh setup` and `./run.sh serve`: run at the end of the batch (see report).
+- Nothing: the Run it block was run in a clean copy on Python 3.11 with the port changed; the page answered 200.
 
 ## Pictures
 pending
