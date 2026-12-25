@@ -1,37 +1,91 @@
-# demand-forecast-release-gate
+# Demand Forecast Release Gate
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://demand-forecast-release-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![LightGBM](https://img.shields.io/badge/LightGBM-4B8BBE)
 
-Live: https://demand-forecast-release-gate-demo.tanglement.dev
+A fresh food distributor orders stock from a 14 day demand forecast. Too high and food is
+thrown away, too low and sales are lost. This app trains candidate models, scores them in
+money and deploys a new one after a person approves it.
 
-![release gate screen with a drift alarm and the backtest of three candidate models](docs/screenshot.png)
+**Live demo: [demand-forecast-release-gate.demo.tanglement.ai](https://demand-forecast-release-gate.demo.tanglement.ai)**
 
-A fresh food distributor orders stock from a 14 day demand forecast. Too high and food is thrown away, too low and sales are lost. This demo trains new forecasting models, scores them in money, and lets one onto the live endpoint only if it beats the one running now and a person approves it. When demand changes it raises an alarm, retrains and can roll back. The company, products and orders are invented.
+The distributor, products and orders are invented.
+
+![Three candidate models backtested and one waiting for approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/demand-forecast-release-gate/docs/main.webp)
 
 ## Try it
 
-1. Set **Order export** to **Broken export** and press **Run pipeline**. It stops at the data checks and nothing is trained.
-2. Set it to **Latest export** and press **Run pipeline**. Three models are backtested against the rule in use today, and the best one is registered as **v2**, waiting for approval.
-3. In **Model registry**, press **Approve and deploy**. **Live endpoint** now shows v2.
-4. Leave **Market** on **Demand shift** and press **Advance 8 weeks**. A **Drift alarm** names the products whose demand moved.
-5. Press **Run pipeline**, then **Approve and deploy** for v3, then **Advance 8 weeks**. The alarm is gone and the page shows what v2 would have cost on the same days. **Roll back endpoint** puts v2 back.
+Press **Reset demo** first, because visitors share one server.
+
+1. Set **Order export** to **Broken export** and press **Run pipeline**. It stops at the data checks.
+2. Set it to **Latest export** and press **Run pipeline**. A new version, v2, waits for approval.
+3. Press **Approve and deploy**. **Live endpoint** now shows v2.
+4. Leave **Market** on **Demand shift** and press **Advance 8 weeks**. A drift alarm lists products whose demand moved more than 20 percent.
+5. Press **Run pipeline**, **Approve and deploy**, then **Advance 8 weeks**. The alarm is gone. **Roll back endpoint** puts v2 back.
+
+## What it does
+
+One screen, with these parts:
+
+- **Live endpoint:** the serving version, its backtest cost, its cost on new orders and any drift alarm.
+- **Training pipeline:** data checks, features, three candidate models, backtest and release gate.
+- **Model registry:** versions, their status and the approval button.
+- **New orders arrive:** moves time on, rolls back and charts a product's orders against the forecast.
 
 ## Why it is built this way
 
-- Models are ranked by the cost of waste plus missed sales, not by forecast error. A shortage costs more than a spoiled unit, so one candidate aims above the average on purpose.
-- The backtest trains only on days before the 14 it scores, and every demand input is at least 14 days old. A score cannot borrow from the future.
-- Passing the gate registers a model but does not deploy it. It must be 3% cheaper overall, with no product more than 10% worse, and a person approves it.
-- A serving model is judged only on days it did not train on, so a fresh retrain cannot look good by grading itself.
+- **Models are ranked in money.** The score is the cost of wasted units plus missed sales. The limit: the unit costs are invented and fixed in code.
+- **The backtest does not see the days it scores.** It trains on earlier days, and demand inputs are at least 14 days old. The limit: promotions and prices for the scored days are taken as known.
+- **A cheaper model still waits for a person.** It must be 3 percent cheaper with no product more than 10 percent worse. The limit: the approval is a button with no sign-in.
+- **Drift is judged on unseen days.** Cost on up to 28 new days is compared with the backtest promise. The limit: the alarm waits until that ratio passes 1.25.
+
+![A drift alarm after demand shifted](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/demand-forecast-release-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> C[Data checks]
+  C -->|pass| F[Features] --> T[Train] --> S[Backtest] --> G[Release gate]
+  G -->|pass| R[(Registry in memory)]
+  R -->|approved| E[Endpoint]
+  E --> M[Drift monitor]
+  M --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, Uvicorn |
+| Models | LightGBM, a ridge regression in NumPy and a weekday average |
+| Store | None, state is lost on restart |
+| Page | One static HTML file |
+| Tests | pytest, httpx |
+
+## Run it
+
+Needs Python 3.11 or later. On Linux, LightGBM also needs the `libgomp1` package.
+
+```bash
+cd projects/demand-forecast-release-gate
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/uvicorn forecastgate.app:app --port 8080
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI and LightGBM, with a ridge regression in NumPy. The page is plain HTML and JavaScript.
-- `pipeline.py` runs data checks, features, training, backtest, gate and registry. `POST /invocations` with `{"product": 0}` returns a forecast. API docs are at `/docs`.
-- `/api/pipeline-definition` writes the same steps in SageMaker Pipelines JSON. It has not been run against AWS, and the demo calls no AWS service.
-- The registry and endpoint are held in memory. Visitors share them, and they reset on restart or with **Reset demo**.
-- Tests cover the data checks, the backtest cut-off, the cost measure, approval, drift, rollback and the API path.
-- Not included: image models, generative AI, sign-in, stored model files.
-
-```sh
-docker build -t demand-forecast-release-gate . && docker run -p 8080:8080 demand-forecast-release-gate
-```
+- **Candidates:** ridge regression, LightGBM for average demand and LightGBM for a higher quantile, since a shortage costs more than a spoiled unit.
+- **Gate:** only the cheapest candidate is tested against the two limits.
+- **Comparison:** once a trained model is serving with fewer than 14 unseen days, the gate scores its method refitted on each fold, not the deployed model itself.
+- **API:** `POST /invocations` with `{"product": 0}` returns a forecast.
+- **Pipeline definition:** `/api/pipeline-definition` writes an outline of the steps as JSON. It has not been run, and the scripts it names do not exist.
+- **Shared state:** one registry and endpoint for all visitors. After three advances the sample data ends.
+- **Not included:** generative AI, sign-in, stored model files.

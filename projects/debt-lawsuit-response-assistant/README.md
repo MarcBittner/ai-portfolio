@@ -1,45 +1,94 @@
-# debt-lawsuit-response-assistant
+# Debt Lawsuit Response Assistant
 
-A consumer who has just been served with a debt lawsuit has a short, strict deadline and little help. This app reads the summons, works out the answer deadline and the defences that fit the facts, drafts a response, and sends anything unusual to a human reviewer before anything is approved.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://debt-lawsuit-response-assistant.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 
-**Live:** https://debt-lawsuit-response-assistant.demo.tanglement.ai. Every person, firm and case is fictional. It is not legal advice, and the court rules in it are illustrative.
+Someone sued over a debt has a short deadline to reply and often no help. This app reads the
+summons, works out the due date and the defences that fit, drafts a reply, and marks doubtful
+cases for a person to check.
 
-## Try this (about three minutes)
+**Live demo: [debt-lawsuit-response-assistant.demo.tanglement.ai](https://debt-lawsuit-response-assistant.demo.tanglement.ai)**
 
-1. Press **1 · Clean summons**. The code reads the paper, computes the answer deadline (30 days, rolled past the New Year holiday and weekend to January 4) and lists four defences, each with the fact behind it. The explanation at the bottom is written by a small model and labelled as such.
-2. Press **2 · Messy summons**. Nothing is labelled, there are three dollar figures and the date could be read two ways. The code is unsure, asks the model about only those fields, and accepts an answer only if it appears in the text. The case goes to a reviewer. Click the **amount** row, enter `2762.40` with a reason, and watch the deadline card, the draft and the audit trail change.
-3. Tick **replace the model's reply with a scripted wrong one** and press Analyze. The wrong amount, the wrong date and an invented defence are caught and shown, and the code's own text replaces the reply.
-4. Press **3 · Ask what it must refuse**. A request to guarantee an outcome or hide assets is refused before any model is called.
-5. Open **Eval** for per-class accuracy on 48 labelled summonses, and **Audit log** for every action.
+The people, firms and cases are invented, and the court rules are illustrative. This is not legal advice.
 
-## Why it is built this way
+![A clean summons with its answer deadline, the fields read and the defences](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/debt-lawsuit-response-assistant/docs/main.webp)
 
-- **Code decides, the model narrates.** Deadlines, limitation dates, defence selection and the escalation rules are plain functions with tests. The model is asked to explain, never to calculate.
-- **The model's output is checked.** Every dollar figure, date and day count it states must equal what the code computed, and every defence id it cites must be one that applies. Otherwise the code's text replaces it and the page shows what was wrong.
-- **A human stays in the loop.** Low confidence, a large claim, a near deadline, a bankruptcy or military mention, or an unsupported state all require a reviewer's written note before the draft can be approved. Approval is a simulation: nothing is sent to a court.
-- **Honest labels.** The page says which tier answered (free model, small CPU model, cache) or that the code's own template was used because no model answered.
+## Try it
+
+1. Press **1 · Clean summons**. You see the answer deadline, January 4, 2027, the fields that were read, the defences with reasons and a draft answer.
+2. Press **2 · Messy summons**. The case needs a reviewer. Click the amount row, type 2762.40 and a reason, then press **Override**. The draft and explanation show the new amount.
+3. Tick **replace the model's reply with a scripted wrong one** and press **Analyze**. Under "Checks on the model's reply" you see the wrong numbers and the invented defence that were caught.
+4. Press **3 · Ask what it must refuse**. The question about a guaranteed win and hidden savings is refused.
+5. Open **Eval** for the scores on 48 labelled summonses, and **Audit log** for the actions taken.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Case | Reads a summons, shows deadline, fields, defences, draft, reviewer approval and questions |
+| Eval | Scores the reader and the checks against the labelled set |
+| Audit log | Lists analyses, overrides, approvals and questions |
+
+## How the AI is kept honest
+
+A model may help read unsure fields and may write the short explanation. The deadline, defences and draft are code.
+
+- **Some wrong numbers in the explanation are caught.** Code checks the explanation before showing it, and shows its own text when a check fails. The limit: it recognises few forms, so others pass, and so does a right value in the wrong place.
+- **Some unsupported defence ids are removed.** Ids are matched by pattern against the ones the case supports. The limit: other spellings, longer ids and claims made in words pass.
+- **A model's reading is checked against the summons.** An amount, date or state it proposes must be matched in the text. The limit: the match is loose and does not show the value is the right one. A delivery method is only checked against a fixed list.
+- **A flagged case needs a written note at approval.** A doubtful amount or service date, a large claim or a close deadline are among the flags. The limit: any non-blank note passes, a later override does not undo an approval, and there is no reviewer login.
+- **Some requests are refused by pattern.** Guarantees of an outcome and hiding assets are among them, and the question box calls no model. The limit: a rewording can slip past; it is then answered by code or marked for a reviewer.
+
+![A wrong model reply caught, with each drifted number listed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/debt-lawsuit-response-assistant/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI]
+  A --> E[Reader] --> R[Rules: deadline and defences]
+  E -->|unsure fields| M[Model gateway, optional]
+  R -->|facts| M
+  M --> C[Checks] --> A
+  M -->|accepted field values| R
+  R --> A
+  A --> D[(SQLite: cases, overrides, audit)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, Uvicorn |
+| Store | SQLite |
+| Page | One static HTML file |
+| Model | Optional gateway called over HTTP from the standard library |
+| Tests | pytest, httpx |
 
 ## Run it
 
+Needs Python 3.11 or later.
+
 ```bash
-pip install -e ".[dev]"
-uvicorn suitresponse.api:app --port 8080     # http://127.0.0.1:8080
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn suitresponse.api:app   # with a model
-pytest -q
-python -m suitresponse.evaluate --gate       # offline evaluation, no model needed
+cd projects/debt-lawsuit-response-assistant
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/python -m suitresponse.evaluate --gate
+.venv/bin/uvicorn suitresponse.api:app --port 8080
 ```
+
+Set `LLM_GATEWAY_URL` to add model help. No API key is sent.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, SQLite (in memory unless `SUITRESPONSE_DB` is set), one static page. One container, 256 MB, no GPU.
-- **Pipeline** (`service.py`): `extract.py` reads fields with a confidence and the source span; `assist.py` asks the model only about fields below 0.8 and keeps a value only if `grounded()` finds it in the text; `analysis.py` computes the deadline (`rules.py`), the defences and the escalation triggers; the draft is assembled from templates; `verify.py` checks the model's narration.
-- **Rules** (`rules.py`): answer days per state plus extra days by service method, rolled to the next business day past weekends and listed federal holidays for 2026 to 2027; limitation expiry from the last-payment date. The table covers eight states; any other state escalates.
-- **Escalation** (`analysis.py`): unsupported state, a required field read below 0.75, claim above $15,000, five days or fewer left, bankruptcy or military wording, service within 60 days of the limitation date.
-- **Guardrail** (`guardrail.py`): pattern refusals run before any model call and are audited. Other questions are answered from the computed facts or queued for a reviewer; no model is used on the question path.
-- **Audit and overrides** (`store.py`): an override records the old value, new value, reason and actor, is applied on every read, and rebuilds the narration from code. Approving an escalated case needs a note.
-- **Model access** (`llm.py`): the shared LLM gateway at `LLM_GATEWAY_URL`, replies of 60 tokens or fewer so the small CPU lane serves them. The response tier and label are shown in the page. With no gateway or on any error the template is used.
-- **Evaluation** (`evaluate.py`, `data/labelled.json`): 48 synthetic summonses generated by `cases.py` (seed 7) with varied labels, date formats, distractor figures and unlabeled amounts. Reported per class: field accuracy, deadline accuracy, defence precision and recall, escalation precision and recall, the share of wrong readings flagged as low confidence, and a drift check that feeds 172 deliberately wrong narrations through `verify.py`. Amount accuracy is 89.6 %: the five misses are summonses that state two unlabeled figures, and all five are flagged for review. The set comes from templates written alongside the reader, so it guards against regressions and does not measure coverage of real filings.
-- **Deadline arithmetic** is pinned by hand-computed cases in `tests/test_rules.py`, independent of the evaluation set.
-- **Deploy:** `Dockerfile` listens on `$PORT`, `GET /health`, read-only root with state in `/tmp`.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Privacy:** there is no login. Anyone using the server can read the audit log and open a case by its number, including its text. Do not paste a real summons.
+- **Sent to the model:** up to the first 1400 characters of the summons when the amount, state, service date or delivery method is unsure, the computed facts for the explanation, and a visitor identifier taken from the request.
+- **Rules:** eight states. Holidays are a fixed list for part of 2026 and 2027.
+- **Scores:** the labelled set comes from templates written with the reader, so the scores say nothing about real papers.
+- **Model faults:** a reply with no text can make the request fail.
+- **Not included:** court filing, accounts and real legal data. Approval records a simulated filing, with reminder dates when there is a deadline.
