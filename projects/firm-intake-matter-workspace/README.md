@@ -1,42 +1,84 @@
-# Firm intake and matter workspace
+# Law firm intake with a conflict check
 
-A multi-tenant web app for law firms. A prospective client's message goes in. Out comes a conflict-checked, deadline-aware engagement-letter draft that a partner approves or sends back. Each firm sees only its own clients, matters and audit trail.
+[![Live demo](https://img.shields.io/badge/live_demo-on-brightgreen)](https://firm-intake-matter-workspace.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-20232a?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Node](https://img.shields.io/badge/Node-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live demo:** https://firm-intake-matter-workspace.demo.tanglement.ai (all data is made up)
+A law firm that takes a new client may already be acting for the other side. This app reads the client's
+message, checks the firm's records, works out a filing date and drafts a letter for a partner to decide.
 
-## Why this fits ZLayt AI's Senior Software Engineer (Full-Stack / AI-Native)
+**Live demo: [firm-intake-matter-workspace.demo.tanglement.ai](https://firm-intake-matter-workspace.demo.tanglement.ai)**
 
-ZLayt AI is building AI-powered workflow software for law firms as a multi-tenant SaaS. This demo is that product shape in miniature: TypeScript on Node with a React front end, REST API, relational database, a language model inside a legal workflow, and tenant isolation, audit and approval rules around it.
+All firms, people and matters are invented, and visitors share one copy.
 
-## Try it (about three minutes)
+![A conflict hit on a new intake](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/firm-intake-matter-workspace/docs/main.webp)
 
-1. Sign in as Harbor & Vale LLP, Priya Nair (partner). Press **Suing an existing client**, then **Analyze intake**. The firm already represents Northgate Dental Group, so the draft shows a conflict hit and the letter says it cannot be issued yet.
-2. Press **Approve as partner** without a reason. It is refused. Type a written reason of 10 or more characters and approve. A matter is opened and the audit trail records the override and the reason.
-3. Switch to Ridgeline Counsel and analyze the same message. No conflict: Ridgeline cannot see Harbor's clients.
-4. Press **Deadline is days away** as Ridgeline. The time limit is computed from the matter type and incident date, with days left.
-5. Sign in as Sam Ortega (paralegal) at Harbor and try to approve. Only a partner can.
+## Try it
 
-## What it is built around
+1. Keep the first user, a partner at the first firm. Press **Suing an existing client**, then **Analyze intake**. The draft shows a conflict hit on a current client.
+2. Press the button that reads "Approve as partner". It is refused. Type a written reason of at least 10 letters in the box beside it and press again. A matter opens and the audit trail records the reason.
+3. Under **1. Sign in as**, choose the other firm and analyze the same message. On fresh data that firm shows no conflict.
+4. Press **Deadline is days away**, then **Analyze intake**. The date in this sample is fixed, so once the computed limit has passed the draft says so.
+5. Choose the paralegal, analyze a message and try to approve it. The page says only a partner can.
 
-| Piece | What it does |
+## What it does
+
+| Part | What it does |
 |---|---|
-| REST API (`src/app.ts`) | Node.js and TypeScript, no framework. Bearer token per user, size limits, JSON errors. |
-| Tenant isolation (`src/app.ts`, `src/db.ts`) | Every query carries the firm id taken from the session, never from the request. SQLite through `node:sqlite`, rebuilt on start. |
-| Extraction (`src/llm.ts`, `src/rules.ts`) | A language model reads the message through the shared gateway. Built-in rules read it too and fill whatever the model leaves out. The row says which one answered. |
-| Rules the model cannot override (`src/rules.ts`) | Conflict check by normalized name against the firm's clients and adverse parties, limitation period by matter type, draft text. |
-| Approval (`src/app.ts`) | Partner only. A conflict needs a written reason, which goes to the audit trail. |
-| Workspace UI (`web/main.tsx`) | React single-page app over the same API. |
+| Sign in | Picks one of three demo users in two firms |
+| Intake | Three sample messages or your own, read by a model when one answers, with keyword rules behind it |
+| Review and decide | Shows the fields, conflicts, filing date and draft letter |
+| Open matters | The matters of the signed in firm |
+| Audit trail | Who analyzed and who approved, newest first |
 
-## Why it is built this way
+## How the AI is kept honest
 
-- **The model proposes, code decides.** Its reply is parsed, checked against the allowed matter types and merged under the rules' answer. A refusal, a timeout or bad JSON falls back to the rules and the screen says so.
-- **The message is data.** The prompt tells the model not to follow instructions inside it, and nothing the model returns can approve anything.
-- **Tenant id comes from the token.** A request for another firm's matter or intake is a 404, covered by a test.
-- **Dates are labelled as a demo table.** The limitation periods are made up for the demo, not legal advice.
+- **A failed model call falls back to the rules.** An error, a timeout or a reply without JSON leaves the keyword rules in charge and the screen says so.
+- **The model can change which names are checked.** A client or adverse name from the model replaces the rules' name, so a wrong name can miss a conflict. A partner should read the names on screen.
+- **Matching compares whole names.** Case is ignored, punctuation becomes spaces and words such as LLC or Group are dropped.
+- **Approval is for partners.** A paralegal is refused. The demo lists its own sign in tokens, so this shows the rule and protects nothing.
+
+![The approved intake and audit trail](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/firm-intake-matter-workspace/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[React page] -->|bearer token| A[Node HTTP server]
+  A -->|optional| M[Model gateway]
+  A --> R[Keyword rules, conflict check, dates]
+  A --> D[(SQLite in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node, `node:http` |
+| Page | React, bundled with esbuild |
+| Data | `node:sqlite` |
+| Model | A chat completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | The Node test runner |
+
+## Run it
+
+Tested with Node 22.24; `package.json` asks for 22.13 or newer. No keys and no database server. From this folder:
+
+```bash
+npm install
+npm run typecheck && npm test
+npm run build
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- Node 22.13 or later, React 18 bundled with esbuild, TypeScript 5.7, `node:test`. The Docker build runs typecheck, tests and the bundle.
-- Language model: `LLM_GATEWAY_URL` (OpenAI-compatible). Without it the rules answer alone.
-- API: `GET /api/firms` (demo logins), `GET /api/me`, `GET /api/matters`, `GET /api/matters/:id`, `GET|POST /api/intakes`, `POST /api/intakes/:id/approve`, `GET /api/audit`. `GET /health` answers 200.
-- Demo tokens are public on purpose; the demo holds no real data.
+- **Firms:** data requests read the firm from the token. A test checks that another firm's matter returns status 404.
+- **Privacy:** with a gateway set, the message is sent to it with the user id as `x-visitor-id`.
+- **Limits:** very short and very long messages are refused. The routes that read a request body refuse one over 16 KB.
+- **Filing dates:** the periods by matter type are made up for the demo and are not legal advice. No date is computed without a matter type and an incident date.
+- **Data:** held in memory and lost on restart.
+- **Not included:** real sign in, email and document signing.

@@ -1,22 +1,84 @@
-# event-config-lifecycle-desk
+# Event configuration desk
 
-The back end of an event-configuration tool for sponsors, in TypeScript on Node with no runtime dependencies. A sponsor creates an event, sets its venue, dates, ticket tiers and fees, puts it on sale, and keeps changing it while tickets sell. The hard part is not the form: it is the rules that make a change safe, and being able to see what happened afterwards.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://event-config-lifecycle-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live:** https://event-config-lifecycle-desk.demo.tanglement.ai (made-up sponsors, venues and prices; no sign-in; state is in memory and has a Reset button).
+A sponsor puts an event on sale and then has to change it while tickets are selling. A wrong change can strand buyers.
+This desk checks changes against named rules, asks for a second name on risky ones, and keeps a history.
 
-## Try it in three minutes
+**Live demo: [event-config-lifecycle-desk.demo.tanglement.ai](https://event-config-lifecycle-desk.demo.tanglement.ai)**
 
-1. **Publish a draft that breaks a rule.** Metro Hoops night has no refund policy; the answer is 422 with the rule named (`refund-required`).
-2. **Fix and publish.** Draft, configured, on sale: a small state machine that re-validates on each step.
-3. **Two editors, one event.** The second save carries a stale version and is refused with 409, so nobody silently overwrites a colleague.
-4. **Change a live event.** Cutting a tier below tickets already sold is refused. A price move of more than 10% needs a second person: approving your own change fails, approval by `ops-lead` goes through and is written to the history.
-5. **Double-book a venue.** Capacity, venue-and-date clashes, on-sale-before-event and fee range are all named rules.
-6. **Sell with an idempotency key.** The same key twice sells once.
+All sponsors, venues and prices are invented. There is no sign-in, and visitors share one set of data.
 
-The Operations panel shows what a team on call would watch: a hash-chained audit trail of every change, structured JSON logs, counters, and two alert rules (rule-rejection rate above 30%, stale-save rate above 20%).
+![The events list, the guided buttons and the last response](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/event-config-lifecycle-desk/docs/main.webp)
 
-## Design notes
+## Try it
 
-- `src/engine.ts` holds the rules, the lifecycle (`draft`, `configured`, `on_sale`, `closed`, `cancelled`), versioned configs with a field-level diff, optimistic concurrency (`If-Match`), approval for risky live changes, and the audit chain. `src/server.ts` is a thin `node:http` layer. Run locally with `npm start`; `npm test` runs the API tests with the Node test runner.
-- The Dockerfile runs typecheck and tests as a build stage, then ships a non-root image.
-- Scope: the rules and API of a configuration surface, not a ticketing marketplace. Payments, seat maps and persistence are out of scope here.
+Press **Reset demo data** first, then run the buttons in order.
+
+1. Press **Publish Metro Hoops night**. **Last response** shows 422 with the rule `refund-required`.
+2. Press **Add refund policy and publish**, then **Both save from the same version**. The event goes on sale, and the second save is refused with 409 as stale.
+3. Press **Cut Harbor General to 300**. It is refused: 312 tickets are already sold.
+4. Press **Raise price 40% (self-approve)**, which is refused, then **Raise price 40% (ops-lead approves)**, which saves a new version.
+5. Press **Double-book Harbor on 2027-07-17**, then **Sell 5 VIP, same key twice**. The clash is listed on a new draft, and the second sale comes back marked as a replay.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Try it | Buttons that send real requests to the API |
+| Last response | Shows the result of the last button, including rule names |
+| Change history | Lists versions, who saved them, approvers and field changes |
+| Operations | Two alerts, counters, recent audit entries and recent logs |
+
+## Why it is built this way
+
+- **When a configuration rule refuses a change, the answer names it.** Rules cover the name, venue, dates, tiers, capacity, fees, clashes and refund policy. A new draft is saved even when it breaks them, and a live event skips the past on-sale date rule. A request of the wrong shape can return a plain 500.
+- **On a live event, a move of the event date needs an `approvedBy` value unlike the actor name.** The names come from the request, so this is not sign-in, and a newly added tier has no price-jump check. Each save is compared with the one before, so several smaller raises add up unchecked.
+- **A repeated sale key does not sell again for the same event.** The event remembers its keys until a restart or reset.
+- **Audit entries are chained by hash.** Each hash covers the previous hash, sequence number, actor, action, event and detail. The time is left out, the app does not verify the chain, and sales and refused changes are not audited.
+
+![A live change refused with its rule](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/event-config-lifecycle-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Single HTML page] -->|JSON over HTTP| S[node:http server]
+  S --> E[Engine: rules, lifecycle, approvals]
+  E --> M[(Events, audit and logs in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node, `node:http` |
+| Page | One HTML file with a small script |
+| Data | In memory |
+| Tests | The Node test runner |
+
+## Run it
+
+Tested with Node 22.24; `package.json` asks for 22.18 or newer. No keys and no database. From this folder:
+
+```bash
+npm install
+npm test
+npm start   # http://localhost:8080
+```
+
+## Technical details
+
+- **Lifecycle:** `draft`, `configured`, `on_sale`, `closed` and `cancelled`. Editing a configured event sends it back to draft.
+- **Venue clashes:** a draft copy of a live event blocks edits that keep its venue and date. Dates are compared as text.
+- **Live changes:** the venue is locked.
+- **Clock:** the server's date is fixed at 14 December 2026, so history times do not move.
+- **Alerts:** rule refusals over 30% of successful saves and status changes plus refusals, and stale saves over 20% of those plus stale saves.
+- **Privacy:** no accounts or cookies. A request can name its actor in an `x-user` header. Request bodies the server reads are capped at 16 KB.
+- **Health:** `GET /health`.
+- **Tests:** 7 tests cover publishing rules, clashes, stale saves, live changes, sales and alerts.
+- **Not included:** payments, seat maps, storage that survives a restart, and a ticket shop.

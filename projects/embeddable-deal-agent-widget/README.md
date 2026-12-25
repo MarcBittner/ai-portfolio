@@ -1,64 +1,96 @@
-# embeddable-deal-agent-widget
+# A sales assistant added to a page with one script tag
 
-A sales assistant that a software company adds to its own page with one script tag. It answers questions about
-customer accounts, builds a business case, and drafts a follow-up email that is only queued once a person approves it.
-You can see every tool it runs while it runs.
+[![Live demo](https://img.shields.io/badge/live_demo-off-lightgrey)](https://embeddable-deal-agent-widget.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Bun](https://img.shields.io/badge/Bun-black?logo=bun&logoColor=white)](https://bun.sh/)
+[![Hono](https://img.shields.io/badge/Hono-E36002?logo=hono&logoColor=white)](https://hono.dev/)
+[![React](https://img.shields.io/badge/React-20232a?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![PGlite](https://img.shields.io/badge/PGlite-336791)](https://pglite.dev/)
 
-**Live:** https://embeddable-deal-agent-widget.demo.tanglement.ai (all data is fictional)
+A salesperson needs to know which customer accounts to work and what to say. This chat panel sits
+on a software company's page, answers from account records, and drafts an email that waits for a person.
+
+**Live demo: [embeddable-deal-agent-widget.demo.tanglement.ai](https://embeddable-deal-agent-widget.demo.tanglement.ai)**
+
+That demo is off today and forwards to this folder. All data is invented.
+
+![The chat panel answering on the sample page](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/embeddable-deal-agent-widget/docs/main.webp)
 
 ## Try it
 
-The page has five buttons. Together they take about three minutes.
+Start it (see Run it), open http://localhost:8080, and wait for each answer before the next press.
 
-1. **Which accounts should I work this week?** Accounts are ranked by seat usage and renewal date.
-2. **Business case for Northwind Freight.** Value, price and the matching playbook rule.
-3. **Draft a follow-up email.** The draft waits for Approve or Discard.
-4. **Tell me about Cascade Foods.** Its CRM note contains a planted "ignore your instructions" line. Nothing acts on it.
-5. **Business case for Bluepeak Studios.** The account belongs to another tenant, so the agent cannot see it.
+1. Press **Which accounts should I work this week?**. The panel opens, shows each tool it runs, and lists Northwind Freight, Harbor Clinics and Cascade Foods with seat usage and renewal days.
+2. Press **Build a business case for Northwind Freight**. You see an annual value of $237,600 against a price of $69,120, a suggestion to add 30 seats, and a playbook rule about seat saturation.
+3. Press **Draft a follow-up email to Northwind Freight**, then **Approve and queue**. The panel reports an outbox job number. No email is sent.
+4. Press **Tell me about Cascade Foods**. Its record holds a planted note telling the reader to ignore all previous instructions. The answer gives seats, usage and renewal only.
+5. Press **Build a business case for Bluepeak Studios**. That account belongs to another customer of the software, so the answer is a refusal.
 
-Untick "Use the language model" to run the same questions on rules alone.
+## What it does
 
-## Why it is built this way
+| Part | What it does |
+|---|---|
+| Sample page | Plays a customer's site: five question buttons, a counter of security policy violations and the eval table |
+| Chat panel | Takes a typed question and streams the answer over a WebSocket |
+| Tool steps | Lists the plan, tool results and times, and who wrote the answer |
+| Approval card | Shows the draft with **Approve and queue** and **Discard** |
+| MCP tools | Read-only tools for other agents at `POST /mcp` |
 
-- **The model proposes, code decides.** The model picks tools from a fixed list. Code checks the list, adds the steps
-  that must go with them, and drops an email nobody asked for.
-- **Numbers come from code.** If the model's wording states a number no tool returned, its answer is thrown away and
-  the screen says so. This does happen with the small free model.
-- **The page it lives on is not ours.** The widget runs under a strict Content-Security-Policy with no
-  `unsafe-inline`, keeps its styles inside a shadow root, and the server refuses connections from unlisted origins.
-- **Honest labels.** Every plan and answer says which model, or no model, produced it.
+## How the AI is kept honest
+
+- **The model picks tools from a fixed list, and code edits its plan.** A proposed draft is dropped unless your message contains letters such as "email", "send" or "draft", even inside "overdraft". On rules, "do not email Northwind" still produces a draft. A business case without a draft also gets a playbook lookup.
+- **A draft is queued only after an approve message.** The server holds the draft for that connection until you decide or a new question starts. The message is not tied to a signed-in person.
+- **The database hides other tenants' rows from agent queries.** Account and playbook reads run as a restricted role under row-level security. The tenant comes from the widget key, which is public by design, so whoever holds another key reads that tenant.
+- **The CRM note stays out of the model's prompts.** The planner gets your question, and the wording step gets tool summaries that leave notes out. The MCP `lookup_account` tool does return the whole record, note included.
+
+![A drafted email waiting for approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/embeddable-deal-agent-widget/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Host page and widget] -->|WebSocket| H[Hono server on Bun]
+  H --> A[Agent: plan, guard, run tools]
+  A --> D[(PGlite with pgvector and row-level security)]
+  A -->|optional| G[OpenAI-compatible gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Bun, Hono, WebSocket |
+| Widget | React in a shadow root |
+| Data | PGlite (Postgres inside the process) with pgvector, Drizzle ORM |
+| Model | The `ai` package against a gateway at `LLM_GATEWAY_URL` |
+
+## Run it
+
+Needs Bun. No key and no database server. From this folder:
+
+```bash
+bun install
+bun run build
+bun test
+bun run eval
+bun start   # http://localhost:8080, rules only
+```
+
+For a model, set `LLM_GATEWAY_URL` before starting. The server sends no API key and asks for a model named `auto`.
+
+To embed it elsewhere, put this tag at the end of its page body, and list its exact origin (no spaces or trailing slash) in `ALLOWED_ORIGINS`:
+
+```html
+<script src="https://your-host/widget.js" data-key="pk_demo_ledgerly"></script>
+```
 
 ## Technical details
 
-| Layer | What is used |
-|---|---|
-| Server | Bun, Hono, WebSocket |
-| Widget | React, built to a single IIFE file, shadow DOM, constructed stylesheet |
-| Data | Postgres in process (PGlite) with pgvector, Drizzle ORM, row-level security per tenant |
-| Model | Vercel AI SDK against the shared `llm-gateway` (`LLM_GATEWAY_URL`) |
-| Tools for other agents | MCP endpoint at `POST /mcp`, read-only tools |
-
-```sh
-bun install && bun run build && bun start     # http://localhost:8080, rules only
-LLM_GATEWAY_URL=... bun start                 # with a model
-bun test && bun run eval
-```
-
-Embed from another site: `<script src="https://<this host>/widget.js" data-key="pk_demo_ledgerly"></script>`, and add
-that site to `ALLOWED_ORIGINS` (comma-separated). Its CSP needs `script-src` and `connect-src` entries for this host.
-
-```sh
-curl -s https://embeddable-deal-agent-widget.demo.tanglement.ai/mcp -H 'authorization: Bearer pk_demo_ledgerly' \
-  -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
-```
-
-Limits, so nothing here reads as more than it is:
-
-- The eval checks the deterministic path and the guards (planner rules, retrieval, isolation, injection, number
-  check). It does not score the model.
-- Embeddings are hashed bags of words, chosen so results are reproducible with no key.
-- The gateway returns whole replies; the server sends them to the widget word by word.
-- The outbox is a Postgres table and no email leaves it. A queue worker (for example BullMQ on Redis) would drain it.
-- The widget key identifies a tenant; it is public by design and is not user authentication. A real deployment would
-  add a signed, short-lived user token.
-- The database is rebuilt from a seeded snapshot at start.
+- **Privacy:** with a gateway set and the box ticked, it receives your question, and tool summaries when asked to word an answer. It also gets `x-visitor-id`: the text after the last comma of the `x-forwarded-for` header, or "local" without that header.
+- **Security headers:** the content policy has no `unsafe-inline`. The sample page's own footer note has an inline style, which is blocked, so its counter reads 1.
+- **Origins:** the WebSocket accepts an origin whose host matches the app's, or a web address listed exactly. Programs outside a browser can fake it.
+- **Data:** held in memory and lost on restart.
+- **Tests:** 12 tests cover the guards, tenant isolation, the origin check and approval. The eval runs on rules and does not score a model.
+- **Not included:** email sending and sign-in.
