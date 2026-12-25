@@ -35,7 +35,7 @@ All customers are invented. The workers and the cloud are simulated.
 
 ## How the AI is kept honest
 
-- **The model is handed computed counts.** Code counts the outcome and sends those facts. A summary with a run of the digits 0 to 9 that those facts lack is thrown out. The limit: numbers written as words or other numerals pass, and so does a wrong sentence that reuses a listed number.
+- **The model is handed computed counts.** Code counts the outcome and sends those facts. A summary is thrown out if a number in it, written with the digits 0 to 9 and read with commas dropped, is not among those facts. The limit: numbers written as words or other numerals pass, and so does a wrong sentence that reuses a listed number.
 - **A runbook answer has to name one known action.** A reply is used only if exactly one of the four action ids appears in it, matched as case-sensitive text; otherwise keyword rules choose. The limit: "do not do X" still counts as naming X, and no action is carried out.
 - **It works without a model.** With no gateway, a busy one or an error, rules write the text and the page says so. The limit: the rule baseline is a short keyword list.
 - **In durable mode a killed pod does not repeat a cloud effect.** Each call has a key made from the job and step, and a finished step is read from the journal. The limit: this relies on the cloud honoring the key, here a simulation, and the journal is in memory.
