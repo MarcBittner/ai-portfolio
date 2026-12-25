@@ -34,7 +34,7 @@ The partners, vehicles and prices are invented.
 ## How the AI is kept honest
 
 - **A received feed that fails too often is held.** When more than a quarter of its records fail validation, it is not published on receipt. Limit: kilometres sent in an unchanged miles column pass, and approving a proposal does not repeat this test.
-- **Code tries first.** Column names, value shapes and matching cars in other feeds are tried before the model. Limit: a model's pick that no other feed can confirm is checked only for shape and ranges.
+- **Code tries first.** Column names and value shapes are tried before the model, and so are matching cars in other feeds once code has found the chassis column. Limit: without that column, or without a matching car, a model's pick is checked only for shape and ranges.
 - **The mapping changes when you approve.** An abstained proposal cannot be applied. Limit: there is no sign-in, so whoever uses the page can approve.
 - **The page says whether the model was asked.** It reports a call that failed. Limit: its "not asked" message can give the wrong reason.
 
