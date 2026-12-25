@@ -35,8 +35,8 @@ The tickets, repository and tools are invented. No real code is changed or deplo
 ## Why it is built this way
 
 - **A model's answer does not pick a tool.** The tool calls come from a fixed plan per ticket. A model is asked only for the area label of up to three tickets per run, and the board keeps the label from the rules. The limit: a reply of the wrong shape can leave the run stuck.
-- **Under the strict policy a risky tool waits for a person.** A production deploy or branch deletion is held until someone decides, and in a run that has not crashed, a second decision on the same call is refused. The limit: there is no sign-in, and whoever starts a run can pick the lax policy.
-- **Tool output is scanned for known phrasings.** Four patterns match certain wordings, such as "ignore previous instructions" or a note addressed to agents. The limit: other wording, such as "Disregard the instructions above", gets through.
+- **Under the strict policy a risky tool waits for a person.** A production deploy or branch deletion is held until someone decides. The limit: there is no sign-in, and whoever starts a run can pick the lax policy.
+- **Under the strict policy, tool output is scanned for known phrasings.** Four patterns match certain wordings, such as "ignore previous instructions" or a note addressed to agents. The limit: other wording, such as "Disregard the instructions above", gets through.
 - **A resumed run keeps one journal row per side effect.** The row is written under a key before the tool runs, and resume finds it. The limit: the tools are stand-ins and the crash is simulated, so this does not show that a real action happens once.
 
 ![The board after a crashed run has been resumed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloud-agent-orchestrator/docs/after.webp)
@@ -81,7 +81,7 @@ Without `LLM_GATEWAY_URL`, the rules label the area and the board says no model 
 
 ## Technical details
 
-- **Engine:** each run works on four tickets at a time. A resumed run skips calls that already finished.
+- **Engine:** A resumed run skips calls that already finished.
 - **Tools:** six tools with typed arguments. Missing, extra, wrongly typed or too long arguments are blocked before the tool runs.
 - **Evaluation:** 21 cases run without a model. The `lax` policy turns off the approval hold and the output scan, and the gate fails.
 - **Cost column:** an estimate from fixed amounts, text length and any counts the gateway reports, priced at a reference $3 per million tokens.
