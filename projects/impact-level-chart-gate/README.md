@@ -32,13 +32,13 @@ All data, images and prices are invented.
 | Release path | Shows what each level runs, with buttons to deploy, promote and roll back |
 | Gate findings | Lists each finding with its level, rule, object and fix, and shows the rendered manifests |
 | Cloud usage profile and tagging | Compares requested CPU and memory with sample use, estimates a monthly cost and shows the cost tags |
-| Pipeline log | Lists releases, resizes and rollbacks since the last reset |
+| Pipeline log | Lists the newest 30 releases, resizes and rollbacks since the last reset |
 
 ## Why it is built this way
 
 - **The checks read the output of `helm template`.** The app renders the chart with the base values, the level file, the level's sizing and your override, then runs 16 rules on the result. Limit: they are themed hardening checks, not a STIG scan.
-- **A rule blocks or warns by level.** Read-only root filesystem, image digest, mounted service account token, default-deny network policy and two replicas warn on IL2 and block on IL4 and IL5. The other 11 block on all three. Limit: the level list is written in the code, and the screen cannot change it.
-- **A deploy to a higher level needs the override already running one level below.** IL4 is compared with IL2, and IL5 with IL4, and then the gate runs again. Limit: it compares the override text, not the rendered output, and a rollback skips both checks.
+- **A rule blocks or warns by level.** Read-only root filesystem, image digest, mounted service account token, default-deny network policy and two replicas warn on IL2 and block on IL4 and IL5. The other 11 block on all three. The container checks cover Deployments, StatefulSets and DaemonSets, and do not read init containers. Limit: the level list is written in the code, and the screen cannot change it.
+- **A deploy to a higher level needs the override already running one level below.** IL4 is compared with IL2, and IL5 with IL4, and then the gate runs again. An override that is only comments or `{}` counts as empty, and spaces at the ends are ignored. Limit: it compares the override text, not the rendered output, and a rollback skips both checks.
 - **The shipped chart takes passwords by reference.** It renders ExternalSecret objects that point at the store named for the level, and the gate rejects another store name. Limit: the plain text check looks only at variable names such as PASSWORD or TOKEN, so a value under DB_PWD passes.
 
 ![Gate findings for a change that fails on the higher levels](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/impact-level-chart-gate/docs/after.webp)
@@ -83,8 +83,8 @@ Then open port 8080 on your machine in a browser. The container image downloads 
 ## Technical details
 
 - **Privacy:** there is no sign-in. Release history is shared by visitors, so another person can deploy or reset while you look. It is cleared on restart.
-- **Limits:** the override is turned down above 4000 characters, with YAML anchors or aliases, or when it is not a mapping. Some odd values, such as a replica count that is not a number, get a server error.
-- **Cost:** the unit rates and the p95 use figures are invented constants. Suggested sizing is that use plus 30 percent, rounded up.
+- **Limits:** the override is turned down above 4000 characters, with YAML anchors or aliases, or when it parses to something other than a mapping or nothing. Some odd values, such as a replica count that is not a number, get a server error.
+- **Cost:** the unit rates, and the p95 use figures for the three shipped workloads, are invented constants. Suggested sizing is that use plus 30 percent, rounded up.
 - **Data:** `charts/gis-platform` holds the chart, a base values file and one file per level.
-- **Tests:** they call the API and run the real `helm` program, so they fail without it.
+- **Tests:** they call the API, and most of them run the real `helm` program, so they fail without it.
 - **Not included:** a real cluster, a real secret store, image scanning, sign-in or live cost data. A deploy or rollback only records the release.
