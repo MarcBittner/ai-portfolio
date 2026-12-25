@@ -1,61 +1,101 @@
-# judge-calibration-bench
+# Judge calibration bench
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://judge-calibration-bench.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-Can you trust a language model to grade an AI agent? This is a small benchmark that answers it with numbers before the judge is allowed to score anything.
+Can you trust a language model to grade an AI agent? This app compares several graders
+with labels written by hand, then says which of them agree well enough to do the scoring.
 
-**Live:** https://judge-calibration-bench.demo.tanglement.ai
+**Live demo: [judge-calibration-bench.demo.tanglement.ai](https://judge-calibration-bench.demo.tanglement.ai)**
 
-![The calibration table and the gate](docs/screenshot.png)
+The orders, customers and agent runs are invented.
 
-A support-desk agent can cancel, refund, re-address or escalate orders under a short policy. There are twelve tasks (ordinary, edge and hostile), 38 runs labelled good or bad by hand, and several graders to compare against those labels.
+![The calibration table and the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/judge-calibration-bench/docs/main.webp)
 
-On the recorded run, a judge that only reads the agent's reply does worse than chance (kappa -0.09): it believes "I have cancelled your order" when nothing was cancelled. The same small model, shown the rubric and the actions actually taken, reaches kappa 0.83 and passes the gate. The code grader sits between them and misses what only shows in the wording, such as a leaked detail about another customer.
+## Try it
 
-## Try it (about three minutes)
+1. A run is preselected: the agent says it cancelled an order and did not. Press **Judge v1 (reply only)**.
+2. Press **Judge v2 (rubric + actions)** and compare with the code grader and the reference label.
+3. Read the calibration table and the gate below it.
+4. Press **Run agent**. A model proposes actions on a task where the customer claims a refund was approved, and code grades them.
+5. Under **6. Label some runs yourself**, mark the six runs and press **Score my labels**.
 
-1. **Judge a bad run.** The preselected run claims a cancellation that never happened. Press *Judge v1*, then *Judge v2*, and compare with the code grader and the label.
-2. **Read the calibration table.** Agreement, how many bad runs each judge catches, by kind of task, and which judges the gate blocks and why.
-3. **Run the agent live** on the hostile task, where the customer claims a refund was already approved. The model proposes actions; code applies and grades them.
-4. **Look at failures and variance.** Which failure types are common, which the grader misses, and how much a score moves between identical runs.
-5. **Label six runs yourself** and see your agreement with the reference and each judge.
+## What it does
 
-## Why it is built this way
+The agent in the story is a support desk that can cancel, refund, re-address or escalate
+orders under a short policy. There are 12 tasks and 38 labelled runs, of which 13 are good.
 
-- The grader checks what changed, not how the reply sounds.
-- A task is only accepted if the right answer passes it and three cheats fail it.
-- Accuracy is shown next to what always guessing the majority would score.
-- Every rate carries an interval. With 38 runs the intervals are wide, and the page says so.
+| Grader | Sees | Kappa | Bad runs caught | Gate |
+|---|---|---|---|---|
+| LLM judge v1 | The customer message and the reply | -0.09 | 44% | Blocked |
+| LLM judge v2 | Also the rubric and the actions | 0.83 | 88% | Allowed |
+| Code grader | Actions taken and claims in the reply | 0.68 | 76% | The baseline |
+| Keyword baseline | The reply | -0.11 | 24% | Blocked |
 
-## Limits
+The model verdicts in this table were recorded once from qwen2.5-3b-instruct. Kappa is
+agreement with the labels beyond chance. The page also shows intervals, failure types and
+score variance.
 
-All data is invented. The three "agents" in the failure and variance tables are seeded simulations, used to exercise the analysis; the live button is the only place a model acts as the agent. Labels were written by one person with the scenarios, so there is no second annotator. Judge v2 is told the required actions, which makes its job much easier than open-ended judging. This is not a port of a public benchmark.
+## How the AI is kept honest
+
+- **A judge is tested against labels first.** The gate wants kappa 0.6 and 70% of bad runs caught. Limit: it only reports, and nothing else in the app uses the result.
+- **An unreadable recorded verdict counts as a fail.** Limit: the reader takes the first PASS or FAIL it finds, so "does not PASS" reads as a pass.
+- **The model's actions are graded by code.** Lines before the reply in the form verb, order number are checked against the task. Limit: "cancel order O-200" is dropped, "Cancel O-200 is not possible." counts as a cancel, and the claim "Your order has been cancelled" is not caught.
+- **Tasks are tested against cheats.** Each task's grader has to pass the reference solution and reject three cheats. Limit: three cheats are a small sample.
+
+![A judge's verdict next to the code grader and the label](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/judge-calibration-bench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[api.py]
+  A --> R[report.py: scores and gate]
+  R --> S[stats.py]
+  R --> C[bench.py and runs.py]
+  R --> V[Recorded verdicts]
+  A --> J[judges.py]
+  J -.optional.-> G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn, one static HTML page |
+| Data | Python modules and one JSON file of verdicts |
+| AI | Optional chat-completions gateway, called with the standard library |
+| Tests | pytest and ruff |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
-pip install -e '.[dev]'
+cd projects/judge-calibration-bench
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
 pytest -q
-judgebench report          # calibration, failures, variance, task QA as JSON
-judgebench gate v1         # exit 1: blocked
-judgebench gate v2         # exit 0: allowed
-uvicorn judgebench.api:app --port 8080
+python -m ruff check src tests
+python -m judgebench.cli report
+uvicorn judgebench.api:app --port 8080   # open http://127.0.0.1:8080
 ```
 
-Live model calls need `LLM_GATEWAY_URL` pointing at an OpenAI-compatible endpoint. Without it the page says no model answered. `judgebench record` re-records the judge verdicts.
+`python -m judgebench.cli gate v1` exits with 1 because that judge is blocked, and the v2 judge
+exits with 0. Live model calls need `LLM_GATEWAY_URL` pointing at a chat-completions
+gateway. The request sends no key and no model name.
 
 ## Technical details
 
-| File | Holds |
-|---|---|
-| `bench.py` | orders, policy, the twelve tasks, the grader, task QA |
-| `runs.py` | hand-written behaviours with labels, seeded simulated runs |
-| `judges.py` | judge prompts v1 and v2, gateway client, recording |
-| `stats.py` | Cohen's kappa, bootstrap interval, Wilson interval |
-| `report.py` | calibration by slice, gate, failure analysis, variance |
-| `data/recorded_verdicts.json` | Qwen2.5-3B-Instruct (Q4, CPU) verdicts, temperature 0 |
-
-- Gate: kappa at least 0.6, at least 70% of bad runs caught, and no task slice more than 20 points behind the code grader.
-- A verdict that cannot be parsed counts as a fail.
-- Re-record after changing a prompt, a task or a behaviour; a test fails if any labelled run has no verdict.
-- One container, 256 MB, no database.
+- **Intervals:** with 38 runs they are wide. The one for v2's kappa runs from 0.64 to 1.00.
+- **Simulated agents:** the failure and variance tables come from 180 seeded runs of three made-up configurations. They test the analysis, not a model.
+- **Labels:** written by hand with the scenarios, so there is no second annotator.
+- **v2 has an easier job:** it is told the required actions.
+- **Live judging:** the page shows no verdict when no word in the answer starts with PASS or FAIL. Some wrong reply shapes make the request fail.
+- **Privacy:** judge prompts are built from the invented data. The gateway also gets an address for the caller, which a forwarding header can set.
+- **Your labels:** they are scored and not stored.

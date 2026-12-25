@@ -1,44 +1,98 @@
-# multi-site-ops-metrics-chat
+# Operations metrics chat for a practice group
 
-Ask an operations question about a group of 65 practices in 8 states and get a table back. A model chooses which metric you meant; code checks that choice against a fixed list, builds the query and runs it. Questions that ask for individual patients are refused before any model sees them.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://multi-site-ops-metrics-chat.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live:** https://multi-site-ops-metrics-chat.demo.tanglement.ai (all practices and numbers are invented; the database holds no patient rows).
+A manager of many dental practices wants a number without waiting for a report. They type
+a question, and the app answers with a table from a fixed list of metrics, showing the
+query it ran.
 
-## Try this (about 3 minutes)
+**Live demo: [multi-site-ops-metrics-chat.demo.tanglement.ai](https://multi-site-ops-metrics-chat.demo.tanglement.ai)**
 
-1. Click **Denials by state**. Read the table, then the query and the metric definition under "How it was answered".
-2. Click **Worst offices, one state**. The question names a state, a month and a count; all three show up in the plan.
-3. Click **Asks for patients (refused)**. The answer is a refusal and the page says no model call was made.
-4. Click **Own words (model helps)**. The rules cannot read this phrasing, so the model proposes a plan; code accepts it only if it is valid. If the free model is busy the page says so and the question goes unanswered.
-5. Click **Out of scope (abstains)**. It says no metric matches and lists the ones that exist.
-6. Press **Show evaluation**: 27 labelled questions, scored per class, with a pass/fail gate.
+The 65 practices in 8 states and their numbers are invented. The database has no patient
+rows.
 
-The page labels which tier answered. When the free small model is busy or off, the plan comes from the offline rules and the page says so.
+![A question answered as a table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multi-site-ops-metrics-chat/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- An office manager should be able to ask in their own words, but a chat box that writes its own SQL can leak or break things. Here the model fills in six fields (metric, grouping, state, month, order, limit) and nothing else.
-- Every field is checked against the metric list. An unknown metric, an extra key or an out-of-range limit is rejected and the rules answer instead.
-- Ratios are computed as total over total (denials / claims across the group), never as an average of per-practice percentages.
-- Anything that asks for a person, or tries to write, is stopped by plain code before the model call, so patient details cannot reach a model by accident.
+1. Press **Denials by state**. You get a table of states, then **How it was answered** shows the plan, the query and the metric's definition.
+2. Press **Worst offices, one state**. It lists 5 Texas practices by no-show rate in August.
+3. Press **Asks for patients (refused)**. It is refused, and the page says no model call was made.
+4. Press **Own words (model helps)**. The keyword rules cannot read this wording, so it is answered only if a model returns a valid plan.
+5. Press **Out of scope (abstains)**, then **Show evaluation**. With the model on, a model may still propose a metric for this question.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Try a question | Sample buttons, a question box and a switch for the model |
+| How it was answered | For an answer: who chose the plan, the query, the definition |
+| Evaluation | 27 labelled questions, scored by class with no model |
+
+The metrics include production, collections, no-show rate, claim denial rate, chair
+time in use and overtime share.
+
+## How the AI is kept honest
+
+- **The model fills in a form, not a query.** It returns a plan of up to six fields, and code builds the SQL from fixed expressions with bound values. Limit: a valid plan can still misread the question.
+- **A plan outside the list is rejected.** Unknown metrics and extra keys are rejected, and the rules' plan runs if it passes the same check. Limit: some wrong shapes, such as a metric given as a list, make the request fail.
+- **The rules win a disagreement.** When the keyword rules make a valid plan and the model's differs, the rules' plan runs. Limit: the rules can be the one that is wrong.
+- **Some patient and write requests stop before the model.** A short list of word patterns refuses them. Limit: "Which patients missed appointments?" is not caught: with the model on it reaches the model, and it gets a no-show figure.
+- **Group ratios are total over total.** Denials are divided by claims across the group, not averaged per practice. Limit: large practices weigh more.
+
+![A refused question about patients](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multi-site-ops-metrics-chat/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> K[ask.py]
+  K --> U[guard.py: refusals]
+  K --> R[rules.py: keyword plan]
+  K --> L[llm.py: model plan]
+  K --> P[plan.py: check and query]
+  P --> D[(SQLite in memory)]
+  L -.optional.-> G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn, one static HTML page |
+| Data | SQLite in memory, built at start from a fixed seed |
+| AI | Optional chat-completions gateway, called with the standard library |
+| Tests | pytest and a labelled evaluation |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/multi-site-ops-metrics-chat
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn opsmetrics.api:app --port 8080
 pytest -q
-python -m opsmetrics.evaluate   # exits 1 if any class drops below the gate
+python -m opsmetrics.evaluate   # exit 1 if a class misses the gate
+uvicorn opsmetrics.api:app --port 8080   # open http://127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to use a model; without it the rules answer and the page says so.
+For a model, set `LLM_GATEWAY_URL` to a gateway that accepts chat-completions requests.
+The request sends no key and no model name.
 
 ## Technical details
 
-- Python 3.11, FastAPI, SQLite in memory (rebuilt on start from a fixed seed), one static page.
-- `semantic.py` is the metric list; `plan.py` validates a plan and compiles parameterised SQL (values are bound, never pasted in); `guard.py` refuses personal and write requests; `rules.py` is the offline mapper; `llm.py` calls the shared gateway with a 60-token cap and parses JSON from the reply; `ask.py` ties them together.
-- The model's plan is used only if `plan.validate` accepts it; the page shows whether it agrees with the rules' plan.
-- `evaluate.py`: 15 answerable, 7 refuse, 5 abstain; the gate is 100% per class on the offline path.
-- Container: non-root, listens on `$PORT`, `GET /health`, 192 MB (`oracle.conf`).
-- Limits: the data is synthetic and the semantic layer has 10 metrics; no real practice-management system is connected.
+- **Privacy:** with the model on and a gateway set, a question that passes the patterns is sent there with an address taken from the request. Do not type real names.
+- **Write words:** a question containing a word such as "change" or "update" is refused, even if it only asks to read.
+- **Without a model:** the rules make the plan, when they find a metric.
+- **Evaluation:** 15 questions to answer, 7 to refuse and 5 to leave unanswered. The gate is 100% per class, on the rules path.
+- **Data:** 10 metrics over eight months of monthly totals per practice.
+- **Not included:** a connection to a real practice system.
