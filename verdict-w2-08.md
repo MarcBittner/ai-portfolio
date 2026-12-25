@@ -37,7 +37,7 @@ The pictures were added on main after this branch, for nine projects. Main also 
 - `service-request-decision-desk:20`: no request is open.
 - `ticket-to-test-gate:18` and `:50`: the first shows a ticket before any run; the second shows a merged test, not a flaky one.
 
-I looked at all 18 pictures. Each is 1360 px wide and under 100 KB (the largest is 101,148 bytes). The two club pictures answer 404 on main.
+I looked at all 18 pictures. Each is 1360 px wide. The largest is 101,148 bytes, which is under 100 KB counted as 102,400 bytes. The two club pictures answer 404 on main.
 
 ## VAGUE
 
@@ -68,4 +68,4 @@ The first three lines can be understood without a technical background in all te
 - Pictures: look on main as well as on the branch before saying they are missing.
 - False alarms: `/xmlrpc.php/` and `/wp-comments-post.php/` with a slash at the end, and the button "Sign Social work review", which the code puts together from two parts (web/src/Detail.tsx:36). Main has less exact wording in both places: the code marks are gone, and the button is no longer named. The branch is better there.
 
-Minutes spent: about 12 by the session's clock.
+Minutes spent: about 14 by the session's clock.
