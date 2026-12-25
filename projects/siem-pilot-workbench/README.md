@@ -1,45 +1,91 @@
-# siem-pilot-workbench
+# SIEM pilot workbench
 
-The first week of a security-product pilot, as one small app. A customer sends raw logs from three tools, each with its own field names. This workbench maps them onto one schema, turns a short threat report into a detection, proves the detection on sample logs, scores it against the pilot's success criteria, and previews the pull request that would ship it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://siem-pilot-workbench.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Everything in it is synthetic: one day of endpoint, sign-in and cloud audit logs with three planted attacks and the harmless look-alikes that set off naive rules (a software-deploy tool running encoded PowerShell, a VPN gateway that makes many users appear to fail from one address, a nightly key-rotation job).
+A team trialing a security monitoring product has raw logs from three tools and a written threat
+report, and needs to show that the product can catch the attack. This app walks that first week:
+map the logs, draft a detection, test it, score it and preview the pull request that would ship it.
 
-## What to try (about three minutes)
+**Live demo: [siem-pilot-workbench.demo.tanglement.ai](https://siem-pilot-workbench.demo.tanglement.ai)**
 
-1. **Onboard the sources.** Press *Onboard all three sources*. For each one a model proposes how the raw fields map to the normalized schema. Code checks that every mapped field exists, none is used twice, and the values have the right shape; if the model's mapping is refused, a rule-based mapping is used and the page says so. Then press *Try a wrong mapping* on any source: it is refused with the reason.
-2. **Draft a detection.** Pick a threat report, or edit the text, and press *Draft detection*. The model writes a rule and an ATT&CK technique id; code validates both. The rule is shown as SPL, KQL and SQL, from the same definition.
-3. **Backtest.** Press *Backtest on the training day*. The first draft finds every planted attack, and also fires on the look-alikes, so precision is low.
-4. **Try to open the pull request now.** Press *Preview the pull request*: it is refused, with the scorecard showing which criterion fails.
-5. **Tune.** Press *Tune*. A search keeps only the edits that improve the score without losing an attack (for example, ignore alerts whose parent process is the software-deploy tool), then checks the result on a different day it never saw.
-6. **Score and preview.** *Score against pilot criteria* shows recall, precision and alerts per day. Now *Preview the pull request* produces the detection file with its ATT&CK tag, the SPL and KQL, a test, and the description. Nothing is pushed anywhere.
-7. **Evaluation** runs all three detections end to end and prints a before and after table.
+All logs, users and hosts are invented.
 
-## Why it is built this way
+![Log sources onboarded and a detection drafted from a threat report](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/siem-pilot-workbench/docs/main.webp)
 
-- **The model proposes, code decides.** Field mappings and rules come from a model but run only after validation against the real sample record and a closed vocabulary. Bad output falls back to a deterministic path, and the page shows which one answered.
-- **A rule is judged by replay.** Quality is measured against an answer key the rule cannot read, and look-alikes are counted separately from noise, because that is where alert volume comes from.
-- **Success criteria are written down first.** Recall, precision and alerts per day are fixed up front and computed on a day the rule was not tuned on. A pull request that does not meet them is not built.
-- **Tuning cannot memorise.** Exclusions are limited to parent process, network type and self-targeting; no per-user or per-address allowlists, which would pass the replay and fail the next day.
+## Try it
+
+1. Clear the box **Ask the model for the mapping**, then press **Onboard all three sources**. Each source shows its field mapping and a normalized event.
+2. Under one of the sources, press **Try a wrong mapping**. The mapping is refused and the reason is shown.
+3. Keep the first threat report and press **Draft detection**, then **Preview the pull request**. It is refused: on the new day, precision is 0.5 against a target of 0.7.
+4. Press **Tune on that day, check on a new day**. One edit is kept, which excludes a software deployment tool as parent process.
+5. Press **Preview the pull request** again. You get a branch name, a detection file, a test file and a description. Nothing is pushed.
+
+## What it does
+
+The app is one page with five numbered parts.
+
+- **Onboard the customer's log sources.** Maps endpoint, sign-in and cloud audit fields to one schema.
+- **Threat report to detection.** Turns one of three reports, or your edit of one (up to 500 characters), into a rule shown as SPL, KQL, SQL and JSON.
+- **Test it on sample logs.** Runs the rule on the training day, or tunes it and checks it on a second day.
+- **Pilot scorecard and pull request.** Scores the rule against the pilot criteria and shows the pull request files.
+- **Evaluation.** Runs the three built-in detections and shows before and after.
+
+## How the AI is kept honest
+
+A model can propose the field mappings and the rule. Code checks them.
+
+- **A proposed mapping is checked against a real sample record.** Each required field must point at a raw field that exists, no raw field may be used twice, the timestamp must be a number and the source address must be an IP address. A model mapping refused by these checks is replaced by one from a synonym table; a wrong mapping you try yourself is only refused. The limit: the checks do not tell whether a user or action field points at the right column.
+- **A drafted rule has to work on the training day.** It must use the allowed fields and operators, name the report's ATT&CK technique, find at least one planted attack and raise at most 25 alerts. A rule refused for one of these reasons is swapped for a built-in template and the page says so. Some badly shaped model replies cause a server error instead.
+- **The pull request preview waits for the scorecard.** Recall must be at least 0.8, precision at least 0.7 and alerts at most 10 on the second day. The data is generated, so this is not evidence about real traffic.
+- **Tuning is limited in what it can exclude.** It can exclude a parent process, a network type or self-targeting, require more distinct users, or raise the count. It does not build lists of users or addresses to ignore.
+
+![The scorecard passing and the pull request preview](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/siem-pilot-workbench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[One static page] --> A[FastAPI app]
+  A --> N[Mapping checks and normalizer]
+  N --> S[(SQLite in memory, per session)]
+  A --> R[Rule checks, backtest and tuning]
+  R --> S
+  A -.->|optional| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Data | SQLite in memory, built from a seeded generator |
+| AI | Optional model behind a model gateway |
+| Tests | pytest |
 
 ## Run it
 
-```
-docker build -t siem-pilot-workbench .
-docker run -p 8080:8080 -e PORT=8080 siem-pilot-workbench
-# optional model: -e LLM_GATEWAY_URL=https://<gateway>
+Needs Python 3.11 or newer. From the project folder:
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+python -m pilotdesk.evaluate
+uvicorn pilotdesk.api:app
 ```
 
-Without Docker: `pip install -e ".[dev]"`, then `uvicorn pilotdesk.api:app`, `pytest -q`, and `python -m pilotdesk.evaluate`.
+Then open http://127.0.0.1:8000. To use a model, set `LLM_GATEWAY_URL` before the last command. Without it the built-in mappings and templates answer.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. Events live in an in-memory SQLite table per session (200 sessions kept), rebuilt from a seed on demand. Non-root container on `$PORT`, health at `GET /health`, 256 MB.
-- **Sources.** `edr` (process events), `idp` (sign-ins), `cloud` (audit calls), each generated in a vendor-style shape with extra fields that are not part of the schema. About 1,100, 850 and 500 events a day. Normalized schema: ts, source, user, host, src_ip, net (corp, vpn, external), action, outcome, process, cmdline, parent, target, plus a derived `self_target`.
-- **Onboarding.** `normalize.validate_mapping` checks required fields per source, that each raw field exists, no raw field is used twice, `ts` is numeric and `src_ip` parses as an address. Values are normalized in code (sign-in outcome, cloud error code to outcome, network type from address).
-- **Rule.** `{source, where[{field, op, value}], group_by, window_s, min_count, distinct_field, min_distinct}` with operators eq, ne, in, not_in, contains. `rules.compile_sql` builds a bound-parameter tumbling-window `GROUP BY ... HAVING` query; `render_spl` and `render_kql` print the same rule for display only (not executed here).
-- **Scoring.** An alert is an attack alert when at least half its events belong to a planted incident of that technique, a decoy alert when at least half are look-alikes, otherwise noise. Precision is attack alerts over alerts for this technique; recall is planted incidents with at least one attack alert.
-- **Tuning.** Greedy, up to four edits, kept when F1 rises and recall does not fall. Candidates: exclude parent, network type or self-targeting values seen only in false alerts; require 5 to 20 distinct users; raise the count. Scored on a second day with different addresses, hosts and timing.
-- **Model path.** `LLM_GATEWAY_URL` points at the shared OpenAI-compatible gateway, temperature 0, `x-visitor-id` set. A drafted rule must use a known ATT&CK id whose data source matches, an onboarded source, and on the training day find at least one planted incident with at most 25 alerts.
-- **Pilot criteria.** Source onboarded with every required field, ATT&CK id matches the source, recall at least 0.8 and precision at least 0.7 on the new day, at most 10 alerts a day.
-- **Eval.** `python -m pilotdesk.evaluate`: onboards the three sources, tunes each template detection on the training day and scores it on the new day. Gate: precision at least 0.9, recall at least 0.7, wrong mappings refused. The data generator and the templates share an author, so this shows the loop works on a different day, not that it covers attacks nobody thought of.
-- **Limits.** Single-source threshold rules only; no sequences, no per-entity baselines; SPL and KQL are rendered but not run against Splunk or Sentinel; the pull request is a preview. The small CPU fallback model often fails the JSON checks, in which case the rule-based path answers.
+- **Privacy:** all data is generated. If a gateway is set, the app sends it one sample log record per source, the threat report text (first 400 characters) and the client address as a visitor id.
+- **Sessions:** kept in memory, at most 200. A restart clears them.
+- **Rules:** a rule groups events into fixed time windows by user, host or source address. The SPL, KQL and SQL on screen are printed for reading; the backtest runs its own parameterized SQLite query built from the same rule.
+- **Scoring:** an alert counts as an attack alert when at least half of its events belong to a planted attack of that technique.
+- **Limits:** single-source threshold rules only, with no sequences and no per-user baselines. The evaluation data and the templates were written together, so it does not show coverage of unforeseen attacks.
+- **Tests:** they cover the mapping checks, rule checks, backtest counts, tuning, the pull request gate and the model fallbacks with a stubbed gateway.
