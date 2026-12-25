@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session theft containment desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><strong>Session theft containment</strong> <span class="muted">for the security engineer on call. Invented data.</span></div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <section class="alert">
+    <p class="tag" id="incident"></p>
+    <h1>One stolen session, used on two machines</h1>
+    <p>Ending the session is not enough. Find everything the attacker still has, approve its removal, and prove
+      it is gone before you close. <strong id="start">Start with Investigate.</strong></p>
+    <div class="scroll"><table id="sightings"></table></div>
+  </section>
+
+  <nav>
+    <button id="investigate">Investigate</button>
+    <button id="approve">Approve selected actions</button>
+    <button id="run">Run containment</button>
+    <button id="check">Check live state and retry</button>
+    <button id="close">Close incident</button>
+  </nav>
+  <p id="message" role="status"></p>
+
+  <section id="closed" hidden><h2>Incident write-up</h2><pre id="report"></pre></section>
+
+  <section id="found" hidden>
+    <h2 id="has">What the attacker still has</h2>
+    <p class="muted">Plan <code id="digest"></code>. Approval covers only the ticked actions, each on the target shown.</p>
+    <div class="scroll"><table id="plan"></table></div>
+    <h2>Investigation summary</h2>
+    <p class="muted" id="source"></p>
+    <ul id="claims"></ul>
+  </section>
+
+  <section>
+    <h2>Evidence timeline</h2>
+    <div class="scroll"><table id="events"></table></div>
+    <h2>Detection rule</h2>
+    <p>Fire when one session id appears on a second device and a non-company address within 60 minutes.</p>
+    <p class="muted" id="quiet"></p>
+    <h2>Audit trail</h2>
+    <ol id="audit"></ol>
+  </section>
+  <p class="muted">The endpoint, identity and mail systems are simulated. In this sample the mail system loses the first
+    request on purpose, so that you can see the recovery.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
