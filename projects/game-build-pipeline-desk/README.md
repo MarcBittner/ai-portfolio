@@ -1,39 +1,90 @@
-# game-build-pipeline-desk
+# Game build pipeline desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://game-build-pipeline-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://game-build-pipeline-desk-demo.tanglement.dev
+A game studio builds its games for consoles, computers and phones. A build that fails hours
+in can cost a night. This app ranks the failures by hours lost, lets you add an early check for
+each cause, and shows whether tonight's builds finish before the team starts work.
 
-![failures ranked by build hours lost](docs/screenshot.png)
+**Live demo: [game-build-pipeline-desk-demo.tanglement.dev](https://game-build-pipeline-desk-demo.tanglement.dev)**
 
-A game studio builds every change for consoles, PC and phones. A build that fails two hours in costs a night, and the person who runs the build team has to know what to fix first. This desk ranks the failures by hours lost, moves a check for one of them to the start of the build, and shows whether tonight's builds will finish before the team starts work. The games, partners, times and costs are invented.
+The games, partners, times and costs are invented. No real build is run.
+
+![Build failures ranked by the hours they cost](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/game-build-pipeline-desk/docs/main.webp)
 
 ## Try it
 
-1. Read **What is costing the most build time**. The first row is `Console SDK version mismatch`. Press **Add check before full build** on that row. The button changes to `Check added`.
-2. Under **Submit a change**, choose **Game** `Ember Vault` and **Break it with** `Console SDK version mismatch`, then press **Run the pipeline**. PS5, Xbox and Switch stop after 4 minutes at Validate. Windows passes and gets a stored artifact.
-3. Under **Tonight's full rebuild**, the last build finishes at 08:37, which is too late. Tick **Shared asset cache**. It now finishes at 03:46 for $210 more a month. Compare that with choosing 6 **Windows build agents** instead.
-4. On the first row press **Draft postmortem** to get the impact, latest occurrences and action filled in.
-5. Under **Latest builds and artifacts**, press **Home studio** on a passed build to send it. Failed builds have nothing to send.
+1. Read **1. What is costing the most build time (last 14 days)**. The first row is the console SDK version mismatch. Press **Add check before full build** on it. The button changes to **Check added**.
+2. Under **2. Submit a change**, choose **Game** Ember Vault and **Break it with** Console SDK version mismatch. Press **Run the pipeline**. PS5, Xbox and Switch stop at Validate after 4 minutes. Windows passes.
+3. Under **3. Tonight's full rebuild (starts 20:00, needed by 07:00)**, the last build finishes at 08:37, too late. Tick **Shared asset cache**: it finishes at 03:46 for $210 more a month. Untick it and set **Windows build agents** to 6: it finishes at 05:19.
+4. Press **Draft postmortem** on the first row to see the impact, latest occurrences and action.
+5. Under **Latest builds and artifacts**, press **Home studio** on a passed build. The button now says it was sent.
 
-**Reset the data** puts everything back.
+Visitors share one copy of the data. **Reset the data** restores it.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Build time lost | Failure causes ranked by hours, with owner and fix |
+| Submit a change | Simulates the pipeline stages for the chosen platforms |
+| Full rebuild | A timeline of jobs on agents, with finish time and monthly cost |
+| Platform health | Builds, success rate and average good build for each platform |
+| Latest builds | Artifact path, size and hash, and sending to a site |
+| Jenkinsfile | The pipeline as text, including the checks you added |
 
 ## Why it is built this way
 
-- Failures are ranked by build hours lost, not by count. A rare failure at packaging can cost more than a common one at the start.
-- A cause is found by matching the log text, so the same rule works on a new log and can be read and argued with.
-- A new check moves the failure to Validate. Turning a repeated failure into an early check is how a team stops reacting to it.
-- The night plan is a real schedule: each job goes to the first free agent, iOS only to a Mac. Adding agents and caching can be compared before spending money.
+- **Failures are ranked by build hours lost, rounded to a tenth, not by count.** On one platform, the later a build fails, the more time it has used. The limit: the hours are the stage times written in the code, not measurements.
+- **A cause is read from the log line by a text pattern.** A person can read the pattern and argue with it. The limit: the app writes these logs itself, so the patterns have not met a real one.
+- **An added check stops that fault at Validate until the data is reset.** The point is to stop paying for the same late failure twice. The limit: the check is not run; the simulation fails the build at Validate.
+- **The night plan gives each job to the agent of its kind that is free first.** iOS jobs go to Mac agents and the rest to Windows agents. The limit: jobs are taken in a fixed order, so it may not be the best possible plan.
+- **A failed build has no artifact to send.** The page shows no send button for it, and the server refuses the request. The limit: sending only records the site name; no file moves.
+
+![The night rebuild on build agents, with the deadline](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/game-build-pipeline-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Pipeline and triage in memory]
+  A --> S[Night schedule]
+  C[Invented titles, stages and causes] --> P
+  C --> S
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn |
+| State | In memory, no database |
+| Page | HTML, CSS and JavaScript with no framework |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. From this folder:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn buildpipe.api:app --port 8080
+```
+
+Then open port 8080 on your own computer.
 
 ## Technical details
 
-- Python 3.11, FastAPI, and one page of plain HTML and JavaScript. One container, no database.
-- `catalog.py` holds the invented games, stages and failure signatures. `pipeline.py` runs builds, sorts failures and writes the postmortem and Jenkinsfile. `schedule.py` plans the night.
-- A full rebuild is modelled as cooking three times the assets of a single change. With the cache, only the first platform of each game cooks everything.
-- State is held in memory, is shared by all visitors and resets on restart.
-- Tests cover log classification, the early check, ranking, sending artifacts, refused input and the schedule.
-- Not included: a real engine, Perforce, Jenkins or console tools, sign-in, and stored files. The Jenkinsfile is shown, not run.
-
-```sh
-docker build -t game-build-pipeline-desk . && docker run -p 8080:8080 game-build-pipeline-desk
-```
+- **Privacy:** there is no sign-in. Anyone who can reach the app can add checks, send builds or reset the data.
+- **Data:** the history is generated from a fixed seed. It resets on restart, and also when a new run finds more than 400 stored builds, generated ones included. A reset removes added checks.
+- **Night plan:** a full rebuild counts three times the cooking of a single change. With the cache, one platform of each game cooks in full.
+- **Tests:** they cover log classification, the early check, the ranking, sending artifacts, refused input and the night plan.
+- **Not included:** a game engine, version control, console tools or stored files. The Jenkinsfile is shown, not run.
