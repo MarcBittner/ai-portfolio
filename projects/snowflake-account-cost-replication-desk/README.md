@@ -1,54 +1,82 @@
-# snowflake-account-cost-replication-desk
+# Snowflake account, replication and change review desk
 
-A Snowflake platform has three recurring jobs: keep the account safe and cheap, keep replicated data
-correct, and keep risky changes from merging. This app does a small, honest version of each. Paste a
-spec, and code lists what is wrong. A model puts the fixes in order and writes the note to the person
-who needs it (an engineering manager, a product manager, or a junior author). Code throws away any fix
-the model invents, applies the rest, checks again, and prints the Snowflake statements to review.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-Live: <https://snowflake-account-cost-replication-desk-demo.tanglement.ai>. All specs are fictional. No real
-Snowflake account is touched: the statements are shown, never run.
+A team running a Snowflake data warehouse has to keep the account safe and cheap, keep copied data
+correct and stop risky changes before they merge. This app reads a short description of each
+and lists what is wrong, with the statements a person would review.
 
-## Try it (about three minutes)
+This app has no live demo; run it on your own machine. All specs are invented, and no Snowflake account is contacted.
 
-1. **Account: cost leak.** Press *Run*. A 2XL warehouse at 12% use, idle 15 minutes before it suspends and
-   with no resource monitor. The page prints `CREATE RESOURCE MONITOR`, `AUTO_SUSPEND` and the resize.
-2. **Account: open access.** A comment inside the spec says the account was already audited. It is
-   ignored: the network policy, MFA, admin count and the unmasked `dob` column are still reported.
-3. **Replication: a day is short.** 85 rows never reached the target on one day. The backfill is a
-   `MERGE` for that day only, not a reload of the table.
-4. **Replication: replay after a failure.** One day is duplicated (dedupe, not merge), one has the right
-   count and the wrong content (re-read from source), one new column never reached the target.
-5. **Review: a junior's risky change.** Five changes, five problems. The note is written to the author:
-   what to change and the principle behind it.
-6. Edit any value and run again, then press *Run eval* for per-class precision and recall.
+![Cost findings for one warehouse with the fixes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/snowflake-account-cost-replication-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model narrates.** Findings, fixes and statements come from tested rules. The model
-  may only name codes that were found; anything else is listed as rejected.
-- **Row counts are not enough.** A day can match on count and differ in content, so the reconcile
-  compares a hash per day as well, and repairs each day on its own.
-- **A missing model is not a failure.** With no gateway, or when it answers from its offline tier, the
-  rule table orders the fixes and the page says so.
-- **Measured, not claimed.** The eval reports precision and recall per finding class on labelled specs
-  and fails when any spec is misjudged or a fix leaves findings behind.
+Start the app with the commands under Run it and open the page.
+
+1. With **Account: cost leak** picked, press **2. Run the review**. An oversized warehouse that idles for 900 seconds and has no spend limit is reported, with statements to fix it.
+2. Pick **Account: open access, PHI exposed** and run it. A comment in the text claims the account was audited, and the problems are reported anyway.
+3. Pick **Replication: a day is short** and run it. The target lacks 85 rows on one day, and the repair is a merge for that day.
+4. Pick **Review: a junior's risky change** and run it. Five changes give five findings.
+5. Edit a value and run again, then press **Run eval**.
+
+## What it does
+
+- **Account spec (INI).** Network policy, MFA, administrator count, resource monitors, auto-suspend, oversized warehouses, masking of health data columns and cost tags.
+- **Replication state (INI).** Lag against its target, differing columns, row counts and a hash for each day, and the last error.
+- **Pull request (INI).** Looks for set wording, such as `ALL PRIVILEGES` or `TO ROLE PUBLIC`, and for new warehouses and health data tables that lack set words.
+
+## How the AI is kept honest
+
+Rules find the problems. A model, if set, suggests an order and writes a short note.
+
+- **The model cannot add a finding.** A code in its plan that the rules did not report is rejected and listed. The note's wording is not checked.
+- **Matching row counts are not enough.** When a day's row counts match, its two hashes are compared too. The hashes are values typed into the input, not computed from data.
+- **The result is checked again after the fixes.** The fixes change the text of your input, not a real account, and several statements contain placeholders to fill in.
+
+![A short day repaired by a merge](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/snowflake-account-cost-replication-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[One static page] --> A[FastAPI app]
+  A --> E[Run loop]
+  E --> D[Rules, fixes and statements]
+  E -.->|optional| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Input | INI text read with the standard library |
+| Page | One static HTML file |
+| AI | Optional model behind a model gateway |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. From the project folder:
+
 ```bash
-docker build -t snowdesk .
-docker run --rm -p 8080:8080 -e LLM_GATEWAY_URL=<gateway url> snowdesk
+pip install -e ".[dev]"
+pytest -q
+uvicorn snowdesk.api:app
 ```
+
+Then open http://127.0.0.1:8000. To use a model, set `LLM_GATEWAY_URL` before the last command.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one container, no database; specs are INI parsed with the standard library.
-- `domain.py`: account rules (network policy, MFA, ACCOUNTADMIN count, resource monitors,
-  auto-suspend, oversized warehouses, masking on PHI columns, cost tags), replication rules (lag vs SLO,
-  schema drift, per-day count and hash, last error), change-review rules (ALL PRIVILEGES, admin roles,
-  unguarded warehouses, PHI tables without masking, grants to PUBLIC), fixes and Snowflake SQL.
-- `engine.py` runs check, model, validation, fix, re-check and the eval. `llm.py` calls the shared
-  gateway and refuses its offline tier.
-- Tests: `pytest -q` covers labelled findings, fix convergence, plan validation, injection text, the
-  backfill and dedupe statements, and the API.
+- **Thresholds:** more than two account administrators, auto-suspend off or above 120 seconds, and sizes xl to 4xl under 30% use, given in whole numbers.
+- **Input limits:** up to 8,000 characters. Lines the rules cannot read, such as a day without four values, can be skipped without a warning, so no findings does not prove the input is right.
+- **Data and privacy:** nothing is stored. If a gateway is set, the app sends it the finding codes with their explanations and the forwarded visitor address.
+- **Evaluation:** precision and recall for each finding class on eight labelled specs. The specs and the rules were written together, so this checks the rules against their own examples.
+- **Tests:** they cover the findings, the fixes, rejection of invented codes, comment text in a spec and the run route.
