@@ -1,37 +1,106 @@
-# erp-3pl-lakehouse-close
+# Weekly close across orders, warehouse and retail sales
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://erp-3pl-lakehouse-close.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Delta Lake](https://img.shields.io/badge/Delta_Lake-003366)](https://delta.io/)
 
-Live: https://erp-3pl-lakehouse-close-demo.tanglement.dev
+A drinks brand has orders in its business system (ERP), shipments from an outside warehouse (3PL)
+and can sales from shops. They often disagree. This app shows where they
+differ and whether the week's numbers are ready.
 
-![held week with the three totals, the checks and the order lines that disagree](docs/screenshot.png)
+**Live demo: [erp-3pl-lakehouse-close.demo.tanglement.ai](https://erp-3pl-lakehouse-close.demo.tanglement.ai)**
 
-A drinks brand takes orders in its ERP, ships through a third-party warehouse (3PL) and hears from retailers how many cans sold. Finance, Supply Chain and Sales each read a different file, so their numbers disagree. This demo loads the files into one set of tables, lists every order line that does not match, and holds the week until it does. All data is invented.
+All data is invented.
+
+![The weekly close page with data loaded](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/erp-3pl-lakehouse-close/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset**, then **1. Load Monday files**. The banner reads **Week held** with 3 failing checks, and the order lines that disagree are at the top of the table.
-2. Under the checks, next to **Warehouse code WH-GNL-12B is**, choose **Ginger Lime 12 pack** and press **Save mapping**. One check turns to PASS.
-3. Press **2. Load Tuesday corrections**. The banner reads **Week ready to publish**. Under **Store master history (type 2)**, store S04 now has two rows: Central until 9 March, East after.
-4. Press **3. Replay last load**. Under **What the last load changed** it says the replay changed **0** silver rows.
+Visitors share the demo's data, so another person's clicks can change what you see.
+
+1. Press **Reset**, then **1. Load Monday files**. The week is held with three checks failing and $3,048 in dispute.
+2. The page asks what warehouse code WH-GNL-12B is. Choose **Ginger Lime 12 pack** and press **Save mapping**. The dispute drops to $1,968.
+3. Press **2. Load Tuesday corrections**. The banner says the week is ready to publish.
+4. Press **3. Replay last load**. The page reports that the replay changed 0 silver rows.
+
+## What it does
+
+| Part of the page | What it shows |
+|---|---|
+| Banner and cards | The week's status, then invoiced dollars, cases shipped and retail sell-through |
+| Checks before the week is published | Four checks, each marked PASS or HOLD |
+| Order lines: invoiced against shipped | Each order and product, with status and dollars in dispute |
+| Quarantined rows | Rows set aside, with the reason |
+| What the last load changed | Rows read, inserted, updated and rejected for each feed |
+| Delta tables | Version, row count and last operation |
+| Retail sell-through by store and product | Cans sold against cans shipped |
+| Store master history (type 2) | Each store's region with its start and end dates |
+| Gold SQL for the order lines | The query behind the order table |
 
 ## Why it is built this way
 
-- Silver tables are merged on the business key and only a newer `updated_at` changes a row. A resent file does nothing, and an older file cannot undo a correction.
-- A row that cannot be read (a case count typed `3O`) goes to quarantine with the reason. It is not guessed, and the week stays held until a good version arrives.
-- An unknown item code stays visible as its own line. A person maps it once in the crosswalk and the gold tables are rebuilt.
-- Each order line keeps the store's region as of the order date, so moving a store does not rewrite past results.
+- **Four checks decide the banner.** They ask that something was loaded, no rejected row is waiting, ERP and warehouse item codes map to products and invoiced cases equal shipped cases. Limit: the first check does not confirm that each of the sources arrived, and there is no publish button.
+- **Replaying a file does not undo a correction.** A stored silver row is updated only when the incoming one has a newer `updated_at`. Limit: a row that passes the checks and has a later timestamp overwrites the stored one.
+- **A count typed as text is set aside, not guessed.** Monday's file has "3O" for thirty. The row goes to quarantine. Limit: the row checks cover key fields and counts, not every column.
+- **A new warehouse code waits for a person.** **Save mapping** records the product someone picks. Limit: the app refuses a second mapping of the same code; **Reset** clears it, along with the loaded data. Until mapped, the code can count on both sides of the dispute figure.
+- **Store history is dated.** One store moves from Central to East, and its order from before the move keeps Central. Limit: the order's region is in the `/api/state` response, not in the order table.
+
+![The weekly close page, further detail](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/erp-3pl-lakehouse-close/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Browser page] --> A[FastAPI app]
+  F[Invented ERP, 3PL, retail and store files] --> A
+  A --> B[(Bronze: raw rows)]
+  A --> C[Row checks]
+  C --> Q[(Quarantine)]
+  C --> S[(Silver: orders, shipments, sales, stores)]
+  A -->|seed and saved mappings| X[(Silver: code crosswalk)]
+  S --> G[(Gold: order lines, sell-through, store history)]
+  X --> G
+  G --> K[Figures and checks]
+  Q --> K
+  K --> A
+```
+
+A separate PySpark job, `spark/job.py`, runs the same gold SQL. The web app does not call it.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn |
+| Tables | Delta Lake, written with delta-rs (the `deltalake` package), with PyArrow |
+| Second engine | PySpark with `delta-spark`, optional |
+| Page | One HTML file with its own script |
+| Tests | pytest |
+| Container | Docker |
+
+## Run it
+
+Needs Git and Python 3.11 or newer.
+
+```bash
+git clone https://github.com/MarcBittner/ai-portfolio
+cd ai-portfolio/projects/erp-3pl-lakehouse-close
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+pytest
+uvicorn lakeclose.api:create_app --factory --port 8000
+```
+
+Then open http://localhost:8000.
 
 ## Technical details
 
-- Python 3.12 and FastAPI. Real Delta Lake tables written with delta-rs: bronze keeps every raw row, silver is merged, gold is rebuilt from SQL files in `src/lakeclose/sql`.
-- `spark/job.py` is a PySpark version of the load: Delta Lake `MERGE` into silver, then the same gold SQL files. A test checks that it produces the same gold rows as the demo. That test needs Java and the `spark` extra, so it is skipped in CI. The job has been run on a local Spark, not on a Databricks workspace.
-- The live demo runs delta-rs, not Spark, so it fits in a small container.
-- Tests (pytest): each reason a week is held, the path to ready, replay safety, store history and the API.
-- Not included: real ERP or 3PL connectors, orchestration, access control, sign-in. Visitors share one set of tables, reset on restart.
-
-```sh
-docker build -t lakeclose . && docker run -p 8080:8080 lakeclose
-```
-
-To run the Spark comparison: `pip install -e '.[dev,spark]' && pytest tests/test_spark_parity.py`
+- **Storage:** tables go to a `lakeclose` folder in the system temp directory, or to `LAKE_DIR`. Do not point `LAKE_DIR` at a folder with other files in it, because they can be lost.
+- **Privacy:** there is no sign-in. Anyone who can reach the app can load, map and reset.
+- **Limits:** the app caps the load count at 20. The files are built in, with no upload.
+- **Data:** two batches, Monday and Tuesday, covering six stores and four products.
+- **Tests:** they cover the held week, the path to ready, replay, store history, table versions and the API. A separate test compares the Spark gold tables with the app's after loading both batches. To run it, with Java installed: `pip install -e '.[dev,spark]' && pytest tests/test_spark_parity.py`
+- **Not included:** real ERP or 3PL connectors, scheduling and access control.
