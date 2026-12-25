@@ -1,36 +1,88 @@
-# Soil survey data ops
+# Soil survey data desk with monitoring and change review
 
-[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://soil-survey-data-ops.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Live: https://soil-survey-data-ops.demo.tanglement.ai
+For a small team that records soil samples and has to keep the service behind them running. One app
+holds the sample data, shows how requests are doing and checks code changes before they ship.
 
-A small field-data system shown the way a team owns a production service: the application, the pipeline and
-monitoring around it, and an AI reviewer for the changes that ship it.
+**Live demo: [soil-survey-data-ops.demo.tanglement.ai](https://soil-survey-data-ops.demo.tanglement.ai)**
 
-## What to try (about 3 minutes)
+All fields, samples and code changes are invented.
 
-1. **Field data app.** Pick a field. The map shows soil sample points shaded by organic carbon, and the table beside it
-   shows the SQL-computed mean, range, carbon stock per acre and sampling density. Press "Set pH to 14" and save: the API
-   rejects it. Save a valid sample and watch the map and the summary change.
-2. **Pipeline and observability.** The six delivery gates, plus live request counts, error counts, mean latency and the
-   last 25 requests with their ids. The same numbers are served at `/metrics` for a scraper; `/health` and `/ready` are the probes.
-3. **AI change review.** Pick a sample diff (a string-built query, a skipped test, a clean change) and press Review. Code
-   checks find the problems in the added lines and give a verdict. A model then explains the top finding.
+![A field map of soil samples with its summary table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soil-survey-data-ops/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- The model never decides. Code finds the problems and the verdict; the model only phrases the top finding, and its reply
-  is discarded for a template if it states a number that is not in the findings. The page says which one you are reading.
-- Validation lives in two places on purpose: the API rejects bad input with a readable message, and the database
-  `CHECK` constraints stop anything that gets around the API.
-- One container, one process, a 128 MB memory cap, non-root, a health endpoint that answers before traffic.
+1. On **1 · Field data app**, pick a field. Read the map and the summary table.
+2. Press **Set pH to 14**, then **Save sample**. The API rejects it. Type a pH of 6.5 and save again: the map and summary update.
+3. Open **2 · Pipeline and observability** and press **Refresh**. The latest requests are listed with status and time.
+4. Open **3 · AI change review** and press **Review change**. The first sample change is blocked.
+5. Press **A clean change**, then **Review change**. It is approved.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| 1 · Field data app | Sample map and summary for each field, and a form to add a sample |
+| 2 · Pipeline and observability | Six delivery gates, request counts, mean latency and recent requests |
+| 3 · AI change review | Checks a diff, gives a verdict and explains it |
+
+## How the AI is kept honest
+
+- **The model only explains.** It is sent up to three findings in words, not the diff. It can still explain them badly.
+- **Some invented numbers throw the reply out.** A reply with digits absent from those findings, or over 600 characters, gives way to a template. Wrong words without digits pass.
+- **Bad samples are stopped twice.** The API checks values, and the database has its own `CHECK` constraints. They test limits and allowed depths, not whether a reading is true.
+
+![A review that blocks a change with two high findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soil-survey-data-ops/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> A[FastAPI app]
+  A --> D[(SQLite in memory)]
+  A --> O[Request counters]
+  O --> P["/metrics"]
+  A --> C[Pattern checks]
+  C -.->|findings| M[Language model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | React 18, TypeScript, Vite |
+| Server | Python, FastAPI, pydantic, uvicorn |
+| Data | SQLite in memory, with `CHECK` constraints |
+
+## Run it
+
+Needs Python 3.11 and Node 20.
+
+```bash
+pip install -e ".[dev]"
+pytest
+cd web
+npm ci
+npm run build
+cd ..
+export STATIC_DIR=web/dist
+uvicorn soilops.api:app --port 8080
+```
+
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to an OpenAI-style gateway that needs no model name or key. Without it a template explains.
 
 ## Technical details
 
-- Backend: FastAPI, Pydantic v2, SQLite (in memory, reseeded on start) with foreign keys, indexes and CHECK constraints.
-- Frontend: React 18, TypeScript strict, Vite; built in a Node stage and served by the API.
-- Observability: request id header on every response (an incoming `x-request-id` is kept), Prometheus text format at
-  `/metrics` with a latency histogram, counters by method, route template and status.
-- AI: `POST {LLM_GATEWAY_URL}/v1/chat/completions`, `max_tokens` 70, visitor id forwarded. Without a gateway, on error or
-  on an offline tier the deterministic template is used.
-- Checks: `ruff check src tests`, `pytest -q` (8 tests), `npm run build` (tsc + vite). Run: `docker build -t soilops . && docker run -p 8080:8080 soilops`.
+- **Data:** three fields with generated samples from a fixed seed. Added samples are lost on restart.
+- **Figures:** SQL works out the mean and range of organic carbon. Code estimates carbon stock for the top 30 cm from the averages of all samples, whatever their depth.
+- **Monitoring:** `/health` and `/ready` are probes. Normal responses carry an `x-request-id` header.
+- **Privacy:** recent requests are shared, so visitors see each other's activity.
+- **Delivery gates:** the screen lists them from `pipeline.json`. It does not show results of a run.
+- **Not included:** sign-in, a lasting database and file upload.

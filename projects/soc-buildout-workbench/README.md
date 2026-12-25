@@ -1,56 +1,90 @@
-# soc-buildout-workbench
+# Workbench for building an in-house security operations center
 
-The detection side of standing up an in-house security operations center, as one small app. Endpoint, identity-provider and cloud audit logs arrive from three tools, each with its own field names. This workbench onboards them into one normalized schema with checked field mappings, turns a short threat report into an ATT&CK-mapped detection, backtests it, tunes out false positives, scores it against the SOC's rollout criteria (recall, precision, alerts per day), and previews the detection-as-code change that would ship it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://soc-buildout-workbench.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://soc-buildout-workbench.demo.tanglement.ai
+For the team that starts its own security monitoring. Logs from three tools use different field
+names, and new alert rules often fire on harmless activity. This app puts the logs into one shape,
+turns a short threat report into a detection rule, tests it, tunes it and previews the change.
 
-Everything in it is synthetic: one day of endpoint, sign-in and cloud audit logs with three planted attacks and the harmless look-alikes that set off naive rules (a software-deploy tool running encoded PowerShell, a VPN gateway that makes many users appear to fail from one address, a nightly key-rotation job).
+**Live demo: [soc-buildout-workbench.demo.tanglement.ai](https://soc-buildout-workbench.demo.tanglement.ai)**
 
-## What to try (about three minutes)
+All logs, users and attacks are invented.
 
-1. **Onboard the sources.** Press *Onboard all three sources*. For each one a model proposes how the raw fields map to the normalized schema. Code checks that every mapped field exists, none is used twice, and the values have the right shape; if the model's mapping is refused, a rule-based mapping is used and the page says so. Then press *Try a wrong mapping* on any source: it is refused with the reason.
-2. **Draft a detection.** Pick a threat report, or edit the text, and press *Draft detection*. The model writes a rule and an ATT&CK technique id; code validates both. The rule is shown as SPL, KQL and SQL, from the same definition.
-3. **Backtest.** Press *Backtest on the training day*. The first draft finds every planted attack, and also fires on the look-alikes, so precision is low.
-4. **Try to open the pull request now.** Press *Preview the pull request*: it is refused, with the scorecard showing which criterion fails.
-5. **Tune.** Press *Tune*. A search keeps only the edits that improve the score without losing an attack (for example, ignore alerts whose parent process is the software-deploy tool), then checks the result on a different day it never saw.
-6. **Score and preview.** *Score against rollout criteria* shows recall, precision and alerts per day. Now *Preview the pull request* produces the detection file with its ATT&CK tag, the SPL and KQL, a test, and the description. Nothing is pushed anywhere.
-7. **Evaluation** runs all three detections end to end and prints a before and after table.
+![Sample logs from three sources and a drafted detection rule](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soc-buildout-workbench/docs/main.webp)
 
-## Why this fits a cybersecurity operations lead
+## Try it
 
-Building a SOC in-house is mostly this loop, repeated per source and per use case:
-- **Log onboarding and normalization.** Each new source gets a field mapping that is validated before it is trusted, so parsing gaps show up at onboarding, not during an incident.
-- **Detection engineering aligned to ATT&CK.** Rules are written once and rendered as SPL, KQL and SQL, so the logic survives a SIEM change.
-- **Alert tuning with evidence.** Each tuning edit has to raise precision without losing a planted attack, and is checked on a day it never saw, which is how false positives come down without blind spots.
-- **Service metrics as a release gate.** A detection does not ship until recall, precision and alert volume meet the bar, the same numbers a SOC reports on.
-- **Detection as code.** The output is a reviewable change with its ATT&CK tag, queries and test, not a console click.
+1. Press **Onboard all three sources**. Each card shows the field mapping and whether the model or the built-in rules wrote it. On the sign-in card, press **Try a wrong mapping**: it is refused with the reason.
+2. With the first threat report chosen, press **Draft detection**. A model drafts the rule, or a built-in template is used. If a model was asked, the page says why. Switch between **SPL**, **KQL** and **SQL**.
+3. Press **Backtest on the training day**, then **Preview the pull request**. With the template rule the preview is refused: precision on the new day is 0.5.
+4. Press **Tune on that day, check on a new day**. For the template rule, tuning excludes the software deploy tool as a parent process.
+5. Press **Score against rollout criteria**, then **Preview the pull request**. With the template rule you see a rule file, a test file and a description. Nothing is pushed.
 
-## Why it is built this way
+## What it does
 
-- **The model proposes, code decides.** Field mappings and rules come from a model but run only after validation against the real sample record and a closed vocabulary. Bad output falls back to a deterministic path, and the page shows which one answered.
-- **A rule is judged by replay.** Quality is measured against an answer key the rule cannot read, and look-alikes are counted separately from noise, because that is where alert volume comes from.
-- **Success criteria are written down first.** Recall, precision and alerts per day are fixed up front and computed on a day the rule was not tuned on. A pull request that does not meet them is not built.
-- **Tuning cannot memorise.** Exclusions are limited to parent process, network type and self-targeting; no per-user or per-address allowlists, which would pass the replay and fail the next day.
+| Part | What happens |
+|---|---|
+| Onboard endpoint, identity and cloud log sources | Maps each source's field names to one schema. A model mapping is checked |
+| Threat report to detection | Turns a threat report into a rule with a MITRE ATT&CK technique id |
+| Test it on sample logs | Replays the rule, then tries edits on the training day and checks a new day |
+| Rollout scorecard and detection-as-code change | Builds the change only if the rollout criteria pass on the new day |
+| Evaluation | Runs the three templates through tuning and prints before and after |
+
+## How the AI is kept honest
+
+- **A model mapping is checked before use.** A required field left out, an unknown or doubled raw field, a time that is not a number or a bad IP address gets the built-in mapping instead. Swapping the process and command line fields still passes.
+- **A model rule must work on the training day.** It must use allowed fields and operators, find a planted attack and raise at most 25 alerts. This does not show it works on other days.
+- **Rules cannot name the answer key.** The logs carry hidden columns that say which events are attacks. Rule fields come from a fixed list that leaves them out. The tuner and the scorecard do read them.
+- **Tuning is checked on a second day.** An edit is kept only if it raises the F1 score on the training day without losing recall. The result is then scored on a different generated day, made by the same generator.
+- **The scorecard gates the preview.** It asks for recall of 0.8, precision of 0.7 and at most 10 alerts a day. An untuned rule that already meets these also passes.
+
+![The rollout scorecard passing and the pull request preview](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soc-buildout-workbench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> E[Engine]
+  E -->|optional| M[Language model gateway]
+  E --> V[Mapping and rule checks]
+  V --> Q[(SQLite in memory)]
+  G[Seeded log generator] --> E
+  E --> P[Preview of the rule files]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, pydantic, uvicorn |
+| Rule runs | SQLite in memory |
+| Query text | SPL, KQL and SQL printed from one rule definition |
+| Page | One static HTML file |
 
 ## Run it
 
-```
-docker build -t soc-buildout-workbench .
-docker run -p 8080:8080 -e PORT=8080 soc-buildout-workbench
-# optional model: -e LLM_GATEWAY_URL=https://<gateway>
+Needs Python 3.11 or later.
+
+```bash
+pip install -e ".[dev]"
+pytest
+python -m pilotdesk.evaluate
+uvicorn pilotdesk.api:app --port 8080
 ```
 
-Without Docker: `pip install -e ".[dev]"`, then `uvicorn pilotdesk.api:app`, `pytest -q`, and `python -m pilotdesk.evaluate`.
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to an OpenAI-style endpoint that needs no model name or key. Without it the built-in mapping and templates answer.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. Events live in an in-memory SQLite table per session (200 sessions kept), rebuilt from a seed on demand. Non-root container on `$PORT`, health at `GET /health`, 256 MB.
-- **Sources.** `edr` (process events), `idp` (sign-ins), `cloud` (audit calls), each generated in a vendor-style shape with extra fields that are not part of the schema. About 1,100, 850 and 500 events a day. Normalized schema: ts, source, user, host, src_ip, net (corp, vpn, external), action, outcome, process, cmdline, parent, target, plus a derived `self_target`.
-- **Onboarding.** `normalize.validate_mapping` checks required fields per source, that each raw field exists, no raw field is used twice, `ts` is numeric and `src_ip` parses as an address. Values are normalized in code (sign-in outcome, cloud error code to outcome, network type from address).
-- **Rule.** `{source, where[{field, op, value}], group_by, window_s, min_count, distinct_field, min_distinct}` with operators eq, ne, in, not_in, contains. `rules.compile_sql` builds a bound-parameter tumbling-window `GROUP BY ... HAVING` query; `render_spl` and `render_kql` print the same rule for display only (not executed here).
-- **Scoring.** An alert is an attack alert when at least half its events belong to a planted incident of that technique, a decoy alert when at least half are look-alikes, otherwise noise. Precision is attack alerts over alerts for this technique; recall is planted incidents with at least one attack alert.
-- **Tuning.** Greedy, up to four edits, kept when F1 rises and recall does not fall. Candidates: exclude parent, network type or self-targeting values seen only in false alerts; require 5 to 20 distinct users; raise the count. Scored on a second day with different addresses, hosts and timing.
-- **Model path.** `LLM_GATEWAY_URL` points at the shared OpenAI-compatible gateway, temperature 0, `x-visitor-id` set. A drafted rule must use a known ATT&CK id whose data source matches, an onboarded source, and on the training day find at least one planted incident with at most 25 alerts.
-- **Rollout criteria.** Source onboarded with every required field, ATT&CK id matches the source, recall at least 0.8 and precision at least 0.7 on the new day, at most 10 alerts a day.
-- **Eval.** `python -m pilotdesk.evaluate`: onboards the three sources, tunes each template detection on the training day and scores it on the new day. Gate: precision at least 0.9, recall at least 0.7, wrong mappings refused. The data generator and the templates share an author, so this shows the loop works on a different day, not that it covers attacks nobody thought of.
-- **Limits.** Single-source threshold rules only; no sequences, no per-entity baselines; SPL and KQL are rendered but not run against Splunk or Sentinel; the pull request is a preview. The small CPU fallback model often fails the JSON checks, in which case the rule-based path answers.
+- **Data:** two days of endpoint, sign-in and cloud audit logs from fixed seeds, one to train on and one to check. Each has three attacks of each kind, plus look-alikes such as a software deploy tool running encoded PowerShell.
+- **Scoring:** an alert counts as an attack when at least half its events belong to attacks of that technique. Alerts for another technique are left out of precision.
+- **Query text:** only the SQLite query is run. The SPL and KQL text is not run against a SIEM, and quotes inside values can print wrongly there.
+- **Privacy:** the prompts carry the sample log record, or the first 400 characters of the report, to the model.
+- **Not included:** real log collectors, a SIEM, a repository push and sign-in.
+- **Known fault:** a list in place of the technique of a valid model rule, or of a required mapped field, makes the request fail with a server error.
