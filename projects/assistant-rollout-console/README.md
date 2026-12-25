@@ -1,29 +1,88 @@
-# assistant-rollout-console
+# Assistant rollout console
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://assistant-rollout-console-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white)](https://graphql.org/)
 
-The internal tool a small product team needs when it adds an AI assistant to a consumer app. A trip-planning app gets an assistant card; the console decides which users see it, halts it by itself when answers get slow, and refuses an API change that would break an installed client. It shows three things: the user-facing screen, the internal tooling behind it, and the checks that keep it secure and fast.
+A team adding an AI assistant to a phone app has to choose who gets it, switch it off when it is
+slow, and avoid changes that break the app people already installed. This console does those
+three jobs for an invented trip-planning app.
 
-**Live:** https://assistant-rollout-console-demo.tanglement.ai. The app, the users and the numbers are invented; the logic is real.
+**Live demo: [assistant-rollout-console-demo.tanglement.ai](https://assistant-rollout-console-demo.tanglement.ai)**
 
-## Try it in three minutes
+The app, its users and its figures are invented.
 
-1. **The app.** Leave the user as `user-1` and press *Check access*. The assistant card shows only for users inside the rollout (10% at start). Ask "What if it rains?". Then paste an email address or phone number into a question: the page shows what was removed and what the model actually saw.
-2. **Rollout console.** Set the rollout to 100% and apply. Press *Add 2 s model delay*, go back to the app and ask questions. At the fifth answer, counting those from step 1, the feature halts itself and the assistant card closes: p95 latency is over the 1,500 ms budget. The audit log records the halt as made by the guardrail. Press *Kill switch* once to clear the halt.
-3. **API contract.** Open the third tab and press *Check the change*. The proposed schema drops `Viewer.bucket`, retypes `Flag.percent` and adds a field. The check lists the first two as breaking and the third as safe.
+![The rollout console with its guardrail and audit log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/assistant-rollout-console/docs/main.webp)
 
-If a shared model is configured and busy, the page says so and shows the offline answer; every answer is labelled with where it came from. The 2 s delay is simulated: it is added to the measured time so the guardrail can be shown without waiting, and the page says so.
+## Try it
 
-## Why it is built this way
+1. Press **Reset the demo**. On **The app** tab keep `user-1`, press **Check access**, then press **What if it rains?**.
+2. Open **Rollout console**. Drag **Share of users** to 100, press **Apply rollout**, then **Add 2 s model delay**.
+3. Go back to the app and ask four more times. At the fifth answer the guardrail halts the assistant and its card closes.
+4. In the console, read the halt in the **Audit log**, then press **Kill switch** once to clear it.
+5. Open **API contract** and press **Check the change**. It lists a removed field and a retyped field as breaking, and an added field as safe.
 
-A feature that talks to a model can fail in ways a normal feature does not: it can be slow, it can see data it should not, and the client that calls it is already installed on phones. So each risk has a small, separate control: a stable percentage bucket per user (raising the rollout only ever adds users), a latency guardrail that acts without a person, redaction before any text leaves the server, a rate limit per visitor, and a schema check that runs before a change ships. One GraphQL call serves the screen; the console uses the same API, so there is no second backend to keep in step.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| The app | The user's view: access check and assistant questions |
+| Rollout console | Share of users, kill switch, simulated delay, guardrail figures, a preview of ten sample users and the audit log |
+| API contract | Compares the current GraphQL schema with a proposed one |
+
+## How the AI is kept honest
+
+- **A user keeps the same bucket.** A hash of the flag name and user id picks a bucket, so raising the share adds users without removing them. Limit: the kill switch and a halt override it, and the user id is whatever is typed.
+- **A slow assistant halts itself.** Once 5 answers are logged, it halts when the 95th percentile of the last 20 passes 1,500 ms. Limit: below 20 answers one slow answer is enough, and it stays halted until the kill switch is turned off, or the demo is reset or restarted.
+- **The question is redacted before a model sees it.** Three text patterns replace common forms of email addresses, card-like digit runs and North American style phone numbers. Limit: they miss some forms, such as a card number with dots or one touching a letter, and names and street addresses pass through.
+- **An answer is labelled with where it came from.** It says offline answer or shared model with a tier. Limit: a reply of the wrong shape can show an error, and a gateway's own offline tier is labelled as the shared model.
+- **A schema change is checked for breaks.** It lists removed types and enum values, and on object and input types removed or retyped fields. Limit: fields of interfaces, union members and default values are not compared, and it reports without blocking a release.
+
+![The contract check naming the two breaking changes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/assistant-rollout-console/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> Q[GraphQL schema]
+  Q --> F[Flag, guardrail, audit in memory]
+  Q --> R[Redaction and rate limit]
+  R -->|optional| G[LLM gateway]
+  A --> C[Schema compare]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, uvicorn, `graphql-core` |
+| Page | one static HTML file with an inline script |
+| Model | optional, reached through `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/assistant-rollout-console
+./run.sh setup
+./run.sh test
+PYTHON=.venv/bin/python ./run.sh serve
+```
+
+Then open port 8140 on your machine. Without `LLM_GATEWAY_URL`, answers are fixed text picked by keyword, with a default.
 
 ## Technical details
 
-- Python 3.11, FastAPI, `graphql-core` (schema built from SDL, resolvers attached), one static page in plain JavaScript, no database. State is in memory and shared by all visitors. `POST /api/reset` restores it. Container: `Dockerfile`, listens on `$PORT`, `GET /health`, 128 MB.
-- `flags.py`: bucket = first 4 bytes of SHA-256 of `flag:user` modulo 100; enabled when bucket is under the percentage. p95 over the last 20 answers, evaluated after at least 5; over budget sets `halted` and writes an audit entry. The kill switch and guardrail are checked before the bucket.
-- `guard.py`: redacts emails, card-like numbers and phone numbers, caps input at 400 characters, sliding-window limiter of 20 questions per minute per visitor.
-- `contract.py`: compares two schemas with `graphql-core`. Breaking: removed type, field, argument or enum value; changed type; a new required argument or required input field. Safe: additions.
-- `assistant.py`: calls the shared gateway when `LLM_GATEWAY_URL` is set, otherwise answers from a small keyword table and says so.
-- Responses carry a strict `Content-Security-Policy`, `X-Frame-Options: DENY`, `nosniff`, `no-referrer` and `no-store`.
-- Run it: `./run.sh setup`, `./run.sh serve`, `./run.sh test`.
+- **Shared state:** there is no login. The flag, audit log and delay are one set for all visitors, so anyone who reaches the server can change or reset them. An actor name sent by a caller is logged as given, cut to 40 characters.
+- **Rate limit:** 20 questions per minute per visitor, where the visitor is taken from `x-forwarded-for` or the connection. A caller can change that header.
+- **Length:** a question is cut to 400 characters before redaction.
+- **Privacy:** with a gateway set, the redacted question and your address (as `x-visitor-id`) are sent to it.
+- **Delay:** the 2 s delay is added to the measured time; nothing actually waits.
+- **Storage:** state is in memory and lost on restart; the audit log keeps the last 200 entries.
+- **Not included:** user accounts, several flags, percentage changes on a schedule, a real phone app.

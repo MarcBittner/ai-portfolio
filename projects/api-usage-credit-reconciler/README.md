@@ -1,44 +1,91 @@
-# api-usage-credit-reconciler
+# API usage and credit reconciler
 
-![API usage and credit reconciler](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://api-usage-credit-reconciler.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-A metered API turns requests into credits, and customers dispute the bill. This page reconciles one account's usage window against what the billing job charged. A model proposes which events are retried duplicates, which are failed requests that should not be billed, the expected total and the credit-back amount. Code recomputes all of it from the rate card (with the price in force at each event's time), the idempotency keys and the status codes, in integer micro-credits, and rejects any proposal that disagrees. Posting the credit memo is simulated.
+A company that charges for its API by usage gets billing disputes: a retried request charged
+twice, a failed one charged anyway, a new price applied to old use. This app works out one
+account's bill again and shows the credit owed.
 
-**Live:** https://api-usage-credit-reconciler.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+**Live demo: [api-usage-credit-reconciler.demo.tanglement.ai](https://api-usage-credit-reconciler.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All accounts, events and prices are invented.
 
-1. **Client retries billed twice.** Press "Run it": two later events reuse an idempotency key and are charged again; the memo is the difference between the billed and the recomputed total.
-2. **GPU timeouts billed.** Two requests returned 503 and were charged anyway.
-3. **New rate on old usage.** The price rose at timestamp 100 but the whole window was billed at the new price.
-4. **Everything matches.** No memo is proposed.
-5. **Bad proposals.** Five wrong reconciliations (off by one micro-credit, the wrong event flagged, failures billed, the latest rate, an invented event id). Each is rejected with the reason.
+![A usage window, the checks run by code and the proposed credit](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/api-usage-credit-reconciler/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Billing is integer arithmetic with a defined rounding rule, so it is computed by code and only explained by the model.
-- The three causes shown are the usual ones: a retry without an idempotency key, a failure that still reached the meter, and a price change applied retroactively.
-- Each memo names the platform fix that stops the next one (unique constraint, ingestion filter, replay test).
+1. **Client retries billed twice** is already selected. Press **Run it**. Events u3 and u5 are flagged as duplicates, and the result is a credit of 12300 micro-credits.
+2. Press **Post the credit memo (simulated)**. No money moves.
+3. Choose **New rate applied to old usage** and press **Run it**. The window was billed at the later price, so 2000 micro-credits come back.
+4. Choose **Everything matches** and press **Run it**. The page says "No change proposed".
+5. Under **Bad proposals**, press **Reprices old usage at the new rate**. The answer is rejected: it says 27000 where the code gets 25000.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Four prepared usage windows, with what the billing job charged for each event |
+| Run it | Shows the code's own proposal with its checks and follow-up steps, or says no change is needed |
+| Ask the model first | Lets a model propose, then puts its answer through the same checks |
+| Bad proposals | Five hand-made wrong answers, to see each one rejected |
+| Audit | Recent decisions, with the time in UTC |
+| Eval | The cases and wrong answers checked by code, with a pass or fail |
+
+## How the AI is kept honest
+
+- **Code recomputes the model's answer.** The app reads the reply from its first opening brace to its last closing brace. An answer that differs from the code's in either list or either total is not shown as the proposal. Limit: a right answer with other braces around it is not read.
+- **The page has its own answer to fall back on.** On the three cases that need a credit, if no gateway is set, the call fails, the gateway replies from its offline tier, or the text has no braces, you get the code's answer and a note saying why. Limit: a slow gateway holds the run, and some badly shaped replies, such as a null text or a list inside a list, end in a server error.
+- **Each event is priced at its own time.** The rate card has dated prices, and cost is counted in whole micro-credits, with halves rounded up. Limit: the card and the events are fixed in the code, so you cannot enter your own.
+- **The first event on an idempotency key is the one that counts.** Later events with that key are duplicates. Limit: if the first one failed and its retry worked, the retry is still a duplicate, so that key is billed nothing.
+- **Approving moves no money.** Limit: the decision call does not check who made the run, so another caller can approve or reject it.
+
+![A wrong proposal rejected, with the reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/api-usage-credit-reconciler/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Rules: recompute and verify]
+  A -->|optional| G[LLM gateway]
+  G -->|proposal| R
+  A --> M[(Runs and audit in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Page | one static HTML file with an inline script |
+| Model | optional, reached through `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/api-usage-credit-reconciler
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
 pytest -q
+PYTHONPATH=src python -m gate.evaluate   # exits 1 if a case fails
+PYTHONPATH=src uvicorn gate.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
+Then open port 8080 on your machine. To try **Ask the model first** with a model, set `LLM_GATEWAY_URL` to a server that answers `/v1/chat/completions` without a key.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Cost:** round-half-up(units x rate at the event timestamp / 1000) micro-credits per event; the rate card has effective-dated prices.
-- **Rules:** the first event per idempotency key counts, later ones are duplicates; first-seen events with status 5xx cost nothing; adjustment is billed minus expected.
-- **Verifier:** referenced ids exist, duplicate and non-billable lists, expected total and adjustment each equal the recomputed value.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`; the `offline` tier counts as no answer and the page says so. A reply must be one JSON object; anything else falls back to the deterministic answer.
-- **Eval** (`evaluate.py`): every case plus every bad proposal, offline. Gate: all pass. The cases are authored for this repo, so the eval gates the rules, not accuracy on real data.
-- **API:** `GET /health`, `/api/meta`, `/api/cases`, `POST /api/run`, `/api/decide` (409 on a second decision), `GET`/`POST /api/bad-proposals`, `GET /api/audit`, `/api/eval`.
-- **Limits:** approving simulates the change; restart clears the audit list.
+- **Privacy:** the demo has no login and no database. When a gateway is set and you ask the model about a case that needs a credit, your address (from `x-forwarded-for`, or the connection) goes to it as `x-visitor-id`, with the usage window.
+- **Model call:** the request carries no model name and no key. The model is not asked about the case that needs no credit.
+- **Rules:** a first-seen event with status 500 or above costs nothing. The adjustment is the billed total minus the recomputed total.
+- **Checks:** listed ids must be in the window, both lists and both totals must agree, and an adjustment of zero is rejected.
+- **Data:** the cases are written for this demo, so the eval tests the rules, not real accuracy.
+- **Not included:** reading real meter logs, posting a real memo, user accounts.
