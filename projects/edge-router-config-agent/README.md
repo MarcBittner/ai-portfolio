@@ -1,47 +1,92 @@
-# edge-router-config-agent
+# Edge Router Config Agent
 
-An alert fires on a global edge router. This agent finds the cause, proposes a routing change, and replays that change against the recorded traffic before anyone is asked to approve it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://edge-router-config-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://edge-router-config-agent.demo.tanglement.ai (synthetic traffic, no sign-in)
+An alert wakes an on-call engineer about a network that spans several cities. This app searches
+the request records for the cause, proposes a fix, and replays it against recorded traffic
+before anyone approves it.
 
-![The investigation view](docs/screenshot.png)
+**Live demo: [edge-router-config-agent.demo.tanglement.ai](https://edge-router-config-agent.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All traffic, customers and incidents are invented.
 
-1. Open the page. The first incident, 5xx errors on the REST API after a routing-rule push, is selected. Press **Investigate**.
-2. Watch the notebook fill in: the agent confirms the alert against baseline, checks the blast radius, compares bad requests with normal ones on every dimension (POP, origin pool, rule version, certificate, customer, IP family), then three agents test one hypothesis each.
-3. Read the conclusion and the **Replayed against the recorded traffic** box. The proposed rule (pin the rule set back) is replayed over the same requests: does it cover the bad ones, how much traffic does it touch, can the remaining capacity take the moved load. Press **Approve**; nothing runs until you do, the run is simulated, and the decision is logged.
-4. In **Try your own rule**, replay `pop = iad-1` instead. It fails: it would cover 17% of the bad requests.
-5. Pick ★2 (auth errors that keep paging): one customer causes it, so the proposal is a WAF rate limit, not a routing change. Pick ★3 (a short p95 blip): nothing is confirmed, the agents stand down and no action is proposed.
-6. Open **Route explainer** and press *EU-resident tenant, home origin down*. The router traces each rule it evaluated and refuses to fail over, because that customer's data must stay in the EU.
-7. Open **Eval** for root-cause accuracy over 48 seeded incidents.
+![An investigation with its conclusion and the proposed action](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/edge-router-config-agent/docs/main.webp)
 
-## What it shows
+## Try it
 
-- **Edge-specific faults.** Six seeded incidents: a bad rule push, a saturated POP, a failing origin pool, a noisy tenant, an expired TLS certificate on part of the fleet, and a false alarm.
-- **Replay before approval.** A routing change is checked against recorded traffic by code, and an action whose replay fails cannot be approved.
-- **Code decides, the model narrates.** Queries, verdicts and rules come from tested code and runbook thresholds. The model, through the shared gateway, writes short summaries and turns a plain question into a query; code rejects a summary that cites a missing id or states a number that is not in the evidence. When a fallback model or no model answered, the page says so.
-- **Trust gate.** Read tools run freely. Changing production is proposed with its evidence, replayed, approved by a person and written to an audit log.
-- **MCP.** The read tools, including the route tracer, are served at `/mcp`.
+1. Open the page and press the yellow **Investigate**. Numbered evidence cells appear, then a conclusion that blames a bad routing rule push.
+2. Under **Proposed action**, read **Replayed against the recorded traffic**. Press **Approve**. The status changes to "executed (simulated)".
+3. In **Try your own rule**, the fields already hold "pop" and "iad-1". Press **Replay**. It fails, because it covers 17% of the bad requests.
+4. Pick **Auth error alert keeps firing** and press **Investigate**: the proposal is a rate limit for one customer. Do the same with **p95 alert on the REST API**: no action is proposed.
+5. Open **Route explainer** and press **EU-resident tenant, home origin down**. A table shows the rules it checked, and no origin is chosen.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Investigate | Six incidents, their evidence, the proposed action and your own rule |
+| Route explainer | Traces a routing decision rule by rule |
+| Eval | Accuracy scores over seeded incidents |
+| Skills and MCP | The runbook files, and the tools served at `POST /mcp` |
+
+## How the AI is kept honest
+
+- **Code picks the cause and the fix.** The investigation compares bad requests with normal ones without a model. A model only writes short explanations and queries. The limit: the code knows five kinds of fault and a false alarm, built against this invented data.
+- **A model summary is checked before it is shown.** It is dropped if it has no citation written like `[c1]`, if such a citation names a missing cell, or if a number the check reads is not in the findings. The page then shows text written by code and says why. The limit: meaning is not checked. Other citation forms, numbers written as words, right after letters or starting with a dot, and 2 and 3 get through.
+- **A proposal that fails its replay cannot be approved.** The button is disabled and the approval request is refused. The limit: the replay treats matched requests like earlier normal ones, or drops them for a rate limit. Approval only changes a status and adds an audit entry, both in memory.
+- **A translated question is checked against fixed lists.** An unknown calculation, time window, column or operator makes the app use a keyword translation and say so. The limit: compared values are not checked, and a single number where a filter expects a list can end in a server error.
+
+![A rule typed by hand, replayed and failing its checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/edge-router-config-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  C[MCP client] -->|POST /mcp| A
+  A --> I[agent.py]
+  E[events.py generated traffic] --> I
+  S[skills markdown files] --> I
+  I --> Q[query.py]
+  I --> R[replay.py]
+  A --> T[router.py]
+  A --> N[narrate.py]
+  N -.->|optional| G[model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Data | Generated in memory from seeds |
+| Model | Optional gateway reached over HTTP |
+| Tests | pytest, with a fake local gateway |
 
 ## Run it
 
+Needs Python 3.11+.
+
 ```bash
+cd projects/edge-router-config-agent
 ./run.sh setup
-./run.sh serve    # http://127.0.0.1:8032
 ./run.sh test
-./run.sh eval     # prints the table and writes eval-report.md
+./run.sh eval    # prints the score table and rewrites eval-report.md
+./run.sh serve   # http://127.0.0.1:8032
 ```
 
-Set `LLM_GATEWAY_URL` to use a model; without it everything still works with deterministic text.
+For a model, set `LLM_GATEWAY_URL` to a server that answers `/v1/chat/completions`. The app sends no key and no model name. Without it, code writes the summaries.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, state in memory and rebuilt on start. Container: non-root, `$PORT`, `GET /health`, 256 MB.
-- `events.py`: seeded generator of edge request events (service, endpoint, status, duration, POP, upstream pool, rule version, certificate id, customer, IP family) over a 60-minute window, 40 minutes of baseline and 20 of incident. One fault goes into one value of one dimension and the ground truth is stored with the scenario.
-- `query.py`: JSON query spec validated against a column allow-list; `contrast` scores each dimension value by how much more common it is among bad events than in the baseline.
-- `agent.py`: confirm, blast radius, contrast, then three hypothesis agents (config, network, tenant). A candidate is supported when it explains the skill's share of bad events, the inside/outside ratio clears the skill's minimum and the rest is near baseline; a claim is excluded for the agents after it.
-- `replay.py`: recomputes the alerting signal with the matched traffic handled as the action would handle it (reverted to baseline behaviour, shifted to the other values, or dropped for a rate limit). Checks: covers at least 80% of bad events and ends within 1.5x baseline; touches at most half of the service's traffic; for drain and failover, the rest carries at most 50% more load.
-- `router.py`: per-customer table (home origin, failover, pinned POP, residency) and a rule-by-rule decision trace. The model only narrates the trace and is checked against its rule ids.
-- `skills/*.md`: thresholds in front matter, runbook sections retrieved with BM25. The skill is chosen from the observed dimension, so retrieval checks that mapping rather than testing it independently.
-- `evaluate.py`: 6 scenarios x 8 seeds, scoring cause, localization, action, retrieval, evidence and replay; gate 0.95. A test breaks the agent on purpose to show the eval can fail. Everything is synthetic: this measures the agent on generated incidents, not on real traffic, and the routing table is a small model, not a proxy.
+- **Data:** an incident is a 60 minute window of generated requests: 40 minutes of normal traffic, then 20 with the incident. In five cases the fault sits in one value of one field. The false alarm only slows some requests in the last minute.
+- **Thresholds:** the alert confirmation ratio and the main minimums for naming a cause are read from the runbook files in the `skills` folder.
+- **Privacy:** no sign-in. Investigations and the audit log live in memory, and visitors share the audit log. With a model set, the findings or your question (cut to 200 characters) go to that server, along with a client address (the first `X-Forwarded-For` entry, if sent) in an `x-visitor-id` header. The route explainer sends the customer, location and rule trace.
+- **Eval:** the 48 scored incidents all pass. Other seeds do not: some proposals fail their own replay, and a real fault can be read as a false alarm.
+- **Tests:** they cover diagnosis, replay, approval, routing and model text.
+- **Not included:** a real router, live telemetry, sign-in and rules that match more than one field besides the service.
