@@ -1,48 +1,87 @@
-# storage-vault-health-desk
+# Storage vault health desk
 
-A health scoreboard for an object-storage fleet that keeps each file as 20 shards on 20 different machines, any 17 of which can rebuild it. It answers the questions an on-call lead asks first: which vaults are close to losing data, whether the failures share a cause, what is safe to reboot today, and what to tell everyone.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-All data is synthetic.
+A storage service splits each file into 20 pieces on 20 machines, and any 17 can rebuild
+it. The person on call needs to know which groups of machines are close to losing data and
+what is safe to restart. This app shows both and drafts the incident note.
 
-![Vault scoreboard and alerts](docs/screenshot.png)
+No public demo is running at present, so start it on your own machine with **Run it** below.
 
-## Try it (about 3 minutes)
+The fleet, faults and figures are invented.
 
-1. **Rack loses power.** One vault goes red: it had been expanded with too many shards in one rack.
-2. **Draft the incident brief.** Code states the impact; a model writes the likely cause and next actions, citing alert ids. A corrective-action table for the review sits under it.
-3. **Patch everything now.** Refused, with the vaults that would be left with no spare shard.
-4. **Patch one safe wave.** Approve, apply, and see it in the audit log.
-5. **Quiet week.** A few drives have failed, nothing pages, and no incident is declared.
-6. **Show the eval.** Per-alert precision and recall, and the checks on the gate and the model.
+![Vault health scoreboard after a rack loses power](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/storage-vault-health-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model writes.** Spare shards, alerts and the reboot gate are plain tested code. The model only words the cause and next actions.
-- **The model is checked.** A draft that cites an alert that does not exist, states a number that is not in the evidence, or blames something the rules did not find, is discarded and the page says so. This check does not prove the wording is right, so a person reads it before it goes out.
-- **Alerts name the shared cause.** Twenty down machines in one rack is one power event, not twenty tickets.
-- **Maintenance cannot make things worse.** No reboot is approved if it would leave a vault without a spare shard.
+Start the app and open port 8080 of your machine.
 
-## Technical details
+1. Press **1. Rack loses power**. One vault shows as unreadable, and a separate alert names the rack that lost power.
+2. Press **2. Draft the incident brief**. An impact line, a likely cause and next actions appear, each citing alert ids, with a table of follow-up actions.
+3. Press **3. Patch everything now (refused)**. The restart is refused and names the vaults that would be left without enough pieces.
+4. Press **4. Patch one safe wave**. A small wave is approved, applied in the simulation and written to the audit log.
+5. Press **5. Quiet week (no incident)**, where no alert pages and no incident is declared. Then press **6. Show the eval**.
 
-Python 3.11, FastAPI, one static page. State is in memory, per browser session.
+## What it does
 
-| File | What it does |
+| Part | What it shows |
 |---|---|
-| `fleet.py` | 8 vaults x 20 pods x 60 drives across 20 racks, and the three scenarios |
-| `detect.py` | spare shards per vault, alerts, read-availability budget, Prometheus text and alert rules |
-| `plan.py` | reboot waves, at most 2 pods per vault, at least 1 spare shard during the reboot |
-| `brief.py` | prompt, grounding validator, rules fallback, review draft |
-| `evaluate.py` | injected faults and near misses, gate safety, validator cases |
+| Vault health scoreboard | Spare pieces, machines down, failed drives and downtime budget for each vault |
+| Alerts | Faults grouped by the rack or drive batch they share |
+| Incident brief and review draft | Impact, cause, next actions and follow-up owners |
+| Patch waves | A plan, an approval step and an audit log |
+| Eval | Scores on injected faults and checks on the restart rule |
 
-Endpoints: `/health`, `/metrics` (Prometheus format, also readable by VictoriaMetrics), `/alert-rules.yml`, `/api/board`, `/api/incident`, `/api/plan`, `/api/approve`, `/api/apply`, `/api/eval`.
+## How the AI is kept honest
 
-The model is reached through `LLM_GATEWAY_URL` (OpenAI-compatible). Without it, or on a rejected draft, the rules brief is shown and labelled.
+- **A model draft is screened.** Both lines have to cite real alert ids, and the cause has to name a shared fault if one was found. A check for invented figures catches some and not others. Wrong wording can still pass, so a person reads it.
+- **A restart that leaves no spare is refused.** If a vault being restarted would have no spare piece meanwhile, the approval fails. Applying needs an approval and checks the rule again.
+- **No paging alert, no incident.** The app says so without asking a model.
+
+![A refused restart with the vaults named](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/storage-vault-health-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  F[Simulated fleet] --> A
+  A --> D[Alert rules]
+  A --> P[Restart planner]
+  D --> R[Brief writer and checks]
+  R -.optional.-> G[LLM gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 and FastAPI, served by Uvicorn |
+| Page | One static HTML file |
+| Model | A gateway named by `LLM_GATEWAY_URL`, optional |
+| Tests | pytest and an offline eval |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
+cd projects/storage-vault-health-desk
 pip install -e ".[dev]"
 pytest -q
 python -m vaulthealth.evaluate
-PYTHONPATH=src uvicorn vaulthealth.api:app --port 8080
+uvicorn vaulthealth.api:app --port 8080
 ```
 
-Limits: a stripe is modelled as one drive slot across a vault's 20 pods; rebuild time is not simulated; the eval is a regression gate on synthetic faults, not a measure of accuracy on a real fleet.
+## Technical details
+
+- **Fleet:** 8 vaults of 20 machines across 20 racks, with three scenarios.
+- **Alerts:** a rack alert needs 3 machines down together. A drive batch alert needs 5 failures at 3 times the rate of the rest.
+- **Waves:** at most 2 machines of a vault restart in a planned wave.
+- **Endpoints:** `/metrics` in Prometheus format and `/alert-rules.yml`.
+- **State:** held in memory for each browser session.
+- **Limits:** rebuild time is not simulated, and the eval guards against regressions on invented faults. It does not measure accuracy on a real fleet.
