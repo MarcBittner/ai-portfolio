@@ -1,0 +1,78 @@
+@page
+@using System.Text.Json
+@{
+    var tasks = CareTasks.All.Select(t => new { t.Id, t.Title, t.Who, t.Thing, t.Today, t.Signature, Attempts = t.Attempts.Take(1) });
+    var json = JsonSerializer.Serialize(tasks, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Care Worklist Query Review</title>
+    <meta name="description" content="Run an agent's EF Core change next to the method in use today and see which patients drop off the list.">
+    <link rel="stylesheet" href="/style.css" asp-append-version="true">
+    <link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+    <header>
+        <h1>An agent rewrote this query. Is anyone missing from the list?</h1>
+        <p>For the C# developer who has to approve it. This page runs the EF Core code in use today and the agent's change on the same @Seed.People invented patients, compares the two lists row by row, and says what the missing patients have in common.</p>
+    </header>
+
+    <nav class="buttons" aria-label="Which list">
+        @foreach (var t in CareTasks.All)
+        {
+            <button data-task="@t.Id">@t.Title</button>
+        }
+        <button id="reset" class="right">Reset sample data</button>
+    </nav>
+    <p class="hint" id="who"></p>
+    <p class="alert" id="error" role="alert" hidden></p>
+
+    <section id="verdict" aria-live="polite"><p>Running both methods…</p></section>
+
+    <div class="two">
+        <section>
+            <h2>What the changed rows have in common</h2>
+            <div id="groups"></div>
+        </section>
+        <section>
+            <h2>What it costs the database</h2>
+            <div class="scroll"><table id="cost"></table></div>
+            <p class="hint">Counted on SQLite. The half run shows if the number of queries grows with the clinic.</p>
+        </section>
+    </div>
+
+    <section id="tests">
+        <h2>Tests you kept</h2>
+        <div id="kept"></div>
+    </section>
+
+    <section id="again">
+        <h2>Back to the agent</h2>
+        <div class="buttons"><button id="next" class="main">Get the next attempt</button><button id="copy">Copy the brief</button></div>
+        <p id="source" class="hint" role="status"></p>
+        <pre id="brief"></pre>
+    </section>
+
+    <section>
+        <h2>The code</h2>
+        <p class="hint">Both sides can be edited. Paste a method body of your own and press Run both. It can use <code>db</code> and <code>today</code>.</p>
+        <p><code id="signature"></code></p>
+        <div class="pair">
+            <label>In use today<textarea id="today" spellcheck="false" wrap="off" rows="21"></textarea></label>
+            <label><span id="title">The agent's change</span><textarea id="code" spellcheck="false" wrap="off" rows="21"></textarea></label>
+        </div>
+        <div class="buttons"><button id="run" class="main">Run both</button></div>
+        <details><summary>Tables and columns</summary><pre>@Agent.Schema</pre></details>
+        <details><summary>SQL that is sent</summary><div id="sql"></div></details>
+    </section>
+
+    <footer>All patients and results are invented, and the day on this page is always @Seed.Today.ToString("d MMMM yyyy"). Your code and your kept tests stay in this browser. The server runs them and stores nothing.</footer>
+</main>
+<script type="application/json" id="tasks">@Html.Raw(json)</script>
+<script src="/app.js" type="module" asp-append-version="true"></script>
+</body>
+</html>
