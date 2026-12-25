@@ -8,7 +8,7 @@
 
 ## Not run
 
-- Live address: refused by this session's network. Steps 1 to 5 were run in a local browser with no model configured.
+- Live address: none. scripts/not-live-demos.txt lists this project as taken down on 2026-12-20. Steps 1 to 5 were run in a local browser with no model configured.
 - A real model: none was available. Model replies were stubbed.
 
 ## Pictures

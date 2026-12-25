@@ -16,7 +16,7 @@
 
 ## Not run
 
-- Live address: refused by this session's network. Steps 1 to 5 were run in a local browser.
+- Live address: none. scripts/not-live-demos.txt lists this project as taken down on 2026-12-20. Steps 1 to 5 were run in a local browser.
 
 ## Pictures
 

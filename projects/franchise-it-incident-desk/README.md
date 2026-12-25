@@ -1,6 +1,6 @@
 # IT incident desk for a franchise network
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://franchise-it-incident-desk.demo.tanglement.ai)
+[![Live demo](https://img.shields.io/badge/live_demo-none-lightgrey)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -11,7 +11,7 @@ The help desk of a franchise network has to decide fast how bad a ticket is, who
 whether the other franchisees should be told. This app works that out from a few facts on the
 ticket. For an open ticket it shows each check and lists the next steps.
 
-**Live demo: [franchise-it-incident-desk.demo.tanglement.ai](https://franchise-it-incident-desk.demo.tanglement.ai)**
+**Live demo: [none at present, run it locally](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/franchise-it-incident-desk#run-it)**
 
 The network, its locations and the tickets are invented.
 

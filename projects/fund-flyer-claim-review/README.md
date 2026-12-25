@@ -1,6 +1,6 @@
 # Fund flyer review, claim by claim
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fund-flyer-claim-review.demo.tanglement.ai)
+[![Live demo](https://img.shields.io/badge/live_demo-none-lightgrey)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -10,7 +10,7 @@
 Marketing for a fund has to be checked sentence by sentence before it goes out. This app flags
 claims that break a marketing policy, asks a reviewer to decide on each one, and keeps an audit trail.
 
-**Live demo: [fund-flyer-claim-review.demo.tanglement.ai](https://fund-flyer-claim-review.demo.tanglement.ai)**
+**Live demo: [none at present, run it locally](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/fund-flyer-claim-review#run-it)**
 
 All funds, flyers, quotes, figures and rules are invented.
 
