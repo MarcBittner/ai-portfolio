@@ -1,48 +1,93 @@
-# network-change-and-maintenance-planner
+# Plan a network change without surprising anyone
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://network-change-and-maintenance-planner.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A planner for the routine work on a large Ethernet fabric that carries GPU traffic: replace a transceiver, upgrade a switch, swap a chassis, add a leaf. You give it a change request. It works out which links go dark, how hot the remaining uplinks run, which tenants feel it, and whether the change fits the window those tenants can tolerate. Then it says APPROVE, APPROVE WITH CONDITIONS or REJECT, writes the per-vendor commands, an Ansible playbook and a Git change set, and proves the rollback restores the starting state. A second tab is the on-call side: an agent reads mixed-vendor logs, optics and counters, tests six possible causes and cites its evidence. A language model explains and offers a second opinion; code makes every decision.
+Taking one switch out for an upgrade can overload the links that remain, and the customers
+on them notice. This app says which links go dark, who is affected and whether the change can
+run at that hour, and it helps the person on call find why a link is failing.
 
-**Live:** https://network-change-and-maintenance-planner.demo.tanglement.ai. The fabric, tenants and incidents are invented.
+**Live demo: [network-change-and-maintenance-planner.demo.tanglement.ai](https://network-change-and-maintenance-planner.demo.tanglement.ai)**
 
-## Try it in three minutes
+The network, the tenants and the incidents are invented.
 
-1. The page opens on **CR-102**, a spine upgrade proposed for 14:00 UTC. Press **Assess**. It is rejected: with one spine out, the serving tenant's busiest leaf runs at 83% of its uplink, and that tenant only tolerates that in its 03:00-07:00 quiet window.
-2. Press **Use suggested window**. The same change at 03:00 becomes APPROVE WITH CONDITIONS, and the conditions say what to watch.
-3. Pick **CR-104** (two spines at once): rejected because a leaf would need more than its uplinks can carry. The page shows the rolling alternative, one device at a time, which passes.
-4. Pick **CR-103** and press **Plan**. You get the Git branch and files, four gates run by the app (blast radius, rollback round trip, every mutation has an inverse, window fit), the commands in each vendor's syntax, the playbook and the rollback.
-5. Open **On-call triage**, pick the first starred case and press **Investigate**. Each step and each hypothesis lists evidence chips; click one to see the raw log line, reading or calendar entry behind it. **Propose action**, then **Approve**: the action waits for a person, and the **Approvals** tab shows the audit trail.
-6. Open the starred *expected_maintenance* case: the flaps are explained by a running change and the agent proposes nothing.
-7. Press **Model second opinion**: the model picks a cause from a closed list, the page shows whether it agrees with the tested hypotheses and which model answered. **Eval** shows all numbers offline.
+![A rejected change with the reason and the load on each link](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/network-change-and-maintenance-planner/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model narrates. Capacity, tenant impact, windows, verdicts and causes come from small tested functions. The model's blast-radius brief is shown only if every number in it appears in the computed facts; its cause pick must be one of the closed list, and the page says when it disagrees.
-- A plan is never trusted. The commands, playbook and rollback are rendered from one list of state operations, and the rollback is checked by applying forward then back to a state model and comparing with the start.
-- A REJECT comes with a way forward: the next safe window, or a rolling alternative checked step by step.
-- Risky actions are proposed, approved by a person and logged. A change the planner rejects cannot be approved from the triage tab.
-- Every conclusion cites evidence that resolves to a log line, a reading, a calendar entry or a fabric record.
-- The demo works with no model at all. The tests and the eval never call one.
+1. A spine upgrade at 14:00 is loaded. Press **Assess**. It is rejected: the serving tenant's busiest leaf would run at 83% outside its quiet window.
+2. Press **Use suggested window**. At 03:00 the same change is approved with conditions.
+3. Choose the change that upgrades two spines at once. It is rejected, and a one-device-at-a-time plan appears below.
+4. Choose CR-103 and press **Plan**. You see the files, four gates, commands for each device in the change, a playbook and a rollback.
+5. Open **On-call triage**, press the first starred case and **Investigate**. Press an evidence chip to see the reading behind it, then **Propose action** and **Approve**.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Change request | Gives a verdict, reasons, conditions and the load on each leaf that stays up |
+| Plan and rollback | Renders the commands, playbooks, a branch name and the gates |
+| On-call triage | Reads logs, optics and counters and tests each cause |
+| Approvals | Shows the record of proposed and decided actions |
+| Eval | Runs the labelled cases offline |
+| Fabric | Lists the devices, vendors and free ports |
+
+## How the AI is kept honest
+
+- **Code decides and the model explains.** Capacity, verdicts and causes come from fixed rules. A model brief has its digits checked against the facts. The check is narrow, and its wording is not checked.
+- **One cause must stand alone.** If no tested cause or more than one is supported, the answer is unknown and the advice is to escalate.
+- **The second opinion is picked from a list.** The model's reply must contain a listed cause, and the page marks whether it matches the tests. A reply naming several counts as the first on the list.
+- **An action waits for a person.** A proposed action does nothing until it is approved, and a draft change the planner rejects is blocked. There is no sign-in, so any visitor can decide.
+- **The rollback is built from the plan.** It undoes the drain and change steps. The check works on a model of those steps, not on the vendor commands.
+
+![The plan with its gates, commands and rollback](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/network-change-and-maintenance-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI service]
+  A --> C[Change assessment]
+  C --> F[(Fabric model)]
+  A --> P[Plan and rollback]
+  A --> T[Triage tests]
+  T --> Q[Approval queue]
+  A -->|optional| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Service | Python 3.11+, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Model | Optional, through a gateway address in `LLM_GATEWAY_URL` |
+| State | Approvals in memory |
+| Tests | pytest, Ruff and an offline eval |
 
 ## Run it
 
-```
+Needs Python 3.11 or newer with the venv module.
+
+```bash
+cd projects/network-change-and-maintenance-planner
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn netchange.api:app --port 8080
-pytest -q && ruff check src tests
-PYTHONPATH=src python -m netchange.evaluate        # add --write to refresh eval-report.md
+pytest -q
+python -m netchange.evaluate
+uvicorn netchange.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to turn the model on; leave it unset for the deterministic path.
+Then open http://127.0.0.1:8080.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, no database. State (the approval queue and audit log) is in memory and cleared on restart. Container: non-root, listens on `$PORT`, `GET /health`, 192 MB.
-- **Fabric model** (`fabric.py`): 4 spines and 8 leaves (6 GPU, 2 border) in a Clos, one 400G link from every leaf to every spine, four vendors and NOS families (EOS, Junos, NX-OS, SONiC), dual-homed leaf pairs, five tenants each with a quiet window, a spine port budget.
-- **Change assessment** (`change.py`): drains or link losses are applied to the model; each leaf's demand (plus a failed pair's demand) is divided by its remaining uplinks. Above 75% is "tight", above 100% "congested", no uplink or an unpaired leaf drained is "down". Congested rejects; tight or down must sit inside the tenant's quiet window (reject with the next window otherwise, condition if inside); scale-out checks free ports on every spine. Multi-device changes that fail get a rolling re-check with consecutive windows.
-- **Plan** (`plan.py`): operations with old and new values and a phase (drain, change, restore). Vendor renderers cover drain by route-map, interface shutdown, image install and neighbor add for the four NOS families; the playbook uses each vendor's collection module, `serial: 1`, and pre and post checks. Rollback is the inverse of the drain and change phases in reverse order.
-- **Triage** (`triage.py`): a parser for four syslog formats feeds six hypothesis tests (low transmit power plus rising CRC, low received power with healthy transmitters, saturation with drops and no CRC, oversized frames after a recent change, flaps inside an active change window, a sub-threshold blip). Exactly one must be supported or the result is "unknown: escalate". Thresholds are synthetic.
-- **Model use** (`llm.py`): all calls go through a shared gateway chain (cached, hosted free models, small CPU model, offline text). The page labels the tier that answered. Brief: output rejected if it contains a number not in the facts. Opinion: the prompt carries plain-language findings computed by code; the reply must name a cause id.
-- **Eval** (`evaluate.py`): 12 seeded incidents (6 causes, 2 variants each), 10 labelled change requests with verdicts, rollback round trip for every plan, evidence resolution, and two closed-loop checks (the suggested window turns CR-102 into a pass; the rolling alternative for CR-104 passes). `eval-report.md` is the committed output; the gate fails the process on any miss.
-- **Limits:** the fabric and demand are static and invented; no device is contacted; the plans are rendered, not executed; the vendor commands follow each NOS's usual syntax but were not run on hardware.
+- **Network:** 4 spines, 6 leaf and 2 border switches, one 400G link from each lower switch to each spine, four vendors and five tenants with quiet windows.
+- **Load rule:** above 75% of uplink is tight and above 100% is congested, which rejects. A tight or lost service must fit the tenant's quiet window.
+- **Eval:** 12 seeded incidents and 10 labelled change requests, run without a model.
+- **Data:** the network and its traffic are fixed. The approval list is cleared on restart.
+- **Limits:** no device is contacted. The commands and playbooks have not been run on hardware, and the playbook's final checks refer to values it never collects.
+- **Not included:** sign-in, live telemetry and a real Git push.
