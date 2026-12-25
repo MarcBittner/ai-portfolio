@@ -86,5 +86,5 @@ uvicorn relay.api:app --port 8080
 - **Limits:** 200 reports and 20 notes per exercise. The page has two batches of sample reports.
 - **Sessions:** the page makes a random id and keeps it in the browser. There is no sign-in, so whoever sends the same id sees the same exercise.
 - **Output:** the XML is built and shown but not sent to a map server. The gRPC receiver accepts what it is sent, over an unencrypted local connection.
-- **Field report:** Markdown with delivered, queued and rejected counts and waiting time in exercise minutes per source, adapter settings that differ from the defaults, and notes.
+- **Field report:** Markdown with delivered, queued and rejected counts and waiting time in exercise minutes per source, and notes.
 - **Not included:** a real radio link and automatic sending on a timer.
