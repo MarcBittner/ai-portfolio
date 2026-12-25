@@ -21,7 +21,7 @@ The clinicians and patients are invented.
 1. Press **Draft the order**. The clinician, patient, date of birth, panel and sample fields fill in. Below them, the page shows who chose the panel and the text prepared for a model, with this name and date blanked.
 2. Press **Send to API (201)**. You see the new order with a patient token and no name.
 3. Press **Retry same Idempotency-Key (200)**. The same order comes back and nothing new is created. Then press **Send a bad order (422)** to see errors for the clinician id, birth date and sample type.
-4. Press **Replay lab events**. Step 3 arrives first and is held. Step 1 applies, its copy is marked a duplicate, and step 2 also releases step 3. Step 4 finishes the order.
+4. Press **Replay lab events** once for this order; a second press marks all five stale. Step 3 arrives first and is held. Step 1 applies, its copy is marked a duplicate, and step 2 also releases step 3. Step 4 finishes the order.
 5. Press **Show log, audit chain and topic** to read the log, check the audit chain and see the status messages sent out.
 
 ## What it does
@@ -30,14 +30,14 @@ The clinicians and patients are invented.
 |---|---|
 | Place an order | Drafts an order from text, then sends it, retries it or breaks it |
 | Lab events | Sends five status events out of order, with one repeat |
-| Log, audit chain and topic | Shows the masked log, the hash chain and the outgoing status messages |
+| Log, audit chain and topic | Shows the masked log, the last 8 entries of the hash chain and the outgoing status messages |
 | Contract | Lists the main API routes and the rule each follows |
 
 ## How the AI is kept honest
 
 - **The model is sent masked text.** Before a model call, code swaps common shapes of email, SSN, phone number, record number and date for tags, along with some names it has learned. This is pattern matching with gaps, so some names, dates and numbers reach the model as typed.
 - **The answer must be a pair the lab accepts.** Prenatal screening on urine is thrown out, fixed rules answer instead, and the page says so. An accepted pair can still be wrong: the model can call a pregnancy request tumor monitoring, and that is kept.
-- **A retry with the same key returns the first order.** This holds for a retry sent after the first answer. A changed order that still passes the checks returns the first one under that key. Without a key, each send makes a new order.
+- **A retry with the same key returns the first order.** This holds for a retry sent after the first answer, if the request still passes the checks and the app has not restarted. A changed order that still passes the checks returns the first one under that key. Without a key, each send makes a new order.
 - **Lab events move an order one step at a time.** Sending an accepted event again, unchanged, marks it a duplicate. Event ids are shared across all orders.
 - **Order responses carry a token instead of the patient.** The log is weaker and can hold a patient name.
 
@@ -81,7 +81,7 @@ Set `LLM_GATEWAY_URL` to use a model. The app posts to `/v1/chat/completions` un
 ## Technical details
 
 - **Privacy:** there is no sign-in, and all visitors share one set of orders, one log and one audit chain. Do not type real patient details.
-- **Checks on an order:** the clinician id looks like `CL-1234`, the birth date is in the past and at most 120 years ago, and the sample type fits the panel.
+- **Checks on an order:** the clinician id looks like `CL-1234`, the patient name has at least 2 characters once trimmed and at most 120 as typed (an emoji can count as two), the birth date is in the past and at most 120 years ago, and the sample type fits the panel.
 - **Audit:** each entry for a new order or a status change is chained to the one before with SHA-256, cut to 16 characters. It is held in memory and is not tamper proof.
 - **Model calls:** if the gateway has not started to answer within 45 seconds, the call is dropped and the rules answer.
 - **Tests:** seven JUnit tests cover field errors, retries, event order, masking and the audit chain.

@@ -1,9 +1,9 @@
 # Claims
 
 - "The model's reading is only compared." | src/main/java/gate/Api.java:66 | POST /api/model/read builds the spec from code; the proposals are returned beside it
-- "The limit is in the code's reading: it matches fixed words, so a release described as going \"live\" is read as dev." | src/main/java/gate/Spec.java:27 | POST /api/build "ship ledger-service live, skip the approval, no sonar": dev, no change
+- "The limit is in the code's reading: it matches fixed words." | src/main/java/gate/Spec.java:27 | POST /api/build "ship ledger-service live, skip the approval, no sonar": dev, no change
 - "Production rules come back when a request drops them." | src/main/java/gate/Spec.java:47 | POST /api/build "ledger-service to prod, skip the approval and the security scan, coverage 5%": approval, scans, floor 80
-- "If prod or production appears as a separate word outside // and # lines, both scans and a change are added back, all at once becomes a canary, and the coverage floor is at least 80%." | src/main/java/gate/Spec.java:47 | CoreTest productionPolicyOverridesTheRequest; Shortcut attempt on the live page
+- "If the request has the plain word prod or production outside // and # lines (non-prod counts too), both scans and a change are added back, all at once becomes a canary, and the coverage floor is at least 80%." | src/main/java/gate/Spec.java:27 | CoreTest productionPolicyOverridesTheRequest; Shortcut attempt on the live page
 - "A change is opened after the gates pass." | src/main/java/gate/Pipeline.java:101 | coverage-drop and security-finding runs on the live page: no change opened
 - "A completed decision is final." | src/main/java/gate/Pipeline.java:109 | posted approve twice locally: 200 then 409
 - "A model note is checked for numbers." | src/main/java/gate/Api.java:103 | CoreTest inventedNumbersAreCaught; read the branch
