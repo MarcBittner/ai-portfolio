@@ -1,6 +1,6 @@
 # Benefits phone line flow desk
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://benefits-line-flow-desk-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://benefits-line-flow-desk.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -10,7 +10,7 @@ People call a state agency to ask where their unemployment payment is. One wrong
 the phone menu can hang up on them. This demo runs test calls through an Amazon Connect
 contact flow before it goes live, and shows what the agent sees when a person picks up.
 
-**Live demo: [benefits-line-flow-desk-demo.tanglement.dev](https://benefits-line-flow-desk-demo.tanglement.dev)**
+**Live demo: [benefits-line-flow-desk.demo.tanglement.ai](https://benefits-line-flow-desk.demo.tanglement.ai)**
 
 All callers, claims and agents are invented.
 

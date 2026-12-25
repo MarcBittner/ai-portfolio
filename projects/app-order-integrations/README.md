@@ -1,6 +1,6 @@
 # Ticket orders that wait out a service outage
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://app-order-integrations-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://app-order-integrations.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -11,7 +11,7 @@ A ticket app relies on other companies to charge the card, email the ticket and 
 push notification. When one of them is slow or down, buyers see errors or pay twice. This
 backend saves the order first and delivers each step when the service can take it.
 
-**Live demo: [app-order-integrations-demo.tanglement.dev](https://app-order-integrations-demo.tanglement.dev)**
+**Live demo: [app-order-integrations.demo.tanglement.ai](https://app-order-integrations.demo.tanglement.ai)**
 
 All buyers and money are invented.
 
