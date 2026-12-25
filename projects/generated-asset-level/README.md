@@ -29,13 +29,13 @@ The game and its world are invented.
 - **Play**: the level runs in the browser. Five idols, three hearts and 75 seconds of lantern light.
 - **Pipeline, asset by asset**: the chosen prompt, the stages after picking and the candidate pictures with seed and verdict. 3D assets also list triangle counts before and after clean-up.
 - **Sound**: a table of sound clips with peak and leading silence, and play buttons for the four chosen ones.
-- **Model feedback**: notes on the image, image to 3D and audio models, and the models used with their licences.
+- **Model feedback**: notes on the image, image to 3D and audio models, and a list of three of the models with their licences.
 
 ## Why it is built this way
 
-- **The site calls no model.** The art is made ahead of time, committed as files and served by a small FastAPI app. The limit: a new asset means running the offline scripts, which need a CUDA GPU.
-- **The 3D models share one clean-up script.** It removes loose parts under 1% of the faces, cuts to a triangle budget, unwraps, bakes the colour and makes three levels of detail. The limit: it does not close holes, and 2 of the 5 game meshes are not watertight.
-- **Textures are scored for seams.** The score compares the jump across the tile edge with the jump between neighbouring pixels. Wrapped candidates scored 0.65 to 1.09, and the two unwrapped ones 8.61 and 17.48. The limit: a low score does not mean a good floor. One candidate scoring 0.70 was rejected because it reads as framed tiles.
+- **The site calls no model.** The art is made ahead of time, committed as files and served by a small FastAPI app. The limit: a new asset means running the offline scripts, several of which need a CUDA GPU.
+- **The 3D models share one clean-up script.** It removes loose parts under 1% of the faces, cuts to a triangle budget, unwraps, bakes the colour and makes three levels of detail. The limit: it does not close holes, and the record shows 2 of the 5 most detailed meshes as not watertight.
+- **The first texture candidates are scored for seams.** The score compares the jump across the tile edge with the jump between neighbouring pixels. The wrapped ones with a score range from 0.65 to 1.09, and the two unwrapped ones 8.61 and 17.48. The limit: a low score does not mean a good floor. One candidate scoring 0.70 was rejected because it reads as framed tiles.
 - **Rejected candidates stay on the page.** The tests ask for one chosen candidate per asset and a prompt and verdict on each. The limit: the verdicts are stored text, and the image script in the repository holds only the first round of prompts.
 
 ![The pipeline view for the gold idol, from cut-out to game mesh](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/generated-asset-level/docs/after.webp)
@@ -58,7 +58,7 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | Game | Godot 4.4, one game script, Compatibility renderer, web export |
-| Art models | DreamShaper 8 for images and textures, TripoSR for image to 3D, AudioLDM for sound |
+| Art models | DreamShaper 8 for images and textures, u2net through rembg for cut-outs, TripoSR for image to 3D, AudioLDM for sound |
 | Clean-up | trimesh, fast-simplification, xatlas, SciPy |
 | Site | Python, FastAPI, Uvicorn, one static page with plain scripting |
 | Tests | pytest |
@@ -80,9 +80,9 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** the game has no accounts and saves no scores.
-- **Load:** the first load is about 14 MB. The engine files are committed gzip-compressed and unpacked by the server for a browser that does not accept gzip.
+- **Load:** the first load is about 14 MB. `index.wasm` and `index.pck` are committed gzip-compressed, and the server unpacks them when the request does not name gzip as accepted.
 - **Data:** `manifest.json` holds the candidates, sound measurements, mesh counts and feedback that the page shows.
-- **Sound licence:** the audio model is licensed CC BY-NC-SA 4.0, so non-commercial use only. The licence of each model is listed on the page.
-- **Tests:** shipped 3D models match the recorded triangle counts and have UVs, the most detailed level is within budget, the pictures the record names are served, and the engine files arrive compressed or plain as asked.
+- **Sound licence:** the audio model is licensed CC BY-NC-SA 4.0, so non-commercial use only. The page shows this licence.
+- **Tests:** shipped 3D models match the recorded triangle counts and have UVs, the most detailed level is within budget, the pictures the record names are served, and `index.wasm` arrives compressed or plain as asked.
 - **Not tested:** the tests do not rebuild the game or the art, and do not play the level.
 - **Not included:** rigging, skeletal animation and video to motion. Characters are moved by engine code.
