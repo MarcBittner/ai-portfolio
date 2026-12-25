@@ -1,34 +1,93 @@
-# document-model-eval-lab
+# Document model eval lab
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://figure-document-model-eval-lab-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)](https://numpy.org/)
 
-Live: https://figure-document-model-eval-lab-demo.tanglement.dev
+A lending team has to sort incoming documents, such as pay stubs, bank statements and tax returns.
+This lab trains several small models to do it, tests them on the same documents, and checks each
+against release limits before recommending one. It also estimates the hours that could save.
 
-![model comparison table and release gates](docs/screenshot.png)
+**Live demo: [figure-document-model-eval-lab-demo.tanglement.dev](https://figure-document-model-eval-lab-demo.tanglement.dev)**
 
-For a lending team that has to sort incoming documents (pay stubs, tax returns, bank statements, appraisals and others). Which model should it ship, and how much work would that save? The lab trains several candidates, tests them on the same documents, and only recommends one that passes fixed release checks. All documents are invented text.
+The documents and workloads are invented.
+
+![The model comparison table and release gates](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/document-model-eval-lab/docs/main.webp)
 
 ## Try it
-1. Press **Run experiment** with the slider at 64. A table compares a keyword-rules baseline with five trained models. The recommended one passes 5 of 5 gates.
-2. Read **Recommendation and release gates**: each gate shows the measured number against its limit.
-3. Move the **Labelled documents available** slider to 32 and run again. No candidate passes every gate: the best one is now slightly worse than the model already in production.
-4. Press **Show learning curve**. With few labels, starting from a base model wins. With 128 or more, training from scratch overtakes it.
-5. Under **Try a document**, press **Generate a noisy scan**, then **Classify**. You see the class scores and whether it is accepted automatically or sent to a person.
 
-## Why it is built this way
-- Every model has the same four calls (fit, adapt, predict, parameter count), so a new candidate drops into the same test.
-- Half the test documents are noisy scans, because a score on clean text hides the hard cases.
-- The recommendation is the smallest model within 0.01 of the best passing one, since size costs money to run.
-- Hours saved are computed from the share of documents this model can accept at each task's accuracy target.
+1. Press **Run experiment** with the slider at 64. A table compares a keyword rules baseline with five trained models, and the recommended one passes five of five gates.
+2. Read **Recommendation and release gates**: each gate shows the measured number against its limit.
+3. Move the slider to 32 and run again. No model passes all the gates: the best one falls too far below the production figure.
+4. Press **Show learning curve**. With 16 or 32 labelled documents, starting from a base model scores higher. In that table, with 128 or more, training from scratch does.
+5. Under Try a document, press **Generate a noisy scan**, then **Classify**. You see the top three types and whether it is accepted or marked for human review.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Train and compare | A table of scores, calibration error, size and speed, or the learning curve |
+| Recommendation and release gates | The pick, five gates and a list holding the production entry and recent picks |
+| Try a document | Makes a sample document or takes your text, and classifies it |
+| Where to apply it first | Four workflows ranked by estimated hours saved for the effort |
+| Model card | A summary of the pick, its scores and its limits |
+
+## How the AI is kept honest
+
+- **Models are scored on one test set.** It holds 480 documents, about half with simulated scan noise. Limit: the noise is swapped characters, not real scans.
+- **Five gates check each trained model.** Score, score on noisy documents, calibration, margin over keyword rules and no real drop against production. Limit: the production score is a fixed number in the code.
+- **The pick favours small models.** It takes the smallest model within 0.01 of the best score among those passing the gates. Limit: if none passes, it picks among the trained models and says so.
+- **Unsure documents are marked for review.** A document below a confidence threshold is not accepted. Limit: the threshold is chosen on the test set itself.
+
+![The learning curve of the two ways to train](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/document-model-eval-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  C[Generated documents] --> T[Training in NumPy]
+  A --> T
+  T --> E[Test set scores and gates]
+  E --> R[Recommendation]
+  R --> O[Hours estimate]
+  R --> K[Classify a document]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Server | FastAPI with Pydantic, run by Uvicorn |
+| Models | Logistic regression and a one-hidden-layer network in NumPy |
+| Page | One HTML file with its script inline |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
+cd projects/document-model-eval-lab
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/uvicorn doc_model_lab.api:app --port 8080
+```
+
+Then open http://localhost:8080. No language model or gateway is needed.
 
 ## Technical details
-- Python 3.11, FastAPI, one static page. The classifiers (logistic regression and a one-hidden-layer network) are written in NumPy on hashed word features.
-- "Base" models are pretrained on generic documents that share only cue words.
-- Noisy scans are simulated by swapping characters. There are no images.
-- Results are seeded, so they repeat. The list of registered models grows with each run until restart.
-- Tests: pytest covers the data, frozen layers, the gates, the recommendation rule and the API.
-- Not included: deep-learning frameworks, GPUs, transformer or vision models.
 
-```sh
-docker build -t document-model-eval-lab . && docker run -p 8080:8080 document-model-eval-lab
-```
+- **Base models:** trained first on 1600 generated documents that use each type's common words, without its rarer jargon, then continued on the labelled sample.
+- **Inputs:** words and word pairs hashed into 2048 slots.
+- **Seeds:** the page uses fixed seeds for training and test documents. Timing figures vary between runs.
+- **Shared state:** Classify uses the model from the latest run, which may be another visitor's. The list of recent picks is shared too.
+- **Unknown documents:** there is no type for something else, so an accepted input of 3 to 4000 characters gets one of eight types.
+- **Estimate:** hours saved rest on invented monthly volumes and minutes, and on the share the model accepts.
+- **Privacy:** text you classify goes to the app's server. Its words stay in the server's memory until restart.
+- **Not included:** images, deep learning frameworks, transformers or GPUs.
