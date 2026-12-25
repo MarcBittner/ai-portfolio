@@ -1,58 +1,96 @@
 # Why did my build miss the cache?
 
-A customer writes in: "I changed one line and the build took minutes again. Is your cache broken?" Answering that
-well is product work as much as infrastructure: find the exact line, say why in plain words, offer a change that
-is known to help, and say so honestly when nothing should change.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://build-cache-miss-explainer.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-**Live:** https://build-cache-miss-explainer.demo.tanglement.ai (invented customers, no sign-in)
+A developer changes one line and the software build takes minutes again. Someone in support has
+to say why and whether anything can be done. This app finds the line where the build stopped
+reusing earlier work, suggests a change where one helps, and writes the reply.
 
-## Try it (about 3 minutes)
+**Live demo: [build-cache-miss-explainer.demo.tanglement.ai](https://build-cache-miss-explainer.demo.tanglement.ai)**
 
-1. **Every one-line change reinstalls all our packages** is already open. The cache breaks at `COPY . .`, so
-   `npm ci` runs again. The fix copies the manifests first; the same commit is replayed to show the saving.
-2. **Slow since we stamped the commit SHA**: a build arg declared near the top invalidates every `RUN` below it.
-   The fix moves it next to the one step that needs it.
-3. **A README typo triggers the full test step**: the fix is three lines of `.dockerignore`.
-4. **Seconds on my laptop, minutes in CI**: the Dockerfile is not the problem, the empty runner is.
-5. **Dependency bump**: no fix is offered, because the cache is doing its job. The reply says that.
-6. Edit any Dockerfile or file list and press **Explain this build**. A typo such as `RNU` returns an error that
-   names the line and what to do about it.
+The tickets and customers are invented. Step times are sample estimates.
 
-## The same thing from a terminal
+![A ticket with the step where the cache broke and the time saved by the fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/build-cache-miss-explainer/docs/main.webp)
 
+## Try it
+
+1. The first ticket is already open. The cache breaks at line 3, so packages are installed again, and the fix takes the estimate from 3 min 37 s to 2 min 2 s.
+2. Press **Slow since we stamped the commit SHA into the binary**. A build argument near the top rebuilds what follows, and the fix moves it down.
+3. Press **A README typo triggers the full test step**. The fix adds lines to `.dockerignore`.
+4. Press **Dependency bump took a long time (is that a bug?)**. No change is advised: the input really changed.
+5. In the Dockerfile box, turn a `RUN` into "RNU" and press **Explain this build**. The error names the line.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Tickets | Five invented complaints, each with a Dockerfile and the files the commit changed |
+| Dockerfile and commit | Editable Dockerfile, changed files, changed build args, ignore file and a cold runner switch |
+| Step by step | Each step marked cached or missed, with a reason for each miss |
+| Fix | Suggested changes, and a diff when there is one to show |
+| Reply to the customer | A reply written by code, with **Reword with a language model** |
+
+## How the AI is kept honest
+
+- **Code decides what missed and why.** A simulator walks the Dockerfile and picks the cause. The model is only asked to reword the reply. The limit: it simulates the layer cache and runs no build.
+- **A model draft with unknown digits is dropped.** The reply written by code is shown instead, as it is for a draft over 160 words. The limit: runs of digits are compared one by one, digits from the customer's message are allowed, and the wording can still change the advice.
+- **No change is an answer.** When steps miss and no listed fix is found, the reply says the cache is working as intended. The limit: it knows only the fixes listed below.
+
+![A dependency bump where no fix is advised](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/build-cache-miss-explainer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  T[Dockerfile and commit] --> S[Cache simulator]
+  S --> F[Candidate fixes replayed]
+  F --> R[Reply from template]
+  R -->|optional| M[Model gateway]
+  M --> C[Number and length check]
+  R --> P[Page or terminal]
+  C --> P
 ```
-$ python -m cachewhy Dockerfile --changed src/api/billing.ts
-CACHED  line   1  FROM node:22-slim
-CACHED  line   2  WORKDIR /app
-MISS    line   3  COPY . .
-MISS    line   4  RUN npm ci
-...
-```
 
-It prints the reply and the diff after the table. `--arg NAME` marks a changed build arg, `--cold` an empty runner.
+## Stack
 
-## Design decisions
-
-- **Rules decide, the model only rewords.** Hit or miss, the cause and the fix come from code. A model draft that
-  contains a number the analysis does not is thrown away.
-- **A fix is shown only if replaying the commit gets faster.** Each candidate change is applied and simulated
-  again; one that saves nothing is dropped.
-- **"Working as intended" is an answer.** Support tools that always propose a change teach people to ignore them.
-
-## Limits
-
-This simulates Docker's layer cache; it does not run BuildKit. It covers `COPY`/`ADD` content, build args,
-multi-stage copies, `.dockerignore` and cold runners, not cache mounts or heredocs. Step times are fixed sample
-estimates.
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Simulator | Plain Python, no Docker daemon used |
+| Page | One static HTML file |
+| Model | Optional, behind a chat completions gateway |
+| Tests | pytest |
 
 ## Run it
 
-```
-docker build -t build-cache-miss-explainer .
-docker run -p 8080:8080 -e PORT=8080 build-cache-miss-explainer
-# optional model: -e LLM_GATEWAY_URL=https://<gateway>
+Needs Python 3.11 or later.
+
+```bash
+cd projects/build-cache-miss-explainer
+pip install -e ".[dev]"
+pytest -q
+uvicorn cachewhy.api:app --port 8080
 ```
 
-Without Docker: `pip install -e ".[dev]"`, then `uvicorn cachewhy.api:app` and `pytest -q`.
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` before the last line to enable rewording.
+The same analysis runs from a terminal:
 
-Python 3.11, FastAPI, one static page, no database. The logic is in `src/cachewhy/core.py`.
+```bash
+python -m cachewhy Dockerfile --changed src/api/billing.ts
+```
+
+It prints each step and the reply, and a diff when there is one to show. It reads `.dockerignore` beside the Dockerfile.
+`--arg` names a changed build argument and `--cold` means an empty runner.
+
+## Technical details
+
+- **Fixes it knows:** share the cache between runners, ignore noise files, install dependencies before copying the source, and move a changed build argument down.
+- **Covered:** `COPY` and `ADD` sources, build args used in `RUN` or `ENV` (one per `ARG` line), copies between stages named in the same letter case, ignore patterns and cold runners. **Not covered:** cache mounts, heredocs and args used in `FROM` or `COPY`. Pattern matching only approximates Docker's.
+- **Input:** the web page accepts a Dockerfile of up to 8000 characters.
+- **Model:** the app sends no key and no model name, so the gateway must supply both.
+- **Privacy:** pressing the reword button sends the gateway the customer message and the draft reply, which can quote a Dockerfile line and file names.
+- **State:** nothing is stored and there is no sign-in.
