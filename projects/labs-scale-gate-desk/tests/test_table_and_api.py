@@ -129,3 +129,14 @@ def test_wrong_input_is_answered_in_words():
 def test_answers_are_not_stored_on_the_way():
     assert client.post("/api/export", json=body()).headers["cache-control"] == "private, no-store"
     assert client.get("/health").json() == {"ok": True}
+
+
+def test_an_update_changed_in_the_table_is_read_again():
+    f = sample()
+    text = to_csv(f).replace("34 of the 140 target", "90 of the 140 target")
+    assert from_csv(text, f).bets[0].evidence.active_users == 90
+
+
+def test_the_gate_does_not_need_the_update_when_the_evidence_columns_are_filled():
+    text = f"{HEAD},active_users,target_users\nNotes,transfer,West,500,20,2,1,8,10\n"
+    assert from_csv(text, sample()).bets[0].evidence.active_users == 8

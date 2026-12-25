@@ -8,7 +8,7 @@ const row = (x: Partial<Row>): Row => ({
 });
 
 test("money is read in thousands", () => {
-  expect([money(420), money(9054), money(-1189), money(999.7), money(0)]).toEqual(["$420k", "$9.1M", "-$1.2M", "$1.0M", "$0k"]);
+  expect([money(420), money(9054), money(-1189), money(999.7), money(0), money(-0.2)]).toEqual(["$420k", "$9.1M", "-$1.2M", "$1.0M", "$0k", "$0k"]);
 });
 
 test("a promise is shown under Start now, whatever the gate says", () => {

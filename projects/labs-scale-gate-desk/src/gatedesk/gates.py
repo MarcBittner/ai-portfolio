@@ -76,7 +76,7 @@ def _gateway(bet: Bet) -> Check:
     on = bet.evidence.on_gateway
     if on:
         return Check("gateway", True, "All model calls go through the gateway.")
-    says = "Model calls bypass the gateway." if on is False else "The update does not say if calls go through the gateway."
+    says = "Not all model calls go through the gateway." if on is False else "The update does not say if calls go through the gateway."
     return Check("gateway", False, says, "all model calls through the gateway")
 
 

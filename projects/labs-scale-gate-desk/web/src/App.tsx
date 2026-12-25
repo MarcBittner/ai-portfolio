@@ -43,6 +43,8 @@ export function App() {
   const [copied, setCopied] = useState("");
   const flight = useRef<AbortController>();
   const good = useRef<Portfolio | null>(null);
+  const refused = useRef(false);
+  const [round, setRound] = useState(0);  // a new set of bets starts with fresh rows
 
   const weighHires = async (f: Portfolio, p: Plan, signal: AbortSignal) => {
     try {
@@ -80,6 +82,7 @@ export function App() {
     } catch (e) {
       if (mine.signal.aborted) return false;
       setBusy(false);
+      refused.current = e instanceof ApiError && (e.status === 409 || e.status === 422);
       setError(e instanceof ApiError ? e.message : "The desk could not answer. Try again in a moment.");
       if (good.current) setFolio(good.current);
       return false;
@@ -89,24 +92,26 @@ export function App() {
   const reset = useCallback(async () => {
     setOpen(null);
     try {
-      await change(await api.sample(), false);
+      if (await change(await api.sample(), false)) setRound((n) => n + 1);
     } catch (e) {
       setBusy(false);
       setError(e instanceof ApiError ? e.message : "The desk could not answer. Try again in a moment.");
     }
   }, [change]);
 
-  useEffect(() => {
+  // Saved work is given up only when the desk refuses it, not when the desk is away for a moment.
+  const start = useCallback(async () => {
     const mine = stored();
-    if (mine) change(mine).then((ok) => { if (!ok && !good.current) reset(); }, reset);
-    else reset();
+    refused.current = false;
+    if (!mine || (!(await change(mine)) && refused.current)) await reset();
   }, [change, reset]);
+  useEffect(() => { start(); }, [start]);
 
   if (!folio || !plan) {
     return (
       <main className="wait">
         <h1>Labs to scale gate desk</h1>
-        {error ? <p role="alert" className="error">{error} <button onClick={reset}>Try again</button></p> : <p>Checking the evidence and planning the people.</p>}
+        {error ? <p role="alert" className="error">{error} <button onClick={start}>Try again</button></p> : <p>Checking the evidence and planning the people.</p>}
       </main>
     );
   }
@@ -132,7 +137,7 @@ export function App() {
     <>
       <header>
         <p className="brand">Labs to scale gate desk</p>
-        <p className="for">For the leader who decides which AI bets get people. All data is invented.</p>
+        <p className="for">For the leader who decides which AI bets get people. The sample data is invented.</p>
         <nav>
           <a className="button" href="#own">Use your own bets</a>
           <button onClick={reset}>Reset sample data</button>
@@ -143,11 +148,12 @@ export function App() {
           <div>
             <h1>{headline(folio, plan)}</h1>
             <p>
-              Each lead's evidence is checked against the target set at the start. Then the desk finds the order of work
-              that brings the most in 12 months with the people in both hubs.
+              This desk takes each AI pilot through the gate: stop it, continue it once, transfer it to product, or scale it.
+              It checks the lead's evidence, then finds the order of work that brings the most in 12 months with the
+              people in both hubs.
             </p>
-            {folio.bets.some((b) => b.id === "study-report-drafting" || b.id === "study-reports") && !calls.length && (
-              <p className="hint">Start here: open <b>Study report drafting</b>, the one everybody loves, and press <b>Start it anyway</b>.</p>
+            {!calls.length && plan.rows.some((r) => r.id === "study-reports" && r.verdict === "continue") && (
+              <p className="hint">Start here: open <b>Study report drafting</b>, the one everybody loves, and press <b>Start it anyway</b> to see what it costs the others.</p>
             )}
           </div>
           <dl className="compare" aria-label="Benefit in the next 12 months">
@@ -192,7 +198,7 @@ export function App() {
                 ...rows.map((r) => {
                   const bet = bets.get(r.id);
                   return bet && (
-                    <BetRow key={r.id} bet={bet} row={r} plan={plan} names={names} busy={busy} open={open === r.id} group={g.key}
+                    <BetRow key={`${round} ${r.id}`} bet={bet} row={r} plan={plan} names={names} busy={busy} open={open === r.id} group={g.key}
                       onToggle={() => setOpen(open === r.id ? null : r.id)} onCall={(c) => setCall(r.id, c)}
                       onEvidence={(update, evidence) =>
                         change({ ...folio, bets: folio.bets.map((b) => (b.id === r.id ? { ...b, update, evidence } : b)) })} />
@@ -251,7 +257,7 @@ export function App() {
           </div>
         </section>
 
-        <Own folio={folio} onTake={(p) => { setOpen(null); return change(p); }} />
+        <Own folio={folio} onTake={async (p) => { setOpen(null); const ok = await change(p); if (ok) setRound((n) => n + 1); return ok; }} />
       </main>
     </>
   );

@@ -10,7 +10,7 @@
 
 A company has more AI pilots than people to finish them. If each one gets a yes, they all crawl.
 This desk checks which pilots have proof, then plans which to stop, continue, transfer to product
-or scale with the people in two hubs. It also shows what a promise costs the others.
+or scale with the people in two hubs. It also prices a promise.
 
 **Live demo: [labs-scale-gate-desk-demo.tanglement.dev](https://labs-scale-gate-desk-demo.tanglement.dev)**
 
@@ -20,7 +20,7 @@ The company, its ten AI bets and all numbers are invented.
 
 ## Try it
 
-1. Read the top line. Eight leads ask to go ahead, five have the proof, three can start today. The plan brings $9.1M in 12 months, against $3.2M when everyone gets a yes.
+1. Read the top line. Eight of ten bets ask to go ahead, five have the proof, three can start today. The plan brings $9.1M in 12 months, against $3.2M when everyone gets a yes.
 2. Open **Study report drafting**, the one everybody loves. Only 34 of 140 target writers use it. Press **Start it anyway**. The year brings $1.2M less, and a table shows which bets moved and by how much.
 3. Press **Back to the gate's decision**. In **The lead's update** change `34` to `90` and press **Read the update**. The fifth proof is in, and the decision becomes Scale.
 4. Press **Reset sample data** and look at **Who to hire next**. One more validation engineer in the East hub is worth $395k. One more agent and app engineer is worth nothing.
@@ -40,8 +40,8 @@ The company, its ten AI bets and all numbers are invented.
 ## How the AI is kept honest
 
 - **The model reads, code decides.** A model may only copy evidence out of an update. The gate rules and the plan are plain code.
-- **A number counts only with its sentence.** The quote must stand in the update, and the numbers must be the ones in it. The whole sentence is checked, so a quote cannot cut off a "not". The check knows common English wordings only. What it does not recognise is left out.
-- **Volunteers are not users.** Weekly use counts only when the sentence names the target users. The target for the result was set at the start, and an update cannot move it.
+- **A number counts only with its sentence.** The quote must stand in the update, and the numbers must be the ones in it. The whole sentence is checked for a "not". A hope, a forecast or a refusal is no proof. The check knows common English wordings only and can misread an unusual one, so it shows its quotes. Evidence columns in your own table count as you fill them in.
+- **Volunteers are not users.** From an update, weekly use counts only when the sentence names the target users. The target for the result was set at the start, and an update does not move it.
 - **Without a model, plain rules read the text.** The page says which of the two was used.
 - **A promise has a price.** The desk plans the year with and without it. Unproven bets count for 35% of their benefit, a guess you can change.
 

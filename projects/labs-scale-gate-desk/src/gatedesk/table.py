@@ -54,7 +54,7 @@ def to_csv(f: Portfolio) -> str:
     return out.getvalue()
 
 
-def _bet(raw: dict[str, str], services: dict[str, str]) -> Bet:
+def _bet(raw: dict[str, str], services: dict[str, str], page: dict[str, Bet]) -> Bet:
     row = {k: v for k, v in raw.items() if v != ""}
     for k in ("extension_used", "owner_signed", "on_gateway"):
         if k in row:
@@ -73,13 +73,19 @@ def _bet(raw: dict[str, str], services: dict[str, str]) -> Bet:
         if k in row:
             row[k] = "any" if row[k].lower() == "any" else row[k].capitalize()
     evidence = {k: row.pop(k) for k in EVIDENCE if k in row}
-    if not evidence and row.get("update"):
+    if row.get("update") and (not evidence or _only_the_update_changed(row, evidence, page)):
         evidence = read_by_rules(row["update"]).evidence
     parts = {p: People(**{s: row.pop(f"{p}_{s}") for s in SKILLS if f"{p}_{s}" in row}) for p in ("build", "run")}
     trial = {s: row.pop(f"trial_{s}") for s in SKILLS if f"trial_{s}" in row}
     if trial:
         parts["trial"] = People(**trial)
     return Bet(**row, **parts, id=slug(row["name"]), needs=needs, evidence=Evidence(**evidence))
+
+
+def _only_the_update_changed(row: dict, evidence: dict, page: dict[str, Bet]) -> bool:
+    """The evidence cells still hold what the page read from the old update, so the new one has to be read."""
+    old = page.get(row["name"])
+    return old is not None and row["update"] != old.update.strip() and Evidence(**evidence) == old.evidence
 
 
 def plain_error(e: ValidationError) -> str:
@@ -107,6 +113,7 @@ def from_csv(text: str, f: Portfolio) -> Portfolio:
             raise BadTable("A column is named twice.")
         reader.fieldnames = head
         services = {k.lower(): s.id for s in f.services for k in (s.name, s.id)}
+        page = {b.name: b for b in f.bets}
         bets: list[Bet] = []
         for raw in reader:
             line = reader.line_num
@@ -120,7 +127,7 @@ def from_csv(text: str, f: Portfolio) -> Portfolio:
             if blank:
                 raise BadTable(f"Line {line}: {', '.join(blank)} is empty.")
             try:
-                bets.append(_bet(clean, services))
+                bets.append(_bet(clean, services, page))
             except ValidationError as e:
                 raise BadTable(f"Line {line}, {plain_error(e)}.") from e
             except BadTable as e:

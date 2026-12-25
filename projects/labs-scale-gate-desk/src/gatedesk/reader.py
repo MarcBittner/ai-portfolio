@@ -9,17 +9,29 @@ from dataclasses import dataclass, field
 
 import httpx
 
+# Words that take a statement back, or make it a hope, a forecast or a test.
 NO = re.compile(
-    r"\b(not|no|never|without|yet|pending|unless|if|until|cannot|will|would|should|expect\w*|hope\w*|plan\w*|soon|"
-    r"verbal\w*|nobody|none|waiting|awaiting|once|may|might|could)\b|n['’]t\b", re.I)
+    r"\b(not|no|never|without(?! exception)|yet|pending|unless|if|until|cannot|will|would|should|expect\w*|hope\w*|soon|"
+    r"plan(s|ned|ning)? (to|for)|planned|verbal\w*|nobody|none|nor|neither|waiting|awaiting|once(?! (a|per|last|this|each|every))|"
+    r"may|might|could|refus\w*|declin\w*|reject\w*|withdr\w+|stopped|estimat\w*|forecast\w*|simulat\w*)\b|n['’]t\b", re.I)
 SIGNED = re.compile(r"\b(owner|head|lead|director|manager|chief)\b.*\b(signed|accepted|approved)\b", re.I | re.S)
+BENEFIT = re.compile(r"\bbenefits?\b", re.I)
+# The people who build it cannot sign for the process.
+BUILDER = re.compile(
+    r"\b(project|squad|product|pilot|team|tech\w*|engineering) (lead|head|manager|director|owner)\b|\blead (developer|engineer)\b", re.I)
 GATEWAY = re.compile(r"\bgateway\b", re.I)
-BYPASS = re.compile(r"\b(bypass\w*|not|except|most|some|partly|part of|own (vendor )?key|direct(ly)?|will|soon|plan\w*)\b|n['’]t\b", re.I)
+CALLS = re.compile(r"\b(calls?|requests?|traffic|everything)\b", re.I)
+ROUTE = re.compile(r"\b(go|goes|run|runs|pass|passes|routed|sent|use|uses)\b", re.I)
+BYPASS = re.compile(
+    r"\b(bypass\w*|except|most|mostly|some|few|half|only|part|partly|nearly|almost|tests?|own (vendor )?key|"
+    r"direct(ly)?)\b|\d ?(%|percent|of\b)", re.I)
 NUM = r"(\d[\d,]*(?:\.\d+)?)"
 USED = re.compile(rf"\b{NUM} (?:out )?of (?:the |our |all |all the )?{NUM} (\w+)", re.I)
 WEEK = re.compile(r"\b(week|weekly)\b", re.I)
+VAGUE = re.compile(r"\b(fewer|less|under|up to|almost|nearly)\b", re.I)
 FROM_TO = re.compile(rf"\bfrom {NUM}\s?(%|[a-z]+)? to {NUM}\s?(%|[a-z]+)?", re.I)
-CASES = re.compile(rf"\b(?:on|across|over|in) {NUM} (?!%|percent)[a-z]+", re.I)
+CASES = re.compile(
+    rf"\b(?:on|across|over|in) (?!(?:19|20)\d\d\b){NUM} (?!%|percent|(?:minute|hour|day|week|month|quarter|year)s?\b)[a-z]+", re.I)
 
 
 @dataclass
@@ -44,26 +56,48 @@ def _numbers(text: str) -> set[float]:
     return {_value(n) for n in re.findall(NUM, text)}
 
 
+def _signed(s: str) -> bool:
+    return bool(SIGNED.search(s) and BENEFIT.search(s)) and not NO.search(s) and not BUILDER.search(s)
+
+
+def _not_all_calls(s: str) -> bool:
+    return bool(BYPASS.search(s) or NO.search(s))
+
+
+def _all_calls(s: str) -> bool:
+    return bool(CALLS.search(s) and ROUTE.search(s)) and not _not_all_calls(s)
+
+
+def _measured(s: str, m: re.Match) -> bool:
+    """A result that happened. What stands after ", and" is a new statement and may be a hope."""
+    return not NO.search(s[: m.end()] + re.split(r", and |;", s[m.end():])[0])
+
+
 def _claims_by_rules(text: str) -> tuple[dict, list[str]]:
     claims: dict = {}
     dropped = []
-    results = []
+    results, counts = [], []
     for s in sentences(text):
-        if SIGNED.search(s):
+        if SIGNED.search(s) and (_signed(s) or NO.search(s)):
             # One sentence that says "not signed" outweighs one that says "signed".
-            signed = not NO.search(s) and claims.get("owner", {}).get("signed", True)
+            signed = _signed(s) and claims.get("owner", {}).get("signed", True)
             if not signed or "owner" not in claims:
                 claims["owner"] = {"signed": signed, "quote": s}
-        if GATEWAY.search(s):
-            on = not BYPASS.search(s) and claims.get("gateway", {}).get("all_calls", True)
+        if GATEWAY.search(s) and (_all_calls(s) or _not_all_calls(s)):
+            on = _all_calls(s) and claims.get("gateway", {}).get("all_calls", True)
             if not on or "gateway" not in claims:
                 claims["gateway"] = {"all_calls": on, "quote": s}
-        if (m := USED.search(s)) and WEEK.search(s) and "used" not in claims:
-            claims["used"] = {"active": _value(m[1]), "target": _value(m[2]), "quote": s}
+        if (m := USED.search(s)) and WEEK.search(s):
+            counts.append({"active": _value(m[1]), "target": _value(m[2]), "quote": s, "right": m[3].lower() == "target"})
         if m := FROM_TO.search(s):
             cases = CASES.search(s)
             results.append({"before": _value(m[1]), "after": _value(m[3]),
                             "cases": _value(cases[1]) if cases else None, "quote": s})
+    counts = [c for c in counts if c["right"]] or counts[:1]
+    if len({(c["active"], c["target"]) for c in counts}) > 1:
+        dropped.append("Two different counts of users in the update. Keep the latest.")
+    elif counts:
+        claims["used"] = counts[0]
     if len({(r["before"], r["after"]) for r in results}) > 1:
         dropped.append("Two different results in the update. Keep the one for the agreed measure.")
     elif results:
@@ -102,15 +136,15 @@ def check_claims(claims: object, text: str) -> Reading:
             signed = claim.get("signed")
             if signed is False:
                 keep(key, quote, owner_signed=False)
-            elif signed is True and SIGNED.search(quote) and not NO.search(quote):
+            elif signed is True and _signed(quote):
                 keep(key, quote, owner_signed=True)
             else:
-                out.dropped.append(f"{LABELS[key]}: the sentence does not say an owner signed.")
+                out.dropped.append(f"{LABELS[key]}: the sentence does not say that a process owner signed for the benefit.")
         elif key == "gateway":
             on = claim.get("all_calls")
-            if on is False and GATEWAY.search(quote):
+            if on is False and GATEWAY.search(quote) and _not_all_calls(quote):
                 keep(key, quote, on_gateway=False)
-            elif on is True and GATEWAY.search(quote) and not BYPASS.search(quote):
+            elif on is True and GATEWAY.search(quote) and _all_calls(quote):
                 keep(key, quote, on_gateway=True)
             else:
                 out.dropped.append(f"{LABELS[key]}: the sentence does not say all calls use the gateway.")
@@ -120,6 +154,8 @@ def check_claims(claims: object, text: str) -> Reading:
                 out.dropped.append(f"{LABELS[key]}: the numbers are not the ones in the sentence.")
             elif m[3].lower() != "target":
                 out.dropped.append(f"{LABELS[key]}: it counts {m[3]}, not the target users.")
+            elif NO.search(quote) or VAGUE.search(quote):
+                out.dropped.append(f"{LABELS[key]}: the sentence does not say that this many use it now.")
             elif not WEEK.search(quote) or a > t or a != int(a) or t != int(t):
                 out.dropped.append(f"{LABELS[key]}: it is not a count of weekly users among the target users.")
             else:
@@ -129,6 +165,8 @@ def check_claims(claims: object, text: str) -> Reading:
             c = CASES.search(quote)
             if not (_is_number(b) and _is_number(a) and m and (b, a) == (_value(m[1]), _value(m[3]))):
                 out.dropped.append(f"{LABELS[key]}: before and after are not the ones in the sentence.")
+            elif not _measured(quote, m):
+                out.dropped.append(f"{LABELS[key]}: the sentence does not say that this was measured.")
             elif m[2] and m[4] and m[2].lower().rstrip("s") != m[4].lower().rstrip("s"):
                 out.dropped.append(f"{LABELS[key]}: {m[2]} and {m[4]} cannot be compared.")
             elif n is None:

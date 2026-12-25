@@ -11,7 +11,7 @@ export const PROOF: Record<string, string> = {
 };
 
 export function money(k: number): string {
-  const sign = k < 0 ? "-" : "";
+  const sign = k <= -0.5 ? "-" : "";
   const abs = Math.abs(k);
   return abs >= 999.5 ? `${sign}$${(abs / 1000).toFixed(abs >= 99_950 ? 0 : 1)}M` : `${sign}$${Math.round(abs)}k`;
 }
@@ -46,8 +46,7 @@ export function headline(p: Portfolio, plan: Plan): string {
   const asks = p.bets.filter((b) => b.asks !== "continue").length;
   const passed = plan.rows.filter((r) => r.verdict === "transfer" || r.verdict === "scale");
   const now = passed.filter((r) => r.state === "now").length;
-  const lead = asks === 1 ? "lead asks" : "leads ask";
-  return `${asks} ${lead} to go ahead. ${passed.length} ${passed.length === 1 ? "has" : "have"} the proof. ${now} can start today.`;
+  return `${asks} of ${plural(p.bets.length, "AI bet")} ${asks === 1 ? "asks" : "ask"} to go ahead. ${passed.length} ${passed.length === 1 ? "has" : "have"} the proof. ${now} can start today.`;
 }
 
 const LACK: Record<string, string> = {

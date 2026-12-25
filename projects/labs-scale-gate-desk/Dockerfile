@@ -10,7 +10,7 @@ WORKDIR /app
 RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "pydantic>=2.7" "numpy>=1.26" "scipy>=1.12" "httpx>=0.27"
 COPY src/ /app/src/
 COPY --from=web /web/dist /app/web/dist
-ENV PYTHONPATH=/app/src OPENBLAS_NUM_THREADS=1
+ENV PYTHONPATH=/app/src OPENBLAS_NUM_THREADS=1 MALLOC_ARENA_MAX=2
 USER nobody
 EXPOSE 8080
 CMD ["python", "-m", "uvicorn", "gatedesk.main:app", "--host", "0.0.0.0", "--port", "8080"]

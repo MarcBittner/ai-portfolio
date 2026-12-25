@@ -125,3 +125,59 @@ def test_model_and_rules_say_which_one_answered(monkeypatch):
     for junk in ({"choices": []}, {"choices": [{"message": {"content": "sorry"}}]}, [], {"choices": [{"message": {"content": "[1]"}}]}):
         monkeypatch.setattr(reader.httpx, "post", lambda *a, j=junk, **k: Reply(j))
         assert read(GOOD).source == "rules"
+
+
+@pytest.mark.parametrize("text", [
+    "The head of medical writing refused to say who signed for the benefit.",
+    "The head of legal declined, although finance approved the benefit.",
+    "The project lead signed up 40 people for the pilot.",
+    "The project lead signed for the benefit.",
+    "The process owner approved the budget.",
+    "We expect drafts to go from 18 days to 11 days on 41 reports.",
+    "Drafts should fall from 18 days to 11 days on 41 reports.",
+    "Drafts did not go from 18 days to 11 days on 41 reports.",
+    "In a simulation drafts went from 18 days to 11 days on 41 reports.",
+    "Drafts went from 18 days to 11 days on 41 reports if we leave out the hard ones.",
+    "90 of the 140 target writers stopped using it last week.",
+    "90 of the 140 target writers will use it every week by June.",
+    "Fewer than 90 of the 140 target writers used it last week.",
+    "None of the calls go through the gateway.",
+    "We never use the gateway.",
+    "Half of our calls go through the gateway.",
+    "60% of calls go through the gateway.",
+    "Only the test calls go through the gateway.",
+    "The gateway is down.",
+    "The gateway team said hello.",
+])
+def test_a_hope_a_refusal_or_a_part_is_no_proof(text):
+    e = read_by_rules(text).evidence
+    assert e.get("owner_signed") is not True and e.get("on_gateway") is not True
+    assert not {"before", "active_users"} & set(e)
+    claims = {"owner": {"signed": True, "quote": text}, "gateway": {"all_calls": True, "quote": text},
+              "used": {"active": 90, "target": 140, "quote": text}, "works": {"before": 18, "after": 11, "cases": 41, "quote": text}}
+    e = check_claims(claims, text).evidence
+    assert e == {}
+
+
+@pytest.mark.parametrize("text, key, value", [
+    ("The process owner has accepted the benefit target.", "owner_signed", True),
+    ("90 of the 140 target writers used it at least once last week.", "active_users", 90),
+    ("Review went from 9 hours to 8 hours on 84 contracts, and we expect more after the next model.", "after", 8),
+    ("On 41 reports, drafts went from 18 days to 11 days.", "cases", 41),
+    ("We use the gateway for all calls without exception.", "on_gateway", True),
+    ("25 of the 30 volunteers use it every week. 90 of the 140 target writers use it every week.", "active_users", 90),
+])
+def test_other_plain_wordings_are_read(text, key, value):
+    assert read_by_rules(text).evidence.get(key) == value
+
+
+@pytest.mark.parametrize("text", [
+    "In 2025 drafts went from 18 days to 11 days.", "Drafts went from 18 days to 11 days in 35 weeks.",
+])
+def test_a_year_or_a_time_span_is_not_a_number_of_cases(text):
+    assert "cases" not in read_by_rules(text).evidence
+
+
+def test_two_counts_of_users_that_disagree_are_not_guessed():
+    r = read_by_rules("34 of the 140 target writers used it last week. 90 of the 140 target writers use it weekly.")
+    assert "active_users" not in r.evidence and r.dropped

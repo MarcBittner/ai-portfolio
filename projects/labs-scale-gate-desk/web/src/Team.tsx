@@ -37,7 +37,7 @@ export function Team({ folio, plan, hires, hireError, busy, onChange }: Props) {
                     <button disabled={busy} aria-label={`One more: ${p.hub}, ${SKILL[p.skill]}`} onClick={() => step(p.hub, p.skill, 1)}>+</button>
                   </td>
                   {p.used.map((u, m) => {
-                    const full = p.free > 0 && u > p.free - 0.5;
+                    const full = u >= p.free;
                     return <td key={m} className={full ? "full" : u > p.free * 0.7 ? "high" : ""}>{u}</td>;
                   })}
                 </tr>
