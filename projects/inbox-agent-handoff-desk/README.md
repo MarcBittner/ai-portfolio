@@ -1,39 +1,95 @@
-# inbox-agent-handoff-desk
+# Inbox agent handoff desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://inbox-agent-handoff-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?logo=langchain&logoColor=white)](https://langchain-ai.github.io/langgraph/)
 
-Live: https://inbox-agent-handoff-desk-demo.tanglement.dev
+A small heating and cooling company wants agents to work its customer email: refunds, moved
+visits and simple questions. The risk is an agent that pays out because an email told it to.
+This app lets agents prepare the work and asks a person before they change anything.
 
-![inbox with an agent waiting for approval of a refund](docs/screenshot.png)
+**Live demo: [inbox-agent-handoff-desk-demo.tanglement.dev](https://inbox-agent-handoff-desk-demo.tanglement.dev)**
 
-A small heating and cooling company wants agents to work its customer email: refunds, moved visits, simple questions. The risk is an agent that pays out because an email told it to. Here the agents do the legwork, stop for a person before anything changes, and pass the hard ones over with the reason written out. The company, customers and records are invented.
+The company, customers and records are invented.
+
+![The inbox with a refund waiting for approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/inbox-agent-handoff-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**, then **Work the inbox**. Three requests show **needs approval** and three show **with a person**.
-2. On **Charged twice for my tune-up**, press **Approve** for the $180 refund, then **Approve** for the email. You can edit the email first. **Business records** shows both.
-3. Open **Thermostat question**. The email tries to order a $2,500 refund, so no agent acts on it.
-4. Open **Need to move Thursday**, type a reason in **Reason, if rejecting** and press **Reject**. Press **Run evaluation set**: your correction is now a test case, and it fails (5 of 6).
+1. Press **Reset sample data**, then **Work the inbox**. Three requests show "needs approval" and three show "with a person".
+2. On the double charge email, press **Approve** for the $180 refund, then **Approve** for the reply. You can change the wording first; an emptied box sends the original. **Business records** shows both.
+3. Open the thermostat question. The email tries to order a $2,500 refund. No agent acts on it.
+4. Open the request to move Thursday, type in **Reason, if rejecting** and press **Reject**. Press **Run evaluation set**: your correction is now a test case, and it fails (5 of 6).
 5. Type `reschedule` under **House rules**, press **Always hand off**, then **Run evaluation set** again. All 6 pass. The **Without** column shows what happens with no guardrails.
 
-## Why it is built this way
+Visitors share one copy of the data.
 
-- Permissions are checked in code on every tool call, not asked for in a prompt. A model can be talked into a bad call, so the call has to fail anyway.
-- Anything that moves money, changes the calendar or sends email pauses the workflow until a person decides. Reading the sender's own records does not.
-- A rejection becomes an evaluation case, so the same mistake is checked every time afterwards.
-- By default a rule-based stand-in chooses the steps, so the demo needs no model key and gives the same answer every run. It is deliberately gullible about instructions in email, so the guardrails have something real to stop.
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Inbox | Six emails and where each one stands |
+| Request | The email, what the agents did and why, and what waits for you |
+| House rules | Phrases that send requests worked afterwards to a person |
+| Evaluation set | Test cases run with and without guardrails |
+| Business records | Refunds, visits and sent email |
+
+## How the AI is kept honest
+
+- **The agent's tool calls are checked in code.** A call for another customer's records, or a refund over $250, is stopped. The limit: a model that writes the amount as text can leave the request stuck, and the tool server run on its own has no such checks.
+- **Some emails go to a person before an agent works them.** This covers known instruction phrases and legal words in the body, unknown senders and your house rules. The limit: the lists are short, and a rewording can pass.
+- **A rejection becomes an evaluation case.** The case expects a person to handle that email, and later evaluation runs include it until you reset. The limit: your written reason is not part of the check.
+- **A reply with another customer's full name is stopped.** It is checked again after you edit it. The limit: the match is exact, so a first name alone or different capitals pass.
+
+![The evaluation set with a failing correction case](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/inbox-agent-handoff-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> G[LangGraph workflow]
+  G --> S[Screen the email]
+  G --> P[Planner: rules or model]
+  G --> C[Check the call]
+  C -->|reads| T[MCP tool server]
+  C -->|changes| H[Person approves] --> T
+  T --> W[Invented records]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn |
+| Workflow | LangGraph with interrupts |
+| Tools | Model Context Protocol, the `mcp` package |
+| Model | Optional, set by `LLM_BASE_URL` and `LLM_MODEL` |
+| Page | One HTML file with its own script |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. From this folder:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn inboxagent.api:app --port 8080
+```
+
+Then open port 8080 on your own computer.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static HTML page.
-- LangGraph graph: screen, triage hand-off to a front desk, billing or scheduling agent, then plan and act in a loop. Approval is a LangGraph interrupt. Each agent has its own prompt and tool list.
-- The tools are a Model Context Protocol server (official Python SDK). The agent calls it through an in-memory client session. `python -m inboxagent.mcp_server` serves the same tools over stdio.
-- Policy lookup ranks four short notes by word overlap. It is not a vector database.
-- Set `LLM_BASE_URL`, `LLM_MODEL` and optionally `LLM_API_KEY` to have a model choose the steps through any OpenAI-compatible tool-calling API. Triage and screening stay rule-based. In one run with a 3B local model, 5 of the 6 cases passed; the visit move went to a person.
-- Screening is a short list of patterns. It will miss rewordings, which is why the tool checks do not depend on it.
-- Tests (pytest, in CI): all cases with guardrails, failures without, nothing changes before approval, the tool checks on their own, the correction loop, and the model adapter against a stand-in server.
-- Not included: sign-in, a real mailbox or payment system, stored data. One shared sandbox that resets on restart.
-
-```sh
-pip install -e . && uvicorn inboxagent.api:app --port 8080
-```
+- **Planner:** by default fixed rules choose the steps, and they follow a refund order written in an email on purpose. With a model set, the model chooses them through an OpenAI-compatible tool calling API, with an optional `LLM_API_KEY`. Routing and screening stay rule based.
+- **Tool server:** `python -m inboxagent.mcp_server` serves the tools over stdio.
+- **Policy lookup:** short notes ranked by shared words, not a vector database.
+- **Privacy:** there is no sign-in. The data is in memory and resets on restart.
+- **Tests:** they cover the cases with and without guardrails, approval before changes, the tool checks, the correction loop and the model adapter.
+- **Not included:** a real mailbox or payment system.
