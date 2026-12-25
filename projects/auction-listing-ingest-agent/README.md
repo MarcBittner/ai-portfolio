@@ -1,47 +1,86 @@
-# auction-listing-ingest-agent
+# Repair a partner's changed listing feed
 
-Vehicle listings arrive from outside partners: auction houses, dealers and venues. Each partner sends a different file shape, and each one changes it without warning. When that happens the import silently breaks and someone has to read the new file and fix the mapping by hand.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://auction-listing-ingest-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-This demo shows an agent that does that job for a human to approve. Three synthetic feeds flow into one merged catalog. You break a feed on purpose, the pipeline stops publishing it, the agent proposes a new mapping, code checks the proposal, and you approve it.
+Auction houses and dealers send vehicle listings in their own file shapes, and change them
+without warning. Someone then has to work out the new columns by hand. This app holds a
+broken feed, proposes a new column mapping and waits for your approval.
 
-**Live:** https://auction-listing-ingest-agent.demo.tanglement.ai
+**Live demo: [auction-listing-ingest-agent.demo.tanglement.ai](https://auction-listing-ingest-agent.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+The partners, vehicles and prices are invented.
 
-1. Open the page. Three feeds are healthy and the catalog already holds 14 merged vehicles.
-2. Under **Try this**, pick *Dealer B renames columns and quietly switches to kilometres* and press **Receive feed**. The feed is halted, the last good data stays published, and the page names the missing fields.
-3. Press **Propose a fix**. The table shows each changed field, where it now comes from, and the evidence. The odometer fix is marked *cross-feed*: the same cars are listed in other feeds, and only the kilometre conversion makes the numbers agree.
-4. Press **Approve and re-ingest**. The catalog is rebuilt and the audit log records the new mapping version.
-5. Reset, then try *Venue C sends only new lots with two unlabelled price columns*. No other feed lists these cars, so code cannot tell the reserve from the sale price. Here the model is asked, its tier is shown, and the proposal is marked *needs review*.
-6. Try *Dealer B stops sending a price*. The agent abstains. It does not invent a field.
-7. Open the **Eval** tab: every drift class is applied to every feed with a known right answer, and the count of confident wrong fixes must stay at zero.
+![A halted feed with the proposed field changes and their evidence](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/auction-listing-ingest-agent/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model suggests.** Field names, value shapes and cross-feed agreement settle almost every case. The model is only asked about what code could not resolve, and its answer is accepted only if the values fit the target field. A wrong guess about a price column can still look plausible, so any model-proposed field is flagged for a human.
-- **A broken feed never publishes.** If more than a quarter of records fail validation, the feed is halted and the previous good data stays live.
-- **Nothing is applied without approval.** A proposal is shown, approved or rejected, then logged. An abstained proposal cannot be applied.
-- **Honest labels.** The page shows which model tier answered, and says so when the model was not needed or failed.
+1. Under "Try this", pick "Dealer B renames columns and quietly switches to kilometres" and press **Receive feed**. The feed is halted and the missing fields are named.
+2. Press **Propose a fix**. A table shows each changed field and why. The odometer row is marked "cross-feed": cars also listed elsewhere only agree after converting kilometres to miles.
+3. Press **Approve and re-ingest**. The catalog is rebuilt and the audit log records the new mapping version.
+4. Press **Reset demo**, pick "Venue C sends only new lots with two unlabelled price columns", then receive and propose. With a model set and its box ticked, it is asked. If its answer is one of the candidate column names, the proposal needs a careful look; otherwise the agent abstains.
+5. Reset again and try "Dealer B stops sending a price". The agent abstains, and the approve button is off.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Pipeline | Feed status, a change to try, the proposed fix, the merged catalog and the audit log |
+| Eval | Runs known feed changes and counts right, abstained and wrong fixes |
+
+## How the AI is kept honest
+
+- **A received feed that fails too often is held.** When more than a quarter of its records fail validation, it is not published on receipt. Limit: kilometres sent in an unchanged miles column pass, and approving a proposal does not repeat this test.
+- **Code tries first.** Column names and value shapes are tried before the model, and so are matching cars in other feeds once code has found the chassis column. Limit: a model's pick is compared with other feeds for price and mileage alone, once code has the chassis column and two or more cars match. Otherwise shape and ranges are the check.
+- **The mapping changes when you approve.** An abstained proposal cannot be applied. Limit: there is no sign-in, so whoever uses the page can approve.
+- **The page says whether the model was asked.** It reports a call that failed. Limit: its "not asked" message can give the wrong reason.
+
+![The model's price pick marked as needing a careful look](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/auction-listing-ingest-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Partner feed file] --> V[Parse, map and validate]
+  V -->|passes| C[Merged catalog]
+  V -->|halted| H[Healer: names, shapes, other feeds]
+  H -.-> M[Optional model]
+  H --> A[Your approval]
+  M --> A
+  A --> V
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node.js, built-in `http`, no runtime dependencies |
+| Page | HTML, CSS and JavaScript |
+| Model | Over HTTP to the address in `LLM_GATEWAY_URL`, when set |
+| Tests | `node:test` and an offline eval with a pass gate |
 
 ## Run it
 
-```
+Use Node.js 20. On Node.js 22 the `npm test` script fails to find the tests.
+
+```bash
+cd projects/auction-listing-ingest-agent
 npm ci
-npm test        # builds, then runs the node test runner
-npm run eval    # per-class table and the regression gate
-PORT=8080 LLM_GATEWAY_URL=<gateway> npm start
+npm test
+npm run eval
+npm start
 ```
 
-Without `LLM_GATEWAY_URL` the app runs fully offline and simply never asks the model.
+Then open http://localhost:8080. `npm test` builds the code that `npm start` runs.
 
 ## Technical details
 
-- **Stack:** TypeScript (strict) on Node 20, the built-in `http` server and test runner, no runtime dependencies. Static single-page UI.
-- **Canonical model:** `lot_id, chassis_id, title | year/make/model/trim, price, mileage, location, url`. A mapping is `canonical field -> { source path, transform }`; transforms are a closed set (`identity`, `km_to_mi`, `gbp_to_usd`, `eur_to_usd`), so a model cannot invent one. Dotted paths reach nested objects.
-- **Ingest:** `src/feed.ts` parses JSON or semicolon CSV; `src/canon.ts` applies a mapping, validates ranges, normalises makes, splits titles and merges duplicates (chassis match, otherwise same year/make/model with mileage within 3% and price within 20%).
-- **Drift detection:** a feed is halted when more than 25% of records fail, or none parse. The report lists mapped paths that vanished and fields nobody maps.
-- **Healer (`src/heal.ts`):** keeps mappings whose source still exists and fits; scores the rest by name tokens plus value shape, accepting only unambiguous matches; resolves leftover numeric columns by replaying them against cars that other feeds also list (`cross-feed` evidence), which also catches a silent unit or currency change under an unchanged column name; asks the model for what remains; finally replays the full mapping over the received records and abstains if under 90% pass.
-- **Model path:** `POST {LLM_GATEWAY_URL}/v1/chat/completions` with `max_tokens` 60 and a one-line-per-field answer format. Lines naming unknown or already-used fields, closed targets or values that do not fit are rejected and listed. The reply tier and label are returned to the UI.
-- **State:** in memory, one pipeline per browser session, evicted after 30 minutes idle. Nothing is stored.
-- **Eval (`src/eval.ts`):** 8 drift classes x 3 feeds plus one ambiguous case, with the right mapping built alongside each mutation. Reproduces exactly offline. The gate in `eval-baseline.json` requires zero wrong fixes and no regression in the pass count. Limits: the mutations and the healer were written together, so this measures regression and safety, not coverage of real partner formats; and the model path is exercised by unit tests with a fake model, not by the offline eval.
-- **Deploy:** `Dockerfile` (multi-stage, non-root, `$PORT`, `GET /health`), 192 MB (`oracle.conf`), read-only root filesystem.
+- **Mapping:** a mapped field has a source path and one of four transforms: none, kilometres to miles, pounds to dollars or euros to dollars.
+- **Healer:** `src/heal.ts` keeps mappings that still fit, matches renamed ones and tests number columns against other feeds. It abstains when a required field has no source or under 90% of records pass.
+- **Model:** it sees candidate column names with a few of their values, and is asked about at most four open fields.
+- **Privacy:** state is kept in the server's memory under an id saved in the browser. With a model set, the visitor's address is passed on with the request.
+- **Eval:** 7 kinds of change and an unchanged control on three feeds, plus one unclear case. The changes and the healer were written together, so it catches regressions and says little about real partner files.
+- **Not included:** real partner feeds, uploading your own file, sign-in and storage.
