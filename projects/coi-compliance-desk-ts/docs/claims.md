@@ -15,7 +15,7 @@
 - "Shows counts and pages through one status, ten rows at a time" | web/app.tsx:73 | local UI
 - "Shows recent events and a check of the hash chain" | web/app.tsx:59 | local UI
 - "`/graphql` refuses request bodies over 16,384 bytes." | src/server.ts:11 | local: 20,000 bytes got 413
-- "Data: 50,000 certificates made from a fixed seed, with dates set relative to the day the app starts." | src/data.ts:45 | local benchmark reported 50,000 documents
+- "Data: 50,000 certificates made from a fixed seed, with dates set relative to the day the app starts." | src/data.ts:57 | local benchmark reported 50,000 documents
 
 ## Not run
 
