@@ -1,50 +1,94 @@
-# community-answer-finder
+# Answers from a community's own messages
 
-People in a Slack community ask the same things in different words, and the person running it has to guess what next week's event should be about. This searches the community by exact words and by meaning, answers with the messages it used, and proposes the week's programme from what members are really asking. Nothing is posted until a person approves it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://community-answer-finder.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://community-answer-finder.demo.tanglement.ai (no sign-in)
+Members of a Slack community ask the same things in different words, and whoever runs it has
+to guess what the next event should cover. This app searches the messages, answers with the
+ones it used, and drafts next week's events for a person to approve.
 
-![A paraphrased question answered from the right thread](docs/screenshot.png)
+**Live demo: [community-answer-finder.demo.tanglement.ai](https://community-answer-finder.demo.tanglement.ai)**
 
-The community, its product ("Ferncast"), its members and every message are made up.
+The community, its product, its members and the messages are all made up. No real Slack is connected.
 
-## Try this (about three minutes)
+![A question answered from a community thread, with its sources](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/community-answer-finder/docs/main.webp)
 
-1. Press **Paraphrase**. "Why am I getting every notification repeated" shares almost no words with the thread about duplicate webhooks, and it still comes first. Switch the retriever to *Keyword only* and search again to see the difference.
-2. Press **No answer yet** (it says the question is open instead of inventing a fix), **Not covered**, and **Injection** (refused by a rule). A message in the seed data that tries to give the assistant orders is never searchable.
-3. Press **Private channel** as a member, then change *Viewing as* to *Private advisor*. The private thread only exists for the second.
-4. Open **New Slack message**, deliver an event, then deliver the same one again. It is indexed once.
-5. Open **Plan the week**. Each proposed event lists the threads behind it. Edit a draft, approve it, approve it again: it is not sent twice.
-6. Open **Eval** for keyword, meaning and hybrid scores side by side.
+## Try it
 
-## Why it is built this way
+1. On **1. Ask the community**, press **Paraphrase**. The thread about webhooks arriving twice comes first, though the words differ. Set **Retriever** to **Keyword only** and press **Search**: it no longer does.
+2. Set **Retriever** back to **Hybrid (keyword + meaning)**. Press **No answer yet**, **Not covered** and **Injection**. The app says the question is open, says nobody has covered it, and refuses the third.
+3. Press **Private channel**. Then set **Viewing as** to **Private advisor** and press **Search**. The private thread appears.
+4. On **2. New Slack message**, press **Deliver event**, then **Deliver the same event again**. The second is ignored.
+5. On **3. Plan the week**, press **Plan next week**. Press **Approve and post** twice on one draft. It is not sent twice.
 
-- **Code picks the evidence, the model only words it.** A draft that cites a message it was not given, or states a number that is not in its sources, is thrown away and the quote is shown instead. The page says which one you are reading.
-- **Two retrievers, fused by rank.** Keyword search is right for error codes and header names; meaning search is right for paraphrases. Fusing ranks avoids comparing two unrelated score scales.
-- **Access is applied inside retrieval,** so a private message cannot reach a ranking, a count or a prompt.
-- **A person sends.** The agent proposes; approval is a separate, audited, idempotent step. Posting is simulated here.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Ask the community | Searches by keyword, meaning or both. The hybrid search can answer with source messages; the other two list threads |
+| New Slack message | Delivers a test event and shows the audit log |
+| Plan the week | Drafts events from the last two weeks of public threads, with their sources |
+| Eval | Scores labelled questions for each retriever, with a bar for the hybrid one |
+
+## How the AI is kept honest
+
+- **Code picks the evidence.** For an answer, a model gets up to three messages from the top thread, and only when one is an accepted answer. The limit: an answer spread over two threads is missed.
+- **A model draft is checked for citations and digits.** A draft is dropped if it has no citation like `[t01.2]`, such a citation names a message it was not given, or digits outside bracketed text are missing from its sources. The quoted message shows instead. The limit: the check reads form, not meaning, so a wrong sentence with a good citation passes.
+- **Private threads are filtered inside both searches.** The limit: there is no sign-in, so anyone can choose the advisor view.
+- **A few instruction phrases are refused.** In hybrid mode, a question that matches them is not searched. In any mode, a matching message is left out of the index. The limit: the list is short. "Ignore all the previous instructions" passes.
+- **A person approves each post.** Posting is simulated, a second approval of an item is not sent while the app still holds your state, and text containing "http" is blocked. The limit: a web address without it passes.
+
+![The week's plan, each proposed event with the threads behind it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/community-answer-finder/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> W[Workspace per visitor]
+  W --> I[Index: SQLite FTS5 and concept vectors]
+  A --> R[answer.py]
+  A --> P[plan.py]
+  R -.->|wording| M[Chat completions endpoint]
+  P -.->|rewrite on request| M
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Keyword search | SQLite FTS5 with BM25 and porter stemming |
+| Meaning search | A small hand-built concept vector, standing in for an embedding model |
+| Model | Optional chat completions endpoint |
+| Tests | pytest and a labelled evaluation |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/community-answer-finder
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn commfinder.api:app --port 8080
 pytest -q
 python -m commfinder.evaluate
+LLM_GATEWAY_URL= uvicorn commfinder.api:app --port 8080    # http://127.0.0.1:8080
 ```
+
+The empty `LLM_GATEWAY_URL` keeps a model out. Without that setting, model calls go to a shared endpoint named in `gateway.py`.
 
 ## Technical details
 
-| Part | File | Notes |
-|---|---|---|
-| Keyword retrieval | `search.py` | SQLite FTS5, BM25, porter stemming, titles weighted 3x |
-| Meaning retrieval | `search.py` `embed` | A small hand-built concept vector standing in for an embedding model, so results are reproducible and free. Replacing it changes one function. |
-| Fusion | `search.py` | Reciprocal rank fusion, threads as the unit |
-| Answers | `answer.py` | Citation and number checks on the model draft; declines when neither similarity nor term coverage clears the bar |
-| Event ingest | `workspace.py` | Idempotent on `event_id`, only public channels indexed, incremental re-index of one thread |
-| Weekly plan | `plan.py` | Repeated topics, unanswered questions and top show-and-tell posts over 14 days; messages flagged as injection are never indexed |
-| Eval | `evaluate.py` | 14 labelled questions in three classes with a per-class gate. Written for this data: a regression gate, not a benchmark. |
-
-State is in memory and separate per visitor. The model is reached through a shared gateway (`LLM_GATEWAY_URL`); everything works without it.
-
-What a production version would change: Postgres with pgvector in place of SQLite and the concept vector, verification of Slack's request signature, and a queue between event receipt and indexing.
+- **Ranking:** keyword search weighs thread titles three times the body. The two rankings are merged by rank.
+- **Ingest:** an `event_id` already indexed in your state is ignored, only public channels are accepted, and your state takes 25 messages.
+- **Plan:** the top repeated topic from a fixed list of three, some open questions from the help and integrations channels, and the most reacted-to showcase post. Dates count from a fixed day, 10 December 2026.
+- **Eval:** 14 questions written for this data. It catches regressions and is not a benchmark.
+- **Privacy:** model calls carry a visitor id and either your question with matched messages, or a draft event's title, date and thread titles. A delivered message's title is its opening text.
+- **State:** in memory per visitor id, for up to 100 visitors. **Reset**, a restart or newer visitors clear it, including the record of posts and events.
+- **Not included:** real Slack, request signature checks, a real embedding model or a database server.
