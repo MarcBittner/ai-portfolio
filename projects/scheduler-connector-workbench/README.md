@@ -1,92 +1,90 @@
 # Scheduler connector workbench
 
-[![Live demo](https://img.shields.io/badge/live-demo-2563eb)](https://scheduler-connector-workbench-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://scheduler-connector-workbench-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-![license](https://img.shields.io/badge/license-proprietary-lightgrey)
-![C#](https://img.shields.io/badge/C%23-.NET%208-512bd4)
-![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-minimal%20API-512bd4)
-![model](https://img.shields.io/badge/model-via%20shared%20gateway-0f766e)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![C#](https://img.shields.io/badge/C%23-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet)
 
-A company's job scheduler starts work in other systems every night: a warehouse load, a data job, a finance extract. When the reply to that start is lost, someone has to know whether the work ran once, twice or not at all. This app runs those jobs through one connector engine, next to the quick script most integrations start as, so the difference shows.
+A job scheduler starts work in other systems every night. When the reply to that start is
+lost, someone has to know whether the work ran once, twice or not at all. This app runs a
+job through one connector engine and, beside it, through a quick script.
 
-**Live: https://scheduler-connector-workbench-demo.tanglement.dev**
+**Live demo: [scheduler-connector-workbench-demo.tanglement.dev](https://scheduler-connector-workbench-demo.tanglement.dev)**
 
 The customers, numbers and target systems are invented or simulated.
 
-![One job run two ways after a lost reply](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/scheduler-connector-workbench/docs/screenshot.png)
+![One job run two ways after a lost reply](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/scheduler-connector-workbench/docs/main.webp)
 
 ## Try it
 
-1. Open the page. **Run one job** has already run a Snowflake statement with the reply lost. The **Quick wrapper script** started 2 runs and loaded 24,960 rows. The **Connector engine** started 1 and loaded 12,480.
-2. Set **Target system** to *Databricks job run* and **What goes wrong** to *The job never finishes*, then press **Run job**. The script gives up and leaves the job running. The engine returns exit 3 and cancels it.
-3. Under **Run the nightly chain**, press **Run chain**. The warehouse load fails, and the two jobs after it show *Not started*.
-4. Under **New customer**, press **Draft and test settings**. A password in the note is removed, settings are drafted, and each check shows Pass or Fail. Edit the note and draft again.
-5. Read **What should become a product feature?** It sorts customer requests into settings that exist, features to build and one-off scripts.
+1. Open the page. Under "Run one job" a Snowflake statement has already run with the reply lost. The quick script started 2 runs and loaded 24,960 rows. The engine started 1 and loaded 12,480.
+2. Set **Target system** to "Databricks job run" and **What goes wrong** to "The job never finishes", then press **Run job**. The script gives up and leaves the job running. The engine returns exit 3 and cancels it.
+3. Press **Run chain**. The warehouse load fails, and the two jobs after it show **Not started**.
+4. Press **Draft and test settings**. The password in the sample note is removed, settings are drafted, and each check shows Pass or Fail.
 
-## Screens
+## What it does
 
-| Section | What it does |
+| Part of the page | What it does |
 |---|---|
-| Run one job | Runs the script and the engine against the same fault, with exit code, run count, rows and job log |
-| Run the nightly chain | Four dependent jobs; a failed step holds the ones after it |
-| New customer | Turns a plain note into connector settings, then tests them |
-| Product features | Counts which requests repeat across customers |
+| Run one job | Script and engine against the same fault, with exit code, run count, rows and job log |
+| Run the nightly chain | Four jobs in order; a failed one holds those after it |
+| New customer: draft settings from their note | Turns a plain note into connector settings and tests them |
+| What should become a product feature? | Sorts five customer requests into settings, features and scripts |
 
 ## How the AI is kept honest
 
 The model only proposes settings. Code decides whether they are accepted.
 
-- **The draft is a fixed set of fields.** A reply that does not parse, or names another system, falls back to keyword rules and the page says so. Limit: the rules read only simple wording.
-- **Changed numbers have to come from the note.** A timeout the customer did not write fails the check, with hours converted to minutes. Limit: it matches digits, not what they refer to.
-- **Settings have to survive eight faults.** The same engine runs each one and compares exit code and run count. Limit: the faults run against a simulator, not the real service.
-- **The model cannot set the secret, and passwords written the usual way are removed from the note before it is sent.** Limit: a secret pasted without a word like password or token is not caught.
+- **A reply whose text holds no usable settings falls back to keyword rules.** The page says who drafted. Limit: the rules read only simple wording.
+- **A changed number has to appear in the note.** A timeout, poll or attempt count that differs from the default must appear as digits. A multiple of 60 also passes when its sixtieth appears. Limit: it matches digits, not what they refer to.
+- **Settings in range are run through eight situations, one of them a normal run.** The same engine runs each one and compares exit code and run count. Limit: the faults run against a simulator, not the real service.
+- **The model does not choose the secret reference.** It is filled in by code from the system name. Limit: the target name is the model's own text, checked against the note or the default.
+- **Some passwords are removed before the note is sent.** The pattern catches forms such as "password: x" and "token = x". Limit: other wordings go through, and a value with spaces may be removed only in part.
 
-![Drafted settings and the checks they passed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/scheduler-connector-workbench/docs/draft.png)
-
-## Why it is built this way
-
-Each target system differs in how it starts a job, reports state and cancels. That part is one small class per system. Retries, timeouts, sign-in renewal and exit codes live once in the engine, so a fix reaches each connector. Systems also differ on duplicates: a request key, a chosen run id, or nothing, in which case the engine searches before sending again.
+![Drafted settings and the checks they passed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/scheduler-connector-workbench/docs/after.webp)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  P[Web page] --> A[ASP.NET Core API]
-  A --> E[Connector engine]
-  E --> C[Connector per system]
-  C --> S[In-memory simulator]
-  A --> D[Drafting and checks]
-  D --> E
-  D --> G[Model gateway]
+  Page[Web page] --> API[ASP.NET Core API]
+  API --> Engine[Connector engine]
+  Engine --> Connectors[One class per system]
+  Connectors --> Sim[In-memory simulator]
+  API --> Draft[Drafting and checks]
+  Draft --> Engine
+  Draft -->|optional| Model[Model gateway]
 ```
 
 ## Stack
 
-| Part | Choice |
+| Part | Used |
 |---|---|
-| Language | C# on .NET 8 |
+| Language | C# on `net8.0` |
 | Server | ASP.NET Core minimal API |
-| Calls to targets | HttpClient over an in-memory handler |
+| Calls to targets | `HttpClient` over an in-memory handler |
 | Page | HTML, CSS and plain JavaScript |
-| Model | Shared gateway, chat completions |
+| Model | A chat completions gateway, optional |
 | Tests | xUnit |
 
 ## Run it
 
-Needs the .NET 8 SDK. The model is optional.
+You need the .NET 8 SDK. From this folder:
 
 ```sh
-cd projects/scheduler-connector-workbench
 dotnet test tests/Workbench.Tests
 PORT=8080 dotnet run --project src/Workbench
 ```
 
-Set `LLM_GATEWAY_URL` to draft with a model.
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to draft with a model.
 
 ## Technical details
 
-- The four systems are simulated. Request and response shapes follow the public Snowflake SQL API, Databricks Jobs API and Airflow 2 REST API in simplified form. The ERP is a generic batch interface. No connection to a real account is made.
-- Time is virtual, so a 30 minute timeout runs instantly.
-- Airflow reports no partial state, so rejected rows there end as success.
-- The drafting note is limited to 1,500 characters and is sent to the model gateway after redaction. The app stores nothing.
-- Not included: z/OS and IBM i connectors, sign-in to real systems, a secret store, and a saved connector catalogue.
+- **One engine:** retries, timeouts, sign-in renewal and exit codes live in the engine. Each system has a small class for starting, reading state and cancelling.
+- **Duplicates:** a request key, a chosen run id, or for the ERP a search by reference before sending again.
+- **Targets:** shapes are simplified from the public Snowflake, Databricks and Airflow APIs, and the ERP is a generic batch interface. No real account is used.
+- **Time:** it is virtual, so a 30 minute timeout runs at once.
+- **Airflow:** it has no partial state here, so rejected rows end as success.
+- **Note:** 10 to 1500 characters after outer spaces are cut. The app keeps nothing after replying.
+- **Not included:** sign-in, a secret store and a saved connector list.
