@@ -22,7 +22,7 @@ All teams and numbers are invented.
 2. Press **Use the rule planner**. The proposal passes: it commits 110 points, reserves 20% for support and keeps a 15% buffer.
 3. Press **Approve**. You see the quarter plan as text, with an audit log under it.
 4. Press **Try a risky change by hand**. It is marked blocked, with the failed checks listed. Press **Approve** and the server refuses it.
-5. Press **Ask the model**. The page says who answered. When I tried the live demo, a small fallback model answered and its change was blocked.
+5. Press **Ask the model**. The page says who answered.
 
 ## What it does
 
