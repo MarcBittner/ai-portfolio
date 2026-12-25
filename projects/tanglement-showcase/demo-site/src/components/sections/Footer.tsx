@@ -106,7 +106,7 @@ export function Footer({ className }: FooterProps) {
                   <h3 className="text-xl font-bold gradient-text">Tanglement.ai</h3>
                 </Link>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  The decentralized routing layer for LLM access. Cut costs by 40%, eliminate vendor lock-in, and take
+                  The decentralized routing layer for LLM access. Lower costs, eliminate vendor lock-in, and take
                   control of your AI infrastructure.
                 </p>
               </div>

@@ -15,9 +15,9 @@ export default function Home() {
   const features: Feature[] = [
     {
       icon: '💰',
-      title: '40% Cost Savings',
+      title: 'Lower Costs',
       description:
-        'Reduce your LLM access costs by 20-40% through intelligent multi-provider routing and decentralized architecture.',
+        'Each request goes to the provider that fits its cost, speed and reliability needs. Design target: 20-40% lower LLM access costs.',
     },
     {
       icon: '🔓',
@@ -63,7 +63,7 @@ export default function Home() {
           'Intelligent Systems',
           'Next-Gen AI',
         ]}
-        description="Cut your AI costs by 40%. Eliminate vendor lock-in. Built for developers who demand more control over your LLM infrastructure."
+        description="Lower your AI costs. Eliminate vendor lock-in. Built for developers who demand more control over your LLM infrastructure."
         showWaitlist
         waitlistSource="hero"
       />

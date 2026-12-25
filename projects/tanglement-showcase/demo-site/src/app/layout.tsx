@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: 'Tanglement.ai | Decentralized LLM Routing Layer',
-  description: 'Cut your AI costs by 40%. Eliminate vendor lock-in. Decentralized routing layer for LLM access built for developers.',
+  description: 'Lower your AI costs. Eliminate vendor lock-in. Decentralized routing layer for LLM access built for developers.',
 };
 
 export default function RootLayout({

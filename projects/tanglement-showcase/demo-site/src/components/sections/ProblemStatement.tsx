@@ -33,28 +33,28 @@ const defaultPainPoints: PainPoint[] = [
   {
     icon: '💸',
     title: 'Sky-High Costs',
-    metric: '$0.002-0.03 per token',
+    metric: 'Priced per token',
     description:
-      'Paying premium rates with no optimization path. Small teams spend $5K-50K/month with zero cost control.',
+      'Paying premium rates with no optimization path and little control over what each request costs.',
   },
   {
     icon: '🔒',
     title: 'Vendor Lock-In',
-    metric: '87% single-provider',
+    metric: 'One provider, one API',
     description:
       'Locked into OpenAI or Anthropic with no failover. Switching providers means rewriting integration code.',
   },
   {
     icon: '🚨',
     title: 'Unreliable Service',
-    metric: '43 outages in 2024',
+    metric: 'Single point of failure',
     description:
       'Production outages cost customers and revenue. When OpenAI goes down, your entire application fails.',
   },
   {
     icon: '📊',
     title: 'Zero Transparency',
-    metric: '12 price changes/year',
+    metric: 'Prices that change',
     description:
       'Hidden pricing changes, opaque billing, surprise costs. No visibility into what you\'re actually paying for.',
   },
@@ -102,23 +102,6 @@ export function ProblemStatement({
           ))}
         </Grid>
 
-        {/* Market Context */}
-        <div className="mt-16 p-8 rounded-2xl bg-gradient-to-br from-gray-900 to-gray-800 text-white">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div>
-              <div className="text-4xl md:text-5xl font-bold mb-2">$2.8B+</div>
-              <div className="text-gray-300">Addressable Market</div>
-            </div>
-            <div>
-              <div className="text-4xl md:text-5xl font-bold mb-2">2.4M+</div>
-              <div className="text-gray-300">Developers Using LLMs</div>
-            </div>
-            <div>
-              <div className="text-4xl md:text-5xl font-bold mb-2">68%</div>
-              <div className="text-gray-300">Report Cost Concerns</div>
-            </div>
-          </div>
-        </div>
       </Container>
     </Section>
   );
