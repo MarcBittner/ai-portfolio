@@ -41,7 +41,7 @@ The demo is shared, so another visitor's clicks can change what you see.
 - **The order and its first step are saved together.** One database transaction writes both, and a worker makes the calls later. Limit: the old way, kept for comparison, saves no step and calls the services inside checkout.
 - **A retry from the queue carries the same key.** A service that honours it does the work once, even when its reply was lost. Limit: delivery is at least once, so a service that ignores the key can charge again.
 - **An outage slows the retries down.** The delay grows up to a cap, and after three failures without a success the worker tries that service one step at a time. Limit: a queued step has no attempt limit.
-- **A cancel during an unclear queued charge ends in a refund.** The worker keeps retrying a charge that got an error or no reply, and queues the refund once the charge goes through. Limit: while payments stay down, both wait.
+- **A cancel during an unclear queued charge ends in a refund.** The worker keeps retrying a charge that got a server error or no reply, and queues the refund once the charge goes through. Limit: while payments stay down, both wait.
 
 ![The order table with a failed old-way checkout charged twice and queued orders charged once](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/app-order-integrations/docs/after.webp)
 
