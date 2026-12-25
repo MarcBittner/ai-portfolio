@@ -1,7 +1,11 @@
+import asyncio
+import time
+
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from latelabel import files, sample
+from latelabel import files, main, sample
 from latelabel.main import app
 from latelabel.selfcheck import verdicts
 
@@ -63,6 +67,7 @@ def test_replay_of_an_uploaded_file_from_an_earlier_date():
 @pytest.mark.parametrize(("text", "says"), [
     ("", "first line"),
     ("a,b\n1,2\n", "Missing: case_date"),
+    ("a" * 200_000, "not readable as CSV"),
     (HEAD, "no cases"),
     (HEAD + "27/04/2026,0.1,,A,1\n", "Line 2: case_date"),
     (HEAD + "2026-04-01,12%,,A,1\n", "Line 2: score"),
@@ -100,6 +105,31 @@ def test_costs_that_make_no_sense_are_refused():
 
 def test_too_large_a_file_is_refused():
     assert ask("review", csv="x" * 6_100_000).status_code == 413
+    # Without a length in the request the size is counted while it arrives.
+    chunks = (b"x" * 1_000_000 for _ in range(7))
+    assert client.post("/api/review", content=chunks).status_code == 413
+
+
+def test_large_files_are_worked_on_one_at_a_time_and_a_crowd_is_told_to_come_back(monkeypatch):
+    now, most = [], []
+
+    def slow(*_):
+        now.append(1)
+        most.append(len(now))
+        time.sleep(0.02)
+        now.pop()
+        raise ValueError("read")
+
+    monkeypatch.setattr(files, "parse", slow)
+
+    async def crowd(n):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://desk") as c:
+            body = {"csv": "x" * (main.LARGE + 1)}
+            return [r.status_code for r in await asyncio.gather(*(c.post("/api/review", json=body) for _ in range(n)))]
+
+    codes = asyncio.run(crowd(main.MAX_WAITING + 3))
+    assert max(most) == 1
+    assert codes.count(422) == main.MAX_WAITING and codes.count(503) == 3
 
 
 def test_healthy_periods_rarely_get_an_order_to_change_the_model():

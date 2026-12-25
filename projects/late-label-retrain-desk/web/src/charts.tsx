@@ -7,6 +7,7 @@ const W = 640, H = 220, LEFT = 34, BOTTOM = 26, TOP = 12;
 /** Per week: outcomes seen, the ones that by past filing speed are still to come, and what the model predicted. */
 export function Weeks({ weeks, outcomes, cases }: { weeks: Week[]; outcomes: string; cases: string }) {
   const [at, setAt] = useState<number | null>(null);
+  if (!weeks.length) return null;
   const top = Math.max(...weeks.map((w) => Math.max(w.predicted, w.estimate ?? 0, w.seen))) * 1.08 || 1;
   const step = (W - LEFT) / weeks.length;
   const y = (v: number) => TOP + (H - TOP - BOTTOM) * (1 - v / top);
@@ -72,17 +73,17 @@ export function Groups({ rows, tolerance, segmentBy }: { rows: Line[]; tolerance
       {rows.filter((g) => g.kind === kind).map((g) => (
         <tr key={kind + g.name}>
           <td>{g.name}</td><td className="n">{whole(g.expected_now)}</td><td className="n">{g.seen}</td>
-          <td className="n"><b>{g.ratio === null ? "none due" : times(g.ratio)}</b></td>
-          <td className="wide">{g.ratio !== null && <Interval {...g} tolerance={tolerance} />}</td>
+          <td className="n"><b>{times(g.ratio)}</b></td>
+          <td className="wide">{g.ratio !== null && <Interval low={g.low} high={g.high} ratio={g.ratio} tolerance={tolerance} />}</td>
         </tr>
       ))}
     </>
   );
   return (
     <div className="scroll">
-      <table>
+      <table className="groups">
         <thead><tr><th>Group</th><th className="n">Due by today</th><th className="n">Seen</th><th className="n">Seen ÷ due</th>
-          <th className="wide">0.25× <span>fits at 1×</span> 4×</th></tr></thead>
+          <th className="wide"><div className="scale"><i>0.25×</i><i>fits at 1×</i><i>4×</i></div></th></tr></thead>
         <tbody>{body("segment", `By ${segmentBy}`)}{body("band", "By score")}</tbody>
       </table>
     </div>

@@ -107,7 +107,7 @@ def compare(log, s):
                      "groups": [{"name": g["name"], "ratio": g["ratio"], "low": g["low"], "high": g["high"]}
                                 for g in groups]})
     if r["verdict"]["action"] == "wait":
-        speed = "The filing speed is in doubt" if r["speed"]["changed"] and not r["finished_only"] else "There are too few outcomes"
+        speed = "The filing speed is in doubt" if r["speed"]["changed"] and not r["finished_only"] else "Too few outcomes are due"
         return {"rows": rows, "pick": None, "folds": FOLDS,
                 "note": f"{speed}, so none of these scores can be trusted today and nothing is released."}
     good = [x for x in rows if x["id"] != "live" and not x["fails"] and x["gain_z"] > 1.64]

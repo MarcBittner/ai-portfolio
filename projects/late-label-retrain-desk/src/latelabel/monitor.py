@@ -113,35 +113,47 @@ def calibration_shift(y, score, share):
 def judge(overall, groups, spread_p, speed_z, finished_only, tolerance, until):
     pct = f"{round(tolerance * 100)}%"
     low, high = 1 / (1 + tolerance), 1 + tolerance
+
+    def outside(g):
+        return g["p"] < 0.05 and g["ratio"] is not None and not low <= g["ratio"] <= high
+
     if not finished_only and abs(speed_z) > SPEED_Z:
         change = "faster" if speed_z < 0 else "slower"
         return {"action": "wait", "until": until, "segments": [],
-                "why": f"Outcomes are being filed {change} than before. Until these cases are finished, nobody can "
-                       "tell more outcomes from earlier outcomes. A retrain now would learn the filing speed, "
+                "why": f"Outcomes are being filed {change} than before. Until these cases are finished, more outcomes "
+                       "and earlier outcomes look the same. A retrain now would learn the filing speed, "
                        "not the risk."}
+    if finished_only and overall["expected_now"] < MIN_EXPECTED or overall["expected_total"] < MIN_EXPECTED:
+        return {"action": "wait", "until": None, "segments": [],
+                "why": f"The model predicts only {overall['expected_total']:.1f} outcomes for this period in total. "
+                       f"Below {MIN_EXPECTED} a real error cannot be told from luck, and waiting does not change "
+                       "that. Put more weeks under review."}
     if overall["expected_now"] < MIN_EXPECTED:
         return {"action": "wait", "until": until, "segments": [],
                 "why": f"Only {overall['expected_now']:.1f} outcomes are expected by today. Below {MIN_EXPECTED} "
                        "a real error cannot be told from luck."}
-    off = [g["name"] for g in groups
-           if g["kind"] == "segment" and g["p"] < 0.05 and not low <= g["ratio"] <= high]
-    if spread_p < SPREAD_P and any(g["p"] < 0.05 and not low <= g["ratio"] <= high for g in groups):
-        where = " and ".join(off) if off else "some score bands"
+    segments = [g for g in groups if g["kind"] == "segment"]
+    off = [g["name"] for g in segments if outside(g)]
+    if spread_p < SPREAD_P and any(outside(g) for g in groups):
+        if off and len(off) < len(segments):
+            where = f"{' and '.join(off)} {'is' if len(off) == 1 else 'are'} clearly off, the other segments are not"
+        else:
+            where = "the groups below are off by different amounts"
         return {"action": "retrain", "until": None, "segments": off,
-                "why": f"The error is not the same everywhere: {where} moved and the rest did not. One correction "
-                       "for all cases would fix one group and break another."}
+                "why": f"The error is not the same everywhere: {where}. One correction for all "
+                       "cases would fix one group and break another."}
     if not low <= overall["ratio"] <= high and not overall["low"] <= 1 <= overall["high"]:
         return {"action": "recalibrate", "until": None, "segments": [],
-                "why": f"Outcomes run at {overall['ratio']:.2f} times the prediction, and about equally in every "
-                       "group. The model still ranks cases as it did. Only its level is wrong, so one number "
-                       "fixes it."}
+                "why": f"Outcomes run at {overall['ratio']:.2f} times the prediction, and no group clearly "
+                       "differs from the others. That points to a wrong level, not a wrong ranking, so one number "
+                       "should fix it."}
+    timing = "All outcomes for this period are in." if finished_only else "Outcomes not filed yet are allowed for."
     if overall["low"] >= low and overall["high"] <= high:
-        proof = "The whole interval lies inside your limit."
+        proof = f"The model is within your {pct} limit, and so is the whole 95% interval."
     else:
-        proof = f"The interval still reaches from {overall['low']:.2f} to {overall['high']:.2f}, so look again next week."
-    return {"action": "hold", "until": None, "segments": [],
-            "why": f"After allowing for outcomes not filed yet, the model is within your {pct} limit or cannot be "
-                   f"shown to be outside it. {proof}"}
+        proof = (f"The model cannot be shown to be outside your {pct} limit. The 95% interval still reaches from "
+                 f"{overall['low']:.2f} to {overall['high']:.2f}, so look again next week.")
+    return {"action": "hold", "until": None, "segments": [], "why": f"{timing} {proof}"}
 
 
 def review(log, s):

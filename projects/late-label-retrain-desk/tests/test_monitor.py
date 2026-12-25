@@ -86,7 +86,7 @@ def test_waiting_until_that_date_settles_it():
 def test_too_few_outcomes_is_a_wait_not_an_all_clear():
     r = review(make(per_day=4), SET)
     assert r["verdict"]["action"] == "wait"
-    assert "expected" in r["verdict"]["why"]
+    assert r["verdict"]["until"] is None and "luck" in r["verdict"]["why"]  # 11 predicted in all: no date helps
 
 
 def test_outcomes_filed_after_today_are_not_used():
@@ -114,3 +114,36 @@ def test_judge_order_timing_beats_everything():
     line = {"expected_now": 100.0, "ratio": 2.0, "low": 1.8, "high": 2.2}
     out = judge(line, groups=[], spread_p=0.0001, speed_z=-4.0, finished_only=False, tolerance=0.25, until=230)
     assert out["action"] == "wait"
+
+
+def test_a_period_that_can_never_hold_enough_outcomes_asks_for_more_weeks_not_for_a_date():
+    line = {"expected_now": 4.0, "expected_total": 12.0, "ratio": 1.0, "low": 0.5, "high": 2.0}
+    out = judge(line, groups=[], spread_p=1.0, speed_z=0.0, finished_only=True, tolerance=0.25, until=230)
+    assert out["action"] == "wait" and out["until"] is None
+    assert "more weeks" in out["why"]
+
+
+def test_the_reason_does_not_speak_of_a_rest_when_all_segments_moved():
+    line = {"expected_now": 100.0, "expected_total": 100.0, "ratio": 3.0, "low": 2.5, "high": 3.5}
+    groups = [{"name": n, "kind": "segment", "p": 0.0, "ratio": r} for n, r in (("A", 2.0), ("B", 4.0))]
+    out = judge(line, groups, spread_p=0.0001, speed_z=0.0, finished_only=True, tolerance=0.25, until=230)
+    assert out["segments"] == ["A", "B"]
+    assert "the other" not in out["why"] and "rest" not in out["why"]
+
+
+def test_a_segment_with_outcomes_before_any_were_due_does_not_break_the_check():
+    # History never files on the day itself, so nothing is due yet for cases of today; ten are filed anyway.
+    log = make()
+    new = (log.day == 200) & (log.segment == 1)
+    log.names.append("C")
+    log.segment[new] = 2
+    log.delay[new] = 0
+    r = review(log, SET)
+    assert next(g for g in r["groups"] if g["name"] == "C")["ratio"] is None
+    assert r["verdict"]["action"]
+
+
+def test_a_finished_period_is_not_explained_with_missing_outcomes():
+    r = review(make(), Settings(as_of=200, window_end=170, weeks=4, tolerance=0.25, window=W))
+    assert r["finished_only"] and r["verdict"]["action"] == "hold"
+    assert r["verdict"]["why"].startswith("All outcomes for this period are in")

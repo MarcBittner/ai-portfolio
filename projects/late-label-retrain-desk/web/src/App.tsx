@@ -24,8 +24,13 @@ export function App() {
   const [busy, setBusy] = useState("");
   const [paste, setPaste] = useState("");
   const [copied, setCopied] = useState(false);
+  const [ownWindow, setOwnWindow] = useState("90");
   const turn = useRef(0);
   const desk = useRef<HTMLElement>(null);
+  const options = useRef<HTMLElement>(null);
+  const result = useRef<HTMLElement>(null);
+  useEffect(() => { if (comparison) show(options.current); }, [comparison]);
+  useEffect(() => { if (settled) show(result.current); }, [settled]);
 
   const model = models.find((m) => m.id === source.id);
   const words = source.csv === undefined && model ? model : OWN;
@@ -55,20 +60,29 @@ export function App() {
     const r = await call<Review>("review", ask(s, k));
     return () => {
       setSource(s); setKnobs(k); setApplied(k); setReview(r); setComparison(null); setSettled(null); setCopied(false);
-      if (scroll) desk.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (s.csv === undefined && s.id !== here()) window.history.pushState(null, "", `#${s.id}`);
+      if (scroll) show(desk.current);
     };
   }), [ask, run]);
 
-  const start = useCallback(() => run("Loading", async () => {
+  const start = useCallback((id = "") => run("Loading", async () => {
     const list = await call<{ today: string; models: Model[] }>("models");
-    const k = knobsFor(list.models[0]), s = { id: list.models[0].id };
+    const m = list.models.find((x) => x.id === id) ?? list.models[0];
+    const k = knobsFor(m), s = { id: m.id };
     const r = await call<Review>("review", ask(s, k));
     return () => {
       setModels(list.models); setMonday(list.today); setSource(s); setKnobs(k); setApplied(k); setReview(r);
-      setComparison(null); setSettled(null); setPaste(""); setCopied(false);
+      setComparison(null); setSettled(null); setPaste(""); setCopied(false); setOwnWindow("90");
+      if (here() && here() !== m.id) window.history.replaceState(null, "", window.location.pathname);
     };
   }), [ask, run]);
-  useEffect(() => { void start(); }, [start]);
+  useEffect(() => { void start(here()); }, [start]);
+  // Back and forward move between the sample models that were opened.
+  useEffect(() => {
+    const back = () => { const m = models.find((x) => x.id === here()) ?? models[0]; if (m) void open({ id: m.id }, knobsFor(m)); };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [models, open]);
 
   const compare = () => run("Training and testing", async () => {
     const c = await call<Comparison>("compare", ask(source, applied));
@@ -84,7 +98,7 @@ export function App() {
     if (!f) return;
     if (f.size > 5_500_000) return setError("The file is larger than 5.5 MB. Send a shorter period.");
     const csv = await f.text();
-    void open({ id: "own", csv, fileName: f.name }, { ...knobsFor(), window: knobs.window }, true);
+    void open({ id: "own", csv, fileName: f.name }, { ...knobsFor(), window: ownWindow }, true);
   };
 
   const field = (key: keyof Knobs, label: string, unit: string, type = "number") => (
@@ -93,7 +107,7 @@ export function App() {
         onChange={(e) => setKnobs({ ...knobs, [key]: e.target.value })} /> {unit}</span>
     </label>
   );
-  const dirty = (["today", "weeks", "limit"] as const).some((x) => knobs[x] !== applied[x]);
+  const dirty = (["today", "weeks", "limit", "window"] as const).some((x) => knobs[x] !== applied[x]);
   const text = review ? note(words, review, comparison, settled) : "";
   const best = settled && Math.min(...settled.rows.map((r) => r.cost));
 
@@ -102,15 +116,16 @@ export function App() {
       <header>
         <div>
           <h1>Late-label retrain desk</h1>
-          <p>For teams whose models are judged by outcomes that arrive weeks later. Is the drift alarm real,
-            or are the labels just not in yet? Decide that before anyone retrains.</p>
+          <p>For data science teams whose live models are judged by outcomes that arrive weeks later. Is the drift
+            alarm real, or are the labels just not in yet? Decide that before anyone retrains.</p>
+          <p><b>Start here:</b> press Open on Trade disputes, then Train and compare 5 options.</p>
         </div>
-        <button onClick={() => void start()}>Reset sample data</button>
       </header>
 
       <section>
-        <h2>{monday ? `Monday, ${day(monday)}: four live models` : "Loading the four live models"}</h2>
-        <div className="scroll">
+        <h2>{monday ? `Four invented live models on Monday, ${day(monday)}` : busy ? "Loading the four sample models" : "The sample models did not load"}</h2>
+        {!monday && !busy && <button className="main" onClick={() => void start(here())}>Load them again</button>}
+        <div className="scroll" hidden={!monday}>
           <table className="models">
             <thead><tr><th>Model</th><th>Plain monitor <span>seen ÷ predicted</span></th>
               <th>This desk <span>seen ÷ due by today</span></th><th /></tr></thead>
@@ -128,7 +143,7 @@ export function App() {
         </div>
       </section>
 
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <div className="error" role="alert"><span>{error}</span><button onClick={() => setError("")}>Close</button></div>}
       {busy && <p className="busy" role="status">{busy}…</p>}
 
       {review && (
@@ -140,9 +155,9 @@ export function App() {
             <p>{review.verdict.why}</p>
             <div className="facts">
               <div><b>{whole(review.overall.expected_total)}</b>{words.outcomes} predicted</div>
-              <div><b>{whole(review.overall.expected_now)}</b>due by today, since {percent(review.overall.filed_part)} are usually in by now</div>
+              <div><b>{whole(review.overall.expected_now)}</b>{review.finished_only ? "due by today: every case has had its full time" : `due by today: ${percent(review.overall.filed_part)} are usually in by now`}</div>
               <div><b>{whole(review.overall.seen)}</b>seen by today</div>
-              <div><b>{times(review.overall.ratio)}</b>seen ÷ due, likely {review.overall.low.toFixed(2)} to {review.overall.high.toFixed(2)}</div>
+              <div><b>{times(review.overall.ratio)}</b>seen ÷ due, 95% interval {review.overall.low.toFixed(2)} to {review.overall.high.toFixed(2)}</div>
             </div>
             <div className="row">
               {review.verdict.until && review.verdict.until > review.as_of && source.csv === undefined &&
@@ -182,9 +197,10 @@ export function App() {
       )}
 
       {comparison && review && (
-        <section>
+        <section ref={options}>
           <h2>{comparison.pick === null ? "Nothing is released" : `Choice: ${comparison.rows.find((r) => r.id === comparison.pick)!.name}`}</h2>
-          <p>{comparison.note} Each case was scored by a copy trained without it, in {comparison.folds} rounds.</p>
+          <p>{comparison.note}</p>
+          <p className="hint">Each case was scored by a copy trained without it, in {comparison.folds} rounds.</p>
           <div className="scroll">
             <table className="options">
               <thead><tr><th>Option</th><th className="n">Error on labels as they stand</th><th className="n">Error corrected for late filing</th>
@@ -193,9 +209,9 @@ export function App() {
                 {comparison.rows.map((r) => (
                   <tr key={r.id} className={r.id === comparison.pick ? "current" : ""}>
                     <td>{r.name}{r.id === comparison.pick && <b className="tag">chosen</b>}</td>
-                    <td className="n">{r.loss_plain.toFixed(4)}{r.loss_plain === Math.min(...comparison.rows.map((x) => x.loss_plain)) && <b className="tag trap">looks best</b>}</td>
-                    <td className="n">{r.loss_corrected.toFixed(4)}{r.loss_corrected === Math.min(...comparison.rows.map((x) => x.loss_corrected)) && <b className="tag">lowest</b>}</td>
-                    {r.groups.map((g) => <td key={g.name} className="n">{r.fails.includes(g.name) ? <b className="alarm">▲ {times(g.ratio)}</b> : times(g.ratio)}</td>)}
+                    <td className="n" data-label="Error on labels as they stand">{r.loss_plain.toFixed(4)}{r.loss_plain === Math.min(...comparison.rows.map((x) => x.loss_plain)) && <b className="tag trap">looks best today</b>}</td>
+                    <td className="n" data-label="Error corrected for late filing">{r.loss_corrected.toFixed(4)}{r.loss_corrected === Math.min(...comparison.rows.map((x) => x.loss_corrected)) && <b className="tag">lowest</b>}</td>
+                    {r.groups.map((g) => <td key={g.name} className="n" data-label={`${g.name}, seen ÷ due`}>{r.fails.includes(g.name) ? <b className="alarm">▲ {times(g.ratio)}</b> : times(g.ratio)}</td>)}
                   </tr>
                 ))}
               </tbody>
@@ -211,9 +227,9 @@ export function App() {
       )}
 
       {settled && comparison && (
-        <section>
-          <h2>{whole(settled.actual)} {words.outcomes} happened</h2>
-          <p>The {whole(settled.cases)} {words.cases} from {day(settled.start)} to {day(settled.end)}, scored by each option as it
+        <section ref={result}>
+          <h2>What happened next: {whole(settled.actual)} {words.outcomes}</h2>
+          <p>{source.csv === undefined && "The invented data runs on past today, so the answer is known. "}The {whole(settled.cases)} {words.cases} from {day(settled.start)} to {day(settled.end)}, scored by each option as it
             was trained. Their {words.outcomes} were final on {day(settled.final_on)}, and none was used in training.
             A case is checked when its risk is above {percent(settled.check_above)}, the point where a check pays.</p>
           <div className="scroll">
@@ -223,8 +239,8 @@ export function App() {
                 {settled.rows.map((r) => (
                   <tr key={r.id} className={r.id === comparison.pick ? "current" : ""}>
                     <td>{r.name}{r.id === comparison.pick && <b className="tag">chosen</b>}</td>
-                    <td className="n">{whole(r.predicted)}</td><td className="n">{whole(r.checked)}</td><td className="n">{r.missed}</td>
-                    <td className="n">{money(r.cost)}{r.cost === best && <b className="tag">cheapest</b>}</td>
+                    <td className="n" data-label="Predicted">{whole(r.predicted)}</td><td className="n" data-label="Checked">{whole(r.checked)}</td><td className="n" data-label="Missed">{r.missed}</td>
+                    <td className="n" data-label="Total cost">{money(r.cost)}{r.cost === best && <b className="tag">cheapest</b>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -247,16 +263,24 @@ export function App() {
           {" "}(empty if nothing was filed). Optional: <code>segment</code>, and numbers in columns that start with <code>x_</code> for the retrain.
           The file is read, answered and not kept.</p>
         <div className="knobs">
-          {field("window", "An outcome can take", "days")}
+          <label>An outcome can take
+            <span><input type="number" min={1} value={ownWindow} onChange={(e) => setOwnWindow(e.target.value)} /> days</span></label>
           <label>File <input type="file" accept=".csv,text/csv" onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ""; }} /></label>
-          <a href="/api/sample-file/disputes">Get a sample file</a>
+          <a href="/api/sample-file/disputes">Download the Trade disputes sample</a>
         </div>
         <textarea aria-label="Or paste the lines here" placeholder={"Or paste the lines here:\ncase_date,score,outcome_date,segment"} value={paste} onChange={(e) => setPaste(e.target.value)} rows={4} />
-        <button disabled={!!busy} onClick={() => void open({ id: "own", csv: paste, fileName: "pasted lines" }, { ...knobsFor(), window: knobs.window }, true)}>Check pasted lines</button>
+        <button disabled={!!busy} onClick={() => void open({ id: "own", csv: paste, fileName: "pasted lines" }, { ...knobsFor(), window: ownWindow }, true)}>Check pasted lines</button>
       </section>
-      <footer>All businesses and cases here are invented. No language model is used: every number and sentence comes from fixed code.</footer>
+      <footer>
+        <p>All businesses and sample cases here are invented. No language model is used: the numbers and sentences come from fixed code.</p>
+        <button onClick={() => void start()}>Start over with the sample data</button>
+      </footer>
     </main>
   );
 }
 
+const here = () => window.location.hash.slice(1);
+/** A result that appears below the button must come into view, or the press seems to do nothing. */
+const show = (e: HTMLElement | null) => e?.scrollIntoView({
+  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 const early = (g: { outcomes: number; early: number }) => (g.outcomes ? `${percent(g.early / g.outcomes)} (${g.early} of ${g.outcomes})` : "unknown");

@@ -1,3 +1,4 @@
+import asyncio
 import os
 from datetime import date
 from functools import lru_cache
@@ -15,6 +16,8 @@ from .train import compare, replay
 
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
 MAX_BODY = 6_000_000
+LARGE = 200_000  # a request of this size carries a file; several full files at once do not fit in 256 MB
+MAX_WAITING = 8
 LABELS = {"weeks": "Weeks under review", "tolerance": "Error you accept", "window": "An outcome can take",
           "check_cost": "Cost to check", "miss_cost": "Cost of one missed case", "as_of": "Today is"}
 DATES = {"as_of", "window_start", "window_end", "until", "start", "end", "final_on"}
@@ -34,11 +37,41 @@ class Ask(BaseModel):
     miss_cost: float = Field(100, gt=0, le=1e7)
 
 
+one_file = asyncio.Semaphore(1)
+waiting = 0
+
+
+async def in_turn(request, call_next):
+    """Large files are received side by side but read and computed one after the other."""
+    global waiting
+    if waiting >= MAX_WAITING:
+        return JSONResponse({"detail": "Other files are being checked right now. Press the button again in a "
+                                       "minute."}, 503)
+    waiting += 1
+    try:
+        await request.body()
+        async with one_file:
+            return await call_next(request)
+    finally:
+        waiting -= 1
+
+
 @app.middleware("http")
 async def headers(request: Request, call_next):
+    too_large = JSONResponse({"detail": "The file is larger than 6 MB. Send a shorter period."}, 413)
     if int(request.headers.get("content-length") or 0) > MAX_BODY:
-        return JSONResponse({"detail": "The file is larger than 6 MB. Send a shorter period."}, 413)
-    response = await call_next(request)
+        return too_large
+    if "transfer-encoding" in request.headers:  # no length was announced, so count while it arrives
+        body = bytearray()
+        async for chunk in request.stream():
+            body += chunk
+            if len(body) > MAX_BODY:
+                return too_large
+        request._body = bytes(body)  # where Starlette keeps a body that was read here, for the handler
+        size = len(body)
+    else:
+        size = int(request.headers.get("content-length") or 0)
+    response = await (in_turn(request, call_next) if size > LARGE else call_next(request))
     response.headers["X-Content-Type-Options"] = "nosniff"
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "private, no-store"

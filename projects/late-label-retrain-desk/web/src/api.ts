@@ -1,6 +1,6 @@
 export type Line = {
   name: string; kind: "segment" | "band"; seen: number; expected_now: number; expected_total: number;
-  ratio: number; low: number; high: number; p: number; cases: number; filed_part: number;
+  ratio: number | null; low: number; high: number; p: number; cases: number; filed_part: number;
 };
 export type Action = "hold" | "recalibrate" | "retrain" | "wait";
 export type Verdict = { action: Action; why: string; until: string | null; segments: string[] };
@@ -24,7 +24,7 @@ export type Review = {
 };
 export type Candidate = {
   id: string; name: string; loss_plain: number; loss_corrected: number; fails: string[]; gain_z: number;
-  groups: { name: string; ratio: number; low: number; high: number }[];
+  groups: { name: string; ratio: number | null; low: number; high: number }[];
 };
 export type Comparison = { rows: Candidate[]; pick: string | null; note: string; folds: number };
 export type Settled = {

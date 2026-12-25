@@ -20,7 +20,10 @@ def _day(text, line, column):
 
 def parse(text, window):
     reader = csv.reader(io.StringIO(text.lstrip("\ufeff")))
-    head = [h.strip().lower() for h in next(reader, [])]
+    try:
+        head = [h.strip().lower() for h in next(reader, [])]
+    except csv.Error as e:
+        raise ValueError(f"The first line is not readable as CSV ({e}).") from None
     missing = [c for c in ("case_date", "score", "outcome_date") if c not in head]
     if missing:
         raise ValueError(f"The first line must name the columns. Missing: {', '.join(missing)}.")

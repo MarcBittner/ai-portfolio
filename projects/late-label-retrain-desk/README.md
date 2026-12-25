@@ -88,8 +88,10 @@ python -m uvicorn latelabel.main:app --port 8080
 
 ## Technical details
 
-- **Privacy:** a file is read in memory, answered and dropped. The page sends it again with each question. There is no database and no sign-in, and visitors do not see each other's work.
-- **Your file:** `case_date`, `score`, `outcome_date`, optional `segment` and numeric `x_` columns. At most 80,000 cases, 12 segments and 6 MB. A refused file gets the line and the reason.
+- **Privacy:** a file is read in memory, answered and dropped. The page sends it again with each question. There is no database and no sign-in.
+- **Your file:** `case_date`, `score`, `outcome_date`, optional `segment` and numeric `x_` columns. At most 80,000 cases, 12 segments and 6 MB. A refused
+  file gets a reason, and the line where one line is at fault. Large files are computed one at a
+  time, so a crowd waits or is turned away.
 - **Settling with later outcomes** needs a file that runs on long enough after the chosen day.
 - **Rules:** a segment counts as off when it is outside your limit and Holm's correction for several looks still leaves it below 5%. The groups must also differ from each other. The speed test is a log-rank test at 1%.
 - **Tests:** the estimators are checked against cases worked out by hand, and one test proves that outcomes filed after "today" change nothing.
