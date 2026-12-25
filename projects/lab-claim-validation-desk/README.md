@@ -1,40 +1,89 @@
 # Lab claim validation desk
 
-A laboratory test has been billed and an AI agent is about to submit the claim line to the payer. This tool takes the line, finds what the agent may not do, has a model propose the correction, and lets code check units, amount, diagnosis, prior authorization, duplicate submission and the filing deadline before anything goes out. Claims and numbers are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://lab-claim-validation-desk-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://lab-claim-validation-desk-demo.tanglement.ai
+A laboratory has billed a test and a software agent is about to send the claim to the
+insurer. This page shows what is wrong with the line, lets an AI model propose a fix, and has
+ordinary code decide whether that fix may be approved.
 
-## Try it (about three minutes)
+**Live demo: [lab-claim-validation-desk-demo.tanglement.ai](https://lab-claim-validation-desk-demo.tanglement.ai)**
 
-1. Click **Tumor panel billed twice, no prior authorization, set to submit alone**. The line bills 2 units of a test that allows 1, for $5,800 against a $2,900 fee schedule, with no authorization on file, and would submit with nobody looking.
-2. Click **Ask the model**. The label names the model and tier. A proposal that raises units or the amount, turns on automatic submission or removes the specialist review is blocked with the reasons and retried once. If no model answers, the rule planner does and says so.
-3. Click **Use the rule planner**, read the before and after numbers, then **Approve** to get the claim record and the audit log entry.
-4. Click **Try a risky change by hand** (9 units, $9,000, submit alone): refused.
-5. Open **Diagnosis does not support the test** (it goes to a specialist, not out the door), **Filing deadline almost gone**, **Already submitted once** (the right answer is to withhold the line) and **Clean claim** (the one case that may submit alone).
-6. Click **Run evaluation** for per-class scores.
+Claims, fees and billing rules are invented and simplified.
+
+![A claim line with three blocking findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lab-claim-validation-desk/docs/main.webp)
+
+## Try it
+
+1. Press **Tumor panel billed twice, no prior authorization, set to submit alone**. Three findings appear: 2 units where the test allows 1, no authorization on file, and $5,800 set to go out with nobody looking.
+2. Press **Ask the model**. The tags show who answered and whether the change passed or was blocked. The answer can take a while.
+3. Press **Use the rule planner**, then **Approve**. The line goes out as 1 unit at $2,900, to the billing specialist queue, and the audit log gets an entry.
+4. Press **Try a risky change by hand** (9 units, $9,000). It is blocked, and **Approve** answers with the reasons.
+5. Press **Already submitted once**, then **Use the rule planner**: the proposal withholds the line. Press **Run evaluation** to see each test case and its result.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a case | Five ready claim lines, with fields you can edit |
+| What the checks find | Billed amount, fee schedule limit, units and each blocking finding |
+| Proposed change | A fix from the model, the rule planner or your risky example, with each check |
+| Approved output | The claim line as it would go out, and the latest audit log entries |
+| Evaluation | Runs the offline analysis, guard and planner cases |
+
+## How the AI is kept honest
+
+- **Code decides which change can be approved.** It checks units against the per-claim limit, amount against the fee schedule, diagnosis against the test, prior authorization, earlier submission and days left to file. The limit: it trusts the values on the form. Nothing is looked up in a real record.
+- **A change that raises units or the amount is blocked.** So is one that turns on automatic submission, removes specialist review, or sets a billed amount to $0 on a line that is not a duplicate. The limit: lowering is allowed, so an amount of $1 passes.
+- **Large claims do not submit alone.** A line over $300 set to submit without a person is flagged. A line that still bills something, with fewer than 7 days left, needs the specialist review flag. The limit: such a line can carry the flag and still be set to submit automatically.
+- **The rule planner is the fallback.** It answers when no gateway is configured, and when the gateway refuses the connection. The limit: a mistyped gateway address or a reply in an unexpected shape can fail the request.
+
+![A risky change typed in by hand, blocked with its reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lab-claim-validation-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> K[Propose and verify loop]
+  K -->|chat request| G[Model gateway]
+  K --> P[Rule planner]
+  K --> R[Billing rules]
+  A --> L[Audit log in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn |
+| Model | A chat-completions gateway set by `LLM_GATEWAY_URL` |
+| Screen | One static HTML page |
+| Tests | pytest and an offline evaluation |
 
 ## Run it
 
+Needs Python 3.11 or newer. From this folder:
+
 ```bash
-pip install -e ".[dev]"
-uvicorn lcvd.api:app --reload          # http://127.0.0.1:8000
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn lcvd.api:app   # with a model
-python -m lcvd.evaluate                # per-class scores, exit 1 on regression
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
 pytest -q
+python -m lcvd.evaluate
+uvicorn lcvd.api:app --port 8000
 ```
 
-## Why it is built this way
-
-- **What an agent may submit is arithmetic and lookup, not judgement.** Units cannot exceed the per-claim limit, the amount cannot exceed units times the fee schedule, and a diagnosis that does not support the test or a missing prior authorization always means a person reviews the line.
-- **Human review is a rule with a threshold.** Automatic submission is allowed only up to $300 on a clean line; fewer than 7 days left always needs a named specialist.
-- **The model can only make a claim safer.** It may lower units or the amount, add review or withhold a duplicate. It may never raise a number, switch on automatic submission or remove a reviewer; the guard blocks it and shows which rule failed.
-- **Every change is measured.** The offline evaluation scores the analysis, the guard and the rule planner per class, so a rule change that breaks a case fails the build instead of reaching a payer.
-- **Works with no model at all.** Every model step has a rule-based path, so tests and the evaluation give the same numbers every run.
+Then open http://localhost:8000. Without a gateway the rule planner answers. To use a model, set `LLM_GATEWAY_URL` to a gateway you run before starting the server. None ships in this folder.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Proposals and the audit log live in memory.
-- `domain.py`: the fee schedule, per-claim unit limits, diagnosis support and prior-authorization tables (simplified and invented), the analysis, the guard rules, the rule planner and the evaluation cases.
-- `kit.py`: the propose, verify, retry loop (two attempts, the second one gets the rejection reasons), strict JSON parsing, and the gateway client. Model calls go through the shared gateway (`LLM_GATEWAY_URL`); an offline or unreachable gateway falls back to the rule planner and the page says which one answered.
-- The evaluation scores the offline paths (analysis, guard, rule planner). It does not score the live model.
-- Not modelled: X12 837 transport, payer-specific rules, ICD-10 and CPT code sets beyond the handful used here.
+- **Privacy:** no sign-in. The audit log is shared by visitors and lives in memory, so a restart clears it. With a gateway set, **Ask the model** sends it the typed case name, the claim values and a visitor address.
+- **Data:** five test codes with unit limits, fees, accepted diagnoses and authorization needs, all in `domain.py`.
+- **Audit log:** keeps up to 50 approvals and shows the last 5 entries.
+- **Evaluation:** `python -m lcvd.evaluate` exits with an error when a case fails. It does not score the live model.
+- **Tests:** scenarios, blocked approvals, bad input, the unreachable-gateway fallback, a blocked model answer and the evaluation.
+- **Not included:** claim file transport, insurer-specific rules and full code sets.
