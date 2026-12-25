@@ -2,7 +2,7 @@
 
 - "A proposal is checked by code before it is used." | src/feedpipe/repair.py:148 | local: AI repair run, each proposal showed accepted
 - "Only title, description and category can be proposed." | src/feedpipe/repair.py:25 | local: eval cases price rewrite and unknown field rejected
-- "A proposed title keeps the brand and uses the original words." | src/feedpipe/repair.py:95 | local: eval cases dropped brand, added words rejected
+- "A proposed title is checked before use." | src/feedpipe/repair.py:95 | local: eval cases dropped brand, added words rejected
 - "A held item is not sent to that channel." | src/feedpipe/pipeline.py:117 | local: RGL-0008 and RGL-0009 held, not in the sent feeds
 - "Press the row RGL-0005, a title stuffed with sales words." | src/feedpipe/data.py:49 | local: pressed the row
 - "Open RGL-0007: the category proposal "505" is accepted." | src/feedpipe/repair.py:133 | local: opened the row

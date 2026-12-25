@@ -7,8 +7,8 @@
 [![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
 
 An online shop keeps its products in one untidy sheet, and each shopping channel rejects rows
-that break its rules. This app checks each product against three rule sets, fixes what code can,
-asks for proposals where it cannot, and holds what still fails.
+that break its rules. This app checks products against three rule sets, fixes what code can, and asks for
+proposed titles, descriptions and categories.
 
 No public demo is running. **Run it** below starts it on your machine.
 
@@ -28,7 +28,7 @@ The shop and its products are invented.
 
 | Part | What it does |
 |---|---|
-| Pipeline steps | Raw feed, products, validated, repaired and delivered, with row counts and times |
+| Pipeline steps | Raw feed, products, validated, repaired and delivered, with a count and a time for each |
 | Outcome per channel | Clean, fixed and held counts for three channels |
 | Items | For each product, the rules broken, the fixes and the proposals |
 | What was sent | The tab-separated feed for each channel |
@@ -38,7 +38,7 @@ The shop and its products are invented.
 
 - **A proposal is checked by code before it is used.** Model and built-in proposals go through the same gate. Limit: a category only has to be in the list, not be the right one.
 - **Only title, description and category can be proposed.** A proposal for price or a link is turned down. Limit: code fixes to price and availability happen separately.
-- **A proposed title keeps the brand and uses the original words.** It must also fit the channel's length. Limit: words may be reordered or repeated, which can change the meaning.
+- **A proposed title is checked before use.** It is compared with the title as code left it. Limit: the tests are rough. Pieces of words, new order and other alphabets can pass, and stray spaces can slip past the length limit.
 - **A held item is not sent to that channel.** Limit: the three rule sets are simplified and are not copied from a live specification.
 
 ![The evidence for one product, with its proposal](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/product-feed-channel-pipeline/docs/after.webp)
@@ -59,7 +59,7 @@ flowchart LR
 
 | Layer | Choice |
 |---|---|
-| Server | Python 3.11 or later, Django 5, gunicorn |
+| Server | Python 3.11 or later, Django, gunicorn |
 | Data | DuckDB in memory, rebuilt on each run |
 | Model | Optional, through a chat completions gateway set by `LLM_GATEWAY_URL` |
 | Page | One HTML file, no build step |
@@ -81,9 +81,9 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Code fixes:** price format, availability value, titles in all capitals and some sales words. Removing words can leave an awkward title.
-- **Description checks:** 20 to 300 characters, no number the item does not have, no sales or instruction wording, and only words from the item or a short filler list.
-- **Model limits:** up to 10 jobs per run, three at a time. Jobs past 10 get no proposal. A rate-limited call is retried.
-- **Input:** a CSV with an `id` header and at most 40 rows. A repeated id is dropped.
+- **Code fixes** are listed for each item with the value before and after.
+- **Proposed descriptions:** their numbers and words are compared with the item's own, and a short list of sales words is turned down. These checks are rough and pass some wrong text.
+- **Model limits:** up to 10 jobs per run, three at a time. Jobs past 10 get no proposal.
+- **Input:** use the columns of the sample feed. More than 40 rows is rejected. For rows with the same id, the first is kept.
 - **Privacy:** there is no sign-in and no stored state.
 - **Not included:** a connection to a real shop or channel.

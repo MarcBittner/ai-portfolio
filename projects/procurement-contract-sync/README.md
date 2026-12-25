@@ -33,14 +33,14 @@ All companies, contracts and orders are invented, and the ERP is a stand-in.
 | Incoming purchase order | Four sample messages per customer, editable, and four ERP behaviours |
 | Orders | Status, ERP document number, lines and the steps each order went through |
 | Contracts | Committed amount against each limit, payment terms and the orders that draw on it |
-| Suppliers | One record for each supplier, with the number each system uses |
+| Suppliers | One record for each supplier, with the system numbers seen so far |
 | Customer separation | Asks for the other customer's order and shows the answer |
 
 ## Why it is built this way
 
 - **Sources are translated into one order shape.** A connector is a table of field paths, and a customer can override entries. Limit: a source whose values need reshaping needs code.
-- **Resending the same revision posts nothing new.** The same order content is reported as a duplicate. Limit: a new revision of a posted order makes a second ERP document, and the first is not cancelled.
-- **The order is saved before the ERP is called.** After an outage, only the ERP step runs again. Limit: someone has to press the retry button.
+- **Resending the same revision posts nothing new.** Sending the same message again is reported as a duplicate. Limit: a new revision of a posted order that passes the checks makes a second ERP document, and the first is not cancelled.
+- **The order is saved before the ERP is called.** After an outage, the retry button runs only the ERP step again.
 - **The database separates customers.** Row-level security covers the order, contract, supplier and ERP tables. Limit: the table of customers and keys has none, and the demo keys are public.
 
 ![A held order with its reason and the approval button](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/procurement-contract-sync/docs/after.webp)
@@ -52,10 +52,10 @@ flowchart LR
   S[P2P or ERP message] --> C[Connector: field table]
   C --> O[One order shape]
   O --> K[Checks against contracts]
-  K -->|problem| H[Held for a person]
-  K -->|clean| D[(PostgreSQL)]
-  H -->|approved| D
-  D --> E[ERP stand-in]
+  K --> D[(PostgreSQL)]
+  D -->|problem| H[Held for a person]
+  D -->|clean| E[ERP stand-in]
+  H -->|approved| E
   W[React page] --> A[FastAPI]
   A --> C
 ```
@@ -71,7 +71,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11 or later, Node 22, and an empty PostgreSQL database whose user may create roles.
+Needs Python 3.11 or later, Node 22, and an empty PostgreSQL database with a superuser login.
 
 ```bash
 export DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/DBNAME
@@ -93,7 +93,7 @@ Then open http://localhost:8080. The tests and the start both drop and recreate 
 - **Checks:** unknown supplier, unknown contract, another supplier's contract, lapsed contract, currency, payment terms and the contract limit. Only payment terms and the limit can be approved.
 - **Limit check:** it runs when an order arrives, not again on approval. Orders held earlier can together pass the limit once approved.
 - **Retries:** three attempts with a short backoff. The ERP write is keyed by source, order number and revision, so a lost reply finds the first document.
-- **Old revisions:** a revision lower than the stored one is ignored. Different content under the same revision is refused.
+- **Old revisions:** a lower revision does not replace the stored one. A change to a field the connector reads, sent under the same revision, is refused.
 - **Privacy:** there is no sign-in. Visitors share the data, and **Reset sample data** resets it for both customers.
 - **API:** REST, described at `/docs`. Design notes are in `docs/adr/`.
 - **Not included:** real procurement or ERP connections, a background retry queue and schema migrations.
