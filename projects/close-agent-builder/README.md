@@ -35,7 +35,7 @@ All figures, vendors and people are made up.
 
 ## How the AI is kept honest
 
-- **A model draft is four yes or no answers.** They say whether to reconcile, accrue, check swings and post. Code can add to them: words that ask to skip approval add posting, and no check at all adds a reconciliation. Code puts the steps in order and can pick up a whole percentage such as "25 percent" from your words, so check the numbers before publishing. A model draft that leaves out a check your words name, by a keyword list, is thrown out. The limit: the model can add a check or a posting step you did not ask for.
+- **A model draft is four yes or no answers.** They say whether to reconcile, accrue, check swings and post. Code can add to them: the words "skip approval" add posting, and no check at all adds a reconciliation. Code puts the steps in order and can pick up a whole percentage such as "25 percent" from your words, so check the numbers before publishing. A model draft that leaves out a check your words name, by a keyword list, is thrown out. The limit: the model can add a check or a posting step you did not ask for.
 - **A posting step needs a review after the last check before it.** The validator rejects an agent without one, and the name that ran it cannot approve it. The limit: a check placed after posting gets no review, and the approver is only a name sent with the request. There is no login.
 - **A version that fails a test is not published.** The limit: a test for a step the agent does not have is marked "not covered" and does not block.
 - **A crash while posting does not book an entry twice.** Each entry has a key made of the run and the bank line or vendor. The limit: this holds inside one run. A new run posts the same September entries again.
