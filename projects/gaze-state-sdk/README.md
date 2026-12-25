@@ -1,37 +1,88 @@
-# gaze-state-sdk
+# Gaze state: say what a viewer is doing, or say why not
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gaze-state-sdk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![pybind11](https://img.shields.io/badge/pybind11-004488)](https://github.com/pybind/pybind11)
 
-Live: https://gaze-state-sdk-demo.tanglement.dev
+Software that reads attention from eye movements has to cope with very different cameras. A
+slow webcam or a long blink can leave too little to go on. This app gives each two second
+window either a state, such as reading, or the reason it has none.
 
-![eye-tracking analysis screen](docs/screenshot.png)
+**Live demo: [gaze-state-sdk-demo.tanglement.dev](https://gaze-state-sdk-demo.tanglement.dev)**
 
-Software that reads a person's attention from their eye movements has to work with very different cameras. A slow webcam or a long blink can leave too little signal to say anything. This demo shows what the viewer was doing only when the signal supports it, and otherwise says why it cannot. All recordings are invented.
+All recordings are invented. The rules that name a state are illustrative and not validated.
+
+![A recording with its eye trace and one result for each two second window](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gaze-state-sdk/docs/main.webp)
 
 ## Try it
 
-1. The page opens on **Lab tracker, 250 Hz, reading**. All 5 two-second windows read **reading-like**.
-2. Under **Camera recording**, choose **Laptop webcam, 30 Hz, reading**. Every window shows **Withheld: sample rate too low**.
-3. Choose **Headset, 120 Hz, long blinks and dropouts**. The trace has gaps, and 2 of the 5 windows show **Withheld: too much signal lost**.
-4. Under **Client**, choose **Read-only dashboard** and press **Call the API**. The answer is **HTTP 403**, because its token may not send recordings.
-5. Choose **Research app** and press **Call the API** again. The answer is **HTTP 200** with the number of samples accepted.
+1. The page opens on **Lab tracker, 250 Hz, reading**. All 5 windows of two seconds read "reading-like".
+2. Under **Camera recording**, choose **Laptop webcam, 30 Hz, reading**. All 5 read "Withheld: sample rate too low".
+3. Choose **Headset, 120 Hz, long blinks and dropouts**. The trace has gaps, and 2 of the 5 windows are withheld because too much signal is lost.
+4. Under **Client**, choose **Read-only dashboard** and press **Call the API**. It answers "HTTP 403", since that token may not send recordings.
+5. Choose **Research app** and press **Call the API** again. It answers "HTTP 200" with 240 samples accepted.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Analyze a recording | Draws the trace and gives each window a state or a reason, with rate, loss, fixations and saccades |
+| Call the API as a client | Sends a short test recording with the token of the client you pick |
+| API reference | The generated page at `/docs` that lists the API routes |
 
 ## Why it is built this way
 
-- The signal code is C++ so the same source can run on a device and on a server without a second implementation to maintain there.
-- A plain Python version of the same rules is kept for research work. Every analysis runs both and says whether they agree, so a change to one cannot drift unnoticed.
-- A window that cannot be judged returns a reason and no state. At 30 Hz a quick eye jump lasts about one sample, so its timing cannot be measured.
-- Each client token carries only the access it needs and expires. The server checks both on every request.
+- **A doubtful window gets a reason and no state.** The core checks the sample count, the samples marked lost and the fixations before it names a state. The limit: these thresholds are set by hand.
+- **Two versions of the signal code run side by side.** A C++ core and a Python reference process each analysis, and for the built-in recordings the page says whether their results match. The limit: a match does not show that the rules are right.
+- **Sending samples needs a token with the right scope.** The server checks signature, issuer, audience, expiry and scope. The limit: the demo gives a token to whoever asks, and reading the built-in recordings needs none.
+- **Some broken input is turned down.** The core refuses timestamps that do not increase and a recording longer than 10 minutes. The limit: under 1.8 seconds of samples gives no window at all.
+
+![The API turning away a client whose token cannot send recordings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gaze-state-sdk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  G[Invented recordings] --> A
+  A --> C[C++ core via pybind11]
+  A --> P[Python reference]
+  A --> T[Token check]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Signal core | C++ with pybind11 bindings |
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Tokens | PyJWT |
+| Page | One static HTML file with plain inline scripting |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer and a C++17 compiler.
+
+```bash
+cd projects/gaze-state-sdk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn gazestate.api:app --port 8085
+```
+
+Then open http://localhost:8085.
 
 ## Technical details
 
-- C++17 core bound to Python with pybind11. Saccades and fixations are split by a velocity threshold of 30 degrees per second, then summarised in 2 second windows.
-- Python 3.11, FastAPI REST API (`/docs`), JWTs checked for signature, issuer, audience, expiry and scope.
-- `POST /v1/sessions/analyze` takes up to 20,000 samples and refuses timestamps that do not increase.
-- Tests: pytest covers the core against the reference on every recording, the classification edge cases and the token rules. CI compiles the extension and runs them.
-- The times on screen are measured on the server that answers, for the C++ core and the Python version.
-- Not included: camera capture, gaze estimation from video, a trained model, a real identity provider (tokens are issued by the demo itself) and a packaged device SDK.
-
-```sh
-docker build -t gaze-state-sdk . && docker run -p 8080:8080 gaze-state-sdk
-```
+- **Method:** within a window, a run of still samples of at least 60 ms counts as a fixation.
+- **States:** a mean fixation of 320 ms or more reads as sustained attention.
+- **Sessions:** `POST /v1/sessions/analyze` takes from 2 to 20,000 samples.
+- **Tokens:** signed with a key made when the server starts, so a restart ends them. The two working clients get tokens that last 300 seconds. The third gets an expired one.
+- **Timing:** the times shown are measured on the server that answers.
+- **Data:** recordings are made from fixed seeds. Posted samples are analyzed in memory and the app does not store them.
+- **Not included:** camera capture, gaze estimation from video, a trained model, a real identity provider or a packaged device library.
