@@ -91,4 +91,4 @@ Open http://localhost:8080. For model drafts, set `LLM_GATEWAY_URL` to the base 
 - **Your own export:** `/collector.ps1` serves the collector script. This project has no test that runs it on Windows. A paste over 6,000 characters is refused.
 - **Model failures:** a server that is unset or refuses the connection leaves the standard script. A bad address or an oddly shaped reply can leave the draft pending.
 - **Eval:** `python -m ehb.evaluation` also checks the three sample hosts against hand-labelled failing controls.
-- **Not included:** reading live machines, deploying fixes, and the current text of any standard.
+- **Not included:** connecting to live machines, deploying fixes, and the current text of any standard.
