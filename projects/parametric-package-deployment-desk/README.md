@@ -1,35 +1,98 @@
-# parametric-package-deployment-desk
+# Deployment desk for a feeder sizing engine
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A customer deploys a parametric engineering engine on a real project. Someone has to take it from kickoff to a delivered engineering package: set the engine to the customer's standards, connect it to their CAD/BIM export and project-management system, run it, and hand over a package that the engineer of record can review. This desk is that job for three synthetic customer projects (an 800 VDC data-hall block, a 480 V substation, a 380 VDC campus pad). The engine sizes power feeders: current, breaker, conductor, parallel sets and voltage drop.
+An engine that sizes power cables is only the start: each customer project still needs its
+standards set, its tags cleaned up and a package an engineer can review. This app walks that
+job for three invented projects and holds delivery until the checks pass.
 
-**Live:** https://parametric-package-deployment-desk.demo.tanglement.ai
+There is no live demo at present; **Run it** below starts the app on your machine.
 
-Everything is synthetic and illustrative (copper ampacity and resistance values are simplified). It is not a calculation for construction and no engineer's stamp is implied.
+All projects, customers and loads are invented. The copper ratings are simplified, so this is not a
+calculation for construction.
 
-## Try it (about three minutes)
+![The deployment screen with six stages and three templates compared](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/parametric-package-deployment-desk/docs/main.webp)
 
-1. **Deployment** shows the six stages from kickoff to delivered, and the same loads sized under each customer's template.
-2. **Customer standards** is the template as YAML: system voltage, drop limit, derating, tag convention, sheet numbering and extension rules. Edit a value and save; the engine re-runs and your confirmation is withdrawn. Invalid values are refused with the reason. Press **Confirm standards**.
-3. **CAD/BIM sync** reads the export. Tags such as `pb1_rk_a02` or `PB1-RK-A03 ` are renamed to the convention in one step. `Rack Feeder 7` cannot be guessed, so type the tag yourself. A missing length (campus pad) must be filled in.
-4. **Package and delivery** lists the sized feeders. Delivery is refused until each gate is clear. A 450 kW feeder trips the customer's blocking rule, and **Split in two** clears it. **Deliver package rev A** then produces the drawing register, a checksum of the feeder schedule and the project-management payload (simulated, nothing is sent).
-5. **Field notes** is where what the customer needed becomes a written requirement in the backlog.
+## Try it
+
+1. The app opens on **1 Deployment**, showing six stages and one project's loads sized under the Hyperscaler, EPC and Developer templates.
+2. Open **2 Customer standards** and press **Confirm standards**.
+3. Open **3 CAD/BIM sync** and press the button that offers 2 suggested renames. For "Rack Feeder 7", type PB1-RK-A04 in its box and press **Set**.
+4. Open **4 Package and delivery** and press **Deliver package rev A**. It is refused, because PB1-RK-B02 is over 400 kW.
+5. Press **Split in two** on that row, then **Deliver package rev A** again. A drawing register and a project-management message appear. **Reset demo** starts over.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Deployment | Shows the stage reached, a comparison of the three templates and a project log |
+| Customer standards | The customer's template as editable YAML text, with a confirm button |
+| CAD/BIM sync | The exported tags, suggested renames, and boxes for a missing tag or length |
+| Package and delivery | Sized feeders, the delivery checks, delivery and a CSV of the schedule |
+| Field notes | A list of requirements, bugs and settings, and a box to add one |
 
 ## Why it is built this way
 
-- **A new customer is a new template, not new code.** Standards and extension rules are data the engine reads; bad values are rejected at the seam.
-- **Numbers can be re-derived.** Sizing is deterministic: current, standard breaker, smallest conductor that meets protection and drop, then parallel sets.
-- **The gate is on the server.** The delivery refusal does not depend on the button being greyed out.
+- **Customer standards live in a text template.** Voltage, drop limit, derating, tag pattern, sheet prefix and extra rules come from YAML that you can edit on screen. The limit: the three projects and their starting feeder lists are fixed in the code.
+- **Delivery waits for five checks.** Standards confirmed, a resolved tag on each feeder, lengths present, feeders sized and no blocking rule hit. Warnings are listed and do not block. The limit: nothing checks for two feeders with the same tag, and tags made by a split are not checked against the pattern until the standards are saved again.
+- **A feeder that does not fit is reported with a reason.** If no breaker is large enough, or no conductor fits within the allowed parallel runs, the row is marked unsized. The limit: there is one simplified copper table.
+- **Saving new standards withdraws the confirmation.** It also clears a delivered package. The limit: a successful tag or length fix clears the package but keeps the confirmation.
+
+![A delivered package with its drawing register](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/parametric-package-deployment-desk/docs/after.webp)
+
+For a feeder with a length, the engine works out the current, then picks the smallest standard
+breaker rated at or above that current times the template's continuous load factor. It then tries one run of cable, then two,
+and so on, and takes the smallest conductor that carries the load and stays inside the
+voltage drop limit. The template says whether the conductor must cover the breaker or the
+current times that factor.
+
+A voltage, drop limit, derating or number of parallel runs outside its allowed range is refused
+with the reason, and the old template stays.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI routes]
+  A --> S[Project state in memory]
+  S --> I[Sample design export]
+  S --> T[YAML standards]
+  S --> E[Sizing engine]
+  S --> D[Checks and package]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI and uvicorn |
+| Templates | YAML read with PyYAML |
+| Screen | One HTML page with its script inline |
+| State | Python objects in memory |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/parametric-package-deployment-desk
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn pkgdesk.api:app --port 8080
 pytest -q
+uvicorn pkgdesk.api:app --port 8080
 ```
+
+Then open port 8080 on your machine.
 
 ## Technical details
 
-Python 3.11, FastAPI, pydantic, PyYAML; single-page UI with no build step. `standards.py` validates the template, `engine.py` sizes feeders, `bim.py` holds the synthetic exports and tag reconcile, `state.py` holds project state, checks and delivery.
+- **Privacy:** there are no accounts. Visitors share one set of projects and notes, so another person can change what you see. A restart or **Reset demo** clears it.
+- **Package:** the register lists four sheet numbers and titles. The feeder schedule is the one file you can download; the other sheets are not generated.
+- **Checksum:** delivery records a SHA-256 of the feeder schedule.
+- **Project-management message:** it is shown on screen and not sent anywhere.
+- **Limits:** a standards file that is otherwise valid but has no tag pattern causes a server error, and can leave that project half updated until you save a complete one or reset. Notes are cut at 400 characters.
+- **Not included:** import of real design files, real customer systems and an engineer's sign-off.
