@@ -1,34 +1,90 @@
-# rollout-fleet-scheduler
+# Rollout fleet scheduler
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://rollout-fleet-scheduler.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A small scheduler for the unglamorous part of model training: generating rollouts (agent episodes that produce the data an RL or distillation run learns from) on a pool of GPU workers that can be taken away at any moment. You pick a workload and how often spot GPUs get preempted, then compare six ways to run it: a fixed pool, an autoscaled pool, checkpoint resume, and hedging of slow stragglers. The page shows time, cost, wasted GPU seconds and how many rollouts were lost for good.
+Teams that train models run many short agent tasks, called rollouts, on rented GPUs that can
+be taken back at any moment. This app simulates six ways to run that work and shows what each
+one costs in time, money and lost work.
 
-**Live:** https://rollout-fleet-scheduler.demo.tanglement.ai. It is a simulation: every number comes from a small model of the fleet, not from real GPUs.
+**Live demo: [rollout-fleet-scheduler.demo.tanglement.ai](https://rollout-fleet-scheduler.demo.tanglement.ai)**
 
-## Try it in three minutes
+The data is invented: every figure comes from a small model of the machines, not from real GPUs.
 
-1. Keep **RL rollouts, long tail** and **storm** (6 preemptions per GPU hour). Read the six policies. Restarting from scratch on a preempted spot worker loses rollouts and wastes thousands of GPU seconds; on-demand never loses one but costs more than twice as much.
-2. Click **auto-spot**, then **auto-spot-ckpt**. Same pool, but resuming from a 60 second checkpoint cuts the lost GPU time by roughly three quarters and no rollout is lost.
-3. Switch the workload to **Distillation rollouts, uniform**: every rollout is about the same length, so the pool drains evenly and the straggler tail disappears.
-4. Pick a goal and press **Ask the advisor**. The model reads the six options and answers with a letter. Code checks the pick against the simulated numbers: it is rejected if it misses the deadline, budget or zero-loss requirement, and it is compared with the true optimum. A rejected or missing model answer is replaced by the code's pick, and the label says so.
-5. Press **AI note on selected run** for a two sentence summary. It is shown only if every number it states is in the run's facts.
-6. Scroll to **Eval**: known-answer checks on the simulator and on the judge.
+![Six scheduling policies compared, with time, cost and lost work](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rollout-fleet-scheduler/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Research speed on a training platform is mostly queueing, preemption and cost, so the demo makes those the controls and the evidence.
-- The scheduler is deterministic (seeded preemption times), so every result can be reproduced and every claim in the eval table can fail.
-- The model chooses and phrases; code decides what is acceptable. A model that picks a configuration that misses the deadline gets rejected on screen, not trusted.
-- The tier that answered (free model, small CPU model, or offline template) is always shown.
+1. Keep the **Workload** menu on **RL rollouts, long tail** and the **Preemptions** menu on storm. Read the table of six policies.
+2. Press the row **auto-spot**, then the row **auto-spot-ckpt**. Both may use 2 to 16 spot machines, and reach 16 at once. The first restarts lost work and ends with 3 failed rollouts. The second resumes from a checkpoint and ends with none, with far fewer GPU seconds lost.
+3. Choose a **Goal**, then press **Ask the advisor**. A model answers with a letter, and the page says whether the code accepts it and which option the code itself would pick.
+4. Press **AI note on selected run** for a short summary of the chosen row, with a line saying where the text came from.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Policy table | Done, failed, time, cost, preemptions, lost GPU seconds, utilisation and peak machines for six policies |
+| Selected run | Headline figures and a line chart of machines billed, machines busy and queued rollouts |
+| Advisor | Sends the six results and your goal to a model, then checks the answer |
+| AI note | A short note about one run from a model, or a fixed template |
+| Eval | Known-answer checks on the simulator and on the judging of picks |
+
+## How the AI is kept honest
+
+- **The code judges the pick.** The model's letter is compared with the goal's limits and with the best option the code can compute. A pick that breaks a limit is replaced by the code's choice. A weaker pick that still meets the goal is shown, and marked as not the best.
+- **A note with an unknown number is dropped.** If the reply contains a run of digits that is not in the run's facts, or is longer than 600 characters, the template is shown. This check does not test what a number refers to, or numbers written as words.
+- **The page runs without a model.** With no gateway set, the advisor shows the code's choice and the note is the template. The same happens when the gateway refuses the connection or answers with an HTTP error. A reply in an unexpected shape can still end in an error message.
+- **The same inputs give the same results.** Rollout lengths and preemption times come from a fixed seed. Changing the seed in code changes the figures.
+
+![The advisor's pick checked against the code's own choice](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rollout-fleet-scheduler/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[One second tick simulator]
+  A --> J[Goal judge]
+  A --> C[Number check]
+  A -->|optional| G[Model gateway over HTTP]
+  G --> J
+  G --> C
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file with a short script |
+| Data | Computed in memory, no database |
+| Model | An optional gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+python -m rolloutsched.evaluate
+uvicorn rolloutsched.api:app --port 8000
+```
+
+Then open http://localhost:8000. Set `LLM_GATEWAY_URL` to add model answers.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database; state is rebuilt on start.
-- `sim.py`: one-second tick simulation. Workers: 90 s startup, billed per second (60 s minimum), spot $0.90 and on-demand $2.80 per GPU hour (toy figures), seeded exponential preemption times per worker. Rollouts: up to 4 attempts, restart or resume from the last checkpoint (a checkpoint write costs 3 s per interval). Autoscaler: every 30 s sizes the pool to running plus queued work within bounds, and drains workers idle for 45 s. Hedging: when the queue is empty, a rollout running over 240 s gets a duplicate on an idle worker; the first to finish wins and the other's work counts as lost.
-- `plan.py`: three goals (cheapest within 50 minutes, fastest within $12, zero loss with least waste), feasibility, optimum, and the judge verdicts `optimal`, `feasible-not-optimal`, `infeasible`, `unparseable`.
-- `llm.py`: shared gateway client (`LLM_GATEWAY_URL`). Pick uses at most 8 output tokens; the note is accepted only if its numbers are a subset of the facts.
-- `evaluate.py`: 22 checks (conservation of rollouts, determinism, checkpoint savings, hedging, autoscaling, judge optimum for every goal and scenario). `python -m rolloutsched.evaluate`.
-- Endpoints: `/api/config`, `/api/compare`, `/api/run/{policy}`, `/api/advise`, `/api/narrate`, `/api/eval`, `/health`.
-- Not modelled: NCCL or interconnect effects, multi-GPU jobs, real GPU memory, warm image caches, spot price changes.
-- Tests: `pytest -q`. Deploy: `Dockerfile`, listens on `$PORT`, 192 MB.
+- **Machines:** a new one needs 90 seconds to start and is billed for at least 60. Toy prices per GPU hour: spot $0.90, on-demand $2.80.
+- **Preemption:** calm means 1 per GPU hour and storm means 6. On-demand machines are not preempted.
+- **Retries:** a rollout that is interrupted on its fourth start counts as failed. A hedge machine taking over is not counted as a start. A checkpoint every 60 seconds costs 3 seconds to write.
+- **Hedging limit:** the hedged policy assigns a second machine to a slow rollout, but that machine does no work unless the first is preempted. Its shorter times come from allowing 24 machines instead of 16, so do not read them as a gain from hedging.
+- **Advisor reading:** the first capital letter A to F that stands alone in the reply is taken as the pick.
+- **Workloads:** 240 rollouts with a long tail, or 160 of similar length.
+- **Not included:** real GPUs, real training, sign-in, and saved history.
