@@ -1,52 +1,94 @@
-# gpu-cluster-incident-assistant
+# GPU cluster incident assistant
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gpu-cluster-incident-assistant.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-![The verdict for a GPU that fell off the bus](docs/screenshot.png)
+A training job on many graphics processors slows down or hangs, and someone has to say where the
+fault is and who must fix it. This app reads the logs, says who owns the fault, shows
+the log lines, and drafts the message to the customer.
 
-When a multinode training job slows down or hangs, someone has to say where the fault is and who owns it: the customer's job, the platform's own configuration, or the hardware provider. This app does that from the raw evidence an engineer would collect (kernel logs, `nvidia-smi`, InfiniBand counters, NCCL debug output, `nccl-tests` results, the job's environment and the switch topology). It names the failing node and component, says who owns the fault, shows the lines that prove it, proposes the fix, and drafts the customer update and the provider ticket.
+**Live demo: [gpu-cluster-incident-assistant.demo.tanglement.ai](https://gpu-cluster-incident-assistant.demo.tanglement.ai)**
 
-**Live:** https://gpu-cluster-incident-assistant.demo.tanglement.ai. All data is synthetic: a 16-node, 128-GPU reserved cluster running one 4-node job.
+The cluster, the job and the logs are invented. Changes are simulated.
 
-## Try this (about 3 minutes)
+![The verdict for a GPU that left the bus, with its evidence](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-cluster-incident-assistant/docs/main.webp)
 
-1. Open the live page. The first incident (a GPU that fell off the PCIe bus) is already analysed: owner **provider**, node and GPU named, the exact kernel lines shown.
-2. Scroll to *Proposed changes*. The third option, a rolling reboot of a whole leaf switch, is **blocked**: it touches 50% of the cluster and the limit is 25%.
-3. Approve the first change, then apply it. Apply is refused until someone approves. The apply is simulated; nothing is touched.
-4. Under *Messages*, press **Rewrite with the model**. A small model rephrases the customer update. The page shows which model tier answered, and rejects the text if it states a number the code did not compute.
-5. Open **Audit**, then **Eval** (70 cases, per-kind scores, pass/fail gate).
-6. Pick the other incidents. *placement* is "ours", *env* is the customer's own job script, and *healthy* must come back as "no fault, do not escalate".
+## Try it
 
-## Why it is built this way
+1. Open the page. The first incident is analysed: the owner is the provider, with the node, the GPU and the kernel log lines.
+2. Scroll to the proposed changes. The rolling reboot of a switch's eight nodes is marked blocked, at 50% of the cluster.
+3. On the first change press **Approve**, then **Apply (simulated)**. Apply is disabled until you approve.
+4. Press **Audit** to see those events, then **Eval** for scores on 70 generated cases.
+5. Press **Incident**, then pick healthy: no fault found. Pick env: the owner is the customer.
 
-- **Code decides, the model narrates.** Localisation, attribution and every number come from tested parsers and rules. A model that is wrong about a node id or a bandwidth figure costs a customer's trust, so its text is checked against the computed facts and replaced when it strays.
-- **Attribution is the product.** The three owners need different next steps. A provider fault gets an evidence bundle and an RMA or maintenance request; a placement fault gets a requeue; a customer-config fault gets a corrected script and no ticket.
-- **Changes are proposed, not made.** Each carries its command (Slurm, Ansible, a ticket call), its blast radius, an approval step and an audit entry.
-- **Honest labels.** The model runs through the portfolio's shared gateway. When a small fallback model or the offline text answers, the page says so.
-- **The eval cannot pass by memorising.** Each run injects a different fault location (node, GPU, port) and the answer key is the injection, not the analyser's output.
+## What it does
 
-## Run locally
+| Part of the page | What it does |
+|---|---|
+| Incident | Seven sample incidents, each with a verdict and its raw logs |
+| Eval | Scores the analyser on generated incidents |
+| Audit | Proposals, approvals and simulated applies in your session |
+
+Under messages it shows a customer update, with a provider ticket, runbook and proposed Prometheus alert where the incident calls for them.
+
+## How the AI is kept honest
+
+A model is optional. It only rephrases the customer update. **Rewrite with the model** asks for it, and by default a configured server also asks for the samples at start.
+
+- **Findings come from parsing rules.** Code reads the generated logs and tables and applies fixed rules to them. The limit: the rules know these generated formats, not real logs in general.
+- **A model rewrite is checked before it is shown.** The check compares digit runs with the facts and looks for the measured bandwidth and shortfall. The limit: adding "not" to a blame sentence can still pass.
+- **Changes above a quarter of the cluster are blocked.** Approval is refused when a change touches more than 25% of the nodes. The limit: the limit counts nodes, not running jobs.
+- **Apply needs an approval first.** The server refuses it on a proposed change. The limit: any typed name approves, and an applied change can be approved and applied again through the API.
+- **The eval runs on generated incidents.** Seven kinds of incident run with ten seeds each. The limit: the generator and the rules were written together, so a pass says little about accuracy.
+
+![The eval table for the seven kinds of incident](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-cluster-incident-assistant/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  G[Incident generator] --> A[Analyser rules]
+  A --> P[Proposed changes]
+  P --> K[Approval and audit log]
+  A --> D[Message templates]
+  D -.->|rewrite| M[Model gateway]
+  M --> V[Figure and owner check]
+  G --> E[Eval]
+  A --> E
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn |
+| Page | One HTML file with inline script |
+| State | In memory, per session id |
+| Model | Optional gateway with a chat completions endpoint |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/gpu-cluster-incident-assistant
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-pytest -q                          # 43 tests
-python -m gpu_incident.evaluate    # offline eval, exits 1 under the floor
-uvicorn gpu_incident.api:app --port 8080
+pytest -q
+python -m gpu_incident.evaluate
+uvicorn gpu_incident.api:app --port 8080   # http://127.0.0.1:8080
 ```
-
-Set `LLM_GATEWAY_URL` to a gateway that serves `/v1/chat/completions` to enable the model rewrite. Without it the app is fully functional with the deterministic text.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, stdlib HTTP client. No database: state is in memory per browser session (200 sessions kept). Container is non-root, runs from a read-only root filesystem, 256 MB.
-- **Evidence and generator** (`fixtures.py`): seven incident kinds (`xid79`, `ecc`, `ib_flap`, `thermal`, `placement`, `env`, `healthy`). Each generator injects one fault with seeded variation and returns raw text blobs; `truth` is kept apart and only the eval reads it. `healthy` carries benign noise (nine corrected ECC events, a few IB symbol errors) so the analyser must not over-alert.
-- **Analyser** (`analyse.py`): parses `NVRM: Xid` lines (79 fell off the bus; 48/63/64/94/95 uncorrectable ECC and row-remap failure), thermal throttle with at least 85 C, IB link-down count of 3 or more or 500+ symbol errors per hour, NCCL falling back from `NET/IB` to `NET/Socket` with the `NCCL_IB_DISABLE` evidence, and leaf-switch placement behind a 3:1 spine when bus bandwidth is under 85% of the 360 GB/s expected. A hardware or transport finding suppresses the placement finding, so blame is not double-counted. Bus bandwidth is the median of the 8 GiB `nccl-tests` runs.
-- **Actions** (`actions.py`): blast radius is nodes touched over 16; above 25% the action is blocked and cannot be approved. Approve then apply, in that order, each logged with actor and time.
-- **Drafts** (`drafts.py`): the customer message and provider ticket are templates over the computed facts. The model rewrite goes through `POST /v1/chat/completions` on the gateway with `temperature: 0`, 110 tokens. The check rejects any number not present in the facts, text that omits the measured bandwidth or the computed shortfall, a number presented as the shortfall that is not the computed one, any text that does not name the owner, and anything over 700 characters. It checks numbers and ownership, not every claim, which is why the deterministic text is always shown beside the label; a rejected text is returned for inspection but not shown as the answer. Per-cause runbook steps and a Prometheus alert rule (DCGM and node_exporter metrics) are produced for the L1 tier.
-- **Gateway behaviour:** 429 (queue full) is retried up to four times with the server's `Retry-After`. On startup the app asks for each seed incident once so first visitors hit the gateway cache.
-- **Eval** (`evaluate.py`): 7 kinds x 10 seeds = 70 cases, seven metrics (node, component, attribution, cause, no extra findings, oversized option blocked, ticket only for provider faults), floor 0.95. The data is synthetic and written alongside the rules: this is a regression gate and localisation check, not a measure of accuracy on real clusters.
-- **API:** `GET /health`, `GET /api/incidents`, `GET /api/incidents/{id}/evidence`, `POST /api/incidents/{id}/analyze`, `POST /api/incidents/{id}/narrate`, `POST /api/actions/{id}/approve`, `POST /api/actions/{id}/apply`, `GET /api/audit`, `GET /api/eval`.
-- **Deploy:** `scripts/deploy-oracle.sh gpu-cluster-incident-assistant` from the repo root.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Data:** a 16-node, 128-GPU cluster running one job on four nodes. Each incident injects one fault, or none.
+- **Faults:** a GPU off the bus, uncorrectable memory errors, a flapping link, heat throttling, poor placement and a job that forces TCP sockets.
+- **Placement:** it is reported when the job spans both switches, no other fault is found and bandwidth is under 85% of 360 GB/s, after rounding.
+- **Gateway:** set `LLM_GATEWAY_URL`. Some busy replies are retried. With the variable set and `PREWARM` left at 1, the app also asks for the seven sample rewrites at start.
+- **Privacy:** the model receives the computed facts, and the gateway also gets your network address or session id.
+- **Sessions:** old ones are dropped. The audit log is a plain list and a restart clears it.
+- **Not included:** any connection to a real cluster, scheduler or ticket system.

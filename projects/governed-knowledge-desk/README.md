@@ -1,36 +1,94 @@
-# governed-knowledge-desk
+# Governed knowledge desk
 
-A company's AI can only be trusted if the documents under it are trusted. This demo shows that foundation for a made-up consent-certificate company: every knowledge source has an owner and a review date, answers respect who is asking, numbers come from read-only curated views, and background agents do the research and drafting but a person approves anything that writes to a system of record.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://governed-knowledge-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 
-**Live:** https://governed-knowledge-desk.demo.tanglement.ai (the company, documents and numbers are all made up)
+Support and finance teams cannot trust an AI answer if the documents under it are old or disagree.
+This app gives each source an owner and a review date, drafts replies from what a role may read,
+and waits for a person before it writes.
 
-## Why this fits an applied AI / knowledge engineering role
+**Live demo: [governed-knowledge-desk.demo.tanglement.ai](https://governed-knowledge-desk.demo.tanglement.ai)**
 
-- **A governed knowledge layer:** eight documents from six systems (Confluence, Google Drive, Highspot, Zendesk Guide, a release feed, security runbooks), each source with a named owner and a review date; overdue sources are flagged.
-- **Structured for retrieval:** documents are split into passages with taxonomy tags and indexed; conflicting figures across sources (retention 5 vs 3 years, refund window 30 vs 45 days) are detected.
-- **Agents that start from an event and route to a person:** ticket triage, accounts-payable intake and renewal research each draft with citations and queue the result for approval.
-- **Connectors with least privilege:** an approved-connector registry with read and write scopes per role; writes need a named approver; every call lands in a hash-chained audit log.
-- **Business data made ready for AI:** the agent reads only curated `v_*` views with shared metric definitions, over a database connection that cannot write; the raw table with personal data is out of reach.
-- **Keeping it current:** a document change is detected, the affected drafts are flagged as outdated, and a conflict that has been fixed becomes answerable again.
-- **Evaluation before and after go-live:** a golden-question gate measures accuracy and restricted-text leaks, and fails when a guard is switched off.
+The company, documents and numbers are invented. Its writes are only listed on the page.
 
-## Try it (about 3 minutes)
+![Sources with owners and review dates, and an agent draft waiting for approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/governed-knowledge-desk/docs/main.webp)
 
-1. **Read the knowledge layer.** Sources have an owner and a review date; the Support playbook and Renewal playbook are overdue. Two conflicts are listed.
-2. **Run ticket 1** (a customer asks about bulk export). The agent finds the release note, drafts with a citation and waits. Press *Write without approval*: refused. Press *Approve*: the Zendesk reply appears under side effects.
-3. **Run ticket 3** (how long are certificates kept). Two permitted documents disagree, so no answer is drafted; a task for the owners is proposed instead.
-4. **Run ticket 4** (break-glass access). The only matching document is restricted for customers, so it is never searched.
-5. **Run tickets 5 and 6** for the AP-intake and renewal workflows (the renewal one reads the curated view).
-6. **Ask the warehouse** for certificates issued in November, then run `DROP TABLE` and a read of the raw table: both refused.
-7. **Publish a change** (release note expiry becomes 30 days): the ticket 1 draft is marked outdated; redraft it. Then publish the help-centre fix and redraft ticket 3.
-8. **Run the eval gate**, then untick the permission filter and run again: the gate fails with leaks.
-9. **Show the audit log**, then edit one entry on a copy: the chain shows where.
+## Try it
+
+1. Click the first ticket button, about bulk export. A draft appears with its sources. Click **Write without approval**: refused. Click **Approve**: the Zendesk reply is listed under side effects.
+2. Click the third ticket, about how long certificates are kept. Two documents disagree, so no answer is drafted.
+3. Click **Help centre corrected to say 5 years**, then **Redraft** on the held item. A draft now appears.
+4. Click **Ask the warehouse**. You get the November 2026 count and the SQL behind it.
+5. Click **Run eval**. It passes. Untick **permission filter** and run it again: it fails with leaks.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| The knowledge layer | Sources, owners, review dates, conflicts and the connector list |
+| Tickets | Six sample events that start support, invoice or renewal agents |
+| Warehouse | Answers two metrics and runs typed SQL |
+| Document changes | Two sample edits that flag affected items still waiting |
+| Evaluation gate | 11 golden questions, with two guards you can switch off |
+| Audit log | Shows the chain and checks an edited copy |
+
+## How the AI is kept honest
+
+Drafts come from fixed rules that join sentences and fill templates. A model is optional: with `LLM_GATEWAY_URL` set, **Draft with model** rewords a waiting draft.
+
+- **Passages are filtered by role before an agent drafts.** Each source has an audience and each role a list it may read. The limit: there is no login, and visitors share one queue.
+- **Disagreeing figures stop the answer.** A pattern reads retention years and refund window days from the passages found. The limit: it checks those two facts only.
+- **Connector writes pass an approval step.** The connector layer refuses a write with an empty approver. The limit: the API fills in "Support lead" when no name is sent, the name is not verified, an outdated draft can still be approved, and redrafting an approved item lets it be written again.
+- **The model's wording is not what gets sent.** Approval sends the action built by the rules, not the reworded draft. The limit: after an accepted rewording the page shows the model's text, not the reply that is sent.
+- **The eval gate fails when a guard is off.** It needs 90% accuracy and no leaked passage. The limit: a failing gate does not stop the agents.
+
+![The eval gate failing with the permission filter switched off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/governed-knowledge-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Page] --> A[FastAPI app]
+  A --> D[Agents]
+  D --> K[Knowledge search by role]
+  D --> C[Connector registry]
+  C -->|approved writes| E[Side effect list]
+  A --> W[(SQLite warehouse)]
+  D -.->|rewording| M[Model gateway]
+  C --> L[(Hash-chained log)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn |
+| Data | SQLite in memory and Python lists |
+| Search | Python scoring by word rarity, with a small synonym map |
+| Model | Optional gateway with a chat completions endpoint |
+| Tests | pytest, ruff |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/governed-knowledge-desk
+./run.sh setup
+./run.sh test
+./run.sh serve   # http://127.0.0.1:8032
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, SQLite (stdlib). One in-memory SQLite database holds the raw table and the curated view; the agent connection sets `PRAGMA query_only`, and SQL is accepted only as a single `SELECT` over `v_*` names.
-- Retrieval is sentence-level inverse-document-frequency scoring with a small synonym map; the demo does not need a vector store at this size, and the passage and tag structure is what a vector index would be built on.
-- Conflict detection: regex fact extractors per fact key; answers withhold when permitted passages disagree.
-- The optional "Draft with model" button calls the shared LLM gateway (`LLM_GATEWAY_URL`); the reply is kept only if it contains exactly the numbers of the rule-based draft, and the UI says which model answered. Without a gateway the rule-based draft stays.
-- State is in memory and shared by visitors; *Reset demo* restarts it. "Today" is fixed at 2026-12-14 so review dates are stable.
-- Tests: `./run.sh setup && ./run.sh test`; lint `./run.sh lint`.
+- **SQL guard:** it refuses a statement that does not start with `SELECT`, and `FROM raw_certificates` written plainly. It does not protect the raw table: a comma join, brackets or backticks read it, including its invented email addresses. Do not reuse it.
+- **Database:** the agent connection sets `PRAGMA query_only`.
+- **Metrics:** issued and revoked certificates by month. Typed questions are matched loosely, so check the month in the answer.
+- **Privacy:** the model receives the draft text and a visitor id taken from the request.
+- **State:** held in memory. **Reset demo** clears it. The date is fixed at 2026-12-14.
+- **Log:** dropping the newest entries or rebuilding the chain passes the check.
+- **Not included:** real connectors, a vector index and user accounts.

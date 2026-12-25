@@ -1,48 +1,91 @@
-# gpu-fabric-network-monitor
+# GPU fabric network monitor
 
-A network monitor for a GPU training fabric. A degraded link on one node slows every GPU in the training job, so the page measures what a fault costs in **lost GPU-hours**, checks the declared cabling and firmware (a NetBox-shaped source of truth) against what the fabric reports, and an agent explains the likely cause with evidence. Anything that changes the network is proposed and waits for a person to approve it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gpu-fabric-network-monitor.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://gpu-fabric-network-monitor.demo.tanglement.ai. The fabric is synthetic: 2 spines, 4 leaves, 8 GPU nodes of 8 GPUs, 400G links, fictional readings.
+One bad network link can slow a whole AI training job. This app shows what a link fault costs in
+lost GPU-hours, names a likely cause with its evidence, and proposes a fix that waits for a
+person's approval. Running a fix is simulated.
 
-## Try this (about 3 minutes)
+**Live demo: [gpu-fabric-network-monitor.demo.tanglement.ai](https://gpu-fabric-network-monitor.demo.tanglement.ai)**
 
-1. Press **1. Investigate the optic alarm**. An uplink reports frame errors. The agent lists each step: scanned the link metrics, found when the change began, read the events, compared the fabric with NetBox, checked whether recent changes made things worse, estimated the cost, then tested six possible causes with pass/fail checks and looked up the runbook. "What it costs" shows lost GPU-hours, the job's goodput against a 99.5 % target, the share of the 30-day error budget used, and the daily rate if nothing is done. Click any evidence chip to see the readings, event, runbook section or calculation behind it.
-2. Press **2. Propose the fix (waits for approval)**. Draining the link is proposed, not run. Press **Try to run without approval**: it is refused and logged. Press **Approve**: it runs in the simulator. The audit log is hash-chained.
-3. Press **3. Cable moved: what NetBox says**. Both uplinks of a leaf are busy and nothing is broken. The agent finds that one node's cable is on a different switch port than NetBox records, ties it to a cabling work order, and shows why the post-change error check alone did not catch it. The table at the bottom compares declared and observed state.
-4. Press **4. Planned maintenance: expected?** A link goes dark, but inside an approved window that NetBox records for that cable. Result: **No action**, 0 GPU-hours lost.
-5. Press **5. Show the eval**: 48 generated incidents over six causes, runbook questions, the cost estimate, reconciliation precision and recall, and a heavy-noise set where the agent escalates instead of guessing.
-6. Optional: tick the box to let a free hosted model word the summary. The page names the model that answered, says when it was a small fallback model, and falls back to the rules text if the model's answer names the wrong link or invents a number.
+The network, its readings and the runbook are invented.
 
-## Why it is built this way
+![An investigated optic alarm with its cost in lost GPU-hours](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-fabric-network-monitor/docs/main.webp)
 
-- **Reliability is a number, not a feeling.** Lost GPU-hours, job goodput and error-budget burn come from one small, documented cost model, so "how is the network doing" has the same answer every time.
-- **Code decides, the model words.** Causes, numbers and actions come from tested detectors, the reconciler and the runbook. A model only rephrases, and its text is kept only if it names the right link and uses no number the code did not produce.
-- **Declared state is checked, not trusted.** Reconciliation reports moved cables, missing or unexpected links, speed mismatches and firmware drift, and treats a link that is down inside a recorded maintenance window as expected.
-- **Changes are verified.** After each change event the agent compares error counters before and after.
-- **Every conclusion cites evidence**, and the eval checks that every evidence id resolves.
-- **It knows when to stay quiet.** Planned work produces no action; a case no hypothesis fits produces "escalate to on-call".
-- **Works offline.** No key is needed; the model switch is optional.
+## Try it
 
-## Run locally
+1. Press **1. Investigate the optic alarm**. You see the cost, the agent's steps, six causes tested and a conclusion. Click an evidence chip to see what is behind it.
+2. When step 1 has finished, press **2. Propose the fix (waits for approval)**. Press **Try to run without approval**: refused and logged. Press **Approve**: you see a simulated result, and no device is touched.
+3. Press **3. Cable moved: what NetBox says**. A node's cable is on another port than the NetBox-shaped record says.
+4. Press **4. Planned maintenance: expected?** A link is down inside a recorded window. The result is no action and 0 GPU-hours lost.
+5. Press **5. Show the eval** for scores on 48 generated incidents and a heavy-noise set.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Incident | Six scenarios: telemetry charts, cost, steps, evidence, causes and actions |
+| Ask the runbook | Finds up to three runbook sections for a question |
+| Eval | Scores the agent against the cause each generator injected |
+
+## How the AI is kept honest
+
+A model is optional. With the box ticked, it can reword a summary and answer runbook questions.
+
+- **Causes come from pass or fail checks.** The checks read telemetry, events, cabling or firmware records, depending on the cause. The limit: they are tuned to these generated incidents.
+- **A proposed fix waits for approval.** The server refuses to run it before then. The limit: there is no sign-in.
+- **A model summary is checked for names and numbers.** It is matched for affected names, and its digit runs are compared with the facts. The limit: a reply that names an affected part can still say the wrong thing, and numbers written as words are not compared.
+- **The conclusion carries evidence.** It lists evidence ids, and the eval checks that they resolve. The limit: resolving does not show that the evidence proves the cause.
+- **Unclear data can end in escalation.** When no cause passes its checks, the agent says so and proposes no action. The limit: in the heavy-noise eval, 14 of 24 cases ended this way.
+
+![The declared and observed cabling for a moved cable](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-fabric-network-monitor/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  G[Incident generator] --> D[Detectors]
+  G --> R[Cabling and firmware check]
+  D --> H[Cause checks]
+  R --> H
+  G --> C[Cost model]
+  H --> B[(Runbook search)]
+  B --> P[Proposed actions]
+  P --> K[Approval gate and hash-chained log]
+  H -.->|summary| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn |
+| Page | One HTML file with inline SVG charts |
+| Runbook search | BM25 written in Python |
+| Model | Optional gateway with a chat completions endpoint |
+| Tests | pytest, ruff |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/gpu-fabric-network-monitor
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8097
 ./run.sh test
 ./run.sh eval
+./run.sh serve   # http://127.0.0.1:8097
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page (inline SVG, no build step, no database). State is in memory; the container is read-only apart from `/tmp`. `GET /health`, serves on `$PORT`.
-- `generate.py`: six incident generators (optic degradation, link flapping, ECMP imbalance, firmware regression, moved cable, planned maintenance), 120 one-minute samples per link metric (optic receive power, frame errors per million, utilisation, PFC pauses per second, carrier flaps), regenerated from (scenario, seed). Seed 0 is the guided one; other seeds vary the leaf, spine, onset, size and noise. A noise-free copy of every series is kept server-side for the eval only.
-- `detect.py`: baseline from the first 40 samples (median and MAD), 6-sigma threshold, shape as spike, step, drift or excursion; flap counters get a separate recurring/burst test.
-- `fabric.py`, `topology.py`: a NetBox-shaped declared export (devices, cables, target firmware, a maintenance custom field) and an observed state (LLDP-style link table, running firmware). `reconcile` returns moved, missing, unexpected, speed mismatch, link down (drift), expected down (inside a window) and firmware drift. This is not a live NetBox: the data is synthetic and shaped like its API.
-- `impact.py`: slowdown per link-minute is the largest of 10 % per 100 ppm of frame errors above 2 ppm (cap 80 %), 50 % per flap in a minute (cap 100 %) and (pps - 50) / 1500 for PFC pauses (cap 60 %). The slowest link on the job's paths sets the job's slowdown for that minute, since collectives are synchronous. Lost GPU-hours = sum of slowdown x job GPUs / 60. Goodput = 1 - lost / available GPU-hours. Error budget = 0.5 % of the 64-GPU fleet's hours over 30 days. The constants are illustrative and meant to be calibrated against real step times.
-- `agent.py`: fixed tool sequence (alarm, link scan, change point, nearby events, NetBox reconciliation, change verification, impact, hypotheses, runbook search). Each hypothesis is a list of criteria, required or supporting, each with evidence ids; supported means every required criterion holds. Several supported hypotheses lower confidence, none gives "inconclusive".
-- `retrieve.py`: BM25 over 17 runbook sections; the recommended actions come from the retrieved section, with link, leaf, firmware target and port names filled in from the incident.
-- `actions.py`: propose, decide, execute with a `NotApproved` refusal; audit entries chained with SHA-256 and verified on read; state is per browser session.
-- `evaluate.py`: 6 causes x 8 seeds (48 incidents), 12 runbook questions, 24 heavy-noise cases (6 x 4 seeds at 8x noise). Gate: accuracy at least 0.9, every evidence id resolves, every mutating action passes the approval gate, no action for planned maintenance, retrieval hit@1 at least 0.8, lost-GPU-hours estimate within 15 % of the same cost model on the noise-free signal (a noise-robustness check, not a check of the cost model), reconciliation precision and recall 1.0, and zero confidently wrong answers under heavy noise. The incidents are authored alongside the rules, so this is a regression guard, not a benchmark of real fabric data.
-- `llm.py`: client for the shared gateway (`LLM_GATEWAY_URL`); the visitor id is forwarded, a `fallback` or `offline` tier is labelled, and a 429 (busy or limit) falls back to the rules text.
-- Limits: no real SNMP, gNMI or NetBox ingestion, no persistence, no CI pipeline integration (the firmware push is a logged event); the operator identity is a placeholder.
+- **Network:** 2 spines, 4 leaves and 8 GPU nodes of 8 GPUs, with 400G links.
+- **Data:** each scenario is generated by code, with 120 one-minute samples per link metric.
+- **Cost model:** enough frame errors, flaps or pause frames on the job's links slow the whole job. The constants are illustrative and not calibrated.
+- **NetBox:** the records are generated in a similar shape. There is no live NetBox, SNMP or switch connection.
+- **Privacy:** the model receives conclusion or question text with some context, and the gateway gets a visitor id taken from the request.
+- **State:** actions and the log are kept in memory.
