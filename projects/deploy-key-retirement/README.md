@@ -82,5 +82,5 @@ go run .    # then open http://localhost:8080
 - **Trust:** the condition can use `*` as a wildcard.
 - **Audit log:** fixed sample data for three pipelines, two on AWS and one on GCP.
 - **Privacy:** there is no sign-in. The browser keeps a random id, and each id has its own progress in memory.
-- **Limits:** progress is lost on restart. When 500 ids are held, the next new one clears them all. A JSON object longer than 4096 bytes is refused, and an unknown pipeline, action or window is rejected.
+- **Limits:** progress is lost on restart. When 500 ids are held, the next new one clears them all. A JSON object longer than 4096 bytes is refused, and an unknown action is rejected. So is an unknown window when planning a key not yet deleted.
 - **Tests:** they cover the short-window break, the wildcard trust, refusal to delete without proof, a foreign signature, a wrong audience and the HTTP errors.
