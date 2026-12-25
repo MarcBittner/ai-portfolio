@@ -1,97 +1,99 @@
-# ERP load reconciliation desk
+# Nightly revenue load that checks itself against the ledger
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://erp-load-reconciliation-desk-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://erp-load-reconciliation-desk.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
-![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
 
-A finance team cannot trust a revenue report that disagrees with its general ledger. This app
-loads invoices from an ERP system and accounts from a CRM into a small warehouse, checks the
-result, and publishes the report only when every month matches the ledger.
+A finance team cannot trust a revenue report that disagrees with its general ledger, the books of
+record. This app loads invoices and customer accounts into a small warehouse, checks them, and
+publishes the night's report when no blocking check fails and the months match the ledger.
 
-**Live demo: [erp-load-reconciliation-desk-demo.tanglement.dev](https://erp-load-reconciliation-desk-demo.tanglement.dev)**
+**Live demo: [erp-load-reconciliation-desk.demo.tanglement.ai](https://erp-load-reconciliation-desk.demo.tanglement.ai)**
 
 All customers, invoices and amounts are invented.
 
-![A blocked load, with the failed data quality check and the difference from the ledger](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/erp-load-reconciliation-desk/docs/screenshot.png)
+![A night's load with its data quality checks and the comparison with the ledger](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/erp-load-reconciliation-desk/docs/main.webp)
 
 ## Try it
 
 1. The page opens on **Monday: normal load**. The banner says every month matches the ledger.
-2. Press **Tuesday: export sent twice**. The load is blocked, September is too high, and the check on repeated invoice lines shows **FAIL**.
-3. Press **9 rows** next to that check. You see each repeated line, its amount, and the SQL that found it.
-4. Tick **Keep only the newest copy of each invoice line**. All checks pass and the report is published. Untick it before moving on.
-5. Press **Friday: export layout changed**. The load stops because a column was renamed, and **Note for the team lead** explains it. **Copy note** copies the text. Tick **Read net_amount as amount** to repair it.
+2. Press **Tuesday: export sent twice**. The load is blocked, September is too high, and the check on repeated invoice lines shows FAIL.
+3. Press the "9 rows" link beside that check. You see the repeated lines, their combined amounts and the query that found them.
+4. Tick **Keep only the newest copy of each invoice line**. The checks pass and the report is published.
+5. Press **Friday: export layout changed**. The load fails on a renamed column, and **Note for the team lead** explains it. Press **Copy note**, then tick **Read net_amount as amount** to repair it.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
-| Five nights of files | A normal load, a file sent twice, credit memos, a customer missing from the CRM, and a renamed column |
-| Repairs | Four switches, one for each business rule |
-| Data quality checks | Each result, with the failing rows and the query behind them |
-| Reconciliation with the general ledger | Ledger, warehouse, difference and running difference for each month |
-| Revenue by customer | The report. A blocked night keeps the last good one |
-| Note for the team lead | What failed, by how much, and what to confirm |
-| Data mapping and business rules | Source field to warehouse column, also as a Markdown download |
-| The SQL that runs | The same files the pipeline executes |
+| Night buttons | Five nights: a normal load, part of a file sent twice, credit memos, a customer missing from the customer system, a renamed column |
+| Repairs | Four switches, one for each repair |
+| Data quality check | Four results when the file can be read, with a link to the rows and query of a failing or warning one |
+| Reconciliation with the general ledger | Ledger, warehouse, difference and running difference for each month, hidden when the read fails |
+| Revenue by customer | The report. A blocked night shows Monday's report instead |
+| Note for the team lead | What failed, any monthly differences, and whom to ask |
+| Data mapping and business rules | Source field to warehouse column, also as a Markdown page |
+| The SQL that runs | The query files the pipeline reads |
 
 ## Why it is built this way
 
-- **The report is published only on a clean reconciliation.** Every month in the warehouse must equal the ledger figure, and every blocking check must pass. Otherwise the page keeps the report from the good load.
-- **The warehouse never computes its own target.** Ledger totals land in their own table, apart from the invoice rows and the repairs, so a repeated or dropped row shows up as a difference.
-- **Missing master data does not drop revenue.** A sale with no CRM account can be kept under Unknown customer. It then raises a warning, not a block.
-- **Raw rows are kept.** Staging numbers the copies of each invoice line, newest first, so a repeated file is visible before it is removed.
-- **A changed layout stops the load early.** The reader names the missing column and the column that replaced it, before anything is loaded.
+- **A blocked night does not replace the report.** A night is published when the file could be read, no blocking check fails and each ledger month differs by zero. Its limit: the comparison starts from the ledger's months, so a month the ledger lacks is not compared.
+- **The ledger totals are loaded apart from the invoice rows.** They sit in their own table and the repairs do not touch it, so a repeated or dropped row shows up as a difference. Its limit: both are generated by the same code from the same invented invoices, before the file faults are added.
+- **A sale with no customer account is not lost silently.** With its repair off, the night is blocked. With it on, the sale is kept under Unknown customer with a warning. Its limit: a warning does not block, so that revenue is published without a name.
+- **Copies are numbered before the repair drops them.** Staging ranks the copies of each invoice line by update time, newest first, and the repair keeps the first. Its limit: the newest copy wins even if it is the wrong one.
+- **A renamed column stops the load early.** The reader names the missing column and the new one it found, before loading rows. Its limit: it checks column names, not the values in them.
 
-![The nine repeated invoice lines and the query that found them](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/erp-load-reconciliation-desk/docs/rows.png)
+![The repeated invoice lines and the query that found them](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/erp-load-reconciliation-desk/docs/after.webp)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  E[ERP invoice CSV] --> L[Landing tables]
-  C[CRM accounts JSON] --> L
-  G[Ledger month totals] --> L
-  L --> S[Staging] --> M[Dimensions and sales fact]
+  E[Invoice export CSV] --> L[Landing table] --> S[Staging]
+  C[Customer accounts JSON] --> D[Customer table]
+  S --> M[Sales fact]
+  D --> M
+  G[Ledger month totals] --> R[Reconciliation]
+  M --> R
   M --> Q[Data quality checks]
-  M --> R[Reconciliation]
-  Q --> P{All clean?}
+  Q --> P{Clean?}
   R --> P
-  P -->|yes| N[Publish report]
-  P -->|no| K[Keep last good report and write a note]
+  P -->|yes| N[Publish the night's report]
+  P -->|no| K[Show Monday's report and write a note]
 ```
 
 ## Stack
 
 | Layer | Choice |
 |---|---|
-| Pipeline | Python and SQL: staging, dimensions, fact, reconciliation and checks in separate files |
-| Warehouse | DuckDB, in memory, rebuilt for each run |
-| API | FastAPI and Uvicorn |
-| Page | One HTML file with plain JavaScript |
-| Tests | pytest, checked with ruff |
+| Pipeline | Python and SQL files for staging, dimensions, fact, reconciliation, checks and report |
+| Warehouse | DuckDB, in memory |
+| Server | FastAPI and Uvicorn |
+| Page | one HTML file with an inline script |
+| Tests | pytest |
+
+No AI model.
 
 ## Run it
 
-Needs Python 3.11 or newer.
+You need Python 3.11 or newer. Run these from this project's folder, then open localhost port 8080.
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
 pytest
 uvicorn loaddesk.api:app --app-dir src --port 8080
 ```
 
-Then open `http://localhost:8080`.
-
 ## Technical details
 
-- **Model:** a star schema with `fact_invoice_line` and the customer, item and date dimensions. Key 0 is reserved for the unknown customer.
-- **Money:** amounts are `DECIMAL(12,2)`. Credit memos arrive as positive numbers and are stored negative.
-- **Data:** generated in code, so every run starts from the same files. The ledger totals are generated from the invoices as issued, before any file fault is added. The CRM accounts stand in for an API response. No outside system is called.
-- **Privacy:** nothing is stored. The page sends only the night and the chosen repairs.
-- **Tests:** they cover each failure, its repair, a wrong repair, the column mapping and the API.
+- **Model:** a star schema: a `fact_invoice_line` table with customer, item and date tables around it. Customer key 0 is the unknown customer.
+- **Money:** the sales fact stores amounts as `DECIMAL(12, 2)`. Credit memos arrive as positive numbers and the repair stores them negative.
+- **Data:** generated in code, so a run of the same night starts from the same files. The load calls no outside system.
+- **Privacy:** no accounts and nothing written to disk by the app. The page sends the night and the ticked repairs.
+- **Tests:** they cover each failing night, its repair, a wrong repair, the column mapping and the API.
 - **Not included:** a scheduler, a cloud warehouse, incremental loads and user accounts.

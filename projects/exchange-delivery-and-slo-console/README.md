@@ -1,51 +1,90 @@
-# exchange-delivery-and-slo-console
+# Stop a bad release early, then find out why the alarm rang
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://exchange-delivery-and-slo-console.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A delivery and reliability console for a low-latency, always-on trading backend. A release goes out in stages behind SLO gates and rolls itself back when a gate breaks. An incident agent investigates an alert from telemetry, runbooks and the Terraform plan, and every conclusion links to the evidence behind it. Anything that changes a system is proposed first and waits for a named approver. A language model writes the short plain-language notes; it never decides anything.
+This console shows
+a new version going out in small stages and being pulled back when it misbehaves. It also traces
+an alarm to a likely cause and asks a person before acting.
 
-**Live:** https://exchange-delivery-and-slo-console.demo.tanglement.ai. All telemetry is synthetic and every action is simulated.
+**Live demo: [exchange-delivery-and-slo-console.demo.tanglement.ai](https://exchange-delivery-and-slo-console.demo.tanglement.ai)**
 
-## Try it in three minutes
+Telemetry is invented and actions are simulated.
 
-1. The page opens on **Matching engine release with a slower order book rebuild**. Press **Run rollout**. The release goes to 1% of traffic and passes; at 5% the p99 gate breaks and the release is rolled back with no human in the loop. The page shows how many orders saw the new version, against an all-at-once release that is noticed and rolled back by hand.
-2. Press **Edge release that only fails under real load**. It passes 1% and 5% and is caught at 25%, which is why the stages exist. **Blue/green cutover with a response-schema mismatch** is caught in a shadow replay before any live order is touched. **Order-entry release with no regression** is promoted.
-3. Open **Incident agent** and press **Investigate** on *Bad deploy*. The agent tests six hypotheses one check at a time, each with an evidence link you can open. It concludes, retrieves the matching runbook section, and proposes one action.
-4. Press **Approve** with the name box empty: refused. Type a name and approve: the action runs (simulated) and a hash-chained audit entry appears.
-5. Press **Probe failure during maintenance**: the agent finds the maintenance window, sees real order latency unchanged, and recommends no action. The *unknown slowdown* class in the incident list shows the agent declining to guess.
-6. Press **Draft postmortem** for a blameless draft built from the timeline, with action items taken from the runbook. Open **Terraform plan review** (one safe plan, one that rebuilds a Kafka cluster and opens a security group) and **Eval**.
-7. **Explain with model** on any result sends the facts to the shared free LLM gateway. The page shows which tier answered; if a number in the reply is not in the facts, the template is shown instead.
+![A release stopped at its second stage, with the exposure figures](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/exchange-delivery-and-slo-console/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model narrates. Gate arithmetic, hypothesis scoring, runbook retrieval, plan rules and impact numbers are plain tested functions. The model only rewords a summary, and a reply is accepted only if every number in it is in the facts and it passes a blameless check.
-- Evidence you can open. Every step the agent takes records an id such as `metric:p99_new` or `terraform:plan`. The id resolves through the same tool that produced it, so a conclusion cannot cite something that was not looked at.
-- The agent can say "no action" and "I do not know". A planned-maintenance probe blip ends in no action; a slowdown that matches nothing ends as inconclusive, with no proposed change.
-- Approval is part of the data flow, not a note on the screen. A mutating action has no execute path without a named approver, and each decision is chained by hash into an audit log, the same shape a regulated venue would want.
-- Safe rollout is a measured thing. Exposure is orders served by the new version before rollback, compared with an all-at-once release under stated assumptions.
-- The demo runs without any model. The eval and the tests never call one.
+1. The page opens on **Safe rollout** and runs a matching engine release. It passes at 1% of traffic, fails a speed check at 5% and is rolled back. The screen counts 4,000 orders exposed at the failing stage, against 280,000 for a release to everyone undone by hand.
+2. Press **Edge release that only fails under real load**. It gets through 1% and 5% and is stopped at 25%.
+3. Open **Incident agent** and press **Investigate**. The checks appear one by one, each with an evidence link, then a cause, a runbook section and a proposed action.
+4. Press **Approve** with the name box empty. It is refused. Type a name and press **Approve** again. The action is marked as run, in simulation, and the audit log gets a line.
+5. Press **Draft postmortem** for a written account with a timeline and follow-up tasks.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Safe rollout | Sends a version out in stages and checks speed and errors at each one |
+| Incident agent | Tests possible causes of an alarm, proposes an action and drafts the write-up |
+| Terraform plan review | Flags risky changes in a planned change to the cloud setup |
+| Eval | Scores the code against stored answers |
+
+## How the AI is kept honest
+
+- **Code decides the outcome, and the model only rewords it.** The **Explain with model** button sends facts the code computed. A reply is turned down if it is over 600 characters, holds plain digits that are not in the facts, or uses a word on a short blame list. Limit: numbers written as words pass, the blame list is easy to get around, the meaning is not checked, and a reply of an unexpected shape can end in a server error.
+- **Each agent step carries an evidence link.** The link runs a read-only function for that evidence again. Limit: some checks also read a series that is not linked, and the link follows the incident picked in the list.
+- **The agent can end with no action or no cause.** A test alarm during planned maintenance ends in no action. An unexplained slowdown ends as inconclusive, because no cause scores 0.7 or more. Limit: there are six causes it knows, with weights set by hand.
+- **A proposed action needs a name before it runs.** The server refuses a name under two characters and, while it holds that browser session, a second decision on the same action. Each log entry carries a hash that includes the one before. Limit: the name is not checked against anyone, two dots pass, nothing verifies the hashes, and the log is lost on restart.
+- **A release rolls back at the first stage that fails a speed or error check.** These compare the new version with the old one and with fixed ceilings. Limit: too few orders to judge does not stop a release, and the figures come from made-up curves with noise.
+
+![The incident agent with its conclusion, the runbook and the action waiting for a name](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/exchange-delivery-and-slo-console/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> R[Rollout gates]
+  A --> I[Incident agent]
+  I --> T[Read-only tools on generated telemetry]
+  I --> K[Runbook search]
+  A --> P[Plan review rules]
+  A --> L[Audit log in memory]
+  A -->|facts| M[Language model, optional]
+  M --> C[Reply checks]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn, Pydantic |
+| Page | one static HTML file with an inline script |
+| AI | a chat completions server at the base address in `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run these from this project's folder.
+
 ```bash
-cd projects/exchange-delivery-and-slo-console
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn exdelivery.api:app --port 8052      # open http://127.0.0.1:8052
 pytest -q
-python -m exdelivery.evaluate               # rewrites eval-report.md, exit 1 below the floors
+uvicorn exdelivery.api:app --port 8052
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model-written notes.
+Without a model, the text is written by code. To use one, set `LLM_GATEWAY_URL` before the last command. The request carries no key and no model name.
 
 ## Technical details
 
-- **Telemetry** (`telemetry.py`). 90 one-minute points per scenario from a seeded generator: order p99, error rate, CPU, WebSocket connection use, Kafka consumer lag, settlement-gateway errors and latency, probe failures, replicas and autoscaler maximum, plus events (deploy, manual change, maintenance), log lines, alert history and a Terraform plan. Seven classes times five seeds, each seed with different timing and magnitude. A routine deploy an hour earlier is in every scenario as a decoy. `unknown_slowdown` has no matching cause on purpose.
-- **Tools** (`tools.py`). Read-only: metric window statistics against a baseline with onset detection, deploys, manual changes, maintenance, log search, Terraform drift, alert history. `resolve(scenario, evidence_id)` re-runs the same tool for the evidence endpoint.
-- **Agent** (`agent.py`). Six hypotheses, each a list of weighted support tests and exclusion tests. Score is the weight of tests that hold over the total; an exclusion that holds rules the hypothesis out. The best hypothesis at 0.7 or above wins; otherwise the result is inconclusive. The runbook section is the top BM25 hit (`runbooks.py`, k1 1.5, b 0.75) for the text of the supporting evidence, not for the hypothesis name.
-- **Rollout** (`rollout.py`). Canary stages 1, 5, 25, 50, 100% with bake times of 12, 10, 10, 10, 15 minutes at 20,000 orders per minute, and a blue/green variant with a shadow replay of 6,000 orders before cutover. Gates per stage: minimum 1,000 orders judged (below that the gate holds), canary p99 at most 1.15x baseline and at most 40 ms, error delta at most 0.05 percentage points, error rate at most 0.10%. Noise shrinks with sample count, so a thin 1% stage can miss what 5% catches. The first failed gate rolls back; detection takes 3 minutes and rollback 1.
-- **Actions and audit** (`actions.py`). One proposed action per actionable class (rollback, scale out, failover, Terraform re-apply, alert change). `decide` needs a name of at least two characters, refuses a second decision, and appends an entry whose hash covers the previous hash. State is per browser session, in memory, capped.
-- **Plan review** (`planreview.py`). Rules over a plan summary: replace or delete of a stateful resource, ingress opened to 0.0.0.0/0, IAM action widened to `*`, deletion protection turned off, node group maximum more than doubling. Block, needs review or pass.
-- **Postmortem** (`postmortem.py`). Impact is minutes over the 40 ms objective and estimated rejected orders from the error rate above baseline. The timeline comes from events and the detected onset; action items are the runbook follow-ups, typed detect or prevent. Approver names are never copied into it.
-- **Model path** (`llm.py`). One call per note (70 tokens) to `{LLM_GATEWAY_URL}/v1/chat/completions` with the visitor id forwarded. On a gateway error, an offline tier, or a reply that adds a number or fails the blameless check, the template is shown and the label says so. The free gateway tier is a small CPU model, so replies are short.
-- **Eval** (`evaluate.py`, report in `eval-report.md`). 35 seeded incidents with stored answer keys: root cause per class, runbook top-1, evidence ids that resolve, refusal without an approver, no action on the false alarm, four rollout decisions, plan verdicts, and the blameless check. The data is synthetic and written alongside the rules, so the scores show the harness and the regression gate working, not accuracy on real incidents. The tests break an answer key on purpose to prove the gate fails.
-- **Limits.** Python, not Go: a production version of the rollout controller would be a Kubernetes controller driven by Prometheus queries and Argo Rollouts analysis; this shows the decision logic. No real cluster, Terraform or Kafka is touched.
+- **Rollout:** a staged release goes through 1, 5, 25, 50 and 100% at 20,000 orders a minute. The other type replays traffic on a copy, then switches fully.
+- **Scoring:** a cause's score is the share of its support weight that holds, and some checks rule a cause out.
+- **Privacy:** no accounts. When the model is asked, it gets the facts for that result, and the visitor's address goes along as a header.
+- **Eval:** `python -m exdelivery.evaluate` runs 35 generated incidents (7 kinds, 5 of each), the rollouts and two plan reviews, then rewrites `eval-report.md`. Passing does not show accuracy on real incidents.
+- **Write-up:** the "What went well" list is fixed text.
+- **Limits:** no real cluster or queue is touched.
