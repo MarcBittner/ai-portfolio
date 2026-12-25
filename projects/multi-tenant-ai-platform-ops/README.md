@@ -1,47 +1,89 @@
-# multi-tenant-ai-platform-ops
+# An on-call assistant for stuck customer setups
 
-An AI on-call assistant for a multi-tenant platform. Tenant onboarding gets stuck or slow; the assistant looks at metrics, logs, traces and recent deploys, names the most likely cause, points at the runbook section the fix comes from, and proposes the change. It never runs anything until a person approves.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://multi-tenant-ai-platform-ops.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-![Investigation screen](docs/screenshot.png)
+On a shared platform, a new customer's setup can stall, and someone has to find out why.
+This app gathers the charts, logs and recent changes, names the likely cause, points at the
+matching runbook section, and proposes a fix that waits for a person to approve.
 
-Live: https://multi-tenant-ai-platform-ops.demo.tanglement.ai (all data is generated; no real systems or customers).
+**Live demo: [multi-tenant-ai-platform-ops.demo.tanglement.ai](https://multi-tenant-ai-platform-ops.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All telemetry, tenants and costs are invented. No real system is touched.
 
-1. Open the page. The first incident, a bad gateway rollout, is already loaded with its charts and the failed tenant runs.
-2. Press **Investigate**. Watch each tool call appear with the evidence it touched. Click any blue evidence tag to see the raw log line, trace, deploy or metric behind it.
-3. Read the verdict, the hypotheses that lost and why, and the runbook sections cited.
-4. Press **Propose this action**, then **Approve** or **Reject**. Nothing is executed before that click, and the audit log records both steps.
-5. Pick **try 3** (planned load test): the answer is "no action".
-6. Pick any incident, set **Variant** to 6: most of the clues are gone and the assistant says it cannot tell instead of guessing.
-7. Open **Tenants & cost** for a per-tenant cost table with two flagged outliers, then **Eval** for accuracy per incident class.
+![An investigation with its verdict and evidence](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multi-tenant-ai-platform-ops/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model phrases.** Hypotheses are scored by plain checks over the telemetry. The model only writes the two-sentence summary, and that is thrown away if it cites an id that is not in the evidence.
-- **It can say "I don't know".** If no hypothesis scores high enough, or two are too close, the verdict is inconclusive and no action is proposed.
-- **Every conclusion links to evidence** that resolves to a stored row.
-- **Honest labels.** The summary shows which tier of the shared model gateway wrote it (cached, free hosted model, or the small CPU model), or that a template was used.
-- **Risky actions wait.** The fix is derived on the server from the verdict; a client cannot supply its own.
+1. With the first incident loaded, press **2 · Investigate**. You see the agent's steps, a verdict, the hypotheses that lost and the runbook sections.
+2. Click an evidence tag in the verdict. The raw log line, deploy or metric behind it appears.
+3. Press **Propose this action**, then **Approve (simulated)** or **Reject**. The audit log records the proposal and the decision.
+4. Pick the incident marked try 3, the planned load test, and investigate. The answer is that no action is needed.
+5. Pick the incident marked try 1, set Variant to 6 and investigate. With the log clues for this incident gone, the agent abstains.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Investigate | Incident charts, agent steps, verdict, evidence, runbook and fix |
+| Tenants & cost | Month-to-date cost for each tenant, with outliers flagged |
+| Eval | Accuracy for each incident class on generated incidents |
+| How it works | A short description of the steps |
+
+## How the AI is kept honest
+
+A model is optional and only writes the short summary under the verdict.
+
+- **Code decides the cause.** Weighted checks over the telemetry score each hypothesis before any model is called. The limit: the checks were written for these generated incidents.
+- **It can abstain.** A weak or exactly tied top score gives an inconclusive verdict and no action. The limit: a confident score can still be wrong on data unlike these.
+- **The summary is checked for evidence ids.** An id it recognizes that the verdict does not rest on brings up the template. The limit: other shapes of id pass, and its wording and figures are not checked.
+- **A fix waits for a decision.** The server derives it from the verdict and holds it as pending. The limit: there is no sign-in, and the run is simulated.
+
+![The proposed fix and the audit log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multi-tenant-ai-platform-ops/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  T[Generated telemetry] --> A[Read-only tools] --> H[Scored hypotheses]
+  H --> V[Verdict and evidence]
+  V --> R[Runbook search]
+  V --> M[Optional summary] --> C[Id check]
+  V --> P[Proposed fix] --> D[Approve or reject] --> L[Audit log]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Model | Optional, through a chat completions gateway set by `LLM_GATEWAY_URL` |
+| Data | Seeded generators in Python, held in memory |
+| Tests | pytest and an offline eval |
 
 ## Run it
 
+Needs Python 3.11 or newer. No key is needed. The last command starts the server at http://127.0.0.1:8080.
+
+```bash
+cd projects/multi-tenant-ai-platform-ops
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/python -m pytest -q
+.venv/bin/python -m platform_ops.evaluate
+.venv/bin/uvicorn platform_ops.api:app --port 8080
 ```
-pip install -e ".[dev]"
-uvicorn platform_ops.api:app --port 8080
-python -m platform_ops.evaluate      # offline eval, exits non-zero below the gate
-pytest -q
-```
-Set `LLM_GATEWAY_URL` to use the shared gateway; without it the summary is a deterministic template.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database; state (pending actions, audit log) is in memory. Container: non-root, `$PORT`, `GET /health`, 256 MB.
-- `telemetry.py`: seeded generators for six incident classes (bad deploy, node-pool saturation, dependency failure, flapping alert, Terraform drift, planned load test) over a provisioning workflow of six steps (namespace, Terraform apply, gateway route, analytics schema, config seed, smoke test) and twelve tenants. Seeds change onset, noise and decoy signals; seeds 3 to 5 remove half of the decisive log lines, seeds 6 and 7 all of them.
-- `agent.py`: read-only tools (metric, deploys, logs, traces, annotations, drift, alert history, runbook search), weighted checks per hypothesis, abstain below a score of 4 or a margin under 1.
-- `runbooks.py`: BM25 over runbook sections; `evidence.py` resolves every evidence id.
-- `actions.py`: propose, hold, decide, simulate, audit (bounded in memory).
-- `evaluate.py`: 48 incidents (6 classes x 8 seeds). Latest: 91.7% correct, 4 abstentions (variants with no log evidence), 0 confidently wrong, 100% of cited evidence resolves. See `eval-report.md`. The incidents come from the same generator the agent was written against, so this shows consistent logic, not performance on real telemetry.
-- `cost.py`: synthetic month-to-date cost by category, flagged at 1.6x the tier median.
-- `narrate.py`: gateway call with a 60-token cap, one retry on a queue-full 429, validation of cited ids, offline template on any failure.
-- Tests (`tests/test_core.py`): root cause per class, determinism, abstention, evidence resolution, approval gate, rejected actions, client cannot choose the action, eval reproducibility and gate, narration validation and labels.
+- **Variants:** some variants remove part or all of the decisive log lines.
+- **Runbooks:** sections are ranked by a BM25 text search.
+- **Eval:** the incidents come from the same generator the agent was written against. It shows consistent logic, not results on real telemetry. The figures are in `eval-report.md`.
+- **Cost:** synthetic figures, flagged against the median of the tenant's tier.
+- **State:** pending actions and the audit log are shared by visitors, limited in size and lost on restart.
+- **Not included:** no sign-in, and no cluster or cloud account is connected.
