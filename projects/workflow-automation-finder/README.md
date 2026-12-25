@@ -1,87 +1,95 @@
-# workflow-automation-finder
+# Workflow Automation Finder
 
-Takes a customer's request and their recorded process log, finds the manual step that is
-worth automating, builds the automation as a signed webhook handler plus an MCP tool,
-checks it against the sender's recorded deliveries, and measures from the log whether the
-fix paid off.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://workflow-automation-finder.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+![MCP](https://img.shields.io/badge/MCP-server-555555)
 
-Live demo: https://workflow-automation-finder.demo.tanglement.ai
-Everything in it is synthetic: three made-up customers with generated logs and deliveries.
+People still do repetitive work by hand. This app reads a log of that work, picks a step to
+automate, drafts code, checks its field mapping on saved examples and measures hours saved.
 
-## What it shows
+**Live demo: [workflow-automation-finder.demo.tanglement.ai](https://workflow-automation-finder.demo.tanglement.ai)**
 
-Three customers arrive with a request. For each one you can press through the same path:
+All three customers, their logs, notes and messages are invented.
 
-1. **Analyze.** The process log says where the hours go. A step only counts as automatable when
-   most cases end the same way *and* its input arrives as a webhook event. The biggest time sink
-   in every customer is a judgement step, so a "most hours" pick gets it wrong. Tickets and
-   call notes are searched for risks, and each risk shows the note it came from and who owns it.
-2. **Generate.** The agent learns the field mapping and the signature scheme from the sender's
-   documented example deliveries, and writes a FastAPI webhook handler and an MCP tool spec.
-   The result is a draft. It is marked *ready* only when every recorded delivery, documented
-   and captured in production, replays correctly.
-3. **Diagnose failures.** One customer (the support desk) has an automation that quietly drops
-   pages. The validator finds that the sender moved a field after the documentation was written,
-   names the cause, patches the mapping so old and new payloads both work, and re-validates.
-4. **Measure payoff.** Human hours per week before and after go-live, from the log. The broken
-   integration shows up as manual rework, and the page says what the number would be once it
-   is fixed.
-5. **Eval.** Per-fault numbers for the diagnosis, ranking against a baseline, and risk retrieval.
+![Plan tab with the ranked work steps and the risks found in the notes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/workflow-automation-finder/docs/main.webp)
 
-Try it: open the page, leave the freight customer selected, press **Run everything**, then pick
-the support desk and press **Diagnose failures**, then **Measure payoff**.
+## Try it
 
-## Why it is built this way
+1. With **Northbound Freight** selected, press **Analyze**. One step is marked "automate", although chasing proof of delivery takes more hours. Risks are listed with the notes they came from.
+2. Press **Generate**. The **Artefact** tab shows "status: ready", the learned field mapping, the handler code and a tool description.
+3. Pick **Ridgeback Support** and press **Generate**. The status is "blocked".
+4. Press **Diagnose failures**. The **Validation** tab shows 4 of 10 saved messages failing because a field moved, then a patch that passes.
+5. Press **Measure payoff**. A weekly chart shows human hours before and after go-live, with the verdict "partly paid off".
 
-- **Code decides, the model phrases.** Ranking, validation, diagnosis and payoff are plain tested
-  code. A model (through a shared free gateway, when configured) only writes the closing
-  summary (it arrives a few seconds after the computed one, which is already final), and any number in its text has to appear in the computed facts or the text is replaced
-  by the computed summary. The page says which one you are reading.
-- **The agent calls tools over real MCP.** The seven tools are an MCP server (stdio, streamable
-  HTTP at `/mcp`, or in memory); the agent lists them and calls them through an MCP client.
-  Connect your own client to the same endpoint.
-- **A draft is not a deliverable.** Nothing is marked ready without a passing validation.
+## What it does
+
+| Part | What it shows |
+|---|---|
+| Plan | Each manual step with hours per week, how often it ends the same way, and risks |
+| Artefact | Learned mapping, webhook handler code and MCP tool description |
+| Validation | Saved messages replayed through the mapping, and the diagnosis |
+| Payoff | Human hours per week, before and after |
+| Eval | Scores for ranking, injected faults and notes |
+| Agent trace | The tools called, their inputs and timings |
+| Connect (MCP) | How to connect your own MCP client |
+
+## How the AI is kept honest
+
+- **Code ranks the work, not a model.** A step qualifies when a webhook, a message one system sends another, carries its input, and at least 85% of cases end the same way. A wrong log gives a wrong ranking.
+- **The ready mark comes from the validator.** Code checks each saved signature and compares mapped fields with expected records. It tests the mapping, not the handler code, which keeps the old mapping after a diagnosis. A tool-choosing model could validate a different mapping.
+- **A patch is offered after a replay passes.** The diagnosis tries one change for the most common failure, a new field rule or an extra signature header, then replays the saved messages. When it has no change to try, it replays the old mapping. If two mapped fields are renamed, one run does not repair them.
+- **Gateway wording is checked for numbers.** The check compares the digits in the gateway's wording with those in the computed summary, ignoring commas. Number words, the symbol ½, or a right number used wrongly get through. If a tool-choosing model calls no tools, its answer is shown without this check.
+- **It works without a model.** A rule-based planner chooses the tools and the summary comes from a template.
+
+![Validation tab showing the moved field and the patched mapping](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/workflow-automation-finder/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Web page] --> A[FastAPI app]
+  A --> L[Agent loop]
+  L --> P[Rule planner or model]
+  L -->|MCP client| S[MCP server with seven tools]
+  X[Your MCP client] -->|/mcp| S
+  S --> C[Ranking, notes search, validator, payoff]
+  C --> D[Invented customers in Python]
+  A -.optional.-> G[Model gateway for wording]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Uvicorn |
+| Tools | MCP library for Python |
+| Input checks | Pydantic, jsonschema |
+| Page | One HTML file with inline script |
+| AI | Optional: a model gateway for wording; Ollama, Anthropic or OpenRouter to choose tools |
+| Tests | pytest |
+| Container | Docker |
+
+## Run it
+
+Needs Python 3.11 or later and bash.
+
+```bash
+cd projects/workflow-automation-finder
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh demo    # three customers in the terminal, no model
+./run.sh serve   # http://127.0.0.1:8041
+```
 
 ## Technical details
 
-Run it:
-
-```bash
-./run.sh setup && ./run.sh serve     # http://127.0.0.1:8041, MCP at /mcp
-./run.sh demo                        # the three engagements in the terminal, offline
-./run.sh eval                        # eval with regression gate
-./run.sh test
-```
-
-Container: `docker build -t waf . && docker run -p 8080:8080 waf`; serves on `$PORT`, health at
-`GET /health`, about 100 MB of memory, no database, no GPU.
-
-| Piece | Where |
-|---|---|
-| Synthetic customers, log generator, recorded deliveries | `src/waf/data.py` |
-| Log mining: hours/week × outcome consistency, only if a webhook event carries the input | `mining.py` |
-| Notes retrieval (hashed bag-of-words vectors, cosine) and risks with citations | `notes.py` |
-| Mapping/signature synthesis from examples, validator, diagnosis and patch, handler template | `integration.py` |
-| Before/after payoff | `payoff.py` |
-| MCP tools (7) and server | `tools.py`, `server.py` |
-| Agent loop, offline planner, model router (Ollama, Anthropic, OpenRouter) | `agent.py`, `planner.py`, `llm.py` |
-| Gateway narration with number check | `narrate.py` |
-| Eval and fault injection | `evalrun.py` |
-
-Model use. By default the plan is made by the offline rule planner and the summary is a
-template. With `LLM_GATEWAY_URL` set (the shared gateway in `projects/llm-gateway`), the summary
-is written by the free model chain and labelled with the tier that answered. With
-`ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY` or a local Ollama, the agent itself picks tools with
-native tool calling; the tool arguments are still validated against each tool's JSON schema.
-
-Eval (offline, `python -m waf.evalrun --gate`): candidate ranking is scored on three customers
-against a "most hours" baseline; diagnosis is scored on faults injected into copies of the
-recorded deliveries (renamed field, changed type, missing field, moved or invalid signature)
-plus the one real captured drift; risks are scored against hand labels on the notes.
-Limits: the data is synthetic and the faults are ones I wrote, so these numbers show the logic
-works as designed, not how it would do on a real customer's traffic. The risk retrieval is
-lexical, not semantic. The regression gate is in `GATE` in `evalrun.py`.
-
-Safety: tool arguments are schema-validated, at most 8 tool calls per run, requests are
-capped at 64 KB, webhook secrets are read from the environment by the generated handler and
-masked out of task text and tool results.
+- **Data:** handwritten customers, with logs and saved messages from fixed seeds. Each customer has eight weeks of log, with go-live in week five, and ten saved messages: six documented examples and four marked as captured from production.
+- **Privacy:** send it no real secrets. With a gateway set, it receives the computed summary and a visitor id, taken from the `X-Forwarded-For` header or else the IP address. With a model choosing tools, that provider receives the task and tool results.
+- **Limits:** an agent run makes at most eight tool calls. The web app refuses a declared body over 64 KB and a POST with no declared length. The `/mcp` endpoint asks for no login.
+- **Generated handler:** a restart forgets seen message ids. Signatures are checked over re-encoded JSON, so a signature over indented JSON is refused.
+- **Eval:** the top pick is right for the three customers, where "most hours" is right for none. Risk search finds notes with precision 1.0 and recall 0.91. The faults and labels were written for this data.
+- **Not included:** a database, user accounts, real outside systems, or search by meaning.
