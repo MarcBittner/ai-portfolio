@@ -1,30 +1,34 @@
 # Claims and what was run to check them
 
-Run on this code with Python 3.13 and Chromium, on a local server. The model was a stand-in server that returned a chosen reply.
+Run on a copy of the project: local servers on ports 8600 to 8604, a stand-in model server that returned chosen replies, and Chromium. The Try it steps were also done in Chromium on the live address, where a small model was on.
 
-- "The longest step the firm can act on is medical records requests, at 59 days." | src/blueprint/analysis.py:56 | read the line above the table in Chromium
-- "4 of 10 steps are usually done by someone other than the manual says." | src/blueprint/analysis.py:67 | same line in Chromium
-- "The records chaser is ticked and tops the list: 732 staff hours a year for 2 weeks of building." | src/blueprint/analysis.py:86 | opened the tab in Chromium and read the figures
-- "The Rivera file is not ready: one clinic is overdue after 47 days and one bill was not requested." | src/blueprint/agent.py:53 | pressed Run agent in Chromium: Cedar Spine Clinic overdue 47 days, Harbor Point Imaging not requested, 2 drafts
-- "It caught 22 of 23 missing providers." | src/blueprint/agent.py:104 | pressed the button in Chromium: 22 of 23, 1 missed, 0 false alarms
-- "**The model suggests names, code decides what is missing.**" | src/blueprint/agent.py:53 | stand-in model returned names; the status of each came from reconcile. Error 500 from the model: name rules used
-- "**A name must be in the note, word for word.**" | src/blueprint/agent.py:37 | stand-in model returned names that are not in the note: listed as rejected
-- "In a test, part of a longer name was accepted as another provider, and a wellness center was not caught, so that file still said ready." | src/blueprint/agent.py:39 | stand-in model returned "Ridge Hospital" from "Mercy Ridge Hospital": accepted. Added "Quillmont Wellness Center" to the complete file: ready
-- "**The agent drafts, a person sends.**" | src/blueprint/agent.py:91 | read api.py: no route sends or approves a letter
-- "**The check includes a miss.**" | src/blueprint/files.py:50 | pressed the button in Chromium: one file is listed under Missed
-- "The check uses the name rules alone, so it says nothing about how well a model does." | src/blueprint/agent.py:108 | read the call: reconcile(f) gets no model names
+- "The line above the table names medical records requests, at 59 days." | src/blueprint/static/app.js:28 | live and local: the line read "Medical records requests (59 days)". Negotiation also shows 59 in the table
+- "It says 4 of 10 steps are usually done by someone the office manual does not name." | src/blueprint/analysis.py:67 | live: "4 of 10 steps"
+- "The records chaser is ticked and ranked first: 732 staff hours a year for 2 weeks of building." | src/blueprint/analysis.py:86 | live tab 2: 732 hours, 2 weeks, rank 1
+- "Change its share of hours to 30, and it drops to second." | src/blueprint/analysis.py:88 | live: typed 30, pressed Tab, Chronology drafter ranked 1 and the records chaser 2
+- "Cedar Spine Clinic is overdue after 47 days, and nobody has asked Harbor Point Imaging for its bill." | src/blueprint/agent.py:53 | live Run agent with the model on, and local without one: overdue 47, not requested, 2 drafts
+- "It caught 22 of 23 missing providers." | src/blueprint/agent.py:104 | live: 22 of 23, 1 missed (C-110), 0 false alarms
+- "**The model can add names, not set a status.**" | src/blueprint/agent.py:89 | read run and reconcile: the model's output reaches reconcile only as names. Stand-in "Ridge Hospital" turned the complete file into not ready
+- "**A suggested name has to be in the note.**" | src/blueprint/agent.py:37 | stand-in returned "Phantom Valley Clinic", "Dr. Lee", "mercy ridge hospital", "Cedar  Spine Clinic" (two spaces), "_Mercy Ridge Hospital_": all rejected. "Ridge Hospital" accepted
+- "**The letters are drafts for a person to send.**" | src/blueprint/agent.py:91 | read api.py: no route sends or approves a letter
+- "**A refused connection to the model falls back to name rules.**" | src/blueprint/agent.py:87 | pointed at a closed port, and stand-in HTTP 500: "model unavailable". Stand-in replies `[]`, empty choices and null content: the run returned HTTP 500
+- "**The closed-file check shows its miss.**" | src/blueprint/agent.py:108 | reconcile(f) gets no model names; the live result lists one miss
+- "A name ending in Ambulance or Pharmacy needs only a bill." | src/blueprint/agent.py:65 | Bayside Ambulance and Union Street Pharmacy with only a bill show complete
+- "the rules miss lower-case names and unknown endings such as Wellness Center, so a file can wrongly say ready." | src/blueprint/agent.py:11 | complete file with the note "Seen at harbor point imaging and Quillmont Wellness Center.": Ready for demand
+- "Another provider named nearby can be skipped with it." | src/blueprint/agent.py:43 | note "Never went to Bayside Ambulance, but saw Harbor Point Imaging." on the complete file: both not treated
+- "a provider with nothing on file can be skipped when the note says never went, cancelled or declined." | src/blueprint/agent.py:44 | same note; "Was referred to Lakeside Orthopedics by Dr. Lee but never went." was not skipped (sentences split at "Dr. ")
 
 ## Not run
 
-- The live address: this network refuses it. The Try it steps were done on a local server from the same code.
-- The build of the `Dockerfile`: not tried. The commands under Run it were run.
-- A real language model: none was reachable, a stand-in server was used.
-- The other case types on the first tab were not chosen in the browser.
+- The Run it block was run with port 8600 in place of 8080, on Python 3.13. The tests (12 passed) were also run on Python 3.11.
+- The build of the `Dockerfile`: not tried.
+- A real language model on a local server: a stand-in was used. The live address had a real one.
+- The premises and employment case types were read from the API, not chosen in the browser.
 
 ## Pictures
 
-Pending: `docs/main.webp` and `docs/after.webp` are added later by a script.
+Pending: `docs/main.webp` and `docs/after.webp` are not taken yet.
 
 ## Unsure
 
-Nothing left in the README.
+- The model on the live address is not fixed by this code, so another model could add or reject names there and change the number of drafts in step 3.
