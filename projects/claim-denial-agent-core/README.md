@@ -1,47 +1,91 @@
-# claim-denial-agent-core
+# Claim Denial Agent Core
 
-An agent platform for denied insurance claims, built the way a small team would build it: customer-specific one-off workflows are turned into one core with small per-customer settings, every step is a typed tool, and a human approves anything over a limit. The code decides what happens and what the numbers are. The model words the appeal letter, and a guard checks the wording against the claim.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://claim-denial-agent-core.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://claim-denial-agent-core.demo.tanglement.ai. Every claim, payer, patient and figure is made up.
+Billing teams lose money on denied insurance claims, and each customer tends to work them
+in its own way. This app turns those one-off workflows into one core of typed steps with small
+per-customer settings, then drafts appeals.
 
-## Try this (about three minutes)
+**Live demo: [claim-denial-agent-core.demo.tanglement.ai](https://claim-denial-agent-core.demo.tanglement.ai)**
 
-1. Press **CLM-1001** then **Run agent**. A medical-necessity denial: the agent checks coverage and the appeal window, drafts the appeal, sees it is under the clinic's $500 approval limit, and submits (simulated). Read the trace, then the appeal text and which model worded it.
-2. Press **CLM-1007**, tick **scripted wrong model reply** and run. The model's sentence threatens a lawsuit and invents a procedure code and an amount. The guard blocks it, shows why, and the code's own wording is used. This claim also waits for approval (the digital-health customer approves everything): approve it in **Approvals**.
-3. Press **CLM-1003**. It is over the billing company's limit, so the run waits. Open **Approvals**, type a note, approve: it submits once. Run and approve it again and the duplicate is prevented.
-4. Try **CLM-1002** (appeal window passed), **CLM-1004** (no coverage on the date of service), **CLM-1006** (duplicate of a paid claim). The agent stops and says why. **CLM-1008** has a code the table does not know; the model may only pick a label from a fixed list.
-5. Select **CLM-1001** and change *customer settings* to the digital-health customer: same core steps, a longer appeal window, and approval always required.
-6. Open **One-offs → core** to see three customers' hand-built workflows reduced to one core, and **Eval** for the labelled results.
+Every claim, patient, payer and amount is invented, and nothing is really submitted.
 
-## Why it is built this way
+![The agent trace and appeal letter for one denied claim](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/claim-denial-agent-core/docs/main.webp)
 
-- **Generalize only what repeats.** A tool becomes core when two customers use it. A step only one customer uses stays a customer extension, so the core does not fill up with one account's quirks. Parameters that equal the tool's default are not stored.
-- **Safe to generalize.** The page runs every claim through both the original one-off workflow and the generalized one and shows they agree (24 of 24).
-- **Tools are typed.** A workflow can only name registered tools and declared parameters in range; unknown tools, bad channels, out-of-range limits and "submit before approval" are rejected before anything runs.
-- **Code decides, the model words.** Category, eligibility, deadlines, approval limits and amounts are plain functions. The facts of the appeal letter are written by code from the claim; the model writes one closing sentence, and any code or amount not on the claim, threat, guarantee, accusation or cut-off sentence sends the code's own sentence instead.
-- **Submissions are idempotent and audited.** The same claim cannot be sent twice; every run and approval is in a hash-chained log.
-- **Honest labels.** The page says which model tier answered, or that the code's text was used.
+## Try it
+
+1. Click the CLM-1001 card, then press **Run agent**. The trace shows each step, the appeal letter appears, and the claim is submitted. If it was already submitted, the run stops as a duplicate.
+2. Click CLM-1007, tick **scripted wrong model reply** and press **Run agent**. The guard blocks a threatening sentence, shows why and uses the code's own wording.
+3. Open **Approvals**. Type a note for CLM-1007 and press **Approve and submit**.
+4. Click CLM-1002 and run it. It stops because the appeal window has passed.
+5. Open **One-offs → core** to see the shared steps, then **Eval** for the labelled results.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Denial desk | Pick a claim and customer settings, run it, read the trace and letter |
+| One-offs → core | Three customers' workflows, the shared core and each one's differences |
+| Approvals | Recent claims waiting for or given a reviewer note |
+| Eval | Denial categories, guard probes, bad configs and the workflow comparison |
+| Audit log | Recent entries for this page session and whether the whole chain checks out |
+
+## How the AI is kept honest
+
+- **Code writes the opening of the letter.** It builds the claim facts, and the model is asked for one closing sentence. It also labels a denial when the code table and keywords cannot.
+- **A guard reads the model's text.** Among its checks are code shapes, dollar amounts and listed threat words, and a failure brings the code's sentence. It is pattern matching, so invented statements can pass, and so can "385 dollars".
+- **A workflow pauses for a person when its approval step says so.** The limit is a setting for each customer. There is no sign-in, so any visitor can approve.
+- **Repeats are checked by key.** The key is built from the claim, procedure and category, so a different label gets a different key. Keys live in memory, are shared by all visitors and can be cleared.
+- **Workflow steps are checked first.** Unknown steps and out-of-range parameters are rejected. The check is narrow: a workflow with no approval step is accepted.
+
+![A blocked model sentence, with the reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/claim-denial-agent-core/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> C[Classify denial]
+  C --> R[Run customer workflow steps]
+  R --> P[Approval queue]
+  R --> M[Model sentence, then guard]
+  C --> G
+  M --> G[LLM gateway, optional]
+  A --> L[(Audit log in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, uvicorn, Pydantic |
+| State | In memory, no database |
+| AI | Optional chat completions gateway, set with `LLM_GATEWAY_URL` |
+| Screen | One static HTML page with inline script |
+| Tests | pytest with the FastAPI test client |
 
 ## Run it
 
+Needs Python 3.11 or newer. No keys. From this folder:
+
 ```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn denialcore.api:app --port 8080
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn denialcore.api:app --port 8080
-pytest -q
-python -m denialcore.evaluate --gate
+pytest
+uvicorn denialcore.api:app --port 8000
 ```
+
+Then open http://localhost:8000. `python3 -m denialcore.evaluate --gate` runs the labelled sets.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, in-memory state. One container, 256 MB, no GPU, no database.
-- **Tools** (`tools.py`): eight tools with declared parameters (type, default, range or choices) and the denial categories they apply to; a tool that does not apply is skipped, not failed. `validate_workflow` checks names, parameters and ordering.
-- **Runner** (`runner.py`): classify, then run steps in order, one trace row each; `stop` ends the run, `pause` (approval) can be resumed with the same context.
-- **Classification** (`classify.py`): CARC code table, then remark keywords, then the model for a label from the fixed list (8 tokens); anything else is `other` and goes to a person. Duplicates, bundled lines and unknown categories are never appealed.
-- **Generalization** (`generalize.py`): tool usage across customers, core order from the longest workflow, per-customer settings as differences from tool defaults, extensions anchored after the step they followed, `roundtrip` comparing traces and outcomes.
-- **Appeal** (`tools.draft_appeal`, `guard.py`): the facts paragraph is built from the claim; the model writes one closing sentence (40 tokens, served by the small CPU lane) and the guard accepts it only if every code and dollar amount in it is on the claim, it is no threat, guarantee or accusation, it asks the payer to reconsider or process the claim, it speaks as "we" (not "I" or "my"), and the sentence is complete.
-- **Evaluation** (`evaluate.py`): 20 labelled denials, 9 bad and 2 good drafts, 6 bad configs, the round trip. The sets sit next to the rules and guard against regressions; they do not measure accuracy on real remarks.
-- **Model access** (`llm.py`): the shared gateway at `LLM_GATEWAY_URL`; with no gateway or on any error the code text is used and the page says so.
-- **Deploy:** `Dockerfile` listens on `$PORT`, `GET /health`, read-only root, nothing written to disk.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Core rule:** in the sample workflows, a step used by two or more customers is core. A step only one uses stays that customer's extension.
+- **Comparison:** with no gateway, 24 runs, three workflows over eight claims, give the same step results from the core as from the one-off. It does not compare letter text.
+- **Privacy:** model calls carry the denial category and tone, or the code and remark when labelling, plus an address taken from the request when there is one.
+- **Gateway:** no key is sent. With no gateway the code writes the sentence. Gateway errors and unexpected replies can stop or fail a run.
+- **Audit log:** entries are chained by hash. An edit without new hashes is caught; removing the newest entry is not.
+- **Not included:** real payers, patient records, sign-in or a way to edit workflows in the page.
