@@ -13,12 +13,13 @@
 - "Runs the current code against a candidate change, and reports p95 latency" | src/perflab/store.py:14 | live demo
 - "Latency and throughput of the current code at five concurrency levels" | src/perflab/bench.py:76 | live demo: 1, 2, 4, 8, 16
 - "Workload: each repetition runs 160 operations on each side, about 80% series reads and 20% writes of 20 points." | src/perflab/store.py:24 | read the workload code
-- "A comparison gives each side a store of 48,000 points and reuses it across repetitions." | src/perflab/bench.py:55 | len(METRICS)*RUNS*STEPS = 48000
+- "A comparison gives each side a store that starts with 48,000 points and reuses it across repetitions." | src/perflab/bench.py:55 | len(METRICS)*RUNS*STEPS = 48000
 - "A rise of 5% or more that is under three noise widths is inconclusive." | src/perflab/stats.py:28 | read compare()
 - "The page uses five repetitions." | src/perflab/api.py:20 | live demo showed rep 1 to rep 5
 
 ## Not run
 
+- The live-demo steps listed below were done by the earlier session of this batch. The session that finished the batch could not reach the live address (its network refuses the host).
 - All five Try it steps were done on the live demo. The refactor read inconclusive there and pass from the command line.
 - The Dockerfile was not built. The ops workflow and dashboard were read, not run.
 

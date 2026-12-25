@@ -9,7 +9,7 @@
 
 Teams that track machine learning experiments need to know whether a code change slowed their
 service or the timing just wobbled. This app load-tests a change against the current code,
-gives a verdict and, for a failed run, shows where one request spent its time.
+gives a verdict and, for a run that fails on the page, shows where one request spent its time.
 
 **Live demo: [experiment-tracker-perf-lab-demo.tanglement.dev](https://experiment-tracker-perf-lab-demo.tanglement.dev)**
 
@@ -22,19 +22,19 @@ The service and its data are invented. The timings are measured while you watch.
 1. Press **1. A refactor: should it pass?** The verdict comes from live timing, so it can differ from run to run.
 2. Press **2. A migration drops an index**. The verdict is fail, latency is many times higher, and the trace puts most of the request in `db.query`.
 3. Press **3. Writes commit per point**. It fails again, this time with the time in `db.write`.
-4. Press **4. Scaling sweep** to see latency and throughput from 1 to 16 concurrent clients,.
-5. Press **5. CI job, metrics, dashboard** for an example pipeline job, the dashboard panel queries.
+4. Press **4. Scaling sweep** to see latency and throughput from 1 to 16 concurrent clients.
+5. Press **5. CI job, metrics, dashboard** for an example pipeline job, the metrics lines and the dashboard panel queries.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
 | Comparison | Runs the current code against a candidate change, and reports p95 latency |
-| Trace | For a failed run, shows the spans of one traced request |
-| Scaling sweep | Latency and throughput of the current code at five concurrency levels |
+| Trace | For a run that fails on the page, shows the spans of one traced request |
+| Scaling sweep | Latency and throughput at five concurrency levels; the button sweeps the current code |
 | CI job | An example workflow file for the check |
-| Metrics | A latency histogram of comparisons run through the server, at `/metrics`, in Prometheus text format |
-| CLI | The same comparison from a terminal, with an exit code |
+| Metrics | A latency histogram at `/metrics`, in Prometheus text format, holding the latest server comparison of each variant |
+| CLI | A comparison from a terminal, with an exit code |
 
 ## Why it is built this way
 
@@ -86,7 +86,7 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Workload:** each repetition runs 160 operations on each side, about 80% series reads and 20% writes of 20 points. The page uses five repetitions. A comparison gives each side a store of 48,000 points and reuses it across repetitions.
+- **Workload:** each repetition runs 160 operations on each side, about 80% series reads and 20% writes of 20 points. The page uses five repetitions. A comparison gives each side a store that starts with 48,000 points and reuses it across repetitions.
 - **Verdicts:** fail, faster, pass, or inconclusive. A rise of 5% or more that is under three noise widths is inconclusive.
 - **Limits:** load comes from one process on the same machine as the store. There is no stored history.
 - **Privacy:** there is no login and the page takes no typed input. The latest comparison of each variant run through the server is summarised at `/metrics`.
