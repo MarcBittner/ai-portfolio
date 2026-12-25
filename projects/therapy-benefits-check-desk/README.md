@@ -1,38 +1,92 @@
-# therapy-benefits-check-desk
+# Therapy benefits check desk
 
-Before a therapy practice sees a new patient, someone has to find out what the plan covers: is it active, what is the copay, how many visits are left, does it need prior authorization. This page reads an insurance card, the insurer's benefits page and the intake note, gives every field a confidence based on its evidence, files the check when all of it holds up, and hands it to a person with the exact questions to ask when it does not.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://therapy-benefits-check-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://therapy-benefits-check-desk.demo.tanglement.ai · all patients and plans are made up; filing is simulated.
+Before a therapy practice sees a new patient, someone must find out what the insurance plan
+covers. This app reads the card, the insurer's page and the intake note, and can hand a
+check to a person with questions to ask.
 
-## Try this (about three minutes)
+**Live demo: [therapy-benefits-check-desk.demo.tanglement.ai](https://therapy-benefits-check-desk.demo.tanglement.ai)**
 
-1. **The card is out of date** (opens first). Press *Check benefits*. The card says $20 and the insurer page says $40, so the copay is shown as unknown and the check goes to a person. Type `40` as the answer from the call, press *Confirm*, then file it.
-2. **"Authorization may be required".** The page hedges, so the agent does not turn it into a yes or a no.
-3. **Authorization required.** A clear yes: the check files and opens the prior authorization packet, showing which document is still missing.
-4. **Terminated, but there is a second plan.** The plan on the card has ended; the intake note mentions another one, which is surfaced before anyone bills the wrong insurer.
-5. Press **Check, with a model second read** on any case. A small shared model reads the same documents. Code checks each quote it gives; it can send a field to a person but cannot raise a confidence or fill in a value.
-6. Edit any document and run it again.
+All patients and plans are invented, and filing is simulated.
 
-## Why it is built this way
+![A copay shown as unknown because the card and the insurer page disagree](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/therapy-benefits-check-desk/docs/main.webp)
 
-- A wrong copay or a missed authorization becomes a denied claim. An unknown field costs one phone call. So the agent says unknown rather than guessing.
-- Confidence comes from evidence the front desk can see (two sources agree, only on the card, the wording hedges, a character is unreadable), not from a model's opinion of itself.
-- The reader is versioned and scored. The page compares a naive first-match version with the live one on the same labelled cases, and the release gate fails if the live one ever files a check that needed a person. The cases are hand-written: this catches regressions, it does not measure accuracy on real documents.
+## Try it
+
+1. The page opens on **The card is out of date**. Press **Check benefits**. The card says 20 and the insurer page says 40, so the copay is unknown.
+2. Type 40 into **answer from call**, press **Confirm**, then **File to patient record (simulated)**.
+3. Pick **Authorization required** and press **Check benefits**. A packet shows that the progress note is missing.
+4. Pick **Terminated, but there is a second plan** and check it. It names the second plan to verify.
+5. Pick **Everything agrees** and press **Check, with a model second read**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Offers made-up cases with different problems |
+| Documents (edit any of them and run again) | Holds the card text, the insurer page and the intake note |
+| Questions for the call | Lists what to ask the insurer or family |
+| Prior authorization packet | Matches required document names against the intake note's attached line |
+| Filed records (simulated) | Lists recent filed checks and which fields a person confirmed |
+
+## How the AI is kept honest
+
+- **Fields under 85 percent block filing.** The server refuses to file while one is open. Limit: the typed answer is not validated.
+- **Confidence starts from the documents.** Fixed rules score whether sources agree, hedge or are unreadable. Limit: the scores are set by hand, not measured.
+- **Some doubts leave a field open.** Words such as "may" or "call to confirm", or two readable values that differ, can do this. Limit: "Not required unless over 6 visits" reads as not required.
+- **The model is a second reader.** It can lower a field's score, but it fills in no value. Limit: the quote it gives need not support its answer.
+- **The reader is scored against a naive one.** A release gate fails if the live reader files a check that needed a person. Limit: a few hand-written cases, which do not measure accuracy on real documents.
+
+![The eval table, comparing the first-match reader with the evidence-scored reader](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/therapy-benefits-check-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Field readers and scores]
+  E --> D[File or hand to a person]
+  A --> M[Quote check]
+  M --> G[Chat-completions gateway]
+  M --> E
+  A --> S[Runs and filed list in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn, one static HTML page |
+| Readers | Python standard library |
+| Model | Optional, through a gateway |
+| Data | No database |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
+git clone https://github.com/MarcBittner/ai-portfolio
+cd ai-portfolio/projects/therapy-benefits-check-desk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+pytest -q
+python -m benefits.evaluate
+uvicorn benefits.api:app --port 8080
+```
+
+Open http://localhost:8080. To use a model, set `LLM_GATEWAY_URL` first. The request carries no API key and no model name, so the gateway must supply them.
 
 ## Technical details
 
-FastAPI and one static page; state is in memory.
-
-```bash
-cd projects/therapy-benefits-check-desk
-pip install -e ".[dev]"
-uvicorn benefits.api:app --port 8080
-LLM_GATEWAY_URL=http://localhost:8081 uvicorn benefits.api:app --port 8080   # with the model second read
-python -m benefits.evaluate     # exits 1 if the gate fails
-pytest -q
-```
-
-- `src/benefits/extract.py`: field readers, confidence rules, routing.
-- `src/benefits/model.py`: versioned prompt and the quote check.
-- `src/benefits/evaluate.py`: the two-version comparison and gate.
-- The card photo is represented by its text; there is no OCR step and no live insurer website in this demo.
+- **Privacy:** the filed list is shared by all visitors, and run ids are simple counters, so one visitor can act on another's run. Type no real data.
+- **Model calls:** the second read sends the documents and a visitor address to the gateway.
+- **Second plans:** found only as a capitalised name ending in "Health" after "covered under", "secondary plan" or "secondary insurance". Others are missed, and the check can then be filed.
+- **Data:** the card photo is represented by its text. There is no OCR and no real insurer site.
+- **Limits:** state is in memory. An oddly shaped gateway reply can cause a server error.
