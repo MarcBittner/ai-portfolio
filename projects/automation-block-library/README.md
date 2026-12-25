@@ -34,9 +34,9 @@ All policies, limits and requests are invented. Visitors share the same demo sta
 
 ## How the AI is kept honest
 
-- **Limits and holds are plain code.** Sales is checked for a number followed by `%` or "percent", and Marketing and Finance for a number after a dollar sign. Limit: other spellings are misread; "30 pct", "$12k" and "1,000%" are not held.
+- **Limits and holds are plain code.** For a request that matches a policy, Sales is checked for a number followed by `%` or "percent", and Marketing and Finance for a number after a dollar sign. Limit: other spellings are misread; "30 pct", "$12k" and "1,000%" are not held.
 - **The model only words a reply.** With commas taken out, a draft with a group of digits that is not in the policy, its id or the request is replaced by the policy text. Limit: known digits can be recombined, and numbers in words and wrong meaning pass.
-- **Publishing runs the tests again.** The server checks the draft when **Publish** is pressed, and editing a draft leaves the live version alone. Limit: the tests are a short fixed list for each team.
+- **Publishing checks the draft again.** When **Publish** is pressed, the server checks the block order and, if that passes, runs the team's test requests. Editing a draft leaves the live version alone. Limit: the tests are a short fixed list for each team.
 - **A failed search gets no reply.** The request is counted as failed. Limit: no queue or person is told, and the failure here is a switch that simulates an outage.
 
 ![A held request and the outage alert](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/automation-block-library/docs/after.webp)

@@ -38,10 +38,10 @@ The tenant, its people and its rules are invented. No real permission system is 
 
 ## How the AI is kept honest
 
-- **Checks decide the findings.** Detectors post candidates with check queries on the sample data. The verifier confirms or rejects them, and if you skip it they are reported as unverified. Limit: the detectors and the policy intent were written for this one tenant.
-- **A confirmed fix is tried on a copy.** The query is run again on the patched copy, with one query that should still be allowed. Limit: that second query is a single case, so other lost access would go unseen.
+- **Checks decide the findings.** Detectors post candidates with check queries on the sample data. The verifier confirms or rejects the ones it reaches, and if you skip it they are reported as unverified. Limit: the detectors and the policy intent were written for this one tenant.
+- **A confirmed fix is tried on a copy.** One query that showed the problem is run again on the patched copy, with one query that should still be allowed. Limit: both are single queries, so other lost access, or other wrong access left in place, goes unseen.
 - **The model only writes text.** The plan, verdicts, severity and proposed changes come from code. Limit: the per-finding explanation is not checked against the proof and can be wrong.
-- **The summary's digits are checked.** Runs of digits are compared with a few counts from the run, and another one brings back the template. Limit: a correct number outside those counts is dropped, and a right number under a wrong label passes.
+- **The summary's digits are checked.** Runs of the digits 0 to 9 are compared with a few counts from the run, and another one brings back the template. Limit: a correct number outside those counts is dropped, and a right number under a wrong label passes.
 - **Check calls pass through a guard.** It refuses a namespace other than `docs`, an operation outside three read ones, calls past 300 and calls after the kill switch. Limit: some reads of the sample data do not wait for its answer, and `GET /api/check` skips it.
 
 ![One finding with its proof queries, proposed change and re-check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/authorization-policy-reviewer/docs/after.webp)
@@ -88,7 +88,7 @@ Without `LLM_GATEWAY_URL` the text comes from templates and the page says so.
 
 ## Technical details
 
-- **Privacy:** there is no sign-in. With a gateway set, finding details and run counts go to it.
+- **Privacy:** there is no sign-in. With a gateway set, finding details, run counts and the address the request reports for the visitor go to it.
 - **Sample:** 12 planted issues and 3 look-alikes, among them a public page that is meant to be public.
 - **Eval:** the gate needs precision of at least 0.95, recall of at least 0.90 and no look-alike reported. With the verifier off the run reports 15 items and fails the gate. The score measures this sample only.
 - **Not included:** no connection to a real permission service, and no change is written to anything but the copy.

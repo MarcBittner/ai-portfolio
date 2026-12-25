@@ -5,7 +5,7 @@
 - "Limit: other spellings are misread; "30 pct", "$12k" and "1,000%" are not held." | src/blocklib/engine.py:43 | execute() on the three sentences: none held
 - "With commas taken out, a draft with a group of digits that is not in the policy, its id or the request is replaced by the policy text." | src/blocklib/engine.py:71 | pytest test_model_draft_with_invented_number_is_rejected (15 passed)
 - "The model only words a reply." | src/blocklib/engine.py:60 | live page: a 10 percent request got a model draft
-- "Publishing runs the tests again." | src/blocklib/engine.py:193 | live page: publish refused, then accepted; tests/test_engine.py publish gate
+- "Publishing checks the draft again." | src/blocklib/engine.py:193 | live page: publish refused, then accepted; tests/test_engine.py publish gate
 - "A failed search gets no reply." | src/blocklib/engine.py:124 | live page: outage request showed failed, no reply
 - "**Health figures:** they cover up to the last 500 requests since the last restart or reset." | src/blocklib/engine.py:217 | read the code
 - "Counts of requests and of answered, held, failed and model-drafted ones, an alert and recent requests" | src/blocklib/static/index.html:116 | read the code
