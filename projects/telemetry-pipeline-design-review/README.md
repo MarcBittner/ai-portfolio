@@ -1,49 +1,90 @@
-# telemetry-pipeline-design-review
+# Telemetry pipeline design review
 
-![review screen](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://telemetry-pipeline-design-review-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+An architect for a shared log and metrics platform reviews designs from several engineering
+orgs, some drafted by AI agents. This desk reads one record per design, lists what is missing
+before release, and refuses one-person sign-off on a wide release.
 
-A review desk for the architecture of a multi-tenant log and metrics platform that several engineering orgs change at the same time and that AI agents help draft. It reads one row per design record (an ingest quota change, a Kafka topic migration, a Kubernetes rollout) and checks what a principal architect would check before it ships: were build, buy and open-source options compared before a stack was picked, are there targets for ingest rate, consumer lag, availability and cost, is each tenant's data path isolated, was an AI-drafted design reviewed by a person, does the release go out as a reviewed Git change with a rollback, and has the architect signed off. A change that touches four or more orgs goes to the Technical Leadership Committee instead of one approver. A language model explains each problem in plain words; it never decides whether something is a problem.
+**Live demo: [telemetry-pipeline-design-review-demo.tanglement.ai](https://telemetry-pipeline-design-review-demo.tanglement.ai)**
 
-**Live:** https://telemetry-pipeline-design-review-demo.tanglement.ai. All data is synthetic (a made-up telemetry platform).
+The platform and the designs are invented.
 
-## Try it in three minutes
+![Ranked problems found in the sample designs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/telemetry-pipeline-design-review/docs/main.webp)
 
-1. Press **Analyze the sample**. Six designs load and eleven problems appear, ranked by a computed priority. Press **Explain** on any card: the label says which model wrote the sentence.
-2. Find **AI-drafted design not reviewed by a person** on the log-parser spike. Type a name, press **Approve**, then **Apply (simulated)**. The finding disappears and the Audit tab shows two hash-chained entries. Press Apply before Approve on another card: it is refused.
-3. Open **Release ready without architect sign-off** for the per-tenant topic migration. It affects five orgs, so approval is blocked with the reason: the committee decides, not one approver. The alert-routing rollout (three orgs) can be approved.
-4. Pick the **edge cases** sample: exactly three options compared is fine, four orgs is already a committee matter.
-5. Open the **Eval** tab: per-rule precision and recall against hand-written answer keys, and whether every proposed fix really clears its finding without creating a new one.
-6. Or paste your own list of designs as JSON on **Bring your data**.
+## Try it
 
-## Why it is built this way
+1. Press **Analyze the sample**. Eleven problems appear, ranked by priority. Press **Explain** on a card to get a short explanation of the finding.
+2. On the card for the AI-drafted design that no person reviewed, type a name in **approver name** and press **Approve**. Wait for the card to read approved, then press **Apply (simulated)**. The card disappears.
+3. On the per-tenant topic migration, press **Approve** under the release without sign-off. It is blocked, because five orgs are affected and the committee decides.
+4. Choose **Edge cases: exact limits, committee threshold** and press **Analyze the sample**. There, the release without sign-off that touches four orgs is already a committee matter.
+5. Open **Eval** to see precision and recall for each rule against hand-written answer keys.
 
-- Code decides, the model narrates. Rules, priorities and gates are plain tested functions. The model's reply is shown only if every number in it appears in the facts; otherwise a template is shown and the label says so.
-- The review process is the product: options, targets, tenant isolation, delivery and sign-off are checked the same way for every design, whatever the stack.
-- Agents propose, people own. A design drafted by an AI agent is a finding until a person reviews it.
-- A fix is only offered if it verifies: the patched list is re-run through the same rules and must clear its finding without creating a new one.
-- The demo runs with no model at all. The eval and the tests never call one.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Findings | Problems by priority, with a fix and the Explain, Approve, Apply and Reject buttons |
+| Data | The design records being reviewed |
+| Audit | Approve, reject and apply actions, chained by hashes |
+| Eval | Precision and recall for each rule, and how many fixes pass a second check |
+| Bring your data | Takes your own JSON list of records |
+
+## How the AI is kept honest
+
+- **Code finds the problems, and the model is only asked to explain one.** The limit: the explanation can be vague or wrong in words.
+- **Digit groups in a reply are compared with the text sent to the model, and a new one brings in a template.** The limit: that text includes names such as k8s, and number words are not checked.
+- **Apply is refused until the finding is approved.** The limit: the approver name is typed and not verified, and apply changes a copy held for your session.
+- **Approve is refused on a sign-off finding when the change touches four or more orgs.** The limit: other findings on that design can still be approved, and two pasted records with one name can get round it.
+
+![A blocked approval for a change affecting five orgs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/telemetry-pipeline-design-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[One page] --> A[FastAPI]
+  A --> R[Seven rules]
+  A --> S[(Session in memory)]
+  S --> L[Hash chained audit]
+  A -->|Explain| G[Model gateway]
+  G --> C[Number check] --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI and Pydantic |
+| Front end | One page of plain HTML with its own script |
+| AI | A model behind a gateway, only when Explain is pressed |
+| Data | Sample designs written into the code |
+| Tests | pytest, ruff |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run from the project folder, inside a virtual environment.
+
 ```bash
-cd projects/telemetry-pipeline-design-review
 pip install -e ".[dev]"
-uvicorn tpreview.api:app --port 8030      # open http://127.0.0.1:8030
 pytest -q
-python -m tpreview.evaluate               # rewrites eval-report.md, exit 1 below the floors
+python -m ruff check src tests
+python -m tpreview.evaluate
+uvicorn tpreview.api:app --port 8030
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model explanations.
+Then open port 8030 on your own machine. Set `LLM_GATEWAY_URL` to get model explanations. Without it a template is shown. The evaluate command rewrites `eval-report.md`.
 
 ## Technical details
 
-- **Input.** A JSON list of design records: `name`, `orgs_affected`, `stack_chosen`, `options_compared`, `nfr_targets`, `tenant_isolation`, `agent_drafted`, `human_reviewed`, `gitops_delivery`, `rollback_plan`, `release_ready`, `arch_approved`.
-- **Rules** (`engine.py`): `TP-OPT-001` stack chosen with fewer than three options compared, `TP-NFR-001` no ingest, lag, availability or cost targets, `TP-TEN-001` tenant data path without isolation, `TP-AGT-001` AI-drafted and not reviewed, `TP-REL-001` release ready without sign-off, `TP-GIT-001` release not delivered as a reviewed Git change, `TP-ROLL-001` release ready without a rollback plan.
-- **Gate.** A release that touches four or more engineering orgs cannot be approved here; it needs the Technical Leadership Committee. The fix for an unsigned release is to hold it, never to mark it approved.
-- **Model path.** One call per finding to `{LLM_GATEWAY_URL}/v1/chat/completions`, `max_tokens` 60, visitor id forwarded. On a gateway error, an offline tier, or an ungrounded reply, the template is used.
-- **Session state** is in memory (200 sessions, least recently used evicted). The audit log is a SHA-256 chain per session. Uploads are capped at 200 KB and 500 designs; the UI renders text with `textContent` only.
-- **Eval** (`evaluate.py`, report in `eval-report.md`): three lists (main, clean, hold-out with exact limits); per-rule precision, recall and F1; fix re-verification. Floors: F1 0.95, fixes 100 percent. The tests also break a rule on purpose to prove the eval fails.
-- **Limits.** The designs are summarised as flags, not parsed from documents. Fixes are simulated changes to the list.
-- **Stack.** Python 3.11, FastAPI, a single static page. One container, `$PORT`, `GET /health`, 128 MB.
+- **Rules:** a stack chosen after too few options, no targets, tenant data without isolation, an unreviewed AI draft, and release ready without sign-off, Git delivery or a rollback plan.
+- **Limits:** three options compared is enough, and an unsigned release touching four or more orgs goes to the committee.
+- **Fix check:** before an apply, the changed list is run through the rules again. It must clear the finding and add none.
+- **Privacy:** there is no sign-in. A model request holds the finding and its design name. Pasted data is kept in server memory.
+- **Input:** pasted field values are not properly type checked.
+- **Not included:** a real committee step, applying changes to real systems and permanent storage.
