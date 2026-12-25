@@ -33,7 +33,7 @@ The website is one page. The folder has these parts.
 
 ## Why it is built this way
 
-- **The site's numbers are stand-ins.** The metrics panel uses values written into the code, and the browser raises one of them. The limit: the quotes, uptime and compliance lines on the page are draft copy, not facts.
+- **The site's numbers are stand-ins.** The metrics panel uses values written into the code, and the browser raises one of them. The limit: they are for show and measure no running network.
 - **The waitlist checks the address on the server.** A badly formed email is refused before anything is stored. The limit: there is no rate limit in the route.
 - **The file tool has no outside dependency.** It uses the Go standard library. The limit: with an EC key, or a larger file, it mixes the data with a repeating 32 byte key and does not check the data for changes. Do not rely on it for secrets.
 
