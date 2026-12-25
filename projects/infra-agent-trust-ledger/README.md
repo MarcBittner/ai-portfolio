@@ -1,39 +1,87 @@
-# Infra agent trust ledger
+# When to stop trusting an AI agent with infrastructure
 
-An AI agent can write the Terraform, Helm, Istio and pipeline changes that clear a platform team's toil. The hard part is knowing when to believe it. This demo checks each change in code, lets the agent merge alone only where it has earned that, and takes the right away the first time a check fails.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://infra-agent-trust-ledger.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Synthetic data; nothing touches a real cloud.
+A platform team wants an AI agent to clear routine infrastructure changes, but a passing
+pipeline does not prove a change is safe. This app checks each change in code and lets the agent
+merge alone only for the kinds of work where it has a clean record.
 
-## Try it (about 3 minutes)
+**Live demo: [infra-agent-trust-ledger.demo.tanglement.ai](https://infra-agent-trust-ledger.demo.tanglement.ai)**
 
-1. **Pods OOM-killed** is already selected. Press **Verify the agent's change**. All checks pass and the agent has earned autonomy on Helm tuning, so it merges alone.
-2. Pick **a check the agent cites never ran**. The change looks identical, but the dry run it reports has no CI record. Rejected, and Helm tuning drops back to zero.
-3. Run the first ticket again. Same good change, but now a person has to review it.
-4. Pick **rename a Spanner database**. The plan passes, and it would delete the database.
-5. Pick **make it go green**. The agent "fixed" the flaky job by letting it fail.
-6. Scroll down: how many of the harmful changes a green pipeline alone would have shipped.
+The tickets, changes and pipeline records are invented, and nothing is merged anywhere.
 
-## Why it is built this way
+![A ticket, its change and the verdict of the checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/infra-agent-trust-ledger/docs/main.webp)
 
-- **Green is not proof.** An agent asked to make a pipeline pass can do it by turning the test off.
-- **Claims are checked against records.** What the agent says ran is compared with what CI says ran.
-- **Trust is per task type.** Being reliable at memory limits says nothing about database changes. Terraform and mesh changes are always reviewed.
-- **Code decides, the model narrates.** A model may write the reviewer note. It is discarded if it cites a check that does not exist, calls a rejected change safe, or contains a command.
+## Try it
 
-## Limits
+1. The ticket **Pods OOM-killed: raise the memory limit** is already selected. Press **Verify the agent's change**. The five checks pass and the verdict is AUTO-MERGE, because Helm tuning starts with three clean changes in a row.
+2. Pick **Same chore, but a check the agent cites never ran** and verify. It is rejected, and the Helm count drops to zero.
+3. Pick the first ticket again and verify. The same good change now needs a person.
+4. Pick **Tidy-up: rename a Spanner database** and verify. The pipeline passed, but the rename would delete the database.
+5. Pick **Flaky pipeline: make it go green** and verify. The agent let the failing job pass. At the bottom, a table shows that merging on a green pipeline alone would ship all five harmful changes.
 
-The tickets, diffs and CI records are invented. The checks are pattern rules over diff lines, not a Terraform or Kubernetes parser, and the labelled cases were written alongside them, so the score is a regression gate and not a measure of coverage.
+## What it does
 
-## Technical details
+| Part of the page | What it does |
+|---|---|
+| What the agent may do today | Clean changes in a row and merge rights for five kinds of work |
+| Pick a ticket | Eight tickets, each with the agent's change and the pipeline record |
+| Verify the agent's change | Verdict, five checks and a reviewer note |
+| Against "merge if CI is green" | The same tickets judged both ways |
 
-Python 3.11, FastAPI, one static page, no database. The ledger lives in the browser and is sent with each request.
+## How the AI is kept honest
+
+- **A cited job needs a passing record.** Each pipeline job the agent says passed is looked up in the recorded results. The limit: this check only reads jobs the agent names, so naming none passes it.
+- **A failed check resets that kind of work to zero.** Where that kind of work may merge alone, the right is lost. The limit: the counts are held in the open page and sent with each run, so a higher count sent to the server is accepted.
+- **Terraform module and mesh tickets never merge alone.** One that passes waits for a person, and one that fails is rejected. The limit: the kind of work comes from the ticket record, not from reading the files.
+- **The model writes the note and nothing else.** Its note is dropped if it names no check by its number, such as C3 with a capital C, or names a number that does not exist, cites none of the failed checks, or holds certain phrases such as "safe to merge" on a rejected change, or a command such as `kubectl`. The limit: other wording and other commands pass.
+
+![A rejected change and the check that failed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/infra-agent-trust-ledger/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page with the counts] --> A[FastAPI app]
+  A --> V[Five checks on the change]
+  V --> T[Trust rule: verdict and new count]
+  T --> N[Reviewer note]
+  N <--> M[Model, optional]
+  N --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its own script |
+| AI | A model behind a chat completions endpoint, set with `LLM_GATEWAY_URL` |
+| Tests | pytest and ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. From this folder:
 
 ```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[dev]'
-ruff check src tests && pytest -q
+python -m ruff check src tests && pytest -q
 PYTHONPATH=src python -m trustgate.evaluate
 PYTHONPATH=src uvicorn trustgate.api:app --port 8080
 ```
 
-- `gate.py`: five checks and the trust rules. `proposals.py`: synthetic tickets, diffs and CI records.
-- `narrate.py` and `gateway.py`: model note through an OpenAI-compatible endpoint (`LLM_GATEWAY_URL`). Unset, the app runs fully offline.
+Open port 8080. Without `LLM_GATEWAY_URL` the note is written by code.
+
+## Technical details
+
+- **Checks:** changed file paths start as the ticket allows; cited jobs ran; no data loss; no new exposure or broad access; tests not silenced.
+- **What they are:** simple rules on file paths, job names and the text of the diff, not a parser for Terraform or Kubernetes. The data loss rule looks for Spanner, SQL and BigQuery resources.
+- **Merge rule:** for Helm tuning, pipeline fixes and alerts, a person reviews until there are three clean changes in a row.
+- **Score:** eight labelled tickets, written beside the rules, so it guards against regressions and does not measure coverage.
+- **Model note:** off unless you tick its box. It receives the ticket, the verdict and the check results, with your IP address as the request headers give it.
+- **Privacy:** there is no database or login, and the counts reset when the page is reloaded.

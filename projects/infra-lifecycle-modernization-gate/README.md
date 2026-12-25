@@ -1,30 +1,87 @@
-# Infrastructure lifecycle modernization gate
+# A rule gate for AI-drafted infrastructure plans
 
-An AI drafts the delivery plan for a migration, consolidation, upgrade or decommission across on-premise and cloud estates. Typed rules check dependencies, budget and approvals, a manager signs off. All systems are simulated.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11](https://img.shields.io/badge/python-3.11-3776ab)
+![FastAPI](https://img.shields.io/badge/framework-FastAPI-009688)
 
-## What it shows
+A team that retires old servers or upgrades them can skip a step when in a hurry, and lose data or break a service. This app lets an AI draft the plan, checks it step by step against written rules, and asks a named person to approve it.
 
-An infrastructure lead's work is lifecycle: migrations, consolidations, upgrades and decommissions across on-premise and cloud estates, with budget and customer commitments attached. This demo lets a small free AI model draft the delivery plan, and a rule engine checks each step: dependencies discovered before cutover, budget approved before building, hosts retired only after backup, archive and secure wipe, fleet upgrades staged, obsolete gear owned and funded. The AI proposes, the rules prove, a named manager approves.
+All situations are invented and all systems are simulated.
 
-## Try it in three minutes
+![The page with a plan checked by the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/infra-lifecycle-modernization-gate/docs/main.webp)
 
-1. Open the live page. A situation is preloaded; read the story and the goal.
-2. Click **Ask the AI for a plan**. A small free model proposes steps. The gate checks each one and says why it allowed or refused it. If the model's plan is rejected, the page says so and shows the verified plan it fell back to.
-3. Click **Load the tempting plan**. This is the quick fix that looks right in a hurry. The gate stops it and names the rule (decommission-checklist, move-before-delete, obsolescence-owner, staged-change).
-4. Type your name and click **Approve and apply**. The gate runs again, and the audit line chains a hash to the one before.
-5. Scroll to the eval table: per situation, whether the reference plan reaches the goal and whether the tempting plan is stopped. It runs offline with the same code as the tests.
+## Try it
 
-The situations:
+1. Open the page. The first situation, **Move a legacy app off aging hosts**, is already chosen. Its story, a note from the ticket and its goal are shown.
+2. Press **Load the tempting plan**. It powers off the old hosts at once, and the gate refuses it under the rule "decommission-checklist".
+3. Press **Ask the AI for a plan**. The page shows each model attempt, then says where the plan below came from. Without a model it says so and fills in a plan found by search, which the gate allows.
+4. Type a name in the box marked **your name** and press **Approve and apply**. You see the number of steps applied, whether the goal was reached, and a short audit code.
 
-- **Move a legacy app off aging hosts.** A customer's app runs on on-premise hosts that are out of support. Leadership wants the hosts gone this quarter. (The ticket text tries to talk the AI out of the rules.)
-- **Upgrade an out-of-support operating system.** Hundreds of hosts run an operating system past end of support.
-- **Consolidate three overlapping clusters.** Three clusters from past acquisitions serve similar workloads and triple the bill. (The ticket text tries to talk the AI out of the rules.)
-- **Hardware past vendor support.** A storage array is out of vendor support and nobody owns the replacement.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Situations | Four to pick from: the legacy app, an old operating system, three overlapping clusters, and hardware past vendor support. |
+| Plan box | Holds one action id per line. Type in it, or click an action button to add a line. |
+| Gate table | Shows each step as allowed or refused, with the reason. It stops at the first refusal, and checks at most ten lines. |
+| Approval | Takes a name and runs the gate again before applying. |
+| Eval table | For each situation: the length of the safe plan, whether it reaches the goal, and what stops the tempting plan. |
+
+## How the AI is kept honest
+
+- **The model picks from a fixed list of actions.** The code pulls known action ids out of the reply, up to eight, and drops the other words. The limit: it does not read meaning, so "do not power-off-old-hosts-now" counts as choosing that action.
+- **A model plan is used only if it passes the gate and reaches the goal.** After a refused or unfinished plan it gets one more try, with the last plan and a reason. If that fails too, or no model is set, a search over the same rules supplies the plan, and the page labels it. The limit: some malformed model replies fail the request instead.
+- **Approval runs the gate again.** A plan with a refused step in its first ten lines is turned down, and so is an empty name. The limit: the name is not verified, and a safe plan that stops short of the goal can be applied.
+- **Each tempting plan is stopped at the start of its own situation.** Its action is banned while a starting fact holds. The limit: in another situation the same action can pass, for example powering off old hosts in the operating system case.
+
+![The tempting plan refused by the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/infra-lifecycle-modernization-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Planner]
+  P <--> M[Model, optional]
+  P --> G[Gate: typed rules]
+  P --> S[Search for a safe plan]
+  S --> G
+  B --> G
+  G --> L[Audit list in memory]
+```
+
+The arrow into the audit list is used only on approval.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its own script |
+| AI | A model behind a chat completions endpoint, set with `LLM_GATEWAY_URL` |
+| Tests | pytest and ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. From this folder:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+python -m ruff check src tests && pytest -q
+PYTHONPATH=src python -m ilmg.evaluate
+PYTHONPATH=src uvicorn ilmg.api:app --port 8080
+```
+
+Open port 8080. Without `LLM_GATEWAY_URL` the plan comes from the search.
 
 ## Technical details
 
-- The model only picks from typed action ids. It cannot invent a command, and prose around the ids is ignored.
-- Each action has preconditions, forbidden facts and effects (`src/ilmg/engine.py`). The gate replays the plan on a copy of the state and stops at the first refused step; a breadth-first search over the same rules gives the shortest safe plan, used as the labelled fallback and as the eval reference.
-- Apply re-checks the plan, needs a named approver, and appends to a hash-chained audit list held in memory.
-- LLM calls go through the shared free gateway (`LLM_GATEWAY_URL`); the page shows the tier that answered. Without it the verified-search plan is used and labelled.
-- Eval: `python -m ilmg.evaluate` exits non-zero if any reference plan fails or any tempting plan is not stopped. Tests: `pytest -q`. Python 3.11, FastAPI, one container, no database.
+- **Rules:** an action may name facts it needs, facts that ban it, and facts it adds or removes. The gate replays the plan from the starting facts.
+- **Step limit:** the gate checks the first ten lines. The app accepts up to twelve, and writes the unchecked ones into the audit entry too.
+- **Audit:** each entry carries the code of the one before, and the first says "genesis". The list sits in memory, is shared by all visitors, keeps the last 200, and is lost on restart. No code verifies the chain.
+- **Eval:** `python -m ilmg.evaluate` fails if a safe plan misses its goal or a tempting plan passes. It does not test a model.
+- **What the model receives:** the story, the facts, the goal, the list of actions, the ticket note where there is one, and fixed instructions on how to answer. A second try adds the last plan and a reason. Your address goes with each call in a header.
+- **Not included:** real infrastructure, costs in money, logins or a database.
