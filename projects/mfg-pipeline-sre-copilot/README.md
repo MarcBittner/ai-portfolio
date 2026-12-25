@@ -77,7 +77,7 @@ Needs Python 3.11 or later with `venv`.
 ./run.sh test
 export PYTHON=$PWD/.venv/bin/python
 ./run.sh eval
-export LLM_GATEWAY_URL=...   # optional
+# export LLM_GATEWAY_URL=http://your-gateway   (optional)
 ./run.sh serve               # http://127.0.0.1:8040
 ```
 
