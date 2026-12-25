@@ -1,59 +1,88 @@
-# sealed-code-vuln-hunter
+# Sealed code vulnerability hunter
 
-A service that looks for exploitable bugs in someone's source code, proves each one by running it, and
-hands back only the proven ones with a fix. The code it is given stays encrypted and every access is logged.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://sealed-code-vuln-hunter.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-A language model writes the attack. It does not get to say whether the attack worked: the function is run
-with that input inside a sandbox, and a check on what actually happened decides. A suspicion that does not
-reproduce is dropped as noise.
+Security scanners raise many warnings, and people spend time on ones that are not real. This
+app looks for weak spots in a sample service, runs an attack against each one, and confirms a
+warning when the attack trips a check. It comes with a fix, a signed report and an activity
+log.
 
-## Try it (about 3 minutes)
+**Live demo: [sealed-code-vuln-hunter.demo.tanglement.ai](https://sealed-code-vuln-hunter.demo.tanglement.ai)**
 
-1. **Run hunt.** Eight sample functions are examined. Open a confirmed one: the input, what it touched, the
-   fix, and the same attack replayed against the fixed code. Open a dismissed one to see what was ruled out.
-2. **Build report**, verify the signature, then verify a copy with one byte changed.
-3. Try to read the source as an operator, rotate the master key, show the audit log, edit a copy of it.
-   Then destroy the job key.
-4. **Attack it yourself** with your own input.
-5. **Run air-gapped** for the same hunt with no model call, then **Run eval**.
+The sample service and its data are invented. Its files, database, shell and network are
+stand-ins in memory.
 
-The sample application and its data are invented. Its file system, database, shell and network are
-in-memory stand-ins that record what reaches them, so nothing real can be harmed.
+![Confirmed and dismissed findings after a hunt](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sealed-code-vuln-hunter/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- A scanner that only matches patterns flags all eight functions; three of them are safe. Running the code
-  removes those three. The eval shows both numbers.
-- The model is useful for finding an input a fixed list would miss, and unreliable for judging. So it
-  proposes and code decides. The page says which findings were proved by the model's input and which by the
-  built-in list.
-- Customers handing over source care about who can read it. The answer here is visible: one job, one key,
-  one capability, and a log that shows when it was edited.
-- It still works with no model at all, which is what a disconnected site needs.
+1. Press **Run hunt** and wait. Eight sample functions are examined. Open a confirmed one to see the input, what it touched and the fix.
+2. Press **Build report**, then **Verify signature**, then **Alter one byte and verify**, which is rejected.
+3. Press **Operator tries to read source**, which is denied. Press **Rotate master key**, **Show audit log**, **Edit a copy of the log** and **Destroy job key**.
+4. Under "Attack it yourself", press **Run it** to try your own input on a function.
+5. Press **Run air-gapped (no model)** for a hunt with no model call, then **Run eval**.
 
-## Limits
+## What it does
 
-It hunts only in the bundled sample, not in uploaded code: running a stranger's code needs a real isolation
-boundary (a microVM per job), which this demo does not have. The key ring stands in for a cloud KMS and lives
-in memory, so jobs and signing keys reset on restart. The fixes are written ahead of time and checked by
-replay; the model does not write them.
+One page with these parts.
+
+| Part | What it does |
+|---|---|
+| Hunt | Examines each function and marks it confirmed, dismissed or clean |
+| Signed report | Puts the confirmed findings in a signed list in the OSV format |
+| Customer code stays sealed | Shows the encrypted copy, key rotation, key destruction and the audit log |
+| Attack it yourself | Runs your input against one function |
+| Does proof remove noise? | Compares a pattern matcher with the matcher plus proof |
+
+## How the AI is kept honest
+
+- **Code decides what counts.** A finding is confirmed when running the input makes the check for that weakness fire. Limit: the checks cover five kinds of weakness in a small stand-in world.
+- **The model only proposes inputs.** If its input proves nothing, a built-in list of attacks is tried, and the page says which one worked. Limit: with no model, the list is all there is.
+- **The stored source is encrypted for each job.** Each job has its own data key, wrapped by a master key that can be rotated. Limit: findings hold plain copies for display until the job key is destroyed, and whoever has the job id can read them.
+- **An edited log shows.** Each entry's hash takes in the hash of the one before it. Limit: nothing signs the chain, so entries removed from the end, or an edit with the later hashes worked out again, are not noticed.
+
+![The audit log with a broken chain in an edited copy](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sealed-code-vuln-hunter/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> S[Go HTTP server]
+  S --> V[vault: encrypted source]
+  V --> H[hunt]
+  H -->|optional| M[model gateway]
+  H --> T[target: run the input]
+  H --> R[report: signed records]
+  S --> A[audit: hash chain]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go standard library only, with the page built into the binary |
+| Encryption and signing | Go `crypto` packages: envelope encryption and Ed25519 |
+| Model | A chat completion endpoint when set, otherwise the built-in list |
+| Tests | Go tests and a labelled set of eight functions |
+
+## Run it
+
+Needs Go 1.22 or newer. Run from this folder. No model is needed.
+
+```bash
+go test ./...
+go run ./cmd/hunter eval
+go run ./cmd/hunter   # http://localhost:8080
+```
 
 ## Technical details
 
-- Go, standard library only. One static binary in a distroless, non-root image.
-- `internal/target`: the sample functions, embedded as source and compiled from the same files; sinks and
-  the per-class proof checks.
-- `internal/hunt`: static triage names a suspected class, the model proposes an input, the sandbox proves it,
-  a payload list is the fallback. The eval measures that offline path.
-- `internal/vault`: AES-256-GCM envelope encryption, job id and file name bound as associated data,
-  versioned master keys, rewrap on rotation, crypto-shredding.
-- `internal/audit`: SHA-256 hash chain.
-- `internal/report`: OSV 1.6 records, deduplicated by class, location and normalised code; Ed25519 signature.
-- Environment: `PORT`; `LLM_GATEWAY_URL` (any OpenAI-compatible endpoint; unset means air-gapped);
-  `LLM_MODEL` (only for endpoints that require a model name).
-
-```sh
-go test ./...
-go run ./cmd/hunter eval
-go run ./cmd/hunter
-```
+- **Scope:** it hunts in the bundled sample, not in uploaded code. Running a stranger's code needs a real isolation boundary, which this app does not have.
+- **Fixes:** they are written in advance and checked by replaying the attack against the fixed function. The model does not write them.
+- **Keys:** the master keys live in memory and stand in for a key service. Jobs and signing keys are lost on restart, and the newest 50 jobs are kept.
+- **Model:** set `LLM_GATEWAY_URL` to add one, and `LLM_MODEL` when the endpoint needs a name. The app sends no key. The source of a flagged function is sent there, with a caller address.
+- **Limits:** four hunts run at a time. Your own input can be up to 500 bytes.
+- **Privacy:** there is no sign-in.

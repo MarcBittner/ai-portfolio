@@ -1,36 +1,90 @@
-# release-pipeline-workbench
+# Release pipeline workbench
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://release-pipeline-workbench-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-A workbench for the team that runs the delivery system other engineers ship through. It does three jobs: it shows where a CI/CD pipeline spends its time and what each change would save, it runs releases on a durable workflow engine that survives a dead worker, and it gives an engineer one page to start a release, approve it, and watch every zone roll out or roll back.
+Engineers wait on the system that ships their code, and a bad release has to be undone
+quickly. This app shows where a build and release pipeline spends its time and what each
+change would save. It also runs a simulated release that a person approves, and shows what
+happens when a step or a worker fails.
 
-Everything is synthetic: pipelines, runners, zones and error rates are made up, and nothing is deployed anywhere.
+**Live demo: [release-pipeline-workbench-demo.tanglement.ai](https://release-pipeline-workbench-demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+All pipelines, runners, zones and error rates are invented. Nothing is deployed anywhere.
 
-1. **Speed up a pipeline.** `checkout-api` takes 23 min 30 s. The chart shows the critical path in orange. Tick *Restore the build cache* (saves 4 min 54 s) and *Scan beside the tests* (saves 3 min). Doubling the test shards or adding runners saves nothing alone; tick both and 2 min 30 s disappears, because more shards need more runners.
-2. **Catch a bad template.** Open `ledger-worker`. It has a dependency cycle, a task that waits on a gate that does not exist, an image tagged `latest`, a deploy that is retried blindly, and tests with no timeout. The schedule refuses to run until it is fixed.
-3. **Ship a release.** On the second tab pick *Clean release* and start it. The run builds, runs four test shards, scans, deploys the canary to `zone-a`, bakes for five minutes, checks health and then waits for a person. Approve it and it promotes to `zone-b` and `zone-c`.
-4. **Lose a test runner.** *Lost test runner* fails shard 3 once. Only that shard runs again; the history shows the failed attempt and the retry.
-5. **Roll back.** *Canary fails its health gate* rolls `zone-a` back and never touches the other zones. *Gate fails in the last zone* rolls back all three, newest first.
-6. **Kill the worker.** *Worker dies after the canary deploy* stops right after the canary went out. Press *Start a new worker*: it replays seven recorded steps, runs one new one, and the canary is deployed exactly once.
-7. **Ship changed workflow code mid-flight.** Press *Start a worker with reordered code*. The new code runs the scan before the tests, which does not match the history, so the run is refused with the exact step that differs instead of quietly running something else.
+![Where one pipeline spends its time](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/release-pipeline-workbench/docs/main.webp)
+
+## Try it
+
+1. The first pipeline takes 23 min 30s. Tick **Restore the build cache** (saves 4 min 54s), then **Scan beside the tests**. Together they save 7 min 54s.
+2. Press "ledger-worker". The template check lists seven findings, among them a dependency cycle, and the pipeline cannot be scheduled.
+3. Open **Ship a release**, keep **Clean release** picked and press **Start release**. It stops after the first zone and waits. Press **Approve promotion** and all three zones turn healthy.
+4. Pick **Worker dies after the canary deploy**, press **Start release**, then **Start a new worker (same code)**. It replays seven recorded steps and runs one new one.
+5. Pick **Clean release**, press **Start release**, then **Start a worker with reordered code**. The run is refused, and the message names the step that differs.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Speed up a pipeline | Three sample templates with their findings, a timeline, the critical path and four possible changes |
+| Ship a release | Five release scenarios with zone states, the workers and the event history |
+| How it works | A short description of the templates, the engine and the API |
+
+The five scenarios are a clean release, a lost test runner, a failed health check in the first
+zone, a failed check in the last zone, and a worker that dies.
 
 ## Why it is built this way
 
-- **Measure before changing a pipeline.** Each change is applied to a copy of the template and scheduled again, so the saving shown is a computed number, not a guess.
-- **Durable by replay.** Workflow code is plain Go. Every activity result, failed attempt, timer and signal is an event in an append-only history. A restarted worker replays that history and only runs what is new.
-- **Changed code is refused.** If replay finds the code now asks for a different step than the history recorded, the run stops with a clear error rather than diverging.
-- **A deploy is not retried; its health gate is.** The linter flags a retried deploy because it can apply twice. Gates retry with growing backoff.
-- **Rollback is part of the workflow.** Any failed gate or rejected promotion rolls back every zone already deployed, in reverse order.
+- **A saving is computed, not guessed.** Each change is applied to a copy of the template and scheduled again. Limit: the task times are sample numbers, and the cache saving rests on an assumed cut.
+- **A new worker replays the history.** Step results, failed attempts, timers and approvals are recorded as events, and a finished step is read back instead of run again. Limit: the history is in memory and is lost when the server restarts.
+- **Reordered steps stop the run.** When the new code runs a named step where the history recorded a step of the same type under another name, the run fails and says which. Limit: a timer and a step that swap places are not noticed, and inputs and retry settings are not compared.
+- **A failed health check rolls zones back.** A rejected approval does the same, newest zone first. A deploy is tried once and its health check twice. Limit: a zone whose own deploy fails is not rolled back.
+
+![A release with its zones and event history](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/release-pipeline-workbench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] -->|JSON| S[Go HTTP server]
+  S --> D[dag: check, schedule, savings]
+  S --> R[ship: release workflow]
+  R --> E[engine: replay and history]
+  E --> H[(history in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go standard library only, with the page built into the binary |
+| Screen | TypeScript without a framework |
+| Engine | A small replay engine written for this app, in the style of Temporal |
+| Tests | Go tests for the scheduler, the engine, the release workflow and the server |
+
+## Run it
+
+Needs Go 1.22 or newer and Node 18 or newer. Run from this folder. Build the page first,
+because the compiled script is not kept in the repository.
+
+```bash
+cd cmd/workbench/web
+npm install --no-package-lock
+npm run build
+cd ../../..
+go test ./...
+go run ./cmd/workbench   # http://localhost:8080
+```
 
 ## Technical details
 
-- Go 1.22, standard library only. `internal/dag` is the template model (an Argo Workflows-style task graph with dependencies, fan-out items, retries and timeouts), linter, scheduler and what-if ranking. `internal/engine` is the replay engine (activity, signal, timer, retry with backoff, non-determinism check). `internal/ship` is the release workflow and its scenarios. `cmd/workbench` is the JSON API and static server.
-- The UI is TypeScript (`cmd/workbench/web/src/app.ts`, strict mode, no framework), compiled to `app.js` at build time and embedded in the binary.
-- API: `GET /api/pipelines`, `POST /api/plan`, `GET /api/scenarios`, `POST /api/runs`, `GET /api/runs/{id}`, `POST /api/runs/{id}/signal`, `POST /api/runs/{id}/worker`, `GET /health`. State is in memory and capped at 200 runs.
-- Time is virtual: activities report how many seconds they took and the run keeps its own clock, so tests need no sleeps.
-- Tests: `go test ./...` covers the scheduler and ranking, the lint rules, replay without re-running finished activities, single-use signals, non-determinism, retry accounting, every release scenario and the HTTP surface. CI also type-checks the UI.
-- Run locally: `go run ./cmd/workbench` after `cd cmd/workbench/web && npm install && npm run build`.
+- **Templates:** an Argo Workflows-style task graph with dependencies, fan-out, retries and timeouts. It is not an Argo file format.
+- **Releases:** each release runs the same fixed workflow of build, four test shards, scan and three zones. The service you pick is only a label, and the template on the first screen is not executed.
+- **Time:** the release clock is simulated, so a five-minute wait finishes at once.
+- **Storage:** there is no database. The server keeps the newest 200 runs.
+- **Access:** there is no sign-in.
+- **API:** `GET /api/pipelines`, `POST /api/plan`, `GET /api/scenarios`, `POST /api/runs`, `GET /api/runs/{id}`, `POST /api/runs/{id}/signal`, `POST /api/runs/{id}/worker` and `GET /health`.
+- **No AI model** is used.
