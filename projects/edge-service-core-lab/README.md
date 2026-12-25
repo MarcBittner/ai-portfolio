@@ -1,26 +1,88 @@
-# edge-service-core-lab
+# One shared front door for API services
 
-The layer every API service in a busy platform needs in front of it, built once and shared: who is calling (API keys and an IAM-style policy), how much they may call (a rate limit that holds across every server, not per server), not asking the backend twice for the same answer (a cache that survives a stampede and a dead backend), and proof the service stays inside a 99.99% monthly uptime budget. A conformance suite lets any new service prove it has all of that before it ships.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://edge-service-core-lab-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live demo:** https://edge-service-core-lab-demo.tanglement.ai
+Every API service has to check who is calling and how much they may call, and should not
+ask its backend twice for the same answer. This app runs those layers as one chain and
+shows what each layer decided on a single call.
 
-## Try it (about 3 minutes)
+**Live demo: [edge-service-core-lab-demo.tanglement.ai](https://edge-service-core-lab-demo.tanglement.ai)**
 
-1. **Call the API.** Press "Pro key: look up flatiron". The result lists each layer (authenticate, authorize, rate-limit, cache + handler), what it decided and its own time. Press the same call again: the cache answers. Then try no key (401), the free key exporting (403, default deny) and the pro key on a restricted place (403, explicit deny).
-2. **Rate limit across servers.** "Burst 30 calls, free key" sends 30 at once through three servers sharing one counter: 5 pass, 25 get 429, spread over node-1 to node-3. "Why shared" replays 300 calls over 4 servers against a limit of 100: per-server counters let all 300 through, the shared counter lets 100.
-3. **Cache and a failing backend.** The burst's 30 calls for 3 places cost 3 backend calls. Take the backend down: a new place returns a clean 503, while a place already cached still answers.
-4. **Conformance suite.** Runs 11 checks against a fresh instance of the chain (401, 403, 429 with Retry-After, tenant isolation, cache hit, single-flight).
-5. **Error budget.** 99.99% over 30 days is 259.2 seconds. Edit the incidents and the 5-minute and 1-hour error ratios to see what is left and whether the multi-window burn-rate rule pages the on-call.
+The tenants and keys are invented, and the coordinates are made up. No language model is used.
 
-## What is real and what is simulated
+![One call, with each layer's decision and time](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/edge-service-core-lab/docs/main.webp)
 
-- Real: the middleware chain, sliding-window limiter, hashed API-key lookup, policy engine (explicit deny wins, default deny), signed expiring tokens, read-through cache with single-flight and stale-while-revalidate, burn-rate math, the conformance runner, `/metrics`.
-- Simulated: the three "servers" are three limiter instances in one process sharing one in-memory counter store, standing in for a Redis-style shared store; the geocode backend is a deterministic 60 ms hash. No LLM is involved.
+## Try it
+
+1. Press **Pro key: look up "flatiron"**. Four layers each report a decision and a time.
+2. Press **Free key: try to export**. The policy denies it with a 403.
+3. Press **Burst 30 calls, free key**. On a quiet server, 5 calls pass and 25 get a 429.
+4. Press the flatiron button again, then **Take backend down**. **Pro key: new place** returns a 503, while **Pro key: "flatiron" again** still answers from the cache for about half a minute. Press **Bring it back**.
+5. Press **Run conformance suite**. It reports 11 of 11 checks passed.
+
+## What it does
+
+The page has five panels.
+
+- **Call the API and watch every layer decide:** authenticate, authorize, rate limit, then cache and handler.
+- **Rate limit across a fleet of servers:** three limiters count in one shared store.
+- **Cache that survives a stampede and a dead backend:** one load per key at a time, and old answers while reloading.
+- **Conformance suite: the shared test any service runs:** checks of the chain, run on new instances of it.
+- **99.99% monthly uptime: the error budget:** what your incidents leave of it.
+
+## Why it is built this way
+
+- **A deny beats an allow, and no match is a deny.** The free and pro plans each have a short policy. Limit: the match is case-sensitive, so `Restricted-site` is allowed.
+- **The limiters count in one shared store.** In a replay of 300 calls, per-server counters let all 300 through a limit of 100, and the shared counter lets 100. Limit: the servers are objects in one process, standing in for a shared store.
+- **Concurrent misses for one tenant and place become one backend call.** The cache keeps one load per key in flight. Limit: an answer lasts at most 35 seconds, and a full cache of 500 drops it sooner.
+- **The error budget is arithmetic.** 99.99% over 30 days is 259.2 seconds. Limit: the incidents and error ratios are typed in, not measured.
+
+![The conformance suite results](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/edge-service-core-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page or API client] --> S[Node server]
+  S --> A[Authenticate] --> Z[Authorize] --> R[Rate limit] --> C[Cache and handler]
+  R --> K[(Shared counter)]
+  C --> U[Simulated geocoder]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node.js, using `node:http` |
+| Page | One page written by the server |
+| Data | In memory |
+| Tests | The `node:test` runner |
+
+## Run it
+
+Use Node 22, version 22.18 or later. From the repository root:
+
+```bash
+cd projects/edge-service-core-lab
+npm install
+npm test
+npm run typecheck
+npm start
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-TypeScript on Node 22 with no runtime dependencies (types are stripped by Node itself). `src/limiter.ts` (sliding window counter with weighted previous window, injectable clock), `src/auth.ts`, `src/cache.ts`, `src/middleware.ts` (compose with per-step outcome and own-time), `src/slo.ts` (14.4x over 1 h and 5 min as the page rule), `src/conformance.ts`, `src/app.ts` (the chain), `src/server.ts`. Tests: `npm test` (node:test); the Docker build runs typecheck and tests before the runtime image.
-
-```bash
-cd projects/edge-service-core-lab && npm install && npm test && npm start
-```
+- **Keys:** two demo keys, shown on the page. The server looks them up by their SHA-256 hash.
+- **Rate limit:** it counts by clock second and weighs in the previous one, so it only approximates a sliding window. The free plan is set to 5 and the pro plan to 50.
+- **Burn rate:** the page rule fires when both the 1 hour and 5 minute ratios burn at 14.4 times the budget, after rounding to one decimal.
+- **Tokens:** signing and checking of expiring tokens is in `src/auth.ts` and tested, but no route uses it.
+- **Backend:** a hash with a short delay, not a real geocoder.
+- **Access:** there is no sign-in on the demo controls, and visitors share counters, cache and backend state.
+- **Tests:** 8 tests.
+- **Not included:** a real shared store, stored data or more than one process.
