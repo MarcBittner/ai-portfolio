@@ -1,31 +1,93 @@
 # Health center equity analytics
 
-Ask a quality question about a community health center in plain English, such as "What share of diabetic patients have poor A1c control, by race and ethnicity?", and get back a table of rates by group, with confidence intervals and the groups that fall furthest behind flagged.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-The language model does one narrow job: it turns the question into a small structured query. Everything after that is ordinary, tested TypeScript. The numbers are never written by the model, and a sentence it writes is thrown away if it contains a number the code did not compute.
+A community health center wants to know which groups of patients are falling behind on
+care such as blood pressure control. This app takes the question in plain English and
+returns rates by group.
 
-All 2,400 patients are synthetic. Some gaps are built into the data on purpose (for example, uninsured and Spanish-speaking patients have worse blood pressure control) so the equity view has something to find.
+There is no public demo at present; run it on your own machine. All patients are invented.
 
-## Try it (about 3 minutes)
+![Blood pressure control by insurance, with one group flagged](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/health-center-equity-analytics/docs/main.webp)
 
-1. Open the page and press **Run** on the first example. Read the parsed query, the summary, and the table. Red bars are groups at least 5 points worse than overall.
-2. Pick **Example 2**, a loosely worded question the rule parser cannot read. The model reads it, the validator checks the result, and the page says which one answered and whether the rule parser agrees.
-3. Pick **Example 4**, a request about one named patient. It is refused before anything runs.
-4. Scroll to the eval table: rule-parser accuracy per question class, with a gate on the classes where a mistake means a wrong number or a privacy leak.
+## Try it
 
-If the shared small model is busy or unreachable, the page says so and falls back to the rule parser. It never shows a model answer that did not pass the checks.
+Start the app as under Run it and open localhost:8080 in a browser.
 
-## Why it is built this way
+1. Press **Run**. The first example shows diabetes control by race and ethnicity, and one small group is hidden as suppressed.
+2. Press the third example button, then **Run**. Uninsured patients are marked with a flagged gap and a red bar.
+3. Press the fourth example button, then **Run**. The question carries a date of birth, so it is refused.
+4. Read the table under "Eval: does the question parser hold up?" to see which kinds of question the text rules get right.
 
-Health centers report the same few measures every year and are asked to look at them by race, language and insurance. Most of the work is not the model; it is getting definitions, small groups and privacy right. So the model is kept at the edge, where a mistake is caught by a validator, and the arithmetic is plain code that can be tested.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Question box | Takes a question, with four example buttons |
+| Parsed query | Shows the measure, grouping and filters that were read, and who read them |
+| Summary | A short text about the result |
+| Table | Group size, rate, 95% interval and distance from the overall rate |
+| Eval table | Scores by kind over 24 labelled questions |
+
+The four measures are diabetes HbA1c poor control, blood pressure control, and cervical and colorectal cancer screening.
+
+## How the AI is kept honest
+
+A model is optional. It needs `LLM_GATEWAY_URL` to point at a chat completions service and the model checkbox on the page to be ticked.
+
+- **The rates come from code.** The model is asked for a measure, a grouping and filters, and TypeScript computes the table from them. Limit: a model can pick a valid but wrong query, so read the parsed query shown above the table.
+- **The query has a fixed vocabulary.** A reply naming an unknown measure, grouping or filter value is dropped, and the text rules' reading is used instead. Limit: if the text rules cannot read the question either, it is left unanswered.
+- **The model's summary figures are compared with the results.** A summary such as one claiming 77.7 when no result is 77.7 is replaced by a template summary. Limit: it compares runs of digits with the results, so numbers written as words, figures with commas, or a right number attached to the wrong group can pass.
+- **A pattern check runs first.** A question such as "A1c for MRN 12345" is stopped before any model call. Limit: it matches patterns in the first 400 characters, so "MRN12345", 1984/03/02, p00012, a date in words and "A1c of Maria Lopez" get past it.
+- **Small groups get no rate.** A listed group with fewer than 11 patients shows its size and no rate. Limit: the other rows and the overall figures can let a reader work out what was hidden.
+
+![A question about one named patient, refused](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/health-center-equity-analytics/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Node HTTP server]
+  S --> G[Pattern check]
+  G -->|refused| B
+  G --> R[Text rules]
+  G -.optional.-> M[Model service]
+  M --> V[Query check]
+  R --> C[Compute rates]
+  V --> C
+  C --> D[(Patients generated in memory)]
+  C --> T[Template summary] --> B
+  C -.-> M2[Model summary] --> N[Number check] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript on Node 20, Node's built-in HTTP server, one static page |
+| Data | 2,400 patients generated in memory from a fixed seed |
+| AI | A chat completions service, if one is set, at temperature 0 |
+| Tests | Node's test runner, with a stand-in model service |
+
+## Run it
+
+Needs Node 20 and npm.
+
+```bash
+npm ci
+npm test
+npm run eval
+npm start            # http://localhost:8080
+```
 
 ## Technical details
 
-- **Stack:** TypeScript on Node 20 with no runtime dependencies. One server file, a single static page with hand-drawn bars, one container (192 MB).
-- **Measures** (`src/measures.ts`): diabetes HbA1c poor control, blood pressure control, cervical and colorectal cancer screening, each with an eligibility rule in the style of the federal health-center reporting measures. Rates carry Wilson 95% intervals. Groups under 11 patients are suppressed (no rate, no counts). A group is flagged when it is at least 5 points worse than overall, in the direction that is worse for that measure, with n of at least 30.
-- **Query spec** (`src/query.ts`): `{measure, by, filters}` from a fixed vocabulary. `validate` rejects unknown measures, groupings, filter values, and grouping and filtering on the same field.
-- **Parsing** (`src/pipeline.ts`): a privacy guard runs first and refuses identifiers, dates of birth, named patients and patient lists. The model (through the shared gateway, `LLM_GATEWAY_URL`) proposes a spec; if the validator rejects it, the rule parser's reading is used and the page says why. When the gateway answers from a fallback or offline tier the page shows that label.
-- **Summary check:** every number in the model's sentence must be one the code computed (rate, n, count, gap or interval bound); otherwise a template sentence is shown.
-- **Eval** (`src/evalset.ts`, `npm run eval`): 24 labelled questions in five classes, scored on the rule parser alone with no network. The paraphrase class (2 of 4 today) has no floor because that is the model's job; the other classes gate at 100%.
-- **Tests:** `npm test` (14 tests: counts against a hand count, suppression, flag direction, validator, privacy refusals, a stub gateway returning valid, invalid and junk output, HTTP routes).
-- **Run:** `npm ci && npm test && PORT=8080 npm start`; set `LLM_GATEWAY_URL` to enable the model. Deploy contract: `Dockerfile`, `$PORT`, `GET /health`, `oracle.conf`.
+- **Flags:** a group is flagged when its rounded rate is at least 5 points worse than the rounded overall rate, in the direction that is worse for that measure, and has at least 30 patients. A group with fewer is left unflagged however large its gap.
+- **Intervals:** rates carry Wilson 95% intervals.
+- **Data:** some gaps are built in on purpose, such as weaker blood pressure control for uninsured patients, so the comparison has something to find.
+- **Eval:** with no model, the four classes with a floor must score 100%. The paraphrase class has no floor and gets 2 of 4.
+- **Limits:** the measures are simplified versions written for this demo, and a question request over 5,000 bytes is refused.
+- **API:** `GET /health`, `GET /api/config`, `POST /api/ask`, `GET /api/eval`.
