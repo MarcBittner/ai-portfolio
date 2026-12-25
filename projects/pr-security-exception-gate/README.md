@@ -1,54 +1,92 @@
-# Pull request security gate with owned, expiring exceptions
+# Pull request security gate with expiring exceptions
 
-A pull request with a vulnerable dependency or a leaked secret fails, and the page says why in plain words. Merging anyway takes an exception with a named owner, a reason, a ticket and an expiry date. Every run is written to a hash-chained log that an auditor can read as SOC 2 evidence.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://pr-security-exception-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live demo:** https://pr-security-exception-gate.demo.tanglement.ai (fictional repositories and scanner output, no sign-in)
+A code change with a vulnerable library or a leaked password should not merge quietly.
+This app fails a serious one, says why in plain words, and lets it through only with an
+exception that names an owner and an end date.
 
-## What it shows
+**Live demo: [pr-security-exception-gate.demo.tanglement.ai](https://pr-security-exception-gate.demo.tanglement.ai)**
 
-The setting is a made-up salon and spa booking platform with three repositories: a Kotlin booking API, a TypeScript checkout web app, and a Python repository where the Support and Onboarding teams keep their own automations. Each pull request comes with findings from three kinds of scanner: dependency scan, secret scan and static analysis.
+The repositories, scanner results and people are invented.
 
-- Critical and high findings block the merge. Medium findings are shown as warnings.
-- An exception lets a blocking finding through only while it is valid: a person's email as owner, a reason, a tracking ticket, and an expiry no further out than the policy allows (14 days for critical, 30 for high). On the day it expires, the gate fails again.
-- A secret the scanner confirmed is live can never be excepted. It has to be rotated and moved to the secrets store.
-- Every run, pass or fail, is appended to an evidence log with the commit, the verdict, the SOC 2 control each finding maps to and the exceptions used. Each record carries the hash of the one before it, so an edited record breaks the chain. The log downloads as JSON lines.
+![A change that fails on two vulnerable libraries, with the reason for each](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pr-security-exception-gate/docs/main.webp)
 
-The merge decision always comes from code. The model only writes the explanation for the pull request author, who may be on the Support team rather than in engineering, and that answer is rejected if it cites a finding that did not fail.
+## Try it
 
-## Try it (about 3 minutes)
+The page opens with the vulnerable library change already checked.
 
-1. Open the live page. The vulnerable-dependency pull request is already checked and fails on two findings.
-2. Click the buttons under **Try it** in order:
-   - **Clean pull request**: passes and is still logged.
-   - **Live secret in a Support automation**: fails; add an exception for it and run the gate again to see it refused.
-   - **Exception with owner and expiry**: the lodash finding passes under an owned 21-day exception; the medium finding stays a warning.
-   - **Expired exception**: the same exception, three days past its date, fails.
-3. Request your own exception with the form: leave the owner empty, or ask for 60 days on a critical finding, and read why it is refused.
-4. Tick **also ask the shared free model** on a failing pull request. The page labels which model tier answered and whether its answer was verified.
-5. Look at the **SOC 2 evidence log** (hash chain intact) and press **Run the labelled-case eval**.
+1. Press **1. Clean pull request**. It passes and is still logged.
+2. Press **3. Live secret in a Support automation**. It fails. Fill in the exception form, press **Add to register**, then **Run the gate**. The exception is rejected, and one reason is that the secret is live.
+3. Press **4. Exception with owner and expiry**. The library finding passes under a 21 day exception, and the medium finding stays a warning.
+4. Press **5. Expired exception**. The same finding fails, because the exception is three days past its end.
+5. Press **Run the labelled-case eval**. You see the results for 13 prepared cases, by verdict.
 
-## Why it is built this way
+## What it does
 
-- The policy is a few lines of data and plain code, so the same pull request and exception register always give the same verdict.
-- Exceptions are records with an owner and an end date, not a suppression comment in the code. A missing field is a rejected exception, never a silent pass.
-- The evidence is produced by the gate itself on every run, so audit evidence is a by-product of shipping rather than a quarterly scramble.
-- `./run.sh eval` checks 13 labelled pull request and exception combinations against `baseline.json` and fails on a regression.
+The app is one page with these parts.
 
-## Run locally
+- **Pull request:** pick a change and see its findings from dependency, secret and code scans.
+- **Exception register:** the exceptions sent with the next run, each with owner, ticket, days and reason.
+- **Verdict:** pass, pass with exceptions or fail, with the status of each finding and why an exception was rejected.
+- **Evidence log:** logged runs with commit, verdict, mapped SOC 2 controls and a hash, downloadable as JSON lines.
+- **Eval:** recall and precision for each of the three verdicts.
+
+## How the AI is kept honest
+
+- **Code decides the verdict.** The model is asked only after a fail, and only when you tick the box. Its answer changes no status.
+- **The model's citations are checked.** Ids written like [F1] are read. A text answer with none, or with one that did not block, is marked rejected and still shown. Whether the sentences are true is not checked.
+- **A live secret cannot be excepted.** A finding the scanner marked as confirmed stays blocked whatever the exception says. An unconfirmed secret can be excepted.
+- **An exception needs an owner, a reason, a ticket and an end.** The owner check only asks for an @ sign. The exceptions come with the request from whoever sends it, unsigned.
+- **A fixed end date expires, a day count moves.** A dated exception fails from that day. The page sends a number of days, counted again from today on each run.
+
+![A live secret whose exception was rejected](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pr-security-exception-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] -->|change and exceptions| A[FastAPI]
+  D[data.json: findings and policy] --> G
+  A --> G[Gate rules] --> L[(Hash chained log)]
+  G --> P
+  A -->|failing findings| M[Model gateway] --> C[Citation check] --> P
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic |
+| Gate and log | Python standard library |
+| Page | One HTML file with its own script |
+| Model | A gateway with a chat completions API |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. `LLM_GATEWAY_URL` is optional.
 
 ```bash
 cd projects/pr-security-exception-gate
-./run.sh setup && ./run.sh test
-./run.sh serve        # http://127.0.0.1:8041
-./run.sh eval
+pip install -e ".[dev]"
+pytest -q
+python -m pr_security_exception_gate.evaluate --check
+uvicorn pr_security_exception_gate.api:app --port 8041
 ```
 
-Set `LLM_GATEWAY_URL` to the shared gateway to enable the model explanation; without it the page uses the deterministic explanation only.
+Then open http://127.0.0.1:8041.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page; no database. The evidence log is in memory and capped at 500 records.
-- `src/pr_security_exception_gate/data.json`: policy, pull requests with normalised findings, guided steps, labelled eval cases.
-- `core.py`: `gate()` applies the policy, `validate_exception()` lists every problem with an exception, `EvidenceLog` appends SHA-256 chained records and `verify_chain()` re-checks them, `verify()` checks the model's citations against the failing findings.
-- API: `POST /api/gate`, `GET /api/evidence`, `GET /api/evidence.jsonl`, `GET /api/eval`, `GET /health`.
-- Container: `Dockerfile`, port from `$PORT`, 256 MB.
+- **Policy:** critical and high findings block, and so does a secret of any severity. Other medium findings warn. A critical exception may run 14 days, a high one 30.
+- **Evidence log:** records are chained by hash, and runs at the same moment are not guarded. So editing an older record alone breaks the check. Someone who can recompute the hashes, or drop the newest records, is not caught.
+- **Storage:** the log is in memory, holds 500 records and is lost on restart. The page lists the newest 10.
+- **Data:** five changes, one of them clean, with findings written by hand. No real scanner runs.
+- **Eval:** it uses a fixed date. With `--check` it fails when the overall score falls below `baseline.json`.
+- **Privacy:** there is no sign-in. The log keeps what you type as owner, ticket and reason, and other visitors can read it.
+- **Not included:** a connection to a code host, so nothing here blocks a real merge.
