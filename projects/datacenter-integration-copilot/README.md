@@ -1,43 +1,91 @@
-# datacenter-integration-copilot
+# Site Integration Assistant for Data Centers
 
-An integration copilot for the first week at a customer's data center. Give it a site's device list, a few recorded telemetry samples and the network config; it proposes the integration, checks it against the recordings, and explains why a silent device is silent.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://dc-copilot.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)
 
-**Live:** not deployed yet. Run it locally (below). Synthetic, fictional sites; nothing here is real customer data.
+Connecting a customer's cooling and power equipment to monitoring software can stall on a silent
+device or an unknown model. This app plans the work for a site, checks the proposed setup against
+recorded readings and network settings, and suggests why a device does not answer.
 
-## Try this (about 3 minutes)
+**Live demo: [dc-copilot.demo.tanglement.ai](https://dc-copilot.demo.tanglement.ai)**
 
-1. Open the page and press **1. Harbor: build the integration**. A clean site: tasks with owners, risks with the notes or devices they came from, and an integration marked READY only after every check passed.
-2. Press **2. Northfield: why are the PDUs silent?** The integration is BLOCKED, never marked ready. The diagnosis reads the packet summary and finds the firewall drop, quotes the log lines, and writes the exact rule to ask the network team for.
-3. Press **3. Lakeside: unknown chiller model**. The device is not in the library, so the register scaling is inferred from the recorded samples, labelled as inferred, and still has to pass the range check.
-4. Press **4. Show the eval**: per-cause numbers, the cases it gets wrong, and the gate.
-5. Paste your own log lines into step 3 and press Diagnose. Ambiguous input gets "inconclusive", not a guess.
+All sites, addresses and readings are invented.
 
-Tick the optional box to let a free hosted model propose the scaling and word the explanations. The page says which model answered, and says so when its answer was rejected.
+![A blocked integration with its failing checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/datacenter-integration-copilot/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The code decides; the model proposes.** Whether an integration is ready, and what the root cause is, come from tested rules. A model's scaling proposal is accepted only if the same range check passes on the recorded samples; its wording is kept only if it cites the evidence the rules found.
-- **Everything shown has a source.** Every risk lists the note, device or config line it came from.
-- **Works offline.** No key is needed; the free model is an optional switch.
+1. Press **1. Harbor: build the integration**. A clean site: tasks with owners, risks with their sources, and the status READY.
+2. Press **2. Northfield: why are the PDUs silent?** PDUs are power distribution units. The status is BLOCKED, and the diagnosis names a firewall drop and the rule to ask for.
+3. Press **3. Lakeside: unknown chiller model**. The model is not in the device library, so the register scaling is inferred from samples and, with the model box off, marked "inferred".
+4. Press **4. Show the eval**. The page shows results for each cause and which causes the rules mix up.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Plan and risks | Tasks with owners, and risks taken from site notes, device list and network settings |
+| Integration artefact and validation | A point map for each device, with a range check on readings and a network path check |
+| Diagnose | A likely cause and a fix for a silent device |
+| Eval | Labelled logs, broken setups and expected risks |
+
+## How the AI is kept honest
+
+- **Code decides readiness.** READY needs at least 3 samples per point, scaled values inside the range and a passing network path check. The limit: the path is not tested on a live network.
+- **A model scaling proposal faces the range check.** A factor from a fixed list, sent in the expected JSON shape, replaces the inferred one and then is checked like the rest. The limit: a wrong factor that leaves readings in range passes, and one that does not blocks the site.
+- **Code picks the cause.** Log patterns decide it, in a fixed priority order. The limit: a success line can mark a log healthy although other lines show failures.
+- **Model wording is screened lightly.** A field note is kept if it repeats an IPv4 address or a :port number from the evidence. The limit: its text can still contradict the cause shown above it.
+
+![A diagnosis with its evidence lines](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/datacenter-integration-copilot/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> P[Planner]
+  A --> I[Builder and validator]
+  A --> D[Log diagnosis]
+  A --> E[Eval]
+  P --> S[Invented site data]
+  I --> S
+  A -->|optional| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic |
+| Page | One static HTML page |
+| Data | invented sites built in code, no database |
+| AI | An optional chat-completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and a built-in eval |
+
+## Run it
+
+Needs Python 3.11 or newer and a shell.
 
 ```bash
 cd projects/datacenter-integration-copilot
 ./run.sh setup
-./run.sh demo      # three sites in the terminal
-./run.sh serve     # http://127.0.0.1:8021
 ./run.sh test
 ./run.sh eval
+./run.sh demo
+./run.sh serve
 ```
+
+Open http://127.0.0.1:8021.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; static page, no build step. In-memory data, no database. Container: `Dockerfile`, serves on `$PORT`, `GET /health`.
-- `catalog.py`: device library (BACnet/IP, Modbus TCP, SNMP models) with point addresses, scale, unit and physical range.
-- `integrate.py`: builds the artefact; for models outside the library it infers the scale that puts the recorded values inside the plausible range for that quantity. `validate` runs per point (at least 3 samples, scaled values inside range) and per device (DNS record and resolver reachability, VLAN or firewall rule from the collector, default deny).
-- `diagnose.py`: regex signatures over packet-summary lines (firewall drop, DNS failure, ARP no reply, TCP reset, SNMP authentication failure, Modbus exceptions 02 and 0B, BACnet broadcast not routed, MTU). Layered priority (DNS before ARP before firewall before protocol); lower-layer causes are listed as also seen. No signature gives `inconclusive`.
-- `plan.py`: risks derived from notes, inventory and config, each with sources; tasks with owners.
-- `llm.py`: client for the shared free gateway (`LLM_GATEWAY_URL`, `POST /v1/chat/completions`), the visitor id is forwarded. `x_tier` fallback or offline answers are labelled as small-model answers.
-- `evaluate.py`: 20 labelled logs across 11 classes (including two multi-cause and two hard cases the rules miss), 10 validator cases (wrong scales, removed firewall rule, missing DNS record, missing samples) and risk checks. Gate: accuracy at least 0.9, no artefact wrongly marked ready, every risk sourced. The cases are authored alongside the rules, so this is a regression guard, not a benchmark.
-- Limits: the network model is a flat VLAN/firewall table, not a full routing simulation; BACnet discovery and SNMPv3 are represented only through the log signatures.
+- **Your own log:** type packet-summary lines into the box and press **Diagnose**.
+- **Scaling guess:** for an unknown model the app tries fixed factors and, of those that fit the range for that kind of reading, keeps the one nearest its middle. If none fits, it uses 1. It needs confirming on site.
+- **Model option:** it is a tick box, off at first. With it on, site facts, readings or evidence lines can go to the gateway, with the visitor's address.
+- **Gateway limit:** a limit reply from the gateway makes the model summary request fail.
+- **Eval:** the cases were written with the rules, so it guards against regressions; it is not a benchmark.
+- **Not included:** live polling, writing to any device, and applying firewall changes.

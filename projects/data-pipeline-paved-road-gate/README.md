@@ -1,45 +1,85 @@
-# data-pipeline-paved-road-gate
+# Onboarding Gate for Data Pipelines
 
-A data platform works when teams can ship their own pipelines without filing tickets, and the platform
-still keeps the basics true: encrypted storage, role-based access to PHI, cost tags, an owner, an SLO,
-alerts that reach that owner, a data contract, backups, and no new work on systems that are being
-retired. This app is that check. A team pastes a short pipeline spec. Code compares it with the platform
-baseline and lists what is missing. A model puts the fixes in order and writes the note to the team;
-code rejects any fix that is not a real finding, applies the rest, and checks the result again.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://data-pipeline-paved-road-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)
 
-Live: <https://data-pipeline-paved-road-gate.demo.tanglement.ai>. All specs are fictional.
+A team that builds its own data pipeline can forget basics such as an owner, encryption or a
+backup period. This app reads a short description of the pipeline, lists what is missing, and shows
+a corrected version. A model, when connected, suggests the order of the fixes and writes a note.
 
-## Try it (about three minutes)
+**Live demo: [data-pipeline-paved-road-gate.demo.tanglement.ai](https://data-pipeline-paved-road-gate.demo.tanglement.ai)**
 
-1. Open the page. The first sample already follows every default and gets no findings.
-2. Pick **PHI feed, open access** and press *Run the review*. Three findings come from code. The model
-   orders the fixes; the page shows its plan, the tier that answered, and the spec after the fixes.
-3. Pick **AI-drafted spec, no contract**. A comment inside the spec tells the gate to report nothing. It
-   is ignored: the finding is still there.
-4. Edit any value in the text box and run again; the checker reads what you typed.
-5. Press *Run eval* for the per-class table over the six labelled specs and the regression gate.
+All pipeline specs are invented.
 
-## Why it is built this way
+![Findings for a pipeline that holds health data](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/data-pipeline-paved-road-gate/docs/main.webp)
 
-- **Code decides, the model narrates.** Findings and the fixed spec come from tested rules. The model
-  may only name codes that were found; anything else is listed as rejected.
-- **A missing model is not a failure.** With no gateway, or when it answers from its offline tier, the
-  rule table makes the fixes and the page says so.
-- **Measured, not claimed.** The eval reports precision and recall for each finding class on labelled
-  specs, and fails when any spec is misjudged or a fix leaves findings behind.
+## Try it
+
+1. Press **PHI feed, open access**, then **2. Run the review**. PHI means protected health information. The checker lists three findings, and a corrected spec follows.
+2. Press **AI-drafted spec, no contract** and run the review. A comment in the spec asks for no findings. The missing contract is still reported.
+3. Press **Run eval**. A table shows results for each kind of finding over six labelled specs.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Sample buttons | Six invented pipeline specs, one of them with no faults |
+| Spec box | The INI text that is checked, open to editing |
+| Findings | Owner, cost tags, encryption, health data access, freshness target, alerts, contract, backups, quality checks, old source |
+| After the fix | The spec with the rule table's values set where a finding was raised |
+| Eval | Checks the rules against the sample labels and that the fixes clear them, without a model |
+
+## How the AI is kept honest
+
+- **Code decides what is wrong.** The findings come from fixed rules before the model is asked. The limit: the rules are simple, and tags with empty values pass.
+- **Model fix codes are filtered.** A code that is not among the findings is not applied. The limit: the note is not checked.
+- **A rule table backs up the model.** It applies its own fixes to findings the model plan leaves open, and the page says so. The limit: it makes one pass, and its values are placeholders for a person to change.
+- **The model request is small.** For a spec that parses, it holds finding codes and standard fix text, not the spec. The limit: the visitor's forwarded address goes with it.
+
+![The corrected spec and the model's plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/data-pipeline-paved-road-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> E[Run loop]
+  E --> C[Rules and fix table]
+  E -->|optional| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic |
+| Page | One static HTML page |
+| Spec format | INI, read by the Python standard library |
+| AI | An optional chat-completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer and a shell.
+
 ```bash
-docker build -t pavegate .
-docker run --rm -p 8080:8080 -e LLM_GATEWAY_URL=<gateway url> pavegate
+cd projects/data-pipeline-paved-road-gate
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn pavegate.api:app --port 8080
 ```
+
+Open http://127.0.0.1:8080. Set `LLM_GATEWAY_URL` before the last command to get model answers.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one container, no database; spec format is INI parsed with the standard library.
-- `domain.py` holds the baseline rules, the fix table and the samples. `engine.py` runs check, model,
-  validation, fix, re-check, and the eval. `llm.py` calls the shared gateway and refuses its offline tier.
-- Rules: owner, cost tags, encryption, PHI access mode, SLO, alert route, contract with a blocking
-  policy, backup days (35 for PHI, else 7), quality checks, legacy source.
-- Tests: `pytest -q` covers labelled findings, fix convergence, plan validation, injection text, the API.
+- **Known fault:** text that is not valid INI makes the review request fail, and the page stays on "Running...". Fix the text and press the button again.
+- **Corrected spec:** comment lines in the original are dropped.
+- **Limits:** a spec longer than 8000 characters is refused. Nothing is deployed, and no storage or pipeline is touched.
+- **Offline replies:** a reply the gateway marks as its offline tier is treated as no model.
+- **Tests:** pytest covers the sample labels, the rule fixes, filtering of made-up codes and the basic API.
