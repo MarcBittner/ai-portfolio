@@ -1,60 +1,96 @@
-# fund-ai-readiness-triage
+# AI readiness desk for an investment firm
 
-The first week of an AI lead at an investment firm, on one page: is the firm ready, which requests should be piloted, do the vendors' terms hold up, and what goes in the next 90 days.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fund-ai-readiness-triage.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)
 
-Live: https://fund-ai-readiness-triage.demo.tanglement.ai
+An AI lead must say which staff requests are safe to try. This app
+scores the firm's readiness, sorts the requests into lanes, checks a tool's terms and drafts a
+90-day plan.
 
-![Triage of a fund's requests](docs/screenshot.png)
+**Live demo: [fund-ai-readiness-triage.demo.tanglement.ai](https://fund-ai-readiness-triage.demo.tanglement.ai)**
 
-## What it shows
+The firms, vendors, requests and figures are invented.
 
-- **Readiness.** Twelve questions across data, governance, security, workflow, people and vendors give a stage and a list of missing controls.
-- **Triage of requests.** Paste what people asked for in plain words. A model reads each request; code puts it in a lane: pilot now, pilot with a reviewer, controls first, ask first (only the model thinks it would act on its own), or not now. Software that would trade or move money on its own is refused.
-- **Vendor terms.** Four hard requirements (no training on firm data, 30-day deletion, single sign-on, audit log), each answered with the sentence it rests on. Silence counts as a fail.
-- **90-day plan.** Missing controls first, then pilots by estimated hours, and a note to the managing partner whose figures are written by code.
+![Staff requests sorted into lanes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fund-ai-readiness-triage/docs/main.webp)
 
-## Try it (about 3 minutes)
+## Try it
 
-1. On **Readiness**, keep the fictional hedge fund: no data policy, no approver.
-2. On **Triage requests**, press *Triage these requests*. Earnings transcripts can start now; expert network notes wait on controls; the agent that places orders is refused. Try to approve it, then approve a "controls first" item without a reason.
-3. On **Vendor terms**, review the second tool, then switch to the first.
-4. On **90-day plan**, read the plan and have the model add the request for approval.
-5. Go back to **Readiness**, set the two governance answers to *in place*, and triage again: items move.
-6. On **Eval**, see where the keyword rules read a request as safer than it is.
+Results are from a run with no model.
 
-## Why it is built this way
+1. On **1. Readiness**, keep the first choice under **Firm**, a hedge fund sample. It reads "Pilot ready" and lists four missing controls.
+2. Open **2. Triage requests** and press **Triage these requests**. One request can be piloted now, three wait for controls, and one is marked not now.
+3. Press **Approve pilot** on the last card (U5) and it is refused. On U2 it asks for a reason.
+4. Open **3. Vendor terms** and press **Review these terms**: the result is a fail. Pick the first entry under **Tool**, press again, and it passes.
+5. Back on **1. Readiness**, set both governance answers to **in place** and triage again. U4 moves to pilot now.
 
-The expensive mistake in this setting is sensitive data in the wrong tool, or software acting on money with nobody approving. So lanes and gates are plain tested code. The model reads free text and may only make a reading stricter (one exception: it cannot turn a request that says "public" into internal); its vendor claims need a sentence from the terms; in the note it writes only the request for approval, and any number or promise there is rejected. If no model answers, the page says so and shows the rules-only result.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Readiness | Twelve questions in six areas give a stage and the missing controls |
+| Triage requests | Cards with a lane and the reason |
+| Vendor terms | Four requirements, each with a result and any sentence relied on |
+| 90-day plan | Controls and pilots by period, and a note to the managing partner |
+| Eval | The keyword rules scored on 16 labelled requests |
+
+## How the AI is kept honest
+
+- **The model can tighten a reading, not loosen it.** It names sentences by number, and for its first 12 items code keeps the stricter data class and action. One exception: a request the rules read as public is not moved to internal. The limit: a higher reading by the model is only as good as the model.
+- **A request the rules read as acting by itself cannot be approved.** Approving it is refused, with or without a reason. The limit: the rules are keyword patterns. "Buy stocks for us now please without asking." is read as a request to read.
+- **A tool passes a requirement on a sentence from its terms.** No matching sentence counts against it, and the model can only turn a pass into a question for legal review. The limit: the rules read the first sentence on each topic with narrow patterns. "We are on our way to single sign-on." counts as met.
+- **The model's part of the note is checked.** Code writes the figures. Model wording with a digit, "guarantee", "will save" or "proven" is rejected. The limit: these are plain text matches, and a number in words passes.
+
+![A tool's terms reviewed against the requirements](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fund-ai-readiness-triage/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[api.py: FastAPI]
+  A --> S[assess.py: score and controls]
+  A --> T[triage.py: lanes]
+  A --> V[vendors.py: terms]
+  A --> R[roadmap.py: plan and note]
+  A -. optional .-> L[llm.py: model endpoint]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Model | A chat completions endpoint, optional |
+| Page | One HTML file with inline script |
+| State | In memory |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/fund-ai-readiness-triage
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m readiness_desk.evalrun
+uvicorn readiness_desk.api:app --port 8080
+```
+
+To add the model, set `LLM_GATEWAY_URL` to the endpoint's base address, and `LLM_MODEL` if it needs a model name. The request carries no API key.
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page. No database; the firms and vendors are fictional and decisions live in memory until restart.
-
-```bash
-pip install -e '.[dev]'
-pytest -q
-python -m readiness_desk.evalrun            # rules, per class
-python -m readiness_desk.evalrun --model    # model + rules, needs LLM_GATEWAY_URL
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn readiness_desk.api:app --port 8080
-```
-
-`LLM_GATEWAY_URL` takes any OpenAI-style endpoint; set `LLM_MODEL` if it needs a model name.
-
-| File | Role |
-|---|---|
-| `firms.py` | questions, three fictional firms and their requests |
-| `assess.py` | scores, stage, controls needed per data class |
-| `triage.py` | rule reading, merge with the model, lanes |
-| `vendors.py` | terms requirements and verdicts |
-| `roadmap.py` | 30/60/90 plan and the code-written note |
-| `llm.py` | gateway client and checks on model output |
-| `evalrun.py` | sixteen labelled requests, scored per class |
-
-Limits:
-
-- The rules are keyword patterns written alongside most of the samples. On those 16 requests they get both labels right on 12 and read 4 labels as safer than they are. The eval is a regression gate, not an accuracy claim.
-- One run with the model reading too (qwen2.5-3b on CPU): labels read as safer than they are fell from 4 to 1, but both labels were exactly right on only 9 of 16, because the model over-reads. It is a second pair of eyes, not a better classifier.
-- The server rebuilds every lane from the memo. Model readings are sent back by the page and can only tighten; a caller that leaves them out gets the rules-only lane.
-- Hours saved are the stated weekly hours x 46 weeks x an assumed 40%. Measure before believing it.
-- The shared gateway runs a small model that can be wrong. That is why it can only tighten a reading.
-- There is no sign-in; the decision log is a demonstration, not a record.
+- **What is sent:** request sentences, tool terms or planned work go to the model.
+- **Input:** the request box takes 16 to 1,500 characters. Pieces of 15 characters or fewer are dropped. At most 12 model items are read.
+- **Lanes:** investor or non-public data needs more controls than internal data. A non-public request that does not act and has its controls is marked guarded. No reviewer is recorded.
+- **Gate:** approving a card that waits on controls or on the requester needs 10 characters of reason, outer spaces aside. The server rebuilds lanes from the request text and answers sent. A caller that leaves out the model's readings gets the rules-only lane.
+- **Eval:** the rules get both labels right on 12 of 16 and read 4 labels as safer than they are. The rules were written alongside most samples.
+- **Failures:** an endpoint that times out or returns an error code falls back to the rules. A null reply text or a list as a requirement name gives a server error.
+- **Size:** after the page triages over 12 sentences, its approve, park and plan calls fail.
+- **Privacy:** no login. The log keeps the last 50 entries, is shared by all visitors and clears on restart.
+- **Not included:** a database or accounts.
