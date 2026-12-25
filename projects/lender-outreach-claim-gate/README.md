@@ -12,7 +12,7 @@ a draft against the lender's offer sheet before a person can send it.
 
 **Live demo: [lender-outreach-claim-gate-demo.tanglement.dev](https://lender-outreach-claim-gate-demo.tanglement.dev)**
 
-The lender and the businesses are invented. Nothing is sent, and nothing here is an offer of credit.
+The lender and the businesses are invented. No message reaches a business, and nothing here is an offer of credit.
 
 ![A draft reply to a business owner, with a false claim blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lender-outreach-claim-gate/docs/main.webp)
 
@@ -29,7 +29,7 @@ The lender and the businesses are invented. Nothing is sent, and nothing here is
 | Part | What it does |
 |---|---|
 | Lead buttons | Five invented businesses, each with a message you can edit |
-| Draft | Applies the eligibility rules and drafts a reply |
+| Draft | Applies the eligibility rules |
 | Claim checks | Approval promises, price, amount, funding speed, invented terms, eligibility, opt-out line |
 | Review | A person approves or rejects. An approval is checked again |
 | Release gate | Scores a changed rule set on test messages, one row per class |
@@ -37,7 +37,7 @@ The lender and the businesses are invented. Nothing is sent, and nothing here is
 
 ## Why it is built this way
 
-- **Code picks the offer.** `offer.py` picks eligibility, product and amount. A model draft that fails a claim check is replaced with fixed wording. The limit: the checks are patterns, so a claim phrased in a new way can pass.
+- **A model draft is checked before a person sees it.** A draft that fails a claim check is replaced with fixed wording. The limit: the checks are patterns, so a claim phrased in a new way can pass.
 - **The person is checked too.** An edited draft goes through the claim checks on approval. The same pattern limit applies.
 - **The gate is scored per class.** A change that loosens approval promises shows as its own row and is not averaged away. It covers the messages in `evals.py` and drafts you reject, not real conversations.
 - **A sent message is checked again after repricing.** Switching the offer sheet runs the claim checks again, and they can miss a stale price. It looks at the last 100 sent, held in memory.
@@ -54,7 +54,7 @@ flowchart LR
   O -- yes --> X[Record opt-out]
   O -- no --> D[Draft: model or fixed wording]
   D --> C[Claim checks]
-  C -- model draft fails a check --> T[Fixed wording]
+  C -- model draft not usable --> T[Fixed wording]
   T --> C
   C --> P[Person approves or rejects]
   P -- approve --> C2[Checks again] --> S[Sent log]

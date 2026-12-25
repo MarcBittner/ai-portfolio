@@ -7,7 +7,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 Library patrons ask about renewals, fines and opening hours, and a wrong figure from a chatbot causes real trouble at
-the desk. This assistant answers from the library's own articles, shows which ones it used, and checks the figures a
+the desk. This assistant answers from the library's own articles and checks the figures a
 model writes against them.
 
 **Live demo: [library-assistant-rag.demo.tanglement.ai](https://library-assistant-rag.demo.tanglement.ai)**

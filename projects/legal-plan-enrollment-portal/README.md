@@ -54,7 +54,7 @@ The data is shared by all visitors, so press **Restore sample data** first.
 flowchart LR
   U[React page] --> A[Django REST API]
   A --> D[(PostgreSQL)]
-  A -->|HTTP, retries| C[Connector service]
+  A -->|HTTP| C[Connector service]
   C --> S[Stand-ins: payroll, HR feed, attorneys, documents, billing, notices]
   A -->|optional| M[Model gateway]
 ```

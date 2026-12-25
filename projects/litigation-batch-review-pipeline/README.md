@@ -21,7 +21,7 @@ The dispute, the documents and the people are invented.
 
 Start it as under Run it. The two main models are simulated with planted faults, so no key is needed.
 
-1. Keep **Provider health** on flaky and press **1. Run the batch**. Of 46 documents, 44 are committed and 2 land in the dead letters. Click a row to see the document.
+1. Keep **Provider health** on flaky and press **1. Run the batch**. Of 46 documents, 44 are committed and 2 land in the dead letters.
 2. Press **Reset**, then **2. Crash after 20**, then **3. Resume**. The resumed run skips the 20 already committed.
 3. Press **4. Run again (idempotent)**. Nothing is processed.
 4. Press **5. Retry dead letters**. The two scans with no text stay there.
@@ -39,7 +39,7 @@ Start it as under Run it. The two main models are simulated with planted faults,
 ## Why it is built this way
 
 - **A committed result is not recomputed.** The key is the document id, its text and the prompt version. This holds within one job held in memory.
-- **With guardrails on, a reply is checked.** It needs a known label, and a positive label needs a quote that is in the document. This does not show the label is right.
+- **With guardrails on, a reply is checked.** It needs a known label, and a positive label needs a quote. This does not show the label is right.
 - **With guardrails on, the main model's positive labels get a second opinion.** A hot, privileged or responsive label is checked with the cheaper model. If the second call times out, the first answer stands.
 
 ![The eval comparing guardrails on and off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/litigation-batch-review-pipeline/docs/after.webp)
@@ -49,7 +49,7 @@ Start it as under Run it. The two main models are simulated with planted faults,
 ```mermaid
 flowchart LR
   D[Seeded documents, guardrails on] --> S[Split long ones]
-  S --> P[Main model]
+  S --> P[Simulated main model]
   P -->|fails| Q[Cheaper model]
   Q -->|fails| R[Keyword rules]
   P --> V[Reply check]
@@ -57,7 +57,7 @@ flowchart LR
   R --> V
   V -->|all rejected| X
   V --> C[Committed result]
-  S -->|no text| X[Dead letters]
+  D -->|no text| X[Dead letters]
 ```
 
 ## Stack

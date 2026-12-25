@@ -54,7 +54,7 @@ Start it as under Run it. Press **Restore sample data** if you have used it befo
 flowchart LR
   U[React page] --> A[Django REST API]
   A --> D[(PostgreSQL)]
-  A -->|HTTP, retries| C[Connector service]
+  A -->|HTTP| C[Connector service]
   C --> S[Stand-ins: HR feed, attorneys, documents, billing, notices]
   A -->|optional| M[Model gateway]
 ```
