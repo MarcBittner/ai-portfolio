@@ -1,43 +1,92 @@
-# robot-recording-ingest-desk
+# Robot recording ingest desk
 
-The first week of getting a robotics team's data into a time-series viewer, as a tool. A customer sends five messy exports from one mobile robot: arm joints (CSV), IMU (nested JSON lines), a camera index (CSV), lidar scans (JSON) and wheel odometry (CSV). The desk profiles each stream, finds what will break an import, plans how to log everything on one timeline, dry-runs the plan, and drafts the questions to ask the customer.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://robot-recording-ingest-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://robot-recording-ingest-desk.demo.tanglement.ai. The data is synthetic (one fictional robot, faults planted on purpose).
+A robot's sensors each record time and units their own way, so loading a customer's files onto one
+timeline goes wrong quietly. This app profiles the files, says what will break, plans the import and
+drafts the questions to ask the customer.
 
-## Try it in three minutes
+**Live demo: [robot-recording-ingest-desk.demo.tanglement.ai](https://robot-recording-ingest-desk.demo.tanglement.ai)**
 
-1. Press **Analyze customer bundle**. Each stream card shows its timestamp column, unit, rate and findings: a 300 ms gap and five blank cells (arm), three out-of-order samples and one 187 m/s² spike (IMU), a column called `stamp_ms` that holds seconds plus two repeated frames (camera), three short scans (lidar), and a clock that counts from boot with no wall-clock anchor (odometry).
-2. Odometry is **blocked**: nothing in the file says when the robot booted. Press **Assume odometry starts with the arm log**. It is unblocked and marked ASSUMED, because that is a guess to confirm with the customer.
-3. Read the **logging plan** (entity path, archetype and meaning per column, plus the fixes applied), the **generated script**, and the **dry run**: rows in, rows logged, duplicates dropped, samples reordered, blanks skipped.
-4. Press **Draft discovery questions**. The model drafts one question per top finding. Code checks it is a short question that names the stream; otherwise the template question stays and the page says why. The page also says which tier answered (free model, small CPU model, offline).
-5. **Back to the product team** rolls the findings up by kind and stream: what keeps recurring across customers.
-6. Press **Run eval**, or paste your own CSV, JSONL or JSON file.
+The data is invented: one robot, with faults planted on purpose.
 
-## Why it is built this way
+![Profiles of five sensor files with the faults found in each](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/robot-recording-ingest-desk/docs/main.webp)
 
-- Code decides, the model reads. Units, rates, gaps, duplicates and ordering come from tested code. The model only labels a column the rules cannot place (one word from a fixed list) and phrases a question; both answers are checked and thrown away if they fail.
-- The plan is data. The same structure drives the table, the script and the dry run, so they cannot disagree.
-- Guesses are labelled. A clock anchor that is assumed says ASSUMED. A column with no meaning stays unmapped.
-- Faults are handled by a stated policy (sort, drop repeats, skip blanks, keep and flag spikes), not silently.
-- The page, the tests and the eval run with no model at all.
+## Try it
+
+1. Press **Analyze customer bundle**. Each file gets a card with the faults found in it.
+2. The wheel odometry file counts from robot boot with no clock time, so it is blocked. Press **Assume odometry starts with the arm log**. It is unblocked and marked ASSUMED.
+3. Read the logging plan, the generated script and the dry run.
+4. Press **Draft discovery questions**. Each question is labelled model or template.
+5. Press **Run eval**, or edit the sample in the paste box and press **Analyze pasted file**.
+
+## What it does
+
+The app is one page.
+
+| Part | What it does |
+|---|---|
+| Streams | Timestamp column, unit, rate and faults, where they can be read |
+| Logging plan and script | The plan as paths and data types, and Python text for the Rerun SDK |
+| Dry run | A trial of the plan, with counts of values logged, repeats dropped and blank cells skipped |
+| Discovery questions | Template questions for the findings, and model drafts for the first three |
+| Back to the product team | Findings grouped by kind, with the files affected |
+
+## How the AI is kept honest
+
+- **Code finds the faults.** Rates, gaps, spikes, order and repeats come from plain code.
+- **A column name from the model is limited to a list.** When rules cannot place a numeric column, the model is asked for one word, and the first word of its reply must be on the list. A listed word can still be wrong.
+- **A drafted question has a shape.** It must be one line, end with a question mark, run to 40 words at most and match the file or column name as plain text. The match is crude, and whether it is a good question is not checked.
+- **The assumed start is marked.** The plan marks the assumed odometry start ASSUMED. It is a question for the customer, not a fact.
+- **The eval says what it misses.** A planted gap of two samples is under the gap threshold and is reported as missed.
+
+![The logging plan and dry run after the assumed start time](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/robot-recording-ingest-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> N[analyze.py]
+  N --> P[profile.py: parse and find faults]
+  N --> L[plan.py: plan, script, dry run]
+  N -->|optional| M[llm.py: model gateway]
+  A --> E[evaluate.py: hand-written cases]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Parsing | The csv, json and datetime modules |
+| Page | One HTML file with its own script |
+| Model | Optional, through a gateway |
+| Tests | pytest and Ruff |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run from this folder. The app is then on port 8060.
+
 ```bash
-cd projects/robot-recording-ingest-desk
-pip install -e ".[dev]"
-uvicorn ingestdesk.api:app --port 8060      # open http://127.0.0.1:8060
-pytest -q
-python -m ingestdesk.evaluate               # exit 1 if a gate fails
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/pytest -q
+.venv/bin/python -m ingestdesk.evaluate
+.venv/bin/uvicorn ingestdesk.api:app --port 8060
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to turn the model on.
+Set `LLM_GATEWAY_URL` to turn the model on.
 
 ## Technical details
 
-- Python 3.11, FastAPI, stdlib parsing (csv, json, datetime), one static page, no database and no state between requests. Container: non-root, `$PORT`, `GET /health`, 192 MB.
-- `profile.py`: parses `.csv`, `.jsonl` and `.json`, flattens nested objects (`accel.x`), picks the timestamp column by name and value, and decides the unit from magnitude (>=1e17 ns, >=1e14 us, >=1e11 ms, >=1e8 s; below that the clock is boot-relative and the unit comes from the name suffix). A name that disagrees with the magnitude is reported, not trusted. Gap = more than 3.5 median intervals; spike = more than 8 robust sigmas (median/MAD) on columns of 50 rows or more.
-- `plan.py`: entity paths `/robot/<kind>/<column>`, one `time` timeline in nanoseconds, archetypes `Scalars`, `Points2D`, `EncodedImage`. `script()` emits Rerun Python SDK calls (`rr.set_time`, `rr.log`) with names passed through `repr` after sanitising, then `ast.parse`s the result. It is generated text and is not run against the real SDK. `dry_run()` interprets the plan against a stub recorder and fails a stream if any path's timestamps go backwards.
-- `llm.py`: two gateway calls at temperature 0 (column meaning, 6 tokens; question, 50 tokens). The guided path's requests are fixed, so they are served from the gateway cache after the first call (`python -m ingestdesk.prewarm`).
-- Eval: 12 timestamp-unit cases, 7 anomaly cases and 11 column-name cases, hand-written. One planted gap of two samples is below the gap threshold and is deliberately missed (anomaly recall 0.75 against a 0.75 gate). Treat the numbers as a regression gate, not as accuracy on real recordings.
-- Not covered: binary formats (MCAP, ROS bags, `.rrd`), image decoding, multi-gigabyte files (the page caps a request at 400 KB and 20,000 rows per file), and any real clock synchronisation beyond a declared anchor.
+- **Time:** the unit of an epoch timestamp is taken from its size, and a name ending in `_s`, `_ms`, `_us` or `_ns` that disagrees is reported.
+- **Faults:** a gap is more than 3.5 median intervals. Spikes are judged against the median deviation, on columns of 50 values or more, so a column of mostly identical values reports none.
+- **Script:** it is Python text that calls a `load` function you supply and is not run against the real SDK.
+- **API:** `GET /health`, `/api/bundle` and `/api/eval`, `POST /api/analyze` and `/api/questions`.
+- **Privacy:** there is no database and no sign-in.
+- **Not included:** MCAP or ROS bag files, images, and clock synchronisation.

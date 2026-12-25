@@ -1,69 +1,96 @@
-# rl-env-platform
+# RL environment run registry
 
-![rl-env-platform](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://rl-env-platform.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-A run registry and job runner for reinforcement-learning environments. You queue a training job on an environment domain, the platform records which environment code, trainer revision and held-out dataset produced the result, and you compare runs slice by slice. A change that makes any slice worse is blocked by a gate that names the slice.
+A team training software agents can see one overall score hold up while the agent gets much worse at one
+kind of task. This app records each training run, compares runs task by task.
 
-**Live:** https://rl-env-platform.demo.tanglement.ai
+**Live demo: [rl-env-platform.demo.tanglement.ai](https://rl-env-platform.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The environments and support tickets are invented. Training runs on small grid and ticket tasks.
 
-The registry opens with four runs already trained, so every button works at once.
+![Guided steps and the run registry with four trained runs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rl-env-platform/docs/main.webp)
 
-1. Click **1. Compare tuned vs the new candidate**. The new candidate is no better overall (0.75 against 1.00 success), and only the `lava` slice changed. The config diff shows one line: the reward the trainer used for lava.
-2. Click **2. Explain the difference (AI)**. A model writes a short explanation from the registry's numbers. Code then checks every number in that text against the registry and rejects the text if it states one that is not there. The label says whether the model or the code-written fallback answered, and which model tier it was.
-3. Click **3. Run the regression gate**. It is blocked and names `lava`. The same check exists on the command line: `rlenv gate` exits 1.
-4. Click **4. Replay a failed episode**. The candidate walks straight into lava: in training it was paid +2.0 for that (a sign error in reward shaping), and the held-out evaluation uses the true reward.
-5. Click **5. Queue a job with a worker fault**. The first attempt fails on purpose, the runner retries, and the job log shows both attempts.
-6. Click **6. Reproduce the candidate run**. The run is trained again from its stored config and seed, and the result hash matches the stored one.
+## Try it
 
-Below the guided path you can queue your own job (pick a domain, a preset, a seed and an episode count). Submitting the same config, seed, environment version and dataset again does not train twice: the job points at the existing run, unless you tick **force**.
+1. Press **1. Compare tuned vs the new candidate**. Success on the `lava` slice fell from 1 to 0, and the other slices did not change.
+2. Press **2. Explain the difference (AI)**. A short explanation appears, with a label saying whether a model or the code wrote it.
+3. Press **3. Run the regression gate**. It is blocked and names `lava`.
+4. Press **4. Replay a failed episode**, then **5. Queue a job with a worker fault**. The candidate walks into lava it was paid to enter. The job succeeds on its second attempt.
+5. Press **6. Reproduce the candidate run**. The run is trained again and the result hash matches the stored one.
 
-## Why it is built this way
+## What it does
 
-- **An environment domain is one class.** It declares its slices, actions and a `make(slice, seed)` method. The trainer, evaluator, registry and gate know nothing about a specific domain. The demo ships two: a grid world (open, maze, lava, slip) and support-ticket triage (outage, account, billing, security). Adding a third is one class and one registry entry.
-- **A result is only comparable if its provenance is recorded.** Each run stores the environment source hash, the trainer revision, the dataset id, the seed and the full config, and a hash of the result. Re-running reproduces it to the digit.
-- **Slices, not one score.** The candidate's overall score drops by a quarter, but the useful fact is that exactly one slice went from 1.00 to 0.00. The gate checks every slice and the overall return.
-- **Code decides, the model narrates.** The model only phrases the explanation. Numbers come from the registry, and text that states a number the registry does not hold is thrown away.
-- **Reliability is part of the demo.** Jobs have states, attempts, retry with backoff for transient faults, idempotent submission and a log. `/metrics` exposes queue depth, job states, retries, de-duplications, training seconds and summary counts by source and tier.
+The app is one page.
+
+| Part | What it does |
+|---|---|
+| Try this | The six guided buttons |
+| Run registry | Each run with its trainer label, environment hash, evaluation set, seed and scores |
+| Queue a job | Domain, preset, seed and episode count, with an optional injected fault or forced re-run |
+| Environment domains | A grid world and support ticket routing, each split into four slices |
+| Compare two runs | Per slice differences, with the written explanation |
+| Regression gate | Passes or blocks a candidate against a reference |
+| Failed episodes | Replays a failed attempt from a run |
+
+## How the AI is kept honest
+
+- **The model narrates, code gates.** The gate compares success on each slice and the mean return overall, with a limit of 0.05 on either drop. The model has no part in it.
+- **Figures get a rough check.** Digits in a reply are matched against the comparison, and a mismatch the check finds swaps in the code's summary. Plenty gets past it, such as numbers in words or with commas, and a right number in the wrong sentence.
+- **A run records what made it.** It stores the config, seed, evaluation set, a hash of the environment source and a hash of the result. The trainer revision is a label, not a hash of the trainer.
+- **Same inputs, no second training.** A job with the same domain, config, seed, environment hash and evaluation set points at the existing run, unless forced.
+
+![A blocked gate with the slice that got worse](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rl-env-platform/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> J[jobs.py: queue and retries]
+  J --> T[trainer.py: tabular Q-learning]
+  T --> E[envs.py: domains]
+  J --> R[registry.py: SQLite]
+  A --> G[analysis.py: compare and gate]
+  A --> S[summarise.py: checked summary]
+  S -->|optional| M[model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Store | SQLite, in memory by default |
+| Page | One HTML file with its own script |
+| Model | Optional, through a gateway |
+| Tests | pytest and Ruff |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run from this folder. The app is then on port 8080.
+
 ```bash
-cd projects/rl-env-platform
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn rl_env_platform.api:app --port 8080     # http://127.0.0.1:8080
-pytest -q
-rlenv gate --reference tuned --candidate regressed; echo $?    # 1
-docker build -t rl-env-platform . && docker run -p 8080:8080 --memory 256m rl-env-platform
-python walk.py http://127.0.0.1:8080 /tmp/shots                # browser walk of the guided path (Playwright)
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/pytest -q
+.venv/bin/rlenv gate --reference tuned --candidate regressed   # exits 1
+.venv/bin/uvicorn rl_env_platform.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to a gateway base URL for model-written explanations. Unset, the page shows the code-written summary and says so.
+Set `LLM_GATEWAY_URL` for model-written explanations. Without it the page shows the code's summary.
 
 ## Technical details
 
-**Stack.** Python 3.11, FastAPI, SQLite (in memory, rebuilt on start), one static page, no build step. One container, 256 MB, no GPU. `GET /health` for the host check; `$PORT` is honoured.
-
-**Registry.** `runs(id, idem_key, domain, preset, seed, domain_version, trainer_rev, dataset_id, config, result, result_hash, train_seconds)` and `jobs(id, spec, state, attempts, run_id, error, log, timings)`. `domain_version` is the SHA-256 prefix of the environment source file. `idem_key` is the SHA-256 of domain, config, seed, environment version and dataset id.
-
-**Training and evaluation.** Tabular Q-learning, seeded, one episode per slice in rotation. Evaluation is greedy over 30 fixed held-out seeds per slice (`heldout-seeds-1000..1029`) with the environment's true reward, never the reward the trainer was given. A run stores success rate, mean return, mean steps and hazard rate per slice, the learning curve and up to 24 failed episodes with their trajectories.
-
-**Gate.** Per slice, success may not fall by more than 0.05; overall mean return may not fall by more than 0.05. The result lists every check with reference value, candidate value, change and limit.
-
-**Job runner.** One worker thread over a queue. Transient faults retry up to 3 attempts with linear backoff; other exceptions fail the job with the error stored. Request validation rejects unknown domains and presets and episode counts outside 1..6000.
-
-**AI summary.** `POST /api/summarise` builds a facts block from the comparison and asks the shared gateway for two or three sentences at 160 tokens. Every number in the reply must match a number in the comparison (also as a percentage, and ignoring run ids and revision tags), or the reply is discarded and a deterministic summary is returned with the rejected numbers and text kept for inspection. Gateway errors, including the visitor rate limit, fall back the same way and the label says why. The `x_tier` and `x_label` the gateway returns are shown as they came.
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /api/domains` | domains, slices, presets, evaluation set |
-| `GET /api/runs`, `GET /api/runs/{id}` | registry; one run includes curve and failed episodes |
-| `POST /api/runs/{id}/reproduce` | retrain from the stored config and compare result hashes |
-| `POST /api/jobs`, `GET /api/jobs[/{id}]` | queue and inspect jobs |
-| `GET /api/compare?a=&b=` | per-slice and config/version differences |
-| `GET /api/gate?reference=&candidate=` | regression gate |
-| `POST /api/summarise` | validated AI summary |
-| `GET /metrics`, `GET /health` | observability |
-
-**Limits, stated plainly.** Training is tabular and runs in a worker thread inside the web process: the point is the platform around the run (registry, provenance, gate, retries), not the learning algorithm. The registry is in memory, so a restart returns to the four preloaded runs. A production version would put the queue and registry on PostgreSQL and run workers as separate processes.
+- **Training:** tabular Q-learning. In the web app, queued jobs run in one worker thread. Each result is scored on 30 fixed seeds per slice.
+- **Retries:** at most three attempts, only for transient faults. The injected one is the only transient fault built in.
+- **Metrics:** `GET /metrics` reports queue depth, job states, retries, repeats skipped, training seconds of queued jobs and summary counts.
+- **Adding a domain:** a class in `envs.py`, an entry in `DOMAINS` and presets in `trainer.py`.
+- **Restarts:** by default the registry is held in memory, so it returns to the four preloaded runs.
+- **Privacy:** there is no sign-in. A summary request sends the run comparison and an address for rate limiting.
+- **Not included:** separate workers and large models.
