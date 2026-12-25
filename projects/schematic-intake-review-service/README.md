@@ -1,64 +1,98 @@
-# schematic-intake-review-service
+# Schematic intake and review service
 
-![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg) ![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API%20%2B%20page-009688.svg) ![Postgres](https://img.shields.io/badge/Postgres-or%20SQLite-336791.svg)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://schematic-intake-review-service.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite or Postgres](https://img.shields.io/badge/SQLite_or_Postgres-336791)](https://www.postgresql.org/)
 
-**Live:** https://schematic-intake-review-service.demo.tanglement.ai
+Upload the parts list and wiring of a circuit board design. The app looks for faults such as
+an overheating regulator, proposes a fix, and waits for you to approve it.
 
-The first step in turning an existing schematic into a board you can manufacture. Upload a KiCad netlist. The service stores its parts and nets, runs electrical checks (regulator heat, capacitor voltage margin, LED current, I2C pull-up timing, decoupling), asks a model to propose a fix, re-checks that fix, and waits for a person to approve it. The bill of materials is released only when no finding is open. All boards are invented.
+**Live demo: [schematic-intake-review-service.demo.tanglement.ai](https://schematic-intake-review-service.demo.tanglement.ai)**
 
-![Findings on the sample board with a verified fix waiting for approval](docs/screenshot.png)
+The sample board is made up.
 
-## Try it (about three minutes)
+![Findings on the sample board](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/schematic-intake-review-service/docs/main.webp)
 
-1. A sensor board is already loaded, with its findings listed and the affected parts highlighted.
-2. Pick a finding and press **Propose a fix**. The page says whether a model or the built-in rules proposed it, and why a model answer was thrown away if it was.
-3. Press **Approve**. The stored design changes and every check runs again.
-4. Clear the rest, then press **Get bill of materials**.
-5. Paste or upload your own KiCad netlist, or press **Run eval** to see how many planted faults are caught.
+## Try it
 
-## Why it is built this way
+1. A sample sensor board is loaded with five findings. The affected parts are marked in the parts table.
+2. Click a finding and press **Propose a fix**. The page says whether a model or the built-in rules proposed it.
+3. Press **Approve**, and do the same for each finding until no finding is open.
+4. Press **Get bill of materials** to see the parts list as CSV.
+5. Press **Run eval**. To try your own file, paste a KiCad netlist and press **Check this netlist**.
 
-- **Physics decides, the model proposes.** Each finding is a calculation you can read. A model suggestion is applied to a copy of the design and all checks run again; it can be approved only if the finding clears and nothing new appears.
-- **The model cannot move the goalposts.** It may change a part value, rating or package. It may not edit the load current the design has to supply.
-- **A person approves.** Nothing changes without a click, and a decision can be made only once.
-- **The API is the product.** The page uses the same REST endpoints another tool would, documented at `/docs`.
-- **One service, two backing stores.** Postgres and S3 when configured, SQLite and local disk when not, so it runs on a laptop with nothing else installed.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Findings and Review | Regulator heat, capacitor voltage margin, LED current, I2C pull-up and decoupling checks |
+| Release | Bill of materials, refused with `409` while a finding is open |
+| Parsed parts | The parts, values and fields, with approved changes applied |
+| Your own netlist | Paste or upload, up to 200 kB and 500 parts |
+| Decisions | What was approved or rejected |
+| Eval: planted faults | Plants faults on a clean board and counts what is caught |
+| REST API | The page uses it, and `/docs` describes it |
+
+## How the AI is kept honest
+
+- **Code re-checks a proposed change.** It is applied to a copy, and the checks run again. The finding must clear with no new one. Limit: a change to another part can pass, and a figure that fits no real part, such as a thermal figure of 0, passes too.
+- **A proposal can change little.** It can set a part value, a voltage rating or a thermal figure, or add a capacitor. The load current field is not editable. Limit: the model's one-line reason is shown unchecked.
+- **The design changes on approval.** The server re-checks the change when you approve, and a decided proposal is not decided again. Limit: two approvals at the same moment can lose one change.
+- **A proposed change that fails the checks falls back to fixed rules.** The rules try a short list of values. Limit: they can find no fix, and the page then says an engineer is needed.
+
+![A proposed fix waiting for approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/schematic-intake-review-service/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Page or API client] --> A[FastAPI app]
+  A --> P[Netlist reader]
+  P --> C[Electrical checks]
+  A --> F[Fix proposer]
+  F -->|one finding| M[Model endpoint, optional]
+  F --> C
+  A --> D[(SQLite or Postgres)]
+  A --> S[(Disk or S3 files)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn |
+| Page | One HTML file with its own script |
+| Database | SQLite, or Postgres with `DATABASE_URL` |
+| Files | Local disk, or S3 with `S3_BUCKET` |
+| Model | A chat completions endpoint set by `LLM_GATEWAY_URL` |
+| Tests | pytest and `evalrun.py` |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/schematic-intake-review-service
-pip install -e ".[dev]"
-uvicorn schemreview.api:app --port 8080      # http://127.0.0.1:8080
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
 pytest -q
-PYTHONPATH=src python -m schemreview.evalrun # planted-fault eval, exits 1 on a miss
+python -m schemreview.evalrun
+uvicorn schemreview.api:app --port 8080    # http://127.0.0.1:8080
 ```
 
-| Setting | Effect |
-| --- | --- |
-| `LLM_GATEWAY_URL` | OpenAI-compatible endpoint for fix proposals (`LLM_MODEL` picks the model) |
-| `DATABASE_URL` | `postgresql://...` stores designs in Postgres |
-| `S3_BUCKET` | keeps uploaded files in S3 (`pip install -e ".[s3]"`) |
+To use a model, set `LLM_GATEWAY_URL` before you start, and `LLM_MODEL` if the endpoint needs a name. Without it the rules propose the fixes.
 
 ## Technical details
 
-| Piece | File |
-| --- | --- |
-| KiCad netlist (S-expression) reader, with size and part limits | `src/schemreview/netlist.py` |
-| Electrical checks and change verification | `src/schemreview/physics.py` |
-| Model proposal, validation and rule fallback | `src/schemreview/proposer.py` |
-| Postgres or SQLite records, S3 or disk files | `src/schemreview/store.py` |
-| REST API and Prometheus metrics (`/metrics`) | `src/schemreview/api.py` |
-| Planted-fault eval | `src/schemreview/evalrun.py` |
-
-| Endpoint | What it does |
-| --- | --- |
-| `POST /api/designs` | parse, store and check a netlist |
-| `GET /api/designs/{id}` | parts, nets, findings, proposals |
-| `POST /api/designs/{id}/proposals` | propose a fix for one finding |
-| `POST /api/proposals/{id}/decision` | approve or reject |
-| `GET /api/designs/{id}/release` | bill of materials as CSV, `409` while findings are open |
-
-The live demo uses SQLite and local disk and keeps only the newest 200 designs. The Postgres path is covered by a test (`TEST_DATABASE_URL`); the S3 path has not been run against a real bucket.
-
-Limits: a netlist has no geometry, so layout, impedance and signal integrity are not checked. The models are first-order (fixed 50 °C ambient, 100 pF bus, one thermal resistance per package) and part parameters are read from netlist fields. The eval shows the checks do what they claim on the planted cases, not that they would find every fault on a production board.
+- **Rail voltages** are read from net names such as `+3V3` or `+12V`. With other names, some faults are missed and an I2C pull-up can be flagged wrongly.
+- **Part data** is read from netlist fields. A part without the field a check needs is skipped, so a release does not mean the board is safe.
+- **Simple models:** 50 °C ambient, a 100 pF bus, and a junction limit of 125 °C. Layout and signal integrity are not checked.
+- **Model failures:** an unreachable endpoint falls back to the rules. A reply in an unexpected shape can fail the request.
+- **Privacy:** the model gets the finding, that part's value and fields, and a visitor id from a forwarding header.
+- **Data:** the database keeps the newest 200 designs. Uploaded files are not deleted with them.
+- **Tests:** the Postgres test runs only with `TEST_DATABASE_URL`. The S3 path has no test. It needs the `s3` extra.
+- **Not included:** accounts, board layout or ordering parts.

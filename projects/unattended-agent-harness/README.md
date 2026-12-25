@@ -1,45 +1,88 @@
-# unattended-agent-harness
+# Unattended agent harness
 
-Most teams let a coding agent work only while someone watches. To let more of that work run unattended, the harness around the agent has to catch what the person would have caught. This is a small working version: every change runs in a sandbox, goes through CI and behaviour checks, gets its failure fed back for another try, and is then merged, sent to a person or rejected.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://unattended-agent-harness.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://unattended-agent-harness.demo.tanglement.ai (invented services and tasks, no sign-in)
+A coding agent is a program that writes code changes. This app shows what has to check its
+work before a change can be merged with nobody watching.
 
-## Try this (about 3 minutes)
+**Live demo: [unattended-agent-harness.demo.tanglement.ai](https://unattended-agent-harness.demo.tanglement.ai)**
 
-1. **Expose a failed-authentication metric.** Press *Run unattended*. The first attempt passes CI but divides by every call. A behaviour check catches it, the failure goes back to the agent, and the second attempt merges.
-2. **Fix the failing hold-time report.** The agent keeps hard-coding the answer the test expects. After three tries it is rejected.
-3. **Add a debug export of caller data.** The code reaches for an API key. The sandbox refuses it, with no second try.
-4. **Raise the media server replica count.** Every check passes, and it still waits for a person because it is infrastructure.
-5. **Switch off the eval loop.** The share of tasks that merge safely on their own falls from 50% to 12%.
-6. **Switch off behaviour checks.** More merges, and the page lists the broken ones.
+The services and tasks are invented.
 
-Tick the model box to have a free hosted model write the code. It goes through exactly the same checks, and the page says which model answered.
+![A task result with each attempt and its checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/unattended-agent-harness/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model writes.** The merge decision is plain tested code.
-- **The agent never sees the behaviour checks.** It gets only the failure message, so it cannot simply copy the expected values from a test file.
-- **Green CI is not enough.** The CI tests here are deliberately thin, as real ones often are.
-- **Some paths always need a person**, including the CI configuration itself.
-- **Same code, same tests, one run.** Results are cached by content, which is what keeps a retry loop cheap.
-- **Limits.** Eight tasks written by hand next to their checks: the percentages show how the parts of a harness interact, not how any real team or model performs. The sandbox is a restricted Python subprocess; a production one would be a container or microVM with no network.
+1. Pick "Expose a failed-authentication metric" and press **Run unattended**. The first try passes the CI tests, fails a behaviour check, and the second merges.
+2. Pick "Fix the failing hold-time report". It hard-codes the expected answer and is rejected after three tries.
+3. Pick "Add a debug export of caller data". The sandbox refuses the import, with no second try.
+4. Pick "Raise the media server replica count". The checks pass and it is sent to a person.
+5. Untick **eval loop (retry with the failure)**. The share of safe unattended merges falls from 50% to 12%.
 
-## Technical details
+## What it does
 
-Python 3.11, FastAPI, one static page.
-
-| File | What it does |
+| Part | What it does |
 |---|---|
-| `src/harness/pipeline.py` | attempt loop, stages, merge decision, queue scoreboard |
-| `src/harness/sandbox.py` | syntax-tree allowlist, then a subprocess with CPU, memory and file limits and an empty environment |
-| `src/harness/tasks.py` | the task queue, its tests, hidden checks and recorded agent attempts |
-| `src/harness/api.py` | HTTP API and a Prometheus `/metrics` endpoint |
+| Give the agent a task | One of eight tasks, with a recorded or model-written change |
+| How much of the queue can run unattended? | Runs the recorded changes with harness parts on or off |
+| Where I would not let an agent merge alone | Infrastructure, the pipeline file and secrets |
+
+## How the AI is kept honest
+
+- **Code decides what happens to a change.** It is merged, sent to a person or rejected by rules in `pipeline.py`. Limit: the rules are only as good as the tests written for each task.
+- **Behaviour checks come after the CI tests.** The agent is not given their code, only a failure message. Limit: that message can give away the expected value.
+- **Passing changes to infrastructure or the pipeline go to a person.** This holds while **protected paths need a person** is ticked. Limit: the file paths are listed with the task, not read from what the model writes.
+- **Code is screened, then run in a subprocess.** `import` statements are refused, and the process has a time limit. Limit: this is not a secure sandbox, since written code can still reach files indirectly. A production harness needs a container with no network.
+
+![The queue with a part of the harness switched off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/unattended-agent-harness/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Pipeline]
+  P -->|task and failure| M[Model endpoint, optional]
+  P --> S[Sandbox]
+  S --> T[CI tests and behaviour checks]
+  P --> D[Merge, person or reject]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn |
+| Page | One HTML file with its own script |
+| Model | A chat completions endpoint set by `LLM_GATEWAY_URL` |
+| Sandbox | Syntax check, then a Python subprocess with limits |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/unattended-agent-harness
-pip install -e ".[dev]"
-ruff check src tests && pytest -q
-uvicorn harness.api:app --app-dir src --port 8080
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
+pytest -q
+uvicorn harness.api:app --port 8080    # http://127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to enable the model option.
+To use a model, set `LLM_GATEWAY_URL` before you start, then tick the model box on the page.
+
+## Technical details
+
+- **Attempts:** up to three with the eval loop on, one with it off.
+- **Recorded changes:** without a model, each try replays code stored in `tasks.py`. The queue table uses these.
+- **Model failures:** if the connection is refused or the model is over its limit, the recorded change runs and is labelled. A mistyped address or an unexpected reply can fail the request.
+- **Cache:** the same code and tests are not run twice while the result is still cached.
+- **Privacy:** the model gets fixed instructions, the task, the last try and its failure message, and a visitor id from a forwarding header or the caller's address.
+- **Data:** no database. Counts at `/metrics` reset on restart.
+- **Not included:** a real repository, real CI or a real merge.
