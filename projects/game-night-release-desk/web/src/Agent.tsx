@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Failing } from "./App";
+import { Failing, many } from "./App";
 import { type Decision, type Input, brief, check, faulty } from "./plan";
 
 type Result = { text: string; error?: string; result?: ReturnType<typeof check> };
@@ -27,9 +27,10 @@ export function Agent({ d, input, sample }: { d: Decision; input: Input; sample:
         <textarea aria-label="Returned schema" rows={14} spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} placeholder="type Query { ..." />
         <p><button className="go" onClick={run}>Check this schema</button></p></div></div>
     <div aria-live="polite" className="verdict">{now?.error && <p className="error">{now.error}</p>}
-      {now?.result && (now.result.failing.length > 0 || now.result.missing.length > 0) && <div className="error"><b>Send it back.</b> {now.result.failing.length ? `${new Set(now.result.failing.map((f) => f.app)).size} installed versions still break.` : "No installed version breaks, but the work is not done."}
+      {now?.result && (now.result.failing.length > 0 || now.result.missing.length > 0) && <div className="error"><b>Send it back.</b> {now.result.failing.length ? `${many(new Set(now.result.failing.map((f) => f.app)).size, "installed version")} can still fail.` : "No installed version breaks, but the work is not done."}
         {now.result.missing.length > 0 && <ul>{now.result.missing.slice(0, 12).map((m) => <li key={m}>{m}</li>)}{now.result.missing.length > 12 && <li>and {now.result.missing.length - 12} more</li>}</ul>}</div>}
       {now?.result && now.result.failing.length > 0 && <Failing rows={now.result.failing} />}
-      {now?.result && !now.result.failing.length && !now.result.missing.length && <p className="pass"><b>Safe for the installed apps, and complete.</b> A person still reviews the code behind it.</p>}</div>
+      {now?.result && !now.result.failing.length && !now.result.missing.length && now.result.blind.length > 0 && <p className="error"><b>Not known yet.</b> Nothing is missing, but the page cannot judge {now.result.blind.join(", ")}.</p>}
+      {now?.result && !now.result.failing.length && !now.result.missing.length && !now.result.blind.length && <p className="pass"><b>Safe for the installed apps, and complete.</b> A person still reviews the code behind it.</p>}</div>
   </section>;
 }

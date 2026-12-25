@@ -17,7 +17,7 @@ describe("the sample release, worked out by hand", () => {
     expect(Math.abs(d.all.cost - (watch * 7 + pick * 14 + scan * 2))).toBeLessThan(50);
     expect(d.all.failing.map((f) => f.operation)).toEqual(expect.arrayContaining(["Watch", "Scan", "TicketPicker", "TvSchedule"]));
   });
-  it("counts what the usual check lets through", () => {
+  it("counts what query validation lets through", () => {
     // price, a missing opponent and the new status pass the validator
     expect(d.slipped.sort()).toEqual(["Event.awayTeam", "EventStatus.DELAYED", "TicketTier.price"]);
   });
@@ -40,6 +40,9 @@ describe("the sample release, worked out by hand", () => {
     // 14 h: passes and gate numbers, 21,000
     expect(run({ hours: 14 }).features.filter((f) => f.action === "bridge").map((f) => f.name)).toEqual(["Season passes", "Gate numbers in scan reports"]);
     expect(run({ hours: 0 }).mixed.heldPerWeek).toBe(39000);
+    // too few hours is another reason than hours better spent
+    expect(run({ hours: 0 }).features[0]!.reason).toBe("A bridge takes 10 h. You have 0 h.");
+    expect(run().features[3]!.reason).toMatch(/worth more elsewhere/);
   });
   it("a feature whose break only hits apps you force to update needs no bridge", () => {
     const all = ["fan-ios 5.2", "fan-ios 4.8", "fan-android 5.2", "fan-android 4.9", "web 118"];
@@ -83,6 +86,52 @@ describe("what a coding agent hands back", () => {
   it("gets a task that names each held and bridged change", () => {
     const text = brief(SAMPLE, d);
     for (const x of ["priceV2", "awayTeamV2", "Weather delays: leave", "`Watch` from", "fan-tv 2.6"]) expect(text).toContain(x);
+  });
+});
+
+describe("the faulty example", () => {
+  it("is there and is caught whatever the reader set before", () => {
+    for (const change of [{ forced: ["fan-ios 4.8", "fan-android 4.9"] }, { hours: 0 }, { hours: 14 }] as Partial<Input>[]) {
+      const text = faulty(run(change).bridge);
+      expect(text).not.toBeNull();
+      const kinds = new Set(check({ ...SAMPLE, ...change }, text!).failing.flatMap((f) => f.breaks.map((b) => b.kind)));
+      expect([...kinds].sort()).toEqual(["may", "refused"]);
+    }
+  });
+});
+
+describe("what the page cannot judge", () => {
+  it("names an installed app without a query, instead of calling it safe", () => {
+    const d = run({ apps: SAMPLE.apps + "kiosk,1.0,10,10,10,10,no\n" });
+    expect(d.blind).toEqual(["kiosk 1.0"]);
+    expect(d.warnings.join()).toMatch(/kiosk 1.0/);
+    expect(check({ ...SAMPLE, apps: SAMPLE.apps + "kiosk,1.0,10,10,10,10,no\n" }, d.bridge).blind).toEqual(["kiosk 1.0"]);
+    expect(run().blind).toEqual([]);
+  });
+  it("names the apps whose query does not work today", () => {
+    expect(run({ operations: SAMPLE.operations.replace("admitted reason", "admitted colour") }).blind).toEqual(["gate-scan 1.9"]);
+  });
+  it("names a change that is in neither schema", () => {
+    expect(run({ features: SAMPLE.features.replace("Event.awayTeam", "Event.awayTeem") }).warnings.join()).toMatch(/Event.awayTeem/);
+    expect(run().warnings).toEqual([]);
+  });
+});
+
+describe("each mix of choices", () => {
+  it("gives a valid schema, and none breaks an app unless a breaking change is shipped", () => {
+    const names = run().features.map((f) => f.name);
+    for (let n = 0; n < 2 ** names.length; n++) {
+      const choices = Object.fromEntries(names.map((x, i) => [x, n & (1 << i) ? "bridge" : "hold"])) as Input["choices"];
+      expect(run({ choices }).mixed.failing).toEqual([]);
+    }
+  });
+});
+
+describe("a bridge for a value that can now be missing", () => {
+  it("tells the server to fill the old field", () => {
+    expect(run().notes["Event.awayTeam"]).toMatch(/awayTeamV2.*stand-in/);
+    expect(brief(SAMPLE, run())).toMatch(/stand-in/);
+    expect(run().notes["TicketTier.price"]).not.toMatch(/stand-in/);
   });
 });
 

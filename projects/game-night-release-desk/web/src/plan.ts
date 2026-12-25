@@ -1,4 +1,4 @@
-import { type GraphQLSchema, assertValidSchema, buildSchema, isEnumType, isInputObjectType, isInterfaceType, isObjectType } from "graphql";
+import { type GraphQLSchema, assertValidSchema, buildSchema, isEnumType, isInputObjectType, isInterfaceType, isObjectType, isUnionType } from "graphql";
 import { type Built, buildBridge } from "./bridge";
 import { type Break, type Operation, judge, readOperations, readable } from "./judge";
 import { type App, type Feature, type Screen, fridaysUntilBelow, readApps, readFeatures, readScreens } from "./tables";
@@ -29,6 +29,15 @@ export function schema(text: string, what: string): GraphQLSchema {
   } catch (e) {
     throw new Error(`${what}, ${readable(e)}`);
   }
+}
+
+/** Is this type or member, as a features table names it, in the schema? */
+function has(s: GraphQLSchema, at: string): boolean {
+  const [type = "", name] = at.replace(/\(.*$/, "").split("."), t = s.getType(type);
+  if (!t || !name) return !!t;
+  if (isEnumType(t)) return !!t.getValue(name);
+  if (isUnionType(t)) return t.getTypes().some((x) => x.name === name);
+  return (isObjectType(t) || isInterfaceType(t) || isInputObjectType(t)) && name in t.getFields();
 }
 
 const sends = (op: Operation, a: App) => op.apps.some((x) => x.app === "*" || (x.app === a.app && (x.version === "*" || x.version === a.version)));
@@ -92,10 +101,17 @@ export function decide(i: Input) {
     if (f.invalidToday && users.some(released)) warnings.push(`${f.op.name} does not work on the schema of today (${f.invalidToday}). It is not judged.`);
     if (users.some(released) && !r.screens.has(f.op.name)) warnings.push(`${f.op.name} is not in the screens table. It counts for each session and without a cost.`);
   }
+  // Installed versions the page can say nothing about, or not everything. No green card while there are any.
+  const blind = live.filter((a) => { const mine = found.filter((f) => sends(f.op, a)); return !mine.length || mine.some((f) => f.invalidToday); }).map((a) => a.id);
+  for (const a of live) if (!r.ops.some((op) => sends(op, a))) warnings.push(`${a.id} is in use, but no operation names it. It is not judged.`);
+  for (const f of listed) for (const at of f.changes) if (!has(r.old, at) && !has(next, at)) warnings.push(`${f.name}: ${at} is in neither schema. Is it spelled right?`);
   const all = friday(r, next, forced);
   const everywhere = new Set(found.filter((f) => r.apps.some((a) => released(a) && sends(f.op, a))).flatMap((f) => f.breaks.map((b) => b.at)));
   const features = [...listed];
-  if ([...everywhere].some((at) => ownerOf(at, listed) === LOOSE)) features.push({ name: LOOSE, worth: 0, hours: 4, changes: [] });
+  if ([...everywhere].some((at) => ownerOf(at, listed) === LOOSE)) {
+    features.push({ name: LOOSE, worth: 0, hours: 4, changes: [] });
+    warnings.push("Some breaking changes belong to no feature in your table. The page assumes 4 hours for a bridge and no worth.");
+  }
   const coords = (name: string) => [...everywhere].filter((at) => ownerOf(at, listed) === name);
 
   const rows: FeatureResult[] = features.map((f) => {
@@ -114,6 +130,7 @@ export function decide(i: Input) {
     else if (f.action === "ship") f.reason = coords(f.name).length ? "Only apps that must update first are touched." : "No installed app notices.";
     else if (f.action === "bridge") f.reason = "Old and new form side by side until the old apps are gone.";
     else if (!f.worth) f.reason = "Brings nothing this week. Wait until the old apps are gone.";
+    else if (f.hours > i.hours) f.reason = `A bridge takes ${f.hours} h. You have ${i.hours} h.`;
     else f.reason = `A bridge takes ${f.hours} h. The ${i.hours} h are worth more elsewhere.`;
   }
   const pick = (a: Action) => rows.filter((f) => f.action === a);
@@ -140,7 +157,7 @@ export function decide(i: Input) {
     none: { failing: [], people: 0, mayPeople: 0, cost: 0, heldPerWeek: held(rows) } as Outcome,
     mixed, features: rows, hoursUsed, over: hoursUsed > i.hours, bridge: built.sdl, renamed: built.renamed, notes: built.notes,
     slipped: [...new Set(found.filter((f) => f.passesValidation).flatMap((f) => f.breaks.map((b) => b.at)))].filter((at) => everywhere.has(at)),
-    breaks: found, apps: r.apps, live, forced: [...forced], retire, warnings,
+    breaks: found, apps: r.apps, live, forced: [...forced], retire, warnings, blind,
     mustUpdate: r.apps.filter((a) => forced.has(a.id)).reduce((n, a) => n + Math.round(a.fridays.at(-1)! * i.audience), 0),
     newApps: unreleased(r, next, mixedSchema, built.renamed),
   };
@@ -172,13 +189,15 @@ function missing(asked: GraphQLSchema, theirs: GraphQLSchema): string[] {
 export function check(i: Input, text: string) {
   const { r, forced } = read(i);
   const theirs = schema(text, "Returned schema");
-  return { ...friday(r, theirs, forced), missing: missing(schema(decide(i).bridge, "Bridge"), theirs) };
+  const d = decide(i);
+  return { ...friday(r, theirs, forced), missing: missing(schema(d.bridge, "Bridge"), theirs), blind: d.blind };
 }
 
 /** An example of work that looks finished: one old field gone, one no longer guaranteed. Null when the sample is not in use. */
 export function faulty(bridge: string): string | null {
-  const out = bridge.replace(/^ *venueName: String!.*\n/m, "").replace("playbackUrl: String! @deprecated", "playbackUrl: String @deprecated");
-  return out.length < bridge.length - 20 && out.includes("playbackUrl: String @deprecated") ? out : null;
+  const gone = /^ *venueName: String!.*\n/m.test(bridge) ? /^ *venueName: String!.*\n/m : /^ *remaining: Int!.*\n/m;
+  const loose = /(type Stream \{[^}]*?playbackUrl: String)!/;
+  return gone.test(bridge) && loose.test(bridge) ? bridge.replace(gone, "").replace(loose, "$1") : null;
 }
 
 export function brief(i: Input, d: Decision): string {

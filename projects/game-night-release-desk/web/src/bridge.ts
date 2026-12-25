@@ -63,7 +63,8 @@ export function buildBridge(oldText: string, nextText: string, bridge: string[],
       fields.push({ ...clone(now), name: word(v2) });
     } else put(fields, clone(was));
     if (def.kind === Kind.INTERFACE_TYPE_DEFINITION) for (const [n, d] of cur) if (d.kind === Kind.OBJECT_TYPE_DEFINITION && d.interfaces?.some((i: Any) => i.name.value === type)) member(n, name, keepNew);
-    notes[`${type}.${name}`] = !now ? "keep serving the old field" : "serve the old field and the new one";
+    notes[`${type}.${name}`] = !now ? "keep serving the old field"
+      : `serve the old field and the new one, ${renamed[`${type}.${name}`] ?? name}${was.type.kind === Kind.NON_NULL_TYPE && now.type.kind !== Kind.NON_NULL_TYPE ? "; old apps need a value each time, so put a stand-in in the old field when there is none" : ""}`;
   }
 
   function argument(type: string, name: string, arg: string, keepNew: boolean) {
