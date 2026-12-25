@@ -22,7 +22,7 @@ All people and data are invented.
 1. Press **Reset sample data**. **Coach queue** lists about 50 of the 200 members, highest score first, with the reasons for each.
 2. Click the top member to see their last days. Press **Draft a message**, edit it if you like, then press **Approve and send**. The member leaves the queue. Nothing is really sent.
 3. Open **Member check-in**, press **Send check-in**, then **Send the same request again**. The second answer says nothing was written twice.
-4. Open **Device data import** and press **Import readings**. Three sample rows are rejected, each with a line number and a reason, and the rest load. Press it again: nothing new loads.
+4. Open **Device data import** and press **Import readings**. Three sample rows are rejected, each with a line number and a reason. Press it again: nothing new loads.
 5. Open **Query speed** and press **Compare both**. You see 601 database queries against 1, both timings, whether the results match, and PostgreSQL's query plan.
 
 ## Screens
@@ -32,15 +32,15 @@ All people and data are invented.
 | Coach queue | Ranked members with reasons, a filter by coach, a member's recent days and a message box |
 | Member check-in | Sends sleep, steps, mood and a note, and shows the request and the answer |
 | Device data import | Loads a CSV of glucose, heart rate and weight readings |
-| Query speed | Runs the queue two ways on the same data and compares them |
+| Query speed | Runs the queue two ways and compares them |
 
 ## How the AI is kept honest
 
-- **A model draft has to pass a code check.** It must use the member's first name, be 20 to 600 bytes, and contain no digits, brackets or words such as insulin, medication or diagnosis. The limit: the word list is short, so advice in other words passes, and so do numbers written as words.
+- **A model draft has to pass a code check.** It must contain the member's first name, be 20 to 600 bytes, and have no digits 0 to 9, no square or curly brackets and no word from a short list such as insulin or diagnosis. The limit: the name is matched as plain text, the list is short, so advice in other words passes, and so do numbers written as words.
 - **The template stands in when the model fails.** If no gateway is set, it is busy, it does not answer, or the draft fails the check, you get a fixed message and the page says why. The limit: the template only speaks about the first reason on the list.
 - **The queue is one query.** It reads the tables once for all members. Asking about one member at a time is kept as a comparison, and a test checks that both give the same list. The limit: that test needs a database and is skipped without one.
 - **A retried check-in is not stored twice.** The page sends a key with each check-in, and a repeat with the same key and values writes nothing. The limit: the key is optional in the API, and without it a repeat overwrites that day's row.
-- **A file sent twice adds nothing.** Rows are staged, then merged on member, kind and time. The limit: a corrected value for the same three is skipped, not updated.
+- **A reading that was stored is not stored again.** Rows are staged, then merged on member, kind and time. The limit: a corrected value for the same three is skipped, not updated.
 
 ![Device import with rejected rows and their reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/coaching-checkin-api/docs/after.webp)
 
@@ -59,7 +59,7 @@ flowchart LR
 
 | Layer | Choice |
 |---|---|
-| App | Go 1.22, standard library HTTP routing |
+| App | Go 1.22 in go.mod, built with Go 1.24 in Docker, standard library HTTP routing |
 | Database | Postgres 16 through pgx |
 | Page | HTML, CSS and JavaScript embedded in the binary |
 | AI | A chat-completions gateway if you set one, for message drafts |
@@ -85,10 +85,9 @@ docker run -p 8080:8080 coaching-checkin-api
 
 ## Technical details
 
-- **Queue rules:** no check-in for 3 days or more; glucose averaging over 140 mg/dL this week; sleep down an hour or more; steps under 70% of before. Sleep and steps compare the last 7 days with the 28 before. A member messaged in the last 2 days is left out.
+- **Queue rules:** no check-in for 3 days or more; glucose averaging over 140 mg/dL this week; average sleep down by about an hour or more; steps under 70% of before. Sleep and steps compare the last 7 days with the 28 before. A member messaged in the last 2 days is left out.
 - **Privacy:** visitors share one database and there is no sign-in. With a gateway, a draft request sends the first name, the goal and the reasons, with digits removed from goal and reasons. The Docker image sets a gateway by default; set `LLM_GATEWAY_URL` to empty to use the template only.
-- **Messages:** the app does not send a draft by itself. A message is recorded by the button or a direct API call, and its text is not checked beyond a length of 1 to 600 bytes.
-- **Import limits:** a file with more than 2000 data rows, a wrong header or broken CSV is refused as a whole. The request body is capped at 256 KB.
+- **Messages:** the app does not send a draft by itself. A message is recorded by the button or a direct API call, and the app checks its length, 1 to 600 bytes after trimming spaces.
+- **Import limits:** a file with more than 2000 data rows or broken CSV is refused as a whole. The request body is capped at 256 KB.
 - **Data:** built from a fixed seed and dated from the current day.
-- **Routes:** `GET /api/coach/queue`, `GET /api/members/{id}`, `POST /api/members/{id}/checkins`, `POST /api/members/{id}/draft`, `POST /api/members/{id}/messages`, `POST /api/import`, `GET /api/perf`, `POST /api/reset` and `GET /health`.
 - **Not included:** per-coach permissions, schema migrations and real message delivery.
