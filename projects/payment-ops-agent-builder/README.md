@@ -33,10 +33,10 @@ The customers, payments and systems are invented.
 
 ## How the AI is kept honest
 
-- **Rules decide and the model summarises.** The first matching rule in your playbook picks the outcome. Limit: a case no rule matches goes to a person, and a wrong rule that passes its test cases still runs.
-- **Publishing needs the tests to pass.** The playbook must pass each solved case as it stands, and an edit after the test blocks publishing until the test runs again. Limit: the solved cases are few.
+- **Rules decide and the model summarises.** When the lookups succeed, the first matching rule in your playbook picks the outcome. Limit: a case no rule matches goes to a person, and a wrong rule that passes its test cases still runs.
+- **Publishing needs the tests to pass.** The page tests the playbook on solved cases before it can be published. Limit: the cases are few, and a change saved while a test is running can slip through.
 - **Code limits money and signatures.** A refund or fee over the team limit waits, the limit cannot exceed $500, and card blocks and merchant decisions wait for a person. Limit: there is no sign-in, so a visitor is the person.
-- **A model note is filtered.** A note with a new number in digits, or with listed words of denial or opinion that are not allowed, is replaced by a template. Limit: the filter is a word list and can miss other wrong wording.
+- **A model note is filtered.** A note is checked for digits that are not in the evidence and for listed opinion words. Limit: signs, denials and scale words such as "million" can slip through.
 
 ![The queue after approval, with the writes sent](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payment-ops-agent-builder/docs/after.webp)
 
@@ -58,7 +58,7 @@ flowchart LR
 |---|---|
 | App | Python 3.11, FastAPI, Uvicorn, Pydantic, one HTML page |
 | Model | An optional chat-completions gateway, with a template without it |
-| Storage | In memory, a workspace per browser tab |
+| Storage | In memory |
 | Tests | pytest |
 
 ## Run it
@@ -78,6 +78,6 @@ Set `LLM_GATEWAY_URL` to a model gateway to have a model write case notes.
 
 - **Tools:** `connectors.py` holds simulated reads for a processor, ledger, bank, support desk and data warehouse. A real deployment would call the customer's systems.
 - **Writes:** a write is recorded under the case and operation, so a repeat of it is not recorded again.
-- **Privacy:** workspaces are held in memory, up to 200, under an id the browser makes. With a gateway set, the evidence lines for a case are sent to it, without the customer's own message.
+- **Privacy:** workspaces are held in memory, up to 200. With a gateway set, the evidence lines for a case are sent to it, without the customer's own message.
 - **Tests:** the pytest file covers the failing case, the publish gate, approval, the limit ceiling, tool scope and the note filter.
 - **Not included:** real system connections, sign-in, a database, rules with "or".

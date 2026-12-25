@@ -6,7 +6,7 @@
 - "A model note is filtered." | src/opsagents/llm.py:35 | read check(); live note shown
 - "A refund or fee over the team limit waits, the limit cannot exceed $500, and card blocks and merchant decisions wait for a person." | src/opsagents/playbook.py:9 | read OUTCOMES and agent.py
 - "A write is recorded under the case and operation, so a repeat of it is not recorded again." | src/opsagents/connectors.py:56 | live: one row per case in writes
-- "Privacy: workspaces are held in memory, up to 200, under an id the browser makes." | src/opsagents/api.py:19 | read api.py
+- "Privacy: workspaces are held in memory, up to 200." | src/opsagents/api.py:19 | read api.py
 - "It says 3 of 4 pass: under INV-102 the agent would refund a card hold." | src/opsagents/playbook.py:100 | live
 - "Press **Run test cases** again, which says 4 of 4 pass." | src/opsagents/api.py:112 | live
 
