@@ -1,6 +1,6 @@
 # Claims
 
-- "A model draft has to pass a code check." | internal/coach/draft.go:53 | stand-in gateway: a draft quoting "5 hours" was rejected; "take five units of your tablets" and "stop your pills" passed, which is the stated limit
+- "A model draft has to pass a code check." | internal/coach/draft.go:53 | stand-in gateway: a draft quoting "5 hours" was rejected; "take five units of your tablets" and "stop your pills" passed
 - "The template stands in when the model fails." | internal/coach/draft.go:73 | no gateway: "No language model is configured"; stand-in replying a JSON list: "did not answer"; rejected draft: template with the reason
 - "The queue is one query." | internal/coach/queue.go:83 | read the SQL; go test with DATABASE_URL compared both versions and passed
 - "A retried check-in is not stored twice." | internal/coach/api.go:132 | same key and values: replayed true; same key, other values: 409; no key: saved again over the same day

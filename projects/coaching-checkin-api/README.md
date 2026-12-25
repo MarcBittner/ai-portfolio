@@ -36,7 +36,7 @@ All people and data are invented.
 
 ## How the AI is kept honest
 
-- **A model draft has to pass a code check.** It must contain the member's first name, be 20 to 600 bytes, and have no digits 0 to 9 and no square or curly brackets. A short word list (insulin, diagnosis and others) must find no match. The limit: the name is matched as plain text, the list is short, so advice in other words passes, and so do numbers written as words.
+- **A model draft has to pass a code check.** It must contain the member's first name, be 20 to 600 bytes, and have no digits 0 to 9 and no square or curly brackets. The limit: the name is matched as plain text, and numbers written as words pass.
 - **The template stands in when the model fails.** If no gateway is set, it is busy, it does not answer, or the draft fails the check, you get a fixed message and the page says why. The limit: the template only speaks about the first reason on the list.
 - **The queue is one query.** It reads the tables once for all members. Asking about one member at a time is kept as a comparison, and a test checks that both give the same list. The limit: that test needs a database and is skipped without one.
 - **A retried check-in is not stored twice.** The page sends a key with each check-in, and a repeat with the same key and values writes nothing until a reset or restart. The limit: the key is optional in the API, and without it a repeat overwrites that day's row.
