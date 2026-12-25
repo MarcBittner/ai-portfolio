@@ -78,7 +78,7 @@ pytest -q
 uvicorn modelgate.api:app --port 8080    # http://127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to a chat gateway to use the live model box.
+To use the live model box, set `LLM_GATEWAY_URL` to a chat gateway that needs no model name or key.
 
 ## Technical details
 
