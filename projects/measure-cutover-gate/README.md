@@ -1,36 +1,94 @@
-# measure-cutover-gate
+# Can the new quality report replace the old one?
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://measure-cutover-gate-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white)](https://www.getdbt.com/)
+[![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
 
-Live: https://measure-cutover-gate-demo.tanglement.dev
+A health data team rebuilds an old job that reports care measures, such as how many diabetes
+patients had a blood sugar test. If the new version quietly gives other numbers, health plans and
+doctors act on wrong ones. This app compares the two patient by patient and holds back the release
+until the differences are dealt with.
 
-![release gate screen](docs/screenshot.png)
+**Live demo: [measure-cutover-gate-demo.tanglement.dev](https://measure-cutover-gate-demo.tanglement.dev)**
 
-A healthcare data team is rebuilding an old job that reports quality measures, such as how many diabetes patients had a blood sugar test. If the new version quietly gives different numbers, health plans and doctors act on wrong ones. This demo compares old and new patient by patient, says why they differ and who owns each fix, and refuses the release until every difference is fixed or signed off. All patients, claims and records are invented.
+All patients, claims and records are invented.
+
+![The release blocked, with three measures and three causes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/measure-cutover-gate/docs/main.webp)
 
 ## Try it
 
-1. Open the page. It says **Blocked: the legacy job stays on** and lists three causes. Press **Promote to production**: it is refused.
-2. Press **Apply person matching fix**. The data tests all pass, yet the diabetes numbers still differ.
-3. Press **Apply diabetes code fix**. Diabetes and blood pressure now match. Only breast cancer screening differs, because the old job counted reversed claims.
-4. Type a reason of at least 15 characters in **Why the reversed claims difference is correct** and press **Sign off difference**. It says **Ready to promote**.
+1. Open the page. It reads Blocked and lists three causes. Press **Promote to production**: it is refused.
+2. Press **Apply person matching fix**. The data tests pass, yet the diabetes numbers still differ.
+3. Press **Apply diabetes code fix**. Diabetes and blood pressure now match. Breast cancer screening differs, because the old job counted reversed claims.
+4. Type a reason of at least 15 characters in the box **Why the reversed claims difference is correct** and press **Sign off difference**. The page reads Ready to promote.
 5. Press **Promote to production** and read **Update for leadership**.
+
+## What it does
+
+One page with these parts.
+
+| Part | What it does |
+|---|---|
+| Measure table | Old and new rate for three measures, differences not yet signed off and the owning squad |
+| What is blocking the release | The open causes, the two fix buttons, the sign-off box and the promote button |
+| Differences by patient | The differing patient records, with the cause |
+| dbt tests on this build | Each data test with pass or fail |
+| Update for leadership | A short status text built from the results |
 
 ## Why it is built this way
 
-- Old and new are compared per patient and measure, not by total rate. Two errors can cancel out in a total.
-- Passing data tests is not enough to release. The missing diabetes codes pass every test and only the comparison finds them.
-- A real difference can be accepted, but only with a written reason, and the sign-off covers that cause alone. The old job is sometimes the wrong one.
-- Each cause names an owning squad and a next step, so the report to leadership is a list of actions.
+- **Patients are compared one by one.** The gate matches old and new results per patient and measure, not by total rate. The limit: it knows three causes, so a difference of another kind is filed under one of them.
+- **Passing data tests is not enough.** A release also needs the open differences gone. The missing diabetes codes are found by the comparison. The limit: the old job is the yardstick, and it has a fault of its own.
+- **A correct difference can be signed off.** A sign-off covers the differences filed under reversed claims. The limit: an unrelated breast screening fault can be filed there too, and 15 random letters pass as a reason.
+- **Causes have owners.** Each of the three causes names a squad and a next step. The limit: these are fixed text in the code, not a live team list.
+
+![The release ready to promote after both fixes and the sign-off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/measure-cutover-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Invented records] --> L[Old job in SQL]
+  D --> N[dbt models and tests]
+  L --> R[Saved results]
+  N --> R
+  R --> G[Gate in FastAPI]
+  G --> P[Page]
+```
+
+The build step runs dbt for the four on and off combinations of the two fixes. The buttons choose
+between those saved results.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI |
+| Models and tests | dbt on DuckDB |
+| Old job | One SQL script |
+| Page | One static HTML file |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later. Run from the project folder.
+
+```bash
+pip install -e '.[dev]'
+pytest -q
+python -m cutovergate.build                   # writes results.json
+uvicorn cutovergate.app:app --port 8080       # http://localhost:8080
+```
 
 ## Technical details
 
-- dbt models and tests on DuckDB, Python 3.11, FastAPI (`/docs`), one static page.
-- The image build runs `dbt run` and `dbt test` for each of the four fix combinations. The page reads those results, and the buttons choose between them.
-- The old job is one SQL script, `src/cutovergate/legacy.sql`. Models are in `dbt/`.
-- Tests run the same dbt builds and cover the causes, the sign-off rule and the refused promotion.
-- Not included: Spark or a warehouse, orchestration, sign-in, saved sign-offs (they last for the page visit). The measures are simplified and are not certified quality measures.
-
-```sh
-docker build -t measure-cutover-gate . && docker run -p 8080:8080 measure-cutover-gate
-```
+- **API:** the generated interface description is at `/docs`.
+- **Sign-off state:** the fixes and the reason are kept in the open page, and a reload starts over.
+- **Access:** there is no sign-in, and promoting changes nothing outside the reply it returns.
+- **Tests:** they run the same dbt builds and cover the three causes, the sign-off rule and the refused promotion.
+- **Data:** generated by the code from a seed.
+- **Not included:** a warehouse, scheduling and saved sign-offs. The measures are simplified and are not certified quality measures.
