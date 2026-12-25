@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Program Steering Package</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 id="title">What do you take to the steering committee?</h1>
+  <p>For the director who owns scope, dates and margin of a client's data platform program. Each answer below moves
+    the others: who pays, what slips, and what the client can still sign for.</p>
+</header>
+<main>
+  <p id="error" role="alert" hidden></p>
+  <section id="verdict" aria-live="polite">
+    <p class="big" id="big">Working out the packages.</p>
+    <ul id="why"></ul>
+    <dl id="figures"></dl>
+    <div class="buttons">
+      <button id="use" class="main">Use the package that works</button>
+      <button id="week">Let a week pass without an answer</button>
+      <button id="back" hidden>Take back the week</button>
+    </div>
+    <p id="said" class="small" aria-live="polite"></p>
+  </section>
+
+  <section id="ways" hidden>
+    <h2>No mix of answers keeps every limit</h2>
+    <p>One of these changes alone would let a package through. Press one to try it.</p>
+    <div id="way-list" class="buttons"></div>
+  </section>
+
+  <section>
+    <h2>What came up, and your answers</h2>
+    <p class="small">Each line shows the whole program if you change only that answer. Red says which limit breaks.</p>
+    <div id="events"></div>
+  </section>
+
+  <section>
+    <h2>The limits and the team</h2>
+    <form id="limits" onsubmit="return false"></form>
+  </section>
+
+  <section>
+    <h2>The work, layer by layer</h2>
+    <p class="small">Silver waits for bronze, gold waits for silver that passes its quality rule. Darker bars are work your answers added.</p>
+    <div class="scroll" tabindex="0"><div id="bars"></div></div>
+  </section>
+
+  <section>
+    <h2>Note for the meeting</h2>
+    <pre id="note" class="wrap" tabindex="0"></pre>
+    <button id="copy">Copy the note</button>
+  </section>
+
+  <section>
+    <details id="own">
+      <summary>Use your own program</summary>
+      <p>Change the text and press the button. It holds the contract, people, work, milestones and events with their answers.</p>
+      <textarea id="text" rows="24" spellcheck="false" aria-label="Program as YAML"></textarea>
+      <button id="read">Read this program</button>
+    </details>
+    <details>
+      <summary>How this is worked out</summary>
+      <ul>
+        <li><b>Dates:</b> each person works one day a day on one item, and an item starts when all items before it are finished. The page tries up to 121 orders of the work and keeps the best, so a better one can exist. Holidays and sick days are not in it.</li>
+        <li><b>Cost:</b> people are paid from today until the last item of their role is finished, also while they wait. The delivery lead stays to the end.</li>
+        <li><b>Price of added work:</b> its person-days at the billing rate.</li>
+        <li><b>Price of standing time:</b> the person-days the team stays longer because of the event, at the billing rate. If other work fills the gap, there is less to charge.</li>
+        <li><b>Notice:</b> a claim against the client needs a written notice within the days the contract gives. After that it is gone.</li>
+        <li><b>The suggested package:</b> breaks the fewest limits, then is least late, then makes the client give up the least, then follows your preference.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<footer>
+  <span>The program, people and prices are invented. What you type is worked out on the server and not kept there.</span>
+  <button id="reset">Reset sample data</button>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

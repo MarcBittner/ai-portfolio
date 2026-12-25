@@ -1,0 +1,123 @@
+# People, prices, dates and events are invented. Effort is in person-days that are left.
+name: Finance data platform for a portfolio company
+today: 2027-03-01
+contract:
+  fee: 1180000
+  spent: 648000
+  margin_floor: 30
+  client_reserve: 50000
+  notice_days: 5
+  meeting: 2027-03-04
+  signing_days: 5
+
+roles:
+  de: {name: Data engineers, people: 3, cost: 760, bill: 1400}
+  ae: {name: Analytics engineers, people: 2, cost: 720, bill: 1350}
+  pe: {name: Platform engineer, people: 1, cost: 880, bill: 1600}
+  lead: {name: Delivery lead, people: 1, cost: 840, bill: 1500, whole_program: true}
+
+items:
+  env: {name: Production workspace and access roles, layer: platform, role: pe, effort: 9, people: 1}
+  release: {name: Release pipeline for data changes, layer: platform, role: pe, effort: 7, people: 1, after: [env]}
+  monitor: {name: Lineage and freshness alerts, layer: platform, role: pe, effort: 8, people: 1, after: [release]}
+  erp: {name: Ledger from the finance system, layer: bronze, role: de, effort: 8}
+  crm: {name: Customers and orders, layer: bronze, role: de, effort: 4}
+  ledger: {name: Ledger in one chart of accounts, layer: silver, role: de, effort: 12, after: [erp]}
+  customers: {name: One record for each customer, layer: silver, role: de, effort: 10, after: [crm]}
+  products: {name: Products and prices, layer: silver, role: de, effort: 6, after: [crm]}
+  revenue: {name: Revenue by customer, layer: gold, role: ae, effort: 8, after: [customers, products]}
+  margin: {name: Gross margin by product, layer: gold, role: ae, effort: 10, after: [ledger, products]}
+  board: {name: Board pack, layer: reports, role: ae, effort: 8, after: [revenue, margin]}
+  accept: {name: Acceptance test with the finance team, layer: reports, role: ae, effort: 4, after: [board, release]}
+  territory: {name: Sales territory dashboards, layer: reports, role: ae, effort: 12, after: [revenue]}
+  handover: {name: Training and handover, layer: platform, role: pe, effort: 4, people: 1, after: [monitor, territory, accept]}
+
+milestones:
+  pack: {name: the board pack, due: 2027-04-09, needs: [accept]}
+  close: {name: the handover, due: 2027-04-30, needs: [handover, territory]}
+
+events:
+  access:
+    name: Access to the finance system comes 2 weeks late
+    detail: The client's IT team gives the read account on 15 March, not on 1 March. The ledger and all that is built on it wait.
+    cause: client
+    happened: 2027-02-24
+    earliest: {erp: 10}
+    options:
+      wait: {name: Wait and carry the cost}
+      claim: {name: Wait and charge the standing time, charge: standing time}
+      extract: &extract
+        name: Start from an exported file and carry the extra work
+        earliest: {erp: 2}
+        add:
+          switch: {name: Switch the ledger to the live account, layer: bronze, role: de, effort: 6, after: [erp], earliest: 10}
+        milestone: {close: [switch]}
+      extract_claim:
+        <<: *extract
+        name: Start from an exported file and charge the extra work
+        charge: added work
+  acquired:
+    name: The CFO wants the company bought in January in the board pack
+    detail: It has its own order system and its own customer numbers. This is not in the contract.
+    cause: new request
+    options:
+      free: &pack
+        name: Add it to the board pack for free
+        starts: meeting
+        add:
+          orders2: {name: Orders of the acquired company, layer: bronze, role: de, effort: 8}
+          match2: {name: Match its customers and products, layer: silver, role: de, effort: 14, after: [orders2]}
+        after: {revenue: [match2]}
+      paid:
+        <<: *pack
+        name: Add it to the board pack as a paid change
+        starts: signed
+        charge: added work
+      later:
+        name: Deliver it after the board pack as a paid change
+        starts: signed
+        charge: added work
+        add:
+          orders2: {name: Orders of the acquired company, layer: bronze, role: de, effort: 8}
+          match2: {name: Match its customers and products, layer: silver, role: de, effort: 14, after: [orders2]}
+          revenue2: {name: Revenue with the acquired company, layer: gold, role: ae, effort: 6, after: [match2, accept]}
+        milestone: {close: [revenue2]}
+      swap:
+        <<: *pack
+        name: Add it and drop the sales territory dashboards
+        drop: [territory]
+        gives_up: The client loses the sales territory dashboards.
+      refuse: {name: Say no, gives_up: The CFO's request is turned down.}
+  duplicates:
+    name: 3.8% of the customers are duplicates, the contract allows 1%
+    detail: Our matching rule misses customers with two tax numbers. The gold layer may not start on a table that fails its quality rule.
+    cause: us
+    holds: [revenue]
+    options:
+      fix: {name: Correct it before the gold layer starts, extra: {customers: 6}}
+      waiver:
+        name: Ask the sponsor to accept it until the handover
+        starts: meeting
+        add:
+          rematch: {name: Correct the customer matching, layer: silver, role: de, effort: 6, after: [customers]}
+          rebuild: {name: Rebuild and retest revenue, layer: gold, role: ae, effort: 5, after: [rematch, accept]}
+        milestone: {close: [rebuild]}
+  spend:
+    name: Warehouse spend is over the contract's cap
+    detail: Full reloads run each hour on a warehouse that is too large. We pay what is above the cap.
+    cause: us
+    weekly_overage: 2600
+    options:
+      pay: {name: Pay the overage until the handover}
+      now:
+        name: The platform engineer corrects it first
+        add:
+          tune: {name: Load only changes and shrink the warehouse, layer: platform, role: pe, effort: 5, people: 1}
+        after: {env: [tune]}
+        stops_overage: tune
+      after:
+        name: Correct it after the release pipeline
+        add:
+          tune: {name: Load only changes and shrink the warehouse, layer: platform, role: pe, effort: 5, people: 1, after: [release]}
+        after: {monitor: [tune]}
+        stops_overage: tune
