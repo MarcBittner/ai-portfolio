@@ -1,50 +1,87 @@
-# emergent-demo: build session workbench
+# Build session workbench
 
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=000)
-![Zustand](https://img.shields.io/badge/state-Zustand-433e38)
-![React Query](https://img.shields.io/badge/data-TanStack%20Query-ff4154)
-![Vite](https://img.shields.io/badge/build-Vite-646cff?logo=vite&logoColor=fff)
-![Playwright](https://img.shields.io/badge/e2e-Playwright-2ead33)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-20232a?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-646cff?logo=vite&logoColor=white)](https://vite.dev/)
+[![Zustand](https://img.shields.io/badge/Zustand-433e38)](https://github.com/pmndrs/zustand)
 
-Independent portfolio demo built for Emergent; not affiliated with Emergent and not their product.
+When software writes screens for people, something has to stop a bad change from reaching them. This workbench edits a
+page one step at a time, checks the changes, and holds back publishing until the checks pass.
 
-What a user of an agent app builder sees, and the frontend guarantees that make it safe at scale. A plan streams into a step log, the component tree renders node by node in a sandboxed preview, every change passes design-token, accessibility and performance gates, and a build is published or rolled back. All apps, rows and numbers are synthetic.
+All apps, table rows and names are invented. No AI model is called: a rules engine turns your sentence into edits.
 
+![The build session with its step log and live preview](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/emergent-demo/docs/main.webp)
 
-## Why this fits Emergent
+## Try it
 
-Emergent's agents generate apps for a very large number of users, and the posting asks a staff frontend engineer to own what sits between a generating agent and a person's screen: frontend architecture, a design system, performance, accessibility and security. This demo is that layer, built as a working system rather than a slide:
+Start it (see Run it) and open http://localhost:8080. A sign-up form is already on the page. Wait for each request to finish before the next.
 
-- **The agent proposes, the registry decides.** Agent output is data (insert a node, set a prop), never code that runs. A raw colour or an unregistered component is rejected, and the rejection appears in the step log.
-- **The preview is sandboxed.** The generated page renders in an iframe with `sandbox="allow-scripts"` only (opaque origin, no forms, no popups) and talks to the host through a versioned, validated `postMessage` bridge.
-- **Publishing is a gate, not a report.** WCAG contrast, labels, heading order, table captions, design-token drift and a performance budget each carry a finding with an Apply fix, and Publish stays disabled until the build is clean.
-- **Scale is in the design.** A gallery of 5,000 generated apps and a 5,000-row table are windowed, and the initial JavaScript is measured against a 200 KB gzip budget on the server build.
-- **Versions are first class.** Two component trees can be diffed node by node, and rollback restores the saved tree exactly.
+1. On **Build session**, press **Make the button yellow**. The step log shows the plan and the change, and the preview redraws.
+2. Press **Make the button #ff00ff**, then **Add a carousel of featured items**. Both are rejected, the log says why, and the page is unchanged.
+3. Press **Add a products table**. A table of 2,000 rows appears in the preview.
+4. Open **Publish gate**. **Publish** is disabled with a contrast finding and a long-list finding. Press **Apply fix** on both, then **Publish**.
+5. Open **Apps and versions**, and press **Roll back to** v1. The **Publish gate** then flags a retired colour token.
 
-It is a demo built to show how I would approach the work. It makes no claim of production use at Emergent or of any knowledge of Emergent's code.
+## Screens
 
-## Try this (about three minutes)
+| Screen | What it does |
+|---|---|
+| Build session | Takes a sentence or a preset button, streams the edits into a step log and draws a preview |
+| Publish gate | Lists findings, some with a fix button, shows a budget table, publishes and exports a JSON report |
+| Apps and versions | Searches a generated gallery of 5,000 apps, compares two versions and rolls back |
 
-1. The sign-up form is already loaded. In **Build session** press **Make the button yellow**. The plan streams into the step log and the sandboxed preview redraws node by node.
-2. Press **Make the button #ff00ff** and **Add a carousel of featured items**. A raw colour and an unregistered component are rejected, with the reason in the log, and the page is unchanged.
-3. Press **Add a products table**. 2,000 rows into the DOM breaks the list budget.
-4. Open **Publish gate**. Publish is disabled with a contrast finding and a performance finding. Press **Apply fix** on each, check the measured JavaScript size and first-render time, then press **Publish** (and **Export report**).
-5. Open **Apps and versions**. Scroll the gallery of 5,000 apps (about a dozen DOM rows), compare v2 with v3, then **Roll back to v2**. Rolling back to v1 brings back a retired design token that the gate flags as drift.
+## Why it is built this way
 
-## Where AI is used, and where tested code decides
+- **Edits arrive as data, and a component registry checks them.** The planner asks to insert a component or set a property. The registry refuses unknown components, bad nesting, values outside the design tokens and a page over 40 components. A rollback restores a saved tree without this check.
+- **Publish stays disabled while the gate has a finding.** The button and the publish action both run the same audit of accessibility, token drift, list length, script size and first render. A measurement that has not arrived does not count against you.
+- **The preview runs in a frame that allows scripts only.** It has its own opaque origin, both sides check the message shape, and the frame checks the tree again before drawing. This contains the preview; the gate itself runs in your browser, not on a server.
+- **A rollback puts the saved tree back in the editor.** It does not publish, and versions you publish live in one browser tab, so a reload drops them.
 
-No AI model is called anywhere in this demo, and the page says so ("Rules engine (no model)"). In a real builder a model would write the plan; here a rules engine turns a sentence into the same operations. Everything that decides what reaches a user is ordinary tested code: the registry validator, the accessibility audit, the token drift check, the budgets and the publish gate. They do not depend on who proposed the edits.
+![The publish gate holding back a build with two findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/emergent-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  S[Sentence] --> P[Rules planner] --> R[Registry checks] --> T[(Component tree in browser memory)]
+  T -->|postMessage| F[Sandboxed preview frame]
+  T --> G[Audit and publish gate]
+  N[Node server] -->|static files and /api/budget| B[Browser]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript, React, Zustand for state, TanStack Query for loading |
+| Build | Vite, with separate entries for the app and the preview |
+| Server | A small Node server that serves the build with gzip |
+| Tests | Vitest with Testing Library, and Playwright with axe |
+
+## Run it
+
+Needs Node 22 or newer. No keys and no database. From this folder:
+
+```bash
+npm ci
+npm run test:unit
+npm run build
+npm start   # http://localhost:8080
+```
+
+Set `PORT` to use another port.
 
 ## Technical details
 
-- Stack: React 18, TypeScript (strict), Vite (two entries: the app and the preview), Zustand, TanStack Query, Vitest with Testing Library, Playwright with `@axe-core/playwright`. A small Node server serves the build with gzip, `/health` and `/api/budget`.
-- `web/core/`: `schema.ts` (component registry, design tokens, retired tokens), `validate.ts` and `ops.ts` (checked operations), `planner.ts` (rules, one operation per node), `audit.ts` (WCAG contrast, labels, headings, captions, token drift, budgets), `diff.ts`, `report.ts`, `bridge.ts` (typed messages and runtime guards), `apps.ts` (seeded generator for 5,000 apps), `window.ts`.
-- `web/preview/`: the sandboxed document. It validates every incoming tree again before rendering and refuses an invalid one. Tables window their rows when `virtualize` is on.
-- `web/store.ts`: Zustand store with undo, streaming of operations, versions, rollback and measured metrics.
-- `src/budget.ts`: sums the gzip size of the entry chunk and its static imports from the Vite manifest; the same function is used by the server and by the unit test.
-- Tests: Vitest for the registry, planner, audit and fixes, bridge, diff, rollback, preview runtime, windowing and the 200 KB entry-chunk budget (a real Vite build); Playwright (`e2e/publish-gate.spec.ts`) for the yellow-button gate, axe on the fixed page, rollback and `/health`.
-- Run: `npm ci`, `npm test` (unit tests, build, then e2e; first run `npx playwright install chromium`), `npm start` (port `$PORT`, default 8080).
-- Limits: one page of at most 40 components, a fixed planning vocabulary, no persistence (state is per browser tab and resets on reload), and a single app whose history is shown in the versions screen; the gallery rows are generated data and open nothing.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Privacy:** there is no sign-in. Your sentences are handled in the browser; the page only asks the server for its files and `/api/budget`.
+- **Planner:** a fixed vocabulary of patterns. It matches letter patterns, not meaning: "Remove the products table" adds a table.
+- **Measured budgets:** script size is the gzip size of the app page's first-load chunks, without the preview's own script, with a limit of 200 KB. First render is timed in your browser.
+- **Contrast:** buttons and badges with a current colour token are checked against a ratio of 4.5 to 1. The yellow one fails on purpose.
+- **Long lists:** a table over 200 rows is flagged until windowing is on. The gallery is always windowed.
+- **Data:** the gallery is generated from a fixed seed. Its rows open nothing.
+- **Tests:** 35 unit and component tests, plus 4 browser tests in `e2e/publish-gate.spec.ts`. The browser tests need a Playwright Chromium and a machine with IPv6.
+- **Limits:** one editable app of at most 40 components, a health check at `/health`, and no saving between reloads.
+- **Not included:** code generation by a model, and running code the planner writes. The TSX panel shows text only.
