@@ -15,7 +15,7 @@
 - "The replayed p95 build time must be within 5% of the recorded one, though accepting a history refresh replaces the record with the replay." | src/ciengage/engine.py:262 | read the history check
 - "The sample histories were made by the same replay model, so they match by construction." | src/ciengage/data.py:1 | read _base()
 - "New asks are sorted by rules." | src/ciengage/engine.py:407 | read kind_of and classify
-- "Wording misleads it: a request to speed up \"the training job queue\" is routed out as training." | src/ciengage/engine.py:397 | classify_text("Please speed up the training job queue") returned route_out
+- "Wording misleads them: a request to speed up \"the training job queue\" is routed out as training." | src/ciengage/engine.py:397 | classify_text("Please speed up the training job queue") returned route_out
 - "Evaluation: 14 scenarios, ten of them with faults injected by hand." | src/ciengage/evaluate.py:1 | evaluate.run(): scenarios 14, gate pass
 
 ## Not run
