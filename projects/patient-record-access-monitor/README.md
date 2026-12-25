@@ -8,7 +8,7 @@
 [![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
 A clinic's staff can open many patient charts, and someone has to notice the reads that
-had no reason. This app reads two weeks of access logs, groups what looks wrong into a few
+had no reason. This app reads two weeks of access logs and groups what looks wrong into a few
 ranked cases.
 
 **Live demo: [patient-record-access-monitor.demo.tanglement.ai](https://patient-record-access-monitor.demo.tanglement.ai)**
