@@ -24,7 +24,7 @@ All clusters, teams, replies and requests are invented.
 
 ## What it does
 
-The app is one page with five numbered parts.
+The page has five numbered parts.
 
 | Part | What it does |
 |---|---|

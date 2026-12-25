@@ -6,7 +6,6 @@
 - "A disputed request follows the keywords." | src/adoptdesk/intake.py:28 | read the code; tests/test_core.py
 - "With no gateway set, the page says so." | src/adoptdesk/static/index.html:58 | ran without LLM_GATEWAY_URL: each of the three calls showed "No model answer: LLM_GATEWAY_URL not set"
 - "A cluster over 1% errors stops later waves." | src/adoptdesk/plan.py:53 | ran two waves in the app: halted at query-stg
-- "The app is one page with five numbered parts." | src/adoptdesk/static/index.html:19 | opened the app
 
 ## Not run
 

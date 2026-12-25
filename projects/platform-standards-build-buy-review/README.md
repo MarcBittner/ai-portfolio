@@ -1,31 +1,80 @@
 # Platform architecture review
 
-[![ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://platform-standards-build-buy-review-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-A working tool for the three jobs a platform architect does across several product lines: decide build versus buy, gate an AI model before it ships, and find the engineering-standards gaps worth fixing once for everyone.
+A platform architect across several product lines has to choose between building and buying,
+decide whether an AI model may ship, and find gaps in engineering standards. This app does
+each of the three with rules you can read.
 
-## Try it (about 3 minutes)
-**A. Build versus buy.**
-1. Pick "Build, buy or adopt open source for the ML platform?" and press **Evaluate**. Buying a managed platform is fastest, but it is hard to undo, so the review recommends the open-source option and says why.
-2. Slide the weight toward long-term fit, or edit any score, and watch the recommendation change. Raise peak requests per second to see replicas, spares and four quarters of growth.
+**Live demo: [platform-standards-build-buy-review-demo.tanglement.ai](https://platform-standards-build-buy-review-demo.tanglement.ai)**
 
-**B. AI model lifecycle gate.**
-3. Choose "intake triage classifier v2" and press **Run the gate**. Evaluation passes, but personal-data redaction and monitoring do not, so the verdict is hold, with the blocking reason.
-4. Choose the other release: every gate passes and it is promoted. Untick any check, or lower the eval score, to see the verdict move.
+The decisions, models and services are invented.
 
-**C. Engineering standards across product lines.**
-5. Press **Check conformance**. Four services from three product lines are scored against six standards. Where a gap appears in half the services or more, the review says to fix it once as a shared platform capability instead of per team.
+![A build or buy recommendation with its scores](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/platform-standards-build-buy-review/docs/main.webp)
+
+## Try it
+
+1. Pick "Build, buy or adopt open source for the ML platform?", press **Load**, then **Evaluate and write the decision record**. The recommendation is the open-source option, because buying is hard to undo.
+2. Drag the long-term weight to 0 and evaluate again. The recommendation changes to buying a managed platform.
+3. Raise **Peak requests / s** to 100 and evaluate to see replicas, spares and four quarters of growth.
+4. Under the model gate, pick "intake triage classifier v2" and press **Run the gate**. The verdict is hold, because personal and health data are not redacted. Then pick the other release and run it: promote.
+5. Press **Check conformance**. Four services are scored against six standards.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Build or buy | Scores options on speed now and long-term fit, recommends one, sizes capacity and writes a decision record |
+| Model gate | Turns seven checks and an evaluation score into promote, promote with conditions or hold |
+| Standards | Scores services against six standards and lists gaps to fix once for everyone |
 
 ## Why it is built this way
-- Speed now and long-term fit are scored apart, then blended by a weight you set, so the trade-off is visible instead of hidden in one number.
-- Reversibility decides ties: a fast option you can undo ships first; a fast option you cannot undo has to win on its merits.
-- A model is promoted only when the checks that cannot be fixed later (data redaction, rollback, human review, evaluation) pass.
-- A standard missing in many services is a platform gap, not a team failing.
+
+- **Two views, one weight.** Speed now and long-term fit are scored apart, then blended by the slider. The limit: the scores are typed in by hand and you press **Load** after changing the decision.
+- **Some failures hold a release.** Missing redaction, rollback or human review, or a failed evaluation, holds it, and so does a missed regression check for production. The limit: the checks are ticked by the person using the page.
+- **A common gap goes to the platform.** A standard missing in half the services or more is listed to fix once. The limit: services are counted equally, whatever their size.
+
+![A model held at the gate and the standards report](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/platform-standards-build-buy-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[One web page] --> A[FastAPI routes]
+  A --> D[Scoring and capacity]
+  A --> G[Model gate]
+  A --> S[Standards check]
+  D --> R[Decision record]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One page served as a string |
+| Storage | No database |
+| Tests | pytest, Ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. Run these from this folder, then open http://localhost:8080.
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn review.api:app --port 8080
+```
 
 ## Technical details
-- Python 3.11, FastAPI, pydantic; no database and no model call. State is request-only, so the container is stateless.
-- `src/review/core.py`: scoring, recommendation rule, k-of-n availability, error budget, decision record. `lifecycle.py`: model gate. `standards.py`: conformance and shared-gap rule. `api.py`: `GET /health`, `GET /api/scenarios`, `GET /api/samples`, `POST /api/evaluate`, `/api/lifecycle`, `/api/standards`. `ui.py`: the single page.
-- Replicas use a 70% target utilisation; availability is the binomial chance that at least the needed number of replicas are up.
-- Tests: `pytest -q` (scoring, gate, conformance, validation, capacity, API).
+
+- **Recommendation.** The code compares the fastest option, the most durable one and the best blended one, and shows its reason.
+- **Capacity.** Replicas are sized at 70% target utilisation. Spares are added one at a time, up to a cap, while the chance that enough replicas are up misses the target. Replica failures are treated as independent. The limit: very large loads end in a server error or do not finish.
+- **No model is called.** The verdicts come from the rules.
+- **State and privacy.** The app stores nothing between requests.
+- **Not included.** No sign-in, no saved decisions and no connection to real services or models.

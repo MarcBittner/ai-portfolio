@@ -27,8 +27,6 @@ All plants, customers, items and order lines are invented.
 
 ## What it does
 
-The app is one screen.
-
 | Part | What it does |
 |---|---|
 | Three report tables | Net shipped revenue, units shipped and on-time delivery, by plant and month, with the old figure under each one that differs |

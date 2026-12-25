@@ -28,7 +28,7 @@ for product teams on a supply chain system.
 
 ## What it does
 
-The app is one page with five numbered parts.
+The page has five numbered parts.
 
 | Part | What it does |
 |---|---|

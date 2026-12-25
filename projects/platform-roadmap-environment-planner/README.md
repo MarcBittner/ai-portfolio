@@ -26,8 +26,6 @@ The team, investments and costs are invented.
 
 ## What it does
 
-The app is one page.
-
 | Part | What it does |
 |---|---|
 | Pick the quarter | Four situations to choose between |

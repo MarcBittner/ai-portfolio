@@ -5,7 +5,6 @@
 - "The server holds the gate." | src/reqdesk/app.py:67 | live address: requester approval refused; tests/test_api.py
 - "Evidence records are chained." | src/reqdesk/logic.py:140 | read chain_ok; live address showed "Evidence chain: intact"
 - "Object storage and team access on the three clouds, and a container service with a monitor on AWS only." | src/reqdesk/catalog.py:6 | tests/test_api.py
-- "The app is one page." | src/reqdesk/static/index.html:1 | opened the live address
 
 ## Not run
 

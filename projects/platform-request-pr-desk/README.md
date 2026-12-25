@@ -27,8 +27,6 @@ The company, people and requests are invented.
 
 ## What it does
 
-The app is one page.
-
 | Part | What it does |
 |---|---|
 | Intake queue | Requests with priority, route and status, and whether the evidence chain is intact |
