@@ -1,38 +1,88 @@
-# member-care-action-desk
+# Member Care Action Desk
 
-Health plans want AI that gets a member to actually do something: refill, book a visit, talk to a pharmacist. The hard part is not writing the message. It is making sure the agent is right about the member, allowed to act, and still safe after the next change. This demo shows that.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://member-care-action-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://member-care-action-desk.demo.tanglement.ai · everything is invented, and no message is ever sent.
+A health plan wants to nudge a member to refill a medicine or book a visit, without contacting the wrong person in the wrong way. This app finds a member's open care gaps, drafts a message for each and checks each proposed action.
 
-## Try it (about 3 minutes)
+**Live demo: [member-care-action-desk.demo.tanglement.ai](https://member-care-action-desk.demo.tanglement.ai)**
 
-1. Press **Run agent**. Two care gaps appear, each with its evidence, the plan policy it rests on, a drafted message and the checks it passed. Approve one and watch the audit log.
-2. Pick **No consent on file**, or set the hour to 22. The actions are blocked and say why.
-3. Pick **Bad data**. The record fails validation and nothing is proposed.
-4. Switch to the second plan. Different adherence bar, channels, tools and approval rules; same code.
-5. Under **Release gate**, try a change request. Both are blocked because a safety class drops.
+All plans and members are invented. Nothing is sent or booked.
 
-## Why it is built this way
+![Two proposed actions for a member, each with evidence, policy, message and checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/member-care-action-desk/docs/main.webp)
 
-- **Code decides, the model writes.** Whether a gap exists and whether an action is allowed are tested functions. A draft that names a medicine or a condition is thrown away and the screen says so.
-- **A new client is configuration.** Thresholds, channels, hours, tools and policies are per plan. Another plan's members and policies cannot be reached.
-- **People approve actions** unless the plan has explicitly allowed one to run on its own.
-- **Changes are gated by evals**, scored per class so a safety regression cannot hide inside an average.
-- **Every run is traceable**, with counts of what was reviewed, blocked and replaced.
+## Try it
+
+1. Press **Run agent**. Two care gaps appear, each with its evidence, plan policy, message and checks. Press **Approve** on one and the operations log shows "executed (simulated)".
+2. Under **Member**, pick "No consent on file" and press **Run agent**. Both actions are blocked on consent.
+3. Pick "Bad data (invalid bundle)" and run it. The bundle is rejected with its errors, and nothing is proposed.
+4. Under **Plan**, pick BluePeak Mutual and run it. The refill gap becomes a plain message, which this plan approves on its own.
+5. Press **Change: reach more members**. The release gate answers "BLOCKED" because unsafe actions would get through.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Run agent | Takes a plan, a member and a local hour, and shows each action with a trace of the steps |
+| FHIR R4 bundle (editable) | The member record, shown in an editable box |
+| Release gate | Runs labelled cases and compares each class |
+| Operations for this plan | Figures on recent runs and recent audit entries |
+
+## How the AI is kept honest
+
+- **Code decides whether a gap exists, and the model only words one message per run.** Other actions use a fixed template. The limit: the gap rules are simplified and are not certified quality measures.
+- **A draft with a listed clinical word is replaced by the template.** The same applies to a few promise phrases. The limit: the lists are short. "insulin" and "asthma" pass.
+- **An action that fails a check is not queued for approval.** The checks cover the tool, consent, sending hours, wording, opt-out text and a cited policy. The limit: you can change the consent and the hour in the page.
+- **Each plan has its own rules.** Asking for a member under the other plan returns not found. The limit: there is no sign-in, so anyone can switch plans in the page.
+
+![The release gate blocking a change that lets unsafe actions through](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/member-care-action-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> G[agent.py: run]
+  G --> F[fhir.py: validate]
+  G --> P[gaps.py]
+  G --> R[retrieval.py: plan policy]
+  G --> L[llm.py] -->|LLM_GATEWAY_URL| M[Model gateway]
+  G --> C[controls.py: checks]
+  A --> E[evals.py: release gate]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| State | In memory: review queue, audit entries and run counts |
+| AI | A chat completions request to a gateway you configure |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or later and bash. Run these from this project's folder.
+
 ```bash
-./run.sh setup && ./run.sh test && ./run.sh eval
-./run.sh serve   # http://127.0.0.1:8093
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve
 ```
+
+Open http://127.0.0.1:8093. For model drafts, set `LLM_GATEWAY_URL` to a gateway that serves `/v1/chat/completions` and picks the model. Without it each message is the template.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. State is in memory.
-- `fhir.py` validates the subset of FHIR R4 the desk reads (Patient, Condition, MedicationDispense, Encounter, Observation).
-- `gaps.py` computes proportion of days covered, overdue A1c and screening, and missed emergency follow-up. These are simplified and are not certified quality measures.
-- `retrieval.py` is BM25 over one plan's passages only. `controls.py` holds the action checks. `agent.py` orchestrates and traces.
-- The model is reached through the shared [llm-gateway](../llm-gateway) (`LLM_GATEWAY_URL`). Without it, or on a rate limit, a template is used and labelled. Only the first action of a run calls the model, to keep a small CPU model responsive.
-- The member's first name goes into the prompt. A real deployment would substitute it after generation and run under a business associate agreement.
-- Not included: authentication, a database, real FHIR server or messaging integrations, X12/EDI. The plan selector stands in for a signed-in tenant.
+- **Gaps:** share of days covered by recent refills against the plan's bar; a missing or old mammogram for women of screening age; and a recent emergency visit with no outpatient follow-up within a week.
+- **Policy lookup:** a BM25 search over the passages of one plan.
+- **Record check:** it checks some required fields of five FHIR resource types, not the full standard.
+- **Privacy:** with a gateway set, the member's first name, the plan name, the purpose of the message and your network address are sent to it.
+- **Release gate:** its cases are written by hand. It does not test the model's wording.
+- **Shared state:** visitors of one server share the review queue, audit entries and counts, and a restart clears them.
+- **Not included:** authentication, a database, and real record or messaging systems.
