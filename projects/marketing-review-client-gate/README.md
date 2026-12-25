@@ -1,49 +1,88 @@
-# marketing-review-client-gate
+# Marketing Review Release Gate
 
-An AI that reviews fund marketing is read by compliance officers, and each client has its own rules. A prompt change
-that helps on average can quietly stop catching something one client depends on. This app runs every proposed
-prompt or model change against a labelled set **per client** and blocks the release if any one of them gets worse.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://marketing-review-client-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://marketing-review-client-gate.demo.tanglement.ai (all firms and documents are fictional).
+A change to an AI that checks fund marketing can help on average and still miss something one client depends on. This app scores each proposed change client by client, under that client's rules, and blocks the release if one of them gets worse.
 
-![The gate blocking a change that improves the average](docs/screenshot.png)
+**Live demo: [marketing-review-client-gate.demo.tanglement.ai](https://marketing-review-client-gate.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All firms and documents are invented.
 
-1. **The page opens on a blocked release.** "Quieter prompt" removes false alarms, so the average improves. One
-   institutional client now misses gross returns shown without net returns, so it is blocked.
-2. **Open the missed case.** Click *Open C1*. The proposed prompt flags nothing; production flags the missing net figure.
-3. **Narrower fix.** Same noise reduction without the shortcut. Every client passes: ship.
-4. **Cheaper provider.** Identical quality at a third of the cost, blocked because one client's data-handling rules do
-   not allow that provider.
-5. **Ask the live model** to review any piece, including your own text. A finding is kept only if its rule applies to
-   the client and its quoted words are really in the document.
+![A change blocked although the average improves, with the failing client and the missed cases](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/marketing-review-client-gate/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Scored per client, not on average.** An average hides the one account that regressed.
-- **Code decides ship or block.** The rules of the gate are a few lines anyone can read and audit.
-- **Data-handling rules are part of the gate.** A model or provider swap is a release like any other.
-- **The model has to show its evidence.** An answer that quotes words not in the document is thrown away.
+1. Open the page. **Quieter prompt** is already selected and the verdict is "BLOCKED". Precision for all clients goes from 73% to 100%, but recall falls from 100% to 88%. Calder Street Capital fails.
+2. In that client's row, press "Open C1". The review box says "No violations flagged." and, below it, that production also flags `NET` (a gross return with no net return).
+3. Press **Narrower fix**. The verdict is "SHIP: every client passes".
+4. Press **Narrower fix on a cheaper provider**. The scores match step 3 and the cost per review drops from $0.041 to $0.013, yet it is blocked: that client's data rules do not allow the provider.
+5. Under **2. Review a marketing piece**, type your own text and press **Ask the live model**. It shows kept findings, discarded ones with the reason, and a warning if the model missed a judgement rule that production flags. `PERIODS` and `PASTPERF` are not compared.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Test a change before it ships | Runs one proposed prompt or provider change over the labelled pieces and shows the verdict per client, with the reasons |
+| Review a marketing piece | Reviews one piece, an example or your own text of 10 to 2000 characters, for the chosen client and prompt version |
+| Ask the live model | Sends the piece to a language model and filters its answer |
+
+Clients: Harbor Ridge Funds, Calder Street Capital and Bluepeak ETFs.
+
+## How the AI is kept honest
+
+- **A model finding needs a rule of this client and a quote found in the document.** The parser keeps one finding per rule. The limit: part of a word is enough to match, and the quote may not support the rule.
+- **Each client is scored on its own.** One client with a new miss, lower precision or a disallowed provider blocks the release. The limit: the gate sees only what the 22 labelled pieces contain.
+- **Code decides ship or block.** The gate calls no model. Each prompt version is a rule-based stand-in, so the same change scores the same twice. The limit: the scores say nothing about a real model.
+- **A provider swap goes through the same gate.** A version that names a provider outside a client's list fails for that client. The limit: the provider is a label in the version table. The app does not inspect where a request goes.
+
+![The live model's answer for a piece, next to what the production check flags](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/marketing-review-client-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> G[gate.py: score per client]
+  G --> R[review.py: prompt stand-ins]
+  G --> D[data.py: rules, clients, labelled pieces]
+  A --> R
+  A --> L[llm.py: prompt and answer checks]
+  L -->|LLM_GATEWAY_URL| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its script inline |
+| Data | No database: the labelled set is a Python list in `data.py` |
+| AI | A chat completions request to a gateway you configure |
+| Tests | pytest with the FastAPI test client |
+
+## Run it
+
+Needs Python 3.11 or later. Run these from this project's folder.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+PYTHONPATH=src uvicorn reviewgate.api:app --port 8080
+```
+
+Then open http://localhost:8080. For the live model, set `LLM_GATEWAY_URL` to a gateway that serves `/v1/chat/completions` and picks the model: the app sends no key and no model name.
 
 ## Technical details
 
-Python, FastAPI, one static page. No database: the labelled set is in `src/reviewgate/data.py`.
-
-| File | What it does |
-|---|---|
-| `data.py` | Review rules, three fictional clients with their allowed providers, 22 labelled pieces |
-| `review.py` | The prompt versions under test, as repeatable rule-based stand-ins |
-| `gate.py` | Precision and recall per client; new misses, extra false alarms or a disallowed provider block |
-| `llm.py` | Live review through the shared model gateway, with quote and rule validation |
-
-The gate does not call a model: each prompt version is a deterministic stand-in so a run is instant and repeatable,
-and the cost figures are illustrative. In a real system the same gate would score recorded model outputs for each
-version. The live review uses a small CPU-hosted model with a few worked examples. It is asked only about the judgement rules, it
-gets some of them wrong, and the page shows where it disagrees with the production check.
-
-```bash
-pip install -e ".[dev]"
-pytest -q
-PYTHONPATH=src uvicorn reviewgate.api:app --port 8080   # set LLM_GATEWAY_URL for the live model
-```
+- **What the model is asked:** only about `GUARANTEE`, `SUPERLATIVE`, `NET`, `TESTIMONIAL` and `HYPOTHETICAL`, and the label list holds the ones the client has.
+- **Format:** the model is asked for one line per problem. If no line of the answer has a `|` and it does not start with NONE, the page says none of it is used.
+- **Privacy:** the app stores no text. A live review sends your text to the gateway with a visitor id: the request's forwarded address, or else your network address.
+- **Data:** clients, rules and labelled pieces are written in the source. Costs are illustrative.
+- **The rule check is narrow:** it matches fixed words and patterns. A misspelled "guaranteed" passes.
+- **Tests:** they cover three proposed versions' verdicts, the finding filter and the API responses. They do not call a model.
+- **Not included:** accounts, review history, file upload, and scoring of recorded model outputs.
