@@ -80,7 +80,7 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** the game has no accounts and saves no scores.
-- **Load:** the first load is about 14 MB. `index.wasm` and `index.pck` are committed gzip-compressed, and the server unpacks them when the request does not name gzip as accepted.
+- **Load:** `index.wasm` and `index.pck` are committed gzip-compressed. The server unpacks them when the accept-encoding header does not contain the text gzip.
 - **Data:** `manifest.json` holds the candidates, sound measurements, mesh counts and feedback that the page shows.
 - **Sound licence:** the audio model is licensed CC BY-NC-SA 4.0, so non-commercial use only. The page shows this licence.
 - **Tests:** shipped 3D models match the recorded triangle counts and have UVs, the most detailed level is within budget, the pictures the record names are served, and `index.wasm` arrives compressed or plain as asked.
