@@ -10,7 +10,7 @@
 - "Two or more reasons mean high risk." | src/fdedesk/domain.py:88 | live page: harbor high with three reasons, the others low
 - "The harbor team is forecast for week 16 against a go-live of week 14." | src/fdedesk/data.py:6 | live page, first tab: 16 vs 14
 - "It is refused, because meridian would slip to week 15 against a go-live of week 12." | src/fdedesk/domain.py:114 | live page: refused, week 15.0 against 12
-- "One test fails today: it expects the ridgeline team to be exactly on time, while the code forecasts it two weeks early." | tests/test_domain.py:18 | pytest -q: 1 failed, 6 passed, assert -2.0 == 0
+- "One test fails today: it expects the ridgeline team to be exactly on time, while the code forecasts it two weeks early." | tests/test_domain.py:17 | pytest -q: 1 failed, 6 passed, assert -2.0 == 0
 
 ## Not run
 

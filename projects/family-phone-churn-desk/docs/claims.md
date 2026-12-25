@@ -1,7 +1,7 @@
 # Claims
 
-- "The four cards show 4.4% (agreed), 9.4% (Finance), 2.8% (Growth) and 9.0% (Product)." | src/famchurn/analysis.py:28 | live page: Reset sample data, read the four cards: 4.4%, 9.4%, 2.8%, 9.0%
-- "Phones set up after 7 days show churn of 12.0% in November, up from 9.1%." | src/famchurn/analysis.py:63 | live page: Phone set up table, after 7 days row: October 9.1%, November 12.0%
+- "The four cards show 4.4% (agreed), 9.4% (Finance), 2.8% (Growth) and 9.0% (Product)." | src/famchurn/analysis.py:27 | live page: Reset sample data, read the four cards: 4.4%, 9.4%, 2.8%, 9.0%
+- "Phones set up after 7 days show churn of 12.0% in November, up from 9.1%." | src/famchurn/analysis.py:60 | live page: Phone set up table, after 7 days row: October 9.1%, November 12.0%
 - "One SQL file decides whether an ended subscription is a lost family." | src/famchurn/sql/marts/10_fct_subscription_ends.sql:1 | read the three marts; pytest test_pause_plan_change_and_return_are_not_churn passed
 - "It marks a pause, a plan change, or a new start within 14 days as not churn, and the agreed number is built on that table." | src/famchurn/sql/marts/10_fct_subscription_ends.sql:5 | same test: only the plain cancellation counted as lost
 - "A load that fails a blocking check is not published." | src/famchurn/warehouse.py:53 | built loads with a repeated id, price 0, end before start, and each of the five tables cut to 79%: all blocked; 81% published; a price of 1 cent published
