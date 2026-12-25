@@ -70,4 +70,4 @@ Not counted, because it is not in a README: `docs/claims.md` still calls the pic
 4. **Missing pictures (db2, lines 18 and 45).** The check does report these. The branch was handed over anyway, so make it a hard stop.
 5. **Fewer false alarms.** Treat a 403 from GitHub as "not checked", and let `docs/claims.md` mark a code word as an example. Also fail when claims.md says "pending" for a picture that exists.
 
-Minutes spent: 26.
+Minutes spent: 23.
