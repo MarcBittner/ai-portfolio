@@ -38,8 +38,8 @@ The firm, staff and clients are invented.
 
 ## How the AI is kept honest
 
-- **A model draft is checked before you see it.** It must name each missing document, use the word "upload", "send", "share" or "provide", and avoid the words "attached", "enclosed" and "attaching" and the phrase "please find", matched as plain words. A draft that fails is swapped for the firm template. The limit: these are word checks. An invented fee or date passes, so does "I attach", and formatting can hide a word.
-- **The screen says who wrote the draft.** Under the text it shows the source and the result of the check, and you can edit the text. The limit: the source line shows the label the gateway sends, or a general one, and an edit is not checked again.
+- **A model draft is checked before you see it.** It must name each missing document, use the word "upload", "send", "share" or "provide", and avoid the words "attached", "enclosed" and "attaching" and the phrase "please find". A draft that fails is swapped for the firm template. The limit: these are word checks. An invented fee or date passes, so does "I attach", and formatting can hide a word.
+- **The screen says who wrote the draft.** Under the text it shows the source and the result of the check, and you can edit the text. The limit: for any draft that is not accepted the source reads "Firm template (no model)", even if a model wrote a rejected one, and an edit is not checked again.
 - **Stage and risk are computed from the work.** They come from tasks, documents and the due date, and are not stored. With work left past its date it reads "overdue". Before that it is at risk when a document is missing within 7 days of the date, or more than 2 hours of work remain per calendar day. The limit: these are fixed rules of thumb.
 - **The server holds the task order.** A task is refused while an earlier one is open, and a task that needs documents is refused while one is missing. The limit: there is no sign-in, so a visitor can mark a document received.
 
@@ -93,6 +93,6 @@ Then open http://localhost:8080. The API reference is at `/docs`.
 - **Data:** due dates are set relative to the day of the reset. Visitors to the live demo share one database.
 - **Container:** the image starts its own PostgreSQL, or uses `DATABASE_URL` when set. Sample data is rebuilt at each start.
 - **Privacy:** when a gateway is set, it receives the contact's first name, the service, due date, missing document names and the sender's name. The first address in the forwarding header goes with it as a visitor id.
-- **Model fallback:** with no gateway, or an unreachable one, you get the template. Some malformed replies, such as an empty choices list, are not handled and the request fails.
+- **Model fallback:** with no gateway set, or one that refuses the connection, you get the template. Some malformed replies or gateway addresses are not handled and the request fails.
 - **Time entry:** the hours field on the page is set from 0.25 to 24. The server does not hold the lower bound, and a value such as 0.001 causes an error.
 - **Not included:** sign-in, multiple firms, sending email, billing and schema migrations.
