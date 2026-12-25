@@ -1,48 +1,100 @@
-# microschool-ops-rails
+# Microschool Operations Desk
 
-A microschool has a handful of staff and every one of them touches enrollment, attendance and family billing. This is a Ruby on Rails 8 service for that day-to-day work, built with Hotwire (Turbo and Stimulus), PostgreSQL and Redis-backed background jobs. A director reviews each application against the school's rules, teachers take attendance on one screen, and families are billed from a ledger that cannot charge or credit twice.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://microschool-ops-rails.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Ruby](https://img.shields.io/badge/Ruby-CC342D?logo=ruby&logoColor=white)
+![Ruby on Rails](https://img.shields.io/badge/Rails-CC0000?logo=rubyonrails&logoColor=white)
+![Hotwire](https://img.shields.io/badge/Hotwire-Turbo_and_Stimulus-000000)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)
 
-**Live:** https://microschool-ops-rails.demo.tanglement.ai (the school, families and children are fictional).
+A microschool's small staff handles enrollment, attendance and family billing themselves.
+This app flags each application against the school's rules, takes attendance on one screen,
+and bills families from a ledger.
 
-## Try it (about three minutes)
+**Live demo: [microschool-ops-rails.demo.tanglement.ai](https://microschool-ops-rails.demo.tanglement.ai)**
 
-1. **Enrollment review** opens on four applications. Each shows the rules it triggers (R1 to R4).
-2. Open **Priya Raman** and press *Approve*. It is refused because two flags are open, and the refusal is written to the audit trail.
-3. Try to waive **R1** on **Maya Okafor**: a full cohort cannot be waived, only waitlisted. Open **Theo Lindqvist**: his age is outside the band, so a director can waive it, but the button stays disabled until the written reason is long enough (a Stimulus controller).
-4. Open **Jonah Weiss**, who has no flags, and approve him. The cohort's seat count changes.
-5. **Attendance**: mark a student present, late or absent. The mark updates in place (Turbo Stream) and a Sidekiq job drafts the family's weekly note. The note appears on the page when the job finishes, pushed through Redis by Turbo Streams.
-6. **Family billing**: run the monthly invoices, then run them again. The second run creates nothing. Post a payment, then press the button again with the same key: it is recognised as a replay and credited once.
-7. **Audit trail** shows every step, chained by SHA-256, with a live integrity check.
+The school, families and children are invented.
 
-## Why it is built this way
+![Applications in review with the rules each one triggers](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/microschool-ops-rails/docs/main.webp)
 
-- **Code decides, people sign off.** Flags come from plain Ruby checks that answer the same way every time. A director decides what a flag means for a family; nothing is approved while a flag is open.
-- **Some rules are not negotiable.** A full cohort can be waitlisted, never waved through. Records must be on file before sign-off.
-- **Money is idempotent.** Every charge and payment carries a unique key, so a retried job or a double-clicked button cannot double-bill.
-- **Slow work leaves the request.** Invoice runs and note drafting go through ActiveJob on Sidekiq and Redis, and results come back to the open page over Turbo Streams.
-- **An optional model writes the note, the numbers are checked.** If a gateway is configured, a model rewrites the weekly note in warmer words; any answer that contains a number not in the attendance facts is dropped for the plain template.
-- **Native-ready.** The layout drops its navigation inside a Turbo Native web view, and `/configurations/ios_v1` serves a Hotwire Native path configuration. No native app shell is built here.
+## Try it
+
+The demo has no reset button, so an earlier visitor may have changed what you see.
+
+1. On Enrollment review, open Priya Raman and press the button that starts with "Approve for". It is refused while R3 and R4 are open.
+2. Open Maya Okafor: the full cohort has no waiver. Open Theo Lindqvist and type a reason of 12 letters or more: the waive button turns on.
+3. Open Jonah Weiss, who has no flags, and approve. The seat count for Makers goes up.
+4. On **Attendance**, press **Late** for a student. A background job writes the student's weekly note, and it appears on the page.
+5. On **Family billing**, press **Run monthly invoices** twice: the second run creates no new charges. Post a payment, type the same amount again with the same key, and press **Post payment**: it is recognised as a replay.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Winter 2027 applications | Applications, their flags, and waive, mark records received, waitlist, decline or approve |
+| Attendance | Present, late or absent for each enrolled student, with the weekly note |
+| Family billing | Monthly invoice run, balances and payments |
+| Audit trail | The latest entries and a check of the chain |
+
+## How the AI is kept honest
+
+- **A model's note is checked for digits.** One line of the reply is kept unless it is empty, holds a run of the digits 0 to 9 that the attendance facts lack, or passes 300 characters. Then the plain template is used. The limit: numbers written as words, or swapped between present and absent, would pass.
+- **Code raises the flags and approval waits for them.** Approval is refused while a flag is open. The limit: there is no sign-in, and one fixed director name is recorded.
+- **A payment key credits once.** The same key for the same family and amount is treated as a replay. The limit: a new key for the same money credits again.
+- **Audit entries are chained with SHA-256.** The page recomputes the hashes in order. The limit: the time is not part of the hash, the hashed fields are joined by a mark that their text can also hold, and cutting the newest entries would pass.
+
+![The family billing screen after an invoice run](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/microschool-ops-rails/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser with Turbo] --> R[Rails app]
+  R --> D[(PostgreSQL)]
+  R --> Q[(Redis)]
+  Q --> W[Sidekiq worker]
+  W --> D
+  W -->|optional| M[Model endpoint]
+  W -->|updates| Q
+  Q --> R
+  R -->|Turbo Streams| B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Ruby on Rails with Turbo, Stimulus and importmap |
+| Database | PostgreSQL |
+| Jobs | Sidekiq on Redis |
+| Server | Puma |
+| Tests | Rails tests |
+
+## Run it
+
+Needs Ruby 3.3, PostgreSQL and Redis running locally. Run these from `projects/microschool-ops-rails`, then open http://localhost:8080. Set `PGHOST` and `PGUSER` to your own server. Loading the sample data fails when it is Monday, Tuesday or Wednesday in Pacific time.
+
+```bash
+bundle install
+export PGHOST=localhost PGUSER=postgres
+bin/rails db:setup
+bin/rails test test/models test/jobs
+bin/rails server -p 8080
+```
+
+In a second terminal, from the same folder, start the worker:
+
+```bash
+PGHOST=localhost PGUSER=postgres bundle exec sidekiq
+```
 
 ## Technical details
 
-Ruby 3.3, Rails 8.1 (Propshaft, importmap, turbo-rails, stimulus-rails), PostgreSQL 17 (jsonb waivers, unique indexes, advisory lock for the audit chain, row locks on approval), Redis 7 (Sidekiq 7 queue and the Action Cable adapter), Puma. In the demo container Postgres and Redis run beside the app; set `DATABASE_URL` and `REDIS_URL` to use external ones.
-
-| Path | What it does |
-|---|---|
-| `app/services/policy.rb` | The four rules and the checks |
-| `app/models/enrollment.rb` | Decisions, sign-off gate, locks, audit |
-| `app/models/ledger_entry.rb` | Idempotent charges and payments |
-| `app/models/audit_event.rb` | Hash-chained audit log |
-| `app/jobs/` | Monthly invoice job, weekly attendance note job |
-| `app/views/` | Turbo Frames and Streams pages |
-| `app/javascript/controllers/` | Stimulus controller for the waiver reason |
-
-```bash
-cd projects/microschool-ops-rails
-bundle install
-export DATABASE_URL=postgres://postgres:postgres@localhost:5432/microschool_test
-RAILS_ENV=test bin/rails db:create db:schema:load test
-# development: bin/rails db:setup && bin/rails server, plus `bundle exec sidekiq` with a local Redis
-```
-
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to enable model wording for the weekly note.
+- **Rules:** R1 full cohort, R2 age band, R3 records missing, R4 unpaid balance. R2 and R4 can be waived with a reason. R3 clears when records are marked received.
+- **Billing:** for a month with no charges yet, the invoice run gives a second child in a family a sibling discount. Charges carry a unique key for the month and enrollment.
+- **Model:** set `LLM_GATEWAY_URL` to the base address of a chat completions service; the app adds `/v1/chat/completions` and sends no key or model name. Without it the note is the template.
+- **Native:** the layout hides its navigation in a Turbo Native web view, and `/configurations/ios_v1` serves a path configuration. No native app is here.
+- **Tests:** model and job tests load the sample data, so they fail on those three days. The integration tests in `test/integration` fail as written, because a test helper hides a Rails method.
+- **Not included:** sign-in, payment processing and sending email.
