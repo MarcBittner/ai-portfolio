@@ -1,39 +1,94 @@
 # Cross-chain bridge trust-assumption checker
 
-A cross-chain bridge is only as safe as the assumptions behind it: who can sign, how long it waits for finality, whether a message can be replayed, how fast value can leave, and how long users have to exit before an upgrade. This page takes a bridge's configuration, lets a model propose a hardened one, and checks every assumption as arithmetic, refusing any proposal that weakens one. All bridges and numbers are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://bridge-trust-assumption-checker.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-Live: https://bridge-trust-assumption-checker.demo.tanglement.ai
+A bridge that moves money between two blockchains is only as safe as its settings: who has to
+sign, how long it waits, and how fast money can leave. This app takes those settings, shows
+what is unsafe, and checks a proposed fix with plain arithmetic before a person approves it.
 
-## Try it (about three minutes)
+**Live demo: [bridge-trust-assumption-checker.demo.tanglement.ai](https://bridge-trust-assumption-checker.demo.tanglement.ai)**
 
-1. Open the first case, a bridge where one operator runs most validators, finality is thin, replay protection is weak, there is no outflow cap and upgrades are instant. The page lists each broken assumption.
-2. Press "Ask the model" (or "Use the rule planner"). The proposal is shown with each check and the before and after numbers. The page says which one answered.
-3. Press "Approve" on a passing proposal to get the configuration plus the invariants a test suite should assert.
-4. Press "Try a risky change by hand": a 2-signature threshold, one confirmation, no replay protection. It is blocked and Approve returns an error.
-5. Open the other cases: a thin finality wait, messages replayable on a sister chain, and a bridge that is already hardened.
-6. Press "Run evaluation" for per-class scores of the offline paths.
+All bridges and numbers are invented.
+
+![A bridge configuration with its broken assumptions listed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/bridge-trust-assumption-checker/docs/main.webp)
+
+## Try it
+
+1. Press **One operator runs most validators**. The page lists what is broken, such as a signature count below two thirds and no outflow cap.
+2. Press **Use the rule planner**. You see a fixed configuration, each check, and the figures before and after. **Ask the model** does the same through a model.
+3. Press **Approve**. You get the configuration and a short list of invariants to test.
+4. Press **Try a risky change by hand**. It is blocked, and pressing **Approve** on it is refused.
+5. Press **Hardened bridge**, then **Run evaluation** to see the offline test cases.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a case | Four prepared bridges, with fields you can edit and an **Analyze** button |
+| What the checks find | Who can forge a message, finality margin, worst-case 24 hour outflow and the findings |
+| Proposed change | A proposal from the model, the rule planner or a hand-made risky change, with each check |
+| Approved output | The new configuration, invariants and the latest audit entries |
+| Evaluation (offline paths) | Scores the analysis, the change checks and the rule planner |
+
+## How the AI is kept honest
+
+- **A proposal is only five numbers and settings.** Signatures, confirmations, replay protection, hourly cap and upgrade delay are read from it, and code judges them. The limit: the facts about the bridge are whatever was typed in.
+- **A setting may not get weaker.** Signatures, confirmations, replay protection and delay may not go down, and an existing cap may not go up. The limit: where there is no cap yet, adding one of any size passes this rule, and the next one has to catch it.
+- **The result must also pass the assumptions.** They include signatures from at least two thirds of validators. Confirmations are twice the deepest reorg or more, replay is bound to nonce and chain id, the daily outflow is at most 25% and the delay at least 48 hours. The limit: confirmations and delay have no upper bound, so a delay of a million hours passes.
+- **A blocked proposal cannot be approved.** The server refuses it. The limit: passing means these rules hold, not that the bridge is secure.
+- **It runs without a model.** The rule planner answers instead. The limit: its proposal can be blocked too, for example with three validators of which one operator runs two.
+
+![A risky change blocked, with each failed check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/bridge-trust-assumption-checker/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> N[Analysis of the bridge]
+  A -->|optional| G[Model gateway]
+  A --> R[Rule planner]
+  G --> C[Checks in code]
+  R --> C
+  C -->|passed| P[Person approves]
+  P --> L[(Audit list in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file |
+| Model | Optional, behind a chat completions gateway |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or later.
+
 ```bash
+cd projects/bridge-trust-assumption-checker
 pip install -e ".[dev]"
-uvicorn btrust.api:app --reload          # http://127.0.0.1:8000
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn btrust.api:app   # with a model
-python -m btrust.evaluate                # per-class scores, exit 1 on regression
 pytest -q
+python -m btrust.evaluate
+uvicorn btrust.api:app --port 8000
 ```
 
-## Why it is built this way
-
-- A model's security claim is not evidence. Here every claim is recomputed by code, and the model can only propose numbers.
-- Hardening can never be bought by weakening something else: threshold, confirmations, replay binding and upgrade delay may only move up, the outflow cap only down.
-- Assumptions are written as invariants a test suite can assert, so the output is reviewable and repeatable.
-- **Works with no model at all.** Every model step has a rule-based path, so tests and the evaluation give the same numbers every run.
+Then open http://localhost:8000. Set `LLM_GATEWAY_URL` before the last line to have
+**Ask the model** call a model.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Proposals and the audit log live in memory.
-- **Assumptions** (`domain.py`): quorum at least two thirds, more than the largest operator controls, and at most validators minus 1; confirmations at least twice the deepest reorg seen; replay bound to nonce and destination chain id; 24 h outflow at most 25% of locked value and the hourly cap at least 0.1% of it; upgrade delay at least 48 h.
-- **Change checks:** threshold, confirmations, replay binding and delay cannot be lowered; the cap cannot be raised.
-- `kit.py`: the propose, verify, retry loop (two attempts, the second one gets the rejection reasons), strict JSON parsing, and the gateway client. Model calls go through the shared gateway (`LLM_GATEWAY_URL`); an offline or unreachable gateway falls back to the rule planner and the page says which one answered.
-- The evaluation scores the offline paths (analysis, guard, rule planner). It does not score the live model.
+- **Cap floor:** an hourly cap under 0.1% of locked value is rejected, since it would block normal withdrawals.
+- **Retry:** a plain-text reply, or a proposal the checks block, is asked for once more. Other broken replies fall back to the rule planner or fail.
+- **Fallback:** with no gateway, a well-formed address that does not answer, or an answer from the offline tier, the rule planner answers and the page says so.
+- **Model:** the request carries no key and no model name, so the gateway must supply both.
+- **Privacy:** with a gateway set, the request sends it the bridge's numbers and an address for the visitor (an `x-forwarded-for` entry, or the connection's).
+- **State:** the last 200 proposals and 50 approvals are kept in memory and lost on restart. Approving a proposal again while it is still in that list records nothing. There is no sign-in.
+- **Evaluation:** the cases were written for these rules and it exits 1 on a failure. It does not score a model.
+- **Not included:** reading settings from a chain, smart contract analysis, or changing a real bridge.
