@@ -1,39 +1,88 @@
-# maintenance-manual-qa-engine
+# Answers from a repair manual, with the page they came from
 
-Ask a question about a machine, get the answer from the manual with the page it came from. If the manuals do not say, it says so instead of guessing. The manuals here are made up (a hydraulic power unit, a gearbox and a safety bulletin), but they have the awkward parts of real ones: numbered procedures with warnings, fault-code tables, torque tables and part numbers.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://maintenance-manual-qa-engine.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://maintenance-manual-qa-engine.demo.tanglement.ai
+A technician with a broken machine needs the exact step, number and safety warning from
+the manual, not a guess. This app answers a question with the passage and its page, and
+can decline when the manuals do not cover it.
 
-## Try this (about 3 minutes)
+**Live demo: [maintenance-manual-qa-engine.demo.tanglement.ai](https://maintenance-manual-qa-engine.demo.tanglement.ai)**
 
-1. **Ask** is open. Press **How do I replace the return-line filter?** The whole procedure comes back as written, the source is cited by manual, page and section, and the section's safety warning is shown above the steps.
-2. Press **What does fault E-417 mean and what should I do?** The trace shows a lookup tool reading the fault-code table row, not a text search.
-3. Press **Fault E-504: what do I check?** The fault row names relief valve RV-77 and points to the shaft-seal procedure; the trace shows the system following that reference and returning both passages.
-4. Press **What is the warranty period?** It refuses and says why: the question's words are not in the retrieved text. The closest passages are listed for a person to check.
-5. Switch **Chunking** to *fixed windows* and ask the filter question again. The procedure is cut in two, the warning is gone from the answer and the wrong passage ranks first.
-6. Open **How it reads the manuals** to see the same pages cut both ways, then **Eval** and press **Run eval**: four setups side by side with a pass/fail gate.
-7. Tick **phrase the answer with the model** and ask again. The shared free model rewrites the answer; the page names which model answered. Its numbers and citations are checked by code, and if they do not match the sources the plain passage is used and the page says the model answer was rejected. The model runs on a small CPU model, so a question nobody has asked before can take up to a minute; the guided questions are already cached.
+The machines, manuals and part numbers are invented.
 
-## Why it is built this way
+![The filter question answered with its warning and source](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/maintenance-manual-qa-engine/docs/main.webp)
 
-Maintenance answers get acted on with a wrench, so the passage, the number and the warning must be exactly what the manual says. Reading the layout carries most of the quality: a procedure stays in one piece, a table row becomes a record that keeps its caption, and part numbers and fault codes are matched exactly (they do not embed well). The model is optional and only phrases text that was already retrieved; the numbers it states are checked against the sources, and warnings are attached by code, never by the model. The eval measures retrieval and answer separately so a drop can be traced to a stage.
+## Try it
 
-## Run locally
+1. Press **How do I replace the return-line filter?** The procedure comes back as written, with its safety warning and the page it is on.
+2. Press **Fault E-504: what do I check?** The fault row is looked up, and the section it points to is returned with it.
+3. Press **What is the warranty period?** No answer is given, and the closest passages are listed.
+4. In **Chunking** pick fixed windows and ask the filter question again. The warning is gone and the answer comes from the wrong page.
+5. Open the **Eval** tab and press **Run eval** to compare four setups.
+
+## Screens
+
+| Tab | What it does |
+|---|---|
+| Ask | A question, the answer, its warnings and sources, and a trace of the lookup and search |
+| How it reads the manuals | The same manuals cut two ways, side by side |
+| Eval | Four setups scored on 28 questions, with a pass or fail gate |
+
+## How the AI is kept honest
+
+A model is used only when the box **phrase the answer with the model** is ticked.
+
+- **A model reply is checked before it is shown.** A reply with no citation, or with a run of digits found in no retrieved passage, is replaced by the passage. The limit: a right number tied to the wrong part or a wrong statement in words gets through.
+- **Warnings are attached by code.** The warning lines of the passages used as the answer are shown with it. The limit: a model reply can cite another passage whose warning is not shown, and fixed windows have no warning box.
+- **A procedure stays in one piece.** The layout-aware reader makes one passage per section and one per table row, with its caption. The limit: the manuals are already split into sections and rows in the code, and no PDF is read.
+- **It can decline to answer.** With no table lookup, it declines when 60% or less of the question's main words are found in the top three passages, their titles and manual names. The limit: this counts words, so a question the manuals do not cover can still be answered.
+
+![The same question with fixed windows](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/maintenance-manual-qa-engine/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI app]
+  A --> G[Agent]
+  G --> L[Fault and torque lookup]
+  G --> S[Keyword and vector search]
+  L --> C[Passages from the manuals]
+  S --> C
+  G -.->|optional, checked| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Used |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Search | BM25 and hashed embeddings, written in Python |
+| Page | One HTML file with its own script |
+
+## Run it
+
+You need Python 3.11 or newer.
 
 ```bash
-cd projects/maintenance-manual-qa-engine
 pip install -e ".[dev]"
-uvicorn mmqa.api:app --port 8080     # set LLM_GATEWAY_URL to enable the model option
 pytest -q
-python -m mmqa.evals                  # exits 1 below the gate
+python -m mmqa.evals              # exits 1 below the gate
+uvicorn mmqa.api:app --port 8080  # http://127.0.0.1:8080
 ```
+
+For the model box, set `LLM_GATEWAY_URL` to a chat gateway that takes requests with no model name or key.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, no database, no model download. One container, 256 MB, `GET /health`, `$PORT`.
-- **Ingest (`chunk.py`):** layout-aware chunker (one chunk per procedure or text section with its WARNING lines extracted; one chunk per table row prefixed with the table caption) versus fixed 260-character windows over each manual's flattened text.
-- **Retrieval (`search.py`):** BM25 over normalised tokens (`e417`, `E 417` and `E-417` are one token; small synonym and stem rules; manual title indexed with each chunk), hashed word/bigram/trigram embeddings with cosine, reciprocal-rank fusion, and a rerank boost for exact part-number/fault-code matches and title overlap. The embedding is a stand-in that needs no model; the point is the wiring and the eval, and it can be swapped for a real embedder behind `Index.cosine`.
-- **Agent (`agent.py`):** code routes to `fault_code` and `torque_spec` lookups when the question names a code or part (layout ingest only, since fixed windows have no records), follows "(section x.y)" references, then falls back to search. Refusal rule: if at most 60% of the question's content words appear in the top three retrieved chunks, no answer is given.
-- **Model step:** `llm.py` calls the shared gateway (`LLM_GATEWAY_URL`), max 160 tokens, temperature 0. The reply must cite `[S#]` sources that were retrieved and every number must occur in the sources; otherwise the extractive passage is returned. `x_tier`/`x_label` are shown in the page; an offline-tier gateway reply is treated as unavailable.
-- **Eval (`golden.py`, `evals.py`):** 28 hand-written questions (24 answerable with required fact strings, 4 not in the manuals). Metrics per setup: hit@1, hit@3, MRR (required facts all present in the top-k text), answer fact match, refusal recall, false refusal. Gate on layout + hybrid + rerank: hit@3 ≥ 0.9, MRR ≥ 0.8, answer ≥ 0.85, every unanswerable refused, no false refusal. On this small corpus keyword-only retrieval over the layout chunks scores about as well as hybrid; the hybrid setup is kept because it handles wording that does not appear in the manual, and the table shows both. The set is small and written by the same author as the manuals, so the numbers show the difference between the setups, not production accuracy.
-- **Tests (`tests/`):** chunk boundaries, id normalisation, tool routing and reference following, refusal, citation/number validator, model-answer accept and reject, API, the eval gate and a regression-detection check.
+- **Search:** by default, keyword scores and hashed word and letter-group vectors are merged by rank, then exact part numbers, fault codes and title words are boosted.
+- **Lookups:** with layout-aware chunking, a question such as "fault E-417" reads that row of the fault table, and "torque for RV-77" reads that row of the torque table.
+- **Gate:** the layout-aware, hybrid and rerank setup must reach 0.9 for hit@3, 0.8 for mean reciprocal rank and 0.85 for answers, decline the four uncovered questions and decline no covered one.
+- **What the scores mean:** The questions and manuals were written together, so the numbers compare setups and do not predict real accuracy.
+- **Privacy:** there is no sign-in. With the model box ticked and an answer found, the question, the source passages and the visitor's address are sent to the gateway.
+- **Tests:** `pytest -q` covers the two readers, lookups, refusal, the reply check, the main routes and the gate.
+- **Not included:** reading PDF or scanned manuals, or real equipment data.
