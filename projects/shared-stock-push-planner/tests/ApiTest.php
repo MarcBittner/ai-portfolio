@@ -22,6 +22,7 @@ final class ApiTest extends TestCase
         self::assertSame(200, $status);
         self::assertSame(0, $a['rules']['planner']['cancelled']);
         self::assertSame(7, $a['rules']['full']['cancelled']);
+        self::assertCount(6, $a['rules']['full']['events']);
         self::assertLessThanOrEqual($a['channels'][1]['perMinute'], $a['channels'][1]['go']);
     }
 
@@ -44,6 +45,8 @@ final class ApiTest extends TestCase
             'no such channel' => ['/api/many', '{"settings":{"outage":"Moon"}}', 'outage'],
             'a list for a table' => ['/api/hour', '{"tables":{"stock":[1]}}', 'stock: needs text'],
             'a table with a fault' => ['/api/many', '{"tables":{"stock":"x"}}', 'Stock: needs the columns'],
+            'more buyers than fit' => ['/api/hour', '{"tables":{"listings":"channel,product,shown,sales_per_hour\\nWebshop,Mug,1,99999\\n"}}', 'more than 20,000 buyers'],
+            'more buyers by the setting' => ['/api/many', '{"settings":{"pace":4},"tables":{"listings":"channel,product,shown,sales_per_hour\\nWebshop,Mug,1,5001\\n"}}', 'more than 20,000 buyers'],
             'too much' => ['/api/many', str_repeat('x', 300_001), 'too much'],
         ];
     }

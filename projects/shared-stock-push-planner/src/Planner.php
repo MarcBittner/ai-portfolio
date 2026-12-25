@@ -118,6 +118,8 @@ final class Planner
         $tightest = '';
         foreach ($this->in->products[$listing['product']] as $part => $quantity) {
             // The channel's own orders while the number travels: the number that arrives does not know about them.
+            // A listing cannot sell more than it shows, so one that shows 0 has none.
+            $own = min($listing['rate'] / 60 * $delay, $shown[$me]) * $quantity;
             $elsewhere = 0.0;
             $mine = min($listing['rate'] / 60 * $wait, $shown[$me]) * $quantity;
             foreach ($this->users[$part] as [$i, $each]) {
@@ -125,7 +127,7 @@ final class Planner
                     $elsewhere += min($this->in->listings[$i]['rate'] / 60 * $wait, $shown[$i]) * $each;
                 }
             }
-            $keep = Poisson::atMost($elsewhere + $listing['rate'] / 60 * $delay * $quantity, $this->level);
+            $keep = Poisson::atMost($elsewhere + $own, $this->level);
             $free = max(0, intdiv($stock[$part] - $keep, $quantity));
             if ($free < $send) {
                 [$send, $held, $others, $tightest] = [$free, $keep, $elsewhere, (string) $part];

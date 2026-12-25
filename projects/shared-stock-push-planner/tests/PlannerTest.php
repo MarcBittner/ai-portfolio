@@ -131,6 +131,17 @@ final class PlannerTest extends TestCase
         self::assertSame(1, $plan['rows'][0]['wait']);
     }
 
+    public function testASoldOutListingOnASlowChannelIsOfferedAgain(): void
+    {
+        // It shows 0, so it sells nothing while the number travels and has nothing of its own to hold back.
+        $plan = $this->plan(
+            "channel,updates_per_minute,delay_minutes\nMarket,10,3\n",
+            "channel,product,shown,sales_per_hour\nMarket,Kettle,0,600\n",
+        );
+        self::assertSame(10, $plan['rows'][0]['send']);
+        self::assertSame([0], $plan['now']['Market']);
+    }
+
     public function testWithoutStockNothingIsOffered(): void
     {
         $plan = $this->plan(

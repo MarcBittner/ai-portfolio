@@ -12,11 +12,16 @@ final class Hour
 {
     public const RULES = ['planner', 'buffer', 'full'];
     public const MINUTES = 60;
+    /** Buyers an hour. More would not fit in the memory of the server. */
+    public const MOST = 20_000;
 
     private readonly Planner $planner;
 
     public function __construct(private readonly Input $in, private readonly Settings $set)
     {
+        if (array_sum(array_column($in->listings, 'rate')) * $set->pace > self::MOST) {
+            throw new BadInput('These listings bring more than ' . number_format(self::MOST) . ' buyers an hour. Lower sales_per_hour or the number of buyers.');
+        }
         $this->planner = new Planner($in, $set->penalty);
     }
 

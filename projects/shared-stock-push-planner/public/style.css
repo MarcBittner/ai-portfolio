@@ -39,12 +39,15 @@ input, select { font:inherit; min-height:44px; padding:6px 8px; border:1px solid
 input { width:96px; } select { width:100%; }
 .channel { margin-bottom:16px; }
 .calls td:nth-child(1) { width:140px; } .calls .num { width:84px; }
+.calls td:first-child, .calls td:last-child, .pair li, .pair h3, .channel h3 { overflow-wrap:anywhere; }
+#average .scroll { margin-bottom:8px; }
 .send { font-weight:700; color:var(--green); font-size:17px; }
 .pair { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
 .pair ul { margin:0; padding-left:18px; } .pair li { margin-bottom:4px; font-size:15px; }
 .tables { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 textarea { width:100%; font:13px/1.5 ui-monospace,Menlo,monospace; padding:10px; border:1px solid #87938c; border-radius:5px; }
 .problem { background:#fdecea; color:var(--red); border:1px solid var(--red); border-radius:5px; padding:10px 14px; }
+#problem { position:sticky; top:8px; z-index:1; }
 footer { color:var(--soft); font-size:14px; border-top:1px solid var(--line); padding-top:14px; }
 @media (max-width:720px) {
   main { padding:16px 14px 40px; } .bar { padding:8px 14px; }

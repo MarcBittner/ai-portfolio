@@ -8,6 +8,8 @@ namespace StockPush;
 final class Api
 {
     private const LARGEST = 300_000;
+    /** The page lists the latest cancelled orders of each rule and counts the rest. */
+    private const EVENTS = 6;
 
     /** @return array{int,array<string,mixed>} */
     public static function answer(string $method, string $path, string $body): array
@@ -77,6 +79,7 @@ final class Api
         $got = (new Hour($in, $settings))->run(self::whole($raw, 'seed', 1, 1_000_000), $minute);
         $rules = array_map(static function (array $r): array {
             unset($r['known'], $r['stock'], $r['shown']);
+            $r['events'] = array_slice($r['events'], -self::EVENTS);
             return $r;
         }, $got['rules']);
         $known = $got['rules']['planner']['known'];

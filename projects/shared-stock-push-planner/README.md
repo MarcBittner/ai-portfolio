@@ -17,10 +17,10 @@ The shop, its stock and its buyers are invented.
 ## Try it
 
 1. Read the table. The sale is 16 minutes old and the three rules met the same buyers. The planner has cancelled no order, a flat reserve one, and showing full stock three.
-2. Set **Channel that refuses updates, 14:10 to 14:25** to Marketplace and press **Run to 15:00**. The planner ends with 163 shipped and none cancelled. The flat reserve cancels 6, full stock 18.
+2. Set **Channel that refuses updates, 14:10 to 14:25** to Marketplace and press **Run to 15:00**. The planner ends with 163 shipped and 3 cancelled. The flat reserve cancels 6, full stock 18.
 3. Look at **Orders that had to be cancelled so far**. Each one names when its listing was last updated.
 4. Set **One cancelled order costs as much as** to 1. The planner now takes more risk: 167 shipped and 9 cancelled. Set it back to 5.
-5. Set the channel back to None and press **Play 100 hours**. The planner scores 159 on average, the flat reserve 146.3. It loses 4 of the 100 hours to the flat reserve.
+5. Set the channel back to None and press **Play 100 hours**. The planner scores 159.1 on average, the flat reserve 146.3. It loses 4 of the 100 hours to the flat reserve.
 
 ## What it does
 
@@ -38,10 +38,10 @@ The shop, its stock and its buyers are invented.
 - **The reserve follows the wait.** A listing holds back what the other listings are likely to sell from the same part before its number can be replaced. A slow channel holds back more than a fast one. This relies on the sales pace in your table.
 - **The cost of a cancelled order sets the risk.** At 5 to 1, a unit is shown when the chance to ship it is at least 5 in 6. At 1 to 1, half is enough. Each order counts the same, so margins are not weighed.
 - **The riskiest number goes first.** Each update is scored by the orders it may save before the next chance. A listing that sells and shows too much beats one that changed earlier.
-- **The last units go to one place.** The channel that can be corrected soonest is planned first, and the others count on what it will show. Without this, all channels drop to zero together.
-- **The comparison is fair, but it is a simulation.** All three rules meet the same buyers with the same limits, and the two simple rules send the newest number too. Real buyers come in bursts, and these do not.
+- **The last units go to one place.** The channel that can be corrected soonest is planned first, and the others count on what it will show. Without this, two sold-out channels would both offer the same last unit.
+- **The comparison is fair, but it is a simulation.** All three rules meet the same buyers with the same limits, and the two simple rules send the newest number too. On the sample, 2 is the best flat reserve from 0 to 8. Real buyers come in bursts, and these do not.
 
-![An outage on one channel: the planner holds the others lower and lists what goes first afterwards](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shared-stock-push-planner/docs/detail.png)
+![An outage on one channel: how long it has refused updates, and what goes first when it is back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shared-stock-push-planner/docs/detail.png)
 
 ## Architecture
 
@@ -78,7 +78,7 @@ The tests need PHP 8.3 on your machine. Install the packages with Composer, then
 
 - **Code:** `src/Planner.php` decides, `src/Hour.php` plays the hour, `src/Poisson.php` holds the arithmetic. The tests check it against numbers worked out by hand.
 - **Privacy:** the server works out each answer from the request and keeps nothing. Your tables stay in your browser between visits.
-- **Outage:** the planner learns of it when an update fails. It then expects the channel to stay away as long again.
-- **Limits:** 300 rows a table. With large tables, **Play 100 hours** stops after about 8 seconds and says how many hours it played.
+- **Outage:** the planner is told one minute after it starts and as soon as it ends. In between it expects the channel to stay away as long again.
+- **Limits:** 300 rows a table and 20,000 buyers an hour. With large tables, **Play 100 hours** stops after about 8 seconds and says how many hours it played.
 - **Tuning:** the planner counts listings that run out within 15 minutes as competing for updates. That value was chosen on the sample.
 - **Not included:** connections to real channels, several warehouses, new deliveries during the hour, returns.

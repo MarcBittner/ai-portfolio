@@ -45,6 +45,7 @@ function change(part) {
       [state, hour] = [wanted, got];
       try { localStorage.setItem(KEEP, JSON.stringify(state)); } catch { /* Only costs the return to the sample. */ }
       problem("");
+      if (!add.tables) $("used").textContent = "";
       if (mine === turn) draw();
       return "";
     } catch (e) {
@@ -65,7 +66,8 @@ const NAMES = {
 };
 
 function score() {
-  const best = Math.max(...Object.values(hour.rules).map((r) => r.score));
+  const scores = Object.values(hour.rules).map((r) => r.score);
+  const best = Math.max(...scores) > Math.min(...scores) ? Math.max(...scores) : null;
   $("score").innerHTML = `<div class="scroll"><table class="score"><thead><tr><th>Rule</th><th class="num">Shipped</th><th class="num">Cancelled</th><th class="num">Score</th></tr></thead><tbody>${
     Object.entries(NAMES).map(([key, name]) => {
       const r = hour.rules[key];
@@ -80,7 +82,7 @@ function why(row, channel) {
   if (row.real === 0) return `No ${esc(row.part)} left.`;
   const wait = count(row.wait, "minute");
   const parts = [`Limited by ${esc(row.part)}. The other listings sell about ${some(row.others)} of them in the ${wait} before this number can be replaced.`];
-  if (channel.delay) parts.push("Its own orders while the update travels count too.");
+  if (channel.delay && row.shows) parts.push("Its own orders while the update travels count too.");
   parts.push(row.held ? `Keep ${row.held} back.` : "Nothing to keep back.");
   return parts.join(" ");
 }
@@ -89,8 +91,8 @@ function calls() {
   $("calls").innerHTML = hour.channels.map((c) => {
     const rest = c.waiting - (c.go || Math.min(3, c.next.length));
     const head = `<h3>${esc(c.name)} <span class="soft">${count(c.perMinute, "update")} a minute, shown ${c.delay ? `after ${count(c.delay, "minute")}` : "at once"}</span></h3>`;
-    if (!c.waiting) return `<div class="channel">${head}<p>All numbers are right.</p></div>`;
-    const away = c.away ? `<p class="bad"><b>Refuses updates for ${count(c.away, "minute")}.</b> The planner expects it to stay away as long again. These go first when it is back:</p>`
+    if (!c.waiting) return `<div class="channel">${head}<p>No number to change.</p></div>`;
+    const away = c.away ? `<p class="bad"><b>Has refused updates for ${count(c.away, "minute")}.</b> The planner expects it to stay away as long again. These go first when it is back:</p>`
       : hour.minute === 60 ? "<p>The hour is over. These were next:</p>" : "";
     const rows = c.next.slice(0, c.go || 3);
     const shown = rows.length > 4 ? rows.slice(0, 4) : rows;
@@ -104,12 +106,12 @@ function calls() {
 
 function events() {
   $("events").innerHTML = Object.entries(NAMES).map(([key, name]) => {
-    const list = hour.rules[key].events;
-    return `<div><h3>${esc(name()[0])}: ${list.length}</h3>${list.length ? `<ul>${list.slice(-6).reverse().map((e) => {
+    const { events: list, cancelled } = hour.rules[key];
+    return `<div><h3>${esc(name()[0])}: ${cancelled}</h3>${list.length ? `<ul>${[...list].reverse().map((e) => {
       const l = hour.listings[e.listing];
       const sent = e.sent === null ? "Its number was not updated since 14:00." : `Its last update left at ${clock(e.sent)}.`;
       return `<li><b>${clock(e.minute)}</b> ${esc(l.product)} on ${esc(l.channel)}. ${sent}</li>`;
-    }).join("")}</ul>${list.length > 6 ? `<p class="soft">And ${list.length - 6} earlier.</p>` : ""}` : "<p>None.</p>"}</div>`;
+    }).join("")}</ul>${cancelled > list.length ? `<p class="soft">And ${cancelled - list.length} earlier.</p>` : ""}` : "<p>None.</p>"}</div>`;
   }).join("");
 }
 
@@ -161,11 +163,11 @@ $("many").onclick = async () => {
       $("average").innerHTML = "";
       return;
     }
-    const against = (w) => (w ? `${w.better} better, ${w.same} equal, ${w.worse} worse` : "");
     $("average").innerHTML = `<p><b>Average of ${count(m.hours, "hour")}.</b>${m.hours < 100 ? " Large tables take longer, so it stopped after 8 seconds." : ""}</p>
-      <div class="scroll"><table><thead><tr><th>Rule</th><th class="num">Shipped</th><th class="num">Cancelled</th><th class="num">Score</th><th>Hours the planner scored</th></tr></thead><tbody>${
-      Object.entries(NAMES).map(([k, name]) => `<tr><td><b>${esc(name()[0])}</b></td><td class="num">${m[k].sold}</td><td class="num">${m[k].cancelled}</td><td class="num">${m[k].score}</td><td>${against(m.wins[k])}</td></tr>`).join("")
-    }</tbody></table></div>`;
+      <div class="scroll"><table><thead><tr><th>Rule</th><th class="num">Shipped</th><th class="num">Cancelled</th><th class="num">Score</th></tr></thead><tbody>${
+      Object.entries(NAMES).map(([k, name]) => `<tr><td><b>${esc(name()[0])}</b></td><td class="num">${m[k].sold}</td><td class="num">${m[k].cancelled}</td><td class="num">${m[k].score}</td></tr>`).join("")
+    }</tbody></table></div>${Object.entries(m.wins).map(([k, w]) =>
+      `<p>Against <b>${esc(NAMES[k]()[0])}</b> the planner scored better in ${count(w.better, "hour")}, equal in ${w.same} and worse in ${w.worse}.</p>`).join("")}`;
   } catch (e) {
     $("average").innerHTML = `<p class="problem">${esc(e.message)}</p>`;
   } finally {
