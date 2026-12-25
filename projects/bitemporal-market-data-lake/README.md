@@ -1,49 +1,86 @@
-# bitemporal-market-data-lake
+# Market prices that remember when they became known
 
-A small market-data lake that can answer two different questions about the same price: "what was it?" and "what did we know at the time?". Three invented price vendors send daily files. The files arrive late, get restated, change their column names, repeat themselves and sometimes fail. The lake keeps every version with the moment it became known, so a result can be reproduced exactly and cannot quietly use the future.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://bitemporal-market-data-lake.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-An AI agent sits on top. You ask a plain question; it turns it into a structured query, code checks that query, SQL runs it, and the answer comes back with the batches it came from. Everything here is made up: six securities, three vendors, about 35 business days.
+A price can be corrected after you acted on it. This small data lake answers two questions about
+a closing price: what it was, and what was known about it on an earlier day. A plain question
+becomes a structured query that code checks before SQL runs it.
 
-## Try this (about three minutes)
+**Live demo: [bitemporal-market-data-lake.demo.tanglement.ai](https://bitemporal-market-data-lake.demo.tanglement.ai)**
 
-1. Open the page and click **What was AURX's close on 2024-05-20, as we knew it on 2024-05-31?** The answer is 100.00. Under **Every version of this price** there is a second value, 98.40, that the vendor sent on June 3. It is marked "not visible at cutoff".
-2. Click **What was the close of AURX on 2024-05-20?** With no knowledge date the latest version wins: 98.40.
-3. Click **What was CRVN's return from 2024-05-31 to 2024-06-04?** A 2-for-1 split sits in the middle. Raw prices say -48%; the split-adjusted return is +3.6%, and the page says why.
-4. Click **Rank securities by 2-day return on 2024-05-22 using only what we knew then**. The lower card shows the same ranking built from today's data and today's universe, and lists what leaked: a price that had not arrived yet, a restated price, and a security that was later delisted.
-5. Click **BLNT close on 2024-05-22 as we knew it on 2024-05-23**. The vendor delivered that row six days late, so on the 23rd it did not exist.
-6. Click **Show EMBR close on June 4**. The role is set to AI agent, and the dataset's licence forbids machine use, so the gate refuses and says why.
-7. Open **Feed log** to see what the pipeline did to the bad batches: a repeated file, a rejected negative price, a renamed column, a batch with an unknown column held back, a vendor outage and its backfill.
-8. Open **Eval**: planner cases per class and six checks on the store, with a pass/fail gate.
-9. Switch the planner selector to **free language model** and ask again. The model proposes the plan; if code rejects it, the rule plan is used and the page says so.
+All securities, vendors and prices are invented.
 
-## Why it is built this way
+![A price as known on an earlier date, with its later revision](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/bitemporal-market-data-lake/docs/main.webp)
 
-- Research results are only trustworthy if they can be reproduced. Every row has an event date and a knowledge time, nothing is overwritten, and every result carries a hash.
-- Look-ahead is a data problem, not a modelling problem. The knowledge-time filter lives in one SQL query, and a check runs it for every business day and asserts that no returned row was learned later.
-- The model proposes and phrases; code decides. A plan is only run if its dates appear in the question, its security resolves and its knowledge time is kept when the question asks what was known. A sentence is only shown if every number in it is in the result.
-- Access is checked by role in code, not by the prompt. The agent role cannot read a dataset whose licence forbids it, whatever the question says.
-- It says "not known yet", "unknown security" or "outside coverage" instead of guessing.
+## Try it
+
+1. Press **What was AURX's close on 2024-05-20, as we knew it on 2024-05-31?** The answer is 100.00, and a later version of 98.40 is marked as not visible.
+2. Press **What was CRVN's return from 2024-05-31 to 2024-06-04?** The answer adjusts for a 2-for-1 split and says so.
+3. Press **Rank securities by 2-day return on 2024-05-22 using only what we knew then**. A second table ranks with today's data and lists what leaked.
+4. Press **Show EMBR close on June 4**. It runs in the AI agent role, which this vendor's licence shuts out, so the request is denied.
+5. Open **Feed log** to see the bad batches, then **Eval** for the checks.
+
+## Screens
+
+| Screen | What it shows |
+|---|---|
+| Ask | A question box, with the answer and its evidence |
+| Feed log | Vendor batches with repeats, late rows, rejects, a held back batch and an outage |
+| Eval | 14 planner cases and six checks on the store, with pass or fail |
+
+## How the AI is kept honest
+
+- **A model plan is checked before it runs.** Its dates are compared with the question and the data's range, and after a rejected plan the rule plan is tried. The limit: month names are read as 2024, and the model's choice of security and operation is not compared with the question.
+- **A model sentence's digits are checked against the result.** A sentence is not shown when a run of digits in it is missing from the result. The limit: runs are compared one by one, figures written as words pass, and signs and order are not compared, so "-3.6%" passes where the result says "+3.6%".
+- **The agent role is refused a restricted price by code.** A ranking skips that security. The limit: you pick the role from a list with no sign-in, and a listing of securities still names it.
+
+![A ranking as known then and with hindsight, with the leaks listed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/bitemporal-market-data-lake/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  V[Three vendor feeds] --> N[Normalise and reject bad rows] --> D[(SQLite in memory)]
+  Q[Question] --> P[Rule plan or model plan] --> C[Plan checks] --> E[Query engine]
+  P -. model option .-> G[Model gateway]
+  D --> E --> U[Browser page]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
+| Store | SQLite in memory, window functions |
+| Screen | One static HTML page |
+| Model | Rule planner by default; a chat completions gateway when chosen |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/bitemporal-market-data-lake
+python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn btlake.api:app --port 8080
 pytest -q
-python -m btlake.evaluate        # prints the cases and checks, exits 1 on a regression
+python -m btlake.evaluate
+uvicorn btlake.api:app --port 8080
 ```
+
+Then open http://127.0.0.1:8080.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, SQLite (in memory, window functions), stdlib gateway client, one static page. Container runs as non-root on `$PORT`, serves `GET /health`, no external services.
-- **Store (`store.py`):** append-only `facts(sec_id, field, valid_date, value, known_at, vendor, batch_id, flag)`. "As of" is `ROW_NUMBER() OVER (PARTITION BY sec_id, field, valid_date ORDER BY known_at DESC)` over rows with `known_at <= cutoff`. Tables for identifiers (valid-from/to, so ticker changes resolve), corporate actions (with their own knowledge time), securities and a batch log.
-- **Ingest (`store.py`, `data.py`):** three vendor formats (ticker CSV, CUSIP CSV with US dates, FIGI JSON with epoch milliseconds) are normalized to one key. Re-sent identical values are skipped, a changed value is stored as a revision, a row whose event date precedes its batch day is flagged late, non-positive prices are rejected row by row, a renamed column is mapped by an alias table, a batch with no recognisable price column is quarantined, an empty or error payload is logged as failed and backfilled by a later batch. Re-ingesting everything adds no rows.
-- **Corporate actions:** split adjustment divides earlier prices by the ratio of splits that are effective in the window and were announced by the cutoff, so a query dated before the announcement stays unadjusted.
-- **Survivorship:** the universe on a date excludes only securities delisted by then and announced by the cutoff. The ranking endpoint computes both the point-in-time and the hindsight version and lists the differences.
-- **Planner (`planner.py`, `agent.py`):** rules extract the operation (close, return, rank, universe), security, dates (ISO or "May 20") and a knowledge date (a date after "knew/known/then"). With the model switch on, the gateway proposes the plan as JSON (110 tokens); `validate` requires known operation, dates inside coverage and present in the question, a resolvable security and a knowledge time when the question asks for one. A rejected model plan falls back to the rule plan. A second call phrases one sentence; it is dropped if it contains a number not in the result.
-- **Roles (`engine.py`):** `researcher` reads everything; `agent` is refused datasets whose `agent_ok` is false and has them withheld from rankings and universes.
-- **Eval (`evaluate.py`):** 14 planner/engine cases in six classes, and six invariants: no look-ahead on a grid of every business day, determinism hash, idempotent re-ingest, old knowledge time still returns the old value, split continuity, bad batches load nothing. Offline and deterministic. The invariants are the point; the planner cases guard the rules.
-- **Endpoints:** `/health`, `/guided`, `POST /ask`, `/batches`, `/catalog` (machine-readable datasets, roles and operations for agent clients), `/eval`.
-- **Config:** `LLM_GATEWAY_URL` (default: the shared gateway). The CPU model is slow and may answer on a fallback tier; the page always shows which tier wrote the answer.
-- **Known limits:** six securities, one field (close), one timezone convention (batches land at 22:00 UTC); no intraday data, no vendor conflict resolution, no persistence between restarts. A real lake would need a columnar store and a catalogue; the knowledge-time rules here carry over unchanged.
+- **Rule planner limits:** it reads four operations: close, return, rank and universe. "What was the volume for AURX on 2024-05-20?" is answered with the close. "As of May 31, what was AURX close on May 20?" is read as the close on May 31, so check the plan shown. A ranking dated on a weekend or holiday inside the data range fails with an error.
+- **Privacy:** there is no sign-in. With the model option chosen, your question and an address taken from the request go to the gateway, and a successful result too. `LLM_GATEWAY_URL` sets it; unset, a shared public gateway is used.
+- **Data:** six securities, one price field, 2024-05-13 to 2024-06-28. The feeds are loaded at start and a restart rebuilds them.
+- **Bad input:** a non-positive price is rejected row by row. The sample vendor B batch with an unmapped price column is held back. A value equal to the one already known at that time is skipped.
+- **Interfaces:** programs can call `/ask`, `/guided`, `/batches`, `/catalog`, `/eval` and `/health`.
+- **Not included:** intraday data, choosing between vendors that disagree, and storage that survives a restart.
