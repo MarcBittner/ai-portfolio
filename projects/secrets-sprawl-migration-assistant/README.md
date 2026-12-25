@@ -1,50 +1,88 @@
-# secrets-sprawl-migration-assistant
+# Secrets Migration Assistant
 
-A workbench for the engineer who moves a customer's credentials into a secrets manager. It scans a customer's repository and running environment, ranks every secret by risk with the line that proves it, writes the import plan and the order to rotate in, checks the plan before calling it ready, tracks the rollout team by team, and turns what customers say on calls into product and documentation feedback.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://secrets-sprawl-migration-assistant.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://secrets-sprawl-migration-assistant.demo.tanglement.ai. Three fictional customers; every file, value and call note is invented. Nothing you paste is stored.
+Passwords and keys end up scattered through code and settings files. This app helps the
+engineer who moves them into a secrets manager: it finds them, ranks the risk, writes the
+import and rotation plan, and checks the plan before calling it ready.
 
-![The sprawling customer: ranked secrets, rotation order, checks, rollout](docs/screenshot.png)
+**Live demo: [secrets-sprawl-migration-assistant.demo.tanglement.ai](https://secrets-sprawl-migration-assistant.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The three customers, their files, values and call notes are invented.
 
-1. Press **1. Alder: a clean migration**. Seven secrets are found, each with its risk and the file and line behind every point of the score. The plan is marked READY only after seven checks pass, including a rescan of the tree after the patches are applied.
-2. Press **2. Cinder: the pipeline is failing**. The plan is BLOCKED, never offered as ready. The diagnosis names the cause (the pipeline's identity can read the platform folder only, and the ledger secrets live in another), quotes the log lines, and points at the call note where the access was scoped.
-3. Press **3. Brightwave: sprawl, order and rollout**. A private key removed years ago is still in history, one password sits inside a connection string and a batch job, one token was committed again after it had been imported. The rotation order puts the password before the connection string that embeds it and the deploy credential last. The rollout table shows one team not started and one stalled.
-4. Press **4. What customers keep asking for**. Topics raised by two or more customers, each with the words they used.
-5. Press **5. Show the eval**: per-class numbers, the cases it gets wrong, and mutated plans that must stay blocked.
-6. Open "Paste your own file" in step 1 and scan your own text. Placeholders and references are ignored; values come back masked.
+![Ranked secrets with the file and line behind each score](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/secrets-sprawl-migration-assistant/docs/main.webp)
 
-Tick the optional box to let a free hosted model read the notes and word the diagnosis. The page says which model answered, and says so when its answer was rejected or none was available.
+## Try it
 
-## Why it is built this way
+1. Press **1. Alder: a clean migration**. It finds 7 secrets with the reasons for each score. After seven checks pass, the plan is marked ready.
+2. Press **2. Cinder: the pipeline is failing**. The plan is blocked. The diagnosis says the pipeline identity lacks read access, quotes the log and names the call note.
+3. Press **3. Brightwave: sprawl, order and rollout**. The rotation order puts a password before the connection string that holds it, and the cloud deploy keys last.
+4. Press **4. What customers keep asking for** to see notes from two or more customers grouped by topic, in their words.
+5. Press **5. Show the eval** for the measured results and the cases it gets wrong.
 
-- **The code decides; the model proposes.** Risk, rotation need, order and readiness come from tested rules. A model-proposed friction item is kept only if its quote appears word for word in the customer's note; model wording of a diagnosis is kept only if it names the cause the rules found.
-- **Everything shown has a source:** file and line, commit, log line number or call note.
-- **No value leaves the scanner.** The plan holds paths and short fingerprints. A check fails the plan if any raw value appears in it.
-- **Nothing is ready without a pass.** A blocked plan is not offered as an artefact.
-- **The order is part of the product.** Rotating the deploy credential first breaks the rollout of everything else; rotating a connection string before the password it embeds breaks the service.
-- **Works offline.** No key is needed.
+## What it does
 
-## Run locally
+| Part of the page | What it does |
+|---|---|
+| Scan | Finds and ranks secrets, with file and line for each reason |
+| Generate plan | Builds the import list, file patches and rotation order, then runs the checks |
+| Diagnose | Reads a pipeline log and matches it to known failure causes |
+| Show rollout | Progress by team, and values committed again after import |
+| Extract friction | Sorts complaints and requests in the call notes |
+| Paste your own file | Scans up to 8,000 characters of your text |
+
+## How the AI is kept honest
+
+- **Rules find, rank and decide readiness.** The optional model words a diagnosis and suggests friction items. The rules are patterns, so a secret under an ordinary variable name can be missed.
+- **A suggested quote has to be a sentence from the named note.** An item with another quote is dropped. The category the model gives it can still be wrong.
+- **Model wording of a diagnosis gets only a rough test.** It looks for letter patterns tied to the cause, so wrong advice can pass.
+- **The plan holds fingerprints and paths, not raw values.** A check looks for raw values in it. The masked form still shows a few characters of most values.
+- **A plan with a failing check is marked blocked.** The page still shows the draft. The checks use recorded fetches and do not connect to a real secrets manager.
+
+![A blocked plan and the diagnosis of the failing pipeline](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/secrets-sprawl-migration-assistant/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Files, git history, runtime settings] --> S[Scanner] --> R[Risk rules] --> P[Plan and rotation order] --> C[Seven checks]
+  L[Pipeline log] --> D[Cause rules]
+  N[Call notes] --> Q[Friction rules]
+  D -->|if ticked and a cause is found| M[Model gateway]
+  N -->|if ticked| M
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| API | FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Data | Invented customers written into the code |
+| Model | A gateway set with `LLM_GATEWAY_URL`; rules without it |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. No model or key is needed.
 
 ```bash
 cd projects/secrets-sprawl-migration-assistant
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8031
 ./run.sh test
 ./run.sh eval
+./run.sh serve     # port 8031 unless PORT is set
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; static page, no build step; in-memory data, no database. Container: `Dockerfile`, serves on `$PORT`, `GET /health`, 256 MB.
-- `scan.py`: value patterns (cloud keys, source-control and payment tokens, chat and mail keys, webhook secrets, private key blocks), connection strings with a password, key-name assignments filtered by placeholder rules and entropy, base64 values in Kubernetes Secret manifests, and a CLI password flag. Scans tracked files, git history blobs and the runtime environment dump. Environments come from file names; an unknown name is assumed to be production and labelled so.
-- `classify.py`: groups findings into secrets by owner and key (infrastructure files take the owner of the same value found in application code), then scores: kind (1 to 4), production, committed or readable in history, same value in another place or environment, age over a year. Rotation is required when exposed and scored 7 or more, or reused; recommended when exposed and 4 or more.
-- `plan.py`: import manifest (fingerprints, never values), file patches that replace a value with a reference, rotation order by a topological sort with risk as tie-break: a connection string embedding a standalone password comes after it; deploy credentials come last.
-- `validate.py`: coverage, no plaintext in the artefact, ownership and unique paths, rotation order constraints, post-patch rescan, the pipeline identity's folder scope against the imported paths, and the recorded fetch success rate (95% needed).
-- `diagnose.py`: signatures over secret-fetch logs in a fixed priority (blocked IP, expired identity, TLS trust, wrong environment slug, missing folder permission, missing path, rate limit, upstream); correlates the first failure with the most specific earlier call note.
-- `rollout.py`: per team imported, rotated and verified counts from a ledger; stalled after 7 idle days; flags a value committed again after it was imported. `feedback.py`: friction categories (docs gap, feature request, onboarding friction, security requirement, rollout risk) with topic and owner, aggregated across customers.
-- `llm.py`: client for the shared free gateway (`LLM_GATEWAY_URL`); busy responses are retried twice, fallback or offline tiers are labelled.
-- `evaluate.py`: 23 labelled lines for the scanner (negatives include placeholders, references, hashes and UUIDs), 5 risk cases, 14 labelled logs, 14 labelled sentences, 11 validator cases including mutated plans. Gate: scanner F1 at least 0.9, diagnosis at least 0.85, friction F1 at least 0.85, no plan wrongly marked ready. Cases were written beside the rules, so this is a regression guard, not a benchmark. Two known limits stay in the corpus: a secret under an innocuous variable name is missed, and a password policy string is flagged.
-- Limits: detectors are patterns and entropy, not a verified-credential check; the rotation order models two dependency kinds only.
+- **Checks:** coverage, no raw values, ownership, rotation order, a rescan after patching, identity scope and recorded fetch success of at least 95 percent.
+- **Rotation order:** models two dependencies, a password inside a connection string and the key the deploy pipeline uses.
+- **Privacy:** pasted text is scanned by the server and not stored by the app. Ticking the box can send the customer's call notes or the diagnosis facts, with the visitor's network address, to the model gateway.
+- **Eval:** the cases were written beside the rules, so it guards against change and is not a benchmark.
+- **Not included:** checking whether a key still works, writing to a real secrets manager, or sign-in.

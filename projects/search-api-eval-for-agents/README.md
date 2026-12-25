@@ -1,43 +1,88 @@
-# search-api-eval-for-agents
+# Search Backend Bake-Off for AI Agents
 
-The first thing a solutions engineer builds for a prospect: a bake-off that runs the prospect's own questions across several search backends and says, with numbers, which one an AI agent should use. Then it turns the answer into a trial configuration, checks that configuration before calling it ready, and writes the handoff for the engineer who takes the customer to production.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://search-eval.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://search-eval.demo.tanglement.ai (three fictional prospects; the four backends are deterministic simulations, and the page says so).
+A company building an AI agent has to choose how the agent searches. This app runs the
+company's own questions through four search methods, compares quality, freshness, speed and
+cost, and checks a trial setup before calling it ready.
 
-## Try this (about 3 minutes)
+**Live demo: [search-eval.demo.tanglement.ai](https://search-eval.demo.tanglement.ai)**
 
-1. Press **1. Scout: which backend wins?** A sales-research agent needs answers from the last 90 days at 2M queries a month. Four backends are scored on ranking quality (nDCG), top-3 recall, freshness, answer facts, latency and monthly cost. The fresh-aware hybrid wins by a wide margin on quality; the page also shows what it costs and which risk that creates. Each risk quotes the call note it came from.
-2. Press **2. Devdocs: a close call.** For an API-docs assistant the cheap keyword index nearly ties the semantic one. The page flags a margin that small instead of declaring a winner with false confidence.
-3. Press **3. Regwatch: the config is broken.** The customer's own allowlist has a typo in one domain. The generated configuration is **blocked**, never marked ready, no handoff is produced, and the diagnosis names the cause, the questions that failed, and the exact fix, then re-validates it.
-4. Press **4. Ask the reference agent.** It answers one of the customer's questions with numbered citations. Tick the optional box to let a free hosted model word the answer: its citations and numbers are checked against the retrieved sources and the answer is thrown out if they do not match. The page names which model answered.
-5. Press **5. Show the eval.** Per-backend numbers over all fifteen questions, diagnosis accuracy per injected fault, and the gate.
+The customers, documents and search backends are invented; the backends are simulations.
 
-## Why it is built this way
+![Four search backends compared, with the recommended one marked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/search-api-eval-for-agents/docs/main.webp)
 
-- **The code decides; the model narrates.** Scores, the pick, readiness and the diagnosis come from tested code. A model may word an answer or the case, but only if every citation points at a retrieved source and every number appears in its cited source or in the benchmark table.
-- **The winner must fit the customer's constraints.** A backend that blows the latency or monthly budget, or misses the pilot recall target, cannot be recommended however well it scores.
-- **Nothing is ready without a validator pass.** Five checks run against the customer's recorded questions: every question answered, recall target, source age, p95 latency, monthly cost.
-- **A close call is reported as a close call.**
-- **Works offline.** No key and no network are needed for any number on the page.
+## Try it
 
-## Run locally
+1. Press **1. Scout: which backend wins?** Hybrid + freshness is marked recommended, with a close-call warning, and the trial setup shows ready.
+2. Press **2. Devdocs: a close call**. The keyword index is recommended with a margin of 0.042 over the semantic one.
+3. Press **3. Regwatch: the config is broken**. The setup is blocked. The diagnosis names a misspelled domain, the two questions that failed and a fix.
+4. Press **4. Ask the reference agent**. An answer appears with numbered citations and its sources.
+5. Press **5. Show the eval** for the gate and the numbers over all fifteen questions.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Run benchmark | Scores the four backends on one customer's recorded questions |
+| Write the case | Puts the recommendation into a short text |
+| Generate | Builds a trial setup, checks it, lists risks and writes a handoff if ready |
+| Diagnose | For lost results, tries one fix at a time to find the cause |
+| Ask | Answers one recorded question from what the backend retrieves, which can be nothing |
+| Run eval | Injects faults and checks the diagnosis against them |
+
+## How the AI is kept honest
+
+- **Code does the scoring, the pick and the diagnosis.** A model is used only if you tick the box, to word an answer or the case.
+- **A model answer needs a real citation and passes a figure check.** It must cite a retrieved source, and its digits are compared with those in the cited sources. The words are not checked.
+- **The model's written case is checked only loosely.** The check looks for one word of the winner's name and for some unexpected figures. A wrong recommendation can pass.
+- **A backend that misses a limit is not picked while another one fits.** The limits are latency, monthly budget and recall. If none fits, the best score is still named.
+- **A trial setup is ready only when five checks pass.** Latency and cost come from declared profiles, not measurements.
+
+![A blocked setup with the misspelled domain and the proposed fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/search-api-eval-for-agents/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  N[Discovery notes] --> Q[Limits and trial setup]
+  D[Invented documents] --> B[Four simulated backends]
+  Q --> V[Five checks] --> H[Handoff or diagnosis]
+  B --> S[Scores and pick] --> V
+  B --> A[Cited answer] -->|if ticked| M[Model gateway] --> C[Citation and figure checks]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| API | FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Data | Documents and questions written into the code |
+| Model | A gateway set with `LLM_GATEWAY_URL`; built-in text without it |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. No model or key is needed.
 
 ```bash
 cd projects/search-api-eval-for-agents
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8031
 ./run.sh test
 ./run.sh eval
+./run.sh serve     # port 8031 unless PORT is set
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page, no build step; in-memory data, no database. Container: `Dockerfile`, serves on `$PORT`, `GET /health`, 256 MB is plenty.
-- `data.py`: 36 fictional documents (published dates, hosts), three prospects with discovery notes and five labelled questions each (graded relevant documents, facts the answer must contain, freshness window). Each corpus holds older pages that match the question's words exactly, because that is what breaks naive retrieval.
-- `backends.py`: four backends behind `search(backend, query, config)`: BM25 keyword; semantic (BM25 plus a concept lexicon that links paraphrases); hybrid (reciprocal-rank fusion of both, boosted by recency); a title-only, popularity-weighted SERP proxy that returns one-sentence snippets. Filters (`include_domains`, `start_published_date`, `num_results`) mirror what a real search API accepts. A live adapter only has to return the same hit shape. Latency and per-1k cost are declared profiles, not measurements.
-- `metrics.py`: nDCG@5 with graded gains, top-3 recall, share of top-5 inside the freshness window, share of required facts in an extractive answer built from the top three hits, p50/p95 latency, monthly cost, weighted composite. The pick is the best composite among backends that clear the customer's constraints.
-- `poc.py`: requirements parsed from the discovery notes (volume, budget, p95, window, recall target, allowlist), each remembered with its note id; configuration builder; validator; risk rules that quote the source sentence; handoff markdown.
-- `diagnose.py`: counterfactual diagnosis. For a failing recall check it applies each candidate fix alone (typo in an allowlist domain by closest indexed host, allowlist missing the host that serves the answers, date window too narrow, too few results, weak backend) and names the one that clears the failure; if none does, it says "inconclusive".
-- `agent.py`: reference agent and case writer. `check_answer` requires at least one citation, every citation inside the retrieved set, and every number present in a cited source. Rejected model text falls back to the extractive answer, and the reason is shown.
-- `evaluate.py` (`./run.sh eval`, also `GET /api/eval`): per-backend scores, diagnosis by fault injection (five fault classes over the three prospects; injections that do not break validation are counted as harmless and must be diagnosed healthy), six crafted answers for the grounding check, and the gate. Output is a pure function of the data: the digest is identical across runs. The expected-winner labels were written after the first run, so treat that single gate line as a regression check, not as independent validation.
-- LLM calls go through the shared free LLM gateway (`LLM_GATEWAY_URL`); with no gateway, or on any failure, the offline text is used and labelled.
+- **Backends:** a keyword index (BM25), a semantic one that expands concepts from a word list, a rank-fused hybrid that favours recent pages, and a title-only stand-in for a search results API.
+- **Close call:** shown when the margin over the runner-up is under 0.06, which happens for all three customers here.
+- **Eval:** the expected winners were labelled after the first run and some customers accept several, so that gate line proves little.
+- **Privacy:** ticking the box can send the question and retrieved text, or the benchmark figures, to the model gateway with the visitor's network address.
+- **Not included:** a connection to any real search service, uploads of your own questions, or a database.
