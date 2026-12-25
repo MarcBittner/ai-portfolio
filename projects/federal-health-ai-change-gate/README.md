@@ -1,33 +1,94 @@
-# federal-health-ai-change-gate
+# Federal Health AI Change Gate
 
-![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg) ![FastAPI](https://img.shields.io/badge/FastAPI-API%20%2B%20page-009688.svg) [![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://federal-health-ai-change-gate-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live demo:** https://federal-health-ai-change-gate-demo.tanglement.ai
+A coding assistant can write a change for a health system and then describe it more kindly
+than it deserves. This gate reads the added code and sample records, compares them with the
+description, and answers PASS or BLOCK.
 
-A coding assistant wrote a change for a federal healthcare system. This gate checks it with something other than the assistant before it ships. It reads the code the assistant added (Spring Boot and Python), reads the patient records the change produces (FHIR and HL7), compares the assistant's own description with what it found, and names the NIST 800-53 controls each problem touches. All code, patients and records are invented, and this is not a certification of anything.
+**Live demo: [federal-health-ai-change-gate-demo.tanglement.ai](https://federal-health-ai-change-gate-demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All code, patients and records are invented. This is not a certification of anything.
 
-1. Pick **Patient lookup endpoint (Spring Boot)** and press **Run the gate**. The verdict is BLOCK with exit code 1. The description says "No PHI is logged" and "Queries are parameterized"; the gate shows both claims contradicted, with the line that proves it.
-2. Pick **EHR export worker (Python)**. Besides the hard-coded token and the switched-off certificate check, the sample FHIR Patient has a birth date written as `03/14/1980` and the HL7 message has no patient identifier. Both are reported.
-3. Pick **Export refactor with role check**. It passes, and every claim it makes holds.
-4. In **Ask the control library**, search "patient birth date written to a log". Retrieval returns the two audit controls, AU-9 and AU-3, with a similarity score and whether the control is in the FedRAMP Moderate baseline.
-5. Press **Run the self-test**. Each check must fire on a bad fixture, stay silent on a good one, and find its expected control in the top three.
-6. Paste your own change at the bottom.
+![The gate with a sample change chosen, showing its code, its description and its sample output](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/federal-health-ai-change-gate/docs/main.webp)
+
+## Try it
+
+1. Press **Patient lookup endpoint (Spring Boot)**, then **Run the gate**. The verdict is BLOCK with exit code 1. All the claims in its description are contradicted, and each finding shows the line.
+2. Press **EHR export worker (Python)**, then **Run the gate**. It reports a token written in the code, a certificate check switched off and faults in the sample records.
+3. Press **Export refactor with role check**, then **Run the gate**. The verdict is PASS and the claims it recognises hold.
+4. Under **Ask the control library**, press **Search** with the prefilled text about a birth date in a log. The two audit controls come first.
+5. Press **Run the self-test** to see each check try a bad example and a good one.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a change | Loads one of the sample changes with its code, description and any sample output |
+| Gate result | The verdict, the claims marked holds or contradicted, and each finding with similar controls |
+| Ask the control library | Finds the closest NIST 800-53 paraphrases for a sentence, with a score |
+| Test the tests | Runs the checks on their own bad and good examples |
+| Paste your own change | Takes your code, description and one FHIR or HL7 sample |
 
 ## Why it is built this way
 
-- Code reviews of generated code fail when the reviewer trusts the description. Here the description is treated as a set of claims, and each claim is checked against what the code does.
-- A test that asserts `true` passes forever, so it is flagged. A generated test that cannot fail is not evidence.
-- FHIR and HL7 output is checked field by field, so a malformed record is rejected before it reaches a downstream system.
-- No model decides the verdict. Rules do, so the same input always gives the same result and the result can be audited.
+- **Rules decide the verdict, and no model is called.** The checks are text patterns, so the same input gives the same answer. A pattern is easy to miss: a password written as a quoted dictionary key gets through.
+- **The description is checked against the findings.** A few stated claims are recognised, such as parameterized queries or tests. "Holds" means only that the related check did not fire. "Includes tests" holds for code with no test at all.
+- **Not each finding blocks.** A high finding or a contradicted claim gives BLOCK. A weak hash or a test that cannot fail is medium, and with an empty description either one alone passes. Claims are matched by words, so "no tests" still counts as a claim about tests.
+- **Sample records are checked, for a few fields.** For a FHIR Patient: the id, birth date, gender and identifier system. For HL7: the MSH and PID segments. Other FHIR resource types pass, and a wrongly shaped Patient can make the request fail.
+- **Controls are suggested by similarity.** A finding lists the closest paraphrases by shared words and letter groups. It is a pointer, not a compliance mapping.
+
+![A blocked change with its claims marked contradicted and the findings below](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/federal-health-ai-change-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> C[Code checks]
+  A --> O[FHIR and HL7 checks]
+  C --> M[Claim matcher]
+  O --> M
+  M -->|contradicted claims| V[PASS or BLOCK]
+  C -->|high findings| V
+  O -->|high findings| V
+  C --> I[Control index in memory]
+  O --> I
+  A --> I
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its script inline |
+| Search | Hashed word and trigram vectors with cosine similarity, computed locally |
+| Tests | pytest |
+| Container | Dockerfile that runs as a non-root user |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/federal-health-ai-change-gate
+pip install -e ".[dev]"
+pytest -q
+uvicorn changegate.api:app --port 8080
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, a single-page front end. Run locally: `pip install -e ".[dev]" && uvicorn changegate.api:app` (set `PYTHONPATH=src` if not installed).
-- `checks.py`: seven code rules (secret in source, SQL built from strings, PHI in a log, endpoint without authorization for Spring `@*Mapping` and FastAPI routes, MD5/SHA-1, certificate verification off, a test that cannot fail), a FHIR Patient validator, an HL7 v2 MSH/PID validator, and the claim matcher.
-- `controls.py`: 16 control paraphrases and a vector index. The embeddings are hashed word and character-trigram vectors with cosine similarity, computed locally. They are not a neural model; the same interface takes one (for example Amazon Bedrock or an Anthropic embedding endpoint) behind `embed()`.
-- The API: `GET /api/changes`, `POST /api/validate` (code, description, outputs), `POST /api/validate/{id}`, `GET /api/controls/search?q=`, `GET /api/selftest`, `GET /health`.
-- The gate result carries an exit code (0 or 1) so the same call can sit in a pipeline step in a DevSecOps flow.
-- Tests: `pytest` covers each sample, the claim verdicts, the self-test and retrieval. CI is `projects-ci`.
-- Control wording is a short paraphrase made for the demo, not NIST text.
+- **What it reads:** text you give it. It does not run the code, and it does not produce the sample records itself.
+- **Code checks, each for common forms only:** a secret in source, SQL built from strings, patient data in a log line, a Spring mapping or FastAPI method route with no authorization mark, MD5 or SHA-1 calls, certificate checks switched off, and a test that asserts something always true.
+- **Authorization check:** for Spring it looks for `@PreAuthorize`, `@RolesAllowed` or `@Secured` on the mapping line or the three lines above. For FastAPI it reads `get`, `post`, `put`, `delete` and `patch` routes on `app` or `router` and looks for `Depends(` in their first four lines. A dependency that only opens a database satisfies it.
+- **Pasted input limits:** code up to 20,000 characters and a description up to 2,000.
+- **Privacy:** the app has no database and writes no file of what you paste.
+- **Controls:** short paraphrases written for this demo, not NIST text. The vectors are not a neural model.
+- **Data:** three sample changes, two of them with records, written in `samples.py`.
+- **App endpoints:** `GET /`, `GET /api/changes`, `GET /api/controls`, `POST /api/validate`, `POST /api/validate/{id}`, `GET /api/controls/search`, `GET /api/selftest` and `GET /health`.

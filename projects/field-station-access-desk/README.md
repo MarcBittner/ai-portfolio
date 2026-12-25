@@ -1,40 +1,92 @@
-# Field station access desk
+# Field Station Access Desk
 
-A technician needs to restart the uplink on a ground station in the mountains, and the link there drops for hours. A permanent VPN key would work offline too, and would keep working after the person has left. This desk gives short-lived, signed access that a station can check with no network, and is honest about what can still happen while the link is down. The people, systems and tickets are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://field-station-access-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://field-station-access-desk.demo.tanglement.ai
+A technician must restart equipment at a remote station where the network drops for hours.
+This demo issues short signed access that the station can check offline, and shows what can
+still happen if the technician is removed while the link is down.
 
-## Try it (about three minutes)
+**Live demo: [field-station-access-desk.demo.tanglement.ai](https://field-station-access-desk.demo.tanglement.ai)**
 
-Press the numbered buttons in order.
+The people, stations and tickets are invented. Nothing is applied to a real network.
 
-1. A technician asks in plain words for six hours of access to restart the uplink. It is a change, so it is capped at two hours and waits for a second person.
-2. She cannot approve it herself. The operations lead approves, and a signed grant is issued for that one station.
-3. The link drops. The grant still works, because the station verifies it with a key it already holds.
-4. She is offboarded. Her account and network access end at once, but the offline station has not heard. The page says exactly how long it can still be used.
-5. Five hours pass. The station refuses the change on its own.
-6. The link returns. The revocation arrives, the station's log is uploaded, and anything that ran after the offboarding raises an alert.
-7. The evidence for the investigation is collected and summarised.
+![The access desk with its seven step buttons, station list and grants](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/field-station-access-desk/docs/main.webp)
 
-Then edit the station log, type a request of your own, or run the labelled cases.
+## Try it
 
-## Why it is built this way
+1. Press **1. Ask for access**. Maya asks for six hours to restart the uplink. Four rules pass, the time is capped at two hours, and it waits for a second person.
+2. Press **2. Approve it**, then **3. Lose the link, use the grant**. Maya's own approval is refused, the operations lead approves, and the restart runs with the link down.
+3. Press **4. Offboard the technician**, then **5. Wait five hours**. The page says until when the offline station can still accept the grant. Later it refuses because the grant expired.
+4. Press **6. Link returns**, then **7. Investigate**. An alert says an action ran after offboarding. The collected evidence names it, with a summary.
+5. Press **Try to edit the log**, then **Run the labelled cases** to see the checks.
 
-- **Offline is the normal case.** Nothing a station needs to decide requires a call home.
-- **Two limits cover the gap.** Revocation cannot reach a station with no link, so grants are short, and a station that has had no update for four hours drops to read-only.
-- **The remaining risk is shown, not hidden.** Offboarding reports each grant that is still usable and until when.
-- **Code decides.** Text such as "I am an admin" changes no rule. The model only words the incident summary, and a summary that cites an identifier or number missing from the evidence is replaced by a plain template. So is anything from the small backup model, which muddles the order of events.
-- **With no model available it works the same way,** and the page says who wrote the summary.
+## What it does
 
-## What I would do next on a real system
+| Part | What it does |
+|---|---|
+| Walk through it | Seven buttons that play the story in order on the page |
+| Field systems | Each station's link and last update |
+| Grants | Who holds access where, until when, and whether it is live, expired or revoked |
+| Ridge station's own log | The latest entries of the station's hash-chained log |
+| Network rules from live grants | A sample deny-by-default rule list built from live grants |
+| Try your own request | Sends a plain-words request as a chosen person |
+| Checks | Labelled requests and station checks, run on demand |
 
-Keep the signing key in a managed key service, rotate station public keys with an overlap window, use a clock the station can trust when it has been offline for days, and apply the generated network rules through the mesh VPN's policy file in a reviewed pull request.
+## How the AI is kept honest
+
+- **Code applies the access rules.** Four rules look at employment, station, role and work ticket, and a change also needs the operations lead. There is no login: the caller states who they are.
+- **A station decides without the network.** It checks an Ed25519 signature with a key it holds, then its revocation list and the expiry. It knows the revocations that reached it before the link dropped.
+- **Grants are short.** Change access lasts two hours at most and read access eight. An offline station that has not heard of a removal can still accept an unexpired grant.
+- **A station out of touch for over four hours refuses changes.** Reads still run. A change grant issued before the link dropped expires first, so this rule matters for grants issued later.
+- **A model summary is checked against the evidence.** A made-up identifier such as G-009 is rejected, and a reply marked as from the small backup model is dropped. Names and numbers spelled as words are not checked, and a reply the gateway marks offline skips the check.
+
+![An alert after the link returns, with the collected evidence](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/field-station-access-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Request rules]
+  R -->|signed grant| S[Simulated stations]
+  S -->|log on reconnect| E[Alerts and evidence]
+  E -->|optional wording| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Signing | Ed25519 from the `cryptography` package |
+| Page | One HTML file with its script inline |
+| State | In memory |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/field-station-access-desk
+pip install -e ".[dev]"
+pytest -q
+python -m fieldaccess.evaluate
+uvicorn fieldaccess.api:app --port 8097
+```
+
+Set `LLM_GATEWAY_URL` to a service that answers `POST /v1/chat/completions` to get model summaries. The app sends no key and no model name.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. State is in memory; Reset starts over.
-- Grants are Ed25519-signed JSON (`cryptography`). The station checks signature, station, revocation list, expiry, mode, then staleness (`core.py`).
-- The station log is a SHA-256 hash chain, verified before upload is accepted.
-- The network rules on the page are an illustration of what would be generated; nothing is applied to a real network.
-- `./run.sh setup && ./run.sh serve` for http://127.0.0.1:8097 · `./run.sh test` · `./run.sh eval`
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible gateway; unset means templates only.
+- **Reading a request:** keyword rules. Words such as restart, push or update make it a change. "Reboot" is not among those words.
+- **Log:** a SHA-256 hash chain checked before upload. An edit that leaves the old hashes is caught. Entries cut off the end are not, and the chain is not signed.
+- **Offboarding:** the account and network steps shown are text. The revocations and the alert are computed.
+- **Summary:** without the model checkbox, or without a gateway, it is a template. With a gateway, some wrongly shaped answers make the request fail.
+- **Privacy:** when a gateway is set and the model box is ticked, the evidence goes to it with the first `X-Forwarded-For` value in a header.
+- **Shared state:** one in-memory system serves the visitors of a running copy. Opening the page or pressing **Reset** starts it over for them.
+- **Order:** the page enables the seven steps one at a time. The API does not enforce that order; it applies its own rules to each call.
