@@ -1,36 +1,97 @@
-# patch-window-desk
+# Patch servers without colliding with website releases
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://patch-window-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://patch-window-desk-demo.tanglement.dev
+A team that looks after a government client's servers has to patch them on safe days, prove
+that each security finding is gone and report each week. This app plans the dates, holds back
+items without scan evidence and drafts the client note.
 
-![patch window desk screen](docs/screenshot.png)
+**Live demo: [patch-window-desk.demo.tanglement.ai](https://patch-window-desk.demo.tanglement.ai)**
 
-A cloud engineer looks after the servers behind a public health data website and the desktops of about 180 analysts. Patches must not land on a website release, scan findings must be tracked until there is proof they are gone, and a new desktop image must not break anyone's tools. This desk does those three things and drafts the weekly note to the client. All data is invented.
+All servers, findings and costs are invented.
+
+![Patch windows, scan findings and summary tiles](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/patch-window-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Plan patch windows**. Each server gets a date in the **Patch window** column. web-01 and web-02 get different days, and no date is next to a website release.
-2. Set the **Patch window** of web-01 to 4 March 2027. It is refused because of the *Website data refresh*.
-3. Press **Close** on POAM-001. It is refused because the scan still reports it. Press **Mark patched** on web-01, then **Import new scan**, then **Close**. The item closes and names the scan as evidence.
-4. Press **Run smoke checks**, then **Release to next group**. The pilot is held because R cannot install a package. Press **Rebuild package repository**, **Run smoke checks** and **Release to next group**. 12 of 180 desktops now have the new image.
-5. Press **Draft weekly update**. You get a plain-English note, with a line saying who wrote it and what was checked.
+1. Press **Plan patch windows**. Dates appear for the servers with patches waiting.
+2. Change the date for web-01 to a Saturday. The app refuses it and says why.
+3. Press **Mark patched** on the first server, then **Import new scan**, then **Close** on POAM-001.
+4. Press **Run smoke checks**, then **Release to next group**. It is held. Press **Rebuild package repository**, run the checks again and release.
+5. Press **Draft weekly update**. The line under the note says who wrote it.
 
-## Why it is built this way
+## What it does
 
-- A POA&M item (plan of action and milestones) closes only when a later scan stops reporting it. Marking a server patched is not proof.
-- Patch dates are checked on the server side, so a release collision or patching both web servers on one day cannot be saved.
-- A desktop group receives the image only after the group before it passes every check.
-- A language model may word the client note, but code rejects any number that is not on screen, and any note that hides overdue or over-budget items. Then a fixed template is used.
+| Part | What it does |
+|---|---|
+| Patch windows | Plans dates for five servers and takes changes you make |
+| Findings | Lists scan findings with due dates, plans and a close button |
+| Desktop image | Releases a desktop image to three groups after simulated checks |
+| Costs | Shows month-to-date spend against budget by service |
+| Weekly update | Drafts a note for the client from the desk's figures |
+| Change record | Lists up to 8 recent actions on windows, findings and the image |
+
+## How the AI is kept honest
+
+- **The model only words the weekly note.** A draft is shown when each run of digits in it is found among the facts. The limit: a right number in the wrong place passes, so can a decimal made of such runs, and numbers spelled out are not checked.
+- **A finding closes on scan evidence.** The app refuses to close one that the latest scan still reports. The limit: the scan is simulated from which servers you marked as patched.
+- **A patch date is checked.** The page refuses today, past days, weekends, days next to a release and a day already planned for the pair partner. The limit: release dates are fixed samples, and a partner already patched no longer counts.
+- **A desktop group waits for passing checks.** Release is refused until the checks have run and passed. The limit: the checks are simulated.
+
+![A held desktop image with the failing check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/patch-window-desk/docs/after.webp)
+
+A draft is also dropped if findings are overdue and it says neither "overdue" nor "past", or if
+AI spend is over budget and the letters "over" appear nowhere outside "overdue". When no
+gateway is set, or it cannot be reached, a fixed template writes the note.
+
+Due dates follow severity: 15 days for critical, 30 for high, 90 for medium and 180 for low,
+counted from the day a finding was found.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> D[Desk in memory]
+  D --> R[Date and due rules]
+  A --> W[Weekly note]
+  W -->|optional| M[Model gateway]
+  W --> C[Number check or template]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI and uvicorn |
+| Screen | HTML, CSS and JavaScript files |
+| Model | A gateway with a chat completions interface |
+| Alert | A template file for a scheduled alert function |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/patch-window-desk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn patchdesk.api:app --port 8080
+```
+
+Set LLM_GATEWAY_URL before the last command to use a model.
 
 ## Technical details
 
-- Python 3.11 and FastAPI (`/docs`), with a plain JavaScript page. State is in memory, shared by visitors, and resets on restart.
-- `infra/poam-alerts.yaml` is a CloudFormation template for a scheduled Lambda (`src/patchdesk/alert.py`) that publishes overdue items to SNS. It is tested with stand-in S3 and SNS clients and has not been deployed.
-- Tests: pytest covers the window rules, scan evidence, the staged rollout, the note checks, the Lambda handler and the template wiring. CI runs them.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the fixed template is used.
-- Not included: real scanner, AWS or WorkSpaces connections, sign-in, and saved history. Scan results, checks and costs are sample data.
-
-```sh
-docker build -t patch-window-desk . && docker run -p 8080:8080 patch-window-desk
-```
+- **Privacy:** there are no accounts. Visitors share one desk, so another person can change or reset it.
+- **Today:** the sample date is fixed at 1 March 2027.
+- **Alert:** the infra folder holds a template for a weekday alert on overdue items, and the function is in the code. The app does not write the file that the function reads.
+- **Configuration findings:** the scan here does not clear them, so they stay open. You can record a plan for each.
+- **Model limits:** replies are asked to be at most 250 tokens.
+- **Not included:** real servers, a real scanner, real desktops or a deployed cloud stack.
