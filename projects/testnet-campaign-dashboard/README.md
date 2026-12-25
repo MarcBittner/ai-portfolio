@@ -1,37 +1,93 @@
-# testnet-campaign-dashboard
+# A points campaign that survives a chain reorg
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://testnet-campaign-dashboard.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+![Node 22](https://img.shields.io/badge/Node_22-339933)
+![React 19](https://img.shields.io/badge/React_19-149ECA)
+![viem](https://img.shields.io/badge/viem-1E1E20)
 
-Live: https://testnet-campaign-dashboard-demo.tanglement.dev
+A team running a test network wants people to try staking and lending, and then to pay out
+points it can defend. This demo guides a visitor through the steps and counts points only
+from what the test chain recorded.
 
-![onboarding steps beside the campaign funnel and leaderboard](docs/screenshot.png)
+**Live demo: [testnet-campaign-dashboard.demo.tanglement.ai](https://testnet-campaign-dashboard.demo.tanglement.ai)**
 
-A team running an incentivized testnet for tokenized real-world assets has to get people from "I have a wallet" to staking, lending and borrowing, then pay out points it can defend. This demo does both: a guided onboarding on one side, a campaign dashboard on the other, and points counted only from what the blockchain actually recorded. All wallets, assets and money are invented.
+The wallets, assets and money are invented. The chain is a local test chain with no value.
+
+![Onboarding steps beside the campaign funnel and leaderboard](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/testnet-campaign-dashboard/docs/main.webp)
 
 ## Try it
 
-1. Press **Create test wallet and sign in**. You see your address and no points. No wallet extension is needed and no transaction is sent.
-2. Press **Claim $10,000 test funds**, then **Swap $4,000 into tTBILL**, then **Lend 3,000 tTBILL**. Each one is a real transaction on a local test chain. Your points and rank move, and the drop-off chart counts you.
-3. Press **Borrow $1,000**, then **Loop x2**. Press **Borrow $1,000** again: the contract refuses, because it would pass 70% loan-to-value.
-4. Press **Reorg the last block**. The chain replaces its newest block, so your loop disappears and the loop bonus is taken back.
-5. Press **Stall the indexer**. An **IndexerLag** alert turns the status bar red. Press **Resume indexer** and it catches up and resolves.
+1. Press **Create test wallet and sign in**. You see zero points and a rank. No wallet extension is needed.
+2. Press **Claim $10,000 test funds**, then **Swap $4,000 into tTBILL**, then **Lend 3,000 tTBILL**. Each is a transaction on the test chain, and your points and rank move.
+3. Press **Borrow $1,000**, then **Loop x2**, then **Borrow $1,000** again. The last one is refused because it would pass 70% loan-to-value.
+4. Press **Reorg the last block**. The chain replaces its newest block, so your loop and its bonus disappear. If another visitor acted after you, theirs goes instead.
+5. Press **Stall the indexer**. An IndexerLag alert appears in the status bar. Press **Resume indexer** to catch up.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Your onboarding | Sign-in and the test actions, with points and rank |
+| Campaign dashboard | Where wallets drop off, traded volumes and a leaderboard |
+| Break the indexer | Stall, resume and reorg buttons, a metrics link and past alerts |
+
+The chain is shared, so sample wallets and other visitors are on the board too. A visitor's reorg can also make your next action fail.
 
 ## Why it is built this way
 
-- Points are calculated from indexed contract events, never stored as totals. When the chain reorganizes, deleting the dropped events is enough to correct every score and the funnel.
-- The indexer remembers each block's hash and compares it before reading on. That is how it notices a reorg even when the block number has not moved.
-- The browser reaches the chain only through a filter that allows reads and signed calls to the one campaign contract. Node admin methods, contract deploys and value transfers are refused.
-- Sign-in is a signed one-time message. It costs no gas and the message cannot be replayed.
+- **Points are computed from contract events.** Totals are not stored. When the indexer drops events after a reorg, the next dashboard read is already right. Each action has a cap, which does not stop one person from using many wallets.
+- **The indexer compares block hashes.** A changed hash shows a reorg even at the same height. The chain keeps limited history, so a very deep reorg is outside what was tried.
+- **The browser reaches the chain through a filter.** It passes a list of read methods and signed, value-free calls to the campaign contract. Other methods are refused.
+- **Sign-in is a signed one-time message.** It sends no transaction, and the server deletes the nonce on the first signed attempt. The stall and reorg buttons need no sign-in at all.
+
+![The indexer lag alert and the reorg counter](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/testnet-campaign-dashboard/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Page[React page] --> API[Express server]
+  Page --> Filter[RPC filter]
+  Filter --> Chain[Anvil test chain]
+  Chain --> Contract[Campaign contract]
+  Chain --> Indexer[Indexer]
+  Indexer --> DB[(PostgreSQL)]
+  API --> DB
+  Indexer --> Monitor[Lag monitor]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | TypeScript and Solidity |
+| Server | Express on Node 22 |
+| Page | React, built with Vite, signing through viem |
+| Data | PostgreSQL |
+| Chain | Anvil |
+
+## Run it
+
+Needs Node 22, `anvil` on your PATH (version 1.3.6 was used) and a PostgreSQL database you can throw away: the app drops and recreates its tables on start.
+
+```bash
+export DATABASE_URL=postgresql://localhost/campaign
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm start
+```
+
+Open http://localhost:8080. Set `PORT` to change the port. The `Dockerfile` puts the chain and the database in one image.
 
 ## Technical details
 
-- React 19 and TypeScript, built with Vite. viem signs in the browser with a throwaway key kept in local storage.
-- Node 22 and Express, PostgreSQL 15 with parameterised SQL.
-- Solidity contract compiled with solc, running on Anvil inside the same container. Data resets on restart and visitors share it.
-- `/metrics` exposes block height, indexer lag, reorgs, rolled back events and firing alerts in Prometheus format. `/health` checks the database and the chain.
-- Tests run the contract and indexer against a real Anvil chain and PostgreSQL: no double counting, reorg rollback, lag alert, borrow limit, signature check and the RPC filter.
-- Not included: a public testnet, browser wallet extensions, sybil resistance beyond per-action point caps, alert delivery to a pager.
-
-```sh
-docker build -t testnet-campaign-dashboard . && docker run -p 8080:8080 testnet-campaign-dashboard
-```
+- **Wallet.** A throwaway key is made in the browser and kept in local storage.
+- **Alerts.** The lag alert fires when the indexer is more than 2 blocks behind. A stall adds five new claims and ends by itself after 90 seconds.
+- **Metrics.** `/metrics` shows block height, lag, reorgs, rolled back events and firing alerts in Prometheus text.
+- **Tests.** They run the contract and indexer on a real test chain and database, covering repeat indexing, reorgs, the lag alert, the borrow limit, sign-in and the filter.
+- **Not included.** A public test network, browser wallet extensions, protection against many wallets and alerts to a pager.
