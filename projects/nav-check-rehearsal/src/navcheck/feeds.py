@@ -9,6 +9,7 @@ from datetime import date, timedelta
 
 MAX_CHARS = 600_000
 MAX_FUND_DAYS = 2_500
+MAX_CLASSES = 40
 # Class names end up inside the generated SQL, so quotes and backslashes are kept out at the door.
 SAFE_NAME = re.compile(r"[A-Za-z0-9 &/().,+%-]{1,60}")
 
@@ -105,6 +106,8 @@ def load_history(nav: str, benchmark: str, distributions: str, errors: str) -> C
         raise InputError("NAV file: a move needs at least two days.")
     if len(days) * len(classes) > MAX_FUND_DAYS:
         raise InputError(f"NAV file is too large for this demo. The limit is {MAX_FUND_DAYS:,} fund-days.")
+    if len(set(classes.values())) > MAX_CLASSES:
+        raise InputError(f"NAV file has too many asset classes for this demo. The limit is {MAX_CLASSES} asset classes.")
 
     known = set(days)
     bench_rows = [(day, fund, _positive(v[0], where)) for where, day, fund, v in _rows(

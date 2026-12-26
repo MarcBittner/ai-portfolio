@@ -147,7 +147,7 @@ def page(path: str):
         cache = "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
         return FileResponse(target, headers={"cache-control": cache})
     if path and "." in path:
-        return JSONResponse({"error": "There is nothing at this address."}, 404)
+        return JSONResponse({"error": "There is nothing at this address."}, 404, {"cache-control": "private, no-store"})
     if not (WEB / "index.html").is_file():
         return JSONResponse({"error": "The page is not built. Run npm run build in web."}, 404)
     return FileResponse(WEB / "index.html", headers={"cache-control": "no-cache"})

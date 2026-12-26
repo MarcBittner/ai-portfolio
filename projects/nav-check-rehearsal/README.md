@@ -33,7 +33,7 @@ The funds, prices and errors are invented.
 |---|---|
 | What the client asked for | The client's text, and a button that drafts the check from it |
 | Every fund, every day | Each fund-day marked as missed, stopped, false alarm or not tested. Press one to see the sum |
-| Changes this history supports | Settings measured one after the other, and what no setting solves |
+| Changes this history supports | Settings measured in turn, and what no setting solves |
 | What the client has to agree to | Settings the client's text does not contain, with what happens without them |
 | The check | The YAML, open to edit, and the SQL it runs |
 | The client's files | Four CSV files to edit, paste or load |
@@ -41,11 +41,11 @@ The funds, prices and errors are invented.
 ## How the AI is kept honest
 
 - **A model may draft the check, and each value needs its quote.** A number must stand in the client's text next to the group it is for. If one value fails, the whole draft is thrown away and fixed reading rules take over. The limit: the quote test uses the same rules, so unusual wording is refused.
-- **The page says who drafted the check.** It names the model or says "Drafted by rules, no model", with the reason. The limit: the live demo may run without a model.
-- **What the text leaves out stays out.** The draft adds no setting the client did not write, and lists each silent point. The limit: the rules read English sentences with "bps", "basis points" or "%".
-- **No model decides whether the check is ready.** Code counts the replay and compares the settings with the client's text. The server repeats this before it hands over the files. The limit: there is no sign-in, so whoever presses the button speaks for the client.
+- **The page says who drafted the check.** It names the model, or says "Drafted by rules, no model" and why. The limit: the live demo may run without one.
+- **What the text leaves out stays out.** The draft adds no setting the client did not write, and lists each silent point. The limit: the rules read plain English with "bps", "basis points" or "%". A sentence such as "do not flag" or "all except" is listed, not guessed at.
+- **No model decides whether the check is ready.** Code counts the replay and compares the settings with the first draft. The server repeats this before it hands over the files. The limit: draft and answers come from the browser, without a sign-in, so whoever presses the button speaks for the client.
 
-![The sum behind one missed error and the changes that would fix it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/nav-check-rehearsal/docs/detail.png)
+![After the guided path: what the client agreed to, the gap it accepted, and the switch-on files](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/nav-check-rehearsal/docs/detail.png)
 
 ## Architecture
 
@@ -95,10 +95,10 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** the server keeps no file and no text. The browser tab holds your work until you close it. With a gateway set, the client's text and the asset class names go to it, with the visitor's address as an id.
-- **Own data:** up to 2,500 fund-days. A bad row is refused with its line number.
+- **Privacy:** the server keeps no file and no text. The browser tab holds your work. With a gateway set, the client's text and the asset class names go to it, with the visitor's address as an id.
+- **Own data:** up to 2,500 fund-days and 40 asset classes. A bad row is refused with its line number.
 - **SQL:** a visitor cannot send SQL. The check is a closed list of settings, and names with quotes are refused.
-- **Databricks:** the SQL gave the same rows in a local Spark 3.5 as in DuckDB (`tests/spark_parity.py`, run by hand). The bundle has not been deployed to a workspace. It has no schedule and expects the four tables to exist.
-- **Small samples:** a tolerance can rest on one known error. The page shows how many days and errors it is based on.
-- **Unlogged errors:** a day outside the error log counts as normal, so a false alarm may be an error that nobody found.
-- **Not included:** sign-in, other kinds of check, holiday calendars and sending anything to the client.
+- **Databricks:** the SQL gave the same rows in a local Spark 3.5 as in DuckDB (`tests/spark_parity.py`, run by hand). The bundle has not been deployed to a workspace. It has no schedule and expects four tables.
+- **Small samples:** a tolerance can rest on one known error. The page shows the days and errors behind it.
+- **Unlogged errors:** a false alarm may be an error that nobody logged.
+- **Not included:** sign-in, other checks, holiday calendars and sending to the client.

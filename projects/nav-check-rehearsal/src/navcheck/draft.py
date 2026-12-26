@@ -13,8 +13,14 @@ GENERIC = {"equity", "equities", "bond", "bonds", "fund", "funds", "market", "ma
 NUMBER = re.compile(r"(?<![\w.:])(\d+(?:\.\d+)?)\s*(bps?\b|basis points?\b|%|per ?cent\b)", re.IGNORECASE)
 EVERYONE_ELSE = re.compile(r"\b(for|on) (all|every|each|any|other|everything|the (rest|others?))\b", re.IGNORECASE)
 SOME_GROUP = re.compile(r"\b(for|on|in) (?!the ex)", re.IGNORECASE)
+UNPLACED = " (this reader could not place all of it)"
 DAY_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
-NO = re.compile(r"\b(not|never|no|don't|without) (add|adjust|allow|strip|correct|include)", re.IGNORECASE)
+NO = re.compile(r"\b(not|never|no|don't|without) (be )?(add|adjust|allow|strip|correct|include)", re.IGNORECASE)
+# Sentences that turn a rule around. This reader does not guess at them, it lists them.
+TURNED = re.compile(r"\b(not|never|don't|no|ignore\w*|skip\w*|except|excluding|unless|apart from|other than)\b", re.IGNORECASE)
+TURNED_NUMBER = re.compile(r"\b(do(es)? not|don't|doesn't|never|ignore\w*|skip\w*|except|excluding|unless|apart from|other than)\b",
+                           re.IGNORECASE)
+COMMA_NUMBER = re.compile(r"\d,\d+\s*(bps?\b|basis points?\b|%|per ?cent\b)", re.IGNORECASE)
 
 
 @dataclass
@@ -62,6 +68,8 @@ def _pieces(sentence: str) -> list[str]:
 
 def _tolerances(sentence: str, classes: list[str]) -> tuple[float | None, dict[str, float], bool]:
     default, by_class, unclear = None, {}, False
+    if COMMA_NUMBER.search(sentence) or (NUMBER.search(sentence) and TURNED_NUMBER.search(sentence)):
+        return None, {}, True
     for piece in _pieces(sentence):
         found = NUMBER.findall(piece)
         value = float(found[0][0]) * (100 if found[0][1] in "%" or found[0][1].lower().startswith("per") else 1)
@@ -87,14 +95,17 @@ def _behaviour(sentence: str) -> dict:
         elif re.search(r"\b(add\w*|adjust\w*|allow\w*|strip\w*|correct\w*)\b", low):
             out["distributions"] = "add_back"
     if re.search(r"\b(missing|late|unavailable|not (yet )?(arrived|available|received|there))\b", low):
-        if re.search(r"\b(not tested|untested|do not pass|must not pass|hold|report|flag|raise)\b", low):
+        rest = re.sub(r"\bnot (yet )?(arrived|available|received|there|tested)\b|\b(do|must) not pass\b", "", low)
+        turned = re.search(r"\b(not|never|don't|no)\b", rest)
+        if not turned and re.search(r"\b(not tested|untested|do not pass|must not pass|hold|report|flag|raise)\b", low):
             out["when_input_missing"] = "not_tested"
-        elif re.search(r"\b(pass|skip|ignore)\b", low):
+        elif not turned and re.search(r"\b(pass|skip|ignore)\b", low):
             out["when_input_missing"] = "pass"
     if re.search(r"\b(unchanged|repeat\w*|stale|same nav|not (moved|changed))\b", low):
         m = re.search(r"\b(\d|one|two|three|four|five)\s+(consecutive |straight |business )*days?\b", low)
         n = m and (DAY_WORDS.get(m[1]) or int(m[1]))
-        if n and 1 <= n <= 5:
+        turned = TURNED.search(re.sub(r"\bnot (moved|changed)\b", "", low))
+        if n and 1 <= n <= 5 and not turned:
             out["unchanged_nav_days"] = n
     return out
 
@@ -123,10 +134,14 @@ def read_requirement(text: str, classes: list[str]) -> Draft:
         if compares and not basis:
             basis = s
         if unclear:
-            unread.append(f"{s} (names a group or number this reader could not place)")
+            unread.append(s + UNPLACED)
         elif d is None and not named and not behaviour and not compares:
             unread.append(s)
     if default is None:
+        unclear_ones = [u for u in unread if u.endswith(UNPLACED)]
+        if unclear_ones:
+            raise InputError(f"This reader could not place the number in: '{unclear_ones[0].removesuffix(UNPLACED)[:200]}' "
+                             "Write it like this: 'Use 50 bps for all funds. Use 75 bps for high yield bond funds.'")
         raise InputError("The text gives no tolerance for all funds. Add one, for example: 'more than 50 bps'.")
     config = Config.model_validate({"tolerance_bps": {"default": default, "by_asset_class": by_class}, **said})
     return Draft(config, origins(config, where), unread)
@@ -189,20 +204,22 @@ def check_model_draft(raw: str, text: str, classes: list[str]) -> tuple[Config, 
         for path, value, quote in items:
             if not isinstance(quote, str) or not quote.strip() or _flat(quote) not in _flat(text):
                 raise Refused(f"the quote for '{words(path, value)}' is not in the client's text")
+            # The whole sentence is read, because a quote can leave out its "not" or the group it is for.
+            around = [s for s in sentences(text) if _flat(quote) in _flat(s) or _flat(s) in _flat(quote)]
             if path.startswith("tolerance"):
                 numbers = [float(n) * (1 if u.lower().startswith("b") else 100) for n, u in NUMBER.findall(quote)]
                 if not any(abs(value - n) < 1e-9 for n in numbers):
                     raise Refused(f"'{words(path, value)}' is not the number in its quote")
-                all_funds, by_class, _ = _tolerances(quote, classes)
+                read = [_tolerances(s, classes) for s in around]
                 if path.startswith(CLASS_PATH):
                     name = path.removeprefix(CLASS_PATH)
-                    if by_class.get(name) != value:
+                    if not any(by_class.get(name) == value for _, by_class, _ in read):
                         raise Refused(f"the quote for '{words(path, value)}' does not give that number to that group")
                     data["tolerance_bps"]["by_asset_class"][name] = value
-                elif all_funds != value:
+                elif not any(all_funds == value for all_funds, _, _ in read):
                     raise Refused(f"the quote for '{words(path, value)}' gives that number to some funds only")
             else:
-                if _behaviour(quote).get(path) != value:
+                if not any(_behaviour(s).get(path) == value for s in around):
                     raise Refused(f"the quote for '{words(path, value)}' does not say that")
                 data[path] = value
             where[path] = quote.strip()

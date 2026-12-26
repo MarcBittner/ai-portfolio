@@ -31,7 +31,7 @@ pre { background: #f4f6f8; border: 1px solid var(--line); border-radius: 6px; pa
 .error { background: #fbdedb; border-radius: 6px; padding: 8px 12px; border: 1px solid var(--red); }
 .error, .said { position: fixed; bottom: 12px; left: 12px; right: 12px; max-width: 760px; margin: 0 auto; z-index: 5; box-shadow: 0 2px 12px #0003; }
 .said { background: #dff0e6; border-radius: 6px; padding: 8px 12px; }
-.scroll { overflow-x: auto; }
+.scroll { overflow-x: auto; position: relative; }
 table { border-collapse: collapse; }
 .grid th, .grid td { padding: 1px; font-weight: 400; font-size: 0.75rem; text-align: center; vertical-align: bottom; color: #4b5b6a; }
 .grid th:first-child { position: sticky; left: 0; background: #fff; text-align: left; padding-right: 10px; white-space: nowrap; font-size: 0.88rem; color: inherit; z-index: 1; }
@@ -70,6 +70,10 @@ summary { cursor: pointer; padding: 8px 0; }
 @media (max-width: 820px) {
   main { padding: 12px 12px 30px; }
   header { flex-direction: column; gap: 0; } header .quiet { margin-bottom: 12px; }
+  .asked { order: 1; }
+  .changes thead { display: none; } .changes tr { display: block; border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .changes td { display: block; border: 0; padding: 2px 0; } .changes td[data-label]::before { content: attr(data-label) ": "; }
+  .changes button { margin-top: 6px; }
   .two, .proof { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .questions li { flex-direction: column; align-items: start; }
   .grid th:first-child { white-space: normal; width: 118px; min-width: 118px; font-size: 0.8rem; }

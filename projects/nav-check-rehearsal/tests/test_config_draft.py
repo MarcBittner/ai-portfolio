@@ -55,6 +55,40 @@ def test_requirement_that_cannot_become_this_check(text, says):
         read_requirement(text, CLASSES)
 
 
+@pytest.mark.parametrize("sentence", [
+    "If the benchmark is missing, do not flag the fund.", "Do not flag a NAV unchanged for two days.",
+    "Ignore a NAV that is unchanged for 2 days.", "Do not flag differences under 20 bps.",
+    "Flag 60 bps except high yield bond funds, which get 75 bps.", "Use 0,75% for short-term bond funds.",
+])
+def test_a_sentence_that_says_no_is_listed_and_sets_nothing(sentence):
+    d = read_requirement(BASE + "Flag more than 50 bps. " + sentence, CLASSES)
+    assert d.config == Config.model_validate({"tolerance_bps": {"default": 50}})
+    assert any(sentence in u for u in d.unread)
+
+
+def test_distributions_that_must_not_be_added_back_are_ignored():
+    d = read_requirement(BASE + "Flag more than 50 bps. Distributions must not be added back.", CLASSES)
+    assert d.config.distributions == "ignore" and d.unread == []
+
+
+def test_must_not_exceed_is_a_tolerance():
+    assert tol("The difference must not be more than 40 bps.") == (40, {})
+
+
+def test_the_only_tolerance_in_an_unclear_sentence_is_named():
+    with pytest.raises(InputError, match="could not place.*except high yield"):
+        read_requirement(BASE + "Flag 50 bps except high yield funds, which get 75 bps.", CLASSES)
+
+
+@pytest.mark.parametrize("extra,over", [
+    ("", {"default": {"bps": 100, "quote": "100 bps"}}),
+    (" Do not add back distributions.", {"distributions": {"value": "add_back", "quote": "add back distributions"}}),
+])
+def test_model_quote_cut_out_of_its_sentence_is_refused(extra, over):
+    d = draft(REQ + extra, CLASSES, chat=model(**over))
+    assert d.source == "rules" and "refused" in d.note
+
+
 REQ = BASE + "Flag more than 50 bps, or 100 bps for emerging markets."
 
 

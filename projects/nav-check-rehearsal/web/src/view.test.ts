@@ -30,6 +30,8 @@ describe("explain", () => {
     expect(explain(row({ ...missing, nav_per_share: null }))).toContain("no NAV for this day");
     expect(explain(row({ ...missing, prior_nav: null, result: "not tested" }))).toContain("a person looks");
   });
+  it("does not blame a NAV that is there", () =>
+    expect(explain(row({ ...missing, prior_nav: null, benchmark_level: null }))).toContain("no NAV for the day before"));
   it("mentions a distribution on a false alarm", () =>
     expect(explain(row({ outcome: "false alarm", reason: "over tolerance", distribution: 0.1 }))).toContain("distribution"));
 });

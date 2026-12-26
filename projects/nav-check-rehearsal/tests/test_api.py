@@ -108,3 +108,10 @@ def test_health_and_no_store(body):
     assert "no-store" in http.post("/api/pack", json=body).headers["cache-control"]
     assert http.get("/api/none").status_code == 404
     assert http.get("/../pyproject.toml").status_code == 404
+
+
+@pytest.mark.parametrize("path", ["/api/client-note.csv", "/check.csv", "/check.xlsx", "/check.pdf", "/pack.zip", "/grid.png"])
+def test_no_download_address_can_be_kept_by_a_shared_cache(path):
+    # The page makes its downloads in the browser. An address like these has no file, and that answer is not kept.
+    r = http.get(path)
+    assert r.status_code == 404 and r.headers["cache-control"] == "private, no-store"

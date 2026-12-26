@@ -126,3 +126,10 @@ def test_few_rows_cannot_blow_up_into_a_huge_calendar():
     nav += "".join(f"20{y:02}-{m:02}-01,F0,X,10\n" for y in range(27, 60) for m in range(1, 13))
     with pytest.raises(InputError, match="too large"):
         load_history(nav, BENCH, "", "")
+
+
+def test_too_many_asset_classes_are_refused():
+    # Each class costs its own replays, and one visitor must not hold up the others.
+    nav = HEAD + "".join(f"2026-11-0{d},F{i},X{i},10\n" for i in range(41) for d in (2, 3))
+    with pytest.raises(InputError, match="40 asset classes"):
+        load_history(nav, BENCH, "", "")

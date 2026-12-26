@@ -1,11 +1,20 @@
+import { useEffect, useRef } from "react";
 import type { Outcome, Row } from "./types";
-import { bps, explain, fixed, grid, LEGEND, sameDay } from "./view";
+import { bps, explain, fixed, grid, LEGEND, problems, sameDay } from "./view";
 
 type Picked = { fund: string; nav_date: string } | null;
 
 export function Grid({ rows, picked, onPick }: { rows: Row[]; picked: Picked; onPick: (r: Row) => void }) {
   const { days, funds } = grid(rows);
   const shown = (Object.keys(LEGEND) as Outcome[]).filter((o) => o !== "first day" && rows.some((r) => r.outcome === o));
+  const box = useRef<HTMLDivElement>(null);
+  const first = picked ?? problems(rows)[0];
+  const focus = first ? days.indexOf(first.nav_date) : -1;
+  // A phone shows few days at a time, so the grid opens on a day that matters.
+  useEffect(() => {
+    const cell = box.current?.querySelectorAll<HTMLElement>("thead th")[focus + 1];
+    if (box.current && cell && focus >= 0) box.current.scrollLeft = cell.offsetLeft - box.current.clientWidth + 2 * cell.offsetWidth;
+  }, [focus]);
   return (
     <>
       <ul className="legend">
@@ -16,7 +25,7 @@ export function Grid({ rows, picked, onPick }: { rows: Row[]; picked: Picked; on
           </li>
         ))}
       </ul>
-      <div className="scroll" tabIndex={0} role="region" aria-label="Fund by day results">
+      <div className="scroll" ref={box} tabIndex={0} role="region" aria-label="Fund by day results">
         <table className="grid">
           <thead>
             <tr>

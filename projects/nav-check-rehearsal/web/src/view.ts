@@ -38,13 +38,13 @@ export const sameDay = (a: { fund: string; nav_date: string } | null, b: Row) =>
 
 /** Why a fund-day ended as it did, in one or two sentences. */
 export function explain(r: Row): string {
-  const gap = r.prior_nav === null || r.nav_per_share === null ? "a NAV" : "a benchmark level";
-  const day = r.nav_per_share === null || r.benchmark_level === null ? "for this day" : "for the day before";
+  const nav = r.nav_per_share === null || r.prior_nav === null;
+  const day = (nav ? r.nav_per_share : r.benchmark_level) === null ? "for this day" : "for the day before";
   const over = `The difference of ${Math.abs(r.difference_bps ?? 0).toFixed(1)} bps`;
   const tolerance = `the tolerance of ${r.tolerance_bps} bps`;
   if (r.reason === "no prior day") return "This is the fund's first day in the file, so there is no move to test.";
   if (r.reason === "input missing") {
-    const told = `The files have no ${gap.replace("a ", "")} ${day}, so there is nothing to compare.`;
+    const told = `The files have no ${nav ? "NAV" : "benchmark level"} ${day}, so there is nothing to compare.`;
     return r.result === "pass"
       ? `${told} In SQL an empty difference is not greater than the tolerance, so the fund passed without a test.`
       : `${told} The check says so, and a person looks at the fund.`;

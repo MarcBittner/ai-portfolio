@@ -42,6 +42,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [said, setSaid] = useState("");
   const running = useRef(false);
+  const lastStep = useRef(0);
   const proofRef = useRef<HTMLElement>(null);
   const packRef = useRef<HTMLElement>(null);
   const topRef = useRef<HTMLElement>(null);
@@ -186,13 +187,19 @@ export default function App() {
     void file.text().then((t) => setFiles((f) => f && { ...f, [name]: t }));
   };
 
+  // The same button carries the next step, so the second half of a double click must not take that step too.
+  const step = (job: () => unknown) => {
+    if (Date.now() - lastStep.current < 800) return;
+    lastStep.current = Date.now();
+    void job();
+  };
   const nextButton = <>
-    {next === "look" && <button type="button" disabled={busy} onClick={lookNext}>See the first day it let through</button>}
-    {next === "apply" && <button type="button" disabled={busy || edited} onClick={() => void applyAll()}>
+    {next === "look" && <button type="button" disabled={busy} onClick={() => step(lookNext)}>See the first day it let through</button>}
+    {next === "apply" && <button type="button" disabled={busy || edited} onClick={() => step(applyAll)}>
       Try all changes this history supports</button>}
-    {next === "agree" && <button type="button" disabled={busy || edited} onClick={() => void agree(asks)}>
+    {next === "agree" && <button type="button" disabled={busy || edited} onClick={() => step(() => agree(asks))}>
       Record the client's yes to all</button>}
-    {next === "files" && <button type="button" disabled={busy || edited} onClick={() => void openPack("check.yaml")}>Open the switch-on files</button>}
+    {next === "files" && <button type="button" disabled={busy || edited} onClick={() => step(() => openPack("check.yaml"))}>Open the switch-on files</button>}
     {next === "stuck" && <p>No setting of this check solves what is left. See the notes under the grid.</p>}
   </>;
 
@@ -212,12 +219,13 @@ export default function App() {
       </header>
 
       <div className="two">
-        <section className="panel">
+        <section className="panel asked">
           <h2><label htmlFor="requirement">What the client asked for</label></h2>
-          <textarea id="requirement" rows={6} maxLength={4000} value={work.requirement} onChange={(e) => setWork({ ...work, requirement: e.target.value })} />
+          <textarea id="requirement" rows={6} maxLength={4000} readOnly={busy} value={work.requirement} onChange={(e) => setWork({ ...work, requirement: e.target.value })} />
           <button type="button" className={redraft ? "" : "quiet"} disabled={busy} onClick={() => void makeDraft("The text was read again, and the new check was replayed.")}>
             Draft the check from this text
           </button>
+          {redraft && <p className="warn">You changed the text. The results are for the text before.</p>}
           <p className="source"><b>{draft.source === "rules" ? "Drafted by rules, no model" : `Drafted by ${draft.source}`}.</b> {draft.note}</p>
           {draft.differs.map((d) => <p key={d} className="warn">{d}</p>)}
         </section>
@@ -266,14 +274,14 @@ export default function App() {
           <>
             <p>Measured in this order. Each line includes the ones above it.</p>
             <div className="scroll">
-              <table className="list">
+              <table className="list changes">
                 <thead><tr><th>Change</th><th>Why</th><th>Errors missed</th><th>False alarms</th><th /></tr></thead>
                 <tbody>
                   {plan.steps.map((s) => (
                     <tr key={s.path}>
                       <td><b>{s.text}</b></td><td>{s.why}</td>
-                      <td className="num">{s.before.missed} → {s.after.missed}</td>
-                      <td className="num">{s.before.false_alarms} → {s.after.false_alarms}</td>
+                      <td className="num" data-label="Errors missed">{s.before.missed} → {s.after.missed}</td>
+                      <td className="num" data-label="False alarms">{s.before.false_alarms} → {s.after.false_alarms}</td>
                       <td><button type="button" className="quiet" disabled={busy || edited} onClick={() => void change({ check: s.check }, `In the check now: ${s.text}.`)}>Try only this</button></td>
                     </tr>
                   ))}
@@ -327,7 +335,7 @@ export default function App() {
       <div className="two">
         <section className="panel">
           <h2><label htmlFor="check">The check</label></h2>
-          <textarea id="check" className="code" rows={10} spellCheck={false} value={work.check} onChange={(e) => setWork({ ...work, check: e.target.value })} />
+          <textarea id="check" className="code" rows={10} spellCheck={false} readOnly={busy} value={work.check} onChange={(e) => setWork({ ...work, check: e.target.value })} />
           <button type="button" className={edited ? "" : "quiet"} disabled={busy} onClick={() => void change({}, "The history was replayed with this check.")}>Replay this check</button>
           {edited && <p className="warn">You changed the check. The results above are for the version before.</p>}
           <details><summary>The SQL this check runs</summary><pre tabIndex={0}>{result.sql}</pre></details>
@@ -352,7 +360,7 @@ export default function App() {
             <button type="button" key={f} className={f === tab ? "" : "quiet"} aria-pressed={f === tab} onClick={() => setTab(f)}>{FILE_LABELS[f]}</button>
           ))}
         </div>
-        <textarea className="code" rows={9} spellCheck={false} aria-label={FILE_LABELS[tab]} value={files[tab]}
+        <textarea className="code" rows={9} spellCheck={false} readOnly={busy} aria-label={FILE_LABELS[tab]} value={files[tab]}
           onChange={(e) => setFiles({ ...files, [tab]: e.target.value })} />
         {filesEdited && <p className="warn">You changed the files. The results above are for the files before.</p>}
         <div className="actions">
