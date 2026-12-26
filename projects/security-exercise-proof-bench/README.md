@@ -8,7 +8,7 @@
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-A security exercise can look fine and still teach the wrong thing. Its model answer may call a forgotten password an attack, or its checker may mark a wrong answer right. This bench answers the exercise the way learners will, before they do, and says if it can go out.
+A security exercise can look fine and still teach the wrong thing. Its model answer may call a forgotten password an attack, or its checker may mark a wrong answer right. This bench answers it the way learners will, and says if it can go out.
 
 **Live demo: [security-exercise-proof-bench-demo.tanglement.dev](https://security-exercise-proof-bench-demo.tanglement.dev)**
 
@@ -94,4 +94,4 @@ Then open http://localhost:8080.
 - **SQL:** a query may only read. It stops after a fixed number of steps, and a result over 1000 rows is refused.
 - **Gateway:** `LLM_API_KEY` and `LLM_MODEL` are sent when set. A reply after 25 seconds is given up.
 - **Tests:** the rules run on a small log worked out by hand, and the four samples are walked to ready by their own fixes.
-- **Not included:** sign-in, shared drafts, other languages than SQL, and import from a course platform.
+- **Not included:** sign-in, shared drafts, languages other than SQL.
