@@ -18,7 +18,7 @@ button { font: inherit; min-height: 42px; padding: 8px 14px; border: 1px solid #
 button:hover:enabled { border-color: var(--deep); }
 button.main { background: var(--deep); border-color: var(--deep); color: #fff; font-weight: 600; }
 button:disabled { opacity: .5; cursor: default; }
-button.link { border: 0; background: none; padding: 0; min-height: 32px; text-align: left; font-weight: 600; color: var(--deep); text-decoration: underline; text-underline-offset: 3px; }
+button.link { border: 0; background: none; padding: 0; min-height: 40px; text-align: left; font-weight: 600; color: var(--deep); text-decoration: underline; text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid #7fb0d6; outline-offset: 2px; }
 .say { padding: 14px 18px; margin: 0 0 16px; border-radius: 8px; color: #fff; background: #7a2c12; }
 .say.good { background: #17543b; }
@@ -47,6 +47,8 @@ input[type=radio] { width: 18px; height: 18px; margin: 3px 0 0; flex: none; acce
 .blocked { background: #fbf0ea; border-radius: 6px; padding: 12px 14px; } .blocked ul { margin: 6px 0 0; } .blocked li { padding: 4px 0; } .blocked button.link { display: inline; }
 .between { margin: 6px 0 8px; } .between h2, .between h3 { margin: 0; }
 .said { font-weight: 600; }
+input[aria-invalid=true] { border-color: var(--bad); }
+details { margin: 0 0 12px; } summary { cursor: pointer; padding: 8px 0; }
 .scroll { position: relative; overflow-x: auto; max-width: 100%; }
 table { border-collapse: collapse; width: 100%; font-size: .92rem; }
 th, td { text-align: left; padding: 6px 8px; vertical-align: top; } th.num, td.num { text-align: right; }
@@ -60,5 +62,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font
 @media (max-width: 1000px) { .split { grid-template-columns: minmax(0, 1fr); gap: 0; } header { flex-direction: column; gap: 12px; } }
 @media (max-width: 620px) {
   main { padding: 14px 12px 40px; } .panel, .problem { padding: 14px 12px; } h1 { font-size: 1.3rem; } .say { padding: 12px; } .say h2 { font-size: 1.15rem; } .say p { font-size: 1rem; }
+  button.link { min-height: 42px; } .teams { font-size: .84rem; } .teams thead .num { white-space: normal; } .teams th, .teams td { padding: 6px 3px; }
+  .entries, .entries thead, .entries tbody { display: block; } .entries tr { display: grid; grid-template-columns: minmax(0, 1fr) 5.4rem 5.4rem; padding: 4px 0; }
+  .entries tr > * { padding: 2px 4px; border: 0 !important; } .entries tr.first, .entries thead tr { border-top: 1px solid var(--line); }
+  .entries tr > :nth-child(1) { grid-area: 1 / 1; } .entries tr > :nth-child(2) { grid-area: 1 / 2 / auto / span 2; text-align: right; }
+  .entries tr > :nth-child(3) { grid-area: 2 / 1; } .entries tr > :nth-child(4) { grid-area: 3 / 1; color: var(--soft); }
+  .entries tr > :nth-child(5) { grid-area: 2 / 2; } .entries tr > :nth-child(6) { grid-area: 2 / 3; }
   .files { grid-template-columns: minmax(0, 1fr); } .lines { grid-template-columns: minmax(0, 1fr) 5.2rem 5.2rem; gap: 6px; padding-inline: 6px; } .seen { grid-template-columns: minmax(0, 1fr) auto; } .seen .tag { grid-column: 1 / -1; }
 }

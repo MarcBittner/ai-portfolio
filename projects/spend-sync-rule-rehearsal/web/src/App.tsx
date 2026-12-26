@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getSample, messages, postEntries, rehearse } from "./api";
+import { getSample, messages, postEntries, Refused, rehearse } from "./api";
 import { Faults } from "./Faults";
 import { OwnFiles } from "./OwnFiles";
 import { Post } from "./Post";
@@ -12,7 +12,7 @@ const KEY = "spend-sync-1";
 /** before: the ledger as it was when a batch broke off, so that sending again repeats the same batch. */
 interface State { book: Book; before: Line[] | null; said: string }
 
-const saved = (): State | null => { try { return JSON.parse(sessionStorage.getItem(KEY) ?? "null") as State | null; } catch { return null; } };
+const saved = (): State | null => { try { const s = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as State | null; return s?.book?.draft ? s : null; } catch { return null; } };
 
 export function App() {
   const [state, setState] = useState<State | null>(null);
@@ -22,6 +22,7 @@ export function App() {
   const [picked, setPicked] = useState<Cause>("missing");
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
+  const [resets, setResets] = useState(0);
   const turn = useRef(0);
 
   const work = async (next: State, restored = false) => {
@@ -35,7 +36,7 @@ export function App() {
       try { sessionStorage.setItem(KEY, JSON.stringify(next)); } catch { /* no room or a private window: it lives until reload */ }
     } catch (e) {
       if (mine !== turn.current) return;
-      if (restored) return void start(true);
+      if (restored && e instanceof Refused) return void start(true);
       setProblems(messages(e));
     }
   };
@@ -49,6 +50,7 @@ export function App() {
       setPast([]);
       setPicked("missing");
       setVersion((v) => v + 1);
+      setResets((n) => n + 1);
       void work({ book, before: null, said: "" });
     } catch (e) { setProblems(messages(e)); }
   };
@@ -74,6 +76,7 @@ export function App() {
 
   const { sum } = shown;
   const book = shown.state.book;
+  const waiting = shown.state !== state;
   const wrong = sum.now.breaks.length;
   const causes = ORDER.filter((c) => [...sum.now.breaks, ...sum.trial.breaks].some((b) => b.cause === c));
   const open = causes.includes(picked) ? picked : causes[0];
@@ -84,7 +87,7 @@ export function App() {
       <header>
         <div>
           <h1>Rehearse a spend sync rule before it touches the ledger</h1>
-          <p className="lead">For the person who owns the ERP and the card, travel and HR tools around it. The page checks the month against the source systems, shows which sync rule causes each fault, and replays the whole month with a draft of new rules. The sample starts with a draft that has a mistake in it. Company, people and amounts are invented.</p>
+          <p className="lead">For the person who owns the ERP and the card, travel and HR tools that feed it. Change a sync rule here, replay the month with it, and see what it breaks before anything is posted. The company, people and amounts are invented.</p>
         </div>
         <div className="row"><button onClick={undo} disabled={!past.length || busy}>Undo</button><button onClick={() => void start(true)} disabled={busy}>Reset sample data</button></div>
       </header>
@@ -92,21 +95,21 @@ export function App() {
       <section className={`say ${wrong ? "bad" : "good"}`} aria-live="polite">
         <h2>{wrong ? `${monthName(book.period)} is not ready to close: ${plural(purchases, "purchase")} ${purchases === 1 ? "is" : "are"} wrong in the ledger.` : `${monthName(book.period)} agrees with the card, travel and HR tools.`}</h2>
         <p>{wrong
-          ? <>The ledger shows <b>{money(sum.now.spend)}</b> of spend. With the draft rules it would show <b>{money(sum.trial.spend)}</b>{sum.trial.breaks.length ? <>, with {plural(sum.trial.breaks.length, "fault")} left{sum.trial.fresh.length > 0 && <>, <b>{sum.trial.fresh.length} of them new</b></>}. Pick a fault below, then change its rule.</> : ", with no fault left."}</>
-          : <>Spend is <b>{money(sum.now.spend)}</b>. Each purchase is there once, on the right team and account.</>}</p>
+          ? <>The ledger shows <b>{money(sum.now.spend)}</b> of spend. With the draft rules it would show <b>{money(sum.trial.spend)}</b>{sum.trial.breaks.length ? <>, with {plural(sum.trial.breaks.length, "fault")} left{sum.trial.fresh.length > 0 && <>, <b>{sum.trial.fresh.length} of them new</b></>}. {sum.trial.fresh.length > 0 ? <>Press the line marked “new” and choose another rule.</> : <>Press a line with a red number and choose another rule.</>}</> : ", with no fault left. Go on to “Post the corrections” below."}</>
+          : <>Spend is <b>{money(sum.now.spend)}</b>{sum.now.earlier !== 0 && <>, with {money(sum.now.earlier)} of corrections for an earlier, locked month</>}. Each purchase is there once, on the right team, account and month.</>}</p>
       </section>
       {causes.length > 0 && (
         <div className="split">
           <Faults sum={sum} picked={open} onPick={setPicked} />
-          <Rule key={`${open}-${version}`} book={book} sum={sum} cause={open} onRules={setRules} />
+          <Rule key={`${open}-${version}`} draft={state.book.draft} waiting={waiting} book={book} sum={sum} cause={open} onRules={setRules} />
         </div>
       )}
-      <Post book={book} sum={sum} said={shown.state.said} broken={shown.state.before !== null} busy={busy} onSend={(drop) => void send(drop)} onPick={setPicked} />
-      <div className="split even">
+      <Post book={book} sum={sum} said={shown.state.said} broken={shown.state.before !== null} busy={busy || waiting} onSend={(drop) => void send(drop)} onPick={setPicked} />
+      <div className="split">
         <Teams sum={sum} period={book.period} />
         <Note book={book} sum={sum} />
       </div>
-      <OwnFiles key={`own-${version}`} book={state.book} onBook={(b) => change({ book: b, before: null, said: "" })} />
+      <OwnFiles key={`own-${resets}`} book={state.book} onBook={(b) => change({ book: b, before: null, said: "" })} />
     </main>
   );
 }

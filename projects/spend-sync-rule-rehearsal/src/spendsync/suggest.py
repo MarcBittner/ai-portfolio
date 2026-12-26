@@ -40,7 +40,7 @@ def problem(book: Book, merchant: dict, account: object, reason: object) -> str:
 def by_rules(book: Book, merchant: dict) -> dict:
     account = BY_KIND.get(merchant["kind"])
     if account and not problem(book, merchant, account, "ok"):
-        return {"account": account, "reason": f"The card network calls this merchant {merchant['kind']}."}
+        return {"account": account, "reason": f"The card export gives this merchant the kind {merchant['kind']}."}
     return {"account": None, "reason": "No rule fits. A person must choose."}
 
 
@@ -81,5 +81,6 @@ def suggest(book: Book, ask=None, may_ask=lambda: True) -> dict:
             else:
                 line |= {"account": got["account"], "reason": got["reason"].strip(), "by": "model"}
                 used += 1
-        note = f"A model was asked. {used} of {len(lines)} of its suggestions passed the checks; the others come from rules."
+        rest = "." if used == len(lines) else "; the others come from rules."
+        note = f"A model was asked. {used} of {len(lines)} of its suggestions passed the checks{rest}"
     return {"lines": lines, "note": note}

@@ -18,6 +18,7 @@ export function Post({ book, sum, said, broken, busy, onSend, onPick }: { book: 
   return (
     <section className="panel">
       <h2>Post the corrections</h2>
+      <p className="soft">A rehearsal. The ledger here is a list in this page, and no ERP is connected.</p>
       {said && <p className={`said ${broken ? "no" : "yes"}`} role="status">{said}</p>}
       {broken ? (
         <>
@@ -26,7 +27,7 @@ export function Post({ book, sum, said, broken, busy, onSend, onPick }: { book: 
         </>
       ) : !sum.ready ? (
         <div className="blocked"><b>Blocked.</b> The page posts only when the replay leaves no fault and a run can be sent again safely.
-          <ul>{left.map((r) => <li key={r.cause}><button className="link" onClick={() => onPick(r.cause)}>{CAUSE[r.cause].name}</button>: {r.then.length} left</li>)}
+          <ul>{left.map((r) => <li key={r.cause}><button className="link" onClick={() => onPick(r.cause)}>{CAUSE[r.cause].name}: {r.then.length} left</button></li>)}
             {!sum.trial.safe_to_repeat && <li><button className="link" onClick={() => onPick("run_twice")}>A run that is sent again would post twice</button></li>}</ul></div>
       ) : entries.length ? (
         <>
@@ -36,9 +37,9 @@ export function Post({ book, sum, said, broken, busy, onSend, onPick }: { book: 
       ) : <p>Nothing to post. The ledger says what the rules would write.</p>}
       {entries.length > 0 && (
         <>
-          <div className="row between"><h3>{broken ? "Entries that did not arrive" : "The entries"}</h3><button onClick={save}>Save as CSV</button></div>
-          <div className="scroll" tabIndex={0} role="region" aria-label="Correcting entries, scrolls sideways">
-            <table>
+          <div className="row between"><h3>{broken ? "Entries that did not arrive" : sum.ready ? "The entries" : "The entries this draft would post"}</h3>{(sum.ready || broken) && <button onClick={save}>Save as CSV</button>}</div>
+          <div className="scroll" tabIndex={0} role="region" aria-label="Correcting entries">
+            <table className="entries">
               <thead><tr><th>Source</th><th>Month</th><th>Account</th><th>Team</th><th className="num">Debit</th><th className="num">Credit</th></tr></thead>
               <tbody>{(all ? entries : entries.slice(0, 5)).flatMap((e) => e.lines.map((l, i) => (
                 <tr key={`${e.key} ${i}`} className={i ? "" : "first"}><td>{i ? "" : <b>{e.ref}</b>}</td><td>{i ? "" : <>{e.period}{e.locked && <small>for {e.locked}, locked</small>}</>}</td><td>{l.account} {book.accounts.find((a) => a.id === l.account)?.name}</td><td>{l.team}</td>

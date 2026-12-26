@@ -1,8 +1,10 @@
+import asyncio
+
 import pytest
 from fastapi.testclient import TestClient
 
 from spendsync import files
-from spendsync.main import create_app
+from spendsync.main import BIG_BODY, TooBig, create_app
 from spendsync.sample import sample
 from spendsync.suggest import suggest
 
@@ -34,7 +36,7 @@ def test_nothing_is_posted_while_a_rule_is_wrong(client, book):
 def test_a_batch_that_broke_off_is_sent_again_and_nothing_lands_twice(client, book):
     b = right(book)
     first = client.post("/api/post", json={"book": b, "drop": True}).json()
-    assert first["dropped"] and first["sent"] > 0 and first["left"] > 0
+    assert first["dropped"] and (first["sent"], first["left"]) == (10, 10)
     second = client.post("/api/post", json={"book": b | {"ledger": first["ledger"]}, "before": b["ledger"]}).json()
     assert (second["skipped"], second["sent"]) == (first["sent"], first["left"])
     whole = client.post("/api/post", json={"book": b}).json()
@@ -49,6 +51,31 @@ def test_a_broken_book_gets_a_sentence(client, book):
     assert (answer.status_code, answer.json()["problems"]) == (422, ["C-2009: E-999 is not in the HR export"])
     assert client.post("/api/rehearse", content=b"{").status_code == 422
     assert client.post("/api/rehearse", content=b" " * 4_100_000).status_code == 413
+
+
+def test_big_months_go_through_one_at_a_time():
+    inside, most = 0, 0
+
+    async def inner(scope, receive, send):
+        nonlocal inside, most
+        inside += 1
+        most = max(most, inside)
+        await asyncio.sleep(0.01)
+        inside -= 1
+
+    async def ask(app, size):
+        async def receive():
+            return {"type": "http.request", "body": b" " * size}
+        await app({"type": "http", "method": "POST"}, receive, None)
+
+    async def six(size):
+        app = TooBig(inner)
+        await asyncio.gather(*(ask(app, size) for _ in range(6)))
+
+    asyncio.run(six(BIG_BODY))
+    assert most == 1
+    asyncio.run(six(100))
+    assert most == 6
 
 
 class TestFiles:

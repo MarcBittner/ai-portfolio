@@ -3,7 +3,7 @@ import { messages, suggest } from "./api";
 import type { Book, Cause, Rules, Suggestion, Summary } from "./types";
 import { CAUSE, RULE, day, money, plural, ruleOf, seen, why } from "./words";
 
-export function Rule({ book, sum, cause, onRules }: { book: Book; sum: Summary; cause: Cause; onRules: (r: Partial<Rules>) => void }) {
+export function Rule({ book, draft, waiting, sum, cause, onRules }: { book: Book; draft: Rules; waiting: boolean; sum: Summary; cause: Cause; onRules: (r: Partial<Rules>) => void }) {
   const [all, setAll] = useState(false);
   const rule = ruleOf(cause);
   const now = sum.now.breaks.filter((b) => b.cause === cause);
@@ -12,27 +12,29 @@ export function Rule({ book, sum, cause, onRules }: { book: Book; sum: Summary; 
   return (
     <section className="panel" id="rule">
       <h2>{CAUSE[cause].name}</h2>
-      {rule === "merchants" ? <Merchants book={book} sum={sum} onRules={onRules} /> : rule ? (
+      {rule === "merchants" ? <Merchants book={book} draft={draft} sum={sum} onRules={onRules} /> : rule ? (
         <fieldset>
           <legend>{RULE[rule].question}</legend>
           {Object.entries(RULE[rule].choices).map(([id, text]) => {
             const left = sum.options[rule]?.[id];
             return (
-              <label key={id} className={`choice ${book.draft[rule] === id ? "on" : ""}`}>
-                <input type="radio" name={rule} checked={book.draft[rule] === id} onChange={() => onRules({ [rule]: id })} />
+              <label key={id} className={`choice ${draft[rule] === id ? "on" : ""}`}>
+                <input type="radio" name={rule} checked={draft[rule] === id} onChange={() => onRules({ [rule]: id })} />
                 <span>{text}{book.live[rule] === id && <em>live today</em>}
-                  {book.draft[rule] === id && left && <small className={left.left ? "no" : "yes"}>{left.left ? `Replayed: leaves ${plural(left.left, "purchase")} wrong, ${money(left.amount)}` : "Replayed: clears this fault"}</small>}
-                  {book.draft[rule] === id && rule === "key" && <small className={id === "source" ? "yes" : "no"}>{id === "source" ? "A run can be sent again without harm" : "A run that is sent again posts twice"}</small>}
+                  {draft[rule] === id && waiting && <small>Replaying the month...</small>}
+                  {draft[rule] === id && !waiting && left && <small className={left.left ? "no" : "yes"}>{left.left ? `Replayed: leaves ${plural(left.left, "purchase")} wrong, ${money(left.amount)}` : "Replayed: clears this fault"}</small>}
+                  {draft[rule] === id && !waiting && rule === "key" && <small className={id === "source" ? "yes" : "no"}>{id === "source" ? "A run can be sent again without harm" : "A run that is sent again posts twice"}</small>}
                 </span>
               </label>
             );
           })}
+          {rule === "equipment" && <p className="soft">The limit is {money(book.equipment_limit)}. Change it under “Check your own month”.</p>}
         </fieldset>
-      ) : <p>No sync rule causes this. Someone changed the line by hand, or the source changed after the sync. The replay sets it back to the source.</p>}
+      ) : <p>No sync rule causes this. Someone changed the line by hand, or the source changed after the sync. The corrections set it back to the source.</p>}
       {list.length > 0 && <h3>The purchases</h3>}
       <ul className="cases">
-        {(all ? list : list.slice(0, 4)).map(({ b, fresh }) => (
-          <li key={b.ref}>
+        {(all ? list : list.slice(0, 4)).map(({ b, fresh }, i) => (
+          <li key={i}>
             {fresh && <span className="new">new with your draft</span>}
             {b.refs.map((ref) => { const s = seen(book, ref); return <div key={ref} className="seen"><span className="tag">{s.where}</span><span><b>{ref}</b> {s.what}<small>{day(s.date)}, {s.person}, team {s.team}</small></span><b className="num">{money(s.amount)}</b></div>; })}
             <p>{why(book, b)}</p>
@@ -44,7 +46,7 @@ export function Rule({ book, sum, cause, onRules }: { book: Book; sum: Summary; 
   );
 }
 
-function Merchants({ book, sum, onRules }: { book: Book; sum: Summary; onRules: (r: Partial<Rules>) => void }) {
+function Merchants({ book, draft, sum, onRules }: { book: Book; draft: Rules; sum: Summary; onRules: (r: Partial<Rules>) => void }) {
   const [lines, setLines] = useState<Suggestion[]>([]);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,7 +54,7 @@ function Merchants({ book, sum, onRules }: { book: Book; sum: Summary; onRules: 
     setBusy(true);
     try { const got = await suggest(book); setLines(got.lines); setNote(got.note); } catch (e) { setNote(messages(e).join(" ")); } finally { setBusy(false); }
   };
-  const map = (more: Record<string, string>) => onRules({ merchants: { ...book.draft.merchants, ...more } });
+  const map = (more: Record<string, string>) => onRules({ merchants: { ...draft.merchants, ...more } });
   const names = [...new Set([...sum.unmapped.map((m) => m.merchant), ...Object.keys(book.draft.merchants).filter((m) => book.draft.merchants[m] !== book.live.merchants[m]),
     ...sum.now.breaks.filter((b) => b.cause === "account").flatMap((b) => book.cards.filter((c) => b.refs.includes(c.id)).map((c) => c.merchant))])];
   const open = lines.filter((l) => l.account && sum.unmapped.some((m) => m.merchant === l.merchant));
@@ -66,7 +68,7 @@ function Merchants({ book, sum, onRules }: { book: Book; sum: Summary; onRules: 
         return (
           <div key={name} className="merchant">
             <label><b>{name}</b>{m && <small>{m.kind}, {plural(m.charges, "charge")}, {money(m.amount)}</small>}
-              <select value={book.draft.merchants[name] ?? ""} onChange={(e) => e.target.value && map({ [name]: e.target.value })}>
+              <select value={draft.merchants[name] ?? ""} onChange={(e) => e.target.value && map({ [name]: e.target.value })}>
                 <option value="">no account yet</option>{book.accounts.filter((a) => a.active && a.kind !== "clearing" && a.id !== "9999" && a.id !== "1400").map((a) => <option key={a.id} value={a.id}>{a.id} {a.name}</option>)}
               </select></label>
             {s && m && <p>{s.account ? <>Suggestion: <b>{s.account} {book.accounts.find((a) => a.id === s.account)?.name}</b>. </> : ""}{s.reason} <span className="tag">{s.by === "model" ? "by the model, checked" : "by rules"}</span>{s.account && <button onClick={() => map({ [name]: s.account! })}>Use it</button>}

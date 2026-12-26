@@ -92,6 +92,23 @@ class TestChecks:
         assert check(b, replay(b, GOOD)) == []
 
 
+    def test_a_charge_posted_in_the_wrong_month_is_found_and_moved(self):
+        b = book([card(kind="software")])
+        late = b.model_copy(update={"ledger": [x.model_copy(update={"period": "2027-01"}) for x in replay(b, GOOD)]})
+        assert causes(check(late, late.ledger)) == [("period", "C1", 50000)]
+        entries = corrections(late, replay(late, GOOD))
+        assert [(e["key"], e["period"], e["net"]) for e in entries] == [("fix:C1:1", "2026-12", 50000), ("fix:C1:2", "2027-01", -50000)]
+        assert all(sum(x["amount"] for x in e["lines"]) == 0 for e in entries)
+        done = late.model_copy(update={"ledger": post(late, entries, "r")["ledger"]})
+        assert check(done, done.ledger) == [] and corrections(done, replay(done, GOOD)) == []
+        assert spend(done, done.ledger) == 50000
+
+    def test_a_line_with_the_wrong_sign_is_not_called_a_second_run(self):
+        b = book([card(kind="software")])
+        wrong = [x.model_copy(update={"amount": -x.amount}) for x in replay(b, GOOD)]
+        assert causes(check(b, wrong)) == [("amount", "C1", -100000)]
+
+
 class TestCorrections:
     def test_the_second_copy_is_reversed_against_clearing(self):
         b = book([card()], [trip()])
@@ -109,6 +126,8 @@ class TestCorrections:
         (entry,) = corrections(b, replay(b, GOOD))
         assert (entry["period"], entry["locked"]) == ("2026-12", "2026-11")
         assert spend(b, b.ledger) == 0 and spend(b, rehearse(b, GOOD)["after"]) == -50000
+        s = summary(b)
+        assert (s["now"]["earlier"], s["trial"]["earlier"]) == (0, -50000)
 
     def test_every_entry_balances(self):
         b = sample()
@@ -147,6 +166,7 @@ class TestSample:
         for x in s["now"]["breaks"]:
             tally[x["cause"]] = tally.get(x["cause"], 0) + 1
         assert tally == {"trip_twice": 7, "run_twice": 3, "team": 6, "unmapped": 3, "cancelled": 1, "later_trip": 2, "equipment": 1}
+        assert len({x["ref"] for x in s["now"]["breaks"]}) == 17
         assert not s["ready"]
 
     def test_the_easy_rule_loses_two_purchases(self):
@@ -160,6 +180,8 @@ class TestSample:
         assert s["ready"] and s["trial"]["breaks"] == []
         assert sum(t["then"] for t in s["teams"]) == s["trial"]["spend"]
         assert sum(by_team(done, done.ledger).values()) == s["now"]["spend"]
+        # The figures the README names: the ledger now, the ledger after the corrections, and the November part of it.
+        assert (s["now"]["spend"], s["trial"]["spend"], s["trial"]["earlier"], len(s["trial"]["entries"])) == (3679495, 2131635, -48620, 20)
 
 
 @pytest.mark.parametrize("change", [{"cards": [card(), card()]}, {"cards": [card(person="E9")]}, {"cards": [card(amount=0)]}, {"cards": [card(day="2027-02-01")]},

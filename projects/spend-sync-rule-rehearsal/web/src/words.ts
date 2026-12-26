@@ -16,6 +16,7 @@ export const CAUSE: Record<Cause, { name: string; rule: RuleName | null }> = {
   later_trip: { name: "Next month's trip expensed now", rule: "later_trips" },
   equipment: { name: "Equipment and small purchases mixed up", rule: "equipment" },
   account: { name: "Wrong or closed account", rule: "merchants" },
+  period: { name: "Posted in the wrong month", rule: null },
   amount: { name: "Amount differs from the source", rule: null },
 };
 export const ORDER = Object.keys(CAUSE) as Cause[];
@@ -55,13 +56,14 @@ export function why(b: Book, x: Break): string {
   switch (x.cause) {
     case "trip_twice": return `Both tools posted it. ${money(x.amount)} too much.`;
     case "run_twice": return `The same line is there more than once. ${money(x.amount)} too much.`;
-    case "missing": return `Nothing stands for it in the ledger. ${money(Math.abs(x.amount))} is missing.`;
+    case "missing": return `No ledger line stands for it. ${money(Math.abs(x.amount))} is missing.`;
     case "team": return `The line is on ${x.now?.join(", ")}. On that day the person was in ${x.right}.`;
     case "unmapped": return "The sync has no account for this merchant.";
     case "cancelled": return `${money(x.amount)} is still there for a trip that did not happen.`;
     case "later_trip": return `The trip is after ${monthName(x.period)}, so it is prepaid, not spend.`;
     case "equipment": return `It stands on ${x.now?.join(", ")}. From ${money(b.equipment_limit)} up it belongs on 1500 Equipment, below that it does not.`;
     case "account": return `It stands on ${x.now?.join(", ")}, which is closed or wrong for it.`;
+    case "period": return `It stands in ${x.now?.map(monthName).join(", ")}. It belongs in ${monthName(x.right!)}.`;
     case "amount": return `The ledger is ${money(Math.abs(x.amount))} ${x.amount > 0 ? "above" : "below"} the source. No rule here explains it.`;
   }
 }
@@ -77,7 +79,7 @@ export function note(b: Book, s: Summary): string {
   const fixes = new Set(b.ledger.filter((l) => l.key.startsWith("fix:")).map((l) => l.key)).size;
   const posted = fixes ? `${plural(fixes, "correcting entry is", "correcting entries are")} in the ledger already.` : "Nothing is posted yet.";
   if (!s.now.breaks.length) {
-    out.push(`The ledger agrees with the card tool, the travel tool and the HR system. Spend: ${money(s.now.spend)}.`);
+    out.push(`The ledger agrees with the card tool, the travel tool and the HR system. Spend: ${money(s.now.spend)}${s.now.earlier ? `, with ${money(s.now.earlier)} of corrections for an earlier, locked month` : ""}.`);
     if (fixes) out.push(posted);
   } else {
     out.push(`The ledger shows ${money(s.now.spend)}. It is not right yet:`);

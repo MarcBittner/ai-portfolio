@@ -7,12 +7,12 @@ export interface Book {
   today: string; period: string; accounts: Account[]; people: { person: string; start: string; team: string }[]; cards: Card[]; bookings: Booking[];
   ledger: Line[]; equipment_limit: number; live: Rules; draft: Rules;
 }
-export type Cause = "trip_twice" | "run_twice" | "missing" | "team" | "unmapped" | "cancelled" | "later_trip" | "equipment" | "account" | "amount";
+export type Cause = "trip_twice" | "run_twice" | "missing" | "team" | "unmapped" | "cancelled" | "later_trip" | "equipment" | "account" | "period" | "amount";
 export interface Break { cause: Cause; ref: string; refs: string[]; amount: number; period: string; now?: string[]; right?: string }
 export interface Entry { ref: string; key: string; period: string; locked: string | null; net: number; lines: { account: string; team: string; amount: number }[] }
 export interface Summary {
-  now: { spend: number; breaks: Break[] };
-  trial: { spend: number; breaks: Break[]; fresh: Break[]; entries: Entry[]; safe_to_repeat: boolean };
+  now: { spend: number; earlier: number; breaks: Break[] };
+  trial: { spend: number; earlier: number; breaks: Break[]; fresh: Break[]; entries: Entry[]; safe_to_repeat: boolean };
   teams: { team: string; now: number; then: number }[];
   ready: boolean;
   options: Record<string, Record<string, { left: number; amount: number }>>;

@@ -7,7 +7,7 @@ from .model import CLEARING, EQUIPMENT, PREPAID, SUSPENSE, TRIP_ACCOUNT, Book, B
 
 TRAVEL_KINDS = {"airline": "flight", "hotel": "hotel", "car rental": "car"}
 MATCH_DAYS = 5
-CAUSES = ("trip_twice", "run_twice", "missing", "team", "unmapped", "cancelled", "later_trip", "equipment", "account", "amount")
+CAUSES = ("trip_twice", "run_twice", "missing", "team", "unmapped", "cancelled", "later_trip", "equipment", "account", "period", "amount")
 
 
 def month(day: date) -> str:
@@ -97,7 +97,8 @@ def purchases(book: Book) -> list[Purchase]:
 
 
 def test(book: Book, lines: list[Line]) -> list[dict]:
-    """Every purchase against the ledger. This never reads the sync rules, so a wrong rule cannot pass its own test."""
+    """Every purchase against the ledger. This never reads the sync rules. It does share pairs() with the rule "matched":
+    a card charge and a booking that pairs() misses are two purchases here and there."""
     by_ref = defaultdict(list)
     for line in lines:
         if line.account != CLEARING:
@@ -123,7 +124,7 @@ def test(book: Book, lines: list[Line]) -> list[dict]:
                 continue
             extra = total - p.amount
             for ref in p.refs:
-                if net[ref] and net[ref] != amounts[ref] and net[ref] % amounts[ref] == 0:
+                if net[ref] and net[ref] != amounts[ref] and net[ref] % amounts[ref] == 0 and net[ref] // amounts[ref] > 1:
                     add("run_twice", p, net[ref] - amounts[ref], line=ref)
                     extra -= net[ref] - amounts[ref]
             if extra:
@@ -145,33 +146,39 @@ def test(book: Book, lines: list[Line]) -> list[dict]:
                 add("equipment", p, amount, now=[account])
             elif account not in active or (p.account and account != p.account):
                 add("account", p, amount, now=[account])
+        right, months = max(month(p.main.date), book.period), defaultdict(int)
+        for ls in mine.values():
+            for x in ls:
+                months[max(x.period, book.period)] += x.amount
+        if astray := {m: v for m, v in months.items() if v and m != right}:
+            add("period", p, sum(astray.values()), now=sorted(astray), right=right)
     return breaks
 
 
 def corrections(book: Book, wanted: list[Line]) -> list[dict]:
-    """One balanced entry for each purchase whose ledger lines differ from the replay. A locked month is corrected in the open one."""
+    """One balanced entry for each purchase and month whose ledger lines differ from the replay. A locked month is corrected in the open one."""
     now, then = defaultdict(int), defaultdict(int)
     for line in book.ledger:
         if line.account != CLEARING:
-            now[line.ref, line.account, line.team] += line.amount
+            now[line.ref, max(line.period, book.period), line.account, line.team] += line.amount
     for line in wanted:
-        then[line.ref, line.account, line.team] += line.amount
+        then[line.ref, max(line.period, book.period), line.account, line.team] += line.amount
     earlier = Counter(ref for ref, _ in {(line.ref, line.key) for line in book.ledger if line.key.startswith("fix:")})
     dates = {x.id: x.date for x in [*book.cards, *book.bookings]}
     by_ref = defaultdict(list)
     for spot in sorted(set(now) | set(then)):
         if change := then[spot] - now[spot]:
-            by_ref[spot[0]].append((spot[1], spot[2], change))
+            by_ref[spot[:2]].append((spot[2], spot[3], change))
     out = []
-    for ref, changes in sorted(by_ref.items(), key=lambda x: (dates[x[0]], x[0])):
+    for (ref, period), changes in sorted(by_ref.items(), key=lambda x: (dates[x[0][0]], *x[0])):
         home = month(dates[ref])
-        period = max(home, book.period)
+        earlier[ref] += 1
         net = sum(x[2] for x in changes)
         lines = [{"account": a, "team": t, "amount": v} for a, t, v in changes]
         if net:
             lines.append({"account": CLEARING, "team": changes[0][1], "amount": -net})
         # Sent again, the same correction has the same key. A later, different correction of this purchase has the next number.
-        out.append({"ref": ref, "key": f"fix:{ref}:{earlier[ref] + 1}", "period": period, "locked": home if home < book.period else None, "net": net, "lines": lines})
+        out.append({"ref": ref, "key": f"fix:{ref}:{earlier[ref]}", "period": period, "locked": home if home < book.period else None, "net": net, "lines": lines})
     return out
 
 
@@ -200,6 +207,12 @@ def spend(book: Book, lines: list[Line]) -> int:
     return sum(x.amount for x in lines if x.period == book.period and kinds[x.account] == "expense")
 
 
+def earlier_spend(book: Book, lines: list[Line]) -> int:
+    """The part of the month's spend that belongs to purchases of earlier, locked months."""
+    dates = {x.id: x.date for x in [*book.cards, *book.bookings]}
+    return spend(book, [x for x in lines if month(dates[x.ref]) < book.period])
+
+
 def by_team(book: Book, lines: list[Line]) -> dict[str, int]:
     kinds = {a.id: a.kind for a in book.accounts}
     out = defaultdict(int)
@@ -223,8 +236,9 @@ def summary(book: Book) -> dict:
     fresh = [b for b in trial["breaks"] if (b["cause"], b["ref"]) not in before]
     teams = by_team(book, book.ledger), by_team(book, trial["after"])
     return {
-        "now": {"spend": spend(book, book.ledger), "breaks": now},
-        "trial": {"spend": spend(book, trial["after"]), "breaks": trial["breaks"], "fresh": fresh, "entries": trial["entries"], "safe_to_repeat": trial["safe_to_repeat"]},
+        "now": {"spend": spend(book, book.ledger), "earlier": earlier_spend(book, book.ledger), "breaks": now},
+        "trial": {"spend": spend(book, trial["after"]), "earlier": earlier_spend(book, trial["after"]), "breaks": trial["breaks"], "fresh": fresh,
+                  "entries": trial["entries"], "safe_to_repeat": trial["safe_to_repeat"]},
         "teams": [{"team": t, "now": teams[0].get(t, 0), "then": teams[1].get(t, 0)} for t in sorted({*teams[0], *teams[1]})],
         "ready": not trial["breaks"] and trial["safe_to_repeat"],
         "options": options(book),

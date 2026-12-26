@@ -1,4 +1,5 @@
 """Every request carries the whole book, so the server keeps nothing between visitors or restarts."""
+import asyncio
 import os
 import threading
 import time
@@ -19,6 +20,8 @@ from .sample import sample
 from .suggest import suggest
 
 MAX_BODY = 4_000_000
+BIG_BODY = 200_000
+"""From this size on, months are parsed and worked out one at a time. Several at once need more memory than the container has."""
 MODEL_CALLS_PER_HOUR = 60
 working = threading.Semaphore(2)
 calls: list[float] = []
@@ -52,10 +55,11 @@ def may_ask() -> bool:
 
 
 class TooBig:
-    """Stops reading a body at the limit, whatever its header says."""
+    """Stops reading a body at the limit, whatever its header says, and lets big ones through one at a time."""
 
     def __init__(self, inner):
         self.inner = inner
+        self.one_big = asyncio.Semaphore(1)
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["method"] != "POST":
@@ -78,7 +82,10 @@ class TooBig:
                 return await receive()
             sent = True
             return {"type": "http.request", "body": b"".join(parts), "more_body": False}
-        return await self.inner(scope, replay_body, send)
+        if size < BIG_BODY:
+            return await self.inner(scope, replay_body, send)
+        async with self.one_big:
+            return await self.inner(scope, replay_body, send)
 
 
 def create_app(dist: Path) -> FastAPI:
