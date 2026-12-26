@@ -53,6 +53,8 @@ export function findPassage(doc: Doc, passage: string): number[] {
   return doc.lesson.flatMap((b, i) => (b.kind !== "heading" && normal(plain(b.raw)).includes(want) ? [i] : []));
 }
 
+/** A line drawn between two parts, as in "---". */
+const RULE = /^([-*_])(?:\s*\1){2,}$/;
 const clean = (s: string) => s.replace(/\*\*|__/g, "").trim();
 const unquote = (s: string) => s.trim().replace(/^["“](.*)["”]$/s, "$1");
 
@@ -69,7 +71,7 @@ export function parse(source: string): Doc {
 
   text.split("\n").forEach((rawLine, line) => {
     const s = rawLine.trim();
-    if (!s) { open = null; gap = true; return; }
+    if (!s || RULE.test(s)) { open = null; gap = true; return; }
     const afterGap = gap;
     gap = false;
     const heading = /^(#{1,6})\s+(.*)$/.exec(s);
@@ -85,7 +87,7 @@ export function parse(source: string): Doc {
 
     if (section === "objectives") {
       const m = /^(?:[-*•]|(\d+)[.)])\s+(.*)$/.exec(s);
-      if (!m) { doc.unread.push(line); return; }
+      if (!m) { if (!s.endsWith(":")) doc.unread.push(line); return; }
       const code = /\s*\[([^\[\]]+)\]\s*$/.exec(m[2]);
       doc.objectives.push({ n: doc.objectives.length + 1, text: clean(code ? m[2].slice(0, code.index) : m[2]), code: code?.[1] ?? "", line });
     } else if (section === "media") {
@@ -98,8 +100,9 @@ export function parse(source: string): Doc {
     } else if (section === "quiz") {
       const c = clean(asked ? heading![2] : s);
       const start = /^q(?:uestion)?\s*(\d{1,3})\s*[:.)-]?\s*(.*)$/i.exec(c) ?? /^(\d{1,3})[.):]\s+(.+)$/.exec(c);
-      const option = /^(?:[-•]\s+)?(\*?)\(?([A-Ha-h])[.):]\s*(.+)$/.exec(c);
-      const field = /^(correct answer|answer|key checked|objective|standard|passage|evidence|from the lesson|why|explanation|rationale|feedback)\s*[:=]\s*(.*)$/i.exec(c);
+      const option = /^(?:[-*•]\s+)?(\*?)\(?([A-Ha-h])[.):]\s*(.+)$/.exec(c);
+      const field = /^(correct answer|answer|key checked|objective|standard|passage|evidence|from the lesson|why|explanation|rationale|feedback)\s*[:=]\s*(.*)$/i
+        .exec(c.replace(/^\*([a-z ]+)(?::\*|\*:)/i, "$1:").replace(/^\*([a-z ]+:[^*]*)\*$/i, "$1"));
       if (start) {
         q = { n: Number(start[1]), stem: start[2], options: [], answer: -1, objective: "", passage: "", why: "", keyChecked: false, line, end: line };
         doc.questions.push(q);

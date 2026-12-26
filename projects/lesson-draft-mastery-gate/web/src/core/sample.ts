@@ -31,7 +31,7 @@ Leave the chat and open a second source that does not depend on it. Asking the s
 If you cannot find the claim in any other source, leave it out or say that it is not confirmed.
 
 ## Media
-- next-word.svg | Next-word chart | Course team | made for this course | CC BY 4.0
+- next-word.svg | Next-word chart | Course team | Made for this course | CC BY 4.0
 - robot-head.svg | Robot head | unknown | image search | unknown
 
 ## Mastery check

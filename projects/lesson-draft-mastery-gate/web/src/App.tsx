@@ -14,6 +14,7 @@ export interface Proposal { n: number; question: Question | null; text: string |
 type Tab = "check" | "map" | "lesson" | "edit";
 const TABS: [Tab, string][] = [["check", "Mastery check"], ["map", "Objective map"], ["lesson", "Lesson page"], ["edit", "Edit or paste a draft"]];
 const STORE = "lesson-draft-mastery-gate.1";
+const SAMPLE_TITLE = parse(SAMPLE).title;
 const HELD_PICTURES = ["next-word.svg", "robot-head.svg"];
 
 function load(): State {
@@ -142,7 +143,7 @@ export function App() {
   };
 
   const build = async () => {
-    if (stops.length) { setOpen(null); setNotice(`Not built. First: ${stops[0].title}.`); return; }
+    if (stops.length) { setOpen(null); setNotice(`Not built. First: ${stops[0].title}.`); setTimeout(() => document.querySelector(".notice")?.scrollIntoView({ block: "nearest" })); return; }
     setBusy("build");
     const from = live.current;
     const files = new Map<string, Uint8Array>();
@@ -170,12 +171,12 @@ export function App() {
       <header className="top">
         <div className="wrap bar">
           <strong>Lesson draft mastery gate</strong>
-          <span className="for">For course designers who check an AI draft before it goes into the LMS</span>
+          <span className="for">Checks a lesson drafted with AI before it goes into the LMS. For course designers.</span>
           <button onClick={reset} disabled={!!busy}>Reset sample data</button>
         </div>
       </header>
       <main className="wrap">
-        <p className="lesson-name">Draft: {report.doc.title}</p>
+        <p className="lesson-name">{report.doc.title === SAMPLE_TITLE ? "Invented sample" : "Your draft"}: {report.doc.title}</p>
         <h1>Can a student pass this lesson without learning it? <Answer r={report} /></h1>
 
         {total > 0 && (
@@ -187,9 +188,9 @@ export function App() {
         )}
 
         <div className="cols">
-          <aside aria-label="What holds the build">
+          <aside aria-label="What to fix">
             <Status notice={notice} undo={past.length ? undo : null} />
-            <h2>{stops.length ? `${stops.length} thing${stops.length > 1 ? "s" : ""} hold${stops.length > 1 ? "" : "s"} the build` : "Nothing holds the build"}</h2>
+            <h2>{stops.length ? `${stops.length} thing${stops.length > 1 ? "s" : ""} to fix before the LMS` : "Ready to build"}</h2>
             <ol className="stops">
               {stops.map((f, i) => (
                 <Stop key={f.id} f={f} r={report} first={i === 0} open={current === f.id} toggle={() => setOpen(current === f.id ? "" : f.id)} run={run} busy={busy}
@@ -234,8 +235,8 @@ function Answer({ r }: { r: Report }) {
   if (!r.doc.questions.length) return <span className="muted">There is no mastery check to test yet.</span>;
   const skips = r.shortcuts.some((s) => s.chance > RISK);
   const learns = r.learner.chance;
-  if (!skips && learns === 1) return <span className="good">No, and a student who learns it passes.</span>;
-  return <span className="bad">{skips ? "Yes." : "No."} {learns < 1 ? `${skips ? "And" : "But"} one who learns it passes ${percent(learns)} of the time.` : ""}</span>;
+  if (!skips && learns === 1) return <span className="good">Not by the {r.shortcuts.length} shortcuts tested. A student who learns it passes.</span>;
+  return <span className="bad">{skips ? "Yes." : `Not by the ${r.shortcuts.length} shortcuts tested.`} {learns < 1 ? `${skips ? "And" : "But"} one who learns it passes ${percent(learns)} of the time.` : ""}</span>;
 }
 
 function Student(p: { tone: "good" | "bad"; who: string; how: string; score: string; of: number; need: number; chance: number; average?: boolean }) {
@@ -250,16 +251,20 @@ function Student(p: { tone: "good" | "bad"; who: string; how: string; score: str
 }
 
 function Rules({ s, set, need, total }: { s: Settings; set: (c: Partial<Settings>, said: string) => void; need: number; total: number }) {
+  // On a phone the first fix should be on the first screen, so the rules start closed.
+  const [open, setOpen] = useState(() => !window.matchMedia("(max-width: 600px)").matches);
   const list = (base: number[], v: number) => [...new Set([...base, v])].sort((a, b) => a - b);
   return (
-    <fieldset className="rules">
-      <legend>Your mastery rules</legend>
+    <details className="rules" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary><b>Your mastery rules</b>{open ? "" : `: ${s.cut}% to pass, ${s.tries} ${s.tries > 1 ? "tries" : "try"}`}</summary>
+      <div>
       <label>Pass mark <select value={s.cut} onChange={(e) => set({ cut: Number(e.target.value) }, "Changed the pass mark.")}>{list([60, 70, 75, 80, 85, 90, 100], s.cut).map((n) => <option key={n} value={n}>{n}%</option>)}</select></label>
       <label>Tries <select value={s.tries} onChange={(e) => set({ tries: Number(e.target.value) }, "Changed the number of tries.")}>{list([1, 2, 3, 5, 10], s.tries).map((n) => <option key={n}>{n}</option>)}</select></label>
       <label>Questions per objective, at least <select value={s.perObjective} onChange={(e) => set({ perObjective: Number(e.target.value) }, "Changed the minimum per objective.")}>{list([1, 2, 3, 4, 5], s.perObjective).map((n) => <option key={n}>{n}</option>)}</select></label>
       <label><input type="checkbox" checked={s.showAnswers} onChange={(e) => set({ showAnswers: e.target.checked }, "Changed what students see between tries.")} /> Show the right answers between tries</label>
       <p className="small">{need} of {total} right is a pass.</p>
-    </fieldset>
+      </div>
+    </details>
   );
 }
 

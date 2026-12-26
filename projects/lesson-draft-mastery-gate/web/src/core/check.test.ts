@@ -206,6 +206,12 @@ describe("other people's drafts", () => {
     expect(d.questions.map((q) => [q.stem, q.options.length, q.answer])).toEqual([["What?", 2, 1], ["Next?", 2, 0]]);
     expect(d.questions[0].why).toBe("Since two.");
   });
+  it("reads starred answers, notes in italics and lines drawn between parts", () => {
+    const d = parse("# Tides\n## Objectives\nBy the end, students will be able to:\n- Explain tides\n\n---\n\n## Lesson\nThe moon pulls.\n\n* * *\n\n## Quiz\n1. What pulls?\n* A) Moon\n* B) Wind\n\n*Correct answer:* A\n*Explanation: It is near.*\n");
+    expect(d.lesson.map((b) => b.raw)).toEqual(["The moon pulls."]);
+    expect(d.questions.map((q) => [q.stem, q.options, q.answer, q.why])).toEqual([["What pulls?", ["Moon", "Wind"], 0, "It is near."]]);
+    expect(d.unread).toEqual([]);
+  });
   it("says what is missing instead of breaking", () => {
     expect(ids(run(""))).toEqual(["empty"]);
     expect(ids(run("just a sentence"))).toEqual(["noquiz", "objectives"]);

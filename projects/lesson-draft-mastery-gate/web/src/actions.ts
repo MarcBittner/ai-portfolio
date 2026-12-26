@@ -68,7 +68,7 @@ export function actionsFor(f: Finding, r: Report): Action[] {
       }
       break;
     case "read":
-      out.push({ kind: "text", label: "I have read it and it is right", main: true, apply: (t) => fix.markRead(t, f.quote!), said: "The new passage is part of the lesson." });
+      out.push({ kind: "text", label: "The passage is right, keep it", main: true, apply: (t) => fix.markRead(t, f.quote!), said: "The new passage is part of the lesson." });
       break;
     case "fact":
       out.push({ kind: "text", label: "Remove the sentence", main: true, apply: (t) => fix.removeSentence(t, f.quote!), said: "Removed the sentence that has no source." });
@@ -93,7 +93,7 @@ export function effect(before: Report, a: Action): string | null {
   const has = new Set(after.stops.map(same));
   const fresh = after.stops.filter((f) => !had.has(same(f)));
   const cleared = before.stops.filter((f) => !has.has(same(f))).length;
-  const parts = [`Clears ${cleared}`];
+  const parts = [`Fixes ${cleared} of ${before.stops.length}`];
   if (fresh.length) parts.push(`but adds: ${fresh[0].title}${fresh.length > 1 ? ` and ${fresh.length - 1} more` : ""}`);
   const learned = after.learner.chance;
   if (Math.abs(learned - before.learner.chance) > 0.005) parts.push(`a student who learned it passes ${percent(learned)} of the time`);

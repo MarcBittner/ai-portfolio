@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Action, actionsFor, effect, inOrder } from "./actions";
 import { check, DEFAULTS, type Settings } from "./core/check";
-import { setKey, trimKeys } from "./core/fixes";
+import { addPassage, setKey, trimKeys } from "./core/fixes";
 import { SAMPLE } from "./core/sample";
 
 const cut = setKey(trimKeys(SAMPLE), 6, 3);
@@ -26,7 +26,19 @@ describe("what the page offers", () => {
   it("tells what a fix breaks before it is pressed", () => {
     const r = check(cut, DEFAULTS);
     const remove = actionsFor(r.stops.find((f) => f.id === "passage:8")!, r).find((a) => a.label === "Remove the question")!;
-    expect(effect(r, remove)).toBe("Clears 1, but adds: Objective 3 has 2 questions, needs 3.");
+    expect(effect(r, remove)).toBe("Fixes 1 of 4, but adds: Objective 3 has 2 questions, needs 3.");
+  });
+  it("shows the buttons of the guided path, in that order", () => {
+    let text = SAMPLE;
+    for (const label of ["Cut the explanation out of 7 keys", "Change the key to D", "Draft the missing passage", "The passage is right, keep it", "Remove the sentence", "Take the picture out"]) {
+      const r = check(text, DEFAULTS);
+      const a = actionsFor(inOrder(r.stops)[0], r)[0];
+      expect(a.label).toBe(label);
+      if (a.kind === "text") text = a.apply(text);
+      else if (a.kind === "passage") text = addPassage(text, a.question);
+      if (label.startsWith("Cut")) expect(check(text, DEFAULTS).shortcuts[0].expected.toFixed(1)).toBe("3.7");
+    }
+    expect(check(text, DEFAULTS).stops).toEqual([]);
   });
   it("puts the shortcut first and offers something for each stop", () => {
     const r = check(SAMPLE, DEFAULTS);
