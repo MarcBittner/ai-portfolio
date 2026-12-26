@@ -18,7 +18,10 @@ where = ["src"]
 negotiator = ["*.sql"]
 
 [tool.ruff]
-line-length = 120
+line-length = 125
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
