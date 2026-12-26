@@ -1,0 +1,1296 @@
+{
+ "today": "2027-01-04",
+ "opening": "2027-01-29",
+ "nextOpening": "2027-03-12",
+ "closedDays": [
+  "2027-01-18"
+ ],
+ "hoursPerDay": 14,
+ "hourlyCost": 120,
+ "labs": [
+  {
+   "id": "load",
+   "name": "the load lab"
+  },
+  {
+   "id": "pool",
+   "name": "the pilot pool"
+  },
+  {
+   "id": "mac",
+   "name": "the Mac bench"
+  },
+  {
+   "id": "pc",
+   "name": "the PC bench"
+  }
+ ],
+ "capabilities": [
+  {
+   "id": "drain",
+   "name": "Host drain forecast",
+   "about": "Picks which session hosts to empty and switch off, and brings them back before the morning sign-ins.",
+   "demand": {
+    "yearly": 900000,
+    "basis": "signed",
+    "source": "Two pilot customers signed to buy it when it ships"
+   },
+   "commits": [
+    {
+     "id": "4e1c09a",
+     "on": "2026-12-02",
+     "by": "Ines",
+     "summary": "First full build of the drain planner",
+     "files": [
+      "src/Drain/Forecast.cs",
+      "src/Drain/Planner.cs",
+      "src/Broker/SessionBroker.cs",
+      "src/Store/Schedules.cs"
+     ]
+    },
+    {
+     "id": "a83d5f2",
+     "on": "2026-12-08",
+     "by": "agent-41",
+     "summary": "Add the host list per tenant",
+     "files": [
+      "src/Api/HostList.cs",
+      "src/Broker/TokenCache.cs"
+     ]
+    },
+    {
+     "id": "61b7e30",
+     "on": "2026-12-10",
+     "by": "Ines",
+     "summary": "Weight Monday sign-ins in the forecast",
+     "files": [
+      "src/Drain/Forecast.cs"
+     ]
+    },
+    {
+     "id": "d209c4b",
+     "on": "2026-12-17",
+     "by": "agent-41",
+     "summary": "Tidy up the session broker",
+     "files": [
+      "src/Broker/SessionBroker.cs",
+      "src/Broker/Lease.cs"
+     ]
+    },
+    {
+     "id": "7f5a1e8",
+     "on": "2026-12-22",
+     "by": "Tomas",
+     "summary": "Pre-start hosts from the image cache",
+     "files": [
+      "src/Drain/Planner.cs",
+      "infra/pool.bicep"
+     ]
+    },
+    {
+     "id": "0c96ab4",
+     "on": "2026-12-23",
+     "by": "agent-44",
+     "summary": "Correct the wording in the settings page",
+     "files": [
+      "web/settings.html"
+     ]
+    }
+   ],
+   "criteria": [
+    {
+     "id": "A1",
+     "text": "Nobody loses a session when a host is emptied",
+     "area": "Sessions",
+     "platforms": [
+      "Windows 11 multi-session",
+      "Windows Server 2022"
+     ],
+     "sessions": 500,
+     "watches": [
+      "src/Broker/"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "A2",
+     "text": "The forecast is within 10% of real sign-ins on Monday mornings",
+     "area": "Accuracy",
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 500,
+     "watches": [
+      "src/Drain/Forecast.cs"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "A3",
+     "text": "Hosts are back within 6 minutes when people sign in",
+     "area": "Speed",
+     "platforms": [
+      "Windows 11 multi-session",
+      "Windows Server 2022"
+     ],
+     "sessions": 500,
+     "watches": [
+      "src/Drain/Planner.cs",
+      "infra/"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "A4",
+     "text": "One tenant cannot list or drain another tenant's hosts",
+     "area": "Security",
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "watches": [
+      "src/Api/",
+      "src/Broker/TokenCache.cs"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "A5",
+     "text": "It keeps working when the broker is gone for 10 minutes",
+     "area": "Recovery",
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "watches": [
+      "src/Broker/"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "A6",
+     "text": "An upgrade keeps each customer's schedules",
+     "area": "Upgrade",
+     "platforms": [
+      "Windows Server 2022"
+     ],
+     "sessions": 0,
+     "watches": [
+      "src/Store/"
+     ],
+     "must": false,
+     "supportHours": 16
+    },
+    {
+     "id": "A7",
+     "text": "Someone outside the team can run it from the runbook",
+     "area": "Handover",
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "watches": [
+      "docs/runbook.md",
+      "src/Api/"
+     ],
+     "must": false,
+     "supportHours": 10
+    },
+    {
+     "id": "A8",
+     "text": "The saving on the cloud bill is measured on a real pool",
+     "area": "Cost",
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "watches": [
+      "src/Drain/Planner.cs"
+     ],
+     "must": false,
+     "supportHours": 12
+    }
+   ],
+   "runs": [
+    {
+     "id": "R1",
+     "name": "Drain under full load",
+     "criteria": [
+      "A1"
+     ],
+     "platforms": [
+      "Windows 11 multi-session",
+      "Windows Server 2022"
+     ],
+     "sessions": 500,
+     "commit": "61b7e30",
+     "on": "2026-12-11",
+     "pass": true,
+     "result": "0 of 500 sessions lost",
+     "testBy": "Tomas",
+     "reviewedBy": null
+    },
+    {
+     "id": "R2",
+     "name": "Three Mondays replayed",
+     "criteria": [
+      "A2"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 500,
+     "commit": "d209c4b",
+     "on": "2026-12-21",
+     "pass": true,
+     "result": "off by 7%",
+     "testBy": "Ines",
+     "reviewedBy": null
+    },
+    {
+     "id": "R3",
+     "name": "Morning start, 60 sessions",
+     "criteria": [
+      "A3"
+     ],
+     "platforms": [
+      "Windows 11 multi-session",
+      "Windows Server 2022"
+     ],
+     "sessions": 60,
+     "commit": "61b7e30",
+     "on": "2026-12-11",
+     "pass": true,
+     "result": "4 min 10 s",
+     "testBy": "Tomas",
+     "reviewedBy": null
+    },
+    {
+     "id": "R4",
+     "name": "Morning start, full load",
+     "criteria": [
+      "A3"
+     ],
+     "platforms": [
+      "Windows 11 multi-session",
+      "Windows Server 2022"
+     ],
+     "sessions": 500,
+     "commit": "7f5a1e8",
+     "on": "2026-12-23",
+     "pass": false,
+     "result": "9 min 40 s against a limit of 6 min",
+     "testBy": "Tomas",
+     "reviewedBy": null
+    },
+    {
+     "id": "R5",
+     "name": "Tenant isolation",
+     "criteria": [
+      "A4"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "commit": "a83d5f2",
+     "on": "2026-12-08",
+     "pass": true,
+     "result": "24 of 24 calls refused",
+     "testBy": "agent-41",
+     "reviewedBy": null
+    },
+    {
+     "id": "R6",
+     "name": "Broker outage drill",
+     "criteria": [
+      "A5"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "commit": "61b7e30",
+     "on": "2026-12-14",
+     "pass": true,
+     "result": "back after 40 s",
+     "testBy": "Ines",
+     "reviewedBy": null
+    },
+    {
+     "id": "R7",
+     "name": "Upgrade from the last build",
+     "criteria": [
+      "A6"
+     ],
+     "platforms": [
+      "Windows Server 2022"
+     ],
+     "sessions": 0,
+     "commit": "61b7e30",
+     "on": "2026-12-14",
+     "pass": true,
+     "result": "212 of 212 schedules kept",
+     "testBy": "agent-44",
+     "reviewedBy": "Ines"
+    },
+    {
+     "id": "R8",
+     "name": "Bill of the pilot pool",
+     "criteria": [
+      "A8"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "commit": "7f5a1e8",
+     "on": "2026-12-23",
+     "pass": true,
+     "result": "31% lower over the test pool",
+     "testBy": "Ines",
+     "reviewedBy": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "load",
+     "name": "Drain and morning start under full load",
+     "criteria": [
+      "A1",
+      "A3"
+     ],
+     "platforms": [
+      "Windows 11 multi-session",
+      "Windows Server 2022"
+     ],
+     "sessions": 500,
+     "hours": 24,
+     "lab": "load",
+     "labDays": 5,
+     "kind": "run"
+    },
+    {
+     "id": "outage",
+     "name": "Broker outage drill",
+     "criteria": [
+      "A5"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "hours": 10,
+     "lab": "load",
+     "labDays": 2,
+     "kind": "run"
+    },
+    {
+     "id": "mondays",
+     "name": "Watch three Monday mornings",
+     "criteria": [
+      "A2"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 500,
+     "hours": 12,
+     "lab": "pool",
+     "labDays": 15,
+     "kind": "run"
+    },
+    {
+     "id": "read-a4",
+     "name": "A person reads agent-41's isolation test",
+     "criteria": [
+      "A4"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "hours": 2,
+     "lab": null,
+     "labDays": 0,
+     "kind": "review"
+    },
+    {
+     "id": "isolation",
+     "name": "New isolation test, written by a person",
+     "criteria": [
+      "A4"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "hours": 9,
+     "lab": null,
+     "labDays": 0,
+     "kind": "run"
+    },
+    {
+     "id": "upgrade",
+     "name": "Upgrade from the last build",
+     "criteria": [
+      "A6"
+     ],
+     "platforms": [
+      "Windows Server 2022"
+     ],
+     "sessions": 0,
+     "hours": 6,
+     "lab": null,
+     "labDays": 0,
+     "kind": "run"
+    },
+    {
+     "id": "runbook",
+     "name": "Support engineer follows the runbook",
+     "criteria": [
+      "A7"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "hours": 14,
+     "lab": null,
+     "labDays": 0,
+     "kind": "run"
+    },
+    {
+     "id": "bill",
+     "name": "Measure the bill on the pilot pool",
+     "criteria": [
+      "A8"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "hours": 5,
+     "lab": "pool",
+     "labDays": 5,
+     "kind": "run"
+    }
+   ],
+   "fixes": [
+    {
+     "id": "warm",
+     "name": "Keep a few warm hosts per pool",
+     "criteria": [
+      "A3"
+     ],
+     "hours": 48,
+     "touches": [
+      "src/Drain/Planner.cs",
+      "infra/pool.bicep"
+     ]
+    }
+   ],
+   "waiting": [
+    {
+     "id": "b71f3d0",
+     "on": "2027-01-04",
+     "by": "agent-41",
+     "summary": "Split the forecast into smaller classes",
+     "files": [
+      "src/Drain/Forecast.cs",
+      "src/Drain/Season.cs"
+     ]
+    },
+    {
+     "id": "95e2c7a",
+     "on": "2027-01-04",
+     "by": "Tomas",
+     "summary": "Retry once when a lease is lost",
+     "files": [
+      "src/Broker/Lease.cs"
+     ]
+    },
+    {
+     "id": "3ad80f6",
+     "on": "2027-01-04",
+     "by": "agent-44",
+     "summary": "Shorten the empty-state text",
+     "files": [
+      "web/settings.html"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "device",
+   "name": "Device health agent",
+   "about": "A small program on each laptop that finds why a remote desktop is slow, before the user calls.",
+   "demand": {
+    "yearly": 1400000,
+    "basis": "signed",
+    "source": "Three renewals name it as a condition"
+   },
+   "commits": [
+    {
+     "id": "1fd6b92",
+     "on": "2026-11-30",
+     "by": "Priya",
+     "summary": "Agent core with the three platform shells",
+     "files": [
+      "agent/core/Probe.cs",
+      "agent/win/Service.cs",
+      "agent/mac/Daemon.cs",
+      "agent/linux/Unit.cs"
+     ]
+    },
+    {
+     "id": "c50e7a1",
+     "on": "2026-12-07",
+     "by": "agent-52",
+     "summary": "Read display protocol timings",
+     "files": [
+      "agent/core/Protocol.cs"
+     ]
+    },
+    {
+     "id": "88a4d3e",
+     "on": "2026-12-09",
+     "by": "Priya",
+     "summary": "Signed updates",
+     "files": [
+      "agent/core/Updater.cs"
+     ]
+    },
+    {
+     "id": "e6720fb",
+     "on": "2026-12-16",
+     "by": "agent-52",
+     "summary": "Move the timers into the core",
+     "files": [
+      "agent/core/Probe.cs",
+      "agent/core/Timers.cs"
+     ]
+    },
+    {
+     "id": "29b8c14",
+     "on": "2026-12-18",
+     "by": "agent-52",
+     "summary": "Rewrite the macOS daemon",
+     "files": [
+      "agent/mac/Daemon.cs",
+      "agent/mac/Keychain.cs"
+     ]
+    },
+    {
+     "id": "f3417d5",
+     "on": "2026-12-22",
+     "by": "Jonas",
+     "summary": "Shorter log lines",
+     "files": [
+      "agent/linux/Unit.cs"
+     ]
+    }
+   ],
+   "criteria": [
+    {
+     "id": "B1",
+     "text": "Uses under 1% of the processor on the user's device",
+     "area": "Performance",
+     "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+     ],
+     "sessions": 0,
+     "watches": [
+      "agent/core/Probe.cs",
+      "agent/core/Timers.cs"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "B2",
+     "text": "An update never leaves the device without an agent",
+     "area": "Upgrade",
+     "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+     ],
+     "sessions": 0,
+     "watches": [
+      "agent/core/Updater.cs",
+      "macOS: agent/mac/Daemon.cs"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "B3",
+     "text": "Finds the slow hop in recorded sessions",
+     "area": "Accuracy",
+     "platforms": [
+      "Windows"
+     ],
+     "sessions": 0,
+     "watches": [
+      "agent/core/Protocol.cs"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "B4",
+     "text": "Sends no window titles or keystrokes",
+     "area": "Privacy",
+     "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+     ],
+     "sessions": 0,
+     "watches": [
+      "agent/core/Protocol.cs",
+      "agent/core/Report.cs"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "B5",
+     "text": "Tokens stay in the system's own key store",
+     "area": "Security",
+     "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+     ],
+     "sessions": 0,
+     "watches": [
+      "Windows: agent/win/",
+      "macOS: agent/mac/Keychain.cs",
+      "Linux: agent/linux/KeyStore.cs"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "B6",
+     "text": "Works for a full workday on battery and sleep",
+     "area": "Endurance",
+     "platforms": [
+      "macOS"
+     ],
+     "sessions": 0,
+     "watches": [
+      "agent/mac/",
+      "agent/core/Timers.cs"
+     ],
+     "must": true,
+     "supportHours": 60
+    },
+    {
+     "id": "B7",
+     "text": "Installs through device management without a prompt",
+     "area": "Rollout",
+     "platforms": [
+      "Windows",
+      "macOS"
+     ],
+     "sessions": 0,
+     "watches": [
+      "installer/"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "B8",
+     "text": "Can be removed without leaving files",
+     "area": "Rollout",
+     "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+     ],
+     "sessions": 0,
+     "watches": [
+      "installer/"
+     ],
+     "must": false,
+     "supportHours": 8
+    },
+    {
+     "id": "B9",
+     "text": "The support team can read its log",
+     "area": "Handover",
+     "platforms": [
+      "Windows"
+     ],
+     "sessions": 0,
+     "watches": [
+      "docs/log-guide.md"
+     ],
+     "must": false,
+     "supportHours": 6
+    }
+   ],
+   "runs": [
+    {
+     "id": "R9",
+     "name": "Idle load, 8 hours",
+     "criteria": [
+      "B1"
+     ],
+     "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+     ],
+     "sessions": 0,
+     "commit": "88a4d3e",
+     "on": "2026-12-10",
+     "pass": true,
+     "result": "0.6% on the slowest device",
+     "testBy": "Priya",
+     "reviewedBy": null
+    },
+    {
+     "id": "R10",
+     "name": "200 forced updates",
+     "criteria": [
+      "B2"
+     ],
+     "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+     ],
+     "sessions": 0,
+     "commit": "88a4d3e",
+     "on": "2026-12-11",
+     "pass": true,
+     "result": "200 of 200 came back",
+     "testBy": "Priya",
+     "reviewedBy": null
+    },
+    {
+     "id": "R11",
+     "name": "40 recorded sessions",
+     "criteria": [
+      "B3"
+     ],
+     "platforms": [
+      "Windows"
+     ],
+     "sessions": 0,
+     "commit": "c50e7a1",
+     "on": "2026-12-09",
+     "pass": true,
+     "result": "37 of 40 found",
+     "testBy": "Jonas",
+     "reviewedBy": null
+    },
+    {
+     "id": "R12",
+     "name": "Traffic inspection",
+     "criteria": [
+      "B4"
+     ],
+     "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+     ],
+     "sessions": 0,
+     "commit": "e6720fb",
+     "on": "2026-12-17",
+     "pass": true,
+     "result": "nothing found in 2 GB",
+     "testBy": "Jonas",
+     "reviewedBy": null
+    },
+    {
+     "id": "R13",
+     "name": "Key store check",
+     "criteria": [
+      "B5"
+     ],
+     "platforms": [
+      "Windows",
+      "Linux"
+     ],
+     "sessions": 0,
+     "commit": "88a4d3e",
+     "on": "2026-12-11",
+     "pass": true,
+     "result": "no token on disk",
+     "testBy": "Jonas",
+     "reviewedBy": null
+    },
+    {
+     "id": "R14",
+     "name": "Key store check",
+     "criteria": [
+      "B5"
+     ],
+     "platforms": [
+      "macOS"
+     ],
+     "sessions": 0,
+     "commit": "29b8c14",
+     "on": "2026-12-18",
+     "pass": true,
+     "result": "no token on disk",
+     "testBy": "agent-52",
+     "reviewedBy": null
+    },
+    {
+     "id": "R15",
+     "name": "Workday on battery",
+     "criteria": [
+      "B6"
+     ],
+     "platforms": [
+      "macOS"
+     ],
+     "sessions": 0,
+     "commit": "88a4d3e",
+     "on": "2026-12-14",
+     "pass": true,
+     "result": "9 h 20 min, 14 sleeps",
+     "testBy": "Priya",
+     "reviewedBy": null
+    },
+    {
+     "id": "R16",
+     "name": "Silent install",
+     "criteria": [
+      "B7",
+      "B8"
+     ],
+     "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+     ],
+     "sessions": 0,
+     "commit": "88a4d3e",
+     "on": "2026-12-15",
+     "pass": true,
+     "result": "no prompt, no files left",
+     "testBy": "Jonas",
+     "reviewedBy": null
+    },
+    {
+     "id": "R17",
+     "name": "Log reading session",
+     "criteria": [
+      "B9"
+     ],
+     "platforms": [
+      "Windows"
+     ],
+     "sessions": 0,
+     "commit": "e6720fb",
+     "on": "2026-12-17",
+     "pass": true,
+     "result": "5 of 5 cases read",
+     "testBy": "Priya",
+     "reviewedBy": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "idle-pc",
+     "name": "Idle load on Windows and Linux",
+     "criteria": [
+      "B1"
+     ],
+     "platforms": [
+      "Windows",
+      "Linux"
+     ],
+     "sessions": 0,
+     "hours": 8,
+     "lab": "pc",
+     "labDays": 2,
+     "kind": "run"
+    },
+    {
+     "id": "idle-mac",
+     "name": "Idle load on macOS",
+     "criteria": [
+      "B1"
+     ],
+     "platforms": [
+      "macOS"
+     ],
+     "sessions": 0,
+     "hours": 6,
+     "lab": "mac",
+     "labDays": 4,
+     "kind": "run"
+    },
+    {
+     "id": "update-pc",
+     "name": "Forced updates on Windows and Linux",
+     "criteria": [
+      "B2"
+     ],
+     "platforms": [
+      "Windows",
+      "Linux"
+     ],
+     "sessions": 0,
+     "hours": 8,
+     "lab": "pc",
+     "labDays": 2,
+     "kind": "run"
+    },
+    {
+     "id": "update-mac",
+     "name": "Forced updates on macOS",
+     "criteria": [
+      "B2"
+     ],
+     "platforms": [
+      "macOS"
+     ],
+     "sessions": 0,
+     "hours": 14,
+     "lab": "mac",
+     "labDays": 7,
+     "kind": "run"
+    },
+    {
+     "id": "battery",
+     "name": "Workday on battery, five devices",
+     "criteria": [
+      "B6"
+     ],
+     "platforms": [
+      "macOS"
+     ],
+     "sessions": 0,
+     "hours": 16,
+     "lab": "mac",
+     "labDays": 10,
+     "kind": "run"
+    },
+    {
+     "id": "read-b5",
+     "name": "A person reads agent-52's key store test",
+     "criteria": [
+      "B5"
+     ],
+     "platforms": [
+      "macOS"
+     ],
+     "sessions": 0,
+     "hours": 3,
+     "lab": null,
+     "labDays": 0,
+     "kind": "review"
+    },
+    {
+     "id": "keys",
+     "name": "New key store test, written by a person",
+     "criteria": [
+      "B5"
+     ],
+     "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+     ],
+     "sessions": 0,
+     "hours": 12,
+     "lab": null,
+     "labDays": 0,
+     "kind": "run"
+    }
+   ],
+   "fixes": [],
+   "waiting": [
+    {
+     "id": "5c0de17",
+     "on": "2027-01-04",
+     "by": "agent-52",
+     "summary": "Share one timer class between platforms",
+     "files": [
+      "agent/core/Timers.cs",
+      "agent/win/Service.cs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "image",
+   "name": "Image change explainer",
+   "about": "Compares two desktop images and explains in plain words what an update changed.",
+   "demand": {
+    "yearly": 400000,
+    "basis": "guess",
+    "source": "Our own idea; no customer has asked for it yet"
+   },
+   "commits": [
+    {
+     "id": "aa19e04",
+     "on": "2026-12-03",
+     "by": "agent-60",
+     "summary": "First version of the image reader",
+     "files": [
+      "src/Reader/Wim.cs",
+      "src/Explain/Prompt.cs"
+     ]
+    },
+    {
+     "id": "d7c3b58",
+     "on": "2026-12-15",
+     "by": "Lena",
+     "summary": "Compare registry hives",
+     "files": [
+      "src/Reader/Hive.cs"
+     ]
+    },
+    {
+     "id": "6b0f2e9",
+     "on": "2026-12-21",
+     "by": "agent-60",
+     "summary": "Shorter explanations",
+     "files": [
+      "src/Explain/Prompt.cs"
+     ]
+    }
+   ],
+   "criteria": [
+    {
+     "id": "C1",
+     "text": "Names each changed driver and service",
+     "area": "Accuracy",
+     "platforms": [
+      "Windows 11 multi-session",
+      "Windows Server 2022"
+     ],
+     "sessions": 0,
+     "watches": [
+      "src/Reader/"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "C2",
+     "text": "Says nothing that is not in the comparison",
+     "area": "Trust",
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "watches": [
+      "src/Explain/"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "C3",
+     "text": "Finishes a 40 GB image within an hour",
+     "area": "Speed",
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "watches": [
+      "src/Reader/"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "C4",
+     "text": "Leaves no customer image on disk",
+     "area": "Security",
+     "platforms": [
+      "Windows 11 multi-session",
+      "Windows Server 2022"
+     ],
+     "sessions": 0,
+     "watches": [
+      "src/Reader/",
+      "src/Store/"
+     ],
+     "must": true,
+     "supportHours": 0
+    },
+    {
+     "id": "C5",
+     "text": "An image admin agrees with the explanation",
+     "area": "Value",
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "watches": [
+      "src/Explain/"
+     ],
+     "must": false,
+     "supportHours": 30
+    }
+   ],
+   "runs": [
+    {
+     "id": "R18",
+     "name": "Twelve known updates",
+     "criteria": [
+      "C1"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "commit": "d7c3b58",
+     "on": "2026-12-16",
+     "pass": true,
+     "result": "88 of 90 changes named",
+     "testBy": "Lena",
+     "reviewedBy": null
+    },
+    {
+     "id": "R19",
+     "name": "Invented facts check",
+     "criteria": [
+      "C2"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "commit": "aa19e04",
+     "on": "2026-12-04",
+     "pass": true,
+     "result": "0 of 30 invented",
+     "testBy": "agent-60",
+     "reviewedBy": null
+    },
+    {
+     "id": "R20",
+     "name": "Large image",
+     "criteria": [
+      "C3"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "commit": "d7c3b58",
+     "on": "2026-12-16",
+     "pass": false,
+     "result": "2 h 50 min against a limit of 1 h",
+     "testBy": "Lena",
+     "reviewedBy": null
+    }
+   ],
+   "checks": [
+    {
+     "id": "known",
+     "name": "Known updates on both systems",
+     "criteria": [
+      "C1"
+     ],
+     "platforms": [
+      "Windows 11 multi-session",
+      "Windows Server 2022"
+     ],
+     "sessions": 0,
+     "hours": 30,
+     "lab": null,
+     "labDays": 0,
+     "kind": "run"
+    },
+    {
+     "id": "facts",
+     "name": "Invented facts check, written by a person",
+     "criteria": [
+      "C2"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "hours": 24,
+     "lab": null,
+     "labDays": 0,
+     "kind": "run"
+    },
+    {
+     "id": "large",
+     "name": "Large image",
+     "criteria": [
+      "C3"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "hours": 6,
+     "lab": null,
+     "labDays": 0,
+     "kind": "run"
+    },
+    {
+     "id": "disk",
+     "name": "Search the disk after each run",
+     "criteria": [
+      "C4"
+     ],
+     "platforms": [
+      "Windows 11 multi-session",
+      "Windows Server 2022"
+     ],
+     "sessions": 0,
+     "hours": 16,
+     "lab": null,
+     "labDays": 0,
+     "kind": "run"
+    },
+    {
+     "id": "admin",
+     "name": "Two image admins judge 20 explanations",
+     "criteria": [
+      "C5"
+     ],
+     "platforms": [
+      "Windows 11 multi-session"
+     ],
+     "sessions": 0,
+     "hours": 40,
+     "lab": null,
+     "labDays": 0,
+     "kind": "run"
+    }
+   ],
+   "fixes": [
+    {
+     "id": "stream",
+     "name": "Read the image as a stream",
+     "criteria": [
+      "C3"
+     ],
+     "hours": 150,
+     "touches": [
+      "src/Reader/Wim.cs"
+     ]
+    }
+   ],
+   "waiting": []
+  }
+ ]
+}
