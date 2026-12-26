@@ -54,6 +54,31 @@ def test_corrections_and_denials(text, want):
     assert facts(text) == want
 
 
+@pytest.mark.parametrize("text, want, said", [
+    ("culvert 300 yards below the Mill Road bridge, left or right bank, not sure",
+     {"type": "culvert", "distance": (274, "downstream", "B-1"), "direction": ("downstream", "B-1")}, "left or right bank"),
+    ("culvert 300 yards north or south of the Mill Road bridge", {"type": "culvert", "distance": (274, None, "B-1")}, "north or south"),
+    ("culvert 300 yards above or below the Mill Road bridge", {"type": "culvert", "distance": (274, None, "B-1")}, "above or below"),
+    ("washed out just above or below the Mill Road bridge", {}, "above or below"),
+    ("300 to 400 yards north of the Mill Road bridge", {"direction": ("north", "B-1")}, "300 to 400 yards"),
+    ("300-400 yards north of the Mill Road bridge", {"direction": ("north", "B-1")}, "300-400 yards"),
+    ("two or three hundred yards north of the Mill Road bridge", {"direction": ("north", "B-1")}, "two or three hundred yards"),
+    ("between 300 and 400 yards north of the Mill Road bridge", {"direction": ("north", "B-1")}, "between 300 and 400 yards"),
+    ("less than 300 yards north of the Mill Road bridge", {"direction": ("north", "B-1")}, "less than 300 yards"),
+])
+def test_what_the_crew_leaves_open_is_not_a_fact(text, want, said):
+    assert facts(text) == want
+    assert read(NET, text).ignored == [f"“{said}”: the note leaves this open"]
+
+
+@pytest.mark.parametrize("text, side", [
+    ("culvert, left bank looking upstream", "right"), ("culvert, right bank, facing upstream", "left"),
+    ("looking upstream, on the left bank", "right"), ("culvert, left bank looking downstream", "left"),
+    ("north bank looking upstream", "north")])
+def test_a_bank_named_looking_upstream_is_the_other_bank(text, side):
+    assert facts(text)["bank"] == side and "direction" not in facts(text)
+
+
 def test_a_road_in_a_bridge_name_is_not_a_road_the_asset_is_on():
     assert "road" not in facts("culvert 300 yards north of the Mill Road bridge")
 

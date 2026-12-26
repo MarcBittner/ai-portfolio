@@ -23,10 +23,12 @@ function load(settings: Settings): Saved {
   }
 }
 
+const here = (): "notes" | "release" => (location.hash === "#release" ? "release" : "notes");
+
 export function App() {
   const [start, setStart] = useState<Start>();
   const [saved, setSaved] = useState<Saved>();
-  const [tab, setTab] = useState<"notes" | "release">("notes");
+  const [tab, setTab] = useState(here);
   const [open, setOpen] = useState("1");
   const [look, setLook] = useState<Look | null>(null);
   const [writing, setWriting] = useState(false);
@@ -92,11 +94,22 @@ export function App() {
   const readingOf = (n: Note) => readings[JSON.stringify([n.text, Boolean(saved?.map)])];
   const edit = useCallback((change: (s: Saved) => Partial<Saved>) => setSaved((s) => s && { ...s, ...change(s) }), []);
 
+  // The browser's back button moves between the two views and does not leave the page.
+  useEffect(() => {
+    const moved = () => { setTab(here()); setLook(null); setOnly(null); };
+    window.addEventListener("popstate", moved);
+    return () => window.removeEventListener("popstate", moved);
+  }, []);
+  const go = (to: "notes" | "release") => {
+    if (to !== tab) history.pushState(null, "", to === "release" ? "#release" : location.pathname);
+    setTab(to); setLook(null);
+  };
+
   const select = (id: string) => { setOpen(id); setLook(null); setWriting(false); setOnly(null); };
   const reset = () => {
     if (!start) return;
     setSaved({ own: [], work: {}, added: [], settings: start.settings, map: null });
-    setDecisions({}); setReadings({}); setTab("notes"); select("1"); setSpot(null); setError("");
+    setDecisions({}); setReadings({}); go("notes"); select("1"); setSpot(null); setError("");
   };
 
   if (!start || !saved || !map)
@@ -120,13 +133,13 @@ export function App() {
       <header>
         <div>
           <h1>Which asset did the crew mean?</h1>
-          <p>For the operations desk that turns voice notes from the field into pins on the map. A pin is set only when the
-            words and the phone agree on one asset. Otherwise the crew gets one question.</p>
+          <p>For the operations desk that turns voice notes from the field into pins on the map. If two or more
+            facts agree on one asset, it sets the pin. If not, it writes a question. <b>Read the note, then press what the crew answered.</b></p>
         </div>
         <nav aria-label="Views">
-          <button className={tab === "notes" ? "tab on" : "tab"} aria-pressed={tab === "notes"} onClick={() => setTab("notes")}>Crew notes</button>
+          <button className={tab === "notes" ? "tab on" : "tab"} aria-pressed={tab === "notes"} onClick={() => go("notes")}>Crew notes</button>
           <button className={tab === "release" ? "tab on" : "tab"} aria-pressed={tab === "release"}
-            onClick={() => { setTab("release"); setLook(null); }}>Release check</button>
+            onClick={() => go("release")}>Release check</button>
           <button onClick={reset}>Reset sample data</button>
         </nav>
       </header>
@@ -135,7 +148,7 @@ export function App() {
         <ReleaseCheck model={start.model} added={saved.added} settings={saved.settings} notes={start.trial_notes}
           onUse={(settings) => edit(() => ({ settings }))}
           onRemove={() => edit(() => ({ added: [] }))}
-          onLook={(l) => { setLook(l); setTab("notes"); setWriting(false); setOnly(null); window.scrollTo(0, 0); }} />
+          onLook={(l) => { history.pushState(null, "", "#test-note"); setLook(l); setTab("notes"); setWriting(false); setOnly(null); window.scrollTo(0, 0); }} />
       ) : (
         <main className="desk">
           <section className="inbox" aria-label="Crew notes">
@@ -154,8 +167,8 @@ export function App() {
               noteKey={`${shown?.id}`} pick={writing ? (lon, lat) => setSpot({ lon, lat }) : undefined} />
             <p className="legend">
               <span><i className="sw words" />where the words fit</span><span><i className="sw phone-sw" />near the phone</span>
-              <span><i className="dot culvert" />culvert</span><span><i className="dot bridge" />bridge</span>
-              <span><i className="dot pump" />pump station</span><span><i className="dot gate" />gate</span>
+              {!saved.map && <><span><i className="dot culvert" />culvert</span><span><i className="dot bridge" />bridge</span>
+                <span><i className="dot pump" />pump station</span><span><i className="dot gate" />gate</span></>}
             </p>
           </section>
           {writing || !shown ? (
@@ -164,7 +177,7 @@ export function App() {
               onMap={(m) => { edit(() => ({ map: m, own: [], work: {} })); setDecisions({}); setReadings({}); setSpot(null); setWriting(true); }} />
           ) : (
             <Panel note={shown} reading={readingOf(shown)} decision={decision} work={work} setWork={setWork} only={only} setOnly={setOnly}
-              look={look} onBack={() => { setLook(null); setTab("release"); }}
+              look={look} onBack={() => history.back()}
               next={next && (() => select(next.id))}
               add={canAdd && !isAdded ? () => edit((s) => ({ added: [...s.added,
                 { id: `you-${s.added.length + 1}`, text: shown.text, fix: shown.fix, meant: decision!.asset! }].slice(-60) })) : undefined}
@@ -173,7 +186,8 @@ export function App() {
           <Records done={done} pins={pins} map={map} total={notes.length} />
         </main>
       )}
-      <footer>The valley, the crews, the assets and the picture from the air are invented. Your answers and notes stay in this browser.</footer>
+      <footer>The valley, the crews, the assets and the picture from the air are invented. Your answers are saved in this
+        browser only. Notes go to the server to be read and are not written to disk there.</footer>
     </div>
   );
 }

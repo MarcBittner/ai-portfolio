@@ -2,7 +2,7 @@ import type { Look } from "./App";
 import type { Decision, Note, Reading, Work } from "./types";
 import { factText, marked, slip } from "./view";
 
-const TITLES = { ask: "No pin yet: one question left", conflict: "No pin: the facts do not agree", none: "No pin" };
+const TITLES = { ask: "No pin yet: ask the crew", conflict: "No pin: the facts do not agree", none: "No pin" };
 
 type Props = {
   note: Note; reading?: Reading; decision?: Decision; work: Work; setWork: (w: Work) => void;
@@ -39,7 +39,7 @@ export function Panel({ note, reading, decision: d, work, setWork, only, setOnly
               <button onClick={() => setWork({ ...work, answers: [...work.answers, { key: d.question!.key, value: null }] })}>Crew cannot say</button>
             </div>
           </>}
-          {across && !look && <p>The pin nearest to the phone is {d.nearest!.id}. That would have been the wrong asset.</p>}
+          {across && !look && <p>The pin nearest to the phone is {d.nearest!.id}. A map that only uses the phone would have pinned that one.</p>}
           {!d.asset && d.nearest && <p>The pin nearest to the phone is {d.nearest.id}, {d.nearest.metres.toLocaleString("en-US")} m from it. This tool does not guess it.</p>}
           {!look && (touched || next) && <div className="choices">
             {d.asset && next && <button onClick={next}>Next open note</button>}

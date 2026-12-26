@@ -53,5 +53,7 @@ describe("records and report", () => {
   it("carries the open question of the others", () => {
     expect(report(done)).toContain("1 of 2 crew notes have a pin.");
     expect(report(done)).toContain("“By the creek” Ask: Which road is it on?");
+    const lost = { ...done[1], decision: decision({ asset: null, state: "none", reason: "Someone has to look on site." }) };
+    expect(report([lost])).toContain("“By the creek” Someone has to look on site.");
   });
 });

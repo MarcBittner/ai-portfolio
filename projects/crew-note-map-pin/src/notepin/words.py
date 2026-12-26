@@ -27,6 +27,18 @@ AMOUNT = re.compile(
 COMPASS = r"north[ -]?east|north[ -]?west|south[ -]?east|south[ -]?west|north|south|east|west"
 PLAIN = re.compile(rf"(?<!\w)({COMPASS}|upstream|downstream|upriver|downriver)(?!\w)")
 STREAM = {"upriver": "upstream", "downriver": "downstream", "above": "upstream", "below": "downstream"}
+_ANY_WAY = rf"(?:{COMPASS}|upstream|downstream|upriver|downriver|above|below)"
+_ANY_SIDE = rf"(?:left|right|{COMPASS})"
+_SPOKEN = rf"(?:{NUMBER}|(?:{WORDNUM})(?:[ -](?:{WORDNUM}))*)"
+# What a crew leaves open: "left or right bank", "300 to 400 yards", "less than 300 yards".
+OPEN = [
+    ("side", re.compile(rf"(?<!\w){_ANY_SIDE}(?: bank| side)? or (?:the |on the )?{_ANY_SIDE} (?:bank|side)(?!\w)")),
+    ("way", re.compile(rf"(?<!\w){_ANY_WAY} or {_ANY_WAY}(?!\w)")),
+    ("amount", re.compile(rf"(?<![\w.])(?:{_SPOKEN}[ -]?(?:(?:{'|'.join(UNITS)})s? )?(?:or |to |- ?|– ?)|"
+                          rf"between {_SPOKEN} (?:(?:{'|'.join(UNITS)})s? )?and |"
+                          rf"(?:less than|more than|under|within|up to|at least|at most) (?:about )?)" + AMOUNT.pattern)),
+]
+LOOKING = r"(?:looking|facing) (?:upstream|upriver)"
 FIX = re.compile(r"(?<!\w)(no,? wait|sorry|correction|scratch that|i mean|i meant|make that|no,)(?!\w)")
 HERE = re.compile(r"(?<!\w)(me|here|us|the truck|my truck|my position|where i am|where we are)(?!\w)")
 RELATION = {"of", "from", "past", "beyond", "before", "after"}
@@ -38,7 +50,7 @@ FILLER = {"the", "a", "an", "about", "around", "roughly", "approximately", "appr
 
 @dataclass
 class Piece:
-    type: str  # amount, way, side, nth, kind, asset, line, here, relation, close, on, above, fix, not, word
+    type: str  # amount, way, side, nth, kind, asset, line, here, relation, close, on, above, fix, not, open, word
     start: int
     end: int
     value: object = None
@@ -149,8 +161,14 @@ def pieces(net: Network, text: str) -> list[Piece]:
 
     for kind, pattern, value in lex.names:
         scan(pattern, kind, lambda m, v=value: v)
-    for pattern, water in lex.sides:
+    for sort, pattern in OPEN:
+        scan(pattern, "open", lambda m, s=sort: s)
+    other = {"left": "right", "right": "left"}
+    for pattern, water in lex.sides:  # banks are named looking downstream, so a crew that looks upstream means the other one
+        for form in (rf"{pattern.pattern},? (?:when |if )?{LOOKING}(?!\w)", rf"(?<!\w){LOOKING},? (?:it's |it is )?(?:on )?(?:the )?{pattern.pattern}"):
+            scan(re.compile(form), "side", lambda m, w=water: (other[m[1]], w or net.river) if m[1] in other else None)
         scan(pattern, "side", lambda m, w=water: (re.sub("[ -]", "", m[1]), w or net.river))
+    scan(re.compile(rf"(?<!\w){LOOKING}(?!\w)"), "word", lambda m: "looking")
     for kind, pattern, value in lex.water:
         scan(pattern, kind, lambda m, v=value: v)
     if lex.prefixes:

@@ -45,7 +45,7 @@ export function ReleaseCheck({ model, added, settings, notes, onUse, onRemove, o
         whatever it saves. {trial && <>A map that only takes the pin nearest to the phone is wrong on {trial.nearest.wrong} of
         the {trial.nearest.with_phone} notes that came with a position.</>}</p>
       <div className="limits">
-        <label>Wrong pins you accept, %<select value={target} onChange={(e) => setTarget(Number(e.target.value))}>
+        <label>Share of wrong pins you accept<select value={target} onChange={(e) => setTarget(Number(e.target.value))}>
           {[1, 2, 5, 10, 15, 20].map((v) => <option key={v} value={v}>under {v}%</option>)}</select></label>
         <label>Notes that may come back as a question<select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
           {[20, 30, 40, 50, 60, 80].map((v) => <option key={v} value={v}>up to {v}%</option>)}</select></label>

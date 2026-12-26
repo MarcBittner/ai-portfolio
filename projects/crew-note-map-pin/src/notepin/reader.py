@@ -60,9 +60,20 @@ class _Reader:
     def __init__(self, net: Network, text: str):
         self.net, self.text = net, text
         self.ps = _swap(pieces(net, text))
+        left_open = [p for p in self.ps if p.type == "open"]
+        self.vague: list[Piece] = []  # the places that only an open direction points at
+        for p in left_open:
+            k = self.ps.index(p)
+            rest = self.ps[k + 1 :]
+            if p.value == "way":
+                self.vague += next(([q] for q in rest[:2] if q.type in ANCHORS), [])
+            if p.value == "way" and rest and rest[0].type in ANCHORS:
+                self.ps[k] = Piece("relation", p.start, p.end, "of")  # "300 yards above or below the bridge"
+            else:
+                self.ps.pop(k)
         self.used: set[int] = set()
         self.found: list[tuple[int, Clause]] = []
-        self.ignored: list[str] = []
+        self.ignored = [f"“{text[p.start : p.end]}”: the note leaves this open" for p in left_open]
 
     def quote(self, i: int, j: int) -> str:
         return self.text[self.ps[i].start : max(max(p.quoted_to, p.end) for p in self.ps[i : j + 1])][:200]
@@ -143,6 +154,7 @@ class _Reader:
             elif self.type(i) == "close" and self.type(i + 1) in ("line", "asset") and ps[i + 1].value and (
                     ps[i + 1].type == "line" or any(self.type(k) == "kind" for k in range(len(ps)))):
                 self.add(i, i + 1, Clause(kind="near", metres=NEAR, anchor=anchor(self.net, ps[i + 1])))
+        self.used |= {i for i, p in enumerate(ps) if any(p is q for q in self.vague)}
         for i in range(len(ps)):
             start = i - 1 if self.type(i - 1) == "on" else i
             if self.type(i) == "line" and ps[i].value in self.net.roads:

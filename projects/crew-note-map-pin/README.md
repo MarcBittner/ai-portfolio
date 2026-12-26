@@ -9,9 +9,9 @@
 [![Leaflet](https://img.shields.io/badge/Leaflet-199900?logo=leaflet&logoColor=white)](https://leafletjs.com/)
 
 After a storm, road crews send voice notes: "culvert washed out, left bank, 300 yards below the
-bridge". Someone has to turn each one into a pin on the map, and a pin on the wrong culvert sends
-the repair crew to the wrong side of the river. This app sets a pin when the words and the phone's
-position agree on one asset. Otherwise it writes the question that settles it.
+bridge". A pin on the wrong culvert sends the repair crew to the wrong side of the river. This app
+sets a pin when at least two facts, from the words or the phone, agree on one asset. If not, it
+writes a question for the crew.
 
 **Live demo: [crew-note-map-pin-demo.tanglement.dev](https://crew-note-map-pin-demo.tanglement.dev)**
 
@@ -38,10 +38,10 @@ The valley, the notes, the assets and the picture from the air are invented.
 ## How the AI is kept honest
 
 - **The model reads, code decides.** The model lists the facts a note states. Fixed geometry picks the asset. The limit: a fact that both readers miss is not used, which can lead to one more question.
-- **A fact needs the crew's own words.** The model quotes the note. Code looks for the quote, then for the number, unit, direction or name inside it, and drops the fact if one is missing. The limit: this checks words, not meaning, so a quote taken out of its context can pass.
+- **A fact needs the crew's own words.** The model quotes the note. Code looks for the quote, then for the number, unit, direction or name inside it. If one is missing, the fact is dropped. The limit: a quote taken out of its context can pass.
 - **Two readers are compared.** Fixed rules read the note too. Where they differ, the fact is left out. The limit: the rules know a set of common phrases, not free speech.
 - **A close second stops the pin.** If another asset misses by less than 40 m, the crew is asked. The limit: a guess that is far enough off still lands on a neighbour.
-- **It works without a model.** With no gateway, or one that fails, the fixed rules read alone and the panel says so.
+- **It works without a model.** With no gateway, or one that fails, the fixed rules read alone and the panel says so. The limit: they miss unusual phrasing.
 
 ![The release check, with one change held for two wrong pins](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/crew-note-map-pin/docs/detail.png)
 
@@ -91,10 +91,11 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Slack:** each fact gives each asset a number of metres inside or outside it. The shaded areas come from the same functions, run over a grid.
+- **Slack:** each fact gives each asset a number of metres inside or outside it.
 - **Phone:** its reported accuracy is widened to hold 95% of errors, plus 75 m of standing distance. After one minute it grows by 8 m a second, and past 1,500 m it is not used.
-- **Release rule:** one wrong pin holds a change. With no wrong pin, 59 clean pins are needed to say that under 5% are wrong, with 95% confidence. The sample has fewer, so its best advice at 5% is a person checking each pin.
-- **Data:** 40 assets and 40 invented test notes. Four of them were written to break changes that look good, so the counts say nothing about real crews.
-- **Privacy:** notes and answers stay in the browser. The server keeps recent readings and maps in memory, not on disk. A connected gateway receives the note's words and the map's names, not the phone's position.
-- **Own map:** up to 40 km across. Files in metres or with latitude first are refused with the reason. It is not used in Release check.
-- **Not included:** speech to text, sign-in, sending the question to the crew, PostGIS, map tiles, and detecting damage in imagery.
+- **Release rule:** one wrong pin holds a change. With no wrong pin, 59 clean pins are needed to say that under 5% are wrong, with 95% confidence. The sample has fewer, so it advises a person checking each pin.
+- **Data:** 40 assets and 40 test notes. Four were written to break changes that look good. The counts say nothing about real crews.
+- **Privacy:** answers are saved in the browser only. Notes go to the server to be read. It keeps recent readings and maps in memory, not on disk. A connected gateway receives the note's words and the map's names, not the phone's position.
+- **What a crew leaves open:** "left or right bank", "300 to 400 yards" and "less than 300 yards" are not used as facts, and the panel says so.
+- **Own map:** up to 40 km across. Not used in Release check.
+- **Not included:** speech to text, two assets in one note (it asks which one), sign-in, sending the question to the crew, PostGIS, map tiles, detecting damage in imagery.

@@ -69,7 +69,7 @@ export function Composer({ sample, spot, setSpot, onNote, onMap }: Props) {
         <summary>Use your own map</summary>
         <p>GeoJSON in longitude and latitude. Points need <code>id</code> and <code>kind</code>. Lines need <code>name</code> and
           <code>kind</code>, which is <code>road</code> or <code>water</code>, and streams must run downstream. The map is sent with each
-          request and not stored on the server.</p>
+          request. The server keeps the last few in memory and writes none to disk.</p>
         <label>Your GeoJSON<textarea rows={6} value={geo} onChange={(e) => setGeo(e.target.value)} spellCheck={false} /></label>
         <label className="file">Or choose a file<input type="file" accept=".json,.geojson" onChange={(e) => {
           const f = e.target.files?.[0];

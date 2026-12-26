@@ -126,6 +126,9 @@ def fact(net: Network, text: str, raw) -> list[Clause]:
         raise Unbacked("those words are not in the note")
     quote = text[at : at + len(quote)]
     ps, sort = pieces(net, quote), raw.get("fact")
+    needs = {"distance": "amount", "bank": "side", "direction": "way", "count": "way"}.get(str(sort))
+    if any(p.type == "open" and p.value == needs and p.start < at + len(quote) and p.end > at for p in pieces(net, text)):
+        raise Unbacked("the note leaves this open")
     base = {"quote": quote, "source": "model"}
     if sort == "distance":
         unit = str(raw.get("unit", "")).lower()

@@ -65,6 +65,14 @@ def test_the_model_finds_what_the_rules_cannot():
     assert kinds(got)["ordinal"] == "model"
 
 
+def test_the_model_cannot_settle_what_the_crew_left_open():
+    text = "Culvert out, 200 to 300 yards downstream of the Mill Road bridge, left or right bank."
+    got = combined({"fact": "bank", "quote": "right bank", "side": "right"},
+                   {"fact": "distance", "quote": "300 yards downstream of the Mill Road bridge", "amount": 300, "unit": "yards", "from": "B-1"},
+                   {"fact": "direction", "quote": "downstream of the Mill Road bridge", "way": "downstream", "from": "B-1"}, text=text)
+    assert set(kinds(got)) == {"type", "direction"}
+
+
 @pytest.mark.parametrize("raw", [{}, {"facts": None}, {"facts": {}}, {"facts": [None, 3, []]}, {"status": 4, "facts": []},
                                  {"facts": [{"fact": ["x"], "quote": "left bank"}]},
                                  {"facts": [{"fact": "distance", "quote": "300 yards", "amount": 1e400, "unit": None}]},

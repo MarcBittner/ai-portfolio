@@ -21,6 +21,7 @@ label textarea, label select, label input { font-weight: 400; margin-top: 3px; }
 label textarea { font-size: 15px; }
 header { display: flex; flex-wrap: wrap; gap: 10px 32px; justify-content: space-between; align-items: center; padding: 14px 20px 12px; background: var(--card); border-bottom: 1px solid var(--line); }
 header > div { flex: 1 1 480px; max-width: 760px; min-width: 0; }
+header p b { color: var(--ink); }
 header p { color: var(--soft); margin: 3px 0 0; }
 nav { display: flex; flex-wrap: wrap; gap: 8px; }
 .tab.on { background: var(--ink); color: #fff; border-color: var(--ink); }

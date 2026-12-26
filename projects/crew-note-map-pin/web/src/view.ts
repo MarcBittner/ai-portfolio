@@ -54,7 +54,7 @@ export function marked(text: string, clauses: Pick<Clause, "quote">[]): { text: 
 export function stateText(d: Decision | undefined): string {
   if (!d) return "Reading";
   if (d.state === "placed") return `Pin on ${d.asset}`;
-  if (d.state === "ask") return "One question";
+  if (d.state === "ask") return "Question for the crew";
   if (d.state === "conflict") return "Facts clash";
   return "No pin";
 }
@@ -100,8 +100,8 @@ export function report(done: Done[]): string {
   for (const d of set) lines.push(`- ${d.decision.asset}: ${d.reading.status}. ${decidedBy(d.decision, d.work)}.`);
   if (open.length) lines.push("Still open:");
   for (const d of open) {
-    const ask = d.decision.relax[0]?.ask ?? d.decision.question?.text ?? d.decision.reason;
-    lines.push(`- “${d.note.text}” Ask: ${ask}`);
+    const ask = d.decision.relax[0]?.ask ?? d.decision.question?.text;
+    lines.push(`- “${d.note.text}” ${ask ? `Ask: ${ask}` : d.decision.reason}`);
   }
   return lines.join("\n");
 }
