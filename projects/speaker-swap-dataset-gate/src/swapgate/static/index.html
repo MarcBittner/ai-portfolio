@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker swap dataset gate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <strong>Speaker swap dataset gate</strong>
+    <span class="quiet">For the engineer who cuts training data from therapy and trial recordings. Every session is invented.</span>
+    <button id="reset" class="plain">Reset sample data</button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="error" role="alert" hidden></div>
+  <section id="lead" aria-live="polite"><h1>Listening to the ten recordings…</h1></section>
+  <ol id="steps"></ol>
+  <section class="look" id="look">
+    <div>
+      <h2>Sessions in v7</h2>
+      <p class="key"><i class="c"></i>clinician <i class="p"></i>participant <i class="u"></i>not known</p>
+      <ul id="list"></ul>
+      <details id="checks"></details>
+    </div>
+    <div id="detail"></div>
+  </section>
+  <section id="judge"></section>
+  <section id="cut"></section>
+  <section id="try">
+    <h2>Try to fool it</h2>
+    <div class="two">
+      <form id="plant" class="box"></form>
+      <form id="own" class="box"></form>
+    </div>
+    <div id="owndetail"></div>
+  </section>
+  <footer class="quiet">The voices are computer speech. Codes and sessions were written for this demo and are not clinical advice.</footer>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
