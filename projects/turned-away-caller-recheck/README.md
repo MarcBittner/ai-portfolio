@@ -20,10 +20,10 @@ All callers, calls and lawyer's answers are invented. It is not legal advice.
 ## Try it
 
 1. Press **Open the most urgent call**. The caller fell "about a year ago" in Tennessee, where the limit is one year. The page shows which days leave the case alive. Enter January 12, 2026 and press **Use this answer**. The verdict turns to **Call back**, with 15 days left.
-2. Go back and open **Corinne Vasquez-Hale**. "March 2023" falls on both sides of a change in Florida law. March 24 is still in time, March 25 is not. Try both dates.
+2. Go back and open **Corinne Vasquez-Hale**. "March 2023" falls on both sides of a change in Florida law. March 24 is still in time, March 25 is not. Try both.
 3. Open **Try to fool the check** and press **Run this answer**. A made-up wrong model answer is refused, line by line, and the verdict does not move.
-4. On **Today**, set **Call backs per day** to 1. The page names the caller who is reached too late, and the pace you need.
-5. Open **Test results**. Change **Wrong turn-downs you allow** from 0 to 1, and the advice changes from hold to go.
+4. Press **Reset sample data**, then set **Call backs per day** to 1. The page says Renata Quill is called too late, and that you need 2 a day.
+5. Open **Test results**. Change **Wrong turn-downs you allow** from 0 to 1, and **Not on its own yet** turns to **Within the limit you set**.
 
 ## Screens
 
@@ -38,9 +38,9 @@ All callers, calls and lawyer's answers are invented. It is not legal advice.
 
 - **The model points, code reads.** The model may only return a fact's name, a line number and the caller's words. Code works out the date from those words. The limit: a model can still point at the wrong true sentence.
 - **A quote must be real.** It is refused when the line does not contain it, when intake said it, or when the words do not state that fact. Plain rules then fill the gap. The limit: the word lists are short, so an unusual phrase is refused too.
-- **A turn-down stands only when each reading agrees.** "In March 2023" is tried as 31 days. If one of them leaves the case open, the caller gets a question. The limit: a fact misread by the reader is not doubted.
+- **A turn-down stands only when each reading agrees.** "In March 2023" is tried as 31 days. If one of them leaves the case open, the caller gets a question. "My lawyer says he can't help me" gets a question too. The limit: a wrong date, taken from an older accident, is not doubted.
 - **The misses are on the page.** Plain rules found 16 of the 17 wrong turn-downs in the test set. They missed a caller who first spoke of an older crash. The limit: one author wrote the calls, the answers and the rules.
-- **The screen says who read the call.** Without a model, or when it fails, plain rules read it and the page says so.
+- **The screen says who read the call.** Without a model, or when it fails, plain rules read it and the page says so. The limit: it does not say how sure the model was.
 
 ![A call answered with one date, and a wrong model answer refused](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/turned-away-caller-recheck/docs/detail.png)
 

@@ -46,7 +46,7 @@ export function Desk({ state, change }: Shared) {
       <section className="hero">
         <div>
           <p className="for">For the intake lead at an injury law office</p>
-          <h1>Intake turned away {data.counts.calls} callers. {again.length} should hear from you again.</h1>
+          <h1>Intake turned away {data.counts.calls} callers. {planned} should hear from you again.</h1>
           <p>Every turned-down call is read again and checked against the state's filing deadline.
             {again.length > 0 && " The callers who may run out of time come first."}</p>
         </div>

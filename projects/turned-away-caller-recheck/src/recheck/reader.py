@@ -66,6 +66,22 @@ WHOLE = (r"\b(?:completely|entirely|totally|all|100 percent|100%|just|simply) my
          r"\b(?:it was|was) my (?:own )?fault\b")
 # Somebody else's opinion of the blame is not the caller's own account.
 OPINION = r"\b(?:said|says|say|saying|told|tells|claims|claimed|thinks|blames|blamed|according to|report)\b"
+# A lawyer, a fault or "not hurt" ends a case at once. Only a plain statement does that. Any doubt in the line keeps it open.
+LAWYER_PLAIN = (
+    r"^(?:(?:yes|yeah|yep|well),? )?(?:(?:i|we)(?: already| now| do| just)* (?:have|have got|got|hired|retained)|"
+    rf"(?:i|we)'ve(?: already)?(?: got| hired| retained)?)(?: already)? an? {LAW}"
+    r"(?: already| now| on (?:this|it|the case))*(?=[.,;!]|$)|"
+    r"^(?:yes,? )?(?:i|we) (?:already |just )?signed with (?:a|another) (?:law )?firm\b|"
+    rf"^(?:yes,? )?my {LAW} (?:is (?:handling|working on)|has filed|filed) (?:it|this|the case|suit)\b|"
+    r"^(?:yes|yeah|yep|i do)[.!]?$")
+LAWYER_DOUBT = (r"\b(?:but|can't|cannot|won't|wouldn't|couldn't|didn't|doesn't|not|never|stopped|gone|quit|dropped|closed|"
+                r"ago|used to|for my|family|divorce|will|wills)\b")
+FAULT_PLAIN = (r"^(?:(?:yes|yeah|no|honestly|well),? )?(?:it|the (?:crash|wreck|accident|fall)) was "
+               r"(?:(?:completely|entirely|totally|all|100 percent|100%|just|simply) )?my (?:own )?fault(?=[.,;!]|$)")
+FAULT_DOUBT = (r"\b(?:not|don't|didn't|never|thought|think|guess|maybe|insists?|waited|waiting|calling|call|sooner|earlier|"
+               r"late|but)\b")
+UNHURT_DOUBT = (r"\b(?:badly|seriously|much|now|anymore|at first|then|yet|that day|right away|other|driver|to speak of|but|"
+                r"except|think|guess|maybe)\b")
 PART = r"\b(?:partly|partially|half|somewhat|partial|a little) (?:my|at) (?:own )?fault\b|\bshared (?:the )?(?:blame|fault)\b"
 SHARE = r"\b(?:i was|i'm|i am|me at|me|i were)\s+(?:about\s+|only\s+)?(?P<n>\d{1,3})\s*(?:percent|%)"
 NOT_MINE = r"\b(?:not|wasn't|isn't) (?:really |all )?my fault\b"
@@ -116,9 +132,22 @@ def _states(text: str) -> list[str]:
     return named or out
 
 
+def _sentence_with(text: str, quote: str) -> str:
+    """The full sentences around a quote, so that "it was my fault" is never cut out of "I would not say it was my fault"."""
+    at = text.lower().find(quote.lower())
+    if at < 0:
+        return quote
+    first = max((m.end() for m in re.finditer(r"[.?!]\s+", text[:at])), default=0)
+    last = re.search(r"[.?!](?:\s|$)", text[max(at, at + len(quote) - 1):])
+    return text[first:max(at, at + len(quote) - 1) + last.start() + 1 if last else len(text)]
+
+
 def value_of(field: str, quote: str, call: Call, line: int) -> list:
     """The values the quoted words support, or an empty list when they do not say it."""
     asked = _agent_before(call, line)
+    said = call.lines[line - 1].text
+    if field in ("lawyer", "fault", "hurt"):
+        quote = _sentence_with(said, quote)
     yes, no = _hit(r"^(?:yes|yeah|yep|i do)\b", quote), _hit(r"^(?:no|nope)\b", quote)
     if field == "when":
         return read_dates(quote, call.called)
@@ -156,6 +185,8 @@ def value_of(field: str, quote: str, call: Call, line: int) -> list:
         now = _hit(LAWYER_NOW, quote) and not _hit(LAWYER_NONE, quote) and not _hit(LAWYER_WISH, quote)
         if now or (yes and about and not out):
             out.append("now")
+            if "left" not in out and (_hit(LAWYER_DOUBT, said) or not _hit(LAWYER_PLAIN, quote)):
+                out.append("left")
         return out
     if field == "fault":
         share = _hit(SHARE, quote)
@@ -167,10 +198,12 @@ def value_of(field: str, quote: str, call: Call, line: int) -> list:
             return ["part"]
         if not _hit(WHOLE, quote):
             return []
-        return [100, 0] if _hit(OPINION, quote) else [100]
+        plain = _hit(FAULT_PLAIN, quote) and not _hit(FAULT_DOUBT, quote) and not _hit(OPINION, said)
+        return [100] if plain else [100, 0]
     if field == "hurt":
         rest = re.sub(UNHURT, " ", quote, flags=re.I)
-        return (["none"] if rest != quote else []) + (["hurt"] if _hit(HURT, rest) else [])
+        none = rest != quote
+        return (["none"] if none else []) + (["hurt"] if _hit(HURT, rest) or (none and _hit(UNHURT_DOUBT, quote)) else [])
     return []
 
 
@@ -219,7 +252,7 @@ def check_reading(call: Call, reading, by: str = "model") -> tuple[list[Found], 
             continue
         field, n, quote = p.get("field"), p.get("line"), p.get("quote")
         shown = {"field": FIELDS.get(field, "Unknown fact") if isinstance(field, str) else "Unknown fact",
-                 "quote": str(quote)[:200]}
+                 "quote": quote[:200] if isinstance(quote, str) else ""}
         if shown["field"] == "Unknown fact":
             out.append(shown | {"why": "This check does not use that fact."})
             continue

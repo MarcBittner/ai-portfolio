@@ -8,6 +8,7 @@ const ENDS = { callback: "still open", lawyer: "a lawyer reads it", declined: "t
 
 type Ref = { call_id: string } | { own: Record<string, unknown> };
 type PanelProps = {
+  options: Record<string, Record<string, string>>;
   who: Ref; asOf: string; answers: Record<string, string>; reading: Pointer[] | null;
   setAnswer: (field: string, value: string | null) => void; setReading: (r: Pointer[] | null) => void;
   children?: (r: Result) => React.ReactNode;
@@ -52,7 +53,7 @@ function Question({ result, setAnswer }: { result: Result; setAnswer: PanelProps
   );
 }
 
-function Panel({ who, asOf, answers, reading, setAnswer, setReading, children }: PanelProps) {
+function Panel({ options, who, asOf, answers, reading, setAnswer, setReading, children }: PanelProps) {
   const { data, error } = usePost<Checked>("/api/check", { ...who, as_of: asOf, answers, reading });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
@@ -93,7 +94,7 @@ function Panel({ who, asOf, answers, reading, setAnswer, setReading, children }:
           {error && <p className="bad" role="alert">{error}</p>}
           {r.ask && <Question key={r.ask.field} result={r} setAnswer={setAnswer} />}
           {asked.length > 0 && <p className="given">With your answer: {asked.map(([k, v]) => (
-            <span key={k}>{validDay(v) || /^\d{4}-/.test(v) ? day(v) : v} <button className="link" onClick={() => setAnswer(k, null)}>Take it back</button></span>))}</p>}
+            <span key={k}>{/^\d{4}-/.test(v) ? day(v) : options[k]?.[v] ?? v} <button className="link" onClick={() => setAnswer(k, null)}>Take it back</button></span>))}</p>}
           {children?.(r)}
         </div>
 
@@ -197,7 +198,7 @@ export function CallPage({ sample, setup, state, change }: Shared & { sample: Sa
       <p className="intake"><b>Intake turned this down: {setup.reasons[sample.reason]}.</b> {sample.rep_note && `"${sample.rep_note}"`}{" "}
         Called {day(sample.called)}. Home state on the form: {setup.rules[sample.form_state]?.name}.</p>
       {past && <p className="intake"><b>The lawyer's answer: {TITLE[sample.label!].toLowerCase()}.</b> {sample.label_why}</p>}
-      <Panel who={{ call_id: id }} asOf={past ? sample.called : state.asOf} answers={answers} reading={state.readings[id] ?? null}
+      <Panel options={setup.options} who={{ call_id: id }} asOf={past ? sample.called : state.asOf} answers={answers} reading={state.readings[id] ?? null}
         setAnswer={(k, v) => {
           const next = v === null ? drop(answers, k) : { ...answers, [k]: v };
           if (past) setPastAnswers(next); else change((s) => ({ ...s, answers: { ...s.answers, [id]: next } }));
@@ -270,7 +271,7 @@ export function OwnPage({ setup, state }: Shared) {
         </div>
         {bad && <p className="bad wide" role="alert">{bad}</p>}
       </form>
-      {sent && <Panel key={round} who={{ own: sent }} asOf={sent.called as string} answers={answers} reading={reading}
+      {sent && <Panel key={round} options={setup.options} who={{ own: sent }} asOf={sent.called as string} answers={answers} reading={reading}
         setAnswer={(k, v) => setAnswers(v === null ? drop(answers, k) : { ...answers, [k]: v })} setReading={setReading} />}
     </>
   );

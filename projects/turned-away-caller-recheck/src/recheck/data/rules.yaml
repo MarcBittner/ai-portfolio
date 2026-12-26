@@ -18,6 +18,7 @@ GA:
   minor_cite: O.C.G.A. 9-3-90
   ticket_years: 6
   ticket_cite: O.C.G.A. 9-3-99
+  ticket_note: in Georgia an open traffic ticket against the other driver can stop the clock.
   public:
     city: {months: 6, cite: O.C.G.A. 36-33-5}
     county: {months: 12, cite: O.C.G.A. 36-11-1}
@@ -69,6 +70,9 @@ TN:
   suit_cite: Tenn. Code 28-3-104
   minor: tolled
   minor_cite: Tenn. Code 28-1-106
+  ticket_years: 1
+  ticket_cite: Tenn. Code 28-3-104(a)(2)
+  ticket_note: in Tennessee a criminal charge against the other driver within the first year gives a second one.
   public:
     city: {months: 12, suit: true, cite: Tenn. Code 29-20-305}
     county: {months: 12, suit: true, cite: Tenn. Code 29-20-305}

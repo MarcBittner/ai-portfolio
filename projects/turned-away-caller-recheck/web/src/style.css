@@ -88,5 +88,11 @@ tr.us td { background: #eaf3ee; font-weight: 700; }
   .hero > div { flex-basis: 100%; }
   .rows a { grid-template-columns: minmax(0, 1fr); padding: 11px 13px; gap: 5px; }
   .call { grid-template-columns: minmax(0, 1fr); }
+  nav { flex-wrap: nowrap; justify-content: space-between; } nav a { font-size: 14px; padding: 11px 6px; white-space: nowrap; }
+  header button.quiet { font-size: 14px; padding: 8px 10px; } button.link, .back { min-height: 44px; } .back { padding: 10px 0; }
+  table.cards { min-width: 0; } .cards thead { display: none; } .cards tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .cards tr:last-child { border-bottom: 0; } .cards td { display: block; border: 0; padding: 3px 0; } .cards td:first-child { font-weight: 700; }
+  .cards td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); font-size: 14px; font-weight: 600; }
+  .cards td small { overflow-wrap: anywhere; } tr.us { background: #eaf3ee; }
   .knobs label { flex: 1 1 140px; } .knobs input { width: 100%; }
 }

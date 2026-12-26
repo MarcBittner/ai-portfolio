@@ -106,6 +106,13 @@ def decide(day: date, state: str, owner: str, kind: str, lawyer: str, fault, hur
                        "if a court agreed. Only a lawyer can weigh that.", rule["fault_cite"])
         return End("callback", "open", deadline, words, source, due_now)
 
+    def over(end: End) -> End:
+        """The time is up. A ticket or a charge against the other driver may still have moved it."""
+        if kind == "vehicle" and rule.get("ticket_years") and as_of <= add_years(suit, rule["ticket_years"]):
+            return End("lawyer", "ticket", suit, f"{text} That has passed, but {rule['ticket_note']} A lawyer must check.",
+                       rule["ticket_cite"])
+        return end
+
     if owner != "private":
         notice = rule["public"].get(owner)
         if not notice:
@@ -122,7 +129,7 @@ def decide(day: date, state: str, owner: str, kind: str, lawyer: str, fault, hur
         if as_of <= suit or minor:
             return End("lawyer", "late_notice", end, f"{words} That ended on {nice(end)}. Some late notices are still "
                        "allowed, and only a lawyer can judge that.", notice["cite"])
-        return End("declined", "too_old", end, words, notice["cite"])
+        return over(End("declined", "too_old", end, words, notice["cite"]))
     if minor and rule["minor"] == "tolled":
         suit = add_years(b18, years)
         text = f"The injured person was under 18, so {name}'s {_years(years)} start on the 18th birthday."
@@ -131,10 +138,7 @@ def decide(day: date, state: str, owner: str, kind: str, lawyer: str, fault, hur
         return still_open(suit, text, cite)
     if minor and rule["minor"] == "lawyer":
         return End("lawyer", "minor", suit, f"{text} That has passed, but the injured person was under 18.", rule["minor_cite"])
-    if kind == "vehicle" and rule.get("ticket_years") and as_of <= add_years(suit, rule["ticket_years"]):
-        return End("lawyer", "ticket", suit, f"{text} That has passed, but in {name} an open traffic ticket against the other "
-                   "driver can stop the clock. A lawyer must check.", rule["ticket_cite"])
-    return End("declined", "too_old", suit, text, cite)
+    return over(End("declined", "too_old", suit, text, cite))
 
 
 def _answer(name: str, raw):

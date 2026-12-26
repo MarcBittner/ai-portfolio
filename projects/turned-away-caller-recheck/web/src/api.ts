@@ -22,7 +22,7 @@ export type Row = {
 };
 export type DeskData = {
   rows: Row[]; counts: Record<"calls" | Verdict, number>;
-  plan: { needed: number | null; slots: { id: string; day: string; last_safe: string; late: boolean; lost: boolean }[] };
+  plan: { needed: number | null; slots: { id: string; day: string; last_safe: string | null; late: boolean; lost: boolean }[] };
 };
 export type SampleCall = {
   id: string; called: string; caller: string; phone: string; born: string | null; form_state: string; reason: string;
@@ -31,11 +31,12 @@ export type SampleCall = {
 export type Notice = { days?: number; months?: number; cite: string; may_be_shorter?: string; suit?: boolean };
 export type Rule = {
   name: string; suit_years: number; suit_cite: string; older_rule?: { through: string; years: number; why: string };
-  minor: string; minor_cite: string; ticket_years?: number; ticket_cite?: string; public: Record<string, Notice>;
+  minor: string; minor_cite: string; ticket_years?: number; ticket_cite?: string; ticket_note?: string; public: Record<string, Notice>;
   public_note?: string; fault_bar: number | null; fault_cite: string;
 };
 export type Setup = {
   sample_day: string; model_connected: boolean; reasons: Record<string, string>; rules: Record<string, Rule>;
+  options: Record<string, Record<string, string>>;
   desk: SampleCall[]; past: SampleCall[];
 };
 export type Tally = {

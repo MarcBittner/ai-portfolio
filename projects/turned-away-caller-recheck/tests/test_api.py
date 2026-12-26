@@ -63,7 +63,9 @@ def test_one_call_a_day_costs_a_caller_and_two_do_not():
 def test_a_persons_decision_leaves_the_plan_and_two_visitors_do_not_meet():
     mine = desk(decisions={"T-05": "keep", "T-07": "callback"})
     planned = [s["id"] for s in mine["plan"]["slots"]]
-    assert "T-05" not in planned and "T-07" not in planned  # T-07 has no open deadline to plan against
+    assert "T-05" not in planned
+    # T-07 has no open deadline: it is called after everybody who has one, and is not late.
+    assert planned[-1] == "T-07" and mine["plan"]["slots"][-1]["late"] is False
     assert "T-05" in [s["id"] for s in desk()["plan"]["slots"]]
 
 
@@ -175,3 +177,14 @@ def test_a_call_with_endless_contradictions_is_refused_fast():
 def test_broken_json_gets_a_sentence():
     r = client.post("/api/check", content=b"{bad", headers={"content-type": "application/json"})
     assert r.status_code == 422 and "JSON" in r.json()["message"]
+
+
+def test_an_address_that_does_not_exist_leads_to_the_start_page():
+    r = client.get("/nope", follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "/"
+    assert "message" in client.get("/api/nope").json()
+
+
+def test_the_page_can_name_each_answer():
+    options = client.get("/api/setup").json()["options"]
+    assert options["lawyer"]["none"] == "No lawyer now" and options["fault"]["100"] == "The caller alone"

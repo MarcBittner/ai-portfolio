@@ -5,7 +5,7 @@ For the team that owns this check after it is built.
 - **Problem:** intake turns callers away for a reason that does not hold. Nobody looks again, and the deadline passes.
 - **Baseline to take first:** pull 200 turned-down calls at random and have a lawyer say which were wrong. That share is the number to beat.
 - **Measure after:** wrong turn-downs found and missed, calls read for nothing, and signed cases that began as a turn-down.
-- **Go or hold:** the test results page compares misses with the number you allow. While it says hold, a person keeps reading the calls that stand.
+- **Go or hold:** the test results page compares misses with the number you allow. While it says "Not on its own yet", a person keeps reading the calls that stand.
 
 ## What to own
 

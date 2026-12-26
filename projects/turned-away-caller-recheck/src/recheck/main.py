@@ -6,13 +6,13 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import model
 from .calls import DESK, LABEL_WHY, LABELS, PAST, REASONS, RULES, Call, own_call
-from .judge import BadAnswer, judge, nice
+from .judge import OPTIONS, BadAnswer, judge, nice
 from .plan import make_plan
 from .reader import FIELDS, check_reading, fill_gaps, masked_lines, read_with_rules
 from .score import tally
@@ -44,6 +44,13 @@ def _invalid(_: Request, e: RequestValidationError):
         return JSONResponse({"message": "The request is not valid JSON."}, 422)
     where = " ".join(str(p).replace("_", " ") for p in e.errors()[0]["loc"][1:]) or "request"
     return JSONResponse({"message": f"Check the {where}: the date, number or text there cannot be used."}, 422)
+
+
+@app.exception_handler(404)
+def _not_found(request: Request, _: Exception):
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"message": "No such address."}, 404)
+    return RedirectResponse("/", 302)
 
 
 class Own(BaseModel):
@@ -149,6 +156,7 @@ def setup():
                 "reason": c.reason, "rep_note": c.rep_note,
                 "lines": [{"n": ln.n, "agent": ln.agent, "text": ln.text} for ln in c.lines]}
     return {"sample_day": SAMPLE_DAY, "model_connected": model.connected(), "reasons": REASONS, "rules": RULES,
+            "options": OPTIONS,
             "desk": [show(c) for c in DESK.values()],
             "past": [show(c) | {"label": LABELS[c.id], "label_why": LABEL_WHY[c.id]} for c in PAST.values()]}
 
@@ -164,7 +172,7 @@ def desk(b: Desk):
         rows.append({k: got[k] for k in ("id", "verdict", "why", "due", "due_now", "days_left", "ask")} | {
             "caller": call.caller, "reason": REASONS[call.reason], "rep_note": call.rep_note, "decision": decision})
         wanted = decision == "callback" or (decision is None and got["verdict"] in ("callback", "ask"))
-        if wanted and got["due"]:
+        if wanted:
             to_plan.append(rows[-1])
     rank = {"callback": 0, "ask": 0, "lawyer": 1, "declined": 2}
     rows.sort(key=lambda r: (rank[r["verdict"]], not r["due_now"], r["due"] or "", r["id"]))
@@ -209,8 +217,9 @@ def score(b: Score):
     go = missed <= b.allowed_misses
     out["advice"] = {
         "go": go, "minutes": got["reviewed"] * b.minutes, "minutes_all": got["calls"] * b.minutes,
-        "text": (f"Let the check close calls on its own. {unread} of {got['calls']} turn-downs would close unread, and "
-                 f"{missed} of them should not have. You allow {b.allowed_misses}.") if go else
+        "text": (f"On these {got['calls']} calls the check stays within your limit. {unread} turn-downs would close unread, and "
+                 f"{missed} of them should not have. You allow {b.allowed_misses}. Repeat this on your own calls before it "
+                 "closes any.") if go else
                 (f"Do not let the check close calls on its own yet. {unread} of {got['calls']} turn-downs would close unread, "
                  f"and {missed} of them should not have. You allow {b.allowed_misses}. Use it to sort the pile, and keep a "
                  "person reading the rest.")}

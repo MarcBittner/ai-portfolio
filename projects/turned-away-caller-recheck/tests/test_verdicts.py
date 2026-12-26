@@ -1,4 +1,4 @@
-"""Every expected verdict and date below was worked out by hand from the call and the statute, before the code."""
+"""Every expected verdict and date below is worked out by hand from the call and the statute."""
 from datetime import date
 
 import pytest
@@ -168,3 +168,57 @@ def test_tennessee_public_limit_is_a_suit_not_a_notice():
     got = verdict(call)
     assert got["due"] == "2027-05-01" and "notice" not in got["why"]
     assert not any("owned" in line for line in run("T-04")["also_ask"])
+
+
+@pytest.mark.parametrize("extra", [
+    "C: I have a lawyer for my divorce.",
+    "A: Do you have a lawyer?\nC: Yes, but he stopped answering, so he is gone.",
+    "A: Has a lawyer ever helped you?\nC: Yes, years ago with a will.",
+    "C: We have a lawyer in the family.",
+    "C: My lawyer said he won't take it.",
+    "C: My lawyer says he can't help me.",
+    "C: I have a lawyer. He can't help me with this one.",
+    "C: The cop thought it was my fault.",
+    "C: They made it sound like it was my fault.",
+    "C: It was my fault for not calling sooner.",
+    "C: It was my fault, I waited too long to call.",
+    "C: At first I thought it was my fault.",
+    "C: I don't think it was my fault.",
+    "C: The adjuster insists it was all my fault.",
+    "C: It was all my fault. That is what the officer said.",
+])
+def test_a_half_said_lawyer_or_fault_is_asked_and_never_closes_the_case(extra):
+    got = verdict(paste(f"C: The crash was June 1, 2026 in Houston. I broke my arm.\n{extra}", born=date(1980, 1, 1)))
+    assert got["verdict"] in ("ask", "callback"), got["why"]
+
+
+@pytest.mark.parametrize("extra", ["I was not hurt badly.", "I'm fine now.", "No injuries to the other driver.",
+                                   "I wasn't hurt at first."])
+def test_a_half_said_no_injury_is_asked(extra):
+    got = verdict(paste(f"C: The crash was June 1, 2026 in Houston. {extra}", "no_injury", born=date(1980, 1, 1)))
+    assert got["verdict"] == "ask" and got["ask"]["field"] == "hurt", got["why"]
+
+
+@pytest.mark.parametrize("extra, code", [
+    ("I have a lawyer.", "A lawyer has this case"), ("I already hired an attorney, he is slow.", "A lawyer has this case"),
+    ("Yes, my attorney is handling it.", "A lawyer has this case"), ("It was completely my fault.", "caused it alone"),
+    ("The crash was my fault.", "caused it alone"), ("Nobody was hurt.", "nobody was hurt")])
+def test_a_plain_statement_still_closes_it(extra, code):
+    got = verdict(paste(f"C: The crash was June 1, 2026 in Houston. {extra}", born=date(1980, 1, 1)))
+    assert got["verdict"] == "declined" and code in got["why"]
+
+
+def test_a_model_cannot_cut_the_not_out_of_a_sentence():
+    from recheck.reader import check_reading, fill_gaps
+    call = paste("C: The crash was June 1, 2026 in Houston. I broke my arm. I would not say it was my fault.",
+                 born=date(1980, 1, 1))
+    kept, _ = check_reading(call, [{"field": "fault", "line": 1, "quote": "it was my fault"}])
+    assert judge(call, fill_gaps(call, kept), {}, TODAY)["verdict"] != "declined"
+
+
+@pytest.mark.parametrize("day, expected", [("September 5, 2025", "lawyer"), ("September 5, 2024", "declined")])
+def test_tennessee_crash_gets_a_second_year_when_the_other_driver_is_charged(day, expected):
+    got = verdict(paste(f"C: The wreck was {day}, in Nashville. The other driver was charged. I hurt my neck.",
+                        born=date(1980, 1, 1)))
+    assert got["verdict"] == expected
+    assert expected == "declined" or "criminal charge" in got["why"]

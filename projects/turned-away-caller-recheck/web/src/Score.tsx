@@ -5,6 +5,12 @@ import type { Pointer } from "./store";
 
 const SAYS: Record<Verdict, string> = { callback: "Call back", ask: "Ask first", lawyer: "Lawyer reads", declined: "Turn-down stands" };
 
+const HEADS = ["Calls a person reads", "Wrong turn-downs found", "Missed", "Read for nothing"];
+
+function Line({ name, cells, us }: { name: string; cells: (string | number)[]; us?: boolean }) {
+  return <tr className={us ? "us" : ""}><td>{name}</td>{cells.map((c, i) => <td key={HEADS[i]} data-label={HEADS[i]}>{c}</td>)}</tr>;
+}
+
 export function Score({ setup, state, change }: Shared) {
   const [allowed, setAllowed] = useState(0);
   const [minutes, setMinutes] = useState(12);
@@ -44,23 +50,24 @@ export function Score({ setup, state, change }: Shared) {
   }
 
   const back = () => change((s) => ({ ...s, readings: Object.fromEntries(Object.entries(s.readings).filter(([k]) => !ids.has(k))) }));
-  const wrongs = setup.past.filter((c) => a.missed.includes(c.id) || a.needless.includes(c.id));
+  const wrongs = setup.past.filter((c) => a.missed.includes(c.id) || a.needless.includes(c.id))
+    .sort((x, y) => +a.missed.includes(y.id) - +a.missed.includes(x.id));
   return (
     <>
       <h1>The check found {a.found} of {a.wrong} callers who were wrongly turned away</h1>
-      <p className="note">It ran on {a.calls} invented past calls. Each has the answer a lawyer should give, written down before the check was built. The set is packed with hard calls, and one author wrote the calls, the answers and the rules. It shows how to measure the check. It does not predict results on real calls.</p>
+      <p className="note">It ran on {a.calls} invented past calls. Each has the answer a lawyer should give. The set is packed with hard calls, and one author wrote the calls, the answers and the rules. It shows how to measure the check. It does not predict results on real calls.</p>
 
-      <div className="scroll"><table>
-        <thead><tr><th>Way of working</th><th>Calls a person reads</th><th>Wrong turn-downs found</th><th>Missed</th><th>Read for nothing</th></tr></thead>
+      <div className="scroll"><table className="cards">
+        <thead><tr><th>Way of working</th>{HEADS.map((h) => <th key={h}>{h}</th>)}</tr></thead>
         <tbody>
-          <tr><td>Leave turn-downs alone</td><td>0</td><td>0 of {a.wrong}</td><td>{a.wrong}</td><td>0</td></tr>
-          <tr><td>Read {a.reviewed} calls picked at random</td><td>{a.reviewed}</td><td>{a.random} of {a.wrong} on average</td><td>{(a.wrong - a.random).toFixed(1)}</td><td>{(a.reviewed - a.random).toFixed(1)}</td></tr>
-          <tr><td>This check, but unsure calls stay turned down</td><td>{t.reviewed}</td><td>{t.found} of {t.wrong}</td><td>{t.missed.length}</td><td>{t.needless.length}</td></tr>
-          <tr className="us"><td>This check, unsure calls get one question</td><td>{a.reviewed}</td><td>{a.found} of {a.wrong}</td><td>{a.missed.length}</td><td>{a.needless.length}</td></tr>
+          <Line name="Leave turn-downs alone" cells={[0, `0 of ${a.wrong}`, a.wrong, 0]} />
+          <Line name={`Read ${a.reviewed} calls picked at random`} cells={[a.reviewed, `${a.random} of ${a.wrong} on average`, (a.wrong - a.random).toFixed(1), (a.reviewed - a.random).toFixed(1)]} />
+          <Line name="This check, but unsure calls stay turned down" cells={[t.reviewed, `${t.found} of ${t.wrong}`, t.missed.length, t.needless.length]} />
+          <Line us name="This check, unsure calls get one question" cells={[a.reviewed, `${a.found} of ${a.wrong}`, a.missed.length, a.needless.length]} />
         </tbody></table></div>
 
       <section className={data.advice.go ? "verdict callback" : "verdict ask"} role="status">
-        <h2>{data.advice.go ? "It may close calls on its own" : "Not on its own yet"}</h2>
+        <h2>{data.advice.go ? "Within the limit you set" : "Not on its own yet"}</h2>
         <p>{data.advice.text}</p>
         <p>Reading the {a.reviewed} flagged calls takes {data.advice.minutes} minutes. Reading all {a.calls} takes {data.advice.minutes_all}.</p>
         <div className="knobs">
