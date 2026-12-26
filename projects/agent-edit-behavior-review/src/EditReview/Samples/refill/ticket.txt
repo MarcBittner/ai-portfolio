@@ -1,0 +1,4 @@
+RX-212: Let members order a 90-day supply.
+Today every 90-day order goes to a doctor. From now on it ships when it passes the other checks.
+A 90-day order needs a lab result no older than 90 days.
+Nothing else changes.
