@@ -25,6 +25,8 @@ function save(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+const count = (n: number) => `${n} ${n === 1 ? "row" : "rows"}`;
+
 function Balances({ rows }: { rows: Balance[] }) {
   if (!rows.length) return <p>The ledger is empty.</p>;
   return <table><thead><tr><th>Merchant</th><th>Currency</th><th className="n">Rows</th><th className="n">Net payout</th></tr></thead>
@@ -42,20 +44,24 @@ export default function App() {
   const [advice, setAdvice] = useState("");
   const [name, setName] = useState("");
   const [ownError, setOwnError] = useState("");
+  const [kept, setKept] = useState(true);
   const locked = useRef(false);
   const top = useRef<HTMLDivElement>(null);
 
+  const toTop = () => top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   /** One change at a time: a second click while the server works does nothing. */
   async function act(label: string, job: () => Promise<void>, fail = setError) {
     if (locked.current) return;
     locked.current = true; setBusy(label); setError(""); setOwnError(""); setNote("");
-    try { await job(); } catch (e) { fail((e as Error).message); } finally { locked.current = false; setBusy(""); }
+    let seen = label !== "change" && fail === setError; // a changed line keeps its place, a pressed button shows its result
+    try { await job(); } catch (e) { fail((e as Error).message); seen = fail === setError; } finally { locked.current = false; setBusy(""); }
+    if (seen) setTimeout(() => { const y = top.current?.getBoundingClientRect(); if (y && (y.top < 0 || y.top > innerHeight - 200)) toTop(); }, 60);
   }
   const body = (w: Work) => ({ loads: w.loads, file: w.file, reading: w.reading });
   async function show(w: Work) {
     const c = await call<Check>("check", body(w));
     setWork(w); setCheck(c);
-    try { localStorage.setItem(KEY, JSON.stringify(w)); } catch { /* private mode, or the files are too large to keep */ }
+    try { localStorage.setItem(KEY, JSON.stringify(w)); setKept(true); } catch { setKept(false); /* private mode, or the files are too large to keep */ }
   }
   async function open(file: SourceFile, loads: Load[], own: boolean, askModel = false) {
     const opened = await call<Opened>("open", { file, last: loads.length ? loads[loads.length - 1].reading : null, ask_model: askModel });
@@ -83,7 +89,6 @@ export default function App() {
   const words = sample.words;
   const action = nextAction(check, search, !!receipt, reading);
   const nextSample = !work.own && loads.length < sample.files.length ? sample.files[loads.length] : null;
-  const toTop = () => top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   const total = check.totals.length;
 
   const change = (r: Reading) => act("change", () => show({ ...work, reading: { ...r, confirmed: false }, search: null }));
@@ -106,7 +111,7 @@ export default function App() {
   });
   const confirm = (i: number) => act("confirm", async () => {
     await show({ ...work, reading: { ...search!.found[i].reading, confirmed: true } });
-    setNote(`Set as the client confirmed it: ${"ABCD"[i]}.`);
+    setNote(`Reading ${"ABCD"[i]} is set, as the client confirmed.`);
   });
   const load = () => act("post", async () => {
     const r = await call<Receipt>("load", body(work));
@@ -129,7 +134,7 @@ export default function App() {
 
   const fieldOf = Object.fromEntries(Object.entries(reading.columns).map(([f, c]) => [c, f]));
   const title = receipt ? `Loaded: ${loads[loads.length - 1].name}` : check.state === "ready" ? `Proven: ${check.closed} of ${total} payout totals match`
-    : check.state === "ask" ? "Do not load yet: more than one reading fits" : check.state === "off" ? `Do not load: ${check.closed} of ${total} payout totals match` : "Do not load: some rows cannot be read this way";
+    : check.state === "ask" ? "Do not load yet: more than one reading fits" : check.state === "off" ? `Do not load: ${check.closed} of ${total} payout totals match` : action === "columns" ? "Do not load: a column is missing" : action === "decide" ? "Do not load yet: a word is not explained" : "Do not load: some rows cannot be read this way";
 
   return (
     <main aria-busy={!!busy}>
@@ -141,9 +146,9 @@ export default function App() {
       </header>
 
       <div ref={top} className={`gate ${receipt ? "ready" : check.state}`} aria-live="polite">
-        <p className="small">File {receipt ? loads.length : loads.length + 1}: {file.name}, {check.rows} rows</p>
+        <p className="small">File {receipt ? loads.length : loads.length + 1}: {file.name}, {count(check.rows)}</p>
         <h2>{title}</h2>
-        {receipt ? <p><b>{receipt.posted} rows posted, {receipt.already} already there, {receipt.left_out} left out.</b> Each transaction number can be posted once.</p>
+        {receipt ? <p><b>{count(receipt.posted)} posted, {receipt.already} already there, {receipt.left_out} left out.</b> Each transaction number can be posted once.</p>
           : check.state === "off" ? <p>The file parses, but the money it adds up to is not the money the client was paid.</p>
           : check.state === "ready" ? <p>{reading.confirmed ? "The client confirmed this reading. " : ""}The rows add up to the client's payout advice for each day and currency.</p>
           : check.state === "ask" ? <p>All totals match, but the readings post different rows. A total cannot settle this. The client can.</p>
@@ -151,6 +156,7 @@ export default function App() {
         {!receipt && check.changes.length > 0 && <div className="changes"><b>Changed since the last file</b><ul>{check.changes.map((x) => <li key={x}>{x}</li>)}</ul></div>}
         <div className="btns">
           {action === "search" && <button className="main" onClick={find} disabled={!!busy}>{busy === "search" ? "Trying each reading…" : "Find the reading that fits"}</button>}
+          {action === "columns" && <button className="main" onClick={() => document.getElementById("columns")?.scrollIntoView({ behavior: "smooth" })}>Choose the columns</button>}
           {action === "decide" && <button className="main" onClick={() => document.getElementById("words")?.scrollIntoView({ behavior: "smooth" })}>Say what the new words mean</button>}
           {action === "load" && <button className="main" onClick={load} disabled={!!busy}>Load the file</button>}
           {action === "next" && nextSample && <button className="main" onClick={() => act("next", () => open(nextSample, loads, false))} disabled={!!busy}>Take the next file</button>}
@@ -164,9 +170,10 @@ export default function App() {
 
       {action === "answer" && search && <section className="ask">
         <h2>Ask the client one question</h2>
+        <p className="small">{work.own ? "Send the question and press the button for the answer you get." : "In this sample you answer for the client."}</p>
         <div className="scroll"><table><thead><tr><th>Transaction</th><th>Order</th><th>Day</th><th>Status</th>{search.found.map((_, i) => <th key={i} className="n">Reading {"ABCD"[i]} counts</th>)}</tr></thead>
-          <tbody>{search.differ.map((d) => <tr key={d.line}><th scope="row">{d.id}</th><td data-label="Order">{d.reference}</td><td data-label="Day">{d.day}</td><td data-label="Status">{d.status}</td>
-            {d.counts.map((x, i) => <td key={i} className="n" data-label={`Reading ${"ABCD"[i]} counts`}>{x === null ? "not counted" : `${x} ${d.currency}`}</td>)}</tr>)}</tbody></table></div>
+          <tbody>{search.differ.map((d) => <tr key={d.line}><th scope="row">{d.id}</th><td data-label="Order">{d.reference}</td><td data-label="Day">{d.day}</td><td data-label="Status">{d.status}{reading.statuses[d.status] === "not" ? " (not settled)" : reading.statuses[d.status] === "settled" ? " (settled)" : ""}</td>
+            {d.counts.map((x, i) => <td key={i} className="n" data-label={`Reading ${"ABCD"[i]} counts`}>{x === null ? "not counted" : `${x} ${d.currency}`}{x === null && d.why?.[i] && <span className="hint">{d.why[i]}</span>}</td>)}</tr>)}</tbody></table></div>
         <div className="answers">{apart(search.found, words).map((says, i) => <div key={i}><p><b>{"ABCD"[i]}.</b> {says}</p>
           <button className="main" onClick={() => confirm(i)} disabled={!!busy}>Client confirms {"ABCD"[i]}</button></div>)}</div>
         <details><summary>The question, ready to send</summary><pre>{search.question}</pre>
@@ -189,15 +196,16 @@ export default function App() {
         </div>
         <section>
           <h2>The reading</h2>
-          <p className="small">{opened.note} {check.state !== "unread" || !receipt ? "Change a line and the proof runs again." : ""}</p>
+          <p className="small">{opened.note} {!receipt ? "Change a line and the proof runs again." : ""}</p>
           <div className="pairs">{DIMS.map(([k, label]) => <label key={k}>{label}<select value={reading[k as "unit"]} disabled={!!busy || !!receipt} onChange={(e) => change({ ...reading, [k]: e.target.value })}>
             {Object.entries(words[k]).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>)}</div>
-          <h3>Columns</h3>
+          <h3 id="columns">Columns</h3>
           <div className="cols">{Object.entries(sample.fields).map(([f, label]) => <label key={f}>{label}{sample.required.includes(f) ? "" : " (optional)"}<select value={reading.columns[f] ?? ""} disabled={!!busy || !!receipt} onChange={(e) => setColumn(f, e.target.value)}>
             <option value="">none</option>{opened.header.map((h) => <option key={h}>{h}</option>)}</select></label>)}</div>
           <div id="words">{(["types", "statuses"] as const).map((g) => Object.keys(reading[g]).length > 0 && <div key={g}><h3>{g === "types" ? "Words in the type column" : "Words in the status column"}</h3>
             <div className="cols">{Object.entries(reading[g]).map(([w, m]) => <label key={w} className={m === "?" ? "open" : ""}>{w || "(empty)"}<select value={m} disabled={!!busy || !!receipt} onChange={(e) => change({ ...reading, [g]: { ...reading[g], [w]: e.target.value } })}>
               {m === "?" && <option value="?">choose</option>}{g === "types" ? <><option value="in">money in</option><option value="out">money out</option></> : <><option value="settled">settled</option><option value="not">not settled</option></>}</select></label>)}</div></div>)}</div>
+          <div className="phone"><p>Now: <b>{title}</b></p><button onClick={toTop}>Back to the result</button></div>
           {!receipt && <button onClick={askModel} disabled={!!busy}>{busy === "model" ? "Asking the model…" : "Ask the AI model for the columns"}</button>}
           {!receipt && <p className="small">The model gets column names and shapes such as 99.99.9999, not the values. Its answer still has to pass the proof.</p>}
         </section>
@@ -222,6 +230,7 @@ export default function App() {
           </div></div>
           <div className="btns"><button onClick={() => own(false)} disabled={!!busy || !text.trim() || !advice.trim()}>Open with an empty ledger</button>
             <button onClick={() => own(true)} disabled={!!busy || !text.trim() || !advice.trim() || !loads.length || loads.length >= 8}>Open as the next file</button></div>
+          <p className="small">The next file needs a loaded file before it, and room among at most 8.{kept ? "" : " Your browser could not keep this work. A reload will lose it."}</p>
           {ownError && <p className="error" role="alert">{ownError}</p>}
       </section>
       <footer className="small">The files, merchants and amounts are invented.</footer>

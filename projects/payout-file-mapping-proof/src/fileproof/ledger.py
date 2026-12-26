@@ -73,7 +73,7 @@ def check(loads: list[dict], file: dict, r: dict, db: sqlite3.Connection | None 
     db = db or replay(loads)
     lacking = [reading.FIELDS[f] for f in reading.REQUIRED if f not in r["columns"]]
     out = {"state": "unread", "problems": [], "more_problems": 0, "totals": [], "closed": 0, "left_out": [], "rows": len(table["rows"]),
-           "changes": [], "balances": balances(db), "says": reading.describe(r)}
+           "lacking": bool(lacking), "changes": [], "balances": balances(db), "says": reading.describe(r)}
     if loads:
         last = loads[-1]
         out["changes"] = reading.changes(parse.table(last["text"]), last["reading"], table, r)
@@ -96,6 +96,8 @@ def check(loads: list[dict], file: dict, r: dict, db: sqlite3.Connection | None 
         return out
     if not _closes(db):
         out["state"] = "off"
+    elif not r["confirmed"] and (words := reading.unexplained(r)):  # without their meaning the other readings cannot be tried
+        out["problems"] = [f"Say what this means: {', '.join(w[:30] for w in words[:5])}. Until then other readings cannot be ruled out."]
     elif not r["confirmed"] and len(search.search(loads, file, r, db)["found"]) > 1:
         out["state"] = "ask"
     else:

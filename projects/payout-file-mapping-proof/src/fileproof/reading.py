@@ -23,12 +23,13 @@ OUT = "refund|gutschrift|erstattung|chargeback|rueckbelastung|rückbelastung|sto
 IN = "sale|zahlung|payment|capture|purchase|kauf|vente"
 NOT = r"unpaid|unsettled|\bnot\b|nicht|declin|abgelehnt|refused|failed|fehlgeschlagen|pending|offen|cancel|void|expired|rejected|error"
 YES = "settled|abgerechnet|paid|success|completed|captured|ok|booked|gebucht|approved|cleared"
+LONGEST_WORD = 200
 CHOICES = {"unit": ("major", "hundredth", "iso"), "sign": ("written", "type"), "fee": ("ignore", "subtract", "add"),
            "rows": ("all", "settled"), "repeats": ("keep", "reference")}
 WORDS = {
-    "unit": {"major": "Amounts are written in whole money, 12.50 or 12,50", "hundredth": "Amounts are hundredths in each currency",
-             "iso": "Amounts are in the smallest unit of each currency, cents for EUR and whole yen for JPY"},
-    "sign": {"written": "Each amount counts with the sign it is written with", "type": "The type decides if money comes in or goes out"},
+    "unit": {"major": "Amounts are whole money, like 12.50", "hundredth": "Amounts are hundredths, for yen too",
+             "iso": "Amounts are smallest units: cents, yen"},
+    "sign": {"written": "The sign in front of the amount decides", "type": "The type says if money comes in or out"},
     "fee": {"ignore": "Fees are not in the payout", "subtract": "Fees are taken off the payout", "add": "Fees are added as written"},
     "rows": {"all": "Rows of each status count", "settled": "Only settled rows count"},
     "repeats": {"keep": "Each transaction number counts", "reference": "Only the first row of an order reference counts"},
@@ -58,7 +59,7 @@ def fits(field: str, cells: list[str]) -> bool:
     if field == "id":
         return all(cells) and len(set(cells)) >= 0.5 * len(cells)
     if field in ("type", "status"):
-        return len(set(cells)) <= 20
+        return len(set(cells)) <= 20 and max(map(len, cells)) <= LONGEST_WORD
     return True
 
 
@@ -92,8 +93,16 @@ def values(table: dict, cols: dict, field: str) -> list[str]:
 
 def vocabulary(table: dict, cols: dict, old: dict | None = None) -> dict:
     old = old or {"types": {}, "statuses": {}}
+    for field in ("type", "status"):
+        if any(len(v) > LONGEST_WORD for v in values(table, cols, field)):
+            raise ValueError(f"The texts in {cols[field]} are too long for a {field}. Choose another column.")
     return {"types": {v: old["types"].get(v) or _guess(v, OUT, IN, "out", "in") for v in values(table, cols, "type")},
             "statuses": {v: old["statuses"].get(v) or _guess(v, NOT, YES, "not", "settled") for v in values(table, cols, "status")}}
+
+
+def unexplained(r: dict) -> list[str]:
+    """Words in the type and status columns that nobody has given a meaning."""
+    return [v or "(empty)" for group in ("types", "statuses") for v, meaning in r[group].items() if meaning == "?"]
 
 
 def marks(table: dict, cols: dict) -> list[str]:
@@ -151,6 +160,7 @@ def changes(old_table: dict, old: dict, table: dict, new: dict) -> list[str]:
         fresh = [v for v in values(table, new["columns"], field) if v not in values(old_table, old["columns"], field)]
         if fresh:
             out.append(f"New {name}: {', '.join(fresh[:5])}.")
+    out += [f'Rule changed: "{WORDS[k][new[k]]}". Last file: "{WORDS[k][old[k]]}".' for k in WORDS if new[k] != old[k]]
     return out
 
 

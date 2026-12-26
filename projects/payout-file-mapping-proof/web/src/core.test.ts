@@ -10,6 +10,7 @@ describe("next action", () => {
     const two = { found: [{}, {}] } as Search;
     expect(nextAction(c("off"), null, false, r())).toBe("search");
     expect(nextAction(c("unread"), null, false, r({ types: { X: "?" } }))).toBe("decide");
+    expect(nextAction({ ...c("unread"), lacking: true }, null, false, r({ types: { X: "?" } }))).toBe("columns");
     expect(nextAction(c("ask"), two, false, r())).toBe("answer");
     expect(nextAction(c("ask"), null, false, r())).toBe("search");
     expect(nextAction(c("ready"), null, false, r())).toBe("load");

@@ -198,3 +198,35 @@ def test_the_guided_path():
     assert len(s["found"]) == 1 and s["found"][0]["reading"]["unit"] == "major"
     got = ledger.load([done], {**two, "reading": s["found"][0]["reading"]})
     assert (got["posted"], got["already"], got["left_out"]) == (22, 3, 1)
+
+
+def test_the_differing_rows_say_why_a_reading_leaves_them_out():
+    one = files()[0]
+    s = search.search([], one, reading.propose(parse.table(one["text"])))
+    assert [d["why"] for d in s["differ"]] == [["", "order reference seen before"], ['status "abgelehnt" is not settled', ""]]
+
+
+# --- words nobody has explained yet -------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("column,word,shown", [("type", "zork", "zork"), ("status", "", "(empty)")])
+def test_a_file_with_an_unknown_word_opens_even_when_its_totals_match(column, word, shown):
+    text = f"id,date,{column},currency,amount\n1,2026-04-01,{word},EUR,5.00\n"
+    c = ready(text, "date,currency,total\n2026-04-01,EUR,5.00\n")
+    assert c["closed"] == 1 and c["state"] == "unread" and shown in c["problems"][0]
+
+
+def test_long_text_is_not_taken_for_a_type():
+    t = parse.table(f"id,date,type,currency,amount\n1,2026-04-01,{'z' * 300},EUR,5.00\n")
+    assert "type" not in reading.propose(t)["columns"]
+    with pytest.raises(ValueError, match="too long"):
+        reading.vocabulary(t, {"type": "type"})
+
+
+def test_a_rule_that_differs_from_the_last_file_is_named():
+    one, two = files()
+    found = search.search([], one, reading.propose(parse.table(one["text"])))["found"]
+    every_status = next(f["reading"] for f in found if f["reading"]["rows"] == "all")
+    done = {**one, "reading": {**every_status, "confirmed": True}}
+    now = search.search([done], two, reading.carry(every_status, parse.table(two["text"])))["found"][0]["reading"]
+    changes = ledger.check([done], two, now)["changes"]
+    assert 'Rule changed: "Only settled rows count". Last file: "Rows of each status count".' in changes

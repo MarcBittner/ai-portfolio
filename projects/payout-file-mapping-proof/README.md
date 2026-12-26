@@ -43,7 +43,7 @@ The files, merchants and amounts are invented.
 - **The client's payout advice is the judge.** A reading passes when it gives the total for each day and currency, to the smallest unit. The limit: without an advice there is no proof, and an advice with a mistake blocks a good file.
 - **A match is not enough when two readings match.** The search compares the rows each reading would post. If they differ, the load waits for the client's answer. The limit: it knows only the readings in its list, such as fees taken off or repeated orders dropped.
 - **A second load posts no second row.** The transaction number is the primary key of the ledger. A row that comes back with another amount, day or currency stops the file. The limit: a client who reuses numbers needs another key.
-- **A changed file is tried with the last reading first.** Missing columns are looked for again by name, and the page lists what changed. The limit: a new word whose meaning is unclear has to be explained by a person.
+- **A changed file is tried with the last reading first.** Missing columns are looked for again by name, and the page lists what changed, in the file and in the rules. The limit: a new word whose meaning is unclear has to be explained by a person.
 - **An AI model may suggest columns, and code checks them.** The model gets column names and shapes such as `99.99.9999`. A column that does not exist, is used twice or holds the wrong kind of cell is refused. The limit: a plausible wrong column can pass this check, so the totals still have to match.
 
 ![Two readings that both match, and the two rows in which they differ](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payout-file-mapping-proof/docs/detail.png)
@@ -89,7 +89,12 @@ pytest
 python -m uvicorn fileproof.main:app --port 8080
 ```
 
-Then open http://localhost:8080.
+Then open http://localhost:8080. The same in one container, for a client's own machine:
+
+```bash
+docker build -t payout-proof .
+docker run --rm -p 8080:8080 --memory 256m payout-proof
+```
 
 ## Technical details
 

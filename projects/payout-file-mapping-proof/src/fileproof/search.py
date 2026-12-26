@@ -40,7 +40,7 @@ def search(loads: list[dict], file: dict, r: dict, db: sqlite3.Connection | None
     lacking = [reading.FIELDS[f] for f in reading.REQUIRED if f not in r["columns"]]
     if lacking:
         raise ValueError(f"Choose the column for: {', '.join(lacking)}.")
-    unknown = [v for group in ("types", "statuses") for v, meaning in r[group].items() if meaning == "?"]
+    unknown = reading.unexplained(r)
     if unknown:
         raise ValueError(f"Say first what these words mean: {', '.join(unknown[:5])}.")
     db = db or ledger.replay(loads)
@@ -72,7 +72,8 @@ def search(loads: list[dict], file: dict, r: dict, db: sqlite3.Connection | None
                 x = sides[0][n]
                 out["differ"].append({"line": n, "id": x["id"], "reference": x["reference"], "day": x["day"], "type": x["type"],
                                       "status": x["status"], "currency": x["currency"],
-                                      "counts": [parse.show(c, x["currency"]) for c in counted]})
+                                      "counts": [parse.show(c, x["currency"]) for c in counted],
+                                      "why": [s[n]["left_out"] for s in sides]})
         out["differ"] = out["differ"][:20]
         out["question"] = question(out["differ"], [f["reading"] for f in found])
     return out
