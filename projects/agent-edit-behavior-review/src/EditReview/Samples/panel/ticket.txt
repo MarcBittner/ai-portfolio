@@ -1,0 +1,2 @@
+LB-41: Clean up how the lab panel is picked.
+Rewrite the nested ifs so the next panel is easy to add. The panel that gets ordered must not change.

@@ -1,0 +1,41 @@
+@page
+@{ Response.Headers.CacheControl = "no-cache"; }
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent edit behavior review</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>What did the agent change that the ticket did not ask for?</h1>
+    <p>For the engineer who signs off C# written by a coding agent. This page runs the old code and the agent's code on the same inputs and shows each kind of result that came out different.</p>
+  </div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<nav id="tabs" aria-label="Changes to review"></nav>
+<main>
+  <form id="own" hidden>
+    <p>Paste one rule in two versions. It must be a public method that takes numbers, bool, string, dates, enums, records or lists of these, and returns a result. It cannot use a database, files, the network or the clock. Do not paste patient data.</p>
+    <label>Ticket <textarea id="own-ticket" rows="4" maxlength="4000"></textarea></label>
+    <div class="two">
+      <label>Old code <textarea id="own-before" class="code" rows="18" spellcheck="false"></textarea></label>
+      <label>The agent's code <textarea id="own-after" class="code" rows="18" spellcheck="false"></textarea></label>
+    </div>
+    <label>The agent's xUnit tests, if any <textarea id="own-tests" class="code" rows="10" spellcheck="false"></textarea></label>
+    <label class="short">Method, if there is more than one <input id="own-method" maxlength="100" autocomplete="off"></label>
+    <button class="main" type="submit">Compare the two versions</button>
+  </form>
+  <div id="error" role="alert" hidden></div>
+  <section id="summary" aria-live="polite"></section>
+  <div id="review"></div>
+  <section id="result"></section>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
