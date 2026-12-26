@@ -105,3 +105,10 @@ def test_a_model_that_learned_by_heart_is_read_through_its_labels():
 def test_a_record_far_from_the_line_is_more_stable_than_one_close_to_it():
     s = stability(door("label"), np.array([[2.0, 0.0], [-0.16, 0.0]]), np.ones(2), 40, np.random.default_rng(1))
     assert s[0] > s[1]
+
+
+def test_a_forest_copy_learns_more_from_scores_than_from_labels():
+    def share(detail):
+        return np.median([agreement(student(door(detail, 300), 2, 300, np.random.default_rng(s))) for s in range(5)])
+    assert share("full") > share("label")
+    assert share("1") > share("label")

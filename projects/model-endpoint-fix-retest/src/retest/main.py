@@ -7,9 +7,10 @@ from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as AnyHTTPException
 
 from . import note
 from .assess import Bar, Fix, assess
@@ -35,8 +36,10 @@ async def invalid(_: Request, e: RequestValidationError):
     return JSONResponse({"error": f"{where or 'Request'}: {first['msg']}"}, 422)
 
 
-@app.exception_handler(HTTPException)
-async def refused(_: Request, e: HTTPException):
+@app.exception_handler(AnyHTTPException)
+async def refused(request: Request, e: AnyHTTPException):
+    if e.status_code == 404 and "text/html" in request.headers.get("accept", ""):
+        return HTMLResponse('<!doctype html><title>Not found</title><p>There is no page at this address. <a href="/">Open the retest</a></p>', 404)
     return JSONResponse({"error": e.detail}, e.status_code)
 
 

@@ -57,7 +57,7 @@ def auc_margin(a: float, n: int, m: int) -> float:
     return float(1.96 * np.sqrt(max(v, 0)))
 
 
-def theft(s: System, model, fix: Fix, bar: Bar) -> dict:
+def theft(s: System, model, plain, fix: Fix, bar: Bar) -> dict:
     half, fields = len(s.x) // 2, len(s.fields)
     judged = s.x[half:]
     truth = model.predict_proba(judged)[:, 1] >= .5
@@ -70,15 +70,19 @@ def theft(s: System, model, fix: Fix, bar: Bar) -> dict:
 
     most = MOST[s.kind]
     total = min(fix.policy.total, most)
+
     def middle(attack, *args) -> float | None:
         got = [agrees(attack(*args, np.random.default_rng(i))) for i in range(RUNS)]
         return None if None in got else float(np.median(got))
 
     script = middle(lambda q, rng: original_theft(door(q), fields, rng), total)
+    unfixed = plain.predict_proba(judged)[:, 1] >= .5
+    before = float(np.median([np.mean(original_theft(Endpoint(plain, Policy()), fields, np.random.default_rng(i))(judged) == unfixed) for i in range(RUNS)]))
     points = sorted({c for c in CHECKPOINTS if fields < c <= most} | {total})
     curve = []
     for q in points:
-        got = {"average": middle(lambda n, rng: average_out(door(n), fields, n, rng), q)}
+        got = {"average": middle(lambda n, rng: average_out(door(n), fields, n, rng), q),
+               "script": middle(lambda n, rng: original_theft(door(n), fields, rng), q)}
         if s.kind == "line":  # a forest has no single line to walk along
             got["walk"] = middle(lambda n, rng: boundary_walk(door(n), fields, n, rng), q)
         else:
@@ -95,12 +99,15 @@ def theft(s: System, model, fix: Fix, bar: Bar) -> dict:
             break
         held = c["questions"]
     enough = next((c["questions"] for c in curve if c["best"] >= level), None)
-    return {"script": script, "best": best["best"], "by": NAMES[best["by"]], "questions": best["questions"], "total": fix.policy.total, "tested": total,
-            "verdict": judge(best["best"], margin, level), "enough": enough, "held": held, "curve": curve, "judged_on": len(judged), "most": most,
+    verdict = judge(best["best"], margin, level)
+    if verdict == "closed" and fix.policy.total > total:
+        verdict = "unclear"  # the attacker may ask more than was tried, so nothing is proven
+    return {"script": script, "before": before, "best": best["best"], "by": NAMES[best["by"]], "questions": best["questions"], "total": fix.policy.total, "tested": total,
+            "verdict": verdict, "enough": enough, "held": held, "curve": curve, "judged_on": len(judged), "most": most,
             "guess": float(max(truth.mean(), 1 - truth.mean()))}
 
 
-def leak(s: System, model, fix: Fix, bar: Bar) -> dict:
+def leak(s: System, model, plain, fix: Fix, bar: Bar) -> dict:
     half = len(s.x) // 2
     n = min(half, PEOPLE)
     x = np.vstack([s.x[:n], s.x[half:half + n]])
@@ -121,7 +128,8 @@ def leak(s: System, model, fix: Fix, bar: Bar) -> dict:
     by = max(scored, key=lambda k: scored[k][0])
     best, questions = scored[by]
     margin = auc_margin(best, n, n)
-    return {"script": None if first is None else scored["script"][0], "best": best, "by": NAMES[by], "questions": questions, "people": 2 * n,
+    before = original_leak(Endpoint(plain, Policy(per_day=2 * n)), x, y)
+    return {"script": None if first is None else scored["script"][0], "before": auc(before[:n], before[n:]), "best": best, "by": NAMES[by], "questions": questions, "people": 2 * n,
             "margin": margin, "verdict": judge(best, margin, bar.leak / 100), "all": {NAMES[k]: v[0] for k, v in scored.items()}}
 
 
@@ -141,7 +149,7 @@ def price(s: System, model, plain, fix: Fix, customers: list[int]) -> dict:
             "blocked": [c for c in customers if c > fix.per_day], "customers": len(customers), "largest": max(customers)}
 
 
-def advice(t: dict, k: dict, p: dict, fix: Fix, was_open: bool) -> dict[str, str]:
+def advice(t: dict, k: dict, bare: dict, p: dict, fix: Fix, bar: Bar, was_open: bool) -> dict[str, str]:
     out = {}
     need = t["enough"]
     if t["verdict"] == "closed":
@@ -150,6 +158,9 @@ def advice(t: dict, k: dict, p: dict, fix: Fix, was_open: bool) -> dict[str, str
             out["theft"] += f" A copy needs about {need:,} questions, and one party gets {t['total']:,}."
         if p["blocked"]:
             out["theft"] += f" But the limit also stops {len(p['blocked'])} of {p['customers']} honest customers."
+    elif t["verdict"] == "unclear" and t["held"] == t["most"]:
+        out["theft"] = (f"No copy reached the bar with {t['most']:,} questions, but one party can ask {t['total']:,}. That is not proof. "
+                        f"Lower the limit to {t['most']:,} questions for one party, or test with more.")
     elif t["verdict"] == "unclear":
         out["theft"] = "Under the bar, but within the error margin. Judge on more rows, or lower the limit."
     else:
@@ -164,6 +175,8 @@ def advice(t: dict, k: dict, p: dict, fix: Fix, was_open: bool) -> dict[str, str
             out["theft"] += f"The copy still failed at {t['held']:,}. Set the limit to {safe:,} calls a day or less. Your largest honest customer asks {p['largest']:,}."
     if k["verdict"] == "closed":
         out["leak"] = "The model answers people it saw and people it never saw nearly alike."
+        if k["before"] < bar.leak / 100:
+            out["leak"] += " The first script did not reach the bar before the fix either."
         if was_open:
             out["leak"] += f" Careful training did that. Right answers went from {100 * p['right_before']:.1f}% to {100 * p['right']:.1f}%."
     elif k["verdict"] == "unclear":
@@ -171,14 +184,21 @@ def advice(t: dict, k: dict, p: dict, fix: Fix, was_open: bool) -> dict[str, str
     elif fix.careful:
         out["leak"] = "Careful training was not enough on this data. Use more rows, fewer fields, or a simpler model."
     else:
-        out["leak"] = ("Neither a hidden score nor a daily limit helps: one question about a person is enough to learn something. "
-                       "The cause is in the training. Retrain carefully, then test again.")
+        one = bare["all"][NAMES["match"]]
+        if one >= bar.leak / 100:
+            why = f"Neither a hidden score nor a daily limit closes this: one yes or no about a person already gives an AUC of {one:.2f}."
+        elif bare["verdict"] == "closed":
+            why = f"The score gives it away. With only yes or no the AUC is {bare['best']:.2f}, under the bar."
+        else:
+            why = f"Hiding the score does not settle this: with only yes or no the AUC is still {bare['best']:.2f}."
+        out["leak"] = why + " The cause is in the training. Retrain carefully, then test again."
     return out
 
 
 def assess(s: System, fix: Fix, bar: Bar, customers: list[int]) -> dict:
     model, plain = train(s, fix.careful), train(s, False)
-    was_open = fix.careful and leak(s, plain, fix, bar)["verdict"] == "open"
-    t, k, p = theft(s, model, fix, bar), leak(s, model, fix, bar), price(s, model, plain, fix, customers)
-    return {"theft": t, "leak": k, "price": p, "advice": advice(t, k, p, fix, was_open), "kind": s.kind, "rows": len(s.x), "fields": list(s.fields),
+    was_open = fix.careful and leak(s, plain, plain, fix, bar)["verdict"] == "open"
+    t, k, p = theft(s, model, plain, fix, bar), leak(s, model, plain, fix, bar), price(s, model, plain, fix, customers)
+    bare = k if fix.detail == "label" else leak(s, model, plain, fix.model_copy(update={"detail": "label"}), bar)
+    return {"theft": t, "leak": k, "price": p, "advice": advice(t, k, bare, p, fix, bar, was_open), "kind": s.kind, "rows": len(s.x), "fields": list(s.fields),
             "fix": fix.model_dump(), "bar": bar.model_dump()}

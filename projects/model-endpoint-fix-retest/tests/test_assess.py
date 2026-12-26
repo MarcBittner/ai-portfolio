@@ -77,6 +77,7 @@ def test_an_own_table_is_retested():
 
 @pytest.mark.parametrize("text, says", [
     ("", "empty"),
+    (",,,\n,,,", "empty"),
     ("a,b,y\n1,2,1", "1 rows"),
     ("y\n" + "1\n" * 200, "1 columns"),
     (table().replace("f0,f1", "f0"), "Row 2 has 4 cells, the head has 3"),
@@ -84,6 +85,7 @@ def test_an_own_table_is_retested():
     (table() + "\n1,2,3,7", "must be 0 or 1, not 7"),
     (table() + "\n1,2,nan,1", "not a usable number"),
     ("a,b,y\n" + "\n".join(f"5,{i},{i % 2}" for i in range(200)), 'column "a" has the same value'),
+    ("a,b,y\n" + "\n".join(f"0.1,{i},{i % 2}" for i in range(200)), 'column "a" has the same value'),
     ("a,b,y\n" + "\n".join(f"{i % 7},{i},1" for i in range(200)), "needs both 0 and 1"),
 ])
 def test_a_faulty_table_is_refused_with_its_place(text, says):
@@ -119,3 +121,33 @@ def test_no_model_and_a_dead_model(result, monkeypatch):
     assert "did not answer" in note.write(result)["why"]
     monkeypatch.setattr(note.httpx, "post", lambda *a, **k: httpx.Response(200, json={"choices": []}, request=httpx.Request("POST", "http://x")))
     assert "did not answer" in note.write(result)["why"]
+
+
+def test_closed_is_not_said_when_the_limit_allows_more_than_was_tried():
+    r = run("stays", detail="1", per_day=1_000_000, bar=Bar(theft=98))
+    assert r["theft"]["best"] + wilson(r["theft"]["best"], 350) < .98 and r["theft"]["total"] > r["theft"]["tested"]
+    assert r["theft"]["verdict"] == "unclear" and "not proof" in r["advice"]["theft"]
+
+
+def test_the_first_script_counts_when_it_beats_the_adapted_attacks():
+    t = run("loans", detail="full", per_day=9)["theft"]
+    assert t["script"] > .99 and t["best"] >= t["script"]
+
+
+def test_the_report_says_what_the_first_script_got_before_the_fix():
+    r = run("loans", detail="label", per_day=5)
+    assert r["theft"]["script"] is None and r["theft"]["before"] > .99
+    assert r["leak"]["before"] == run("loans", detail="full")["leak"]["script"]
+
+
+def test_the_leak_advice_rests_on_a_measured_yes_or_no():
+    label = run("stays", detail="label")["leak"]["all"]["Is the label right? One question"]
+    assert f"AUC of {label:.2f}" in run("stays", detail="full")["advice"]["leak"]
+    # with a bar between the two, hiding the score does bring it down, and the advice may not deny it
+    says = run("stays", detail="full", bar=Bar(leak=80))["advice"]["leak"]
+    assert "Neither" not in says and "under the bar" in says
+
+
+def test_a_finding_that_was_not_there_before_is_not_called_repaired():
+    assert "before the fix either" in run("loans", detail="1")["advice"]["leak"]
+    assert "before the fix either" not in run("stays", detail="label", careful=True)["advice"]["leak"]

@@ -3,7 +3,7 @@ Inputs are in standard units (0 is the average, 1 one standard deviation), which
 from dataclasses import dataclass
 
 import numpy as np
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 
 from .endpoint import Endpoint
 
@@ -90,7 +90,11 @@ def boundary_walk(door: Endpoint, fields: int, budget: int, rng) -> Line | None:
 def student(door: Endpoint, fields: int, budget: int, rng):
     """For a model that is no line: train an own forest on the answers."""
     x = rng.normal(size=(budget, fields))
-    y = door.ask(x) >= .5
+    answers = door.ask(x)
+    if door.scores:  # a score says how sure the model is, also a rounded one, so the copy learns the score
+        scored = RandomForestRegressor(40, min_samples_leaf=2, random_state=int(rng.integers(1 << 30))).fit(x, answers)
+        return lambda rows: scored.predict(rows) >= .5
+    y = answers >= .5
     if y.all() or not y.any():
         return lambda rows, always=bool(y[0]): np.full(len(rows), always)
     forest = RandomForestClassifier(40, min_samples_leaf=2, random_state=int(rng.integers(1 << 30))).fit(x, y)

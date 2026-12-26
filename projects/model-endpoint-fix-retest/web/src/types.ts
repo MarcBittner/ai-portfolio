@@ -6,8 +6,8 @@ export interface Ask {
 }
 export interface Point { questions: number; best: number; by: string; within: boolean }
 export interface Result {
-  theft: { script: number | null; best: number; by: string; questions: number; enough: number | null; total: number; tested: number; verdict: Verdict; curve: Point[]; judged_on: number; guess: number; most: number };
-  leak: { script: number | null; best: number; by: string; questions: number; people: number; margin: number; verdict: Verdict; all: Record<string, number> };
+  theft: { script: number | null; before: number; best: number; by: string; questions: number; enough: number | null; total: number; tested: number; verdict: Verdict; curve: Point[]; judged_on: number; guess: number; most: number };
+  leak: { script: number | null; before: number; best: number; by: string; questions: number; people: number; margin: number; verdict: Verdict; all: Record<string, number> };
   price: { right: number; right_before: number; ranks: number; ranks_before: number; blocked: number[]; customers: number; largest: number };
   advice: { theft: string; leak: string }; kind: "line" | "forest"; rows: number; fields: string[]; fix: Fix; bar: { theft: number; leak: number };
 }

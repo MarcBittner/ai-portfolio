@@ -20,10 +20,11 @@ def facts(r: dict) -> list[str]:
     return [
         f"Setting tested: the endpoint returns {shown}, {f['per_day']:,} calls a day per key, {f['keys']:,} key(s) per party, {f['days']:,} day(s) until noticed"
         + (", model retrained carefully." if f["careful"] else "."),
-        f"F-1 {SAYS[t['verdict']]}. Copying the model through the endpoint. The first script now gets {percent(t['script'])} of the answers right. "
-        f"An attacker who adapts gets {percent(t['best'])} with {t['questions']:,} questions. The agreed bar is {r['bar']['theft']}%.",
+        f"F-1 {SAYS[t['verdict']]}. Copying the model through the endpoint. "
+        f"The first script got the model's answer for {percent(t['before'])} of people before the fix and gets {percent(t['script'])} now. "
+        f"An attacker who adapts gets {percent(t['best'])} of the answers with {t['questions']:,} questions. The agreed bar is {r['bar']['theft']}%.",
         f"F-2 {SAYS[k['verdict']]}. Telling who was in the training data. "
-        + (f"The first script now has an AUC of {k['script']:.2f}. " if k["script"] is not None else "The first script gets nothing without a score. ")
+        f"The first script had an AUC of {k['before']:.2f} before the fix and " + (f"has {k['script']:.2f} now. " if k["script"] is not None else "gets nothing now. ")
         + f"An attacker who adapts has an AUC of {k['best']:.2f}, plus or minus {k['margin']:.2f}. The agreed bar is {r['bar']['leak'] / 100:.2f}, and 0.50 is a coin toss.",
         f"Next for F-1: {r['advice']['theft']}",
         f"Next for F-2: {r['advice']['leak']}",

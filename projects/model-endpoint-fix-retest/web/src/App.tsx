@@ -51,8 +51,9 @@ export default function App() {
       <header>
         <div>
           <h1>Model endpoint fix retest</h1>
-          <p>For security testers of machine learning systems. The client says both findings on its prediction endpoint are fixed, and your first script agrees.
-            Here the attacker adapts to the fix, against a real model, and you see what may be closed.</p>
+          <p>For security testers of machine learning systems. The client says the findings on its prediction endpoint are fixed. Your first script may now fail, but that proves little.
+            Here the attacker adapts to the fix, against a model trained here, and you see what may be closed.</p>
+          <p><b>Start:</b> choose what the client changed, for example <b>Only yes or no</b>, and watch both findings below.</p>
         </div>
         <button className="plain" onClick={() => { setAsk({ ...FRESH }); setRound(round + 1); }}>Reset sample data</button>
       </header>
@@ -68,13 +69,13 @@ export default function App() {
 
       <FixForm key={round} ask={ask} change={change} />
 
-      {error && <p className="error" role="alert">{error} <button className="link" onClick={() => void run(ask)}>Try again</button></p>}
+      {error && <p className="error" role="alert">{error} {result && "The results below belong to the setting before. "}<button className="link" onClick={() => void run(ask)}>Try again</button></p>}
       {!result && !error && <p className="wait">Training the model and attacking it. The first visit can take some seconds.</p>}
       {result && p && (
-        <div aria-busy={busy} className={busy ? "busy" : ""}>
+        <div aria-busy={busy} className={busy || error ? "busy" : ""}>
           <div className="verdict" aria-live="polite">
             <h2>{headline(result.theft.verdict, result.leak.verdict)}</h2>
-            <p>{busy ? "Testing the new setting…" : `Measured just now on a model trained on ${count(Math.floor(result.rows / 2))} rows, judged on ${count(Math.ceil(result.rows / 2))} it never saw.`}</p>
+            <p>{busy ? "Testing the new setting…" : `Measured on a model trained on ${count(Math.floor(result.rows / 2))} rows, judged on ${count(Math.ceil(result.rows / 2))} it never saw.`}</p>
           </div>
           <div className="two">
             <Theft r={result} />
@@ -95,7 +96,7 @@ export default function App() {
         </div>
       )}
       <OwnTable key={`own${round}`} ask={ask} change={change} />
-      <footer>Both sample systems and their data are invented. The attacks run only against the model trained here, never against an address. A pasted table is used for the test and not kept.</footer>
+      <footer>Both sample systems and their data are invented. The attacks run only against the model trained here, never against an address. A pasted table is used for the test and not kept on the server.</footer>
     </main>
   );
 }

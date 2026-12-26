@@ -23,3 +23,10 @@ def test_wrong_input_gets_a_sentence():
         r = client.post("/api/retest", json=body)
         assert r.status_code == 422 and says in r.json()["error"]
     assert client.post("/api/retest", content=b"x" * 1_100_000).status_code == 413
+
+
+def test_a_table_without_cells_and_an_unknown_page_get_a_way_on():
+    r = client.post("/api/retest", json={"system": "own", "table": ",,,\n,,"})
+    assert r.status_code == 422 and "empty" in r.json()["error"]
+    r = client.get("/nowhere", headers={"accept": "text/html"})
+    assert r.status_code == 404 and 'href="/"' in r.text

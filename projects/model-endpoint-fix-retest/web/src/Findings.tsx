@@ -21,10 +21,10 @@ export function Theft({ r }: { r: Result }) {
   return (
     <section className="finding">
       <h2>F-1 Copy the model through the endpoint <Stamp v={t.verdict} /></h2>
-      <Bar label="Your first script, run again" value={t.script} shown={t.script === null ? "gets nothing" : percent(t.script)} from={0} line={r.bar.theft / 100} />
+      <Bar label="Your first script, run again" value={t.script} shown={`${percent(t.before)} before the fix, ${t.script === null ? "nothing" : percent(t.script)} now`} from={0} line={r.bar.theft / 100} />
       <Bar label="An attacker who adapts" value={t.best} shown={percent(t.best)} from={0} line={r.bar.theft / 100} strong />
       <p className="hint">Share of answers the copy gets the same as the real model, on {count(t.judged_on)} people. The black line is the agreed bar, {r.bar.theft}%.
-        Always giving the commoner answer scores {percent(t.guess)}.</p>
+        Always giving the commoner answer scores {percent(t.guess)}.{r.kind === "forest" && t.before < r.bar.theft / 100 && " The first script was written for a logistic model and never copied this forest."}</p>
       <p><b>How:</b> {t.by}, {count(t.questions)} questions.{t.enough !== null && t.enough < t.questions && ` The bar is reached at about ${count(t.enough)}.`}{t.tested < t.total && ` The limit allows ${count(t.total)}; the bench tries up to ${count(t.most)}.`}</p>
       <Curve points={t.curve} line={r.bar.theft / 100} />
       <p className="advice">{r.advice.theft}</p>
@@ -37,7 +37,7 @@ export function Leak({ r }: { r: Result }) {
   return (
     <section className="finding">
       <h2>F-2 Tell who was in the training data <Stamp v={k.verdict} /></h2>
-      <Bar label="Your first script, run again" value={k.script} shown={k.script === null ? "gets nothing" : `AUC ${k.script.toFixed(2)}`} from={0.5} line={r.bar.leak / 100} />
+      <Bar label="Your first script, run again" value={k.script} shown={`AUC ${k.before.toFixed(2)} before the fix, ${k.script === null ? "nothing" : k.script.toFixed(2)} now`} from={0.5} line={r.bar.leak / 100} />
       <Bar label="An attacker who adapts" value={k.best} shown={`AUC ${k.best.toFixed(2)}`} from={0.5} line={r.bar.leak / 100} strong />
       <p className="hint">How well the attacker separates people the model was trained on from people it never saw: 0.50 is a coin toss, 1 is certain.
         Tested on {count(k.people)} people, plus or minus {k.margin.toFixed(2)}. The black line is the agreed bar, {(r.bar.leak / 100).toFixed(2)}.</p>
@@ -51,7 +51,7 @@ export function Leak({ r }: { r: Result }) {
   );
 }
 
-const W = 520, H = 210, L = 52, R = 30, T = 16, B = 28;
+const W = 520, H = 210, L = 58, R = 30, T = 16, B = 28;
 
 function Curve({ points, line }: { points: Point[]; line: number }) {
   const lo = Math.log10(points[0].questions), hi = Math.log10(points[points.length - 1].questions);

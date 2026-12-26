@@ -26,9 +26,9 @@ class System:
 
 
 def _halves(x, y, fields, kind) -> System:
-    sd = x.std(axis=0)
-    if (sd == 0).any():
-        raise BadTable(f"The column \"{fields[int(np.argmin(sd))]}\" has the same value in each row. Leave it out.")
+    sd, spread = x.std(axis=0), np.ptp(x, axis=0)  # the deviation of a constant 0.1 is not exactly 0, its spread is
+    if (spread == 0).any():
+        raise BadTable(f"The column \"{fields[int(np.argmin(spread))]}\" has the same value in each row. Leave it out.")
     order = np.random.default_rng(0).permutation(len(x))
     x, y = ((x - x.mean(axis=0)) / sd)[order], y[order]
     half = len(x) // 2
@@ -60,6 +60,8 @@ def pasted(text: str, kind: Kind) -> System:
         rows = [r for r in csv.reader(io.StringIO(text), delimiter="\t" if "\t" in text.split("\n", 1)[0] else ",") if any(c.strip() for c in r)]
     except csv.Error as e:
         raise BadTable("The text cannot be read as CSV.") from e
+    if not rows:
+        raise BadTable("The table is empty.")
     head = [h.strip()[:40] or f"column {i + 1}" for i, h in enumerate(rows[0])]
     if not 3 <= len(head) <= MAX_FIELDS + 1:
         raise BadTable(f"The table has {len(head)} columns. It needs 2 to {MAX_FIELDS} number columns and the outcome (0 or 1) last.")
