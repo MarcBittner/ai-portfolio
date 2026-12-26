@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orders, parseWorld, review } from "./io";
+import { hours, orders, parseWorld, review } from "./io";
 import { NEWS, sample } from "./sample";
 
 const rows = (w = sample()) => Object.fromEntries(review(w).map((r) => [r.id, r]));
@@ -25,6 +25,7 @@ describe("the sample week", () => {
     const r = rows(news("fails"));
     expect(r.payload.verdict).toBe("change");
     expect(r.payload.found[0]).toMatchObject({ door: "D4", from: 56, to: 104 });
+    expect(r.payload.ways.map((x) => [x.kind, x.hours])).toEqual([["move", 4], ["guard", 48], ["hold", 80]]);
   });
   it("puts the electricians in sight of the payload when it comes a day early", () => {
     expect(rows(news("early")).v2.found.map((f) => f.kind)).toContain("sees");
@@ -38,11 +39,13 @@ describe("the sample week", () => {
   });
 });
 
+it("writes a quarter of an hour as minutes", () => expect([hours(0.25), hours(1), hours(48)]).toEqual(["15 minutes", "1 hour", "48 hours"]));
+
 describe("a plan file", () => {
   it("survives a round trip", () => expect(parseWorld(JSON.stringify(sample()))).toEqual(sample()));
   const broken = (f: (w: any) => void) => { const w = JSON.parse(JSON.stringify(sample())); f(w); return JSON.stringify(w); };
   it.each([
-    ["", /empty/], ["{", /no JSON/], ["[]", /must be an object/], ["{}", /rooms: this list is missing/],
+    ["", /empty/], ["{", /not a plan file/], ["[]", /must be an object/], ["{}", /rooms: this list is missing/],
     [broken((w) => { w.doors[3].b = "attic"; }), /doors, entry 4 \(D4\): there is no room "attic"/],
     [broken((w) => { w.visits[0].to = w.visits[0].from; }), /visits, entry 1 \(v1\): "to" must be later/],
     [broken((w) => { w.people[1].id = "dana"; }), /the id "dana" is there twice/],

@@ -130,3 +130,40 @@ describe("hardware needs a closed room", () => {
   });
   it("flags a room that is not controlled at all", () => expect(checkItem(world(), { ...itar, room: "office" })[0].kind).toBe("zone"));
 });
+
+describe("gaps a guard would walk through", () => {
+  /** The hall opens into a second controlled room, whose own door to the corridor has no reader. */
+  const chain = (inner: number | null) => world({
+    rooms: [...world().rooms, { id: "chamber", name: "Chamber", zone: "controlled", x: 0, y: 0, w: 1, h: 1 }],
+    doors: [...world().doors, { id: "d5", a: "hall", b: "chamber", liveFrom: inner, before: "open", guards: [], x: 0, y: 0 }, { id: "d6", a: "corridor", b: "chamber", liveFrom: null, before: "open", guards: [], x: 0, y: 0 }],
+  });
+  it("finds the unlocked way in through a second controlled room", () => {
+    expect(checkItem(chain(null), itar)).toMatchObject([{ kind: "open", door: "d6", from: at(2, 8), to: at(4, 18) }]);
+    expect(checkItem(chain(at(3, 8)), itar)).toMatchObject([{ door: "d6", to: at(3, 8) }]); // locked from then on
+    expect(checkItem(chain(0), itar)).toEqual([]);
+    const guard = fixesForItem(chain(at(3, 8)), itar).ways.find((x) => x.kind === "guard")!;
+    expect(guard.hours).toBe(24);
+    expect(checkItem(guard.world, guard.world.items[0])).toEqual([]);
+  });
+  it("does not let somebody escort who is a guest on another visit at that hour", () => {
+    const v = visit(["de"]), w = world({ items: [], visits: [v, visit(["us"], { id: "v2", escort: null })] });
+    expect(checkVisit(w, v).map((f) => f.kind)).toEqual(["escort"]);
+  });
+  it("reads a country the same in small letters", () => {
+    const w = world({ licences: [{ id: "A1", law: "ITAR", category: "XV", countries: ["germany", "russia"], until: at(4, 18) }] });
+    expect(cleared(w, DE, itar, at(3, 10)).ok).toBe(true);
+    expect(cleared(w, { ...RF, countries: ["russia"] }, itar, at(3, 10))).toMatchObject({ ok: false, never: true });
+  });
+  it("does not trade one fault of another visit for a different one", () => {
+    // Now the visitor could walk up to the payload; in the vault they could not, but they would see it through g2.
+    const w = world({
+      rooms: [...world().rooms, { id: "vault", name: "Vault", zone: "controlled", x: 0, y: 0, w: 1, h: 1 }],
+      doors: [...world().doors.map((d) => (d.id === "d3" ? { ...d, liveFrom: null } : d)), { id: "d7", a: "hall", b: "vault", liveFrom: 0, before: "open" as const, guards: [], x: 0, y: 0 }],
+      glass: [{ id: "g2", a: "office", b: "vault", blind: false, down: [], x: 0, y: 0 }],
+      visits: [visit(["dt"], { escort: null })],
+    });
+    const before = checkVisit(w, w.visits[0]).map((f) => f.kind), move = fixesForItem(w, itar).ways.find((x) => x.kind === "move");
+    expect(before).toEqual(["reaches"]);
+    expect(move).toBeUndefined();
+  });
+});

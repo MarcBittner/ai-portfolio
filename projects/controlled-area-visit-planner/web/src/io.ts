@@ -9,9 +9,9 @@ export function review(w: World): Row[] {
   return [...w.visits.map((v) => row("visit", v, checkVisit(w, v), fixesForVisit(w, v))), ...w.items.map((i) => row("item", i, checkItem(w, i), fixesForItem(w, i)))].sort((a, b) => a.from - b.from);
 }
 export const VERDICT: Record<Row["what"], Record<Verdict, string>> = {
-  visit: { go: "Go ahead", change: "Change first", no: "Do not let in" }, item: { go: "Room is closed", change: "Room is open", no: "Do not deliver" },
+  visit: { go: "Go ahead", change: "Change first", no: "Do not let in" }, item: { go: "Room is closed", change: "Room is not closed", no: "Do not deliver" },
 };
-export const hours = (n: number) => `${Number(n.toFixed(2))} ${n === 1 ? "hour" : "hours"}`;
+export const hours = (n: number) => n < 1 ? `${Math.round(n * 60)} minutes` : `${Number(n.toFixed(2))} ${n === 1 ? "hour" : "hours"}`;
 
 /** The week as orders for the guards and escorts, hour by hour. */
 export function orders(w: World, rows: Row[]): string {
@@ -26,7 +26,7 @@ export function orders(w: World, rows: Row[]): string {
     jobs.push([v.from, `${v.name}, until ${when(v.to)}: ${list(v.who.map(name))}. ${v.escort ? `${name(v.escort)} escorts.` : "No escort."} From ${inText(w, v.entrance)} by ${byDoors(route.doors)} to ${inText(w, v.dest)}, and the same way back.`]);
   }
   jobs.sort((a, b) => a[0] - b[0]);
-  return ["# Orders for the week", "", ...(jobs.length ? jobs.map(([t, x]) => `${when(t)}  ${x}`) : ["Nothing is planned."]), "", "Based on the licences and door dates entered. Export counsel has the last word."].join("\n") + "\n";
+  return ["Orders for the week", "", ...(jobs.length ? jobs.map(([t, x]) => `${when(t)}  ${x}`) : ["Nothing is planned."]), "", "Based on the licences and door dates entered. Export counsel has the last word."].join("\n") + "\n";
 }
 
 export const LIMITS = { rooms: 40, doors: 60, glass: 40, people: 40, items: 20, licences: 40, visits: 20 };
@@ -37,7 +37,7 @@ export function parseWorld(text: string): World {
   if (!text.trim()) throw new Error("The box is empty. Paste a plan file.");
   if (text.length > 500_000) throw new Error("The file is larger than 500 KB.");
   let raw: Record<string, unknown>;
-  try { raw = JSON.parse(text); } catch (e) { throw new Error(`This is no JSON: ${(e as Error).message.slice(0, 120)}`); }
+  try { raw = JSON.parse(text); } catch (e) { throw new Error(`This is not a plan file (JSON): ${(e as Error).message.slice(0, 120)}`); }
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error('The file must be an object with "rooms", "doors" and so on.');
   type O = Record<string, unknown>;
   const fail = (where: string, what: string): never => { throw new Error(`${where}: ${what}.`); };

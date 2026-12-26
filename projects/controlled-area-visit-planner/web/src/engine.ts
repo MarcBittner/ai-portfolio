@@ -1,10 +1,10 @@
 export type Zone = "public" | "staff" | "controlled";
 export interface Room { id: string; name: string; zone: Zone; x: number; y: number; w: number; h: number }
 export interface Span { from: number; to: number }
-/** Before `liveFrom` the door is an open frame anybody can pass, or shut by the builders. Null: not ready this week. */
+/** Before `liveFrom` the door is unlocked, so anybody can pass, or shut by the builders. A closed door leaf hides what is behind it; a bare frame is entered as glass. Null: not ready this week. */
 export interface Door { id: string; a: string; b: string; liveFrom: number | null; before: "open" | "shut"; guards: Span[]; x: number; y: number }
 export interface Glass { id: string; a: string; b: string; blind: boolean; down: Span[]; x: number; y: number }
-export interface Person { id: string; name: string; us: boolean; checked: boolean; /** Oldest first, permanent residence included; the last one counts for the EAR. */ countries: string[] }
+export interface Person { id: string; name: string; us: boolean; checked: boolean; /** Oldest first: each citizenship ever held, and permanent residence held now. The last one counts for the EAR. */ countries: string[] }
 export interface Item { id: string; name: string; law: "ITAR" | "EAR"; category: string; room: string; from: number; to: number; crew: number; canCover: boolean; covered: Span[] }
 export interface Licence { id: string; law: "ITAR" | "EAR"; category: string; countries: string[]; until: number }
 export interface Visit { id: string; name: string; who: string[]; entrance: string; dest: string; from: number; to: number; escort: string | null; avoid: string[] }
@@ -21,23 +21,25 @@ export const list = (x: string[]) => (x.length < 2 ? x.join("") : `${x.slice(0, 
 const overlap = (a: Span, b: Span) => a.from < b.to && b.from < a.to;
 const covers = (spans: Span[], s: Span) => spans.some((x) => x.from <= s.from && x.to >= s.to);
 
+const names = (l: string[], c: string) => l.some((x) => x.trim().toLowerCase() === c.trim().toLowerCase());
+
 export interface Clear { ok: boolean; why: string; never?: boolean; unchecked?: boolean }
 /** May this person see or touch this item at that hour, going by the licences entered? */
 export function cleared(w: World, p: Person, item: Item, time: number): Clear {
-  if (item.law === "EAR" && item.category === "EAR99") return { ok: true, why: "needs no licence" };
+  if (item.law === "EAR" && item.category === "EAR99") return { ok: true, why: "EAR99, not treated as controlled" };
   if (!p.checked) return { ok: false, unchecked: true, why: "status not checked yet" };
   if (p.us) return { ok: true, why: "U.S. person" };
   if (!p.countries.length) return { ok: false, unchecked: true, why: "no citizenship entered" };
   const count = item.law === "ITAR" ? p.countries : p.countries.slice(-1);
-  const denied = count.filter((c) => w.denied.includes(c));
+  const denied = count.filter((c) => names(w.denied, c));
   if (denied.length) return { ok: false, never: true, why: `${list(denied)}: policy of denial` };
   const fit = w.licences.filter((l) => l.law === item.law && l.category === item.category);
   if (!fit.length) return { ok: false, why: `no licence for ${item.law} ${item.category}` };
   const live = fit.filter((l) => l.until > time);
   if (!live.length) return { ok: false, why: `${fit[0].id} has run out` };
-  const good = live.find((l) => count.every((c) => l.countries.includes(c)));
+  const good = live.find((l) => count.every((c) => names(l.countries, c)));
   if (good) return { ok: true, why: `covered by ${good.id}` };
-  return { ok: false, why: `${live[0].id} does not name ${list(count.filter((c) => !live[0].countries.includes(c)))}` };
+  return { ok: false, why: `${live[0].id} does not name ${list(count.filter((c) => !names(live[0].countries, c)))}` };
 }
 
 /** "live": reader works for the whole span. */
@@ -74,14 +76,16 @@ export function checkVisit(w: World, v: Visit): Finding[] {
   if (!route) return [{ ...s, kind: "noroute", text: `No open way leads from ${inText(w, v.entrance)} to ${inText(w, v.dest)}.` }];
   const items = w.items.filter((i) => overlap(i, s));
   const blocked = (i: Item) => people.map((p) => ({ p, c: cleared(w, p, i, v.to - 1) })).filter((x) => !x.c.ok);
-  const names = (b: ReturnType<typeof blocked>) => list(b.map(({ p, c }) => `${p.name} (${c.why})`));
+  const listed = (b: ReturnType<typeof blocked>) => list(b.map(({ p, c }) => `${p.name} (${c.why})`));
 
   const escort = v.escort ? w.people.find((p) => p.id === v.escort) : undefined;
   if (v.escort) {
     const say = (why: string) => out.push({ ...s, kind: "escort", text: why });
     const clash = w.visits.find((o) => o.id !== v.id && o.escort === v.escort && overlap(o, s));
+    const guest = w.visits.find((o) => o.id !== v.id && o.who.includes(v.escort!) && overlap(o, s));
     if (!escort || !escort.us || !escort.checked) say(`${escort?.name ?? "The escort"} cannot escort: only a checked U.S. person may.`);
     else if (clash) say(`${escort.name} already escorts "${clash.name}" at that time.`);
+    else if (guest) say(`${escort.name} is a guest on "${guest.name}" at that time.`);
     else if (people.length > MAX_ESCORTED) say(`${people.length} visitors are too many for one escort. The house rule is ${MAX_ESCORTED}.`);
   }
   for (const i of items) {
@@ -90,14 +94,14 @@ export function checkVisit(w: World, v: Visit): Finding[] {
     const who = { item: i.id, people: b.map((x) => x.p.id), never: b.some((x) => x.c.never) };
     const seen = { from: Math.max(i.from, s.from), to: Math.min(i.to, s.to) };
     if (!covers(i.covered, seen)) {
-      if (route.rooms.includes(i.room)) out.push({ ...seen, ...who, kind: "sees", room: i.room, text: `${i.name} stands uncovered in ${inText(w, i.room)}. Not cleared: ${names(b)}.` });
+      if (route.rooms.includes(i.room)) out.push({ ...seen, ...who, kind: "sees", room: i.room, text: `${i.name} stands uncovered in ${inText(w, i.room)}. Not cleared: ${listed(b)}.` });
       else for (const g of w.glass) {
         const side = g.a === i.room ? g.b : g.b === i.room ? g.a : null;
-        if (side && route.rooms.includes(side) && !covers(g.down, seen)) out.push({ ...seen, ...who, kind: "sees", glass: g.id, room: side, text: `From ${inText(w, side)}, ${i.name} is in plain view through glass ${g.id}. Not cleared: ${names(b)}.` });
+        if (side && route.rooms.includes(side) && !covers(g.down, seen)) out.push({ ...seen, ...who, kind: "sees", glass: g.id, room: side, text: `From ${inText(w, side)}, ${i.name} is in plain view through glass ${g.id}. Not cleared: ${listed(b)}.` });
       }
     }
     if (escort) continue;
-    // Without an escort, each open frame leads on; a covered item can still be touched.
+    // Without an escort, each unlocked door leads on; a covered item can still be touched.
     const from = new Map<string, string | undefined>(route.rooms.map((r) => [r, undefined]));
     const queue = [...route.rooms];
     while (queue.length) {
@@ -109,21 +113,31 @@ export function checkVisit(w: World, v: Visit): Finding[] {
     }
     if (from.has(i.room)) {
       const door = from.get(i.room);
-      out.push({ ...seen, ...who, kind: "reaches", door, room: i.room, text: door ? `Nobody escorts them, and door ${door} has no working reader. They can walk up to ${i.name} in ${inText(w, i.room)}. Not cleared: ${names(b)}.` : `Nobody escorts them in ${inText(w, i.room)}, where ${i.name} stands. Not cleared: ${names(b)}.` });
+      out.push({ ...seen, ...who, kind: "reaches", door, room: i.room, text: door ? `Nobody escorts them, and door ${door} has no working reader. They can walk up to ${i.name} in ${inText(w, i.room)}. Not cleared: ${listed(b)}.` : `Nobody escorts them in ${inText(w, i.room)}, where ${i.name} stands. Not cleared: ${listed(b)}.` });
     }
   }
   return out;
 }
 
-/** Controlled hardware may stand only where every door to a lower zone is locked, shut or guarded. */
+/** Controlled hardware may stand only where every way in from a lower zone is locked, shut or guarded, also the way through other controlled rooms. */
 export function checkItem(w: World, i: Item): Finding[] {
   if (i.law === "EAR" && i.category === "EAR99") return [];
   const zone = (id: string) => w.rooms.find((r) => r.id === id)?.zone;
   if (zone(i.room) !== "controlled") return [{ from: i.from, to: i.to, kind: "zone", item: i.id, room: i.room, text: `${i.name} would stand in ${inText(w, i.room)}, which is not a controlled area.` }];
-  return w.doors.filter((d) => (d.a === i.room || d.b === i.room) && zone(d.a === i.room ? d.b : d.a) !== "controlled" && loose(d, i)).map((d) => {
-    const p = openPart(d, i);
-    return { ...p, kind: "open", item: i.id, door: d.id, room: i.room, text: `Door ${d.id} from ${inText(w, d.a === i.room ? d.b : d.a)} has no working reader ${d.liveFrom === null ? "this week" : `until ${when(d.liveFrom)}`}. ${i.name} would stand behind an open door.` };
-  });
+  const until = new Map([[i.room, i.to]]), queue = [i.room], out = new Map<string, Finding>();
+  while (queue.length) {
+    const here = queue.shift()!, s = { from: i.from, to: until.get(here)! };
+    for (const d of w.doors) {
+      const next = d.a === here ? d.b : d.b === here ? d.a : null;
+      if (!next || !loose(d, s)) continue;
+      const p = openPart(d, s);
+      if (zone(next) === "controlled") { if (p.to > (until.get(next) ?? 0)) { until.set(next, p.to); queue.push(next); } continue; }
+      if (p.to <= (out.get(d.id)?.to ?? 0)) continue;
+      const on = here === i.room ? "" : ` From ${inText(w, here)} an unlocked door leads on to ${inText(w, i.room)}.`;
+      out.set(d.id, { ...p, kind: "open", item: i.id, door: d.id, room: i.room, text: `Door ${d.id} from ${inText(w, next)} has no working reader ${d.liveFrom === null ? "this week" : `until ${when(d.liveFrom)}`}.${on} ${i.name} would stand behind an unlocked door.` });
+    }
+  }
+  return [...out.values()];
 }
 
 export const workHours = (from: number, to: number) => { let n = 0; for (let t = from; t < to; t++) if (t % 24 >= OPEN && t % 24 < CLOSE) n++; return n; };
@@ -175,22 +189,29 @@ function steps(w: World, v: Visit, found: Finding[], failed: Failed[]): Step[] {
   return out;
 }
 
-const counts = (w: World) => new Map<string, number>([...w.visits.map((v) => [v.id, checkVisit(w, v).length] as const), ...w.items.map((i) => [i.id, checkItem(w, i).length] as const)]);
-/** The target is clean and nothing else in the week got worse. */
+/** A visitor who already sees a thing is not worse off when they see it from elsewhere. */
+const mark = (f: Finding) => (f.kind === "sees" || f.kind === "reaches" ? `${f.kind} ${f.item}` : f.text);
+/** What is wrong with each visit and each piece of hardware; one plan is asked many times. */
+const known = new WeakMap<World, Map<string, string[]>>();
+const faults = (w: World) => {
+  let m = known.get(w);
+  if (!m) known.set(w, (m = new Map([...w.visits.map((v) => [v.id, checkVisit(w, v).map(mark)] as const), ...w.items.map((i) => [i.id, checkItem(w, i).map(mark)] as const)])));
+  return m;
+};
+/** The first visit or delivery that has a fault it did not have before. */
+const broken = (before: World, after: World) => { const old = faults(before); return [...faults(after)].find(([id, l]) => l.some((x) => !old.get(id)?.includes(x)))?.[0]; };
+/** The target is clean and nothing else in the week has a new fault. */
 function passes(before: World, after: World, target: string): boolean {
   const v = after.visits.find((x) => x.id === target), i = after.items.find((x) => x.id === target);
-  if ((v ? checkVisit(after, v) : checkItem(after, i!)).length) return false;
-  const old = counts(before);
-  return [...counts(after)].every(([id, n]) => n <= (old.get(id) ?? 0));
+  return !(v ? checkVisit(after, v) : checkItem(after, i!)).length && broken(before, after) === undefined;
 }
 function complaint(before: World, x: Step, target: string): string {
   const v = x.world.visits.find((y) => y.id === target), i = x.world.items.find((y) => y.id === target);
   const own = v ? checkVisit(x.world, v) : checkItem(x.world, i!);
   if (own.length) return own[0].text;
-  const old = counts(before);
-  const hit = [...counts(x.world)].find(([id, n]) => n > (old.get(id) ?? 0))?.[0];
+  const hit = broken(before, x.world);
   const other = x.world.visits.find((y) => y.id === hit)?.name ?? x.world.items.find((y) => y.id === hit)?.name;
-  return `It would break "${other}".`;
+  return `It would give "${other}" a new fault.`;
 }
 const best = (ways: Way[]) => {
   const seen = new Set<string>(), kinds = new Map<string, number>();

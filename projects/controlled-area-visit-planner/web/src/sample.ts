@@ -41,14 +41,14 @@ export function sample(): World {
     ],
     items: [
       { id: "payload", name: "Payload bench", law: "ITAR", category: "XV", room: "hall", from: at(2, 8), to: at(4, 18), crew: 4, canCover: true, covered: [] },
-      { id: "tracker", name: "Star tracker", law: "EAR", category: "9A515", room: "store", from: at(1, 8), to: at(4, 18), crew: 2, canCover: true, covered: [] },
+      { id: "tracker", name: "Reaction wheel", law: "EAR", category: "9A515", room: "store", from: at(1, 8), to: at(4, 18), crew: 2, canCover: true, covered: [] },
       { id: "valves", name: "Thruster valve", law: "ITAR", category: "IV", room: "test", from: at(3, 8), to: at(3, 18), crew: 3, canCover: false, covered: [] },
     ],
     licences: [
       { id: "TAA-1", law: "ITAR", category: "XV", countries: ["Germany", "Italy"], until: at(6, 0) },
       { id: "BIS-2", law: "EAR", category: "9A515", countries: ["Germany", "France", "Italy"], until: at(6, 0) },
     ],
-    denied: ["Belarus", "China", "Cuba", "Iran", "North Korea", "Russia", "Syria", "Venezuela"],
+    denied: ["Belarus", "Burma", "China", "Cuba", "Iran", "North Korea", "Russia", "Syria", "Venezuela"],
     visits: [
       { id: "v1", name: "Avionics review, European office", who: ["anke", "lukas", "paolo", "jonas"], entrance: "lobby", dest: "office", from: at(3, 10), to: at(3, 12), escort: "dana", avoid: [] },
       { id: "v2", name: "Electricians in the plant room", who: ["luis", "rob"], entrance: "dock", dest: "plant", from: at(1, 9), to: at(1, 15), escort: null, avoid: [] },
