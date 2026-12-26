@@ -43,3 +43,8 @@ def test_formula_agrees_with_drawing_samples():
 def test_sample_size(n, size):
     assert sample_size(n, 25) == size
     assert comb(n, size) > 0
+
+
+def test_a_failure_stays_when_no_record_is_left_for_a_second_sample():
+    assert (outcome(1, 1, 1).noted, outcome(1, 1, 1).fails) == (0, 1)
+    assert outcome(4, 1, 4).fails == 1

@@ -55,7 +55,7 @@ def test_leaver_rule():
         "L4,D,2026-11-16T17:00Z,\n"
     )
     got = {i.id: i.reason for i in leavers(Table("leavers", text), TODAY)}
-    assert got == {"L1": "", "L2": "Access removed after 24 h", "L3": "Access is still open"}
+    assert got == {"L1": "", "L2": "Access removed after 24 h 1 min", "L3": "Access is still open"}
 
 
 def test_finding_rule_and_a_late_risk_acceptance():
@@ -72,7 +72,7 @@ def test_finding_rule_and_a_late_risk_acceptance():
     got = {i.id: (i.day.isoformat(), i.reason) for i in findings(Table("findings", text), TODAY)}
     assert got == {
         "V1": ("2026-05-08", ""),
-        "V2": ("2026-05-08", "Fixed 1 days late"),
+        "V2": ("2026-05-08", "Fixed 1 day late"),
         "V3": ("2026-05-31", ""),
         "V4": ("2026-05-31", "Risk accepted 2 days after the deadline"),
         "V7": ("2026-11-09", "Open, 7 days past its deadline"),

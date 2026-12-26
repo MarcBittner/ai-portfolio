@@ -71,11 +71,12 @@ export function App() {
       <header>
         <div>
           <h1>Audit window odds desk</h1>
-          <p>Your SOC 2 Type II period is running. Some controls already failed, and the past cannot be repaired. See what the auditor's sample is likely to find, and what is still worth doing.</p>
+          <p>For the security manager in the middle of a SOC 2 Type II period. Some controls have already failed. See which failures can cost the clean report, which contracts depend on it, and what is still worth fixing.</p>
+          <p className="soft">{files ? "Your own data" : "Invented sample company"}, as of {day(desk.today)}.</p>
         </div>
         <button onClick={reset}>Reset sample data</button>
       </header>
-      {error && <p className="error" role="alert">{error}. The page still shows the last valid result.</p>}
+      {error && <p className="error top" role="alert">{error}. The page still shows the last valid result.{error.endsWith("Try again in a moment") && <> <button onClick={() => setRetry((n) => n + 1)}>Try again</button></>}</p>}
 
       <section className="answer" aria-busy={busy}>
         <div className="big">
@@ -90,21 +91,23 @@ export function App() {
         </div>
         <div className="do">
           {isBest ? (
-            <p><b>This is the best of {plural(desk.tried, "plan")}</b> within {settings.budget} engineering days: {best.fixes.length ? `fix ${best.fixes.join(" and ")}, ${best.days} days` : "without a fix"}, audit {day(best.start)} to {day(best.end)}.</p>
+            <p><b>This is the best of {plural(desk.tried, "plan")}</b> within {settings.budget} engineering days: {best.fixes.length ? `fix ${best.fixes.map((f) => `"${desk.controls.find((c) => c.id === f)?.name}"`).join(" and ")}, ${plural(best.days, "day")}` : "without a fix"}, audit {day(best.start)} to {day(best.end)}.</p>
           ) : (
             <>
-              <p>{best.at_risk < chosen.at_risk - 1 ? `A better plan leaves ${usd(best.at_risk)} exposed.` : "Another plan costs less for the same exposure."}</p>
+              <p>{best.at_risk < chosen.at_risk - 1 ? `A better plan leaves ${usd(best.at_risk)} exposed.` : "Another plan is better at the same exposure."}</p>
               <button className="main" onClick={() => setChoice(null)}>Find the best plan</button>
             </>
           )}
           {ask && isBest && (
             <div className="call">
-              <p><b>Bigger than any fix:</b> call {ask.customer}. If they accept a letter for {ask.gap} days without a report, exposure falls to {usd(ask.at_risk)}.</p>
+              <p><b>Then call {ask.customer}.</b> Their contract forbids days without a report. If they accept a letter for {plural(ask.gap, "day")}, exposure falls to {usd(ask.at_risk)}.{ask.left_out > 0 ? ` The letter must name the ${plural(ask.left_out, "failure")} on record in those days.` : ""}</p>
               <button className="main" onClick={() => { setLetters([...letters, ask.customer]); setChoice(null); }}>Assume they accept</button>
             </div>
           )}
-          {desk.over_budget && <p className="warn">This plan needs {chosen.days} engineering days. You have {settings.budget}.</p>}
+          {!ask && isBest && chosen.gap > 0 && chosen.left_out > 0 && <p>The letter for the {plural(chosen.gap, "day")} before it must name the {plural(chosen.left_out, "failure")} on record in those days.</p>}
+          {desk.over_budget && <p className="warn">This plan needs {plural(chosen.days, "engineering day")}. You have {settings.budget}.</p>}
         </div>
+        <p className="tell">The chance covers the auditor's sample alone. You still have to tell the auditor about every failure you know of, so the real chance can be higher.</p>
       </section>
 
       <section>
@@ -120,16 +123,16 @@ export function App() {
               {[...new Set([...desk.ends, now.end])].sort().map((d) => <option key={d} value={d}>{day(d)}</option>)}
             </select>
           </label>
-          <span className="soft">Report around {day(chosen.report)}{chosen.gap > 0 ? `, ${chosen.gap} days not covered since the last one` : ""}</span>
+          <span className="soft">Report around {day(chosen.report)}{chosen.gap > 0 ? `, ${plural(chosen.gap, "day")} not covered since the last one` : ""}</span>
         </div>
-        <p className="keys"><i className="some past" /> records, no failure <i className="bad past">3</i> failures that week <i className="some out" /> outside the window <i className="ahead" /> still to come</p>
+        <p className="keys"><span><i className="some past" /> a week with records, no failure</span><span><i className="bad past" /> a week with failures</span><span><i className="some out" /> outside the audit window</span><span><i className="ahead" /> still to come</span></p>
         {desk.controls.map((c, i) => (
-          <ControlRow key={c.id} c={c} desk={desk} months={i === 0} files={files} open={open === c.id} fixed={now.fixes.includes(c.id)}
+          <ControlRow key={`${c.id}-${retry}`} c={c} desk={desk} months={i === 0} files={files} open={open === c.id} fixed={now.fixes.includes(c.id)}
             cost={settings.days[c.id] ?? String(c.days)} onCost={(v) => set({ days: { ...settings.days, [c.id]: v } })}
             onOpen={() => setOpen(open === c.id ? null : c.id)}
             onFix={() => plan({ fixes: now.fixes.includes(c.id) ? now.fixes.filter((f) => f !== c.id) : [...now.fixes, c.id] })} />
         ))}
-        <p className="soft">How a test is judged here: no failure in the sample is clean. One failure makes the auditor draw a second sample. Any further failure fails the test, and a failed test costs the clean opinion. Agree the sample sizes with your auditor.</p>
+        <p className="soft">How a test is judged here: no failure in the sample is clean. One failure leads to a second sample of the same size. A further failure, or no record left to draw, fails the test. A failed test costs the clean opinion, except for vendor reviews. Records still to come follow the rate of the last 84 days. Agree the sample sizes with your auditor.</p>
       </section>
 
       <section>
@@ -140,9 +143,9 @@ export function App() {
             <tbody>
               {chosen.contracts.map((c) => (
                 <tr key={c.customer}>
-                  <td>{c.customer}</td><td className="num">{usd(c.yearly)}</td><td className="num"><b>{usd(c.at_risk)}</b></td><td>{c.why}</td>
-                  <td>{!desk.forbid_gap.includes(c.customer) ? "no" : <label className="tick"><input type="checkbox" checked={letters.includes(c.customer)} aria-label={`${c.customer} accepts a letter`}
-                    onChange={() => setLetters(letters.includes(c.customer) ? letters.filter((l) => l !== c.customer) : [...letters, c.customer])} /> accepts a letter</label>}</td>
+                  <td>{c.customer}</td><td className="num" data-name="A year">{usd(c.yearly)}</td><td className="num" data-name="Exposed"><b>{usd(c.at_risk)}</b></td><td>{c.why}</td>
+                  <td data-name="Contract forbids a gap">{!desk.forbid_gap.includes(c.customer) ? "no" : <>yes <label className="tick"><input type="checkbox" checked={letters.includes(c.customer)} aria-label={`${c.customer} accepts a letter`}
+                    onChange={() => setLetters(letters.includes(c.customer) ? letters.filter((l) => l !== c.customer) : [...letters, c.customer])} /> Assume they accept a letter</label></>}</td>
                 </tr>
               ))}
             </tbody>
@@ -166,8 +169,8 @@ export function App() {
         </div>
       </section>
 
-      <OwnData key={files ? "own" : "sample"} settings={settings} own={!!files} onLoad={(f, dates) => {
-        setFiles(f); setLetters([]); setOpen(null); setSettings((s) => ({ ...s, ...dates, days: {} }));
+      <OwnData key={retry} settings={settings} own={files} onLoad={(f, dates) => {
+        setFiles(f); setLetters([]); setOpen(null); setRetry((n) => n + 1); setSettings((s) => ({ ...s, ...dates, days: {} }));
         setChoice({ start: dates.start, end: dates.end, fixes: [] }); top.current?.scrollIntoView();
       }} />
     </main>
@@ -176,13 +179,14 @@ export function App() {
 
 type Dates = Pick<Settings, "today" | "last_report_end" | "start" | "end">;
 
-function OwnData({ settings, own, onLoad }: { settings: Settings; own: boolean; onLoad: (f: Files, d: Dates) => void }) {
+function OwnData({ settings, own, onLoad }: { settings: Settings; own: Files | null; onLoad: (f: Files, d: Dates) => void }) {
   const [draft, setDraft] = useState<Files | null>(null);
   const [dates, setDates] = useState<Dates>({ today: settings.today, last_report_end: settings.last_report_end, start: settings.start, end: settings.end });
   const [error, setError] = useState("");
 
   const begin = async () => {
     setError("");
+    if (own) return setDraft(own);
     try {
       setDraft(await call<Files>("/api/sample"));
     } catch (e) {
@@ -211,7 +215,7 @@ function OwnData({ settings, own, onLoad }: { settings: Settings; own: boolean; 
   return (
     <section>
       <h2>Test your own exports</h2>
-      <p>Five CSV tables and four dates. The server tests them and keeps no copy.{own ? " You are looking at your own data." : ""}</p>
+      <p>The tables open filled with the sample. Paste your own CSV exports over them, or choose files. The server tests them and keeps no copy.{own ? " You are looking at your own data." : ""}</p>
       {!draft ? <button onClick={() => void begin()}>Open the tables</button> : (
         <>
           <div className="limits">

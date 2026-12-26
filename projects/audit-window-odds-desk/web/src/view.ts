@@ -51,13 +51,17 @@ export const same = (a: Choice, b: Plan) =>
 
 /** Settings as the server wants them, or the sentence that says what is missing. */
 export function body(s: Settings): { ok: Record<string, unknown> } | { error: string } {
-  const names = { budget: "Engineering days you have", largest_sample: "Largest sample", longest_gap: "Longest gap", report_after: "Days to the report" };
+  const names = {
+    budget: ["Engineering days you have", 0, 1000], largest_sample: ["Largest sample", 5, 200],
+    longest_gap: ["Longest gap", 0, 365], report_after: ["Days from end to report", 0, 365],
+  } as const;
   const out: Record<string, unknown> = {};
-  for (const [k, name] of Object.entries(names)) {
+  for (const [k, [name, least, most]] of Object.entries(names)) {
     const text = s[k as keyof typeof names].trim();
     const n = Number(text);
-    if (text === "" || !Number.isFinite(n) || n < 0) return { error: `${name} must be a number, zero or more` };
-    if (k !== "budget" && !Number.isInteger(n)) return { error: `${name} must be a whole number` };
+    const whole = k !== "budget";
+    if (text === "" || !(n >= least && n <= most) || (whole && !Number.isInteger(n)))
+      return { error: `${name} must be a ${whole ? "whole " : ""}number from ${least} to ${most.toLocaleString("en-US")}` };
     out[k] = n;
   }
   for (const [k, name] of Object.entries({ today: "Today", last_report_end: "Last report ended", start: "Planned start", end: "Planned end" })) {
@@ -68,7 +72,7 @@ export function body(s: Settings): { ok: Record<string, unknown> } | { error: st
   const days: Record<string, number> = {};
   for (const [k, v] of Object.entries(s.days)) {
     const n = Number(v);
-    if (v.trim() === "" || !Number.isFinite(n) || n < 0) return { error: `Engineering days for ${k} must be a number, zero or more` };
+    if (v.trim() === "" || !(n >= 0 && n <= 1000)) return { error: `Engineering days for ${k} must be a number from 0 to 1,000` };
     days[k] = n;
   }
   return { ok: { ...out, days } };

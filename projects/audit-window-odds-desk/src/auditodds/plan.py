@@ -42,7 +42,8 @@ def tally(items: list[Item], control: str, lead: int, s: Settings, start: date, 
     coming = missed = 0
     if control != "VEN-1" and end > s.today:  # vendor reviews are already on file with their due dates
         first = max(start, s.today + timedelta(days=1))
-        recent = [i for i in mine if s.today - timedelta(days=RECENT) < i.day <= s.today]
+        since = s.today - timedelta(days=RECENT)
+        recent = [i for i in mine if since < i.day <= s.today]
         days = (end - first).days + 1
         coming = round(len(recent) / RECENT * days)
         broken = days
@@ -103,6 +104,11 @@ def summary(rows, deals, s: Settings, start: date, end: date, fixes: frozenset[s
         "at_risk": sum(r.at_risk for r in risks),
         "contracts": risks,
     }
+
+
+def left_out(items: list[Item], start: date, s: Settings) -> int:
+    """Failures on record after the last report and before this window: no auditor would test them."""
+    return sum(s.last_report_end < i.day < start and not i.ok and not i.pending for i in items)
 
 
 def month_starts(first: date, last: date) -> list[date]:
@@ -180,7 +186,8 @@ def ask(deals: list[Contract], plans: list[dict], best: dict, s: Settings) -> di
 def search(items: list[Item], deals: list[Contract], s: Settings) -> dict:
     """Tries each window with each set of fixes the budget allows. Least contract money at risk wins."""
     starts, ends = windows(s)
-    useful = [c.id for c in CONTROLS if tally(items, c.id, c.lead, s, s.start, max(ends), False)[3]]
+    of = {c.id: [i for i in items if i.control == c.id] for c in CONTROLS}
+    useful = [c.id for c in CONTROLS if tally(of[c.id], c.id, c.lead, s, s.start, max(ends), False)[3]]
     sets = [
         frozenset(x)
         for n in range(len(useful) + 1)
@@ -195,7 +202,7 @@ def search(items: list[Item], deals: list[Contract], s: Settings) -> dict:
             made = {}
             for c in CONTROLS:
                 for fixed in (False, True) if c.id in useful else (False,):
-                    p, k, failed, coming = tally(items, c.id, c.lead, s, start, end, fixed)
+                    p, k, failed, coming = tally(of[c.id], c.id, c.lead, s, start, end, fixed)
                     n = sample_size(p, s.largest_sample)
                     made[c.id, fixed] = (c, p, k, failed, coming, n, outcome(p, k, n))
             for fixes in sets:

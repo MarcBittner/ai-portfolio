@@ -23,8 +23,10 @@ it("knows the best plan whatever the order of the fixes", () => {
 });
 
 it("asks for a number instead of sending an empty field", () => {
-  expect(body({ ...DEFAULTS, budget: "" })).toEqual({ error: "Engineering days you have must be a number, zero or more" });
-  expect(body({ ...DEFAULTS, longest_gap: "2.5" })).toEqual({ error: "Longest gap must be a whole number" });
+  expect(body({ ...DEFAULTS, budget: "" })).toEqual({ error: "Engineering days you have must be a number from 0 to 1,000" });
+  expect(body({ ...DEFAULTS, budget: "1001" })).toHaveProperty("error");
+  expect(body({ ...DEFAULTS, largest_sample: "2" })).toEqual({ error: "Largest sample must be a whole number from 5 to 200" });
+  expect(body({ ...DEFAULTS, longest_gap: "2.5" })).toEqual({ error: "Longest gap must be a whole number from 0 to 365" });
   expect(body({ ...DEFAULTS, start: "" })).toEqual({ error: "Planned start needs a full date" });
   expect(body({ ...DEFAULTS, days: { "CHG-1": "-1" } })).toHaveProperty("error");
   expect(body(DEFAULTS)).toMatchObject({ ok: { budget: 14, days: {} } });

@@ -110,3 +110,34 @@ def test_the_numbers_in_the_readme():
     shown = [(f"{p['qualified']:.0%}", round(p["at_risk"] / 1000)) for p in (r["planned"], r["best"], letter)]
     assert shown == [("69%", 1816), ("62%", 1635), ("30%", 802)]
     assert (r["best"]["days"], r["ask"]["gap"]) == (8, 59)
+
+
+def test_failures_left_out_of_the_window_are_counted_for_the_letter():
+    planned = desk(fixes=[]).json()
+    assert planned["chosen"]["left_out"] == 0
+    assert "tell the auditor about each of them" in " ".join(planned["board"])
+    moved = desk(letters=["Regional bank"]).json()
+    # The 43 changes from March and one contractor lie between the last report and 1 April.
+    assert moved["chosen"]["left_out"] == planned["ask"]["left_out"] == 44
+    assert "names the 44 failures" in " ".join(moved["board"])
+
+
+def test_too_many_contracts_are_refused_instead_of_filling_the_memory():
+    head = "customer,yearly_usd,needs_by,no_gap,clean_opinion\n"
+    files = {**sample(), "contracts": head + "".join(f"C{i},1,,yes,yes\n" for i in range(201))}
+    r = desk(files=files)
+    assert (r.status_code, r.json()["error"]) == (422, "Contracts: more than 200 rows")
+
+
+def test_a_request_that_is_too_large_is_refused_before_it_is_read():
+    r = client.post("/api/desk", content=b"x" * 9_000_000)
+    assert r.status_code == 413 and "8 MB" in r.json()["error"]
+    r = client.post("/api/desk", content=iter([b"x" * 1000]))
+    assert r.status_code == 411 and r.json()["error"]
+
+
+@pytest.mark.parametrize("severity,found", [("medium", "2026-03-01"), ("high", "2026-11-10")])
+def test_late_evidence_for_a_finding_that_is_not_tested_gets_a_sentence(severity, found):
+    files = {**sample(), "findings": f"id,title,severity,found_at,fixed_at,accepted_at\nF1,a,{severity},{found},,\n"}
+    r = client.post("/api/late-evidence", json={"control": "VUL-1", "id": "F1", "files": files})
+    assert (r.status_code, r.json()["error"]) == (422, "This record has not failed")

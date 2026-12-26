@@ -30,7 +30,7 @@ def sample_size(population: int, largest: int) -> int:
 class Outcome:
     clean: float  # the sample shows no failure
     noted: float  # one failure, and a second sample of the same size shows no more
-    fails: float  # a second failure turns up
+    fails: float  # a second failure turns up, or no record is left for a second sample
 
 
 def outcome(population: int, failures: int, sample: int) -> Outcome:
@@ -39,5 +39,5 @@ def outcome(population: int, failures: int, sample: int) -> Outcome:
     clean = none_drawn(population, failures, sample)
     left = population - sample
     again = none_drawn(left, failures - 1, min(sample, left)) if failures and clean < 1 else 1.0
-    noted = one_drawn(population, failures, sample) * again
+    noted = one_drawn(population, failures, sample) * again if left else 0.0
     return Outcome(clean, noted, max(0.0, 1.0 - clean - noted))

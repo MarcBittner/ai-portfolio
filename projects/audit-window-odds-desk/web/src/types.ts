@@ -1,7 +1,7 @@
 export type Contract = { customer: string; yearly: number; at_risk: number; why: string };
 export type Plan = {
   start: string; end: string; fixes: string[]; days: number; qualified: number; clean: number; gap: number;
-  report: string; at_risk: number; contracts: Contract[];
+  report: string; at_risk: number; left_out: number; contracts: Contract[];
 };
 export type Rec = { id: string; day: string; what: string; reason: string };
 export type Control = {
@@ -9,7 +9,7 @@ export type Control = {
   qualifies: boolean; population: number; failures: number; failed: number; coming: number; sample: number;
   clean: number; noted: number; fails: number; weeks: [number, number][]; records: Rec[]; fixable: boolean;
 };
-export type Asked = { customer: string; saves: number; at_risk: number; start: string; end: string; gap: number; fixes: string[] };
+export type Asked = { customer: string; saves: number; at_risk: number; start: string; end: string; gap: number; left_out: number; fixes: string[] };
 export type Desk = {
   forbid_gap: string[]; chosen: Plan; planned: Plan; best: Plan; ask: Asked | null; tried: number; over_budget: boolean;
   starts: string[]; ends: string[]; first: string; last: string; today: string; controls: Control[]; board: string[];

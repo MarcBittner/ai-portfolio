@@ -19,6 +19,10 @@ def pct(p: float) -> str:
     return f"{round(p * 100)}%"
 
 
+def failures(n: int) -> str:
+    return f"{n} failure{'' if n == 1 else 's'}"
+
+
 def brief(rows, chosen: dict, planned: dict, ask: dict | None, s: Settings) -> list[str]:
     failing = [r for r in rows if r[3]]
     past = sum(len(r[3]) for r in failing)
@@ -31,7 +35,11 @@ def brief(rows, chosen: dict, planned: dict, ask: dict | None, s: Settings) -> l
         f"customer{'s' if asking != 1 else ''}."
     ]
     if past:
-        text = f"{past} failures against our own rules are already on record for that period and cannot be repaired."
+        text = (
+            f"{failures(past)} against our own rules {'are' if past != 1 else 'is'} already on record for that period "
+            "and cannot be repaired. "
+            "We tell the auditor about each of them. The chance above covers the sample alone, so it can be higher."
+        )
         serious = [r for r in failing if r[0].qualifies]
         if serious:
             worst = max(serious, key=lambda r: r[6].fails)
@@ -46,13 +54,14 @@ def brief(rows, chosen: dict, planned: dict, ask: dict | None, s: Settings) -> l
             f"move the exposure from {usd(planned['at_risk'])} to {usd(chosen['at_risk'])}."
         )
     if chosen["gap"]:
+        named = f" that names the {failures(chosen['left_out'])} on record in those days" if chosen["left_out"] else ""
         out.append(
             f"The report would leave {chosen['gap']} days uncovered since the last one. "
-            f"We would bridge them with a signed letter."
+            f"We would bridge them with a signed letter{named}."
         )
     if ask:
         out.append(
-            f"The largest lever is a conversation: if {ask['customer']} accepts a letter for {ask['gap']} days "
-            f"without a report, the exposure can fall to {usd(ask['at_risk'])}."
+            f"A conversation can lower this further: if {ask['customer']} accepts a letter for {ask['gap']} days "
+            f"without a report, the best plan leaves {usd(ask['at_risk'])} exposed."
         )
     return out

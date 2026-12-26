@@ -5,7 +5,8 @@ import io
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 
-MAX_ROWS = 20_000
+MAX_ROWS = {"contracts": 200}  # each plan is weighed against each contract
+OTHER_ROWS = 20_000
 
 
 class BadFile(ValueError):
@@ -115,6 +116,7 @@ NAMES = {
 class Table:
     def __init__(self, key: str, text: str):
         self.name = NAMES[key]
+        limit = MAX_ROWS.get(key, OTHER_ROWS)
         reader = csv.DictReader(io.StringIO(text.lstrip("\ufeff")), strict=True)
         try:
             head = [h.strip().lower() for h in reader.fieldnames or []]
@@ -127,8 +129,8 @@ class Table:
                 clean = {k: (v or "").strip() for k, v in row.items() if isinstance(k, str) and not isinstance(v, list)}
                 if any(clean.values()):
                     self.rows.append((reader.line_num, clean))
-                if len(self.rows) > MAX_ROWS:
-                    raise BadFile(f"{self.name}: more than {MAX_ROWS:,} rows")
+                if len(self.rows) > limit:
+                    raise BadFile(f"{self.name}: more than {limit:,} rows")
         except csv.Error as e:
             raise BadFile(f"{self.name}, line {reader.line_num}: {e}") from None
         seen = set()
@@ -176,7 +178,14 @@ def span(d: timedelta) -> str:
     hours = d.total_seconds() / 3600
     if hours < 1:
         return f"{max(1, round(hours * 60))} min"
-    return f"{round(hours)} h" if hours < 48 else f"{round(hours / 24)} days"
+    if hours >= 48:
+        return f"{round(hours / 24)} days"
+    h, m = divmod(round(hours * 60), 60)
+    return f"{h} h {m} min" if m else f"{h} h"
+
+
+def days(n: int) -> str:
+    return f"{n} day{'' if n == 1 else 's'}"
 
 
 def approval(author: str, approver: str, approved: datetime | None, deployed: datetime, emergency: bool) -> str:
@@ -260,11 +269,11 @@ def findings(t: Table, today: date) -> list[Item]:
         if (fixed and fixed.date() <= deadline) or (accepted and accepted.date() <= deadline):
             why = ""
         elif accepted:
-            why = f"Risk accepted {(accepted.date() - deadline).days} days after the deadline"
+            why = f"Risk accepted {days((accepted.date() - deadline).days)} after the deadline"
         elif fixed:
-            why = f"Fixed {(fixed.date() - deadline).days} days late"
+            why = f"Fixed {days((fixed.date() - deadline).days)} late"
         else:
-            why = f"Open, {(today - deadline).days} days past its deadline"
+            why = f"Open, {days((today - deadline).days)} past its deadline"
         out.append(Item("VUL-1", r["id"], deadline, not why, why, f"{severity.capitalize()}: {r['title']}"))
     return out
 
@@ -278,9 +287,9 @@ def vendors(t: Table, today: date) -> list[Item]:
         elif due >= today:
             why = f"Due {due:%-d %b}, not done yet"
         elif done:
-            why = f"Reviewed {(done.date() - due).days} days late"
+            why = f"Reviewed {days((done.date() - due).days)} late"
         else:
-            why = f"Not reviewed, {(today - due).days} days overdue"
+            why = f"Not reviewed, {days((today - due).days)} overdue"
         out.append(Item("VEN-1", r["id"], due, not why, why, r["vendor"], pending=bool(why) and due >= today))
     return out
 

@@ -10,14 +10,12 @@ type Props = {
 
 export function Weeks({ c, desk }: { c: Control; desk: Desk }) {
   return (
-    <div className="weeks" style={{ gridTemplateColumns: `repeat(${c.weeks.length}, minmax(9px, 1fr))` }} role="img"
+    <div className="weeks" style={{ gridTemplateColumns: `repeat(${c.weeks.length}, minmax(0, 1fr))` }} role="img"
       aria-label={`${plural(c.failed, "failure")} on record in the chosen window`}>
       {c.weeks.map(([n, bad], i) => {
         const state = weekState(desk.first, i, desk.chosen.start, desk.chosen.end, desk.today);
         return (
-          <i key={i} className={`${state} ${bad ? "bad" : n ? "some" : ""}`} title={state === "ahead" ? "Still to come" : `Week ${i + 1}: ${plural(n, "record")}, ${plural(bad, "failure")}`}>
-            {bad || ""}
-          </i>
+          <i key={i} className={`${state} ${bad ? "bad" : n ? "some" : ""}`} title={state === "ahead" ? "Still to come" : `Week ${i + 1}: ${plural(n, "record")}, ${plural(bad, "failure")}`} />
         );
       })}
     </div>
@@ -27,7 +25,7 @@ export function Weeks({ c, desk }: { c: Control; desk: Desk }) {
 export function Months({ desk }: { desk: Desk }) {
   const n = desk.controls[0].weeks.length;
   return (
-    <div className="weeks months" style={{ gridTemplateColumns: `repeat(${n}, minmax(9px, 1fr))` }} aria-hidden>
+    <div className="weeks months" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }} aria-hidden>
       {monthMarks(desk.first, n).map((m) => <span key={m.week} style={{ gridColumnStart: m.week + 1 }}>{m.name}</span>)}
     </div>
   );
@@ -48,18 +46,18 @@ export function ControlRow({ c, desk, months, cost, fixed, files, open, onOpen, 
       <div className="who">
         <h3>{c.name}</h3>
         <small>{c.id}, {c.criteria}, {c.iso}</small>
-        <button className="link" onClick={onOpen} aria-expanded={open}>{open ? "Hide failures" : c.failed ? `Show failures (${c.failed})` : "Show the rule"}</button>
+        <button className="link" onClick={onOpen} aria-expanded={open}>{open ? (c.failed ? "Hide failures" : "Hide the rule") : c.failed ? `Show failures (${c.failed})` : "Show the rule"}</button>
       </div>
       <div className="when">
         {months && <Months desk={desk} />}
         <Weeks c={c} desk={desk} />
         <small>
-          {plural(c.population, "record")} by the end, {c.failures} of them failures{c.coming > 0 ? ` (${c.coming} still to come)` : ""}. The auditor draws {c.sample}.
+          {plural(c.population, "record")} by the end, {c.failures} of them failures{c.coming > 0 ? ` (${c.coming} still to come)` : ""}. Sample size {c.sample}.
         </small>
       </div>
       <div className="odds">
         <b>{pct(c.fails)}</b>
-        <small>{c.qualifies ? "chance the test fails" : "chance the test fails, noted only"}</small>
+        <small>{c.qualifies ? "chance the test fails" : "chance the test fails. Does not cost the clean opinion"}</small>
       </div>
       <div className="fix">
         {c.fixable ? (
@@ -69,7 +67,7 @@ export function ControlRow({ c, desk, months, cost, fixed, files, open, onOpen, 
             <label className="cost"><input type="number" min={0} step={1} value={cost} aria-label={`Engineering days for ${c.name}`} onChange={(e) => onCost(e.target.value)} /> days</label>
           </>
         ) : (
-          <small>Nothing left to fix: no failure is expected from now on. What is on record stays.</small>
+          <small>Nothing to fix: no failure is expected from now on. What is on record stays.</small>
         )}
       </div>
       {open && (
@@ -77,12 +75,12 @@ export function ControlRow({ c, desk, months, cost, fixed, files, open, onOpen, 
           <p><b>The rule:</b> {c.rule}</p>
           {c.records.length > 0 && (
             <div className="scroll">
-              <table>
+              <table className="fails">
                 <thead><tr><th>Record</th><th>Day</th><th>What</th><th>Why it fails</th><th /></tr></thead>
                 <tbody>
                   {c.records.map((r) => (
                     <tr key={r.id}>
-                      <td>{r.id}</td><td className="nowrap">{day(r.day)}</td><td>{r.what}</td>
+                      <td><b>{r.id}</b></td><td className="nowrap">{day(r.day)}</td><td>{r.what}</td>
                       <td>{r.reason}{late[r.id] && <strong className="still" role="status">{late[r.id]}</strong>}</td>
                       <td><button onClick={() => void tryLate(r.id)}>Add evidence dated today</button></td>
                     </tr>

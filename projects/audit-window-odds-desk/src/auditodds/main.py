@@ -6,7 +6,7 @@ from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -18,9 +18,22 @@ from .records import BY_ID, CONTROLS, FILES, BadFile, Table
 SAMPLE = Path(__file__).parent / "sample"
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "web" / "dist"))
 MAX_TEXT = 3_000_000
+MAX_BODY = 8_000_000
 YEARS = 3
 
 app = FastAPI(title="Audit window odds desk")
+
+
+@app.middleware("http")
+async def small_enough(request: Request, call_next):
+    """Refuses a request that would fill the memory, before any of it is read."""
+    if request.method == "POST":
+        size = request.headers.get("content-length", "")
+        if not size.isdigit():
+            return JSONResponse({"error": "The request does not say how large it is"}, status_code=411)
+        if int(size) > MAX_BODY:
+            return JSONResponse({"error": "The five tables together are larger than 8 MB"}, status_code=413)
+    return await call_next(request)
 
 
 @lru_cache
@@ -148,6 +161,9 @@ def desk(ask: Ask):
         start, end, fixes = ask.chosen_start or ask.start, ask.chosen_end or ask.end, frozenset(ask.fixes)
     rows, chosen = plan.evaluate(items, deals, s, start, end, fixes)
     _, planned = plan.evaluate(items, deals, s, s.start, s.end, frozenset())
+    for p in (chosen, planned, best, found["ask"]):
+        if p:
+            p["left_out"] = plan.left_out(items, p["start"], s)
     starts, ends = plan.windows(s)
     first, last = s.start, max(ends)
     return {
@@ -214,6 +230,15 @@ def late_evidence(late: Late):
     row = next((r for _, r in table.rows if r[FILES[key][0]] == late.id), None)
     if row is None:
         raise BadFile("There is no such record")
+    reader = {
+        "changes": records.changes,
+        "leavers": records.leavers,
+        "findings": records.findings,
+        "vendors": records.vendors,
+    }
+    tested = [i for i in reader[key](table, late.today) if i.control == late.control and i.id == late.id]
+    if not any(not i.ok and not i.pending for i in tested):
+        raise BadFile("This record has not failed")
     if late.control == "ACC-1" and row["removed_at"]:
         return {"ok": False, "reason": "The access is already gone. Nothing dated today changes when it went"}
     row.update({k: v or f"{late.today}T09:00Z" for k, v in new.items()})
@@ -221,12 +246,6 @@ def late_evidence(late: Late):
     w = csv.DictWriter(text, FILES[key], extrasaction="ignore")
     w.writeheader()
     w.writerow(row)
-    reader = {
-        "changes": records.changes,
-        "leavers": records.leavers,
-        "findings": records.findings,
-        "vendors": records.vendors,
-    }
     again = next(i for i in reader[key](Table(key, text.getvalue()), late.today) if i.control == late.control)
     return {"ok": again.ok, "reason": again.reason}
 
