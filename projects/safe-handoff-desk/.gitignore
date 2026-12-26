@@ -1,0 +1,6 @@
+node_modules/
+dist/
+bin/
+obj/
+*.db
+src/SafeHandoff/wwwroot/
