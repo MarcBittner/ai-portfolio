@@ -1,5 +1,6 @@
 import os
 
-# Set before numpy loads. More threads would change the last digits and with them the fingerprint.
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+# Set before numpy loads, also over a value from outside: more threads would change the last digits and with them
+# the fingerprint.
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
