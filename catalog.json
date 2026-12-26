@@ -10248,5 +10248,85 @@
     "name": "plan-distribution-desk",
     "tag": "Retirement plan teams get loan and withdrawal requests as free text, and each one has to be checked against the plan document before money moves.",
     "url": "https://plan-distribution-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-instruction-lock-checker",
+    "tag": "A company lets an AI agent answer its customers. \"Always verify the customer before a refund\" is written in the agent's instructions, but a model can miss an instruction.",
+    "url": "https://agent-instruction-lock-checker.demo.tanglement.ai"
+  },
+  {
+    "name": "alert-coverage-replay-desk",
+    "tag": "For a director of security operations with analysts in several countries. Critical alerts can wait at one hour of the day while the monthly total looks fine.",
+    "url": "https://alert-coverage-replay-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "alert-promise-quarter-planner",
+    "tag": "An emergency notification service must warn people within minutes, also when a provider is down or one storm hits many customers.",
+    "url": "https://alert-promise-quarter-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "bank-agent-deal-planner",
+    "tag": "A specialist who supports sales teams on AI deals with banks gets more requests than hours.",
+    "url": "https://bank-agent-deal-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "borrower-letter-pilot-gate",
+    "tag": "A mortgage servicer wants AI to sort borrower mail. Some letters start a legal deadline, often without using the legal words.",
+    "url": "https://borrower-letter-pilot-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "deal-handover-run-desk",
+    "tag": "When sales closes a deal, somebody copies facts from papers into the CRM, the onboarding tool and billing.",
+    "url": "https://deal-handover-run-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "first-invoice-parallel-run",
+    "tag": "A company moves to a new billing system, and the first invoices do not match the old ones.",
+    "url": "https://first-invoice-parallel-run.demo.tanglement.ai"
+  },
+  {
+    "name": "fix-date-error-budget-planner",
+    "tag": "A reliability team runs systems for several clients. Security fixes have contract dates, but each fix also uses up allowed downtime, a change window and an engineer who has access.",
+    "url": "https://fix-date-error-budget-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "infra-week-rescue-desk",
+    "tag": "On Monday someone on the systems team is out, or a restore test fails, and Friday's plan breaks.",
+    "url": "https://infra-week-rescue-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "lesson-draft-mastery-gate",
+    "tag": "A lesson written with AI can look finished while its quiz gives the answers away, or asks about something the lesson does not teach.",
+    "url": "https://lesson-draft-mastery-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "model-endpoint-fix-retest",
+    "tag": "A tester reports that a prediction service gives away its model and the people it was trained on.",
+    "url": "https://model-endpoint-fix-retest.demo.tanglement.ai"
+  },
+  {
+    "name": "payout-file-mapping-proof",
+    "tag": "An engineer connects a new client's payment system to a platform. The client's file loads without an error, but cents are read as euros and refunds count as sales.",
+    "url": "https://payout-file-mapping-proof.demo.tanglement.ai"
+  },
+  {
+    "name": "raid-order-on-time-agent",
+    "tag": "Players pay a pro to clear raids or run keys with them, then ask how the order is going. An agent answers from game data that is easy to misread.",
+    "url": "https://raid-order-on-time-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "security-exercise-proof-bench",
+    "tag": "A security exercise can look fine and still teach the wrong thing. Its model answer may call a forgotten password an attack, or its checker may mark a wrong answer right.",
+    "url": "https://security-exercise-proof-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "ship-fouling-forecast-desk",
+    "tag": "For a team that keeps ship hulls clean with a system that treats them on board. Slime grows fastest while a ship lies still, and how fast depends on the port and the season.",
+    "url": "https://ship-fouling-forecast-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "sign-before-readout-planner",
+    "tag": "For the head of IT at a drug company with one late-stage trial. The systems for a launch take months to choose, build and validate.",
+    "url": "https://sign-before-readout-planner.demo.tanglement.ai"
   }
 ]

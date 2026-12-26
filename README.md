@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 2174](https://img.shields.io/badge/projects-2174-blueviolet)](#live-demos)
+[![Projects: 2193](https://img.shields.io/badge/projects-2193-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -177,7 +177,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2043 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2059 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2229,6 +2229,22 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2033 | **store-statement-posting-desk** | After closing time, each store's sales go to head office as one statement. When some sales fail validation, the statement is stuck, and a quick edit can get it through with the wrong numbers. | Python · UI | [open ↗](https://store-statement-posting-desk.demo.tanglement.ai) | [README](projects/store-statement-posting-desk/README.md) |
 | 2034 | **pay-once-check-lab** | A digital check can be deposited on screen, printed on paper, or voided by the payer. If two of these happen at once, a payment company can pay the same check twice. | FastAPI · UI | [open ↗](https://pay-once-check-lab.demo.tanglement.ai) | [README](projects/pay-once-check-lab/README.md) |
 | 2035 | **plan-distribution-desk** | Retirement plan teams get loan and withdrawal requests as free text, and each one has to be checked against the plan document before money moves. | Python · UI · LLM | [open ↗](https://plan-distribution-desk.demo.tanglement.ai) | [README](projects/plan-distribution-desk/README.md) |
+| 2036 | **agent-instruction-lock-checker** | A company lets an AI agent answer its customers. "Always verify the customer before a refund" is written in the agent's instructions, but a model can miss an instruction. | FastAPI · UI · LLM | [open ↗](https://agent-instruction-lock-checker.demo.tanglement.ai) | [README](projects/agent-instruction-lock-checker/README.md) |
+| 2037 | **alert-coverage-replay-desk** | For a director of security operations with analysts in several countries. Critical alerts can wait at one hour of the day while the monthly total looks fine. | FastAPI · UI | [open ↗](https://alert-coverage-replay-desk.demo.tanglement.ai) | [README](projects/alert-coverage-replay-desk/README.md) |
+| 2038 | **alert-promise-quarter-planner** | An emergency notification service must warn people within minutes, also when a provider is down or one storm hits many customers. | FastAPI · UI | [open ↗](https://alert-promise-quarter-planner.demo.tanglement.ai) | [README](projects/alert-promise-quarter-planner/README.md) |
+| 2039 | **bank-agent-deal-planner** | A specialist who supports sales teams on AI deals with banks gets more requests than hours. | FastAPI · UI · LLM | [open ↗](https://bank-agent-deal-planner.demo.tanglement.ai) | [README](projects/bank-agent-deal-planner/README.md) |
+| 2040 | **borrower-letter-pilot-gate** | A mortgage servicer wants AI to sort borrower mail. Some letters start a legal deadline, often without using the legal words. | FastAPI · UI · LLM | [open ↗](https://borrower-letter-pilot-gate.demo.tanglement.ai) | [README](projects/borrower-letter-pilot-gate/README.md) |
+| 2041 | **deal-handover-run-desk** | When sales closes a deal, somebody copies facts from papers into the CRM, the onboarding tool and billing. | FastAPI · UI · LLM | [open ↗](https://deal-handover-run-desk.demo.tanglement.ai) | [README](projects/deal-handover-run-desk/README.md) |
+| 2042 | **first-invoice-parallel-run** | A company moves to a new billing system, and the first invoices do not match the old ones. | FastAPI · UI | [open ↗](https://first-invoice-parallel-run.demo.tanglement.ai) | [README](projects/first-invoice-parallel-run/README.md) |
+| 2043 | **fix-date-error-budget-planner** | A reliability team runs systems for several clients. Security fixes have contract dates, but each fix also uses up allowed downtime, a change window and an engineer who has access. | FastAPI · UI | [open ↗](https://fix-date-error-budget-planner.demo.tanglement.ai) | [README](projects/fix-date-error-budget-planner/README.md) |
+| 2044 | **infra-week-rescue-desk** | On Monday someone on the systems team is out, or a restore test fails, and Friday's plan breaks. | FastAPI · UI | [open ↗](https://infra-week-rescue-desk.demo.tanglement.ai) | [README](projects/infra-week-rescue-desk/README.md) |
+| 2045 | **lesson-draft-mastery-gate** | A lesson written with AI can look finished while its quiz gives the answers away, or asks about something the lesson does not teach. | FastAPI · UI · LLM | [open ↗](https://lesson-draft-mastery-gate.demo.tanglement.ai) | [README](projects/lesson-draft-mastery-gate/README.md) |
+| 2046 | **model-endpoint-fix-retest** | A tester reports that a prediction service gives away its model and the people it was trained on. | FastAPI · UI · LLM | [open ↗](https://model-endpoint-fix-retest.demo.tanglement.ai) | [README](projects/model-endpoint-fix-retest/README.md) |
+| 2047 | **payout-file-mapping-proof** | An engineer connects a new client's payment system to a platform. The client's file loads without an error, but cents are read as euros and refunds count as sales. | FastAPI · UI · LLM | [open ↗](https://payout-file-mapping-proof.demo.tanglement.ai) | [README](projects/payout-file-mapping-proof/README.md) |
+| 2048 | **raid-order-on-time-agent** | Players pay a pro to clear raids or run keys with them, then ask how the order is going. An agent answers from game data that is easy to misread. | FastAPI · UI · LLM | [open ↗](https://raid-order-on-time-agent.demo.tanglement.ai) | [README](projects/raid-order-on-time-agent/README.md) |
+| 2049 | **security-exercise-proof-bench** | A security exercise can look fine and still teach the wrong thing. Its model answer may call a forgotten password an attack, or its checker may mark a wrong answer right. | FastAPI · UI · LLM | [open ↗](https://security-exercise-proof-bench.demo.tanglement.ai) | [README](projects/security-exercise-proof-bench/README.md) |
+| 2050 | **ship-fouling-forecast-desk** | For a team that keeps ship hulls clean with a system that treats them on board. Slime grows fastest while a ship lies still, and how fast depends on the port and the season. | FastAPI · UI · LLM | [open ↗](https://ship-fouling-forecast-desk.demo.tanglement.ai) | [README](projects/ship-fouling-forecast-desk/README.md) |
+| 2051 | **sign-before-readout-planner** | For the head of IT at a drug company with one late-stage trial. The systems for a launch take months to choose, build and validate. | FastAPI · UI | [open ↗](https://sign-before-readout-planner.demo.tanglement.ai) | [README](projects/sign-before-readout-planner/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

@@ -1821,5 +1821,21 @@
  "soap-recovery-desk": "https://soap-recovery-desk.demo.tanglement.ai",
  "store-statement-posting-desk": "https://store-statement-posting-desk.demo.tanglement.ai",
  "pay-once-check-lab": "https://pay-once-check-lab.demo.tanglement.ai",
- "plan-distribution-desk": "https://plan-distribution-desk.demo.tanglement.ai"
+ "plan-distribution-desk": "https://plan-distribution-desk.demo.tanglement.ai",
+ "agent-instruction-lock-checker": "https://agent-instruction-lock-checker.demo.tanglement.ai",
+ "alert-coverage-replay-desk": "https://alert-coverage-replay-desk.demo.tanglement.ai",
+ "alert-promise-quarter-planner": "https://alert-promise-quarter-planner.demo.tanglement.ai",
+ "bank-agent-deal-planner": "https://bank-agent-deal-planner.demo.tanglement.ai",
+ "borrower-letter-pilot-gate": "https://borrower-letter-pilot-gate.demo.tanglement.ai",
+ "deal-handover-run-desk": "https://deal-handover-run-desk.demo.tanglement.ai",
+ "first-invoice-parallel-run": "https://first-invoice-parallel-run.demo.tanglement.ai",
+ "fix-date-error-budget-planner": "https://fix-date-error-budget-planner.demo.tanglement.ai",
+ "infra-week-rescue-desk": "https://infra-week-rescue-desk.demo.tanglement.ai",
+ "lesson-draft-mastery-gate": "https://lesson-draft-mastery-gate.demo.tanglement.ai",
+ "model-endpoint-fix-retest": "https://model-endpoint-fix-retest.demo.tanglement.ai",
+ "payout-file-mapping-proof": "https://payout-file-mapping-proof.demo.tanglement.ai",
+ "raid-order-on-time-agent": "https://raid-order-on-time-agent.demo.tanglement.ai",
+ "security-exercise-proof-bench": "https://security-exercise-proof-bench.demo.tanglement.ai",
+ "ship-fouling-forecast-desk": "https://ship-fouling-forecast-desk.demo.tanglement.ai",
+ "sign-before-readout-planner": "https://sign-before-readout-planner.demo.tanglement.ai"
 }
