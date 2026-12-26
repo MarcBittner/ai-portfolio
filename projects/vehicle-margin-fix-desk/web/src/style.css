@@ -1,0 +1,87 @@
+:root { --ink: #16242e; --soft: #51636f; --line: #d5dee3; --go: #0b6b57; --no: #b03a1a; --main: #0b4f6c; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #f3f6f7; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1180px; margin: 0 auto; padding: 16px 20px 48px; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; }
+.kicker { margin: 0; color: var(--soft); font-size: .88rem; }
+h1 { margin: 8px 0 4px; font-size: 1.85rem; line-height: 1.15; }
+h2 { margin: 0 0 6px; font-size: 1.12rem; }
+.lead { margin: 0 0 12px; max-width: 78ch; }
+.hint { margin: 0 0 10px; color: var(--soft); font-size: .92rem; max-width: 90ch; }
+section { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-top: 14px; }
+button { font: inherit; cursor: pointer; min-height: 40px; border: 1px solid var(--main); background: var(--main); color: #fff; border-radius: 6px; padding: 6px 14px; }
+button.quiet { background: #fff; color: var(--main); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #f0b429; outline-offset: 1px; }
+.actions, .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs { margin-bottom: 10px; }
+.tabs [aria-pressed="true"] { background: #dcebf1; }
+.verdict { margin: 0 0 10px; font-size: 1.12rem; }
+.verdict b { display: inline-block; margin-right: 6px; padding: 1px 10px; border-radius: 4px; color: #fff; background: var(--no); }
+.verdict.good b { background: var(--go); }
+.found { margin: 0 0 10px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { text-align: left; padding: 7px 10px; border-top: 1px solid var(--line); vertical-align: middle; font-weight: 400; }
+thead th { border-top: 0; color: var(--soft); font-size: .84rem; vertical-align: bottom; }
+.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.margins tbody th { font-weight: 600; }
+.fails { background: #fdf0ec; }
+.fails b, .minus, .error { color: var(--no); }
+.plus { color: var(--go); }
+.zero { color: #8a99a3; }
+.chance { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.track { position: relative; width: 150px; height: 10px; background: #e3eaed; border-radius: 3px; flex: none; }
+.track i { display: block; height: 100%; background: var(--go); border-radius: 3px; }
+.fails .track i { background: var(--no); }
+.track u, .lane u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.asks label { display: flex; gap: 10px; align-items: center; cursor: pointer; min-width: 210px; }
+.asks input { width: 20px; height: 20px; flex: none; accent-color: var(--main); }
+.asks small { display: block; color: var(--soft); }
+.asks .on { background: #edf5f8; }
+.asks .on th span { font-weight: 600; } .asks .on th small { font-weight: 400; }
+.why { min-width: 230px; }
+.test + .test { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.test p { margin: 0 0 8px; }
+.odds { display: flex; height: 16px; border-radius: 3px; overflow: hidden; gap: 2px; }
+.odds i { flex-basis: 0; }
+.a { background: #0b6b57; } .b { background: #5b9bb8; } .c { background: #c4603f; }
+.legend { list-style: none; margin: 8px 0 0; padding: 0; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 2px; }
+.legend.inline { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: .9rem; color: var(--soft); }
+.build { background: #5b9bb8; } .stand { background: #0b4f6c; } .legend i.ship { width: 2px; background: var(--ink); }
+.gantt .row { display: grid; grid-template-columns: 210px 1fr 200px; gap: 12px; align-items: center; padding: 5px 0; }
+.gantt small { color: var(--soft); }
+.lane { position: relative; height: 18px; background: #eef3f5; border-radius: 3px; }
+.lane i { position: absolute; top: 0; height: 100%; border-radius: 3px; }
+.ask { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 12px; margin-bottom: 10px; background: #f3f6f7; border-radius: 6px; }
+.ask p { margin: 0; flex: 1 1 340px; }
+.ask .error { flex-basis: 100%; }
+.edges { margin: 4px 0 0; padding-left: 20px; }
+input, textarea { font: inherit; max-width: 100%; border: 1px solid #9fb0ba; border-radius: 5px; padding: 6px 8px; background: #fff; color: inherit; }
+.ask input, .rule input { width: 100px; }
+[aria-invalid="true"] { border-color: var(--no); }
+.area { display: block; font-size: .9rem; }
+code { font-size: .86rem; overflow-wrap: anywhere; }
+textarea { display: block; width: 100%; margin: 6px 0 8px; font: .88rem/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow-x: auto; }
+fieldset { border: 0; border-top: 1px solid var(--line); margin: 16px 0 0; padding: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px 20px; }
+legend { font-weight: 600; padding-right: 10px; }
+.rule { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; font-size: .92rem; }
+pre { margin: 0 0 10px; padding: 12px; background: #f3f6f7; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font: .88rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+summary { cursor: pointer; font-weight: 600; min-height: 28px; }
+@media (max-width: 760px) {
+  main { padding: 12px 12px 40px; }
+  h1 { font-size: 1.5rem; }
+  .actions button { flex: 1 1 100%; }
+  .actions button.quiet { flex: 1 1 40%; }
+  .gantt .row { grid-template-columns: 1fr; gap: 3px; }
+  /* A phone shows each row as a card, so no margin and no reason hides behind a sideways scroll. */
+  .margins thead, .asks thead { display: none; }
+  .margins tr, .asks tr { display: grid; border-top: 1px solid var(--line); padding: 8px 6px; gap: 2px 10px; }
+  .margins tr { grid-template-columns: 1fr 1fr 1fr; }
+  .margins th, .margins td:last-child, .asks th, .asks .why { grid-column: 1 / -1; }
+  .margins th, .margins td, .asks th, .asks td { border: 0; padding: 0; text-align: left; }
+  .asks tr { grid-template-columns: 1fr 1fr; }
+  .asks td[data-l]::before { content: attr(data-l) " "; color: var(--soft); font-size: .84rem; }
+  .asks .n { white-space: normal; }
+}

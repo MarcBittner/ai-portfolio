@@ -1,0 +1,7 @@
+run,thrust_n,flow_g_s,counted,note
+HF-01,4.02,1.262,yes,
+HF-02,4.05,1.258,yes,
+HF-03,3.88,1.272,no,Left out by the test lead: cold start
+HF-04,4.00,1.255,yes,
+HF-05,4.07,1.266,yes,
+HF-06,4.01,1.251,yes,

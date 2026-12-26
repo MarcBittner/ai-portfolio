@@ -1,0 +1,8 @@
+fix,lead,team,build_days,stand_days,mass_kg,isp_s,kwh_per_kg,leak_g_day,power_w,radiator_w,water_kg
+Longer thruster nozzle,Propulsion,Propulsion,14,4,2.4,8,0,0,0,0,0
+Replace latch valve seats,Fluids,Fluids,15,3,0,0,0,-28,0,0,0
+Add a solar panel string,Avionics,Avionics,7,2,5.5,0,0,0,160,0,0
+Extend the radiator,Thermal,Mechanical,6,2,3.8,0,0,0,0,70,0
+Restack the electrolyser,Electrochemistry,Fluids,9,4,0.6,0,-0.4,0,0,0,0
+Thin the tank skirt,Structures,Mechanical,17,3,-6,0,0,0,0,0,0
+Load 9 kg more water,Systems,Systems,1,0,0,0,0,0,0,0,9
