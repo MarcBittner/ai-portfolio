@@ -74,6 +74,17 @@ class Book(Strict):
     points_lost_elsewhere: Annotated[int, Field(ge=0, le=110)] = 0
 
     @model_validator(mode="after")
+    def percentages(self):
+        percent = {c.id: c.name for c in self.controls if c.unit == "%"}
+        for c in self.controls:
+            if c.unit == "%" and any(t.limit > 100 for t in c.tests.values()):
+                raise ValueError(f"control {c.id}: a percentage limit cannot be over 100")
+        for e in self.evidence:
+            if e.control in percent and e.value > 100:
+                raise ValueError(f"{percent[e.control]} on {e.system}, {e.date}: a percentage cannot be over 100")
+        return self
+
+    @model_validator(mode="after")
     def fits(self):
         if len({r.id for r in self.regimes}) != 4:
             raise ValueError("each of the four audits must be there once")

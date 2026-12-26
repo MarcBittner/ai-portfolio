@@ -45,6 +45,8 @@ def read(text: str, book: Book) -> list[Evidence]:
         e = None
         try:
             e = Evidence(control="x", system="x", date=cell["date"], value=cell["value"].replace(",", "").rstrip("% "))
+            if control and e.value > 100 and next(c for c in book.controls if c.id == control).unit == "%":
+                wrong.append("a percentage cannot be over 100")
             if e.date > book.as_of:
                 wrong.append(f"the date is after today, {book.as_of}")
         except ValidationError as err:

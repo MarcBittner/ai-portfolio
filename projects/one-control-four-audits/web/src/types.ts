@@ -13,8 +13,9 @@ export interface Book { as_of: string; regimes: Regime[]; systems: System[]; con
 
 export interface Span { first: string; last: string; state: State; ready: string | null; reading: [string, number] | null }
 export interface Cell { control: string; regime: RegimeId; state: State; consequence?: string | null; systems: { system: string; state: State; windows: Span[] }[] }
-export interface Option { kind: "scope" | "date" | "faster"; system?: string; day?: string; weeks?: number; fixes?: { control: string; days: number; planned: number }[]; go: Go; short: string[]; score: number | null; pulls: number }
-export interface Verdict { regime: RegimeId; short: string[]; fixes: string[]; unseen: string[]; blockers: string[]; go: Go; score?: number; options: Option[] }
+export interface Spare { days: number; controls: string[] }
+export interface Option { kind: "scope" | "date" | "faster"; system?: string; day?: string; weeks?: number; fixes?: { control: string; days: number; planned: number }[]; go: Go; short: string[]; score: number | null; spare?: Spare | null; pulls: number }
+export interface Verdict { regime: RegimeId; short: string[]; fixes: string[]; unseen: string[]; blockers: string[]; go: Go; score?: number; spare?: Spare | null; options: Option[] }
 export interface Pull { control: string; system: string; owner: string; from: string; to: string; day: string; serves: RegimeId[]; windows: number; hours: number }
 export interface Answer {
   as_of: string; verdicts: Verdict[]; cells: Cell[];

@@ -15,6 +15,13 @@ export const amount = (c: Control, v: number): string => `${v.toLocaleString("en
 export const wants = (c: Control, limit: number): string => `${c.more_is_better ? "at least" : "at most"} ${amount(c, limit)}`;
 export const passes = (c: Control, r: RegimeId, v: number): boolean => { const t = c.tests[r]!; return c.more_is_better ? v >= t.limit : v <= t.limit; };
 
+/** Reads "1,000" as a thousand and "99,5" as 99.5. Null when it is no number the book can hold. */
+export function numberIn(text: string, max: number, whole = false): number | null {
+  const t = text.trim(), n = Number(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t) ? t.replaceAll(",", "") : t.replace(",", "."));
+  return /^[\d.,]+$/.test(t) && Number.isFinite(n) && n <= max && (!whole || Number.isInteger(n)) ? n : null;
+}
+export const most = (c: Control): number => (c.unit === "%" ? 100 : 1_000_000);
+
 const spans = (cell: Cell): Span[] => cell.systems.flatMap((s) => s.windows);
 const earliest = (list: Span[]): string => list.map((w) => w.last).sort()[0];
 
@@ -27,9 +34,25 @@ export function square(cell: Cell): { text: string; tone: State } {
     case "collect": return { text: `export by ${day(earliest(of("collect")))}`, tone: "collect" };
     case "unknown": return { text: "nobody looked", tone: "unknown" };
     case "fix": return { text: `fix by ${day(earliest(of("fix")))}`, tone: "fix" };
-    case "missed": return { text: "exception, stays", tone: "missed" };
+    case "missed": return { text: "stays an exception", tone: "missed" };
     case "open": return { text: cell.regime === "soc2" ? "will be an exception" : "still open on the day", tone: "open" };
   }
+}
+
+/** The first sentence of the page. An audit with a control that nobody has looked at is not called safe. */
+export function headline(b: Book, verdicts: Verdict[]): string {
+  const stopped = verdicts.filter((v) => v.go === "no"), unseen = verdicts.filter((v) => v.go === "unseen");
+  const out: string[] = [];
+  if (stopped.length) out.push(`${and(stopped.map((v) => `${SHORT[v.regime]} on ${day(regimeOf(b, v.regime).date)}`))} should not go ahead as planned.`);
+  if (unseen.length) out.push(`${audits(unseen.map((v) => v.regime))} cannot be judged yet: some controls have no reading.`);
+  return out.join(" ") || "All four audits can go ahead on these dates.";
+}
+
+/** Warns when the tightest fix has less than a week in hand. */
+export function tight(b: Book, s?: { days: number; controls: string[] } | null): string {
+  if (!s || s.days >= 7) return "";
+  const what = and(s.controls.map((id) => controlOf(b, id).name)), one = s.controls.length === 1;
+  return s.days ? `Only ${plural(s.days, "day")} to spare: ${what}.` : `No day to spare: ${what} ${one ? "is" : "are"} ready on the day itself.`;
 }
 
 export function title(b: Book, v: Verdict): string {
@@ -57,6 +80,7 @@ export function reason(b: Book, a: Answer, v: Verdict): string {
     out.push(`Score on the day: ${v.score} of 110${v.score < 88 ? ", below the 88 a plan needs" : ""}.`);
   }
   if (v.fixes.length) out.push(`Must be fixed first: ${names(v.fixes)}.`);
+  if (tight(b, v.spare)) out.push(tight(b, v.spare));
   const due = a.calendar.list.filter((p) => p.serves.includes(v.regime)).length;
   if (due) out.push(`${plural(due, "export")} still to come.`);
   return out.join(" ") || "Every control it asks for is proven for the day.";
@@ -74,6 +98,7 @@ export function optionNote(b: Book, r: RegimeId, o: Option): string {
   if (o.kind === "date") parts.push(`${plural(o.weeks!, "week")} later. The first Monday that works if the fixes start today.`);
   if (o.kind === "faster") parts.push(`The owner's estimate: ${and(o.fixes!.map((f) => `${f.planned} days for ${controlOf(b, f.control).name}`))}. Ask what it would take.`);
   parts.push(o.short.length ? `Left for the plan: ${and(o.short.map((id) => controlOf(b, id).name))}.` : "Nothing is left open on the day.");
+  if (tight(b, o.spare)) parts.push(tight(b, o.spare));
   if (o.score !== null) parts.push(`Score ${o.score} of 110.`);
   parts.push(o.pulls === 0 ? "The number of exports stays the same." : `${plural(Math.abs(o.pulls), "export")} ${o.pulls > 0 ? "more" : "fewer"}.`);
   return parts.join(" ");
@@ -105,8 +130,8 @@ export function oneAnswer(b: Book, c: Control, system: string): string {
   if (!e) return `${s.name}: no reading yet. Say so, and give a date.`;
   const good = s1.asked.filter((r) => passes(c, r, e.value)), bad = s1.asked.filter((r) => !good.includes(r));
   const start = `${s.name}: ${amount(c, e.value)} on ${dayYear(e.date)}.`;
-  if (!bad.length) return `${start} Meets ${s1.asked.length === 1 ? `the limit of ${audits(s1.asked)}` : `the strictest limit, ${wants(c, s1.limit)} (${audits(s1.by)}), so it answers ${audits(s1.asked)}`}.`;
-  return `${start} ${good.length ? `Meets ${audits(good)}, not ${audits(bad)}` : `Does not meet ${audits(bad)}`}. Hold it to ${wants(c, s1.limit)}.`;
+  if (!bad.length) return `${start} Meets ${s1.asked.length === 1 ? `the limit of ${audits(s1.asked)}` : `the strictest limit, ${wants(c, s1.limit)} (${audits(s1.by)}), so it meets ${audits(s1.asked)}`}.`;
+  return `${start} ${good.length ? `Meets ${audits(good)}, not ${audits(bad)}` : `Does not meet ${audits(bad).replace(/ and (?=[^,]*$)/, " or ")}`}. Hold it to ${wants(c, s1.limit)}.`;
 }
 
 const safe = (v: string | number): string => { const s = String(v); const t = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; return /[",\n]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t; };

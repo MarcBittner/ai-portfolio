@@ -27,7 +27,9 @@ def test_a_broken_book_gets_a_sentence_and_not_a_trace(client):
     book["regimes"][3]["date"] = "2026-12-01"
     answer = client.post("/api/assess", json=book)
     assert answer.status_code == 422
-    assert answer.json()["problems"] == ["the CMMC Level 2 date has passed"]
+    assert answer.json()["problems"] == ["The CMMC Level 2 date has passed"]
+    assert client.post("/api/assess", json=5).json()["problems"] == ["This is not a book. Press Show this book to see the form"]
+    assert "as_of: this is missing" in client.post("/api/assess", json={}).json()["problems"]
     assert client.post("/api/assess", content=b"{").status_code == 422
     assert client.post("/api/assess", content=b"x" * 700_000).status_code == 413
 
@@ -55,6 +57,11 @@ class TestRegister:
             "Line 3: the date must look like 2027-01-08; the value must be a number, 0 or more.",
             "Line 4: the date is after today, 2027-01-04.",
             "Line 5: crypto is not tested on corp."]
+
+    def test_a_percentage_over_100_is_refused(self):
+        with pytest.raises(register.RegisterError) as e:
+            register.read("control,system,date,value\nmfa,corp,2027-01-02,960", sample())
+        assert e.value.problems == ["Line 2: a percentage cannot be over 100."]
 
     @pytest.mark.parametrize("text", ["", " \n", "a,b\n1,2", "control,system,date,value", "control,system,date,value\nmfa,corp,2027-01-02,nan"])
     def test_nothing_usable_is_refused(self, text):

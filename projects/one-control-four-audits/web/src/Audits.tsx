@@ -1,14 +1,18 @@
 import type { Answer, Book } from "./types";
-import { SHORT, and, applyOption, day, dayYear, optionNote, optionTitle, plural, reason, regimeOf, title } from "./words";
+import { SHORT, and, applyOption, dayYear, headline, optionNote, optionTitle, plural, reason, regimeOf, title } from "./words";
 
 const TONE = { yes: "good", fix: "warn", plan: "warn", unseen: "warn", no: "bad" } as const;
 
-export function Audits({ book, answer, onUse }: { book: Book; answer: Answer; onUse: (b: Book) => void }) {
+export function Audits({ book, answer, onUse }: { book: Book; answer: Answer; onUse: (how: (b: Book) => Book) => void }) {
+  const use = (how: (b: Book) => Book) => {
+    onUse(how);
+    document.getElementById("say")?.scrollIntoView({ block: "nearest" });
+  };
   const stopped = answer.verdicts.filter((v) => v.go === "no");
   const controls = new Set(answer.split.map((s) => s.control)).size;
   return (
     <section className="top" aria-live="polite">
-      <h2 className="say">{stopped.length ? `${and(stopped.map((v) => `${SHORT[v.regime]} on ${day(regimeOf(book, v.regime).date)}`))} should not go ahead as planned.` : "All four audits can keep their dates."}
+      <h2 className="say" id="say">{headline(book, answer.verdicts)}
         {" "}{controls ? `${plural(controls, "control")} ${controls === 1 ? "passes" : "pass"} one audit and ${controls === 1 ? "fails" : "fail"} another on the same evidence.` : "No control gets two different answers."}</h2>
       <div className="cards">
         {answer.verdicts.map((v) => {
@@ -29,7 +33,7 @@ export function Audits({ book, answer, onUse }: { book: Book; answer: Answer; on
           <ul>{v.options.map((o) => (
             <li key={o.kind + (o.system ?? "")}>
               <div><b>{optionTitle(book, v.regime, o)}</b><small>{optionNote(book, v.regime, o)}</small></div>
-              <button onClick={() => onUse(applyOption(book, v.regime, o))}>Use this</button>
+              <button onClick={() => use((b) => applyOption(b, v.regime, o))}>Use this</button>
             </li>
           ))}</ul>
         </div>

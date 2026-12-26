@@ -77,5 +77,21 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font
   .panel, .problem { padding: 14px 12px; }
   h1 { font-size: 1.35rem; } .say { font-size: 1.15rem; }
   .ways li { flex-direction: column; align-items: flex-start; }
-  .grid tbody th { min-width: 7.6rem; max-width: 7.6rem; }
+  article.bad { order: -1; }
+  .grid, .readings { table-layout: fixed; font-size: .78rem; }
+  .grid th, .grid td, .readings th, .readings td { min-width: 0; }
+  .grid td { font-size: .76rem; min-width: 0; }
+  .grid tbody th { min-width: 0; }
+  .grid thead th, .readings thead th { font-size: .66rem; }
+  .readings thead th { font-size: .6rem; }
+  .grid th, .grid td, .readings th, .readings td { padding: 7px 3px; }
+  .readings thead th, .readings td { padding-inline: 2px; }
+  .grid th:first-child, .readings th:first-child { width: 24%; }
+  .grid .t-missed, .grid .t-open { font-size: .7rem; }
+  .dates, .dates tbody, .dates tr, .dates td { display: block; } .dates thead, .scope .owner { display: none; }
+  .dates tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .dates td { padding: 0; border: 0; } .dates td::before { color: var(--soft); content: attr(data-label) " "; }
+  .grid small, .readings small { font-size: .7rem; }
+  button.link, summary { min-height: 40px; }
+  input[type=checkbox] { width: 26px; height: 26px; }
 }

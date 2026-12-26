@@ -1,12 +1,13 @@
 """One control set, four audits: what the same evidence is worth in each, and what follows when it falls short."""
 import calendar
+import math
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
 
 from .model import Book, Control, Regime
 
-CMMC_FULL, CMMC_PASS = 110, 88
+CMMC_FULL, CMMC_PASS, CMMC_PLAN_DAYS = 110, 88, 180
 MARGIN = 7
 SEARCH_DAYS = 730
 WORST = ["na", "ok", "collect", "unknown", "fix", "missed", "open"]
@@ -45,7 +46,7 @@ def slices(first: date, last: date, months: int) -> list[tuple[date, date]]:
 def ready_on(control: Control, regime: str, reading: tuple[date, float], as_of: date) -> date:
     """When a fix that starts today shows a passing figure."""
     if control.grows_daily and control.more_is_better:
-        return max(as_of, reading[0] + timedelta(days=round(control.tests[regime].limit - reading[1])))
+        return max(as_of, reading[0] + timedelta(days=math.ceil(control.tests[regime].limit - reading[1])))
     return as_of + timedelta(days=control.fix_days)
 
 
@@ -78,7 +79,13 @@ def plan_allowed(control: Control) -> bool:
     return control.points <= 1 or control.plan_exempt
 
 
-def consequence(control: Control, regime: str, state: str) -> str:
+def closes_too_late(regime: Regime, rows: list[dict]) -> bool:
+    """A CMMC plan of action must be closed 180 days after the assessment."""
+    end = regime.date + timedelta(days=CMMC_PLAN_DAYS)
+    return any(w.state == "open" and w.ready > end for r in rows for w in r["windows"])
+
+
+def consequence(control: Control, regime: str, state: str, too_late: bool = False) -> str:
     """What an audit does with a control that is short on the day."""
     if regime == "soc2":
         return "Stays in the report as an exception" if state == "missed" else "Will be an exception in the report"
@@ -86,6 +93,8 @@ def consequence(control: Control, regime: str, state: str) -> str:
         return "Nonconformity, with a corrective action"
     if regime == "fedramp":
         return "Open high risk, stops the authorization" if control.risk == "high" else "Goes on the POA&M"
+    if plan_allowed(control) and too_late:
+        return "The fix comes after the 180 days a plan allows, so it may not wait on one"
     if plan_allowed(control):
         return f"Costs {control.points} point{'' if control.points == 1 else 's'}, may wait on a plan for 180 days"
     return f"Costs {control.points} points and may not wait on a plan"
@@ -109,8 +118,18 @@ def cells(book: Book, only: str | None = None) -> dict[tuple[str, str], dict]:
                 rows.append({"system": s.id, "state": worst.state, "windows": w, "worst": worst})
             state = max((r["state"] for r in rows), key=WORST.index)
             short = state in ("open", "missed")
-            out[control.id, regime.id] = {"state": state, "systems": rows, "consequence": consequence(control, regime.id, state) if short else None}
+            out[control.id, regime.id] = {"state": state, "systems": rows, "consequence": consequence(control, regime.id, state, closes_too_late(regime, rows)) if short else None}
     return out
+
+
+def spare(mine: list[tuple[Control, dict]]) -> dict | None:
+    """The fewest days between a fix and the day it is needed, and the controls that have only those."""
+    left = {}
+    for c, cell in mine:
+        if days := [(w.last - w.ready).days for r in cell["systems"] for w in r["windows"] if w.state == "fix"]:
+            left[c.id] = min(days)
+    least = min(left.values(), default=None)
+    return None if least is None else {"days": least, "controls": [c for c, n in left.items() if n == least]}
 
 
 def verdict(book: Book, regime: Regime, table: dict) -> dict:
@@ -119,11 +138,11 @@ def verdict(book: Book, regime: Regime, table: dict) -> dict:
     short = [c for c, cell in mine if cell["state"] in ("open", "missed")]
     fixes = [c.id for c, cell in mine if any(w.state == "fix" for r in cell["systems"] for w in r["windows"])]
     unseen = [c.id for c, cell in mine if any(w.state == "unknown" for r in cell["systems"] for w in r["windows"])]
-    out = {"regime": regime.id, "short": [c.id for c in short], "fixes": fixes, "unseen": unseen, "blockers": []}
+    out = {"regime": regime.id, "short": [c.id for c in short], "fixes": fixes, "unseen": unseen, "blockers": [], "spare": spare(mine)}
     if regime.id == "cmmc":
         lost = book.points_lost_elsewhere + sum(c.points for c in short)
         score = CMMC_FULL - lost
-        out |= {"score": score, "blockers": [c.id for c in short if not plan_allowed(c)]}
+        out |= {"score": score, "blockers": [c.id for c in short if not plan_allowed(c) or closes_too_late(regime, table[c.id, regime.id]["systems"])]}
         go = not out["blockers"] and score >= CMMC_PASS
     elif regime.id == "fedramp":
         out["blockers"] = [c.id for c in short if c.risk == "high"]
@@ -148,7 +167,7 @@ def descoped(book: Book, regime_id: str, system_id: str) -> Book:
 
 
 def pulls(book: Book, table: dict) -> dict:
-    """The fewest dates on which each owner must export evidence, so that one export serves as many audits as it can."""
+    """The fewest dates on which each owner must export evidence, with a week in hand wherever a window has room for it."""
     out, separate, separate_hours = [], 0, 0.0
     for control in book.controls:
         for system in book.systems:
@@ -162,15 +181,17 @@ def pulls(book: Book, table: dict) -> dict:
                             wanted.append((max(w.first, w.ready or book.as_of, book.as_of), w.last, regime.id))
             separate += len(wanted)
             separate_hours += len(wanted) * control.hours
-            # Taking the window that ends first and its last day covers all windows with the fewest dates.
-            wanted.sort(key=lambda x: (x[1], x[0]))
+            # Each window is cut by the week in hand. Taking the one that ends first, on its last day, covers all with the fewest dates.
+            def due(x):
+                return max(x[0], x[1] - timedelta(days=MARGIN))
+            wanted.sort(key=due)
             while wanted:
-                stop = wanted[0][1]
+                stop = due(wanted[0])
                 group = [x for x in wanted if x[0] <= stop]
                 wanted = [x for x in wanted if x[0] > stop]
-                first = max(x[0] for x in group)
-                out.append({"control": control.id, "system": system.id, "owner": system.owner, "from": first, "to": stop,
-                            "day": working_day(first, stop), "serves": sorted({x[2] for x in group}), "windows": len(group), "hours": control.hours})
+                first, last = max(x[0] for x in group), min(x[1] for x in group)
+                out.append({"control": control.id, "system": system.id, "owner": system.owner, "from": first, "to": last,
+                            "day": working_day(first, last), "serves": sorted({x[2] for x in group}), "windows": len(group), "hours": control.hours})
     out.sort(key=lambda p: (p["day"], p["owner"], p["control"], p["system"]))
     return {"list": out, "shared": len(out), "separate": separate, "hours": sum(p["hours"] for p in out), "separate_hours": separate_hours}
 
@@ -193,7 +214,7 @@ def options(book: Book, table: dict, now: dict, base: dict) -> list[dict]:
     def effect(other: Book) -> dict:
         t = cells(other)
         after = verdict(other, next(r for r in other.regimes if r.id == regime.id), t)
-        return {"go": after["go"], "short": after["short"], "score": after.get("score"), "pulls": pulls(other, t)["shared"] - base["shared"]}
+        return {"go": after["go"], "short": after["short"], "score": after.get("score"), "spare": after["spare"], "pulls": pulls(other, t)["shared"] - base["shared"]}
 
     for system in book.systems:
         if regime.id not in system.scope or regime.id in system.core:
@@ -214,8 +235,7 @@ def options(book: Book, table: dict, now: dict, base: dict) -> list[dict]:
             faster = []
             break
         faster.append({"control": cid, "days": (regime.date - book.as_of).days, "planned": control.fix_days})
-    if faster:
-        days = (regime.date - book.as_of).days
+    if faster and (days := (regime.date - book.as_of).days) > 0:
         other = book.model_copy(update={"controls": [
             c.model_copy(update={"fix_days": min(c.fix_days, days)}) if c.id in now["blockers"] else c for c in book.controls]})
         if short_of(other, regime.id)["go"] != "no":

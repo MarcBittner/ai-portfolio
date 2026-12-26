@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Answer, Book, Cell, Control, Option } from "./types";
-import { and, applyOption, calendarCsv, newest, note, oneAnswer, square, strictest } from "./words";
+import type { Answer, Book, Cell, Control, Option, Verdict } from "./types";
+import { and, applyOption, calendarCsv, headline, newest, note, numberIn, oneAnswer, square, strictest, tight } from "./words";
 
 const logs: Control = { id: "logs", name: "Logs kept", measure: "Days", unit: "days", more_is_better: true, systems: ["gov"], fix_days: 9, grows_daily: false, hours: 1, risk: "low", points: 5, plan_exempt: false,
   tests: { soc2: { ref: "CC7.2", limit: 90, window: 3 }, fedramp: { ref: "AU-11", limit: 365, window: 90 } } };
@@ -19,6 +19,28 @@ describe("one answer for every auditor", () => {
   it("uses the newest reading, whatever its place in the list", () => expect(newest(book, "logs", "gov")!.value).toBe(271));
   it("says which audits the figure meets and which it does not", () =>
     expect(oneAnswer(book, logs, "gov")).toBe("=Government: 271 days on 18 Dec 2026. Meets SOC 2, not FedRAMP. Hold it to at least 365 days."));
+});
+
+describe("figures typed by hand", () => {
+  it("reads a thousands comma and a decimal comma", () => expect([numberIn("1,000", 1e6), numberIn(" 99,5 ", 100), numberIn("0", 1)]).toEqual([1000, 99.5, 0]));
+  it("refuses the rest", () => expect(["", "abc", "-1", "101", "1e2", "1.2.3"].map((t) => numberIn(t, 100))).toEqual([null, null, null, null, null, null]));
+  it("refuses half a day", () => expect(numberIn("1.5", 730, true)).toBeNull());
+});
+
+describe("the headline", () => {
+  const v = (regime: Verdict["regime"], go: Verdict["go"]): Verdict => ({ regime, go, short: [], fixes: [], unseen: [], blockers: [], options: [] });
+  it("does not call an audit safe that nobody has evidence for", () =>
+    expect(headline(book, [v("soc2", "unseen"), v("fedramp", "yes")])).toBe("SOC 2 cannot be judged yet: some controls have no reading."));
+  it("names the stopped audit and its date", () => expect(headline(book, [v("soc2", "plan"), v("fedramp", "no")])).toBe("FedRAMP on 15 Mar should not go ahead as planned."));
+  it("says so when all can go", () => expect(headline(book, [v("soc2", "plan"), v("fedramp", "fix")])).toBe("All four audits can go ahead on these dates."));
+});
+
+describe("room before the day", () => {
+  it("speaks up under a week", () => {
+    expect(tight(book, { days: 0, controls: ["logs"] })).toBe("No day to spare: Logs kept is ready on the day itself.");
+    expect(tight(book, { days: 1, controls: ["logs"] })).toBe("Only 1 day to spare: Logs kept.");
+    expect(tight(book, { days: 7, controls: ["logs"] })).toBe("");
+  });
 });
 
 describe("the grid", () => {

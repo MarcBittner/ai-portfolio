@@ -64,6 +64,11 @@ class TestPointInTime:
         assert state(book([logs], [("logs", "corp", "2026-12-20", 280)]), "fedramp", "logs") == "fix"
         assert state(book([logs], [("logs", "corp", "2026-12-20", 279)]), "fedramp", "logs") == "open"
 
+    def test_half_a_day_short_is_still_short(self):
+        logs = control(id="logs", grows_daily=True, unit="days", tests={"fedramp": {"ref": "AU-11", "limit": 365, "window": 90}})
+        # 364.6 on 4 January passes 365 only on the 5th.
+        assert cells(book([logs], [("logs", "corp", "2027-01-04", 364.6)]))["logs", "fedramp"]["systems"][0]["windows"][0].ready == D("2027-01-05")
+
 
 class TestPeriod:
     review = control(id="review", tests={"soc2": {"ref": "CC6.2", "limit": 100, "window": 3}})
@@ -92,6 +97,19 @@ class TestVerdict:
         b = book([control(fix_days=90, points=1)], [("mfa", "corp", "2026-12-20", 92)])
         assert short_of(b.model_copy(update={"points_lost_elsewhere": 21}), "cmmc")["go"] == "plan"
         assert short_of(b.model_copy(update={"points_lost_elsewhere": 22}), "cmmc")["go"] == "no"
+
+    def test_a_plan_item_must_be_closed_within_180_days(self):
+        late = [("mfa", "corp", "2026-12-20", 92)]
+        # 22 February plus 180 days is 21 August, 229 days after 4 January.
+        assert short_of(book([control(fix_days=229, points=1)], late), "cmmc")["go"] == "plan"
+        b = book([control(fix_days=230, points=1)], late)
+        assert short_of(b, "cmmc")["blockers"] == ["mfa"]
+        assert "after the 180 days" in cells(b)["mfa", "cmmc"]["consequence"]
+
+    def test_a_fix_that_lands_on_the_day_is_named(self):
+        late = [("mfa", "corp", "2026-12-20", 92)]
+        assert short_of(book([control(fix_days=49)], late), "cmmc")["spare"] == {"days": 0, "controls": ["mfa"]}
+        assert short_of(book([control(fix_days=39)], late), "cmmc")["spare"]["days"] == 10
 
     def test_an_audit_is_not_called_ready_while_nobody_has_looked(self):
         assert short_of(book([control()]), "cmmc")["go"] == "unseen"
@@ -151,6 +169,12 @@ class TestCalendar:
         pairs = any(all(a <= d <= z or a <= e <= z for a, z in spans) for d in days for e in days[::1])
         assert len(chosen) == (2 if pairs else 3)
 
+    def test_two_audits_do_not_share_an_export_on_the_day_of_the_first(self):
+        # FedRAMP opens on 21 February, one day before CMMC is assessed. One export on the 22nd would leave no room.
+        tests = {"cmmc": self.four["cmmc"], "fedramp": self.four["fedramp"] | {"window": 22}}
+        b = book([control(tests=tests)], [("mfa", "corp", "2026-09-01", 100)])
+        assert [(p["day"], p["serves"]) for p in pulls(b, cells(b))["list"]] == [(D("2027-02-15"), ["cmmc"]), (D("2027-03-08"), ["fedramp"])]
+
     def test_working_days(self):
         assert working_day(D("2027-01-04"), D("2027-02-20")).weekday() < 5
         assert working_day(D("2027-01-09"), D("2027-01-10")) == D("2027-01-09")
@@ -158,7 +182,8 @@ class TestCalendar:
 
 @pytest.mark.parametrize("bad", [
     {"as_of": "2027-03-01"}, {"evidence": [{"control": "mfa", "system": "corp", "date": "2027-02-01", "value": 1}]},
-    {"evidence": [{"control": "vpn", "system": "corp", "date": "2026-02-01", "value": 1}]}])
+    {"evidence": [{"control": "vpn", "system": "corp", "date": "2026-02-01", "value": 1}]},
+    {"evidence": [{"control": "mfa", "system": "corp", "date": "2026-02-01", "value": 960}]}])
 def test_a_book_that_makes_no_sense_is_refused(bad):
     with pytest.raises(ValueError):
         Book.model_validate(book([control()]).model_dump() | bad)

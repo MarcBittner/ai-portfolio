@@ -18,19 +18,19 @@ export function Calendar({ book, answer }: { book: Book; answer: Answer }) {
   };
   return (
     <section className="panel">
-      <h2>Ask each owner once: {plural(c.shared, "export")} instead of {c.separate}</h2>
-      <p className="soft">Four separate audits would ask {c.separate} times, about {Math.round(c.separate_hours)} hours of work for the owners. One export counts for each audit whose window is open that day, and must meet the strictest limit among them. That takes {Math.round(c.hours)} hours.</p>
+      <h2>Ask once for all four audits: {plural(c.shared, "export")} instead of {c.separate}</h2>
+      <p className="soft">Four separate audits would ask {c.separate} times, about {Math.round(c.separate_hours)} hours of work for the owners. One export counts for each audit whose window is open that day, and must meet the strictest limit among them. That takes {Math.round(c.hours)} hours. Each date leaves a week in hand if the window has room for it.</p>
       <div className="row">
         <label>Owner <select value={owner} onChange={(e) => setOwner(e.target.value)}><option value="">everyone</option>{[...new Set(book.systems.map((s) => s.owner))].map((o) => <option key={o}>{o}</option>)}</select></label>
         <button onClick={save} disabled={!list.length}>Save as CSV</button>
       </div>
       {list.length ? (
         <div className="scroll" tabIndex={0} role="region" aria-label="Evidence calendar, scrolls sideways">
-          <table>
+          <table className="dates">
             <thead><tr><th>Ask on</th><th>Owner</th><th>Export</th><th>System</th><th>Counts for</th><th>Any day from</th></tr></thead>
             <tbody>{visible.map((p) => (
-              <tr key={p.control + p.system + p.day}><td className="nowrap"><b>{day(p.day)}</b></td><td>{p.owner}</td><td>{controlOf(book, p.control).name}</td><td>{systemOf(book, p.system).name}</td>
-                <td>{p.serves.map((r) => <span key={r} className="tag">{SHORT[r]}</span>)}</td><td className="nowrap">{day(p.from)} to {day(p.to)}</td></tr>
+              <tr key={p.control + p.system + p.day}><td className="nowrap" data-label="Ask on"><b>{day(p.day)}</b></td><td data-label="Owner:">{p.owner}</td><td data-label="Export:">{controlOf(book, p.control).name}</td><td data-label="System:">{systemOf(book, p.system).name}</td>
+                <td data-label="Counts for">{p.serves.map((r) => <span key={r} className="tag">{SHORT[r]}</span>)}</td><td className="nowrap" data-label="Any day from">{day(p.from)} to {day(p.to)}</td></tr>
             ))}</tbody>
           </table>
         </div>

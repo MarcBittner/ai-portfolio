@@ -15,6 +15,8 @@ from .model import Book, Strict
 from .sample import FRIDAY, FRIDAY_AS_OF, readings, sample
 
 MAX_BODY = 600_000
+PLAIN = {"missing": "this is missing", "extra_forbidden": "this name is not known here", "model_type": "this is not a book. Press Show this book to see the form",
+         "model_attributes_type": "this is not a book. Press Show this book to see the form"}
 working = threading.Semaphore(2)
 
 
@@ -66,7 +68,8 @@ def create_app(dist: Path) -> FastAPI:
         problems = []
         for x in e.errors()[:8]:
             where = " > ".join(str(p) for p in x["loc"][1:] if p != "book")
-            problems.append(f"{where + ': ' if where else ''}{x['msg'].removeprefix('Value error, ')}")
+            said = PLAIN.get(x["type"], x["msg"].removeprefix("Value error, "))
+            problems.append(f"{where}: {said}" if where else said[:1].upper() + said[1:])
         return JSONResponse({"problems": problems}, 422)
 
     @app.exception_handler(404)
