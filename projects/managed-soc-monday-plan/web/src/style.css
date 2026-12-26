@@ -49,6 +49,8 @@ select, input { border: 1px solid #7d909b; border-radius: 3px; background: var(-
 .why { font-size: .9rem; border-left: 3px solid var(--act); padding-left: 9px; margin-top: -6px; }
 div > .why { margin-top: 6px; }
 .why.spare { border-color: var(--line); color: var(--soft); }
+.found { font-size: .93rem; }
+.found a { font-weight: 600; }
 .outcome { display: grid; gap: 8px; padding: 12px 14px; background: var(--paper); border-top: 4px solid var(--ok); font-size: .95rem; }
 .outcome.bad { border-top-color: var(--nobody); }
 .outcome ul { padding-left: 18px; }
@@ -129,5 +131,14 @@ footer { margin: 34px 0 40px; padding-top: 12px; border-top: 1px solid var(--lin
   .grid > * { grid-column: var(--d); grid-row: var(--h); }
   .day { text-align: center; }
   .cell { min-height: 32px; }
+  /* A row becomes a card, so that no column is out of sight. */
+  thead { display: none; }
+  table, tbody { display: block; background: none; }
+  tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; padding: 10px 12px; margin-bottom: 8px; background: var(--paper); border-bottom: 1px solid var(--line); }
+  th, td { padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+  tbody th { grid-column: 1 / -1; }
+  td::before { content: attr(data-label); display: block; color: var(--soft); font-size: .8rem; font-weight: 400; }
+  td[data-label="Why late"] { grid-column: 1 / -1; }
+  td .number input, td select { width: 100%; max-width: 110px; }
   .panel button, .actions button { min-height: 44px; }
 }

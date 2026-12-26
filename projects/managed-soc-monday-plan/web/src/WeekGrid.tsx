@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { emptyHours, sayHours } from "./note.ts";
 import { count, Week, zoneName } from "./plan.ts";
 import type { Result, Verdict } from "./plan.ts";
@@ -50,6 +50,11 @@ const waited = (v: Verdict) => {
 
 export function WeekGrid({ week, result }: { week: Week; result: Result }) {
   const [chosen, setChosen] = useState<string | null>(null);
+  const detail = useRef<HTMLDivElement>(null);
+  // The grid is taller than a phone screen, so the hour that was pressed is brought into view.
+  useEffect(() => {
+    detail.current?.scrollIntoView({ block: "nearest" });
+  }, [chosen]);
   const cells = new Map<string, Verdict[]>();
   for (const v of result.verdicts) {
     if (!v.late) continue;
@@ -117,7 +122,7 @@ export function WeekGrid({ week, result }: { week: Week; result: Result }) {
         }))}
       </div>
       {chosen && (
-        <div className="hour-detail" aria-live="polite">
+        <div className="hour-detail" aria-live="polite" ref={detail}>
           <h3>
             {DAYS[day]} {sayDate(addDays(week.monday, day))}, {clock(hour * 60)} to {hour === 23 ? "24:00" : clock(hour * 60 + 60)} ET
           </h3>
@@ -132,9 +137,9 @@ export function WeekGrid({ week, result }: { week: Week; result: Result }) {
                 <tbody>
                   {listed.map((v) => (
                     <tr key={v.alert.id}>
-                      <td>{v.alert.id}</td><td>{v.alert.client}</td><td>{SEVERITIES[v.alert.severity]}</td><td>{v.alert.rule}</td>
-                      <td>{waited(v)}</td><td>{sla.get(v.alert.client)![v.alert.severity]} min</td>
-                      <td>{CAUSES.find((c) => c.key === v.cause)!.say}</td>
+                      <th scope="row">{v.alert.id}</th><td data-label="Client">{v.alert.client}</td><td data-label="Severity">{SEVERITIES[v.alert.severity]}</td><td data-label="Rule">{v.alert.rule}</td>
+                      <td data-label="Waited">{waited(v)}</td><td data-label="Contract">{sla.get(v.alert.client)![v.alert.severity]} min</td>
+                      <td data-label="Why late">{CAUSES.find((c) => c.key === v.cause)!.say}</td>
                     </tr>
                   ))}
                 </tbody>

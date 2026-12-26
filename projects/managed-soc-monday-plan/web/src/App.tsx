@@ -117,7 +117,7 @@ function PlanPage({ desk, book, onDesk }: { desk: Desk; book: Book; onDesk: (d: 
       <Verdict week={week} now={now} chosen={chosen} changed={changed} match={match} own={desk.own} />
       <div className="columns">
         <PlanPanel
-          week={week} weeks={weeksFor(book)} result={chosen} proofs={proofs} searching={searching}
+          week={week} weeks={weeksFor(book)} result={chosen} proofs={proofs} searching={searching} found={!!search} before={now.late}
           onWeek={(m) => onDesk({ ...desk, monday: m })} onPlan={setPlan} onFind={() => void find()}
         />
         <div className="right">
@@ -160,23 +160,24 @@ function Verdict({ week, now, chosen, changed, match, own }: { week: Week; now: 
       : `${start}: contracts hold, but ${inline(chosen.problems[0])}`;
   return (
     <section className={`verdict ${chosen.passes ? "ok" : "bad"}`}>
-      <p className="who">For whoever answers for SLA, staffing and margin in a managed SOC</p>
+      <p className="who">For whoever answers for SLA, staffing and margin in a managed SOC.{own ? "" : " Sample data, all invented."}</p>
       <h1>{headline}</h1>
       <p>
         The page replays last week's {count(week.book.alerts.length, "alert")} against the roster{cutovers.length ? `, with ${cutovers.join(" and ")} live` : ""}.{" "}
-        {count(chosen.late, "alert")} {chosen.late === 1 ? "is" : "are"} picked up late, {chosen.criticalLate} of them Critical.{changed ? ` Without the plan it is ${now.late}.` : ""}
+        {chosen.late ? `${count(chosen.late, "alert")} ${chosen.late === 1 ? "is" : "are"} picked up late, ${chosen.criticalLate} of them Critical.` : "No alert is picked up late."}{changed ? ` Without the plan it is ${now.late}.` : ""}
       </p>
       {cause && <p>{cause}</p>}
+      {!changed && !chosen.passes && <p>Press <b>Find the cheapest fix</b> for the smallest monthly cost that keeps every contract.</p>}
       <dl>
         <div><dt>Margin after service credits</dt><dd>{pct(chosen.marginPct)}{changed && <small> was {pct(now.marginPct)}</small>}</dd></div>
         <div><dt>Service credits owed, a month</dt><dd>{usd(credits)}</dd></div>
-        <div><dt>Below contract last week, renewing in 90 days</dt><dd>{usd(risk)}<small> a month</small></dd></div>
+        <div><dt>Fees renewing in 90 days, below contract last week</dt><dd>{usd(risk)}<small> a month</small></dd></div>
         <div>
           <dt>Can you trust the replay?</dt>
           <dd className="words">
             {match.trusted === null
               ? "Not checked: the log has no pick-up times."
-              : `${match.trusted ? "Yes." : "No, fix the roster table first."} ${match.recorded} alerts were recorded late last week${own ? "" : " in the sample"}. The replay finds ${match.both} of them, and ${match.replayed - match.both} that were not.`}
+              : `${!match.trusted ? "No, fix the roster table first." : own ? "Yes." : "On the sample, yes."} ${match.recorded} alerts were recorded late last week. The replay finds ${match.both} of them, and ${match.replayed - match.both} that were not.${own ? "" : " The sample was made with a similar queue, so the real test is your own log."}`}
           </dd>
         </div>
       </dl>
@@ -213,18 +214,18 @@ function Clients({ week, now, chosen, changed, onClient }: { week: Week; now: Re
             {week.book.clients.map((c) => (
               <tr key={c.name}>
                 <th scope="row">{c.name}{c.name === first && <em>Call first</em>}{c.planned && <em className="calm">Cutover</em>}</th>
-                <td>
+                <td data-label="Who may handle it">
                   <select aria-label={`Who may handle ${c.name}`} value={c.usOnly ? "us" : "any"} onChange={(e) => onClient({ ...c, usOnly: e.target.value === "us" })}>
                     <option value="us">US only</option>
                     <option value="any">Any site</option>
                   </select>
                 </td>
-                <td><NumberField label={`Contract percent for ${c.name}`} hideLabel value={c.target} low={0} high={100} onChange={(target) => onClient({ ...c, target })} /></td>
-                <td>{share(recorded(week.book, c), c.target, "not live")}</td>
-                <td>{share(by(now, c.name), c.target, "held")}</td>
-                <td>{changed ? share(by(chosen, c.name), c.target, "held") : <span className="quiet">no plan yet</span>}</td>
-                <td>{usd(c.fee)}</td>
-                <td>{c.renewal ? sayDate(c.renewal, true) : ""}</td>
+                <td data-label="Contract, %"><NumberField label={`Contract percent for ${c.name}`} hideLabel value={c.target} low={0} high={100} onChange={(target) => onClient({ ...c, target })} /></td>
+                <td data-label="Last week">{share(recorded(week.book, c), c.target, "not live")}</td>
+                <td data-label="If nothing changes">{share(by(now, c.name), c.target, "held")}</td>
+                <td data-label="With the plan">{changed ? share(by(chosen, c.name), c.target, "held") : <span className="quiet">no plan yet</span>}</td>
+                <td data-label="Fee a month">{usd(c.fee)}</td>
+                <td data-label="Renews">{c.renewal ? sayDate(c.renewal, true) : ""}</td>
               </tr>
             ))}
           </tbody>
@@ -247,12 +248,12 @@ function Usual({ week, now, chosen, changed, usual }: { week: Week; now: Result;
             {lines.map(({ label, result }) => (
               <tr key={label}>
                 <th scope="row">{label}</th>
-                <td><span className={result.clients.some((c) => c.below) ? "miss" : "hit"}>{result.clients.filter((c) => c.below).length} of {result.clients.length}</span></td>
-                <td>{result.late}</td>
-                <td><span className={result.criticalLate > week.settings.criticalAllowed ? "miss" : "hit"}>{result.criticalLate}</span></td>
-                <td>{usd(result.cost)}</td>
-                <td><span className={result.marginPct < week.settings.marginFloor ? "miss" : ""}>{pct(result.marginPct)}</span></td>
-                <td>{week.late(result.plan).length ? <span className="miss">No, {count(Math.max(...week.late(result.plan).map((s) => s.lead)), "week")}</span> : "Yes"}</td>
+                <td data-label="Clients below contract"><span className={result.clients.some((c) => c.below) ? "miss" : "hit"}>{result.clients.filter((c) => c.below).length} of {result.clients.length}</span></td>
+                <td data-label="Late">{result.late}</td>
+                <td data-label="Late Critical"><span className={result.criticalLate > week.settings.criticalAllowed ? "miss" : "hit"}>{result.criticalLate}</span></td>
+                <td data-label="Cost a month">{usd(result.cost)}</td>
+                <td data-label="Margin after credits"><span className={result.marginPct < week.settings.marginFloor ? "miss" : ""}>{pct(result.marginPct)}</span></td>
+                <td data-label={`Ready by ${sayDate(week.monday)}`}>{week.late(result.plan).length ? <span className="miss">No, {count(Math.max(...week.late(result.plan).map((s) => s.lead)), "week")}</span> : "Yes"}</td>
               </tr>
             ))}
           </tbody>

@@ -11,16 +11,25 @@ interface Props {
   week: Week;
   weeks: string[];
   result: Result;
+  /** Late alerts when nothing changes. */
+  before: number;
   proofs: StepProof[];
   searching: number | null;
+  /** Set when the plan on the page is the one the last search found. */
+  found: boolean;
   onWeek: (monday: string) => void;
   onPlan: (plan: Plan) => void;
   onFind: () => void;
 }
 
+/** The hash picks the page, so this scrolls instead of following the link. */
+const toResult = (e: React.MouseEvent) => {
+  e.preventDefault();
+  document.getElementById("result")?.scrollIntoView({ block: "start" });
+};
 const weeksText = (n: number) => (n ? `${count(n, "week")} notice` : "can start now");
 
-export function PlanPanel({ week, weeks, result, proofs, searching, onWeek, onPlan, onFind }: Props) {
+export function PlanPanel({ week, weeks, result, before, proofs, searching, found, onWeek, onPlan, onFind }: Props) {
   const { plan } = result;
   const { shifts, clients } = week.book;
   const priced = (p: Partial<Plan>) => {
@@ -52,6 +61,13 @@ export function PlanPanel({ week, weeks, result, proofs, searching, onWeek, onPl
       <button type="button" className="primary" onClick={onFind} disabled={searching !== null}>
         {searching === null ? "Find the cheapest fix" : `Replaying plan ${searching}...`}
       </button>
+      {found && (
+        <p className={`found ${result.passes ? "hit" : "miss"}`} role="status">
+          {!result.passes ? <>No plan passes in time. The nearest one is filled in below. <a href="#result" onClick={toResult}>See why</a></>
+            : week.steps(plan).length ? <>Every contract is met for {usd(result.cost)} a month, {result.late} late instead of {before}. <a href="#result" onClick={toResult}>See how firm it is</a></>
+              : "The week passes as rostered. No change is needed."}
+        </p>
+      )}
 
       <label>
         Move a shift
@@ -151,7 +167,7 @@ export function Outcome({ week, result, stress, search, onPlan, onLater }: Outco
   const expiry = changed ? planExpiry(week, result) : null;
   if (!changed && !search) return null;
   return (
-    <div className="after">
+    <div className="after" id="result">
       {changed && (
         <div className={`outcome ${result.passes ? "ok" : "bad"}`}>
           <p>
@@ -162,10 +178,19 @@ export function Outcome({ week, result, stress, search, onPlan, onLater }: Outco
           <p>
             {stress
               ? `Held in ${stress.holds} of ${stress.runs} replays with alerts moved by up to ${STRESS.minutes} minutes and handling times by up to ${STRESS.handling * 100}%.` +
+                (stress.hidden ? ` In ${stress.hidden} of them a confirmed incident was hidden.` : "") +
+                (stress.margin ? ` In ${stress.margin} of them the margin was below the floor.` : "") +
                 (stress.critical ? ` In ${stress.critical} of them a Critical alert was late.` : "") +
                 (stress.clients.length ? ` In ${stress.clients[0][1]} of them ${stress.clients[0][0]} fell below contract.` : "")
               : `Replaying ${STRESS.runs} varied weeks...`}
           </p>
+          {result.grouped > 0 && (
+            <p>
+              {count(result.grouped, "repeat")} joined to an earlier alert no longer {result.grouped === 1 ? "counts" : "count"} as{" "}
+              {result.grouped === 1 ? "an alert" : "alerts"} and {result.grouped === 1 ? "takes" : "take"} no extra analyst time.{" "}
+              {result.lateRepeats ? `${result.lateRepeats} of them waited past the contract time.` : "None of them waited past the contract time."}
+            </p>
+          )}
           {expiry && <p>{expiry.text}</p>}
           <button type="button" onClick={() => onPlan(NO_CHANGE)}>Clear the plan</button>
         </div>

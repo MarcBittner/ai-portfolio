@@ -37,7 +37,9 @@ export interface Result {
   criticalLate: number;
   causes: Record<Cause, number>;
   cover: CoverCell[][];
+  /** Repeats that joined their first alert, and those that waited past the contract time because the first one did. */
   grouped: number;
+  lateRepeats: number;
   hidden: Alert[];
   cost: number;
   margin: number;
@@ -62,21 +64,23 @@ export const hours = (minutes: number) => (minutes < 60 ? `${minutes} minutes` :
 
 export const shiftCost = (s: Shift, heads = s.heads) => s.days.filter(Boolean).length * s.hours * heads * s.rate * PER_MONTH;
 
-/** Repeats of one rule on one host or user inside the window join the first alert; `hidden` are real incidents lost that way. */
-export function groupRepeats(alerts: Alert[], g: NonNullable<Plan["group"]>): { kept: Alert[]; hidden: Alert[] } {
+/** Repeats of one rule on one host or user inside the window join the first alert; `hidden` are real incidents lost that way. `joined` pairs each repeat with its first alert. */
+export function groupRepeats(alerts: Alert[], g: NonNullable<Plan["group"]>): { kept: Alert[]; hidden: Alert[]; joined: [Alert, Alert][] } {
   const first = new Map<string, Alert>();
   const hidden: Alert[] = [];
+  const joined: [Alert, Alert][] = [];
   const kept = alerts.filter((a) => {
     if (a.client !== g.client || a.rule !== g.rule) return true;
     const lead = first.get(a.entity);
     if (lead && a.opened - lead.opened < g.window * MINUTE) {
       if (a.incident && !lead.incident) hidden.push(a);
+      joined.push([a, lead]);
       return false;
     }
     first.set(a.entity, a);
     return true;
   });
-  return { kept, hidden };
+  return { kept, hidden, joined };
 }
 
 export interface NoisyRule {
@@ -180,7 +184,7 @@ export class Week {
       const staffed = plan.night === "staffed";
       out.push({
         key: "night",
-        text: staffed ? `Staff one US analyst from ${span}` : `Put one US analyst on call from ${span}`,
+        text: staffed ? `Staff one US analyst each night from ${span}` : `Put one US analyst on call each night from ${span}`,
         cost: h * 7 * (staffed ? s.nightRate : s.onCallRate) * PER_MONTH,
         lead: staffed ? s.leadUsHire : s.leadOnCall, without: { ...plan, night: "none" },
       });
@@ -217,7 +221,7 @@ export class Week {
     const clients = book.clients.filter((c) => !(c.planned && (this.asLogged || plan.hold.includes(c.name))));
     const byName = new Map(clients.map((c) => [c.name, c]));
     const inScope = this.alerts.filter((a) => byName.has(a.client));
-    const grouped = plan.group ? groupRepeats(inScope, plan.group) : { kept: inScope, hidden: [] };
+    const grouped = plan.group ? groupRepeats(inScope, plan.group) : { kept: inScope, hidden: [], joined: [] };
     const staff = this.duties(plan);
     const picked = replay(
       grouped.kept.map((a) => ({
@@ -240,6 +244,9 @@ export class Week {
       }
       return { alert, opened, picked: picked[i], late, cause };
     });
+    const reached = new Map(verdicts.map((v) => [v.alert, v.picked]));
+    const lateRepeats = grouped.joined.filter(([a, lead]) =>
+      reached.get(lead)! > this.times.get(a)! + byName.get(a.client)!.sla[a.severity] * MINUTE).length;
     const results = clients.map((client): ClientResult => {
       const own = verdicts.filter((v) => v.alert.client === client.name);
       const late = own.filter((v) => v.late).length;
@@ -275,7 +282,7 @@ export class Week {
     }
     return {
       plan, verdicts, clients: results, late: verdicts.filter((v) => v.late).length, criticalLate, causes,
-      cover: cover(staff, this.monday), grouped: inScope.length - grouped.kept.length, hidden: grouped.hidden,
+      cover: cover(staff, this.monday), grouped: grouped.joined.length, lateRepeats, hidden: grouped.hidden,
       cost: this.cost(plan), margin, marginPct, problems, passes: !problems.length,
     };
   }

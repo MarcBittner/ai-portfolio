@@ -120,6 +120,13 @@ describe("grouping repeats", () => {
     expect(groupRepeats(alerts, { client: "A", rule: "Travel", window: 240 }).hidden).toEqual([]);
   });
 
+  it("counts the repeats that leave the count, and those whose first alert was picked up too late for them", () => {
+    // The desk opens at 08:00. Repeats of 07:20 and 07:50 join the alert of 07:10; a High is due after 30 minutes.
+    const alerts = [430, 440, 470].map((at) => alert("A", at, 1, 5, { rule: "Travel", entity: "u1" }));
+    const r = new Week(book(alerts, [client("A")], [shift()]), open, LOG).evaluate(plan({ group: { client: "A", rule: "Travel", window: 60 } }));
+    expect([r.grouped, r.lateRepeats]).toEqual([2, 1]);
+  });
+
   it("only proposes rules with at least ten repeats", () => {
     const many = (n: number) => Array.from({ length: n }, (_, i) => alert("A", 600 + i, 1, 5, { rule: "Travel", entity: "u" }));
     expect(noisyRules(many(10))).toEqual([]);
@@ -204,6 +211,20 @@ describe("the sample week", () => {
     expect(checkReplay(wrong, DEFAULTS).trusted).toBe(false);
     const none = { ...sample!, alerts: sample!.alerts.map((a) => ({ ...a, pickedUp: null })) };
     expect(checkReplay(none, DEFAULTS).trusted).toBeNull();
+  });
+
+  it("leaves no late repeat out of the count of the plan it finds", async () => {
+    const { best } = (await findPlan(week, go))!;
+    expect([best.grouped, best.lateRepeats]).toEqual([137, 0]);
+  });
+
+  it("does not say that a refused plan holds", async () => {
+    const best = (await findPlan(week, go))!.best.plan;
+    const hiding = (await stress(week, { ...best, group: { ...best.group!, window: 240 } }, go))!;
+    expect(hiding.hidden).toBeGreaterThan(0);
+    expect(hiding.holds).toBeLessThanOrEqual(hiding.runs - hiding.hidden);
+    const dear = (await stress(new Week(sample!, { ...DEFAULTS, marginFloor: 60 }, SAMPLE_WEEK), best, go))!;
+    expect([dear.holds, dear.margin]).toEqual([0, 20]);
   });
 
   it("gives the same twenty variations every time", async () => {

@@ -1,5 +1,5 @@
 import { count, Week } from "./plan.ts";
-import type { Result, Step } from "./plan.ts";
+import type { Problem, Result, Step } from "./plan.ts";
 import { NO_CHANGE } from "./types.ts";
 import type { Plan } from "./types.ts";
 
@@ -146,9 +146,11 @@ export function bestHire(week: Week): Result | null {
 export interface Stress {
   runs: number;
   holds: number;
-  /** Runs in which each client fell below contract, and runs with too many late Critical alerts. */
+  /** Runs in which each client fell below contract, and runs lost to late Critical alerts, a hidden incident or the margin. */
   clients: [string, number][];
   critical: number;
+  hidden: number;
+  margin: number;
 }
 
 export const STRESS = { runs: 20, minutes: 15, handling: 0.25 };
@@ -162,7 +164,7 @@ export async function stress(week: Week, plan: Plan, pause: () => Promise<boolea
   };
   const swing = (most: number) => (random() * 2 - 1) * most;
   const falls = new Map<string, number>();
-  const out: Stress = { runs: STRESS.runs, holds: 0, clients: [], critical: 0 };
+  const out: Stress = { runs: STRESS.runs, holds: 0, clients: [], critical: 0, hidden: 0, margin: 0 };
   for (let run = 0; run < STRESS.runs; run++) {
     if (!(await pause())) return null;
     const alerts = week.book.alerts.map((a) => ({
@@ -171,9 +173,13 @@ export async function stress(week: Week, plan: Plan, pause: () => Promise<boolea
       minutes: a.minutes * (1 + swing(STRESS.handling)),
     }));
     const result = new Week({ ...week.book, alerts }, week.settings, week.monday).evaluate(plan);
-    if (result.clients.every((c) => !c.below) && result.criticalLate <= week.settings.criticalAllowed) out.holds++;
+    const has = (kind: Problem["kind"]) => result.problems.some((p) => p.kind === kind);
+    // Notice is about the calendar, not about the week that is varied here.
+    if (result.problems.every((p) => p.kind === "lead")) out.holds++;
     for (const c of result.clients) if (c.below) falls.set(c.client.name, (falls.get(c.client.name) ?? 0) + 1);
-    if (result.criticalLate > week.settings.criticalAllowed) out.critical++;
+    if (has("critical")) out.critical++;
+    if (has("hidden")) out.hidden++;
+    if (has("margin")) out.margin++;
   }
   out.clients = [...falls].sort((a, b) => b[1] - a[1]);
   return out;

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -31,6 +33,13 @@ def test_new_release_is_seen_at_once_and_hashed_files_are_kept(client):
     assert client.get("/").headers["cache-control"] == "no-cache"
     assert "immutable" in client.get("/assets/index-abc.js").headers["cache-control"]
     assert client.get("/assets/gone.js").headers["cache-control"] == "no-cache"
+
+
+def test_unknown_address_leads_back_to_the_page(tmp_path):
+    (tmp_path / "404.html").write_text((Path(__file__).parents[1] / "web" / "public" / "404.html").read_text())
+    answer = TestClient(create_app(tmp_path)).get("/nope")
+    assert answer.status_code == 404
+    assert 'href="/"' in answer.text
 
 
 def test_starts_without_a_built_page(tmp_path):
