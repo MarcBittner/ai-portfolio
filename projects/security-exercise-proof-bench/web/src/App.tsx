@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Answers } from "./Answers";
 import { Editor } from "./Editor";
 import { Findings } from "./Findings";
-import { applyPatch, change, OWN, undo, type Draft, type Exercise, type Patch, type Report, type Typed } from "./model";
+import { applyPatch, change, OWN, readDrafts, undo, type Draft, type Exercise, type Patch, type Report, type Typed } from "./model";
 
 const STORE = "proof-bench-drafts-1";
 type Drafts = Record<string, Draft>;
@@ -22,9 +22,9 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return d as T;
 }
 
-function stored(): Drafts {
-  try { return JSON.parse(localStorage.getItem(STORE) ?? "{}"); } catch { return {}; }
-}
+const stored = (): Drafts => {
+  try { return readDrafts(localStorage.getItem(STORE)); } catch { return {}; }
+};
 
 export default function App() {
   const [chapter, setChapter] = useState("");
@@ -33,98 +33,97 @@ export default function App() {
   const [open, setOpen] = useState("");
   const [reports, setReports] = useState<Record<string, Report>>({});
   const [dirty, setDirty] = useState<Record<string, boolean>>({});
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [running, setRunning] = useState<Record<string, boolean>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [failed, setFailed] = useState("");
   const [said, setSaid] = useState("");
   const [rev, setRev] = useState(0);
   const [editing, setEditing] = useState<Record<string, boolean>>({ own: true });
-  const turn = useRef(0);
+  // A reply can arrive after the visitor went on, so replies read the newest drafts here, and each exercise counts its own checks.
+  const now = useRef<Drafts>({});
+  const turns = useRef<Record<string, number>>({});
   const top = useRef<HTMLDivElement>(null);
 
-  const keep = (next: Drafts) => {
+  const keep = useCallback((next: Drafts) => {
+    now.current = next;
     setDrafts(next);
     try { localStorage.setItem(STORE, JSON.stringify(next)); } catch { /* A full or blocked store only costs the memory between visits. */ }
-  };
+  }, []);
 
-  const check = useCallback(async (d: Draft) => {
-    const mine = ++turn.current;
-    setBusy(true);
-    setError("");
+  const check = useCallback(async (id: string) => {
+    const d = now.current[id];
+    const mine = turns.current[id] = (turns.current[id] ?? 0) + 1;
+    setRunning((x) => ({ ...x, [id]: true }));
+    setErrors((x) => ({ ...x, [id]: "" }));
     try {
       const r = await call<Report>("/api/prove", { exercise: d.ex, changes: d.changes });
-      if (mine !== turn.current) return;
-      setReports((x) => ({ ...x, [d.ex.id]: r }));
-      setDirty((x) => ({ ...x, [d.ex.id]: false }));
+      if (mine !== turns.current[id]) return;
+      setReports((x) => ({ ...x, [id]: r }));
+      setDirty((x) => ({ ...x, [id]: false }));
     } catch (e) {
-      if (mine === turn.current) setError((e as Error).message);
+      if (mine === turns.current[id]) setErrors((x) => ({ ...x, [id]: (e as Error).message }));
     } finally {
-      if (mine === turn.current) setBusy(false);
+      if (mine === turns.current[id]) setRunning((x) => ({ ...x, [id]: false }));
     }
   }, []);
 
   const load = useCallback(async (old: Drafts) => {
-    setError("");
+    setFailed("");
     try {
       const s = await call<{ chapter: string; exercises: Exercise[] }>("/api/samples");
       const all: Drafts = {};
-      for (const ex of [...s.exercises, OWN]) all[ex.id] = old[ex.id]?.ex ? old[ex.id] : { ex, changes: [], past: [] };
+      for (const ex of [...s.exercises, OWN]) all[ex.id] = old[ex.id] ?? { ex, changes: [], past: [] };
       setChapter(s.chapter);
       setOrder([...s.exercises.map((e) => e.id), OWN.id]);
       keep(all);
-      setOpen((o) => o || s.exercises[0].id);
-      const rs = await Promise.all(Object.values(all).map((d) =>
-        call<Report>("/api/prove", { exercise: d.ex, changes: d.changes }).then((r) => [d.ex.id, r] as const).catch(() => null)));
-      setReports(Object.fromEntries(rs.filter((x) => x !== null)));
-      setDirty({});
+      setOpen((o) => o || (all[location.hash.slice(1)] ? location.hash.slice(1) : s.exercises[0].id));
+      await Promise.all(Object.keys(all).map(check));
     } catch (e) {
-      setError((e as Error).message);
+      setFailed((e as Error).message);
     }
-  }, []);
+  }, [check, keep]);
 
   useEffect(() => { void load(stored()); }, [load]);
+  useEffect(() => {
+    const go = () => {
+      const id = location.hash.slice(1);
+      setOpen((o) => (now.current[id] ? id : id ? o : Object.keys(now.current)[0] ?? o));
+      setSaid("");
+    };
+    addEventListener("hashchange", go);
+    return () => removeEventListener("hashchange", go);
+  }, []);
 
   const d = drafts[open];
   const report = reports[open];
+  const busy = !!running[open];
+  const error = errors[open] || failed;
 
-  const put = (next: Draft) => keep({ ...drafts, [open]: next });
+  const put = (next: Draft) => keep({ ...now.current, [open]: next });
   const fix = (label: string, patch: Patch) => {
-    const next = change(d, applyPatch(d.ex, patch), label);
-    put(next);
+    put(change(d, applyPatch(d.ex, patch), label));
     setRev(rev + 1);
     setSaid(`Done: ${label}.`);
-    void check(next);
+    void check(open);
     top.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
   const edit = (ex: Exercise) => {
-    turn.current++;
-    setBusy(false);
-    const first = !dirty[open];
-    put(first ? change(d, ex, "Edited by hand") : { ...d, ex });
+    turns.current[open] = (turns.current[open] ?? 0) + 1;
+    setRunning({ ...running, [open]: false });
+    put(dirty[open] ? { ...d, ex } : change(d, ex, "Edited by hand"));
     setDirty({ ...dirty, [open]: true });
     setSaid("");
   };
   const add = (answers: Typed[]) => {
-    const next = { ...d, ex: { ...d.ex, answers: [...d.ex.answers, ...answers].slice(-40) } };
-    put(next);
-    void check(next);
-  };
-  const pick = (id: string) => {
-    if (id === open) return;
-    turn.current++;
-    setBusy(false);
-    setOpen(id);
-    setSaid("");
-    setError("");
-    if (!reports[id] && drafts[id]) void check(drafts[id]);
+    const old = now.current[open];
+    put({ ...old, ex: { ...old.ex, answers: [...old.ex.answers, ...answers].slice(-40) } });
+    void check(open);
   };
   const reset = async () => {
-    turn.current++;
-    setBusy(false);
-    setReports({});
-    setSaid("");
-    await load({});
-    setRev(rev + 1);
-    setSaid("Sample data is back as it was.");
+    await load({ own: now.current.own });
+    setRev((n) => n + 1);
+    setSaid("The samples are back as they were. Your own exercise is unchanged.");
+    top.current?.scrollIntoView({ block: "start" });
   };
 
   if (!d) return (
@@ -139,16 +138,15 @@ export default function App() {
       <header>
         <div>
           <h1>Security exercise proof bench</h1>
-          <p>Before a security lesson goes to learners, this bench answers its exercise the way they will: right in another way, and
-            wrong in the usual ways. Then it says if the exercise can go out.</p>
+          <p>For curriculum managers in cyber security. The bench answers an exercise the way learners will, right and wrong,
+            and says if it can go out.</p>
         </div>
-        <button onClick={() => void reset()}>Reset sample data</button>
       </header>
       <nav aria-label="Exercises">
         <span className="chapter">Draft chapter: {chapter}</span>
         <div className="tabs">
           {order.map((id) => (
-            <button key={id} className={id === open ? "tab on" : "tab"} aria-current={id === open} onClick={() => pick(id)}>
+            <button key={id} className={id === open ? "tab on" : "tab"} aria-current={id === open} onClick={() => { location.hash = id; }}>
               <span>{id === "own" ? "Your own exercise" : drafts[id].ex.title}</span>
               <small className={reports[id]?.ready ? "ok" : "bad"}>
                 {!reports[id] ? "not checked" : reports[id].ready ? "ready" : `${reports[id].findings.length} to fix`}
@@ -159,19 +157,19 @@ export default function App() {
       </nav>
       <main>
         <div ref={top} className="anchor" />
-        {error && <p className="error" role="alert">{error} <button onClick={() => void check(d)}>Run the checks</button></p>}
+        {error && <p className="error" role="alert">{error} <button onClick={() => void (failed ? load(now.current) : check(open))}>Run the checks</button></p>}
         {dirty[open] && !error && (
           <p className="stale" role="status">The draft changed since the last check.
-            <button className="main" disabled={busy} onClick={() => void check(d)}>Run the checks</button></p>
+            <button className="main" disabled={busy} onClick={() => void check(open)}>Run the checks</button></p>
         )}
         <div className="columns">
           <section className="left" aria-busy={busy}>
             {report ? <Findings report={report} draft={d} busy={busy || !!dirty[open]} said={said} fix={fix}
-              undo={() => { const u = undo(d); put(u); setRev(rev + 1); setSaid("The last change is undone."); void check(u); }} />
+              undo={() => { put(undo(d)); setRev(rev + 1); setSaid("The last change is undone."); void check(open); }} />
               : <p>{busy ? "Running the checks…" : "Not checked yet."}</p>}
           </section>
           <div className="right">
-            <Editor key={open + rev} ex={d.ex} report={report} edit={edit} run={() => void check(d)} busy={busy} dirty={!!dirty[open]}
+            <Editor key={open + rev} ex={d.ex} report={report} edit={edit} run={() => void check(open)} busy={busy} dirty={!!dirty[open]}
               editing={!!editing[open]} setEditing={(on) => setEditing({ ...editing, [open]: on })} />
           </div>
           {report && <div className="below">
@@ -181,7 +179,10 @@ export default function App() {
           </div>}
         </div>
       </main>
-      <footer>All accounts, addresses and lessons are invented. Your drafts stay in this browser; the server keeps none.</footer>
+      <footer>
+        <p>All accounts, addresses and lessons are invented. Your drafts stay in this browser; the server keeps none.</p>
+        <button onClick={() => void reset()}>Reset the samples</button>
+      </footer>
     </>
   );
 }

@@ -7,7 +7,8 @@ import time
 import httpx
 
 from . import sql as q
-from .prove import Bench, Exercise, Typed, count, repair
+from .logs import OutOfTime, read_csv
+from .prove import Bench, Exercise, Typed, count, my_turn, repair
 
 SYSTEM = (
     "You know how beginners answer SQL exercises about security logs. Write different answers that learners would really type: "
@@ -63,33 +64,41 @@ def by_rule(ex: Exercise, b: Bench) -> list[Typed]:
     return [Typed(label=a.label[:200], sql=a.sql, source="rule") for a in fresh[:5]]
 
 
+def pick(ex: Exercise, typed: list[Typed]) -> list[Typed]:
+    """The answers that run and repeat none that is there already."""
+    with my_turn():
+        b = Bench(ex)
+        try:
+            works = [q.Answer(t.label, t.sql) for t in typed if not b.logs["lesson"].run(t.sql).error]
+        finally:
+            b.close()
+    known = (ex.solution, *(a.sql for a in ex.answers))
+    return [Typed(label=a.label, sql=a.sql, source="model") for a in q.unique(works, known)]
+
+
 def suggest(ex: Exercise, chat=gateway) -> dict:
-    b = Bench(ex)
-    try:
-        why = "No model is connected"
-        if chat is not gateway or os.environ.get("LLM_GATEWAY_URL"):
-            prompt = f"Task:\n{ex.task}\n\nTable {ex.table}({', '.join(b.head)})\n\nModel answer:\n{ex.solution}"
-            try:
-                reply, name = chat(prompt)
-                typed = parse(reply)
-                works = [t for t in typed if not b.logs["lesson"].run(t.sql).error]
-                taken = (ex.solution, *(a.sql for a in ex.answers))
-                keep = {a.sql for a in q.unique([q.Answer(t.label, t.sql) for t in works], taken)}
-                fresh = []
-                for t in works:
-                    if t.sql in keep:
-                        keep.discard(t.sql)
-                        fresh.append(t)
-                if fresh:
-                    dropped = len(typed) - len(fresh)
-                    return {"answers": fresh, "by": "model", "note": f"Written by {name}. {count(len(fresh), 'answer')} kept"
-                            + (f", {dropped} dropped because they do not run or repeat one." if dropped else ".")
-                            + " The bench ran each one."}
-                why = "The model gave no usable answer"
-            except (httpx.HTTPError, httpx.InvalidURL, RuntimeError, KeyError, IndexError, TypeError, ValueError, AttributeError):
-                why = "The model did not answer"
-        rule = by_rule(ex, b)
-        return {"answers": rule, "by": "rule", "note": f"{why}, so these come from a rule: two common mistakes in one answer."
-                if rule else f"{why}, and the rule has no new answer for this exercise."}
-    finally:
-        b.close()
+    head, _ = read_csv(ex.csv, "Lesson log")
+    why = "No model is connected"
+    if chat is not gateway or os.environ.get("LLM_GATEWAY_URL"):
+        prompt = f"Task:\n{ex.task}\n\nTable {ex.table}({', '.join(head)})\n\nModel answer:\n{ex.solution}"
+        try:
+            reply, name = chat(prompt)
+            typed = parse(reply)
+            fresh = pick(ex, typed)
+            if fresh:
+                dropped = len(typed) - len(fresh)
+                return {"answers": fresh, "by": "model", "note": f"Written by {name}. {count(len(fresh), 'answer')} kept"
+                        + (f", {dropped} dropped because they do not run or repeat one." if dropped else ".")
+                        + " The bench ran each one."}
+            why = "The model gave no usable answer"
+        except (httpx.HTTPError, httpx.InvalidURL, RuntimeError, KeyError, IndexError, TypeError, ValueError, AttributeError,
+                OutOfTime):
+            why = "The model did not answer"
+    with my_turn():
+        b = Bench(ex)
+        try:
+            rule = by_rule(ex, b)
+        finally:
+            b.close()
+    return {"answers": rule, "by": "rule", "note": f"{why}, so these come from a rule: two common mistakes in one answer."
+            if rule else f"{why}, and the rule has no new answer for this exercise."}

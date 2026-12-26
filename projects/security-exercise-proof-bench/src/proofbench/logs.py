@@ -64,6 +64,10 @@ def show(v: object) -> str:
     return str(v)[:200]
 
 
+def brief(message: str) -> str:
+    return message if len(message) <= 160 else message[:120] + " ... " + message[-30:]
+
+
 READ_ONLY = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
 
 
@@ -115,10 +119,10 @@ class Log:
                 if self.deadline and time.monotonic() > self.deadline:
                     raise OutOfTime from None
                 return Result(error="The query runs too long.")
-            return Result(error=str(e))
+            return Result(error=brief(str(e)))
         except (sqlite3.Error, sqlite3.Warning, ValueError) as e:
             text = str(e)
-            return Result(error="Only reading is allowed here." if "not authorized" in text else text)
+            return Result(error="Only reading is allowed here." if "not authorized" in text else brief(text))
 
     def close(self) -> None:
         self.db.close()

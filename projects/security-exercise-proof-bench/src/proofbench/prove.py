@@ -1,6 +1,8 @@
 """Decides whether an exercise can go to learners, by running it the way learners will answer it."""
 import re
+import threading
 import time
+from contextlib import contextmanager
 from itertools import combinations
 from typing import Literal
 
@@ -10,6 +12,25 @@ from . import sql as q
 from .logs import NAME, Log, OutOfTime, Result, read_csv, to_csv
 
 SECONDS = 8.0
+WAIT = 25.0
+ONE_AT_A_TIME = threading.Lock()
+
+
+class Busy(Exception):
+    pass
+
+
+@contextmanager
+def my_turn():
+    """Checks run one after another, so that a visitor's time limit is not used up by the others."""
+    if not ONE_AT_A_TIME.acquire(timeout=WAIT):
+        raise Busy
+    try:
+        yield
+    finally:
+        ONE_AT_A_TIME.release()
+
+
 Short = Field(default="", max_length=300)
 
 
@@ -289,13 +310,14 @@ def explain(b: Bench, sql: str, case_id: str, key: int | None) -> str:
 
 
 def prove(ex: Exercise) -> dict:
-    b = Bench(ex)
-    try:
-        return _prove(b)
-    except OutOfTime:
-        raise ValueError(f"The checks took longer than {SECONDS:.0f} seconds. Shorten the logs or the query.") from None
-    finally:
-        b.close()
+    with my_turn():
+        b = Bench(ex)
+        try:
+            return _prove(b)
+        except OutOfTime:
+            raise ValueError(f"The checks took longer than {SECONDS:.0f} seconds. Shorten the logs or the query.") from None
+        finally:
+            b.close()
 
 
 def _prove(b: Bench) -> dict:
@@ -489,7 +511,7 @@ def checker_findings(b: Bench, rows: list[dict], reference: str, key: int | None
             f"It looks at {'the lesson log only' if not ck.runs_on else f'{len(ck.runs_on) + 1} logs'}, and there they give the same result. "
             f"First: {slipped[0]['label'][0].lower() + slipped[0]['label'][1:]}. {slipped[0]['why']}",
             [{"label": f"Also check on {count(len(new), 'log')}", "patch": patch}] if new else [],
-            note=f"{names} {'is' if len(new) == 1 else 'are'} the fewest logs that catch them." if new else ""))
+            note=f"{names} {'is' if len(new) == 1 else 'are'} {'the fewest logs that' if len(new) < 5 else 'logs that together'} catch them." if new else ""))
     return out
 
 
@@ -508,6 +530,7 @@ def smallest(b: Bench, answers: list[str], spare: list[str], key: int) -> list[s
         for combo in combinations(spare, size):
             if set().union(*(catches[i] for i in combo)) == goal and goal:
                 return list(combo)
+    # No three are enough, so four are the fewest. Five or more may not be, and the finding then does not say so.
     chosen, left = [], set(goal)
     while left:
         best = max(spare, key=lambda i: len(catches[i] & left))

@@ -50,6 +50,18 @@ export function undo(d: Draft): Draft {
   return last ? { ...last, past: d.past.slice(0, -1) } : d;
 }
 
+/** The drafts of an earlier visit. One that is damaged is left out, so the sample takes its place. */
+export function readDrafts(text: string | null): Record<string, Draft> {
+  let found: unknown;
+  try { found = JSON.parse(text ?? "{}"); } catch { return {}; }
+  const texts = ["id", "title", "technique", "table", "task", "csv", "solution"] as const;
+  const lists = ["expected", "taught", "cases", "answers"] as const;
+  const whole = (ex?: Exercise) => !!ex && texts.every((k) => typeof ex[k] === "string") && lists.every((k) => Array.isArray(ex[k]))
+    && Array.isArray(ex.checker?.contains) && Array.isArray(ex.checker?.runs_on);
+  return Object.fromEntries(Object.entries((found ?? {}) as Record<string, Draft>).filter(([id, d]) =>
+    whole(d?.ex) && d.ex.id === id && Array.isArray(d.changes) && Array.isArray(d.past) && d.past.every((p) => whole(p?.ex) && Array.isArray(p.changes))));
+}
+
 export const list = (text: string) => [...new Set(text.split(/[\n,]/).map((s) => s.trim()).filter(Boolean))];
 
 export function freshId(ex: Exercise): string {

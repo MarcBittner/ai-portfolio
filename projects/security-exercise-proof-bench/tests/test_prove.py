@@ -145,6 +145,10 @@ def test_hostile_or_broken_sql_is_an_ordinary_finding(sql):
     assert not r["ready"] and r["findings"][0]["kind"] == "answer"
 
 
+def test_a_database_message_does_not_repeat_a_very_long_query():
+    assert len(prove(make(solution="x" * 3990))["findings"][0]["text"]) < 260
+
+
 @pytest.mark.parametrize("csv, says", [
     ("", "empty"), ("time,account\n1", "line 2 has 1 values"), ("a b,c\n1,2", "cannot be a column name"),
     ("time,account,ip,result\n" + "1,a,b,c\n" * 401, "up to 400"), ("a,A\n1,2", "same name"),

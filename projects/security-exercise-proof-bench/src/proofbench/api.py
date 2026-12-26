@@ -36,8 +36,13 @@ def say_it_plainly(request: Request, e: RequestValidationError) -> JSONResponse:
     return JSONResponse({"detail": f"{where or 'Request'}: {first['msg'].removeprefix('Value error, ')}"}, 422)
 
 
+@app.exception_handler(prove.Busy)
+def say_it_is_busy(request: Request, e: prove.Busy) -> JSONResponse:
+    return JSONResponse({"detail": "Many exercises are being checked right now. Try again in a minute."}, 503)
+
+
 @app.get("/health")
-def health() -> dict:
+async def health() -> dict:
     return {"status": "ok"}
 
 

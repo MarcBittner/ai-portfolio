@@ -15,22 +15,27 @@ export function Answers({ ex, report, busy, add, suggest }: {
   const [note, setNote] = useState("");
   const [asking, setAsking] = useState(false);
   const [all, setAll] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [fresh, setFresh] = useState<string[]>([]);
+  const own = report.answers.find((a) => a.source === "you" && a.sql === typed);
   const mine = report.answers.filter((a) => a.source !== "rule" || ex.answers.some((x) => x.sql === a.sql)).length;
   const run = () => {
     const text = sql.trim();
     if (!text) return setNote("Type a query first.");
-    if (ex.answers.some((a) => a.sql === text)) return setNote("This answer is in the table already.");
+    setTyped(text);
+    setNote("");
+    if (ex.answers.some((a) => a.sql === text)) return;
     add([{ label: `Your answer ${ex.answers.filter((a) => a.source === "you").length + 1}`, sql: text, source: "you" }]);
-    setNote("Your answer is in the table. If it only repeats the model answer, the table leaves it out.");
     setSql("");
   };
   const ask = async () => {
     setAsking(true);
+    setTyped("");
     setNote("Asking for more answers…");
     try {
       const r = await suggest();
       setNote(r.note);
-      if (r.answers.length) add(r.answers);
+      if (r.answers.length) { setFresh(r.answers.map((a) => a.sql)); setAll(true); add(r.answers); }
     } catch (e) { setNote((e as Error).message); }
     setAsking(false);
   };
@@ -39,7 +44,7 @@ export function Answers({ ex, report, busy, add, suggest }: {
     <section className="answers">
       <h2>What learners will type</h2>
       <p>A rule writes these from the model answer: common mistakes, and other ways to write the same. {mine > 0 && `${mine} came from people or a model. `}
-        Each one ran on each log. What differs from the {report.waiting ? "repaired" : "model"} answer is marked.</p>
+        Each one ran on the logs that the {report.waiting ? "repaired" : "model"} answer gets right. What differs from the {report.waiting ? "repaired" : "model"} answer is marked.</p>
       <div className="scroll">
         <table className="wide">
           <thead><tr><th>Learner</th><th>Checker says</th><th>In fact</th><th>Why</th></tr></thead>
@@ -48,7 +53,7 @@ export function Answers({ ex, report, busy, add, suggest }: {
               <tr key={a.sql + a.label} className={a.group === "wrong passes" || a.group === "right fails" ? "alarm" : ""}>
                 <td>
                   <details>
-                    <summary>{a.label} <small className="tag">{FROM[a.source]}</small></summary>
+                    <summary>{a.label} <small className="tag">{FROM[a.source]}</small>{fresh.includes(a.sql) && <> <small className="tag new">new</small></>}</summary>
                     <Sql from={report.reference} text={a.sql} />
                   </details>
                 </td>
@@ -68,7 +73,14 @@ export function Answers({ ex, report, busy, add, suggest }: {
           <button className="main" disabled={busy} onClick={run}>Run this answer</button>
           <button disabled={busy || asking} onClick={() => void ask()}>Suggest more answers</button>
         </div>
-        <p role="status">{note}</p>
+        <div role="status">
+          {note && <p>{note}</p>}
+          {typed && !busy && (own
+            ? <p className={own.group === "wrong passes" || own.group === "right fails" ? "result alarm" : "result"}>
+              <b>{own.label}: {own.group === "does not run" ? "it does not run" : `the checker says ${own.checker}, in fact it is ${FACT[own.group]}`}.</b> {own.why || "Right in all logs."}</p>
+            : <p className="result">{report.answers.length ? "This is the same query as the model answer or a row in the table."
+              : "The bench can judge this once the model answer solves its own lesson log."}</p>)}
+        </div>
       </div>
     </section>
   );

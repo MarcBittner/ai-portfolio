@@ -67,7 +67,7 @@ export function Findings({ report: r, draft, busy, said, fix, undo }: {
       <div className={r.ready ? "verdict ready" : "verdict"}>
         <p className="kicker">{r.ready ? "This exercise can go to learners" : "Do not publish this exercise yet"}</p>
         <h2>{r.verdict}</h2>
-        <p>{r.summary}.</p>
+        <p>{r.summary}.{r.findings.length > 0 && ` ${r.findings.length} to fix${r.findings.length > 1 ? ", start with number 1" : ""}.`}</p>
         {r.answers.length > 0 && (
           <table className="matrix">
             <thead><tr><td /><th>Checker says right</th><th>Checker says wrong</th></tr></thead>

@@ -1,10 +1,11 @@
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from proofbench import ai, samples
+from proofbench import ai, prove, samples
 from proofbench.main import app
 from proofbench.prove import Exercise
 
@@ -74,3 +75,36 @@ def test_a_dead_gateway_falls_back(spray, monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
     r = client.post("/api/suggest", json={"exercise": spray.model_dump()}).json()
     assert r["by"] == "rule" and r["note"].startswith("The model did not answer")
+
+
+@pytest.mark.parametrize("reply, by", [
+    ('[{"label": "Counts rows per account", "sql": "SELECT account FROM signins GROUP BY account"}]', "model"),
+    ("I cannot help", "rule"),
+])
+def test_a_slow_model_does_not_use_up_the_time_for_the_checks(spray, monkeypatch, reply, by):
+    monkeypatch.setattr(prove, "SECONDS", 0.5)
+
+    def slow(prompt):
+        time.sleep(0.6)
+        return reply, "test-model"
+    assert ai.suggest(spray, chat=slow)["by"] == by
+
+
+def test_a_check_that_waits_for_another_visitor_keeps_its_full_time(spray, monkeypatch):
+    monkeypatch.setattr(prove, "SECONDS", 0.5)
+    body = {"exercise": spray.model_dump()}
+    with prove.ONE_AT_A_TIME, ThreadPoolExecutor(1) as pool:
+        waiting = pool.submit(client.post, "/api/prove", json=body)
+        time.sleep(0.8)
+        assert not waiting.done()
+        prove.ONE_AT_A_TIME.release()
+        code = waiting.result().status_code
+        prove.ONE_AT_A_TIME.acquire()
+    assert code == 200
+
+
+def test_a_visitor_who_waits_too_long_is_told_to_try_again(spray, monkeypatch):
+    monkeypatch.setattr(prove, "WAIT", 0.1)
+    with prove.ONE_AT_A_TIME:
+        r = client.post("/api/prove", json={"exercise": spray.model_dump()})
+    assert r.status_code == 503 and "Try again" in r.json()["detail"]

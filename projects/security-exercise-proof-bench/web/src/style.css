@@ -89,3 +89,7 @@ footer { padding: 18px 20px 30px; color: var(--soft); font-size: .88rem; }
   .wide td, .wide td:first-child { display: block; width: auto; border: 0; padding: 1px 10px; } .wide td[data-label] { display: inline-block; }
   .wide td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); }
 }
+footer { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; }
+.tag.new { background: var(--okback); color: var(--ok); }
+.result { margin-top: 8px; padding: 10px 12px; border-left: 4px solid var(--main); background: var(--back); } .result.alarm { border-color: var(--bad); background: var(--badback); }
+@media (max-width: 860px) { .ticks label, .logs label, .grid label { padding: 8px 0; margin-top: 0; } summary { padding: 9px 0; } }

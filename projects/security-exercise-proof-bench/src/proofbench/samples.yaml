@@ -10,7 +10,7 @@ exercises:
       Write a query on the table signins that returns the address the attack comes from.
     expected: [203.0.113.50]
     solution: |-
-      SELECT ip, COUNT(*) AS failures
+      SELECT ip, COUNT(*) AS total
       FROM signins
       WHERE result = 'failure'
       GROUP BY ip
@@ -340,7 +340,7 @@ exercises:
       - id: jitter
         name: A beacon with jitter
         kind: attack
-        story: The malware waits about a minute, give or take 12 seconds, to hide its rhythm.
+        story: The malware waits about a minute, give or take 13 seconds, to hide its rhythm.
         expected: [srv-02]
         csv: |-
           time,host,site,bytes_out

@@ -90,8 +90,8 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** drafts live in the browser's storage. The server stores none. With a gateway set, the task, the column names and the model answer go to it. The log lines do not.
-- **Limits:** one table per exercise, one SELECT per answer, and 8 seconds for a whole check. The right answer must stand in one column.
-- **SQL:** a query may only read. It stops after a fixed number of steps, and a result over 1000 rows is refused.
+- **Limits:** one table per exercise, one SELECT per answer, and 8 seconds for a whole check. Checks run one at a time. The right answer must stand in one column.
+- **SQL:** a query may only read. Long runs stop, and a result over 1000 rows is refused.
 - **Gateway:** `LLM_API_KEY` and `LLM_MODEL` are sent when set. A reply after 25 seconds is given up.
 - **Tests:** the rules run on a small log worked out by hand, and the four samples are walked to ready by their own fixes.
 - **Not included:** sign-in, shared drafts, languages other than SQL.
