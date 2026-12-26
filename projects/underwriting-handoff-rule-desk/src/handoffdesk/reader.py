@@ -127,6 +127,11 @@ def by_rules(docs: list[dict], year: int) -> list[dict]:
             for at, doc in enumerate(docs) for line in doc["lines"] for fact, value in read_line(line, year).items()]
 
 
+def stated(text: str, fact: str, year: int) -> list[float]:
+    found = amounts(text)
+    return found + [year - n for n in found if 1900 <= n <= year] if fact == "roof" else found
+
+
 def fault(r: dict, docs: list[dict], year: int) -> str:
     """Why a model's reading is not backed by the text, or an empty string."""
     fact, value, quote = r.get("fact"), r.get("value"), " ".join(str(r.get("quote") or "").split())
@@ -143,12 +148,13 @@ def fault(r: dict, docs: list[dict], year: int) -> str:
         return "" if value in ("yes", "no") and "sprinkler" in quote.lower() else "The quote does not speak of sprinklers."
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return "The value is not a number."
-    stated = amounts(quote)
-    if fact == "roof":
-        stated += [year - n for n in stated if 1900 <= n <= year]
-    if value in stated or (fact == "losses" and value == 0 and re.search(r"\b(no|none|nil|zero)\b", quote, re.IGNORECASE)):
+    if fact == "losses" and value == 0 and re.search(r"\b(no|none|nil|zero)\b", quote, re.IGNORECASE):
         return ""
-    return "The quote does not contain that number."
+    if value not in stated(quote, fact, year):
+        return "The quote does not contain that number."
+    if not any(quote in line and value in stated(line, fact, year) for d in titles for line in d["lines"]):
+        return "The quote is cut short inside the number."
+    return ""
 
 
 def check(proposed: list, docs: list[dict], year: int) -> tuple[list[dict], list[dict]]:

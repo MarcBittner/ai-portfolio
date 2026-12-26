@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { doubts, nextStep, pick, readingsOf, replay, type AskStep } from "./engine";
 import { CLASSES, FACTS, FACT_NAME, QUESTION, routeOf, show } from "./guidelines";
 import { NumberField, RouteTag } from "./parts";
@@ -19,11 +19,21 @@ interface Props {
 export function FileView({ s, rule, limits, work, setWork, setRule }: Props) {
   const [editing, setEditing] = useState<FactId | null>(null);
   const step = nextStep(s, rule, limits, work.answers, work.confirmed);
+  // The second press of a double click would land on the next question and answer that too.
+  const lastPress = useRef(0);
+  const tooSoon = () => {
+    const now = performance.now();
+    const soon = now - lastPress.current < 500;
+    if (!soon) lastPress.current = now;
+    return soon;
+  };
   const answer = (fact: FactId, value: Value) => {
+    if (tooSoon()) return;
     setEditing(null);
     setWork({ answers: { ...work.answers, [fact]: value }, order: [...work.order.filter((f) => f !== fact), fact], confirmed: false });
   };
   const undo = () => {
+    if (tooSoon()) return;
     if (work.confirmed) return setWork({ ...work, confirmed: false });
     const last = work.order.at(-1)!;
     const { [last]: _, ...answers } = work.answers;
@@ -33,7 +43,7 @@ export function FileView({ s, rule, limits, work, setWork, setRule }: Props) {
   const inQuestion = editing ?? (step.kind === "ask" ? step.fact : step.hits[0]?.fact);
 
   return (
-    <div className="fileview">
+    <div className={`fileview ${step.kind === "done" ? "decided" : ""}`}>
       <section className="uw" aria-label="What the underwriter sees">
         <p className="frame">What the underwriter sees</p>
         {step.kind === "ask" ? (
@@ -45,7 +55,7 @@ export function FileView({ s, rule, limits, work, setWork, setRule }: Props) {
             <ul>{step.hits.length ? step.hits.map((h) => <li key={h.text}>{h.text}.</li>) : <li>{step.route === "Quote" ? "No guideline stands in the way." : "Every possible value of the open facts leads here."}</li>}</ul>
             {step.kind === "confirm" && (
               <p className="row">
-                <button className="main" onClick={() => setWork({ ...work, confirmed: true })}>Confirm the decline</button>
+                <button className="main" onClick={() => !tooSoon() && setWork({ ...work, confirmed: true })}>Confirm the decline</button>
                 <button onClick={() => setEditing(step.hits[0]?.fact ?? "ops")}>Something is wrong</button>
               </p>
             )}
@@ -84,7 +94,7 @@ function Ask({ s, step, rule, answer }: { s: Submission; step: AskStep; rule: Ru
       <h2>{QUESTION[step.fact]}</h2>
       <p>
         {doubtsText(s, step.fact, rule)}{" "}
-        {step.decisive ? "The answer changes the decision." : <strong className="idle">Every possible answer leads to the same decision. This question wastes the underwriter's time.</strong>}
+        {step.decisive ? "The answer could change the decision." : <strong className="idle">Every possible answer leads to the same decision. This question wastes the underwriter's time.</strong>}
       </p>
       <div className="options">
         {read.map((o) => (
@@ -146,7 +156,7 @@ interface SettledProps extends Pick<Props, "s" | "rule" | "limits" | "work"> {
 function Settled({ s, rule, work, step, editing, setEditing, answer }: SettledProps) {
   const rows = FACTS.filter((f) => !(step.kind === "ask" && step.fact === f));
   const why = (f: FactId) => {
-    if (work.answers[f] !== undefined) return "Your answer.";
+    if (work.answers[f] !== undefined) return "You gave this answer.";
     if (!doubts(s, f, rule).length) return "";
     const reason = doubtsText(s, f, rule);
     return step.kind === "ask" ? `${reason} Not needed yet.` : `${reason} Not asked: it could not change the decision.`;
@@ -158,7 +168,7 @@ function Settled({ s, rule, work, step, editing, setEditing, answer }: SettledPr
   };
   return (
     <section className="settled">
-      <h3>The other facts, and where each came from</h3>
+      <h3>{step.kind === "ask" ? "The other facts" : "The facts"}, and where each came from</h3>
       <ul>
         {rows.map((f) => {
           const r = pick(s, f);
@@ -166,7 +176,7 @@ function Settled({ s, rule, work, step, editing, setEditing, answer }: SettledPr
           return (
             <li key={f}>
               <span className="fact"><span className="soft">{FACT_NAME[f]}</span> <b>{value === undefined ? "Not known" : show(f, value)}</b></span>
-              <span className="why">{work.answers[f] === undefined && sources(f).map((x, i) => <Source key={i} s={s} r={x} />)}{why(f) && <span className="open">{why(f)}</span>}</span>
+              <span className="why">{sources(f).map((x, i) => <Source key={i} s={s} r={x} />)}{why(f) && <span className="open">{why(f)}</span>}</span>
               {editing === f ? (
                 <span className="edit"><Enter fact={f} label={`Correct: ${FACT_NAME[f].toLowerCase()}`} value={value} answer={answer} /><button className="link" onClick={() => setEditing(null)}>Cancel</button></span>
               ) : (

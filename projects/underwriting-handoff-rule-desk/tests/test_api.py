@@ -36,6 +36,11 @@ def test_wrong_shape_gets_a_plain_answer(client):
     assert r.status_code == 422 and isinstance(r.json()["detail"], str)
 
 
+def test_a_broken_character_does_not_break_the_answer(client):
+    r = client.post("/api/read", content=b'{"text": "\\ud800 TIV $4.2M"}', headers={"content-type": "application/json"})
+    assert r.status_code == 200 and r.json()["readings"][0]["value"] == 4_200_000
+
+
 def test_the_model_is_not_called_without_end(client, monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.test")
     asked = []

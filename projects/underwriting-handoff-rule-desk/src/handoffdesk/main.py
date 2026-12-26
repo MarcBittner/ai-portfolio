@@ -59,7 +59,9 @@ def read(pasted: Pasted) -> dict:
         raise HTTPException(422, "Paste the text of a submission first.")
     if len(pasted.text) > MAX_TEXT:
         raise HTTPException(422, "That is too long. Paste at most 12,000 characters.")
-    out = reader.read(pasted.text, date.today().year, busy=busy())
+    # Half of a character pair is valid JSON but cannot be sent back, so it becomes a question mark.
+    text = pasted.text.encode("utf-8", "replace").decode()
+    out = reader.read(text, date.today().year, busy=busy())
     if not out["readings"]:
         raise HTTPException(422, "None of the six facts was found in this text. Name the business, a value, a roof age, "
                                  "sprinklers, losses or the distance to the coast.")

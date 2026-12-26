@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { BriefPage } from "./BriefPage";
 import { FileView } from "./FileView";
 import { RENEWALS, TRIAGE } from "./files";
@@ -19,9 +19,14 @@ const without = (shared: Rule, exception: Partial<Rule>) =>
 export function App() {
   const [state, setState] = useStored();
   const page = useHash();
+  const [resets, setResets] = useState(0);
+  // Coming back from a file returns to the row it was opened from, on a long list.
+  const listAt = useRef(0);
+  const before = useRef(page);
   useEffect(() => {
     // Newer browsers return a promise here, which an effect must not hand back to React.
-    scrollTo(0, 0);
+    scrollTo(0, page === "" && before.current.startsWith("file/") ? listAt.current : 0);
+    before.current = page;
   }, [page]);
 
   const update = (change: Partial<State>) => setState((s) => ({ ...s, ...change }));
@@ -35,6 +40,7 @@ export function App() {
   const setWork = (id: string) => (w: Work) => setState((s) => ({ ...s, work: { ...s.work, [id]: w } }));
   const reset = () => {
     setState(START);
+    setResets((n) => n + 1); // A new key also clears half-typed fields.
     location.hash = "#/";
   };
 
@@ -44,7 +50,7 @@ export function App() {
   const current = PAGES.some((p) => p.to === page) ? page : "";
 
   let body;
-  if (page === "own") body = <OwnPage key={state.own ? "read" : "new"} {...{ state, update }} rule={state.shared} limits={state.limits} work={state.work.own ?? NO_WORK} setWork={setWork("own")} />;
+  if (page === "own") body = <OwnPage key={state.own ? "read" : "new"} {...{ state, update }} rule={state.shared} setRule={change(false)} limits={state.limits} work={state.work.own ?? NO_WORK} setWork={setWork("own")} />;
   else if (page === "brief") body = <BriefPage state={state} />;
   else if (file)
     body = (
@@ -54,7 +60,7 @@ export function App() {
         <FileView key={id} s={file} rule={ruleFor(renewal)} limits={state.limits} work={state.work[id] ?? NO_WORK} setWork={setWork(id)} setRule={change(renewal)} />
       </main>
     );
-  else body = <RulePage state={state} rule={ruleFor(state.set === "renewals")} update={update} setRule={change(state.set === "renewals")} />;
+  else body = <RulePage state={state} rule={ruleFor(state.set === "renewals")} update={update} setRule={change(state.set === "renewals")} onOpen={() => (listAt.current = scrollY)} />;
 
   return (
     <>
@@ -67,7 +73,7 @@ export function App() {
         </nav>
         <button onClick={reset}>Reset sample data</button>
       </header>
-      {body}
+      <Fragment key={resets}>{body}</Fragment>
       <footer>All businesses, documents and numbers are invented. Sample files arrived on 18 December 2026. Your changes stay in this browser tab.</footer>
     </>
   );

@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { unwatched } from "./engine";
 import { FileView } from "./FileView";
 import { FACTS, FACT_NAME, show } from "./guidelines";
 import { NO_WORK, type Own, type State } from "./state";
 import type { FactId, Limits, Reading, Rule, Submission } from "./types";
-import { list } from "./words";
+import { SWITCH, list } from "./words";
 
 const day = (back: number) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
 
@@ -34,11 +35,13 @@ interface Props {
   limits: Limits;
   update: (change: Partial<State>) => void;
   work: State["work"][string];
+  setRule: (change: Partial<Rule>) => void;
   setWork: (w: State["work"][string]) => void;
 }
 
-export function OwnPage({ state, rule, limits, update, work, setWork }: Props) {
+export function OwnPage({ state, rule, limits, update, work, setWork, setRule }: Props) {
   const own = state.own;
+  const missed = own ? unwatched(own.submission, rule) : [];
   const [text, setText] = useState(own?.text ?? sample);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -75,11 +78,17 @@ export function OwnPage({ state, rule, limits, update, work, setWork }: Props) {
           <button className="main" disabled={busy}>{busy ? "Reading" : "Read this submission"}</button>
           <button type="button" onClick={() => setText(sample())}>Put the sample back</button>
         </p>
-        {error && <p className="bad" role="alert">{error}</p>}
+        {error && <p className="bad" role="alert">{error}{own && " Below is still the last text that was read."}</p>}
       </form>
       {own && (
         <>
           <ReadBy own={own} />
+          {missed.length > 0 && (
+            <div className="unwatched">
+              <p><b>Your rule misses something here.</b> Two sources disagree on {list(missed.map((f) => FACT_NAME[f].toLowerCase()))}, and your rule does not watch for that.</p>
+              <button onClick={() => setRule({ disagree: true })}>Turn on: {SWITCH.disagree}</button>
+            </div>
+          )}
           <FileView s={own.submission} rule={rule} limits={limits} work={work} setWork={setWork} />
         </>
       )}
@@ -94,12 +103,12 @@ function ReadBy({ own }: { own: Own }) {
     <section className="readby" id="read">
       <h2>{reader.kind === "model" ? `Read by a model (${reader.label}) and by word rules` : "Read by word rules, not by a model"}</h2>
       <p>
-        {reader.kind === "model" ? "Code kept a model reading only when its quote is in your text and the quote contains the number. The model's choice of business class is not checked." : reader.note}
+        {reader.kind === "model" ? "Code kept a model reading only when its quote is in your text and the quote contains the number. Code does not check the model's business class, its yes or no on sprinklers, or whether it gave a number to the right fact." : reader.note}
         {" "}Pasted text gets no confidence score, so the switch "The agent is unsure of its reading" has no effect here.
       </p>
       <ul className="reads">
         {submission.readings.map((r, i) => (
-          <li key={i}><b>{FACT_NAME[r.fact as FactId]}: {show(r.fact, r.value)}</b> <span className="soft">{submission.docs[r.doc].title}, found by {by[i]}</span></li>
+          <li key={i}><b>{FACT_NAME[r.fact as FactId]}: {show(r.fact, r.value)}</b> <span className="soft">{submission.docs[r.doc].title}, found by {by[i].replace("rules", "word rules")}</span></li>
         ))}
       </ul>
       {missing.length > 0 && <p>Not found: {list(missing.map((f) => FACT_NAME[f].toLowerCase()))}.</p>}

@@ -21,7 +21,7 @@ All businesses, documents and numbers are invented.
 
 ## Try it
 
-1. Press **Reset sample data**. The rule in use lets 7 wrong decisions through and asks 25 questions. Of these, 19 could not have changed the decision.
+1. Press **Reset sample data**. The rule in use lets 7 wrong decisions through and asks 25 questions. Of these, 19 could not have changed the decision. One more wrong decision was asked about and waved through in 4 seconds.
 2. Turn on **Two sources disagree**. Four wrong decisions are caught, and questions rise to 29. Then choose **Only if the answer could change the decision**. Questions fall to 10.
 3. Turn on **The newest source is too old** and **A person confirms each decline**. Both limits now hold: 0 wrong and 16 questions.
 4. Open **Larkspur Metalworks**. This is the underwriter's screen. The application says furniture and the website says climbing gear. Each answer shows its quote and the decision it leads to. Pick one, and the audit result appears.
@@ -38,8 +38,8 @@ All businesses, documents and numbers are invented.
 
 ## How the AI is kept honest
 
-- **A question has to earn its place.** The agent tries the possible answers to each open fact against the guidelines. If they lead to the same decision, it does not ask. The limit: it only sees doubts you switch on. When sources agree and are wrong, it stays silent.
-- **A model reading needs a quote.** On **Read your own**, code drops a model reading when its quote is not in the named document, or when the quote lacks the number. The limit: the choice of business class is the model's judgement.
+- **A question has to earn its place.** The agent tries the possible answers to each open fact against the guidelines. If they lead to the same decision, it does not ask. The limit: it only sees missing facts and the doubts you switch on. When sources agree and are wrong, it stays silent.
+- **A model reading needs a quote.** On **Read your own**, code drops a model reading when its quote is not in the named document, or when the quote lacks the number. The limit: code does not check the business class, the yes or no on sprinklers, or whether a number belongs to that fact.
 - **The model cannot settle a disagreement alone.** Word rules read the same text, and readings from both are kept. The limit: the word rules know common phrasings, so both can miss an odd one.
 - **The screen says who read the text.** With no model, or a failed one, it reads "Read by word rules, not by a model" and gives the reason.
 - **The brief says what a replay does not prove.** The replay assumes that a person who is asked answers right. The brief works out how many questions must really be read for the new rule to beat the old one, and turns that into a test.

@@ -83,6 +83,8 @@ def item(document, fact, value, quote):
     (item("Application", "sprinklers", "yes", "Operations: custom kitchen cabinets"), "sprinkler"),
     (item("Application", "premium", 5, "Roof replaced in 2014"), "not one of the six"),
     (item("Application", "roof", 30, "Roof replaced in 2014"), "does not contain"),
+    (item("Schedule of values", "tiv", 19_500, "Total insured value: $19,500"), "cut short"),
+    (item("Application", "roof", 2, "Roof replaced in 2"), "cut short"),
     (item("Loss run", "losses", True, "Total incurred, five years: $42,300"), "not a number"),
 ])
 def test_a_model_reading_the_text_does_not_back_is_dropped(bad, why):

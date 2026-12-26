@@ -1,4 +1,4 @@
-import { replay, tally } from "./engine";
+import { replay, tally, type Tally } from "./engine";
 import type { Guardrails, Limits, Rule, Submission } from "./types";
 
 /** Ask about every fact the agent is less than 80% sure of; watch nothing else. */
@@ -65,6 +65,9 @@ export type Switch = "lowConfidence" | "disagree" | "stale" | "brokerOnly" | "co
 export const catchers = (s: Submission, rule: Rule, l: Limits): Switch[] =>
   (["lowConfidence", "disagree", "stale", "brokerOnly", "confirmDeclines"] as const).filter((k) => !rule[k] && !replay(s, { ...rule, [k]: true }, l).wrong);
 
+/** Files where the question was asked and an underwriter confirmed the wrong value all the same. */
+export const wavedThrough = (set: Submission[], t: Tally): Submission[] => set.filter((s, i) => t.files[i].saved && s.waved);
+
 export interface ReadingTest {
   /** Questions under the rule that put a wrong first decision right, if they are read. */
   saves: number;
@@ -82,7 +85,7 @@ export interface ReadingTest {
 export function readingTest(set: Submission[], rule: Rule, l: Limits): ReadingTest {
   const now = tally(set, CURRENT_RULE, l);
   const next = tally(set, rule, l);
-  const wavedNow = now.files.filter((f, i) => f.saved && set[i].waved).length;
+  const wavedNow = wavedThrough(set, now).length;
   const wrongNow = now.wrong + wavedNow;
   const need = Math.max(0, next.wrong + next.saved - wrongNow + 1);
   const share = now.saved ? wavedNow / now.saved : 0;

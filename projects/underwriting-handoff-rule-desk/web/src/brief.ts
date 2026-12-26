@@ -1,7 +1,7 @@
-import { replay, tally, upperBound } from "./engine";
+import { tally, upperBound } from "./engine";
 import { RENEWALS, TRIAGE } from "./files";
 import { money } from "./guidelines";
-import { CURRENT_RULE, keeps, per10, readingTest } from "./rules";
+import { CURRENT_RULE, keeps, per10, readingTest, wavedThrough } from "./rules";
 import { ASK, askedText, plural, rate, ruleLines, verdict } from "./words";
 import type { Guardrails, Limits, Rule } from "./types";
 
@@ -50,7 +50,7 @@ export function makeBrief({ rule, exception, limits, guardrails }: BriefInput): 
   const read = readingTest(TRIAGE, rule, limits);
   const renewOk = keeps(renew, RENEWALS.length, guardrails);
   const hasException = Object.keys(exception).length > 0;
-  const waved = TRIAGE.filter((s) => s.waved && replay(s, CURRENT_RULE, limits).saved).map((s) => `${s.insured}, confirmed in ${s.waved!.seconds} seconds`);
+  const waved = wavedThrough(TRIAGE, now).map((s) => `${s.insured}, confirmed in ${s.waved!.seconds} seconds`);
 
   const test: string[] = [
     `This replay takes it that an underwriter who is asked reads the question and answers right. That is not proven.`,
@@ -73,7 +73,7 @@ export function makeBrief({ rule, exception, limits, guardrails }: BriefInput): 
       {
         title: "Why",
         text: [
-          `The rule in use asks when the agent is unsure. In ${n} files it let ${plural(now.wrong, "wrong decision")} through, and ${now.idle} of its ${now.questions} questions could not have changed the decision.`,
+          `The rule in use asks when the agent is unsure. In ${n} files it let ${plural(now.wrong, "wrong decision")} through, and ${now.idle} of its ${now.questions} questions could not have changed the decision.${read.wavedNow ? ` ${read.wavedNow} more wrong decision was asked about and waved through, so ${read.wrongNow} went wrong.` : ""}`,
           "An underwriter's attention should go where the answer matters.",
         ],
       },
@@ -82,7 +82,7 @@ export function makeBrief({ rule, exception, limits, guardrails }: BriefInput): 
         title: "What the replay shows",
         table: [
           [`${n} audited files`, "Rule in use", "New rule", "Limit"],
-          ["Wrong decisions let through", String(now.wrong), String(next.wrong), String(guardrails.maxWrong)],
+          ["Wrong decisions let through, if every question is read", String(now.wrong), String(next.wrong), String(guardrails.maxWrong)],
           ["Questions per 10 files", rate(per10(now.questions, n)), rate(per10(next.questions, n)), rate(guardrails.maxPer10)],
           ["Questions that could not change the decision", String(now.idle), String(next.idle), "none set"],
           ["Files nobody had to touch", String(now.untouched), String(next.untouched), "none set"],

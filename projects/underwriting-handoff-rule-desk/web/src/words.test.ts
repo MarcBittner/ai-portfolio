@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { makeBrief, toMarkdown } from "./brief";
-import { replay, tally } from "./engine";
+import { replay, tally, unwatched } from "./engine";
 import { TRIAGE } from "./files";
 import { DEFAULT_LIMITS as L } from "./guidelines";
-import { CURRENT_RULE, DEFAULT_GUARDRAILS as G, catchers, readingTest } from "./rules";
+import { CURRENT_RULE, DEFAULT_GUARDRAILS as G, catchers, readingTest, wavedThrough } from "./rules";
 import { changeSentence, ruleLines, verdict } from "./words";
 import type { Rule } from "./types";
 
@@ -19,6 +19,17 @@ describe("the reading test", () => {
   it("sets no bar the rule cannot reach", () => {
     expect(readingTest(TRIAGE, { ...PASSING, lowConfidence: false, disagree: false, stale: false, confirmDeclines: false }, L)).toMatchObject({ saves: 0, mustRead: null });
   });
+});
+
+it("counts the question that was asked and waved through", () => {
+  expect(wavedThrough(TRIAGE, tally(TRIAGE, CURRENT_RULE, L)).map((s) => s.id)).toEqual(["calder"]);
+  expect(toMarkdown(makeBrief({ rule: PASSING, exception: {}, limits: L, guardrails: G }))).toContain("1 more wrong decision was asked about and waved through, so 8 went wrong.");
+});
+
+it("names the facts whose sources differ while the rule does not watch for it", () => {
+  expect(unwatched(file("larkspur"), CURRENT_RULE)).toEqual(["ops"]);
+  expect(unwatched(file("larkspur"), PASSING)).toEqual([]);
+  expect(unwatched(file("alder"), CURRENT_RULE)).toEqual([]);
 });
 
 it("names the switches that would have caught a file", () => {

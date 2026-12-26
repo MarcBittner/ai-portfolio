@@ -28,6 +28,10 @@ export function doubts(s: Submission, fact: FactId, rule: Rule): Doubt[] {
   return out;
 }
 
+/** Facts whose sources differ while the rule does not watch for that. */
+export const unwatched = (s: Submission, rule: Rule): FactId[] =>
+  rule.disagree ? [] : FACTS.filter((f) => doubts(s, f, { ...rule, disagree: true }).includes("disagree"));
+
 export interface Candidate {
   value: Value;
   label?: string;

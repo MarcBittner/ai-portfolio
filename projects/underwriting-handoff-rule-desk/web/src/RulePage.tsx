@@ -2,7 +2,7 @@ import { useDeferredValue, useMemo, useRef, type ReactNode } from "react";
 import { tally, type Replayed, type Tally } from "./engine";
 import { RENEWALS, TRIAGE } from "./files";
 import { NumberField, RouteTag } from "./parts";
-import { CURRENT_RULE, effect, per10, smallestPassing, type Switch } from "./rules";
+import { CURRENT_RULE, effect, per10, smallestPassing, wavedThrough, type Switch } from "./rules";
 import type { State } from "./state";
 import type { Limits, Rule, Submission } from "./types";
 import { ASK, SWITCH, askedText, changeSentence, changesTo, list, plural, rate, verdict } from "./words";
@@ -12,9 +12,10 @@ interface Props {
   rule: Rule;
   update: (change: Partial<State>) => void;
   setRule: (change: Partial<Rule>) => void;
+  onOpen: () => void;
 }
 
-export function RulePage({ state, rule, update, setRule }: Props) {
+export function RulePage({ state, rule, update, setRule, onOpen }: Props) {
   const { set: name, limits, guardrails } = state;
   const files = name === "triage" ? TRIAGE : RENEWALS;
   const now = useMemo(() => tally(files, CURRENT_RULE, limits), [files, limits]);
@@ -27,7 +28,7 @@ export function RulePage({ state, rule, update, setRule }: Props) {
     <main>
       <h1>When should the agent stop and ask the underwriter?</h1>
       <p className="lede">
-        For the product or design lead of an AI underwriting team. An agent triaged these commercial submissions and an audit found the right decision for each.
+        For the product or design lead of an AI underwriting team. An agent triaged these invented submissions and an audit found the right decision for each.
         Change the handoff rule and see <b>which wrong decisions get through</b> and <b>how often an underwriter is interrupted</b>.
       </p>
 
@@ -44,14 +45,14 @@ export function RulePage({ state, rule, update, setRule }: Props) {
         </p>
       )}
 
-      <Score files={files.length} now={now} mine={mine} state={state} update={update} />
+      <Score files={files.length} now={now} mine={mine} waved={wavedThrough(files, now).length} state={state} update={update} />
       <Verdict ok={v.ok} why={v.why} {...{ files, rule, state, setRule }} said={said} untouched={mine.untouched} />
 
       <div className="work">
         <RulePanel {...{ files, rule, setRule, limits, update }}>
           <span className={mine.wrong > guardrails.maxWrong ? "worse" : "better"}>{mine.wrong} wrong</span>, <span className={per10(mine.questions, files.length) > guardrails.maxPer10 ? "worse" : "better"}>{rate(per10(mine.questions, files.length))} questions per 10</span>
         </RulePanel>
-        <Files files={files} mine={mine} />
+        <Files files={files} mine={mine} onOpen={onOpen} />
       </div>
     </main>
   );
@@ -68,7 +69,7 @@ function useLastChange(files: Submission[], mine: Tally, rule: Rule, limits: Lim
   return last.current.said;
 }
 
-function Score({ files, now, mine, state, update }: { files: number; now: Tally; mine: Tally; state: State; update: Props["update"] }) {
+function Score({ files, now, mine, waved, state, update }: { files: number; waved: number; now: Tally; mine: Tally; state: State; update: Props["update"] }) {
   const g = state.guardrails;
   const q = (t: Tally) => per10(t.questions, files);
   const over = (bad: boolean) => (bad ? "over" : "kept");
@@ -86,7 +87,7 @@ function Score({ files, now, mine, state, update }: { files: number; now: Tally;
         <tbody>
           <tr>
             <th scope="row">Wrong decisions let through</th>
-            <td>{now.wrong}</td>
+            <td>{now.wrong} {waved > 0 && <small>+{waved} waved through</small>}</td>
             <td className={over(mine.wrong > g.maxWrong)}>{mine.wrong}</td>
             <td><NumberField hidden label="Limit for wrong decisions" value={g.maxWrong} min={0} max={24} onChange={(maxWrong) => update({ guardrails: { ...g, maxWrong } })} /></td>
           </tr>
@@ -132,8 +133,8 @@ function Verdict({ ok, why, said, untouched, files, rule, state, setRule }: Verd
         </p>
       ) : (
         <>
-          <p><strong>Not ready.</strong> {why.join(" ")}</p>
           {state.set === "triage" && JSON.stringify(rule) === JSON.stringify(CURRENT_RULE) && <p><b>Start here:</b> turn on "{SWITCH.disagree}" below and watch the two numbers.</p>}
+          <p><strong>Not ready.</strong> {why.join(" ")}</p>
           <details>
             <summary>Find the smallest change that keeps both limits</summary>
             {best.passes ? (
@@ -237,7 +238,7 @@ function Effect({ files, rule, limits, change, on }: { files: Submission[]; rule
   );
 }
 
-function Files({ files, mine }: { files: Submission[]; mine: Tally }) {
+function Files({ files, mine, onOpen }: { files: Submission[]; mine: Tally; onOpen: () => void }) {
   const rows = files.map((s, i) => ({ s, r: mine.files[i] }));
   const groups: [string, string, typeof rows][] = [
     ["The agent alone gets these wrong", "Your rule should stop here.", rows.filter(({ r }) => r.alone && r.alone !== r.right)],
@@ -256,10 +257,10 @@ function Files({ files, mine }: { files: Submission[]; mine: Tally }) {
           <tbody>
             {group.map(({ s, r }) => (
               <tr key={s.id} className={r.wrong ? "slip" : ""}>
-                <th scope="row"><a href={`#/file/${s.id}`}>{s.insured}</a><small>{s.place}</small></th>
+                <th scope="row"><a href={`#/file/${s.id}`} onClick={onOpen}>{s.insured}</a><small>{s.place}</small></th>
                 <td data-label="Agent alone"><RouteTag route={r.alone} /></td>
                 <td data-label="Audit"><RouteTag route={r.right} /></td>
-                <td className="result"><Result r={r} /></td>
+                <td className="result"><Result r={r} waved={s.waved?.seconds} /></td>
               </tr>
             ))}
           </tbody>
@@ -269,10 +270,11 @@ function Files({ files, mine }: { files: Submission[]; mine: Tally }) {
   );
 }
 
-function Result({ r }: { r: Replayed }) {
+function Result({ r, waved }: { r: Replayed; waved?: number }) {
   const idle = r.questions.filter((q) => !q.decisive).length;
   const asks = r.questions.length ? askedText(r.questions) : "";
   if (r.wrong) return <><b className="worse">Gets through wrong.</b> {asks ? `${asks}, not the fact that mattered.` : "Nobody is asked."}</>;
+  if (r.saved && waved) return <><b className="better">Caught, if the question is read.</b> {asks}. Last time it was waved through in {waved} seconds.</>;
   if (r.saved) return <><b className="better">Caught.</b> {asks}.</>;
   if (!asks) return <>Goes out alone, right.</>;
   return <>{asks}.{idle > 0 && <span className="idle"> {idle === r.questions.length ? "Could not change the decision." : `${idle} of ${r.questions.length} could not change the decision.`}</span>}</>;
