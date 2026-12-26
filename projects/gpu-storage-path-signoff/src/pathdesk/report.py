@@ -5,7 +5,7 @@ import math
 from .design import load
 from .fixes import files
 from .parse import HEADS, BadInput, parse
-from .rules import LAYERS, Node
+from .rules import LAYERS, Node, the
 
 EVIDENCE_FOR = {  # finding kind -> the sections that must be there before "gone" means anything
     "gds": {"gds", "modules"}, "acs": {"pci", "gpus", "sysfs"}, "iommu": {"gds"}, "link": {"pci", "gpus", "sysfs"},
@@ -51,6 +51,7 @@ def analyze(design_text, capture_text, promise=None, assume=()):
         "assumed": sorted(assume), "signable": all(g["ok"] for g in gates) and not assume,
         "fingerprint": fingerprint(design_text, capture_text, design.promise_gb_s_per_gpu),
     }
+    out["missing"] = gap_lines(node)
     out["headline"], out["detail"] = headline(out)
     out["messages"] = messages(out)
     return out
@@ -99,7 +100,7 @@ def check_gates(node, gpus, blockers, changes):
     odd = [g for g in gpus if g["fit"] != "explained"]
     loose = [c for c in changes if c["status"] in ("lost at reboot", "did not take", "not proven over a reboot", "cannot tell")]
     slowest = min((g["measured"] for g in gpus if g["measured"] is not None), default=None)
-    gaps = "; ".join(f"{SHOWN.get(k, HEADS[k])}: {why}" for k, why in node.missing.items())
+    gaps = "; ".join(gap_lines(node))
 
     def gate(key, ok, label, good, bad):
         return {"key": key, "ok": ok, "label": label, "detail": good if ok else bad}
@@ -125,13 +126,22 @@ def check_gates(node, gpus, blockers, changes):
              f"The slowest GPU reads {slowest} GB/s, the promise is {d.promise_gb_s_per_gpu:g}.", speed),
         gate("explained", not odd, "The capture explains each result",
              f"Each result lies between {d.explained_from:.0%} and 102% of its ceiling.", explained),
-        gate("blockers", not blockers, "No fault that a fast run can hide",
-             "Pause settings, versions and the Kubernetes policy are in order.",
+        gate("blockers", not blockers, "Pause settings, versions and Kubernetes policy are right",
+             "A fast run can hide a fault here, so each was checked on its own.",
              "; ".join(b["title"] for b in blockers) + "."),
         gate("reboot", not loose, "Fixes hold after a reboot",
              "Each logged change was still in place after a boot." if changes else "No change was logged.",
              "; ".join(f"{c['id']}: {c['status']}" for c in loose) + "."),
     ]
+
+
+def gap_lines(node):
+    return [f"{SHOWN.get(k, HEADS[k])}: {why}" for k, why in node.missing.items()]
+
+
+def gaps_in_short(parts):
+    more = f"; and {len(parts) - 2} more, see step 2" if len(parts) > 2 else ""
+    return "Unknown is not a pass. " + "; ".join(parts[:2]) + more + "."
 
 
 def headline(o):
@@ -142,7 +152,7 @@ def headline(o):
         return ("Ready to sign", f"Every GPU reads at least {slow:g} GB/s, the promise is {o['promise']:g}. The capture explains it, "
                                  + ("and the fixes held after a reboot." if o["changes"] else "and no change was logged."))
     if not measured:
-        return "Do not sign yet", "There is no usable read result. " + gates["captured"]["detail"]
+        return "Do not sign yet", "There is no usable read result. " + gaps_in_short(o["missing"])
     slow = min(measured, key=lambda g: g["measured"])
     if gates["speed"]["ok"]:
         first = next((g for g in o["gates"] if not g["ok"]), None)
@@ -155,7 +165,7 @@ def headline(o):
         first = o["plan"][0]
         owners = len({p["owner"] for p in o["plan"]})
         n = len(o["plan"])
-        return "Do not sign", text + (f"{first['title']}. That is for the {o['partners'][first['owner']]['name']}. "
+        return "Do not sign", text + (f"{first['title']}. That is for {the(o['partners'][first['owner']]['name'])}. "
                                       f"{n} fix{'es' if n > 1 else ''} from {owners} partner{'s' if owners > 1 else ''} "
                                       f"should get there.")
     return "Do not sign", text + gates["explained"]["detail"]

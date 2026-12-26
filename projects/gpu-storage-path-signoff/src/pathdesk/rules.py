@@ -12,6 +12,10 @@ IB_HEADERS = 26  # LRH 8, BTH 12, ICRC 4, VCRC 2
 TLP_HEADERS = 24  # framing and sequence 4, header 16, link check 4
 
 
+def the(name):
+    return name if name.lower().startswith(("the ", "our ")) else f"the {name}"
+
+
 def pcie_gb_s(gt_s, width, payload):
     encoding = 128 / 130 if gt_s >= 8 else 0.8
     return gt_s * width / 8 * encoding * payload / (payload + TLP_HEADERS)
@@ -124,6 +128,10 @@ class Node:
                         continue
                     if not d or d.speed is None or d.cap_speed is None:
                         miss("pci", f"link speed of {label} is not in it")
+                a, b = self.gpu_pci(g), self.nic_pci(n)
+                for port in self.shared_switch(a, b)[1] if a and b else []:
+                    if port.has_acs and port.redirect is None:
+                        miss("pci", f"the ACSCtl line of switch port {port.bdf[5:]} is not in it")
             if nic and nic.ethernet and "netdevs" not in cap.missing and not nic.qos:
                 miss("qos", f"settings of {n} ({nic.netdev or 'no interface name'}) are not in it")
             if nic and nic.ethernet and n not in self.design.leaf_ports:
@@ -299,7 +307,7 @@ class Node:
         if not found or not partners:
             return
         text, ref = found
-        names = {o: getattr(self.design.partners, o).name for o in partners}
+        names = {o: the(getattr(self.design.partners, o).name) for o in partners}
         out = [names[o] for o, (low, high) in partners.items() if not inside(text, low, high)]
         if not out:
             return

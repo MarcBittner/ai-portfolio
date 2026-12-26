@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Gpu } from "./api";
-import { cellState, parsePromise, sectionOf, sections, windowOf } from "./view";
+import type { Gpu, Report } from "./api";
+import { cellState, nextStep, parsePromise, promiseField, sectionOf, sections, windowOf } from "./view";
 
 const gpu: Gpu = {
   gpu: 4, nic: "mlx5_2", ceiling: 8.75, captured_ceiling: 8.75, held_by: "path", measured: 8.1, fit: "explained",
@@ -36,4 +36,19 @@ describe("capture", () => {
 it("reads a promise the way people type it", () => {
   expect(parsePromise("22,5")).toBe(22.5);
   for (const bad of ["", " ", "abc", "-1", "0", "1e9"]) expect(parsePromise(bad)).toBeNull();
+});
+
+it("does not touch the promise while someone types it", () => {
+  expect(promiseField("22.", 22, true)).toBe("22.");
+  expect(promiseField("", 2, true)).toBe("");
+  expect(promiseField("", 24, false)).toBe("24");
+  expect(promiseField("abc", 24, false)).toBe("24");
+  expect(promiseField("22", 23, false)).toBe("23");
+});
+
+it("names a next step that is there", () => {
+  const r = { assumed: [], signable: false, reachable: true, plan: [], changes: [], promise: 22, best_promise: 23.5 } as unknown as Report;
+  expect(nextStep(r, "own")).not.toContain("first fix");
+  expect(nextStep({ ...r, reachable: false, promise: 24 }, "run3")).toContain("23.5");
+  expect(nextStep({ ...r, signable: true }, "own")).toBe("Press Sign the design.");
 });

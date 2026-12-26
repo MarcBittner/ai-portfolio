@@ -272,3 +272,27 @@ def test_a_node_with_every_fault_is_answered_quickly():
 def test_a_fix_done_again_is_judged_by_the_last_time_only():
     acs = [c["status"] for c in analyze(DESIGN, run(3))["changes"] if c["id"] == "acs"]
     assert acs == ["replaced by a later change", "held over a reboot"]
+
+
+def test_sentences_name_a_partner_with_one_article():
+    r = analyze(DESIGN, run(1))
+    text = str(r)
+    assert "the Our" not in text and "by Linux" not in text
+    assert "signed for by the Linux and Kubernetes partner" in text
+
+
+def test_headline_of_a_thin_capture_stays_short():
+    r = analyze(DESIGN, "##> uname -r\n5.14.0-503.26.1.el9_5.x86_64\n")
+    assert len(r["detail"]) < 300
+    assert "more" in r["detail"]
+    assert "kubelet" in gate(r, "captured")["detail"], "the full list stays in the checks"
+
+
+def test_a_port_that_lists_acs_without_its_setting_is_a_gap():
+    cut = "\n".join(x for x in run(3).split("\n") if "ACSCtl:" not in x)
+    r = analyze(DESIGN, cut)
+    assert not r["signable"]
+    assert "ACSCtl" in gate(r, "captured")["detail"]
+    # A port without the capability has nothing to redirect with, so that is no gap
+    none = "\n".join(x for x in cut.split("\n") if "ACSCap:" not in x and "Access Control Services" not in x)
+    assert analyze(DESIGN, none)["signable"]

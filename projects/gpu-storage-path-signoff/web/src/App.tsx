@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { analyze, getSamples, sign, type Ask, type Finding, type Report, type Samples } from "./api";
 import Evidence from "./Evidence";
 import { FixFiles, Messages, TextBox } from "./Handover";
-import { cellState, LAYER_ORDER, nextStep, parsePromise, show } from "./view";
+import { cellState, LAYER_ORDER, nextStep, parsePromise, promiseField, show } from "./view";
 
 const STORE = "path-signoff";
 type Saved = { run: string; design: string | null; captures: Record<string, string>; promise: number | null };
@@ -28,6 +28,7 @@ export default function App() {
   const [line, setLine] = useState<number | null>(null);
   const [signed, setSigned] = useState<{ fingerprint: string; sheet: string } | null>(null);
   const [refusal, setRefusal] = useState("");
+  const typing = useRef(false);
   const evidence = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLElement>(null);
 
@@ -55,7 +56,7 @@ export default function App() {
     const stop = new AbortController();
     setBusy(true);
     analyze(ask, stop.signal).then(
-      (r) => { setReport(r); setError(""); setBusy(false); setPromiseText(String(r.promise)); },
+      (r) => { setReport(r); setError(""); setBusy(false); setPromiseText((t) => promiseField(t, r.promise, typing.current)); },
       (e: Error) => { if (e.name !== "AbortError") { setReport(null); setError(e.message); setBusy(false); } },
     );
     return () => stop.abort();
@@ -102,7 +103,7 @@ export default function App() {
           <p>
             For the architect who signs joint AI storage designs. Every partner says their part is fine, and the GPUs still
             read too slowly. This page reads one lab node and its switch, finds the layer that holds them back, and says
-            which partner moves first.
+            which partner moves first. The three sample runs are invented.
           </p>
         </div>
         <button className="quiet" onClick={reset}>Reset sample data</button>
@@ -119,6 +120,8 @@ export default function App() {
           <label className="promise">
             Promise per GPU
             <span><input inputMode="decimal" value={promiseText} aria-invalid={badPromise} disabled={!capture}
+              onFocus={() => { typing.current = true; }}
+              onBlur={() => { typing.current = false; if (report && parsePromise(promiseText) === null) setPromiseText(String(report.promise)); }}
               onChange={(e) => setPromise(e.target.value)} /> GB/s</span>
             {badPromise && <small className="bad">A number above 0, at most 1000.</small>}
           </label>
@@ -126,7 +129,7 @@ export default function App() {
 
         {error && (
           <div className="verdict no" role="alert">
-            <div><h2>No answer for this input</h2><p>{error}</p></div>
+            <div><h2>No answer</h2><p>{error}</p></div>
             <button onClick={() => setTries((n) => n + 1)}>Try again</button>
           </div>
         )}
@@ -145,7 +148,7 @@ export default function App() {
                 <p className="next">{nextStep(report, work.run)}</p>
                 {refusal && <p className="bad" role="alert">Not signed. {refusal}</p>}
               </div>
-              <button className="main" onClick={doSign}>Sign the design</button>
+              <button className={report.signable ? "main" : ""} onClick={doSign}>Sign the design</button>
             </section>
             <PathTable r={report} />
             <Plan r={report} assume={assume} setAssume={setAssume} point={point} />
@@ -187,21 +190,22 @@ function PathTable({ r }: { r: Report }) {
       <p>GB/s each GPU can get from every layer on its way from storage. The lowest one is its ceiling.
         To read {r.promise} a GPU needs a ceiling of {r.needed_ceiling}, because a healthy run
         reaches {Math.round(r.reaches * 100)}% of it.</p>
+      <p className="legend phone">On a small screen each GPU shows only its lowest layer and those that are too low.</p>
       <div className="scroll">
         <table className="path">
           <thead><tr><th>GPU</th><th>Measured</th><th>Ceiling</th>{LAYER_ORDER.map((l) => <th key={l}>{r.layers[l]}</th>)}</tr></thead>
           <tbody>{r.gpus.map((g) => (
             <tr key={g.gpu}>
-              <th scope="row">{g.gpu} <span>{g.nic}</span></th>
+              <th scope="row"><i className="phone">GPU </i>{g.gpu} <span>{g.nic}</span></th>
               <td className={g.measured !== null && g.measured >= r.promise ? "good" : "bad"}>
-                <b>{show(g.measured)}</b>{g.fit !== "explained" && <small>{g.fit}</small>}</td>
-              <td><b>{show(g.ceiling)}</b></td>
+                <i className="phone">reads </i><b>{show(g.measured)}</b>{g.fit !== "explained" && <small>{g.fit}</small>}</td>
+              <td><i className="phone">ceiling </i><b>{show(g.ceiling)}</b></td>
               {LAYER_ORDER.map((l) => {
                 const s = cellState(g, l, r.needed_ceiling, met);
                 return (
-                  <td key={l} className={s}>
+                  <td key={l} className={s} data-layer={r.layers[l]}>
                     {g.shares[l] === undefined ? (l === "path" ? "direct" : "unknown") : show(g.shares[l])}
-                    {s === "holds" && <small>holds it</small>}{s === "low" && <small>too low too</small>}
+                    {s === "holds" && <small>holds it back</small>}{s === "low" && <small>also too low</small>}
                   </td>
                 );
               })}
@@ -241,7 +245,7 @@ function Plan({ r, assume, setAssume, point }: { r: Report; assume: string[]; se
             <span><b>{s.title}</b><em>{who(s)}, {r.partners[s.owner].lead_days} day{r.partners[s.owner].lead_days === 1 ? "" : "s"}</em></span></label>
           <p>{s.why}</p>
           <p><b>Fix:</b> {s.fix}</p>
-          <p className="effect">Slowest GPU after this step: <b>{show(s.after)} GB/s</b>.
+          <p className="effect">Ceiling of the slowest GPU after this step: <b>{show(s.after)} GB/s</b>.
             {i > 0 && s.alone < s.after && <> Done alone: {show(s.alone)}, so do not test it before the steps above.</>} <Lines f={s} point={point} /></p>
         </li>))}</ol>
       {r.blockers.length > 0 && <><h3>Costs no speed today, but blocks the signature</h3>

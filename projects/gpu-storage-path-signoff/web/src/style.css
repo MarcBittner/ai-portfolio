@@ -35,7 +35,8 @@ input, select, textarea { font: inherit; max-width: 100%; border: 1px solid #a9b
 .verdict p { max-width: 95ch; font-size: 16px; }
 .verdict.no { border-left-color: var(--red); } .verdict.no h2 { color: var(--red); }
 .verdict.yes { border-left-color: var(--green); } .verdict.yes h2 { color: var(--green); }
-.verdict .next { font-size: 14px; color: var(--soft); margin-bottom: 0; }
+.verdict .next { font-weight: 600; margin-bottom: 0; }
+.phone { display: none; font-style: normal; font-weight: 400; }
 .bad { color: var(--red); } .good { color: var(--green); }
 .stale { opacity: .6; }
 .scroll { overflow-x: auto; }
@@ -86,6 +87,12 @@ code { font-size: 13px; background: var(--bg); padding: 1px 4px; border-radius: 
   .two { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .tabs:not(.small) button { flex: 1 1 45%; }
   .plan li p { margin-left: 0; }
+  .path { min-width: 0; } .path thead { display: none; } i.phone { display: inline; } p.phone { display: block; }
+  .path tbody tr { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .path tbody th, .path tbody td { border: 0; padding: 0; } .path tbody th { flex: 1 0 auto; } .path td.ok { display: none; }
+  .path td[data-layer] { flex: 1 0 100%; text-align: left; padding: 4px 8px; border-radius: 4px; } .path td[data-layer]::before { content: attr(data-layer) " "; }
+  .log { min-width: 0; } .log thead { display: none; } .log tbody tr { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  .log tbody td { border: 0; padding: 0; } .log td:nth-child(3) { flex: 1 0 100%; } .log td:nth-child(4) { flex: 1 0 100%; }
   em { display: block; margin-left: 0; }
   button, .file, select { min-height: 44px; } button.link { min-height: 32px; }
   input, select, textarea { font-size: 16px; }

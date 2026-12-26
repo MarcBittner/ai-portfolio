@@ -40,6 +40,7 @@ class Pci:
     buses: tuple[int, int] | None = None  # secondary, subordinate: the buses behind a bridge
     redirect: bool | None = None
     denied: bool = False
+    has_acs: bool = False
     refs: dict = field(default_factory=dict)
 
 
@@ -246,6 +247,8 @@ def read_pci(cap, _, lines):
             d.payload = int(m[1])
         elif t.startswith("ACSCtl:"):
             d.redirect, d.refs["acs"] = "ReqRedir+" in t or "CmpltRedir+" in t, r
+        elif t.startswith("ACSCap:") or "Access Control Services" in t:
+            d.has_acs = True
         elif "access denied" in t:
             d.denied = True
     if any(d.denied for d in cap.pci.values()):

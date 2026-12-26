@@ -59,7 +59,7 @@ export default function Evidence({ capture, design, collector, line, refTo, setL
       {tab === "edit" && <>
         <p>Paste a whole capture, or change a line and see what the advice does. Each part starts with a line like <code>##&gt; lspci -vvv</code>.</p>
         <textarea aria-label="Capture text" value={draft} spellCheck={false} onChange={(e) => setDraft(e.target.value)} />
-        <div className="row"><button className="main" disabled={!draft.trim()} onClick={() => { setCapture(draft); setNote("Checked. The answer is at the top."); }}>Check this capture</button>
+        <div className="row"><button className="main" disabled={!draft.trim()} onClick={() => { setCapture(draft); setNote("Checked. The answer is at the top."); scrollTo({ top: 0, behavior: "smooth" }); }}>Check this capture</button>
           <label className="file">Upload a capture<input type="file" accept=".txt,.log,text/plain" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} /></label>
           <span role="status">{note}</span></div>
       </>}
@@ -67,7 +67,7 @@ export default function Evidence({ capture, design, collector, line, refTo, setL
       {tab === "design" && <>
         <p>What was promised, how GPUs and NICs are paired, three limits from your own lab, and the versions each partner signs for.</p>
         <textarea aria-label="Design text" value={plan} spellCheck={false} onChange={(e) => setPlan(e.target.value)} />
-        <div className="row"><button className="main" disabled={!plan.trim()} onClick={() => { setDesign(plan); setNote("Checked. The answer is at the top."); }}>Check this design</button>
+        <div className="row"><button className="main" disabled={!plan.trim()} onClick={() => { setDesign(plan); setNote("Checked. The answer is at the top."); scrollTo({ top: 0, behavior: "smooth" }); }}>Check this design</button>
           <span role="status">{note}</span></div>
       </>}
 

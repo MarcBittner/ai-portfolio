@@ -40,13 +40,19 @@ export function parsePromise(text: string): number | null {
   return text.trim() !== "" && Number.isFinite(n) && n > 0 && n <= 1000 ? n : null;
 }
 
+/** The field belongs to whoever types in it; otherwise it shows the promise the answer was worked out for. */
+export const promiseField = (text: string, answered: number, typing: boolean) => (typing ? text : String(answered));
+
 export const show = (n: number | null | undefined) => (n === null || n === undefined ? "none" : n.toFixed(1));
 
 export function nextStep(r: Report, run: string): string {
   if (r.assumed.length) return "The ceilings show the ticked fixes as done. A new capture has to prove them.";
-  if (r.signable) return "Press Sign the design. Or raise the promise to 23 and see which small fault starts to matter.";
+  if (r.signable) return "Press Sign the design." +
+    (run === "run3" && r.promise < 23 ? " Or raise the promise to 23 and see which small fault starts to matter." : "");
+  if (!r.reachable) return `Lower the promise to ${r.best_promise}, or change the design in step 4.`;
   if (run === "run1") return "Tick the fixes in step 1 one by one and watch the next slow layer appear. Then open Run 2.";
   if (run === "run2" && r.changes.some((c) => c.status === "lost at reboot"))
     return "One fix was made and is gone again. See step 2, then open Run 3.";
+  if (!r.plan.length) return "Read the checks in step 2. They say what is missing.";
   return "Start with the first fix in step 1, or read the checks in step 2.";
 }

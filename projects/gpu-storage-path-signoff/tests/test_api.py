@@ -63,6 +63,18 @@ def test_too_large_is_refused():
     assert post(capture="x" * 3_000_000).status_code == 413
 
 
+def test_too_long_capture_says_so():
+    detail = post(capture="##> date\n" + "x" * 2_000_001).json()["detail"]
+    assert "too long" in detail and "missing" not in detail
+
+
+def test_wrong_address_leads_back_to_the_page():
+    r = client.get("/nope")
+    assert r.status_code == 404
+    assert 'href="/"' in r.text
+    assert client.get("/api/nope").json()["detail"]
+
+
 def test_two_visitors_do_not_see_each_other():
     with ThreadPoolExecutor(8) as pool:
         got = list(pool.map(lambda i: post(capture=run(1 + i % 3)).json()["signable"], range(24)))

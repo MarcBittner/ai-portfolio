@@ -3,9 +3,10 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException
 
 from .report import BadInput, Unsigned, analyze, sign
 
@@ -50,7 +51,9 @@ async def invalid(_, e):
     field = str(first["loc"][-1])
     if field == "promise":
         return sentence(422, "The promise must be a number above 0 and at most 1000 GB/s per GPU.")
-    return sentence(422, f"The field \"{field[:40]}\" is missing, too long or not text.")
+    if first["type"] == "string_too_long":
+        return sentence(422, f"The {field[:40]} is too long. The limit is {first['ctx']['max_length']:,} characters.")
+    return sentence(422, f"The field \"{field[:40]}\" is missing or not text.")
 
 
 @app.exception_handler(BadInput)
@@ -61,6 +64,15 @@ async def bad_input(_, e):
 @app.exception_handler(Unsigned)
 async def unsigned(_, e):
     return sentence(409, str(e))
+
+
+@app.exception_handler(HTTPException)
+async def lost(request, e):
+    if e.status_code != 404 or request.url.path.startswith("/api/"):
+        return sentence(e.status_code, str(e.detail))
+    return HTMLResponse('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Not found</title>'
+                        '<body style="font:18px system-ui;margin:2em"><h1>There is no page here</h1>'
+                        '<p><a href="/">Open the GPU storage path sign-off</a></p>', status_code=404)
 
 
 @app.get("/health")
