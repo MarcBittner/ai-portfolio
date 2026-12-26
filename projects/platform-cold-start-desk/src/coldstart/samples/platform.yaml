@@ -1,0 +1,538 @@
+# How each node starts. Image pulls from outside leave through the egress gateway.
+apiVersion: bootstrap.cluster.x-k8s.io/v1beta1
+kind: KubeadmConfigTemplate
+metadata:
+  name: node-image
+  namespace: default
+spec:
+  template:
+    spec:
+      files:
+        - path: /etc/systemd/system/containerd.service.d/http-proxy.conf
+          content: |
+            [Service]
+            Environment="HTTPS_PROXY=http://egress.platform.internal:3128"
+            Environment="NO_PROXY=localhost,10.0.0.0/8,.svc,registry.platform.internal,registry.k8s.io"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: egress
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: security
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: registry
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: secrets
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: discovery
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: routing
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ml
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-network
+  namespace: kube-system
+spec:
+  selector:
+    matchLabels:
+      app: node-network
+  template:
+    metadata:
+      labels:
+        app: node-network
+    spec:
+      hostNetwork: true
+      tolerations:
+        - operator: Exists
+      containers:
+        - name: node-network
+          image: registry.k8s.io/network/node-network:1.9
+          volumeMounts:
+            - name: cni
+              mountPath: /etc/cni/net.d
+      volumes:
+        - name: cni
+          hostPath:
+            path: /etc/cni/net.d
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cluster-dns
+  namespace: kube-system
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cluster-dns
+  template:
+    metadata:
+      labels:
+        app: cluster-dns
+    spec:
+      containers:
+        - name: cluster-dns
+          image: registry.k8s.io/coredns/coredns:v1.11.3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-dns
+  namespace: kube-system
+spec:
+  selector:
+    app: cluster-dns
+  ports:
+    - port: 53
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: secrets-driver
+  namespace: kube-system
+spec:
+  selector:
+    matchLabels:
+      app: secrets-driver
+  template:
+    metadata:
+      labels:
+        app: secrets-driver
+    spec:
+      containers:
+        - name: secrets-driver
+          image: registry.k8s.io/csi-secrets-store/driver:v1.4.6
+          volumeMounts:
+            - name: plugin
+              mountPath: /csi
+      volumes:
+        - name: plugin
+          hostPath:
+            path: /var/lib/kubelet/plugins/secrets-store.csi.k8s.io
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: gpu-device-plugin
+  namespace: kube-system
+spec:
+  selector:
+    matchLabels:
+      app: gpu-device-plugin
+  template:
+    metadata:
+      labels:
+        app: gpu-device-plugin
+    spec:
+      containers:
+        - name: gpu-device-plugin
+          image: quay.io/platform-mirror/gpu-device-plugin:v0.17.0
+          volumeMounts:
+            - name: devices
+              mountPath: /var/lib/kubelet/device-plugins
+      volumes:
+        - name: devices
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: egress-gateway
+  namespace: egress
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: egress-gateway
+  template:
+    metadata:
+      labels:
+        app: egress-gateway
+    spec:
+      containers:
+        - name: egress-gateway
+          image: quay.io/platform-mirror/egress-gateway:3.2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: egress-gateway
+  namespace: egress
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: egress.platform.internal
+spec:
+  selector:
+    app: egress-gateway
+  ports:
+    - port: 3128
+---
+# No unsigned image may run. The checker reads each new pod outside kube-system.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: image-signature-check
+webhooks:
+  - name: images.signature-check.internal
+    failurePolicy: Fail
+    clientConfig:
+      service:
+        name: image-signature-check
+        namespace: security
+        path: /validate
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [kube-system]
+    rules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["pods"]
+    sideEffects: None
+    admissionReviewVersions: ["v1"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: image-signature-check
+  namespace: security
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: image-signature-check
+  template:
+    metadata:
+      labels:
+        app: image-signature-check
+    spec:
+      containers:
+        - name: image-signature-check
+          image: registry.platform.internal/platform/image-signature-check:4.2
+          env:
+            - name: SIGNING_KEYS
+              value: https://secret-store.secrets.svc:8200/v1/signing
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: image-signature-check
+  namespace: security
+spec:
+  selector:
+    app: image-signature-check
+  ports:
+    - port: 443
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: image-registry
+  namespace: registry
+spec:
+  replicas: 2
+  serviceName: image-registry
+  selector:
+    matchLabels:
+      app: image-registry
+  template:
+    metadata:
+      labels:
+        app: image-registry
+    spec:
+      containers:
+        - name: image-registry
+          image: registry.platform.internal/mirror/distribution:2.8.3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: image-registry
+  namespace: registry
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: registry.platform.internal
+spec:
+  selector:
+    app: image-registry
+  ports:
+    - port: 443
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: secret-store
+  namespace: secrets
+spec:
+  replicas: 3
+  serviceName: secret-store
+  selector:
+    matchLabels:
+      app: secret-store
+  template:
+    metadata:
+      labels:
+        app: secret-store
+    spec:
+      initContainers:
+        - name: wait-for-discovery
+          image: registry.platform.internal/mirror/busybox:1.36
+          command: ["sh", "-c", "until nc -z service-discovery.discovery.svc 8500; do sleep 1; done"]
+      containers:
+        - name: secret-store
+          image: registry.platform.internal/mirror/vault:1.17
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: secret-store
+  namespace: secrets
+spec:
+  selector:
+    app: secret-store
+  ports:
+    - port: 8200
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: discovery-token
+  namespace: discovery
+spec:
+  provider: vault
+  parameters:
+    vaultAddress: https://secret-store.secrets.svc:8200
+    roleName: discovery
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: service-discovery
+  namespace: discovery
+spec:
+  replicas: 5
+  serviceName: service-discovery
+  selector:
+    matchLabels:
+      app: service-discovery
+  template:
+    metadata:
+      labels:
+        app: service-discovery
+    spec:
+      containers:
+        - name: service-discovery
+          image: registry.platform.internal/platform/service-discovery:7.1
+          volumeMounts:
+            - name: token
+              mountPath: /etc/discovery/token
+      volumes:
+        - name: token
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: discovery-token
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-discovery
+  namespace: discovery
+spec:
+  selector:
+    app: service-discovery
+  ports:
+    - port: 8500
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-router
+  namespace: routing
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: internal-router
+  template:
+    metadata:
+      labels:
+        app: internal-router
+    spec:
+      initContainers:
+        - name: wait-for-discovery
+          image: registry.platform.internal/mirror/busybox:1.36
+          command: ["sh", "-c", "until nc -z service-discovery.discovery.svc 8500; do sleep 1; done"]
+      containers:
+        - name: internal-router
+          image: registry.platform.internal/platform/internal-router:12.0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: internal-router
+  namespace: routing
+spec:
+  selector:
+    app: internal-router
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-gateway
+  namespace: routing
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: public-gateway
+  template:
+    metadata:
+      labels:
+        app: public-gateway
+    spec:
+      initContainers:
+        - name: wait-for-router
+          image: registry.platform.internal/mirror/busybox:1.36
+          command: ["sh", "-c", "until nc -z internal-router.routing.svc 8080; do sleep 1; done"]
+      containers:
+        - name: public-gateway
+          image: registry.platform.internal/platform/public-gateway:12.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  namespace: shop
+spec:
+  replicas: 20
+  selector:
+    matchLabels:
+      app: orders
+  template:
+    metadata:
+      labels:
+        app: orders
+    spec:
+      containers:
+        - name: orders
+          image: registry.platform.internal/shop/orders:311
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  namespace: shop
+spec:
+  selector:
+    app: orders
+  ports:
+    - port: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: shop
+spec:
+  replicas: 40
+  selector:
+    matchLabels:
+      app: checkout
+  template:
+    metadata:
+      labels:
+        app: checkout
+    spec:
+      containers:
+        - name: checkout
+          image: registry.platform.internal/shop/checkout:902
+          env:
+            - name: ORDERS
+              value: http://orders.shop.svc:80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: checkout
+  namespace: shop
+spec:
+  selector:
+    app: checkout
+  ports:
+    - port: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storefront
+  namespace: shop
+spec:
+  replicas: 60
+  selector:
+    matchLabels:
+      app: storefront
+  template:
+    metadata:
+      labels:
+        app: storefront
+    spec:
+      containers:
+        - name: storefront
+          image: registry.platform.internal/shop/storefront:118
+          env:
+            - name: CHECKOUT
+              value: http://checkout.shop.svc:80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search-model
+  namespace: ml
+spec:
+  replicas: 8
+  selector:
+    matchLabels:
+      app: search-model
+  template:
+    metadata:
+      labels:
+        app: search-model
+    spec:
+      containers:
+        - name: search-model
+          image: registry.platform.internal/ml/search-model:55
+          resources:
+            limits:
+              nvidia.com/gpu: 1

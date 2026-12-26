@@ -1,0 +1,16 @@
+workload,seconds
+kube-system/node-network,40
+kube-system/cluster-dns,15
+kube-system/secrets-driver,20
+kube-system/gpu-device-plugin,45
+egress/egress-gateway,35
+security/image-signature-check,25
+registry/image-registry,60
+secrets/secret-store,50
+discovery/service-discovery,45
+routing/internal-router,30
+routing/public-gateway,30
+shop/orders,90
+shop/checkout,75
+shop/storefront,60
+ml/search-model,240

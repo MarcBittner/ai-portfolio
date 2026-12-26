@@ -1,0 +1,27 @@
+{
+  "people": [
+    {"name": "A, Lisbon", "knows": ["egress", "registry"], "free": 1, "nights": 0, "project": "Second cloud", "days": 3},
+    {"name": "B, Toronto", "knows": ["security"], "free": 0.5, "nights": 4, "project": "Own host image", "days": 2},
+    {"name": "C, Recife", "knows": ["secrets", "discovery"], "free": 0.5, "nights": 1, "project": "Own host image", "days": 3},
+    {"name": "D, Denver", "knows": ["security", "registry"], "free": 0.5, "nights": 1, "project": "GPU node repair", "days": 3},
+    {"name": "E, Halifax", "knows": ["discovery", "egress"], "free": 0, "nights": 0, "project": "Second cloud", "days": 4},
+    {"name": "F, Dublin", "knows": ["registry", "secrets"], "free": 0.5, "nights": 2, "project": "Router cost cut", "days": 3}
+  ],
+  "projects": [
+    {"name": "Second cloud", "week_cost": 40000, "copies": true},
+    {"name": "Own host image", "week_cost": 15000, "copies": false},
+    {"name": "GPU node repair", "week_cost": 30000, "copies": false},
+    {"name": "Router cost cut", "week_cost": 22000, "copies": false}
+  ],
+  "fixes": {
+    "exempt": {"days": 1, "allowed": true},
+    "ignore": {"days": 0.5, "allowed": false},
+    "direct": {"days": 1, "allowed": true},
+    "move": {"days": 2, "allowed": true},
+    "secret": {"days": 2, "allowed": true},
+    "nowait": {"days": 1, "allowed": true}
+  },
+  "max_nights": 2,
+  "target_minutes": 30,
+  "boot_host": "boot.example.net"
+}
