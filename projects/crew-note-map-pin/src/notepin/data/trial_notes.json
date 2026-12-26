@@ -1,0 +1,417 @@
+[
+ {
+  "id": 1,
+  "text": "Culvert blocked on South Bank Road, about 250 yards below the Mill Road bridge.",
+  "meant": "C-23",
+  "fix": {
+   "lon": -99.612143,
+   "lat": 44.01802,
+   "accuracy": 10,
+   "age": 10
+  }
+ },
+ {
+  "id": 2,
+  "text": "Water over the road at culvert 32, Mill Road.",
+  "meant": "C-32",
+  "fix": {
+   "lon": -99.638459,
+   "lat": 44.01361,
+   "accuracy": 9,
+   "age": 20
+  }
+ },
+ {
+  "id": 3,
+  "text": "Gate 3 is jammed, right bank, five hundred yards downstream of the Ferry Road bridge.",
+  "meant": "G-3",
+  "fix": {
+   "lon": -99.60678,
+   "lat": 44.0191,
+   "accuracy": 14,
+   "age": 5
+  }
+ },
+ {
+  "id": 4,
+  "text": "First culvert south of the Ferry Road bridge is washed out.",
+  "meant": "C-42",
+  "fix": {
+   "lon": -99.612143,
+   "lat": 44.0146,
+   "accuracy": 18,
+   "age": 40
+  }
+ },
+ {
+  "id": 5,
+  "text": "Pipe under Levee Road is plugged, 300 yards from the Mill Road bridge, downstream side.",
+  "meant": "C-13",
+  "fix": {
+   "lon": -99.634468,
+   "lat": 44.02297,
+   "accuracy": 25,
+   "age": 30
+  }
+ },
+ {
+  "id": 6,
+  "text": "Culvert on County Road 9 by the ditch has scour around the headwall.",
+  "meant": "C-53",
+  "fix": null
+ },
+ {
+  "id": 7,
+  "text": "Pump station 2 won't start, right bank.",
+  "meant": "P-2",
+  "fix": {
+   "lon": -99.625238,
+   "lat": 44.0182,
+   "accuracy": 12,
+   "age": 50
+  }
+ },
+ {
+  "id": 8,
+  "text": "Washed out pipe on Quarry Road, half a mile east of Mill Road.",
+  "meant": "C-62",
+  "fix": {
+   "lon": -99.638833,
+   "lat": 44.02954,
+   "accuracy": 30,
+   "age": 25
+  }
+ },
+ {
+  "id": 9,
+  "text": "Third culvert... no wait, second culvert north of the Mill Road bridge is blocked.",
+  "meant": "C-34",
+  "fix": {
+   "lon": -99.638833,
+   "lat": 44.02936,
+   "accuracy": 11,
+   "age": 15
+  }
+ },
+ {
+  "id": 10,
+  "text": "C forty-three is running clear, Ferry Road, north of the river.",
+  "meant": "C-43",
+  "fix": {
+   "lon": -99.611893,
+   "lat": 44.0254,
+   "accuracy": 9,
+   "age": 12
+  }
+ },
+ {
+  "id": 11,
+  "text": "Culvert washed out about 600 yards north of the Ferry Road bridge.",
+  "meant": "C-43",
+  "fix": {
+   "lon": -99.611207,
+   "lat": 44.02918,
+   "accuracy": 40,
+   "age": 45
+  }
+ },
+ {
+  "id": 12,
+  "text": "Levee Road culvert, two hundred yards west of here, water's over the road.",
+  "meant": "C-17",
+  "fix": {
+   "lon": -99.602539,
+   "lat": 44.02126,
+   "accuracy": 10,
+   "age": 8
+  }
+ },
+ {
+  "id": 13,
+  "text": "Debris on the Mill Road bridge, south bank side is worst.",
+  "meant": "B-1",
+  "fix": {
+   "lon": -99.638147,
+   "lat": 44.02135,
+   "accuracy": 10,
+   "age": 10
+  }
+ },
+ {
+  "id": 14,
+  "text": "Gate 2 is stuck open, right bank, by Quarry Creek.",
+  "meant": "G-2",
+  "fix": {
+   "lon": -99.630102,
+   "lat": 44.0191,
+   "accuracy": 16,
+   "age": 35
+  }
+ },
+ {
+  "id": 15,
+  "text": "Culvert on the south side of the river, quarter mile downstream of the Ferry Road bridge, it's cracked.",
+  "meant": "C-26",
+  "fix": {
+   "lon": -99.607528,
+   "lat": 44.01874,
+   "accuracy": 12,
+   "age": 20
+  }
+ },
+ {
+  "id": 16,
+  "text": "Blocked pipe on Levee Road about 700 yards downstream of the Ferry Road bridge.",
+  "meant": "C-17",
+  "fix": {
+   "lon": -99.612018,
+   "lat": 44.0227,
+   "accuracy": 15,
+   "age": 30
+  }
+ },
+ {
+  "id": 17,
+  "text": "C eighteen is washed out on Levee Road.",
+  "meant": "C-18",
+  "fix": {
+   "lon": -99.594432,
+   "lat": 44.01928,
+   "accuracy": 10,
+   "age": 5
+  }
+ },
+ {
+  "id": 18,
+  "text": "Culvert's flooded, left bank, I'm across from it on South Bank Road, 350 yards below the Mill Road bridge.",
+  "meant": "C-13",
+  "fix": {
+   "lon": -99.634966,
+   "lat": 44.01937,
+   "accuracy": 8,
+   "age": 10
+  }
+ },
+ {
+  "id": 19,
+  "text": "The pipe on Levee Road about a quarter mile upstream of the Ferry Road bridge is choked.",
+  "meant": "C-16",
+  "fix": {
+   "lon": -99.61763,
+   "lat": 44.02189,
+   "accuracy": 10,
+   "age": 15
+  }
+ },
+ {
+  "id": 20,
+  "text": "Culvert blocked on Levee Road, 550 yards upstream of the Ferry Road bridge.",
+  "meant": "C-15",
+  "fix": {
+   "lon": -99.618753,
+   "lat": 44.0218,
+   "accuracy": 45,
+   "age": 40
+  }
+ },
+ {
+  "id": 21,
+  "text": "Water across the road at the culvert on Ferry Road, a mile south of the river.",
+  "meant": "C-41",
+  "fix": {
+   "lon": -99.612143,
+   "lat": 44.01406,
+   "accuracy": 20,
+   "age": 30
+  }
+ },
+ {
+  "id": 22,
+  "text": "C thirteen is cracked, County Road 9.",
+  "meant": "C-53",
+  "fix": {
+   "lon": -99.605408,
+   "lat": 44.00983,
+   "accuracy": 12,
+   "age": 18
+  }
+ },
+ {
+  "id": 23,
+  "text": "Gate 4 is leaking, left bank.",
+  "meant": "G-4",
+  "fix": {
+   "lon": -99.598548,
+   "lat": 44.01991,
+   "accuracy": 22,
+   "age": 20
+  }
+ },
+ {
+  "id": 24,
+  "text": "Pump station four has lost power, right bank.",
+  "meant": "P-4",
+  "fix": {
+   "lon": -99.593559,
+   "lat": 44.0155,
+   "accuracy": 14,
+   "age": 200
+  }
+ },
+ {
+  "id": 25,
+  "text": "Culvert washed out on Mill Road, 400 yards south of County Road 9.",
+  "meant": "C-31",
+  "fix": {
+   "lon": -99.638272,
+   "lat": 44.01352,
+   "accuracy": 16,
+   "age": 25
+  }
+ },
+ {
+  "id": 26,
+  "text": "Pipe's blocked on Mill Road.",
+  "meant": "C-32",
+  "fix": {
+   "lon": -99.638334,
+   "lat": 44.01397,
+   "accuracy": 12,
+   "age": 15
+  }
+ },
+ {
+  "id": 27,
+  "text": "Culvert on Levee Road, 200 yards east of the Mill Road bridge, is washed out.",
+  "meant": "C-13",
+  "fix": null
+ },
+ {
+  "id": 28,
+  "text": "Sinkhole over the culvert at the west end of Quarry Road.",
+  "meant": "C-61",
+  "fix": {
+   "lon": -99.648187,
+   "lat": 44.0326,
+   "accuracy": 25,
+   "age": 20
+  }
+ },
+ {
+  "id": 29,
+  "text": "Culvert blocked, right bank, about half a mile above the Ferry Road bridge.",
+  "meant": "C-25",
+  "fix": {
+   "lon": -99.618503,
+   "lat": 44.01748,
+   "accuracy": 20,
+   "age": 30
+  }
+ },
+ {
+  "id": 30,
+  "text": "Next culvert upstream of pump station 1 on Levee Road is plugged.",
+  "meant": "C-12",
+  "fix": {
+   "lon": -99.643073,
+   "lat": 44.02522,
+   "accuracy": 14,
+   "age": 12
+  }
+ },
+ {
+  "id": 31,
+  "text": "Culvert on Levee Road above the Mill Road bridge, about 600 yards, is damaged.",
+  "meant": "C-12",
+  "fix": null
+ },
+ {
+  "id": 32,
+  "text": "Culvert gone on South Bank Road, a thousand yards downstream of the Mill Road bridge.",
+  "meant": "C-24",
+  "fix": {
+   "lon": -99.634592,
+   "lat": 44.0191,
+   "accuracy": 18,
+   "age": 22
+  }
+ },
+ {
+  "id": 33,
+  "text": "C-26 not blocked any more, running fine, South Bank Road.",
+  "meant": "C-26",
+  "fix": {
+   "lon": -99.606904,
+   "lat": 44.01865,
+   "accuracy": 10,
+   "age": 14
+  }
+ },
+ {
+  "id": 34,
+  "text": "Water's over Ferry Road at the second culvert north of the river.",
+  "meant": "C-44",
+  "fix": {
+   "lon": -99.61102,
+   "lat": 44.02981,
+   "accuracy": 17,
+   "age": 28
+  }
+ },
+ {
+  "id": 35,
+  "text": "Pipe washed out on Levee Road, 400 yards upstream of the Mill Road bridge, sorry, downstream.",
+  "meant": "C-13",
+  "fix": {
+   "lon": -99.634218,
+   "lat": 44.02306,
+   "accuracy": 15,
+   "age": 20
+  }
+ },
+ {
+  "id": 36,
+  "text": "Culvert on South Bank Road is blocked, 200 yards west of Mill Road.",
+  "meant": "C-22",
+  "fix": {
+   "lon": -99.64245,
+   "lat": 44.02144,
+   "accuracy": 22,
+   "age": 60
+  }
+ },
+ {
+  "id": 37,
+  "text": "Culvert washed out, left bank, about 300 yards downstream of the Mill Road bridge.",
+  "meant": "C-23",
+  "fix": {
+   "lon": -99.635216,
+   "lat": 44.01964,
+   "accuracy": 9,
+   "age": 15
+  }
+ },
+ {
+  "id": 38,
+  "text": "Pipe is blocked, left bank, 500 yards upstream of the Mill Road bridge.",
+  "meant": "C-22",
+  "fix": {
+   "lon": -99.643198,
+   "lat": 44.02126,
+   "accuracy": 13,
+   "age": 20
+  }
+ },
+ {
+  "id": 39,
+  "text": "Pipe's cracked on Levee Road, about 380 metres upstream of the Ferry Road bridge.",
+  "meant": "C-15",
+  "fix": null
+ },
+ {
+  "id": 40,
+  "text": "Culvert is choked on Levee Road, maybe 350 metres above the Ferry Road bridge.",
+  "meant": "C-15",
+  "fix": null
+ }
+]
