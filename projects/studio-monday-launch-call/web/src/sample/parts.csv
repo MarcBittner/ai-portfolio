@@ -1,0 +1,16 @@
+launch,part,bar,outputs_per_week,check_minutes,fee_share,fallback
+Brackwater Bank,Policy questions,92,3000,2,50,none
+Brackwater Bank,Forms and handover,90,900,3,30,none
+Larkmoor Grocers,Order status,92,9000,1,35,none
+Larkmoor Grocers,Product questions,90,7000,1,30,none
+Larkmoor Grocers,Refunds,90,2500,2,20,hold
+Larkmoor Grocers,Complaints,90,1200,3,10,hold
+Corvane Motors,Still images,90,600,2,40,none
+Corvane Motors,Short video,85,200,5,40,none
+Corvane Motors,Local copy,92,900,1,20,none
+Tessaly Skincare,Descriptions,90,500,1,60,none
+Tessaly Skincare,Skin claims,98,210,3,30,both
+Wrenholt Hotels,Destinations,90,4000,1,50,none
+Wrenholt Hotels,Prices and dates,95,2500,1,30,none
+Osterfield Sport,Layouts,88,400,2,50,none
+Osterfield Sport,Product in scene,85,300,3,40,none
