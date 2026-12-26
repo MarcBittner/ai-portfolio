@@ -1,0 +1,1283 @@
+story,revision,symbol,published_at,received_at,text
+S0001,0,KELP,2026-01-05T00:28Z,2026-01-05T00:34Z,KELP team to speak at a regional meetup
+S0721,0,VANT,2026-01-05T00:43Z,2026-01-05T00:49Z,VANT lending cap cut by governance vote
+S0722,0,VANT,2026-01-05T02:00Z,2026-01-05T02:02Z,VANT treasury adds stable reserves
+S0002,0,KELP,2026-01-05T02:57Z,2026-01-05T03:02Z,KELP holders approve fee burn proposal
+S0723,0,VANT,2026-01-05T03:01Z,2026-01-05T03:03Z,VANT documentation moved to a new address
+S0361,0,ORSA,2026-01-05T03:20Z,2026-01-05T03:25Z,ORSA bridge re-opened after upgrade
+S0724,0,VANT,2026-01-05T03:14Z,2026-01-05T03:39Z,"VANT withdrawals paused, team says"
+S0724,1,VANT,2026-01-05T03:23Z,2026-01-05T03:39Z,VANT withdrawals un-paused after review
+S0003,0,KELP,2026-01-05T03:49Z,2026-01-05T04:08Z,KELP audit closed with no open findings
+S0362,0,ORSA,2026-01-05T04:18Z,2026-01-05T04:30Z,ORSA documentation moved to a new address
+S0004,0,KELP,2026-01-05T06:11Z,2026-01-05T06:17Z,KELP lending cap cut by governance vote
+S0005,0,KELP,2026-01-05T07:28Z,2026-01-05T07:29Z,KELP withdrawals un-paused after review
+S0363,0,ORSA,2026-01-05T09:17Z,2026-01-05T09:18Z,ORSA validators ship upgrade ahead of schedule
+S0364,0,ORSA,2026-01-05T09:31Z,2026-01-05T09:35Z,ORSA community call scheduled for Thursday
+S0725,0,VANT,2026-01-05T09:51Z,2026-01-05T10:03Z,VANT audit closed with no open findings
+S0726,0,VANT,2026-01-05T11:43Z,2026-01-05T12:06Z,"VANT audit closed, summary to follow"
+S0726,1,VANT,2026-01-05T11:53Z,2026-01-05T12:06Z,VANT audit reports open critical findings
+S0006,0,KELP,2026-01-05T13:53Z,2026-01-05T13:58Z,KELP holders approve fee burn proposal
+S0365,0,ORSA,2026-01-05T14:25Z,2026-01-05T14:27Z,ORSA venue notice: ORSA listed for review
+S0365,1,ORSA,2026-01-05T14:34Z,2026-01-05T14:36Z,ORSA de-listed by a spot venue
+S0007,0,KELP,2026-01-05T16:05Z,2026-01-05T16:10Z,KELP documentation moved to a new address
+S0008,0,KELP,2026-01-05T17:08Z,2026-01-05T17:11Z,KELP listed on a second spot venue
+S0009,0,KELP,2026-01-05T19:13Z,2026-01-05T19:17Z,KELP validators delay upgrade again
+S0727,0,VANT,2026-01-05T19:38Z,2026-01-05T19:39Z,VANT community call scheduled for Thursday
+S0366,0,ORSA,2026-01-05T19:58Z,2026-01-05T20:00Z,ORSA bridge paused after unusual transfers
+S0010,0,KELP,2026-01-05T21:02Z,2026-01-05T21:04Z,KELP de-listed by a spot venue
+S0367,0,ORSA,2026-01-05T21:06Z,2026-01-05T21:08Z,ORSA audit closed with no open findings
+S0368,0,ORSA,2026-01-05T22:20Z,2026-01-05T22:24Z,ORSA bridge re-opened after upgrade
+S0011,0,KELP,2026-01-05T23:27Z,2026-01-05T23:29Z,KELP withdrawals paused during review
+S0728,0,VANT,2026-01-06T00:16Z,2026-01-06T00:20Z,VANT bridge paused after unusual transfers
+S0729,0,VANT,2026-01-06T01:03Z,2026-01-06T01:04Z,VANT listed on a second spot venue
+S0012,0,KELP,2026-01-06T01:42Z,2026-01-06T01:57Z,KELP withdrawals paused during review
+S0369,0,ORSA,2026-01-06T01:54Z,2026-01-06T01:57Z,"ORSA audit closed, summary to follow"
+S0730,0,VANT,2026-01-06T02:16Z,2026-01-06T02:21Z,"VANT audit closed, summary to follow"
+S0731,0,VANT,2026-01-06T02:25Z,2026-01-06T02:27Z,"VANT withdrawals paused, team says"
+S0369,1,ORSA,2026-01-06T02:26Z,2026-01-06T02:29Z,ORSA audit reports open critical findings
+S0730,1,VANT,2026-01-06T02:29Z,2026-01-06T02:30Z,VANT audit reports open critical findings
+S0731,1,VANT,2026-01-06T02:54Z,2026-01-06T02:56Z,VANT withdrawals un-paused after review
+S0732,0,VANT,2026-01-06T03:14Z,2026-01-06T03:15Z,VANT treasury sells stable reserves
+S0013,0,KELP,2026-01-06T03:18Z,2026-01-06T03:23Z,KELP lending cap raised by governance vote
+S0014,0,KELP,2026-01-06T03:29Z,2026-01-06T03:31Z,"KELP withdrawals paused, team says"
+S0014,1,KELP,2026-01-06T03:55Z,2026-01-06T03:58Z,KELP withdrawals un-paused after review
+S0370,0,ORSA,2026-01-06T05:12Z,2026-01-06T05:13Z,ORSA validators ship upgrade ahead of schedule
+S0733,0,VANT,2026-01-06T06:13Z,2026-01-06T06:15Z,VANT venue notice: VANT listed for review
+S0733,1,VANT,2026-01-06T06:27Z,2026-01-06T06:34Z,VANT de-listed by a spot venue
+S0015,0,KELP,2026-01-06T07:31Z,2026-01-06T07:42Z,KELP lending cap cut by governance vote
+S0734,0,VANT,2026-01-06T08:22Z,2026-01-06T08:27Z,VANT withdrawals paused during review
+S0016,0,KELP,2026-01-06T08:20Z,2026-01-06T08:28Z,KELP audit reports open critical findings
+S0017,0,KELP,2026-01-06T08:28Z,2026-01-06T08:29Z,KELP lending cap cut by governance vote
+S0371,0,ORSA,2026-01-06T08:32Z,2026-01-06T08:35Z,ORSA de-listed by a spot venue
+S0018,0,KELP,2026-01-06T09:50Z,2026-01-06T09:53Z,KELP lending cap raised by governance vote
+S0019,0,KELP,2026-01-06T10:06Z,2026-01-06T10:07Z,KELP bridge paused for upgrade
+S0372,0,ORSA,2026-01-06T10:39Z,2026-01-06T10:44Z,"ORSA audit closed, summary to follow"
+S0019,1,KELP,2026-01-06T10:45Z,2026-01-06T10:46Z,KELP bridge re-opened after upgrade
+S0372,1,ORSA,2026-01-06T11:18Z,2026-01-06T11:21Z,ORSA audit reports open critical findings
+S0373,0,ORSA,2026-01-06T12:07Z,2026-01-06T12:12Z,"ORSA withdrawals paused, team says"
+S0373,1,ORSA,2026-01-06T12:46Z,2026-01-06T12:53Z,ORSA withdrawals un-paused after review
+S0020,0,KELP,2026-01-06T12:56Z,2026-01-06T13:07Z,KELP audit reports open critical findings
+S0021,0,KELP,2026-01-06T14:12Z,2026-01-06T14:14Z,KELP validators ship upgrade ahead of schedule
+S0374,0,ORSA,2026-01-06T15:32Z,2026-01-06T15:38Z,ORSA withdrawals un-paused after review
+S0735,0,VANT,2026-01-06T16:25Z,2026-01-06T16:28Z,VANT lending cap cut by governance vote
+S0736,0,VANT,2026-01-06T17:29Z,2026-01-06T17:30Z,VANT validators delay upgrade again
+S0375,0,ORSA,2026-01-06T17:52Z,2026-01-06T17:54Z,ORSA weekly development notes published
+S0737,0,VANT,2026-01-06T18:34Z,2026-01-06T18:37Z,VANT treasury adds stable reserves
+S0738,0,VANT,2026-01-06T19:01Z,2026-01-06T19:02Z,VANT team to speak at a regional meetup
+S0376,0,ORSA,2026-01-06T19:15Z,2026-01-06T19:28Z,ORSA holders approve fee burn proposal
+S0377,0,ORSA,2026-01-06T19:33Z,2026-01-06T19:34Z,ORSA documentation moved to a new address
+S0739,0,VANT,2026-01-06T22:50Z,2026-01-06T22:51Z,VANT audit reports open critical findings
+S0022,0,KELP,2026-01-06T23:11Z,2026-01-06T23:15Z,KELP bridge paused for upgrade
+S0378,0,ORSA,2026-01-06T23:21Z,2026-01-06T23:23Z,"ORSA audit closed, summary to follow"
+S0022,1,KELP,2026-01-06T23:44Z,2026-01-06T23:56Z,KELP bridge re-opened after upgrade
+S0378,1,ORSA,2026-01-06T23:59Z,2026-01-07T00:06Z,ORSA audit reports open critical findings
+S0379,0,ORSA,2026-01-07T02:18Z,2026-01-07T02:19Z,"ORSA withdrawals paused, team says"
+S0379,1,ORSA,2026-01-07T02:29Z,2026-01-07T02:30Z,ORSA withdrawals un-paused after review
+S0023,0,KELP,2026-01-07T04:08Z,2026-01-07T04:10Z,KELP listed on a second spot venue
+S0740,0,VANT,2026-01-07T04:09Z,2026-01-07T04:12Z,VANT treasury adds stable reserves
+S0380,0,ORSA,2026-01-07T07:51Z,2026-01-07T08:01Z,ORSA audit closed with no open findings
+S0381,0,ORSA,2026-01-07T08:11Z,2026-01-07T08:16Z,ORSA holders reject fee burn proposal
+S0382,0,ORSA,2026-01-07T09:30Z,2026-01-07T09:35Z,ORSA de-listed by a spot venue
+S0024,0,KELP,2026-01-07T10:11Z,2026-01-07T10:14Z,KELP audit closed with no open findings
+S0025,0,KELP,2026-01-07T11:05Z,2026-01-07T11:06Z,KELP withdrawals paused during review
+S0741,0,VANT,2026-01-07T12:04Z,2026-01-07T12:11Z,VANT treasury sells stable reserves
+S0383,0,ORSA,2026-01-07T12:43Z,2026-01-07T12:55Z,ORSA bridge paused for upgrade
+S0383,1,ORSA,2026-01-07T12:50Z,2026-01-07T12:55Z,ORSA bridge re-opened after upgrade
+S0742,0,VANT,2026-01-07T12:57Z,2026-01-07T13:02Z,VANT treasury sells stable reserves
+S0384,0,ORSA,2026-01-07T14:08Z,2026-01-07T14:14Z,ORSA treasury sells stable reserves
+S0743,0,VANT,2026-01-07T14:29Z,2026-01-07T14:37Z,"VANT withdrawals paused, team says"
+S0743,1,VANT,2026-01-07T15:00Z,2026-01-07T15:02Z,VANT withdrawals un-paused after review
+S0026,0,KELP,2026-01-07T15:51Z,2026-01-07T15:52Z,KELP validators delay upgrade again
+S0744,0,VANT,2026-01-07T16:12Z,2026-01-07T16:13Z,VANT community call scheduled for Thursday
+S0027,0,KELP,2026-01-07T16:24Z,2026-01-07T16:30Z,KELP holders approve fee burn proposal
+S0745,0,VANT,2026-01-07T18:11Z,2026-01-07T18:12Z,VANT audit reports open critical findings
+S0746,0,VANT,2026-01-07T18:43Z,2026-01-07T18:47Z,VANT holders approve fee burn proposal
+S0028,0,KELP,2026-01-07T19:03Z,2026-01-07T19:07Z,"KELP withdrawals paused, team says"
+S0029,0,KELP,2026-01-07T19:23Z,2026-01-07T19:24Z,KELP community call scheduled for Thursday
+S0028,1,KELP,2026-01-07T19:25Z,2026-01-07T19:32Z,KELP withdrawals un-paused after review
+S0747,0,VANT,2026-01-07T20:28Z,2026-01-07T20:29Z,VANT audit reports open critical findings
+S0030,0,KELP,2026-01-07T21:48Z,2026-01-07T21:51Z,KELP validators ship upgrade ahead of schedule
+S0385,0,ORSA,2026-01-07T21:52Z,2026-01-07T22:13Z,ORSA bridge paused after unusual transfers
+S0748,0,VANT,2026-01-07T22:19Z,2026-01-07T22:25Z,VANT bridge paused after unusual transfers
+S0031,0,KELP,2026-01-08T00:34Z,2026-01-08T00:35Z,KELP validators delay upgrade again
+S0032,0,KELP,2026-01-08T01:04Z,2026-01-08T01:14Z,"KELP withdrawals paused, team says"
+S0032,1,KELP,2026-01-08T01:36Z,2026-01-08T01:38Z,KELP withdrawals un-paused after review
+S0749,0,VANT,2026-01-08T02:22Z,2026-01-08T02:25Z,"VANT withdrawals paused, team says"
+S0749,1,VANT,2026-01-08T02:37Z,2026-01-08T02:38Z,VANT withdrawals un-paused after review
+S0033,0,KELP,2026-01-08T03:12Z,2026-01-08T03:14Z,KELP withdrawals paused during review
+S0386,0,ORSA,2026-01-08T04:30Z,2026-01-08T04:32Z,ORSA treasury adds stable reserves
+S0387,0,ORSA,2026-01-08T05:02Z,2026-01-08T05:03Z,ORSA bridge paused for upgrade
+S0388,0,ORSA,2026-01-08T05:12Z,2026-01-08T05:16Z,ORSA team to speak at a regional meetup
+S0387,1,ORSA,2026-01-08T05:29Z,2026-01-08T05:40Z,ORSA bridge re-opened after upgrade
+S0034,0,KELP,2026-01-08T05:37Z,2026-01-08T05:42Z,KELP team to speak at a regional meetup
+S0035,0,KELP,2026-01-08T06:52Z,2026-01-08T06:59Z,KELP community call scheduled for Thursday
+S0750,0,VANT,2026-01-08T06:57Z,2026-01-08T07:00Z,VANT venue notice: VANT listed for review
+S0036,0,KELP,2026-01-08T07:13Z,2026-01-08T07:18Z,"KELP withdrawals paused, team says"
+S0036,1,KELP,2026-01-08T07:24Z,2026-01-08T07:31Z,KELP withdrawals un-paused after review
+S0750,1,VANT,2026-01-08T07:17Z,2026-01-08T07:31Z,VANT de-listed by a spot venue
+S0389,0,ORSA,2026-01-08T09:33Z,2026-01-08T09:36Z,"ORSA withdrawals paused, team says"
+S0389,1,ORSA,2026-01-08T09:42Z,2026-01-08T09:44Z,ORSA withdrawals un-paused after review
+S0037,0,KELP,2026-01-08T10:24Z,2026-01-08T10:27Z,KELP lending cap cut by governance vote
+S0390,0,ORSA,2026-01-08T13:00Z,2026-01-08T13:01Z,"ORSA audit closed, summary to follow"
+S0751,0,VANT,2026-01-08T12:33Z,2026-01-08T13:04Z,VANT team to speak at a regional meetup
+S0038,0,KELP,2026-01-08T13:07Z,2026-01-08T13:16Z,"KELP audit closed, summary to follow"
+S0038,1,KELP,2026-01-08T13:23Z,2026-01-08T13:24Z,KELP audit reports open critical findings
+S0390,1,ORSA,2026-01-08T13:38Z,2026-01-08T13:39Z,ORSA audit reports open critical findings
+S0039,0,KELP,2026-01-08T13:39Z,2026-01-08T13:49Z,KELP audit reports open critical findings
+S0040,0,KELP,2026-01-08T15:52Z,2026-01-08T15:53Z,KELP bridge re-opened after upgrade
+S0752,0,VANT,2026-01-08T16:22Z,2026-01-08T16:24Z,VANT venue notice: VANT listed for review
+S0041,0,KELP,2026-01-08T16:40Z,2026-01-08T16:46Z,KELP bridge re-opened after upgrade
+S0752,1,VANT,2026-01-08T16:37Z,2026-01-08T16:49Z,VANT de-listed by a spot venue
+S0391,0,ORSA,2026-01-08T16:40Z,2026-01-08T17:05Z,ORSA holders reject fee burn proposal
+S0042,0,KELP,2026-01-08T19:25Z,2026-01-08T19:26Z,KELP bridge paused for upgrade
+S0043,0,KELP,2026-01-08T19:59Z,2026-01-08T20:02Z,KELP community call scheduled for Thursday
+S0042,1,KELP,2026-01-08T20:03Z,2026-01-08T20:12Z,KELP bridge re-opened after upgrade
+S0392,0,ORSA,2026-01-08T21:01Z,2026-01-08T21:05Z,ORSA holders reject fee burn proposal
+S0044,0,KELP,2026-01-08T22:16Z,2026-01-08T22:28Z,KELP validators ship upgrade ahead of schedule
+S0753,0,VANT,2026-01-08T23:38Z,2026-01-08T23:39Z,VANT lending cap cut by governance vote
+S0393,0,ORSA,2026-01-08T23:51Z,2026-01-09T00:04Z,ORSA lending cap raised by governance vote
+S0754,0,VANT,2026-01-09T00:33Z,2026-01-09T00:44Z,VANT team to speak at a regional meetup
+S0755,0,VANT,2026-01-09T02:33Z,2026-01-09T02:34Z,VANT bridge paused for upgrade
+S0755,1,VANT,2026-01-09T02:45Z,2026-01-09T02:49Z,VANT bridge re-opened after upgrade
+S0394,0,ORSA,2026-01-09T05:18Z,2026-01-09T05:27Z,ORSA venue notice: ORSA listed for review
+S0395,0,ORSA,2026-01-09T05:27Z,2026-01-09T05:40Z,ORSA de-listed by a spot venue
+S0394,1,ORSA,2026-01-09T05:46Z,2026-01-09T05:48Z,ORSA de-listed by a spot venue
+S0045,0,KELP,2026-01-09T06:32Z,2026-01-09T06:37Z,KELP withdrawals un-paused after review
+S0756,0,VANT,2026-01-09T07:48Z,2026-01-09T07:49Z,VANT audit closed with no open findings
+S0046,0,KELP,2026-01-09T08:34Z,2026-01-09T08:39Z,KELP documentation moved to a new address
+S0396,0,ORSA,2026-01-09T10:34Z,2026-01-09T10:42Z,ORSA withdrawals un-paused after review
+S0757,0,VANT,2026-01-09T10:51Z,2026-01-09T10:54Z,VANT lending cap cut by governance vote
+S0758,0,VANT,2026-01-09T11:24Z,2026-01-09T11:25Z,VANT treasury adds stable reserves
+S0759,0,VANT,2026-01-09T13:48Z,2026-01-09T13:49Z,"VANT audit closed, summary to follow"
+S0047,0,KELP,2026-01-09T14:10Z,2026-01-09T14:11Z,KELP documentation moved to a new address
+S0397,0,ORSA,2026-01-09T14:10Z,2026-01-09T14:15Z,"ORSA withdrawals paused, team says"
+S0759,1,VANT,2026-01-09T14:15Z,2026-01-09T14:22Z,VANT audit reports open critical findings
+S0048,0,KELP,2026-01-09T14:37Z,2026-01-09T14:38Z,KELP documentation moved to a new address
+S0397,1,ORSA,2026-01-09T14:37Z,2026-01-09T14:40Z,ORSA withdrawals un-paused after review
+S0760,0,VANT,2026-01-09T14:46Z,2026-01-09T14:47Z,VANT withdrawals paused during review
+S0762,0,VANT,2026-01-09T16:50Z,2026-01-09T16:52Z,VANT community call scheduled for Thursday
+S0761,0,VANT,2026-01-09T16:47Z,2026-01-09T17:04Z,VANT holders approve fee burn proposal
+S0398,0,ORSA,2026-01-09T19:28Z,2026-01-09T19:33Z,ORSA de-listed by a spot venue
+S0763,0,VANT,2026-01-09T19:42Z,2026-01-09T19:44Z,"VANT audit closed, summary to follow"
+S0763,1,VANT,2026-01-09T20:07Z,2026-01-09T20:16Z,VANT audit reports open critical findings
+S0399,0,ORSA,2026-01-09T22:46Z,2026-01-09T22:52Z,ORSA de-listed by a spot venue
+S0764,0,VANT,2026-01-09T23:02Z,2026-01-09T23:06Z,"VANT withdrawals paused, team says"
+S0764,1,VANT,2026-01-09T23:16Z,2026-01-09T23:26Z,VANT withdrawals un-paused after review
+S0049,0,KELP,2026-01-10T01:22Z,2026-01-10T01:26Z,KELP treasury sells stable reserves
+S0400,0,ORSA,2026-01-10T02:25Z,2026-01-10T02:26Z,ORSA listed on a second spot venue
+S0050,0,KELP,2026-01-10T02:24Z,2026-01-10T02:31Z,KELP bridge re-opened after upgrade
+S0051,0,KELP,2026-01-10T02:42Z,2026-01-10T02:49Z,KELP validators delay upgrade again
+S0401,0,ORSA,2026-01-10T03:01Z,2026-01-10T03:07Z,ORSA treasury sells stable reserves
+S0052,0,KELP,2026-01-10T03:34Z,2026-01-10T03:35Z,KELP audit closed with no open findings
+S0053,0,KELP,2026-01-10T03:35Z,2026-01-10T03:36Z,KELP audit closed with no open findings
+S0054,0,KELP,2026-01-10T04:56Z,2026-01-10T05:03Z,KELP withdrawals un-paused after review
+S0765,0,VANT,2026-01-10T05:03Z,2026-01-10T05:15Z,VANT team to speak at a regional meetup
+S0402,0,ORSA,2026-01-10T05:52Z,2026-01-10T06:12Z,ORSA audit closed with no open findings
+S0766,0,VANT,2026-01-10T06:52Z,2026-01-10T06:54Z,VANT validators delay upgrade again
+S0055,0,KELP,2026-01-10T07:22Z,2026-01-10T07:23Z,KELP bridge paused for upgrade
+S0403,0,ORSA,2026-01-10T07:24Z,2026-01-10T07:33Z,ORSA listed on a second spot venue
+S0055,1,KELP,2026-01-10T07:31Z,2026-01-10T07:36Z,KELP bridge re-opened after upgrade
+S0404,0,ORSA,2026-01-10T08:10Z,2026-01-10T08:15Z,ORSA community call scheduled for Thursday
+S0767,0,VANT,2026-01-10T08:21Z,2026-01-10T08:24Z,VANT bridge paused after unusual transfers
+S0405,0,ORSA,2026-01-10T08:31Z,2026-01-10T08:35Z,ORSA listed on a second spot venue
+S0056,0,KELP,2026-01-10T08:43Z,2026-01-10T08:44Z,KELP audit reports open critical findings
+S0768,0,VANT,2026-01-10T09:07Z,2026-01-10T09:09Z,VANT validators delay upgrade again
+S0769,0,VANT,2026-01-10T11:21Z,2026-01-10T11:25Z,VANT community call scheduled for Thursday
+S0406,0,ORSA,2026-01-10T11:31Z,2026-01-10T11:36Z,ORSA lending cap cut by governance vote
+S0057,0,KELP,2026-01-10T11:24Z,2026-01-10T11:38Z,KELP community call scheduled for Thursday
+S0058,0,KELP,2026-01-10T11:43Z,2026-01-10T11:51Z,KELP holders approve fee burn proposal
+S0059,0,KELP,2026-01-10T11:58Z,2026-01-10T11:59Z,"KELP withdrawals paused, team says"
+S0059,1,KELP,2026-01-10T12:29Z,2026-01-10T12:30Z,KELP withdrawals un-paused after review
+S0770,0,VANT,2026-01-10T13:50Z,2026-01-10T13:52Z,VANT lending cap cut by governance vote
+S0407,0,ORSA,2026-01-10T14:18Z,2026-01-10T14:21Z,ORSA listed on a second spot venue
+S0060,0,KELP,2026-01-10T14:48Z,2026-01-10T14:49Z,KELP bridge re-opened after upgrade
+S0409,0,ORSA,2026-01-10T16:00Z,2026-01-10T16:01Z,ORSA bridge re-opened after upgrade
+S0408,0,ORSA,2026-01-10T15:54Z,2026-01-10T16:09Z,ORSA bridge paused after unusual transfers
+S0771,0,VANT,2026-01-10T16:17Z,2026-01-10T16:19Z,VANT holders approve fee burn proposal
+S0061,0,KELP,2026-01-10T16:25Z,2026-01-10T16:28Z,KELP community call scheduled for Thursday
+S0410,0,ORSA,2026-01-10T16:24Z,2026-01-10T16:28Z,ORSA listed on a second spot venue
+S0062,0,KELP,2026-01-10T17:12Z,2026-01-10T17:14Z,KELP bridge re-opened after upgrade
+S0411,0,ORSA,2026-01-10T17:03Z,2026-01-10T17:15Z,ORSA lending cap raised by governance vote
+S0412,0,ORSA,2026-01-10T17:18Z,2026-01-10T17:20Z,ORSA bridge re-opened after upgrade
+S0063,0,KELP,2026-01-10T17:37Z,2026-01-10T17:39Z,KELP treasury adds stable reserves
+S0064,0,KELP,2026-01-10T17:41Z,2026-01-10T17:43Z,KELP treasury adds stable reserves
+S0413,0,ORSA,2026-01-10T17:45Z,2026-01-10T17:48Z,ORSA validators delay upgrade again
+S0065,0,KELP,2026-01-10T18:48Z,2026-01-10T18:49Z,KELP team to speak at a regional meetup
+S0414,0,ORSA,2026-01-10T19:56Z,2026-01-10T20:00Z,ORSA treasury adds stable reserves
+S0066,0,KELP,2026-01-10T20:46Z,2026-01-10T20:56Z,KELP audit closed with no open findings
+S0067,0,KELP,2026-01-10T20:51Z,2026-01-10T21:00Z,"KELP audit closed, summary to follow"
+S0772,0,VANT,2026-01-10T21:11Z,2026-01-10T21:12Z,VANT withdrawals paused during review
+S0067,1,KELP,2026-01-10T21:22Z,2026-01-10T21:23Z,KELP audit reports open critical findings
+S0773,0,VANT,2026-01-10T21:33Z,2026-01-10T21:35Z,VANT holders reject fee burn proposal
+S0415,0,ORSA,2026-01-10T21:31Z,2026-01-10T21:36Z,ORSA team to speak at a regional meetup
+S0774,0,VANT,2026-01-10T22:34Z,2026-01-10T22:37Z,"VANT audit closed, summary to follow"
+S0774,1,VANT,2026-01-10T22:40Z,2026-01-10T22:44Z,VANT audit reports open critical findings
+S0068,0,KELP,2026-01-10T23:02Z,2026-01-10T23:15Z,KELP bridge paused after unusual transfers
+S0775,0,VANT,2026-01-11T01:03Z,2026-01-11T01:06Z,VANT bridge re-opened after upgrade
+S0416,0,ORSA,2026-01-11T01:05Z,2026-01-11T01:08Z,ORSA team to speak at a regional meetup
+S0417,0,ORSA,2026-01-11T02:30Z,2026-01-11T02:31Z,"ORSA audit closed, summary to follow"
+S0417,1,ORSA,2026-01-11T03:01Z,2026-01-11T03:02Z,ORSA audit reports open critical findings
+S0776,0,VANT,2026-01-11T03:18Z,2026-01-11T03:24Z,VANT team to speak at a regional meetup
+S0777,0,VANT,2026-01-11T03:34Z,2026-01-11T03:38Z,VANT holders approve fee burn proposal
+S0069,0,KELP,2026-01-11T04:22Z,2026-01-11T04:23Z,KELP venue notice: KELP listed for review
+S0069,1,KELP,2026-01-11T04:31Z,2026-01-11T04:32Z,KELP de-listed by a spot venue
+S0418,0,ORSA,2026-01-11T05:24Z,2026-01-11T05:25Z,ORSA community call scheduled for Thursday
+S0419,0,ORSA,2026-01-11T06:23Z,2026-01-11T06:24Z,ORSA withdrawals un-paused after review
+S0420,0,ORSA,2026-01-11T07:36Z,2026-01-11T07:37Z,ORSA validators ship upgrade ahead of schedule
+S0070,0,KELP,2026-01-11T08:24Z,2026-01-11T08:25Z,KELP holders approve fee burn proposal
+S0421,0,ORSA,2026-01-11T07:57Z,2026-01-11T08:34Z,ORSA bridge paused for upgrade
+S0421,1,ORSA,2026-01-11T08:25Z,2026-01-11T08:34Z,ORSA bridge re-opened after upgrade
+S0071,0,KELP,2026-01-11T08:41Z,2026-01-11T08:47Z,KELP bridge re-opened after upgrade
+S0778,0,VANT,2026-01-11T08:48Z,2026-01-11T08:56Z,"VANT withdrawals paused, team says"
+S0778,1,VANT,2026-01-11T08:55Z,2026-01-11T08:56Z,VANT withdrawals un-paused after review
+S0072,0,KELP,2026-01-11T09:57Z,2026-01-11T09:58Z,KELP holders reject fee burn proposal
+S0779,0,VANT,2026-01-11T11:03Z,2026-01-11T11:10Z,VANT bridge paused after unusual transfers
+S0780,0,VANT,2026-01-11T11:15Z,2026-01-11T11:19Z,VANT bridge paused after unusual transfers
+S0422,0,ORSA,2026-01-11T11:47Z,2026-01-11T11:48Z,ORSA audit reports open critical findings
+S0073,0,KELP,2026-01-11T11:49Z,2026-01-11T11:52Z,KELP team to speak at a regional meetup
+S0423,0,ORSA,2026-01-11T12:53Z,2026-01-11T12:58Z,ORSA treasury adds stable reserves
+S0074,0,KELP,2026-01-11T15:51Z,2026-01-11T15:56Z,KELP audit reports open critical findings
+S0781,0,VANT,2026-01-11T17:18Z,2026-01-11T17:20Z,VANT venue notice: VANT listed for review
+S0075,0,KELP,2026-01-11T17:22Z,2026-01-11T17:30Z,KELP weekly development notes published
+S0782,0,VANT,2026-01-11T17:30Z,2026-01-11T17:32Z,VANT lending cap cut by governance vote
+S0781,1,VANT,2026-01-11T17:39Z,2026-01-11T17:43Z,VANT de-listed by a spot venue
+S0424,0,ORSA,2026-01-11T19:11Z,2026-01-11T19:16Z,ORSA lending cap cut by governance vote
+S0783,0,VANT,2026-01-11T19:20Z,2026-01-11T19:23Z,VANT venue notice: VANT listed for review
+S0783,1,VANT,2026-01-11T19:39Z,2026-01-11T19:43Z,VANT de-listed by a spot venue
+S0784,0,VANT,2026-01-11T20:34Z,2026-01-11T20:38Z,VANT weekly development notes published
+S0076,0,KELP,2026-01-11T20:43Z,2026-01-11T20:48Z,KELP listed on a second spot venue
+S0425,0,ORSA,2026-01-11T21:14Z,2026-01-11T21:18Z,ORSA withdrawals un-paused after review
+S0785,0,VANT,2026-01-11T21:56Z,2026-01-11T22:04Z,VANT withdrawals paused during review
+S0077,0,KELP,2026-01-11T22:25Z,2026-01-11T22:31Z,KELP holders approve fee burn proposal
+S0786,0,VANT,2026-01-11T22:49Z,2026-01-11T22:53Z,"VANT audit closed, summary to follow"
+S0787,0,VANT,2026-01-11T22:50Z,2026-01-11T22:56Z,VANT withdrawals paused during review
+S0788,0,VANT,2026-01-11T23:22Z,2026-01-11T23:23Z,VANT withdrawals paused during review
+S0786,1,VANT,2026-01-11T23:26Z,2026-01-11T23:28Z,VANT audit reports open critical findings
+S0426,0,ORSA,2026-01-12T00:16Z,2026-01-12T00:17Z,ORSA weekly development notes published
+S0078,0,KELP,2026-01-12T00:19Z,2026-01-12T00:22Z,KELP listed on a second spot venue
+S0427,0,ORSA,2026-01-12T02:18Z,2026-01-12T02:33Z,ORSA treasury sells stable reserves
+S0789,0,VANT,2026-01-12T02:29Z,2026-01-12T02:35Z,VANT withdrawals un-paused after review
+S0428,0,ORSA,2026-01-12T02:30Z,2026-01-12T02:41Z,ORSA validators ship upgrade ahead of schedule
+S0430,0,ORSA,2026-01-12T02:48Z,2026-01-12T02:49Z,ORSA lending cap raised by governance vote
+S0429,0,ORSA,2026-01-12T02:45Z,2026-01-12T03:09Z,ORSA audit closed with no open findings
+S0790,0,VANT,2026-01-12T04:43Z,2026-01-12T04:44Z,VANT bridge paused after unusual transfers
+S0791,0,VANT,2026-01-12T04:55Z,2026-01-12T04:56Z,VANT treasury adds stable reserves
+S0431,0,ORSA,2026-01-12T05:40Z,2026-01-12T05:42Z,ORSA withdrawals paused during review
+S0792,0,VANT,2026-01-12T08:25Z,2026-01-12T08:26Z,VANT documentation moved to a new address
+S0079,0,KELP,2026-01-12T09:16Z,2026-01-12T09:17Z,KELP audit reports open critical findings
+S0793,0,VANT,2026-01-12T09:36Z,2026-01-12T09:39Z,VANT venue notice: VANT listed for review
+S0793,1,VANT,2026-01-12T09:44Z,2026-01-12T09:51Z,VANT de-listed by a spot venue
+S0794,0,VANT,2026-01-12T11:10Z,2026-01-12T11:11Z,VANT treasury adds stable reserves
+S0432,0,ORSA,2026-01-12T11:36Z,2026-01-12T11:38Z,ORSA venue notice: ORSA listed for review
+S0433,0,ORSA,2026-01-12T11:42Z,2026-01-12T11:43Z,ORSA holders approve fee burn proposal
+S0432,1,ORSA,2026-01-12T12:05Z,2026-01-12T12:06Z,ORSA de-listed by a spot venue
+S0795,0,VANT,2026-01-12T12:04Z,2026-01-12T12:17Z,VANT team to speak at a regional meetup
+S0796,0,VANT,2026-01-12T12:29Z,2026-01-12T12:33Z,VANT bridge paused for upgrade
+S0796,1,VANT,2026-01-12T12:46Z,2026-01-12T12:48Z,VANT bridge re-opened after upgrade
+S0434,0,ORSA,2026-01-12T13:28Z,2026-01-12T13:33Z,ORSA lending cap cut by governance vote
+S0080,0,KELP,2026-01-12T13:29Z,2026-01-12T13:43Z,KELP withdrawals paused during review
+S0797,0,VANT,2026-01-12T14:16Z,2026-01-12T14:31Z,VANT treasury adds stable reserves
+S0081,0,KELP,2026-01-12T14:38Z,2026-01-12T14:43Z,KELP holders approve fee burn proposal
+S0798,0,VANT,2026-01-12T16:30Z,2026-01-12T16:31Z,VANT de-listed by a spot venue
+S0082,0,KELP,2026-01-12T18:41Z,2026-01-12T18:51Z,KELP de-listed by a spot venue
+S0799,0,VANT,2026-01-12T19:52Z,2026-01-12T19:53Z,VANT validators ship upgrade ahead of schedule
+S0435,0,ORSA,2026-01-12T20:09Z,2026-01-12T20:12Z,ORSA treasury sells stable reserves
+S0436,0,ORSA,2026-01-12T22:41Z,2026-01-12T22:43Z,"ORSA withdrawals paused, team says"
+S0436,1,ORSA,2026-01-12T22:50Z,2026-01-12T22:51Z,ORSA withdrawals un-paused after review
+S0800,0,VANT,2026-01-12T23:16Z,2026-01-12T23:20Z,VANT bridge paused after unusual transfers
+S0083,0,KELP,2026-01-12T23:24Z,2026-01-12T23:26Z,KELP holders reject fee burn proposal
+S0437,0,ORSA,2026-01-12T23:29Z,2026-01-12T23:34Z,"ORSA withdrawals paused, team says"
+S0437,1,ORSA,2026-01-12T23:44Z,2026-01-12T23:50Z,ORSA withdrawals un-paused after review
+S0084,0,KELP,2026-01-13T00:45Z,2026-01-13T00:46Z,KELP withdrawals un-paused after review
+S0801,0,VANT,2026-01-13T00:41Z,2026-01-13T00:49Z,VANT venue notice: VANT listed for review
+S0801,1,VANT,2026-01-13T01:19Z,2026-01-13T01:22Z,VANT de-listed by a spot venue
+S0085,0,KELP,2026-01-13T02:50Z,2026-01-13T02:51Z,KELP weekly development notes published
+S0802,0,VANT,2026-01-13T03:22Z,2026-01-13T03:24Z,VANT weekly development notes published
+S0803,0,VANT,2026-01-13T04:48Z,2026-01-13T04:50Z,VANT documentation moved to a new address
+S0438,0,ORSA,2026-01-13T05:05Z,2026-01-13T05:07Z,ORSA withdrawals paused during review
+S0439,0,ORSA,2026-01-13T05:23Z,2026-01-13T05:30Z,ORSA weekly development notes published
+S0804,0,VANT,2026-01-13T06:10Z,2026-01-13T06:30Z,VANT team to speak at a regional meetup
+S0805,0,VANT,2026-01-13T10:37Z,2026-01-13T10:38Z,VANT treasury adds stable reserves
+S0440,0,ORSA,2026-01-13T10:54Z,2026-01-13T10:55Z,"ORSA withdrawals paused, team says"
+S0440,1,ORSA,2026-01-13T11:05Z,2026-01-13T11:08Z,ORSA withdrawals un-paused after review
+S0442,0,ORSA,2026-01-13T11:16Z,2026-01-13T11:19Z,ORSA validators delay upgrade again
+S0806,0,VANT,2026-01-13T11:11Z,2026-01-13T11:24Z,VANT withdrawals paused during review
+S0443,0,ORSA,2026-01-13T11:30Z,2026-01-13T11:31Z,ORSA treasury sells stable reserves
+S0441,0,ORSA,2026-01-13T11:13Z,2026-01-13T11:58Z,ORSA validators ship upgrade ahead of schedule
+S0807,0,VANT,2026-01-13T12:31Z,2026-01-13T12:32Z,"VANT audit closed, summary to follow"
+S0807,1,VANT,2026-01-13T12:52Z,2026-01-13T12:53Z,VANT audit reports open critical findings
+S0086,0,KELP,2026-01-13T13:28Z,2026-01-13T13:30Z,KELP validators ship upgrade ahead of schedule
+S0445,0,ORSA,2026-01-13T13:26Z,2026-01-13T13:32Z,ORSA lending cap raised by governance vote
+S0444,0,ORSA,2026-01-13T13:20Z,2026-01-13T13:38Z,ORSA listed on a second spot venue
+S0808,0,VANT,2026-01-13T13:47Z,2026-01-13T13:48Z,VANT audit reports open critical findings
+S0446,0,ORSA,2026-01-13T14:23Z,2026-01-13T14:36Z,ORSA holders approve fee burn proposal
+S0087,0,KELP,2026-01-13T15:00Z,2026-01-13T15:01Z,KELP team to speak at a regional meetup
+S0447,0,ORSA,2026-01-13T15:01Z,2026-01-13T15:03Z,ORSA audit closed with no open findings
+S0088,0,KELP,2026-01-13T15:21Z,2026-01-13T15:25Z,"KELP audit closed, summary to follow"
+S0088,1,KELP,2026-01-13T15:45Z,2026-01-13T15:47Z,KELP audit reports open critical findings
+S0809,0,VANT,2026-01-13T16:13Z,2026-01-13T16:16Z,VANT lending cap cut by governance vote
+S0810,0,VANT,2026-01-13T17:22Z,2026-01-13T17:23Z,"VANT withdrawals paused, team says"
+S0810,1,VANT,2026-01-13T17:56Z,2026-01-13T17:59Z,VANT withdrawals un-paused after review
+S0811,0,VANT,2026-01-13T18:31Z,2026-01-13T18:34Z,VANT validators delay upgrade again
+S0089,0,KELP,2026-01-13T22:01Z,2026-01-13T22:02Z,KELP bridge paused for upgrade
+S0448,0,ORSA,2026-01-13T22:18Z,2026-01-13T22:19Z,ORSA de-listed by a spot venue
+S0089,1,KELP,2026-01-13T22:29Z,2026-01-13T22:41Z,KELP bridge re-opened after upgrade
+S0812,0,VANT,2026-01-13T23:01Z,2026-01-13T23:10Z,VANT documentation moved to a new address
+S0813,0,VANT,2026-01-14T00:36Z,2026-01-14T00:39Z,VANT documentation moved to a new address
+S0090,0,KELP,2026-01-14T01:45Z,2026-01-14T01:46Z,KELP treasury sells stable reserves
+S0814,0,VANT,2026-01-14T04:37Z,2026-01-14T04:39Z,VANT community call scheduled for Thursday
+S0449,0,ORSA,2026-01-14T04:44Z,2026-01-14T04:45Z,ORSA audit reports open critical findings
+S0450,0,ORSA,2026-01-14T05:08Z,2026-01-14T05:21Z,ORSA weekly development notes published
+S0091,0,KELP,2026-01-14T05:28Z,2026-01-14T05:29Z,KELP validators delay upgrade again
+S0451,0,ORSA,2026-01-14T06:08Z,2026-01-14T06:11Z,ORSA withdrawals un-paused after review
+S0815,0,VANT,2026-01-14T06:32Z,2026-01-14T06:34Z,VANT community call scheduled for Thursday
+S0816,0,VANT,2026-01-14T06:47Z,2026-01-14T06:49Z,VANT withdrawals paused during review
+S0452,0,ORSA,2026-01-14T07:43Z,2026-01-14T07:50Z,ORSA listed on a second spot venue
+S0817,0,VANT,2026-01-14T08:08Z,2026-01-14T08:13Z,VANT bridge paused for upgrade
+S0092,0,KELP,2026-01-14T08:13Z,2026-01-14T08:19Z,KELP holders approve fee burn proposal
+S0818,0,VANT,2026-01-14T08:28Z,2026-01-14T08:34Z,VANT withdrawals paused during review
+S0817,1,VANT,2026-01-14T08:36Z,2026-01-14T08:38Z,VANT bridge re-opened after upgrade
+S0453,0,ORSA,2026-01-14T10:28Z,2026-01-14T10:35Z,ORSA bridge paused for upgrade
+S0453,1,ORSA,2026-01-14T11:06Z,2026-01-14T11:12Z,ORSA bridge re-opened after upgrade
+S0093,0,KELP,2026-01-14T13:33Z,2026-01-14T13:34Z,KELP listed on a second spot venue
+S0094,0,KELP,2026-01-14T13:38Z,2026-01-14T13:39Z,KELP venue notice: KELP listed for review
+S0094,1,KELP,2026-01-14T14:04Z,2026-01-14T14:05Z,KELP de-listed by a spot venue
+S0819,0,VANT,2026-01-14T14:11Z,2026-01-14T14:12Z,VANT holders approve fee burn proposal
+S0454,0,ORSA,2026-01-14T14:43Z,2026-01-14T15:00Z,ORSA treasury adds stable reserves
+S0820,0,VANT,2026-01-14T16:10Z,2026-01-14T16:18Z,VANT documentation moved to a new address
+S0095,0,KELP,2026-01-14T17:23Z,2026-01-14T17:24Z,KELP listed on a second spot venue
+S0096,0,KELP,2026-01-14T17:29Z,2026-01-14T17:30Z,KELP holders approve fee burn proposal
+S0821,0,VANT,2026-01-14T17:58Z,2026-01-14T18:03Z,VANT lending cap raised by governance vote
+S0097,0,KELP,2026-01-14T18:04Z,2026-01-14T18:06Z,KELP bridge paused after unusual transfers
+S0822,0,VANT,2026-01-14T19:33Z,2026-01-14T19:37Z,VANT listed on a second spot venue
+S0455,0,ORSA,2026-01-14T19:36Z,2026-01-14T19:39Z,ORSA bridge paused after unusual transfers
+S0098,0,KELP,2026-01-14T19:52Z,2026-01-14T19:55Z,KELP bridge re-opened after upgrade
+S0456,0,ORSA,2026-01-14T21:11Z,2026-01-14T21:26Z,ORSA treasury sells stable reserves
+S0099,0,KELP,2026-01-14T22:27Z,2026-01-14T22:28Z,KELP treasury adds stable reserves
+S0823,0,VANT,2026-01-14T23:24Z,2026-01-14T23:25Z,VANT audit reports open critical findings
+S0824,0,VANT,2026-01-14T23:32Z,2026-01-14T23:35Z,VANT withdrawals paused during review
+S0825,0,VANT,2026-01-15T00:11Z,2026-01-15T00:12Z,VANT bridge paused after unusual transfers
+S0100,0,KELP,2026-01-15T00:27Z,2026-01-15T00:33Z,KELP lending cap cut by governance vote
+S0457,0,ORSA,2026-01-15T02:05Z,2026-01-15T02:06Z,ORSA lending cap cut by governance vote
+S0826,0,VANT,2026-01-15T04:39Z,2026-01-15T04:40Z,VANT audit reports open critical findings
+S0827,0,VANT,2026-01-15T05:35Z,2026-01-15T05:40Z,VANT withdrawals paused during review
+S0101,0,KELP,2026-01-15T06:26Z,2026-01-15T06:29Z,KELP lending cap cut by governance vote
+S0102,0,KELP,2026-01-15T06:41Z,2026-01-15T06:43Z,KELP treasury sells stable reserves
+S0458,0,ORSA,2026-01-15T07:08Z,2026-01-15T07:14Z,"ORSA audit closed, summary to follow"
+S0458,1,ORSA,2026-01-15T07:45Z,2026-01-15T07:46Z,ORSA audit reports open critical findings
+S0828,0,VANT,2026-01-15T08:31Z,2026-01-15T08:35Z,VANT withdrawals un-paused after review
+S0829,0,VANT,2026-01-15T09:07Z,2026-01-15T09:20Z,VANT audit closed with no open findings
+S0830,0,VANT,2026-01-15T09:33Z,2026-01-15T09:34Z,VANT holders approve fee burn proposal
+S0459,0,ORSA,2026-01-15T11:11Z,2026-01-15T11:13Z,ORSA bridge paused for upgrade
+S0459,1,ORSA,2026-01-15T11:39Z,2026-01-15T11:43Z,ORSA bridge re-opened after upgrade
+S0831,0,VANT,2026-01-15T13:15Z,2026-01-15T13:29Z,VANT lending cap cut by governance vote
+S0832,0,VANT,2026-01-15T14:52Z,2026-01-15T14:55Z,VANT lending cap raised by governance vote
+S0103,0,KELP,2026-01-15T15:44Z,2026-01-15T15:52Z,KELP withdrawals un-paused after review
+S0460,0,ORSA,2026-01-15T17:33Z,2026-01-15T17:37Z,ORSA listed on a second spot venue
+S0461,0,ORSA,2026-01-15T17:55Z,2026-01-15T18:01Z,ORSA treasury sells stable reserves
+S0462,0,ORSA,2026-01-15T19:32Z,2026-01-15T19:34Z,ORSA team to speak at a regional meetup
+S0833,0,VANT,2026-01-15T21:02Z,2026-01-15T21:04Z,VANT treasury adds stable reserves
+S0104,0,KELP,2026-01-15T22:13Z,2026-01-15T22:17Z,KELP treasury adds stable reserves
+S0834,0,VANT,2026-01-15T23:10Z,2026-01-15T23:24Z,"VANT withdrawals paused, team says"
+S0834,1,VANT,2026-01-15T23:34Z,2026-01-15T23:37Z,VANT withdrawals un-paused after review
+S0105,0,KELP,2026-01-16T00:08Z,2026-01-16T00:16Z,KELP de-listed by a spot venue
+S0463,0,ORSA,2026-01-16T00:59Z,2026-01-16T01:05Z,ORSA audit closed with no open findings
+S0835,0,VANT,2026-01-16T04:22Z,2026-01-16T04:23Z,"VANT audit closed, summary to follow"
+S0835,1,VANT,2026-01-16T04:52Z,2026-01-16T04:53Z,VANT audit reports open critical findings
+S0836,0,VANT,2026-01-16T06:31Z,2026-01-16T06:32Z,VANT bridge paused for upgrade
+S0836,1,VANT,2026-01-16T07:07Z,2026-01-16T07:16Z,VANT bridge re-opened after upgrade
+S0837,0,VANT,2026-01-16T08:59Z,2026-01-16T09:00Z,VANT audit closed with no open findings
+S0106,0,KELP,2026-01-16T09:34Z,2026-01-16T09:38Z,KELP bridge re-opened after upgrade
+S0107,0,KELP,2026-01-16T09:40Z,2026-01-16T09:44Z,KELP listed on a second spot venue
+S0108,0,KELP,2026-01-16T12:41Z,2026-01-16T12:44Z,"KELP audit closed, summary to follow"
+S0108,1,KELP,2026-01-16T13:00Z,2026-01-16T13:10Z,KELP audit reports open critical findings
+S0838,0,VANT,2026-01-16T13:10Z,2026-01-16T13:27Z,VANT withdrawals paused during review
+S0464,0,ORSA,2026-01-16T13:37Z,2026-01-16T13:40Z,ORSA lending cap raised by governance vote
+S0109,0,KELP,2026-01-16T14:02Z,2026-01-16T14:03Z,KELP validators delay upgrade again
+S0839,0,VANT,2026-01-16T14:05Z,2026-01-16T14:07Z,VANT bridge paused after unusual transfers
+S0465,0,ORSA,2026-01-16T14:49Z,2026-01-16T14:50Z,ORSA holders approve fee burn proposal
+S0110,0,KELP,2026-01-16T15:38Z,2026-01-16T15:47Z,KELP listed on a second spot venue
+S0466,0,ORSA,2026-01-16T17:03Z,2026-01-16T17:10Z,ORSA lending cap raised by governance vote
+S0840,0,VANT,2026-01-16T17:06Z,2026-01-16T17:19Z,"VANT withdrawals paused, team says"
+S0840,1,VANT,2026-01-16T17:12Z,2026-01-16T17:19Z,VANT withdrawals un-paused after review
+S0111,0,KELP,2026-01-16T18:16Z,2026-01-16T18:24Z,"KELP audit closed, summary to follow"
+S0841,0,VANT,2026-01-16T18:19Z,2026-01-16T18:24Z,"VANT audit closed, summary to follow"
+S0467,0,ORSA,2026-01-16T18:16Z,2026-01-16T18:32Z,ORSA documentation moved to a new address
+S0841,1,VANT,2026-01-16T18:25Z,2026-01-16T18:43Z,VANT audit reports open critical findings
+S0111,1,KELP,2026-01-16T18:50Z,2026-01-16T18:53Z,KELP audit reports open critical findings
+S0112,0,KELP,2026-01-16T19:08Z,2026-01-16T19:10Z,"KELP withdrawals paused, team says"
+S0842,0,VANT,2026-01-16T19:01Z,2026-01-16T19:11Z,VANT bridge re-opened after upgrade
+S0112,1,KELP,2026-01-16T19:14Z,2026-01-16T19:17Z,KELP withdrawals un-paused after review
+S0113,0,KELP,2026-01-16T19:21Z,2026-01-16T19:24Z,KELP bridge paused for upgrade
+S0113,1,KELP,2026-01-16T19:33Z,2026-01-16T19:37Z,KELP bridge re-opened after upgrade
+S0468,0,ORSA,2026-01-16T19:42Z,2026-01-16T19:44Z,ORSA listed on a second spot venue
+S0843,0,VANT,2026-01-16T19:41Z,2026-01-16T19:44Z,VANT withdrawals paused during review
+S0469,0,ORSA,2026-01-16T21:23Z,2026-01-16T21:27Z,ORSA community call scheduled for Thursday
+S0114,0,KELP,2026-01-16T22:13Z,2026-01-16T22:18Z,KELP bridge re-opened after upgrade
+S0115,0,KELP,2026-01-17T00:31Z,2026-01-17T00:32Z,KELP lending cap raised by governance vote
+S0844,0,VANT,2026-01-17T00:39Z,2026-01-17T00:42Z,VANT listed on a second spot venue
+S0470,0,ORSA,2026-01-17T01:11Z,2026-01-17T01:16Z,ORSA holders reject fee burn proposal
+S0116,0,KELP,2026-01-17T01:12Z,2026-01-17T01:25Z,KELP weekly development notes published
+S0117,0,KELP,2026-01-17T01:34Z,2026-01-17T01:35Z,KELP de-listed by a spot venue
+S0845,0,VANT,2026-01-17T03:15Z,2026-01-17T03:16Z,VANT documentation moved to a new address
+S0846,0,VANT,2026-01-17T04:16Z,2026-01-17T04:20Z,VANT withdrawals paused during review
+S0118,0,KELP,2026-01-17T04:34Z,2026-01-17T04:59Z,KELP treasury adds stable reserves
+S0471,0,ORSA,2026-01-17T04:57Z,2026-01-17T05:04Z,ORSA weekly development notes published
+S0472,0,ORSA,2026-01-17T05:40Z,2026-01-17T05:42Z,ORSA team to speak at a regional meetup
+S0119,0,KELP,2026-01-17T05:47Z,2026-01-17T05:54Z,KELP team to speak at a regional meetup
+S0847,0,VANT,2026-01-17T05:11Z,2026-01-17T05:56Z,VANT bridge paused after unusual transfers
+S0120,0,KELP,2026-01-17T06:28Z,2026-01-17T06:32Z,KELP validators delay upgrade again
+S0121,0,KELP,2026-01-17T06:49Z,2026-01-17T06:54Z,"KELP audit closed, summary to follow"
+S0121,1,KELP,2026-01-17T06:56Z,2026-01-17T06:57Z,KELP audit reports open critical findings
+S0122,0,KELP,2026-01-17T12:08Z,2026-01-17T12:09Z,KELP treasury adds stable reserves
+S0473,0,ORSA,2026-01-17T12:09Z,2026-01-17T12:12Z,"ORSA withdrawals paused, team says"
+S0473,1,ORSA,2026-01-17T12:28Z,2026-01-17T12:29Z,ORSA withdrawals un-paused after review
+S0123,0,KELP,2026-01-17T12:53Z,2026-01-17T12:54Z,KELP withdrawals paused during review
+S0848,0,VANT,2026-01-17T13:12Z,2026-01-17T13:17Z,VANT lending cap raised by governance vote
+S0124,0,KELP,2026-01-17T13:26Z,2026-01-17T13:27Z,KELP validators ship upgrade ahead of schedule
+S0125,0,KELP,2026-01-17T14:45Z,2026-01-17T14:46Z,"KELP withdrawals paused, team says"
+S0849,0,VANT,2026-01-17T15:07Z,2026-01-17T15:08Z,VANT holders approve fee burn proposal
+S0125,1,KELP,2026-01-17T15:05Z,2026-01-17T15:13Z,KELP withdrawals un-paused after review
+S0850,0,VANT,2026-01-17T16:40Z,2026-01-17T16:41Z,VANT validators delay upgrade again
+S0851,0,VANT,2026-01-17T17:20Z,2026-01-17T17:27Z,VANT weekly development notes published
+S0474,0,ORSA,2026-01-17T17:32Z,2026-01-17T17:37Z,ORSA audit reports open critical findings
+S0852,0,VANT,2026-01-17T19:39Z,2026-01-17T19:40Z,VANT lending cap cut by governance vote
+S0853,0,VANT,2026-01-17T20:08Z,2026-01-17T20:09Z,VANT treasury sells stable reserves
+S0475,0,ORSA,2026-01-17T21:33Z,2026-01-17T21:40Z,ORSA withdrawals paused during review
+S0476,0,ORSA,2026-01-17T21:39Z,2026-01-17T21:49Z,ORSA audit closed with no open findings
+S0126,0,KELP,2026-01-17T22:33Z,2026-01-17T22:36Z,KELP bridge paused for upgrade
+S0477,0,ORSA,2026-01-17T22:48Z,2026-01-17T22:51Z,ORSA validators ship upgrade ahead of schedule
+S0126,1,KELP,2026-01-17T22:48Z,2026-01-17T22:56Z,KELP bridge re-opened after upgrade
+S0127,0,KELP,2026-01-17T23:10Z,2026-01-17T23:17Z,KELP validators ship upgrade ahead of schedule
+S0854,0,VANT,2026-01-18T01:24Z,2026-01-18T01:25Z,VANT withdrawals paused during review
+S0478,0,ORSA,2026-01-18T02:33Z,2026-01-18T02:46Z,ORSA bridge paused after unusual transfers
+S0479,0,ORSA,2026-01-18T03:46Z,2026-01-18T03:49Z,ORSA holders reject fee burn proposal
+S0855,0,VANT,2026-01-18T03:49Z,2026-01-18T03:52Z,VANT bridge paused after unusual transfers
+S0856,0,VANT,2026-01-18T07:20Z,2026-01-18T07:21Z,"VANT audit closed, summary to follow"
+S0856,1,VANT,2026-01-18T07:35Z,2026-01-18T07:39Z,VANT audit reports open critical findings
+S0480,0,ORSA,2026-01-18T08:07Z,2026-01-18T08:09Z,ORSA de-listed by a spot venue
+S0128,0,KELP,2026-01-18T11:14Z,2026-01-18T11:15Z,KELP community call scheduled for Thursday
+S0129,0,KELP,2026-01-18T11:33Z,2026-01-18T11:38Z,KELP documentation moved to a new address
+S0857,0,VANT,2026-01-18T12:07Z,2026-01-18T12:09Z,VANT listed on a second spot venue
+S0130,0,KELP,2026-01-18T13:17Z,2026-01-18T13:20Z,KELP lending cap raised by governance vote
+S0481,0,ORSA,2026-01-18T13:32Z,2026-01-18T13:34Z,ORSA weekly development notes published
+S0858,0,VANT,2026-01-18T14:27Z,2026-01-18T14:41Z,VANT community call scheduled for Thursday
+S0859,0,VANT,2026-01-18T16:10Z,2026-01-18T16:11Z,VANT bridge re-opened after upgrade
+S0482,0,ORSA,2026-01-18T16:50Z,2026-01-18T16:52Z,ORSA audit closed with no open findings
+S0860,0,VANT,2026-01-18T17:57Z,2026-01-18T17:58Z,VANT validators ship upgrade ahead of schedule
+S0131,0,KELP,2026-01-18T17:38Z,2026-01-18T18:05Z,KELP bridge paused after unusual transfers
+S0132,0,KELP,2026-01-18T19:02Z,2026-01-18T19:13Z,KELP bridge paused after unusual transfers
+S0133,0,KELP,2026-01-18T19:14Z,2026-01-18T19:15Z,KELP team to speak at a regional meetup
+S0861,0,VANT,2026-01-18T21:27Z,2026-01-18T21:32Z,VANT treasury sells stable reserves
+S0134,0,KELP,2026-01-19T00:13Z,2026-01-19T00:16Z,KELP withdrawals un-paused after review
+S0135,0,KELP,2026-01-19T00:36Z,2026-01-19T00:37Z,KELP treasury sells stable reserves
+S0483,0,ORSA,2026-01-19T00:37Z,2026-01-19T00:40Z,ORSA validators delay upgrade again
+S0136,0,KELP,2026-01-19T00:39Z,2026-01-19T00:43Z,KELP lending cap cut by governance vote
+S0862,0,VANT,2026-01-19T01:47Z,2026-01-19T01:52Z,VANT validators delay upgrade again
+S0484,0,ORSA,2026-01-19T02:35Z,2026-01-19T02:43Z,ORSA holders approve fee burn proposal
+S0485,0,ORSA,2026-01-19T02:47Z,2026-01-19T03:01Z,ORSA bridge re-opened after upgrade
+S0863,0,VANT,2026-01-19T03:19Z,2026-01-19T03:20Z,VANT listed on a second spot venue
+S0864,0,VANT,2026-01-19T05:08Z,2026-01-19T05:24Z,VANT de-listed by a spot venue
+S0137,0,KELP,2026-01-19T05:24Z,2026-01-19T05:29Z,"KELP audit closed, summary to follow"
+S0486,0,ORSA,2026-01-19T05:34Z,2026-01-19T05:38Z,ORSA validators ship upgrade ahead of schedule
+S0138,0,KELP,2026-01-19T05:59Z,2026-01-19T06:01Z,KELP weekly development notes published
+S0137,1,KELP,2026-01-19T06:03Z,2026-01-19T06:04Z,KELP audit reports open critical findings
+S0139,0,KELP,2026-01-19T07:26Z,2026-01-19T07:27Z,KELP audit reports open critical findings
+S0865,0,VANT,2026-01-19T07:48Z,2026-01-19T07:51Z,VANT venue notice: VANT listed for review
+S0140,0,KELP,2026-01-19T07:55Z,2026-01-19T07:57Z,KELP bridge paused for upgrade
+S0865,1,VANT,2026-01-19T08:04Z,2026-01-19T08:07Z,VANT de-listed by a spot venue
+S0140,1,KELP,2026-01-19T08:15Z,2026-01-19T08:16Z,KELP bridge re-opened after upgrade
+S0487,0,ORSA,2026-01-19T08:13Z,2026-01-19T08:22Z,ORSA holders approve fee burn proposal
+S0141,0,KELP,2026-01-19T12:19Z,2026-01-19T12:22Z,KELP bridge paused for upgrade
+S0866,0,VANT,2026-01-19T12:24Z,2026-01-19T12:26Z,VANT audit reports open critical findings
+S0141,1,KELP,2026-01-19T12:35Z,2026-01-19T12:38Z,KELP bridge re-opened after upgrade
+S0142,0,KELP,2026-01-19T15:13Z,2026-01-19T15:20Z,KELP venue notice: KELP listed for review
+S0143,0,KELP,2026-01-19T15:25Z,2026-01-19T15:27Z,KELP audit reports open critical findings
+S0142,1,KELP,2026-01-19T15:43Z,2026-01-19T15:44Z,KELP de-listed by a spot venue
+S0144,0,KELP,2026-01-19T16:56Z,2026-01-19T16:59Z,KELP team to speak at a regional meetup
+S0145,0,KELP,2026-01-19T22:36Z,2026-01-19T22:49Z,KELP bridge re-opened after upgrade
+S0867,0,VANT,2026-01-19T22:51Z,2026-01-19T23:01Z,VANT de-listed by a spot venue
+S0488,0,ORSA,2026-01-20T00:00Z,2026-01-20T00:03Z,ORSA validators delay upgrade again
+S0868,0,VANT,2026-01-20T00:32Z,2026-01-20T00:42Z,VANT team to speak at a regional meetup
+S0869,0,VANT,2026-01-20T01:02Z,2026-01-20T01:06Z,VANT validators delay upgrade again
+S0489,0,ORSA,2026-01-20T02:22Z,2026-01-20T02:24Z,ORSA validators delay upgrade again
+S0490,0,ORSA,2026-01-20T02:41Z,2026-01-20T02:43Z,ORSA de-listed by a spot venue
+S0491,0,ORSA,2026-01-20T03:02Z,2026-01-20T03:03Z,ORSA bridge paused for upgrade
+S0491,1,ORSA,2026-01-20T03:30Z,2026-01-20T03:31Z,ORSA bridge re-opened after upgrade
+S0870,0,VANT,2026-01-20T04:11Z,2026-01-20T04:14Z,VANT withdrawals un-paused after review
+S0871,0,VANT,2026-01-20T04:29Z,2026-01-20T04:33Z,VANT validators delay upgrade again
+S0872,0,VANT,2026-01-20T04:53Z,2026-01-20T04:55Z,VANT de-listed by a spot venue
+S0873,0,VANT,2026-01-20T07:50Z,2026-01-20T07:59Z,VANT lending cap raised by governance vote
+S0874,0,VANT,2026-01-20T08:07Z,2026-01-20T08:08Z,VANT validators delay upgrade again
+S0875,0,VANT,2026-01-20T13:26Z,2026-01-20T13:28Z,VANT lending cap raised by governance vote
+S0146,0,KELP,2026-01-20T13:37Z,2026-01-20T13:38Z,KELP team to speak at a regional meetup
+S0492,0,ORSA,2026-01-20T14:27Z,2026-01-20T14:36Z,ORSA listed on a second spot venue
+S0876,0,VANT,2026-01-20T14:39Z,2026-01-20T14:42Z,VANT team to speak at a regional meetup
+S0493,0,ORSA,2026-01-20T14:43Z,2026-01-20T14:54Z,ORSA withdrawals un-paused after review
+S0494,0,ORSA,2026-01-20T15:20Z,2026-01-20T15:29Z,ORSA lending cap cut by governance vote
+S0877,0,VANT,2026-01-20T15:42Z,2026-01-20T15:58Z,VANT bridge paused after unusual transfers
+S0147,0,KELP,2026-01-20T18:00Z,2026-01-20T18:01Z,KELP bridge paused after unusual transfers
+S0878,0,VANT,2026-01-20T18:31Z,2026-01-20T18:32Z,VANT bridge paused after unusual transfers
+S0495,0,ORSA,2026-01-20T19:21Z,2026-01-20T19:25Z,ORSA community call scheduled for Thursday
+S0879,0,VANT,2026-01-20T19:22Z,2026-01-20T19:25Z,VANT withdrawals paused during review
+S0148,0,KELP,2026-01-20T22:17Z,2026-01-20T22:22Z,"KELP audit closed, summary to follow"
+S0148,1,KELP,2026-01-20T22:31Z,2026-01-20T22:35Z,KELP audit reports open critical findings
+S0880,0,VANT,2026-01-20T23:09Z,2026-01-20T23:11Z,VANT treasury sells stable reserves
+S0496,0,ORSA,2026-01-20T23:04Z,2026-01-20T23:13Z,ORSA documentation moved to a new address
+S0149,0,KELP,2026-01-20T23:49Z,2026-01-20T23:52Z,KELP listed on a second spot venue
+S0150,0,KELP,2026-01-21T01:34Z,2026-01-21T01:39Z,KELP lending cap raised by governance vote
+S0151,0,KELP,2026-01-21T01:51Z,2026-01-21T01:53Z,KELP listed on a second spot venue
+S0881,0,VANT,2026-01-21T01:59Z,2026-01-21T02:10Z,VANT team to speak at a regional meetup
+S0497,0,ORSA,2026-01-21T02:50Z,2026-01-21T02:59Z,ORSA listed on a second spot venue
+S0882,0,VANT,2026-01-21T04:30Z,2026-01-21T04:34Z,VANT withdrawals paused during review
+S0498,0,ORSA,2026-01-21T04:35Z,2026-01-21T04:37Z,ORSA lending cap raised by governance vote
+S0499,0,ORSA,2026-01-21T04:59Z,2026-01-21T05:03Z,ORSA holders reject fee burn proposal
+S0883,0,VANT,2026-01-21T06:14Z,2026-01-21T06:19Z,VANT community call scheduled for Thursday
+S0884,0,VANT,2026-01-21T07:48Z,2026-01-21T07:59Z,VANT audit closed with no open findings
+S0500,0,ORSA,2026-01-21T08:15Z,2026-01-21T08:19Z,ORSA community call scheduled for Thursday
+S0501,0,ORSA,2026-01-21T08:33Z,2026-01-21T08:34Z,ORSA weekly development notes published
+S0152,0,KELP,2026-01-21T10:24Z,2026-01-21T10:27Z,KELP lending cap cut by governance vote
+S0153,0,KELP,2026-01-21T13:26Z,2026-01-21T13:27Z,KELP withdrawals paused during review
+S0154,0,KELP,2026-01-21T14:15Z,2026-01-21T14:22Z,KELP validators delay upgrade again
+S0885,0,VANT,2026-01-21T14:40Z,2026-01-21T14:46Z,VANT bridge paused for upgrade
+S0885,1,VANT,2026-01-21T15:04Z,2026-01-21T15:14Z,VANT bridge re-opened after upgrade
+S0502,0,ORSA,2026-01-21T15:49Z,2026-01-21T15:52Z,ORSA venue notice: ORSA listed for review
+S0502,1,ORSA,2026-01-21T15:57Z,2026-01-21T16:08Z,ORSA de-listed by a spot venue
+S0886,0,VANT,2026-01-21T18:50Z,2026-01-21T18:52Z,VANT bridge paused for upgrade
+S0886,1,VANT,2026-01-21T19:22Z,2026-01-21T19:27Z,VANT bridge re-opened after upgrade
+S0887,0,VANT,2026-01-21T19:42Z,2026-01-21T19:45Z,VANT withdrawals un-paused after review
+S0888,0,VANT,2026-01-21T20:52Z,2026-01-21T20:57Z,VANT de-listed by a spot venue
+S0503,0,ORSA,2026-01-21T21:35Z,2026-01-21T21:43Z,ORSA holders approve fee burn proposal
+S0889,0,VANT,2026-01-21T21:54Z,2026-01-21T21:56Z,VANT documentation moved to a new address
+S0504,0,ORSA,2026-01-21T23:04Z,2026-01-21T23:09Z,ORSA bridge paused for upgrade
+S0504,1,ORSA,2026-01-21T23:30Z,2026-01-21T23:31Z,ORSA bridge re-opened after upgrade
+S0155,0,KELP,2026-01-21T23:37Z,2026-01-21T23:38Z,KELP validators ship upgrade ahead of schedule
+S0505,0,ORSA,2026-01-22T00:40Z,2026-01-22T00:50Z,ORSA treasury sells stable reserves
+S0890,0,VANT,2026-01-22T00:44Z,2026-01-22T00:51Z,VANT withdrawals paused during review
+S0891,0,VANT,2026-01-22T00:56Z,2026-01-22T00:57Z,VANT documentation moved to a new address
+S0156,0,KELP,2026-01-22T01:48Z,2026-01-22T02:01Z,KELP weekly development notes published
+S0506,0,ORSA,2026-01-22T02:24Z,2026-01-22T02:25Z,ORSA lending cap raised by governance vote
+S0507,0,ORSA,2026-01-22T04:45Z,2026-01-22T04:56Z,ORSA withdrawals un-paused after review
+S0508,0,ORSA,2026-01-22T05:13Z,2026-01-22T05:17Z,ORSA venue notice: ORSA listed for review
+S0508,1,ORSA,2026-01-22T05:36Z,2026-01-22T05:40Z,ORSA de-listed by a spot venue
+S0892,0,VANT,2026-01-22T05:47Z,2026-01-22T05:54Z,VANT audit closed with no open findings
+S0509,0,ORSA,2026-01-22T06:07Z,2026-01-22T06:10Z,ORSA validators delay upgrade again
+S0510,0,ORSA,2026-01-22T06:45Z,2026-01-22T06:48Z,ORSA documentation moved to a new address
+S0893,0,VANT,2026-01-22T07:21Z,2026-01-22T07:24Z,VANT bridge paused for upgrade
+S0894,0,VANT,2026-01-22T07:36Z,2026-01-22T07:37Z,VANT treasury adds stable reserves
+S0893,1,VANT,2026-01-22T07:45Z,2026-01-22T07:47Z,VANT bridge re-opened after upgrade
+S0895,0,VANT,2026-01-22T07:50Z,2026-01-22T07:54Z,VANT venue notice: VANT listed for review
+S0896,0,VANT,2026-01-22T07:59Z,2026-01-22T08:00Z,VANT audit closed with no open findings
+S0895,1,VANT,2026-01-22T08:15Z,2026-01-22T08:16Z,VANT de-listed by a spot venue
+S0157,0,KELP,2026-01-22T08:18Z,2026-01-22T08:23Z,KELP treasury sells stable reserves
+S0511,0,ORSA,2026-01-22T09:24Z,2026-01-22T09:26Z,ORSA bridge paused for upgrade
+S0897,0,VANT,2026-01-22T09:33Z,2026-01-22T09:36Z,VANT bridge re-opened after upgrade
+S0511,1,ORSA,2026-01-22T09:49Z,2026-01-22T10:02Z,ORSA bridge re-opened after upgrade
+S0898,0,VANT,2026-01-22T10:16Z,2026-01-22T10:25Z,VANT validators ship upgrade ahead of schedule
+S0512,0,ORSA,2026-01-22T13:16Z,2026-01-22T13:17Z,"ORSA audit closed, summary to follow"
+S0158,0,KELP,2026-01-22T13:25Z,2026-01-22T13:29Z,KELP team to speak at a regional meetup
+S0512,1,ORSA,2026-01-22T13:49Z,2026-01-22T13:54Z,ORSA audit reports open critical findings
+S0159,0,KELP,2026-01-22T14:37Z,2026-01-22T14:40Z,KELP bridge re-opened after upgrade
+S0899,0,VANT,2026-01-22T15:00Z,2026-01-22T15:02Z,VANT bridge paused for upgrade
+S0899,1,VANT,2026-01-22T15:10Z,2026-01-22T15:13Z,VANT bridge re-opened after upgrade
+S0160,0,KELP,2026-01-22T15:22Z,2026-01-22T15:30Z,KELP documentation moved to a new address
+S0513,0,ORSA,2026-01-22T15:25Z,2026-01-22T15:31Z,ORSA validators ship upgrade ahead of schedule
+S0514,0,ORSA,2026-01-22T15:52Z,2026-01-22T16:01Z,ORSA team to speak at a regional meetup
+S0900,0,VANT,2026-01-22T17:31Z,2026-01-22T17:35Z,VANT holders reject fee burn proposal
+S0901,0,VANT,2026-01-22T19:02Z,2026-01-22T19:04Z,"VANT audit closed, summary to follow"
+S0902,0,VANT,2026-01-22T19:12Z,2026-01-22T19:13Z,VANT withdrawals un-paused after review
+S0901,1,VANT,2026-01-22T19:17Z,2026-01-22T19:34Z,VANT audit reports open critical findings
+S0903,0,VANT,2026-01-22T21:17Z,2026-01-22T21:18Z,VANT bridge paused for upgrade
+S0903,1,VANT,2026-01-22T21:48Z,2026-01-22T22:07Z,VANT bridge re-opened after upgrade
+S0904,0,VANT,2026-01-23T00:23Z,2026-01-23T00:25Z,VANT weekly development notes published
+S0905,0,VANT,2026-01-23T00:27Z,2026-01-23T00:29Z,VANT lending cap raised by governance vote
+S0906,0,VANT,2026-01-23T01:04Z,2026-01-23T01:11Z,VANT de-listed by a spot venue
+S0907,0,VANT,2026-01-23T02:55Z,2026-01-23T03:02Z,"VANT audit closed, summary to follow"
+S0907,1,VANT,2026-01-23T03:21Z,2026-01-23T03:22Z,VANT audit reports open critical findings
+S0161,0,KELP,2026-01-23T05:13Z,2026-01-23T05:17Z,KELP validators ship upgrade ahead of schedule
+S0162,0,KELP,2026-01-23T06:25Z,2026-01-23T06:26Z,KELP audit closed with no open findings
+S0908,0,VANT,2026-01-23T06:25Z,2026-01-23T06:52Z,VANT withdrawals un-paused after review
+S0909,0,VANT,2026-01-23T07:10Z,2026-01-23T07:18Z,VANT venue notice: VANT listed for review
+S0909,1,VANT,2026-01-23T07:33Z,2026-01-23T07:35Z,VANT de-listed by a spot venue
+S0515,0,ORSA,2026-01-23T08:01Z,2026-01-23T08:03Z,ORSA de-listed by a spot venue
+S0910,0,VANT,2026-01-23T08:07Z,2026-01-23T08:16Z,VANT treasury sells stable reserves
+S0516,0,ORSA,2026-01-23T08:46Z,2026-01-23T08:56Z,ORSA listed on a second spot venue
+S0911,0,VANT,2026-01-23T12:22Z,2026-01-23T12:25Z,VANT bridge paused for upgrade
+S0911,1,VANT,2026-01-23T12:36Z,2026-01-23T12:39Z,VANT bridge re-opened after upgrade
+S0163,0,KELP,2026-01-23T12:49Z,2026-01-23T12:50Z,KELP weekly development notes published
+S0164,0,KELP,2026-01-23T12:53Z,2026-01-23T12:55Z,KELP validators ship upgrade ahead of schedule
+S0165,0,KELP,2026-01-23T13:08Z,2026-01-23T13:11Z,KELP holders reject fee burn proposal
+S0166,0,KELP,2026-01-23T15:05Z,2026-01-23T15:09Z,KELP weekly development notes published
+S0517,0,ORSA,2026-01-23T15:39Z,2026-01-23T15:45Z,ORSA venue notice: ORSA listed for review
+S0517,1,ORSA,2026-01-23T15:54Z,2026-01-23T15:57Z,ORSA de-listed by a spot venue
+S0518,0,ORSA,2026-01-23T16:39Z,2026-01-23T16:43Z,ORSA weekly development notes published
+S0519,0,ORSA,2026-01-23T17:19Z,2026-01-23T17:26Z,ORSA treasury adds stable reserves
+S0912,0,VANT,2026-01-23T17:25Z,2026-01-23T17:34Z,VANT venue notice: VANT listed for review
+S0912,1,VANT,2026-01-23T17:38Z,2026-01-23T17:40Z,VANT de-listed by a spot venue
+S0520,0,ORSA,2026-01-23T17:41Z,2026-01-23T17:46Z,ORSA venue notice: ORSA listed for review
+S0520,1,ORSA,2026-01-23T18:17Z,2026-01-23T18:18Z,ORSA de-listed by a spot venue
+S0521,0,ORSA,2026-01-23T18:58Z,2026-01-23T19:01Z,ORSA lending cap cut by governance vote
+S0522,0,ORSA,2026-01-23T20:08Z,2026-01-23T20:11Z,ORSA withdrawals paused during review
+S0523,0,ORSA,2026-01-23T21:22Z,2026-01-23T21:31Z,ORSA lending cap cut by governance vote
+S0524,0,ORSA,2026-01-23T21:30Z,2026-01-23T21:31Z,ORSA treasury sells stable reserves
+S0913,0,VANT,2026-01-23T21:55Z,2026-01-23T22:00Z,VANT treasury adds stable reserves
+S0525,0,ORSA,2026-01-23T23:11Z,2026-01-23T23:12Z,ORSA bridge paused for upgrade
+S0525,1,ORSA,2026-01-23T23:24Z,2026-01-23T23:30Z,ORSA bridge re-opened after upgrade
+S0167,0,KELP,2026-01-23T23:25Z,2026-01-23T23:34Z,KELP bridge re-opened after upgrade
+S0526,0,ORSA,2026-01-24T00:35Z,2026-01-24T00:51Z,ORSA venue notice: ORSA listed for review
+S0526,1,ORSA,2026-01-24T00:58Z,2026-01-24T01:01Z,ORSA de-listed by a spot venue
+S0914,0,VANT,2026-01-24T01:06Z,2026-01-24T01:14Z,VANT validators delay upgrade again
+S0168,0,KELP,2026-01-24T01:45Z,2026-01-24T01:56Z,KELP weekly development notes published
+S0527,0,ORSA,2026-01-24T02:02Z,2026-01-24T02:03Z,ORSA audit closed with no open findings
+S0915,0,VANT,2026-01-24T01:45Z,2026-01-24T02:05Z,VANT documentation moved to a new address
+S0169,0,KELP,2026-01-24T03:44Z,2026-01-24T03:56Z,KELP team to speak at a regional meetup
+S0170,0,KELP,2026-01-24T04:47Z,2026-01-24T04:49Z,KELP lending cap raised by governance vote
+S0171,0,KELP,2026-01-24T06:16Z,2026-01-24T06:19Z,KELP audit closed with no open findings
+S0916,0,VANT,2026-01-24T06:23Z,2026-01-24T06:24Z,VANT team to speak at a regional meetup
+S0917,0,VANT,2026-01-24T07:02Z,2026-01-24T07:08Z,VANT venue notice: VANT listed for review
+S0917,1,VANT,2026-01-24T07:11Z,2026-01-24T07:21Z,VANT de-listed by a spot venue
+S0528,0,ORSA,2026-01-24T07:26Z,2026-01-24T07:32Z,ORSA documentation moved to a new address
+S0529,0,ORSA,2026-01-24T07:42Z,2026-01-24T07:45Z,ORSA validators ship upgrade ahead of schedule
+S0918,0,VANT,2026-01-24T09:53Z,2026-01-24T09:54Z,VANT treasury sells stable reserves
+S0530,0,ORSA,2026-01-24T10:07Z,2026-01-24T10:13Z,"ORSA audit closed, summary to follow"
+S0530,1,ORSA,2026-01-24T10:18Z,2026-01-24T10:22Z,ORSA audit reports open critical findings
+S0172,0,KELP,2026-01-24T11:02Z,2026-01-24T11:03Z,KELP validators ship upgrade ahead of schedule
+S0173,0,KELP,2026-01-24T11:04Z,2026-01-24T11:09Z,KELP lending cap cut by governance vote
+S0919,0,VANT,2026-01-24T11:35Z,2026-01-24T11:37Z,VANT documentation moved to a new address
+S0531,0,ORSA,2026-01-24T11:53Z,2026-01-24T11:54Z,ORSA audit closed with no open findings
+S0174,0,KELP,2026-01-24T14:46Z,2026-01-24T14:47Z,KELP bridge paused after unusual transfers
+S0920,0,VANT,2026-01-24T15:24Z,2026-01-24T15:32Z,"VANT withdrawals paused, team says"
+S0920,1,VANT,2026-01-24T15:36Z,2026-01-24T15:37Z,VANT withdrawals un-paused after review
+S0532,0,ORSA,2026-01-24T16:13Z,2026-01-24T16:16Z,"ORSA withdrawals paused, team says"
+S0532,1,ORSA,2026-01-24T16:41Z,2026-01-24T16:55Z,ORSA withdrawals un-paused after review
+S0533,0,ORSA,2026-01-24T16:53Z,2026-01-24T16:56Z,ORSA lending cap raised by governance vote
+S0534,0,ORSA,2026-01-24T17:13Z,2026-01-24T17:14Z,ORSA lending cap cut by governance vote
+S0921,0,VANT,2026-01-24T17:43Z,2026-01-24T17:54Z,VANT holders reject fee burn proposal
+S0175,0,KELP,2026-01-24T18:13Z,2026-01-24T18:17Z,KELP holders approve fee burn proposal
+S0176,0,KELP,2026-01-24T18:51Z,2026-01-24T18:54Z,KELP audit reports open critical findings
+S0922,0,VANT,2026-01-24T19:03Z,2026-01-24T19:04Z,VANT de-listed by a spot venue
+S0177,0,KELP,2026-01-24T19:20Z,2026-01-24T19:21Z,KELP bridge paused after unusual transfers
+S0535,0,ORSA,2026-01-24T19:40Z,2026-01-24T19:45Z,ORSA community call scheduled for Thursday
+S0178,0,KELP,2026-01-24T19:58Z,2026-01-24T20:00Z,KELP validators delay upgrade again
+S0179,0,KELP,2026-01-24T20:17Z,2026-01-24T20:22Z,"KELP audit closed, summary to follow"
+S0180,0,KELP,2026-01-24T20:28Z,2026-01-24T20:29Z,KELP validators ship upgrade ahead of schedule
+S0179,1,KELP,2026-01-24T20:41Z,2026-01-24T20:49Z,KELP audit reports open critical findings
+S0536,0,ORSA,2026-01-24T20:50Z,2026-01-24T20:52Z,ORSA treasury adds stable reserves
+S0537,0,ORSA,2026-01-24T21:14Z,2026-01-24T21:20Z,ORSA de-listed by a spot venue
+S0923,0,VANT,2026-01-24T22:09Z,2026-01-24T22:31Z,"VANT withdrawals paused, team says"
+S0923,1,VANT,2026-01-24T22:18Z,2026-01-24T22:31Z,VANT withdrawals un-paused after review
+S0924,0,VANT,2026-01-24T23:34Z,2026-01-24T23:36Z,VANT holders reject fee burn proposal
+S0925,0,VANT,2026-01-24T23:59Z,2026-01-25T00:01Z,VANT documentation moved to a new address
+S0181,0,KELP,2026-01-25T00:16Z,2026-01-25T00:20Z,KELP validators ship upgrade ahead of schedule
+S0926,0,VANT,2026-01-25T02:24Z,2026-01-25T02:25Z,VANT withdrawals paused during review
+S0927,0,VANT,2026-01-25T02:36Z,2026-01-25T02:41Z,VANT withdrawals paused during review
+S0538,0,ORSA,2026-01-25T03:18Z,2026-01-25T03:26Z,ORSA venue notice: ORSA listed for review
+S0538,1,ORSA,2026-01-25T03:43Z,2026-01-25T03:45Z,ORSA de-listed by a spot venue
+S0539,0,ORSA,2026-01-25T04:10Z,2026-01-25T04:34Z,ORSA weekly development notes published
+S0182,0,KELP,2026-01-25T07:02Z,2026-01-25T07:07Z,KELP de-listed by a spot venue
+S0928,0,VANT,2026-01-25T07:13Z,2026-01-25T07:15Z,VANT audit closed with no open findings
+S0183,0,KELP,2026-01-25T08:05Z,2026-01-25T08:07Z,KELP community call scheduled for Thursday
+S0929,0,VANT,2026-01-25T10:43Z,2026-01-25T10:46Z,VANT weekly development notes published
+S0930,0,VANT,2026-01-25T10:57Z,2026-01-25T10:59Z,VANT withdrawals paused during review
+S0931,0,VANT,2026-01-25T11:31Z,2026-01-25T11:32Z,VANT bridge re-opened after upgrade
+S0184,0,KELP,2026-01-25T16:21Z,2026-01-25T16:23Z,KELP treasury sells stable reserves
+S0540,0,ORSA,2026-01-25T16:25Z,2026-01-25T16:26Z,ORSA bridge paused for upgrade
+S0540,1,ORSA,2026-01-25T17:04Z,2026-01-25T17:08Z,ORSA bridge re-opened after upgrade
+S0541,0,ORSA,2026-01-25T17:30Z,2026-01-25T17:33Z,ORSA lending cap cut by governance vote
+S0185,0,KELP,2026-01-25T18:22Z,2026-01-25T18:24Z,KELP bridge paused for upgrade
+S0185,1,KELP,2026-01-25T18:28Z,2026-01-25T18:29Z,KELP bridge re-opened after upgrade
+S0932,0,VANT,2026-01-25T18:38Z,2026-01-25T18:43Z,VANT treasury sells stable reserves
+S0542,0,ORSA,2026-01-25T19:17Z,2026-01-25T19:23Z,ORSA lending cap cut by governance vote
+S0933,0,VANT,2026-01-25T20:08Z,2026-01-25T20:09Z,VANT lending cap raised by governance vote
+S0543,0,ORSA,2026-01-25T22:13Z,2026-01-25T22:15Z,ORSA validators ship upgrade ahead of schedule
+S0934,0,VANT,2026-01-25T22:16Z,2026-01-25T22:17Z,"VANT audit closed, summary to follow"
+S0935,0,VANT,2026-01-25T22:29Z,2026-01-25T22:31Z,VANT team to speak at a regional meetup
+S0934,1,VANT,2026-01-25T22:40Z,2026-01-25T22:42Z,VANT audit reports open critical findings
+S0544,0,ORSA,2026-01-25T23:47Z,2026-01-25T23:54Z,ORSA listed on a second spot venue
+S0186,0,KELP,2026-01-25T23:54Z,2026-01-25T23:57Z,KELP weekly development notes published
+S0936,0,VANT,2026-01-26T00:36Z,2026-01-26T00:37Z,VANT de-listed by a spot venue
+S0187,0,KELP,2026-01-26T03:36Z,2026-01-26T03:41Z,KELP validators delay upgrade again
+S0937,0,VANT,2026-01-26T04:38Z,2026-01-26T04:39Z,VANT community call scheduled for Thursday
+S0188,0,KELP,2026-01-26T05:23Z,2026-01-26T05:27Z,"KELP audit closed, summary to follow"
+S0188,1,KELP,2026-01-26T06:00Z,2026-01-26T06:02Z,KELP audit reports open critical findings
+S0545,0,ORSA,2026-01-26T06:46Z,2026-01-26T07:05Z,ORSA listed on a second spot venue
+S0546,0,ORSA,2026-01-26T07:42Z,2026-01-26T07:44Z,ORSA documentation moved to a new address
+S0547,0,ORSA,2026-01-26T07:55Z,2026-01-26T07:57Z,ORSA bridge re-opened after upgrade
+S0189,0,KELP,2026-01-26T08:02Z,2026-01-26T08:03Z,KELP validators ship upgrade ahead of schedule
+S0548,0,ORSA,2026-01-26T09:51Z,2026-01-26T09:56Z,ORSA audit reports open critical findings
+S0549,0,ORSA,2026-01-26T10:11Z,2026-01-26T10:14Z,ORSA holders reject fee burn proposal
+S0550,0,ORSA,2026-01-26T10:44Z,2026-01-26T11:00Z,ORSA lending cap cut by governance vote
+S0551,0,ORSA,2026-01-26T11:16Z,2026-01-26T11:17Z,ORSA de-listed by a spot venue
+S0190,0,KELP,2026-01-26T12:29Z,2026-01-26T12:30Z,KELP treasury sells stable reserves
+S0191,0,KELP,2026-01-26T12:49Z,2026-01-26T12:52Z,KELP validators ship upgrade ahead of schedule
+S0552,0,ORSA,2026-01-26T13:06Z,2026-01-26T13:11Z,ORSA documentation moved to a new address
+S0553,0,ORSA,2026-01-26T13:12Z,2026-01-26T13:14Z,ORSA venue notice: ORSA listed for review
+S0938,0,VANT,2026-01-26T13:22Z,2026-01-26T13:28Z,VANT audit reports open critical findings
+S0553,1,ORSA,2026-01-26T13:51Z,2026-01-26T13:54Z,ORSA de-listed by a spot venue
+S0554,0,ORSA,2026-01-26T14:14Z,2026-01-26T14:15Z,ORSA documentation moved to a new address
+S0555,0,ORSA,2026-01-26T15:07Z,2026-01-26T15:10Z,ORSA treasury sells stable reserves
+S0192,0,KELP,2026-01-26T16:26Z,2026-01-26T16:27Z,KELP treasury adds stable reserves
+S0939,0,VANT,2026-01-26T17:07Z,2026-01-26T17:08Z,VANT audit reports open critical findings
+S0193,0,KELP,2026-01-26T17:18Z,2026-01-26T17:22Z,KELP audit reports open critical findings
+S0194,0,KELP,2026-01-26T17:34Z,2026-01-26T17:39Z,KELP treasury sells stable reserves
+S0195,0,KELP,2026-01-26T19:05Z,2026-01-26T19:11Z,"KELP audit closed, summary to follow"
+S0195,1,KELP,2026-01-26T19:19Z,2026-01-26T19:40Z,KELP audit reports open critical findings
+S0556,0,ORSA,2026-01-26T21:20Z,2026-01-26T21:21Z,ORSA validators delay upgrade again
+S0196,0,KELP,2026-01-26T21:53Z,2026-01-26T22:06Z,KELP validators delay upgrade again
+S0557,0,ORSA,2026-01-26T22:49Z,2026-01-26T22:53Z,ORSA validators delay upgrade again
+S0558,0,ORSA,2026-01-26T22:52Z,2026-01-26T22:55Z,ORSA audit reports open critical findings
+S0940,0,VANT,2026-01-26T22:56Z,2026-01-26T22:57Z,VANT team to speak at a regional meetup
+S0559,0,ORSA,2026-01-26T23:05Z,2026-01-26T23:12Z,ORSA audit reports open critical findings
+S0560,0,ORSA,2026-01-26T23:27Z,2026-01-26T23:30Z,ORSA withdrawals paused during review
+S0197,0,KELP,2026-01-26T23:34Z,2026-01-26T23:40Z,KELP bridge re-opened after upgrade
+S0561,0,ORSA,2026-01-26T23:48Z,2026-01-26T23:50Z,ORSA de-listed by a spot venue
+S0198,0,KELP,2026-01-27T01:42Z,2026-01-27T01:43Z,KELP treasury sells stable reserves
+S0199,0,KELP,2026-01-27T02:53Z,2026-01-27T02:55Z,KELP lending cap raised by governance vote
+S0200,0,KELP,2026-01-27T02:54Z,2026-01-27T02:57Z,KELP team to speak at a regional meetup
+S0941,0,VANT,2026-01-27T03:28Z,2026-01-27T03:38Z,VANT validators delay upgrade again
+S0942,0,VANT,2026-01-27T03:33Z,2026-01-27T03:43Z,VANT holders reject fee burn proposal
+S0943,0,VANT,2026-01-27T03:52Z,2026-01-27T03:53Z,VANT lending cap raised by governance vote
+S0944,0,VANT,2026-01-27T05:55Z,2026-01-27T06:03Z,VANT venue notice: VANT listed for review
+S0944,1,VANT,2026-01-27T06:03Z,2026-01-27T06:05Z,VANT de-listed by a spot venue
+S0562,0,ORSA,2026-01-27T08:11Z,2026-01-27T08:28Z,ORSA bridge paused after unusual transfers
+S0563,0,ORSA,2026-01-27T08:52Z,2026-01-27T08:54Z,ORSA treasury adds stable reserves
+S0201,0,KELP,2026-01-27T09:03Z,2026-01-27T09:06Z,KELP venue notice: KELP listed for review
+S0201,1,KELP,2026-01-27T09:11Z,2026-01-27T09:36Z,KELP de-listed by a spot venue
+S0202,0,KELP,2026-01-27T09:23Z,2026-01-27T09:42Z,"KELP withdrawals paused, team says"
+S0202,1,KELP,2026-01-27T09:30Z,2026-01-27T09:42Z,KELP withdrawals un-paused after review
+S0945,0,VANT,2026-01-27T10:39Z,2026-01-27T10:43Z,VANT validators delay upgrade again
+S0203,0,KELP,2026-01-27T13:33Z,2026-01-27T13:42Z,KELP weekly development notes published
+S0946,0,VANT,2026-01-27T15:27Z,2026-01-27T15:39Z,VANT weekly development notes published
+S0947,0,VANT,2026-01-27T15:36Z,2026-01-27T15:39Z,VANT community call scheduled for Thursday
+S0564,0,ORSA,2026-01-27T15:39Z,2026-01-27T15:41Z,ORSA treasury sells stable reserves
+S0948,0,VANT,2026-01-27T16:12Z,2026-01-27T16:17Z,VANT bridge paused after unusual transfers
+S0204,0,KELP,2026-01-27T16:39Z,2026-01-27T16:42Z,KELP audit closed with no open findings
+S0565,0,ORSA,2026-01-27T17:00Z,2026-01-27T17:02Z,ORSA audit closed with no open findings
+S0566,0,ORSA,2026-01-27T18:53Z,2026-01-27T18:55Z,ORSA bridge re-opened after upgrade
+S0205,0,KELP,2026-01-27T20:41Z,2026-01-27T20:51Z,KELP de-listed by a spot venue
+S0567,0,ORSA,2026-01-27T21:12Z,2026-01-27T21:13Z,ORSA venue notice: ORSA listed for review
+S0567,1,ORSA,2026-01-27T21:36Z,2026-01-27T21:42Z,ORSA de-listed by a spot venue
+S0949,0,VANT,2026-01-27T21:52Z,2026-01-27T22:04Z,VANT holders approve fee burn proposal
+S0206,0,KELP,2026-01-27T21:58Z,2026-01-27T22:06Z,KELP listed on a second spot venue
+S0568,0,ORSA,2026-01-28T00:27Z,2026-01-28T00:32Z,ORSA de-listed by a spot venue
+S0950,0,VANT,2026-01-28T00:45Z,2026-01-28T00:51Z,VANT withdrawals un-paused after review
+S0569,0,ORSA,2026-01-28T01:36Z,2026-01-28T01:37Z,ORSA team to speak at a regional meetup
+S0951,0,VANT,2026-01-28T01:41Z,2026-01-28T01:42Z,VANT community call scheduled for Thursday
+S0952,0,VANT,2026-01-28T02:05Z,2026-01-28T02:06Z,VANT treasury sells stable reserves
+S0953,0,VANT,2026-01-28T03:20Z,2026-01-28T03:23Z,VANT audit reports open critical findings
+S0954,0,VANT,2026-01-28T04:54Z,2026-01-28T04:59Z,VANT listed on a second spot venue
+S0955,0,VANT,2026-01-28T06:13Z,2026-01-28T06:14Z,"VANT withdrawals paused, team says"
+S0955,1,VANT,2026-01-28T06:24Z,2026-01-28T06:26Z,VANT withdrawals un-paused after review
+S0570,0,ORSA,2026-01-28T07:09Z,2026-01-28T07:14Z,"ORSA audit closed, summary to follow"
+S0570,1,ORSA,2026-01-28T07:33Z,2026-01-28T07:34Z,ORSA audit reports open critical findings
+S0207,0,KELP,2026-01-28T08:45Z,2026-01-28T08:46Z,KELP bridge paused after unusual transfers
+S0956,0,VANT,2026-01-28T08:44Z,2026-01-28T08:46Z,VANT treasury adds stable reserves
+S0957,0,VANT,2026-01-28T08:49Z,2026-01-28T08:58Z,VANT bridge paused after unusual transfers
+S0571,0,ORSA,2026-01-28T09:07Z,2026-01-28T09:13Z,ORSA withdrawals un-paused after review
+S0208,0,KELP,2026-01-28T09:45Z,2026-01-28T09:47Z,KELP withdrawals paused during review
+S0209,0,KELP,2026-01-28T11:42Z,2026-01-28T11:45Z,"KELP audit closed, summary to follow"
+S0210,0,KELP,2026-01-28T12:08Z,2026-01-28T12:09Z,KELP bridge re-opened after upgrade
+S0209,1,KELP,2026-01-28T12:09Z,2026-01-28T12:10Z,KELP audit reports open critical findings
+S0211,0,KELP,2026-01-28T13:10Z,2026-01-28T13:12Z,KELP audit reports open critical findings
+S0958,0,VANT,2026-01-28T14:57Z,2026-01-28T15:16Z,"VANT withdrawals paused, team says"
+S0958,1,VANT,2026-01-28T15:22Z,2026-01-28T15:24Z,VANT withdrawals un-paused after review
+S0959,0,VANT,2026-01-28T17:02Z,2026-01-28T17:06Z,VANT documentation moved to a new address
+S0572,0,ORSA,2026-01-28T17:37Z,2026-01-28T17:52Z,ORSA weekly development notes published
+S0212,0,KELP,2026-01-28T19:01Z,2026-01-28T19:02Z,KELP bridge paused for upgrade
+S0573,0,ORSA,2026-01-28T19:07Z,2026-01-28T19:09Z,ORSA holders reject fee burn proposal
+S0212,1,KELP,2026-01-28T19:17Z,2026-01-28T19:18Z,KELP bridge re-opened after upgrade
+S0574,0,ORSA,2026-01-28T20:31Z,2026-01-28T20:40Z,"ORSA audit closed, summary to follow"
+S0213,0,KELP,2026-01-28T20:41Z,2026-01-28T20:42Z,KELP lending cap cut by governance vote
+S0574,1,ORSA,2026-01-28T21:06Z,2026-01-28T21:08Z,ORSA audit reports open critical findings
+S0575,0,ORSA,2026-01-28T21:05Z,2026-01-28T21:31Z,ORSA team to speak at a regional meetup
+S0960,0,VANT,2026-01-28T21:29Z,2026-01-28T21:31Z,VANT treasury adds stable reserves
+S0576,0,ORSA,2026-01-28T21:54Z,2026-01-28T21:55Z,ORSA community call scheduled for Thursday
+S0577,0,ORSA,2026-01-28T22:44Z,2026-01-28T22:46Z,ORSA venue notice: ORSA listed for review
+S0577,1,ORSA,2026-01-28T23:21Z,2026-01-28T23:23Z,ORSA de-listed by a spot venue
+S0961,0,VANT,2026-01-28T23:49Z,2026-01-28T23:50Z,VANT de-listed by a spot venue
+S0962,0,VANT,2026-01-29T00:07Z,2026-01-29T00:11Z,"VANT audit closed, summary to follow"
+S0962,1,VANT,2026-01-29T00:31Z,2026-01-29T00:34Z,VANT audit reports open critical findings
+S0214,0,KELP,2026-01-29T00:42Z,2026-01-29T00:43Z,KELP weekly development notes published
+S0215,0,KELP,2026-01-29T03:50Z,2026-01-29T04:00Z,KELP listed on a second spot venue
+S0578,0,ORSA,2026-01-29T04:00Z,2026-01-29T04:01Z,ORSA documentation moved to a new address
+S0216,0,KELP,2026-01-29T06:57Z,2026-01-29T06:58Z,KELP venue notice: KELP listed for review
+S0216,1,KELP,2026-01-29T07:20Z,2026-01-29T07:35Z,KELP de-listed by a spot venue
+S0217,0,KELP,2026-01-29T07:53Z,2026-01-29T07:54Z,KELP bridge re-opened after upgrade
+S0218,0,KELP,2026-01-29T08:04Z,2026-01-29T08:21Z,KELP withdrawals un-paused after review
+S0579,0,ORSA,2026-01-29T11:03Z,2026-01-29T11:04Z,ORSA venue notice: ORSA listed for review
+S0963,0,VANT,2026-01-29T11:09Z,2026-01-29T11:25Z,"VANT audit closed, summary to follow"
+S0963,1,VANT,2026-01-29T11:21Z,2026-01-29T11:29Z,VANT audit reports open critical findings
+S0579,1,ORSA,2026-01-29T11:29Z,2026-01-29T11:33Z,ORSA de-listed by a spot venue
+S0964,0,VANT,2026-01-29T12:02Z,2026-01-29T12:43Z,VANT listed on a second spot venue
+S0965,0,VANT,2026-01-29T12:20Z,2026-01-29T12:46Z,VANT weekly development notes published
+S0580,0,ORSA,2026-01-29T14:01Z,2026-01-29T14:03Z,ORSA lending cap cut by governance vote
+S0219,0,KELP,2026-01-29T14:34Z,2026-01-29T14:35Z,KELP treasury adds stable reserves
+S0581,0,ORSA,2026-01-29T15:24Z,2026-01-29T15:31Z,ORSA listed on a second spot venue
+S0220,0,KELP,2026-01-29T16:14Z,2026-01-29T16:20Z,KELP withdrawals un-paused after review
+S0966,0,VANT,2026-01-29T17:50Z,2026-01-29T17:57Z,VANT weekly development notes published
+S0582,0,ORSA,2026-01-29T18:18Z,2026-01-29T18:19Z,ORSA bridge paused for upgrade
+S0582,1,ORSA,2026-01-29T18:50Z,2026-01-29T18:51Z,ORSA bridge re-opened after upgrade
+S0221,0,KELP,2026-01-29T19:57Z,2026-01-29T20:08Z,KELP listed on a second spot venue
+S0222,0,KELP,2026-01-29T20:17Z,2026-01-29T20:28Z,KELP validators ship upgrade ahead of schedule
+S0583,0,ORSA,2026-01-29T21:56Z,2026-01-29T22:03Z,ORSA weekly development notes published
+S0223,0,KELP,2026-01-29T22:09Z,2026-01-29T22:10Z,KELP lending cap cut by governance vote
+S0584,0,ORSA,2026-01-29T23:25Z,2026-01-29T23:26Z,ORSA audit reports open critical findings
+S0585,0,ORSA,2026-01-30T02:30Z,2026-01-30T02:50Z,ORSA validators ship upgrade ahead of schedule
+S0224,0,KELP,2026-01-30T02:51Z,2026-01-30T02:53Z,KELP validators ship upgrade ahead of schedule
+S0225,0,KELP,2026-01-30T04:48Z,2026-01-30T04:50Z,KELP holders approve fee burn proposal
+S0967,0,VANT,2026-01-30T05:30Z,2026-01-30T05:31Z,VANT community call scheduled for Thursday
+S0586,0,ORSA,2026-01-30T06:01Z,2026-01-30T06:03Z,ORSA holders reject fee burn proposal
+S0587,0,ORSA,2026-01-30T06:05Z,2026-01-30T06:08Z,ORSA de-listed by a spot venue
+S0968,0,VANT,2026-01-30T07:48Z,2026-01-30T07:55Z,VANT de-listed by a spot venue
+S0226,0,KELP,2026-01-30T08:15Z,2026-01-30T08:19Z,KELP audit closed with no open findings
+S0227,0,KELP,2026-01-30T09:02Z,2026-01-30T09:04Z,KELP weekly development notes published
+S0228,0,KELP,2026-01-30T09:57Z,2026-01-30T10:03Z,KELP team to speak at a regional meetup
+S0229,0,KELP,2026-01-30T10:07Z,2026-01-30T10:16Z,"KELP withdrawals paused, team says"
+S0229,1,KELP,2026-01-30T10:21Z,2026-01-30T10:22Z,KELP withdrawals un-paused after review
+S0969,0,VANT,2026-01-30T10:27Z,2026-01-30T10:32Z,VANT lending cap cut by governance vote
+S0230,0,KELP,2026-01-30T11:24Z,2026-01-30T11:26Z,KELP audit closed with no open findings
+S0970,0,VANT,2026-01-30T13:23Z,2026-01-30T13:24Z,VANT withdrawals paused during review
+S0231,0,KELP,2026-01-30T15:16Z,2026-01-30T15:28Z,KELP bridge paused for upgrade
+S0232,0,KELP,2026-01-30T15:22Z,2026-01-30T15:52Z,KELP listed on a second spot venue
+S0231,1,KELP,2026-01-30T15:53Z,2026-01-30T15:55Z,KELP bridge re-opened after upgrade
+S0588,0,ORSA,2026-01-30T16:28Z,2026-01-30T16:32Z,"ORSA audit closed, summary to follow"
+S0588,1,ORSA,2026-01-30T16:39Z,2026-01-30T16:42Z,ORSA audit reports open critical findings
+S0589,0,ORSA,2026-01-30T17:11Z,2026-01-30T17:20Z,ORSA audit reports open critical findings
+S0590,0,ORSA,2026-01-30T17:44Z,2026-01-30T17:49Z,ORSA treasury adds stable reserves
+S0233,0,KELP,2026-01-30T17:46Z,2026-01-30T17:50Z,KELP holders reject fee burn proposal
+S0234,0,KELP,2026-01-30T21:57Z,2026-01-30T21:58Z,KELP venue notice: KELP listed for review
+S0234,1,KELP,2026-01-30T22:24Z,2026-01-30T22:25Z,KELP de-listed by a spot venue
+S0971,0,VANT,2026-01-30T23:26Z,2026-01-30T23:27Z,VANT lending cap raised by governance vote
+S0235,0,KELP,2026-01-31T01:39Z,2026-01-31T01:45Z,KELP audit closed with no open findings
+S0591,0,ORSA,2026-01-31T01:49Z,2026-01-31T01:57Z,ORSA community call scheduled for Thursday
+S0592,0,ORSA,2026-01-31T02:03Z,2026-01-31T02:05Z,ORSA withdrawals paused during review
+S0972,0,VANT,2026-01-31T02:04Z,2026-01-31T02:06Z,VANT audit closed with no open findings
+S0593,0,ORSA,2026-01-31T02:23Z,2026-01-31T02:28Z,ORSA validators delay upgrade again
+S0973,0,VANT,2026-01-31T03:05Z,2026-01-31T03:16Z,VANT treasury adds stable reserves
+S0594,0,ORSA,2026-01-31T07:08Z,2026-01-31T07:09Z,ORSA venue notice: ORSA listed for review
+S0595,0,ORSA,2026-01-31T07:16Z,2026-01-31T07:17Z,ORSA lending cap raised by governance vote
+S0236,0,KELP,2026-01-31T07:18Z,2026-01-31T07:21Z,KELP validators ship upgrade ahead of schedule
+S0594,1,ORSA,2026-01-31T07:33Z,2026-01-31T07:34Z,ORSA de-listed by a spot venue
+S0237,0,KELP,2026-01-31T07:49Z,2026-01-31T07:53Z,KELP treasury sells stable reserves
+S0596,0,ORSA,2026-01-31T08:45Z,2026-01-31T08:58Z,ORSA treasury adds stable reserves
+S0974,0,VANT,2026-01-31T09:17Z,2026-01-31T09:23Z,VANT holders approve fee burn proposal
+S0597,0,ORSA,2026-01-31T09:23Z,2026-01-31T09:29Z,ORSA validators delay upgrade again
+S0238,0,KELP,2026-01-31T09:52Z,2026-01-31T09:56Z,KELP community call scheduled for Thursday
+S0975,0,VANT,2026-01-31T10:11Z,2026-01-31T10:15Z,VANT holders reject fee burn proposal
+S0239,0,KELP,2026-01-31T10:25Z,2026-01-31T10:26Z,"KELP audit closed, summary to follow"
+S0239,1,KELP,2026-01-31T10:32Z,2026-01-31T10:39Z,KELP audit reports open critical findings
+S0976,0,VANT,2026-01-31T10:50Z,2026-01-31T10:53Z,VANT bridge paused for upgrade
+S0976,1,VANT,2026-01-31T11:12Z,2026-01-31T11:19Z,VANT bridge re-opened after upgrade
+S0598,0,ORSA,2026-01-31T13:55Z,2026-01-31T14:06Z,ORSA audit closed with no open findings
+S0240,0,KELP,2026-01-31T14:33Z,2026-01-31T14:43Z,KELP de-listed by a spot venue
+S0599,0,ORSA,2026-01-31T15:42Z,2026-01-31T15:45Z,ORSA treasury adds stable reserves
+S0600,0,ORSA,2026-01-31T16:09Z,2026-01-31T16:13Z,ORSA documentation moved to a new address
+S0241,0,KELP,2026-01-31T17:52Z,2026-01-31T17:53Z,KELP documentation moved to a new address
+S0601,0,ORSA,2026-01-31T18:54Z,2026-01-31T18:59Z,ORSA validators ship upgrade ahead of schedule
+S0602,0,ORSA,2026-01-31T19:13Z,2026-01-31T19:14Z,ORSA team to speak at a regional meetup
+S0242,0,KELP,2026-01-31T19:35Z,2026-01-31T19:36Z,KELP community call scheduled for Thursday
+S0243,0,KELP,2026-01-31T20:43Z,2026-01-31T20:47Z,KELP documentation moved to a new address
+S0603,0,ORSA,2026-01-31T22:33Z,2026-01-31T22:34Z,"ORSA withdrawals paused, team says"
+S0977,0,VANT,2026-01-31T23:09Z,2026-01-31T23:10Z,VANT audit reports open critical findings
+S0603,1,ORSA,2026-01-31T23:08Z,2026-01-31T23:11Z,ORSA withdrawals un-paused after review
+S0604,0,ORSA,2026-01-31T23:21Z,2026-01-31T23:23Z,ORSA holders reject fee burn proposal
+S0978,0,VANT,2026-02-01T01:56Z,2026-02-01T02:05Z,VANT bridge re-opened after upgrade
+S0244,0,KELP,2026-02-01T01:50Z,2026-02-01T02:07Z,KELP team to speak at a regional meetup
+S0605,0,ORSA,2026-02-01T02:29Z,2026-02-01T02:33Z,ORSA withdrawals un-paused after review
+S0245,0,KELP,2026-02-01T02:33Z,2026-02-01T02:34Z,KELP bridge paused for upgrade
+S0245,1,KELP,2026-02-01T02:47Z,2026-02-01T02:51Z,KELP bridge re-opened after upgrade
+S0606,0,ORSA,2026-02-01T02:58Z,2026-02-01T03:10Z,ORSA audit reports open critical findings
+S0607,0,ORSA,2026-02-01T03:21Z,2026-02-01T03:23Z,"ORSA withdrawals paused, team says"
+S0607,1,ORSA,2026-02-01T03:32Z,2026-02-01T03:49Z,ORSA withdrawals un-paused after review
+S0608,0,ORSA,2026-02-01T04:00Z,2026-02-01T04:02Z,ORSA treasury adds stable reserves
+S0979,0,VANT,2026-02-01T04:19Z,2026-02-01T04:21Z,VANT treasury adds stable reserves
+S0609,0,ORSA,2026-02-01T04:18Z,2026-02-01T04:24Z,ORSA bridge re-opened after upgrade
+S0246,0,KELP,2026-02-01T05:30Z,2026-02-01T05:32Z,KELP team to speak at a regional meetup
+S0980,0,VANT,2026-02-01T05:33Z,2026-02-01T05:35Z,VANT weekly development notes published
+S0247,0,KELP,2026-02-01T05:45Z,2026-02-01T05:49Z,KELP validators ship upgrade ahead of schedule
+S0610,0,ORSA,2026-02-01T06:07Z,2026-02-01T06:09Z,ORSA team to speak at a regional meetup
+S0611,0,ORSA,2026-02-01T06:32Z,2026-02-01T06:34Z,ORSA documentation moved to a new address
+S0248,0,KELP,2026-02-01T06:49Z,2026-02-01T07:06Z,KELP bridge paused after unusual transfers
+S0612,0,ORSA,2026-02-01T08:47Z,2026-02-01T09:00Z,ORSA bridge paused for upgrade
+S0612,1,ORSA,2026-02-01T09:01Z,2026-02-01T09:02Z,ORSA bridge re-opened after upgrade
+S0613,0,ORSA,2026-02-01T09:40Z,2026-02-01T09:45Z,ORSA audit closed with no open findings
+S0981,0,VANT,2026-02-01T09:56Z,2026-02-01T10:00Z,VANT bridge re-opened after upgrade
+S0982,0,VANT,2026-02-01T10:19Z,2026-02-01T10:20Z,VANT holders reject fee burn proposal
+S0249,0,KELP,2026-02-01T11:04Z,2026-02-01T11:06Z,KELP bridge re-opened after upgrade
+S0983,0,VANT,2026-02-01T11:24Z,2026-02-01T11:27Z,"VANT audit closed, summary to follow"
+S0983,1,VANT,2026-02-01T11:41Z,2026-02-01T11:45Z,VANT audit reports open critical findings
+S0250,0,KELP,2026-02-01T13:15Z,2026-02-01T13:17Z,KELP validators ship upgrade ahead of schedule
+S0984,0,VANT,2026-02-01T14:27Z,2026-02-01T14:31Z,VANT listed on a second spot venue
+S0614,0,ORSA,2026-02-01T15:02Z,2026-02-01T15:11Z,ORSA treasury adds stable reserves
+S0251,0,KELP,2026-02-01T15:10Z,2026-02-01T15:14Z,KELP audit reports open critical findings
+S0985,0,VANT,2026-02-01T16:47Z,2026-02-01T16:52Z,VANT bridge paused for upgrade
+S0252,0,KELP,2026-02-01T16:57Z,2026-02-01T17:04Z,KELP bridge paused for upgrade
+S0985,1,VANT,2026-02-01T16:58Z,2026-02-01T17:15Z,VANT bridge re-opened after upgrade
+S0252,1,KELP,2026-02-01T17:23Z,2026-02-01T17:27Z,KELP bridge re-opened after upgrade
+S0253,0,KELP,2026-02-01T17:33Z,2026-02-01T17:38Z,KELP holders approve fee burn proposal
+S0254,0,KELP,2026-02-01T18:00Z,2026-02-01T18:02Z,KELP holders reject fee burn proposal
+S0986,0,VANT,2026-02-01T20:01Z,2026-02-01T20:02Z,VANT lending cap cut by governance vote
+S0987,0,VANT,2026-02-01T20:08Z,2026-02-01T20:11Z,VANT treasury sells stable reserves
+S0615,0,ORSA,2026-02-01T20:10Z,2026-02-01T20:39Z,ORSA treasury sells stable reserves
+S0988,0,VANT,2026-02-01T20:50Z,2026-02-01T20:58Z,VANT venue notice: VANT listed for review
+S0989,0,VANT,2026-02-01T21:00Z,2026-02-01T21:11Z,VANT team to speak at a regional meetup
+S0988,1,VANT,2026-02-01T21:13Z,2026-02-01T21:23Z,VANT de-listed by a spot venue
+S0255,0,KELP,2026-02-01T21:49Z,2026-02-01T21:50Z,KELP validators delay upgrade again
+S0990,0,VANT,2026-02-01T21:50Z,2026-02-01T21:54Z,VANT holders approve fee burn proposal
+S0616,0,ORSA,2026-02-01T22:46Z,2026-02-01T22:47Z,ORSA treasury adds stable reserves
+S0991,0,VANT,2026-02-02T00:51Z,2026-02-02T00:55Z,VANT treasury sells stable reserves
+S0617,0,ORSA,2026-02-02T00:58Z,2026-02-02T01:01Z,ORSA venue notice: ORSA listed for review
+S0618,0,ORSA,2026-02-02T01:10Z,2026-02-02T01:11Z,"ORSA withdrawals paused, team says"
+S0617,1,ORSA,2026-02-02T01:20Z,2026-02-02T01:35Z,ORSA de-listed by a spot venue
+S0618,1,ORSA,2026-02-02T01:34Z,2026-02-02T01:41Z,ORSA withdrawals un-paused after review
+S0992,0,VANT,2026-02-02T03:00Z,2026-02-02T03:02Z,VANT venue notice: VANT listed for review
+S0993,0,VANT,2026-02-02T03:22Z,2026-02-02T03:23Z,VANT treasury adds stable reserves
+S0992,1,VANT,2026-02-02T03:19Z,2026-02-02T03:29Z,VANT de-listed by a spot venue
+S0994,0,VANT,2026-02-02T04:34Z,2026-02-02T04:37Z,VANT withdrawals un-paused after review
+S0995,0,VANT,2026-02-02T05:34Z,2026-02-02T05:35Z,VANT lending cap raised by governance vote
+S0256,0,KELP,2026-02-02T06:04Z,2026-02-02T06:08Z,KELP listed on a second spot venue
+S0996,0,VANT,2026-02-02T06:48Z,2026-02-02T06:51Z,VANT treasury adds stable reserves
+S0619,0,ORSA,2026-02-02T10:06Z,2026-02-02T10:11Z,"ORSA audit closed, summary to follow"
+S0619,1,ORSA,2026-02-02T10:13Z,2026-02-02T10:17Z,ORSA audit reports open critical findings
+S0997,0,VANT,2026-02-02T11:50Z,2026-02-02T11:58Z,VANT holders reject fee burn proposal
+S0620,0,ORSA,2026-02-02T12:27Z,2026-02-02T12:29Z,ORSA validators delay upgrade again
+S0621,0,ORSA,2026-02-02T14:27Z,2026-02-02T14:28Z,"ORSA withdrawals paused, team says"
+S0257,0,KELP,2026-02-02T14:49Z,2026-02-02T14:54Z,KELP documentation moved to a new address
+S0621,1,ORSA,2026-02-02T15:01Z,2026-02-02T15:05Z,ORSA withdrawals un-paused after review
+S0258,0,KELP,2026-02-02T15:36Z,2026-02-02T15:40Z,KELP team to speak at a regional meetup
+S0998,0,VANT,2026-02-02T17:58Z,2026-02-02T18:07Z,VANT bridge paused after unusual transfers
+S0622,0,ORSA,2026-02-02T18:05Z,2026-02-02T18:08Z,"ORSA audit closed, summary to follow"
+S0622,1,ORSA,2026-02-02T18:27Z,2026-02-02T18:41Z,ORSA audit reports open critical findings
+S0999,0,VANT,2026-02-02T19:09Z,2026-02-02T19:18Z,VANT weekly development notes published
+S0623,0,ORSA,2026-02-02T20:58Z,2026-02-02T21:00Z,ORSA venue notice: ORSA listed for review
+S0259,0,KELP,2026-02-02T21:09Z,2026-02-02T21:14Z,KELP listed on a second spot venue
+S0623,1,ORSA,2026-02-02T21:34Z,2026-02-02T21:39Z,ORSA de-listed by a spot venue
+S0260,0,KELP,2026-02-02T22:03Z,2026-02-02T22:07Z,"KELP withdrawals paused, team says"
+S0260,1,KELP,2026-02-02T22:30Z,2026-02-02T22:33Z,KELP withdrawals un-paused after review
+S1000,0,VANT,2026-02-02T22:52Z,2026-02-02T23:14Z,VANT withdrawals paused during review
+S1001,0,VANT,2026-02-02T23:52Z,2026-02-03T00:02Z,VANT audit reports open critical findings
+S0624,0,ORSA,2026-02-03T00:29Z,2026-02-03T00:56Z,ORSA bridge re-opened after upgrade
+S1002,0,VANT,2026-02-03T03:02Z,2026-02-03T03:03Z,VANT weekly development notes published
+S0625,0,ORSA,2026-02-03T03:01Z,2026-02-03T03:13Z,ORSA treasury sells stable reserves
+S1003,0,VANT,2026-02-03T05:27Z,2026-02-03T05:28Z,VANT bridge re-opened after upgrade
+S0261,0,KELP,2026-02-03T06:23Z,2026-02-03T06:24Z,KELP withdrawals paused during review
+S1004,0,VANT,2026-02-03T06:20Z,2026-02-03T06:42Z,VANT community call scheduled for Thursday
+S0262,0,KELP,2026-02-03T07:20Z,2026-02-03T07:22Z,KELP community call scheduled for Thursday
+S0626,0,ORSA,2026-02-03T07:58Z,2026-02-03T08:01Z,ORSA venue notice: ORSA listed for review
+S0627,0,ORSA,2026-02-03T08:01Z,2026-02-03T08:05Z,ORSA withdrawals paused during review
+S0626,1,ORSA,2026-02-03T08:11Z,2026-02-03T08:15Z,ORSA de-listed by a spot venue
+S0263,0,KELP,2026-02-03T09:21Z,2026-02-03T09:23Z,KELP de-listed by a spot venue
+S0628,0,ORSA,2026-02-03T10:04Z,2026-02-03T10:08Z,"ORSA audit closed, summary to follow"
+S0264,0,KELP,2026-02-03T10:10Z,2026-02-03T10:11Z,KELP holders reject fee burn proposal
+S0628,1,ORSA,2026-02-03T10:18Z,2026-02-03T10:25Z,ORSA audit reports open critical findings
+S0629,0,ORSA,2026-02-03T10:34Z,2026-02-03T10:46Z,ORSA bridge paused for upgrade
+S0629,1,ORSA,2026-02-03T10:45Z,2026-02-03T10:47Z,ORSA bridge re-opened after upgrade
+S0630,0,ORSA,2026-02-03T10:53Z,2026-02-03T10:54Z,ORSA validators ship upgrade ahead of schedule
+S0265,0,KELP,2026-02-03T12:29Z,2026-02-03T12:30Z,KELP listed on a second spot venue
+S1005,0,VANT,2026-02-03T12:38Z,2026-02-03T12:41Z,VANT weekly development notes published
+S1006,0,VANT,2026-02-03T14:12Z,2026-02-03T14:16Z,VANT holders approve fee burn proposal
+S0631,0,ORSA,2026-02-03T15:00Z,2026-02-03T15:09Z,ORSA community call scheduled for Thursday
+S0266,0,KELP,2026-02-03T15:15Z,2026-02-03T15:16Z,KELP holders approve fee burn proposal
+S1007,0,VANT,2026-02-03T15:49Z,2026-02-03T15:52Z,VANT holders reject fee burn proposal
+S1008,0,VANT,2026-02-03T16:05Z,2026-02-03T16:06Z,VANT withdrawals un-paused after review
+S0267,0,KELP,2026-02-03T16:50Z,2026-02-03T16:51Z,KELP bridge paused for upgrade
+S0267,1,KELP,2026-02-03T17:02Z,2026-02-03T17:03Z,KELP bridge re-opened after upgrade
+S1009,0,VANT,2026-02-03T20:37Z,2026-02-03T20:38Z,VANT bridge re-opened after upgrade
+S0268,0,KELP,2026-02-03T21:31Z,2026-02-03T21:34Z,KELP de-listed by a spot venue
+S0269,0,KELP,2026-02-03T22:26Z,2026-02-03T22:27Z,KELP documentation moved to a new address
+S1010,0,VANT,2026-02-04T00:41Z,2026-02-04T00:43Z,VANT lending cap raised by governance vote
+S0632,0,ORSA,2026-02-04T00:54Z,2026-02-04T00:56Z,ORSA bridge re-opened after upgrade
+S0270,0,KELP,2026-02-04T02:46Z,2026-02-04T02:51Z,KELP bridge re-opened after upgrade
+S1011,0,VANT,2026-02-04T02:46Z,2026-02-04T02:54Z,VANT treasury adds stable reserves
+S0271,0,KELP,2026-02-04T03:44Z,2026-02-04T03:50Z,KELP lending cap cut by governance vote
+S1012,0,VANT,2026-02-04T05:05Z,2026-02-04T05:06Z,"VANT audit closed, summary to follow"
+S1012,1,VANT,2026-02-04T05:25Z,2026-02-04T05:26Z,VANT audit reports open critical findings
+S0272,0,KELP,2026-02-04T05:26Z,2026-02-04T05:32Z,KELP validators delay upgrade again
+S0633,0,ORSA,2026-02-04T05:30Z,2026-02-04T05:34Z,ORSA holders reject fee burn proposal
+S0634,0,ORSA,2026-02-04T06:29Z,2026-02-04T06:32Z,ORSA bridge paused after unusual transfers
+S0635,0,ORSA,2026-02-04T07:06Z,2026-02-04T07:08Z,ORSA lending cap raised by governance vote
+S0273,0,KELP,2026-02-04T07:38Z,2026-02-04T07:39Z,KELP team to speak at a regional meetup
+S0636,0,ORSA,2026-02-04T07:43Z,2026-02-04T07:44Z,ORSA bridge re-opened after upgrade
+S1013,0,VANT,2026-02-04T09:14Z,2026-02-04T09:16Z,VANT bridge paused for upgrade
+S1013,1,VANT,2026-02-04T09:47Z,2026-02-04T09:53Z,VANT bridge re-opened after upgrade
+S0637,0,ORSA,2026-02-04T11:03Z,2026-02-04T11:05Z,"ORSA withdrawals paused, team says"
+S0637,1,ORSA,2026-02-04T11:38Z,2026-02-04T11:39Z,ORSA withdrawals un-paused after review
+S0274,0,KELP,2026-02-04T12:31Z,2026-02-04T12:35Z,KELP weekly development notes published
+S1014,0,VANT,2026-02-04T14:01Z,2026-02-04T14:02Z,VANT bridge paused for upgrade
+S1015,0,VANT,2026-02-04T14:07Z,2026-02-04T14:09Z,VANT documentation moved to a new address
+S1014,1,VANT,2026-02-04T14:33Z,2026-02-04T14:35Z,VANT bridge re-opened after upgrade
+S0275,0,KELP,2026-02-04T14:42Z,2026-02-04T14:45Z,KELP lending cap cut by governance vote
+S1016,0,VANT,2026-02-04T14:40Z,2026-02-04T14:48Z,VANT audit reports open critical findings
+S1017,0,VANT,2026-02-04T15:16Z,2026-02-04T15:26Z,VANT de-listed by a spot venue
+S1018,0,VANT,2026-02-04T15:54Z,2026-02-04T15:56Z,VANT team to speak at a regional meetup
+S0276,0,KELP,2026-02-04T18:58Z,2026-02-04T19:00Z,KELP validators ship upgrade ahead of schedule
+S0277,0,KELP,2026-02-04T19:02Z,2026-02-04T19:05Z,"KELP audit closed, summary to follow"
+S0277,1,KELP,2026-02-04T19:37Z,2026-02-04T19:40Z,KELP audit reports open critical findings
+S0278,0,KELP,2026-02-04T22:08Z,2026-02-04T22:10Z,KELP bridge re-opened after upgrade
+S0279,0,KELP,2026-02-05T02:05Z,2026-02-05T02:08Z,"KELP audit closed, summary to follow"
+S0279,1,KELP,2026-02-05T02:20Z,2026-02-05T02:22Z,KELP audit reports open critical findings
+S0638,0,ORSA,2026-02-05T03:19Z,2026-02-05T03:25Z,ORSA venue notice: ORSA listed for review
+S0638,1,ORSA,2026-02-05T03:31Z,2026-02-05T03:36Z,ORSA de-listed by a spot venue
+S0639,0,ORSA,2026-02-05T04:23Z,2026-02-05T04:51Z,ORSA holders reject fee burn proposal
+S0280,0,KELP,2026-02-05T06:38Z,2026-02-05T06:44Z,KELP bridge paused after unusual transfers
+S0281,0,KELP,2026-02-05T06:45Z,2026-02-05T06:48Z,KELP bridge re-opened after upgrade
+S0282,0,KELP,2026-02-05T07:14Z,2026-02-05T07:16Z,KELP treasury sells stable reserves
+S0640,0,ORSA,2026-02-05T10:18Z,2026-02-05T10:19Z,ORSA treasury sells stable reserves
+S1019,0,VANT,2026-02-05T10:28Z,2026-02-05T10:37Z,VANT treasury adds stable reserves
+S0641,0,ORSA,2026-02-05T10:47Z,2026-02-05T11:03Z,ORSA validators delay upgrade again
+S0283,0,KELP,2026-02-05T11:45Z,2026-02-05T11:47Z,KELP validators delay upgrade again
+S0642,0,ORSA,2026-02-05T12:39Z,2026-02-05T12:41Z,ORSA bridge paused after unusual transfers
+S0284,0,KELP,2026-02-05T14:51Z,2026-02-05T14:53Z,"KELP withdrawals paused, team says"
+S0284,1,KELP,2026-02-05T15:27Z,2026-02-05T15:28Z,KELP withdrawals un-paused after review
+S0643,0,ORSA,2026-02-05T15:58Z,2026-02-05T15:59Z,ORSA team to speak at a regional meetup
+S0285,0,KELP,2026-02-05T16:09Z,2026-02-05T16:12Z,KELP treasury adds stable reserves
+S0644,0,ORSA,2026-02-05T16:10Z,2026-02-05T16:12Z,ORSA weekly development notes published
+S1020,0,VANT,2026-02-05T17:15Z,2026-02-05T17:18Z,VANT treasury adds stable reserves
+S0645,0,ORSA,2026-02-05T17:20Z,2026-02-05T17:23Z,ORSA holders approve fee burn proposal
+S0286,0,KELP,2026-02-05T20:26Z,2026-02-05T20:34Z,KELP lending cap cut by governance vote
+S0287,0,KELP,2026-02-05T20:45Z,2026-02-05T20:51Z,KELP team to speak at a regional meetup
+S0288,0,KELP,2026-02-05T21:32Z,2026-02-05T21:34Z,KELP treasury sells stable reserves
+S0289,0,KELP,2026-02-05T23:14Z,2026-02-05T23:19Z,KELP bridge re-opened after upgrade
+S0646,0,ORSA,2026-02-06T00:15Z,2026-02-06T00:17Z,ORSA holders reject fee burn proposal
+S0290,0,KELP,2026-02-06T00:23Z,2026-02-06T00:27Z,KELP venue notice: KELP listed for review
+S0647,0,ORSA,2026-02-06T00:38Z,2026-02-06T00:44Z,ORSA lending cap raised by governance vote
+S0290,1,KELP,2026-02-06T00:52Z,2026-02-06T01:15Z,KELP de-listed by a spot venue
+S0291,0,KELP,2026-02-06T01:22Z,2026-02-06T01:27Z,"KELP withdrawals paused, team says"
+S0292,0,KELP,2026-02-06T01:55Z,2026-02-06T01:57Z,KELP withdrawals un-paused after review
+S0291,1,KELP,2026-02-06T02:01Z,2026-02-06T02:02Z,KELP withdrawals un-paused after review
+S0648,0,ORSA,2026-02-06T01:50Z,2026-02-06T02:04Z,ORSA treasury adds stable reserves
+S0293,0,KELP,2026-02-06T03:25Z,2026-02-06T03:28Z,"KELP withdrawals paused, team says"
+S0649,0,ORSA,2026-02-06T03:38Z,2026-02-06T03:40Z,ORSA holders approve fee burn proposal
+S0650,0,ORSA,2026-02-06T03:39Z,2026-02-06T03:41Z,ORSA lending cap cut by governance vote
+S0294,0,KELP,2026-02-06T04:04Z,2026-02-06T04:05Z,KELP treasury adds stable reserves
+S0293,1,KELP,2026-02-06T03:54Z,2026-02-06T04:39Z,KELP withdrawals un-paused after review
+S1021,0,VANT,2026-02-06T05:16Z,2026-02-06T05:27Z,VANT holders approve fee burn proposal
+S1022,0,VANT,2026-02-06T06:19Z,2026-02-06T06:22Z,VANT audit reports open critical findings
+S0295,0,KELP,2026-02-06T10:03Z,2026-02-06T10:04Z,KELP holders approve fee burn proposal
+S1023,0,VANT,2026-02-06T12:05Z,2026-02-06T12:08Z,VANT validators delay upgrade again
+S0296,0,KELP,2026-02-06T13:42Z,2026-02-06T13:47Z,KELP validators delay upgrade again
+S0651,0,ORSA,2026-02-06T16:40Z,2026-02-06T17:00Z,ORSA treasury adds stable reserves
+S0297,0,KELP,2026-02-06T16:57Z,2026-02-06T17:03Z,KELP bridge paused after unusual transfers
+S1024,0,VANT,2026-02-06T17:44Z,2026-02-06T17:45Z,VANT audit reports open critical findings
+S0298,0,KELP,2026-02-06T22:46Z,2026-02-06T22:48Z,KELP bridge paused after unusual transfers
+S0652,0,ORSA,2026-02-07T01:20Z,2026-02-07T01:26Z,ORSA treasury sells stable reserves
+S0299,0,KELP,2026-02-07T02:44Z,2026-02-07T02:58Z,KELP validators delay upgrade again
+S0653,0,ORSA,2026-02-07T05:56Z,2026-02-07T05:57Z,ORSA weekly development notes published
+S1025,0,VANT,2026-02-07T06:59Z,2026-02-07T07:00Z,VANT bridge paused for upgrade
+S1025,1,VANT,2026-02-07T07:11Z,2026-02-07T07:17Z,VANT bridge re-opened after upgrade
+S0300,0,KELP,2026-02-07T07:26Z,2026-02-07T07:30Z,KELP audit closed with no open findings
+S0301,0,KELP,2026-02-07T08:34Z,2026-02-07T08:35Z,KELP weekly development notes published
+S0302,0,KELP,2026-02-07T14:50Z,2026-02-07T14:57Z,KELP listed on a second spot venue
+S0303,0,KELP,2026-02-07T15:14Z,2026-02-07T15:33Z,KELP bridge paused for upgrade
+S0303,1,KELP,2026-02-07T15:39Z,2026-02-07T15:43Z,KELP bridge re-opened after upgrade
+S0304,0,KELP,2026-02-07T15:55Z,2026-02-07T15:58Z,KELP weekly development notes published
+S0654,0,ORSA,2026-02-07T16:46Z,2026-02-07T16:50Z,"ORSA withdrawals paused, team says"
+S0654,1,ORSA,2026-02-07T16:56Z,2026-02-07T17:02Z,ORSA withdrawals un-paused after review
+S1026,0,VANT,2026-02-07T16:53Z,2026-02-07T17:02Z,VANT bridge re-opened after upgrade
+S1027,0,VANT,2026-02-07T17:24Z,2026-02-07T17:25Z,VANT lending cap cut by governance vote
+S1028,0,VANT,2026-02-07T19:01Z,2026-02-07T19:02Z,VANT de-listed by a spot venue
+S0655,0,ORSA,2026-02-07T21:55Z,2026-02-07T21:57Z,ORSA withdrawals paused during review
+S1029,0,VANT,2026-02-07T22:01Z,2026-02-07T22:03Z,VANT lending cap raised by governance vote
+S0305,0,KELP,2026-02-07T22:11Z,2026-02-07T22:15Z,KELP de-listed by a spot venue
+S0306,0,KELP,2026-02-07T23:03Z,2026-02-07T23:08Z,KELP bridge paused for upgrade
+S0306,1,KELP,2026-02-07T23:22Z,2026-02-07T23:24Z,KELP bridge re-opened after upgrade
+S0656,0,ORSA,2026-02-07T23:18Z,2026-02-07T23:33Z,"ORSA audit closed, summary to follow"
+S0656,1,ORSA,2026-02-07T23:40Z,2026-02-07T23:42Z,ORSA audit reports open critical findings
+S1030,0,VANT,2026-02-08T00:33Z,2026-02-08T00:39Z,VANT weekly development notes published
+S0657,0,ORSA,2026-02-08T00:54Z,2026-02-08T00:59Z,"ORSA audit closed, summary to follow"
+S0307,0,KELP,2026-02-08T00:59Z,2026-02-08T01:08Z,KELP bridge paused after unusual transfers
+S0308,0,KELP,2026-02-08T01:23Z,2026-02-08T01:38Z,KELP de-listed by a spot venue
+S0657,1,ORSA,2026-02-08T01:14Z,2026-02-08T01:38Z,ORSA audit reports open critical findings
+S0658,0,ORSA,2026-02-08T02:16Z,2026-02-08T02:36Z,ORSA withdrawals paused during review
+S0659,0,ORSA,2026-02-08T05:23Z,2026-02-08T05:25Z,ORSA validators ship upgrade ahead of schedule
+S1031,0,VANT,2026-02-08T05:21Z,2026-02-08T05:29Z,VANT withdrawals un-paused after review
+S1032,0,VANT,2026-02-08T05:41Z,2026-02-08T05:42Z,VANT weekly development notes published
+S0660,0,ORSA,2026-02-08T08:50Z,2026-02-08T08:54Z,ORSA audit reports open critical findings
+S0661,0,ORSA,2026-02-08T09:08Z,2026-02-08T09:23Z,ORSA weekly development notes published
+S1033,0,VANT,2026-02-08T10:11Z,2026-02-08T10:13Z,VANT bridge re-opened after upgrade
+S0662,0,ORSA,2026-02-08T10:26Z,2026-02-08T10:33Z,ORSA bridge paused after unusual transfers
+S0309,0,KELP,2026-02-08T10:32Z,2026-02-08T10:34Z,"KELP audit closed, summary to follow"
+S0663,0,ORSA,2026-02-08T10:36Z,2026-02-08T10:37Z,ORSA bridge re-opened after upgrade
+S0310,0,KELP,2026-02-08T10:57Z,2026-02-08T10:59Z,KELP venue notice: KELP listed for review
+S0309,1,KELP,2026-02-08T10:52Z,2026-02-08T11:02Z,KELP audit reports open critical findings
+S1034,0,VANT,2026-02-08T11:12Z,2026-02-08T11:14Z,VANT treasury sells stable reserves
+S0310,1,KELP,2026-02-08T11:15Z,2026-02-08T11:22Z,KELP de-listed by a spot venue
+S0311,0,KELP,2026-02-08T11:38Z,2026-02-08T11:39Z,KELP holders approve fee burn proposal
+S1035,0,VANT,2026-02-08T12:47Z,2026-02-08T13:08Z,VANT listed on a second spot venue
+S0312,0,KELP,2026-02-08T15:54Z,2026-02-08T15:56Z,KELP withdrawals paused during review
+S0313,0,KELP,2026-02-08T19:51Z,2026-02-08T19:52Z,KELP weekly development notes published
+S1036,0,VANT,2026-02-08T20:13Z,2026-02-08T20:14Z,VANT weekly development notes published
+S0664,0,ORSA,2026-02-08T20:35Z,2026-02-08T20:39Z,ORSA withdrawals paused during review
+S1037,0,VANT,2026-02-08T20:47Z,2026-02-08T20:52Z,VANT validators delay upgrade again
+S0665,0,ORSA,2026-02-08T21:04Z,2026-02-08T21:08Z,ORSA withdrawals un-paused after review
+S0314,0,KELP,2026-02-08T21:53Z,2026-02-08T21:55Z,KELP holders approve fee burn proposal
+S0666,0,ORSA,2026-02-08T23:33Z,2026-02-08T23:41Z,ORSA de-listed by a spot venue
+S0315,0,KELP,2026-02-08T23:34Z,2026-02-08T23:43Z,KELP audit closed with no open findings
+S0667,0,ORSA,2026-02-09T00:00Z,2026-02-09T00:02Z,ORSA withdrawals un-paused after review
+S0668,0,ORSA,2026-02-09T00:27Z,2026-02-09T00:29Z,ORSA lending cap raised by governance vote
+S0669,0,ORSA,2026-02-09T00:35Z,2026-02-09T00:37Z,ORSA bridge paused after unusual transfers
+S0670,0,ORSA,2026-02-09T00:58Z,2026-02-09T01:06Z,ORSA venue notice: ORSA listed for review
+S0670,1,ORSA,2026-02-09T01:21Z,2026-02-09T01:22Z,ORSA de-listed by a spot venue
+S1038,0,VANT,2026-02-09T01:25Z,2026-02-09T01:35Z,VANT holders approve fee burn proposal
+S0671,0,ORSA,2026-02-09T02:10Z,2026-02-09T02:13Z,ORSA documentation moved to a new address
+S1039,0,VANT,2026-02-09T02:59Z,2026-02-09T03:01Z,"VANT withdrawals paused, team says"
+S1039,1,VANT,2026-02-09T03:08Z,2026-02-09T03:10Z,VANT withdrawals un-paused after review
+S0672,0,ORSA,2026-02-09T03:28Z,2026-02-09T03:42Z,ORSA de-listed by a spot venue
+S0316,0,KELP,2026-02-09T04:58Z,2026-02-09T04:59Z,KELP bridge re-opened after upgrade
+S0673,0,ORSA,2026-02-09T05:53Z,2026-02-09T05:54Z,ORSA bridge re-opened after upgrade
+S0674,0,ORSA,2026-02-09T05:59Z,2026-02-09T06:05Z,ORSA listed on a second spot venue
+S0675,0,ORSA,2026-02-09T06:54Z,2026-02-09T06:55Z,ORSA audit closed with no open findings
+S1040,0,VANT,2026-02-09T08:08Z,2026-02-09T08:20Z,VANT lending cap cut by governance vote
+S0676,0,ORSA,2026-02-09T08:21Z,2026-02-09T08:26Z,ORSA withdrawals un-paused after review
+S0677,0,ORSA,2026-02-09T08:53Z,2026-02-09T08:55Z,ORSA bridge paused for upgrade
+S0677,1,ORSA,2026-02-09T09:18Z,2026-02-09T09:19Z,ORSA bridge re-opened after upgrade
+S0317,0,KELP,2026-02-09T09:56Z,2026-02-09T09:58Z,KELP de-listed by a spot venue
+S0678,0,ORSA,2026-02-09T10:13Z,2026-02-09T10:15Z,ORSA bridge re-opened after upgrade
+S1041,0,VANT,2026-02-09T10:26Z,2026-02-09T10:36Z,VANT lending cap raised by governance vote
+S1042,0,VANT,2026-02-09T11:28Z,2026-02-09T11:32Z,"VANT audit closed, summary to follow"
+S0679,0,ORSA,2026-02-09T11:36Z,2026-02-09T11:38Z,ORSA team to speak at a regional meetup
+S1042,1,VANT,2026-02-09T11:38Z,2026-02-09T11:41Z,VANT audit reports open critical findings
+S0680,0,ORSA,2026-02-09T12:22Z,2026-02-09T12:24Z,ORSA lending cap cut by governance vote
+S0681,0,ORSA,2026-02-09T12:29Z,2026-02-09T12:37Z,ORSA withdrawals paused during review
+S0318,0,KELP,2026-02-09T13:57Z,2026-02-09T14:00Z,KELP lending cap cut by governance vote
+S1043,0,VANT,2026-02-09T14:22Z,2026-02-09T14:23Z,VANT treasury sells stable reserves
+S0319,0,KELP,2026-02-09T14:49Z,2026-02-09T14:50Z,KELP treasury adds stable reserves
+S0320,0,KELP,2026-02-09T14:51Z,2026-02-09T14:55Z,KELP lending cap raised by governance vote
+S1044,0,VANT,2026-02-09T16:12Z,2026-02-09T16:13Z,VANT holders approve fee burn proposal
+S1045,0,VANT,2026-02-09T16:29Z,2026-02-09T16:34Z,VANT treasury sells stable reserves
+S1046,0,VANT,2026-02-09T17:15Z,2026-02-09T17:16Z,VANT documentation moved to a new address
+S0321,0,KELP,2026-02-09T19:20Z,2026-02-09T19:22Z,KELP validators delay upgrade again
+S0322,0,KELP,2026-02-09T23:50Z,2026-02-09T23:58Z,KELP lending cap raised by governance vote
+S1047,0,VANT,2026-02-09T23:53Z,2026-02-10T00:00Z,VANT community call scheduled for Thursday
+S0323,0,KELP,2026-02-09T23:59Z,2026-02-10T00:06Z,KELP audit closed with no open findings
+S1048,0,VANT,2026-02-10T00:07Z,2026-02-10T00:08Z,VANT treasury adds stable reserves
+S0682,0,ORSA,2026-02-10T00:15Z,2026-02-10T00:16Z,"ORSA audit closed, summary to follow"
+S0682,1,ORSA,2026-02-10T00:50Z,2026-02-10T00:53Z,ORSA audit reports open critical findings
+S1049,0,VANT,2026-02-10T01:04Z,2026-02-10T01:08Z,VANT bridge re-opened after upgrade
+S0683,0,ORSA,2026-02-10T02:04Z,2026-02-10T02:05Z,ORSA community call scheduled for Thursday
+S0684,0,ORSA,2026-02-10T03:11Z,2026-02-10T03:13Z,ORSA holders reject fee burn proposal
+S0685,0,ORSA,2026-02-10T03:33Z,2026-02-10T03:34Z,ORSA holders approve fee burn proposal
+S0324,0,KELP,2026-02-10T03:49Z,2026-02-10T03:53Z,KELP lending cap cut by governance vote
+S0325,0,KELP,2026-02-10T04:24Z,2026-02-10T04:26Z,KELP validators delay upgrade again
+S0686,0,ORSA,2026-02-10T05:58Z,2026-02-10T06:15Z,ORSA audit reports open critical findings
+S1050,0,VANT,2026-02-10T06:27Z,2026-02-10T06:29Z,VANT holders reject fee burn proposal
+S0326,0,KELP,2026-02-10T07:03Z,2026-02-10T07:06Z,KELP weekly development notes published
+S0687,0,ORSA,2026-02-10T07:06Z,2026-02-10T07:09Z,ORSA bridge paused for upgrade
+S0687,1,ORSA,2026-02-10T07:24Z,2026-02-10T07:30Z,ORSA bridge re-opened after upgrade
+S0688,0,ORSA,2026-02-10T07:53Z,2026-02-10T08:03Z,ORSA de-listed by a spot venue
+S0327,0,KELP,2026-02-10T08:49Z,2026-02-10T08:50Z,KELP team to speak at a regional meetup
+S1051,0,VANT,2026-02-10T08:58Z,2026-02-10T09:01Z,VANT treasury adds stable reserves
+S1052,0,VANT,2026-02-10T10:33Z,2026-02-10T10:35Z,"VANT audit closed, summary to follow"
+S1052,1,VANT,2026-02-10T10:56Z,2026-02-10T10:58Z,VANT audit reports open critical findings
+S0328,0,KELP,2026-02-10T10:47Z,2026-02-10T11:25Z,KELP withdrawals un-paused after review
+S1053,0,VANT,2026-02-10T13:36Z,2026-02-10T13:40Z,VANT community call scheduled for Thursday
+S1054,0,VANT,2026-02-10T13:56Z,2026-02-10T14:02Z,"VANT withdrawals paused, team says"
+S1054,1,VANT,2026-02-10T14:09Z,2026-02-10T14:14Z,VANT withdrawals un-paused after review
+S0689,0,ORSA,2026-02-10T15:09Z,2026-02-10T15:10Z,ORSA bridge paused after unusual transfers
+S1055,0,VANT,2026-02-10T15:51Z,2026-02-10T15:54Z,VANT bridge paused for upgrade
+S1055,1,VANT,2026-02-10T16:15Z,2026-02-10T16:17Z,VANT bridge re-opened after upgrade
+S0329,0,KELP,2026-02-10T16:57Z,2026-02-10T17:02Z,KELP holders approve fee burn proposal
+S0690,0,ORSA,2026-02-10T17:33Z,2026-02-10T17:35Z,ORSA venue notice: ORSA listed for review
+S0690,1,ORSA,2026-02-10T17:46Z,2026-02-10T17:56Z,ORSA de-listed by a spot venue
+S1056,0,VANT,2026-02-10T17:58Z,2026-02-10T18:08Z,VANT holders reject fee burn proposal
+S1057,0,VANT,2026-02-10T18:18Z,2026-02-10T18:21Z,VANT audit closed with no open findings
+S1058,0,VANT,2026-02-10T18:29Z,2026-02-10T18:34Z,VANT withdrawals paused during review
+S0330,0,KELP,2026-02-10T19:50Z,2026-02-10T20:14Z,KELP audit closed with no open findings
+S0331,0,KELP,2026-02-10T20:33Z,2026-02-10T20:35Z,KELP holders reject fee burn proposal
+S0691,0,ORSA,2026-02-10T22:06Z,2026-02-10T22:07Z,ORSA bridge paused after unusual transfers
+S0332,0,KELP,2026-02-10T22:00Z,2026-02-10T22:09Z,KELP holders reject fee burn proposal
+S1059,0,VANT,2026-02-10T23:25Z,2026-02-10T23:27Z,VANT listed on a second spot venue
+S0692,0,ORSA,2026-02-10T23:37Z,2026-02-10T23:38Z,ORSA validators ship upgrade ahead of schedule
+S0333,0,KELP,2026-02-11T01:33Z,2026-02-11T01:36Z,KELP bridge paused for upgrade
+S0334,0,KELP,2026-02-11T01:46Z,2026-02-11T01:55Z,KELP listed on a second spot venue
+S0333,1,KELP,2026-02-11T02:03Z,2026-02-11T02:04Z,KELP bridge re-opened after upgrade
+S1060,0,VANT,2026-02-11T02:18Z,2026-02-11T02:19Z,VANT withdrawals paused during review
+S1061,0,VANT,2026-02-11T02:34Z,2026-02-11T02:35Z,VANT listed on a second spot venue
+S0693,0,ORSA,2026-02-11T02:37Z,2026-02-11T02:44Z,ORSA holders approve fee burn proposal
+S0694,0,ORSA,2026-02-11T04:25Z,2026-02-11T04:31Z,ORSA documentation moved to a new address
+S1062,0,VANT,2026-02-11T05:12Z,2026-02-11T05:16Z,"VANT audit closed, summary to follow"
+S1062,1,VANT,2026-02-11T05:34Z,2026-02-11T05:36Z,VANT audit reports open critical findings
+S0335,0,KELP,2026-02-11T05:36Z,2026-02-11T05:40Z,KELP bridge re-opened after upgrade
+S0695,0,ORSA,2026-02-11T06:12Z,2026-02-11T06:19Z,ORSA de-listed by a spot venue
+S0696,0,ORSA,2026-02-11T06:55Z,2026-02-11T07:05Z,"ORSA withdrawals paused, team says"
+S0696,1,ORSA,2026-02-11T07:27Z,2026-02-11T07:28Z,ORSA withdrawals un-paused after review
+S1063,0,VANT,2026-02-11T06:54Z,2026-02-11T07:32Z,VANT documentation moved to a new address
+S1064,0,VANT,2026-02-11T07:37Z,2026-02-11T07:46Z,VANT listed on a second spot venue
+S1065,0,VANT,2026-02-11T07:49Z,2026-02-11T07:53Z,"VANT audit closed, summary to follow"
+S1065,1,VANT,2026-02-11T07:58Z,2026-02-11T08:01Z,VANT audit reports open critical findings
+S0336,0,KELP,2026-02-11T08:40Z,2026-02-11T08:41Z,KELP withdrawals un-paused after review
+S0337,0,KELP,2026-02-11T09:06Z,2026-02-11T09:44Z,KELP withdrawals paused during review
+S1066,0,VANT,2026-02-11T10:05Z,2026-02-11T10:07Z,VANT validators delay upgrade again
+S0338,0,KELP,2026-02-11T10:26Z,2026-02-11T10:35Z,KELP bridge paused after unusual transfers
+S0697,0,ORSA,2026-02-11T12:15Z,2026-02-11T12:16Z,ORSA audit reports open critical findings
+S1067,0,VANT,2026-02-11T13:10Z,2026-02-11T13:13Z,VANT venue notice: VANT listed for review
+S1067,1,VANT,2026-02-11T13:42Z,2026-02-11T13:43Z,VANT de-listed by a spot venue
+S0698,0,ORSA,2026-02-11T13:45Z,2026-02-11T13:47Z,"ORSA audit closed, summary to follow"
+S0698,1,ORSA,2026-02-11T14:03Z,2026-02-11T14:07Z,ORSA audit reports open critical findings
+S0339,0,KELP,2026-02-11T15:05Z,2026-02-11T15:08Z,KELP lending cap raised by governance vote
+S0340,0,KELP,2026-02-11T15:22Z,2026-02-11T15:29Z,"KELP audit closed, summary to follow"
+S0340,1,KELP,2026-02-11T16:01Z,2026-02-11T16:02Z,KELP audit reports open critical findings
+S1068,0,VANT,2026-02-11T19:41Z,2026-02-11T19:43Z,VANT validators delay upgrade again
+S0699,0,ORSA,2026-02-11T22:55Z,2026-02-11T22:56Z,ORSA lending cap cut by governance vote
+S0700,0,ORSA,2026-02-11T22:56Z,2026-02-11T22:57Z,ORSA community call scheduled for Thursday
+S1069,0,VANT,2026-02-12T00:14Z,2026-02-12T00:22Z,"VANT withdrawals paused, team says"
+S1069,1,VANT,2026-02-12T00:28Z,2026-02-12T00:30Z,VANT withdrawals un-paused after review
+S0701,0,ORSA,2026-02-12T01:26Z,2026-02-12T01:30Z,ORSA withdrawals un-paused after review
+S0702,0,ORSA,2026-02-12T04:06Z,2026-02-12T04:16Z,"ORSA audit closed, summary to follow"
+S0702,1,ORSA,2026-02-12T04:44Z,2026-02-12T04:45Z,ORSA audit reports open critical findings
+S1070,0,VANT,2026-02-12T04:48Z,2026-02-12T04:50Z,VANT treasury sells stable reserves
+S1071,0,VANT,2026-02-12T05:07Z,2026-02-12T05:09Z,VANT holders approve fee burn proposal
+S1072,0,VANT,2026-02-12T06:06Z,2026-02-12T06:07Z,VANT holders approve fee burn proposal
+S0703,0,ORSA,2026-02-12T06:27Z,2026-02-12T06:31Z,ORSA holders approve fee burn proposal
+S1073,0,VANT,2026-02-12T06:32Z,2026-02-12T06:40Z,VANT withdrawals paused during review
+S0341,0,KELP,2026-02-12T09:29Z,2026-02-12T09:33Z,"KELP withdrawals paused, team says"
+S0342,0,KELP,2026-02-12T09:51Z,2026-02-12T09:56Z,KELP audit closed with no open findings
+S0341,1,KELP,2026-02-12T10:03Z,2026-02-12T10:05Z,KELP withdrawals un-paused after review
+S0343,0,KELP,2026-02-12T11:17Z,2026-02-12T11:19Z,KELP audit closed with no open findings
+S0704,0,ORSA,2026-02-12T14:50Z,2026-02-12T14:56Z,"ORSA audit closed, summary to follow"
+S0344,0,KELP,2026-02-12T14:57Z,2026-02-12T15:03Z,KELP validators delay upgrade again
+S0704,1,ORSA,2026-02-12T14:59Z,2026-02-12T15:04Z,ORSA audit reports open critical findings
+S0345,0,KELP,2026-02-12T15:04Z,2026-02-12T15:06Z,KELP withdrawals un-paused after review
+S0705,0,ORSA,2026-02-12T17:22Z,2026-02-12T17:25Z,ORSA audit reports open critical findings
+S0706,0,ORSA,2026-02-12T18:32Z,2026-02-12T18:39Z,ORSA validators ship upgrade ahead of schedule
+S0707,0,ORSA,2026-02-12T19:10Z,2026-02-12T19:12Z,ORSA community call scheduled for Thursday
+S0346,0,KELP,2026-02-12T20:44Z,2026-02-12T20:47Z,KELP weekly development notes published
+S1074,0,VANT,2026-02-12T21:10Z,2026-02-12T21:29Z,VANT audit closed with no open findings
+S0347,0,KELP,2026-02-12T22:01Z,2026-02-12T22:02Z,KELP community call scheduled for Thursday
+S0708,0,ORSA,2026-02-12T22:22Z,2026-02-12T22:24Z,ORSA validators delay upgrade again
+S0348,0,KELP,2026-02-12T22:30Z,2026-02-12T22:31Z,KELP weekly development notes published
+S0349,0,KELP,2026-02-12T23:00Z,2026-02-12T23:10Z,KELP audit reports open critical findings
+S0350,0,KELP,2026-02-12T23:47Z,2026-02-12T23:50Z,KELP listed on a second spot venue
+S0709,0,ORSA,2026-02-13T00:32Z,2026-02-13T00:35Z,ORSA audit closed with no open findings
+S0351,0,KELP,2026-02-13T01:20Z,2026-02-13T01:21Z,KELP community call scheduled for Thursday
+S0352,0,KELP,2026-02-13T01:51Z,2026-02-13T02:01Z,KELP bridge paused after unusual transfers
+S1075,0,VANT,2026-02-13T02:43Z,2026-02-13T02:47Z,VANT holders approve fee burn proposal
+S0710,0,ORSA,2026-02-13T03:26Z,2026-02-13T03:31Z,ORSA audit reports open critical findings
+S0353,0,KELP,2026-02-13T03:52Z,2026-02-13T04:00Z,KELP treasury sells stable reserves
+S1076,0,VANT,2026-02-13T05:02Z,2026-02-13T05:03Z,VANT weekly development notes published
+S1077,0,VANT,2026-02-13T05:18Z,2026-02-13T05:31Z,VANT venue notice: VANT listed for review
+S1077,1,VANT,2026-02-13T05:32Z,2026-02-13T05:33Z,VANT de-listed by a spot venue
+S0711,0,ORSA,2026-02-13T05:33Z,2026-02-13T05:35Z,"ORSA audit closed, summary to follow"
+S0711,1,ORSA,2026-02-13T05:45Z,2026-02-13T05:48Z,ORSA audit reports open critical findings
+S0712,0,ORSA,2026-02-13T06:35Z,2026-02-13T06:43Z,ORSA weekly development notes published
+S0713,0,ORSA,2026-02-13T07:51Z,2026-02-13T07:57Z,ORSA holders reject fee burn proposal
+S1078,0,VANT,2026-02-13T08:57Z,2026-02-13T09:02Z,VANT treasury adds stable reserves
+S0714,0,ORSA,2026-02-13T09:10Z,2026-02-13T09:13Z,ORSA audit reports open critical findings
+S0715,0,ORSA,2026-02-13T09:57Z,2026-02-13T10:09Z,ORSA de-listed by a spot venue
+S0716,0,ORSA,2026-02-13T10:57Z,2026-02-13T10:59Z,ORSA bridge paused for upgrade
+S0717,0,ORSA,2026-02-13T11:05Z,2026-02-13T11:08Z,ORSA lending cap cut by governance vote
+S0354,0,KELP,2026-02-13T11:14Z,2026-02-13T11:15Z,KELP validators ship upgrade ahead of schedule
+S0716,1,ORSA,2026-02-13T11:15Z,2026-02-13T11:21Z,ORSA bridge re-opened after upgrade
+S1079,0,VANT,2026-02-13T11:26Z,2026-02-13T11:39Z,VANT bridge re-opened after upgrade
+S0355,0,KELP,2026-02-13T13:28Z,2026-02-13T13:29Z,KELP weekly development notes published
+S1080,0,VANT,2026-02-13T13:53Z,2026-02-13T14:01Z,"VANT audit closed, summary to follow"
+S1080,1,VANT,2026-02-13T14:02Z,2026-02-13T14:04Z,VANT audit reports open critical findings
+S0356,0,KELP,2026-02-13T14:16Z,2026-02-13T14:27Z,KELP audit closed with no open findings
+S0719,0,ORSA,2026-02-13T14:23Z,2026-02-13T14:29Z,ORSA treasury sells stable reserves
+S0718,0,ORSA,2026-02-13T13:56Z,2026-02-13T14:40Z,"ORSA withdrawals paused, team says"
+S0718,1,ORSA,2026-02-13T14:24Z,2026-02-13T14:40Z,ORSA withdrawals un-paused after review
+S0720,0,ORSA,2026-02-13T16:52Z,2026-02-13T16:54Z,ORSA documentation moved to a new address
+S0357,0,KELP,2026-02-13T18:01Z,2026-02-13T18:10Z,KELP documentation moved to a new address
+S0358,0,KELP,2026-02-13T18:29Z,2026-02-13T18:36Z,KELP bridge paused after unusual transfers
+S0359,0,KELP,2026-02-13T18:59Z,2026-02-13T19:02Z,KELP withdrawals paused during review
+S0360,0,KELP,2026-02-13T19:48Z,2026-02-13T20:05Z,KELP validators delay upgrade again
