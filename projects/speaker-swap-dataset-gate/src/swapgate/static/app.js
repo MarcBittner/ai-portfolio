@@ -52,7 +52,6 @@ function fail(e, again) {
   $("error").hidden = false;
   $("error").replaceChildren(h("span", {}, e.message), h("button", { class: "plain", onclick: again }, "Try again"),
     h("button", { class: "plain", onclick: () => { $("error").hidden = true; } }, "Close"));
-  $("error").scrollIntoView({ block: "nearest" });
 }
 
 async function refresh() {
@@ -149,13 +148,15 @@ function explain(s) {
   }
   const unclear = t.filter((x) => ["short", "unsure"].includes(x.finding));
   if (unclear.length) out.push(`${many(unclear.length, "turn")} (${unclear.map((x) => x.n).join(", ")}) ${unclear.length === 1 ? "is" : "are"} too short or too unclear to give to one voice.`);
-  if (!out.length) out.push(`The recording agrees with the transcript in all ${t.length} turns. The voices are near ${hz[0]} and ${hz[1]} Hz.`);
+  const taken = t.filter((x) => x.taken);
+  if (!out.length) out.push(`The recording agrees with the transcript in ${taken.length ? `the ${t.length - taken.length} turns it can measure` : `all ${t.length} turns`}. The voices are near ${hz[0]} and ${hz[1]} Hz.`);
+  if (taken.length) out.push(`${taken.length === 1 ? "Turn" : "Turns"} ${taken.map((x) => x.n).join(", ")} ${taken.length === 1 ? "is" : "are"} too short to measure. The transcript's speaker is kept there, because the turns around agree.`);
   return out;
 }
 
 function lane(s, side, big, pick) {
   const scale = (x) => (100 * x / s.length).toFixed(2) + "%";
-  const color = (t) => side === "says" ? ROLE[t.speaker] : t.finding === "neither" ? "x" : ROLE[t.role] || "u";
+  const color = (t) => side === "says" ? ROLE[t.speaker] : t.finding === "neither" ? "x" : (!t.taken && ROLE[t.role]) || "u";
   const bar = h("div", { class: "lane" }, s.turns.map((t) => {
     const at = `left:${scale(t.start)};width:${scale(t.end - t.start)}`;
     return big ? h("button", { type: "button", class: color(t), style: at, title: `Turn ${t.n}: ${t.text}`, "aria-label": `Go to turn ${t.n}`, onclick: () => pick(t.n) })
@@ -208,16 +209,16 @@ function panel(s, tag, act) {
         act.decide && h("td", {}, w.way === "again" ? h("span", { class: "quiet" }, "for comparison") :
           h("button", { type: "button", class: "plain" + (now === w.way ? " on" : ""), "aria-pressed": String(now === w.way), onclick: () => act.decide(now === w.way ? null : w.way) },
             now === w.way ? (w.way === "repair" ? "Repaired (undo)" : "Left out (undo)") : w.way === "repair" ? "Repair" : "Leave out")))))));
-    if (act.decide) host.append(h("div", { class: "row quiet" }, h("label", { for: "minutes" }, "Expert minutes per turn"),
+    if (act.decide) host.append(h("div", { class: "row quiet" }, h("label", { for: "minutes" }, "Expert minutes per turn (a guess, set your own)"),
       h("input", { id: "minutes", class: "num", type: "number", min: "0.1", max: "30", step: "0.1", value: state.minutes, onchange: (e) => number(e.target, "minutes", 0.1, 30) })));
   }
   host.append(h("div", { class: "turns", tabindex: "0", "aria-label": "Turns" }, h("table", {},
     h("tr", {}, ["", "Hear", "Transcript says", "Recording says", "Words", "Expert code in " + (tag === "own" ? "your file" : "v7")].map((x) => h("th", {}, x))),
     s.turns.map((t) => h("tr", { "data-n": t.n, class: wrong(t) ? "wrong" : "" }, h("td", {}, t.n),
-      h("td", {}, playable ? playButton(key, t, tag + "t") : ""), h("td", {}, who(t.speaker)),
-      h("td", {}, t.finding === "neither" ? who("someone else") : t.finding === "both" ? "two people" : who(t.role),
+      h("td", {}, playable ? playButton(key, t, tag + "t") : ""), h("td", { "data-says": "Transcript says" }, who(t.speaker)),
+      h("td", { "data-says": "Recording says" }, t.finding === "neither" ? who("someone else") : t.finding === "both" ? "two people" : who(t.taken ? null : t.role),
         h("div", { class: "quiet" }, t.why === "short" ? "too short to measure" : t.hz ? `${t.hz} Hz` : "")),
-      h("td", {}, t.text), h("td", {}, t.code ? h("span", { class: misfit(t) ? "bad" : "" }, codeName(t.code)) : ""))))));
+      h("td", { class: "wide" }, t.text), h("td", { class: "wide" }, t.code ? h("span", { class: misfit(t) ? "bad" : "" }, codeName(t.code)) : ""))))));
   return host;
 }
 function number(input, field, low, high) {
@@ -230,6 +231,7 @@ function number(input, field, low, high) {
 }
 
 function draw() {
+  $("error").hidden = true;
   const bad = view.sessions.filter((s) => s.problems.length);
   const open = view.sessions.filter((s) => s.problems.length && !state.decisions[s.id]);
   const passed = view.checks.every((c) => !c.bad);
@@ -237,7 +239,7 @@ function draw() {
   const floor = view.blockers.filter((b) => b.kind === "floor");
 
   $("lead").replaceChildren(
-    h("h1", {}, passed ? "Dataset v7 passed every usual pipeline check. " : "Dataset v7 fails a usual pipeline check. ",
+    h("h1", {}, passed ? `Dataset v7 passed all ${view.checks.length} usual pipeline checks. ` : "Dataset v7 fails a usual pipeline check. ",
       `In ${bad.length} of ${view.sessions.length} sessions the recording does not back up who the transcript says is speaking.`),
     h("p", {}, "When speaker labels swap partway through a session, the expert's code stays on the turn and lands on the wrong person. A model then learns that a clinician's question is a patient's disclosure. Put the speakers right, see which codes fall away, and cut a v8 you can train on."));
 
@@ -311,9 +313,9 @@ function drawCut() {
   const cell = (x) => [h("td", { class: "n" }, x.before), h("td", { class: "n" + (x.wrong ? " bad" : "") }, x.wrong), h("td", { class: "n" }, x.after)];
   $("cut").replaceChildren(h("h2", {}, "Cut v8"),
     h("p", {}, "What v7 showed, how many of those codes the recording puts on the wrong person, and what v8 would hold with your choices so far."),
-    h("div", { class: "scroll box" }, h("table", { style: "min-width:620px" },
-      h("tr", {}, h("th", {}, "Expert code"), ["v7 training", "on the wrong person", "v8 training", "v7 test", "on the wrong person", "v8 test"].map((x) => h("th", { class: "n" }, x))),
-      view.table.map((t) => h("tr", {}, h("td", {}, t.name), cell(t.train).map((c, i) => { if (i === 2 && t.train.after < state.floor) c.classList.add("bad"); return c; }), cell(t.test))))),
+    h("div", { class: "two counts" }, [["train", "Training split"], ["test", "Test split"]].map(([split, title]) => h("div", { class: "box" }, h("h3", {}, title), h("table", {},
+      h("tr", {}, h("th", {}, "Expert code"), ["v7", "on the wrong person", "v8"].map((x) => h("th", { class: "n" }, x))),
+      view.table.map((t) => h("tr", {}, h("td", {}, t.name), cell(t[split]).map((c, i) => { if (split === "train" && i === 2 && t.train.after < state.floor) c.classList.add("bad"); return c; }))))))),
     h("div", { class: "row", style: "margin:10px 0" }, h("label", { for: "floor" }, "Fewest training examples I accept per code"),
       h("input", { id: "floor", class: "num", type: "number", min: "0", max: "50", step: "1", value: state.floor, onchange: (e) => number(e.target, "floor", 0, 50) }),
       h("span", { class: "quiet" }, `${d.before} turns in v7. In v8: ${d.after} rows in, ${d.held} held back, ${d.out} left out${d.wrong ? `, ${d.wrong} still under the wrong person` : ""}${d.extra ? ` (${many(d.extra, "turn")} became two rows)` : ""}.`)),
@@ -342,8 +344,8 @@ function download(name, text) {
 function result() {
   const v = version.version, d = version.diff;
   const { rows, ...rest } = v;
-  return h("div", { id: "result" }, h("div", { class: "pass" }, h("b", {}, "v8 is cut. "), "Content name ", h("code", {}, v.id), ", made from v7 ", h("code", {}, v.parent), ".",
-    h("p", { style: "margin:6px 0 0" }, `${d.after} rows: ${d.unchanged} as before, ${d.speaker} with a new speaker, ${d.code} with a new code. ${v.held.length} rows are listed as held back and ${v.left_out.length} as left out. The same rows always give the same content name.`)),
+  return h("div", { id: "result" }, h("div", { class: "pass" }, h("b", {}, "v8 is cut. "), "Content hash ", h("code", {}, v.id), ", made from v7 ", h("code", {}, v.parent), ".",
+    h("p", { style: "margin:6px 0 0" }, `${d.after} rows: ${d.unchanged} as before, ${d.speaker} with a new speaker, ${d.code} with a new code. ${v.held.length} rows are listed as held back and ${v.left_out.length} as left out. The same rows always give the same content hash.${v.unmeasured.length ? ` ${many(v.unmeasured.length, "row")} ${v.unmeasured.length === 1 ? "was" : "were"} too short for the voice check and ${v.unmeasured.length === 1 ? "keeps" : "keep"} the transcript's speaker; the manifest lists ${v.unmeasured.length === 1 ? "it" : "them"}.` : ""}`)),
     v.test_changed.length ? h("div", { class: "warn" }, h("b", {}, "The test split changed. "), `${v.test_changed.join(" and ")} no longer ${v.test_changed.length === 1 ? "reads" : "read"} as in v7${v.test_waiting ? `, and ${many(v.test_waiting, "test row")} still ${v.test_waiting === 1 ? "waits" : "wait"} for an expert` : ""}. A score measured on v7 cannot be compared with one on v8. Score the model you use today on v8 before you compare a new one.`) : "",
     h("h3", {}, "Data note"), note ? [h("p", { class: "quiet" }, note.why), h("div", { class: "note" }, note.text)] : h("p", { class: "quiet" }, "Writing the note…"),
     h("div", { class: "row" },
@@ -358,11 +360,12 @@ function drawPlant() {
   const before = form.elements.first ? [form.elements.first.value, form.elements.last.value] : ["4", "8"];
   let answer = "";
   if (p) {
+    const those = p.wrong === 1 ? "The wrong turn is" : `All ${p.wrong} wrong turns are`;
     const text = !p.wrong ? "Every speaker is now right, and the check agrees."
-      : p.found === p.wrong ? `All ${p.wrong} wrong turns are found`
+      : p.found === p.wrong ? `${those} found`
       : p.found ? `${p.found} of ${p.wrong} wrong turns are found, ${p.asked} are left for a person to decide`
-      : p.missed ? "The wrong turns are not found" : `The check does not decide here: ${short(view.sessions.find((s) => s.id === p.session))}. All ${p.wrong} wrong turns wait for a person`;
-    answer = h("div", { class: p.missed || p.false ? "stop" : "pass", role: "status" }, `You swapped turns ${p.first} to ${p.last} of ${p.session}. `, h("b", {}, text), p.wrong ? `, ${p.missed} missed, ${p.false} right turns flagged by mistake.` : "",
+      : p.missed ? (p.wrong === 1 ? "The wrong turn is" : "The wrong turns are") + " not found" + (p.short === p.missed ? ": too short to measure, so the transcript was believed" : "") : `The check does not decide here: ${short(view.sessions.find((s) => s.id === p.session))}. ${p.wrong === 1 ? "The wrong turn waits" : `All ${p.wrong} wrong turns wait`} for a person`;
+    answer = h("div", { class: p.missed || p.false ? "stop" : "pass", role: "status" }, `You swapped ${p.first === p.last ? `turn ${p.first}` : `turns ${p.first} to ${p.last}`} of ${p.session}. `, h("b", {}, text), p.wrong ? `, ${p.missed} missed, ${p.false} right turns flagged by mistake.` : "",
       h("p", { class: "quiet", style: "margin:4px 0 0" }, "Counted against the script the voices read from. The check does not get to see it."));
   }
   form.replaceChildren(h("h3", {}, "Plant a swap"), h("p", {}, "Swap the names over any stretch of a session. The check gets the changed transcript and the same recording."),
@@ -397,7 +400,7 @@ function csv(s) { return ["start,end,speaker,text,code", ...s.turns.map((t) => [
 function drawOwn() {
   const form = $("own");
   form.replaceChildren(h("h3", {}, "Check your own recording"),
-    h("p", {}, "A WAV of up to 5 minutes and 6 MB with two people, and its transcript as CSV or JSON. Nothing you send is kept."),
+    h("p", {}, "A WAV of up to 5 minutes and 5.5 MB with two people, and its transcript as CSV or JSON. Nothing you send is kept."),
     h("label", { for: "ofile" }, "WAV file"), h("input", { id: "ofile", type: "file", accept: ".wav,audio/wav" }),
     h("label", { for: "osample" }, "Or use a sample recording and edit its transcript"),
     h("select", { id: "osample", onchange: fill }, h("option", { value: "" }, "Choose a sample"), view.sessions.map((s) => h("option", {}, s.id))),

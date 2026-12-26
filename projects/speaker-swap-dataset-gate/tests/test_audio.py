@@ -55,6 +55,28 @@ def test_planted_swaps_are_found_or_asked_about_and_never_waved_through():
     assert (missed, false) == (0, 0)
 
 
+def test_the_words_name_the_clinician_only_when_the_labels_are_split_about_evenly():
+    half = assessed("S-206", flip=range(1, 7))[1]
+    assert half["labels_say"] is None and half["words_say"] == half["clinician_voice"] and half["problems"] == ["swap"]
+    whole = assessed("S-206", flip=range(1, 13))[1]
+    assert whole["clinician_voice"] is None and whole["problems"] == ["reversed"]
+
+
+def test_a_lone_wrong_turn_slips_through_only_when_it_is_too_short_and_is_then_marked():
+    slipped, tried = [], 0
+    for sid, s in samples.BY_ID.items():
+        for n in range(1, len(s["turns"]) + 1):
+            f = assessed(sid, flip=(n,))[1]["turns"][n - 1]
+            t = samples.BY_ID[sid]["turns"][n - 1]
+            wrong = t["truth"] in gate.ROLES and gate.OTHER[t["speaker"]] != t["truth"]
+            tried += wrong
+            if wrong and f["finding"] == "agrees":
+                slipped.append((sid, n))
+                assert f["taken"]
+    assert tried == 97
+    assert slipped == [("S-202", 18), ("S-207", 11), ("S-208", 12), ("S-210", 12)]
+
+
 def test_one_voice_alone_never_reaches_the_bar_and_two_clear_voices_do():
     alone, pairs = [], []
     for s in samples.SESSIONS:
@@ -63,6 +85,7 @@ def test_one_voice_alone_never_reaches_the_bar_and_two_clear_voices_do():
             mine = [(t["start"], t["end"]) for t in s["turns"] if t["truth"] == who]
             alone.append(voice.compare(features, voiced, mine)["separation"])
         pairs.append(samples.heard(s["id"])["voices"]["separation"])
+    assert round(max(alone), 1) == 4.1
     assert max(alone) < gate.MIN_SEPARATION
     assert sorted(pairs)[0] < gate.MIN_SEPARATION < sorted(pairs)[1]
 

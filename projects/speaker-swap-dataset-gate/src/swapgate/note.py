@@ -38,15 +38,19 @@ def plain(f):
             f"do not support. {f['rows_with_a_new_speaker']} rows now carry a different speaker and "
             f"{f['rows_with_a_new_code']} a different code. It has {f['rows_now']} rows; "
             f"the old one had {f['rows_before']}.")
+    are = "was" if rare and rare["of_the_old_ones_on_the_wrong_person"] == 1 else "were"
     if rare:
         text += (f" Training examples of disclosed suicidal ideation went from {rare['training_before']} to "
-                 f"{rare['training_now']}; {rare['of_the_old_ones_on_the_wrong_person']} of the old ones were on the "
-                 "wrong person.")
+                 f"{rare['training_now']}; {rare['of_the_old_ones_on_the_wrong_person']} of the old ones {are} on "
+                 "the wrong person.")
     if f["rows_held_back"]:
-        text += (f"\n\n{f['rows_held_back']} rows are held back until an expert has judged them. They are not "
-                 "negatives. Do not train on them as unlabelled turns.")
+        one = f["rows_held_back"] == 1
+        text += (f"\n\n{f['rows_held_back']} {'row is' if one else 'rows are'} held back until an expert has judged "
+                 f"{'it. It is not a negative' if one else 'them. They are not negatives'}. "
+                 f"Do not train on {'it as an unlabelled turn' if one else 'them as unlabelled turns'}.")
     if f["rows_left_out"]:
-        text += f"\n\n{f['rows_left_out']} rows are left out, by choice or because someone else was speaking."
+        rows = "row is" if f["rows_left_out"] == 1 else "rows are"
+        text += f"\n\n{f['rows_left_out']} {rows} left out, by choice or because someone else was speaking."
     changed = f["test_sessions_changed"]
     text += (f"\n\nThe test split changed ({', '.join(changed)}). Scores measured on the old version cannot be "
              "compared with new ones: score the current model again on this version first." if changed else

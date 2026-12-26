@@ -61,6 +61,14 @@ def test_a_planted_swap_is_counted_against_the_truth():
     assert web.post("/api/evaluate", json=dict(plant=dict(session="S-999", first=1, last=2))).status_code == 422
 
 
+def test_a_turn_too_short_to_measure_is_named_as_such_on_the_page_and_in_the_version(cut):
+    view = evaluate(plant=dict(session="S-210", first=12, last=12))
+    assert view["planted"]["missed"] == view["planted"]["short"] == 1
+    turns = next(s for s in view["sessions"] if s["id"] == "S-210")["turns"]
+    assert [t["n"] for t in turns if t["taken"]] == [12]
+    assert "S-210:12" in cut[1]["version"]["unmeasured"]
+
+
 def test_two_visitors_do_not_see_each_other():
     evaluate(decisions=ALL)
     assert evaluate()["queue"] == []
@@ -112,6 +120,22 @@ def test_a_broken_transcript_is_refused_in_words(text, says):
     assert r.status_code == 422 and says in r.json()["error"], r.text
 
 
+def test_a_transcript_that_is_far_too_long_is_refused_in_words():
+    r = web.post("/api/check", data=dict(transcript="x" * 400_001, sample="S-201"))
+    assert r.status_code == 422 and r.json()["error"].startswith("The transcript is longer than 400,000 characters")
+
+
+@pytest.mark.parametrize("path", ["/nope", "/robots.txt", "/rows.csv"])
+def test_an_unknown_address_leads_back_to_the_page(path):
+    r = web.get(path)
+    assert r.status_code == 404 and 'href="/"' in r.text
+
+
+def test_no_address_of_the_server_ends_like_a_file_that_would_be_kept_for_everybody():
+    paths = [r.path for r in app.routes if hasattr(r, "path")]
+    assert not [p for p in paths if re.search(r"\.(csv|xlsx|pdf|zip|png)$", p)]
+
+
 def test_too_much_sound_is_refused():
     big = dict(recording=("a.wav", bytes(6_100_000), "audio/wav"))
     r = web.post("/api/check", data=dict(transcript="x"), files=big)
@@ -130,6 +154,13 @@ def test_without_a_model_rules_write_the_note(cut, monkeypatch):
     d = web.post("/api/note", json=cut[0]).json()
     assert d["by"] == "rules" and "No language model" in d["why"] and "S-208" in d["text"]
     assert note.problem(d["text"], note.facts(cut[1])) == ""
+
+
+def test_the_note_counts_one_in_the_singular(cut):
+    text = note.plain(note.facts(cut[1]))
+    assert "1 of the old ones was on" in text
+    one = dict(note.facts(cut[1]), rows_left_out=1, rows_held_back=1)
+    assert "1 row is held back" in note.plain(one) and "1 row is left out" in note.plain(one)
 
 
 def test_with_a_dead_address_rules_write_the_note(cut, monkeypatch):

@@ -15,7 +15,7 @@ CODES = {
     "reflection": ("Reflection", "clinician"),
     "plan": ("Next step agreed", "either"),
 }
-# The turns of one single person, forced into two groups, reach 5.9 on the sample recordings (tests/test_audio.py).
+# The turns of one single person, forced into two groups, reach 4.1 on the sample recordings (tests/test_audio.py).
 MIN_SEPARATION = 6.0
 MAJORITY = .65
 WORDS_LEAD = 1.0
@@ -134,7 +134,7 @@ def _pieces(session, found, split):
     for i, (t, f) in enumerate(zip(session["turns"], found["turns"], strict=True)):
         row = f"{session['id']}:{i + 1}"
         base = dict(row=row, turn=i, shown=t["speaker"], start=t["start"], end=t["end"], text=t["text"], was=t["code"],
-                    finding=f["finding"], role=f["role"])
+                    finding=f["finding"], role=f["role"], taken=bool(f.get("taken")))
         w = found["voices"]["turns"][i]
         if not split or f["finding"] != "both" or w["split"] is None:
             yield base
@@ -165,7 +165,8 @@ def rework(session, found, decision, answers):
             ask, role = "speaker", None
         row = dict(row=p["row"], session=session["id"], participant=session["participant"], split=session["split"],
                    turn=p["turn"], start=p["start"], end=p["end"], speaker=role or p["shown"], text=p["text"],
-                   code=code, shown=p["shown"], was=was, judged="before", state="in", ask=None, reason=None)
+                   code=code, shown=p["shown"], was=was, judged="before", state="in", ask=None, reason=None,
+                   taken=p["taken"])
         answer = answers.get(p["row"])
         if decision == "drop":
             row.update(state="out", reason="Session left out")
@@ -295,6 +296,7 @@ def cut(pairs, state):
         version = dict(id=digest(inside), parent=digest(before), tool=TOOL, test_changed=changed,
                        test_waiting=sum(r["state"] == "held" and r["split"] == "test" for r in after),
                        rows=[{k: r[k] for k in keep} for r in inside],
+                       unmeasured=[r["row"] for r in inside if r["taken"]],
                        held=[dict(row=r["row"], reason=r["reason"]) for r in after if r["state"] == "held"],
                        left_out=[dict(row=r["row"], reason=r["reason"]) for r in after if r["state"] == "out"])
     order = {k: v[1] for k, v in ASK.items()}

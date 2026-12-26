@@ -9,8 +9,8 @@
 
 Software that writes down therapy sessions sometimes swaps the two speakers partway through. The
 expert's code then sits on the wrong person, and a model learns that a clinician's question is a
-patient's disclosure. This app listens to the recording, finds the swapped turns, works out which
-codes fall away, and refuses to cut a new dataset version until that is dealt with.
+patient's disclosure. This app finds the swapped turns in the recording, shows which codes fall away,
+and refuses to cut a new dataset version until that is dealt with.
 
 **Live demo: [speaker-swap-dataset-gate-demo.tanglement.dev](https://speaker-swap-dataset-gate-demo.tanglement.dev)**
 
@@ -21,9 +21,9 @@ All sessions, people and codes are invented. The voices are computer speech.
 ## Try it
 
 1. Open the page. Session S-202 is shown, with 8 turns outlined in red. Under **What a model learns from v7**, press play on both lines. The first is called the participant, and you hear the clinician.
-2. Press **Repair all of them**. The speakers are put right, and the touched turns move to **Judge the touched turns**. Under **Cut v8** the page says **v8 cannot be cut yet**: two codes fall under the floor of 4 training examples.
-3. Press **Fill in the sample answers for** S-202, or judge its 8 turns yourself. The refusal goes away.
-4. Press **Cut v8**. You get a content name, the changes, a warning about the test split, and a data note.
+2. Press **Repair all of them**. The touched turns move to **Judge the touched turns**. Under **Cut v8** the page says **v8 cannot be cut yet**: two codes fall under the floor of 4 training examples.
+3. Press **Fill in the sample answers for** S-202, or judge its 8 turns yourself.
+4. Press **Cut v8**. You get a content hash, the changes, a warning about the test split, and a data note.
 5. Under **Plant a swap**, pick a session and two turns, and press **Swap the names**. The page counts what the check found, missed and flagged by mistake.
 
 ## What it does
@@ -38,13 +38,13 @@ All sessions, people and codes are invented. The voices are computer speech.
 
 ## Why it is built this way
 
-- **The voice check is not told who the transcript names.** It gets the times of the turns and sorts them by pitch and sound of the voice. In the tests it met 367 planted swaps and let no wrong turn through. Those are clean computer voices; real calls are harder.
+- **The voice check is not told who the transcript names.** It gets the times of the turns and sorts them by pitch and sound of the voice. In the tests it met 367 planted swaps of two turns or more and let no wrong turn through. A single wrong turn can slip through when it holds under half a second of voice: 4 of 97 did. These are clean computer voices; real calls are harder.
 - **It says when it does not know.** Two voices that sound too alike are left for a person to decide. The bar sits above the highest score one single speaker reached in the samples.
-- **A turn without a code is not a negative example.** If its speaker changes, no expert has read it as that person's words. It is held back until someone does, and the manifest lists it.
-- **Words alone do not rename anybody.** When a whole session looks reversed, the app plays both voices and asks who the clinician is.
-- **A rare code can block the version.** Repair can take away the examples that matter most. The floor is one number for training, and it does not look at the test split.
+- **A turn without a code is not a negative example.** If its speaker changes, no expert has read it as that person's words. It is held back until someone does.
+- **Words alone do not reverse a session.** When a whole session looks reversed, the app plays both voices and asks who the clinician is. Only when the labels are split about evenly do the words decide.
+- **A rare code can block the version.** The floor is one number for training, and it does not look at the test split.
 
-![After the answers: version v8 with its content name, the counts for each code and the warning about the test split](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/speaker-swap-dataset-gate/docs/detail.png)
+![After the answers: version v8 with its content hash, the counts for each code and the warning about the test split](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/speaker-swap-dataset-gate/docs/detail.png)
 
 ## Architecture
 
@@ -87,9 +87,9 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** the server keeps no choices and no uploads. A visitor's choices live in their own browser. The note model gets counts, code names and session numbers, and no transcript text.
-- **Data note:** numbers in a model's note are compared with the counts, and a note that fails is replaced by fixed rules. The wording is not checked. The page says which of the two wrote it.
-- **Content name:** a SHA-256 hash of the sorted rows, shortened to 12 characters.
-- **Uploads:** WAV up to 5 minutes and 6 MB, at most 200 turns. The page lists what it assumed about columns and times.
+- **Data note:** numbers in a model's note are compared with the counts, and a note that fails is replaced by fixed rules. The wording is not checked.
+- **Content hash:** a SHA-256 hash of the sorted rows, shortened to 12 characters.
+- **Uploads:** WAV up to 5 minutes and 5.5 MB, at most 200 turns.
 - **Sample data:** `tools/make_sample.py` writes the recordings and the faulty transcripts.
-- **Limits:** the voice profile is written by hand, not a trained speaker model. Overlapping speech is not separated. Turns with under half a second of voiced speech are not measured.
+- **Limits:** the voice profile is written by hand, not a trained speaker model. Overlapping speech is not separated. A turn with under half a second of voice keeps the transcript's speaker when its neighbours agree, and the manifest lists it.
 - **Not included:** speech recognition, sign-in, cloud storage and a scheduler.

@@ -6,12 +6,14 @@ from typing import Annotated, Literal
 from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as AnyHTTPException
 
 from . import gate, intake, note, samples, wav
 
 MAX_BODY = 6_000_000
+MAX_TRANSCRIPT = 400_000
 STATIC = Path(__file__).parent / "static"
 Row = Annotated[str, Field(pattern=r"^S-\d{3}:\d{1,3}[ab]?$")]
 Sid = Annotated[str, Field(pattern=r"^S-\d{3}$")]
@@ -80,14 +82,21 @@ app.add_middleware(BodyLimit)
 _one_upload = threading.Semaphore(1)
 
 
-@app.exception_handler(HTTPException)
-async def plain_error(_, e):
+@app.exception_handler(AnyHTTPException)
+async def plain_error(request, e):
+    if e.status_code == 404 and not request.url.path.startswith("/api/"):
+        return HTMLResponse('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">'
+                            '<title>No such page</title><p>There is no page at this address. '
+                            '<a href="/">Open the speaker swap dataset gate</a></p></html>', 404)
     return JSONResponse({"error": e.detail}, e.status_code)
 
 
 @app.exception_handler(RequestValidationError)
 async def bad_request(_, e):
     first = e.errors()[0]
+    if first["type"] == "string_too_long" and first["loc"][-1] == "transcript":
+        text = f"The transcript is longer than {MAX_TRANSCRIPT:,} characters. Send a shorter piece."
+        return JSONResponse({"error": text}, 422)
     where = ".".join(str(x) for x in first["loc"][1:]) or "the request"
     return JSONResponse({"error": f"{where}: {first['msg']}"}, 422)
 
@@ -117,7 +126,8 @@ def _view(session, found, length, minutes):
     turns = []
     for i, (t, f, w) in enumerate(zip(session["turns"], found["turns"], found["voices"]["turns"], strict=True), 1):
         turns.append(dict(n=i, start=t["start"], end=t["end"], speaker=t["speaker"], text=t["text"], code=t["code"],
-                          finding=f["finding"], role=f["role"], voice=w["voice"], margin=w["margin"], hz=w["hz"],
+                          finding=f["finding"], role=f["role"], taken=bool(f.get("taken")), voice=w["voice"],
+                          margin=w["margin"], hz=w["hz"],
                           why=w["why"], split=w["split"], speech=w["speech"]))
     v = found["voices"]
     return dict(id=session["id"], kind=session["kind"], split=session["split"], participant=session["participant"],
@@ -149,10 +159,11 @@ def _planted(pairs, plant):
     session, found = next(p for p in pairs if p[0]["id"] == plant.session)
     rows = list(zip(session["turns"], found["turns"], strict=True))
     wrong = [f["finding"] for t, f in rows if t["truth"] in gate.ROLES and t["truth"] != t["speaker"]]
+    short = sum(bool(f.get("taken")) for t, f in rows if t["truth"] in gate.ROLES and t["truth"] != t["speaker"])
     right = [f["finding"] for t, f in rows if t["truth"] == t["speaker"]]
     return dict(session=session["id"], first=plant.first, last=plant.last, wrong=len(wrong),
                 found=wrong.count("swapped"), asked=len(wrong) - wrong.count("swapped") - wrong.count("agrees"),
-                missed=wrong.count("agrees"), false=right.count("swapped"), problems=found["problems"])
+                missed=wrong.count("agrees"), short=short, false=right.count("swapped"), problems=found["problems"])
 
 
 @app.get("/health")
@@ -166,9 +177,9 @@ def page():
 
 
 @app.get("/{name}.{kind}")
-def asset(name: Literal["app", "style"], kind: Literal["js", "css"]):
+def asset(name: str, kind: str):
     path = STATIC / f"{name}.{kind}"
-    if not path.is_file():
+    if f"{name}.{kind}" not in ("app.js", "style.css"):
         raise HTTPException(404, "There is no such file.")
     return FileResponse(path, headers={"Cache-Control": "no-cache"})
 
@@ -215,7 +226,7 @@ def data_note(state: State):
 
 
 @app.post("/api/check")
-def check_own(transcript: Annotated[str, Form(max_length=400_000)],
+def check_own(transcript: Annotated[str, Form(max_length=MAX_TRANSCRIPT)],
               recording: Annotated[UploadFile | None, File()] = None,
               sample: Annotated[str, Form()] = "", settled: Annotated[Literal["", "A", "B", "labels"], Form()] = "",
               minutes: Annotated[float, Form(ge=.1, le=30)] = .8):
