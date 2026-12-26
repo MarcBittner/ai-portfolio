@@ -113,3 +113,32 @@ def test_no_model_connected(monkeypatch):
 def test_a_dead_address(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
     assert "did not answer" in reader.second_reading(TALK, BOOK)["why"]
+
+
+def people(turns, survey="respondent,topic,ticked\na,One,\na,Two,\na,Three,\n"):
+    s = intake.from_files("respondent,panel,order,weight\na,P,interview_first,1\n", survey,
+                          "respondent,topic,position,turn,speaker,text\n" + turns, BOOK)
+    return {k: {r: f.origin for r, f in v.items()} for k, v in intake.code(s, BOOK).items()}
+
+
+def test_an_interviewer_who_repeats_the_respondent_did_not_name_it_first():
+    c = people("a,One,1,1,interviewer,Why?\na,One,1,2,respondent,The bills.\na,One,1,3,interviewer,What bills?\n"
+               "a,Two,2,1,interviewer,Why?\na,Two,2,2,respondent,Again the bills.\n")
+    assert c["a / Two"] == {"cost": "own"}
+
+
+def test_a_name_from_a_conversation_without_survey_answers_still_counts():
+    c = people("a,One,1,1,interviewer,Do bills worry you?\na,One,1,2,respondent,No.\n"
+               "a,Two,2,1,interviewer,Why?\na,Two,2,2,respondent,The bills.\n", "respondent,topic,ticked\na,Two,\n")
+    assert c["a / Two"] == {"cost": "prompted"}
+
+
+def test_an_added_reason_can_be_marked_as_the_interviewers():
+    after = intake.code(study(), BOOK, [intake.Change("a / Doctors", "cost", "add", 2),
+                                        intake.Change("a / Doctors", "cost", "prompted")])
+    assert after["a / Doctors"]["cost"].origin == "prompted"
+
+
+def test_a_model_turn_number_that_is_no_number_falls_back_to_the_rules():
+    reply = '{"found": [{"turn": Infinity, "reason": "cost", "quote": "They send bills"}]}'
+    assert reader.second_reading(TALK, BOOK, lambda m: reply)["by"] == "rules"

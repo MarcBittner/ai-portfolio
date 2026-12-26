@@ -75,7 +75,7 @@ def second_reading(turns, book: list[Reason], ask=ask_model) -> dict:
         items = json.loads(re.search(r"\{.*\}", reply, re.S)[0])["found"]
         items = [{"turn": int(i["turn"]), "reason": str(i["reason"]), "quote": str(i["quote"])[:400]}
                  for i in items[:40]]
-    except (TypeError, KeyError, ValueError):
+    except (TypeError, KeyError, ValueError, OverflowError):
         return rules("The language model's answer could not be read.")
     by_number, known = {n: (s, t) for n, s, t in turns}, {r.id for r in book}
     found, refused = [], []

@@ -18,9 +18,9 @@ All respondents and conversations are invented, and the effects in them were pla
 
 ## Try it
 
-1. Open the page. A plain count says 7 of the 9 reasons in the survey are something only the interview found. Below, an interviewer asks about health data and the respondent answers with a short yes.
+1. Open the page. A plain count says 7 of the 9 reasons in the survey are something only the interview found. Below, an interviewer asks about health data and gets a short yes.
 2. Press **Take out what the interviewer named first**. 5 are left.
-3. Press **Keep only interviews held before the survey**. 4 are left. Choose **Profit comes first**: 21.2% say it after the survey, 5.9% before it.
+3. Press **Keep only interviews held before the survey**. 4 are left. Choose **Profit comes first**: 21.6% say it after the survey, 5.9% before it.
 4. Press **Ask it of each panel**. 2 are left, and each reason says what to do with it.
 5. Choose **Not being listened to**, then press **Not this reason** beside the mark with that name in the transcript. **Counted** falls from 336 to 335. **Undo my corrections** brings it back.
 
@@ -32,14 +32,14 @@ All respondents and conversations are invented, and the effects in them were pla
 | What you can write | A sentence for the manuscript with the figures for each panel |
 | Read the interviews behind it | The transcripts, with who named each reason first, and buttons to correct that |
 | For whom does the interview add something? | Compares groups before and after giving them the same number of follow-ups |
-| Your own study | Takes three CSV files and your codebook |
-| Take it with you | Saves the results and the coded interviews |
+| Your own study | Takes three CSV files and a codebook |
+| Take it with you | Saves results and coded interviews |
 
 ## How the AI is kept honest
 
-- **A model reads one transcript, and only when you ask.** The ledger itself uses the phrases in the codebook, which you can read and edit. The limit: phrases miss what people say in other words. **Answers with no reason found** lists longer answers where that happened.
+- **A model reads one transcript, only when you ask.** The ledger itself uses the phrases in the codebook, which you can read and edit. The limit: phrases miss what people say in other words. **Answers with no reason found** lists longer answers where that happened.
 - **The model must quote.** Code refuses a finding when its words are not in that turn, or the turn is the interviewer's. The limit: a real quote can still be put under the wrong reason, so you decide with **Count it**.
-- **Code decides who said it first.** It looks for the interviewer's earlier turns, also in earlier conversations with the same person. The limit: it knows the interviewer's wording only through the same phrases.
+- **Code decides who said it first.** It looks for the interviewer's earlier turns, also in earlier conversations with the same person. Repeating the respondent is not naming it first. The limit: it knows the interviewer only through the same phrases.
 - **A failed test is not read as a difference.** An order effect or a panel difference needs its own interval away from zero. Otherwise the reason is "Not settled". The limit: intervals are approximate.
 - **Without a model the page says so.** You then get the answers the phrase list missed.
 
@@ -82,7 +82,7 @@ pytest -q
 python -m uvicorn beyondsurvey.main:app --port 8080
 ```
 
-Then open http://localhost:8080. To work the ledger out again from the saved table, run `python -m beyondsurvey.reproduce` with the path of `coded-interviews.csv`.
+Open http://localhost:8080. To work the ledger out again from the saved table, run `python -m beyondsurvey.reproduce` with the path of `coded-interviews.csv`.
 
 ## Technical details
 
@@ -90,6 +90,6 @@ Then open http://localhost:8080. To work the ledger out again from the saved tab
 - **Intervals:** Wilson intervals on an effective sample size. The variance is taken between people, because one person gives several interviews. They are widened for the number of reasons tested.
 - **Changed settings:** a sentence is marked exploratory once the floor, the topic or the correction differs from the plan.
 - **Groups:** follow-ups were not given at random, so that table shows where a gap runs and not its cause.
-- **Privacy:** the server stores no files. A second reading sends that one transcript and the codebook to the model.
-- **Your files:** up to 8 MB together. Very large files are lost on reload, and the page tells you.
-- **Not included:** sign-in, automatic coding by a model across a whole study, checks that the order really was random, and a measured error rate for the phrase list.
+- **Privacy:** the server stores no files. A second reading sends one transcript and the codebook to the model.
+- **Your files:** up to 8 MB together. Very large ones are lost on reload, and the page says so.
+- **Not included:** sign-in, automatic coding by a model across a whole study, checks that the order really was random, a measured error rate for the phrase list.

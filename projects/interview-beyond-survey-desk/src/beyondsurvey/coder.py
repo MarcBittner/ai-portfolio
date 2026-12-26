@@ -95,9 +95,11 @@ def said(text: str, pattern: re.Pattern) -> str | None:
     return None
 
 
-def read_interview(turns, book, named_before: set[str], patterns=None, changes=()) -> dict[str, Found]:
+def read_interview(turns, book, named_before: set[str], patterns=None, changes=(),
+                   said_before: set[str] | None = None) -> dict[str, Found]:
     """turns are (number, speaker, text) in order. named_before is what the interviewer had already named to
-    this person in earlier conversations; it is extended with what is named here. changes are the reader's."""
+    this person in earlier conversations; it is extended with what is named here. changes are the reader's.
+    said_before is what the person has raised unprompted so far: repeating it does not make the interviewer first."""
     removed = {c.reason for c in changes if c.action == "remove"}
     added = {c.reason: c.turn for c in changes if c.action == "add"}
     prompted = {c.reason for c in changes if c.action == "prompted"}
@@ -121,5 +123,7 @@ def read_interview(turns, book, named_before: set[str], patterns=None, changes=(
             if quote is not None:
                 found[r] = Found(number, "prompted" if r in named or r in prompted else "own", quote, named.get(r))
         just_named = []
-    named_before.update(named)
+    said_before = set() if said_before is None else said_before
+    said_before.update(r for r, f in found.items() if f.origin == "own")
+    named_before.update(r for r in named if r not in said_before)
     return found

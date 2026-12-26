@@ -10,11 +10,11 @@ const FILES = {
 const STEPS = [
   { key: "all", title: "Count every mention", tag: "Said in the interview, not ticked in the survey" },
   { key: "own", title: "Take out what the interviewer named first", tag: "Read from the transcript" },
-  { key: "first", title: "Keep only interviews held before the survey", tag: "The order was random" },
+  { key: "first", title: "Keep only interviews held before the survey", tag: "Fair when chance set the order" },
   { key: "panels", title: "Ask it of each panel", tag: "No pooled claims" },
 ];
 const VERDICT = { write: ["Write it", "good"], panel: ["Report one panel", ""], echo: ["Interviewer's words", "word"],
-  carry: ["Order effect", "word"], have: ["Survey has it", ""], open: ["Not settled", ""], gap: ["Missing survey item", ""] };
+  carry: ["Order effect", "word"], have: ["Survey has it", ""], rare: ["Seldom raised", ""], open: ["Not settled", ""], gap: ["Missing survey item", ""] };
 const BINS = [["prompted", "Interviewer named it first"], ["counted", "Counted: said first, not ticked"],
   ["after_survey", "Said after the survey"], ["ticked", "Also ticked"], ["unread", "Answers with no reason found"]];
 
@@ -95,7 +95,7 @@ function drawSteps() {
   const lost = !gone.length ? "Nothing falls at this step." : [
     "", `${names(gone)} ${does} not hold without the interviewer's own words.`,
     `${names(gone)} ${does} not hold among people who had not seen the survey yet.`,
-    `${names(gone)} ${does} not hold in ${out.panels.length === 2 ? "both panels" : "every panel"}.`][state.step];
+    `${names(gone)} ${does} not hold in each panel taken alone.`][state.step];
   $("headline").textContent = state.step === 0
     ? `By a plain count, ${left} of the ${out.asked} reasons in the survey turn up as something only the interview found.`
     : `${left} of ${out.asked} ${left === 1 ? "is" : "are"} left. ${lost}`;
@@ -119,7 +119,7 @@ function drawLedger() {
   const row = (r) => {
     const m = marksOf(r, step), passes = m.every((e) => e.pass), [name, cls] = VERDICT[r.verdict];
     const label = m.map((e, i) => `${final ? r.panels[i].name + ": " : ""}${pct(e.p)}, interval ${range(e)}`).join("; ");
-    return h("button", { type: "button", class: "line", "aria-pressed": r.id === state.reason, onclick: () => choose(r.id) },
+    return h("button", { type: "button", class: "line", "aria-pressed": r.id === state.reason, onclick: () => choose(r.id, true) },
       h("span", {}, r.label), plot(m, out.floor, label),
       h("span", { class: "num" }, ...m.flatMap((e, i) => (i ? [h("br"), pct(e.p)] : [pct(e.p)]))),
       final ? h("span", {}, h("span", { class: "tag " + cls }, name))
@@ -183,7 +183,11 @@ function marked(text, found) {
   return [text.slice(0, at), h("mark", { class: f.origin === "prompted" ? "p" : "" }, text.slice(at, end)), text.slice(end)];
 }
 function change(c) {
-  state.changes = [...state.changes.filter((x) => !(x.interview === c.interview && x.reason === c.reason)), c].slice(-500);
+  // "Interviewer was first" keeps the reader's own finding that it speaks about.
+  const same = (x) => x.interview === c.interview && x.reason === c.reason && !(c.action === "prompted" && x.action === "add");
+  const next = [...state.changes.filter((x) => !same(x)), c];
+  if (next.length > 500) { fail(new Error("500 corrections is the limit. Undo them, or put the phrases in the codebook.")); return; }
+  state.changes = next;
   refresh();
 }
 
@@ -210,7 +214,7 @@ function drawEvidence() {
       h("button", { type: "button", onclick: () => change({ interview: i.key, reason: f.reason, action: "remove" }) }, "Not this reason"))),
       t.unread ? h("div", { class: "marks" }, add) : null));
   };
-  const read = h("button", { type: "button", onclick: () => secondReading(i.key) }, "Ask for a second reading");
+  const read = h("button", { type: "button", onclick: () => busy(read, () => secondReading(i.key)) }, "Ask for a second reading");
   put(box, 
     h("div", { class: "pager" }, h("button", { type: "button", disabled: evidence.index === 0, onclick: move(-1) }, "Previous"),
       h("span", {}, `${(evidence.index + 1).toLocaleString("en-US")} of ${evidence.total.toLocaleString("en-US")}`),
@@ -236,9 +240,10 @@ function drawReading(i, known) {
     h("ul", {}, ...d.unread.map((u) => h("li", {}, `Turn ${u.turn}: “${u.text}”`))));
     return;
   }
-  const seen = new Set(d.found.map((f) => f.reason)), only = [...known].filter((r) => !seen.has(r));
+  const seen = new Set(d.found.map((f) => f.reason)), counted = (r) => state.changes.some((c) => c.interview === i.key && c.reason === r && c.action === "add"),
+    only = [...known].filter((r) => !seen.has(r) && !counted(r));
   put(box, h("h3", {}, "By a language model"), h("p", {}, d.why + " Code checked that each quote is in the respondent's turn. The model's findings are not counted until you add them."),
-    h("ul", {}, ...d.found.map((f) => h("li", {}, `${f.label}, turn ${f.turn}: “${f.quote}”. `, known.has(f.reason) ? "The phrase list agrees."
+    h("ul", {}, ...d.found.map((f) => h("li", {}, `${f.label}, turn ${f.turn}: “${f.quote}”. `, counted(f.reason) ? "You counted it." : known.has(f.reason) ? "The phrase list agrees."
       : h("button", { type: "button", onclick: () => change({ interview: i.key, reason: f.reason, action: "add", turn: f.turn }) }, "Count it"))),
     ...only.map((r) => h("li", {}, `${label(r)}: found by the phrase list only. `))),
     d.refused.length ? h("p", {}, "Refused: " + d.refused.map((f) => `${f.label} (${f.why})`).join("; ") + ".") : null,
@@ -259,11 +264,11 @@ async function loadEvidence() {
     const d = await ask("evidence", { reason: state.reason, bin: state.bin, index: state.index });
     if (mine !== evidenceRun) return;
     evidence = d; drawEvidence();
-  } catch (e) { if (mine === evidenceRun) fail(e); }
+  } catch (e) { if (mine === evidenceRun) put($("evidence"), h("p", { class: "error", role: "alert" }, e.message), h("button", { type: "button", onclick: loadEvidence }, "Try again")); }
 }
 
 const READING = { none: () => "No clear gap.", thin: () => "Too few people to compare.", reference: () => "The largest group. Others are compared with it.",
-  follow: (g) => `Write it as a difference in follow-ups, not in people. With equal follow-ups the gap goes from ${pts(g.gap.d)} to ${pts(g.same.d)} points and is no longer clear.`,
+  follow: (g) => `Do not write it as a trait of this group. With equal follow-ups the gap goes from ${pts(g.gap.d)} to ${pts(g.same.d)} points and is no longer clear.`,
   part: () => "Follow-ups explain part of the gap. A clear part is left.",
   stands: () => "Follow-ups do not explain this gap." };
 let whomRun = 0;
@@ -276,23 +281,26 @@ async function loadWhom() {
   try {
     const d = await ask("for-whom", { column: state.column });
     if (mine !== whomRun) return;
-    const gap = (e) => (e ? [pts(e.d), h("small", {}, `${pts(e.lo)} to ${pts(e.hi)}`)] : [""]);
+    const heads = ["Group", "Adds something new", "Open follow-ups for each interview", "Words for each interview", "Gap in points",
+      "Gap with equal follow-ups", "How to read it"];
+    const cell = (n, ...kids) => h("td", { class: n && n < 6 ? "n" : "", "data-head": n ? heads[n] : null }, h("span", {}, ...kids));
+    const gap = (e) => (e ? [pts(e.d), h("small", {}, `${pts(e.lo)} to ${pts(e.hi)}`)] : ["–"]);
     put($("whom"), h("div", { class: "wide", tabindex: "0", role: "region", "aria-label": "Groups compared" }, h("table", {}, h("thead", {}, h("tr", {},
-      ...["Group", "Adds something new", "Open follow-ups for each interview", "Words for each interview", "Gap in points",
-        "Gap with equal follow-ups", "How to read it"].map((t) => h("th", { scope: "col" }, t)))),
-    h("tbody", {}, ...d.groups.map((g) => h("tr", {}, h("td", {}, h("b", {}, g.name), h("small", {}, plural(g.n, "interview", "interviews"))),
-      h("td", { class: "n" }, pct(g.p), h("small", {}, range(g))), h("td", { class: "n" }, g.follow_ups.toFixed(1)), h("td", { class: "n" }, g.words.toFixed(0)),
-      h("td", { class: "n" }, ...gap(g.gap)), h("td", { class: "n" }, ...gap(g.same)), h("td", {}, READING[g.reading](g))))))),
+      ...heads.map((t) => h("th", { scope: "col" }, t)))),
+    h("tbody", {}, ...d.groups.map((g) => h("tr", {}, cell(0, h("b", {}, g.name), h("small", {}, plural(g.n, "interview", "interviews"))),
+      cell(1, pct(g.p), h("small", {}, range(g))), cell(2, g.follow_ups.toFixed(1)), cell(3, g.words.toFixed(0)),
+      cell(4, ...gap(g.gap)), cell(5, ...gap(g.same)), cell(6, READING[g.reading](g))))))),
     h("p", { class: "quiet" }, "An open follow-up is a question after the first that names no reason. Follow-ups were not given at random, and a talkative person may draw more of them. So this shows where a gap runs, not what causes it."));
-  } catch (e) { if (mine === whomRun) fail(e); }
+  } catch (e) { if (mine === whomRun) put($("whom"), h("p", { class: "error", role: "alert" }, e.message), h("button", { type: "button", onclick: loadWhom }, "Try again")); }
 }
 
-function choose(id) {
+function choose(id, show = false) {
   const r = out.reasons.find((x) => x.id === id);
   state.reason = id; state.index = 0;
   const wish = { echo: "prompted", carry: "after_survey", have: "ticked" }[r.verdict] || "counted";
   state.bin = r.counts[wish] ? wish : "counted";
   save(); drawLedger(); drawDetail(); drawBins(); loadEvidence();
+  if (show && matchMedia("(max-width:980px)").matches) $("detail").scrollIntoView({ behavior: "smooth" });
 }
 
 async function refresh(from = null) {
@@ -362,7 +370,8 @@ async function busy(button, work, where = "error") {
   try { await work(); } catch (e) { fail(e, where); } finally { button.disabled = false; }
 }
 
-$("next").onclick = () => state.step < 3 && goStep(state.step + 1);
+// The second half of a double click must not skip a step.
+$("next").onclick = (e) => e.detail < 2 && state.step < 3 && goStep(state.step + 1);
 $("floor").onchange = () => {
   const v = Number($("floor").value);
   if ($("floor").value === "" || !(v >= 1 && v <= 50)) { fail(new Error("The smallest share must be between 1 and 50 percent.")); drawSettings(); return; }

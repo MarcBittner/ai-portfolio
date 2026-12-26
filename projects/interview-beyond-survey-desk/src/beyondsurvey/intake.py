@@ -34,6 +34,7 @@ class Study:
     columns: dict[str, list[str]]  # group column -> its levels
     topics: list[str]
     left_out: int  # interviews without a survey answer for the topic
+    talks: list[Interview]  # those too, because the interviewer may have named a reason in one
 
 
 def table(name: str, text: str, need: tuple[str, ...]) -> list[dict]:
@@ -130,16 +131,17 @@ def assemble(who: list[dict], survey: list[dict], turns: list[dict]) -> Study:
         if k in made:
             answered.add(k)
             made[k].ticked |= set(s["marks"])
-    kept = [made[k] for k in made if k in answered]
-    if not kept:
+    if not answered:
         raise DataError("No interview has a survey answer for the same respondent and topic")
-    for i in kept:
+    talks = sorted(made.values(), key=lambda i: (i.person["respondent"], i.position))
+    for i in talks:
         i.turns.sort()
-    kept.sort(key=lambda i: (i.person["respondent"], i.position))
+    kept = [i for i in talks if (i.person["respondent"], i.topic) in answered]
     extra = [c for c in who[0] if c not in BASE]
     levels = {c: sorted({r[c] for r in who if r[c]}) for c in extra}
     columns = {c: v for c, v in levels.items() if 2 <= len(v) <= MAX_LEVELS}
-    return Study(kept, dict(list(columns.items())[:MAX_GROUPS]), sorted({i.topic for i in kept}), len(made) - len(kept))
+    return Study(kept, dict(list(columns.items())[:MAX_GROUPS]), sorted({i.topic for i in kept}), len(made) - len(kept),
+                 talks)
 
 
 @dataclass(frozen=True)
@@ -153,17 +155,17 @@ class Change:
 
 def code(study: Study, book: list[Reason], changes: list[Change] = (), base=None) -> dict[str, dict[str, Found]]:
     """With a base, only the interviews that a change names are read again."""
-    patterns, named, last, out = compile_book(book), set(), None, dict(base or {})
+    patterns, named, said, last, out = compile_book(book), set(), set(), None, dict(base or {})
     by_key = defaultdict(list)
     for c in changes:
         by_key[c.interview].append(c)
-    again = {i.person["respondent"] for i in study.interviews if i.key in by_key}
-    for i in study.interviews:
+    again = {i.person["respondent"] for i in study.talks if i.key in by_key}
+    for i in study.talks:
         if base is not None and i.person["respondent"] not in again:
             continue
         if i.person["respondent"] != last:
-            named, last = set(), i.person["respondent"]
-        out[i.key] = read_interview(i.turns, book, named, patterns, by_key.get(i.key, ()))
+            named, said, last = set(), set(), i.person["respondent"]
+        out[i.key] = read_interview(i.turns, book, named, patterns, by_key.get(i.key, ()), said)
     return out
 
 

@@ -79,15 +79,23 @@ def _judge(reason: Reason, rows: list[Row], floor: float, z: float) -> dict:
         return bool(x and y) and newcombe(x.p, x.lo, x.hi, y.p, y.lo, y.hi)[0] > 0
     clear_panel_gap = bool(passing and failing) and all(clearly_above(p, f) for p in passing for f in failing)
 
+    # "The survey has it" needs people who raise it and also tick it, not only few who leave it unticked.
+    raised = share([(r.person, r.weight, int(reason.id in r.origin)) for r in rows], z)
+    both = share([(r.person, r.weight, int(reason.id in r.origin and reason.id in r.ticked)) for r in rows], z)
+    seldom = bool(raised) and raised.hi < floor
+
     stands = bool(passing) and not failing
     if not reason.asked:
-        verdict = "gap" if stands else "open"
+        verdict = "gap" if stands else "rare" if seldom else "open"
     elif stands:
         verdict = "write"
     elif clear_panel_gap:
         verdict = "panel"
     elif not steps["all"]["pass"]:
-        verdict = "have" if est["all"] and est["all"].hi < floor else "open"
+        if seldom:
+            verdict = "rare"
+        else:
+            verdict = "have" if est["all"] and est["all"].hi < floor and both.p > raised.p / 2 else "open"
     elif not steps["own"]["pass"]:
         # Falling short is no proof of the cause: the prompted mentions must clear the floor by themselves.
         named = share([(r.person, r.weight, int(r.origin.get(reason.id) == "prompted" and reason.id not in r.ticked))
@@ -124,6 +132,7 @@ def _judge(reason: Reason, rows: list[Row], floor: float, z: float) -> dict:
     split = stands and any(clearly_above(p, q) for p in passing for q in passing if p != q)
     return {"id": reason.id, "split": split, "label": reason.label, "asked": reason.asked, "steps": steps,
             "panels": panels, "order": order, "verdict": verdict, "need": need, "room": room,
+            "raised": _view(raised, floor),
             "counts": {k: counts[k] for k in ("counted", "after_survey", "prompted", "ticked")}}
 
 
@@ -146,19 +155,24 @@ def _words(r: dict, floor: float) -> tuple[str, str]:
                 f"“{name}”, which the questionnaire did not offer, was raised without the interviewer naming it by "
                 f"respondents interviewed first ({each}).")
     if v == "have":
-        return (f"People who raise it in the interview also tick it in the survey. Only {pct(s['all']['p'])} of "
+        return (f"Most people who raise it in the interview also tick it in the survey. Only {pct(s['all']['p'])} of "
                 "interviews add it.",
                 f"The interview added little on “{name}”: it was raised but not ticked in {pct(s['all']['p'])} of "
                 f"interviews [{pct(s['all']['lo'])}, {pct(s['all']['hi'])}].")
+    if v == "rare":
+        e = r["raised"]
+        return (f"Only {pct(e['p'])} of interviews raise it at all, ticked or not. That is below the floor.",
+                f"“{name}” was seldom raised in the interview: in {pct(e['p'])} of interviews "
+                f"[{pct(e['lo'])}, {pct(e['hi'])}].")
     if v == "echo":
         return (f"The first count was {pct(s['all']['p'])}. Without the interviews in which the interviewer named it "
                 f"first, {pct(s['own']['p'])} is left, and that does not clear the floor.",
-                f"Do not report “{name}” as a new disclosure. In {pct(s['all']['p'] - s['own']['p'])} of "
-                "interviews it came up only after the interviewer had named it, and was left unticked.")
+                f"In {pct(s['all']['p'] - s['own']['p'])} of interviews “{name}” came up only after the interviewer "
+                "had named it, and was left unticked. We do not count these as new disclosures.")
     if v == "carry":
         return (f"Interviewed after the survey, {pct(order['survey_first'])} say it without ticking it. Interviewed "
-                f"before, {pct(order['interview_first'])}. The order was random, so the difference "
-                "comes from doing the survey first.",
+                f"before, {pct(order['interview_first'])}. If chance decided the order, "
+                "the difference comes from doing the survey first.",
                 f"“{name}” shows an order effect: {pct(order['survey_first'])} after the survey against "
                 f"{pct(order['interview_first'])} before it, a difference of {100 * order['d']:.1f} points "
                 f"[{100 * order['lo']:.1f}, {100 * order['hi']:.1f}].")
@@ -171,8 +185,8 @@ def _words(r: dict, floor: float) -> tuple[str, str]:
         why = (f"The share may be above the floor, but the interval is too wide to say. At this rate it would take "
                f"about {r['need']:,} interviews before the survey in each panel.")
     else:
-        why = ("The share in people who had not seen the survey yet is at or near the floor. These data cannot "
-               "settle it.")
+        why = ("The share in people who had not seen the survey yet is not clearly above the floor. These "
+               "data cannot settle it.")
     return why, f"“{name}” is not settled by these data ({each})." if each else f"“{name}” cannot be estimated here."
 
 

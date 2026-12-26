@@ -92,6 +92,8 @@ async def _parse(request: Request, model):
     except ValidationError as e:
         first = e.errors()[0]
         where = ".".join(str(p) for p in first["loc"]) or "request"
+        if first["type"] == "string_too_long":
+            raise Refused(f"The {where} is too long: at most {first['ctx']['max_length']:,} characters") from None
         raise Refused(f"{where}: {first['msg']}") from None
 
 

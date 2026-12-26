@@ -133,3 +133,11 @@ def test_a_few_prompted_mentions_do_not_make_it_the_interviewers_words():
              [(9, "prompted", False), (18, "own", False), (273, None, False)])
     assert r["steps"]["all"]["pass"] and not r["steps"]["own"]["pass"]
     assert r["verdict"] == "open"
+
+
+@pytest.mark.parametrize("asked", [True, False])
+def test_a_reason_hardly_anyone_raises_is_not_called_known_to_the_survey(asked):
+    r = arms([(1, "own", False), (299, None, False)], [(1, "own", False), (299, None, True)],
+             reasons=[Reason("x", "Reason X", asked, ("xx",))])
+    assert r["verdict"] == "rare"
+    assert "also tick it" not in r["why"]

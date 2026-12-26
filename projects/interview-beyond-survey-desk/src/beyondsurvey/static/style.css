@@ -123,5 +123,11 @@ footer { text-align:center; color:var(--soft); font-size:14px; padding:4px 24px 
   .line > :nth-child(2) { grid-row:2; grid-column:1; } .line > :nth-child(3) { grid-row:2; grid-column:2; }
   .line > :nth-child(4) { grid-row:1; grid-column:2; text-align:right; }
   .head { display:none; }
+  .turns .marks button, .side li button, .turns .marks select { min-height:40px; }
+  .wide { overflow:visible; } .wide table { min-width:0; } .wide thead { display:none; }
+  .wide tr { display:block; padding:8px 0; border-top:1px solid var(--line); }
+  .wide td { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; border:0; padding:3px 0; }
+  .wide td.n { white-space:normal; } .wide td:first-child { display:block; }
+  .wide td[data-head]::before { content:attr(data-head); color:var(--soft); font-size:13px; }
   .turns li { grid-template-columns:minmax(0,1fr); gap:0; }
 }

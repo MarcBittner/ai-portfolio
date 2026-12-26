@@ -105,6 +105,7 @@ def test_the_saved_table_gives_the_same_figures(tmp_path, capsys):
 
 @pytest.mark.parametrize("body, says", [
     ({"floor": 0}, "floor"), ({"floor": "x"}, "floor"), ({"codebook": ""}, "no reason"), ({"topic": "Mars"}, "topic"),
+    ({"codebook": "x" * 60_001}, "The codebook is too long"),
     ({"files": {"respondents": "", "survey": "", "turns": ""}}, "Respondents"), ({"color": 1}, "color")])
 def test_wrong_input_gets_a_sentence(body, says):
     r = web.post("/api/ledger", json=body)
