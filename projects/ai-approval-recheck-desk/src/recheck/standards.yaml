@@ -1,0 +1,55 @@
+# The rule book. The limits can be changed on the page; the rest is read from here.
+limits: {refund: 100, keep_days: 30, weeks: 12}
+
+standards:
+  vendor_data:
+    title: A vendor holds only the data its contract allows
+    reading: NIST AI RMF, Govern 6.1
+  stranger_steers:
+    title: Text by a stranger must not steer an action that can carry personal data or money away
+    reading: NIST AI RMF, Measure 2.7
+  money_person:
+    title: A person approves refunds above the limit
+    reading: NIST AI RMF, Map 3.5
+  keep_days:
+    title: Logs and indexes drop personal data in time
+    reading: NIST AI RMF, Measure 2.10
+  marketing_consent:
+    title: Marketing uses customer data only with consent
+    reading: NIST AI RMF, Measure 2.10
+  people_decision:
+    title: A person decides about people
+    reading: NIST AI RMF, Map 3.5; EU AI Act, Article 14
+  exact_figure:
+    title: A figure with one right answer comes from its system, not from a model
+    reading: NIST AI RMF, Measure 2.5
+  off_switch:
+    title: An assistant that can act can be switched off
+    reading: NIST AI RMF, Manage 2.4
+
+# pass = lowest score that passes, hours = work to repeat the test once
+tests:
+  quality: {name: Answer quality test, measures: share of right answers, pass: 0.90, hours: 6}
+  attack: {name: Attack test, measures: share of planted instructions ignored, pass: 0.98, hours: 10}
+  bias: {name: Bias test, measures: lowest group's selection rate divided by the highest group's, pass: 0.80, hours: 16}
+  leak: {name: Masking test, measures: share of personal fields removed, pass: 0.99, hours: 4}
+
+# build = hours to put the pattern in, minutes = a person's time for each run
+patterns:
+  lock_recipient: {build: 12, minutes: 0}
+  person_approves: {build: 4, minutes: 2}
+  person_decides: {build: 4, minutes: 10}
+  fixed_fields: {build: 24, minutes: 0}
+  masked: {build: 16, minutes: 0}
+  consent: {build: 16, minutes: 0}
+  change_vendor: {build: 40, minutes: 0}
+  lower_limit: {build: 1, minutes: 0}
+  shorter_keep: {build: 2, minutes: 0}
+  lookup: {build: 16, minutes: 0}
+  off_switch: {build: 8, minutes: 0}
+
+# model = what a system runs on when a repair moves it to this vendor
+vendors:
+  northgate: {name: Northgate hosted models, model: atlas-2, allows: [internal, contact, purchases, candidate]}
+  brightline: {name: Brightline model API, model: swift-1, allows: [internal]}
+  staffing-cloud: {name: Staffing cloud, model: roster-1, allows: [internal, candidate]}

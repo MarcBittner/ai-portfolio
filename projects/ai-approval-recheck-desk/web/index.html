@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI approval re-check desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <strong>AI approval re-check desk</strong>
+    <nav>
+      <button type="button" data-tab="systems">Changed systems</button>
+      <button type="button" data-tab="standards">Standards</button>
+    </nav>
+    <button type="button" id="reset" class="quiet">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <section class="intro">
+    <h1>Which AI approvals still hold?</h1>
+    <p id="summary">These AI systems passed architecture review. Then their teams changed them. Pick one to see whether its approval still holds, which change broke it, and the cheapest way out.</p>
+  </section>
+  <p id="error" class="error" role="alert" hidden></p>
+  <div id="systems" class="columns">
+    <section id="queue" aria-label="Changed systems"></section>
+    <section id="detail" aria-label="Selected system" tabindex="-1"></section>
+  </div>
+  <div id="standards" hidden></div>
+</main>
+<footer>All systems, vendors, teams and numbers are invented. Your work stays in this browser.</footer>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

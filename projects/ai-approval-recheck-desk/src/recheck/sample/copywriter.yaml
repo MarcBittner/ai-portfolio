@@ -1,0 +1,25 @@
+note: >-
+  An editor now approves each product text before it goes to the shop.
+approved: |
+  system: Product text writer
+  owner: Online shop
+  off_switch: true
+  parts:
+    specs: {kind: data, name: Product specs, holds: [public]}
+    writer: {kind: model, name: Text writer, vendor: brightline, version: swift-1, prompt: v9, task: write}
+    shop: {kind: action, name: Shop page, effect: write, per_week: 60}
+  flows:
+    - specs > writer
+    - writer > shop
+  tests: {quality: 0.96}
+now: |
+  system: Product text writer
+  owner: Online shop
+  off_switch: true
+  parts:
+    specs: {kind: data, name: Product specs, holds: [public]}
+    writer: {kind: model, name: Text writer, vendor: brightline, version: swift-1, prompt: v9, task: write}
+    shop: {kind: action, name: Shop page, effect: write, per_week: 60}
+  flows:
+    - specs > writer
+    - writer > shop: [person_approves]

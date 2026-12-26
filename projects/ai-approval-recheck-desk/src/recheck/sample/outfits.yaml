@@ -1,0 +1,32 @@
+note: >-
+  We moved to the cheaper Brightline model to cut the bill in half.
+  Store receipts are now an input, so people who buy in our shops get outfit picks too.
+approved: |
+  system: Outfit email picks
+  owner: Marketing
+  off_switch: true
+  parts:
+    catalog: {kind: data, name: Product catalog, holds: [public]}
+    orders: {kind: data, name: Online orders, holds: [purchases]}
+    picker: {kind: model, name: Outfit picker, vendor: northgate, version: atlas-2, prompt: v3, task: write}
+    campaign: {kind: action, name: Campaign email, effect: send, recipient: on_file, use: marketing, per_week: 40000}
+  flows:
+    - catalog > picker
+    - orders > picker: [consent, needs_personal]
+    - picker > campaign
+  tests: {quality: 0.92}
+now: |
+  system: Outfit email picks
+  owner: Marketing
+  off_switch: true
+  parts:
+    catalog: {kind: data, name: Product catalog, holds: [public]}
+    orders: {kind: data, name: Online orders, holds: [purchases]}
+    receipts: {kind: data, name: Store receipts, holds: [contact, purchases]}
+    picker: {kind: model, name: Outfit picker, vendor: brightline, version: swift-1, prompt: v3, task: write}
+    campaign: {kind: action, name: Campaign email, effect: send, recipient: on_file, use: marketing, per_week: 40000}
+  flows:
+    - catalog > picker
+    - orders > picker: [consent, needs_personal]
+    - receipts > picker: [needs_personal]
+    - picker > campaign

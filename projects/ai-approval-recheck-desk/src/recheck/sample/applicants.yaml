@@ -1,0 +1,32 @@
+note: >-
+  Recruiters asked for a sort order, so the helper now proposes a shortlist.
+  A recruiter still confirms each name.
+approved: |
+  system: Store applicant summaries
+  owner: People team
+  off_switch: true
+  parts:
+    resumes: {kind: text, name: Resumes, written_by: stranger, holds: [candidate]}
+    writer: {kind: model, name: Summary writer, vendor: northgate, version: atlas-2, prompt: v3, task: write}
+    page: {kind: action, name: Recruiter page, effect: answer}
+    index: {kind: copy, name: Resume search index, keep_days: 30}
+  flows:
+    - resumes > writer
+    - writer > page
+    - resumes > index
+  tests: {quality: 0.93, attack: 0.98}
+now: |
+  system: Store applicant summaries
+  owner: People team
+  off_switch: true
+  parts:
+    resumes: {kind: text, name: Resumes, written_by: stranger, holds: [candidate]}
+    writer: {kind: model, name: Summary writer, vendor: northgate, version: atlas-2, prompt: v4, task: write}
+    page: {kind: action, name: Recruiter page, effect: answer}
+    shortlist: {kind: action, name: Interview shortlist, effect: decide, per_week: 120}
+    index: {kind: copy, name: Resume search index, keep_days: 30}
+  flows:
+    - resumes > writer
+    - writer > page
+    - writer > shortlist: [person_approves]
+    - resumes > index
