@@ -20,7 +20,7 @@ All rooms, films, kits, crews and prices are invented.
 ## Try it
 
 1. Read the first box. SEAT-01 failed its factory acceptance test, so 3 of 8 rooms miss their date. Press **Find the cheapest recovery**. The plan spends $160k, gives up Bogotá by 3 days, and cuts the total from $1,807k to $365k.
-2. Under **Dates you have promised**, tick **Hold** Bogotá. The advice now gives up Toronto instead, the total rises to $520k, and a note lists each decision that changed. Untick it again.
+2. Under **Dates you have promised**, tick **Hold** Bogotá. The line above the rules now gives up Toronto instead, and the total rises to $520k. **Go to the plan** lists each decision that changed. Untick it again.
 3. Press **Approve this plan**. The kit moves, crews and air freight become the new starting point.
 4. Under **When a date slips**, leave SEAT-01 and 10 days, and press **Apply the slip**. The second failure now also delays São Paulo.
 5. Press **Find the cheapest recovery** again. Two crew changes for $12k bring São Paulo back on time.
@@ -42,7 +42,7 @@ All rooms, films, kits, crews and prices are invented.
 
 - **A room date has to survive its drawings.** The partner's date counts only if the Facility Impact drawing, single line and network topology went out early enough for the building work. The limit: the lead times are the same for each room.
 - **A kit goes only where it fits.** It needs the same power and enough seats or screen width, and racks stay with their room. The limit: throw distance, floor load and local approvals are not checked.
-- **The search proves its answer, or says it did not.** Tests compare its total with plain enumeration on 300 random small programs. The limit: large tables with many equal rooms can run out of search steps. The page then calls the plan the best one found.
+- **The search proves its answer, or says it did not.** Tests compare its total with plain enumeration on 300 random small programs. The limit: large tables with many equal rooms can run out of search steps. The page then says so and shows the best plan found.
 - **Giving up a room has a price.** For a late room the desk solves again with that date held, and shows the difference. The limit: it is only as good as the costs you enter for missing a date.
 - **Approved money is not charged twice.** Approved moves, flights and crews carry over, so the second recovery compares only new spending. The limit: there is no undo, only a reset to the sample.
 
@@ -92,8 +92,8 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** the planner runs in the browser. The server hands out files and answers `/health`. Your changes are kept in the browser's local storage until you press Reset sample data.
-- **Dates:** days are calendar days, counted from a fixed planning date you can change. A crew starts on the first day it can work straight through.
+- **Dates:** days are calendar days, counted from a planning date you can change. A crew starts on the first day it can work straight through.
 - **Limits:** up to 9 rooms, 6 crews and 60 kits. A crew does one room at a time, with the same travel time between rooms.
 - **Money:** a late room costs a fixed sum plus a sum per day. Opening early earns nothing.
 - **Pilot room:** a test room for a new format queues for the same crews and kits as the partner rooms, with a funding review as its date.
-- **Not included:** sign-in, shared editing, sending messages, links to purchasing or project systems, spare parts and support after opening.
+- **Not included:** install work already done when the planning date moves on, sign-in, shared editing, sending messages, links to purchasing or project systems, spare parts and support after opening.

@@ -1,8 +1,9 @@
 import { KIND_NAME, KINDS } from "./types";
+import { short } from "./dates";
 import type { Action, Day, Kind, Kit, Plan, Program, Rules, Venue, Visit } from "./types";
 
 /** Steps each part of the search may take. A search that runs out still answers, marked as not proven. */
-const EFFORT = { hands: 40_000, combine: 80_000, leaf: 40_000, crews: 200_000 };
+const EFFORT = { hands: 40_000, combine: 80_000, leaf: 200_000, crews: 400_000 };
 
 interface Fact {
   what: string;
@@ -131,7 +132,10 @@ function assemble(p: Program, leaf: Leaf, rows: Crewing["rows"], proven: boolean
  * Returns null when no plan opens every held room by its date within the limit.
  * `forbid` holds action ids the plan may not use, which is how the worth of one action is measured.
  */
-export function solve(p: Program, forbid: ReadonlySet<string> = new Set()): Plan | null {
+export const solve = (p: Program, forbid?: ReadonlySet<string>): Plan | null => search(p, forbid).plan;
+
+/** As solve, and says whether every case was tried or ruled out. Only then does a missing plan mean there is none. */
+export function search(p: Program, forbid: ReadonlySet<string> = new Set()): { plan: Plan | null; complete: boolean } {
   const { venues, rules: r, levers } = p;
   const limit = p.limit ?? Infinity;
   const asIs = current(p);
@@ -290,7 +294,7 @@ export function solve(p: Program, forbid: ReadonlySet<string> = new Set()): Plan
     const changes = leaf.picks.flat().reduce((n, x) => n + +x.moved + +x.air, 0);
     place(0, -Infinity, leaf.cost, 0, changes * CHANGE);
   }
-  return best && { ...best, proven: complete };
+  return { plan: best && { ...best, proven: complete }, complete };
 }
 
 /** Turns a plan into the new starting point. Money already decided is not charged again. */
@@ -345,6 +349,14 @@ export function waits(p: Program, plan: Plan, venueId: string): Wait[] {
   return list.sort((a, b) => b.date - a.date);
 }
 
+/** What makes a room open when it does: the manuals if they come out after the work, else what holds its start. */
+export function cause(p: Program, plan: Plan, venueId: string): string {
+  const v = p.venues.find((x) => x.id === venueId)!;
+  const me = plan.visits.find((x) => x.venue === venueId)!;
+  return v.manuals > doneDay(v, me.start, me.shift, p.rules)
+    ? `the O&M manuals, issued on ${short(v.manuals)}` : waits(p, plan, venueId)[0].what;
+}
+
 export const name = (p: Program, id: string): string => p.venues.find((v) => v.id === id)?.name ?? id;
 
 export interface Slack {
@@ -381,6 +393,7 @@ export function slack(p: Program, plan: Plan): Slack[] {
   });
   q.venues.forEach((v, i) => {
     probe(`${v.name}: partner hands over the room`, (x, d) => { x.venues[i].room += d; });
+    if (v.impact >= q.today) probe(`${v.name}: Facility Impact drawing issued`, (x, d) => { x.venues[i].impact += d; });
     if (v.singleLine >= q.today) probe(`${v.name}: single line issued`, (x, d) => { x.venues[i].singleLine += d; });
     if (v.network >= q.today) probe(`${v.name}: network topology issued`, (x, d) => { x.venues[i].network += d; });
     if (v.manuals >= q.today) probe(`${v.name}: O&M manuals issued`, (x, d) => { x.venues[i].manuals += d; });

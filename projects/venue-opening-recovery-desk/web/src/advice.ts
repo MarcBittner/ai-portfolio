@@ -1,25 +1,27 @@
 import { KIND_NAME } from "./types";
 import type { Action, Plan, Program } from "./types";
 import { days, long, short } from "./dates";
-import { arrival, approve, current, name, solve, waits } from "./engine";
+import { arrival, approve, cause, current, name, search, solve } from "./engine";
 
 export interface Advice {
   now: Plan;
   /** the usual answer: fly the late kit, change nothing else */
   airOnly: Plan;
   plan: Plan | null;
+  /** false when the search ran out of steps, so a missing plan does not mean there is none */
+  complete: boolean;
   /** cheapest plan when the spending limit is lifted, only if the limit changes the answer */
   noLimit: Plan | null;
-  /** action id -> how much more the best plan costs when that action is not allowed; null = no plan at all */
+  /** action id -> how much more the best plan costs when that action is not allowed; null = no plan at all; absent = not known */
   worth: Record<string, number | null>;
-  /** late room -> extra cost of opening it on time as well; null = cannot be done under these rules */
+  /** late room -> extra cost of opening it on time as well; null = cannot be done under these rules; absent = not known */
   holdPrice: Record<string, number | null>;
 }
 
 export function advise(p: Program): Advice {
   const free = { ...p, venues: p.venues.map((v) => ({ ...v, hold: false })) };
   const airOnly = solve({ ...free, levers: { move: false, air: true, crews: false, shift: false, hire: false } })!;
-  const plan = solve(p);
+  const { plan, complete } = search(p);
   const open = p.limit === null ? plan : solve({ ...p, limit: null });
   const noLimit = open && (!plan || open.total < plan.total) ? open : null;
   const worth: Advice["worth"] = {};
@@ -27,16 +29,20 @@ export function advise(p: Program): Advice {
   // Differences between two unproven plans would be noise.
   if (plan?.proven) {
     for (const a of plan.actions) {
-      const other = solve(p, new Set([a.id]));
-      worth[a.id] = other && other.total - plan.total;
+      const other = search(p, new Set([a.id]));
+      if (other.complete) worth[a.id] = other.plan && other.plan.total - plan.total;
     }
     for (const x of plan.visits.filter((o) => o.late > 0)) {
-      const other = solve({ ...p, venues: p.venues.map((v) => (v.id === x.venue ? { ...v, hold: true } : v)) });
-      holdPrice[x.venue] = other && other.total - plan.total;
+      const other = search({ ...p, venues: p.venues.map((v) => (v.id === x.venue ? { ...v, hold: true } : v)) });
+      if (other.complete) holdPrice[x.venue] = other.plan && other.plan.total - plan.total;
     }
   }
-  return { now: current(p), airOnly, plan, noLimit, worth, holdPrice };
+  return { now: current(p), airOnly, plan, complete, noLimit, worth, holdPrice };
 }
+
+/** True when the plan leaves every crew, order and date as it is. Trading places in a queue is free but is a change. */
+export const unchanged = (now: Plan, plan: Plan): boolean => plan.actions.length === 0
+  && plan.visits.every((x, i) => x.crew === now.visits[i].crew && x.start === now.visits[i].start);
 
 export function actionText(p: Program, a: Action): string {
   const kitName = (id: string) => `${KIND_NAME[p.kits.find((k) => k.id === id)!.kind].toLowerCase()} ${id}`;
@@ -104,8 +110,8 @@ export function briefs(p: Program, plan: Plan): Brief[] {
   const partners = plan.visits.filter((x) => !p.venues.find((v) => v.id === x.venue)!.pilot).map((x) => {
     const v = p.venues.find((o) => o.id === x.venue)!;
     return x.late
-      ? `- ${v.name}: opens ${long(x.open)}, ${days(x.late)} after "${v.film}". The cause: ${waits(p, plan, x.venue)[0].what}.`
-      : `- ${v.name}: opens ${long(x.open)}, ahead of "${v.film}" on ${short(v.target)}. We need the room by ${short(Math.max(v.room, p.today))}.`;
+      ? `- ${v.name}: opens ${long(x.open)}, ${days(x.late)} after "${v.film}". The cause: ${cause(p, plan, x.venue)}.`
+      : `- ${v.name}: opens ${long(x.open)}, in time for "${v.film}" on ${short(v.target)}. We need the room by ${short(Math.max(v.room, p.today))}.`;
   });
   const team = [
     ...plan.actions.filter((a) => a.type !== "air" && a.type !== "hire").map((a) => `- ${actionText(p, a)}. ${actionTask(p, a)}.`),

@@ -19,10 +19,11 @@ function DateBox({ value, label, set }: { value: number; label: string; set: (d:
 export function NumberBox({ value, label, max, min = 0, set }: { value: number; label: string; max: number; min?: number; set: (n: number) => void }) {
   const [text, setText] = useState<string | null>(null);
   return <input inputMode="numeric" className="num" aria-label={label} value={text ?? value.toLocaleString("en-US")}
-    onFocus={() => setText(String(value))} onBlur={() => setText(null)}
+    onBlur={() => setText(null)}
     onChange={(e) => {
-      const t = e.target.value.replace(/[^\d]/g, "").slice(0, 9);
-      setText(t);
+      // The commas stay while typing: rewriting the text on focus would lose a selection made with Tab.
+      const t = e.target.value.replace(/\D/g, "").slice(0, 9);
+      setText(t.length < 9 ? e.target.value.replace(/[^\d,]/g, "") : t);
       if (t !== "") set(Math.max(min, Math.min(max, +t)));
     }} />;
 }

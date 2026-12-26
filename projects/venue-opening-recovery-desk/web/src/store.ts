@@ -1,3 +1,4 @@
+import { current } from "./engine";
 import { faultsOf } from "./tables";
 import { sample } from "./sample";
 import type { Program } from "./types";
@@ -9,12 +10,25 @@ export interface Saved {
   sought: boolean;
 }
 
+/** The saved state, or null when it is missing, damaged or from an older format. */
+export function parse(text: string): Saved | null {
+  try {
+    const s = JSON.parse(text) as Saved;
+    const p = s.program;
+    const sound = p.venues.length > 0 && !faultsOf(p).length && typeof p.levers.move === "boolean" && Number.isFinite(p.today)
+      && current(p).visits.every((x) => Number.isFinite(x.open) && Number.isFinite(x.loss));
+    return sound ? s : null;
+  } catch {
+    return null;
+  }
+}
+
 export function load(): Saved {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) ?? "") as Saved;
-    if (s.program.venues.length && !faultsOf(s.program).length) return s;
+    const s = parse(localStorage.getItem(KEY) ?? "");
+    if (s) return s;
   } catch {
-    // Nothing saved, storage switched off, or an older format: start from the sample.
+    // Storage is switched off: start from the sample.
   }
   return { program: sample(), sought: false };
 }

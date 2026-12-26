@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Advice } from "./advice";
-import { actionTask, actionText, briefs, changes, reordered } from "./advice";
+import { actionTask, actionText, briefs, changes, reordered, unchanged } from "./advice";
 import { days, long, money } from "./dates";
-import { approve, current, name, slack, waits } from "./engine";
+import { approve, cause, current, name, slack } from "./engine";
 import { Facts, NumberBox, OwnTables } from "./Facts";
 import { SECOND_FAILURE, STORY_KIT, sample } from "./sample";
 import { load, save } from "./store";
@@ -14,6 +14,8 @@ const LEVERS: [keyof Levers, string][] = [
   ["shift", "Commission at night"], ["hire", "Bring in an extra crew"]];
 
 const missed = (x: Plan) => x.visits.filter((v) => v.late > 0);
+const headline = (p: Program, x: Plan) => (missed(x).length === 0 ? `Spend ${money(x.spend)} and every room makes its date.`
+  : `Spend ${money(x.spend)}. Give up ${list(missed(x).map((o) => `${name(p, o.venue)} (${days(o.late)} late)`))}. The other ${x.visits.length - missed(x).length} make their date.`);
 const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 function useAdvice(p: Program, on: boolean): { advice: Advice | null; failed: boolean } {
@@ -41,10 +43,14 @@ export function App() {
   const last = useRef<{ p: Program; plan: Plan | null } | null>(null);
   const [diff, setDiff] = useState<{ gone: string[]; fresh: string[]; from: string; to: string } | null>(null);
   const top = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLElement>(null);
+  const tall = useRef(0);
 
   useEffect(() => save(saved), [saved]);
   const { advice, failed } = useAdvice(p, sought);
   const now = useMemo(() => current(p), [p]);
+  // While a new plan is worked out its box keeps its height, so the rules below do not jump away under the finger.
+  useLayoutEffect(() => { if (!sought) tall.current = 0; else if (advice && box.current) tall.current = box.current.offsetHeight; });
 
   // Compares the new advice with the advice before the last edit, so a changed rule shows its effect.
   useEffect(() => {
@@ -78,9 +84,13 @@ export function App() {
   const lost = missed(now);
   const story = p.kits.find((k) => k.id === STORY_KIT);
   const kit = p.kits.find((k) => k.id === slip.kit) ?? p.kits[0];
-  const same = plan && plan.actions.length === 0;
+  const same = plan && unchanged(now, plan);
   const watch = useMemo(() => slack(p, plan ?? now).slice(0, 5), [p, plan, now]);
   const letters = useMemo(() => (plan ? briefs(p, plan) : []), [p, plan]);
+  const answer = !plan ? "" : !same ? headline(p, plan)
+    : `Keep the plan you have. No change${advice?.noLimit ? " within your spending limit" : ""}${plan.proven ? " saves money." : " that saves money was found."}`;
+  const held = list(p.venues.filter((v) => v.hold).map((v) => v.name));
+  const refusal = advice?.complete ? `No plan keeps ${held} on time under your rules.` : `The search ran out of time and found no plan that keeps ${held} on time.`;
   const reorder = plan ? reordered(p, plan) : [];
 
   return (
@@ -96,7 +106,7 @@ export function App() {
         {note && <p className="note">{note}</p>}
         {!note && story?.state === "factory" && p.committed === 0 && <p><b>Motion seat set {STORY_KIT} failed its factory acceptance test.</b> The next test is on {long(story.date)}.</p>}
         <h2>{lost.length ? `If nothing changes, ${lost.length} of ${p.venues.length} rooms ${lost.length === 1 ? "misses its" : "miss their"} date. That costs ${money(now.loss)}.` : `All ${p.venues.length} rooms make their date.`}</h2>
-        {lost.length > 0 && <ul>{lost.map((x) => <li key={x.venue}><b>{name(p, x.venue)}</b>, {days(x.late)} late: waits for {waits(p, now, x.venue)[0].what}</li>)}</ul>}
+        {lost.length > 0 && <ul>{lost.map((x) => <li key={x.venue}><b>{name(p, x.venue)}</b>, {days(x.late)} late: waits for {cause(p, now, x.venue)}</li>)}</ul>}
         <div className="buttons">
           {!sought && <button className="primary" onClick={() => { setNote(""); setView("plan"); setSaved({ program: p, sought: true }); }}>Find the cheapest recovery</button>}
           {p.committed > 0 && <span>Approved so far: <b>{money(p.committed)}</b></span>}
@@ -104,14 +114,13 @@ export function App() {
       </section>
 
       {sought && (
-        <section className="advice">
+        <section className="advice" ref={box} style={advice ? undefined : { minHeight: tall.current }}>
           {!advice && !failed && <p role="status">Working out the plans...</p>}
           {failed && <p className="bad" role="alert">The search stopped. Change an input or press Reset sample data.</p>}
-          {advice && !plan && <div className="bad" role="alert"><b>No plan keeps {list(p.venues.filter((v) => v.hold).map((v) => v.name))} on time under your rules.</b>{" "}
+          {advice && !plan && <div className="bad" role="alert"><b>{refusal}</b>{" "}
             {advice.noLimit ? `Without the spending limit it can be done for ${money(advice.noLimit.spend)}, at a total of ${money(advice.noLimit.total)}.` : "Release a held date, or allow more changes below."}</div>}
           {advice && plan && <>
-            <h2>{same ? "Keep the plan you have. No change saves money." : missed(plan).length === 0 ? `Spend ${money(plan.spend)} and every room makes its date.`
-              : `Spend ${money(plan.spend)}. Give up ${list(missed(plan).map((x) => `${name(p, x.venue)} (${days(x.late)} late)`))}. The other ${plan.visits.length - missed(plan).length} make their date.`}</h2>
+            <h2>{answer}</h2>
             {diff && <p className="note">{diff.gone.length + diff.fresh.length === 0 ? `Your last change leaves the decisions as they are. Total ${diff.from} before, ${diff.to} now.`
               : `Your last change moved the advice from ${diff.from} to ${diff.to}. ${diff.gone.length ? `No longer: ${diff.gone.join("; ")}. ` : ""}${diff.fresh.length ? `New: ${diff.fresh.join("; ")}.` : ""}`}</p>}
             <div className="scroll"><table className="compare">
@@ -128,7 +137,7 @@ export function App() {
               </table></div></>}
             {reorder.length > 0 && <p>Free of charge: {reorder.join("; ")}.</p>}
             {missed(plan).map((x) => x.venue in advice.holdPrice && <p key={x.venue}><b>Why {name(p, x.venue)} is given up:</b>{" "}
-              {advice.holdPrice[x.venue] === null ? "no plan under your rules opens it on time." : `opening it on time as well costs ${money(advice.holdPrice[x.venue]!)} more in total.`}</p>)}
+              {advice.holdPrice[x.venue] === null ? "no plan under your rules opens it on time." : `the cheapest plan that opens it on time costs ${money(advice.holdPrice[x.venue]!)} more in total.`}</p>)}
             {advice.noLimit && <p className="ask"><b>Worth asking for:</b> {money(advice.noLimit.spend - plan.spend)} more to spend cuts the total from {money(plan.total)} to {money(advice.noLimit.total)}.</p>}
             <p className="small">{plan.proven ? "The search tried or ruled out every combination, so no cheaper plan exists under these rules." : "This is the best plan found in the time allowed. A cheaper one may exist."}</p>
             <div className="buttons">
@@ -148,6 +157,9 @@ export function App() {
 
       <section>
         <h2>Your rules</h2>
+        <p className="note" role="status">{!sought ? "Set these first if you like. They count when you press Find the cheapest recovery."
+          : !advice ? (failed ? "The search stopped." : "Working out the plans...") : <><b>The advice now:</b> {plan ? `${answer} Total ${money(plan.total)}.` : refusal}{" "}
+            <button className="link" onClick={() => box.current?.scrollIntoView({ behavior: "smooth" })}>Go to the plan</button></>}</p>
         <div className="rules">
           <fieldset><legend>Changes the plan may use</legend>
             {LEVERS.map(([k, t]) => <label className="check" key={k}><input type="checkbox" checked={p.levers[k]} onChange={(e) => edit((q) => { q.levers[k] = e.target.checked; })} /> {t}</label>)}</fieldset>
@@ -165,11 +177,12 @@ export function App() {
         <div className="buttons">
           <label>Kit <select value={kit.id} onChange={(e) => setSlip({ ...slip, kit: e.target.value })}>{p.kits.map((k) => <option key={k.id} value={k.id}>{k.id}{k.venue ? `, ${k.venue}` : ", spare"}</option>)}</select></label>
           <label>Days <NumberBox label="Days it slips" value={slip.by} min={1} max={120} set={(n) => setSlip({ ...slip, by: n })} /></label>
-          <button className="primary" onClick={() => {
+          <button className="primary" onClick={(e) => {
+            if (e.detail > 1) return; // the second half of a double click
             const q = structuredClone(p);
             const k = q.kits.find((x) => x.id === kit.id)!;
             k.date = Math.max(k.date, q.today) + slip.by;
-            fresh(q, `${k.id} ${k.state === "factory" ? "failed its test again and passes" : "arrives"} ${days(slip.by)} later than planned.`);
+            fresh(q, `${k.id} ${k.state === "factory" ? "passes its factory test" : "can be on site"} ${days(slip.by)} later than planned, on ${long(k.date)}.`);
           }}>Apply the slip</button>
         </div>
         <h3>Dates with the fewest days to spare {plan ? "in the recovery plan" : "in today's plan"}</h3>
