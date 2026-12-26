@@ -1,0 +1,14 @@
+CREATE TABLE accounts (
+  id VARCHAR(20) PRIMARY KEY,
+  balance_cents BIGINT NOT NULL
+);
+CREATE TABLE processed_event (
+  event_id VARCHAR(80) PRIMARY KEY
+);
+CREATE TABLE outbox (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  topic VARCHAR(80) NOT NULL,
+  message_key VARCHAR(80) NOT NULL,
+  payload VARCHAR(400) NOT NULL
+);
+INSERT INTO accounts VALUES ('acc-1', 1000);
