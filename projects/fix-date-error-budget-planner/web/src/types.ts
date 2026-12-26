@@ -18,4 +18,4 @@ export interface Plan { days: string[]; changes: Row[]; proven: boolean; broken:
   people: { id: string; name: string; hours: number[]; used: number[] }[];
   notes: { client: string; name: string; off_date: number; text: string }[] }
 export interface Option { label: string; who: "client" | "you"; helps: boolean; hurts: string[]; effect: string; week?: Week }
-export interface Options { id: string; options: Option[]; passed?: boolean; cut?: boolean }
+export interface Options { id: string; options: Option[]; passed?: boolean; cut?: boolean; none?: boolean }

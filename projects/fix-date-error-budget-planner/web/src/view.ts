@@ -52,6 +52,20 @@ export function reopen(text: string | null): Week | null {
   }
 }
 
+/** Extra windows are kept as day numbers, so they move when the first day of the plan moves. */
+export function restart(week: Week, oldStart: string): Week {
+  const by = Math.round((Date.parse(week.start) - Date.parse(oldStart)) / 86_400_000);
+  if (!by) return week;
+  return { ...week, clients: week.clients.map((c) => ({ ...c, extra_days: c.extra_days.map((d) => d - by).filter((d) => d >= 0 && d < 14) })) };
+}
+
+/** A client leaves with its changes, its outages and the access to it. */
+export function withoutClient(week: Week, id: string): Week {
+  return { ...week, clients: week.clients.filter((c) => c.id !== id), changes: week.changes.filter((c) => c.client !== id),
+    incidents: week.incidents.filter((x) => x.client !== id),
+    engineers: week.engineers.map((e) => ({ ...e, access: e.access.filter((a) => a !== id) })) };
+}
+
 export function newId(taken: string[], letter: string): string {
   let n = 1;
   while (taken.includes(`${letter}${n}`)) n += 1;

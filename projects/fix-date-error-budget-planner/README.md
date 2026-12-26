@@ -21,10 +21,10 @@ All clients, engineers, fixes and outages are invented.
 ## Try it
 
 1. Press **Reset sample data**. The page says that 3 of 9 dates will be missed. Under **VPN gateway: patch for a flaw in active use** you see why: it needs 14 minutes, and 5.3 are left on each of its two change days.
-2. Open **Day by day, and what does not help** on that card. Using the reserve or giving more people access was tested and fails. An old outage leaves the budget on Saturday, so only the weekend works.
-3. Press the first button, which starts with **Open an extra window on**. The fix makes its date, and 2 of 9 remain.
+2. Open **Day by day, and what does not help**. Using the reserve or giving more people access was tested and fails. An old outage stops counting on Saturday, so only the weekend works.
+3. Press the first button, **Open an extra window on**. The fix makes its date, and 2 of 9 remain.
 4. Under **Something broke?** keep Grants intake and 4 minutes and press **Log outage**. The kernel update loses its place, and a smaller promised change takes it.
-5. On the kernel update's card press **Use the reserve for Grants intake**. The kernel update is back and the promised change misses its date. **Undo** takes a step back.
+5. On the kernel update's card press **Use the reserve for Grants intake**. The kernel update is back. The promised change misses its date, and the page says that no step saves it. **Undo** takes a step back.
 
 ## What it does
 
@@ -34,15 +34,15 @@ All clients, engineers, fixes and outages are invented.
 | Something broke? | Takes an outage off a client's budget and plans again |
 | The plan, day by day | Two weeks for each client: windows, notice, freezes, changes and budget left |
 | Who has hours left | Planned hours against each engineer's hours |
-| What to tell each client | A note to copy, with dates, downtime and what stands in the way |
+| What to tell each client | A note to copy, with dates, downtime and what stands in the way, without staff names |
 | Your own week | Edit clients, engineers, outages and rules, or paste a list of changes |
 
 ## Why it is built this way
 
-- **The budget is a moving window.** Downtime counts for 28 days and then drops out, so waiting two days can make room for a fix. Planned work uses what is left after outages and a reserve. The limit: outages are entered in minutes. The app does not read a monitoring system.
-- **The whole plan is solved at once.** SciPy's solver places the changes so that the fewest points are lost for missed dates. The points are on the **Rules** tab and can be edited. The limit: the solver stops after 4 seconds, and the page then says that a better plan may exist.
-- **A step is offered only after it was tried.** The app plans the two weeks again with each step and offers those that save the date, with a warning if another date is lost. Pairs are tried when no single step works. The limit: the search stops after about 6 seconds, and longer combinations are not tried.
-- **A second routine checks the plan.** It reads windows, access, hours and budget from the input without the solver. A broken rule is shown at the top of the page. The limit: both share the same calendar and budget functions.
+- **The budget is a moving window.** Downtime counts for 28 days and then drops out, so waiting can make room. Planned work uses what is left after outages and a reserve. The limit: outages are typed in, not read from a monitoring system.
+- **The whole plan is solved at once.** SciPy's solver places the changes so that the fewest points are lost for missed dates. You can edit the points on the **Rules** tab. The limit: the solver stops after 4 seconds, and the page then says that a better plan may exist.
+- **A step is offered only after it was tried.** Each step is tested on a copy of the week. Those that save the date are offered, with a warning if another date is lost. When no single step works, one more calculation tells whether a mix could, and then pairs are tried. The limit: the search stops after about 6 seconds and says so, and it does not list mixes of three or more.
+- **A second routine checks the plan.** It reads windows, access, hours and budget without it. A broken rule is shown at the top of the page. The limit: both share the calendar and budget functions.
 
 ![An outage changes the plan, and the reserve wins back the kernel update](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fix-date-error-budget-planner/docs/detail.png)
 
@@ -91,9 +91,9 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** the week lives in your browser and goes to the server only to be planned. The server keeps no copy, so visitors do not see each other and a restart loses nothing.
-- **Limits:** up to 10 clients, 12 engineers, 40 changes and 100 outages. A pasted list with one wrong row is refused, and the message names the line.
-- **Rules of the model:** a change takes one engineer and one day. An engineer works for one client a day. Changes that can share a restart cost only the longest one.
-- **Dates:** the sample starts on the coming Monday. The days allowed for each kind of security fix are sample values, and you can edit them on the **Rules** tab.
-- **Tests:** the expected values were worked out by hand, and 12 random small weeks are compared with a full search.
-- **Not included:** sign-in, links to scanners, ticketing or monitoring, and sending the notes.
+- **Privacy:** the week lives in your browser and goes to the server only to be planned. It keeps no copy, so visitors do not see each other and a restart of the server does not lose your week.
+- **Limits:** up to 10 clients, 12 engineers, 40 changes and 100 outages. A pasted list with a wrong row is refused, and the line is named.
+- **Rules of the model:** a change takes one engineer and one day. An engineer works for one client a day. Changes that share a restart cost only the longest one.
+- **Dates:** the sample starts on the coming Monday. The days allowed for each kind of fix are sample values. Edit them under **Rules**.
+- **Tests:** expected values worked out by hand, and 12 random small weeks are compared with a full search.
+- **Not included:** sign-in, sending the notes, and links to scanners or ticketing.

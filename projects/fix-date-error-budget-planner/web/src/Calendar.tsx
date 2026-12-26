@@ -5,7 +5,8 @@ export function Calendar({ plan }: { plan: Plan }) {
     <section>
       <h2>The plan, day by day</h2>
       <p className="soft">White days have a change window. The small number is the error budget left at the end of that day, in
-        minutes, over the last 28 days. An old outage stops counting after 28 days, so the number can rise.</p>
+        minutes, over the last 28 days. An old outage stops counting after 28 days, so the number can rise.
+        <span className="phone"> Slide the table sideways to see all 14 days.</span></p>
       <div className="scroll"><table className="cal">
         <thead><tr><th>Client</th>{plan.days.map((d) => <th key={d}>{d.split(" ").slice(0, 1)}<br />{d.split(" ").slice(1).join(" ")}</th>)}</tr></thead>
         <tbody>{plan.clients.map((c) => (

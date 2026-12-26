@@ -1,10 +1,11 @@
+import random
 from datetime import date
 
 from test_plan import ago, due_on, week
 
 from fixplan import notes, options, sample
-from fixplan.model import Week
-from fixplan.plan import report
+from fixplan.model import Incident, Week
+from fixplan.plan import Result, report, solve
 
 E1 = {"id": "e1", "name": "E1", "hours": [40, 40], "access": ["a"]}
 
@@ -81,8 +82,48 @@ def test_sample_reads_the_same_in_any_week():
 
 def test_a_long_search_stops_and_says_so(monkeypatch):
     monkeypatch.setattr(options, "SEARCH_SECONDS", -1)
-    assert options.find(week([due_on(1)], [E1], window_days=[4]), "c0") == {"id": "c0", "cut": True, "options": []}
+    assert options.find(week([due_on(1)], [E1], window_days=[4]), "c0") == {"id": "c0", "cut": True, "none": False, "options": []}
 
 
 def test_the_sample_starts_on_a_monday_that_has_not_passed():
     assert [sample.monday(date(2026, 3, d)).day for d in (2, 3, 8)] == [2, 9, 9]
+
+
+def test_a_step_the_solver_had_no_time_for_is_not_called_useless(monkeypatch):
+    w = week([{**due_on(1), "hours": 6}], [{**E1, "hours": [4, 0]}])
+    monkeypatch.setattr(options, "solve", lambda _: Result({}, False))
+    got = options.find(w, "c0")
+    assert got["cut"] and {o["effect"] for o in got["options"]} == {"the planner ran out of time on it"}
+
+
+def test_the_search_after_the_guided_path_solves_few_enough_plans(monkeypatch):
+    w = sample.week(date(2026, 3, 2))
+    w = Week(**options.find(w, "K1")["options"][0]["week"])
+    w.incidents.append(Incident(client="grants", date=w.start, minutes=4))
+    w.client("grants").reserve_pct = 0
+    ran = []
+    monkeypatch.setattr(options, "solve", lambda *a: ran.append(1) or solve(*a))
+    got = options.find(w, "K5")
+    assert not got["cut"] and not any(o["helps"] for o in got["options"])
+    assert len(ran) <= 15
+
+
+def test_the_short_cut_never_hides_a_pair_that_helps(monkeypatch):
+    rnd, asked, skipped = random.Random(3), 0, 0
+    real = options.hopeless
+    for _ in range(40):
+        ranks = [rnd.choice(["high", "exploited", "moderate"]) for _ in range(4)]
+        rows = [{**due_on(rnd.randint(0, 4), r), "client": rnd.choice("ab"), "downtime": rnd.choice([4, 15, 30]),
+                 "hours": rnd.choice([2, 5, 8])} for r in ranks]
+        w = week(rows, [{**E1, "hours": [6, 0], "access": ["a", "b"]}], window_days=[2],
+                 incidents=[{"client": c, "date": ago(9), "minutes": 12} for c in "ab"])
+        for row in report(w)["changes"]:
+            if row["state"] not in ("late", "missed"):
+                continue
+            monkeypatch.setattr(options, "hopeless", real)
+            quick = options.find(w, row["id"])
+            monkeypatch.setattr(options, "hopeless", lambda *_: False)
+            full = options.find(w, row["id"])
+            asked, skipped = asked + 1, skipped + quick["none"]
+            assert [o["label"] for o in quick["options"]] == [o["label"] for o in full["options"]]
+    assert asked > 40 and skipped > 5

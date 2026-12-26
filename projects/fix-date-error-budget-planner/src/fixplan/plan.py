@@ -41,7 +41,8 @@ def cost(week: Week, placed: Placed) -> float:
     return sum(cost_of(week, c, placed[c.id][0] if c.id in placed else None) for c in week.changes)
 
 
-def solve(week: Week) -> Result:
+def solve(week: Week, on_time: str | None = None) -> Result:
+    """The plan that loses the fewest points. With on_time, the best one that keeps that change's date."""
     x, y = {}, {}
     opened = {c.id: [d for d in range(HORIZON) if not closed(week, c.id, d)] for c in week.clients}
     free = {(c.id, d): usable(week, c.id, d) if c.planned_counts else float("inf")
@@ -94,6 +95,9 @@ def solve(week: Week) -> Result:
         one_client[eid, d][i] = 1
     for terms in once.values():
         limit(terms, 1)
+    if on_time:
+        last = due_index(week, week.change(on_time))
+        limit({i: -1 for (cid, _, d), i in x.items() if cid == on_time and d <= last} or {0: 0}, -1)
     for terms in one_client.values():
         limit(terms, 1)
     for terms in together.values():
@@ -120,7 +124,7 @@ def solve(week: Week) -> Result:
                    constraints=LinearConstraint(a, -np.inf, np.array(high)),
                    options={"time_limit": SOLVER_SECONDS, "mip_rel_gap": 0})
     if got.x is None:
-        return Result({}, False)
+        return Result({}, got.status == 2)  # 2: proven impossible, which only on_time can cause
     return Result({cid: (d, eid) for (cid, eid, d), i in x.items() if got.x[i] > 0.5}, got.status == 0)
 
 
@@ -168,12 +172,13 @@ def why_not(week: Week, placed: Placed, c: Change, d: int) -> tuple[str, str]:
         return "access", "nobody has access"
     trial = {**rest, c.id: (d, able[0].id)}
     if client.planned_counts:
-        for t in range(d, HORIZON):
+        before = after = 0.0
+        for t in range(HORIZON):
             today = planned_minutes(week, trial, client.id, t)
-            before = sum(planned_minutes(week, rest, client.id, k) for k in range(t + 1))
-            after = sum(planned_minutes(week, trial, client.id, k) for k in range(t + 1))
+            before += planned_minutes(week, rest, client.id, t)
+            after += today
             left = usable(week, client.id, t)
-            if today and after > left + 1e-6:
+            if t >= d and today and after > left + 1e-6:
                 text = f"{num(after - before)} min needed, {num(max(0, left - before))} left"
                 text += " after the reserve" if client.reserve_pct else ""
                 return "budget", text + (f" on {fmt(week.day(t))}" if t > d else "")
@@ -184,7 +189,7 @@ def why_not(week: Week, placed: Placed, c: Change, d: int) -> tuple[str, str]:
         away = any(x.client != c.client and day == d for x, day in mine)
         if not away and left >= c.hours - 1e-6:
             return "", "possible"
-        free.append(f"{e.name} " + ("is with another client" if away else f"has {num(left)} of {num(c.hours)} h"))
+        free.append(f"{e.name} " + ("is with another client" if away else f"has {num(left)} h left, {num(c.hours)} h needed"))
     return "people", "; ".join(free)
 
 

@@ -5,7 +5,7 @@ from collections.abc import Callable
 from itertools import combinations
 
 from .model import HORIZON, Change, Week, closed, due_index, fmt
-from .plan import cost_of, report, solve, why_not
+from .plan import cost, cost_of, report, solve, why_not
 
 ORDER = {"planned": 0, "can wait": 0, "late": 1, "missed": 2}
 SAYS = {"budget": "the error budget still stops it", "people": "nobody has the hours", "access": "nobody has access",
@@ -13,6 +13,7 @@ SAYS = {"budget": "the error budget still stops it", "people": "nobody has the h
         "freeze": "the freeze still covers the days before the date"}
 MOST_TOLD = ("budget", "access", "people", "freeze", "notice", "no window")
 SEARCH_SECONDS = 6
+TIE = 0.5  # points: more than the solver's small preferences can add up to
 Step = tuple[str, str, Callable[[Week], None]]
 
 
@@ -76,6 +77,8 @@ def attempt(week: Week, c: Change, chosen: tuple[Step, ...], before: dict) -> di
         return {**out, "effect": stop}
     result = solve(trial)
     placed = result.placed
+    if not result.proven and (c.id not in placed or placed[c.id][0] > due_index(trial, c)):
+        return {**out, "effect": "the planner ran out of time on it", "unsure": True}
     if c.id not in placed or placed[c.id][0] > due_index(trial, c):
         return {**out, "effect": blocked({why_not(trial, placed, c, d)[0] for d in days_before(trial, c)})}
     after = {r["id"]: r for r in report(trial, result)["changes"]}
@@ -85,11 +88,22 @@ def attempt(week: Week, c: Change, chosen: tuple[Step, ...], before: dict) -> di
             "effect": f"goes out on {after[c.id]['day_label']} with {after[c.id]['engineer']}"}
 
 
+def hopeless(week: Week, c: Change, single: list[Step], now: float) -> bool:
+    """True when no mix of the steps can save the date. Each step only loosens a rule, so a plan made with some of them
+    is also allowed with all of them. If keeping the date then still loses more points than today's plan, none will."""
+    everything = week.model_copy(deep=True)
+    for _, _, do in single:
+        do(everything)
+    kept = solve(everything, c.id)
+    return kept.proven and (c.id not in kept.placed or cost(everything, kept.placed) > now + TIE)
+
+
 def find(week: Week, change_id: str) -> dict | None:
     c = week.change(change_id)
     if c is None:
         return None
-    base = report(week)
+    today = solve(week)
+    base = report(week, today)
     before = {r["id"]: r for r in base["changes"]}
     if before[c.id]["state"] not in ("late", "missed"):
         return {"id": c.id, "options": []}
@@ -102,14 +116,19 @@ def find(week: Week, change_id: str) -> dict | None:
             break
         tried.append(attempt(week, c, (s,), before))
     good = [t for t in tried if t["helps"]]
-    if not good and not cut:
+    cut = cut or not good and any(t.get("unsure") for t in tried)
+    none = not good and not cut and hopeless(week, c, single, cost(week, today.placed))
+    if not good and not cut and not none:
+        unsure = False
         for pair in combinations(single, 2):
             if cut := time.monotonic() > stop:
                 break
             got = attempt(week, c, pair, before)
+            unsure = unsure or got.get("unsure", False)
             if got["helps"]:
                 good.append(got)
             if len(good) == 3:
                 break
+        cut = cut or not good and unsure
     good.sort(key=lambda t: (len(t["hurts"]), round(t["total"], 1)))
-    return {"id": c.id, "cut": cut, "options": good + [t for t in tried if not t["helps"]]}
+    return {"id": c.id, "cut": cut, "none": none, "options": good + [t for t in tried if not t["helps"]]}

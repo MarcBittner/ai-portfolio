@@ -73,3 +73,28 @@ def test_a_full_list_still_gets_an_answer(week):
                         "downtime": i % 9} for i in range(40)]
     got = client.post("/api/plan", json=week).json()
     assert got["broken"] == [] and len(got["changes"]) == 40
+
+
+def test_a_date_far_away_is_refused_in_words(week):
+    week["changes"][0]["date"] = "9999-12-31"
+    r = client.post("/api/plan", json=week)
+    assert r.status_code == 422 and "between 2000 and 2100" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("rows, field, value, said", [
+    ("clients", "slo", 200, "clients, row 1, availability target: must be at most 99.999."),
+    ("clients", "notice_days", 1.5, "clients, row 1, notice: must be a whole number."),
+    ("changes", "title", "", "changes, row 1, name: must not be empty."),
+    ("changes", "downtime", -1, "changes, row 1, downtime: must be at least 0."),
+    ("incidents", "date", "", "outages, row 1, day: is not a date."),
+])
+def test_a_wrong_value_is_named_as_on_the_page(week, rows, field, value, said):
+    week[rows][0][field] = value
+    assert client.post("/api/plan", json=week).json()["detail"] == said
+
+
+def test_a_note_to_a_client_names_no_engineer(week):
+    week["changes"].append({**week["changes"][3], "id": "K12", "title": "Second kernel update", "hours": 9})
+    text = "\n".join(n["text"] for n in client.post("/api/plan", json=week).json()["notes"])
+    assert "Engineer" not in text and "another client" not in text
+    assert "you need 2 days' notice" in text and "no engineer with access is free for long enough" in text

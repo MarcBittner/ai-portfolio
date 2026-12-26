@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Option, Plan, Row, Week } from "./types";
-import { dead, moves, newId, reopen, toCsv } from "./view";
+import { dead, moves, newId, reopen, restart, toCsv, withoutClient } from "./view";
 
 const row = (x: Partial<Row>): Row => ({ id: "K1", client: "a", title: "Patch", rank: "high", state: "planned", day: 1,
   engineer: "E1", downtime: 1, hours: 1, due_label: "Fri 6 Mar", due_index: 4, day_label: "Tue 3 Mar", days: [],
@@ -37,3 +37,14 @@ test("a damaged saved week is ignored", () => {
 });
 
 test("a new id is one that is free", () => expect(newId(["K1", "K3"], "K")).toBe("K2"));
+
+test("an extra window keeps its date when the plan starts later", () => {
+  const week = { start: "2026-03-04", clients: [{ id: "a", extra_days: [1, 5] }] } as unknown as Week;
+  expect(restart(week, "2026-03-02").clients[0].extra_days).toEqual([3]);
+});
+
+test("a removed client takes its changes, outages and access along", () => {
+  const week = { clients: [{ id: "a" }, { id: "b" }], changes: [{ client: "a" }, { client: "b" }], incidents: [{ client: "a" }],
+    engineers: [{ access: ["a", "b"] }] } as unknown as Week;
+  expect(withoutClient(week, "a")).toEqual({ clients: [{ id: "b" }], changes: [{ client: "b" }], incidents: [], engineers: [{ access: ["b"] }] });
+});

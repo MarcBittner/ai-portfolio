@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { call } from "./api";
 import type { Change, Client, Engineer, Incident, Plan, Rank, Week } from "./types";
-import { newId, RANKS, toCsv } from "./view";
+import { newId, RANKS, restart, toCsv, withoutClient } from "./view";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const TABS = ["Changes", "Clients", "Engineers", "Outages", "Rules", "Paste a list"] as const;
@@ -49,7 +49,7 @@ export function Inputs({ week, plan, busy, change }: Props) {
         id: newId(draft.changes.map((c) => c.id), "K"), client: draft.clients[0].id, title: "New fix", rank: "high",
         date: draft.start, downtime: 5, hours: 4, shares_restart: false, prevents: 0 }])}>Add a change</button>}
 
-      {tab === "Clients" && <Table heads={["Client", "Availability target, %", "Reserve, %", "Planned downtime counts", "Change windows", "Notice, days", "Freeze"]}>
+      {tab === "Clients" && <Table heads={["Client", "Availability target, %", "Reserve, %", "Planned downtime counts", "Change windows", "Notice, days", "Freeze, first and last day", ""]}>
         {draft.clients.map((c, i) => <tr key={c.id}>
           <td><input aria-label="Client name" maxLength={60} value={c.name} onChange={(e) => clients(i, { name: e.target.value })} /></td>
           <td><Num name="Availability target" value={c.slo} to={(v) => clients(i, { slo: v })} /></td>
@@ -61,7 +61,8 @@ export function Inputs({ week, plan, busy, change }: Props) {
               Close extra windows ({c.extra_days.map((d) => plan.days[d]).join(", ")})</button>}</td>
           <td><Num name="Notice" value={c.notice_days} to={(v) => clients(i, { notice_days: v })} /></td>
           <td className="freeze"><input aria-label="Freeze from" type="date" value={c.freeze_from ?? ""} onChange={(e) => clients(i, { freeze_from: e.target.value || null })} />
-            <input aria-label="Freeze to" type="date" value={c.freeze_to ?? ""} onChange={(e) => clients(i, { freeze_to: e.target.value || null })} /></td></tr>)}
+            <input aria-label="Freeze to" type="date" value={c.freeze_to ?? ""} onChange={(e) => clients(i, { freeze_to: e.target.value || null })} /></td>
+          <td><button disabled={draft.clients.length < 2} onClick={() => setDraft(withoutClient(draft, c.id))}>Remove</button></td></tr>)}
       </Table>}
       {tab === "Clients" && <button disabled={draft.clients.length >= 10} onClick={() => set("clients", [...draft.clients, {
         id: newId(draft.clients.map((c) => c.id), "client"), name: "New client", slo: 99.9, reserve_pct: 20, planned_counts: true,
@@ -88,6 +89,9 @@ export function Inputs({ week, plan, busy, change }: Props) {
           <td><button onClick={() => set("incidents", drop(draft.incidents, i))}>Remove</button></td></tr>)}
       </Table>}
 
+      {tab === "Outages" && <button disabled={draft.incidents.length >= 100} onClick={() => set("incidents", [...draft.incidents,
+        { client: draft.clients[0].id, date: draft.start, minutes: 5, note: "" }])}>Add an outage</button>}
+
       {tab === "Rules" && <div className="card">
         <label>First day of the plan<input type="date" value={draft.start} onChange={(e) => set("start", e.target.value)} /></label>
         <Table heads={["Kind", "Days allowed after it is found", "Points lost when its date is missed"]}>
@@ -100,7 +104,7 @@ export function Inputs({ week, plan, busy, change }: Props) {
           two weeks earns 1 point if it fits. One engineer works for one client a day.</p></div>}
 
       {tab === "Paste a list" && <PasteList week={week} busy={busy} change={change} />}
-      {tab !== "Paste a list" && <div className="row"><button className="go" disabled={!dirty || busy} onClick={() => void change(draft, "Your edits.")}>Plan again</button>
+      {tab !== "Paste a list" && <div className="row"><button className="go" disabled={!dirty || busy} onClick={() => void change(restart(draft, week.start), "Your edits.")}>Plan again</button>
         {dirty && <><button onClick={() => setDraft(week)}>Drop my edits</button><span className="soft">Edited, not planned yet.</span></>}</div>}
     </section>
   );

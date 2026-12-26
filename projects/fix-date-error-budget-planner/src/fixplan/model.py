@@ -69,6 +69,8 @@ class Change(Strict):
     def sane(self):
         if self.rank != "reliability" and self.date is None:
             raise ValueError("a security fix needs the day it was found, a promised change its date")
+        if self.date and not Date(2000, 1, 1) <= self.date <= Date(2100, 12, 31):
+            raise ValueError("the date must lie between 2000 and 2100")
         return self
 
 
@@ -115,7 +117,7 @@ class Week(Strict):
         if any(a not in ids for e in self.engineers for a in e.access):
             raise ValueError("an engineer has access to a client that is not in the list")
         if any(i.date > self.start for i in self.incidents):
-            raise ValueError("an incident is dated after the first day of the plan")
+            raise ValueError("an outage is dated after the first day of the plan")
         if not Date(2000, 1, 3) <= self.start <= Date(2100, 1, 1):
             raise ValueError("the first day of the plan must lie between 2000 and 2100")
         return self

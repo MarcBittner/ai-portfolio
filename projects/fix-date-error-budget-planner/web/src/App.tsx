@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { call } from "./api";
+import { call, Refused } from "./api";
 import { Calendar } from "./Calendar";
 import { Inputs } from "./Inputs";
 import { Risk } from "./Risk";
@@ -16,13 +16,14 @@ export default function App() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const turn = useRef(0);
+  const result = useRef<HTMLElement>(null);
 
   const show = useCallback((step: Step) => {
     setNow(step);
     try { localStorage.setItem(KEY, JSON.stringify(step.week)); } catch { /* private window: the week lives in the page only */ }
   }, []);
 
-  const go = useCallback(async (week: Week, what: string, from: Step | null) => {
+  const go = useCallback(async (week: Week, what: string, from: Step | null, refused?: () => void) => {
     const mine = ++turn.current;
     setBusy(true);
     setError("");
@@ -37,7 +38,9 @@ export default function App() {
       show({ week, plan });
       return true;
     } catch (e) {
-      if (mine === turn.current) setError((e as Error).message);
+      if (mine !== turn.current) return false;
+      if (refused && e instanceof Refused) refused();
+      else setError((e as Error).message);
       return false;
     } finally {
       if (mine === turn.current) setBusy(false);
@@ -53,13 +56,16 @@ export default function App() {
     } catch (e) { setError((e as Error).message); }
   }, [go]);
 
-  useEffect(() => {
+  /** Opens the saved week. Only a week the planner cannot read is replaced by the sample, never one it did not answer for. */
+  const open = useCallback(() => {
     let saved: string | null = null;
     try { saved = localStorage.getItem(KEY); } catch { /* no storage: start from the sample */ }
     const week = reopen(saved);
-    if (week) void go(week, "", null).then((ok) => { if (!ok) void reset(); });
+    if (week) void go(week, "", null, () => void reset());
     else void reset();
   }, [go, reset]);
+  useEffect(open, [open]);
+  useEffect(() => { if (told) result.current?.scrollIntoView({ block: "start" }); }, [told]);
 
   const undo = () => {
     const last = past[past.length - 1];
@@ -67,6 +73,7 @@ export default function App() {
     turn.current++;
     setPast(past.slice(0, -1));
     setTold(null);
+    setError("");
     show(last);
   };
   const change = (week: Week, what: string) => go(week, what, now);
@@ -86,10 +93,13 @@ export default function App() {
           <button onClick={() => void reset()} disabled={busy}>Reset sample data</button>
         </div>
       </header>
-      {error && <p className="error" role="alert">{error} {!now && <button onClick={() => void reset()}>Try again</button>}</p>}
+      {error && <p className="error top" role="alert">{error} {now ? <button onClick={() => setError("")}>Close</button>
+        : <button onClick={open}>Try again</button>}</p>}
       {!now && !error && <p>Planning the two weeks. The first visit can take a few seconds.</p>}
       {now && <>
-        {told && <section className="told" aria-live="polite"><b>{told.what}</b>
+        {Date.now() - Date.parse(now.week.start) > 2 * 86_400_000 && <p className="told">Some of these days have passed: this
+          plan starts on {now.plan.days[0]}. Set a new first day on the Rules tab, or press Reset sample data.</p>}
+        {told && <section className="told" ref={result} aria-live="polite"><b>{told.what}</b>
           <ul>{told.lines.map((l) => <li key={l}>{l}</li>)}</ul></section>}
         <Risk week={now.week} plan={now.plan} busy={busy} change={change} />
         <Calendar plan={now.plan} />

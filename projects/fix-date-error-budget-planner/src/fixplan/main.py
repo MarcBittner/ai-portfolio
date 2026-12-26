@@ -30,12 +30,34 @@ class Paste(BaseModel):
     text: str = Field(max_length=50_000)
 
 
+LABELS = {"slo": "availability target", "reserve_pct": "reserve", "notice_days": "notice", "window_days": "change windows",
+          "freeze_from": "freeze, first day", "freeze_to": "freeze, last day", "title": "name", "hours": "work or hours",
+          "rank": "kind", "incidents": "outages", "minutes": "minutes down", "note": "what happened",
+          "days": "days allowed", "points": "points lost", "start": "first day of the plan",
+          "shares_restart": "can share a restart"}
+
+
+def said(e: dict) -> str:
+    kind, ctx = e["type"], e.get("ctx", {})
+    if kind.startswith("date"):
+        return "is not a date"
+    words = {"greater_than_equal": "must be at least {ge:g}", "greater_than": "must be more than {gt:g}",
+             "less_than_equal": "must be at most {le:g}", "string_too_short": "must not be empty",
+             "string_too_long": "must be at most {max_length} characters", "too_long": "has more than {max_length} rows",
+             "too_short": "must have at least {min_length} row", "int_from_float": "must be a whole number",
+             "float_parsing": "is not a number", "bool_parsing": "must be yes or no",
+             "literal_error": "must be one of {expected}"}
+    return words[kind].format(**ctx) if kind in words else e["msg"].removeprefix("Value error, ")
+
+
 def plain(errors: list[dict]) -> str:
-    said = []
+    out = []
     for e in errors[:3]:
-        where = [f"row {x + 1}" if isinstance(x, int) else str(x) for x in e["loc"] if x not in ("body", "week")]
-        said.append(": ".join(filter(None, [", ".join(where), e["msg"].removeprefix("Value error, ")])))
-    return ". ".join(said) + (f". And {len(errors) - 3} more." if len(errors) > 3 else ".")
+        loc = [x for x in e["loc"] if x not in ("body", "week")]
+        where = [f"row {x + 1}" if isinstance(x, int) else "day" if x == "date" and "incidents" in loc
+                 else LABELS.get(x, x) for x in loc]
+        out.append(": ".join(filter(None, [", ".join(where), said(e)])))
+    return ". ".join(out) + (f". And {len(errors) - 3} more." if len(errors) > 3 else ".")
 
 
 @app.exception_handler(RequestValidationError)

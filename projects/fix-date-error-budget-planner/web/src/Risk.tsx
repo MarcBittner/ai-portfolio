@@ -12,11 +12,12 @@ export function Risk({ week, plan, busy, change }: Props) {
       <div className="verdict">
         <p className={off.length ? "big bad" : "big good"}>
           {plan.in_scope === 0 ? "No date falls in these two weeks" : off.length
-            ? `${off.length} of ${plan.in_scope} dates will be missed` : `All ${plan.in_scope} dates are met`}</p>
+            ? `${off.length} of ${plan.in_scope} ${plan.in_scope === 1 ? "date" : "dates"} will be missed`
+              : plan.in_scope === 1 ? "The one date is met" : `All ${plan.in_scope} dates are met`}</p>
         <p>{off.length
-          ? "This is the best plan for the rules below. Under each fix are the steps that would save its date. Press one to plan again with it."
-          : "Log an outage on the right to see what the plan gives up first."}
-        {" "}{!plan.proven && "The search stopped at its time limit, so a better plan may exist. "}
+          ? `${plan.proven ? "This is the best plan under the current rules." : "The planner ran out of time, so a better plan may exist."} Each card says why a date slips and what would save it. Press a step to plan again with it.`
+          : "Log an outage to see what the plan gives up first."}
+        {" "}{!off.length && !plan.proven && "The search stopped at its time limit, so a better plan may exist. "}
         {plan.broken.length > 0 && <b>Do not use this plan: {plan.broken.join("; ")}</b>}</p>
       </div>
       <div className="split">
@@ -37,10 +38,11 @@ function Card({ row, week, plan, busy, change }: Props & { row: Row }) {
   const [tries, setTries] = useState(0);
   useEffect(() => {
     let live = true;
+    const stop = new AbortController();
     setFound(null); setError(""); setAll(false);
-    call<Options>("/api/options", { week, change: row.id })
+    call<Options>("/api/options", { week, change: row.id }, stop.signal)
       .then((o) => { if (live) setFound(o); }).catch((e: Error) => { if (live) setError(e.message); });
-    return () => { live = false; };
+    return () => { live = false; stop.abort(); };
   }, [week, row.id, tries]);
   const client = plan.clients.find((c) => c.id === row.client)!;
   const helps = found?.options.filter((o) => o.helps) ?? [];
@@ -62,11 +64,13 @@ function Card({ row, week, plan, busy, change }: Props & { row: Row }) {
           <li key={o.label}><button className="go" disabled={busy} onClick={() => ask(o)}>{o.label}</button>
             <span>{o.who === "client" ? "Ask the client. " : "Your decision. "}Then it {o.effect}.
               {o.hurts.length > 0 && <b> But it costs the date of: {o.hurts.join(", ")}.</b>}</span></li>))}</ul>
+        {found?.cut && <p className="soft">The search stopped at its time limit, so other steps may exist.</p>}
         {helps.length > 3 && <button className="link" onClick={() => setAll(!all)}>
           {all ? "Show fewer" : `Show ${helps.length - 3} more`}</button>}
       </>}
       {found && !found.passed && !helps.length && <p><b>{found.cut ? "The search ran out of time before it found a step that helps."
-        : "No single step and no pair of steps saves this date."}</b> Agree a late date with the client. The note below has the numbers.</p>}
+        : found.none ? "None of the steps tested saves this date, alone or combined. It cannot be met, or meeting it would cost more than it saves."
+          : "No single step and no pair of steps saves this date."}</b> Agree a late date with the client. The note below has the numbers.</p>}
       <details><summary>Day by day, and what does not help</summary>
         <ul className="plain">{row.days.map((d) => <li key={d.label}><b>{d.label}</b> {d.text}</li>)}</ul>
         {dead(found?.options ?? []).map((g) => <p key={g.effect}><b>Tested, but {g.effect}:</b> {g.labels.join("; ")}.</p>)}
@@ -82,7 +86,7 @@ function Outage({ week, busy, change }: Omit<Props, "plan">) {
   const picked = week.clients.find((c) => c.id === client) ?? week.clients[0];
   const log = () => {
     const m = Number(minutes);
-    if (!(m > 0 && m <= 1440)) { setError("Enter minutes from 1 to 1440."); return; }
+    if (!(m >= 1 && m <= 1440)) { setError("Enter minutes from 1 to 1440."); return; }
     setError("");
     void change({ ...week, incidents: [...week.incidents, { client: picked.id, date: week.start, minutes: m, note: "Logged on the first day" }] },
       `Outage of ${m} min logged for ${picked.name}.`);
