@@ -50,7 +50,7 @@ function RuleEdit({ f, value, set }: { f: Field; value: number; set: (x: number)
         setDraft(raw);
         const x = Number(raw);
         if (raw.trim() === "" || !Number.isFinite(x) || x < f.min || x > f.max) setError(`Use a number from ${f.min} to ${f.max}. Still using ${value}.`);
-        else setError(set(x));
+        else { const why = set(x); setError(why && `${why} Still using ${value}.`); }
       }} /> {f.unit}</span>
       {error && <small className="error" role="alert">{error}</small>}
     </label>

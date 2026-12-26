@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { build, table, type TableKey } from "./engine/parse";
+import { build, countRun, table, withRun, type TableKey } from "./engine/parse";
 import { RULES } from "./engine/rules";
 import { allPlans, findPlan, look, reasons, testFirst } from "./engine/plan";
 import { load, sample } from "./state";
-import { edgeLines, foundText, names, note, pct, verdict } from "./words";
+import { edgeLines, foundText, names, note, pct, together, verdict } from "./words";
 
 const make = (change: (t: ReturnType<typeof sample>["tables"]) => void = () => {}, rules = {}) => {
   const s = sample();
@@ -40,6 +40,7 @@ describe("the sample tells the story the page promises", () => {
     expect(t.test.test).toBe("Calibrate the flow meter");
     expect(names(t.small.fixes)).toBe("Restack the electrolyser");
     expect(Math.round(t.odds.small * 100)).toBe(30);
+    expect(Math.round(t.odds.neither * 100)).toBe(20);
   });
   it("one low hot-fire, or the run that was left out, moves the answer to another set", () => {
     const old = findPlan(allPlans(v)).plan.ids;
@@ -94,4 +95,45 @@ it("never shows a chance as meeting a bar it misses", () => {
   expect(pct(0.8996)).toBe("89%");
   expect(pct(0.9)).toBe("90%");
   expect(pct(0.9999)).toBe("over 99%");
+});
+
+describe("the run buttons work on a table in the reader's own column order", () => {
+  const mine = 'note\tcounted\tflow_g_s\trun\tthrust_n\r\n"no, not warm"\tno\t1.272\tHF-03\t3.88\r\n\tyes\t1.262\tHF-01\t4.02\r\n';
+  it("adds a run under the right columns", () => {
+    const { rows, errors } = table("runs", withRun(mine, { run: "HF-07", thrust_n: "3.93", flow_g_s: "1.262", counted: "yes", note: "Added on this page" }));
+    expect(errors).toEqual([]);
+    expect(rows[2]).toEqual({ run: "HF-07", thrust_n: 3.93, flow_g_s: 1.262, counted: "yes", note: "Added on this page" });
+  });
+  it("counts the run that was left out and changes nothing else", () => {
+    const { rows } = table("runs", countRun(mine, "HF-03"));
+    expect(rows[0]).toEqual({ run: "HF-03", thrust_n: 3.88, flow_g_s: 1.272, counted: "yes", note: "no, not warm" });
+    expect(rows[1]).toEqual(table("runs", mine).rows[1]);
+  });
+});
+
+it("gives the least chance that all four hold at once, however they are linked", () => {
+  const reqs = look(v, [0, 4]).reqs;
+  expect(together([0.9, 0.95, 1, 1].map((chance, i) => ({ ...reqs[i], chance })))).toBeCloseTo(0.85, 9);
+  expect(together(reqs.map((r) => ({ ...r, chance: 0.5 })))).toBe(0);
+  expect(note(v, look(v, [0, 4]), [], [])).toContain("All four at once: at least");
+});
+
+it("says which missed limit a fix would cure", () => {
+  const why = reasons(v, look(v, []));
+  expect(why[0].cures.map((r) => r.key)).toEqual(["dv"]);
+  expect(why[2].cures.map((r) => r.key)).toEqual(["gas"]);
+  expect(reasons(v, look(v, [0, 4]))[1].cures).toEqual([]);
+});
+
+it("when no set closes, the nearest one misses the fewest limits", () => {
+  const w = make(() => {}, { dvNeed: 9000 }).vehicle!;
+  const found = findPlan(allPlans(w));
+  expect(found.kind).toBe("none");
+  expect(found.plan.reqs.filter((r) => !r.ok).map((r) => r.key)).toEqual(["dv"]);
+});
+
+it("does not round half a day away", () => {
+  const plans = allPlans(v), late = { ...v.rules, shipDays: 2.5 };
+  expect(foundText({ kind: "late", plan: plans[0] }, plans, late)).toContain("by day 2.5.");
+  expect(verdict({ ...look(v, [0, 4]), finish: 1.5 }, late).text).toContain("day 1.5 of 2.5");
 });

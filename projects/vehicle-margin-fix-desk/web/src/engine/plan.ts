@@ -44,6 +44,8 @@ export function allPlans(v: Vehicle): Plan[] {
 
 const sooner = (a: Plan, b: Plan) => a.finish - b.finish || a.ids.length - b.ids.length || b.worst - a.worst;
 
+const missed = (p: Plan) => p.reqs.filter((r) => !r.ok).length;
+
 export type Found =
   | { kind: "ships"; plan: Plan }
   | { kind: "late"; plan: Plan }
@@ -53,18 +55,18 @@ export function findPlan(plans: Plan[]): Found {
   const closing = plans.filter((p) => p.closes).sort(sooner);
   if (closing[0]?.inTime) return { kind: "ships", plan: closing[0] };
   if (closing[0]) return { kind: "late", plan: closing[0] };
-  return { kind: "none", plan: [...plans].sort((a, b) => b.worst - a.worst || sooner(a, b))[0] };
+  return { kind: "none", plan: [...plans].sort((a, b) => missed(a) - missed(b) || b.worst - a.worst || sooner(a, b))[0] };
 }
 
-export type Reason = { fix: Fix; inPlan: boolean; breaks: Req[]; days: number };
+export type Reason = { fix: Fix; inPlan: boolean; breaks: Req[]; cures: Req[]; days: number };
 
-/** Takes each fix out of the plan, or puts it in, and reports what then falls below the bar. */
+/** Takes each fix out of the plan, or puts it in, and reports what then falls below the bar or gets above it. */
 export function reasons(v: Vehicle, plan: Plan): Reason[] {
   const had = new Set(plan.reqs.filter((r) => !r.ok).map((r) => r.key));
   return v.fixes.map((fix, i) => {
     const inPlan = plan.ids.includes(i);
     const other = look(v, inPlan ? plan.ids.filter((x) => x !== i) : [...plan.ids, i].sort((a, b) => a - b));
-    return { fix, inPlan, breaks: other.reqs.filter((r) => !r.ok && !had.has(r.key)), days: other.finish - plan.finish };
+    return { fix, inPlan, breaks: other.reqs.filter((r) => !r.ok && !had.has(r.key)), cures: other.reqs.filter((r) => r.ok && had.has(r.key)), days: other.finish - plan.finish };
   });
 }
 

@@ -8,6 +8,7 @@ export const TABLE_NAMES: Record<TableKey, string> = {
 export const MAX_FIXES = 7;
 export const MAX_TESTS = 6;
 const MAX_ROWS = 60;
+const MAX_TEXT = 80;
 
 type Kind = { text: true; optional?: boolean } | { min: number; max: number } | { of: string[] };
 type Columns = Record<string, Kind>;
@@ -39,6 +40,28 @@ export function cells(line: string): string[] {
   return [...out, cur.trim()];
 }
 
+const put = (xs: string[], sep: string) => xs.map((x) => (x.includes(sep) || x.includes('"') ? `"${x.replace(/"/g, '""')}"` : x)).join(sep);
+const heading = (csv: string) => {
+  const line = csv.replace(/^\uFEFF/, "").split(/\r?\n/).find((l) => l.trim()) ?? "";
+  return { cols: cells(line.toLowerCase()), sep: line.includes("\t") ? "\t" : "," };
+};
+
+/** Adds a run to a table whose columns may stand in any order. */
+export function withRun(csv: string, run: Record<string, string>): string {
+  const { cols, sep } = heading(csv);
+  return `${csv.trimEnd()}\n${put(cols.map((c) => run[c] ?? ""), sep)}\n`;
+}
+
+export function countRun(csv: string, run: string): string {
+  const { cols } = heading(csv);
+  return csv.split(/\r?\n/).map((l) => {
+    const got = cells(l);
+    if ((got[cols.indexOf("run")] ?? "").slice(0, MAX_TEXT) !== run) return l;
+    got[cols.indexOf("counted")] = "yes";
+    return put(got, l.includes("\t") ? "\t" : ",");
+  }).join("\n");
+}
+
 type Row = Record<string, string | number>;
 
 export function table(key: TableKey, csv: string): { rows: Row[]; errors: string[] } {
@@ -66,7 +89,7 @@ export function table(key: TableKey, csv: string): { rows: Row[]; errors: string
         else if (x < k.min || x > k.max) errors.push(`Line ${n}: ${c} is ${x}. It must lie between ${k.min} and ${k.max}.`);
         else row[c] = x;
       } else if (!raw && !k.optional) errors.push(`Line ${n}: ${c} is empty.`);
-      else row[c] = raw.slice(0, 80);
+      else row[c] = raw.slice(0, MAX_TEXT);
     }
     const name = String(row[Object.keys(cols)[0]] ?? "").toLowerCase();
     if (name && seen.has(name)) errors.push(`Line ${n}: "${name}" is in the table twice.`);
