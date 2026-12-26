@@ -83,7 +83,9 @@ def plan(fleet: Fleet):
             f = water.forecast(p.name, month)
             used = [r for r in fleet.readings if r.port == p.name and water.status[r.id].state == "used"]
             # Days at rest until an untreated, clean hull reaches the level at which barnacles settle.
-            days = [ocean_days(f.mean + z * f.sd) for z in (0, 1.28, -1.28)]
+            # The range is for one stay, so it holds the luck of that stay as well as what is not known about the port.
+            spread = 1.28 * math.hypot(f.sd, ocean.SD_STAY)
+            days = [ocean_days(f.mean + z) for z in (0, spread, -spread)]
             ports.append({"name": p.name, "temp": p.temperature(month), "limit": p.limit, "growth": math.exp(f.mean), "days": days[0],
                           "soonest": days[1], "latest": days[2], "readings": len(used), "ships": len({r.ship for r in used})})
         plans = [voyage.plan(water, fleet.ports, s, fleet.costs) for s in fleet.ships]

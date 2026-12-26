@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { readReport } from "./api";
+import { daysAtRest } from "./story";
 import { nextId } from "./table";
 import type { Fleet, Found, Reading } from "./types";
 import { MONTHS } from "./types";
@@ -33,7 +34,7 @@ export function Report({ fleet, text: first, about, model, busy, use }: Props) {
       {error && <p className="error" role="alert">{error}</p>}
       {found && (
         <div className="found" role="status">
-          <p><b>{found.port}, {found.days} days, {found.slime}% slime.</b> Read by {found.source === "model" ? "the language model" : "fixed rules"}. {found.why}</p>
+          <p><b>{ship} at {found.port} in {MONTHS[month - 1]}: {daysAtRest(found.days)}, {found.slime}% slime.</b> Read by {found.source === "model" ? "the language model" : "fixed rules"}. {found.why}</p>
           <button className="go" disabled={busy} onClick={() => { use({ id: nextId(fleet.readings), ship, port: found.port, month, days: found.days, slime: found.slime, source: "diver" }); setFound(null); }}>Use the diver's number</button>
         </div>
       )}

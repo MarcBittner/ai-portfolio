@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changes, doseNews, news } from "./story";
+import { changes, doseNews, headline, news } from "./story";
 import { nextId, portsText, readPorts, readReadings, readingsText } from "./table";
 import type { Answer, Dose, Judged } from "./types";
 
@@ -33,6 +33,10 @@ describe("what a reading did", () => {
     expect(n.tone).toBe("held");
     expect(n.lines[2]).toContain("Santos high, Tema off");
     expect(n.lines[2]).toContain("$18,681 more");
+  });
+  it("says it plainly when the plan saves nothing", () => {
+    expect(headline([{ timer: 1000, cost: 1000 }])).toBe("This plan costs the same as one dose in every port");
+    expect(headline([{ timer: 2000, cost: 1000 }, { timer: 500, cost: 500 }])).toBe("These 2 plans cost $1,000 less than the same dose in every port");
   });
   it("names the sensor a diver found wrong", () => {
     const a = answer(["medium"], 2, { readings: [reading({ state: "dropped" }), reading({ id: "R0", state: "dropped" })] });

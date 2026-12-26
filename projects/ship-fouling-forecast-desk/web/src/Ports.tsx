@@ -1,4 +1,4 @@
-import { dayCount } from "./story";
+import { dayCount, span } from "./story";
 import type { PortView } from "./types";
 import { MONTHS } from "./types";
 
@@ -10,7 +10,7 @@ export function Ports({ ports, month, last }: { ports: PortView[]; month: number
   return (
     <section className="ports" aria-labelledby="ports-h">
       <h2 id="ports-h">How long a ship can lie still in {MONTHS[month - 1]}</h2>
-      <p className="hint">Days at rest until an untreated hull that arrives clean is 20% covered in slime. From there barnacles can settle. The bar is the 80% range: a wide bar means the fleet knows little about that port.</p>
+      <p className="hint">Days at rest until an untreated hull that arrives clean is 20% covered in slime. We assume barnacles can settle from there. The bar and the small numbers are the 80% range for one stay. A wide bar means the fleet knows little about that port.</p>
       <div className="scale" aria-hidden="true"><span /><span className="axis">{TICKS.map((t) => <i key={t} style={{ left: `${at(t)}%` }}>{t}</i>)}</span><span className="unit">days</span></div>
       <ul>
         {ports.map((p) => (
@@ -21,7 +21,7 @@ export function Ports({ ports, month, last }: { ports: PortView[]; month: number
               <b style={{ left: `${at(p.soonest)}%`, width: `${at(p.latest) - at(p.soonest)}%` }} />
               <u style={{ left: `${at(p.days)}%` }} />
             </span>
-            <span className="value" title={`${dayCount(p.soonest)} to ${dayCount(p.latest)}`}>{dayCount(p.days)}<span className="sr">, likely {dayCount(p.soonest)} to {dayCount(p.latest)}</span></span>
+            <span className="value">{dayCount(p.days)}<small><span className="sr">, likely </span>{span(p.soonest, p.latest)}</small></span>
           </li>
         ))}
       </ul>

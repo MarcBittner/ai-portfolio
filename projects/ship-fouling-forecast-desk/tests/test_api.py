@@ -1,4 +1,5 @@
 import json
+import math
 from types import SimpleNamespace
 
 import httpx
@@ -71,6 +72,17 @@ def test_the_numbers_the_readme_names():
     assert round(santos["medium"] - santos["high"]) == 1_240
 
 
+def test_the_range_of_days_covers_the_luck_of_one_stay():
+    s = sample()
+    ports = client.post("/api/plan", json=body(s) | {"readings": []}).json()["ports"]
+    santos = next(p for p in ports if p["name"] == "Santos")
+    # By hand: 26.6 degrees in March and rich water give 5 * e^(0.6 * 0.66 + 0.3) = 10.03% a day, and 22.31 / 10.03 = 2.22 days.
+    assert santos["days"] == pytest.approx(2.225, abs=0.002)
+    # Squares of what is not known: level, port, season, stay, 0.66 of warmth and 1 of food.
+    sd = (0.5**2 + 0.6**2 + 0.3**2 + 0.25**2 + (0.3 * 0.6598) ** 2 + 0.25**2) ** 0.5
+    assert santos["soonest"] == pytest.approx(santos["days"] / math.exp(1.28 * sd), rel=0.001)
+
+
 def test_two_visitors_do_not_share_anything():
     s = sample()
     a = client.post("/api/plan", json=body(s)).json()
@@ -118,6 +130,19 @@ def test_rules_read_a_diver_report():
 def test_an_unclear_report_is_refused_with_the_missing_part(text, words):
     r = read(text)
     assert r.status_code == 422 and words in r.json()["reason"]
+
+
+@pytest.mark.parametrize("text", ["Santos: 40-50% slime after 6 days.", "Santos: 40 to 50 percent after 6 days.", "Santos: 40% slime after 6 - 9 days."])
+@pytest.mark.parametrize("answer", [None, '{"port": "Santos", "days": 6, "slime": 50}'])
+def test_a_range_is_not_read_as_its_last_number(monkeypatch, text, answer):
+    if answer:
+        model_says(monkeypatch, answer)
+    r = read(text)
+    assert r.status_code == 422 and "range" in r.json()["reason"]
+
+
+def test_a_dash_between_days_and_percent_is_no_range():
+    assert read("Santos, 6 days - 41% slime.").json()["slime"] == 41
 
 
 def model_says(monkeypatch, answer):

@@ -30,6 +30,12 @@ def days_in(text: str) -> list[float]:
     return [float(x) for x in re.findall(r"(?<![\d.,])(\d{1,2}(?:\.\d+)?)[\s-]*days?\b", text, re.IGNORECASE)]
 
 
+def has_range(text: str) -> bool:
+    """Such as "40-50%" or "6 to 9 days": taking either end would be a guess."""
+    share, days = r"(?:%|percent\b|per cent\b)", r"days?\b"
+    return any(re.search(rf"\d\s*(?:{unit})?\s*(?:-|–|—|\bto\b)\s*\d+(?:\.\d+)?[\s-]*{unit}", text, re.IGNORECASE) for unit in (share, days))
+
+
 def by_rules(text: str, ports: list[str]) -> dict:
     def only(found: list, none: str, many: str):
         if not found:
@@ -64,6 +70,8 @@ def read(text: str, ports: list[str]) -> dict:
     text = text.strip()
     if not text:
         raise Unclear("The report is empty.")
+    if has_range(text):
+        raise Unclear("The report gives a range, such as 40-50%. Write the one number you want to use.")
     url = os.environ.get("LLM_GATEWAY_URL", "").strip()
     why = "No model is connected."
     if url:

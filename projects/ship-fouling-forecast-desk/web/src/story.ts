@@ -2,7 +2,17 @@ import type { Answer, Dose, Judged, Plan } from "./types";
 import { DOSES } from "./types";
 
 export const usd = (x: number) => "$" + Math.round(x).toLocaleString("en-US");
-export const dayCount = (x: number) => `${x < 10 ? x.toFixed(1) : Math.round(x)} days`;
+export const dayCount = (x: number) => `${short(x)} days`;
+
+const short = (x: number) => (x < 10 ? x.toFixed(1) : String(Math.round(x)));
+export const span = (from: number, to: number) => `${short(from)} to ${short(to)}`;
+export const daysAtRest = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+
+export function headline(plans: Pick<Plan, "timer" | "cost">[]): string {
+  const saved = plans.reduce((n, p) => n + p.timer - p.cost, 0);
+  const who = plans.length === 1 ? "This plan costs" : `These ${plans.length} plans cost`;
+  return saved < 1 ? `${who} the same as one dose in every port` : `${who} ${usd(saved)} less than the same dose in every port`;
+}
 
 export interface Change { ship: string; port: string; stay: number; from: Dose; to: Dose }
 
@@ -30,7 +40,7 @@ export interface News { tone: "used" | "held" | "settled"; title: string; lines:
 
 /** What the newest reading did. */
 export function news(before: Answer | null, after: Answer, r: Judged): News {
-  const seen = `${r.ship}${r.source === "diver" ? "'s diver" : ""} found ${r.slime}% slime at ${r.port} after ${r.days} days. The forecast was ${r.low.toFixed(0)} to ${r.high.toFixed(0)}%.`;
+  const seen = `${r.ship}${r.source === "diver" ? "'s diver" : ""} found ${r.slime}% slime at ${r.port} after ${daysAtRest(r.days)}. The forecast was ${r.low.toFixed(0)} to ${r.high.toFixed(0)}%.`;
   const moved = doseNews(changes(before, after));
   if (r.state === "held") {
     const lines = [seen, "No forecast and no dose changed. A coated or broken sensor looks just like this."];
@@ -47,8 +57,8 @@ export function news(before: Answer | null, after: Answer, r: Judged): News {
   const dropped = after.readings.filter((x) => x.state === "dropped" && x.ship === r.ship).length;
   if (r.source === "diver" && dropped) {
     return {
-      tone: "settled", title: `The diver was right to be asked: ${r.ship}'s sensor is wrong`,
-      lines: [seen, `${dropped} sensor readings from ${r.ship} no longer count, the earlier ones included. The diver's number does.`, clock, ...(moved.length ? ["Doses that changed. " + moved.join(" ")] : ["No dose had to change."])].filter(Boolean),
+      tone: "settled", title: `The diver settled it: ${r.ship}'s sensor is wrong`,
+      lines: [seen, `${dropped === 1 ? `1 sensor reading from ${r.ship} no longer counts.` : `${dropped} sensor readings from ${r.ship} no longer count, the earlier ones included.`} The diver's number does.`, clock, ...(moved.length ? ["Doses that changed. " + moved.join(" ")] : ["No dose had to change."])].filter(Boolean),
     };
   }
   return {

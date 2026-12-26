@@ -20,7 +20,7 @@ The ships, the readings and the water data are invented. The port names are real
 
 1. Press **Take the next reading**. One ship finds 64% slime at Santos. The time until barnacles can settle there drops from 2.4 to 1.4 days. Another ship, Borealis, now gets a high dose at Santos and pays for it with less at Durban and Tema.
 2. Press **Take the next reading** again. A sensor says 97% at Singapore, where 25 to 76% was likely. The reading is held back and no dose changes. The page says what believing it would have cost: $18,681.
-3. Press **Check it with a diver**, then **Read the diver's report**. The text becomes a port, a number of days and a percent. The page says whether a model or fixed rules read it.
+3. Press **Check it with a diver**, then **Read the diver's report**. The text becomes a port, days and a percent. The page says whether a model or fixed rules read it.
 4. Press **Use the diver's number**. The sensor was wrong, so its earlier readings stop counting too.
 5. Press a dose, for example the one at Santos, to see what each other dose would cost. **Reset sample data** starts over.
 
@@ -36,10 +36,10 @@ The ships, the readings and the water data are invented. The port names are real
 
 ## How the AI is kept honest
 
-- **One forecast learns from the whole fleet, and it says how sure it is.** It is a Bayesian regression on water temperature, food in the water, port, season and the habit of each sensor. A port without readings gets a wide range. The limit: it knows four seasons for each port, not the weather of the week.
+- **One forecast learns from the whole fleet, and it says how sure it is.** It is a Bayesian regression on water temperature, food in the water, port, season and the habit of each sensor. A port without readings gets a wide range. The limit: it knows four seasons for each port, not the weather of the week. Invented readings that fit prove nothing about real water.
 - **A strange reading waits for a person.** More than three standard deviations from the forecast, and a sensor reading is held back. A diver's number then decides. The limit: a sensor that drifts slowly can stay inside the range.
 - **The plan is computed, not written by a model.** The code tries the allowed doses for the whole voyage against 64 possible oceans that fit the forecast. Tests compare it with a slow search. The limit: dose effect, drag and barnacle risk are assumptions.
-- **The language model only reads the diver's text.** The port, the days and the percent must stand in that text. If one does not, or the model fails, fixed rules read it instead. The limit: both can miss a report in unusual words, and then the page asks for the missing part.
+- **The language model only reads the diver's text.** The port, the days and the percent must stand in that text. If one does not, or the model fails, fixed rules read it instead. A range such as 40-50% is refused. The limit: both can miss a report in unusual words, and then the page asks for the missing part.
 
 ![A reading held back, with what believing it would have cost](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ship-fouling-forecast-desk/docs/detail.png)
 
@@ -93,7 +93,6 @@ npm test
 
 - **Privacy:** the browser keeps your fleet in its local storage and sends it with each request. The server stores nothing. With a model connected, the diver's text goes to that model.
 - **Limits:** 8 ships, 7 stays a voyage, 40 ports and 400 readings. The model is asked at most 200 times a day, then the rules take over.
-- **Cost:** extra fuel from drag at sea, plus the risk of barnacles times what they cost. The fuel spent on the treatment itself is not counted.
-- **Season:** the port list shows the month in which the first ship starts. Each stay uses its own month.
-- **Tests:** small cases were worked out by hand.
+- **Cost:** extra fuel from drag at sea, plus the risk of barnacles times what they cost. Fuel for the treatment is left out.
+- **Season:** the port list shows the month in which the first ship starts. Stays use their own month.
 - **Not included:** sign-in, live ship positions, real ocean data and control of the hardware.

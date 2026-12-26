@@ -1,5 +1,8 @@
 import type { Answer, Fleet, Found, Sample } from "./types";
 
+/** The server looked at the data and said no. Sending the same again will not help. */
+export class Refused extends Error {}
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   let r: Response;
   try {
@@ -8,7 +11,8 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     throw new Error("The server did not answer. Nothing on this page was lost. Try again in a moment.");
   }
   const data = await r.json().catch(() => null);
-  if (!r.ok || !data) throw new Error(data?.reason ?? "The server could not answer. Try again in a moment.");
+  if (data?.reason && r.status < 500) throw new Refused(data.reason);
+  if (!r.ok || !data) throw new Error("The server could not answer. Try again in a moment.");
   return data as T;
 }
 
