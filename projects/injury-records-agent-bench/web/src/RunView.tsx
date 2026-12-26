@@ -24,7 +24,7 @@ function One({ name, run }: { name: string; run: Run }) {
         {run.lines.map((l, i) => (
           <li key={i} className={`${l.bad ? "bad" : ""} ${l.seen ? "" : "unseen"}`}>
             <span className="day">Day {l.day}</span>
-            <span>{l.text}{!l.seen && <small> The agent is not told.</small>}</span>
+            <span>{l.text}{!l.seen && <small> {l.who === "system" ? "The agent only sees that no answer came." : "The agent is not told."}</small>}</span>
           </li>
         ))}
       </ol>

@@ -6,7 +6,7 @@ export type Case = {
   client: string; accident: string; providers: Provider[];
   corrected_accident: string; corrected_bill: number; extra_provider: Provider;
 };
-export type Change = { type: string };
+export type Change = { type: string; provider?: unknown };
 export type Scenario = { kind?: string | null; moment: string; changes?: Change[]; title?: string };
 export type Cell = { kind: string | null; moment: string; in_use: Ending; test: Ending; change: "" | "fixes" | "breaks" };
 export type Count = { runs: number; right: number; person: number; wrong: number; calls: number; minutes: number };
@@ -28,8 +28,8 @@ export type Start = { case: Case; note: string; in_use: Version };
 export async function call<T>(path: string, body?: unknown): Promise<T> {
   let r: Response;
   try {
-    r = await fetch(`api/${path}`, body === undefined ? undefined
-      : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    r = await fetch(`api/${path}`, body === undefined ? { signal: AbortSignal.timeout(30_000) }
+      : { signal: AbortSignal.timeout(30_000), method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   } catch {
     throw new Error("The server did not answer. Check the connection and press again.");
   }

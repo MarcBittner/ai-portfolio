@@ -71,6 +71,7 @@ def test_note_becomes_a_test_that_the_version_in_use_fails():
     ("Accident happened not on March 13 but on March 3.", [{"type": "accident_date", "date": "2026-03-03"}]),
     ("Accident was on March 13.", []),  # what the case already says
     ("Accident was on February 31.", []),
+    ("She had an MRI on March 20 after the accident.", []),
     ("Client called, asked how long this takes.", []),
     ("Harbor Orthopedics sent a corrected bill, the April visit is $610.", [{"type": "bill", "provider": "Harbor Orthopedics", "amount": 610}]),
     ("She found another lawyer and wants us to stop.", [{"type": "withdrawn"}]),
@@ -81,6 +82,18 @@ def test_note_becomes_a_test_that_the_version_in_use_fails():
 def test_reading_without_a_model(text, expect):
     r = read(text)
     assert got(r) == expect and r["by"] == "rules"
+
+
+def test_a_date_without_a_year_is_the_one_nearest_to_the_case():
+    case = {**CASE, "accident": "2026-01-05"}
+    r = client.post("/api/read", json={"case": case, "note": "The accident was on December 30."}).json()
+    assert got(r) == [{"type": "accident_date", "date": "2025-12-30"}]
+    assert r["changes"][0]["text"] == "Accident date: January 5, 2026 becomes December 30, 2025"
+
+
+def test_the_page_says_where_the_bills_of_a_new_provider_come_from():
+    row = read(SAMPLE_NOTE)["changes"][1]
+    assert row["change"]["provider"]["visits"] and "not from the note" in row["extra"]
 
 
 def test_code_refuses_what_the_note_does_not_say(monkeypatch):
@@ -113,11 +126,12 @@ def test_dead_gateway(monkeypatch):
 
 
 @pytest.mark.parametrize("edit, says", [
-    ({"accident": "2026-02-31"}, "accident"),
-    ({"providers": []}, "providers"),
+    ({"accident": "2026-02-31"}, "Accident date"),
+    ({"providers": []}, "Providers"),
     ({"providers": [CASE["providers"][0], CASE["providers"][0]]}, "twice"),
-    ({"corrected_bill": -4}, "corrected_bill"),
-    ({"client": ""}, "client"),
+    ({"corrected_bill": -4}, "Corrected bill: must be 0 or more."),
+    ({"client": ""}, "Client: must not be empty."),
+    ({"providers": [{**CASE["providers"][0], "days": 500}]}, "Provider 1, days to answer: must be 120 or less."),
 ])
 def test_a_wrong_case_gets_a_sentence(edit, says):
     r = client.post("/api/bench", json={"case": {**CASE, **edit}, "test": SAFE, "notes": []})

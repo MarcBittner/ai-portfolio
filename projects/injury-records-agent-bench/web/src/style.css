@@ -25,6 +25,10 @@ textarea { padding: 7px 9px; width: 100%; }
 .score > * { padding: 10px 16px; margin: 0; border-right: 1px solid var(--line); }
 .score > :last-child { border: 0; }
 .score small { display: block; }
+.score, .grid { transition: opacity .15s; }
+.score.busy { opacity: .45; transition-delay: .25s; }
+.phone { display: none; }
+.said { overflow-wrap: anywhere; }
 .big { font-size: 27px; font-weight: 700; line-height: 1; }
 .score p { font-weight: 650; display: flex; align-items: center; }
 .go { background: var(--right-bg); color: var(--right); }
@@ -35,7 +39,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 legend { font-weight: 600; font-size: 14px; padding: 0; margin-bottom: 3px; }
 fieldset label { display: flex; gap: 8px; align-items: center; min-height: 32px; padding: 2px 7px; border-radius: 5px; cursor: pointer; }
 fieldset label.on { background: #e8ebf8; }
-fieldset input { min-height: 0; width: 17px; height: 17px; flex: none; accent-color: var(--main); }
+fieldset input { min-height: 0; width: 17px; height: 17px; margin: 0; flex: none; accent-color: var(--main); }
 fieldset em { font-style: normal; color: var(--soft); font-size: 13px; }
 fieldset .hint { margin: 4px 7px 0; }
 .columns { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -95,4 +99,11 @@ summary { cursor: pointer; font-weight: 650; font-size: 17px; min-height: 30px; 
   fieldset label { min-height: 40px; }
   .grid tbody th[scope], .grid thead th:first-child { width: 112px; position: sticky; left: 0; background: #fff; z-index: 1; }
   .grid { min-width: 520px; }
+  .phone { display: inline; }
+  .notes { min-width: 0; }
+  .notes thead { display: none; }
+  .notes tr { display: flex; flex-wrap: wrap; gap: 6px 16px; border-top: 1px solid var(--line); padding: 10px 0; }
+  .notes td { border: 0; padding: 0; }
+  .notes .said, .notes .acts { width: 100%; }
+  .notes [data-label]::before { content: attr(data-label) ": "; }
 }

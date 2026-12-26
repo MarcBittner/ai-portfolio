@@ -33,6 +33,42 @@ class ReadAsk(Strict):
     note: str = Field(min_length=1, max_length=2000)
 
 
+LABELS = {"accident": "accident date", "corrected_accident": "corrected accident date", "corrected_bill": "corrected bill",
+          "extra_provider": "provider the client forgets", "days": "days to answer", "channel": "reached by"}
+LISTS = {"providers": "provider", "visits": "visit", "notes": "operator test", "changes": "change"}
+
+
+def place(loc) -> str:
+    """("body", "case", "providers", 0, "days") becomes "Provider 1, days to answer"."""
+    loc = [x for x in loc if x not in ("body", "case")]
+    out = []
+    for i, x in enumerate(loc):
+        if isinstance(x, int):
+            out[-1] = f"{LISTS.get(loc[i - 1], loc[i - 1])} {x + 1}"
+        else:
+            out.append(LABELS.get(x, str(x)))
+    return ", ".join(out)
+
+
+def reason(err) -> str:
+    kind, ctx = err["type"], err.get("ctx", {})
+    if kind.startswith("date"):
+        return "must be a real date"
+    if kind in ("string_too_short", "missing"):
+        return "must not be empty"
+    if kind == "string_too_long":
+        return f"must be at most {ctx['max_length']} characters"
+    if kind == "less_than_equal":
+        return f"must be {ctx['le']:,.0f} or less"
+    if kind == "greater_than_equal":
+        return f"must be {ctx['ge']:,.0f} or more"
+    if kind == "too_long":
+        return f"must have at most {ctx['max_length']} entries"
+    if kind == "too_short":
+        return "must have at least one entry"
+    return "cannot be read" if kind != "value_error" else err["msg"].removeprefix("Value error, ")
+
+
 class CapBody:
     """Refuses a body over the cap, also when no length was announced."""
 
@@ -66,9 +102,9 @@ app.add_middleware(CapBody)
 @app.exception_handler(RequestValidationError)
 async def bad_request(_: Request, e: RequestValidationError):
     err = e.errors()[0]
-    where = ", ".join(str(x + 1) if isinstance(x, int) else str(x) for x in err["loc"] if x not in ("body", "case"))
-    what = err["msg"].removeprefix("Value error, ")
-    return JSONResponse({"error": f"{where}: {what}." if where else f"{what[:1].upper()}{what[1:]}."}, 422)
+    where, what = place(err["loc"]), reason(err)
+    text = f"{where}: {what}." if where else f"{what}."
+    return JSONResponse({"error": text[:1].upper() + text[1:]}, 422)
 
 
 class UnknownStep(Exception):

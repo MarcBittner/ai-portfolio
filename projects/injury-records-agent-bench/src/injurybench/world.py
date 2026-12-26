@@ -21,8 +21,9 @@ def money(x: float) -> str:
     return f"${x:,.0f}" if float(x).is_integer() else f"${x:,.2f}"
 
 
-def nice(d) -> str:
-    return f"{d:%B} {d.day}"
+def nice(d, other=None) -> str:
+    """The year is named where two dates differ in it."""
+    return f"{d:%B} {d.day}" + (f", {d.year}" if other and other.year != d.year else "")
 
 
 def right_letter(case: Case) -> dict:
@@ -77,8 +78,8 @@ class World:
 
     def apply(self, c):
         if isinstance(c, AccidentDate):
-            self.say("case", f"The client corrects the accident date: {nice(self.case.accident)} becomes {nice(c.date)}.",
-                     seen=False)
+            old = self.case.accident
+            self.say("case", f"The client corrects the accident date: {nice(old, c.date)} becomes {nice(c.date, old)}.", seen=False)
             self.case.accident = c.date
         elif isinstance(c, NewProvider):
             if any(p.name.lower() == c.provider.name.lower() for p in self.case.providers):

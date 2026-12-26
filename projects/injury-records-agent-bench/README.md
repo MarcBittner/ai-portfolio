@@ -37,9 +37,9 @@ The client, providers, bills and portals are invented.
 
 ## How the AI is kept honest
 
-- **The ending is judged, not the steps.** A run is right when each provider got one request for the right period, one letter reached the insurer with the bills since the accident, and the attorney approved that letter. The limit: the portals, faxes and people are simulated.
+- **The ending is judged, not the steps.** A run is right when each provider got one request for the right period, one letter reached the insurer with the bills since the accident, and the attorney approved that letter. If the client withdraws, a run is wrong when anything still goes out or no person is told. The limit: the portals, faxes and people are simulated.
 - **The model only reads notes.** It turns an operator's words into typed changes. Fixed code chooses the agent's next step. The limit: this bench does not measure how well a model plans.
-- **Code checks each value the model reads.** A date, name or amount must stand in the quoted words, and the quote must stand in the note. A date after "not" is refused. The limit: a true value under the wrong heading can pass, so a person ticks the changes.
+- **Code checks each value the model reads.** A date, an amount or a new provider's name must stand in the quoted words, and the quote must stand in the note. A date after "not" is refused. The limit: a true value under the wrong heading can pass, so a person ticks the changes.
 - **The page says who read the note.** With no model, or a broken answer, word rules read it. The limit: the rules know common phrases only.
 - **One fault is not enough for a release.** A version that survives single faults also runs with a system fault and a changed case together, 360 runs for the sample. The limit: three things at once are not tried.
 
@@ -91,7 +91,7 @@ Open http://localhost:8080.
 
 - **The agent:** it keeps no plan. It works out the next step from the case and its log, and writes "started" to the log before it acts. After a restart it can tell "not tried" from "tried, answer unknown".
 - **What is left open:** the case can still change between the last look and the action. Only the other system could close that gap.
-- **Privacy:** the case and the note go to the server with each question and are not stored. Your work stays in the browser. With a gateway set, the note, the accident date and the provider names go to the model.
+- **Privacy:** the case and the note go to the server with each question and are not stored. Your work is kept in your browser. With a gateway set, the note, the accident date and the provider names go to the model.
 - **Model:** `LLM_MODEL` and `LLM_API_KEY` are optional. At most 60 calls an hour.
 - **Limits:** 5 providers, 40 visits each and 20 operator tests.
 - **Not included:** sign-in, real portals, phone calls, reading medical records, and legal rules on what a letter must say.

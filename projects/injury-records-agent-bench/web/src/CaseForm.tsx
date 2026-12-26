@@ -10,15 +10,15 @@ const toProvider = (r: Row): Provider => {
   return { ...r, days: Number(r.days), visits: readVisits(r.visits, r.name) };
 };
 
-export function CaseForm({ case: c, onApply, onError }: { case: Case; onApply: (c: Case) => Promise<boolean>; onError: (e: string) => void }) {
+export function CaseForm({ case: c, onApply, onError }: { case: Case; onApply: (c: Case) => Promise<number | null>; onError: (e: string) => void }) {
   const [head, setHead] = useState({ client: c.client, accident: c.accident, corrected_accident: c.corrected_accident, corrected_bill: String(c.corrected_bill) });
   const [rows, setRows] = useState(c.providers.map(toRow));
   const [extra, setExtra] = useState(toRow(c.extra_provider));
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<number | null>(null);
 
   const apply = async (e: FormEvent) => {
     e.preventDefault();
-    setDone(false);
+    setDone(null);
     try {
       if (!head.accident || !head.corrected_accident) throw new Error("Fill in both accident dates.");
       const bill = Number(head.corrected_bill);
@@ -51,7 +51,7 @@ export function CaseForm({ case: c, onApply, onError }: { case: Case; onApply: (
           </div>
           <p className="hint">The provider the client forgets to name:</p>
           <Fields row={extra} onChange={setExtra} />
-          <button className="main">Run this case</button> {done && <span role="status">Done. The squares above now show this case.</span>}
+          <button className="main">Run this case</button> {done !== null && <span role="status">Done. The squares above now show this case.{done > 0 && ` Operator tests removed because they no longer fit it: ${done}.`}</span>}
         </form>
       </details>
     </section>

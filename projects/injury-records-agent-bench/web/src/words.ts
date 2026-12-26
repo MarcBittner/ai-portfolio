@@ -1,4 +1,4 @@
-import type { Bench, Case, Count, Ending, Version, Visit } from "./api.ts";
+import type { Bench, Case, Count, Ending, Scenario, Version, Visit } from "./api.ts";
 
 export const ENDING: Record<Ending, string> = { right: "right", person: "with a person", wrong: "wrong" };
 
@@ -41,7 +41,7 @@ export function verdict(b: Bench): string {
   if (b.release) return `May be released: no run ends wrong, and none of ${b.pairs?.runs} runs with a system fault and a changed case together.`;
   if (b.pairs) return `Do not release: ${b.pairs.wrong} of ${b.pairs.runs} runs end wrong when a system fails and the case changes in the same run.`;
   const broke = [...b.cells, ...b.notes].filter((c) => c.change === "breaks").length;
-  return `Do not release: ${count(b.test.wrong, "run")} still end${b.test.wrong === 1 ? "s" : ""} wrong${broke ? `, ${broke} of them right in the version in use` : ""}.`;
+  return `Do not release: ${count(b.test.wrong, "run")} end${b.test.wrong === 1 ? "s" : ""} wrong.${broke ? ` This version breaks ${broke} that end${broke === 1 ? "s" : ""} right in the version in use.` : ""}`;
 }
 
 export const price = (c: Count) => `${c.calls} tool calls and ${c.minutes} minutes of a person per run`;
@@ -59,3 +59,7 @@ export function readVisits(text: string, who: string): Visit[] {
 
 /** A saved step of an operator's test may be gone after the case was edited. */
 export const hasStep = (c: Case, moment: string) => !moment.startsWith("ask:") || Number(moment.slice(4)) < c.providers.length;
+
+/** Whether an operator's test still changes something: its step is there, and so is a bill to correct. */
+export const fits = (c: Case, s: Scenario) => hasStep(c, s.moment) && (s.changes ?? []).every((x) => x.type !== "bill"
+  || c.providers.some((p) => p.visits.length > 0 && p.name.trim().toLowerCase() === String(x.provider).toLowerCase()));

@@ -47,7 +47,7 @@ export function Notes({ sample, case: kase, bench, notes, onOpen, onChange, onEr
       </form>
       {read && (
         <div className="read" role="status">
-          <p><b>{read.by === "model" ? `Read by a model (${read.label}).` : `Read by word rules, without a model. ${read.why}.`}</b> Code found each value in the quoted words.</p>
+          <p><b>{read.by === "model" ? `Read by a model (${read.label}).` : `Read by word rules, without a model. ${read.why}.`}</b> Code checked each value against the note. Untick what is wrong.</p>
           {read.changes.length === 0 && <p>No change to the case was found in this note.</p>}
           {read.changes.map((c, i) => (
             <label key={i} className="found">
@@ -69,8 +69,8 @@ export function Notes({ sample, case: kase, bench, notes, onOpen, onChange, onEr
         <div className="scroll"><table className="notes">
           <thead><tr><th>Operator test</th><th>In use</th><th>To test</th><th></th></tr></thead>
           <tbody>{bench.notes.map((n, i) => (
-            <tr key={i}><td>{n.title}<br /><small>Before: {bench.moments.find((m) => m.id === n.moment)?.name}</small></td>
-              <td><span className={`tag ${n.in_use}`}>{ENDING[n.in_use]}</span></td><td><span className={`tag ${n.test}`}>{ENDING[n.test]}</span></td>
+            <tr key={i}><td className="said">{n.title}<br /><small>Before: {bench.moments.find((m) => m.id === n.moment)?.name}</small></td>
+              <td data-label="In use"><span className={`tag ${n.in_use}`}>{ENDING[n.in_use]}</span></td><td data-label="To test"><span className={`tag ${n.test}`}>{ENDING[n.test]}</span></td>
               <td className="acts"><button type="button" onClick={() => onOpen(notes[i])}>Show the run</button>
                 <button type="button" onClick={() => void onChange(notes.filter((_, j) => j !== i))}>Remove</button></td></tr>
           ))}</tbody>

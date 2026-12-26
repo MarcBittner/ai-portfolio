@@ -27,6 +27,9 @@ DATE = re.compile(rf"\b(?P<y1>\d{{4}})-(?P<m1>\d\d)-(?P<d1>\d\d)\b|\b(?P<m2>\d{{
                   rf"|\b(?P<m3>{_month})\.?\s+(?P<d3>\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(?P<y3>\d{{4}}))?", re.I)
 NOT = re.compile(r"\b(?:not|instead of|rather than|isn't|wasn't)(?:\s+(?:on|the))*\s*$", re.I)
 ACCIDENT = re.compile(r"\b(accident|crash|collision|wreck|injur|happened|hit by|date of loss)", re.I)
+# "an MRI after the accident" dates the MRI, not the accident
+ASIDE = re.compile(r"\b(?:after|since|before|from|following) (?:the|her|his|their) (?:car )?"
+                   r"(?:accident|crash|collision|wreck|injury)\b", re.I)
 LEAVE = re.compile(r"\b(withdr[ae]w\w*|revok\w+|another (?:lawyer|attorney|firm)|other (?:lawyer|attorney|firm)|wants? (?:us )?to stop|"
                    r"drop(?:s|ped)? the case|no longer (?:wants|represent)\w*|fired us|ends? the case)", re.I)
 CARE = ("Imaging|Orthop(?:a)?edics|Clinic|Hospital|Therapy|Chiropractic|Medical|Radiology|Emergency|Health|Surgery|Dental|Neurology|"
@@ -41,25 +44,33 @@ def _flat(s: str) -> str:
     return " ".join(str(s).lower().split())
 
 
-def dates(text: str, year: int) -> list[date]:
+def _day(near: date, y, m, d) -> date | None:
+    """Without a year, the date nearest to the accident on the case."""
+    years = [int(y) + (2000 if len(y) == 2 else 0)] if y else [near.year - 1, near.year, near.year + 1]
+    found = []
+    for year in years:
+        try:
+            found.append(date(year, int(m), int(d)))
+        except ValueError:
+            continue
+    return min(found, key=lambda x: abs(x - near), default=None)
+
+
+def dates(text: str, near: date) -> list[date]:
     """The dates a text states. One that follows "not" is what the text denies, so it is left out."""
     out = []
     for m in DATE.finditer(text):
         g = m.groupdict()
         mon = g["m1"] or g["m2"] or str(next((i for i, n in enumerate(MONTHS, 1) if g["m3"] and n[:3] == g["m3"][:3].lower()), 0))
-        y = g["y1"] or g["y2"] or g["y3"] or str(year)
-        try:
-            d = date(int(y) + (2000 if len(y) == 2 else 0), int(mon), int(g["d1"] or g["d2"] or g["d3"]))
-        except ValueError:
-            continue
-        if not NOT.search(text[:m.start()]):
+        d = _day(near, g["y1"] or g["y2"] or g["y3"], mon, g["d1"] or g["d2"] or g["d3"])
+        if d and not NOT.search(text[:m.start()]):
             out.append(d)
     return out
 
 
 def _provider(case: Case, name: str, note: str, channel=None) -> tuple[Provider, str]:
     if case.extra_provider.name.lower() == name.lower():
-        return case.extra_provider, ""
+        return case.extra_provider, "Its channel and visits come from the case form on this page, not from the note."
     said = channel if channel in ("portal", "fax") and channel in note.lower() else "fax" if "fax" in note.lower() else None
     extra = "No visits are known for it, so its bill counts as zero." + ("" if said else " The note names no channel, so fax is assumed.")
     return Provider(name=name, channel=said or "fax", days=10, visits=[]), extra
@@ -76,11 +87,11 @@ def _checked(case: Case, note: str, m: dict) -> tuple[dict | None, str]:
             d = date.fromisoformat(str(m.get("date")))
         except ValueError:
             return None, "that is not a date"
-        if d not in dates(quote, case.accident.year):
+        if d not in dates(quote, case.accident):
             return None, "the quoted words do not state that date"
         if d == case.accident:
             return None, "the case already has that date"
-        return _row(AccidentDate(date=d), f"Accident date: {nice(case.accident)} becomes {nice(d)}", quote), ""
+        return _row(AccidentDate(date=d), f"Accident date: {nice(case.accident, d)} becomes {nice(d, case.accident)}", quote), ""
     known = {p.name.lower(): p for p in case.providers}
     if kind == "new_provider":
         name = " ".join(str(m.get("name") or "").split())[:60]
@@ -117,8 +128,8 @@ def propose_by_rules(case: Case, note: str) -> list[dict]:
     out = []
     known = {p.name.lower() for p in case.providers}
     for s in (x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n+", note)):
-        if ACCIDENT.search(s):
-            out += [{"type": "accident_date", "date": d.isoformat(), "quote": s} for d in dates(s, case.accident.year)[:1]
+        if ACCIDENT.search(ASIDE.sub(" ", s)):
+            out += [{"type": "accident_date", "date": d.isoformat(), "quote": s} for d in dates(s, case.accident)[:1]
                     if d != case.accident]
         out += [{"type": "new_provider", "name": m[0], "quote": s} for m in PROVIDER.finditer(s) if m[0].lower() not in known]
         if "$" in s and re.search(r"\b(bill|invoice|balance|charge)", s, re.I):
