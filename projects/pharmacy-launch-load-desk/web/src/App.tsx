@@ -9,16 +9,21 @@ interface State { scenario: Scenario; order: string[]; hold: boolean }
 const KEY = "launch-load-desk-1";
 const TONE: Record<string, string> = { Go: "good", Hold: "wait", "Late build": "wait", "Small start": "wait", "Not this half": "bad", Overload: "bad", Later: "wait" };
 
+class Failed extends Error {
+  /** True when the server turned the numbers down, false when it could not be reached or broke. */
+  constructor(text: string, readonly refused = false) { super(text); }
+}
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   let r: Response;
   try {
     r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
       signal: AbortSignal.timeout(45000) } : { signal: AbortSignal.timeout(45000) });
   } catch {
-    throw new Error("The server did not answer. Your numbers are safe in this browser. Try again in a moment.");
+    throw new Failed("The server did not answer. Your numbers are still on this page. Try again in a moment.");
   }
   const d = await r.json().catch(() => null);
-  if (!r.ok || !d) throw new Error(d?.error ?? "The server could not answer. Try again in a moment.");
+  if (!r.ok || !d) throw new Failed(d?.error ?? "The server could not answer. Try again in a moment.", r.status === 422);
   return d as T;
 }
 
@@ -34,13 +39,34 @@ function Verdict({ r, view }: { r: Result; view: View }) {
         {view.legal_weeks > 0 && <>, and a legal date is missed by {count(view.legal_weeks, "week")}</>}</p>
       <p>
         {over && <><b>{over.step}</b> passes its limit in the week of {over.week}. The longest wait is {count(view.longest_wait_days, "day")}. </>}
-        {view.on_time} of {count(view.launches.length, "launch", "launches")} start on the promised date{later > 0 && `, ${later} later`}{part > 0 && `, ${part} with a small start only`}{never > 0 && `, ${never} not in this half`}.
+        Launches that start on the promised date: {view.on_time} of {view.launches.length}{later > 0 && `, ${later} later`}{part > 0 && `, ${part} with a small start only`}{never > 0 && `, ${never} not in this half`}.
       </p>
       {view.hold && r.today.late > view.late && <p>
         {gap > 0 ? <>This plan earns <b>{usd(gap)}</b> less than today's list over 26 weeks. That is the price of {num(r.today.late - view.late)} prescriptions
           on time, {usd(Math.round(gap / (r.today.late - view.late)))} each.</>
           : <>This plan earns <b>{usd(-gap)}</b> more than today's list over 26 weeks, with {num(r.today.late - view.late)} fewer prescriptions late.</>}</p>}
     </div>
+  );
+}
+
+function Sums({ r, view, s }: { r: Result; view: View; s: Scenario }) {
+  const both = view.hold ? [r.today, view] : [view];
+  const row = (label: string, pick: (v: View) => number) => <tr><td>{label}</td>{both.map((v, i) => <td key={i}>{usd(pick(v))}</td>)}</tr>;
+  return (
+    <details className="sums">
+      <summary>How these numbers are worked out</summary>
+      <table>
+        <thead><tr><th>Over 26 weeks</th><th>Today's list</th>{view.hold && <th>This plan</th>}</tr></thead>
+        <tbody>
+          {row("Margin on the launches' prescriptions", (v) => v.margin)}
+          {row("Cost of late launches", (v) => -v.delay_cost)}
+          {row(`Cost of late prescriptions, ${usd(s.late_cost)} each`, (v) => -v.late_cost)}
+          {row("Earned", (v) => v.net)}
+        </tbody>
+      </table>
+      <p>A prescription is late when a step cannot finish it in the week it arrives. First come, first served. Each week only the step with the
+        most late prescriptions counts, so the total is a low estimate. Margins, costs and limits are under "Use your own numbers".</p>
+    </details>
   );
 }
 
@@ -52,12 +78,20 @@ export function App() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [stale, setStale] = useState(false);
+  const [refused, setRefused] = useState(false);
   const [diff, setDiff] = useState<{ title: string; lines: string[] } | null>(null);
   const [replan, setReplan] = useState(false);
   const [note, setNote] = useState<Note | null>(null);
   const [copied, setCopied] = useState("");
   const turn = useRef(0);
   const last = useRef<View | null>(null);
+  /** Set by buttons far down the page, whose result shows at the top. */
+  const jump = useRef(false);
+  const changed = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (diff && jump.current) changed.current?.scrollIntoView({ block: "center" });
+    jump.current = false;
+  }, [diff]);
 
   const show = useCallback((next: State, got: Result, title: string) => {
     setDiff(title && last.current ? { title, lines: changes(last.current, got.plan) } : null);
@@ -80,7 +114,7 @@ export function App() {
       const got = await call<Result>("/api/plan", next);
       if (mine === turn.current) show(next, got, title);
     } catch (e) {
-      if (mine === turn.current) { setError((e as Error).message); setStale(true); }
+      if (mine === turn.current) { setError((e as Error).message); setRefused(e instanceof Failed && e.refused); setStale(true); }
     } finally {
       if (mine === turn.current) setBusy("");
     }
@@ -99,18 +133,28 @@ export function App() {
     }
   }, [update]);
 
-  useEffect(() => {
+  /** Opens the visitor's own plan. Only a plan the server turns down is replaced by the sample, not one it could not read. */
+  const open = useCallback(async () => {
     let kept: State | null = null;
     try { kept = JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { /* unreadable: start from the sample */ }
     if (!kept?.scenario?.items || !Array.isArray(kept.order)) { void reset(""); return; }
     const mine = ++turn.current;
-    call<Result>("/api/plan", kept).then((got) => { if (mine === turn.current) { setSt(kept); show(kept!, got, ""); } })
-      .catch(() => reset(""));
+    setError("");
+    try {
+      const got = await call<Result>("/api/plan", kept);
+      if (mine === turn.current) { setSt(kept); show(kept, got, ""); }
+    } catch (e) {
+      if (mine !== turn.current) return;
+      if (e instanceof Failed && e.refused) void reset("");
+      else setError("The server did not answer. Your numbers are still in this browser.");
+    }
   }, [reset, show]);
+
+  useEffect(() => { void open(); }, [open]);
 
   if (!st || !r || !shown) return (
     <main><h1>Which launch dates can the pharmacy platform carry?</h1>
-      {error ? <p className="error">{error} <button onClick={() => void reset("")}>Try again</button></p> : <p>Working out the plan…</p>}</main>);
+      {error ? <p className="error">{error} <button onClick={() => void open()}>Try again</button></p> : <p>Working out the plan…</p>}</main>);
 
   const s = shown.scenario;
   const locked = !!busy || stale;
@@ -137,7 +181,7 @@ export function App() {
       const next = { scenario: st.scenario, order: got.plan.order, hold: true };
       setSt(next);
       setReplan(false);
-      show(next, got, `New plan, the best of ${num(got.tried ?? 0)} orders tried`);
+      show(next, got, `New plan, the best of ${count(got.tried ?? 0, "order")} tried`);
     } catch (e) {
       if (mine === turn.current) setError((e as Error).message);
     } finally {
@@ -171,6 +215,8 @@ export function App() {
     }
   };
   const undo = () => { turn.current++; setSt(shown); setStale(false); setError(""); };
+  const problem = error && <p className="error" role="alert">{error}{stale && <> The plan on this page is from before this change.{" "}
+    {!refused && <button onClick={() => void update(st, "Your change")}>Try again</button>} <button onClick={undo}>Undo this change</button></>}</p>;
   const copy = async () => {
     try { await navigator.clipboard.writeText(note!.text); setCopied("Copied."); }
     catch { setCopied("This browser does not allow copying. Select the text instead."); }
@@ -182,7 +228,7 @@ export function App() {
         <p className="kicker">Pharmacy launch load desk</p>
         <h1>Which launch dates can the pharmacy platform carry?</h1>
         <p className="lead">For the technology lead of a mail-order pharmacy. Your teams build partner launches, platform fixes and legal work from one list.
-          Each launch adds prescriptions to every step, and a step that passes its limit makes patients wait.</p>
+          Each launch adds prescriptions, and a step that passes its limit makes patients wait.</p>
       </header>
 
       <div className="bar">
@@ -192,10 +238,11 @@ export function App() {
         <button disabled={!!busy} onClick={() => void reset("Sample data is back")}>Reset sample data</button>
         <span className="mode">{shown.hold ? "You see: a plan that holds launches back until each step can carry them" : "You see: today's list, each launch going live once it is built"}</span>
       </div>
-      {error && <p className="error" role="alert">{error}{stale && <> What you see below is from before this change. <button onClick={undo}>Undo this change</button></>}</p>}
+      {problem}
 
       <Verdict r={r} view={view} />
-      {diff && <div className="diff" role="status"><b>{diff.title}.</b> {diff.lines.length ? <ul>{diff.lines.map((x) => <li key={x}>{x}</li>)}</ul> : "No date, late prescription or dollar changes."}
+      <Sums r={r} view={view} s={s} />
+      {diff && <div ref={changed} className="diff" role="status"><b>{diff.title}.</b> {diff.lines.length ? <ul>{diff.lines.map((x) => <li key={x}>{x}</li>)}</ul> : "No date, late prescription or dollar changes."}
         {replan && st.hold && <p>Another order may now do better. Press <b>Find a plan that holds</b> to look.</p>}</div>}
 
       <section>
@@ -210,7 +257,7 @@ export function App() {
               <td><span className={`tag ${TONE[l.verdict]}`}>{l.verdict}</span></td>
               <td>{l.why}
                 {l.small_start && !l.small_running && <> A small start is allowed, but it is not needed or no share of 5% or more fits.</>}
-                {shown.hold && (l.small_start || l.offer_pct) && <><br /><button className="offer" disabled={locked} onClick={() => small(l)}>
+                {shown.hold && (l.small_start || l.offer_pct) && <><br /><button className="offer" disabled={locked} onClick={() => { jump.current = true; small(l); }}>
                   {l.small_start ? "Take back the small start" : `Start at ${l.offer_pct}% on ${l.offer_date}`}</button></>}</td>
             </tr>))}</tbody></table></div> : <p>There is no launch in the list. Add one under "Use your own numbers".</p>}
       </section>
@@ -229,7 +276,7 @@ export function App() {
               <span>{[...x.moves.map((m) => `${m.name}: ${m.before} → ${m.after}`),
                 x.late > 0 ? `${num(x.late)} more late` : "", x.legal_weeks > 0 ? "a legal date slips" : "",
                 `${usd(x.net)} over 26 weeks`].filter(Boolean).join(". ")}.</span>
-              <button disabled={locked} onClick={() => tested(x.id, x.half_pct)}>Test came back at half</button></li>))}</ul>
+              <button disabled={locked} onClick={() => { jump.current = true; tested(x.id, x.half_pct); }}>Test came back at half</button></li>))}</ul>
             : <p>No single fix at half strength makes this plan worse.</p>}
         </section>
         <section>
@@ -262,10 +309,10 @@ export function App() {
 
       <section>
         <h2>Note to the chief executive</h2>
-        <p>Says which dates move, why, and what it costs. A model writes it if one is connected. Its dates and numbers are checked against the plan above.</p>
+        <p>Says which dates move, why, and what it costs. Dates and totals come from the plan above. If a model is connected, it words the reasons.</p>
         <button disabled={locked} onClick={() => void writeNote()}>{busy === "note" ? "Writing…" : "Write the note"}</button>
         {note && <div className="note">
-          <p className="source"><b>{note.source === "model" ? `Written by a model (${note.label}), dates and numbers checked` : "Written by fixed rules, no model"}</b>
+          <p className="source"><b>{note.source === "model" ? `Reasons worded by a model (${note.label}). Dates and totals written by fixed rules.` : "Written by fixed rules, no model."}</b>
             {note.reason && <> {note.reason}.</>}</p>
           <pre>{note.text}</pre>
           <button onClick={() => void copy()}>Copy the note</button> <span role="status">{copied}</span></div>}
@@ -273,7 +320,7 @@ export function App() {
 
       <details className="own">
         <summary>Use your own numbers</summary>
-        <Editor s={st.scenario} save={(x) => edit(x)} />
+        <Editor s={st.scenario} save={(x) => edit(x)} refused={stale && problem} />
       </details>
       <footer>All partners, teams and numbers are invented. What you change stays in this browser and is sent to the server only to be worked out.</footer>
     </main>

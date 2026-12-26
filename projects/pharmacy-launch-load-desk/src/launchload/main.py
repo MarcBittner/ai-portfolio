@@ -22,6 +22,14 @@ MAX_BODY = 200_000
 MODEL_CALLS, MODEL_WINDOW = 40, 600
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
 KINDS = {"steps": "Step", "teams": "Team", "items": "Work item"}
+# The labels of the page, so that a message names the field a visitor sees.
+LABELS = {
+    "weekly_volume": "Prescriptions a week today", "growth_pct": "Growth a week, %", "reserve_pct": "Keep free at each step, %",
+    "untested_pct": "Untested fixes count at, %", "late_cost": "Cost per late prescription, $", "limit": "Limit a week",
+    "share_pct": "Of today's prescriptions, %", "upkeep_pct": "Upkeep, %", "volume": "Prescriptions a week",
+    "ramp_weeks": "Weeks to full volume", "margin": "Margin per prescription, $", "delay_cost": "Cost per week late, $",
+    "gain": "Raises the limit by", "upkeep_cut": "Cuts upkeep by, points", "tested_pct": "Test result, % of expected",
+    "max_people": "Most people per team", "test_weeks": "Test weeks after the build", "effort": "Engineer-weeks per team"}
 
 busy = threading.Semaphore(2)
 notes: OrderedDict[str, dict] = OrderedDict()
@@ -90,8 +98,8 @@ async def wrong_input(_: Request, e: RequestValidationError):
             name = ""
         where.append(f"{KINDS[loc[0]]} {loc[1] + 1}" + (f" ({name[:60]})" if isinstance(name, str) and name else ""))
         loc = loc[2:]
-    where += [str(x).replace("_", " ") for x in loc]
-    text = err["msg"].removeprefix("Value error, ").replace("Input should", "should")
+    where += [LABELS.get(x, str(x).replace("_", " ")) for x in loc]
+    text = err["msg"].removeprefix("Value error, ").replace("Input should", "should").replace("String should", "should")
     if err["type"] == "json_invalid":
         where, text = [], "That is not valid JSON"
     message = f"{', '.join(where)}: {text}." if where else f"{text[0].upper()}{text[1:]}."

@@ -13,12 +13,14 @@ ORDER, _ = search(S)
 FACTS = note.facts(S, describe(S, [i.id for i in S.items], False, False), describe(S, ORDER, True))
 
 
+TODAY = describe(S, [i.id for i in S.items], False)
+
+
 def good():
-    return {"opening": f"Today's plan would leave {FACTS['late_today']:,} prescriptions late. This one leaves none.",
-            "launches": {"skin": "Starts 8 Feb as promised.", "weight": "Starts 1 Mar as promised.",
-                         "health": "Moves from 5 Apr to 3 May, because the claim connection is not ready.",
-                         "employer": "Moves from 15 Mar to 17 May."},
-            "ask": "Please approve the two new dates."}
+    return {"launches": {"skin": "It is built in time and each step stays under 90%.",
+                         "weight": "It is built in time.",
+                         "health": "The insurance claim connection must be in use first.",
+                         "employer": "The work for it is finished later."}}
 
 
 def test_a_true_draft_passes():
@@ -26,14 +28,18 @@ def test_a_true_draft_passes():
 
 
 @pytest.mark.parametrize("change, says", [
-    ({"health": "Moves to 26 Apr."}, "26 apr"),
-    ({"health": "Moves from 5 Apr to April 26."}, "26 apr"),
-    ({"health": "Moves to 2027-04-26, not 3 May."}, "2027-04-26"),
-    ({"health": "Moves to 17 May and 3 May."}, "17 may"),
-    ({"health": "Moves to a later week."}, "3 May"),
-    ({"health": "Moves from 5 Apr to 3 May at 60% volume."}, "60"),
-    ({"skin": "Starts 8 Feb, guaranteed."}, "guarantee"),
-    ({"skin": "Starts 8 Feb with twenty engineers."}, "twenty"),
+    ({"health": "Moves from 3 May to 5 Apr."}, "date"),
+    ({"health": "Moves to April 26."}, "date"),
+    ({"health": "Moves to 2027-04-26."}, "date"),
+    ({"health": "It moves to June."}, "date"),
+    ({"health": "It is ready in May."}, "date"),
+    ({"health": "It runs at 60% volume."}, "60"),
+    ({"employer": "The step would be at 15% of its limit."}, "15"),  # a day of the month is not a share
+    ({"skin": "Its start is guaranteed."}, "guarantee"),
+    ({"skin": "It needs twenty engineers."}, "twenty"),
+    ({"skin": "It is two weeks late."}, "two"),
+    ({"skin": " "}, "left out Skin care"),
+    ({"moon": "It starts."}, "not in the plan"),
 ])
 def test_a_wrong_line_is_refused(change, says):
     draft = good()
@@ -41,14 +47,25 @@ def test_a_wrong_line_is_refused(change, says):
     assert says in note.problem(draft, FACTS)
 
 
-def test_a_missing_launch_a_date_in_the_opening_and_a_wrong_total_are_refused():
+def test_a_missing_launch_and_a_wrong_form_are_refused():
     draft = good()
     del draft["launches"]["employer"]
     assert "Employer benefit program" in note.problem(draft, FACTS)
-    assert note.problem({**good(), "opening": "It starts on 3 May."}, FACTS)
-    assert "20,000" in note.problem({**good(), "opening": "Today's plan leaves 20,000 late."}, FACTS)
-    assert note.problem({**good(), "ask": "Approve 5 new hires."}, FACTS)
     assert note.problem([], FACTS) and note.problem({"opening": 3}, FACTS)
+
+
+def test_dates_totals_and_the_request_come_from_the_plan_whatever_the_model_adds():
+    out = write(json.dumps({**good(), "opening": "This plan leaves 21,473 late and earns more.", "ask": "Approve 5 April."}))
+    assert out["source"] == "model" and "earns more" not in out["text"] and "5 April" not in out["text"]
+    assert "health plan, home delivery: 3 May instead of 5 Apr. The insurance claim connection" in out["text"]
+    assert "leaves none late. It earns $464,140 less" in out["text"]
+
+
+def test_a_list_that_makes_patients_wait_is_not_put_up_for_approval():
+    text = note.rule_text(note.facts(S, TODAY, TODAY))
+    assert "Please approve" not in text and "not ready to approve" in text
+    assert "This plan" not in text  # there is only one list to talk about
+    assert "54,890 more prescriptions are late" in text
 
 
 def write(reply):
@@ -65,7 +82,7 @@ def test_model_text_is_used_only_when_it_passes():
     bad = good()
     bad["launches"]["health"] = "Moves to 26 Apr."
     out = write(json.dumps(bad))
-    assert out["source"] == "rules" and "26 apr" in out["reason"] and "3 May" in out["text"]
+    assert out["source"] == "rules" and "26 Apr" in out["reason"] and "3 May" in out["text"]
 
 
 def test_model_gone_or_talking_nonsense_gives_the_rule_note():

@@ -63,6 +63,8 @@ def test_two_visitors_do_not_share_anything():
 
 @pytest.mark.parametrize("change, says", [
     (lambda s: s["teams"][0].update(engineers=-3), "Team 1 (Orders and intake), engineers"),
+    (lambda s: s.update(weekly_volume=-5), "Prescriptions a week today: should be"),
+    (lambda s: s["items"][6].update(tested_pct=900), "Test result, % of expected: should be"),
     (lambda s: s["items"][0].update(due=None), "needs a date"),
     (lambda s: s.update(start="2027-01-05"), "Monday"),
     (lambda s: s["items"][0].update(after=["weight"]) or s["items"][1].update(after=["skin"]), "waits for itself"),

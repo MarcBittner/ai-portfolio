@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Day } from "./Day";
 import { fromText, toText } from "./csv";
 import { Num } from "./Num";
 import type { Item, Kind, Scenario } from "./types";
@@ -28,7 +29,7 @@ function WorkItem({ s, item, save }: { s: Scenario; item: Item; save: Save }) {
         <label className="wide">Name<input value={name} maxLength={60} onChange={(e) => setName(e.target.value)}
           onBlur={() => (name.trim() ? name.trim() !== item.name && set({ name: name.trim() }) : setName(item.name))} /></label>
         {item.kind !== "fix" && <label>{item.kind === "launch" ? "Promised start" : "Legal date"}
-          <input type="date" value={item.due ?? ""} onChange={(e) => e.target.value.length === 10 && set({ due: e.target.value })} /></label>}
+          <Day value={item.due ?? ""} onSave={(due) => set({ due })} /></label>}
         {item.kind === "launch" && <>{n("volume", "Prescriptions a week")}{n("ramp_weeks", "Weeks to full volume")}
           {n("margin", "Margin per prescription, $")}{n("delay_cost", "Cost per week late, $")}</>}
         {item.kind === "fix" && <>
@@ -53,26 +54,28 @@ function WorkItem({ s, item, save }: { s: Scenario; item: Item; save: Save }) {
   );
 }
 
-export function Editor({ s, save }: { s: Scenario; save: Save }) {
+export function Editor({ s, save, refused }: { s: Scenario; save: Save; refused: ReactNode }) {
   const [text, setText] = useState("");
   const [said, setSaid] = useState("");
+  const stuck = !!refused;
+  useEffect(() => { if (stuck) setSaid(""); }, [stuck]);
   const top = (key: "weekly_volume" | "growth_pct" | "reserve_pct" | "untested_pct" | "late_cost", label: string) => (
     <label>{label}<Num label={label} value={s[key]} onSave={(v) => save({ ...s, [key]: v ?? 0 })} /></label>);
   const use = () => {
     try {
       const items = fromText(text, s);
       save({ ...s, items });
-      setSaid(`Read ${items.length === 1 ? "1 line" : `${items.length} lines`} of work. The plan now uses this list.`);
+      setSaid(`Read ${items.length === 1 ? "1 line" : `${items.length} lines`} of work. The new plan is at the top of the page.`);
     } catch (e) {
       setSaid((e as Error).message);
     }
   };
   return (
     <>
+      {refused && <div className="stuck">{refused}</div>}
       <h3>The pharmacy</h3>
       <div className="fields">
-        <label>Plan starts on Monday<input type="date" step={7} value={s.start}
-          onChange={(e) => e.target.value.length === 10 && save({ ...s, start: e.target.value })} /></label>
+        <label>Plan starts on Monday<Day step={7} value={s.start} onSave={(start) => save({ ...s, start })} /></label>
         {top("weekly_volume", "Prescriptions a week today")}{top("growth_pct", "Growth a week, %")}
         {top("reserve_pct", "Keep free at each step, %")}{top("untested_pct", "Untested fixes count at, %")}
         {top("late_cost", "Cost per late prescription, $")}
