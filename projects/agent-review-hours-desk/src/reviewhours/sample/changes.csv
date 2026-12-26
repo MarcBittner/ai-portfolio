@@ -1,0 +1,26 @@
+id,title,area,author,agent,minutes,release,blocks_release
+C-41,Re-use buffers in the low-latency mode,Real-time audio,Plug-in engineer,pass,120,Vocal plug-in 6.2,yes
+C-42,Smooth the retune speed at 96 kHz,Real-time audio,Plug-in engineer,pass,90,Vocal plug-in 6.2,yes
+C-43,Second voice in the harmony section,Real-time audio,DSP lead,pass,120,Vocal plug-in 6.3,no
+C-44,Report the delay again after a quality change,Host wrappers,Web lead,pass,90,Vocal plug-in 6.2,yes
+C-45,Save the vibrato setting in AAX and VST3 sessions,Host wrappers,QE lead,pass,90,Vocal plug-in 6.2,yes
+C-46,Resize the editor in Audio Units,Host wrappers,Web lead,flag,60,Vocal plug-in 6.3,no
+C-47,Offline licence file for studio computers,Licensing and activation,Web lead,pass,90,Vocal plug-in 6.2,yes
+C-48,Pause a subscription,Licensing and activation,Web lead,pass,60,Store,no
+C-49,Remove version 5 before installing,Installer,Platform engineer,pass,60,Vocal plug-in 6.2,yes
+C-50,Universal package for both Mac processors,Installer,Plug-in engineer,pass,90,Vocal plug-in 6.2,yes
+C-51,Silent install for schools,Installer,Plug-in engineer,pass,60,Vocal plug-in 6.3,no
+C-52,Skip the AAX folder when no AAX host is there,Installer,Platform engineer,pass,60,Vocal plug-in 6.2,no
+C-53,Pitch model trained on whispered vocals,Pitch model,DSP lead,pass,120,Vocal plug-in 6.3,no
+C-54,Smaller pitch model for older laptops,Pitch model,Plug-in engineer,pass,90,Vocal plug-in 6.2,yes
+C-55,Note confidence out of the pitch model,Pitch model,Plug-in engineer,pass,90,Vocal plug-in 6.3,no
+C-56,Worklet starts after the first press,Web audio,DSP lead,pass,60,Web player,no
+C-57,Level meter in the web player,Web audio,QE lead,pass,45,Web player,no
+C-58,Take the sample rate from the browser,Web audio,DSP lead,pass,60,Web player,no
+C-59,Save a take as WAV in the browser,Web audio,Platform engineer,pass,60,Web player,no
+C-60,Shared pitch code for web and plug-in,Web audio,DSP lead,flag,60,Web player,no
+C-61,Loop a section in the web player,Web audio,QE lead,pass,45,Web player,no
+C-62,Search presets by singer,Preset browser,Web lead,pass,45,Vocal plug-in 6.2,no
+C-63,Star a preset,Preset browser,QE lead,pass,30,Vocal plug-in 6.2,no
+C-64,Preset folders keep their order,Preset browser,Plug-in engineer,pass,30,Vocal plug-in 6.3,no
+C-65,Import presets from version 5,Preset browser,Platform engineer,pass,45,Vocal plug-in 6.2,no

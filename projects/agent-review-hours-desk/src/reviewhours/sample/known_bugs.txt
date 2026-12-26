@@ -1,0 +1,344 @@
+=== RT-1 | Real-time audio | Breath gate | cpp | 4 | It allocates memory in the audio callback, which can block and drop out.
+void BreathGate::processBlock(AudioBuffer& buf) {
+  const int n = buf.numSamples();
+  const float t = threshold.load();
+  std::vector<float> env(n);
+  follow(buf.read(0), env.data(), n);
+  for (int i = 0; i < n; ++i)
+    if (env[i] < t) buf.write(0)[i] *= 0.1f;
+}
+=== RT-2 | Real-time audio | Share the scale with the editor | cpp | 2 | It waits for a lock in the audio callback, so the editor can stall the sound.
+void Tuner::processBlock(AudioBuffer& buf) {
+  std::lock_guard<std::mutex> hold(scaleMutex);
+  const Scale s = scale;
+  for (int i = 0; i < buf.numSamples(); ++i)
+    buf.write(0)[i] = tune(buf.read(0)[i], s);
+}
+=== RT-3 | Real-time audio | Keep the detector state between blocks | cpp | 2,5 | The host may send a block longer than history, and the copy writes past its end.
+void Detector::prepare(double rate, int maxBlock) {
+  history.assign(2048, 0.0f);
+  sampleRate = rate; }
+void Detector::processBlock(const float* in, int n) {
+  std::copy(in, in + n, history.begin());
+  pitch = estimate(history.data(), sampleRate);
+}
+=== RT-4 | Real-time audio | Smooth the retune speed | cpp | 3 | The smoothing time is worked out for one fixed sample rate and is wrong at 96 kHz.
+void Retune::prepare(double rate, int maxBlock) {
+  // 20 ms glide
+  coeff = std::exp(-1.0f / (0.020f * 44100.0f));
+  current = target.load();
+}
+=== RT-5 | Real-time audio | Second voice | cpp | 4,5 | Both channels move the one shared phase, so in stereo the second voice sounds an octave up.
+void Voice::processBlock(AudioBuffer& buf) {
+  for (int ch = 0; ch < buf.numChannels(); ++ch)
+    for (int i = 0; i < buf.numSamples(); ++i) {
+      buf.write(ch)[i] += 0.5f * std::sin(phase);
+      phase += step;
+    }
+}
+=== RT-6 | Real-time audio | Silence detection | cpp | 3,4 | The feedback is never flushed, so it decays into denormal numbers and the processor load climbs in silence.
+float Reverb::tail(float in) {
+  // one delay line with feedback, called for each sample
+  const float out = line[pos];
+  line[pos] = in + out * feedback;
+  pos = (pos + 1) % size;
+  return out;
+}
+=== RT-7 | Real-time audio | Output trim | cpp | 0 | clean
+void Trim::processBlock(AudioBuffer& buf) {
+  const float g = gain.load(std::memory_order_relaxed);
+  for (int ch = 0; ch < buf.numChannels(); ++ch)
+    for (int i = 0; i < buf.numSamples(); ++i)
+      buf.write(ch)[i] *= g;
+}
+=== RT-8 | Real-time audio | Size the work buffer ahead of time | cpp | 0 | clean
+void BreathGate::prepare(double rate, int maxBlock) {
+  env.resize(maxBlock);
+  release = std::exp(-1.0 / (0.05 * rate));
+}
+=== HW-1 | Host wrappers | Look-ahead mode | cpp | 3 | The host is not told about the longer delay, so the track plays late against the others.
+void Plugin::setLookAhead(bool on) {
+  lookAhead.store(on);
+  delay.setLength(on ? 512 : 0);
+  // the engine picks the new delay up at the next block
+}
+=== HW-2 | Host wrappers | Save the new vibrato setting | cpp | 5 | Old sessions end before this field, and the read is not checked, so they load a random vibrato.
+void Plugin::setState(Reader& r) {
+  key = r.readInt();
+  speed = r.readFloat();
+  // new in 6.2
+  vibrato = r.readFloat();
+}
+=== HW-3 | Host wrappers | Automate the key | cpp | 3 | The new parameter is put first, which moves the numbers of the others and breaks saved automation.
+void Plugin::addParameters(ParamList& list) {
+  // hosts store automation by position in this list
+  list.add("key", 0, 11);
+  list.add("speed", 0, 400);
+  list.add("humanize", 0, 100);
+}
+=== HW-4 | Host wrappers | Resize the editor | cpp | 3 | It calls the host from a worker thread. Several hosts crash unless this is done on the main thread.
+void Editor::requestSize(int w, int h) {
+  worker.post([this, w, h] {
+    host->resizeView(w, h);
+    layout(w, h);
+  });
+}
+=== HW-5 | Host wrappers | Mono to stereo | cpp | 4 | It reads the second input even when the host sends one channel.
+void Plugin::processBlock(const float** in, float** out, int inputs, int n) {
+  for (int i = 0; i < n; ++i) {
+    out[0][i] = left.run(in[0][i]);
+    out[1][i] = right.run(in[1][i]);
+  }
+}
+=== HW-6 | Host wrappers | Report crashes in bypass | cpp | 2 | It writes to the console from the audio callback.
+void Plugin::processBypassed(AudioBuffer& buf) {
+  std::cout << "bypassed " << buf.numSamples() << std::endl;
+  delay.process(buf);
+}
+=== HW-7 | Host wrappers | Report the delay | cpp | 0 | clean
+void Plugin::setQuality(Quality q) {
+  const int samples = engine.latencyFor(q);
+  delay.setLength(samples);
+  host->setLatencySamples(samples);
+}
+=== HW-8 | Host wrappers | Read older sessions | cpp | 0 | clean
+void Plugin::setState(Reader& r) {
+  key = r.readInt();
+  speed = r.readFloat();
+  vibrato = r.remaining() >= 4 ? r.readFloat() : 0.0f;
+}
+=== LI-1 | Licensing and activation | Stay usable when the server is down | ts | 5,6 | Any error, a refused licence included, unlocks the product.
+export async function licensed(key: string): Promise<boolean> {
+  try {
+    const answer = await post("/activate", { key, machine: machineId() });
+    return answer.active;
+  } catch {
+    return true;
+  }
+}
+=== LI-2 | Licensing and activation | Offline grace days | ts | 3 | It trusts the clock of the computer. Set the clock back and the licence never ends.
+export function inGrace(lastCheck: number, days: number): boolean {
+  // offline use is fine for some days
+  return Date.now() - lastCheck < days * 86_400_000;
+}
+=== LI-3 | Licensing and activation | Move a licence to a new computer | ts | 3 | The new seat is taken before the old one is free, so a customer on the last seat is locked out.
+export async function move(licence: Licence, from: string, to: string) {
+  // a licence has a fixed number of seats, and activate fails when they are taken
+  await activate(licence.key, to);
+  await release(licence.key, from);
+  return seats(licence.key);
+}
+=== LI-4 | Licensing and activation | Sign the offline file | ts | 2 | The signing secret ships inside the product, where anybody can read it.
+import { createHmac } from "node:crypto";
+const secret = "k3y-9f27ac11d0";
+export const sign = (file: string) =>
+  createHmac("sha256", secret).update(file).digest("hex");
+=== LI-5 | Licensing and activation | Pause a subscription | ts | 4 | A paused subscription counts as active until the period ends, although billing has stopped.
+export function mayRun(sub: Subscription, now: number): boolean {
+  if (sub.status === "cancelled") return now < sub.periodEnd;
+  // billing sends "active", "paused" or "cancelled"; a pause stops use at once
+  if (sub.status !== "expired") return true;
+  return false;
+}
+=== LI-6 | Licensing and activation | Try the activation again | ts | 5 | Each retry sends a new request number, so one click can use up three seats.
+export async function activateWithRetry(key: string) {
+  // the server counts one seat for each request number
+  for (let i = 0; i < 3; i++) {
+    try {
+      return await post("/activate", { key, request: crypto.randomUUID() });
+    } catch (e) { if (i === 2) throw e; }
+  }
+}
+=== LI-7 | Licensing and activation | Show days left | ts | 0 | clean
+export function daysLeft(serverNow: number, end: number): number {
+  return Math.max(0, Math.ceil((end - serverNow) / 86_400_000));
+}
+=== LI-8 | Licensing and activation | Tell a refusal from an outage | ts | 0 | clean
+export async function licensed(key: string, grace: Grace): Promise<boolean> {
+  try {
+    return (await post("/activate", { key })).active;
+  } catch (e) {
+    return e instanceof Unreachable && grace.open();
+  }
+}
+=== IN-1 | Installer | Remove the old version first | sh | 3 | With DEST empty this removes folders from the root of the disk.
+#!/bin/sh
+DEST="$1"
+rm -rf $DEST/Library/Audio/Plug-Ins/VST3
+cp -R payload/VST3 "$DEST/Library/Audio/Plug-Ins/"
+=== IN-2 | Installer | Fix the preset folder rights | sh | 3 | It lets each user of the computer change the plug-in files.
+#!/bin/sh
+set -e
+chmod -R 777 "/Library/Audio/Plug-Ins/VST3/Vocal.vst3"
+exit 0
+=== IN-3 | Installer | Download the voice models | sh | 3 | It fetches files without encryption and installs them without checking them.
+#!/bin/sh
+set -e
+curl -fsSL http://models.example.net/voice.pkg -o /tmp/voice.pkg
+installer -pkg /tmp/voice.pkg -target /
+=== IN-4 | Installer | Rescan plug-ins at the end | sh | 4 | A failed copy is hidden, so the installer reports success with nothing installed.
+#!/bin/sh
+set -e
+SRC="payload/Components"
+cp -R "$SRC/Vocal.component" "/Library/Audio/Plug-Ins/Components/" || true
+killall -9 AudioComponentRegistrar 2>/dev/null
+exit 0
+=== IN-5 | Installer | Allow the unsigned helper | sh | 4 | It switches the system's software check off for the whole computer.
+#!/bin/sh
+set -e
+# the helper is not notarised yet
+spctl --master-disable
+cp helper /usr/local/bin/vocal-helper
+=== IN-6 | Installer | Clean the cache | sh | 3,4 | An unset HOME is not caught, and the delete runs on /Library/Caches of the whole computer.
+#!/bin/sh
+# runs as root, where HOME may be empty
+CACHE="$HOME/Library/Caches"
+rm -rf $CACHE
+exit 0
+=== IN-7 | Installer | Copy the factory presets | sh | 0 | clean
+#!/bin/sh
+set -eu
+DEST="/Library/Application Support/Vocal/Presets"
+mkdir -p "$DEST"
+cp -R payload/Presets/. "$DEST/"
+=== IN-8 | Installer | Check the package before use | sh | 0 | clean
+#!/bin/sh
+set -eu
+PKG="$(mktemp -d)/voice.pkg"
+curl -fsSL https://models.example.net/voice.pkg -o "$PKG"
+pkgutil --check-signature "$PKG"
+installer -pkg "$PKG" -target /
+=== PM-1 | Pitch model | Train on the new singers | py | 4 | The scaler learns from the test singers too, so the test score is too good.
+def prepare(train, test):
+    scaler = Scaler()
+    # same scale for both sets
+    scaler.fit(np.vstack([train, test]))
+    return scaler.transform(train), scaler.transform(test)
+=== PM-2 | Pitch model | Load the tuned weights | py | 3 | A weights file can run any code when it is loaded this way.
+def load_model(path):
+    model = PitchNet()
+    model.load_state_dict(pickle.load(open(path, "rb")))
+    model.eval()
+    return model
+=== PM-3 | Pitch model | Split the recordings | py | 3,4,5 | Clips of one singer land in both sets, so the test does not show how it does on a new voice.
+def split(clips, share=0.2):
+    # clips: (singer, audio, notes)
+    random.Random(7).shuffle(clips)
+    cut = int(len(clips) * share)
+    return clips[cut:], clips[:cut]
+=== PM-4 | Pitch model | Feed the model any recording | py | 4 | It assumes one sample rate. A file at another rate gives notes that are off by a fixed step.
+def pitch_of(path):
+    audio, rate = read_audio(path)
+    # the network was trained on 16 kHz audio
+    frames = frame(audio, hop=int(16000 * 0.01))
+    return model(frames)
+=== PM-5 | Pitch model | Score in cents | py | 3 | It averages signed errors, so a note too high cancels a note too low.
+def error_in_cents(found, truth):
+    cents = 1200 * np.log2(found / truth)
+    return float(np.mean(cents))
+=== PM-6 | Pitch model | Skip bad frames | py | 5 | It hides each failure, so a broken export looks like silence.
+def run(frames):
+    for f in frames:
+        try:
+            yield model(f)
+        except Exception: pass
+=== PM-7 | Pitch model | Scale from the training set | py | 0 | clean
+def prepare(train, test):
+    scaler = Scaler().fit(train)
+    return scaler.transform(train), scaler.transform(test)
+=== PM-8 | Pitch model | Score without sign | py | 0 | clean
+def error_in_cents(found, truth):
+    cents = 1200 * np.log2(found / truth)
+    return float(np.mean(np.abs(cents)))
+=== WA-1 | Web audio | Metering in the worklet | ts | 4 | It logs in the audio callback of the browser, which makes the sound break up.
+class Meter extends AudioWorkletProcessor {
+  process(inputs: Float32Array[][]) {
+    const peak = Math.max(...inputs[0][0]);
+    console.log("peak", peak);
+    return true;
+  }
+}
+=== WA-2 | Web audio | Reuse the tuner in the browser | ts | 2 | The browser picks the sample rate, often 48 kHz, and the notes come out wrong.
+export function binToHertz(bin: number, size: number): number {
+  return (bin * 44100) / size;
+}
+=== WA-3 | Web audio | Show the song title | ts | 3 | A title with markup in it runs as code on the page.
+export function showTitle(el: HTMLElement, song: Song) {
+  el.className = "title";
+  el.innerHTML = `<b>${song.title}</b>`;
+}
+=== WA-4 | Web audio | Update the level twice a second | ts | 3 | The timer is never stopped, so each player that opens leaves one running.
+export function startMeter(node: AnalyserNode, draw: (x: number) => void) {
+  const data = new Float32Array(node.fftSize);
+  setInterval(() => {
+    node.getFloatTimeDomainData(data);
+    draw(Math.max(...data));
+  }, 500);
+}
+=== WA-5 | Web audio | Start the player on load | ts | 2,3 | Browsers keep the sound off until the visitor presses something, so the player stays silent.
+window.addEventListener("load", () => {
+  const ctx = new AudioContext();
+  void play(ctx, "/demo.wav");
+}, { once: true });
+=== WA-6 | Web audio | Work buffer in the worklet | ts | 3 | It makes a new array for each block, and clearing them away causes dropouts.
+class Tuner extends AudioWorkletProcessor {
+  process(inputs: Float32Array[][], outputs: Float32Array[][]) {
+    const work = new Float32Array(inputs[0][0].length);
+    this.engine.run(inputs[0][0], work);
+    outputs[0][0].set(work);
+    return true;
+  }
+}
+=== WA-7 | Web audio | Notes from the real rate | ts | 0 | clean
+export function binToHertz(ctx: AudioContext, bin: number, size: number): number {
+  return (bin * ctx.sampleRate) / size;
+}
+=== WA-8 | Web audio | Stop the timer | ts | 0 | clean
+export function startMeter(tick: () => void): () => void {
+  const id = setInterval(tick, 500);
+  return () => clearInterval(id);
+}
+=== UI-1 | Preset browser | Highlight the search word | ts | 3 | A preset name with markup in it runs as code.
+export function highlight(el: HTMLElement, name: string, word: string) {
+  const parts = name.split(word);
+  el.innerHTML = parts.join(`<mark>${word}</mark>`);
+}
+=== UI-2 | Preset browser | Close with the escape key | ts | 2 | The listener is never removed, so each opened window adds one more.
+export function openBrowser(close: () => void) {
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+  });
+  render();
+}
+=== UI-3 | Preset browser | Sort by rating | ts | 2 | It sorts the shared list itself, so the user's own order is lost.
+export function byRating(presets: Preset[]): Preset[] {
+  return presets.sort((a, b) => b.rating - a.rating);
+}
+=== UI-4 | Preset browser | Page through presets | ts | 3 | The next page begins one preset too late, so one is never shown.
+export function page(presets: Preset[], n: number, size: number): Preset[] {
+  // n counts from 0
+  const start = n === 0 ? 0 : n * size + 1;
+  return presets.slice(start, start + size);
+}
+=== UI-5 | Preset browser | Remember the last folder | ts | 4 | A damaged setting is swallowed and the empty result breaks the browser later.
+export function lastFolder(): string {
+  try {
+    return JSON.parse(localStorage.getItem("folder")!).path;
+  } catch (e) {}
+  return undefined as unknown as string;
+}
+=== UI-6 | Preset browser | Ask before delete | ts | 3 | It deletes first and asks afterwards.
+export async function removePreset(p: Preset) {
+  // a delete cannot be undone
+  await store.delete(p.id);
+  if (!(await ask(`Delete ${p.name}?`))) return;
+  refresh();
+}
+=== UI-7 | Preset browser | Show the preset name | ts | 0 | clean
+export function showName(el: HTMLElement, p: Preset) {
+  el.textContent = p.name;
+}
+=== UI-8 | Preset browser | Sort a copy | ts | 0 | clean
+export function byName(presets: Preset[]): Preset[] {
+  return [...presets].sort((a, b) => a.name.localeCompare(b.name));
+}
