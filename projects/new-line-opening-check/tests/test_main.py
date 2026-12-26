@@ -39,3 +39,17 @@ def test_other_addresses_give_a_plain_404(client, path):
 def test_a_page_that_is_not_built_says_so(client, tmp_path):
     (tmp_path / "index.html").unlink()
     assert "npm run build" in client.get("/").json()["detail"]
+
+
+def test_a_wrong_address_leads_back_to_the_page(client):
+    r = client.get("/wrong")
+    assert r.status_code == 404 and r.headers["content-type"].startswith("text/html") and 'href="/"' in r.text
+
+
+@pytest.mark.parametrize("name", ["note.csv", "note.xlsx", "note.pdf", "site.zip", "map.png"])
+def test_a_file_name_is_never_kept_by_a_cache(client, name):
+    assert client.get(f"/{name}").headers["cache-control"] == "private, no-store"
+
+
+def test_head_answers_like_get(client):
+    assert client.head("/").status_code == 200 and client.head("/wrong").status_code == 404

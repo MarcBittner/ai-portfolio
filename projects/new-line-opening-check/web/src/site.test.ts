@@ -42,3 +42,18 @@ test("each wrong line is named with its number", () => {
   expect(readSite("").problems[0]).toContain("[people]");
   expect(readSite("hello").site).toBeNull();
 });
+
+test("a long list of groups is read whole, not cut", () => {
+  const crew = Array.from({ length: 9 }, (_, i) => `Night crew number ${i + 1}`), t = TINY.replace("Vendor | - | Room; Net", ["Vendor | - | Room; Net", ...crew.map((c) => `${c} | - | -`)].join("\n"));
+  const { site, problems } = readSite(t.replace("Outside | Room | Staff; Vendor", `Outside | Room | Staff; Vendor; ${crew.join("; ")}`));
+  expect(problems).toEqual([]);
+  expect(site!.ways[0].who).toHaveLength(11);
+  expect(readSite(writeSite(site!)).site).toEqual(site);
+});
+
+test("a name that is too long, a list as a name and a line before the first part are said, not dropped", () => {
+  expect(readSite(TINY.replace("Front door", "x".repeat(91))).problems.join(" ")).toContain("Line 7: a name is longer than 90 characters");
+  expect(readSite(TINY.replace("Vendor | - |", "Vendor; Guest | - |")).problems.join(" ")).toContain('Line 3: a name cannot contain ";"');
+  expect(readSite(`Guest | - | -\n${TINY}`).problems.join(" ")).toContain("Line 1: stands before the first part");
+  expect(readSite(TINY.replace("[things]\nKey", "[things]\nKey\nOutside")).problems.join(" ")).toContain('"Outside" is where each route starts');
+});

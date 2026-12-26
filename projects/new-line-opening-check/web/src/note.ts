@@ -14,9 +14,9 @@ export function reason(plan: Plan, w: Wish): string {
   if (!plan.exact) return "This site is too large to try every plan. Rule some fixes out to make it smaller.";
   const parts: string[] = [];
   if (plan.leastMinutes !== null) parts.push(`Everything can be closed by then, but it takes ${tidy(plan.leastMinutes)} minutes of line time a shift. You allow ${tidy(w.minutes)}.`);
-  else if (plan.left) parts.push(`${plan.left.person} would still reach ${plan.left.thing}: ${plan.left.route.map((r) => r.name).join(", then ")}.`);
+  else if (plan.left) parts.push(`With the fixes you have by then, ${plan.left.person} would still reach ${plan.left.thing}: ${plan.left.route.map((r) => r.name).join(", then ")}.`);
   else parts.push("No set of fixes closes everything, keeps the work going and stays within the line time.");
-  parts.push(plan.earliest !== null ? `With this line time the first day that works is day ${plan.earliest}.` : "Waiting does not help: change the line time, a ruling or a clearance.");
+  parts.push(plan.earliest !== null ? `With this line time ${plan.sure ? "the first day that works is" : "it works on"} day ${plan.earliest}.` : !plan.sure ? "No later day was found that works, but this site is too large to try every plan." : "Waiting does not help: change the line time, a ruling or a clearance.");
   return parts.join(" ");
 }
 
@@ -32,7 +32,7 @@ export function decisionNote(site: Site, w: Wish, plan: Plan, open: Opening[]): 
     out.push("", o.toUpperCase());
     for (const i of plan.keep.filter((k) => f(k).owner === o)) {
       const spare = w.day - f(i).days;
-      out.push(`- ${f(i).name}. ${spare >= 0 ? `Order by day ${spare}, in place on day ${w.day}` : `Order today, in place on day ${f(i).days}, after the opening`}.${f(i).controls ? ` Supports ${f(i).controls}.` : ""}`);
+      out.push(`- ${f(i).name}. ${spare >= 0 ? `Order ${spare ? `by day ${spare}` : "today"}, in place on day ${w.day}` : `Order today, in place on day ${f(i).days}, after the opening`}.${f(i).controls ? ` Supports ${f(i).controls}.` : ""}`);
     }
     for (const i of plan.stopgaps.filter((k) => f(k).owner === o)) out.push(`- STOPGAP: ${f(i).name}. From day ${w.day} for ${count(plan.stopgapWeeks, "week")}, until day ${plan.until}. Do not end it before the lasting fix has been tested.`);
   }

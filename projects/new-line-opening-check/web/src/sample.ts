@@ -3,7 +3,7 @@ import type { Wish } from "./plan";
 export const START_WISH: Wish = { day: 21, minutes: 55, weeks: 26, must: [], out: [] };
 export const SAMPLE = `# People | cleared for | must still reach for their work
 [people]
-Line staff | Line 2; Controlled drawings; Finished drones | Line 1; Line 2; Finished drones
+Line staff | Line 2; Controlled drawings; Finished units | Line 1; Line 2; Finished units
 Design engineers | Line 2; Controlled drawings; Signing key | Engineering room; Line 2; Signing key
 Agency temps | Line 2 | Line 2; Receiving dock
 Machine vendor | Line 2 | Line 2; Remote machine service
@@ -15,7 +15,7 @@ Truck drivers | - | Receiving dock
 Line 2
 Controlled drawings
 Signing key
-Finished drones
+Finished units
 
 # Id | doors or network | name | from | to | who | uses in a shift | also needs
 [ways]
@@ -26,7 +26,7 @@ D4 | doors | Yard gate, delivery slip | Outside | Receiving dock | Truck drivers
 D5 | doors | Roll-up door, stands open while a truck unloads | Receiving dock | Line 2 | anyone | 40 | -
 D6 | doors | Engineering door, badge | Lobby | Engineering room | Design engineers; Cleaning crew | 90 | -
 D7 | doors | Server closet, key hangs on a hook | Engineering room | Server closet | anyone | 4 | -
-D8 | doors | Cage door, badge | Line 2 | Finished drones | Line staff | 50 | -
+D8 | doors | Cage door, badge | Line 2 | Finished units | Line staff | 50 | -
 N1 | network | Work screens on Line 2 stay logged in | Line 2 | Controlled drawings | anyone | 220 | -
 N2 | network | Wall ports on Line 2 are live | Line 2 | Factory network | anyone | 6 | -
 N3 | network | Test bench password is taped to the bench | Line 2 | Test bench password | anyone | 60 | -
@@ -34,7 +34,7 @@ N4 | network | Remote service line for the placement machine | Outside | Factory
 N5 | network | Service login on the placement machine | Factory network | Remote machine service | Machine vendor | 2 | -
 N6 | network | Drawing server takes the test bench password | Factory network | Controlled drawings | anyone | 30 | Test bench password
 N7 | network | Firewall rule for firmware updates | Factory network | Signing key | anyone | 4 | Test bench password
-N8 | network | Door control page is on the factory network and opens the cage | Factory network | Finished drones | anyone | 2 | Test bench password
+N8 | network | Door control page is on the factory network and opens the cage | Factory network | Finished units | anyone | 2 | Test bench password
 N9 | network | Build server console never locks | Server closet | Signing key | anyone | 6 | -
 N10 | network | Engineering workstations stay logged in | Engineering room | Controlled drawings | anyone | 150 | -
 

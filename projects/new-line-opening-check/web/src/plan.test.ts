@@ -106,7 +106,7 @@ test("the plan is the cheapest of all plans, checked against each subset", () =>
 
 test("a fix that was left out has a reason", () => {
   const w = wish(), p = best(site, w);
-  expect(whyNot(site, w, p, 3)).toBe("Not needed. It would add $0 and close nothing that is still open.");
+  expect(whyNot(site, w, p, 3)).toBe("Not needed for these routes. It would add $0 and close nothing that is still open.");
   expect(whyNot(site, w, p, 2)).toContain("$500");
   expect(whyNot(site, { ...w, out: [2] }, p, 2)).toBe("You ruled it out.");
 });
@@ -115,3 +115,42 @@ test("other dates: only days on which the answer changes", () => {
   const d = dates(site, wish({ day: 40 }));
   expect(d.map((x) => [x.day, x.plan.ok])).toEqual([[20, true], [40, true]]);
 });
+
+test("a weekly cost starts when the fix is in place, not on opening day", () => {
+  const late = readSite(`[people]
+Driver | - | -
+[things]
+Room
+[ways]
+D1 | doors | Yard | Outside | Room | anyone | 0 | -
+[fixes]
+Guard | D1 | - | FSO | 0 | 0 | 1000 | 0 | -
+Camera watch | D1 | - | FSO | 24 | 500 | 100 | 0 | -`).site!;
+  // day 10, 26 weeks: 14 days of guard are 2 weeks at 1,000; the camera then runs 24 weeks at 100 and costs 500 once
+  expect(best(late, wish({ day: 10 }))).toMatchObject({ ok: true, keep: [1], stopgaps: [0], cost: 4900 });
+});
+
+test("the cheapest plan with its stopgaps, checked against each combination on 400 small made-up sites", () => {
+  let seed = 7, solved = 0, bridged = 0;
+  const r = (n: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); };
+  const places = ["Outside", "A", "B", "C", "K"], subsets = (x: number[]) => Array.from({ length: 2 ** x.length }, (_, m) => x.filter((_, b) => m & (1 << b)));
+  for (let k = 0; k < 400; k++) {
+    const ways = places.slice(1).map((p, i) => `W${i} | doors | w | ${places[r(i + 1)]} | ${p} | ${r(3) ? "anyone" : "S"} | ${r(9) * 10} | -`);
+    for (let i = 4; i < 7; i++) ways.push(`W${i} | network | w | ${places[r(4)]} | ${places[1 + r(4)]} | anyone | ${r(9) * 10} | ${r(2) ? "-" : places[1 + r(3)]}`);
+    const fixes = Array.from({ length: 6 }, (_, i) => `F${i} | W${r(7)}; W${r(7)} | ${r(3) ? "S" : "-"} | o | ${r(30)} | ${r(9) * 100} | ${r(9) * 50} | ${r(20)} | -`);
+    const s = readSite(["[people]", "S | K | A; K", `V | - | ${places[1 + r(3)]}`, "[things]", "K", "[ways]", ...ways, "[fixes]", ...fixes].join("\n")).site!;
+    const w = wish({ day: r(20), minutes: 10 + r(40), weeks: 1 + r(12) }), broken = stopped(s, []).length, f = s.fixes, all = f.map((_, i) => i);
+    const good = (x: number[]) => !openings(s, x).length && stopped(s, x).length <= broken && changes(s, x).minutes <= w.minutes + 1e-9;
+    const wait = (i: number) => Math.max(0, Math.ceil((f[i].days - w.day) / 7));
+    let least = Infinity;
+    for (const set of subsets(all).filter(good)) {
+      const here = set.filter((i) => f[i].days <= w.day), cost = set.reduce((n, i) => n + f[i].once + f[i].weekly * Math.max(0, w.weeks - wait(i)), 0), weeks = Math.min(w.weeks, Math.max(0, ...set.map(wait)));
+      for (const stop of here.length === set.length ? [[]] : subsets(all.filter((i) => f[i].days <= w.day && !set.includes(i)))) if (good([...here, ...stop])) least = Math.min(least, cost + stop.reduce((n, i) => n + f[i].once + f[i].weekly * weeks, 0));
+    }
+    const p = best(s, w);
+    expect(p.ok ? p.cost : Infinity).toBe(least);
+    if (p.ok) { solved++; if (p.stopgaps.length) bridged++; }
+  }
+  expect(solved).toBeGreaterThan(50);
+  expect(bridged).toBeGreaterThan(3);
+}, 60000);

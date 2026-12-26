@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { decisionNote, reason, verdict, whatChanged } from "./note";
-import { best, changes, openings, type Wish } from "./plan";
+import { best, changes, openings, stopped, whyNot, type Wish } from "./plan";
 import { SAMPLE, START_WISH } from "./sample";
 import { readSite } from "./site";
 
@@ -45,7 +45,7 @@ test("too little line time is said in minutes", () => {
 
 test("the note gives each owner a last day to order", () => {
   const { plan, wish } = at(), t = decisionNote(site, wish, plan, openings(site, []));
-  expect(t).toContain("6 groups can reach something they are not cleared for, 15 cases in all"); // line staff reach the signing key, engineers the drones
+  expect(t).toContain("6 groups can reach something they are not cleared for, 15 cases in all"); // line staff reach the signing key, engineers the finished units
   expect(t).toContain("- Badge tap on each Line 2 screen. Order by day 3, in place on day 21. Supports 3.1.1, 3.5.1.");
   expect(t).toContain("- Two-door lock at the dock, one door opens at a time. Order today, in place on day 60, after the opening.");
   expect(t).toContain("STOPGAP: Guard at the roll-up door while trucks unload. From day 21 for 6 weeks, until day 60.");
@@ -59,4 +59,24 @@ test("a change is explained: what fell out, why, and what it costs", () => {
   expect(whatChanged(site, a.plan, c.plan, c.wish)).toContain("Out: Two-door lock at the dock, one door opens at a time. You ruled it out.");
   expect(whatChanged(site, a.plan, d.plan, d.wish)).toContain("Now there is none.");
   expect(whatChanged(site, a.plan, a.plan, a.wish)).toBe("Same fixes. Cost unchanged, line time unchanged.");
+});
+
+test("without a plan each fix says what is wrong with it: too late, too slow, or not enough", () => {
+  const { plan, wish } = at({ day: 14, minutes: 40 }), why = (x: string) => whyNot(site, wish, plan, ids(x));
+  expect(why("Drawing server")).toBe("Too late: in place on day 20 at the earliest.");
+  expect(why("Roll-up")).toBe("It takes 160 minutes a shift. You allow 40.");
+  expect(why("Guard")).toBe("Ready in time, but the fixes that are ready in time do not close everything within your limits.");
+  const tight = at({ minutes: 20 });
+  expect(whyNot(site, tight.wish, tight.plan, ids("Guard"))).toBe("Ready in time, but a complete plan takes at least 38.3 minutes a shift.");
+});
+
+test("a fix with no days to spare is ordered today", () => {
+  const { plan, wish } = at({ day: 20 });
+  expect(decisionNote(site, wish, plan, [])).toContain("- Drawing server only for the engineering network. Order today, in place on day 20.");
+});
+
+test("the vendor's line and the wall ports closed together stop the remote service, one alone does not", () => {
+  const line = ids("End the vendor"), ports = ids("Lock the wall ports");
+  expect([stopped(site, [line]), stopped(site, [ports])]).toEqual([[], []]);
+  expect(stopped(site, [line, ports])).toEqual([{ person: "Machine vendor", place: "Remote machine service" }]);
 });

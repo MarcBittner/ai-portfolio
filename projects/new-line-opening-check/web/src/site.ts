@@ -7,6 +7,8 @@ export const START = "Outside";
 const LIMIT = { people: 14, things: 8, ways: 90, fixes: 24 };
 const COLUMNS = { people: 3, things: 1, ways: 8, fixes: 9 };
 type Part = keyof typeof LIMIT;
+/** The columns that hold one name each. The other columns hold lists or numbers. */
+const NAMES: Record<Part, number[]> = { people: [0], things: [0], ways: [0, 2, 3, 4], fixes: [0, 3, 8] };
 
 /** Reads the site text: four parts, one line per entry, columns parted by "|", names in a column by ";". */
 export function readSite(text: string): { site: Site | null; problems: string[] } {
@@ -18,10 +20,13 @@ export function readSite(text: string): { site: Site | null; problems: string[] 
     if (!l || l.startsWith("#")) return;
     const head = /^\[(\w+)\]$/.exec(l)?.[1].toLowerCase();
     if (head) { if (head in LIMIT) part = head as Part; else { say(i + 1, `[${head.slice(0, 30)}] is not a part of the site text.`); part = null; } return; }
-    if (!part) return;
-    const cells = l.split("|").map((c) => c.trim().slice(0, 90));
+    if (!part) { if (!problems.length) say(i + 1, "stands before the first part. The parts are [people], [things], [ways] and [fixes]."); return; }
+    const cells = l.split("|").map((c) => c.trim()), named = NAMES[part].map((k) => cells[k] ?? "");
     if (cells.length !== COLUMNS[part]) say(i + 1, `needs ${COLUMNS[part]} columns, has ${cells.length}.`);
     else if (!cells[0]) say(i + 1, "the first column is empty.");
+    else if (named.some((c) => c.length > 90)) say(i + 1, "a name is longer than 90 characters.");
+    else if (part !== "fixes" && NAMES[part].some((k) => k !== 2 && cells[k].includes(";"))) say(i + 1, `a name cannot contain ";", which parts the names in a list.`);
+    else if (part === "things" && cells[0] === START) say(i + 1, `"${START}" is where each route starts, so it cannot be protected.`);
     else at[part].push({ line: i + 1, cells });
   });
   for (const p of Object.keys(LIMIT) as Part[]) {

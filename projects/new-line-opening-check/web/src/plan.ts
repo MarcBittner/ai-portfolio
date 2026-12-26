@@ -4,7 +4,7 @@ export type Opening = { person: string; thing: string; route: Way[] };
 export type Wish = { day: number; minutes: number; weeks: number; must: number[]; out: number[] };
 export type Plan =
   | { ok: true; keep: number[]; stopgaps: number[]; until: number; stopgapWeeks: number; cost: number; minutes: number; exact: boolean }
-  | { ok: false; earliest: number | null; leastMinutes: number | null; left: Opening | null; exact: boolean };
+  | { ok: false; earliest: number | null; leastMinutes: number | null; left: Opening | null; exact: boolean; sure: boolean };
 
 /** A way as one person can use it: places as numbers, the fixes that close it as bits. */
 type Step = { way: number; from: number; to: number; needs: number[]; shut: number };
@@ -75,6 +75,11 @@ export function changes(site: Site, fixes: number[]): { minutes: number } {
 }
 export const minutesOf = (site: Site, i: number) => (site.fixes[i].seconds * site.ways.filter((w) => site.fixes[i].closes.includes(w.id)).reduce((n, w) => n + w.uses, 0)) / 60;
 
+/** Weeks a fix that comes after the opening is waited for. */
+const wait = (site: Site, w: Wish, i: number) => Math.max(0, Math.ceil((site.fixes[i].days - w.day) / 7));
+/** What a lasting fix costs: once, and by the week from the day it is in place. */
+export const costOf = (site: Site, w: Wish, i: number) => site.fixes[i].once + site.fixes[i].weekly * Math.max(0, w.weeks - wait(site, w, i));
+
 type Found = { set: number[]; value: number };
 /** How many sets are looked at before the search stops: for the plan itself, and for each side question. */
 const STEPS = 8000, ASIDE = 1000;
@@ -123,10 +128,10 @@ export function best(site: Site, w: Wish, explain = true, steps = STEPS): Plan {
 
 function work(site: Site, w: Wish, explain: boolean, steps: number): Plan {
   const all = site.fixes.map((_, i) => i).filter((i) => !w.out.includes(i)), must = w.must.filter((i) => !w.out.includes(i)), count = { left: steps };
-  const total = (set: number[], weeks: number) => set.reduce((n, i) => n + site.fixes[i].once + site.fixes[i].weekly * weeks, 0);
+  const total = (set: number[], weeks?: number) => set.reduce((n, i) => n + (weeks === undefined ? costOf(site, w, i) : site.fixes[i].once + site.fixes[i].weekly * weeks), 0);
   // Of two plans with the same bill, the one with less line time wins, then the one with fewer fixes.
-  const ranked = (set: number[], weeks: number) => total(set, weeks) + changes(site, set).minutes * 1e-4 + set.length * 1e-6;
-  const lasting = (set: number[]) => ranked(set, w.weeks), ready = all.filter((i) => site.fixes[i].days <= w.day);
+  const ranked = (set: number[], weeks?: number) => total(set, weeks) + changes(site, set).minutes * 1e-4 + set.length * 1e-6;
+  const lasting = (set: number[]) => ranked(set), ready = all.filter((i) => site.fixes[i].days <= w.day);
   const gap = (set: number[], roof = Infinity) => {
     const late = set.filter((i) => site.fixes[i].days > w.day);
     if (!late.length) return { stop: [] as number[], weeks: 0, until: 0, cost: 0 };
@@ -142,15 +147,22 @@ function work(site: Site, w: Wish, explain: boolean, steps: number): Plan {
   });
   if (top && bridge) {
     const g: NonNullable<ReturnType<typeof gap>> = bridge;
-    return { ok: true, keep: top.set, stopgaps: g.stop, until: g.until, stopgapWeeks: g.weeks, cost: total(top.set, w.weeks) + total(g.stop, g.weeks), minutes: Math.max(changes(site, top.set).minutes, changes(site, [...top.set.filter((i) => site.fixes[i].days <= w.day), ...g.stop]).minutes), exact: count.left > 0 };
+    return { ok: true, keep: top.set, stopgaps: g.stop, until: g.until, stopgapWeeks: g.weeks, cost: total(top.set) + total(g.stop, g.weeks), minutes: Math.max(changes(site, top.set).minutes, changes(site, [...top.set.filter((i) => site.fixes[i].days <= w.day), ...g.stop]).minutes), exact: count.left > 0 };
   }
   const exact = count.left > 0;
-  if (!explain) return { ok: false, earliest: null, leastMinutes: null, left: null, exact };
+  if (!explain) return { ok: false, earliest: null, leastMinutes: null, left: null, exact, sure: exact };
   const later = [...new Set(all.map((i) => site.fixes[i].days))].filter((d) => d > w.day).sort((a, b) => a - b);
-  const quick = search(site, must.filter((i) => ready.includes(i)), ready, Infinity, (s) => changes(site, s).minutes, { left: STEPS });
+  const tried = { left: STEPS };
+  const quick = search(site, must.filter((i) => ready.includes(i)), ready, Infinity, (s) => changes(site, s).minutes, tried);
   // What stays open when every fix that is ready in time is used, as long as nobody's work stops.
   const before = stopped(site, []).length, harmless = ready.reduce<number[]>((set, i) => (stopped(site, [...set, i]).length > before ? set : [...set, i]), []);
-  return { ok: false, exact, earliest: later.find((day) => best(site, { ...w, day }, false, ASIDE).ok) ?? null, leastMinutes: quick && quick.value > w.minutes ? quick.value : null, left: openings(site, harmless)[0] ?? null };
+  let earliest: number | null = null, sure = exact;
+  for (const day of later) {
+    const p = best(site, { ...w, day }, false, ASIDE);
+    if (p.ok) { earliest = day; break; }
+    if (!p.exact) sure = false;
+  }
+  return { ok: false, exact, sure, earliest, leastMinutes: quick && tried.left > 0 && quick.value > w.minutes ? quick.value : null, left: openings(site, harmless)[0] ?? null };
 }
 
 export const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
@@ -161,7 +173,12 @@ export function whyNot(site: Site, w: Wish, plan: Plan, fix: number): string {
   if (w.out.includes(fix)) return "You ruled it out.";
   const alone = stopped(site, [fix])[0];
   if (alone && !stopped(site, []).length) return `It stops work: ${alone.person} could no longer reach ${alone.place}.`;
-  if (!plan.ok) return minutesOf(site, fix) > w.minutes ? `It takes ${tidy(minutesOf(site, fix))} minutes a shift.` : "It does not close everything, even with the others.";
+  if (!plan.ok) {
+    if (site.fixes[fix].days > w.day) return `Too late: in place on day ${site.fixes[fix].days} at the earliest.`;
+    if (minutesOf(site, fix) > w.minutes) return `It takes ${tidy(minutesOf(site, fix))} minutes a shift. You allow ${tidy(w.minutes)}.`;
+    if (!plan.exact) return "Not tried: this site is too large to try every plan.";
+    return plan.leastMinutes !== null ? `Ready in time, but a complete plan takes at least ${tidy(plan.leastMinutes)} minutes a shift.` : "Ready in time, but the fixes that are ready in time do not close everything within your limits.";
+  }
   if (!plan.exact) return "Not tried: this site is too large to try every plan.";
   const forced = best(site, { ...w, must: [...w.must, fix] }, false, ASIDE);
   if (!forced.exact) return "Not tried: this site is too large to try every plan.";
@@ -174,7 +191,7 @@ export function whyNot(site: Site, w: Wish, plan: Plan, fix: number): string {
   const extra = forced.cost - plan.cost, dropped = plan.keep.filter((i) => !forced.keep.includes(i));
   const same = `at the same price, with ${tidy(forced.minutes)} instead of ${tidy(plan.minutes)} minutes a shift`;
   return dropped.length ? `It would replace ${dropped.map((i) => site.fixes[i].name).join(" and ")}, ${extra ? `for ${money(extra)} more` : same}.`
-    : `Not needed. It would add ${money(extra)} and close nothing that is still open.`;
+    : `Not needed for these routes. It would add ${money(extra)} and close nothing that is still open.`;
 }
 
 /** The day asked for and the days on which the answer changes. */

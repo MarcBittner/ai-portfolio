@@ -40,7 +40,7 @@ export default function RouteMap({ site, opening }: { site: Site; opening: Openi
     const right = q.x > p.x, x1 = p.x + (right ? W : 0), x2 = q.x + (right ? 0 : W), y1 = p.y + H / 2, y2 = q.y + H / 2, c = right ? 30 : -30;
     return `M${x1} ${y1} C${x1 + c} ${y1} ${x2 - c} ${y2} ${x2} ${y2}`;
   };
-  return <div className="scroll" tabIndex={0} role="region" aria-label="Map of rooms and network, scrolls sideways">
+  return <><p className="small sideways">Push the map sideways to see all of it.</p><div className="scroll" tabIndex={0} role="region" aria-label="Map of rooms and network, scrolls sideways">
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={opening ? `Route: ${opening.route.map((w) => w.to).join(", ")}` : "Rooms and network parts"}>
       <defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c4320a" /></marker></defs>
       <rect className="lane-doors" x="0" y="0" width={width} height={split} /><rect className="lane-network" x="0" y={split} width={width} height={height - split} />
@@ -49,5 +49,5 @@ export default function RouteMap({ site, opening }: { site: Site; opening: Openi
       {opening?.route.map((w) => <g key={w.id}>{w.needs.map((n) => <path key={n} className="need" d={line(n, w.to)} />)}<path className="hot" d={line(w.from, w.to)} markerEnd="url(#tip)" /></g>)}
       {[...at].map(([n, p]) => { const t = lines(n), thing = site.things.includes(n); return <g key={n} className={`node${on.has(n) ? " on" : ""}${thing ? " thing" : ""}`}>
         <title>{n}</title><rect x={p.x} y={p.y} width={W} height={H} rx="4" />{t.map((s, i) => <text key={i} x={p.x + W / 2} y={p.y + H / 2 + 5 + (i - (t.length - 1) / 2) * 16} textAnchor="middle">{s}</text>)}</g>; })}
-    </svg></div>;
+    </svg></div></>;
 }

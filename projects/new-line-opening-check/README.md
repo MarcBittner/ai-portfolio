@@ -14,23 +14,23 @@ This page reads both as one, shows who can get to things they are not cleared fo
 
 The plant, its people, prices and times are invented.
 
-![Fifteen open ways, with the truck drivers' route to the signing key](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/new-line-opening-check/docs/screenshot.png)
+![Fifteen open routes, with the truck drivers' route to the signing key](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/new-line-opening-check/docs/screenshot.png)
 
 ## Try it
 
 1. Press **Show me this route**. Truck drivers walk from the dock onto the line, plug into a live wall port, read the taped password and reach the signing key. Press **Door list alone** and **Network list alone**: neither shows this route.
 2. Press **Work out what to close**. The answer is yes on day 21, for $87,700 over 26 weeks. A guard fills the gap for 6 weeks, until the two-door lock is built.
 3. Set **Line time you allow (person-minutes a shift)** to 40. The lock no longer fits, so the guard stays for good. That costs $20,000 more, and the page says why.
-4. Set **Opening day (days from today)** to 14. The answer is no, with the one route that cannot be closed in time. Press the button that starts with **Move the opening**.
+4. Set **Opening day (days from today)** to 14. The answer is no, with a route that stays open and the first day that works. Press the button that starts with **Move the opening**.
 5. Press **Write the decision note**. Each owner gets a list with the last day to order.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
-| **Who can get to what** | One field for each group and protected thing: cleared, open or no way. Press one to see its route, step by step and on the map. |
+| **Who can get to what** | One field for each group and protected thing: cleared, open or no route. "Cleared" is your ruling, not a government clearance. Press one to see its route, step by step and on the map. |
 | **What to close** | The cheapest plan within your limits. You can rule a fix out or insist on it. |
-| **Fixes that are not in the plan, and why** | Each left-out fix with its reason: it stops work, takes too much line time, or costs more. |
+| **Fixes that are not in the plan, and why** | Each left-out fix with its reason: it stops work, comes too late, takes too much line time, or costs more. |
 | **What another opening day would change** | The days on which the plan changes, with cost, line time and stopgaps. |
 | **Decision note** | The answer as text, sorted by owner, with order dates and NIST SP 800-171 numbers. |
 | **Use your own site** | The whole site as text. Change it, paste your own or open a file. |
@@ -38,10 +38,10 @@ The plant, its people, prices and times are invented.
 ## Why it is built this way
 
 - **A route can cross from doors to network and back.** A step can also need something picked up on the way, such as a password seen in a room. Limit: the page knows only the ways you list.
-- **A fix that stops work does not count.** Each group has places it must still reach. Ending the vendor's service line and locking the wall ports would together stop the remote service, so that pair is refused.
+- **A fix that stops work does not count.** Each group has places it must still reach. Ending the vendor's service line and locking the wall ports would together stop the remote service, so that pair is refused. Limit: it knows only the places you say a group must reach.
 - **Security time is counted.** Seconds added to each use, times uses in a shift, gives person-minutes. Limit: it is a sum, not a model of queues at shift change.
-- **Late fixes get a stopgap, and the bill includes it.** The search weighs the lasting fix and its stopgap together, not one after the other.
-- **The cheapest plan is searched, not guessed.** A test compares the sample's plan with all sets of its fixes. Limit: on a very large site the search stops early, and the page says so.
+- **Late fixes get a stopgap, and the bill includes it.** The search weighs both together. Limit: a stopgap stays until the last late fix is in place.
+- **The cheapest plan is searched, not guessed.** Tests try each combination on the sample and on 400 small made-up sites. Limit: on a very large site the search stops early, and the page says so.
 
 ![The plan for day 21 with its stopgap and the other opening days](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/new-line-opening-check/docs/detail.png)
 

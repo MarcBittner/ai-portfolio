@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { count, decisionNote, listed, reason, verdict, whatChanged } from "./note";
-import { best, dates, minutesOf, money, openings, tidy, whyNot, type Wish } from "./plan";
+import { best, costOf, dates, minutesOf, money, openings, tidy, whyNot, type Wish } from "./plan";
 import RouteMap from "./RouteMap";
 import { SAMPLE, START_WISH } from "./sample";
 import { readSite, writeSite, type List, type Site } from "./site";
@@ -45,7 +45,7 @@ export default function App() {
   const plan = useMemo(() => best(site, wish), [site, wish]);
   const inPlace = plan.ok ? [...plan.keep.filter((i) => site.fixes[i].days <= wish.day), ...plan.stopgaps] : [];
   const other = useMemo(() => (s.planned ? dates(site, wish) : []), [site, wish, s.planned]);
-  const now = view === "plan" ? (plan.ok ? openings(site, inPlace) : open.both) : open[view];
+  const shown: View = view === "plan" && !plan.ok ? "both" : view, now = shown === "plan" ? openings(site, inPlace) : open[shown];
   const crossing = open.both.find((o) => o.route.some((w) => w.list === "doors") && o.route.some((w) => w.list === "network") && o.thing === "Signing key" && o.person === "Truck drivers") ?? open.both.find((o) => new Set(o.route.map((w) => w.list)).size === 2) ?? open.both[0];
   const [pp, pt] = pick && site.people.some((p) => p.name === pick[0]) && site.things.includes(pick[1]) ? pick : crossing ? [crossing.person, crossing.thing] : [site.people[0].name, site.things[0]];
   const cleared = site.people.find((p) => p.name === pp)!.cleared.includes(pt);
@@ -60,6 +60,7 @@ export default function App() {
   const flip = (list: "must" | "out", i: number) => { const on = wish[list].includes(i), rest = { must: wish.must.filter((x) => x !== i), out: wish.out.filter((x) => x !== i) }; want(on ? rest : { ...rest, [list]: [...rest[list], i] }, `${on ? "Taken back" : list === "out" ? "Ruled out" : "Insisted on"}: ${site.fixes[i].name}.`); };
   const inPlan = plan.ok ? [...plan.keep, ...plan.stopgaps] : [], left = site.fixes.map((_, i) => i).filter((i) => !inPlan.includes(i));
   const full = decisionNote(site, wish, plan, open.both);
+  const next = plan.ok ? <button className="main" onClick={() => { setNote(true); go(notes); }}>Write the decision note</button> : plan.earliest !== null && <button className="main" onClick={() => want({ day: plan.earliest! }, `The opening is moved to day ${plan.earliest}.`)}>Move the opening to day {plan.earliest}</button>;
   const groups = new Set(open.both.map((o) => o.person)).size;
 
   return <><header><div className="wrap"><b>New line opening check</b><div className="btns">
@@ -67,22 +68,22 @@ export default function App() {
     <button onClick={() => { keep(sample(), "The sample site is back."); setPick(null); setView("both"); setText(null); setProblems([]); setNote(false); }}>Reset sample data</button></div></div></header>
     <main className="wrap">
       <h1>Can the new production line open on day {wish.day}?</h1>
-      <p className="lead">For the head of security. The facility security officer (FSO) keeps the door list, the CISO keeps the network list, and each list shows only half of a route. This page reads them as one, finds who can get to things they are not cleared for, and picks what to close without stopping the line.</p>
+      <p className="lead">For the head of security. The facility security officer (FSO) keeps the door list, the CISO keeps the network list, and each list shows only half of a route. This page reads them as one, finds who can get to things they are not cleared for, and picks what to close without stopping the line. The sample plant is invented.</p>
       {said && <p className="said" role="status">{said}</p>}
 
       <section className={`verdict ${s.planned && plan.ok ? "yes" : "no"}`}>
         <div>
-          {!s.planned ? (open.both.length ? <><h2>Not as it stands. {count(open.both.length, "way")} to get where people are not cleared.</h2>
-            <p>{crossing.person} can get to {crossing.thing}, although nobody cleared them for it: {crossing.route.map((w) => w.to).join(", then ")}.</p>
+          {!s.planned ? (open.both.length ? <><h2>Not as it stands. {count(open.both.length, "open route")} to things people are not cleared for.</h2>
+            <p>One of them: {crossing.person} to {crossing.thing}{crossing.route.length > 1 && `, by way of ${listed(crossing.route.slice(0, -1).map((w) => w.to))}`}. Nobody cleared them for it.</p>
             <div className="btns"><button className="main" onClick={() => { keep({ ...s, planned: true }); setView("plan"); go(plans); }}>Work out what to close</button><button onClick={() => { setPick([crossing.person, crossing.thing]); setView("both"); go(who); }}>Show me this route</button></div></>
             : <><h2>Nothing is open. Nobody gets to anything they are not cleared for.</h2><p>This holds for the ways in the site text. A door or a cable that is not listed there cannot be seen here.</p></>)
             : <><h2>{verdict(plan, wish)}</h2>
               <p>{plan.ok ? (plan.stopgaps.length ? `${listed(plan.stopgaps.map((i) => site.fixes[i].name))}: needed for ${count(plan.stopgapWeeks, "week")}, until the lasting fix is in place on day ${plan.until}.` : "All fixes can be in place before the opening, if they are ordered in time.") : reason(plan, wish)}{plan.ok && !plan.exact && " The site is too large to try every plan, so a cheaper one may exist."}</p>
-              <div className="btns">{plan.ok ? <button className="main" onClick={() => { setNote(true); go(notes); }}>Write the decision note</button> : plan.earliest !== null && <button className="main" onClick={() => want({ day: plan.earliest! }, `The opening is moved to day ${plan.earliest}.`)}>Move the opening to day {plan.earliest}</button>}
+              <div className="btns">{next}
                 <button onClick={() => go(plans)}>Change the limits</button></div></>}
         </div>
-        <dl>{!s.planned || !plan.ok ? <><div><dt>Open ways on the door list alone</dt><dd>{open.doors.length}</dd></div><div><dt>Open ways on the network list alone</dt><dd>{open.network.length}</dd></div><div className="big"><dt>Open ways on both lists together</dt><dd>{open.both.length}</dd></div></>
-          : <><div><dt>Open ways on day {wish.day}</dt><dd>{openings(site, inPlace).length} <small>of {open.both.length}</small></dd></div><div><dt>Cost over {count(wish.weeks, "week")}</dt><dd>{money(plan.cost)}</dd></div><div><dt>Line time a shift</dt><dd>{tidy(plan.minutes)} <small>of {tidy(wish.minutes)} min</small></dd></div></>}</dl>
+        <dl>{!s.planned || !plan.ok ? <><div><dt>Open routes on the door list alone</dt><dd>{open.doors.length}</dd></div><div><dt>Open routes on the network list alone</dt><dd>{open.network.length}</dd></div><div className="big"><dt>Open routes on both lists together</dt><dd>{open.both.length}</dd></div></>
+          : <><div><dt>Open routes on day {wish.day}</dt><dd>{openings(site, inPlace).length} <small>of {open.both.length}</small></dd></div><div><dt>Cost over {count(wish.weeks, "week")}</dt><dd>{money(plan.cost)}</dd></div><div><dt>Line time a shift</dt><dd>{tidy(plan.minutes)} <small>of {tidy(wish.minutes)} min</small></dd></div></>}</dl>
       </section>
 
       {text !== null && <section ref={own}><h2>Your own site</h2>
@@ -93,34 +94,36 @@ export default function App() {
         <label>Or open a text file<input type="file" accept=".txt,.csv,text/plain" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; if (f.size > MAX_TEXT) { setProblems(["This file is larger than 200 KB."]); return; } const t = await f.text(); setText(t); read(t); }} /></label></section>}
 
       <section ref={who}><h2>Who can get to what</h2>
-        <div className="tabs" role="group" aria-label="Which list is read">{([["both", "Both lists"], ["doors", "Door list alone"], ["network", "Network list alone"], ...(s.planned && plan.ok ? [["plan", `Day ${wish.day}, with the plan`]] : [])] as [View, string][]).map(([v, l]) => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{l}</button>)}</div>
+        <div className="tabs" role="group" aria-label="Which list is read">{([["both", "Both lists"], ["doors", "Door list alone"], ["network", "Network list alone"], ...(s.planned && plan.ok ? [["plan", `Day ${wish.day}, with the plan`]] : [])] as [View, string][]).map(([v, l]) => <button key={v} aria-pressed={shown === v} onClick={() => setView(v)}>{l}</button>)}</div>
         <div className="scroll" tabIndex={0} role="region" aria-label="Groups and protected things"><table className="matrix"><thead><tr><th>Group</th>{site.things.map((t) => <th key={t}>{t}</th>)}</tr></thead>
           <tbody>{site.people.map((p) => <tr key={p.name}><th>{p.name}</th>{site.things.map((t) => { const isOpen = now.some((o) => o.person === p.name && o.thing === t), ok = p.cleared.includes(t);
-            return <td key={t}><button className={ok ? "ok" : isOpen ? "open" : "shut"} aria-pressed={pp === p.name && pt === t} onClick={() => setPick([p.name, t])}>{ok ? "cleared" : isOpen ? "OPEN" : "no way"}</button></td>; })}</tr>)}</tbody></table></div>
-        <p className="small">Press a field to see the route. "No way" means: not by the ways in the lists.</p>
+            return <td key={t}><button className={ok ? "ok" : isOpen ? "open" : "shut"} aria-pressed={pp === p.name && pt === t} onClick={() => setPick([p.name, t])}>{ok ? "cleared" : isOpen ? "OPEN" : "no route"}</button></td>; })}</tr>)}</tbody></table></div>
+        <p className="small">Press a field to see the route. "No route" means: none by the ways in the lists. "Cleared" means that you allow it. It is not a government clearance.</p>
         <h3>{pp} and {pt}{cleared ? ": cleared" : route ? `: ${count(route.route.length, "step")}` : ""}</h3>
         {cleared ? <p>They are allowed there, so the page does not look for a route.</p> : route ? <ol className="route">{route.route.map((w) => <li key={w.id} className={w.list}><span>{w.list === "doors" ? "Door list" : "Network list"}</span><div><b>{w.name}</b><small>{w.from} to {w.to}{w.needs.length ? `, with ${listed(w.needs)}` : ""}</small>{cutBy(w.id).length > 0 && <small className="cut">Closed on day {wish.day} by: {listed(cutBy(w.id))}</small>}</div></li>)}</ol>
-          : <p>{view === "plan" ? (today ? <>Today there is a way. The plan closes it with: {listed([...new Set(today.route.flatMap((w) => cutBy(w.id)))])}.</> : "There is no way today either.") : today ? `Nothing to see here. This list has only a part of the route. Press "Both lists".` : "There is no way on either list."}</p>}
+          : <p>{shown === "plan" ? (today ? <>Today there is a route. The plan closes it with: {listed([...new Set(today.route.flatMap((w) => cutBy(w.id)))])}.</> : "There is no route today either.") : today ? `This list alone shows no route. It has only a part of it. Press "Both lists".` : "The two lists together show no route."}</p>}
         <div className="btns"><button onClick={clear}>{cleared ? `Take the clearance for ${pt} away` : `Treat ${pp} as cleared for ${pt}`}</button></div>
         <RouteMap site={site} opening={route} />
       </section>
 
       <section ref={plans}><h2>What to close</h2>
-        <p>Of all sets of fixes that close every open way and let everybody still do their work, this is the cheapest within your line time.</p>
+        <p>The page looks for the cheapest set of fixes that closes each open route, lets people still do their work and stays within your line time.</p>
         <div className="limits"><Field id="day" value={wish.day} set={(day) => want({ day })} /><Field id="minutes" value={wish.minutes} set={(minutes) => want({ minutes })} /><Field id="weeks" value={wish.weeks} set={(weeks) => want({ weeks })} /></div>
         {s.planned && <p className={plan.ok ? "sum" : "sum bad"} role="status"><b>{verdict(plan, wish)}</b>{plan.ok && ` ${money(plan.cost)} over ${count(wish.weeks, "week")}, ${tidy(plan.minutes)} of ${tidy(wish.minutes)} minutes a shift.`}{change && <small>{change}</small>}</p>}
         {!s.planned ? <div className="btns"><button className="main" onClick={() => { keep({ ...s, planned: true }); setView("plan"); }}>Work out what to close</button></div> : <>
-          {plan.ok ? (inPlan.length ? <ul className="fixes">{inPlan.map((i) => { const f = site.fixes[i], gap = plan.stopgaps.includes(i), late = f.days > wish.day; return <li key={i} className={gap ? "gap" : ""}><div><b>{f.name}</b><small>{gap ? `Stopgap from day ${wish.day} to day ${plan.until}` : late ? `Order today. In place on day ${f.days}, after the opening` : `Order by day ${wish.day - f.days}. Takes ${count(f.days, "day")}`}. Owner: {f.owner}.{f.controls && ` Supports ${f.controls}.`}</small></div>
-            <span>{money(f.once + f.weekly * (gap ? plan.stopgapWeeks : wish.weeks))}<small>{tidy(minutesOf(site, i))} min a shift</small></span>
-            <div className="btns">{wish.must.includes(i) ? <button onClick={() => flip("must", i)}>No longer insist</button> : <button onClick={() => flip("out", i)}>Rule out</button>}</div></li>; })}</ul> : <p>Nothing needs to be closed.</p>) : <p className="error">{reason(plan, wish)}</p>}
-          <details open={!plan.ok || undefined}><summary>Fixes that are not in the plan, and why ({left.length})</summary><ul className="fixes">{left.map((i) => <li key={i}><div><b>{site.fixes[i].name}</b><small>{whyNot(site, wish, plan, i)}</small></div><span>{money(site.fixes[i].once + site.fixes[i].weekly * wish.weeks)}<small>{tidy(minutesOf(site, i))} min a shift, {count(site.fixes[i].days, "day")}</small></span>
+          {plan.ok ? (inPlan.length ? <ul className="fixes">{inPlan.map((i) => { const f = site.fixes[i], gap = plan.stopgaps.includes(i), late = f.days > wish.day; return <li key={i} className={gap ? "gap" : ""}><div><b>{f.name}</b><small>{gap ? `Stopgap from day ${wish.day} to day ${plan.until}` : late ? `Order today. In place on day ${f.days}, after the opening` : `Order ${wish.day > f.days ? `by day ${wish.day - f.days}` : "today"}. Takes ${count(f.days, "day")}`}. Owner: {f.owner}.{f.controls && ` Supports ${f.controls}.`}</small></div>
+            <span>{money(gap ? f.once + f.weekly * plan.stopgapWeeks : costOf(site, wish, i))}<small>{tidy(minutesOf(site, i))} min a shift</small></span>
+            <div className="btns">{wish.must.includes(i) ? <button onClick={() => flip("must", i)}>No longer insist</button> : <button onClick={() => flip("out", i)}>Rule out</button>}</div></li>; })}</ul> : <p>Nothing needs to be closed.</p>) : <><p className="error">{reason(plan, wish)}</p>{next}</>}
+          <details><summary>Fixes that are not in the plan, and why ({left.length})</summary><ul className="fixes">{left.map((i) => <li key={i}><div><b>{site.fixes[i].name}</b><small>{whyNot(site, wish, plan, i)}</small></div><span>{money(costOf(site, wish, i))}<small>{tidy(minutesOf(site, i))} min a shift, {count(site.fixes[i].days, "day")}</small></span>
             <div className="btns">{wish.out.includes(i) ? <button onClick={() => flip("out", i)}>Allow again</button> : wish.must.includes(i) ? <button onClick={() => flip("must", i)}>No longer insist</button> : <button onClick={() => flip("must", i)}>Insist on it</button>}</div></li>)}</ul></details>
+          {plan.ok && <div className="btns">{next}</div>}
           <h3>What another opening day would change</h3>
+          {!plan.exact && <p>This site is too large to compare other days.</p>}
           <div className="scroll" tabIndex={0} role="region" aria-label="Other opening days"><table className="days"><thead><tr><th>Opening</th><th>Answer</th><th>Cost</th><th>Line time</th><th></th></tr></thead><tbody>{other.map(({ day, plan: p }) => <tr key={day} className={day === wish.day ? "here" : ""}><th>Day {day}</th><td>{p.ok ? (p.stopgaps.length ? `${listed(p.stopgaps.map((i) => site.fixes[i].name))} for ${count(p.stopgapWeeks, "week")}` : "No stopgap") : "Cannot open"}</td><td>{p.ok ? money(p.cost) : "-"}</td><td>{p.ok ? `${tidy(p.minutes)} min` : "-"}</td><td>{day === wish.day ? "your day" : <button onClick={() => want({ day }, `The opening is moved to day ${day}.`)}>Open on day {day}</button>}</td></tr>)}</tbody></table></div>
         </>}
       </section>
 
       {note && s.planned && <section ref={notes}><h2>Decision note</h2><pre>{full}</pre><div className="btns"><button className="main" onClick={() => (navigator.clipboard ? navigator.clipboard.writeText(full).then(() => setCopied("Copied"), () => setCopied("Select the text to copy it")) : setCopied("Select the text to copy it"))}>{copied || "Copy the note"}</button><button onClick={() => setNote(false)}>Close the note</button></div></section>}
-      <p className="small">{count(site.people.length, "group")}, {count(site.ways.length, "way")} and {count(site.fixes.length, "fix", "fixes")} on the page; {count(groups, "group")} with an open way. The sample plant is invented. Rules work this out, no AI model. The page knows only the ways that are listed, and it does not decide who is a U.S. person or what is export-controlled.</p>
+      <p className="small">{count(site.people.length, "group")}, {count(site.ways.length, "way")} and {count(site.fixes.length, "fix", "fixes")} on the page; {count(groups, "group")} with an open route. Rules work this out, no AI model. The page knows only the ways that are listed, and it does not decide who is a U.S. person or what is export-controlled.</p>
     </main></>;
 }
