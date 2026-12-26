@@ -177,7 +177,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2041 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2043 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2227,6 +2227,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2031 | **site-failover-firewall-desk** | A company with a head office, three fulfillment centers and systems in the cloud needs to know what stops working when a line is cut or a firewall fails. | FastAPI · UI | [open ↗](https://site-failover-firewall-desk.demo.tanglement.ai) | [README](projects/site-failover-firewall-desk/README.md) |
 | 2032 | **soap-recovery-desk** | For the person who keeps old SOAP services and their databases running while they move to a new platform. | FastAPI · UI · LLM | [open ↗](https://soap-recovery-desk.demo.tanglement.ai) | [README](projects/soap-recovery-desk/README.md) |
 | 2033 | **store-statement-posting-desk** | After closing time, each store's sales go to head office as one statement. When some sales fail validation, the statement is stuck, and a quick edit can get it through with the wrong numbers. | Python · UI | [open ↗](https://store-statement-posting-desk.demo.tanglement.ai) | [README](projects/store-statement-posting-desk/README.md) |
+| 2034 | **pay-once-check-lab** | A digital check can be deposited on screen, printed on paper, or voided by the payer. If two of these happen at once, a payment company can pay the same check twice. | FastAPI · UI | [open ↗](https://pay-once-check-lab.demo.tanglement.ai) | [README](projects/pay-once-check-lab/README.md) |
+| 2035 | **plan-distribution-desk** | Retirement plan teams get loan and withdrawal requests as free text, and each one has to be checked against the plan document before money moves. | Python · UI · LLM | [open ↗](https://plan-distribution-desk.demo.tanglement.ai) | [README](projects/plan-distribution-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

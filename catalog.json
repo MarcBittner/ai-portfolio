@@ -10238,5 +10238,15 @@
     "name": "store-statement-posting-desk",
     "tag": "After closing time, each store's sales go to head office as one statement. When some sales fail validation, the statement is stuck, and a quick edit can get it through with the wrong numbers.",
     "url": "https://store-statement-posting-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pay-once-check-lab",
+    "tag": "A digital check can be deposited on screen, printed on paper, or voided by the payer. If two of these happen at once, a payment company can pay the same check twice.",
+    "url": "https://pay-once-check-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "plan-distribution-desk",
+    "tag": "Retirement plan teams get loan and withdrawal requests as free text, and each one has to be checked against the plan document before money moves.",
+    "url": "https://plan-distribution-desk.demo.tanglement.ai"
   }
 ]

@@ -1819,5 +1819,7 @@
  "settlement-report-desk": "https://settlement-report-desk.demo.tanglement.ai",
  "site-failover-firewall-desk": "https://site-failover-firewall-desk.demo.tanglement.ai",
  "soap-recovery-desk": "https://soap-recovery-desk.demo.tanglement.ai",
- "store-statement-posting-desk": "https://store-statement-posting-desk.demo.tanglement.ai"
+ "store-statement-posting-desk": "https://store-statement-posting-desk.demo.tanglement.ai",
+ "pay-once-check-lab": "https://pay-once-check-lab.demo.tanglement.ai",
+ "plan-distribution-desk": "https://plan-distribution-desk.demo.tanglement.ai"
 }
