@@ -10,6 +10,8 @@ h1 { font-size: 28px; letter-spacing: -.01em; line-height: 1.15; margin: 0 0 6px
 h2 { font-size: 18px; margin: 0 0 8px; }
 h3 { font-size: 15px; margin: 12px 0 4px; }
 p { margin: 8px 0; }
+.lead b { color: var(--ink); }
+.jump { display: none; }
 .lead { color: var(--soft); max-width: 95ch; margin: 0 0 16px; }
 section { padding: 16px 0; border-top: 1px solid var(--line); }
 button, .file, input, textarea { font: inherit; color: inherit; max-width: 100%; }
@@ -78,6 +80,7 @@ textarea { font: 13px/1.5 ui-monospace, monospace; white-space: pre; overflow: a
   main { padding: 16px 12px 32px; }
   h1 { font-size: 23px; }
   .verdict { grid-template-columns: 1fr; padding: 14px; }
+  .verdict .jump { display: block; color: #fff; padding: 11px 0 5px; }
   .whatif > button { width: 100%; }
   .whatif .reset { margin-left: 0; }
   .lane { grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 8px 0; }

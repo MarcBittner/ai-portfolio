@@ -8,6 +8,7 @@ export const count = (n: number, one: string, many = one + "s") => `${n.toLocale
 export const share = (v: number) => {
   const p = v * 100;
   // Never round a miss up to a clean 100%.
+  if (p > 0 && p < 0.1) return "<0.1%";
   return p > 99.9 && p < 100 ? "99.9%" : `${Number(p.toFixed(1))}%`;
 };
 export const span = (minutes: number) =>
@@ -26,6 +27,8 @@ export function fixText(d: Desk, f: Fix): string {
   return `Start ${s.name} ${span(Math.abs(f.by))} ${f.by < 0 ? "earlier" : "later"}, at ${clock(s.start + f.by)} local time`;
 }
 export const costText = (cost: number) => (cost > 0 ? `${dollars(cost)} a year` : "No cost");
+/** How long nobody is on the queue, or nothing when somebody always is. */
+export const emptyText = (empty: number, log: Log) => (empty ? `nobody is on the queue for ${span(empty)} of these ${count(log.days, "day")}` : "");
 export const lateText = (late: Record<Severity, number>) => `${late.critical} critical, ${late.high} high`;
 
 export interface Slot { critical: number; high: number; people: number; low: number }
@@ -52,7 +55,8 @@ export function dayShape(r: Replay, d: Desk, log: Log, weekend: boolean): Slot[]
 }
 
 export interface Hole { from: number; to: number; late: number; all: number; weekend: boolean; site: string; causes: string[] }
-/** The stretch of the day with the most late serious alerts, and what in the roster coincides with it. */
+/** The stretch of the day with the most late serious alerts, and what in the roster coincides with it.
+ *  Null when it holds less than a third of them: then the hour is not the cause. */
 export function worstHole(r: Replay, d: Desk, log: Log): Hole | null {
   const days = [false, true].map((weekend) => ({ weekend, slots: dayShape(r, d, log, weekend) }));
   const sum = (s: Slot) => s.critical + s.high;
@@ -65,6 +69,8 @@ export function worstHole(r: Replay, d: Desk, log: Log): Hole | null {
   while (a > 0 && sum(day.slots[a - 1]) >= top / 4) a--;
   while (b < 47 && sum(day.slots[b + 1]) >= top / 4) b++;
   const from = a * 30, to = (b + 1) * 30;
+  const late = day.slots.slice(a, b + 1).reduce((t, s) => t + sum(s), 0);
+  if (late < all / 3) return null;
   const overlaps = (start: number, length: number) => [0, DAY].some((k) => start < to + k && start + length > from + k);
   const work = d.work.filter((w) => w.people > 0 && (!day.weekend || w.weekend) && overlaps(utc(d, w.site, w.start), w.length));
   const causes = work.map((w) => `"${w.name}" takes ${count(w.people, "person", "people")} in ${w.site} off the queue from ${clock(utc(d, w.site, w.start))} to ${clock(utc(d, w.site, w.start) + w.length)} UTC.`);
@@ -78,7 +84,7 @@ export function worstHole(r: Replay, d: Desk, log: Log): Hole | null {
     if (start > from && start <= to) causes.push(`${s.name} starts at ${clock(start)} UTC.`);
   }
   causes.push(low === 0 ? "For part of this time nobody watches the queue." : `As few as ${count(low, "person", "people")} watch the queue in this time.`);
-  return { from, to, all, site, weekend: day.weekend, causes, late: day.slots.slice(a, b + 1).reduce((t, s) => t + sum(s), 0) };
+  return { from, to, all, site, weekend: day.weekend, causes, late };
 }
 
 export function evidenceText(e: Evidence, limit: number): string {
@@ -89,18 +95,20 @@ export function evidenceText(e: Evidence, limit: number): string {
   return `${seen}. The true rate could be as high as ${share(e.bound)}, over your limit of ${share(limit)}. ${more}`;
 }
 
-export function note(d: Desk, r: Replay, log: Log, hole: Hole | null, plan: Tried | null, people: Tried | null, evidence: Evidence[], ok: boolean): string {
+export function note(d: Desk, r: Replay, log: Log, hole: Hole | null, plan: Tried | null, people: Tried | null, evidence: Evidence[], ok: boolean, assumes: string[] = []): string {
   const lines = [
     `Round-the-clock alert coverage, replay of ${count(log.days, "day")} from ${log.start}`,
+    ...(assumes.length ? [`\nThis replay assumes:`, ...assumes.map((a) => "- " + a)] : []),
     `\nHow long alerts waited:`,
-    ...SEVERITIES.map((s) => `- ${s[0].toUpperCase() + s.slice(1)}: ${r.late[s]} of ${r.count[s]} waited longer than ${span(d.limits[s])}. ${share(onTime(r, s))} on time, target ${share(d.target[s])}.`),
+    ...SEVERITIES.map((s) => `- ${s[0].toUpperCase() + s.slice(1)}: ${r.late[s].toLocaleString("en-US")} of ${r.count[s].toLocaleString("en-US")} waited longer than ${span(d.limits[s])}. ${share(onTime(r, s))} on time, target ${share(d.target[s])}.`),
   ];
   if (hole) lines.push(`\nWorst time: ${clock(hole.from)} to ${clock(hole.to)} UTC, ${hole.weekend ? "weekends" : "Monday to Friday"}, with ${hole.late} of the ${hole.all} late critical and high alerts.`, ...hole.causes.map((c) => "- " + c));
+  if (r.closed) lines.push(`\nThe agent closed ${count(r.closed, "alert")}. ${r.missed ? `${count(r.missed, "of them was", "of them were")} real.` : "None of them was real."}`);
   const say = (title: string, t: Tried) => {
     lines.push(`\n${title}:`, ...t.fixes.map((f) => "- " + fixText(d, f)),
-      `Result in the replay: late ${lateText(t.late)}. ${costText(t.cost)}.${t.missed > r.missed ? ` The agent would have closed ${count(t.missed - r.missed, "real alert")} in this log.` : ""}`);
+      `Result in the replay: late ${lateText(t.late)}. ${costText(t.cost)}. ${t.meets ? "Every target is met." : "The targets are still missed."}${t.missed > r.missed ? ` The agent would have closed ${count(t.missed - r.missed, "real alert")} in this log.` : ""}${t.empty ? ` With it, ${emptyText(t.empty, log)}.` : ""}`);
   };
-  if (ok) lines.push("\nEvery target is met in this replay. No change is asked for.");
+  if (ok) lines.push(r.empty ? `\nEvery target is met in this replay, but ${emptyText(r.empty, log)}.` : "\nEvery target is met in this replay. No change is asked for.");
   else if (plan) say(plan.meets ? "Proposed" : "Closest to the target, but not enough", plan);
   else lines.push("\nNo change that was tried helps. The targets, the hours or the budget have to move.");
   if (people) say("Without the agent", people);

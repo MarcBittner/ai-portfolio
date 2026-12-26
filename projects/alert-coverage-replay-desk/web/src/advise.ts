@@ -8,7 +8,7 @@ export type Fix =
   | { kind: "agent"; rule: string }
   | { kind: "hire"; id: string };
 
-export interface Tried { fixes: Fix[]; late: Replay["late"]; missed: number; closed: number; cost: number; meets: boolean }
+export interface Tried { fixes: Fix[]; late: Replay["late"]; missed: number; closed: number; empty: number; cost: number; meets: boolean }
 export interface Single extends Omit<Tried, "fixes"> { fix: Fix }
 /** `people` is the best plan that hands nothing more to the agent, given when the plan itself does. */
 export interface Advice { singles: Single[]; plan: Tried | null; people: Tried | null; tried: number }
@@ -24,9 +24,10 @@ export function applyFix(d: Desk, f: Fix): Desk {
 
 const target = (f: Fix) => (f.kind === "agent" ? "agent " + f.rule : f.kind + " " + f.id);
 const weight = (late: Record<Severity, number>) => late.critical * 5 + late.high + (late.medium + late.low) / 20;
+// Meeting the targets comes first, then the cost, then how long the queue stands without anybody.
 const better = (a: Tried, b: Tried) =>
   Number(b.meets) - Number(a.meets) ||
-  (a.meets ? a.cost - b.cost || a.fixes.length - b.fixes.length : 0) ||
+  (a.meets ? a.cost - b.cost || a.empty - b.empty || a.fixes.length - b.fixes.length : 0) ||
   weight(a.late) - weight(b.late) || a.cost - b.cost || a.fixes.length - b.fixes.length;
 
 /** `seen` is the log that really happened: a made-up busier log must not count as proof for the agent.
@@ -41,7 +42,7 @@ export function advise(desk: Desk, log: Log, seen: Log = log): Advice {
     const r = replay(d, log);
     const hires = fixes.reduce((sum, f) => (f.kind === "hire" ? sum + desk.sites.find((s) => s.name === desk.shifts.find((x) => x.id === f.id)!.site)!.hireCost : sum), 0);
     const agent = ((r.closed - now.closed) * desk.agentPrice * 365) / log.days;
-    return { fixes, late: r.late, missed: r.missed, closed: r.closed, cost: Math.round(hires + agent), meets: meets(r, d) };
+    return { fixes, late: r.late, missed: r.missed, closed: r.closed, empty: r.empty, cost: Math.round(hires + agent), meets: meets(r, d) };
   };
 
   const options: Fix[] = [];
@@ -55,16 +56,16 @@ export function advise(desk: Desk, log: Log, seen: Log = log): Advice {
 
   const singles = options.flatMap((f) => attempt([f]) ?? []).sort(better);
   const search = (singles: Tried[]): Tried | null => {
-    // The two best times for each meeting or shift are enough to combine; the rest are near copies.
+    // The two best times for each meeting are enough to combine; the rest are near copies. A shift has only four.
     const times = new Map<string, number>();
     const useful = singles.filter((t) => {
       const k = target(t.fixes[0]);
       times.set(k, (times.get(k) ?? 0) + 1);
-      return times.get(k)! <= 2;
+      return t.fixes[0].kind !== "work" || times.get(k)! <= 2;
     });
-    const extend = (base: Tried[]) =>
-      base.flatMap((t) => useful.flatMap((u) => (t.fixes.some((f) => target(f) === target(u.fixes[0])) ? [] : (attempt([...t.fixes, ...u.fixes]) ?? []))));
-    const pairs = useful.length > 1 ? extend(useful) : [];
+    const extend = (base: Tried[], pairs = false) =>
+      base.flatMap((t, i) => useful.slice(pairs ? i + 1 : 0).flatMap((u) => (t.fixes.some((f) => target(f) === target(u.fixes[0])) ? [] : (attempt([...t.fixes, ...u.fixes]) ?? []))));
+    const pairs = extend(useful, true);
     const triples = extend(pairs.sort(better).slice(0, 8));
     const best = [...singles, ...pairs, ...triples].sort(better)[0];
     return best && !meets(now, desk) && (best.meets || weight(best.late) < weight(now.late)) ? best : null;

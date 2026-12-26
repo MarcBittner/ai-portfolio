@@ -37,6 +37,8 @@ export interface Replay {
   /** Real alerts among those the agent closed. */
   missed: number;
   byPeople: number;
+  /** Minutes of the log with nobody on the queue. */
+  empty: number;
   /** Minutes of analyst work in the log. */
   work: number;
   people: Int16Array;
@@ -93,7 +95,8 @@ export function replay(desk: Desk, log: Log): Replay {
     waits[i] = people.length - alerts[i].at;
     late[SEVERITIES[k]]++;
   }));
-  return { waits, count, late, closed, missed, work, people, byPeople: alerts.length - closed };
+  const empty = people.subarray(0, log.days * DAY).reduce((n, p) => n + (p === 0 ? 1 : 0), 0);
+  return { waits, count, late, closed, missed, work, people, empty, byPeople: alerts.length - closed };
 }
 
 export const onTime = (r: Replay, s: Severity) => (r.count[s] ? 1 - r.late[s] / r.count[s] : 1);

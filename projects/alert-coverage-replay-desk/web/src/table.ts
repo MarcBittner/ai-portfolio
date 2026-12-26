@@ -78,11 +78,12 @@ export function deskFaults(d: Desk): string[] {
     if (!whole(s.weekday, 0, 200) || !whole(s.weekend, 0, 200)) out.push(`${s.name}: people must be a whole number from 0 to 200.`);
   }
   if (!d.shifts.some((s) => s.weekday + s.weekend > 0)) out.push("Nobody works on any shift.");
+  const shiftsRead = !out.length;
   for (const w of d.work) {
     if (!whole(w.start, 0, DAY - 1)) out.push(`${w.name}: enter a start time.`);
     else if (!whole(w.length, 5, DAY)) out.push(`${w.name}: the length must be from 5 minutes to 24 hours.`);
     else if (!whole(w.people, 0, 200)) out.push(`${w.name}: people must be a whole number from 0 to 200.`);
-    else if (w.people > 0 && !covered(d, w)) out.push(`${w.name}: no shift in ${w.site} covers this whole time.`);
+    else if (shiftsRead && w.people > 0 && !covered(d, w)) out.push(`${w.name}: no shift in ${w.site} covers this whole time.`);
   }
   for (const s of SEVERITIES) {
     if (!whole(d.limits[s], 1, 10 * DAY)) out.push(`${s}: the limit must be at least 1 minute.`);

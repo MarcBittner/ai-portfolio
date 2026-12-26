@@ -1,4 +1,4 @@
-import { DAY, type Alert, type Desk, type Log, type Severity } from "./model";
+import { DAY, offset, type Alert, type Desk, type Log, type Severity } from "./model";
 
 const H = 60;
 // rule, severity, alerts a day, usual minutes, share the agent calls harmless, real ones among those, busiest hour UTC
@@ -73,6 +73,9 @@ export const sampleDesk = (): Desk => ({
 /** Days in a season where every site is on that season's clocks. */
 export const WINTER = "2026-11-02";
 export const SUMMER = "2026-07-01";
+/** A day with the clocks of the other half of the year, whatever day the log starts on. */
+export const otherSeason = (d: Desk) =>
+  d.sites.some((s) => offset(s.zone, SUMMER) !== offset(s.zone, WINTER) && offset(s.zone, d.clocks) === offset(s.zone, SUMMER)) ? WINTER : SUMMER;
 
 /** Half again as many alerts: each second one happens again 40 minutes later. */
 export const busier = (log: Log): Log => ({

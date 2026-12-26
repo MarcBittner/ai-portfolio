@@ -5,9 +5,9 @@ import { applyFix, type Advice, type Fix, type Tried } from "./advise";
 import { evidence } from "./evidence";
 import { SEVERITIES, clock, covered, type Desk, type Log } from "./model";
 import { meets, onTime, replay } from "./replay";
-import { SUMMER, WINTER, busier, sampleDesk, sampleLog } from "./sample";
+import { WINTER, busier, otherSeason, sampleDesk, sampleLog } from "./sample";
 import { load, save } from "./store";
-import { costText, count, dayShape, evidenceText, fixText, lateText, local, note, share, span, worstHole } from "./words";
+import { costText, count, dayShape, emptyText, evidenceText, fixText, lateText, local, note, share, span, worstHole } from "./words";
 
 interface WhatIf { clocks: boolean; busy: boolean; leaves: boolean }
 const NONE: WhatIf = { clocks: false, busy: false, leaves: false };
@@ -47,7 +47,7 @@ export function App() {
     return {
       ...d,
       agentRules: d.agentRules.filter((r) => allowed.has(r)),
-      clocks: whatIf.clocks ? (base.clocks === SUMMER ? WINTER : SUMMER) : base.clocks,
+      clocks: whatIf.clocks ? otherSeason(base) : base.clocks,
       shifts: whatIf.leaves ? d.shifts.map((s) => (s.id === people.id ? { ...s, weekday: Math.max(0, s.weekday - 1) } : s)) : d.shifts,
     };
   }, [base, fixes, proof, whatIf.clocks, whatIf.leaves, people.id]);
@@ -60,6 +60,7 @@ export function App() {
   const slots = useMemo(() => dayShape(r, desk, played, showWeekend), [r, desk, played, showWeekend]);
   const advice = useAdvice(desk, played, log);
   const lateAll = SEVERITIES.reduce((n, s) => n + r.late[s], 0);
+  const serious = r.late.critical + r.late.high;
   const total = 1 - lateAll / Math.max(1, r.byPeople);
 
   const add = (more: Fix[]) => {
@@ -73,8 +74,15 @@ export function App() {
     setRoster({ desk: base, fixes: next.filter((f) => f.kind !== "work" || covered(d, d.work.find((w) => w.id === f.id)!)) });
   };
   const reset = () => { setRoster({ desk: sampleDesk(), fixes: [] }); setLog(sampleLog()); setOwn(false); setWhatIf(NONE); setWeekend(null); setShowNote(false); setForm(form + 1); };
+  const clocksLabel = otherSeason(base) === WINTER ? "US clocks go back" : "US clocks go forward";
+  const made = fixes.map((f, i) => fixText(fixes.slice(0, i).reduce(applyFix, base), f));
   const plan = advice && advice !== "failed" ? advice : null;
-  const text = showNote && plan ? note(desk, r, played, hole, plan.plan, plan.people, proof, ok) : "";
+  const assumes = [
+    ...(own ? [] : ["Invented sample alerts"]),
+    ...(whatIf.clocks ? [clocksLabel] : []), ...(whatIf.busy ? ["Half again as many alerts"] : []), ...(whatIf.leaves ? [`One analyst leaves ${people.name}`] : []),
+    ...made.map((m) => `Change made: ${m}`),
+  ];
+  const text = showNote && plan ? note(desk, r, played, hole, plan.plan, plan.people, proof, ok, assumes) : "";
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); setCopied("Copied."); } catch { setCopied("The browser blocked copying. Select the text instead."); }
   };
@@ -85,6 +93,7 @@ export function App() {
       <ol>{t.fixes.map((f, i) => <li key={i}>{fixText(desk, f)}</li>)}</ol>
       <p>Late after that: <b>{lateText(t.late)}</b>. {costText(t.cost)}. {t.meets ? "Every target is met." : "The targets are still missed."}</p>
       {t.missed > r.missed && <p className="warn">⚠ In this log the agent would have closed {count(t.missed - r.missed, "real alert")}. An analyst checks only one closed alert in {desk.sample}.</p>}
+      {t.empty > 0 && <p className="warn">⚠ With it, {emptyText(t.empty, played)}.</p>}
       <button className="main" onClick={() => add(t.fixes)}>{button}</button>
     </div>
   );
@@ -94,26 +103,30 @@ export function App() {
       <header>
         <h1>Where round-the-clock alert coverage breaks</h1>
         <p className="lead">For a director of security operations with analysts in several countries. It replays {own ? "your" : "four weeks of"} alerts against the roster, shows
-          when serious alerts wait too long, and finds the cheapest safe change.{!own && " The company, its people and the alerts are invented."}</p>
+          when serious alerts wait too long, and finds the cheapest safe change.{!own && " The company, its people and the alerts are invented."}
+          {plan?.plan && !fixes.length && <> <b>Start with "Apply this plan", then try a "What if".</b></>}</p>
       </header>
 
       <section className={`verdict ${ok ? "ok" : ""}`} aria-live="polite">
         <div><span className="big">{r.late.critical} of {r.count.critical} critical alerts late</span>
-          <span>Nobody opened them within {span(desk.limits.critical)}. {share(onTime(r, "critical"))} were on time; the target is {share(desk.target.critical)}.</span></div>
-        <div><span className="big">{share(total)} of all alerts on time</span><span>{ok ? "Every target is met." : total < 0.9 ? "There is more work than the analysts have hours for." : hole ? "The total can look fine while serious alerts wait at one time of day." : "Critical and high alerts are fine. The others wait too long."}</span></div>
-        <div><span className="big">{hole ? `${clock(hole.from)} to ${clock(hole.to)} UTC` : "No bad hours"}</span>
-          <span>{hole ? <>The worst time, {hole.weekend ? "on weekends" : "Monday to Friday"}: {local(desk, hole.site, hole.from)} to {local(desk, hole.site, hole.to)} in {hole.site}. It holds {hole.late} of the {hole.all} late critical and high alerts.</> : "No critical or high alert waited too long."}</span></div>
+          <span>{r.late.critical ? `Nobody opened ${r.late.critical === 1 ? "it" : "them"} within` : "All were opened within"} {span(desk.limits.critical)}. {share(onTime(r, "critical"))} were on time; the target is {share(desk.target.critical)}.</span></div>
+        <div><span className="big">{share(total)} of all alerts on time</span><span>{ok ? "Every target is met." : total < 0.9 ? "There is more work than the analysts have hours for." : hole ? "The total can look fine while serious alerts wait at one time of day." : "See the table for the targets that are missed."}</span></div>
+        <div><span className="big">{hole ? `${clock(hole.from)} to ${clock(hole.to)} UTC` : serious ? "No single worst time" : "No bad hours"}</span>
+          <span>{hole ? <>The worst time, {hole.weekend ? "on weekends" : "Monday to Friday"}: {local(desk, hole.site, hole.from)} to {local(desk, hole.site, hole.to)} in {hole.site}. {hole.all === 1 ? "The only late critical or high alert came then." : `It holds ${hole.late} of the ${hole.all} late critical and high alerts.`}</> : serious ? `The ${count(serious, "late critical or high alert")} came at different times of day.` : "No critical or high alert waited too long."}</span>
+          <a className="jump" href="#change">Go to what to change</a></div>
       </section>
 
       <section>
         <div className="buttons whatif"><b>What if</b>
-          <button aria-pressed={whatIf.clocks} onClick={() => setWhatIf({ ...whatIf, clocks: !whatIf.clocks })}>{base.clocks === SUMMER ? "US clocks go back" : "US clocks go forward"}</button>
+          <button aria-pressed={whatIf.clocks} onClick={() => setWhatIf({ ...whatIf, clocks: !whatIf.clocks })}>{clocksLabel}</button>
           <button aria-pressed={whatIf.busy} onClick={() => setWhatIf({ ...whatIf, busy: !whatIf.busy })}>Half again as many alerts</button>
           <button aria-pressed={whatIf.leaves} onClick={() => setWhatIf({ ...whatIf, leaves: !whatIf.leaves })}>One analyst leaves {people.name}</button>
           <button className="reset" onClick={reset}>Reset sample data</button>
         </div>
-        {fixes.length > 0 && <div className="made"><b>Changes made:</b><ul>{fixes.map((f, i) => (
-          <li key={i}>{fixText(fixes.slice(0, i).reduce(applyFix, base), f)} <button className="small" onClick={() => undo(i)}>Undo</button></li>))}</ul></div>}
+        {whatIf.clocks && <p className="foot">Shifts keep their local times. Only sites that change their clocks move against UTC.</p>}
+        {whatIf.busy && <p className="foot">Each second alert of the log comes a second time, 40 minutes later.</p>}
+        {fixes.length > 0 && <div className="made"><b>Changes made:</b><ul>{made.map((m, i) => (
+          <li key={i}>{m} <button className="small" onClick={() => undo(i)}>Undo</button></li>))}</ul></div>}
       </section>
 
       <div className="two">
@@ -126,18 +139,18 @@ export function App() {
           <DayChart desk={desk} slots={slots} weekend={showWeekend} hole={hole} />
           {hole && <><h3>What happens from {clock(hole.from)} to {clock(hole.to)} UTC</h3><ul className="plain">{hole.causes.map((c) => <li key={c}>{c}</li>)}</ul></>}
         </section>
-        <section aria-live="polite">
+        <section id="change" aria-live="polite">
           <h2>What to change</h2>
           {!advice && <p>Replaying the log for each possible change…</p>}
           {advice === "failed" && <p>The search could not run in this browser. The replay above still works.</p>}
-          {plan && ok && <p>Every target is met in this replay. No change is needed.</p>}
+          {plan && ok && (r.empty ? <p className="warn">⚠ Every target is met in this replay, but {emptyText(r.empty, played)}.</p> : <p>Every target is met in this replay, and somebody is always on the queue. No change is needed.</p>)}
           {plan && !ok && !plan.plan && <p>No change that was tried helps. The targets, the hours or the budget have to move.</p>}
           {plan?.plan && <Plan t={plan.plan} title={plan.plan.meets ? "Cheapest way to meet the targets" : "Closest to the targets"} button="Apply this plan" />}
           {plan?.people && <Plan t={plan.people} title="Without handing more to the agent" button="Apply this instead" />}
           {plan && <p className="foot">{plan.tried.toLocaleString("en-US")} rosters were replayed: each change alone, then the useful ones in twos, then a third on the best pairs. A better mix of more changes may exist.</p>}
           <table className="levels"><thead><tr><th>Severity</th><th>Open within</th><th className="num">Late</th><th className="num">On time</th><th className="num">Target</th></tr></thead>
             <tbody>{SEVERITIES.map((s) => <tr key={s} className={onTime(r, s) >= desk.target[s] ? "" : "miss"}><th scope="row">{onTime(r, s) >= desk.target[s] ? "✓" : "⚠"} {s[0].toUpperCase() + s.slice(1)}</th>
-              <td>{span(desk.limits[s])}</td><td className="num">{r.late[s]} of {r.count[s].toLocaleString("en-US")}</td><td className="num">{share(onTime(r, s))}</td><td className="num">{share(desk.target[s])}</td></tr>)}</tbody></table>
+              <td>{span(desk.limits[s])}</td><td className="num">{r.late[s].toLocaleString("en-US")} of {r.count[s].toLocaleString("en-US")}</td><td className="num">{share(onTime(r, s))}</td><td className="num">{share(desk.target[s])}</td></tr>)}</tbody></table>
         </section>
       </div>
 

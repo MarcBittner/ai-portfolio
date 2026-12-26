@@ -80,7 +80,7 @@ export function OwnLog({ log, onUse }: { log: Log; onUse: (l: Log) => void }) {
   return (
     <>
       <p>One line for each alert: <code>time</code> in UTC, <code>rule</code>, <code>severity</code>, <code>minutes</code> of analyst work, <code>real</code> (yes or no), and
-        <code> agent</code> (harmless, escalate or empty). The log stays in this page and is gone when you close it.</p>
+        <code> agent</code> (harmless, escalate or empty). The clocks of the first day are used for the whole log. The log stays in this page and is gone when you close it.</p>
       <textarea aria-label="Alert log" rows={7} spellCheck={false} value={csv} onChange={(e) => setCsv(e.target.value)}
         placeholder={"time,rule,severity,minutes,real,agent\n2026-11-02T04:35Z,Password spray on staff accounts,high,18,no,harmless"} />
       <Errors list={errors} />
