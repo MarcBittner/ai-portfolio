@@ -18,7 +18,7 @@ Orders, customers and game replies are invented.
 
 ## Try it
 
-These steps have no model connected. With one, the counts can differ.
+These counts need a page with no model connected; its top line says so. With one they can differ.
 
 1. Open the page. The live prompt gets 7 of 10 answers wrong. In A-1042 the agent says the raid order is done, but 2 of 3 clears count. The table gives the reason for each row.
 2. Press **Count only runs that qualify**. 4 wrong answers are left.
@@ -42,7 +42,7 @@ These steps have no model connected. With one, the counts can differ.
 - **Unknown is an answer.** When the newest pull is refused, the app works out the lowest and highest count possible. If only the highest would be on time, the right answer is "cannot confirm". The limit: the highest count trusts the booked hours and the pro's own log.
 - **Replies are checked by code.** The status, "2 of 3" counts, runs left, weekdays and clock times are compared with the facts. The limit: these are word patterns, so an unusual sentence can get past them.
 - **The server refuses a bad prompt.** Going live runs the ten orders again and answers 409 while one is wrong. The limit: ten orders are a small test, and they are the ones you can see.
-- **The page names the writer.** With no model, fixed rules write the reply, and they use a value when its placeholder is in the prompt. The limit: they show what the data allows, not how a model would phrase it.
+- **The page names the writer.** With no model, fixed rules write the reply, and they use a value when its placeholder is in the prompt. The limit: without a model, only placeholders change the answer, not wording.
 
 ![The customer's history is open again and the order has a finish time](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/raid-order-on-time-agent/docs/detail.png)
 

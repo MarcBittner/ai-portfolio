@@ -49,26 +49,48 @@ async function call(path, body) {
   let r;
   try {
     r = await fetch(path, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  } catch { throw new Error("The server did not answer. Your work is kept in this browser. Try again in a moment."); }
+  } catch { throw new Error("The server did not answer. Your work is kept in this browser. Try again in a moment, or reload the page."); }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(d.error || "The server could not do that. Try again in a moment."), d);
   return d;
 }
 
-function say(text, bad = false) { $("message").textContent = text; $("message").className = bad ? "bad" : ""; }
+/** The message sits at the top of the page. When that is out of sight, the same text shows at the bottom of the screen. */
+function say(text, bad = false) {
+  $("message").textContent = text;
+  $("message").className = bad ? "bad" : "";
+  const r = $("message").getBoundingClientRect();
+  if (r.top < 0 || r.bottom > innerHeight) toast(text, bad);
+  else $("toast").hidden = true;
+}
+let toastEnd;
+function toast(text, bad = false) {
+  $("toast").textContent = text;
+  $("toast").className = bad ? "bad" : "";
+  $("toast").hidden = false;
+  clearTimeout(toastEnd);
+  toastEnd = setTimeout(() => { $("toast").hidden = true; }, 7000);
+}
+
+const ready = () => sample && state && sample.orders.every((o) => results[o.id]);
 
 /** Runs one request at a time; buttons are off meanwhile, so a double press cannot start two. */
 async function work(job, box) {
   if (busy) return;
   busy = 1;
   const mine = ++turn;
+  if (!ready()) job = start; // the first load failed, so a press of any button loads the page again
+  $("toast").hidden = true;
+  const slow = setTimeout(() => toast("Checking the answers\u2026"), 1000);
   document.querySelectorAll("button").forEach((b) => { b.disabled = true; });
   try { await job(); } catch (e) {
     if (mine === turn) { if (box) box.textContent = e.message; else say(e.message, true); }
   } finally {
+    clearTimeout(slow);
+    if ($("toast").textContent.startsWith("Checking")) $("toast").hidden = true;
     busy = 0;
     document.querySelectorAll("button").forEach((b) => { b.disabled = false; });
-    if (Object.keys(results).length) draw();
+    if (ready()) draw();
   }
 }
 
@@ -192,16 +214,16 @@ function drawDetail() {
   const o = order(), r = results[o.id], f = r.facts, bad = r.problems.length;
   const by = r.writer === "model" ? "Written by a model from the prompt below" : `Written by plain rules from the prompt below, because ${r.why_rules}`;
   const seen = f.pull.seen_at ? `Last good pull: ${show(f.pull.seen_at)}.` : "No pull has worked yet.";
-  const real = { done: "Order is done", on_time: "Really on time", late: "Really late", cannot_confirm: "Cannot be known yet" }[f.status];
+  const real = { done: "done", on_time: "on time", late: "late", cannot_confirm: "nobody can tell yet" }[f.status];
   const finish = {
     done: "Nothing is left to play.",
     on_time: `Yes. The booked hours finish the last ${esc(o.unit)} by ${f.finish && show(f.finish)}, before ${show(f.promised)}.`,
     late: f.finish ? `No. The booked hours finish it by ${show(f.finish)}, after the promised ${show(f.promised)}.`
-      : `No. The booked hours fit ${f.runs.length} of the ${f.target - f.count} missing runs before ${show(f.promised)}.`,
+      : `No. The booked hours fit ${f.fit} of the ${f.target - f.count} missing run${f.target - f.count > 1 ? "s" : ""} before ${show(f.promised)}.`,
     cannot_confirm: `Nobody can tell yet. ${esc(r.truth)}`,
   }[f.status];
   $("detail").innerHTML = `
-    <div class="head"><h2>${o.id}: ${esc(o.title)}</h2><span class="tag ${f.status}">${real}: ${f.count} of ${f.target}</span></div>
+    <div class="head"><h2>${o.id}: ${esc(o.title)}</h2><span class="tag ${f.status}">Real state: ${real}, ${f.count} of ${f.target}</span></div>
     <div class="talk"><div><small>Customer, ${esc(o.game_name)}</small>${esc(o.question)}</div>
       <div class="agent"><small>Agent</small>${esc(r.reply)}</div></div>
     <div class="verdict ${bad ? "bad" : ""}">${bad ? `<p><b class="wrong">Wrong answer.</b> ${r.problems.map(esc).join(" ")}</p>` : '<p><b class="good">Right answer.</b> The check found nothing that the pull does not support.</p>'}</div>
@@ -228,6 +250,8 @@ function drawPrompt() {
   $("filled-title").textContent = `What the agent receives for ${o.id}`;
   $("filled").textContent = r.prompt;
   $("sizes").textContent = `${r.prompt.length} characters.${state.draft === state.tested ? "" : " This shows the last tested prompt, not your newest edit."}`;
+  $("reacts").textContent = r.writer === "model" ? "A model writes the answers. It also gets a fixed instruction on the form of its answer."
+    : `Fixed rules write the answers, because ${r.why_rules}. They react to the placeholders, not to your wording.`;
   const text = $("template").value;
   $("chips").querySelectorAll("button").forEach((b) => b.classList.toggle("in", text.includes(b.textContent)));
 }
@@ -282,14 +306,17 @@ async function start() {
   try { d = await call("/api/replay", { template: state.tested, changes: state.changes }); } catch (e) {
     if (!e.error) throw e;
     state = fresh(); save(); // kept work from an older version of this page
+    say("Your kept changes could not be read again, so this is the sample.", true);
     $("template").value = state.draft;
     d = await call("/api/replay", { template: state.tested, changes: {} });
   }
   take(d.results);
+  if ($("message").textContent.startsWith("The server did not answer")) say("");
+  $("prompt-error").textContent = "";
   draw(); fillForm();
 }
 
-$("template").oninput = () => { state.draft = $("template").value; $("prompt-error").textContent = ""; save(); drawPrompt(); };
+$("template").oninput = () => { if (!ready()) return; state.draft = $("template").value; $("prompt-error").textContent = ""; save(); drawPrompt(); };
 $("test").onclick = () => { $("prompt-error").textContent = ""; work(() => test(state.draft), $("prompt-error")); };
 $("publish").onclick = () => { $("prompt-error").textContent = ""; work(async () => { await test(state.draft); await publish(); }, $("prompt-error")); };
 $("revert").onclick = () => { $("prompt-error").textContent = ""; work(() => test(state.live.template), $("prompt-error")); };
@@ -312,9 +339,9 @@ $("undo").onclick = () => work(async () => {
   say(`${id} is back to the sample.`);
 }, $("form-error"));
 $("reset").onclick = () => work(async () => {
+  const old = state;
   state = fresh();
-  results = {};
-  await test(state.tested);
+  try { await test(state.tested); } catch (e) { state = old; throw e; }
   fillForm();
   say("The sample data is back.");
 });

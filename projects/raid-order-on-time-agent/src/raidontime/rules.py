@@ -203,7 +203,7 @@ def assess(order) -> dict:
 
     return {
         "status": status, "count": count, "target": target, "ceiling": ceiling, "raw": sum(r["completed"] for r in rows),
-        "finish": iso(end), "promised": iso(promised), "now": iso(now), "why_open": why_open,
+        "fit": sum(r["end"] <= promised for r in runs), "finish": iso(end), "promised": iso(promised), "now": iso(now), "why_open": why_open,
         "pull": {"error": error, "seen_at": iso(seen_at), "tried_at": iso(when(order["pulls"][-1]["at"]))},
         "next_reset": iso(week_of(order["game"], now) + WEEK) if order["game"] in RESET else None,
         "remedy": remedy(order, status, count, used, runs, now, promised, error),
@@ -221,16 +221,21 @@ def remedy(order, status, count, used, runs, now, promised, error) -> str:
     if status != "late":
         return ""
     need, minutes = order["target"] - count, order["run_minutes"]
-    if len(plan(order, count, used, [(now, promised)], now)[0]) >= need:
-        fit = sum(r["end"] <= promised for r in runs)
-        return f"Book at least {(need - fit) * minutes} more minutes before {show(promised)}."
+    possible = plan(order, count, used, [(now, promised)], now)[0]
+    if len(possible) >= need:
+        more = need - sum(r["end"] <= promised for r in runs)
+        text = f"Book time for {more} more run{'s' if more > 1 else ''} of {minutes} minutes"
+        text += f"{' each' if more > 1 else ''} before {show(promised)}."
+        first = possible[0]["start"]
+        return text + (f" The loot opens again {show(first)}." if first > now else "")
     runs_text = f"{need} run{'s' if need > 1 else ''} of {minutes} minutes"
     if order["this_reset"]:
         return f"No extra hours help: {runs_text} cannot fit before the reset. Offer next week."
     open_end = [(now, now + WEEK * (need + 2) + timedelta(minutes=need * minutes))]
     earliest = plan(order, count, used, open_end, now)[0][-1]["end"]
+    earliest = show(earliest) + (f" {earliest.year}" if earliest.year != promised.year else "")
     if promised <= now:
-        return f"The promised time has passed. The earliest finish is {show(earliest)}."
+        return f"The promised time has passed. The earliest finish is {earliest}."
     why = ("the loot clear of this week is used on every character of the order" if order["weekly_loot"]
            else f"{runs_text} cannot fit")
-    return f"No extra hours help before {show(promised)}: {why}. The earliest finish is {show(earliest)}."
+    return f"No extra hours help before {show(promised)}: {why}. The earliest finish is {earliest}."

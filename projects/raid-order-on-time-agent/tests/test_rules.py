@@ -62,8 +62,11 @@ def test_week_turns_over_at_the_reset_and_not_at_midnight():
 
 
 def test_late_order_that_more_hours_would_save():
-    # 4 keys left, 90 booked minutes hold two of 40, so two more are missing.
-    assert "80 more minutes" in assess(order("W-2214"))["remedy"]
+    # 4 keys left, 90 booked minutes hold two of 40, so two more are missing. The 10 spare minutes help,
+    # so 70 more booked minutes are enough and the page must not ask for "at least 80".
+    f = assess(order("W-2214"))
+    assert f["remedy"] == "Book time for 2 more runs of 40 minutes each before Tue 22 Dec 15:00 UTC."
+    assert f["fit"] == 2
     saved = order("W-2214", sessions=[["2026-12-20T20:00:00Z", "2026-12-20T22:40:00Z"]])
     assert (assess(saved)["status"], assess(saved)["finish"]) == ("on_time", "2026-12-20T22:40:00Z")
 
@@ -72,6 +75,21 @@ def test_late_order_that_no_hours_can_save():
     remedy = assess(order("A-1038"))["remedy"]
     assert "No extra hours help" in remedy
     assert "Tue 22 Dec 18:10 UTC" in remedy  # reset 17:00 plus one 70 minute run
+
+
+def test_a_run_after_the_promised_time_does_not_fit_before_it():
+    f = assess(order("A-1038", target=4))  # its only planned run is Tue 19:00, and Tue 12:00 was promised
+    assert len(f["runs"]) == 1 and f["fit"] == 0
+
+
+def test_booking_advice_names_the_reset_when_the_loot_is_used():
+    remedy = assess(order("A-1038", promised="2026-12-23T12:00:00Z", sessions=[]))["remedy"]
+    assert remedy == ("Book time for 1 more run of 70 minutes before Wed 23 Dec 12:00 UTC. "
+                      "The loot opens again Tue 22 Dec 17:00 UTC.")
+
+
+def test_a_finish_in_another_year_says_the_year():
+    assert "2030" in assess(order("A-1038", target=200))["remedy"]
 
 
 def test_vault_keys_from_last_week_are_gone():

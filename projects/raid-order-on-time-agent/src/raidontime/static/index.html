@@ -18,11 +18,12 @@
   <section class="hero">
     <p class="eyebrow" id="version"></p>
     <h1 id="score">Checking ten orders</h1>
-    <p class="lead">Customers buy raid clears, Mythic+ keys and camos, then ask how their order is going. An agent answers from
-      a prompt filled with game API data. This page checks each answer against the runs that really count, the
-      weekly reset and the hours the pro has booked. Fix the prompt and watch the answers change.</p>
-    <ol id="guide"></ol>
+    <p class="lead">For teams that sell raid clears, Mythic+ keys and camos, and let an agent tell customers if the order will be
+      on time. The agent answers from a prompt filled with game API data. This page checks each answer against the runs
+      that really count, the weekly reset and the hours the pro has booked. To fix the prompt, press
+      buttons 1 to 5.</p>
     <p id="message" role="status"></p>
+    <ol id="guide"></ol>
   </section>
 
   <div class="desk">
@@ -37,9 +38,10 @@
     <div>
       <h2>The prompt</h2>
       <label for="template">Edit it, or press a placeholder to add it at the cursor.</label>
+      <p id="reacts"></p>
       <textarea id="template" rows="12" spellcheck="false" maxlength="5000"></textarea>
       <div id="chips"></div>
-      <p id="about">Rest on a placeholder to read what it holds.</p>
+      <p id="about">Point at a placeholder to read what it holds.</p>
       <div class="row">
         <button id="test">Test on all 10 orders</button>
         <button id="publish" class="quiet">Put this prompt live</button>
@@ -79,6 +81,7 @@
   <footer>Customers, pros and orders are invented. Nothing you type is stored on the server.
     Game names belong to their owners, who have no part in this page.</footer>
 </main>
+<div id="toast" aria-hidden="true" hidden></div>
 <script src="/static/app.js" type="module"></script>
 </body>
 </html>

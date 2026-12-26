@@ -20,7 +20,7 @@ button:hover { filter:brightness(1.1); } button:disabled { opacity:.5; cursor:de
 #guide li { display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--soft); }
 #guide button { width:100%; text-align:left; font-size:15px; line-height:1.3; min-height:62px; }
 #guide .done button { border-color:var(--ok); color:var(--ok); background:transparent; opacity:1; }
-#message { min-height:24px; font-weight:600; } #message.bad { color:var(--bad); }
+#message { min-height:24px; font-weight:600; margin:0; } #message.bad { color:var(--bad); }
 .desk { display:grid; grid-template-columns:372px minmax(0,1fr); gap:20px; align-items:start; margin-top:14px; }
 #orders { border:1px solid var(--line); border-radius:10px; overflow:hidden; }
 #orders button { display:grid; grid-template-columns:22px 1fr; gap:2px 8px; width:100%; text-align:left; background:var(--panel); color:var(--text); border:0; border-bottom:1px solid var(--line); border-radius:0; font-weight:400; font-size:14px; padding:9px 12px; line-height:1.35; }
@@ -58,8 +58,10 @@ tr.no td { color:var(--soft); } tr.no td:last-child { color:var(--bad); } tr.yes
 textarea,input { font:14px/1.5 ui-monospace,Menlo,Consolas,monospace; width:100%; max-width:100%; color:var(--text); background:#10131a; border:1px solid #56617a; border-radius:8px; padding:9px 11px; }
 input { min-height:44px; } label { display:block; font-size:14px; color:var(--soft); margin-bottom:10px; } label textarea,label input { margin-top:4px; }
 #chips { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; } #chips button { font:13px ui-monospace,Menlo,monospace; min-height:36px; padding:4px 10px; } #chips button.in { border-color:var(--ok); color:var(--ok); }
-#about,#sizes { font-size:14px; color:var(--soft); min-height:42px; }
+#about,#sizes,#reacts { font-size:14px; color:var(--soft); min-height:42px; }
 pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#10131a; border-radius:8px; padding:12px 14px; margin:0 0 8px; font-size:14px; }
+#toast { position:fixed; z-index:5; left:50%; bottom:16px; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 28px); padding:11px 18px; border-radius:8px; background:#2a3244; border:1px solid var(--gold); font-weight:600; box-shadow:0 6px 24px #000a; }
+#toast[hidden] { display:none; } #toast.bad { color:var(--bad); border-color:var(--bad); }
 .row { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
 .error { color:var(--bad); font-weight:600; } .error:empty { display:none; }
 .fields { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
@@ -68,5 +70,5 @@ footer { color:var(--soft); font-size:13px; margin-top:20px; }
 @media (max-width:560px) {
   header,main { padding-left:14px; padding-right:14px; } header button { margin-left:0; } h1 { font-size:25px; } .hero { padding-top:16px; }
   #guide { grid-template-columns:1fr; gap:12px; } #guide button { min-height:48px; } .fields { grid-template-columns:minmax(0,1fr); } .talk div { max-width:96%; }
-  #detail,.prompt,#own { padding:14px; } td:first-child { white-space:normal; } td,th { padding-right:8px; }
+  #detail,.prompt,#own { padding:14px; } #chips button { min-height:44px; } td:first-child { white-space:normal; } td,th { padding-right:8px; }
 }
