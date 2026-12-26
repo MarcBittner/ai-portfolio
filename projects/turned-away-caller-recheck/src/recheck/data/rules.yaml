@@ -1,0 +1,81 @@
+# One entry per state. A lawyer owns this file; the code holds no deadline of its own.
+FL:
+  name: Florida
+  suit_years: 2
+  suit_cite: Fla. Stat. 95.11(5)(a)
+  older_rule: {through: 2023-03-24, years: 4, why: "The two-year limit only covers injuries after March 24, 2023. Older ones keep four years."}
+  minor: lawyer
+  minor_cite: Fla. Stat. 95.051
+  public: {}
+  public_note: Notice rules for Florida public bodies are not in this table.
+  fault_bar: 51
+  fault_cite: Fla. Stat. 768.81(6)
+GA:
+  name: Georgia
+  suit_years: 2
+  suit_cite: O.C.G.A. 9-3-33
+  minor: tolled
+  minor_cite: O.C.G.A. 9-3-90
+  ticket_years: 6
+  ticket_cite: O.C.G.A. 9-3-99
+  ticket_note: in Georgia an open traffic ticket against the other driver can stop the clock.
+  public:
+    city: {months: 6, cite: O.C.G.A. 36-33-5}
+    county: {months: 12, cite: O.C.G.A. 36-11-1}
+    state: {months: 12, cite: O.C.G.A. 50-21-26}
+  fault_bar: 50
+  fault_cite: O.C.G.A. 51-12-33
+NY:
+  name: New York
+  suit_years: 3
+  suit_cite: CPLR 214(5)
+  minor: tolled
+  minor_cite: CPLR 208
+  public:
+    city: {days: 90, cite: Gen. Mun. Law 50-e}
+    county: {days: 90, cite: Gen. Mun. Law 50-e}
+    school: {days: 90, cite: Gen. Mun. Law 50-e}
+    state: {days: 90, cite: Court of Claims Act 10}
+  fault_bar: null
+  fault_cite: CPLR 1411
+TX:
+  name: Texas
+  suit_years: 2
+  suit_cite: Civ. Prac. & Rem. Code 16.003
+  minor: tolled
+  minor_cite: Civ. Prac. & Rem. Code 16.001
+  public:
+    city: {months: 6, cite: Civ. Prac. & Rem. Code 101.101, may_be_shorter: "A Texas city's charter can set a shorter notice period, so treat this as due now."}
+    county: {months: 6, cite: Civ. Prac. & Rem. Code 101.101}
+    school: {months: 6, cite: Civ. Prac. & Rem. Code 101.101}
+    state: {months: 6, cite: Civ. Prac. & Rem. Code 101.101}
+  fault_bar: 51
+  fault_cite: Civ. Prac. & Rem. Code 33.001
+CA:
+  name: California
+  suit_years: 2
+  suit_cite: Code Civ. Proc. 335.1
+  minor: tolled
+  minor_cite: Code Civ. Proc. 352
+  public:
+    city: {months: 6, cite: Gov. Code 911.2}
+    county: {months: 6, cite: Gov. Code 911.2}
+    school: {months: 6, cite: Gov. Code 911.2}
+    state: {months: 6, cite: Gov. Code 911.2}
+  fault_bar: null
+  fault_cite: Li v. Yellow Cab Co. (1975)
+TN:
+  name: Tennessee
+  suit_years: 1
+  suit_cite: Tenn. Code 28-3-104
+  minor: tolled
+  minor_cite: Tenn. Code 28-1-106
+  ticket_years: 1
+  ticket_cite: Tenn. Code 28-3-104(a)(2)
+  ticket_note: in Tennessee a criminal charge against the other driver within the first year gives a second one.
+  public:
+    city: {months: 12, suit: true, cite: Tenn. Code 29-20-305}
+    county: {months: 12, suit: true, cite: Tenn. Code 29-20-305}
+    school: {months: 12, suit: true, cite: Tenn. Code 29-20-305}
+  fault_bar: 50
+  fault_cite: McIntyre v. Balentine (1992)
