@@ -1,0 +1,3 @@
+@model (string Text, IReadOnlySet<Place> Marked, string Css)
+<pre tabindex="0" class="message">@foreach (var line in StandIn.Cut(Hl7.Parse(Model.Text), Model.Marked))
+{<span class="line">@foreach (var (text, marked) in line){if (marked){<mark class="@Model.Css">@text</mark>}else{@text}}</span>}</pre>

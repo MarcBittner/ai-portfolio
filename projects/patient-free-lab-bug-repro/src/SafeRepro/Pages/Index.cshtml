@@ -1,0 +1,200 @@
+@page
+@model SafeRepro.Pages.IndexModel
+@{
+    var h = Model.Handoff;
+}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patient-free lab bug repro</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css" asp-append-version="true">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Patient-free lab bug repro</h1>
+    <p>A lab result was not filed as it should be. Your coding agent could fix the intake, <b>but it may not see the patient.</b>
+      This page builds a stand-in message that fails in the same way, and lets nothing else out.</p>
+  </div>
+  <form method="post"><input type="hidden" name="ticket" value="long-name"><button class="quiet" name="step" value="open">Reset sample data</button></form>
+</header>
+<nav aria-label="Failed results of the night">
+  @foreach (var t in SafeRepro.Pages.IndexModel.Tickets)
+  {
+    <form method="post"><input type="hidden" name="step" value="open"><button name="ticket" value="@t.Id" aria-current="@(t.Id == Model.Ticket ? "true" : "false")"><b>@t.Title</b><span>@t.About</span></button></form>
+  }
+</nav>
+<main id="main" data-step="@Model.Step">
+<section>
+  <h2>Stays in the clinic</h2>
+  @if (h is not null)
+  {
+    <p class="small">The message as the lab sent it. Marked: @h.Fields values that say, or could say, who the patient is. All of it is invented.</p>
+    <partial name="_Message" model='(Model.Message, h.Replaced, "real")' />
+    @if ((h.State == State.NoFailure ? h.Original : Model.FixedReal)?.Filed is { } filed && Model.FixedReal?.Failed != true)
+    {
+      <h3>@(Model.FixedReal is null ? "Filed" : "Filed with the fix")</h3>
+      <partial name="_Filed" model="filed" />
+    }
+    @if (h.Original.Failed)
+    {
+      <h3>What the log says</h3>
+      <pre tabindex="0" class="log">@h.Original.Where
+@h.Original.Text</pre>
+      <h3>Intake.cs, line @h.Original.Line</h3>
+      <pre tabindex="0"><code>@Source.Line(h.Original.Line)</code></pre>
+    }
+  }
+  <details open="@(h is null)">
+    <summary>Edit this message, or paste another one</summary>
+    <form method="post">
+      <label for="message" class="small">HL7 v2, one segment per line. This is a public demo: do not paste a real patient.</label>
+      <textarea id="message" name="message" rows="9" spellcheck="false" wrap="off">@Model.Message</textarea>
+      <button name="step" value="start">Check this message</button>
+    </form>
+  </details>
+</section>
+
+<section aria-live="polite">
+  <h2>Goes to the agent</h2>
+  @if (h is null)
+  {
+    <div class="box bad"><strong>This cannot be read</strong><p>@Model.Problem</p></div>
+  }
+  else if (h.State == State.NoFailure)
+  {
+    <div class="box good"><strong>Nothing goes out</strong><p>The intake files this message, and its flags are those of the lab. There is no failure to hand over.</p></div>
+  }
+  else if (Model.Step == "start")
+  {
+    var same = h.Placeholders.SameAs(h.Original);
+    <div class="box @(same ? "good" : "bad")">
+      @if (same)
+      {
+        <strong>Placeholders are enough</strong>
+        <p>Each marked value is now TEST, 1 or a fixed date, and the intake still fails at the same line. The error text no longer names the patient either.</p>
+      }
+      else if (h.Placeholders.Failed)
+      {
+        <strong>Placeholders cause another failure</strong>
+        <p>Each marked value is now TEST, 1 or a fixed date. The intake fails, but with @h.Placeholders.Where. An agent would fix the wrong thing.</p>
+      }
+      else
+      {
+        <strong>Placeholders hide the bug</strong>
+        <p>Each marked value is now TEST, 1 or a fixed date. The intake files this message without an error. An agent would get a test that already passes.</p>
+      }
+      <form method="post">
+        <input type="hidden" name="ticket" value="@Model.Ticket"><input type="hidden" name="message" value="@Model.Message">
+        <button name="step" value="keep">@(same ? "Build the hand-off" : "Keep what the failure needs")</button>
+      </form>
+    </div>
+    <h3>The message with placeholders</h3>
+    <partial name="_Message" model='(h.PlaceholderText, h.Replaced, "plain")' />
+  }
+  else if (h.State is State.NotPossible)
+  {
+    <div class="box bad"><strong>Nothing goes out</strong><p>No stand-in fails in the same way after @h.Runs runs. The failure needs something of this patient that may not leave the clinic. A person inside has to fix this one.</p></div>
+  }
+  else if (h.State is State.Leak)
+  {
+    <div class="box bad"><strong>The gate is closed</strong><p>These words or numbers of the patient also stand in a field that is kept, such as the name of the test: @string.Join(", ", h.Leaks). Take them out of that field on the left and check again.</p></div>
+  }
+  else
+  {
+    @if (Model.Step == "fix")
+    {
+      var good = !Model.FixedReal!.Failed && !Model.FixedStandIn!.Failed;
+      <div class="box @(good ? "good" : "bad")">
+        <strong>@(good ? "The real result is filed" : "The prepared fix is not enough")</strong>
+        @if (good)
+        {
+          <p>The prepared fix passes on the stand-in, and inside the clinic it files the real message too, see the left side. The agent never had to see it.</p>
+        }
+        else
+        {
+          <p>@(Model.FixedReal.Failed ? $"With the fix the real message still fails: {Model.FixedReal.Kind} in {Model.FixedReal.Method}()." : "") The stand-in still shows this to the agent, without the patient.</p>
+        }
+      </div>
+      <h3>The change in @(h.Outcome!.Method)()</h3>
+      <pre tabindex="0" class="diff">@foreach (var line in Diff.Lines(Source.Method(Source.Broken, h.Outcome.Method), Source.Method(Source.Fixed, h.Outcome.Method)))
+{<span class="@(line[0] == '+' ? "add" : line[0] == '-' ? "del" : "")">@line</span>}</pre>
+      <p class="small">This fix was written in advance for the five sample tickets. It does not come from the model.</p>
+    }
+    else if (Model.Step == "ask" && Model.Diagnosis is { } d)
+    {
+      <div class="box good">
+        <strong>@(d.By == "model" ? "Diagnosis by a model" : "Diagnosis by fixed rules")</strong>
+        <p class="small">@d.Note</p>
+        <p><b>Cause.</b> @d.Cause</p>
+        <p><b>Change, line @d.Line.</b> @d.Change</p>
+        <form method="post">
+          <input type="hidden" name="ticket" value="@Model.Ticket"><input type="hidden" name="message" value="@Model.Message"><input type="hidden" name="signed" value="@(Model.Signed ? "true" : "false")">
+          <button name="step" value="fix">Try the prepared fix on the real message</button>
+        </form>
+      </div>
+    }
+    else
+    {
+      <div class="box @(h.State == State.Ready ? "good" : "stop")">
+        @if (h.State == State.Ready)
+        {
+          <strong>Same failure, no patient</strong>
+          <p>@h.Runs runs of the intake found the least that has to stay. The report below is all that goes out.</p>
+        }
+        else
+        {
+          <strong>Same failure, but a person has to decide</strong>
+          <p>The failure needs a part of a real date. Under the safe harbor rule a day or a month of the patient may not go out without a review, so the gate is closed until somebody signs.</p>
+        }
+        <form method="post">
+          <input type="hidden" name="ticket" value="@Model.Ticket"><input type="hidden" name="message" value="@Model.Message"><input type="hidden" name="signed" value="@(Model.Signed ? "true" : "false")">
+          @if (h.State == State.Ready)
+          {
+            <button name="step" value="ask">Ask for a diagnosis</button>
+          }
+          else
+          {
+            <button name="step" value="sign">Sign as privacy reviewer</button>
+          }
+        </form>
+      </div>
+    }
+    <h3>The gate</h3>
+    <div class="scroll"><table>
+      <tr><th scope="row">Same failure</th><td><em class="yes">yes</em> @h.Outcome!.Where</td></tr>
+      <tr><th scope="row">Patient words left</th><td><em class="yes">none</em> of @h.Secrets words and numbers taken from the marked values</td></tr>
+      <tr><th scope="row">What had to stay</th><td>
+        @if (h.Kept.Count == 0)
+        {
+          <text>nothing, placeholders fail too</text>
+        }
+        @foreach (var k in h.Kept)
+        {
+          <div><b>@k.Field:</b> @k.Trait @if (k.NeedsPrivacy) {<em class="@(Model.Signed ? "yes" : "no")">@(Model.Signed ? "signed" : "needs a signature")</em>}</div>
+        }
+      </td></tr>
+      <tr><th scope="row">Not replaced</th><td>sex, test, value, unit, range and flag, and the names of the lab and the clinic</td></tr>
+    </table></div>
+    @if (h.State == State.Ready)
+    {
+      <h3>The report for the agent</h3>
+      <pre tabindex="0" class="pack">@h.Pack</pre>
+      <p class="small">A model also gets the source of Intake.cs, which holds no patient data.</p>
+    }
+    else
+    {
+      <h3>The stand-in, not sent yet</h3>
+      <partial name="_Message" model='(h.Text, h.Traits, "trait")' />
+    }
+  }
+</section>
+</main>
+<footer class="small">All patients, results and ranges are invented. The server works out each page from the message in your browser and stores nothing.
+  For a pipeline there is <a href="/swagger">the same gate as an API</a>.</footer>
+<script src="/page.js" asp-append-version="true"></script>
+</body>
+</html>

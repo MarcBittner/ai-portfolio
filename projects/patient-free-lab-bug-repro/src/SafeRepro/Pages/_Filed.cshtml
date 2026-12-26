@@ -1,0 +1,10 @@
+@model Filed
+<dl class="filed">
+  <dt>Label</dt><dd><code>@Model.Label</code></dd>
+  <dt>Collected</dt><dd>@Model.CollectedUtc.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+  <dt>Age</dt><dd>@Model.Age</dd>
+  @foreach (var row in Model.Rows)
+  {
+    <dt>@(row.Test == "" ? "Result" : row.Test)</dt><dd>@row.Value @row.Unit@(row.Flag == "" ? "" : $", flag {row.Flag}")</dd>
+  }
+</dl>
