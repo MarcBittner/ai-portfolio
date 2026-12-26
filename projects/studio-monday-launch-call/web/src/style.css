@@ -5,7 +5,7 @@
   font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; overflow-wrap: anywhere; }
 h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
 h1 { font-size: clamp(2rem, 4.6vw, 3.5rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 750; max-width: 30ch; text-wrap: balance; }
@@ -38,6 +38,7 @@ button.plain:hover:not(:disabled) { background: none; color: var(--ink); }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 select, input, textarea { border: 1.5px solid var(--line); border-radius: 3px; background: #fff; padding: 9px 10px; min-height: 42px; }
 textarea { width: 100%; line-height: 1.45; resize: vertical; }
+label { max-width: 100%; min-width: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
 
 .brief { padding-top: 26px; gap: 16px; }
@@ -55,7 +56,7 @@ textarea { width: 100%; line-height: 1.45; resize: vertical; }
 .row { padding: 15px 18px; }
 .order { display: grid; grid-template-columns: 22px 38px; align-items: center; gap: 2px 8px; }
 .order b { font-size: 1.3rem; grid-row: span 2; }
-.order button { min-height: 26px; padding: 0; border-color: var(--line); line-height: 1; }
+.order button { min-height: 32px; justify-self: stretch; padding: 0; border-color: var(--line); line-height: 1; }
 .name { display: grid; text-align: left; border: 0; padding: 0; font-weight: 400; min-height: 0; }
 .name:hover:not(:disabled) { background: none; color: var(--blue); }
 .name b { font-size: 1.08rem; line-height: 1.2; }
@@ -159,6 +160,15 @@ footer p { max-width: 90ch; color: var(--soft); }
   .name { grid-column: 1; grid-row: 1; }
   .says, .part, .line, .verdict { grid-column: 1 / -1; }
   .detail { padding: 0 14px 18px; }
+  .detail table { min-width: 0; display: block; }
+  .detail thead { display: none; }
+  .detail tbody { display: grid; gap: 10px; }
+  .detail tr { display: grid; border-top: 1px solid var(--line); padding: 8px 0; }
+  .detail tr.stuck { padding: 8px; background: var(--late-bg); }
+  .detail tr > * { border: 0; padding: 3px 0; }
+  .detail td { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 10px; align-items: center; }
+  .detail td::before { content: attr(data-label); color: var(--soft); }
+  tr.stuck th { padding-left: 0; }
   .two { grid-template-columns: minmax(0, 1fr); }
   .plan, .note { padding: 18px 16px; }
   .steps li { grid-template-columns: 24px minmax(0, 1fr); gap: 8px 10px; align-items: start; }

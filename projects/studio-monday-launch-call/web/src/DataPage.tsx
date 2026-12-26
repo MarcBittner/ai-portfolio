@@ -3,7 +3,8 @@ import { isMonday } from "./dates.ts";
 import { COLUMNS, FILES, read } from "./parse.ts";
 import type { File as Table, Texts } from "./parse.ts";
 import { SAMPLE, SAMPLE_MONDAY } from "./sample.ts";
-import type { Desk } from "./state.ts";
+
+export interface Draft { texts: Texts; monday: string }
 
 const ABOUT: Record<Table, { title: string; text: string }> = {
   launches: { title: "Launches", text: "One line per launch. The last five columns are the days of each craft that one test round takes. The order of the lines is the order in which launches get people today." },
@@ -13,9 +14,13 @@ const ABOUT: Record<Table, { title: string; text: string }> = {
 };
 const BIGGEST = 200_000;
 
-export function DataPage({ desk, onUse }: { desk: Desk; onUse: (texts: Texts, monday: string, own: boolean) => void }) {
-  const [texts, setTexts] = useState(desk.texts);
-  const [monday, setMonday] = useState(desk.monday);
+interface Props {
+  draft: Draft;
+  onDraft: (change: (d: Draft) => Partial<Draft>) => void;
+  onUse: (texts: Texts, monday: string, own: boolean) => void;
+}
+
+export function DataPage({ draft: { texts, monday }, onDraft, onUse }: Props) {
   const [wrong, setWrong] = useState("");
   const { faults, studio } = useMemo(() => read(texts, monday), [texts, monday]);
   const day = isMonday(monday);
@@ -26,7 +31,7 @@ export function DataPage({ desk, onUse }: { desk: Desk; onUse: (texts: Texts, mo
     const text = await picked.text();
     if (text.includes("\0") || text.includes("\uFFFD")) return setWrong(`${picked.name} is not a text file. Save the sheet as CSV first.`);
     setWrong("");
-    setTexts((t) => ({ ...t, [file]: text }));
+    onDraft((d) => ({ texts: { ...d.texts, [file]: text } }));
   };
 
   return (
@@ -36,9 +41,9 @@ export function DataPage({ desk, onUse }: { desk: Desk; onUse: (texts: Texts, mo
         <p className="lead">Four tables, as CSV or pasted from a spreadsheet. They stay in this browser tab. Only when you ask for a client note does the page send that one launch to its server.</p>
       </section>
       <section className="use">
-        <label>Week starting on Monday <input type="date" value={monday} onChange={(e) => setMonday(e.target.value)} /></label>
+        <label>Week starting on Monday <input type="date" value={monday} onChange={(e) => onDraft(() => ({ monday: e.target.value }))} /></label>
         <button className="main" disabled={!studio || !day} onClick={() => onUse(texts, monday, FILES.some((f) => texts[f] !== SAMPLE[f]) || monday !== SAMPLE_MONDAY)}>Use this data</button>
-        <button onClick={() => { setTexts(SAMPLE); setMonday(SAMPLE_MONDAY); setWrong(""); }}>Put the sample back</button>
+        <button onClick={() => { onDraft(() => ({ texts: SAMPLE, monday: SAMPLE_MONDAY })); setWrong(""); }}>Put the sample back</button>
         <div role="status">
           {!day && <p className="late">Pick a date that is a Monday.</p>}
           {wrong && <p className="late">{wrong}</p>}
@@ -53,7 +58,7 @@ export function DataPage({ desk, onUse }: { desk: Desk; onUse: (texts: Texts, mo
           <p>{ABOUT[f].text}</p>
           <p className="fine">Columns: {COLUMNS[f].join(", ")}</p>
           <textarea className="csv" rows={Math.min(14, texts[f].split("\n").length + 1)} spellCheck={false} wrap="off" aria-label={ABOUT[f].title}
-            value={texts[f]} onChange={(e) => setTexts((t) => ({ ...t, [f]: e.target.value }))} />
+            value={texts[f]} onChange={(e) => onDraft((d) => ({ texts: { ...d.texts, [f]: e.target.value } }))} />
           <label className="file">Load a CSV file <input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={(e) => {
             void load(f, e.target.files?.[0]);
             e.target.value = "";

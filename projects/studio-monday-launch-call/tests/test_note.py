@@ -37,6 +37,23 @@ def test_the_rule_based_note_passes_its_own_checks(f):
     assert failed(note.plain(f), f) == []
 
 
+def test_a_held_part_that_passed_is_not_called_unready():
+    text = note.plain(facts(held=[dict(name="Refunds", passed=91, bar=90, cases=80)], ready=[]))
+    assert "not ready" not in text and "without Refunds" in text
+    assert "Complaints is not ready" in note.plain(facts())
+
+
+def test_a_launch_with_rounds_to_go_is_on_course_and_not_promised():
+    assert "on course" in note.plain(facts(held=[], ready=[]))
+
+
+def test_a_name_may_hold_a_word_that_the_checks_look_for():
+    f = facts(client="Perfect Skincare", work="Capacity planner", held=[], ready=["Guarantee questions"])
+    assert failed(note.plain(f), f) == []
+    f = facts(held=[dict(name="Complaints", passed=70, bar=90, cases=1_000_000)])
+    assert failed(note.plain(f), f) == []
+
+
 def test_a_good_note_passes():
     assert failed(GOOD) == []
 
@@ -52,6 +69,7 @@ def test_a_good_note_passes():
     (GOOD + " We are short of engineers and will book a freelancer.", "studio"),
     (GOOD + " This saves $48,000.", "studio"),
     (GOOD + " We guarantee it.", "promise"),
+    (GOOD + " It is right 100 per cent of the time.", "promise"),
     (GOOD.replace("Can you confirm this by Friday?", "Thank you."), "ask"),
     ("Hi", "length"),
 ])

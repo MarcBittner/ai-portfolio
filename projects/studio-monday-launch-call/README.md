@@ -20,10 +20,10 @@ All clients, launches and numbers are invented.
 ## Try it
 
 1. Read the top: 3 of 6 launch dates will not hold, and the producers report them green. Press **Larkmoor Grocers**. Together 92% of its cases pass, but Complaints went 65%, 70%, 70% and needs 90%.
-2. Press **Find the cheapest plan**. For $63,000, 5 of 6 dates hold and one moves by three days. Each step says what breaks without it.
+2. Press **Find the cheapest plan**. For $63,000, 5 of 6 dates hold and one moves by three days.
 3. Osterfield Sport refuses the new date: press **Client says no** beside that step. The new plan costs $66,000, and now Brackwater Bank has to move.
-4. Press **Client says no** there too. The plan books a freelancer, costs $76,000, and all 6 dates hold.
-5. Press **Write the note**. Type "we guarantee it" into the note and press **Check my edits**: the check stops it. **Reset sample data** starts over.
+4. Press **Client says no** there too. The plan books a freelancer, costs $76,000, and all 6 dates hold if two clients accept a smaller or hand-checked launch.
+5. Press **Write the note**. Type "we guarantee it" into the note and press **Check my edits**: the check marks it **Stop**. **Reset sample data** starts over.
 
 ## What it does
 
@@ -41,10 +41,10 @@ All clients, launches and numbers are invented.
 
 - **Late for want of quality is not late for want of people.** Failures in each part shrink by a steady share per round, taken from its last two steps. More than 6 rounds from the bar counts as stuck, and the page says that more people will not fix it. The limit: a new approach can beat the trend, so you can enter your own number.
 - **An average may not hide a part.** Each part has its own bar. The page shows how low the true rate could be, given the cases tested. The limit: the forecast uses the measured rate, not that lower one.
-- **The plan is searched, not advised by a model.** With up to six signed launches it weighs each order, hold, hand check and up to two freelancers. A test compares it with a full count. The limit: above six launches it tries fewer orders, and says so.
-- **A model may word the client note, and code decides if you see it.** The note must give the right date and the held parts, use only numbers from the tests, and leave out other clients, money and guarantees. A note that fails is replaced by one from fixed rules, and the page says which you see. The limit: word checks cannot judge tone.
+- **The plan is searched, not advised by a model.** With up to six signed launches it weighs each order, hold, hand check and up to two freelancers. A test compares it with a full count. The limit: above six launches, or with many unfinished parts, it cannot try them all, and says so.
+- **A model may word the client note, and code decides if you see it.** The note must give the right date and the held parts, use only numbers from the tests, and leave out other clients, money and guarantees. A note that fails is replaced by one from fixed rules, and the page says which you see. The limit: word checks cannot judge meaning or tone.
 
-![The plan found, with the price of each step and what breaks without it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/studio-monday-launch-call/docs/detail.png)
+![The plan found, with the price of each step](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/studio-monday-launch-call/docs/detail.png)
 
 ## Architecture
 
@@ -91,8 +91,8 @@ Open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** planning runs in the browser and your tables stay in the tab. A note sends the facts of one launch and the other clients' names to the server, which keeps neither. The model never sees those names.
-- **People:** launches are served in order, and the next one gets what is left. A stuck launch keeps its people until you hold the part or have it checked.
-- **Cost** is late weeks, fee that waits, eight weeks of reviewer days and four weeks per freelancer. A launch with no date has no price.
+- **People:** launches are served in order, and the next one gets what is left.
+- **Cost** is late weeks (a started week counts in full), fee that waits, eight weeks of reviewer days and four weeks per freelancer. A launch with no date has no price.
 - **Model:** `LLM_MODEL`, `LLM_API_KEY` and `LLM_TIMEOUT` are optional. At most 60 calls an hour.
 - **Limits:** 12 launches. A craft is a pool: named people, skills, days off and public holidays are not known.
-- **Not included:** sign-in, links to test or planning tools, saved plans, sending email.
+- **Not included:** sign-in, links to test tools, saved plans, sending email.

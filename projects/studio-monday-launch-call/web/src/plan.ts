@@ -305,8 +305,11 @@ export function steps(filed: Studio, found: { studio: Studio; plan: Plan; outcom
   return list;
 }
 
+/** What one more test round of `name` does: the launches that slip, and those of them that miss a fixed date. */
+export interface Slip { name: string; hit: string[]; fixedMissed: string[]; extra: number }
+
 /** For each launch with test rounds to go: which launches break or slip if it needs one more than forecast. */
-export function oneMoreRound(s: Studio, plan: Plan, o: Outcome, expected: Expected = {}) {
+export function oneMoreRound(s: Studio, plan: Plan, o: Outcome, expected: Expected = {}): Slip[] {
   return plan.order.flatMap((name) => {
     const l = load(s.jobs.find((j) => j.name === name)!, plan.ways, expected);
     if (!l.rounds || l.rounds === Infinity) return [];

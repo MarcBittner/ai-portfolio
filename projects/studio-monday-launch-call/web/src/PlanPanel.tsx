@@ -4,7 +4,7 @@ import { Copy } from "./Copy.tsx";
 import { asFiled, oneMoreRound, outcome, signed, steps, usual } from "./plan.ts";
 import type { Outcome } from "./plan.ts";
 import type { Expected, Plan, Studio } from "./types.ts";
-import { callList, count, craftWord, listed, money, refusedText, stepText, withoutText } from "./words.ts";
+import { callList, count, craftWord, money, moreText, refusedText, stepText, weighedText, withoutText } from "./words.ts";
 
 interface Props {
   s: Studio;
@@ -12,6 +12,7 @@ interface Props {
   plan: Plan;
   o: Outcome;
   found: boolean;
+  complete: boolean;
   busy: boolean;
   expected: Expected;
   refused: string[];
@@ -21,7 +22,7 @@ interface Props {
 
 const NO = { hold: "Client says no", check: "Client says no", late: "Client says no", free: "None to book", order: "" };
 
-export function PlanPanel({ s, given, plan, o, found, busy, expected, refused, onRefuse, onAllow }: Props) {
+export function PlanPanel({ s, given, plan, o, found, complete, busy, expected, refused, onRefuse, onAllow }: Props) {
   const list = useMemo(() => steps(given, { studio: s, plan, outcome: o }, expected), [given, s, plan, o, expected]);
   const other = useMemo(() => usual(s, expected), [s, expected]);
   const more = useMemo(() => oneMoreRound(s, plan, o, expected), [s, plan, o, expected]);
@@ -35,11 +36,11 @@ export function PlanPanel({ s, given, plan, o, found, busy, expected, refused, o
     { name: `Two freelancers, the best pair (${pair.join(" and ")})`, x: other.two.outcome },
     { name: found ? "The plan above" : "Your plan above", x: o },
   ];
-  const all = jobs.length <= 6;
+  const gone = lost(o);
   return (
     <section className="plan" aria-live="polite">
       <div className="bar">
-        <h2>{found ? "The cheapest plan" : "Your own plan"}: {money(o.cost.total)}</h2>
+        <h2>{found ? "The cheapest plan" : "Your own plan"}: {money(o.cost.total)}{gone > 0 && `, plus what ${count(gone, "lost launch", "lost launches")} will cost you`}</h2>
         <Copy text={callList(s, plan, o, list)} label="Copy the plan" />
       </div>
       <ol className="steps">
@@ -63,11 +64,8 @@ export function PlanPanel({ s, given, plan, o, found, busy, expected, refused, o
         </ul>
       )}
       <p className="fine">
-        {found ? (all
-          ? "Weighed: every order of the launches, each hold and hand check your data allows, and up to two freelancers. Fewest lost launches first, then lowest cost."
-          : "With more than six launches not every order is tried, only those with one launch moved. A cheaper plan may exist.")
-          : "You changed this plan by hand. Press Find the cheapest plan to compare."}
-        {" "}Cost is late weeks, fee that waits, reviewer days and freelancers.
+        {found ? weighedText(jobs.length, complete) : "You changed this plan by hand. Press Find the cheapest plan to compare."}
+        {" "}Cost is late weeks, fee that waits, reviewer days and freelancers. A week that has started counts as a full late week.
       </p>
       <div className="two">
         <div>
@@ -92,9 +90,7 @@ export function PlanPanel({ s, given, plan, o, found, busy, expected, refused, o
           <ul className="more">
             {more.map((m) => (
               <li key={m.name} className={m.fixedMissed.length ? "bad" : ""}>
-                <b>{m.name}:</b> {!m.hit.length ? "no other date moves, and its own still holds."
-                  : m.fixedMissed.length ? `${listed(m.fixedMissed)} ${m.fixedMissed.length === 1 ? "misses its fixed date" : "miss their fixed dates"}, ${money(m.extra)} more.`
-                    : `${listed(m.hit)} ${m.hit.length === 1 ? "slips" : "slip"} further, ${money(m.extra)} more.`}
+                <b>{m.name}:</b> {moreText(m)}
               </li>
             ))}
             {!more.length && <li>No launch has a test round to go.</li>}

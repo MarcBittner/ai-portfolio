@@ -19,7 +19,7 @@ SPELLED = {w: n for n, w in enumerate(
 STUDIO = (r"[$€£]|\b(margin|freelanc\w*|understaffed|short[- ]staffed|headcount|day rates?|penalt\w+|other clients?|"
           r"another client|capacity|(short|lack) of (people|engineers|designers|producers|reviewers|staff))\b")
 PROMISE = (r"\b(guarante\w+|promise[sd]? (that )?(it|there)|never (fails?|be wrong)|always (right|correct)|flawless\w*|"
-           r"error[- ]free|perfect\w*|no mistakes)\b|\b100 ?(%|percent)")
+           r"error[- ]free|perfect\w*|no mistakes)\b|\b100 ?(%|per ?cent)")
 SYSTEM = (
     "You write a short email from an AI studio's head of delivery to a client about one launch. The reader is a "
     "marketing lead, not an engineer. Use only the facts given as JSON. Start with a line 'Subject: ...'. Say the launch "
@@ -79,7 +79,8 @@ def plain(f: Facts) -> str:
     out = []
     if f.decision == "holds":
         subject = f"{f.work}: {said(f.launch)} stands"
-        out.append(f"The {f.work} launches on {said(f.launch)}, as agreed.")
+        out.append(f"We can keep {said(f.launch)} for the {f.work}, with the change below." if f.held or f.checked else
+                   f"The {f.work} is on course to launch on {said(f.launch)}, as agreed.")
     elif f.decision == "moves":
         subject = f"{f.work}: new date, {said(f.launch)}"
         out.append(f"The {f.work} will not be ready on {said(f.promised)}. The date we can stand behind is {said(f.launch)}.")
@@ -90,9 +91,12 @@ def plain(f: Facts) -> str:
     if f.ready and f.decision != "none":
         out.append(f"Tested and at the agreed level: {listed(f.ready)}.")
     for p in f.held:
-        out.append(f"One part is not ready: {p.name}. In our last test {score(p)}. More rounds are not closing "
-                   "that gap in time. We suggest launching without it. Your team keeps handling it, and we bring it back once "
-                   "it passes.")
+        if p.cases and p.passed >= p.bar:
+            out.append(f"We suggest launching without {p.name} for now. In our last test {score(p)}. Your team keeps "
+                       "handling it until we add it.")
+        else:
+            out.append(f"{p.name} is not ready. In our last test {score(p)}. We suggest launching without it. Your team "
+                       "keeps handling it, and we add it once it passes.")
     for p in f.checked:
         out.append(f"{p.name} goes live with a person approving each output before it is used. In our last test {score(p)}.")
     for p in f.waiting:
@@ -128,7 +132,8 @@ def check(text: str, f: Facts) -> list[dict]:
                  if d and d.day == int(n) and DAYS[d.weekday()].lower() != w.lower()]
     rest = re.sub(pattern, " ", bare)
     parts = f.held + f.checked + f.waiting
-    numbers = {f"{x:g}" for p in parts for x in (p.passed, p.bar, p.cases)} | {str(target.year), str(f.promised.year)}
+    numbers = {f"{p.bar:g}" for p in parts} | {str(x) for p in parts for x in (p.passed, p.cases)}
+    numbers |= {str(target.year), str(f.promised.year)}
     used = [n.replace(",", "") for n in re.findall(r"\d+(?:,\d{3})*(?:\.\d+)?", rest)]
     used += [str(SPELLED[w]) for w in re.findall(r"[a-z]+", rest.lower()) if w in SPELLED]
     strange = [n for n in used if n not in numbers]
@@ -137,7 +142,7 @@ def check(text: str, f: Facts) -> list[dict]:
     own = {w.lower() for w in f"{f.client} {f.work}".split()}
     others = [o for o, forms in short.items()
               if any(x.lower() not in own and re.search(rf"(?i)\b{re.escape(x)}\b", bare) for x in forms)]
-    studio, promise = re.search(STUDIO, low), re.search(PROMISE, low)
+    studio, promise = re.search(STUDIO, bare.lower()), re.search(PROMISE, bare.lower())
     asks = bool(parts) or f.decision != "holds"
 
     def line(rule: str, says: str, fault: str) -> dict:

@@ -13,11 +13,13 @@ export interface Desk {
   /** Null: the week as it stands. */
   plan: Plan | null;
   found: boolean;
+  /** False when the search behind the plan could not try everything. */
+  complete: boolean;
   refused: string[];
   expected: Expected;
 }
 
-export const SAMPLE_DESK: Desk = { texts: SAMPLE, own: false, monday: SAMPLE_MONDAY, plan: null, found: false, refused: [], expected: {} };
+export const SAMPLE_DESK: Desk = { texts: SAMPLE, own: false, monday: SAMPLE_MONDAY, plan: null, found: false, complete: true, refused: [], expected: {} };
 const KEY = "studio-monday-launch-call-1";
 
 /** True when a kept plan still speaks about this studio and nothing else. */

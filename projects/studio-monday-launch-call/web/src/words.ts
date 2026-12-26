@@ -1,8 +1,8 @@
 import { daysBetween, say } from "./dates.ts";
 import { FAR } from "./forecast.ts";
 import type { Forecast } from "./forecast.ts";
-import { asFiled, checkDays, look } from "./plan.ts";
-import type { Outcome, Step, Verdict } from "./plan.ts";
+import { asFiled, checkDays, look, signed } from "./plan.ts";
+import type { Outcome, Slip, Step, Verdict } from "./plan.ts";
 import { CRAFTS } from "./types.ts";
 import type { Expected, Job, Part, Plan, Studio } from "./types.ts";
 
@@ -97,6 +97,35 @@ export function withoutText(step: Step): string {
     ...(slip.length ? [`${listed(slip)} ${slip.length === 1 ? "slips" : "slip"}`] : []),
   ];
   return `Without it, ${says.join(" and ")}.`;
+}
+
+/** What was searched. Says "every" only when the search was complete. */
+export function weighedText(launches: number, complete: boolean): string {
+  if (complete) return "Weighed: every order of the launches, each hold and hand check your data allows, and up to two freelancers. Fewest lost launches first, then lowest cost.";
+  return launches > 6
+    ? "With more than six launches not every order is tried, only those with one launch moved. A cheaper plan may exist."
+    : "There are too many combinations to try them all, so the search was cut short. A cheaper plan may exist.";
+}
+
+/** Clients who keep their date only if they accept a launch without a part, or with a person checking it. */
+export function agreeText(s: Studio, plan: Plan): string[] {
+  return signed(s).flatMap((j) => {
+    const of = (way: string) => j.parts.filter((p) => plan.ways[p.key] === way).map((p) => p.name);
+    const [held, checked] = [of("hold"), of("check")];
+    const asks = [...(held.length ? [`launch without ${listed(held)}`] : []), ...(checked.length ? [`have ${listed(checked)} approved by a person`] : [])];
+    return asks.length ? [`${j.name} to ${asks.join(" and ")}`] : [];
+  });
+}
+
+export function moreText({ name, hit, fixedMissed, extra }: Slip): string {
+  if (!hit.length) return "no date is lost.";
+  const own = (names: string[]) => listed(names.map((n) => (n === name ? "it" : n)));
+  const slip = hit.filter((n) => !fixedMissed.includes(n));
+  return [
+    ...(fixedMissed.length ? [`${own(fixedMissed)} ${fixedMissed.length === 1 ? "misses its fixed date" : "miss their fixed dates"}`] : []),
+    ...(slip.length ? [`${own(slip)} ${slip.length === 1 ? "slips" : "slip"}`] : []),
+    `${money(extra)} more.`,
+  ].join(", ");
 }
 
 export function refusedText(key: string): string {

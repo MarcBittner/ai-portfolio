@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { addDays, daysBetween, say } from "./dates.ts";
 import { lowest } from "./forecast.ts";
-import { checkCost, checkDays, heldFee, judge, look } from "./plan.ts";
+import { checkCost, heldFee, judge, look } from "./plan.ts";
 import type { Outcome } from "./plan.ts";
 import { CRAFTS } from "./types.ts";
 import type { Expected, Job, Part, Plan, Studio, Way } from "./types.ts";
@@ -55,18 +55,18 @@ function PartRow({ s, job, part, plan, expected, onPlan, onExpected }: { job: Jo
   return (
     <tr className={f.stuck && !way ? "stuck" : ""}>
       <th scope="row">{part.name}</th>
-      <td className="num">{part.rounds.length ? part.rounds.slice(-3).map((r) => `${rate(r.passed, r.cases)}%`).join("  ") : "not tested"}</td>
-      <td className="num">{part.bar}%</td>
-      <td className={f.stuck ? "late" : ""}>{forecastText(f)}</td>
-      <td>{last ? <>{last.cases} cases: could be as low as {Math.floor(lowest(last.passed, last.cases))}%</> : "none yet"}</td>
-      <td>
+      <td data-label="Last tests" className="num">{part.rounds.length ? part.rounds.slice(-3).map((r) => `${rate(r.passed, r.cases)}%`).join("  ") : "not tested"}</td>
+      <td data-label="Bar" className="num">{part.bar}%</td>
+      <td data-label="Rounds to go" className={f.stuck ? "late" : ""}>{forecastText(f)}</td>
+      <td data-label="How sure">{last ? <>{last.cases} cases: could be as low as {Math.floor(lowest(last.passed, last.cases))}%</> : "none yet"}</td>
+      <td data-label="For this launch">
         <select aria-label={`What to do with ${part.name}`} value={way ?? ""} onChange={(e) => choose(e.target.value)}>
           <option value="">{f.why === "met" ? "In the launch" : "Keep working on it"}</option>
-          {part.ways.includes("hold") && <option value="hold">Launch without it ({money(heldFee(job, part))} waits)</option>}
-          {part.ways.includes("check") && <option value="check">A person checks each output ({one(checkDays(part))} days a week, {money(checkCost(s, part))})</option>}
+          {part.ways.includes("hold") && <option value="hold">Launch without it ({money(heldFee(job, part))})</option>}
+          {part.ways.includes("check") && <option value="check">Checked by a person ({money(checkCost(s, part))})</option>}
         </select>
       </td>
-      <td>
+      <td data-label="Rounds you expect">
         <select aria-label={`Rounds you expect for ${part.name}`} disabled={f.why === "met"} value={expected[part.key] ?? ""}
           onChange={(e) => onExpected(part.key, e.target.value ? Number(e.target.value) : null)}>
           <option value="">Use the forecast</option>
