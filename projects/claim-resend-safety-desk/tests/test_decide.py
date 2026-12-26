@@ -156,3 +156,46 @@ def test_a_voided_claim_goes_to_a_person():
     assert ask(*got)["action"] == "person"
     again = sent(103, when=T0 + timedelta(hours=5))
     assert ask(*got, again, answer(again, "A2:20", "PCN3"))["action"] == "done"
+
+
+@pytest.mark.parametrize("record", [C, C | {"cpt": "99214"}])
+def test_a_duplicate_answer_means_that_the_payer_has_the_claim(record):
+    batch = sent()
+    dup = answer(batch, "A3:54")
+    d = ask(batch, dup, record=record)
+    assert d["action"] == "person"
+    assert "already has this claim" in d["why"]
+    assert ask(batch, dup, sent(102, when=T0 + timedelta(hours=2)), lookup(102), record=record)["action"] == "person"
+
+
+def test_a_split_claim_was_accepted():
+    batch = sent()
+    split = answer(batch, "A5:20", "PCN1")
+    assert ask(batch, split)["action"] == "done"
+    assert ask(batch, split, record=C | {"cpt": "99214"})["action"] == "person"  # it has more than one number now
+
+
+def test_a_rejected_correction_is_not_sent_again_unchanged():
+    first, second = sent(101), sent(102, C | {"dx": "M545"}, "7", "PCN1", T0 + timedelta(hours=3))
+    got = [first, answer(first, "A2:20", "PCN1"), second, answer(second, "A7:255")]
+    d = ask(*got, record=C | {"dx": "M545"})
+    assert d["action"] == "fix"
+    assert "A7:255" in d["why"]
+    d = ask(*got, record=C | {"dx": "M5450"})
+    assert (d["action"], d["frequency"], d["original"]) == ("correct", "7", "PCN1")
+
+
+def test_the_coverage_of_a_namesake_is_another_persons():
+    assert "another person" in scrub(C | {"patient": "REYES, LUZ"}, T0.date())[0]
+
+
+def test_a_second_insurer_on_one_claim_does_not_reach_the_next_claim():
+    text = build_837([(C, "1", "")], 1, T0)
+    claim = text[text.index("CLM*"):text.index("\nSE*") + 1]
+    other = "SBR*S*18*******CI~\nNM1*IL*1*OTHER*PERSON****MI*ZZ9~\nNM1*PR*2*Second Plan*****PI*SP009~\n"
+    two = read(text.replace("LX*1~\n", other + "LX*1~\n").replace("\nSE*", "\n" + claim.replace("HV1", "HV2") + "SE*")).submissions
+    assert [(s.claim, s.facts["member_id"], s.facts["payer_id"]) for s in two] == [("HV1", "QX100", "NF001"), ("HV2", "QX100", "NF001")]
+
+
+def test_a_filing_limit_past_the_calendar_is_no_limit():
+    assert ask(record=C | {"service_date": "9999-12-30"}, limit_days=90, checks=False)["left"] is None

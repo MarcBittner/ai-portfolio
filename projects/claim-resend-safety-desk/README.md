@@ -24,7 +24,7 @@ The clinic, patients, payers and claims are invented, and the clearinghouse is s
 
 1. Press **Reset sample data**. 28 claims got no answer, and one of them has 1 day left to file.
 2. Press **Ask the clearinghouse**. 14 claims had arrived, 9 never did, and 5 cannot be settled yet.
-3. Press the button beside it, which now sends the 12 safe ones. The file arrives but the reply is lost, so the 12 claims go on hold. Press it again: nothing is sent.
+3. Press the button beside it, which now sends the 12 safe ones. The file arrives but the reply is lost, so the 12 claims go under **Ask first**. Press it again: nothing is sent.
 4. Press **Ask the clearinghouse** again. All 12 had arrived. Then press **Move the clock on 4 hours** and ask once more to settle the last 5.
 5. Open claim HV2042 under **Fix first**. A child is billed as if the parent's coverage were the child's own. Press **Suggest a fix** and **Apply this fix**.
 
@@ -33,8 +33,8 @@ The clinic, patients, payers and claims are invented, and the clearinghouse is s
 | Part | What it does |
 |---|---|
 | Claims | Seven groups: ask first, safe to send, send as correction, wait, fix first, decide by hand, with the payer. Nearest filing limit first |
-| A claim | Opens to show each file it was in, what came back, and the clinic's other records beside the claim |
-| When I send | The safe claims go in one file, or a choice of them. You also choose what the simulated line does |
+| A claim | Opens to show its files, the answers, and the clinic's other records |
+| When I send, simulate | Sets what the line does with the next file. The safe claims go, or those you tick |
 | What happened | A log of each step, and the X12 files behind it |
 | Check your own files | Applies the same rule to pasted 837, 999, TA1 and 277CA files |
 
@@ -42,9 +42,9 @@ The clinic, patients, payers and claims are invented, and the clearinghouse is s
 
 - **The model never decides on a resend.** Fixed rules in `decide.py` do that from the files. A model may only suggest one changed field for a claim that was turned back.
 - **A suggested value must stand in the clinic's records.** The code compares it with the eligibility reply, the chart or the registration form. Any other value is dropped, and a fixed rule is tried. The limit: a wrong record gives a wrong suggestion.
-- **A person applies it.** The claim changes only when someone presses the button. The page names the model or the rule behind it.
-- **No reply is not a no.** A claim without an answer stays on hold. "We do not have this file" counts only when it was asked at least 4 hours after sending, as files can sit in a queue. The limit: 4 hours is this demo's setting.
-- **An accepted claim that changed goes as a correction.** It carries frequency code 7 and the payer's claim number. The limit: not all payers take these.
+- **A person applies it.** The claim changes only when someone presses the button.
+- **No reply is not a no.** A claim without an answer stays on hold. "We do not have this file" counts only when it was asked at least 4 hours after sending. The limit: 4 hours is this demo's setting.
+- **A "duplicate" answer means the payer has the claim.** It then goes to a person, not out as a new claim. An accepted claim that changed goes as a correction, with frequency code 7 and the payer's claim number. The limit: not all payers take these.
 
 ![After asking: the claims that never arrived are safe to send](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/claim-resend-safety-desk/docs/detail.png)
 
@@ -94,9 +94,9 @@ uvicorn resend.main:app --app-dir src --port 8080
 ## Technical details
 
 - **Sending twice at once:** a send takes the database's write lock before it reads, and the file is on record before it leaves. A test presses send 20 times at once and finds one new file.
-- **No stored status:** each answer is worked out from the files every time, so a late reply changes it.
-- **Restart:** each visitor has a desk of their own. The browser keeps a copy and puts it back if the server lost it.
+- **Restart:** the browser keeps a copy of the desk and puts it back if the server lost it.
 - **Without a model:** fixed rules cover member ID, diagnosis code, birth date and relation codes, and the page says why. `LLM_GATEWAY_KEY` and `LLM_MODEL` are optional.
-- **Privacy:** pasted files are checked and not stored. With a model connected, a suggestion sends it the rejection and four fields of a sample claim.
-- **Limits:** 60 files and 500 claims in one check, and 40 model calls in ten minutes for all visitors together.
+- **Privacy:** pasted files are checked and not stored. A connected model gets the rejection and four fields of a sample claim.
+- **What counts as changed:** names, coverage, provider, date, total, first diagnosis and first service line. A change only on a later line is not seen.
+- **Limits:** 60 files and 500 claims in one check, and 40 model calls in ten minutes for all visitors.
 - **Not included:** a real clearinghouse connection, eligibility requests, payment files (835), sign-in, and full checks of the 837 standard. It has been tried only on files made here.

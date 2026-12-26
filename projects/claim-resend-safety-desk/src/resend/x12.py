@@ -156,8 +156,13 @@ def _claims(body: list[list[str]], sub: str, control: str, group: str, when: dat
     patient: dict[str, str] = {}
     who = ""
     out: list[Submission] = []
+    inside = False  # after CLM, SBR and NM1 name other insurers and providers of that one claim
     for r in body:
         tag = r[0]
+        if tag == "HL":
+            inside = False
+        elif inside and tag in ("SBR", "NM1", "DMG"):
+            continue
         if tag == "BHT":
             reference = at(r, 3)
         elif tag == "HL":
@@ -179,6 +184,7 @@ def _claims(body: list[list[str]], sub: str, control: str, group: str, when: dat
         elif tag == "DMG":
             (member if who == "IL" else patient)["dob" if who != "IL" else "member_dob"] = _day(at(r, 2))
         elif tag == "CLM":
+            inside = True
             place = at(r, 5).split(sub)
             facts = {"npi": npi, **member, "patient": patient.get("patient", member.get("member_name", "")), "dob": patient.get("dob", member.get("member_dob", "")),
                      "charge": money(at(r, 2)), "dx": "", "cpt": "", "service_date": ""}

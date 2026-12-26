@@ -18,6 +18,9 @@ button:disabled { opacity: .5; cursor: default; }
 .line { display: block; margin: 12px 0 8px; }
 .steps .hint { margin: 0; }
 .said { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--perbg); font-weight: 600; }
+.said.error { background: var(--nobg); }
+.stick { position: sticky; top: 0; z-index: 1; }
+.stick .said { box-shadow: 0 2px 8px rgb(20 38 43 / .25); }
 .error { color: var(--no); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .chip { background: #fff; color: var(--ink); border-color: var(--line); padding: 5px 11px; text-align: left; line-height: 1.3; font-size: .92rem; }

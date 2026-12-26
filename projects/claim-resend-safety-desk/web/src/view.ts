@@ -5,10 +5,10 @@ export const NAMES: Record<Action, { name: string; hint: string }> = {
   ask: { name: "Ask first", hint: "No answer came back. The payer may have these claims, so they stay here until the clearinghouse is asked." },
   send: { name: "Safe to send", hint: "The payer does not have these claims. They go out as new claims (frequency 1)." },
   correct: { name: "Send as correction", hint: "The payer has these claims, and they were changed since. They go out as corrections (frequency 7) of the claim number that the payer gave." },
-  wait: { name: "Wait", hint: "It is too early to trust the clearinghouse's answer about these claims." },
-  fix: { name: "Fix first", hint: "These claims would be rejected again as they are." },
+  wait: { name: "Wait", hint: "The clearinghouse has not had these files long enough for a final answer. Ask again later." },
+  fix: { name: "Fix first", hint: "These claims have a fault to put right before they go out." },
   person: { name: "Decide by hand", hint: "No rule can settle these claims." },
-  done: { name: "With the payer", hint: "The payer accepted these claims. Sending them again would make duplicates." },
+  done: { name: "With the payer", hint: "The payer accepted these claims. Sending them again as new claims would make duplicates." },
 };
 
 type Row = { charge: string; decision: Decision };

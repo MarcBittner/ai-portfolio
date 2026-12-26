@@ -17,7 +17,7 @@ from .sample import EVIDENCE, SOURCES
 SYSTEM = ("You help a medical biller with a rejected claim. Read the rejection and the clinic's other records. Pick the one claim field that has to change and take the new value "
           'from those records, exactly as written. Answer with one JSON object: {"field": "...", "value": "...", "reason": "one short sentence"}. If the records do not settle it, use an empty field.')
 BY_CODE = {"164": "member_id", "255": "dx", "158": "member_dob"}
-NAMES = {"member_id": "member ID", "member_dob": "subscriber's date of birth", "dx": "diagnosis code", "relation": "relation to the subscriber"}
+NAMES = {"member_id": "member ID", "member_dob": "subscriber's date of birth", "dx": "diagnosis code", "cpt": "procedure code", "relation": "relation to the subscriber"}
 CALLS, WINDOW = 40, 600
 _recent: deque[float] = deque()
 _lock = threading.Lock()
@@ -67,7 +67,7 @@ def problem(claim: dict[str, str], evidence: dict[str, str], field: str, value: 
         return "its value is not the one in the clinic's records"
     if value == claim[field]:
         return "the claim already has this value"
-    changed = {**claim, field: value} | ({"dob": value} if field == "member_dob" and claim["relation"] == "self" else {})
+    changed = {**claim, field: value} | ({"dob": value} if field == "member_dob" and claim["relation"] == "self" and claim["dob"] == claim["member_dob"] else {})
     new = set(scrub(changed, today)) - set(scrub(claim, today))
     return f"it would bring in a new fault: {next(iter(new))}" if new else ""
 
@@ -102,4 +102,6 @@ def suggest(claim: dict[str, str], decision: dict, today: date, chat: Callable[[
     field, reason = _rule(claim, decision, evidence)
     if field and not problem(claim, evidence, field, evidence[field], today):
         return {"field": field, "value": evidence[field], "reason": reason, "by": "rules", "note": note, "source": SOURCES[field]}
-    return {"field": "", "value": "", "reason": "No fixed rule covers this rejection. Read the payer's message and compare the claim with the records shown here.", "by": "rules", "note": note.replace("Suggested by a fixed rule, because", "No model was used:"), "source": ""}
+    differ = " and ".join(NAMES[k] for k, v in evidence.items() if v != claim[k])
+    hint = f"The clinic's records differ from the claim in: {differ}. Compare it with the payer's message and change it by hand." if differ else "The clinic's records agree with the claim, so read the payer's message."
+    return {"field": "", "value": "", "reason": f"No fixed rule covers this rejection. {hint}", "by": "rules", "note": note.replace("Suggested by a fixed rule, because", "No model was used:"), "source": ""}

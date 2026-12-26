@@ -26,6 +26,7 @@ export function App() {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [said, setSaid] = useState("");
+  const [stick, setStick] = useState(false); // a change far down the list still shows its answer
   const running = useRef(false);
 
   const take = (d: Desk) => { keep(d); setDesk(d); };
@@ -36,15 +37,19 @@ export function App() {
     setError("");
     try { await job(); } catch (e) { setError(message(e)); } finally { running.current = false; setBusy(false); }
   }
-  const move = (path: string, body: unknown, stay = false) => run(async () => {
+  const move = (path: string, body: unknown, stay = "") => run(async () => {
+    setStick(!!stay);
+    setSaid("");
     const { data } = await step<Desk>(desk!, path, body);
     take(data);
-    setSaid(data.log.at(-1)?.text ?? "");
+    const now = data.claims.find((c) => c.id === stay);
+    setSaid((data.log.at(-1)?.text ?? "") + (now ? ` It is now under "${NAMES[now.decision.action].name}".` : ""));
     if (!stay) { setShown(next(data.claims)); setChosen([]); }
   });
   const load = (fresh: boolean) => run(async () => {
     const d = await (fresh ? call<Desk>("/api/desks", {}) : open());
     take(d);
+    setStick(false);
     setShown(next(d.claims));
     setChosen([]);
     setSaid(fresh ? "The sample data is back as it was." : d.log.at(-1)?.text ?? "");
@@ -67,18 +72,20 @@ export function App() {
         <button className="quiet" disabled={busy} onClick={() => load(true)}>Reset sample data</button>
       </header>
       <h1>{title(desk.claims)}</h1>
-      <p className="lead">The line to the clearinghouse dropped while claim files were going out. Send a claim twice and the payer sees a duplicate. Do not send it and the filing limit passes. This desk reads the files that went out and came back, and lets a claim go only when it can show that the payer does not have it.</p>
+      <p className="lead">For a clinic's billing office. The line to the clearinghouse dropped while claim files were going out. A claim sent twice is a duplicate, and one sent too late misses the filing limit. This desk reads the files that went out and came back, and says for each claim if it may go again. Follow the filled button, starting with <b>Ask the clearinghouse</b>.</p>
       <section className="steps" aria-label="Next step">
         <div className="actions">
           <button className={lead === "ask" ? "" : "quiet"} disabled={busy} onClick={() => move("/ask", {})}>Ask the clearinghouse</button>
           <button className={lead === "send" ? "" : "quiet"} disabled={busy} onClick={() => move("/send", { line, ids: picked.length ? picked : null })}>{picked.length ? `Send the ${picked.length} chosen` : safe.length ? `Send the ${safe.length} safe ones` : "Send the safe ones"}</button>
           <button className={lead === "clock" ? "" : "quiet"} disabled={busy} onClick={() => move("/clock", { hours: 4 })}>Move the clock on 4 hours</button>
         </div>
-        <label className="line">When I send: <select value={line} onChange={(e) => setLine(e.target.value as keyof typeof LINES)}>{Object.entries(LINES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="line">When I send, simulate: <select value={line} onChange={(e) => setLine(e.target.value as keyof typeof LINES)}>{Object.entries(LINES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <p className="hint">The clearinghouse and the payers are simulated on this server. Nothing leaves it.</p>
       </section>
-      <div role="status">{said && <p className="said">{said}</p>}</div>
-      {error && <p className="error" role="alert">{error}</p>}
+      <div className={stick ? "stick" : ""}>
+        <div role="status">{said && <p className="said">{said}</p>}</div>
+        {error && <p className="said error" role="alert">{error}</p>}
+      </div>
 
       <section aria-label="Claims">
         <div className="chips">
@@ -95,7 +102,7 @@ export function App() {
               <details>
                 <summary><Head id={c.id} who={c.patient} payer={c.payer} charge={c.charge} decision={c.decision} /></summary>
                 <History decision={c.decision} />
-                {shown === "fix" || shown === "person" || bulk ? <Fix key={c.decision.why} claim={c} desk={desk} busy={busy} change={(field, value) => move(`/claims/${c.id}`, { field, value }, true)} found={setDesk} /> : null}
+                {shown === "fix" || shown === "person" || bulk ? <Fix key={c.decision.why} claim={c} desk={desk} busy={busy} change={(field, value) => move(`/claims/${c.id}`, { field, value }, c.id)} found={setDesk} /> : null}
               </details>
             </li>
           ))}
@@ -139,12 +146,12 @@ function History({ decision: d }: { decision: Decision }) {
 }
 
 function Fix({ claim, desk, busy, change, found }: { claim: Claim; desk: Desk; busy: boolean; change: (f: Field, v: string) => void; found: (d: Desk) => void }) {
+  const records = Object.entries(claim.evidence) as [Field, string][];
   const [tip, setTip] = useState<Suggestion | null>(null);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
-  const [field, setField] = useState<Field>("member_id");
-  const [value, setValue] = useState(claim.member_id);
-  const records = Object.entries(claim.evidence) as [Field, string][];
+  const [field, setField] = useState<Field>(records.find(([k, v]) => v !== claim[k])?.[0] ?? "member_id");
+  const [value, setValue] = useState(claim[field]);
   async function ask() {
     setAsking(true);
     setError("");

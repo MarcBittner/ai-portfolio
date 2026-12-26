@@ -14,6 +14,7 @@ from pathlib import Path
 
 from . import clearing, sample
 from .decide import decide, merge
+from .fix import NAMES
 from .x12 import FileError, Read, build_837, read
 
 PATH = Path(os.environ.get("DESK_DB", Path(tempfile.gettempdir()) / "claim-desk.sqlite"))
@@ -159,11 +160,11 @@ def _record(c: dict) -> dict[str, str]:
     if base is None:
         raise ValueError("unknown claim")
     out = dict(base)
-    for k in (*EDITABLE, "charge"):
+    for k in (*EDITABLE, "dob", "charge"):
         value = str(c[k])
-        if not re.fullmatch(EDITABLE.get(k, r"\d{1,6}\.\d\d"), value):
+        if not re.fullmatch({**EDITABLE, "dob": EDITABLE["member_dob"]}.get(k, r"\d{1,6}\.\d\d"), value):
             raise ValueError(k)
-        if k == "member_dob":
+        if k in ("dob", "member_dob"):
             datetime.strptime(value, "%Y-%m-%d")
         out[k] = value
     return out
@@ -241,7 +242,7 @@ def send(desk: str, line: str, ids: list[str] | None = None) -> dict:
             _reply(db, d, d["files"][-1])
             text += " The clearinghouse answered."
         else:
-            text += " The line dropped and no reply came, so these claims are on hold until the clearinghouse is asked."
+            text += " The line dropped and no reply came, so nothing in it goes again until the clearinghouse is asked."
         if ids is not None and held:
             text += f" {_count(held, 'chosen claim')} stayed back, because not safe to send."
         _say(db, d, text)
@@ -277,13 +278,13 @@ def change(desk: str, claim: str, field: str, value: str) -> dict:
         c = next((c for c in d["claims"] if c["id"] == claim), None)
         if not c:
             raise Refused("This claim is not on the desk.")
-        old = c[field]
+        old, own = c[field], c["relation"] == "self" and c["dob"] == c["member_dob"]
         c[field] = value
-        if field == "member_dob" and c["relation"] == "self":
+        if field == "member_dob" and own:
             c["dob"] = value
         db.execute("UPDATE desk SET claims = ? WHERE id = ?", (json.dumps(d["claims"]), desk))
         if old != value:
-            _say(db, d, f"{claim}: {field.replace('_', ' ')} changed from {old} to {value}.")
+            _say(db, d, f"{claim}: {NAMES[field]} changed from {old} to {value}.")
         return view(db, desk)
 
 

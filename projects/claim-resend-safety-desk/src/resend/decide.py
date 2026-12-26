@@ -10,7 +10,9 @@ FACTS = ("patient", "dob", "relation", "member_name", "member_dob", "member_id",
 ACTIONS = ("send", "correct", "fix", "ask", "wait", "person", "done")
 
 # X12 claim status categories and codes, as far as this desk explains them.
-REJECTED = {"A3": "returned as unprocessable", "A4": "not found", "A5": "split", "A6": "rejected for missing information", "A7": "rejected for invalid information", "A8": "rejected for data that do not fit together"}
+REJECTED = {"A3": "returned as unprocessable", "A4": "not found", "A6": "rejected for missing information", "A7": "rejected for invalid information", "A8": "rejected for data that do not fit together"}
+TAKEN = {"A2": "accepted", "A5": "accepted and split into more than one claim"}
+DUPLICATE = "54"
 CODES = {"19": "receipt acknowledged", "20": "accepted for processing", "21": "missing or invalid information", "33": "subscriber and member ID not found", "54": "duplicate of a claim already processed",
          "97": "patient not eligible with this payer", "158": "date of birth", "164": "member ID", "178": "submitted charge", "187": "date of service", "255": "diagnosis code", "454": "procedure code", "562": "NPI"}
 ENTITIES = {"IL": "subscriber", "QC": "patient", "85": "billing provider", "PR": "payer", "82": "rendering provider"}
@@ -43,8 +45,7 @@ def npi_ok(npi: str) -> bool:
 def scrub(c: dict[str, str], today: date) -> list[str]:
     """Faults that this office can see before a file leaves."""
     out = []
-    surname = c["patient"].split(",")[0]
-    if c["relation"] == "self" and (surname != c["member_name"].split(",")[0] or c["dob"] != c["member_dob"]):
+    if c["relation"] == "self" and (c["patient"] != c["member_name"] or c["dob"] != c["member_dob"]):
         out.append(f"The coverage belongs to another person: {c['member_name']}, born {c['member_dob']}. The patient is {c['patient']}, born {c['dob']}, and is marked as the subscriber.")
     if not npi_ok(c["npi"]):
         out.append(f"The billing NPI {c['npi']} fails its check digit.")
@@ -64,7 +65,7 @@ def same(record: dict[str, str], sent: dict[str, str]) -> bool:
 def words(o: Outcome) -> str:
     what = CODES.get(o.code, f"status code {o.code}")
     who = f"{ENTITIES[o.entity]}: " if o.entity in ENTITIES else ""
-    return f"{o.category}:{o.code}{':' + o.entity if o.entity else ''}, {REJECTED.get(o.category, 'accepted' if o.category == 'A2' else 'acknowledged')} ({who}{what}){'. ' + o.message if o.message else ''}"
+    return f"{o.category}:{o.code}{':' + o.entity if o.entity else ''}, {(REJECTED | TAKEN).get(o.category, 'acknowledged')} ({who}{what}){'. ' + o.message if o.message else ''}"
 
 
 def trace(s: Submission, files: Read, now: datetime, rules: Rules) -> Step:
@@ -74,7 +75,7 @@ def trace(s: Submission, files: Read, now: datetime, rules: Rules) -> Step:
         o = max(mine, key=lambda x: x.at)
         if o.category in REJECTED:
             return Step(s, "rejected", words(o), o)
-        if o.category == "A2":
+        if o.category in TAKEN:
             return Step(s, "accepted", f"{words(o)}, payer claim number {o.payer_number or 'not given'}", o)
         return Step(s, "received", words(o), o)
     for r in files.receipts:
@@ -101,7 +102,10 @@ def decide(record: dict[str, str], files: Read, now: datetime, rules: Rules = Ru
     action, why, frequency, original = "send", "", "1", ""
     due = None
     if limit_days and record.get("service_date"):
-        due = date.fromisoformat(record["service_date"]) + timedelta(days=limit_days)
+        try:
+            due = date.fromisoformat(record["service_date"]) + timedelta(days=limit_days)
+        except OverflowError:
+            due = None  # a date of service at the end of the calendar
     if len(firsts) - voids > 1:
         action = "person"
         why = f"The payer accepted this claim {len(firsts)} times. One has to be voided: {', '.join(s.outcome.payer_number or 'no number' for s in firsts)}."
@@ -115,15 +119,23 @@ def decide(record: dict[str, str], files: Read, now: datetime, rules: Rules = Ru
         why = f"{s.text}{may} It may be with the payer, so a second copy could be a duplicate."
     elif accepted:
         last = accepted[-1]
+        after = steps[-1]  # a correction that came back rejected would come back rejected again
+        turned_back = after.state == "refused" or (after.state == "rejected" and after.outcome.code != DUPLICATE)
         if last.submission.frequency == "8" and len(firsts) <= voids:
             action, why = "person", "The payer accepted a void of this claim, so it does not hold it any more. Someone has to say whether it goes again."
         elif same(record, last.submission.facts):
             action, why = "done", last.text + "."
+        elif turned_back and same(record, after.submission.facts):
+            action, why = "fix", f"{after.text}{'' if after.text.endswith('.') else '.'} The payer still holds the claim it accepted before, without this change."
+        elif last.outcome.category == "A5":
+            action, why = "person", "The payer split this claim into several, and it has changed since. Someone has to say which part to correct."
         elif not last.outcome.payer_number:
             action, why = "person", "It was accepted and has changed since, but the answer gives no payer claim number to correct."
         else:
             action, frequency, original = "correct", "7", last.outcome.payer_number
             why = f"It was accepted and has changed since. It goes as a correction (frequency 7) of {original}, not as a new claim."
+    elif any(s.outcome and s.outcome.code == DUPLICATE for s in steps):
+        action, why = "person", "The payer says that it already has this claim, but no file here shows when it took it in. Ask the payer for its claim number. Do not send the claim as new."
     elif steps:
         s = steps[-1]
         changed = not same(record, s.submission.facts)

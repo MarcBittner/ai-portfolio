@@ -113,6 +113,22 @@ def test_a_desk_comes_back_after_a_restart():
         assert client.post("/api/desks/restore", json=snapshot | spoil).status_code == 422
 
 
+def test_a_changed_birth_date_survives_a_restart():
+    v = desk.new()
+    desk.ask(v["id"])
+    v = desk.change(v["id"], "HV2023", "member_dob", sample.EVIDENCE["HV2023"]["member_dob"])
+    assert claim(v, "HV2023")["decision"]["action"] == "send"
+    back = post("/api/desks/restore", {k: v[k] for k in ("now", "claims", "files", "log")})
+    assert claim(back, "HV2023")["decision"] == claim(v, "HV2023")["decision"]
+
+
+def test_changing_the_parents_birth_date_does_not_change_the_child():
+    v = desk.new()
+    v = desk.change(v["id"], "HV2042", "member_dob", "1971-01-01")
+    assert claim(v, "HV2042")["dob"] == "2017-08-21"
+    assert claim(v, "HV2042")["decision"]["action"] == "fix"
+
+
 def test_two_visitors_do_not_meet():
     a, b = desk.new(), desk.new()
     desk.ask(a["id"])
@@ -152,7 +168,9 @@ def test_the_model_reads_what_no_rule_covers():
     c, d = dob_case()
     right = sample.EVIDENCE["HV2023"]["member_dob"]
     today = date(2026, 3, 9)
-    assert fix.suggest(c, d, today)["field"] == ""
+    bare = fix.suggest(c, d, today)
+    assert bare["field"] == ""
+    assert "differ from the claim in: subscriber's date of birth." in bare["reason"]
     s = fix.suggest(c, d, today, lambda *_: (f'Here: {{"field": "member_dob", "value": "{right}", "reason": "The dates differ."}}', "m"))
     assert (s["field"], s["value"], s["by"]) == ("member_dob", right, "model")
 
