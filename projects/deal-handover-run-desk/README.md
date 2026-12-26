@@ -14,7 +14,7 @@ what is unclear, and writes to each system once.
 
 **Live demo: [deal-handover-run-desk-demo.tanglement.dev](https://deal-handover-run-desk-demo.tanglement.dev)**
 
-The customer, the papers and the four systems are invented. The systems are simulated inside the app.
+The customer and papers are invented. The four systems are simulated inside the app.
 
 ![Two decisions the agent needs before it may write, next to the marked papers](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/deal-handover-run-desk/docs/screenshot.png)
 
@@ -32,18 +32,18 @@ The customer, the papers and the four systems are invented. The systems are simu
 |---|---|
 | The papers | Marks the words each fact came from. You can paste your own papers |
 | Decide | Asks about facts that disagree, missing facts, unsigned promises and seats without a price |
-| What the agent understood | Lists each fact with its paper. A person can change it before the run |
+| What the agent understood | Lists each fact with its paper. A person can change it, or take an answer back, before the run |
 | The four writes | Shows the exact values, takes the approval, runs and recovers |
 | What is in each system now | Counts the records, so that a double one would show |
 | Log of this handover | Who decided and approved, and what each system answered |
 
 ## How the AI is kept honest
 
-- **A fact needs its words.** A model may propose facts, but code keeps one only if the quote is in the paper and contains the value. The limit: a real quote can still be put under the wrong field, so a person sees each fact next to its paper.
+- **A fact needs its words.** A model may propose facts, but code keeps one only if the quote is in the paper and contains the value. The limit: a real quote can land under the wrong field, and a model can miss a promise. A person sees the marked papers next to the facts.
 - **The model does not write to systems.** Code builds the four writes from settled facts, so an instruction hidden in a paper cannot add a write. The limit: the text of a promise goes into the project and the draft email once a person keeps it.
-- **An approval holds for exact values.** It is tied to a fingerprint of the four writes. Changing an answer ends it. The limit: there is no sign-in, so the name is only what was typed.
-- **Silence is not failure.** Each write has a key and is recorded as sent before the call. After a timeout or a crash the agent looks up the key first. The limit: the real system must be able to find a record by such a key.
-- **The page says who read the papers.** Without a model, or when its answer has no usable fact, built-in word rules read them and the page says so. The limit: word rules know common labels and phrases, not free text.
+- **An approval holds for exact values.** It is tied to a fingerprint of the four writes. Changing an answer ends it. The limit: there is no sign-in, and the handover is kept in the browser, where it could be altered.
+- **Silence is not failure.** Each write has a key and is noted as sent before the call. After a timeout or a crash the agent looks up the key first. The limit: the faults are simulated here. Real use needs that note in a database and systems that can find a record by its key.
+- **The page says who read the papers.** The sample opens with built-in word rules, so that it looks the same each time. With a model connected, **Let the language model read them** asks it. If that fails, the rules stay. The limit: word rules know common labels and phrases, not free text.
 
 ![The run after recovery: one project, found under its key and not sent again](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/deal-handover-run-desk/docs/detail.png)
 
@@ -86,11 +86,12 @@ pytest
 uvicorn handover.main:app --port 8080
 ```
 
-Then open http://localhost:8080. Set `LLM_GATEWAY_URL` before the last command to use a model.
+Then open http://localhost:8080. For a model, first set `LLM_GATEWAY_URL` to an OpenAI-style gateway that
+needs no key and picks the model itself. Tested with a stand-in gateway, not a real model.
 
 ## Technical details
 
-- **Privacy:** the handover lives in your browser. The server keeps no copy. Before papers go to a model, email addresses and most phone numbers are hidden, and the page shows the text that was sent. Names stay in it.
+- **Privacy:** the handover lives in your browser. The server keeps no copy. Before papers go to a model, email addresses and most phone numbers are hidden, and the page shows the text that was sent. Names stay.
 - **Faults to try:** a timeout after saving, a timeout before saving, a crash after billing, and a colleague who edits the deal first.
-- **Limits:** 6 papers of 12,000 characters, full dates with a year, English papers.
+- **Limits:** 6 papers of 12,000 characters, amounts in US dollars, full dates with a year, English papers.
 - **Not included:** sign-in, real connectors, sending the email and alerts.

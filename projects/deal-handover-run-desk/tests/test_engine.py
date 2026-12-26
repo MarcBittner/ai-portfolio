@@ -162,4 +162,42 @@ def test_a_refused_promise_is_told_to_the_customer_and_not_planned():
     case = go(read(), DECIDED[0], DECIDED[2], ("promise", {"value": "import their old folders before go-live", "answer": "refuse"}))
     case = run(act(case, "approve", {"name": "Priya", "code": engine.view(case)["code"]}))
     assert case.systems.projects[0]["commitments"] == ["set up single sign-on in week one"]
-    assert "not part of your contract: import their old folders" in case.systems.drafts[0]["body"]
+    assert "not part of your contract: import your old folders" in case.systems.drafts[0]["body"]
+
+
+def test_billing_and_crm_get_the_same_yearly_price():
+    case = go(read(), DECIDED[0], DECIDED[1], ("pick", {"field": "billing", "value": "same_rate"}))
+    p = engine.payloads(case)
+    assert p["crm"]["annual_value"] == p["billing"]["annual_value"] == 72000
+
+
+def test_the_email_speaks_to_the_customer():
+    body = engine.payloads(go(read(), *DECIDED))["email"]["body"]
+    assert "import your old folders" in body and "1 February 2027" in body and "their" not in body
+
+
+def test_an_answer_can_be_taken_back_until_writing_starts():
+    promise = "promise:import their old folders before go-live"
+    case = act(approved(), "reopen", {"id": promise})
+    assert case.approved == "" and [q["id"] for q in engine.view(case)["questions"]] == [promise]
+    case = act(approved(), "reopen", {"id": "billing"})
+    assert [q["id"] for q in engine.view(case)["questions"]] == ["billing"]
+    with pytest.raises(Refused, match="already"):
+        act(run(approved("saved_then_timeout")), "reopen", {"id": "billing"})
+    with pytest.raises(Refused):
+        act(approved(), "reopen", {"id": "nothing"})
+
+
+def test_a_colleagues_edit_is_said_and_asked_even_over_a_typed_number():
+    docs = [Doc(id="a", name="a", text="Customer: Acme\nPlan: Pro\nTerm: 12 months\nAnnual value: $900\nStart date: 1 March 2027\n"
+                "Contact: Ann Lee\nWe go live on 1 April 2027.")]
+    case = act(read("colleague_edits_deal", docs), "pick", {"field": "seats", "value": 200})
+    case = run(act(case, "approve", {"name": "P", "code": engine.view(case)["code"]}))
+    v = engine.view(case)
+    assert v["changed"] and [q["id"] for q in v["questions"]] == ["seats"] and "colleague" in v["questions"][0]["why"]
+    assert not engine.view(read())["changed"]
+
+
+def test_a_covered_promise_names_what_the_order_form_includes():
+    p = next(p for p in engine.view(read())["promises"] if "single" in p["value"])
+    assert p["covers"] == "single sign-on"

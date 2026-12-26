@@ -81,6 +81,21 @@ def test_dates(text, want):
 
 
 def test_words_from_other_documents_read_too():
-    doc = Doc(id="x", name="x", text="We agreed on 45 users for a 3-year term at €12,500 per year. Go-live is set for March 3, 2027.")
+    doc = Doc(id="x", name="x", text="We agreed on 45 users for a 3-year term at $12,500 per year. Go-live is set for March 3, 2027.")
     got = {c.field: c.value for c in facts.by_rules([doc])}
     assert got == {"seats": 45, "term_months": 36, "annual_value": 12500, "go_live": "2027-03-03"}
+
+
+@pytest.mark.parametrize("text", ["Contact: , unknown", "Customer: .", "Seats: 0", "Annual value: €12,500", "We will not offer a discount."])
+def test_word_rules_skip_what_is_empty_or_cannot_be_used(text):
+    assert facts.by_rules([Doc(id="x", name="x", text=text)]) == []
+
+
+def test_another_currency_is_not_taken_as_dollars():
+    doc = Doc(id="x", name="x", text="Annual value: €12,500")
+    assert "dollars" in facts.problem(Claim(field="annual_value", value=12500, doc="x", quote="Annual value: €12,500"), [doc])
+
+
+def test_a_number_that_the_model_wrote_as_text_is_still_a_number():
+    got = facts.read(DOCS, chat=model({**GOOD, "field": "annual_value", "value": "57,600", "quote": "Annual value: $57,600"}))
+    assert [c.value for c in got.claims] == [57600]

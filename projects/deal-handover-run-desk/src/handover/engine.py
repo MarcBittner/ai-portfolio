@@ -36,10 +36,15 @@ def contract_docs(case: Case) -> set[str]:
     return {d.id for d in case.docs if CONTRACT.search(d.name)}
 
 
-def promise_state(case: Case, c: Claim) -> str:
+def covers(case: Case, c: Claim) -> str:
+    """The item in the "Included" line of the signed paper that this promise names."""
     signed = " ".join(facts.flat(d.text) for d in case.docs if d.id in contract_docs(case))
     phrases = [p.strip() for line in re.findall(r"included?:\s*([^\n]+?)(?=\s\w+: |$)", signed) for p in line.split(",")]
-    if any(p and p in facts.flat(str(c.value)) for p in phrases):
+    return next((p for p in phrases if p and p in facts.flat(str(c.value))), "")
+
+
+def promise_state(case: Case, c: Claim) -> str:
+    if covers(case, c):
         return "in the contract"
     return {"keep": "kept", "refuse": "refused"}.get(case.promises.get(str(c.value), ""), "open")
 
@@ -53,6 +58,11 @@ def values(case: Case) -> dict:
         elif len(found) == 1:
             out[name] = found.pop()
     return out
+
+
+def changed(case: Case) -> bool:
+    """A colleague changed the deal in the CRM after the papers were read."""
+    return any(c.doc == "crm" for c in case.claims)
 
 
 def unpriced(case: Case) -> tuple[int, int, int] | None:
@@ -72,8 +82,10 @@ def questions(case: Case) -> list[dict]:
         claims = [c for c in case.claims if c.field == name]
         options = [{"value": c.value, "doc": c.doc, "from": names.get(c.doc, c.doc), "quote": c.quote} for c in claims]
         why = ""
-        if name not in now:
-            why = "The documents disagree." if claims else "No document says it."
+        if name == "seats" and changed(case) and name not in case.picks:
+            why = "A colleague changed the seats in the CRM after the papers were read. Choose the number that is right."
+        elif name not in now:
+            why = "The papers disagree." if claims else "No paper gives an amount in US dollars." if name == "annual_value" else "No paper says it."
         elif name == "go_live" and now.get("start_date", "") > now["go_live"]:
             why = f"Go-live is before the contract starts on {now['start_date']}."
         if why:
@@ -90,9 +102,14 @@ def questions(case: Case) -> list[dict]:
                 "why": f"The signed price is for {agreed} seats, and {seats} will be set up."})
     for c in case.claims:
         if c.field == "promise" and promise_state(case, c) == "open":
-            out.append({"id": f"promise:{c.value}", "label": "Promise that is not in the order form", "why": "Somebody told the customer we will do this.",
+            out.append({"id": f"promise:{c.value}", "label": "Promise that is not in the order form", "why": "The papers say we will do this.",
                         "options": [{"value": c.value, "doc": c.doc, "from": names.get(c.doc, c.doc), "quote": c.quote}], "contract": None})
     return out
+
+
+def to_customer(promise: str) -> str:
+    """The notes speak about the customer, the email speaks to the customer."""
+    return re.sub(r"\bthem\b", "you", re.sub(r"\btheir\b", "your", promise, flags=re.I), flags=re.I)
 
 
 def payloads(case: Case) -> dict[str, dict]:
@@ -104,14 +121,15 @@ def payloads(case: Case) -> dict[str, dict]:
     if extra := unpriced(case):
         seats, price = (extra[1], extra[2]) if case.picks["billing"] == "signed" else (seats, round(extra[2] / extra[1] * seats))
     first = str(v["contact"]).split()[0]
-    body = (f"Hi {first},\n\nWelcome. Your {v['plan']} plan starts on {v['start_date']} with {v['seats']} seats, and we plan to go live on "
-            f"{v['go_live']}.")
+    start, live = (f"{(d := date.fromisoformat(str(v[k]))).day} {d:%B %Y}" for k in ("start_date", "go_live"))
+    body = (f"Hi {first},\n\nWelcome. Your {v['plan']} plan starts on {start} with {v['seats']} seats, and we plan to go live on "
+            f"{live}.")
     if keep:
-        body += "\n\nWe will also:\n" + "\n".join(f"- {k}" for k in keep)
+        body += "\n\nWe will also:\n" + "\n".join(f"- {to_customer(k)}" for k in keep)
     if no:
-        body += "\n\nTo be clear, this is not part of your contract: " + "; ".join(no) + ". We are glad to talk about it."
+        body += "\n\nTo be clear, this is not part of your contract: " + "; ".join(map(to_customer, no)) + ". We are glad to talk about it."
     return {
-        "crm": {k: v[k] for k in CRM_FIELDS} | {"stage": "Handed over"},
+        "crm": {k: v[k] for k in CRM_FIELDS} | {"annual_value": price, "stage": "Handed over"},
         "project": {"name": f"Onboarding {v['customer']}", "go_live": v["go_live"], "seats": v["seats"], "commitments": keep},
         "billing": {"customer": v["customer"], "plan": v["plan"], "seats": seats, "annual_value": price,
                     "start_date": v["start_date"], "term_months": v["term_months"]},
@@ -150,30 +168,30 @@ def view(case: Case) -> dict:
         rows.append({"id": name, "label": label, "value": now.get(name), "open": name in asked, "picked": name in case.picks,
                      "from": names.get(proof.doc, "") if proof else "typed by a person" if name in case.picks else "",
                      "quote": proof.quote if proof else ""})
-    promises = [{"value": c.value, "state": promise_state(case, c), "quote": c.quote, "from": names.get(c.doc, "")}
+    promises = [{"value": c.value, "state": promise_state(case, c), "covers": covers(case, c), "quote": c.quote, "from": names.get(c.doc, "")}
                 for c in case.claims if c.field == "promise"]
     s = case.systems
     left = {"projects": len(s.projects), "subscriptions": len(s.subscriptions), "drafts": len(s.drafts)}
     return {"stage": stage, "questions": asks, "facts": rows, "promises": promises, "steps": steps, "code": code(case) if ready else "",
-            "left": left, "plain": case.plain, "faults": FAULTS}
+            "left": left, "plain": case.plain, "changed": changed(case), "billing": case.picks.get("billing", ""), "faults": FAULTS}
 
 
 def act(case: Case, name: str, args: dict, visitor: str = "") -> Case:
     case = case.model_copy(deep=True)
-    if case.ledger and name in ("read", "pick", "promise", "approve", "fault"):
+    if case.ledger and name in ("read", "pick", "promise", "reopen", "approve", "fault"):
         raise Refused("Writing has already begun, so the answers are closed. Start again to change them")
-    handler = {"read": _read, "pick": _pick, "promise": _promise, "approve": _approve, "fault": _fault, "run": _run}.get(name)
+    handler = {"read": _read, "pick": _pick, "promise": _promise, "reopen": _reopen, "approve": _approve, "fault": _fault, "run": _run}.get(name)
     if handler is None:
         raise Refused("There is no such action")
     if name == "read":
-        _read(case, visitor)
+        _read(case, visitor, args.get("by") == "rules")
     else:
         handler(case, args)
     return case
 
 
-def _read(case: Case, visitor: str):
-    got = facts.read(case.docs, visitor)
+def _read(case: Case, visitor: str, rules_only: bool = False):
+    got = facts.read(case.docs, visitor, rules_only=rules_only)
     case.claims, case.read_by, case.dropped, case.sent_to_model = got.claims, got.by, got.dropped, got.sent
     case.picks, case.promises, case.approved = {}, {}, ""
     case.systems = Systems(deal={"stage": "Closed won", "seats": next((c.value for c in got.claims if c.field == "seats"), None)})
@@ -199,7 +217,7 @@ def _pick(case: Case, args: dict):
     if name in facts.WHOLE:
         text = str(value).replace(",", "").strip()
         if not re.fullmatch(r"\d{1,10}", text) or int(text) == 0:
-            raise Refused(f"{label} must be a whole number above 0")
+            raise Refused(f"{label} must be a whole number, at least 1 and at most 10 digits long")
         value = int(text)
     elif name in facts.DAYS:
         found = facts.dates(str(value))
@@ -230,6 +248,14 @@ def _promise(case: Case, args: dict):
     say(case, f"Promise {'kept' if answer == 'keep' else 'refused'}: {value}.")
 
 
+def _reopen(case: Case, args: dict):
+    asked = str(args.get("id") or "")
+    if case.promises.pop(asked.removeprefix("promise:"), None) is None and case.picks.pop(asked, None) is None:
+        raise Refused("There is no answer to take back")
+    case.approved = ""
+    say(case, f"Answer taken back: {asked}.")
+
+
 def _approve(case: Case, args: dict):
     if not case.read_by or questions(case):
         raise Refused("Every open decision needs an answer first")
@@ -246,6 +272,10 @@ def _fault(case: Case, args: dict):
     if args.get("fault") not in FAULTS:
         raise Refused("There is no such fault")
     case.fault, case.fault_used = args["fault"], False
+
+
+def spoken(system: str) -> str:
+    return "the onboarding tool" if system == "Onboarding tool" else system.lower()
 
 
 def _store(case: Case, step: str) -> list:
@@ -284,10 +314,10 @@ def _look_up(case: Case, e: Entry) -> bool:
         case.plain[kind] = len(_store(case, e.step)) + 1
         saved = any(row["key"] == e.key for row in _store(case, e.step))
     if saved:
-        e.state, e.note = "done", f"Asked {system} for this key and found it. Not sent again."
+        e.state, e.note = "done", f"Asked {spoken(system)} for this key and found it. Not sent again."
         say(case, f"{title}: found under its key, not sent again.")
     else:
-        e.note = f"Asked {system} for this key and found nothing, so it was sent again."
+        e.note = f"Asked {spoken(system)} for this key and found nothing, so it was sent again."
         say(case, f"{title}: not found under its key, sent again.")
     return True
 
@@ -298,11 +328,11 @@ def _send(case: Case, e: Entry) -> bool:
     if e.step == "crm":
         return _send_crm(case, e, fault)
     if fault == "timeout_before_save" and e.step == "project":
-        return _stop(case, e, "unknown", f"{system} did not answer. It may or may not have saved this.")
+        return _stop(case, e, "unknown", f"The {system.lower()} did not answer. It may or may not have saved this.")
     if not any(row["key"] == e.key for row in _store(case, e.step)):
         _store(case, e.step).append({**e.payload, "key": e.key})
     if fault == "saved_then_timeout" and e.step == "project":
-        return _stop(case, e, "unknown", f"{system} did not answer. It may or may not have saved this.")
+        return _stop(case, e, "unknown", f"The {system.lower()} did not answer. It may or may not have saved this.")
     if fault == "crash_after_billing" and e.step == "billing":
         return _stop(case, e, "sent", "The agent stopped after sending this and before it heard back.")
     e.state = "done"

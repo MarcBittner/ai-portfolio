@@ -20,6 +20,12 @@ test("the comparison with a plain script says so only when it would have doubled
   expect(compare({ plain: {}, left: {} } as unknown as View)).toBe("");
 });
 
+test("a colleague's edit is told while deciding and at the end", () => {
+  const v = { stage: "decide", questions: [{}], plain: {}, left: {}, changed: true } as unknown as View;
+  expect(headline(v)).toContain("a colleague changed the deal");
+  expect(compare(v)).toContain("stopped before the first write");
+});
+
 test("one decision is singular", () => expect(headline({ stage: "decide", questions: [{}] } as unknown as View)).toContain("1 decision before"));
 
 test("a damaged saved handover is ignored", () => {

@@ -61,9 +61,9 @@ class Case(Strict):
     claims: list[Claim] = Field(default=[], max_length=80)
     read_by: str = Field(default="", max_length=80)
     dropped: list[str] = Field(default=[], max_length=40)
-    sent_to_model: str = Field(default="", max_length=80_000)
+    sent_to_model: str = Field(default="", max_length=200_000)
     picks: dict[str, Value] = Field(default={}, max_length=20)
-    promises: dict[str, Literal["keep", "refuse"]] = Field(default={}, max_length=40)
+    promises: dict[str, Literal["keep", "refuse"]] = Field(default={}, max_length=80)
     approved: str = Field(default="", max_length=64)
     approver: str = Field(default="", max_length=60)
     fault: Literal["saved_then_timeout", "timeout_before_save", "crash_after_billing", "colleague_edits_deal", "none"] = (

@@ -17,7 +17,8 @@ export function marked(text: string, claims: Claim[]): { text: string; fields: s
 export function headline(v: View): string {
   const n = v.questions.length;
   return {
-    read: "Reading the papers", decide: `${n} ${n === 1 ? "decision" : "decisions"} before the agent may write`,
+    read: "Reading the papers",
+    decide: `${v.changed ? "Stopped: a colleague changed the deal. " : ""}${n} ${n === 1 ? "decision" : "decisions"} before the agent may write`,
     approve: "Ready for approval: four writes", run: "Approved. Nothing is written yet", check: "Stopped halfway: one write is uncertain",
     done: "Handover done: each system was written once",
   }[v.stage];
@@ -30,6 +31,7 @@ const count = (kind: string, n: number) => `${n} ${NAMES[kind]?.[n === 1 ? 0 : 1
 
 /** What a script that sends again after silence would have left, next to what this run left. */
 export function compare(v: View): string {
+  if (v.changed) return "A colleague had changed the deal, so the agent stopped before the first write and asked a person.";
   return Object.entries(v.plain).map(([k, n]) => n > (v.left[k] ?? 0)
     ? `A script that just sends again would have left ${count(k, n)}. This run left ${count(k, v.left[k])}.`
     : `The write had not arrived, so it was sent again. This run left ${count(k, v.left[k])}.`).join(" ");

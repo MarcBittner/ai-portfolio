@@ -14,7 +14,7 @@ button:hover:not(:disabled) { border-color: var(--ink); } button:disabled { opac
 .go { background: var(--ink); color: #fff; border-color: var(--ink); } .link { border: 0; background: none; text-decoration: underline; padding: 4px; }
 input, select, textarea { font: inherit; font-size: .92rem; width: 100%; max-width: 100%; min-height: 40px; padding: 5px 9px; border: 1px solid #8ba19e; border-radius: 6px; background: #fff; color: inherit; }
 label { display: grid; gap: 2px; font-size: .9rem; margin-bottom: 8px; min-width: 0; } .row label, .row input { margin: 0; flex: 1 1 150px; }
-.big { font-size: 1.6rem; font-weight: 700; margin: 14px 0 0; line-height: 1.25; color: var(--ink); } .big.decide, .big.check { color: var(--bad); } .big.done { color: var(--good); }
+.big { scroll-margin-top: 12px; font-size: 1.6rem; font-weight: 700; margin: 14px 0 0; line-height: 1.25; color: var(--ink); } .big.decide, .big.check { color: var(--bad); } .big.done { color: var(--good); }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; align-items: start; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; overflow-wrap: anywhere; min-width: 0; }
 article.card, .hotcard { border-left: 5px solid var(--bad); } .good { border-left: 5px solid var(--good); }
@@ -24,6 +24,7 @@ mark { background: #d5ebe6; color: inherit; border-radius: 2px; } mark.hot { bac
 .error { background: #fce9e2; border-left: 4px solid var(--bad); padding: 8px 12px; overflow-wrap: anywhere; position: sticky; top: 0; z-index: 2; }
 .scroll { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; }
 table { border-collapse: collapse; width: 100%; } th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid #e2eae9; font-size: .92rem; overflow-wrap: anywhere; } th { font-weight: 600; width: 130px; }
+.end { width: 92px; text-align: right; white-space: nowrap; overflow-wrap: normal; } .end .link { min-height: 36px; }
 .openrow { background: #fdeee6; }
 summary { cursor: pointer; padding: 4px 0; } .write summary { display: flex; justify-content: space-between; gap: 10px; }
 .write { border-left: 5px solid #9db0ad; } .write.done { border-left-color: var(--good); } .write.unknown, .write.sent { border-left-color: var(--bad); }

@@ -11,9 +11,10 @@ from . import engine
 from .model import Case, Doc, Strict
 from .sample import DOCS
 
+DAMAGED = "This saved handover does not fit together any more. Press Reset sample data."
 app = FastAPI(title="Deal handover")
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
-MAX_BODY = 500_000
+MAX_BODY = 1_500_000
 
 
 class Start(Strict):
@@ -28,8 +29,10 @@ class Do(Strict):
 
 
 @app.exception_handler(RequestValidationError)
-def not_valid(_: Request, e: RequestValidationError) -> JSONResponse:
+def not_valid(request: Request, e: RequestValidationError) -> JSONResponse:
     first = e.errors()[0]
+    if "case" in first["loc"] or request.url.path == "/api/view":
+        return JSONResponse({"detail": DAMAGED}, 422)
     where = " ".join(str(x + 1) if isinstance(x, int) else str(x) for x in first["loc"] if x not in ("body", "case"))
     return JSONResponse({"detail": f"{where}: {first['msg']}."}, 422)
 
@@ -62,23 +65,23 @@ def health() -> dict:
 
 @app.post("/api/start")
 def start(s: Start, request: Request) -> dict:
-    return answer(engine.act(engine.new(s.id, s.docs or DOCS), "read", {}, visitor(request)))
+    return answer(engine.act(engine.new(s.id, s.docs or DOCS), "read", {} if s.docs else {"by": "rules"}, visitor(request)))
 
 
 @app.post("/api/do")
 def do(d: Do, request: Request) -> dict:
     try:
         return answer(engine.act(d.case, d.action, d.args, visitor(request)))
-    except (KeyError, TypeError, AttributeError, ValidationError):
-        raise engine.Refused("This saved handover does not fit together any more. Press Reset sample data") from None
+    except (KeyError, TypeError, AttributeError, IndexError, ValidationError):
+        raise engine.Refused(DAMAGED.rstrip(".")) from None
 
 
 @app.post("/api/view")
 def look(case: Case) -> dict:
     try:
         return answer(case)
-    except (KeyError, TypeError, AttributeError):
-        raise engine.Refused("This saved handover does not fit together any more. Press Reset sample data") from None
+    except (KeyError, TypeError, AttributeError, IndexError):
+        raise engine.Refused(DAMAGED.rstrip(".")) from None
 
 
 if WEB.is_dir():

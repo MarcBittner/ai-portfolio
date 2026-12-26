@@ -10,25 +10,26 @@ export function Run({ data, busy, act }: { data: Answer; busy: boolean; act: (a:
   const { view: v, case: c } = data;
   const [name, setName] = useState("");
   const s = c.systems;
+  const silent = v.steps.find((x) => x.state === "unknown" || x.state === "sent");
   return (
     <section>
       <h2>{v.stage === "approve" ? "Approve these exact values" : "The four writes"}</h2>
       {v.stage === "approve" && <p className="soft">The approval holds for these values only. If one changes, it ends.</p>}
-      {v.steps.map((x) => <Write key={x.id} step={x} open={v.stage === "approve"} />)}
-      {v.stage === "approve" && <form className="card" onSubmit={(e) => { e.preventDefault(); if (name.trim()) void act("approve", { name: name.trim(), code: v.code }); }}>
-        <label>Your name<input maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Any name will do" /></label>
-        <button className="go" disabled={busy || !name.trim()}>Approve the four writes</button></form>}
       {v.stage === "run" && <div className="card">
         <p>Approved by <b>{c.approver}</b>.</p>
         <label>What should go wrong?<select value={c.fault} disabled={busy} onChange={(e) => void act("fault", { fault: e.target.value })}>
           {Object.entries(v.faults).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
         <button className="go" disabled={busy} onClick={() => void act("run")}>Run the four writes</button></div>}
       {v.stage === "check" && <div className="card hotcard">
-        <p>The agent stopped here on purpose. Sending again could create a second record. It asks the system for the key of this write first.</p>
+        <p>{silent?.id === "project" ? "The onboarding tool" : silent?.system} may already have saved this write, and sending it again could create a second record. The agent first asks for the key of the write.</p>
         <button className="go" disabled={busy} onClick={() => void act("run")}>Check and continue</button></div>}
       {v.stage === "done" && <div className="card good">
         <p><b>{compare(v) || "Nothing went wrong this time."}</b></p>
         <p className="soft">Reset the sample data to try another fault.</p></div>}
+      {v.steps.map((x) => <Write key={x.id} step={x} open={v.stage === "approve"} />)}
+      {v.stage === "approve" && <form className="card" onSubmit={(e) => { e.preventDefault(); if (name.trim()) void act("approve", { name: name.trim(), code: v.code }); }}>
+        <label>Your name<input maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Any name will do" /></label>
+        <button className="go" disabled={busy || !name.trim()}>Approve the four writes</button></form>}
       {c.ledger.length > 0 && <details open><summary>What is in each system now</summary>
         <div className="scroll"><table><tbody>
           <tr><th>CRM</th><td>1 deal, version {s.deal_version}, {show(s.deal.seats)} seats, stage "{show(s.deal.stage)}"</td></tr>

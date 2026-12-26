@@ -11,6 +11,6 @@ export interface Step { id: string; title: string; system: string; payload: Reco
   tries: number; state: "waiting" | "sent" | "unknown" | "done" | "refused" }
 export interface View { stage: "read" | "decide" | "approve" | "run" | "check" | "done"; questions: Question[]; steps: Step[]; code: string;
   facts: { id: string; label: string; value: Value | null; open: boolean; picked: boolean; from: string; quote: string }[];
-  promises: { value: string; state: string; quote: string; from: string }[]; left: Record<string, number>;
-  plain: Record<string, number>; faults: Record<string, string>; model: boolean }
+  promises: { value: string; state: string; covers: string; quote: string; from: string }[]; left: Record<string, number>;
+  plain: Record<string, number>; faults: Record<string, string>; model: boolean; changed: boolean; billing: string }
 export interface Answer { case: Case; view: View }
