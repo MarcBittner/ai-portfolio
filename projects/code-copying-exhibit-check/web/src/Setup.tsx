@@ -32,6 +32,7 @@ function Files({ side, matter, update }: { side: Side; matter: Matter; update: (
     const all = [...keep, ...added.map((a) => ({ ...a, dates: "", ...(side === "public" ? { kind: "open source", source: "", on: true } : {}) }))];
     if (added.some((a) => a.text.includes("\0"))) return setProblem("That is not a text file.");
     if (all.reduce((n, f) => n + f.text.length, 0) > LIMIT) return setProblem(`Too much code. The limit is ${LIMIT.toLocaleString("en-US")} characters a side.`);
+    if (added.some((a) => a.name.length > 200)) return setProblem("A file name is too long. The limit is 200 characters.");
     if (all.length > 60) return setProblem("The limit is 60 files a side.");
     setProblem(""); setName(""); setText("");
     update({ ...matter, [side]: all });

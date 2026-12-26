@@ -1,7 +1,7 @@
 """Says in plain words what the check found: per entry, as the question to expect, and as a memo."""
 
 NEEDS_WORDS = "[Say in one sentence what this code does.]"
-CALLS = {"copied": "copied", "public": "from a public source", "before": "accused side had it first", "thin": "too thin",
+CALLS = {"copied": "copied", "public": "from a public source", "before": "accused side had it already", "thin": "too thin",
          "nothing": "no match at these lines"}
 
 
@@ -28,6 +28,11 @@ def mark_text(m):
     return f"{m['title']}: {listed(m['items'], 6)}"
 
 
+def first_there(p):
+    """Is the accused code older than ours, and not only older than the first access?"""
+    return p["older"]["theirs"] < p["older"]["ours"]
+
+
 def finding(p, access=""):
     """One or two sentences on a passage."""
     if p is None:
@@ -37,10 +42,13 @@ def finding(p, access=""):
                 f"{p['public_share']}% of the matching code is there. The rest carries too few marks of its own.")
         return f"Both sides have code that is also in {p['origin'] or p['source']}. {rest}"
     if p["verdict"] == "before":
-        when = f"The accused code dates from {p['theirs']['date']}."
-        if p["ours"]["date"] and p["theirs"]["date"] < p["ours"]["date"]:
-            return f"{when} Ours dates from {p['ours']['date']}, so ours cannot be the source of it."
-        return f"{when} That is before the first access on {access}."
+        old = p["older"]
+        when = f"{'The' if old['all'] else 'Most of the'} accused code dates from {old['theirs']}."
+        if first_there(p):
+            return f"{when} Ours dates from {old['ours']}, so ours cannot be the source of it."
+        if access and old["theirs"] < access:
+            return f"{when} That is before the first access on {access}."
+        return f"{when} Line by line, it is older than ours or older than the first access."
     if p["verdict"] == "thin":
         return ("The shape is the same, but it is a common shape. "
                 + (f"The only mark is {mark_text(p['marks'][0])}." if len(p["marks"]) == 1 else
@@ -60,7 +68,10 @@ def question(p, access=""):
     if v == "public":
         return (f"Did you check whether this code is in {origin}?", "Yes, and it is. The entry has to go.")
     if v == "before":
-        return ("Which side had this code first?", f"The accused side, on {p['theirs']['date']}. The entry has to go.")
+        day = p["older"]["theirs"]
+        if first_there(p):
+            return "Which side had this code first?", f"The accused side, on {day}. The entry has to go."
+        return "Did they have this code before they saw ours?", f"Yes, on {day}. The entry has to go."
     if v == "thin":
         return ("Would two programmers who never met write this the same way?", "Quite possibly. The entry has to go.")
     if p["near"]:
@@ -141,7 +152,8 @@ def write(m, result):
             f"First access: {m['access'] or 'not given'}. Public sources checked: "
             f"{'; '.join(p['source'] or p['name'] for p in m['public'] if p['on']) or 'none'}.",
             f"Names, numbers and texts were ignored when looking for matches, so renamed code is found. A match is at least "
-            f"{m['min_run']} code tokens long and needs {m['marks_needed']} marks that a common shape would not explain."]
+            f"{m['min_run']} code tokens long and needs {m['marks_needed']} marks that a common shape would not explain. "
+            "Three unusual numbers count as two marks."]
 
     def block(e, x, body):
         nonlocal out
@@ -185,7 +197,7 @@ def write(m, result):
     n = 5 if other else 4
     out += ["", f"{n}. How much is left",
             f"A plain comparison reports {share(t['matched'], t['accused'])} accused lines as matching.",
-            f"Of these, {t['public']} come from a public source, {t['before']} were there first on the accused side, "
+            f"Of these, {t['public']} come from a public source, the accused side had {t['before']} already, "
             f"and {t['thin']} are too thin to say anything.",
             f"That leaves {share(t['left'], t['accused'])}."]
     asked = [by_id[e["passage"]] for e, x in pairs if e["passage"] and x["call"] == "copied" and e["finding"] == "stands"]

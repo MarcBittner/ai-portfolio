@@ -89,7 +89,12 @@ def test_memo_marks_what_is_open():
 @pytest.mark.parametrize("change,says", [
     ({"language": "cobol"}, "language"),
     ({"min_run": 2}, "min_run"),
-    ({"access": "yesterday"}, "access"),
+    ({"access": "yesterday"}, "first access"),
+    ({"access": "12022-03-14"}, "first access"),
+    ({"access": "2022-02-30"}, "first access"),
+    ({"ours": [{"name": "A", "text": "x", "dates": "2021-13-01"}]}, "dates of A"),
+    ({"ours": [{"name": "A" * 230, "text": "x"}]}, "A file name on our side is too long. The limit is 200 characters."),
+    ({"public": [{"name": str(n), "text": "x"} for n in range(61)]}, "too many public sources. The limit is 60."),
     ({"ours": [{"name": "A", "text": "x", "dates": "last year"}]}, "dates of A"),
     ({"ours": [{"name": "A", "text": "x"}, {"name": "A", "text": "y"}]}, "two files called A"),
     ({"ours": [{"name": "A", "text": "x" * 250_001}]}, "too much code"),
@@ -111,7 +116,7 @@ def test_empty_matter_and_unknown_files():
 
 
 def test_too_large_and_unknown_addresses():
-    assert client.post("/api/check", content=b"x" * 1_000_001).status_code == 413
+    assert client.post("/api/check", content=b"x" * 3_000_001).status_code == 413
     assert client.get("/api/none").status_code == 404
     assert client.get("/exhibit.csv").status_code == 404
     r = client.get("/api/sample")
@@ -121,7 +126,7 @@ def test_too_large_and_unknown_addresses():
 def test_large_input_stays_quick():
     import time
     unit = "int f{0}(int a) {{ int b = a * {0}; if (b > {0}7) {{ return b - {0}; }} return g(b, a, {0}); }}\n"
-    text = "".join(unit.format(n) for n in range(3000))[:249_000]
+    text = "".join(unit.format(n) for n in range(1500))
     m = {"language": "java", "ours": [{"name": "A", "text": text, "dates": ""}],
          "theirs": [{"name": "B", "text": text, "dates": ""}], "public": [{"name": "C", "text": text}]}
     start = time.time()
@@ -140,3 +145,12 @@ def test_a_wide_entry_is_asked_about_its_width():
     e = run(sample.matter())["entries"][0]
     assert e["question"] == "You cite 52 of our lines. How many of them match?"
     assert e["answer"].startswith("Only lines 24 to 38.")
+
+
+def test_three_full_sides_of_code_are_accepted_and_more_signs_are_refused():
+    full = "x += 1; // the note goes on here\n" * 7_500
+    m = {"language": "java", **{side: [{"name": "A", "text": full}] for side in ("ours", "theirs", "public")}}
+    assert run(m)["passages"]
+    for side in ("ours", "theirs", "public"):
+        r = client.post("/api/check", json=m | {side: [{"name": "A", "text": "x=1;" * 60_000}]})
+        assert r.status_code == 413 and "60,000 names, numbers and signs" in r.json()["detail"]

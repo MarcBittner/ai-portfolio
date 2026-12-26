@@ -41,7 +41,7 @@ The two code bases, the libraries and the exhibit are invented.
 
 - **Renaming and moving do not hide a passage.** Names, numbers and texts become placeholders before the search, and runs of 25 code tokens or more are matched in any order. The limit: code rewritten line by line, or in another language, is not found.
 - **A match is not enough.** A passage needs marks that a common shape does not explain, such as unusual numbers, invented names, comment wording or a shared spelling mistake. The limit: the weights and word lists are rules of thumb, and you can change how many marks count.
-- **Public code is taken out line by line.** If both sides changed the same public code in the same way, only the changed lines stay. The limit: it knows only the sources you supply.
+- **Public code is taken out line by line.** If both sides changed the same public code in the same way, only the changed lines stay. The limit: it knows only the sources you supply, and a line that differs from them only in its names counts as public.
 - **Dates can turn a match around.** Accused code that is older than ours, or older than the first access, falls. The limit: dates are taken as you enter them.
 - **The memo stops where an expert must stop.** It says what both sides share, not who copied. Words such as "stole" in an entry are named as open points. The limit: this is a word list.
 
@@ -91,7 +91,7 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** the code goes to the server for each check, is compared in memory and is not stored or run. The work itself stays in the browser tab. For code under a protective order, run a copy on the review machine. It needs no network.
-- **Limits:** 250,000 characters and 60 files a side, 100 entries. Very repetitive code is compared only in part, and the page says so.
+- **Limits:** 250,000 characters, 60,000 code tokens and 60 files a side, 100 entries. Very repetitive code is compared only in part, and the page says so.
 - **Reading code:** it splits text into tokens and does not parse the language. Import lines are left out.
 - **Tests:** short cases worked out by hand for each rule, and the line account of the sample counted by hand.
 - **Not included:** repository history import, scanning public code on the web, binaries, sign-in. It is not legal advice.

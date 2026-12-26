@@ -1,7 +1,7 @@
 import type { Call, Entry, Finding, Matter, Passage, Result } from "./types";
 
 export const CALLS: Record<Call, string> = {
-  copied: "Copied", public: "From a public source", before: "Accused side had it first", thin: "Too thin", nothing: "No match",
+  copied: "Copied", public: "From a public source", before: "Accused side had it already", thin: "Too thin", nothing: "No match",
 };
 export const LANGUAGES: Record<string, string> = {
   java: "Java", csharp: "C#", cpp: "C++", javascript: "JavaScript or TypeScript", python: "Python", sql: "SQL",
@@ -9,6 +9,12 @@ export const LANGUAGES: Record<string, string> = {
 export const EMPTY: Matter = {
   language: "java", access: "", min_run: 25, marks_needed: 2, whose: "ours", ours: [], theirs: [], public: [], entries: [],
 };
+
+/** Work kept by the browser, or null when it is not in the form this page writes. */
+export function usable(kept: Matter | null): Matter | null {
+  const good = kept && [kept.ours, kept.theirs, kept.public, kept.entries].every(Array.isArray) && kept.language in LANGUAGES;
+  return good ? kept : null;
+}
 
 export const isOpen = (f: Finding) => f.status === "narrow" || f.status === "remove" || f.status === "restore";
 export const lines = ([a, b]: [number, number]) => (a === b ? `line ${a}` : `lines ${a}–${b}`);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Detail from "./Detail";
 import Setup from "./Setup";
-import { CALLS, EMPTY, addPassage, change, follow, isOpen, lines, nextId, nextProblem, percent, verdictLine } from "./logic";
+import { CALLS, EMPTY, addPassage, change, follow, isOpen, lines, nextId, nextProblem, percent, usable, verdictLine } from "./logic";
 import type { Entry, Matter, Result } from "./types";
 
 const KEPT = "exhibit-check-matter";
@@ -15,7 +15,7 @@ async function ask<T>(path: string, body?: unknown, signal?: AbortSignal): Promi
 }
 
 function restore(): Matter | null {
-  try { return JSON.parse(sessionStorage.getItem(KEPT) ?? "null"); } catch { return null; }
+  try { return usable(JSON.parse(sessionStorage.getItem(KEPT) ?? "null")); } catch { return null; }
 }
 
 export default function App() {
@@ -49,7 +49,11 @@ export default function App() {
   }, [matter, again]);
 
   if (!matter || !result) {
-    return <main><p role="status">{error || "Reading the exhibit…"}</p>{error && <button onClick={() => { setError(""); setAgain(again + 1); }}>Try again</button>}</main>;
+    return <main><p role="status">{error || "Reading the exhibit…"}</p>{error && (
+      <div className="btns">
+        <button onClick={() => { setError(""); setAgain(again + 1); }}>Try again</button>
+        {matter && <button onClick={() => { setError(""); setMatter(null); }}>Start again with the sample</button>}
+      </div>)}</main>;
   }
 
   const update = (m: Matter, say = "") => { setPast((p) => [...p.slice(-29), matter]); setMatter(m); setNote(say); };
@@ -80,7 +84,7 @@ export default function App() {
   const missing = result.missing.map((id) => result.passages.find((p) => p.id === id)!);
   const bar: [string, number, string][] = [
     ["stands", t.left, "can be defended"], ["public", t.public, "from a public source"],
-    ["before", t.before, "accused side had it first"], ["thin", t.thin, "too thin"], ["none", t.accused - t.matched, "no match"],
+    ["before", t.before, "accused side had already"], ["thin", t.thin, "too thin"], ["none", t.accused - t.matched, "no match"],
   ];
   const fresh = (): Entry => ({
     id: nextId(matter), what: "", call: "copied", reason: "",
@@ -180,7 +184,7 @@ export default function App() {
         <p className="small">Change one of these and the calls above are checked again.</p>
         <div className="rules">
           <label>First access of the accused side to the code
-            <input type="date" value={matter.access} onChange={(e) => update({ ...matter, access: e.target.value })} />
+            <input type="date" max="9999-12-31" value={matter.access} onChange={(e) => update({ ...matter, access: e.target.value })} />
             <small>Accused code from before this day cannot come from ours.</small></label>
           <label>Shortest run that counts
             <select value={matter.min_run} onChange={(e) => update({ ...matter, min_run: Number(e.target.value) })}>
@@ -191,7 +195,7 @@ export default function App() {
             <select value={matter.marks_needed} onChange={(e) => update({ ...matter, marks_needed: Number(e.target.value) })}>
               {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
-            <small>Unusual numbers, invented names, wording, spelling mistakes, long order, swapped names.</small></label>
+            <small>Unusual numbers, invented names, wording, spelling mistakes, long order, swapped names. Three unusual numbers count as two.</small></label>
         </div>
         <h3>Public sources checked</h3>
         {matter.public.length === 0 && <p>None. A public origin would not show. Add sources under "Use your own code".</p>}
@@ -228,5 +232,5 @@ function reasonFor(status: string, finding: string): string {
   if (status === "restore") return "some lines are not public";
   if (status === "overruled") return "against the check";
   if (finding === "nothing") return "nothing matches there";
-  return finding === "stands" ? "" : ({ public: "public source", before: "accused side was first", thin: "common shape" } as Record<string, string>)[finding];
+  return finding === "stands" ? "" : ({ public: "public source", before: "accused side had it already", thin: "common shape" } as Record<string, string>)[finding];
 }

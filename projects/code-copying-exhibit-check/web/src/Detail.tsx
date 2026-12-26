@@ -90,7 +90,7 @@ export default function Detail({ box, matter, result, entry, found, passage, not
       </div>
       <ul className="legend dark">
         <li><i className="b-stands" /> shared, can be defended</li><li><i className="b-public" /> in a public source</li>
-        <li><i className="b-before" /> accused side first</li><li><i className="b-thin" /> common shape</li>
+        <li><i className="b-before" /> accused side had it already</li><li><i className="b-thin" /> common shape</li>
         <li><mark>marked</mark> what both sides share</li><li><i className="cited" /> lines the entry cites</li>
       </ul>
     </section>

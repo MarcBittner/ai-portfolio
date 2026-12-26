@@ -8,6 +8,8 @@ from .match import covered, tiles
 GAP = 14              # tokens that may differ inside one passage
 LONG_RUN = 120        # tokens outside any public source
 SWAP_RUN = 80         # in shorter code the same shape alone makes names pair up
+MOST_WORDS = 4000     # of the comments at one passage; comparing them takes the square of this
+MOST_TOKENS = 60_000  # a side; ordinary code of 250,000 characters has about 45,000
 CITED_TOO_MUCH = 0.6  # an entry is too wide when less than this share of its code lines carries the match
 # Round numbers, clock and byte sizes, and constants anybody can look up.
 PLAIN_NUMBERS = {*range(-1, 11), 12, 14, 15, 16, 18, 20, 24, 25, 28, 29, 30, 31, 32, 36, 40, 45, 48, 50, 52, 60, 64, 72, 75, 80,
@@ -29,6 +31,10 @@ LEGAL = re.compile(r"\b(stole|stolen|steal\w*|theft|thief|infring\w*|plagiari\w*
                    r"|certainly|undeniabl[ey]|proves?|proof)\b", re.I)
 
 
+class TooMuch(ValueError):
+    """The code would need more memory than a small server has."""
+
+
 def date_of_lines(spec: str, count: int) -> list[str]:
     """'2021-03-01' for the whole file, or '1-40 2021-03-01; 41-60 2022-01-10'."""
     out = [""] * (count + 1)
@@ -48,6 +54,8 @@ class Side:
             code, comments = read(f["text"], language, n)
             self.code += code
             self.comments += comments
+            if len(self.code) > MOST_TOKENS:
+                raise TooMuch
             self.dates.append(date_of_lines(f.get("dates", ""), f["text"].count("\n") + 1))
         self.lines = {(t.file, t.line) for t in self.code}
 
@@ -69,6 +77,12 @@ def ranges(lines, gap=1):
         else:
             out.append([n, n])
     return out
+
+
+def period(days):
+    """The date of these lines, or the first and the last one."""
+    known = sorted({d for d in days if d})
+    return " to ".join(dict.fromkeys(known[:1] + known[-1:]))
 
 
 def words(comments):
@@ -95,6 +109,8 @@ class Check:
         self.m, self.k = m, m["min_run"]
         self.ours, self.theirs = Side(m["ours"], m["language"]), Side(m["theirs"], m["language"])
         self.public = [(p, *read(p["text"], m["language"], 0)) for p in m["public"] if p["on"]]
+        if sum(len(code) for _, code, _ in self.public) > MOST_TOKENS:
+            raise TooMuch
         self.cover_ours = [covered(self.ours.code, code, self.k) for _, code, _ in self.public]
         self.cover_theirs = [covered(self.theirs.code, code, self.k) for _, code, _ in self.public]
 
@@ -199,7 +215,7 @@ class Check:
         add("numbers", "the same unusual numbers", numbers)
         add("names", "the same invented names", names, 3)
         add("texts", "the same message text", texts)
-        wa, wb = words(note_ours), words(note_theirs)
+        wa, wb = words(note_ours)[:MOST_WORDS], words(note_theirs)[:MOST_WORDS]
         run = shared_run(wa, wb)
         if run and not any(run in " ".join(w) for w in known_words):
             out.append({"kind": "comment", "title": "the same comment wording", "items": [run], "ours": [], "theirs": []})
@@ -258,18 +274,22 @@ class Check:
             keep_a = sorted(({self.ours.code[i].line for i, _ in free} | mark_a) & code_a)
             keep_b = sorted(({self.theirs.code[j].line for _, j in free} | mark_b) & code_b)
         source = self.source_of(pairs) if public else None
-        days = [d for d in (self.ours.dates[a0.file][n] for n in lines_a) if d]
-        their_days = [d for d in (self.theirs.dates[b0.file][n] for n in lines_b) if d]
+        days = [self.ours.dates[a0.file][n] for n in lines_a]
+        their_days = [self.theirs.dates[b0.file][n] for n in lines_b]
+        old = [p for p, x in zip(pairs, labels, strict=True) if x == "before"]
+        our_old = [self.ours.dates[a0.file][self.ours.code[i].line] for i, _ in old]
+        older = old and {"theirs": max(self.theirs.dates[b0.file][self.theirs.code[j].line] for _, j in old),
+                         "ours": min(our_old), "all": before == size}
         return {
             "verdict": verdict, "mostly_public": mostly_public, "tokens": size, "marks": found,
             "weight": sum(m["weight"] for m in found),
             "source": source and source["name"], "kind": source and source["kind"], "origin": source and source.get("source", ""),
             "public_share": round(100 * public / size),
             "ours": {"file": self.ours.files[a0.file]["name"], "lines": ranges(keep_a), "whole": [lines_a[0], lines_a[-1]],
-                     "date": max(days, default="")},
+                     "date": period(days)},
             "theirs": {"file": self.theirs.files[b0.file]["name"], "lines": ranges(keep_b),
-                       "whole": [lines_b[0], lines_b[-1]], "date": max(their_days, default="")},
-            "public_lines": self.public_lines(pairs) if public else [],
+                       "whole": [lines_b[0], lines_b[-1]], "date": period(their_days)},
+            "public_lines": self.public_lines(pairs) if public else [], "older": older or None,
             "_ours": {(a0.file, n) for n in lines_a}, "_theirs": {(b0.file, n) for n in lines_b},
             "_keep_ours": {(a0.file, n) for n in keep_a}, "_keep_theirs": {(b0.file, n) for n in keep_b},
         }

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { EMPTY, addPassage, follow, markWords, nextProblem, pieces, status, verdictLine } from "./logic";
+import { EMPTY, addPassage, follow, markWords, nextProblem, pieces, status, usable, verdictLine } from "./logic";
 import type { Finding, Matter, Passage, Result } from "./types";
 
 const place = (file: string, lines: [number, number][], whole: [number, number]) => ({ file, lines, whole, date: "" });
@@ -64,4 +64,10 @@ test("marks are found as whole words, also with signs that mean something in a p
   expect(pieces("$x[1", ["x[1", ""]).length).toBeGreaterThan(0);
   const p = passage("P", "stands", [1, 1], [1, 1], { marks: [{ kind: "swap", title: "", items: ["stop → task"], ours: [], theirs: [], weight: 1 }] });
   expect([markWords(p, 0), markWords(p, 1)]).toEqual([["stop"], ["task"]]);
+});
+
+test("kept work in another form is not opened", () => {
+  expect(usable(matter)).toBe(matter);
+  expect(usable(null)).toBeNull();
+  expect(usable({ a: 1 } as unknown as Matter)).toBeNull();
 });

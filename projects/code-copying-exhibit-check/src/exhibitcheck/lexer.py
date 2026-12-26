@@ -1,6 +1,7 @@
 """Splits source code into tokens with their line numbers. Comments are kept apart."""
 import re
 from dataclasses import dataclass
+from sys import intern
 
 SHARED = "if else for while do switch case default break continue return new class try catch finally throw this true false null"
 JAVA_KEYS = SHARED + """ enum interface extends implements public private protected static final void int long short byte
@@ -64,6 +65,6 @@ def read(text: str, language: str, file: int = 0) -> tuple[list[Token], list[Tok
         if kind == "id" and low in keys:
             kind, norm = "key", low
         else:
-            norm = {"id": "I", "num": "0", "str": '"'}.get(kind, value)
-        code.append(Token(norm, value, kind, line, file))
+            norm = {"id": "I", "num": "0", "str": '"'}.get(kind, intern(value))
+        code.append(Token(norm, intern(value), kind, line, file))
     return code, comments

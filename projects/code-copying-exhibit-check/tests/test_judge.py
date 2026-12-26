@@ -1,6 +1,7 @@
 """Cases worked out by hand on short pieces of code."""
 import pytest
 
+from exhibitcheck import memo
 from exhibitcheck.judge import check
 
 OURS = """class A {
@@ -111,6 +112,25 @@ def test_accused_code_from_before_access_falls_even_when_ours_is_older():
 def test_dates_can_differ_inside_one_file():
     m = matter(our_dates="1-1 2022-01-01; 2-9 2020-01-01; 10-10 2022-01-01", their_dates="1-2 2018-01-01; 3-11 2021-01-01")
     assert one(m)["verdict"] == "stands"
+
+
+def said(m):
+    p = memo.describe(m, check(m))["passages"][0]
+    assert p["verdict"] == "before"
+    return p["text"], p["question"], p["answer"]
+
+
+def test_the_older_part_is_dated_by_its_own_lines():
+    text, _, answer = said(matter(our_dates="2020-06-01", their_dates="1-8 2019-01-01; 9-11 2023-01-01"))
+    assert text == "Most of the accused code dates from 2019-01-01. Ours dates from 2020-06-01, so ours cannot be the source of it."
+    assert "2019-01-01" in answer and "2023" not in answer
+
+
+def test_code_from_before_access_is_not_called_first_when_ours_is_older():
+    text, question, answer = said(matter(our_dates="2019-01-01", their_dates="2020-11-05", access="2021-01-01"))
+    assert text == "The accused code dates from 2020-11-05. That is before the first access on 2021-01-01."
+    assert question == "Did they have this code before they saw ours?"
+    assert answer == "Yes, on 2020-11-05. The entry has to go."
 
 
 def test_the_same_day_does_not_count_as_older():
@@ -237,3 +257,14 @@ def test_a_well_known_constant_is_no_mark():
 def test_a_name_that_is_a_keyword_elsewhere_hides_nothing():
     p = one(matter(theirs=RENAMED.replace("Buyer b", "Buyer in").replace("b.good", "in.good").replace("t.sum", "t.get")))
     assert p["verdict"] == "stands" and p["theirs"]["lines"] == [[3, 10]]
+
+
+def test_long_comments_do_not_hold_up_the_check():
+    import random
+    import time
+    pick = random.Random(1)
+    note = "/* " + " ".join(f"word{pick.randrange(3000)}" for _ in range(25_000)) + " */\n"
+    start = time.time()
+    p = one(matter(ours=OURS.replace("        double base", note + "        double base"),
+                   theirs=RENAMED.replace("        double y", note + "        double y")))
+    assert "comment" in marks(p) and time.time() - start < 10

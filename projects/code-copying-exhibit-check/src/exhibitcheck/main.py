@@ -1,7 +1,9 @@
 """Serves the page and the check. Code that a reader sends is compared in memory and never run or stored."""
 import os
 import re
+from datetime import date
 from pathlib import Path
+from threading import Lock
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request
@@ -11,11 +13,21 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator, model
 
 from . import judge, memo, sample
 
-MAX_BODY = 1_000_000
+MAX_BODY = 3_000_000
 MAX_CODE = 250_000  # characters a side
 DATES = r"^\s*$|^\s*(\d{1,6}\s*-\s*\d{1,6}\s+)?\d{4}-\d{2}-\d{2}(\s*;\s*\d{1,6}\s*-\s*\d{1,6}\s+\d{4}-\d{2}-\d{2})*\s*;?\s*$"
+ONE_AT_A_TIME = Lock()  # two large checks together would need more memory than the container has
 app = FastAPI(title="Code copying exhibit check", docs_url=None, redoc_url=None, openapi_url=None)
+PLACES = {"ours": "files on our side", "theirs": "files on the accused side", "public": "public sources", "entries": "entries"}
 Name = Annotated[str, StringConstraints(min_length=1, max_length=200)]
+
+
+def real_dates(text):
+    """Is every date in the text a day of the calendar?"""
+    try:
+        return all(date.fromisoformat(d) for d in re.findall(r"\d{4}-\d{2}-\d{2}", text))
+    except ValueError:
+        return False
 
 
 class File(BaseModel):
@@ -26,7 +38,7 @@ class File(BaseModel):
     @field_validator("dates")
     @classmethod
     def readable(cls, v, info):
-        if not re.match(DATES, v):
+        if not re.match(DATES, v) or not real_dates(v):
             raise ValueError(f"The dates of {info.data.get('name', 'this file')} must look like 2021-03-01 or "
                              "1-40 2021-03-01; 41-60 2022-01-10")
         return v
@@ -60,7 +72,7 @@ class Entry(BaseModel):
 
 class Matter(BaseModel):
     language: Literal["java", "csharp", "cpp", "javascript", "python", "sql"]
-    access: Annotated[str, StringConstraints(pattern=r"^(\d{4}-\d{2}-\d{2})?$")] = ""
+    access: str = ""
     min_run: Annotated[int, Field(ge=12, le=200)] = 25
     marks_needed: Annotated[int, Field(ge=1, le=6)] = 2
     whose: Literal["ours", "other"] = "ours"
@@ -68,6 +80,13 @@ class Matter(BaseModel):
     theirs: Annotated[list[File], Field(max_length=60)]
     public: Annotated[list[Public], Field(max_length=60)] = []
     entries: Annotated[list[Entry], Field(max_length=100)] = []
+
+    @field_validator("access")
+    @classmethod
+    def a_day(cls, v):
+        if not re.fullmatch(r"(\d{4}-\d{2}-\d{2})?", v) or not real_dates(v):
+            raise ValueError("The day of the first access must be a real date with a year of four digits")
+        return v
 
     @model_validator(mode="after")
     def sizes_and_names(self):
@@ -86,8 +105,19 @@ async def invalid(_: Request, exc: RequestValidationError):
     e = exc.errors()[0]
     if e["type"] == "value_error":
         return JSONResponse({"detail": e["msg"].removeprefix("Value error, ") + "."}, 422)
+    side = PLACES.get(e["loc"][1]) if len(e["loc"]) > 1 else None
+    if e["type"] == "too_long" and side:
+        return JSONResponse({"detail": f"There are too many {side}. The limit is {e['ctx']['max_length']}."}, 422)
+    if e["type"] == "string_too_long" and side:
+        what = f"file name {side.removeprefix('files ')}" if e["loc"][-1] == "name" and side.startswith("files") else f"text in the {side}"
+        return JSONResponse({"detail": f"A {what} is too long. The limit is {e['ctx']['max_length']} characters."}, 422)
     where = " ".join(str(x + 1) if isinstance(x, int) else str(x) for x in e["loc"] if x != "body")
     return JSONResponse({"detail": f"{where}: {e['msg']}".strip(": ")}, 422)
+
+
+@app.exception_handler(judge.TooMuch)
+async def too_much(_: Request, exc: judge.TooMuch):
+    return JSONResponse({"detail": f"One side has more than {judge.MOST_TOKENS:,} names, numbers and signs. Compare smaller parts."}, 413)
 
 
 @app.middleware("http")
@@ -116,7 +146,8 @@ def get_sample():
 
 def checked(m: Matter):
     d = m.model_dump()
-    return d, memo.describe(d, judge.check(d))
+    with ONE_AT_A_TIME:
+        return d, memo.describe(d, judge.check(d))
 
 
 @app.post("/api/check")
