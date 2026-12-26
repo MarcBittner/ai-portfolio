@@ -25,4 +25,6 @@ test("the same person cannot be out twice", () => {
 test("the headline counts in words that fit the number", () => {
   expect(headline({ dated: 18, kept: 17 } as Answer)).toBe("1 of 18 dates breaks this week");
   expect(headline({ dated: 18, kept: 18 } as Answer)).toBe("All 18 dates hold this week");
+  expect(headline({ dated: 1, kept: 1 } as Answer)).toBe("The one date holds this week");
+  expect(headline({ dated: 1, kept: 0 } as Answer)).toBe("The one date breaks this week");
 });

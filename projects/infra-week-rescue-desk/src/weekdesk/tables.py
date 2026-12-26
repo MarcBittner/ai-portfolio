@@ -74,8 +74,11 @@ def read_week(jobs: str, people: str, windows: str) -> Week:
         kind = r["date set by"].lower()
         if kind not in KINDS:
             raise BadTable(f"Jobs, line {no}: \"{kind[:30]}\" in the column date set by is not one of directive, audit, own or empty.")
+        due = _day("Jobs", no, "due", r["due"] or "later", ["later"])
+        if due != "later" and KINDS[kind] == "none":
+            kind = "own"  # a job with a due day has a date to hold
         js.append(_make("Jobs", no, Job, id=r["id"], name=r["job"], system=r["system"].lower(), hours=_number("Jobs", no, "hours", r["hours"]),
-                        skill=r["skill"].lower(), where=r["where"].lower(), due=_day("Jobs", no, "due", r["due"] or "later", ["later"]),
+                        skill=r["skill"].lower(), where=r["where"].lower(), due=due,
                         kind=KINDS[kind], after=_many(r["after"]), apart=_many(r["not with"])))
     for no, r in _rows("People", people):
         ps.append(_make("People", no, Person, name=r["name"], can=_many(r["cleared for"].lower()), learning=_many(r["learning"].lower()),

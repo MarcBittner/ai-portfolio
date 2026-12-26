@@ -42,7 +42,7 @@ The team, its systems and its week are invented.
 - **A lost date is a search result, not a guess.** The plan comes from an exact integer programming search. Tests compare it with a program that tries each possible plan on 25 small weeks. The limit: each search stops after two seconds, and the page then says that a better plan may exist.
 - **Dates have an order.** One date set by a directive outweighs the other kinds together, and one promised to the assessors outweighs your own. The limit: two dates of the same kind count the same.
 - **No patch goes in before the restore is proven.** A job waits for the jobs it names, and two halves of a pair are kept out of the same window. The limit: the app knows only the links written in the table.
-- **It moves few jobs.** Among plans that lose equally little, it prefers the one that leaves people where Friday's plan had them. The limit: doing more of the work this week comes first.
+- **It moves few jobs.** Among plans that keep the same dates, it prefers the one that leaves people where Friday's plan had them. The limit: doing more of the work this week comes first.
 
 ![One step taken, with the new plan and the jobs that moved](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/infra-week-rescue-desk/docs/detail.png)
 
@@ -89,10 +89,12 @@ Then open http://localhost:8080. The API reference is at `/docs`.
 
 ## Technical details
 
-- **Privacy:** each request carries the whole week. The server writes nothing to disk and keeps recent answers in memory until newer ones push them out or it restarts. Your tables stay in the browser tab.
+- **Privacy:** each request carries the whole week. The server writes nothing to disk and does not keep
+  your tables. They stay in the browser tab.
 - **Limits:** up to 40 jobs, 12 people and 6 windows. A job must fit in one day or one window, so split longer work. It plans from Monday to Saturday.
 - **Hours:** the slider holds back a share of each desk day for incidents. Window hours are not reduced.
 - **Extra steps:** a new window is four hours and not on Monday. A vendor day needs two days of notice.
+- **Dates:** a job with a due day and no entry under "date set by" counts as your own date.
 - **Data:** the sample is three small tables in `src/weekdesk/sample.py`.
 - **No model is used.** The reasons and the request text are filled from the plan.
 - **Not included:** sign-in, links to a ticket system or a scanner, travel, and rest time after a night window.

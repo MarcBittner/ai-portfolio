@@ -4,11 +4,18 @@ import { KIND, blocks, late, load } from "./view";
 export function WeekGrid({ answer }: { answer: Answer }) {
   const { week, places, before, moved, room } = answer;
   const cols = blocks(week);
+  const news = [
+    ...moved.map((id) => {
+      const now = places[id];
+      return `${id} ${now ? `goes from ${before[id].person}, ${before[id].block} to ${now.person}, ${now.block}` : `(${before[id].person}, ${before[id].block}) has no slot this week`}`;
+    }),
+    ...Object.keys(places).filter((id) => !before[id]).map((id) => `${id} is new: ${places[id].person}, ${places[id].block}`),
+  ];
   return (
     <section>
       <h2>The new plan for the week</h2>
       <p className="legend"><i className="chip directive">Directive</i><i className="chip audit">Assessors</i><i className="chip own">Own date</i><i className="chip none">No date</i>
-        <i className="chip own is-late">Late</i><span>↻ moved since Friday</span></p>
+        <i className="chip own is-late">Late</i><span>↻ moved since Friday</span><span className="swipe">Swipe the table for the rest of the week.</span></p>
       <div className="scroll" tabIndex={0} role="region" aria-label="Plan by person and day">
         <table className="grid">
           <thead><tr><th>Person</th>{cols.map((c) => {
@@ -26,7 +33,7 @@ export function WeekGrid({ answer }: { answer: Answer }) {
                   return (
                     <td key={c} className={away ? "away" : c.endsWith("window") ? "win" : ""}>
                       {away && "out"}
-                      {!away && !c.endsWith("window") && <small>{room[p.name][c] ? `${room[p.name][c]} h to plan` : "no desk time"}</small>}
+                      {!away && !c.endsWith("window") && <small>{room[p.name][c] ? `room for ${room[p.name][c]} h` : "no desk time"}</small>}
                       {jobs.map((j) => <i key={j.id} title={j.name} className={`chip ${j.kind} ${late(j, places[j.id]) ? "is-late" : ""}`}>{moved.includes(j.id) && "↻ "}{j.id} {j.hours} h</i>)}
                     </td>
                   );
@@ -37,10 +44,7 @@ export function WeekGrid({ answer }: { answer: Answer }) {
           })}</tbody>
         </table>
       </div>
-      {moved.length > 0 && <p><b>Tell the team:</b> {moved.map((id) => {
-        const now = places[id];
-        return `${id} ${now ? `goes from ${before[id].person}, ${before[id].block} to ${now.person}, ${now.block}` : `(${before[id].person}, ${before[id].block}) has no slot this week`}`;
-      }).join("; ")}.</p>}
+      {news.length > 0 && <><p className="tell"><b>Tell the team</b></p><ul>{news.map((n) => <li key={n}>{n}</li>)}</ul></>}
     </section>
   );
 }

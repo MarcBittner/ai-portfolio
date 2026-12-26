@@ -3,12 +3,12 @@ import { readTables } from "./api";
 import type { Sample, State } from "./types";
 
 const HELP = [
-  ["Jobs", "\"where\" is desk or window. \"date set by\" is directive, audit, own or empty. \"after\" and \"not with\" name other jobs, with ; between them."],
+  ["Jobs", "\"where\" is desk or window. \"date set by\" is directive, audit or own. Leave \"due\" empty for a job without a date. \"after\" and \"not with\" name other jobs, with ; between them."],
   ["People", "Hours are what is left on that day after meetings. \"windows\" is how many maintenance windows the person agreed to this week."],
   ["Windows", "One window a day at most. \"systems\" names the systems that may go down in it, or any."],
 ];
 
-export function OwnWeek({ sample, tables, change }: { sample: Sample; tables: State["tables"]; change: (s: Partial<State>) => void }) {
+export function OwnWeek({ sample, tables, change, show }: { sample: Sample; tables: State["tables"]; change: (s: Partial<State>) => void; show: () => void }) {
   const start = tables ?? [sample.jobs, sample.people, sample.windows];
   const [text, setText] = useState(start as [string, string, string]);
   const [note, setNote] = useState<{ bad: boolean; text: string }>();
@@ -19,7 +19,8 @@ export function OwnWeek({ sample, tables, change }: { sample: Sample; tables: St
     try {
       const week = await readTables(text);
       change({ week, tables: text, events: [], steps: [] });
-      setNote({ bad: false, text: `Read ${week.jobs.length} jobs, ${week.people.length} people and ${week.windows.length} windows. The plan above is now yours.` });
+      setNote({ bad: false, text: `Read ${week.jobs.length} jobs, ${week.people.length} people and ${week.windows.length} windows. Your answer is at the top of the page.` });
+      show();
     } catch (e) {
       setNote({ bad: true, text: (e as Error).message });
     }

@@ -24,7 +24,7 @@ function One({ m, answer }: { m: Missed; answer: Answer }) {
   const at = answer.places[m.id];
   return (
     <article className="miss">
-      <h3>{job.name}</h3>
+      <h3>{m.id}: {job.name}</h3>
       <p><span className={`tag ${job.kind}`}>{KIND[job.kind]}</span> Due <b>{job.due}</b>. {at ? <>New slot: {at.block}, {at.person}.</> : <>No slot this week.</>}</p>
       <ul>{m.why.map((w) => <li key={w.slot + w.person}>{w.slot && <b>{w.slot}, {w.person}: </b>}{w.text}</li>)}</ul>
       <p className={m.too_late ? "late" : ""}>{m.too_late ? "The day to ask for more time has passed: call today." : `If no step saves it, ask for more time by ${m.ask_by}.`}</p>
@@ -62,6 +62,7 @@ export function Steps({ answer, taken, busy, setTaken }: { answer: Answer; taken
       {rest.length > 0 && (
         <details><summary>{rest.length} steps that save nothing</summary><ul>{rest.map((t) => <li key={t.title}>{t.title}</li>)}</ul></details>
       )}
+      {answer.tried.some((t) => !t.proven) && <p className="hint">Some of these searches stopped at their time limit, so a step may save more than it says.</p>}
       {answer.untried > 0 && <p className="hint">{answer.untried} more steps were not tried: this week is too large for the time allowed.</p>}
     </section>
   );

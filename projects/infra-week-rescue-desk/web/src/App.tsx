@@ -25,6 +25,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
   const turn = useRef(0);
+  const verdict = useRef<HTMLElement>(null);
 
   const plan = useCallback(async (s: State) => {
     const mine = ++turn.current;
@@ -46,7 +47,8 @@ export default function App() {
     return () => clearTimeout(wait);
   }, [state, plan]);
 
-  const change = (part: Partial<State>) => setState((s) => ({ ...s, ...part }));
+  // busy at once, not when the request starts: a second quick press must not take a step twice
+  const change = (part: Partial<State>) => { setBusy(true); setState((s) => ({ ...s, ...part })); };
   const broken = answer ? answer.dated - answer.kept : 0;
 
   return (
@@ -57,16 +59,16 @@ export default function App() {
           <p>For whoever runs a systems and network team. It is Monday morning and Friday's plan no longer fits.
             See which patch and audit dates break, why, and which single step saves them.</p>
         </div>
-        <button className="quiet" onClick={() => setState({ ...FRESH })}>Reset sample data</button>
+        <button className="quiet" onClick={() => change(FRESH)}>Reset sample data</button>
       </header>
 
-      {error && <p className="error" role="alert">{error} <button className="link" onClick={() => { if (!sample) void first(); void plan(state); }}>Try again</button></p>}
-      {sample && answer && <Happened state={state} sample={sample} week={answer.week} change={change} />}
+      {error && <p className="error" role="alert">{error}{answer && " The plan below is from before your last change."} <button className="link" onClick={() => { if (!sample) void first(); void plan(state); }}>Try again</button></p>}
+      {sample && answer && <Happened state={state} sample={sample} answer={answer} change={change} />}
 
       {!answer && !error && <p className="wait">Working out the week. The first visit can take some seconds.</p>}
       {answer && (
         <div className={busy ? "busy" : ""} aria-busy={busy}>
-          <section className={`verdict ${broken ? "bad" : "good"}`} aria-live="polite">
+          <section ref={verdict} className={`verdict ${broken ? "bad" : "good"}`} aria-live="polite">
             <h2>{headline(answer)}</h2>
             <p>
               {broken ? "Dates set by a directive outrank dates promised to the assessors, and those outrank your own. " : "Nothing to ask for. "}
@@ -76,15 +78,15 @@ export default function App() {
           {(broken > 0 || state.steps.length > 0) && (
             <div className="two">
               <Broken answer={answer} notice={state.notice} setNotice={(notice) => change({ notice })} />
-              <Steps answer={answer} taken={state.steps} busy={busy} setTaken={(steps) => change({ steps })} />
+              <Steps answer={answer} taken={state.steps} busy={busy || error !== ""} setTaken={(steps) => change({ steps })} />
             </div>
           )}
           <WeekGrid answer={answer} />
           <Jobs answer={answer} />
         </div>
       )}
-      {sample && <OwnWeek sample={sample} tables={state.tables} change={change} />}
-      <footer>The sample team and its week are invented. Your tables are sent to the planner, worked out and not kept.</footer>
+      {sample && <OwnWeek sample={sample} tables={state.tables} change={change} show={() => verdict.current?.scrollIntoView({ block: "center" })} />}
+      <footer>The sample team and its week are invented. Your own tables stay in this browser tab. The server plans them and does not keep them.</footer>
     </main>
   );
 }

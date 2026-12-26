@@ -1,10 +1,10 @@
 import { useState } from "react";
-import type { Event, Sample, State, Week } from "./types";
+import type { Answer, Event, Sample, State, Week } from "./types";
 import { DAYS, same, saysEvent, withEvent } from "./view";
 
-interface Props { state: State; sample: Sample; week: Week; change: (s: Partial<State>) => void }
+interface Props { state: State; sample: Sample; answer: Answer; change: (s: Partial<State>) => void }
 
-export function Happened({ state, sample, week, change }: Props) {
+export function Happened({ state, sample, answer, change }: Props) {
   const own = state.week !== null;
   const set = (events: Event[]) => change({ events, steps: [] });
   const on = (list: Event[]) => list.every((e) => state.events.some((x) => same(x, e)));
@@ -24,9 +24,9 @@ export function Happened({ state, sample, week, change }: Props) {
           <button key={JSON.stringify(e)} className="toggle" aria-pressed="true" onClick={() => set(state.events.filter((x) => x !== e))}>{saysEvent(e)}</button>
         ))}
       </div>
-      <Other week={week} add={(e) => set(withEvent(state.events, e))} />
+      <Other week={state.week ?? sample.week} add={(e) => set(withEvent(state.events, e))} />
       <label className="slide">
-        Hours held back for incidents and tickets: <b>{state.reserve}%</b>
+        Hours held back for incidents and tickets: <b>{state.reserve}%</b>{state.steps.some((x) => x.step.type === "reserve") && ` (${answer.week.reserve}% after the step you took)`}
         <input type="range" min={0} max={60} step={5} value={state.reserve} onChange={(e) => change({ reserve: Number(e.target.value), steps: [] })} />
       </label>
     </section>
@@ -38,8 +38,8 @@ function Other({ week, add }: { week: Week; add: (e: Event) => void }) {
   const [who, setWho] = useState("");
   const [day, setDay] = useState("Tue");
   const [hours, setHours] = useState("3");
-  const people = week.people.filter((p) => !p.name.startsWith("Vendor ")).map((p) => p.name);
-  const jobs = week.jobs.filter((j) => !j.id.endsWith("-FIX")).map((j) => j.id);
+  const people = week.people.map((p) => p.name);
+  const jobs = week.jobs.map((j) => j.id);
   const choices = type === "away" ? people : jobs;
   const chosen = choices.includes(who) ? who : choices[0];
   const h = Number(hours);

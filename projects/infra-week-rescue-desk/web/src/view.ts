@@ -30,6 +30,7 @@ export function withEvent(events: Event[], e: Event): Event[] {
 export function headline(a: Answer): string {
   const n = a.dated - a.kept;
   if (a.dated === 0) return "No job has a date this week";
+  if (a.dated === 1) return n ? "The one date breaks this week" : "The one date holds this week";
   if (n === 0) return `All ${a.dated} dates hold this week`;
   return `${n} of ${a.dated} dates ${n === 1 ? "breaks" : "break"} this week`;
 }

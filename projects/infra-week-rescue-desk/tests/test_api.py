@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from fastapi.testclient import TestClient
 
-from weekdesk.main import app
+from weekdesk.main import _answer, app
 
 client = TestClient(app)
 SICK = {"events": [{"type": "away", "person": "Priya", "until": "Wed"}]}
@@ -42,3 +42,16 @@ def test_faulty_and_oversized_tables():
     r = client.post("/api/tables", json={"jobs": "", "people": s["people"], "windows": s["windows"]})
     assert r.status_code == 422 and r.json() == {"error": "Jobs: the table is empty."}
     assert client.post("/api/tables", content=b"x" * 300_000).status_code == 413
+
+
+def test_a_visitors_own_tables_are_not_kept():
+    s = client.get("/api/sample").json()
+    before = _answer.cache_info().currsize
+    s["week"]["people"][0]["name"] = "Somebody Real"
+    assert client.post("/api/plan", json={"week": s["week"]}).status_code == 200
+    assert _answer.cache_info().currsize == before
+
+
+def test_the_body_must_state_its_length():
+    r = client.post("/api/tables", content=iter([b"{}"]))
+    assert r.status_code == 411 and "length" in r.json()["error"]

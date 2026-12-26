@@ -32,6 +32,7 @@ class Person(BaseModel):
     hours: list[Annotated[float, Field(ge=0, le=12)]] = Field(min_length=5, max_length=5)
     windows: int = Field(ge=0, le=6)
     away: list[Day] = []
+    vendor: bool = False  # booked for one day, so no share of it is held back for incidents
 
 
 class Window(BaseModel):
@@ -89,7 +90,8 @@ def desk_hours(week: Week, person: Person, day: str) -> float:
     """Hours of one day that may be promised, after the share held back for incidents."""
     if day in person.away or day not in WORKDAYS:
         return 0
-    return round(person.hours[WORKDAYS.index(day)] * (100 - week.reserve) / 100, 2)
+    held = 0 if person.vendor else week.reserve
+    return round(person.hours[WORKDAYS.index(day)] * (100 - held) / 100, 2)
 
 
 def serves(window: Window, job: Job) -> bool:

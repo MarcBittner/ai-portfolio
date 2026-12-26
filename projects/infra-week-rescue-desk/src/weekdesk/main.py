@@ -24,7 +24,9 @@ BUSY = threading.Semaphore(2)
 @app.middleware("http")
 async def size_limit(request: Request, call_next):
     length = request.headers.get("content-length", "")
-    if request.method == "POST" and (not length.isdigit() or int(length) > MAX_BODY):
+    if request.method == "POST" and not length.isdigit():
+        return JSONResponse({"error": "The request must state its length."}, 411)
+    if request.method == "POST" and int(length) > MAX_BODY:
         return JSONResponse({"error": "That is too large. At most 200 KB fit."}, 413)
     return await call_next(request)
 
@@ -55,11 +57,15 @@ class TablesIn(BaseModel):
     windows: str = Field(max_length=10_000)
 
 
-@lru_cache(128)
-def _answer(body: str) -> dict:
-    q = PlanIn.model_validate_json(body)
+def _solve(q: PlanIn) -> dict:
     with BUSY:
         return answer(q.week or sample.sample(), q.events, q.steps, q.reserve, q.notice)
+
+
+@lru_cache(128)
+def _answer(body: str) -> dict:
+    """Only for the sample team: a visitor's own week is never kept."""
+    return _solve(PlanIn.model_validate_json(body))
 
 
 @app.get("/health")
@@ -84,7 +90,7 @@ def post_tables(t: TablesIn):
 @app.post("/api/plan")
 def post_plan(q: PlanIn):
     try:
-        return _answer(q.model_dump_json())
+        return _solve(q) if q.week else _answer(q.model_dump_json())
     except NotPossible as e:
         raise HTTPException(409, str(e)) from e
     except SearchFailed as e:

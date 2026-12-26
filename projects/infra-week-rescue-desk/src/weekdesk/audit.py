@@ -1,7 +1,12 @@
 """Checks a finished plan against each rule, in code that shares nothing with the search."""
-from .model import WORKDAYS, Place, Week
+from .model import WORKDAYS, Person, Place, Week
 
 ORDER = [f"{d}{w}" for d in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat") for w in ("", " window")]
+
+
+def _desk(week: Week, person: Person, day: str) -> float:
+    hours = person.hours[WORKDAYS.index(day)]
+    return hours if person.vendor else hours * (1 - week.reserve / 100)
 
 
 def broken_rules(week: Week, places: dict[str, Place]) -> list[str]:
@@ -30,7 +35,7 @@ def broken_rules(week: Week, places: dict[str, Place]) -> list[str]:
             if a in places and places[a].block == at.block:
                 out.append(f"{i} and {a} are in the same window")
     for (name, block), hours in used.items():
-        room = windows[block].hours if block in windows else people[name].hours[WORKDAYS.index(block)] * (1 - week.reserve / 100)
+        room = windows[block].hours if block in windows else _desk(week, people[name], block)
         if hours > room + 0.006:
             out.append(f"{name} has {hours} h of work in {block}, and {room} h")
     for name, p in people.items():

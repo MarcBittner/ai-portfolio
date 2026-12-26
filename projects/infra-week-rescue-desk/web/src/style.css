@@ -49,6 +49,8 @@ article ul { margin: 0; padding-left: 20px; }
 .chip.is-late { border: 3px solid var(--red); }
 .legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .9rem; }
 .scroll { overflow-x: auto; }
+.swipe { display: none; }
+.tell { margin: 10px 0 0; } .tell + ul { margin: 0; padding-left: 20px; }
 table { border-collapse: collapse; width: 100%; font-size: .92rem; }
 th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
 thead th { background: #e9eef3; }
@@ -61,4 +63,5 @@ tr.is-late td { background: #fdecea; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px; font: .9rem/1.5 ui-monospace, Consolas, monospace; }
 .table { display: block; margin: 12px 0; } .table span { color: var(--soft); font-size: .92rem; }
 textarea { display: block; width: 100%; margin-top: 4px; font: .82rem/1.5 ui-monospace, Consolas, monospace; }
-@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .verdict h2 { font-size: 1.35rem; } }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .verdict h2 { font-size: 1.35rem; }
+  .grid tr > th:first-child { position: sticky; left: -1px; z-index: 1; background: #e9eef3; } .swipe { display: inline; color: var(--soft); } }

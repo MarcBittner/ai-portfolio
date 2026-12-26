@@ -115,6 +115,39 @@ def test_a_missed_job_is_never_shown_as_free():
         assert not [t for m in a["missed"] for t in m["why"] if t["text"].startswith("free")]
 
 
+def test_a_step_saves_the_dates_it_names_also_when_dates_weigh_the_same():
+    r = random.Random(3)
+    for _ in range(60):
+        people = [dict(name=n, can=r.sample(["a", "b"], r.choice([1, 2])), hours=[r.choice([0, 3, 5]) for _ in range(5)], windows=1)
+                  for n in ("X", "Y")]
+        for p in people:
+            p["learning"] = [s for s in "ab" if s not in p["can"]]
+        jobs = [dict(id=str(i), name="j", system=r.choice("st"), hours=r.choice([1, 2, 3]), skill=r.choice("ab"),
+                     where=r.choice(["desk", "window"]), due=r.choice(["Mon", "Tue", "Thu"]), kind=r.choice(["directive", "audit", "own"]),
+                     after=["0"] if i == 3 else [], apart=["4"] if i == 5 else []) for i in range(9)]
+        w = Week(jobs=jobs, people=people, windows=[dict(day="Tue", hours=3, systems=["any"]), dict(day="Thu", hours=3, systems=["s"])])
+        taken = []
+        for _ in range(2):  # a second step on top of the first is held to the same promise
+            now = answer(w, [], taken, None, 2)
+            for x in [x for x in now["tried"] if x["helps"]]:
+                step = Step(**x["step"])
+                assert ids(answer(w, [], [*taken, step], None, 2)) == (ids(now) - set(x["saves"])) | set(x["loses"]), x["title"]
+            if not now["tried"] or not now["tried"][0]["helps"]:
+                break
+            taken.append(Step(**now["tried"][0]["step"]))
+
+
+def test_a_vendor_day_stays_eight_hours_when_less_is_held_back_later():
+    r = run("sick", steps=[{"type": "vendor", "skill": "network", "day": "Wed"}, {"type": "reserve"}])
+    assert r["room"]["Vendor network Wed"]["Wed"] == 8
+
+
+def test_a_due_day_without_an_owner_counts_as_our_own_date():
+    w = read_week(JOBS.replace("desk,Wed,own,,", "desk,Wed,,,"), PEOPLE, WINDOWS)
+    assert {j.id: j.kind for j in w.jobs}["TEL"] == "own"
+    assert {j.id: j.kind for j in w.jobs}["MIG-1"] == "none"
+
+
 @pytest.mark.parametrize("change, text", [
     (("2,network,window,Thu,directive", "two,network,window,Thu,directive"), 'Jobs, line 2: "two" in the column hours is not a number.'),
     (("SW-A,Core", "VPN,Core"), "The job id VPN is there twice."),

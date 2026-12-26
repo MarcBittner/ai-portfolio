@@ -89,10 +89,9 @@ def with_step(week: Week, s: Step) -> Week:
         else:
             w.windows.append(Window(day=s.day, hours=4, systems=[s.system]))
     elif s.type == "vendor":
-        hours = [8 * 100 / (100 - w.reserve) if d == s.day else 0 for d in WORKDAYS]
-        # model_construct: the hours are grossed up so that eight remain after the share held back
-        w.people.append(Person.model_construct(name=f"Vendor {s.skill} {s.day}", can=[s.skill], learning=[], hours=hours, windows=1,
-                                               away=[d for d in DAYS if d != s.day]))
+        # model_construct: the name may be longer than one typed into a table
+        w.people.append(Person.model_construct(name=f"Vendor {s.skill} {s.day}", can=[s.skill], learning=[], vendor=True, windows=1,
+                                               hours=[8 if d == s.day else 0 for d in WORKDAYS], away=[d for d in DAYS if d != s.day]))
     return w
 
 
@@ -100,6 +99,8 @@ def check_step(week: Week, s: Step) -> None:
     need = {"clear": ("person", "skill"), "window": ("day", "system"), "evening": ("person",), "reserve": (), "vendor": ("skill", "day")}[s.type]
     if any(getattr(s, n) is None for n in need) or (s.type == "vendor" and s.day not in ("Wed", "Thu", "Fri")):
         raise NotPossible("That step is not complete.")
+    if s.type == "vendor" and any(p.name == f"Vendor {s.skill} {s.day}" for p in week.people):
+        raise NotPossible(f"A vendor for {s.skill} is already booked for {s.day}.")
 
 
 def words(week: Week, s: Step) -> tuple[str, str]:
@@ -141,11 +142,15 @@ def steps(week: Week, missed: list[Job]) -> list[Step]:
     return out
 
 
+def _held(week: Week, now: Plan) -> frozenset[str]:
+    return frozenset(j.id for j in week.jobs if j.id not in now.missed)
+
+
 def try_steps(week: Week, now: Plan, budget: float = BUDGET) -> tuple[list[dict], int]:
     """Solves the week again with each step. Returns the results, the best first, and how many there was no time for."""
     late = [j for j in week.jobs if j.id in now.missed]
     todo = steps(week, late) if late else []
-    held = frozenset(j.id for j in week.jobs if j.id not in now.missed)
+    held = _held(week, now)
     out, end = [], time.monotonic() + budget
     for s in todo:
         if time.monotonic() > end:
@@ -231,10 +236,12 @@ def answer(week: Week, events: list[Event], taken: list[Step], reserve: int | No
     now_week = after_events(week, events)
     if reserve is not None:
         now_week.reserve = reserve
+    keep = _held(week, base)
     for s in taken:
         check_step(now_week, s)
+        keep = _held(now_week, solve(now_week, dates_only=True, keep=keep))  # the same tie-break as when the step was offered
         now_week = with_step(now_week, s)
-    now = solve(now_week, base.places, keep=frozenset(base.places) - frozenset(base.missed))
+    now = solve(now_week, base.places, keep=keep)
     index = {j.id: j for j in now_week.jobs}
     tried, untried = try_steps(now_week, now)
     dated = [j for j in now_week.jobs if j.due != "later" and WEIGHT[j.kind]]

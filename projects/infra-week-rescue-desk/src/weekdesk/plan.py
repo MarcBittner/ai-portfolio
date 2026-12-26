@@ -94,8 +94,9 @@ def _search(cost, rows, limit, width):
 
 def solve(week: Week, base: dict[str, Place] | None = None, dates_only: bool = False,
           keep: frozenset[str] = frozenset()) -> Plan:
-    """First the fewest missed dates by importance. Then, at that cost, as much other work and as few moves as possible.
-    Between dates that weigh the same, those in `keep` win."""
+    """First the fewest missed dates by importance. Then, with those dates fixed, as much other work and as few moves as possible.
+    Between dates that weigh the same, those in `keep` win. The first search is the same with and without `dates_only`, so a step
+    that was tried saves the same dates once it is taken."""
     base = base or {}
     opts = options(week)
     if not opts:
@@ -117,9 +118,12 @@ def solve(week: Week, base: dict[str, Place] | None = None, dates_only: bool = F
             j = week.jobs[i]
             here = Place(person=week.people[k].name, block=b)
             soft[c] = -(400 if j.due != "later" else 60) + 0.05 * order(b) + (8 if j.id in base and base[j.id] != here else 0)
-        kept = {c: float(v) for c, v in enumerate(save) if v}
-        best = float(save @ np.round(x))
-        second = _search(soft, rows + [kept] if kept else rows, limit + [best + 0.005] if kept else limit, width)
+        in_time: dict[int, list[int]] = {}
+        for c, (i, _, _) in enumerate(opts):
+            if save[c]:
+                in_time.setdefault(i, []).append(c)
+        kept = [dict.fromkeys(cols, -1.0) for cols in in_time.values() if any(x[c] > 0.5 for c in cols)]
+        second = _search(soft, rows + kept, limit + [-1.0] * len(kept), width)
         if second.x is not None:
             x = second.x
             proven = proven and second.status == 0
