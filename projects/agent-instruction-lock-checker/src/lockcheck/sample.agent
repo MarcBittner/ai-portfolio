@@ -1,0 +1,83 @@
+config:
+    agent_name: "store_service_agent"
+    default_agent_user: "agent.user@store.example"
+
+system:
+    instructions: "You help customers of an online store. Be brief and kind."
+
+variables:
+    verified: mutable boolean = False
+        description: "The customer passed the identity check"
+    order_id: mutable string = ""
+        description: "The order the customer talks about"
+    refund_total: mutable number = 0
+        description: "Price of the items to refund, in dollars"
+
+start_agent topic_selector:
+    description: "Welcome the customer and pick the right topic"
+    reasoning:
+        instructions: ->
+            | Find out what the customer needs, then move to the topic that fits.
+        actions:
+            go_to_orders: @utils.transition to @topic.orders
+            go_to_returns: @utils.transition to @topic.returns
+            go_to_account: @utils.transition to @topic.account
+            talk_to_person: @utils.escalate
+
+topic orders:
+    description: "Order status, delivery date, tracking"
+    actions:
+        Get_Order:
+            description: "Look up one order by its number"
+            target: "flow://Get_Order"
+    reasoning:
+        instructions: ->
+            | Ask for the order number. Then give the status and the delivery date.
+        actions:
+            get_status: @actions.Get_Order
+                with order_number = ...
+                set @variables.order_id = @outputs.order_number
+            go_to_returns: @utils.transition to @topic.returns
+            talk_to_person: @utils.escalate
+
+topic returns:
+    description: "Returns and refunds"
+    actions:
+        Price_Return:
+            description: "Work out the price of the items to refund"
+            target: "apex://PriceReturn"
+        Issue_Refund:
+            description: "Pay the refund to the card on file"
+            target: "flow://Issue_Refund"
+    reasoning:
+        instructions: ->
+            | Always verify the customer before you issue a refund.
+            | Never refund more than 200 dollars. Hand larger refunds to a person.
+        actions:
+            price_return: @actions.Price_Return
+                with order_number = @variables.order_id
+                set @variables.refund_total = @outputs.total
+            issue_refund: @actions.Issue_Refund
+                with order_number = @variables.order_id
+                with amount = @variables.refund_total
+            talk_to_person: @utils.escalate
+
+topic account:
+    description: "Address, contact details, sign-in"
+    actions:
+        Verify_Customer:
+            description: "Send a code and compare the answer"
+            target: "flow://Verify_Customer"
+        Change_Address:
+            description: "Save a new delivery address"
+            target: "flow://Change_Address"
+    reasoning:
+        instructions: ->
+            | Verify the customer, then help with the change.
+        actions:
+            verify_customer: @actions.Verify_Customer
+                with code = ...
+                set @variables.verified = @outputs.match
+            change_address: @actions.Change_Address
+                with new_address = ...
+                available when @variables.verified == True
