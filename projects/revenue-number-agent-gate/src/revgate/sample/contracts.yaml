@@ -1,0 +1,51 @@
+# One entry per source system. The owner signs what the system promises.
+contracts:
+  crm:
+    owner: Sales operations
+    signed: 2026-08-14
+    fresh_hours: 24
+    fix_days: 5
+  billing:
+    owner: Billing
+    signed: 2026-07-30
+    fresh_hours: 12
+    fix_days: 3
+  ledger:
+    owner: Finance
+    signed: 2026-09-02
+    fresh_hours: 48
+    fix_days: 5
+
+# Which system decides when two of them differ.
+record:
+  status: billing
+  end_date: billing
+  start_date: billing
+  seats: billing
+  price: billing
+  period: billing
+  currency: billing
+  amount_usd: ledger
+  firm: crm
+  contact_email: crm
+
+# The only fields an agent may ever write, and where.
+agent_may_write:
+  crm: [status, end_date, seats, price]
+
+# Never shown to a model.
+personal: [contact_email]
+
+tolerance_usd: 1
+
+agents:
+  - name: Renewal agent
+    does: writes to firms about seats and price before their renewal
+    needs: [crm = billing]
+  - name: Commission agent
+    does: works out what each sales person is paid
+    needs: [crm = billing, billing = ledger]
+  - name: Board report
+    does: states one total for monthly revenue
+    needs: [billing = ledger]
+    max_unexplained_percent: 0.25

@@ -1,0 +1,38 @@
+:root { --ink:#17204a; --soft:#5a6180; --bg:#f7f8fc; --card:#fff; --line:#d5d9ea; --blue:#2743c4; --up:#2743c4; --down:#c2550c; --ok:#14713f; --no:#b3261e; --warn:#fff3e6;
+  color:var(--ink); background:var(--bg); font:16px/1.5 "Public Sans Variable",system-ui,sans-serif; font-variant-numeric:tabular-nums }
+* { box-sizing:border-box } body { margin:0 } h1,h2,h3,p,ul,dl,dd { margin:0 } ul { padding:0; list-style:none }
+button,input,textarea { font:inherit; color:inherit; max-width:100% }
+button { cursor:pointer; border:1px solid var(--ink); border-radius:4px; background:var(--card); padding:8px 14px; min-height:42px } button:disabled { opacity:.55; cursor:default }
+.go { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600 } .quiet { border-color:var(--line) } .quiet:hover:not(:disabled) { border-color:var(--ink) }
+.link { border:0; background:none; padding:4px 0; min-height:32px; color:var(--blue); text-decoration:underline; text-underline-offset:3px; font-weight:600 }
+:focus-visible { outline:3px solid #f0a030; outline-offset:2px }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+small,.small { font-size:14px; color:var(--soft) } .bad { color:var(--no) } .esc { color:var(--no); font-weight:600 }
+header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; padding:10px 28px; border-bottom:1px solid var(--line); background:var(--card) } .brand { font-weight:750; margin-right:auto } nav { display:flex; gap:18px }
+.tab { border:0; border-bottom:3px solid transparent; border-radius:0; background:none; padding:8px 0 } .tab.on { border-color:var(--blue); font-weight:600 }
+main { max-width:1360px; margin:0 auto; padding:0 28px 60px } .wait { padding:60px 0; font-size:20px }
+.lead { padding:28px 0 22px; max-width:1080px } .who { color:var(--soft) } h1 { font-size:clamp(25px,2.9vw,38px); line-height:1.18; letter-spacing:-.022em; font-weight:750; margin:4px 0 10px; text-wrap:balance } .answer { font-size:18px; max-width:860px }
+h2 { font-size:20px; letter-spacing:-.01em } h3 { font-size:16px }
+.start { margin-top:8px }
+.busy { opacity:.55; transition:opacity .2s .15s }
+.three { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line); background:var(--card); border-radius:6px } .three>div { padding:14px 20px; border-left:1px solid var(--line) } .three>div:first-child { border:0 }
+dt { font-weight:600 } dt span { font-weight:400; color:var(--soft) } dd { font-size:30px; font-weight:700; letter-spacing:-.02em; line-height:1.3 } .three p { font-size:14px; color:var(--soft) } .late { background:var(--warn) } .three .late p { color:var(--no); font-weight:600 }
+.split { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:44px; margin-top:32px; align-items:start }
+.leg { margin-top:14px } .leg+.leg { margin-top:30px } .end { display:flex; justify-content:space-between; padding:8px 0; border-bottom:2px solid var(--ink) } .cause+.end { border-bottom:0; border-top:2px solid var(--ink); margin-top:-1px } .same { padding:10px 0; color:var(--ok) }
+.cause { border-bottom:1px solid var(--line); padding:4px 0 10px } .cause .head { display:grid; grid-template-columns:minmax(0,1fr) 220px 86px; gap:0 14px; align-items:center; width:100%; text-align:left; border:0; background:none; padding:6px 0 }
+.t { font-weight:600; padding-left:18px }  .cause .head:hover .t { text-decoration:underline; text-underline-offset:3px } .t::before { content:"▸"; display:inline-block; width:18px; margin-left:-18px; color:var(--soft); font-size:14px } .open .t::before { content:"▾" }
+.amount { text-align:right; font-weight:600; grid-column:3; grid-row:1 } .track { position:relative; height:16px; background:#eceff8; grid-column:2; grid-row:1 } .track i { position:absolute; top:0; bottom:0; background:var(--up) } .track .loss { background:var(--down) }
+.meta { grid-column:1/-1; font-size:14px; color:var(--soft); padding-left:18px } .meta b { color:var(--no) } .cause>.go { margin:4px 0 4px 18px }
+.firms { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px 16px; margin:8px 0 6px } .firms p { margin-top:8px }
+.scroll { overflow-x:auto } table { border-collapse:collapse; width:100%; font-size:15px } th { text-align:left; font-size:14px; font-weight:600; vertical-align:bottom } th small { font-weight:400; white-space:nowrap } th,td { padding:6px 14px 6px 0; border-bottom:1px solid var(--line) } td { vertical-align:top } .n { text-align:right; padding-right:0; white-space:nowrap } .diff { color:var(--no); font-weight:600 }
+.mended { color:var(--ok); font-weight:600; margin-top:6px }
+.agent { border-top:1px solid var(--line); padding:12px 0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 12px } .agent:first-of-type { border:0 } .agent>* { grid-column:1/-1 } .agent h3 { grid-column:1; font-size:17px } .agent .verdict { grid-column:2; grid-row:1; font-weight:700; color:var(--ok) } .partly .verdict { color:#8a4b00 } .stop .verdict { color:var(--no) } .does { color:var(--soft) }
+.share { height:8px; background:#f0c9a8; margin:8px 0 6px } .share i { display:block; height:100%; background:var(--ok) }
+summary { cursor:pointer; padding:5px 0; font-size:15px; color:var(--blue); text-decoration:underline; text-underline-offset:3px }
+.write { margin-top:26px; border-top:2px solid var(--ink); padding-top:16px } .write h3 { margin-top:16px } .acts { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:12px 0 }
+.write li { border-left:4px solid var(--no); padding:4px 0 6px 12px; margin:8px 0; overflow-wrap:anywhere } .write .ok { border-color:var(--ok) } .write li>* { display:block } .write li b { font-weight:600; color:var(--no) } .said { color:var(--soft); font-size:15px } code,pre,textarea { font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace; font-size:14px }
+pre { background:var(--bg); padding:12px; overflow-x:auto; margin:4px 0; white-space:pre-wrap; overflow-wrap:anywhere } .problem { border-left:5px solid var(--no); background:var(--card); padding:14px 18px; margin-top:20px } .problem p+p { margin-top:10px }
+.editor { display:grid; grid-template-columns:230px minmax(0,1fr); gap:28px } .file { display:block; width:100%; text-align:left; border:0; background:none; padding:6px 10px; min-height:38px } .file:hover { background:#e9edf9 } .file.on { background:var(--ink); color:#fff } aside h2 { font-size:15px; margin:18px 0 4px 10px }
+input:not([type]),textarea { border:1px solid var(--line); border-radius:4px; background:var(--card); padding:8px 10px } .today input { width:200px; min-height:42px } .pad span { display:block; margin-bottom:6px; color:var(--soft) } textarea { width:100%; height:60vh; white-space:pre; overflow:auto; line-height:1.5; resize:vertical } .up { display:block; margin-top:10px; font-size:14px } .tables pre { background:var(--card); border:1px solid var(--line); white-space:pre; font-size:13px }
+@media (max-width:900px) { main { padding:0 16px 40px } header { padding:10px 16px } .split,.editor,.three { grid-template-columns:minmax(0,1fr) } .three>div { border-left:0; border-top:1px solid var(--line); padding:10px 14px } .split { gap:34px } .cause .head { grid-template-columns:minmax(0,1fr) auto } .amount { grid-column:2 } .track { grid-column:1/-1; grid-row:3; margin:4px 0 0 18px } input:not([type]),textarea { font-size:16px } .firms { padding:10px } th small { white-space:normal } th,td { padding-right:8px } table { font-size:14px } .link { min-height:42px } summary { padding:9px 0 } }
+@media (prefers-reduced-motion:reduce) { * { transition:none!important } }
