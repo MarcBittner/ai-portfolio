@@ -1,0 +1,8 @@
+nav_date,fund,corrected_nav,cause
+2026-10-14,Alder Global Equity,23.7035,Stock split loaded a day late
+2026-10-20,Cedar Emerging Markets,12.0790,Wrong exchange rate on one market
+2026-10-21,Birch Small Companies,30.7840,Two stale prices
+2026-10-27,Hazel Dividend Equity,18.4702,Dividend income booked twice
+2026-10-30,Dogwood Core Bond,10.6543,Price feed stopped and the NAV repeated for a second day
+2026-11-05,Fir Short Duration,10.0098,Interest accrual missed
+2026-11-12,Cedar Emerging Markets,12.1200,Trade booked at the wrong price
