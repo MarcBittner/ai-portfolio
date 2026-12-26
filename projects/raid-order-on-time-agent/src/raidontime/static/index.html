@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raid order on-time agent</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l6 3v4c0 4-3 6-6 7-3-1-6-3-6-7V4z' fill='%23f2b84b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <strong>Raid order on-time agent</strong>
+  <span id="clock"></span>
+  <span id="writer"></span>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow" id="version"></p>
+    <h1 id="score">Checking ten orders</h1>
+    <p class="lead">Customers buy raid clears, Mythic+ keys and camos, then ask how their order is going. An agent answers from
+      a prompt filled with game API data. This page checks each answer against the runs that really count, the
+      weekly reset and the hours the pro has booked. Fix the prompt and watch the answers change.</p>
+    <ol id="guide"></ol>
+    <p id="message" role="status"></p>
+  </section>
+
+  <div class="desk">
+    <section aria-label="Orders">
+      <h2>Orders</h2>
+      <div id="orders"></div>
+    </section>
+    <section id="detail" aria-label="Selected order"></section>
+  </div>
+
+  <section class="prompt">
+    <div>
+      <h2>The prompt</h2>
+      <label for="template">Edit it, or press a placeholder to add it at the cursor.</label>
+      <textarea id="template" rows="12" spellcheck="false" maxlength="5000"></textarea>
+      <div id="chips"></div>
+      <p id="about">Rest on a placeholder to read what it holds.</p>
+      <div class="row">
+        <button id="test">Test on all 10 orders</button>
+        <button id="publish" class="quiet">Put this prompt live</button>
+        <button id="revert" class="quiet">Back to the live prompt</button>
+      </div>
+      <p id="prompt-error" class="error" role="alert"></p>
+    </div>
+    <div>
+      <h2 id="filled-title">What the agent receives</h2>
+      <pre id="filled"></pre>
+      <p id="sizes"></p>
+    </div>
+  </section>
+
+  <section id="own">
+    <h2 id="own-title">Change this order</h2>
+    <p>Change the terms, or paste a pull of your own in the shape the game API returns. Times are UTC.</p>
+    <form id="form">
+      <div class="fields">
+        <label>Runs bought <input name="target" type="number" min="1" max="200" required></label>
+        <label>Minutes per run <input name="run_minutes" type="number" min="5" max="1440" required></label>
+        <label>Order placed <input name="placed" type="datetime-local" required></label>
+        <label>Promised by <input name="promised" type="datetime-local" required></label>
+        <label>Clock <input name="now" type="datetime-local" required></label>
+      </div>
+      <label>Booked hours of the pro, one block per line
+        <textarea name="sessions" rows="3" spellcheck="false" placeholder="2026-12-21 20:00 to 2026-12-21 23:00"></textarea></label>
+      <label id="pull-label">Newest pull, as JSON
+        <textarea name="pull" rows="9" spellcheck="false"></textarea></label>
+      <div class="row">
+        <button>Check this order again</button>
+        <button type="button" id="undo" class="quiet">Undo changes to this order</button>
+      </div>
+      <p id="form-error" class="error" role="alert"></p>
+    </form>
+  </section>
+  <footer>Customers, pros and orders are invented. Nothing you type is stored on the server.
+    Game names belong to their owners, who have no part in this page.</footer>
+</main>
+<script src="/static/app.js" type="module"></script>
+</body>
+</html>
