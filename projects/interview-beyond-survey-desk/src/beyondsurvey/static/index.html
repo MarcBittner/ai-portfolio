@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What did the interview find that the survey missed?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230f5f5c'/%3E%3Cpath d='M3 5h10M3 8h6M3 11h8' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <span class="name">Interview beyond survey desk</span>
+  <nav>
+    <button type="button" id="own-open">Use your own files</button>
+    <button type="button" id="reset">Reset sample data</button>
+  </nav>
+</header>
+<main>
+  <section class="intro">
+    <h1>What did the interview find that the survey missed?</h1>
+    <p id="lead">For researchers whose respondents filled in a questionnaire and also talked to an AI interviewer. Count what they said but did
+      not tick, and the interview looks rich. Part of that count is the interviewer's own words, or the survey read
+      just before. This page takes those out, then says what you can write in the paper.</p>
+    <p id="data-line" class="quiet"></p>
+  </section>
+  <div id="error" class="error" role="alert" hidden></div>
+  <noscript><p class="error">This page needs JavaScript.</p></noscript>
+
+  <section aria-labelledby="steps-title">
+    <h2 id="steps-title" class="hidden">Steps</h2>
+    <ol id="steps" class="steps"></ol>
+    <div class="headline" aria-live="polite">
+      <p id="headline">Counting 3,000 interviews.</p>
+      <button type="button" id="next" class="main" hidden></button>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="card" aria-labelledby="ledger-title">
+      <h2 id="ledger-title">Reasons for trusting less</h2>
+      <p id="ledger-note" class="quiet"></p>
+      <div id="ledger"></div>
+      <form id="settings" class="settings">
+        <label>Smallest share worth reporting <span><input id="floor" type="number" min="1" max="50" step="0.5"> %</span></label>
+        <label>Conversation topic <select id="topic"></select></label>
+        <label class="tick"><input id="correct" type="checkbox"> <span id="correct-label"></span></label>
+      </form>
+      <p id="settings-note" class="quiet"></p>
+    </section>
+    <section class="card" id="detail" aria-live="polite" aria-label="The chosen reason"></section>
+  </div>
+
+  <section class="card" aria-labelledby="read-title">
+    <h2 id="read-title">Read the interviews behind it</h2>
+    <div id="bins" class="bins" role="group" aria-label="Which interviews"></div>
+    <div id="evidence"></div>
+  </section>
+
+  <section class="card" aria-labelledby="whom-title">
+    <h2 id="whom-title">For whom does the interview add something?</h2>
+    <p class="quiet">Share of interviews that hold at least one reason the respondent said first and did not tick. Only
+      people interviewed before the survey.</p>
+    <label class="inline">Compare by <select id="column"></select></label>
+    <div id="whom"></div>
+  </section>
+
+  <section class="card" id="own" aria-labelledby="own-title">
+    <h2 id="own-title">Your own study</h2>
+    <p>Three CSV files and a codebook. The server works on them and keeps nothing. They stay in this browser tab until you
+      close it or press <b>Reset sample data</b>. Step 3 is only fair if chance decided who got
+      which first.</p>
+    <div id="files" class="files"></div>
+    <label class="block" for="codebook">Codebook: one reason on each line, as
+      <code>short name | label | asked | phrases</code>. Write <code>not asked</code> when the survey had no item for it.
+      Separate phrases with <code>;</code>. A <code>*</code> at the end of a phrase lets the word go on.</label>
+    <textarea id="codebook" rows="10" spellcheck="false"></textarea>
+    <div class="row">
+      <button type="button" id="own-run" class="main">Read these files</button>
+      <button type="button" id="book-run">Use this codebook on the current data</button>
+      <button type="button" id="own-example">Fill in a small example</button>
+    </div>
+    <div id="own-error" class="error" role="alert" hidden></div>
+  </section>
+
+  <section class="card" aria-labelledby="save-title">
+    <h2 id="save-title">Take it with you</h2>
+    <p>The coded table holds one line for each interview: who said what first, what was ticked, weight and panel. The
+      script <code>beyondsurvey.reproduce</code> in the source works the ledger out again from it.</p>
+    <div class="row">
+      <button type="button" id="save-results">Save the results (CSV)</button>
+      <button type="button" id="save-coded">Save the coded interviews (CSV)</button>
+    </div>
+  </section>
+</main>
+<footer>All respondents and conversations in the sample are invented. The effects in it were planted to show each case.</footer>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
