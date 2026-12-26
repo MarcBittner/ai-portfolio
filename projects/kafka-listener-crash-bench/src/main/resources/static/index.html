@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kafka listener crash bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Kafka listener crash bench</h1>
+    <p>For Java developers who review code from an AI assistant. This Spring listener works when each message comes once. <b>Can it be merged?</b>
+      The bench runs it on PostgreSQL and plays what production will do: a message comes twice, the consumer dies, the broker is away, two consumers meet.
+      Go through the four answers, or paste your own listener.</p>
+  </div>
+  <button id="reset" type="button" class="quiet">Reset sample data</button>
+</header>
+
+<nav id="answers" aria-label="The assistant's answers"></nav>
+
+<main>
+  <section id="left" aria-label="Listener">
+    <div class="tabs" role="group" aria-label="What to edit">
+      <button type="button" data-pane="code">Listener</button>
+      <button type="button" data-pane="schema">Tables</button>
+      <button type="button" data-pane="events">Messages</button>
+    </div>
+    <div class="editor">
+      <div id="gutter" aria-hidden="true"></div>
+      <div class="sheet"><div id="marks" aria-hidden="true"></div>
+        <textarea id="text" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Source, can be edited"></textarea></div>
+    </div>
+    <div class="row">
+      <label>Kafka key <select id="key"></select></label>
+      <button id="run" type="button">Run the stories</button>
+    </div>
+    <p id="hint" class="small">You can edit all three, or paste your own listener. Messages with the same key wait for each other.</p>
+    <details>
+      <summary>What this bench can run</summary>
+      <ul class="small">
+        <li>One class with one <code>@KafkaListener</code> method that takes the event. The code is read and stepped through. It is not compiled.</li>
+        <li><code>@Transactional</code> on the listener or its class, with <code>rollbackFor</code>. Other options that matter, such as propagation or isolation, are refused with the line.</li>
+        <li><code>JdbcTemplate</code>: update, queryForObject, queryForList, queryForMap. The SQL runs on PostgreSQL.</li>
+        <li><code>KafkaTemplate.send</code> with get, join or a whenComplete that only logs.</li>
+        <li>Own methods, if, loops, try and catch, numbers, texts, BigDecimal, UUID, Map.of, List.of. Streams and other libraries are not known, and the bench names the line.</li>
+        <li>The clock stands still. <code>==</code> compares values, and whole numbers do not overflow as an int does in Java.</li>
+        <li>A message is tried three times, then set aside. Spring tries ten times unless you set it.</li>
+        <li>Tables: CREATE TABLE, CREATE UNIQUE INDEX, INSERT INTO. Messages: one to four JSON objects with plain values.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="right" aria-label="Result">
+    <div id="verdict" aria-live="polite"></div>
+    <div id="changes"></div>
+    <div id="groups"></div>
+    <div id="story"></div>
+    <div id="comment"></div>
+  </section>
+</main>
+<footer class="small">All data is invented. Your code goes to this server to be run and is not stored. If a model is connected, a repair sends it there too. Your draft stays in this browser.</footer>
+<script src="app.js"></script>
+</body>
+</html>

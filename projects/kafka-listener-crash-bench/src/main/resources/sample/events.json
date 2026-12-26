@@ -1,0 +1,4 @@
+[
+  {"paymentId": "pay-1", "accountId": "acc-1", "amountCents": 2000},
+  {"paymentId": "pay-2", "accountId": "acc-1", "amountCents": 500}
+]
