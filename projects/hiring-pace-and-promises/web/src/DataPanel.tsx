@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { LIMITS, readPlan, writePlan, type Tables } from "./engine/csv";
-import { DEFAULT_RULES, LAST_START, type Level, type Plan, type Rules, type Start } from "./engine/model";
+import { DEFAULT_RULES, LAST_START, buddyFits, type Level, type Plan, type Rules, type Start } from "./engine/model";
 import { PLACES, addWeeks, parseDate, weekOf } from "./engine/time";
 import { RULE_FIELDS } from "./store";
 
@@ -93,12 +93,13 @@ function RuleForm({ plan, change }: { plan: Plan; change: Change }) {
   const [text, setText] = useState(asText(plan.rules));
   useEffect(() => setText(asText(plan.rules)), [plan.rules]);
   const wrong = RULE_FIELDS.filter((f) => text[f.key].trim() === "" || !(Number(text[f.key]) >= f.min && Number(text[f.key]) <= f.max) || (f.step === 1 && !Number.isInteger(Number(text[f.key]))));
+  const tooMuch = !wrong.length && !buddyFits({ perBuddy: Number(text.perBuddy), buddyShare: Number(text.buddyShare) });
   const same = RULE_FIELDS.every((f) => Number(text[f.key]) === plan.rules[f.key]);
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!wrong.length && !same) change({ ...plan, rules: Object.fromEntries(RULE_FIELDS.map((f) => [f.key, Number(text[f.key])])) as unknown as Rules }, "The rules have changed.");
+        if (!wrong.length && !tooMuch && !same) change({ ...plan, rules: Object.fromEntries(RULE_FIELDS.map((f) => [f.key, Number(text[f.key])])) as unknown as Rules }, "The rules have changed.");
       }}
     >
       <p>These are starting guesses, not measurements. Put in what your own last hires took.</p>
@@ -111,7 +112,8 @@ function RuleForm({ plan, change }: { plan: Plan; change: Change }) {
         ))}
       </div>
       {wrong.map((f) => <p className="bad" role="alert" key={f.key}>{f.label}: a {f.step === 1 ? "whole " : ""}number from {f.min} to {f.max}.</p>)}
-      <button disabled={wrong.length > 0 || same}>Use these rules</button>{" "}
+      {tooMuch && <p className="bad" role="alert">That many new people would take more than a buddy's whole week. Lower the number of people or the part of the week.</p>}
+      <button disabled={wrong.length > 0 || tooMuch || same}>Use these rules</button>{" "}
       <button type="button" onClick={() => setText(asText(DEFAULT_RULES))}>Fill in the first guesses</button>
     </form>
   );
@@ -138,7 +140,7 @@ function Paste({ plan, change }: { plan: Plan; change: Change }) {
   const use = () => {
     const date = parseDate(target);
     const week = date === null || parseDate(monday) === null ? 0 : weekOf(monday, date);
-    if (week < 12 || week > LAST_START) return setErrors([`“People counted on” has to be 12 to ${LAST_START} weeks after the plan's Monday.`]);
+    if (week < 12 || week > LAST_START) return setErrors([`“Date to count the people” has to be 12 to ${LAST_START} weeks after the plan's Monday.`]);
     const { plan: next, errors: found } = readPlan(tables, monday, week, plan.rules);
     if (!next) return setErrors(found);
     setErrors([]);
@@ -152,7 +154,7 @@ function Paste({ plan, change }: { plan: Plan; change: Change }) {
       </p>
       <div className="rules">
         <label><span>Plan begins on Monday</span><input type="date" value={monday} onChange={(e) => setMonday(e.target.value)} /></label>
-        <label><span>People counted on</span><input type="date" value={target} onChange={(e) => setTarget(e.target.value)} /></label>
+        <label><span>Date to count the people</span><input type="date" value={target} onChange={(e) => setTarget(e.target.value)} /></label>
       </div>
       {BOXES.map((b) => (
         <label className="paste" key={b.key}>

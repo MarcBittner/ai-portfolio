@@ -77,7 +77,7 @@ export function TeamBoard({ plan, option, team, setTeam, open, setOpen, price, h
               <Grid plan={plan} names />
             </span>
           </div>
-          {lines.map((l) => row(l.start.id, <StartLabel line={l} />, <StartTrack plan={plan} option={option} line={l} />, <StartDetail plan={plan} option={option} line={l} />, l.reasons.length > 0 && option.key === "written"))}
+          {lines.map((l) => row(l.start.id, <StartLabel plan={plan} line={l} />, <StartTrack plan={plan} option={option} line={l} />, <StartDetail plan={plan} option={option} line={l} />, l.reasons.length > 0 && option.key === "written"))}
           <div className="row head">
             <span className="label">Reports and room</span>
           </div>
@@ -138,9 +138,10 @@ function Grid({ plan, names }: { plan: Plan; names?: boolean }) {
   );
 }
 
-const StartLabel = ({ line: { start: s } }: { line: StartLine }) => (
+const StartLabel = ({ plan, line: { start: s, week } }: { plan: Plan; line: StartLine }) => (
   <span>
     <b>{s.id}</b> {s.role === "manager" ? "manager" : s.level}, {s.place}
+    <span className="when">{week === null ? "no workable week" : `starts ${mondayOf(plan.monday, week)}`}</span>
   </span>
 );
 

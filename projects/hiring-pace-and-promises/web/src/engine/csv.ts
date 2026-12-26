@@ -52,6 +52,10 @@ export function readPlan(tables: Tables, monday: string, targetWeek: number, rul
       errors.push(`${TITLES[table]}, line ${lines[0].n}: the column ${missing.join(", ")} is missing.`);
       return [];
     }
+    if (table === "teams" && lines.length === 1) {
+      errors.push("Teams: this needs at least one team under the column names.");
+      return [];
+    }
     if (lines.length - 1 > LIMITS[table]) {
       errors.push(`${TITLES[table]}: ${lines.length - 1} rows, and this page takes at most ${LIMITS[table]}.`);
       return [];

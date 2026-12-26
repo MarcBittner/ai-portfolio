@@ -99,7 +99,7 @@ export function App() {
           <h1>Can engineering grow this fast and still keep the dates we promised?</h1>
           <p>
             For the head of engineering. Each new start takes interview time, a buddy and a manager's attention from the same people who
-            owe the promised work. This page finds which starts to move, and what each choice costs.
+            owe the promised work. This page finds which starts to move, and what each choice costs. A held date is a promise that must not slip.
           </p>
           <p className="quiet">The teams, seats and dates in the sample are invented. What you change stays in this browser.</p>
         </div>
@@ -133,7 +133,7 @@ export function App() {
           </p>
           <div className="pair">
             <Monday plan={plan} option={shown} show={show} />
-            <Levers plan={plan} option={now.dates} levers={now.levers} apply={(l) => (setChoice("dates"), change(applyLever(plan, l.change), `${l.text}: done.`))} />
+            <Levers plan={plan} option={now.dates} levers={now.levers} failed={now.failed} apply={(l) => (setChoice("dates"), change(applyLever(plan, l.change), `${l.text}: done.`))} />
           </div>
           <TeamBoard
             plan={plan} option={shown} team={team} setTeam={setTeam} open={open} setOpen={setOpen} price={now.price}
@@ -247,7 +247,7 @@ function Monday({ plan, option, show }: { plan: Plan; option: Option; show: (l: 
   const nothing = !m.openNow.length && !m.openSoon.length && !m.wait.length && !m.signedNoBuddy.length;
   return (
     <section className="panel">
-      <h2>What to do this Monday, {mondayOf(plan.monday, 0)}</h2>
+      <h2>What to do on Monday, {mondayOf(plan.monday, 0)}</h2>
       {nothing && <p>No seat has to be opened or held back in the next four weeks.</p>}
       {group("Open this week", m.openNow, starts)}
       {group("Open in the four weeks after", m.openSoon, starts)}
@@ -257,7 +257,7 @@ function Monday({ plan, option, show }: { plan: Plan; option: Option; show: (l: 
   );
 }
 
-function Levers({ plan, option, levers, apply }: { plan: Plan; option?: Option; levers?: Lever[]; apply: (l: Lever) => void }) {
+function Levers({ plan, option, levers, failed, apply }: { plan: Plan; option?: Option; levers?: Lever[]; failed?: string; apply: (l: Lever) => void }) {
   const short = option ? option.peopleWanted - option.peopleAtTarget : 0;
   return (
     <section className="panel">
@@ -268,8 +268,9 @@ function Levers({ plan, option, levers, apply }: { plan: Plan; option?: Option; 
         </p>
       )}
       {option && short <= 0 && <p>With the held dates kept, each planned start fits by {mondayOf(plan.monday, plan.targetWeek)}.</p>}
-      {short > 0 && !levers && <p className="quiet">Planning again for each change…</p>}
-      {!option && <p className="quiet">Working it out…</p>}
+      {failed && !levers && <p className="bad">The planner stopped: {failed} Reload the page to try again.</p>}
+      {short > 0 && !levers && !failed && <p className="quiet">Planning again for each change… With a hundred starts this can take a minute or more. The rest of the page is ready.</p>}
+      {!option && !failed && <p className="quiet">Working it out…</p>}
       {short > 0 && levers?.length === 0 && <p>None of the single changes tried here helps. Open more senior seats, or change a rule under “Your data and rules”.</p>}
       {short > 0 &&
         levers?.map((l) => (

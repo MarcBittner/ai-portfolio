@@ -16,12 +16,12 @@ and what each choice costs.
 
 The teams, seats and dates are invented.
 
-![Three choices for the same hiring plan, with what to do this Monday](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hiring-pace-and-promises/docs/screenshot.png)
+![Three choices for the same hiring plan, with what to do on the first Monday](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hiring-pace-and-promises/docs/screenshot.png)
 
 ## Try it
 
 1. Press **Reset sample data**. The card **Plan as written** reaches 72 people, but 13 starts have no buddy and 4 of 4 held dates are missed.
-2. Press **Keep the held dates**. The plan now reaches 60 people with the four dates kept. The list below says which seats to open this week and which to leave closed.
+2. Press **Keep the held dates**. The plan now reaches 60 people with the four dates kept. The list below names the seats to open this week.
 3. Press **Show why** beside R-105. The row opens and names the busy buddies, the full manager and the date that would slip.
 4. Under **What would let more people start**, find "Partner data feeds" and press **Let this date move**. The 60 becomes 65, and that work ends two weeks late. **Undo** takes it back.
 5. Press **Copy note** for a plain text version for the leadership meeting.
@@ -39,11 +39,11 @@ The teams, seats and dates are invented.
 
 ## Why it is built this way
 
-- **A new start counts as a cost first.** Interviews, a buddy's time and a slow first half year are taken from the team before the start adds anything. The due date row shows the sum beside what a headcount sheet would say. The limit: the rates are starting guesses, the same for each person, and you change them under **Rules**.
+- **A new start counts as a cost first.** Interviews, a buddy's time and a slow first half year are taken from the team before the start adds anything. The limit: the rates are starting guesses, the same for each person, and you change them under **Rules**.
 - **A buddy has to be awake at the same time.** Two people must share four working hours for the whole twelve weeks, from real time zone data. A pair in San Juan and Anchorage loses an hour in November. The limit: it assumes 9 to 5 local time and ignores the date line.
 - **A moved start comes with its reason.** The page puts the start back in its planned week, runs the team again and lists what breaks. The limit: the other starts stay where they are for that test.
 - **Signed offers stay put.** The planner moves open seats only, and none sooner than the weeks it takes to hire. The limit: a signed start can still lack a buddy, and the page then says so.
-- **The plan is a good one, not a proven best.** The planner tries several orders and manager start weeks, and keeps the best result. On 12 small random teams it matched a search of each combination. Larger teams have no such check.
+- **The plan is a good one, not a proven best.** The planner tries several orders and manager start weeks, and keeps the best result. On 12 small random teams it got as many people in by the target date as a search of each combination. Larger teams have no such check.
 
 ![A start moved from April to September, with the three reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hiring-pace-and-promises/docs/detail.png)
 
@@ -94,6 +94,6 @@ Then open http://localhost:8080.
 - **Privacy:** the plan stays in your browser. The server only hands out files, and the page's security policy blocks requests to other sites.
 - **Forecast:** a team works on its promises in order of due date, week by week. People without a clearance do not count toward cleared work until theirs arrives.
 - **Limits on input:** 8 teams, 120 starts, and 24 starts and 12 senior engineers in one team. A wrong row is named by line, and the plan on the page stays as it was.
-- **Speed:** the page plans off the main thread, so it stays usable. A large team takes several seconds.
-- **Tests:** the rules are tested on cases worked out by hand, and the planner on random teams from a fixed seed.
-- **Not included:** salaries and budget, people moving between teams, directors, and unplanned departures. A known last day can be entered.
+- **Speed:** planning runs off the main thread. In a browser with 4 cores the sample's three cards took about 1 second and the suggestions 3. With 120 starts in five teams it was 10 seconds and 69.
+- **Tests:** hand-worked cases for the rules, random teams from a fixed seed for the planner.
+- **Not included:** salaries and budget, people moving between teams, directors, and unplanned departures.

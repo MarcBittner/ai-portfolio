@@ -67,6 +67,9 @@ export interface Plan {
   rules: Rules;
 }
 
+/** A buddy cannot give more than the whole week. */
+export const buddyFits = (r: Pick<Rules, "perBuddy" | "buddyShare">) => r.perBuddy * r.buddyShare <= 1;
+
 export const DEFAULT_RULES: Rules = {
   buddyWeeks: 12,
   buddyShare: 0.25,

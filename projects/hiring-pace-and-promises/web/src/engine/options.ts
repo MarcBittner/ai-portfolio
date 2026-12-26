@@ -1,4 +1,4 @@
-import type { Commitment, Plan, Start } from "./model";
+import { buddyFits, type Commitment, type Plan, type Start } from "./model";
 import { buddyText, planTeam, whyNot, type Reason, type TeamPlan } from "./planner";
 import { runTeam, slip, type Forecast } from "./team";
 import { fewestSharedHours, fridayOf, mondayOf } from "./time";
@@ -156,7 +156,7 @@ export async function findLevers(
     }
   }
   const { perBuddy, buddyShare } = plan.rules;
-  if (perBuddy < 3 && option.peopleAtTarget < option.peopleWanted) {
+  if (perBuddy < 3 && buddyFits({ perBuddy: perBuddy + 1, buddyShare }) && option.peopleAtTarget < option.peopleWanted) {
     const change = { type: "buddies" as const, id: "" };
     const next = applyLever(plan, change);
     const found = await Promise.all(plan.teams.map((t) => solve(next, t.name, true)));

@@ -30,7 +30,7 @@ function next() {
       running.delete(worker);
       worker.terminate();
       known.delete(item.key);
-      item.task.failed(new Error(e.message || "The planner stopped."));
+      item.task.failed(new Error(e.message || "It could not be loaded."));
       next();
     };
     worker.postMessage(item.task.job);

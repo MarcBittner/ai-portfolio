@@ -52,6 +52,11 @@ describe("advice", () => {
       expect(makeOption(next, "dates", ready).peopleAtTarget - dates.peopleAtTarget, l.id).toBe(l.gain);
     }
   }, 60_000);
+  it("does not offer a buddy more new people than one week can hold", async () => {
+    const heavy = { ...plan, rules: { ...plan.rules, buddyShare: 0.6 } };
+    const { levers } = await findLevers(heavy, makeOption(heavy, "dates"));
+    expect(levers.map((l) => l.id)).not.toContain("two-a-buddy");
+  }, 60_000);
   it("sorts the next four weeks into open, wait and leave alone", () => {
     const m = mondayList(plan, dates);
     expect(m.openNow.map((l) => l.start.id)).toEqual(["R-407"]);

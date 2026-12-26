@@ -29,6 +29,11 @@ describe("the visitor's own data", () => {
     expect(read({}, "2027-01-05").errors[0]).toContain("Monday");
     expect(read({ dates: "x".repeat(70_000) }).errors[0]).toContain("longer than");
   });
+  it("refuses a teams table with no team in it, which the page could not show", () => {
+    const { plan, errors } = read({ teams: "team,upkeep" });
+    expect(plan).toBeNull();
+    expect(errors[0]).toContain("at least one team");
+  });
   it("refuses an amount that is no number", () => {
     const dates = "id,name,team,due,engineer_weeks,cleared,held\nX,Kit,Edge devices,2027-06-25,-3,no,no\nY,Kit,Edge devices,2027-06-25,1e9,no,no\nZ,Kit,Edge devices,2027-06-25,,no,no";
     expect(read({ dates }).errors).toHaveLength(3);

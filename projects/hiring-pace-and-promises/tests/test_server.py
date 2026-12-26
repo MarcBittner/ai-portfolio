@@ -1,5 +1,7 @@
 import importlib
+import shutil
 import sys
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,6 +12,7 @@ def client(tmp_path, monkeypatch):
     (tmp_path / "assets").mkdir()
     (tmp_path / "index.html").write_text("<title>page</title>")
     (tmp_path / "assets" / "a1.js").write_text("1")
+    shutil.copy(Path(__file__).parents[1] / "web" / "public" / "404.html", tmp_path)
     monkeypatch.setenv("WEB_DIST", str(tmp_path))
     sys.modules.pop("hiringpace.main", None)
     return TestClient(importlib.import_module("hiringpace.main").app)
@@ -28,6 +31,12 @@ def test_a_missing_asset_is_not_kept(client):
     answer = client.get("/assets/gone.js")
     assert answer.status_code == 404
     assert answer.headers["cache-control"] == "no-cache"
+
+
+def test_a_wrong_address_leads_back_to_the_page(client):
+    answer = client.get("/nowhere")
+    assert answer.status_code == 404
+    assert 'href="/"' in answer.text
 
 
 def test_the_browser_may_not_send_the_plan_elsewhere(client):

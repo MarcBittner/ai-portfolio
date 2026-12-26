@@ -1,5 +1,5 @@
 import { readPlan, writePlan, type Tables } from "./engine/csv";
-import { DEFAULT_RULES, type Plan, type Rules } from "./engine/model";
+import { DEFAULT_RULES, buddyFits, type Plan, type Rules } from "./engine/model";
 import { samplePlan } from "./engine/sample";
 
 const KEY = "hiring-pace-plan";
@@ -24,7 +24,7 @@ const goodRules = (rules: unknown): rules is Rules =>
   RULE_FIELDS.every(({ key, min, max }) => {
     const v = (rules as Record<string, unknown>)[key];
     return typeof v === "number" && v >= min && v <= max;
-  });
+  }) && buddyFits(rules as Rules);
 
 export function save(plan: Plan) {
   try {
