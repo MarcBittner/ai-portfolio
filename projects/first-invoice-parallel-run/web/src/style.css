@@ -62,6 +62,24 @@ footer { color: var(--soft); font-size: 13px; }
   .rules label { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .rules select, button:not(.link) { min-height: 44px; }
   article h3 button.link { min-height: 32px; }
-  table { min-width: 520px; font-size: 14px; }
+  .done .link, .rules .link { padding: 11px 6px; margin: -11px -6px; }
+  .found { order: 1; }
   td button.link { min-height: 32px; }
+}
+@media (max-width: 600px) {
+  .check { margin-left: 0; display: flex; }
+  table { min-width: 0; display: block; font-size: 14px; }
+  thead { display: none; }
+  tbody { display: block; }
+  tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; border-bottom: 1px solid var(--line); padding: 7px 0; }
+  td { display: block; border: 0; padding: 0; }
+  td:nth-child(1) { order: 1; }
+  .gap { order: 2; align-self: center; }
+  td:nth-child(2) { order: 3; }
+  td.old { order: 5; text-align: left; }
+  td.ours { order: 6; }
+  td:nth-child(6) { order: 4; text-align: right; }
+  td.old::before { content: "Old "; color: var(--soft); }
+  td.ours::before { content: "Ours "; color: var(--soft); }
+  .made td, td[colspan] { grid-column: 1 / -1; }
 }

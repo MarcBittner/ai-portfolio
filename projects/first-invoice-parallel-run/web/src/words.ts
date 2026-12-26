@@ -1,4 +1,4 @@
-import type { Contract, Key, Rules } from "./engine";
+import type { Contract, Key, Line, Rules } from "./engine";
 import type { Book } from "./files";
 import type { Candidate, Choices, Fix, Found, goLive } from "./search";
 
@@ -59,6 +59,29 @@ export const dayName = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const percent = (discount: number) => `${discount / 100}%`;
 
+const rate = (price: number) => `$${(price / 1e6).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`;
+
+/** The sums behind one total, so that a reader can do them again by hand. */
+export function howMade(line: Line, contract: Contract, rules: Rules): string[] {
+  const count = (n: number) => n.toLocaleString("en-US");
+  const { tiers, minimum, discount } = contract;
+  const parts = rules.tiers === "volume" || !line.units
+    ? [{ units: line.units, price: tiers[line.reached].price }]
+    : tiers.slice(0, line.reached + 1).map((t, i) => {
+        const below = i ? tiers[i - 1].upTo! : 0;
+        return { units: Math.min(line.units, t.upTo ?? Infinity) - below, price: t.price };
+      });
+  const charge = parts.reduce((n, p) => n + p.units * p.price, 0) / 1e7; // cents
+  const less = `Less the ${percent(discount)} discount.`, raised = `Raised to the minimum of ${dollars(minimum)}.`;
+  const steps = [`${parts.map((p, i) => `${count(p.units)}${i ? "" : " billable units"} at ${rate(p.price)}`).join(" + ")} per 1,000 = ${dollars(Math.round(charge))}.`];
+  if (rules.minimum === "before" && charge < minimum) steps.push(raised);
+  if (discount) steps.push(less);
+  if (rules.minimum === "after" && charge * (1 - discount / 10_000) < minimum) steps.push(raised);
+  steps.push(`Usage charge ${dollars(line.usage)}.`);
+  const fee = `${line.feeDays}${discount && rules.discount === "all" ? `, less the ${percent(discount)} discount` : ""}`;
+  return [steps.join(" "), `Platform fee ${dollars(line.fee)} (${fee}). Total ${dollars(line.total)}.`];
+}
+
 export function explain(c: Candidate, contract: Contract): string {
   if (c.fix?.discount !== undefined)
     return `The old invoices use a discount of ${percent(c.fix.discount)}. The contract file says ${percent(contract.discount)}.`;
@@ -81,10 +104,10 @@ export function fixLabel(fix: Fix): string {
 }
 
 /** The text to send: questions while something is open, the agreed list once nothing is. */
-export function note(customer: string, book: Book, found: Found, status: ReturnType<typeof goLive>, choices: Choices, why: (account: string) => string[]): string {
+export function note(book: Book, found: Found, status: ReturnType<typeof goLive>, choices: Choices, why: (account: string) => string[]): string {
   const lines: string[] = [];
   if (!status.ready) {
-    lines.push(`We priced ${customer}'s ${plural(found.total, "old invoice")} again from the raw usage. ${found.matched} match to the cent with one set of rules.`);
+    lines.push(`We priced your ${plural(found.total, "old invoice")} again from the raw usage. ${found.matched} ${found.matched === 1 ? "matches" : "match"} to the cent with one set of rules.`);
     const asks = [
       ...status.undecided.map((key) => RULE[key].ask),
       ...status.open.map(({ account, difference }) => {
@@ -97,7 +120,7 @@ export function note(customer: string, book: Book, found: Found, status: ReturnT
     lines.push("", "Before the first invoice goes out we need your answer on:", ...asks.map((a, i) => `${i + 1}. ${a}`));
     return lines.join("\n");
   }
-  lines.push(`${plural(status.going, "account")} of ${customer} can be billed from the new system.`, "", "Rules we will use:");
+  lines.push(`${status.going} of your accounts can be billed from the new system.`, "", "Rules we will use:");
   for (const e of found.evidence) lines.push(`- ${RULE[e.key].name} ${RULE[e.key].values[e.value]}`);
   const changes = status.accounts.flatMap(({ account, state, difference }) => {
     const contract = book.contracts.get(account)!, choice = choices[account];

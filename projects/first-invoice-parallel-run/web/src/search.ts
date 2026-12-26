@@ -1,10 +1,10 @@
-import { type Contract, daysIn, KEYS, type Key, type Line, meter, OPTIONS, price, priceUnits, type Rules, type UsageEvent } from "./engine";
+import { type Contract, daysIn, KEYS, type Key, type Line, meter, meterChanged, OPTIONS, price, priceUnits, type Rules, type UsageEvent } from "./engine";
 import type { Book } from "./files";
 
 export interface Fix { discount?: number; start?: string; rules?: Partial<Rules> }
 export type Choice = { kind: "fix"; fix: Fix } | { kind: "ours"; difference: number } | { kind: "hold" };
 export type Choices = Record<string, Choice>;
-export interface Compared { account: string; month: string; old: number; ours: number; line?: Line }
+export interface Compared { account: string; month: string; old: number; ours: number; line?: Line; contract: Contract; rules: Rules } // contract and rules as priced, with any fix
 export interface Evidence {
   key: Key;
   value: string;
@@ -34,9 +34,17 @@ const chosenFix = (choices: Choices, account: string) => {
 export function compare(book: Book, rules: Rules, choices: Choices): Compared[] {
   return book.invoices.map(({ account, month, total }) => {
     const fix = chosenFix(choices, account);
-    const line = price(amended(book.contracts.get(account)!, fix), book.events.get(account) ?? [], month, { ...rules, ...fix?.rules });
-    return { account, month, old: total, ours: line?.total ?? 0, line };
+    const contract = amended(book.contracts.get(account)!, fix), used = { ...rules, ...fix?.rules };
+    const line = price(contract, book.events.get(account) ?? [], month, used);
+    return { account, month, old: total, ours: line?.total ?? 0, line, contract, rules: used };
   });
+}
+
+/** The decisions that still apply: the rules alone do not explain the account, and a chosen change still makes it match. */
+export function current(book: Book, rules: Rules, choices: Choices): Choices {
+  const differ = (c: Choices) => new Set(compare(book, rules, c).filter((r) => r.old !== r.ours).map((r) => r.account));
+  const alone = differ({}), decided = differ(choices);
+  return Object.fromEntries(Object.entries(choices).filter(([a, choice]) => alone.has(a) && (choice.kind !== "fix" || !decided.has(a))));
 }
 
 /** Tries every combination of the eight rules against every old invoice and keeps the one that explains most. */
@@ -111,8 +119,8 @@ export function diagnose(book: Book, rules: Rules, account: string): Candidate[]
 
   for (const key of KEYS)
     for (const value of OPTIONS[key]) {
-      const changed = { ...rules, [key]: value };
-      if (value !== rules[key] && fits(contract, changed, meter(events, changed)))
+      const other = { ...rules, [key]: value };
+      if (value !== rules[key] && fits(contract, other, meter(events, other)))
         found.push({ kind: "rule", fix: { rules: { [key]: value } }, others: 0 });
     }
 
@@ -124,11 +132,9 @@ export function diagnose(book: Book, rules: Rules, account: string): Candidate[]
     .filter((start) => start !== contract.start && fits({ ...contract, start }, rules, usual));
   if (starts.length) found.push({ kind: "contract", fix: { start: starts[0] }, others: starts.length - 1, until: starts.at(-1) });
 
+  const changed = meterChanged(events, rules);
   for (const twice of [false, true]) {
-    const hits = events.filter((e, i) => {
-      const changed = twice ? [...events, { ...e, id: `${e.id} again` }] : events.filter((_, j) => j !== i);
-      return fits(contract, rules, meter(changed, rules));
-    });
+    const hits = events.filter((e) => fits(contract, rules, changed(e, twice)));
     if (hits.length) found.push({ kind: "event", event: hits[0], twice, others: hits.length - 1 });
   }
   return found;

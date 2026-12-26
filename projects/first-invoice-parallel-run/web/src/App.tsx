@@ -1,8 +1,8 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { type Key, KEYS, OPTIONS, type Rules, STANDARD } from "./engine";
-import { type Book, loadFiles, SAMPLES, type SampleId } from "./files";
-import { type Choice, type Choices, compare, decide, diagnose, type Found, findRules, goLive, longMonthEffect, STANDARD_COUNT } from "./search";
-import { dollars, explain, fixLabel, goLiveFile, monthName, note, plural, RULE } from "./words";
+import { type Book, LIMITS, loadFiles, SAMPLES, type SampleId } from "./files";
+import { type Choice, type Choices, compare, current, decide, diagnose, type Found, findRules, goLive, longMonthEffect, STANDARD_COUNT } from "./search";
+import { dollars, explain, fixLabel, goLiveFile, howMade, monthName, note, plural, RULE } from "./words";
 
 interface Work {
   source: SampleId | "own";
@@ -28,9 +28,11 @@ export function App() {
   const [picked, setPicked] = useState<string>();
   const [onlyOpen, setOnlyOpen] = useState(false);
   const [files, setFiles] = useState(false);
-  const { book, found, pins, choices, source } = work;
+  const [own, setOwn] = useState<string[]>();
+  const { book, found, pins, source } = work;
   const customer = source === "own" ? "Your customer" : SAMPLES[source].name;
   const rules = found?.rules ?? work.from;
+  const choices = useMemo(() => current(book, rules, work.choices), [book, rules, work.choices]);
 
   const rows = useMemo(() => compare(book, rules, choices), [book, rules, choices]);
   const status = useMemo(() => (found ? goLive(book, found, choices) : undefined), [book, found, choices]);
@@ -38,6 +40,11 @@ export function App() {
     () => (found && !status!.weak ? goLive(book, found, {}).open.map((o) => ({ ...o, candidates: diagnose(book, found.rules, o.account) })) : []),
     [book, found],
   );
+  const go = !!status?.ready;
+  const verdict = useRef<HTMLElement>(null);
+  // The last decision is often made far below the verdict, so bring the answer to the reader.
+  useEffect(() => { if (go) verdict.current?.scrollIntoView({ block: "nearest" }); }, [go]);
+
   const matched = rows.filter((r) => r.old === r.ours).length;
   const gap = rows.reduce((n, r) => n + Math.abs(r.ours - r.old), 0);
   const months = [...new Set(book.invoices.map((i) => i.month))].sort();
@@ -55,14 +62,19 @@ export function App() {
     search({ pins: next });
   };
   const choose = (account: string, choice?: Choice) => {
-    if (choice) return setWork({ ...work, choices: decide(choices, account, choice) });
-    const { [account]: _, ...rest } = choices;
+    if (choice) return setWork({ ...work, choices: decide(work.choices, account, choice) });
+    const { [account]: _, ...rest } = work.choices;
     setWork({ ...work, choices: rest });
   };
   const whyFor = (account: string) => cases.find((c) => c.account === account)?.candidates.map((c) => explain(c, book.contracts.get(account)!)) ?? [];
 
-  const go = !!status?.ready;
-  const text = found && status ? note(customer, book, found, status, choices, whyFor) : "";
+  const text = found && status ? note(book, found, status, choices, whyFor) : "";
+
+  const show = (account: string) => {
+    setPicked(account);
+    setOnlyOpen(false);
+    requestAnimationFrame(() => document.getElementById(`row-${encodeURIComponent(account)}`)?.scrollIntoView({ block: "center" }));
+  };
 
   const comparison = (
     <section>
@@ -76,30 +88,30 @@ export function App() {
           <thead><tr><th>Account</th><th>Month</th><th className="n">Difference</th><th className="n">Old invoice</th><th className="n">Ours</th><th>State</th></tr></thead>
           <tbody>
             {rows.filter((r) => !onlyOpen || r.old !== r.ours).map((r) => {
-              const contract = book.contracts.get(r.account)!, same = r.old === r.ours;
+              const same = r.old === r.ours;
               const state = status?.accounts.find((a) => a.account === r.account)?.state;
               const shown = picked === r.account;
               return (
                 <Fragment key={`${r.account}${r.month}`}>
-                  <tr className={same ? "" : "differs"}>
+                  <tr className={same ? "" : "differs"} id={r === rows.find((x) => x.account === r.account) ? `row-${encodeURIComponent(r.account)}` : undefined}>
                     <td><button className="link" aria-expanded={shown} onClick={() => setPicked(shown ? undefined : r.account)}>{r.account}</button></td>
                     <td>{monthName(r.month, "short")}</td>
                     <td className="n gap">{same ? "0" : dollars(r.ours - r.old, true)}</td>
-                    <td className="n">{dollars(r.old)}</td>
-                    <td className="n">{dollars(r.ours)}</td>
+                    <td className="n old">{dollars(r.old)}</td>
+                    <td className="n ours">{dollars(r.ours)}</td>
                     <td>{same ? (state === "fixed" ? STATE.fixed : STATE.match) : STATE[state === "ours" || state === "held" ? state : "open"]}</td>
                   </tr>
                   {shown && r.line && (
                     <tr className="made">
                       <td colSpan={6}>
-                        {r.line.units.toLocaleString("en-US")} billable units reach band {r.line.reached + 1} of {contract.tiers.length} ({contract.tiers.map((t) => `${t.upTo ? `to ${t.upTo.toLocaleString("en-US")}` : "above"} $${(t.price / 1e6).toFixed(2)}`).join(", ")} per 1,000).
-                        <br />Usage {dollars(r.line.usage)}{contract.discount > 0 && `, contract discount ${contract.discount / 100}%`}{contract.minimum > 0 && `, minimum ${dollars(contract.minimum)}`}. Platform fee {dollars(r.line.fee)} ({r.line.feeDays}). Total {dollars(r.line.total)}.
+                        {howMade(r.line, r.contract, r.rules).map((l) => <div key={l}>{l}</div>)}
                       </td>
                     </tr>
                   )}
                 </Fragment>
               );
             })}
+            {onlyOpen && !gap && <tr><td colSpan={6}>None. All match.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -107,11 +119,11 @@ export function App() {
   );
 
   return (
-    <>
+    <div onClickCapture={ignoreDoubleClick}>
       <header>
         <div>
           <h1>First invoice parallel run</h1>
-          <p>A new customer moves to your billing system. Price their old invoices again from raw usage, and find out why the totals differ before the first new invoice goes out.</p>
+          <p>For the engineer who moves a new customer onto your billing system. Price their old invoices again from raw usage, and find out why the totals differ before the first new invoice goes out.</p>
         </div>
         <nav aria-label="Customer">
           {(Object.keys(SAMPLES) as SampleId[]).map((id) => (
@@ -124,19 +136,22 @@ export function App() {
 
       {files && (
         <OwnFiles
-          texts={source === "own" ? undefined : [SAMPLES[source].usage, SAMPLES[source].contracts, sampleInvoices(source, work.october)]}
-          onLoad={(own) => { setFiles(false); open({ source: "own", book: own, october: true, from: STANDARD, fromName: "our standard rules", pins: {}, choices: {} }); }}
+          key={`${source}${work.october}`}
+          texts={source === "own" ? own! : [SAMPLES[source].usage, SAMPLES[source].contracts, sampleInvoices(source, work.october)]}
+          onLoad={(loaded, texts) => { setOwn(texts); setFiles(false); open({ source: "own", book: loaded, october: true, from: STANDARD, fromName: "our standard rules", pins: {}, choices: {} }); }}
         />
       )}
 
       <main>
-        <section className={`verdict ${go ? "go" : ""}`} aria-live="polite">
+        <section ref={verdict} className={`verdict ${go ? "go" : ""}`} aria-live="polite">
           {!found && (
             <>
-              <h2>Not ready. {matched} of {rows.length} old invoices match {work.fromName}.</h2>
+              <h2>Not ready. {matched} of {plural(rows.length, "old invoice")} {matched === 1 ? "matches" : "match"} {work.fromName}.</h2>
               <p>
-                {customer}, {months.map((m) => monthName(m)).join(" and ")}. The other {rows.length - matched} are off by {dollars(gap)} in all. Nobody wrote down how the old system
-                closed a month, rounded units or split a fee.
+                {customer}, {months.map((m) => monthName(m)).join(" and ")}.{" "}
+                {gap
+                  ? `The ${rows.length - matched} that ${rows.length - matched === 1 ? "differs is" : "differ are"} off by ${dollars(gap)} in all. How did the old system close a month, round units or split a fee?`
+                  : "Other rules may fit these invoices as well. The search shows which."}
               </p>
               <button className="primary" onClick={() => search()}>Find the rules behind the old invoices</button>
               <small>Tries all {STANDARD_COUNT.toLocaleString("en-US")} combinations of the eight rules below.</small>
@@ -169,6 +184,7 @@ export function App() {
               {source !== "own" && !work.october && (
                 <button className="primary" onClick={() => search({ october: true, book: sampleBook(source, true) })}>Add October invoices</button>
               )}
+              {source === "own" && <small>Another month of old invoices can settle it too. Press "Use your own files" and add its lines.</small>}
             </>
           )}
           {found && !status!.weak && !status!.undecided.length && !go && (
@@ -197,7 +213,7 @@ export function App() {
         {!found && comparison}
 
         <div className={cases.length ? "columns" : ""}>
-          <section>
+          <section className="found">
             <h2>{found ? "Rules behind the old invoices" : "Billing rules used for the comparison"}</h2>
             <p className="hint">{found ? "Change a rule and the search runs again around it." : "Change a rule and the comparison above follows."}</p>
             <ul className="rules">
@@ -240,7 +256,7 @@ export function App() {
                 const now = status!.accounts.find((a) => a.account === account)!;
                 return (
                   <article key={account} className={now.state}>
-                    <h3><button className="link" onClick={() => setPicked(account)}>{account}</button><span>{difference ? `ours ${dollars(difference, true)}` : "months differ"}</span></h3>
+                    <h3><button className="link" onClick={() => show(account)}>{account}</button><span>{difference ? `ours ${dollars(difference, true)}` : "months differ"}</span></h3>
                     {candidates.length === 0 && <p>No single change explains this. Ask how the old invoice was made.</p>}
                     {candidates.length > 1 && <p><b>{candidates.length} explanations fit.</b> Ask before you choose.</p>}
                     {candidates.map((c, i) => <p key={i}>{explain(c, contract)}</p>)}
@@ -273,14 +289,31 @@ export function App() {
           </section>
         )}
       </main>
-      <footer>All customers, accounts and prices are invented. Your files are read in this browser tab and are not sent anywhere.</footer>
-    </>
+      <footer>All customers, accounts and prices are invented. Your files are read in this browser tab and are not sent anywhere. A reload starts again with the sample.</footer>
+    </div>
   );
 }
 
 function CopyButton({ text }: { text: string }) {
   const [said, setSaid] = useState("Copy text");
-  return <button onClick={() => navigator.clipboard.writeText(text).then(() => setSaid("Copied"), () => setSaid("Select the text and copy it"))}>{said}</button>;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text); // missing on a page without https
+      setSaid("Copied");
+    } catch {
+      setSaid("Select the text and copy it");
+    }
+  };
+  return <button onClick={copy}>{said}</button>;
+}
+
+/** The page changes under the pointer, so the second press of a double click would hit a button nobody chose. */
+let last = { at: -Infinity, x: 0, y: 0 };
+function ignoreDoubleClick(e: MouseEvent) {
+  const press = { at: e.timeStamp, x: e.clientX, y: e.clientY };
+  const again = e.detail > 0 && press.at - last.at < 500 && Math.hypot(press.x - last.x, press.y - last.y) < 12;
+  last = press;
+  if (again && (e.target as Element).closest("button")) e.stopPropagation();
 }
 
 function save(customer: string, content: object) {
@@ -297,26 +330,32 @@ const PARTS = [
   ["Old invoices", "account, month, total"],
 ];
 
-function OwnFiles({ texts, onLoad }: { texts?: string[]; onLoad: (book: Book) => void }) {
-  const [values, setValues] = useState(texts ?? ["", "", ""]);
+function OwnFiles({ texts, onLoad }: { texts: string[]; onLoad: (book: Book, texts: string[]) => void }) {
+  const [values, setValues] = useState(texts);
   const [errors, setErrors] = useState<string[]>([]);
   const set = (index: number, value: string) => setValues((v) => v.map((old, i) => (i === index ? value : old)));
+  const pick = async (index: number, file?: File) => {
+    if (!file) return;
+    if (file.size > LIMITS.bytes) return setErrors([`${PARTS[index][0]}: ${file.name.slice(0, 60)} is over ${LIMITS.bytes / 1e6} MB.`]);
+    setErrors([]);
+    set(index, await file.text());
+  };
   return (
     <section className="own">
       <h2>Your own files</h2>
-      <p className="hint">Three CSV files. The sample is filled in, so you can also change a line and compare again. Prices are per 1,000 units.</p>
+      <p className="hint">Three CSV files. The boxes hold what is compared now, so you can also change a line and compare again. Prices are per 1,000 units.</p>
       <div className="three">
         {PARTS.map(([name, columns], i) => (
           <div key={name}>
             <label htmlFor={`own${i}`}>{name}</label>
             <small>{columns}</small>
             <textarea id={`own${i}`} spellCheck={false} value={values[i]} onChange={(e) => set(i, e.target.value)} />
-            <input type="file" accept=".csv,text/csv,text/plain" aria-label={`${name} file`} onChange={async (e) => { const file = e.target.files?.[0]; if (file) set(i, await file.text()); }} />
+            <input type="file" accept=".csv,text/csv,text/plain" aria-label={`${name} file`} onChange={(e) => pick(i, e.target.files?.[0])} />
           </div>
         ))}
       </div>
       {errors.length > 0 && <ul className="errors" role="alert">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
-      <button className="primary" onClick={() => { const got = loadFiles(values[0], values[1], values[2]); if (got.book) onLoad(got.book); else setErrors(got.errors); }}>Compare these files</button>
+      <button className="primary" onClick={() => { const got = loadFiles(values[0], values[1], values[2]); if (got.book) onLoad(got.book, values); else setErrors(got.errors); }}>Compare these files</button>
     </section>
   );
 }

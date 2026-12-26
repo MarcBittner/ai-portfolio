@@ -21,6 +21,7 @@ it("accepts quoted names, dollar signs and Windows line ends", () => {
 
 it.each([
   ["a time without a zone", `${usage}x,A,2026-11-02T10:00:00,2026-11-02T10:00:00Z,5\n`, contracts, invoices, /Usage line 2: used_at.*time zone/],
+  ["a decimal comma", usage, contracts, 'account,month,total\nA,2026-11,"427,66"\n', /Old invoices line 2: total "427,66" is not an amount/],
   ["half a unit", `${usage}x,A,2026-11-02T10:00:00Z,2026-11-02T10:00:00Z,5.5\n`, contracts, invoices, /Usage line 2: units/],
   ["a missing column", "event_id,account\n", contracts, invoices, /Usage.*used_at/],
   ["bands out of order", usage, contracts.replace("1000:1.50|*:1.00", "1000:1.50|500:1.20|*:1.00"), invoices, /Contracts line 2: tiers/],
@@ -34,4 +35,9 @@ it.each([
   const got = loadFiles(u, c, i);
   expect(got.book).toBeUndefined();
   expect(got.errors.join("\n")).toMatch(message);
+});
+
+it("counts one stray event as one", () => {
+  const got = loadFiles(`${usage}x,B,2026-11-02T10:00:00Z,2026-11-02T10:00:00Z,5\n`, contracts, invoices);
+  expect(got.book!.notes).toEqual(["1 usage event belongs to an account with no contract. It is not billed here."]);
 });

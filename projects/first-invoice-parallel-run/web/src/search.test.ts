@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { STANDARD } from "./engine";
+import { meter, meterChanged, type Rules, STANDARD } from "./engine";
 import { loadFiles, SAMPLES } from "./files";
-import { compare, decide, diagnose, findRules, goLive, longMonthEffect } from "./search";
+import { type Choices, compare, current, decide, diagnose, findRules, goLive, longMonthEffect } from "./search";
 
 const load = (name: "fernway" | "quillon", october: boolean) => {
   const s = SAMPLES[name];
@@ -81,6 +81,16 @@ describe("accounts no shared rule explains", () => {
     expect(goLive(both, moved, choices).open.map((o) => o.account)).toContain("Lumen Courier");
   });
 
+  it("drops a decision once the rules alone explain the account, or its change no longer fits", () => {
+    const choices: Choices = {
+      "Harrow Dental": { kind: "fix", fix: { discount: 1500 } }, "Lumen Courier": { kind: "hold" }, "Ostrava Print": { kind: "hold" },
+    };
+    expect(current(both, rules, choices)).toEqual(choices);
+    // Lumen's old invoices count repeats every time, so this rule explains them without a decision.
+    expect(Object.keys(current(both, { ...rules, copies: "each" }, choices))).toEqual(["Harrow Dental", "Ostrava Print"]);
+    expect(Object.keys(current(both, { ...rules, tiers: "graduated" }, choices))).not.toContain("Harrow Dental");
+  });
+
   it("does not go live on an undecided rule or when most invoices are unexplained", () => {
     expect(goLive(november, findRules(november, STANDARD, {}), {}).undecided).toEqual(["fee"]);
     const broken = { ...november, invoices: november.invoices.map((i) => ({ ...i, total: i.total + 1 })) };
@@ -92,4 +102,32 @@ it("prices the 30-day question for a 31-day month by hand", () => {
   // November starters: 12th at 240, 9th at 300, 17th at 360. In 31 days they have 20, 23 and 15 days.
   // 160.00-154.84, 230.00-222.58, 180.00-174.19 = 5.16 + 7.42 + 5.81
   expect(longMonthEffect(november)).toEqual({ cents: 1839, invoices: 3 });
+});
+
+describe("one event left out or counted twice", () => {
+  it("gives the same units as metering all events again", () => {
+    const rules = findRules(both, STANDARD, {}).rules;
+    const sets: Rules[] = [STANDARD, rules, { ...rules, copies: "each" }, { ...rules, round: "month" }, { ...rules, round: "event", copies: "each" }];
+    for (const account of ["Lumen Courier", "Cobalt Fitness"]) {
+      const events = both.events.get(account)!;
+      for (const set of sets) {
+        const changed = meterChanged(events, set);
+        events.forEach((e, i) => {
+          for (const month of ["2026-10", "2026-11"]) {
+            expect(changed(e, false).get(month) ?? 0).toBe(meter(events.filter((_, j) => j !== i), set).get(month) ?? 0);
+            expect(changed(e, true).get(month) ?? 0).toBe(meter([...events, { ...e, id: "again" }], set).get(month) ?? 0);
+          }
+        });
+      }
+    }
+  });
+
+  it("answers for one account with 20,000 events without freezing the page", () => {
+    const from = Date.UTC(2026, 10, 1);
+    const events = Array.from({ length: 20_000 }, (_, i) => ({ id: `e${i}`, account: "Ostrava Print", used: from + i * 120_000, received: from + i * 120_000, units: 100 + i }));
+    const book = { ...november, events: new Map([["Ostrava Print", events]]) };
+    const began = performance.now();
+    diagnose(book, STANDARD, "Ostrava Print");
+    expect(performance.now() - began).toBeLessThan(4000);
+  }, 20_000);
 });

@@ -32,7 +32,7 @@ All customers, accounts, usage and prices are invented.
 |---|---|
 | Rules behind the old invoices | Eight billing rules, the value found for each, and how many invoices the next best value would lose |
 | Accounts the rules do not explain | A single cause where one fits, and a decision for each account |
-| Old invoices against ours | Old and new total per invoice. Press an account to see how the new total is made |
+| Old invoices against ours | Old and new total per invoice. Press an account to see the sums behind the new total |
 | What to ask the customer | The open questions as text to send. Once all is decided, the agreed rules |
 | Use your own files | Usage, contracts and old invoices as CSV, by upload or paste |
 
@@ -41,7 +41,7 @@ All customers, accounts, usage and prices are invented.
 - **It searches the whole rule table.** The page prices each old invoice under 2,304 combinations of eight rules and keeps the one that explains the most, to the cent. The limit: a rule outside those eight, such as a yearly commitment, is not found and shows up as accounts that differ.
 - **It separates "found" from "fits as well".** When two values of a rule explain equally many invoices, the rule is marked "Not settled" and go-live is blocked until you add a month or enter the customer's answer. The limit: only the months you load can tell values apart.
 - **A cause for one account must fit its loaded invoices.** The page tries one changed rule, whole discounts up to 60%, other start dates, and one usage event left out or counted twice. If several fit, it says so. The limit: two changes at once are not tried.
-- **An accepted difference is tied to its amount.** If a later rule change moves the amount, the account opens again. The limit: decisions live in the open page and end with a reload.
+- **An accepted difference is tied to its amount.** If a later rule change moves the amount, the account opens again. If the rules alone then explain the account, the decision is dropped. The limit: decisions live in the open page and end with a reload.
 
 ![Rules found, and the accounts that still need a decision](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/first-invoice-parallel-run/docs/detail.png)
 
@@ -91,7 +91,7 @@ Then open http://localhost:8080.
 - **Privacy:** your files are read in the browser tab. The server has no upload route, and a content security policy limits page requests to its own address.
 - **Money:** totals are whole cents, computed with `BigInt`. The fee and the usage charge are each rounded half up.
 - **Time:** month ends use the zone's own clock changes. A usage time without a zone is refused, with the line number.
-- **Limits:** up to 20,000 usage events and 400 invoices. One metric per account, prices per 1,000 units, one currency, no tax and no contract end dates.
+- **Limits:** up to 20,000 usage events, 400 invoices and 5 MB per file. One metric per account, prices per 1,000 units, one currency, no tax and no contract end dates.
 - **Data:** the sample's old invoices come from a Python script with its own arithmetic. The page reproduces them to the cent, so two implementations agree. The four odd accounts were planted.
 - **Tests:** single invoices worked out by hand, the search on both customers, the four planted accounts, and broken files.
 - **Not included:** connecting to a billing system, saved work and sign-in.

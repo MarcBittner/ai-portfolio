@@ -57,29 +57,58 @@ function localDay(at: number, zone: string): number {
 
 const upToThousand = (units: number) => Math.ceil(units / 1000) * 1000;
 
-/** Billable units by month ("2026-11") for one account's events. */
-export function meter(events: UsageEvent[], rules: Pick<Rules, "zone" | "clock" | "copies" | "round">): Map<string, number> {
-  let counted = events;
-  if (rules.copies === "once") {
-    const first = new Map<string, UsageEvent>();
-    for (const e of events) {
-      const had = first.get(e.id);
-      if (!had || e.received < had.received) first.set(e.id, e);
-    }
-    counted = [...first.values()];
-  }
-  const days = new Map<number, number>();
-  for (const e of counted) {
-    const day = localDay(rules.clock === "used" ? e.used : e.received, rules.zone);
-    days.set(day, (days.get(day) ?? 0) + (rules.round === "event" ? upToThousand(e.units) : e.units));
-  }
-  const months = new Map<string, number>();
-  for (const [day, units] of days) {
-    const month = new Date(day * DAY).toISOString().slice(0, 7);
-    months.set(month, (months.get(month) ?? 0) + (rules.round === "day" ? upToThousand(units) : units));
-  }
+type MeterRules = Pick<Rules, "zone" | "clock" | "copies" | "round">;
+const dayOf = (e: UsageEvent, rules: MeterRules) => localDay(rules.clock === "used" ? e.used : e.received, rules.zone);
+const unitsOf = (e: UsageEvent, rules: MeterRules) => (rules.round === "event" ? upToThousand(e.units) : e.units);
+const ofDay = (units: number, rules: MeterRules) => (rules.round === "day" ? upToThousand(units) : units);
+const monthOf = (day: number) => new Date(day * DAY).toISOString().slice(0, 7);
+const add = <K>(sums: Map<K, number>, key: K, units: number) => sums.set(key, (sums.get(key) ?? 0) + units);
+
+function closeMonths(months: Map<string, number>, rules: MeterRules) {
   if (rules.round === "month") for (const [month, units] of months) months.set(month, upToThousand(units));
   return months;
+}
+
+/** Of events with the same ID, the one received first. */
+function firstCopies(events: UsageEvent[]): Map<string, UsageEvent> {
+  const first = new Map<string, UsageEvent>();
+  for (const e of events) {
+    const had = first.get(e.id);
+    if (!had || e.received < had.received) first.set(e.id, e);
+  }
+  return first;
+}
+
+function sums(events: UsageEvent[], rules: MeterRules) {
+  const days = new Map<number, number>(), months = new Map<string, number>();
+  for (const e of rules.copies === "once" ? firstCopies(events).values() : events) add(days, dayOf(e, rules), unitsOf(e, rules));
+  for (const [day, units] of days) add(months, monthOf(day), ofDay(units, rules));
+  return { days, months };
+}
+
+/** Billable units by month ("2026-11") for one account's events. */
+export const meter = (events: UsageEvent[], rules: MeterRules) => closeMonths(sums(events, rules).months, rules);
+
+/** The same with one event left out or counted twice. Only the days it touches are added up again. */
+export function meterChanged(events: UsageEvent[], rules: MeterRules) {
+  const { days, months } = sums(events, rules);
+  const first = firstCopies(events);
+  const others = firstCopies(events.filter((e) => first.get(e.id) !== e)); // counted when the first copy is left out
+  return (e: UsageEvent, twice: boolean): Map<string, number> => {
+    const change = new Map<number, number>();
+    if (twice) add(change, dayOf(e, rules), unitsOf(e, rules));
+    else if (rules.copies === "each" || first.get(e.id) === e) {
+      add(change, dayOf(e, rules), -unitsOf(e, rules));
+      const next = rules.copies === "once" && others.get(e.id);
+      if (next) add(change, dayOf(next, rules), unitsOf(next, rules));
+    }
+    const changed = new Map(months);
+    for (const [day, units] of change) {
+      const before = days.get(day) ?? 0;
+      add(changed, monthOf(day), ofDay(before + units, rules) - ofDay(before, rules));
+    }
+    return closeMonths(changed, rules);
+  };
 }
 
 function toCents(top: bigint, bottom: bigint): number {

@@ -17,7 +17,7 @@ export const SAMPLES = {
 };
 export type SampleId = keyof typeof SAMPLES;
 
-export const LIMITS = { events: 20_000, invoices: 400 };
+export const LIMITS = { events: 20_000, invoices: 400, bytes: 5_000_000 };
 const SHOWN = 6;
 
 function table(text: string): string[][] {
@@ -38,9 +38,10 @@ function table(text: string): string[][] {
   return rows;
 }
 
+// A comma only separates thousands: "427,66" is refused, not read as 42,766.
 const money = (text: string) => {
-  const m = /^\$?(-?)(\d{1,9})(?:\.(\d{1,2}))?$/.exec(text.replaceAll(",", ""));
-  return m ? (m[1] ? -1 : 1) * (Number(m[2]) * 100 + Number((m[3] ?? "").padEnd(2, "0"))) : undefined;
+  const m = /^\$?(-?)(\d{1,9}|\d{1,3}(?:,\d{3}){1,2})(?:\.(\d{1,2}))?$/.exec(text);
+  return m ? (m[1] ? -1 : 1) * (Number(m[2].replaceAll(",", "")) * 100 + Number((m[3] ?? "").padEnd(2, "0"))) : undefined;
 };
 const moment = (text: string) => {
   const m = /^(\d{4}-\d{2}-\d{2})[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/.exec(text);
@@ -92,8 +93,8 @@ export function loadFiles(usage: string, contracts: string, invoices: string): {
     if (!c.account) return bad("account is empty.");
     if (book.contracts.has(c.account)) return bad(`${short(c.account)} is listed already.`);
     if (!day(c.start_date)) return bad(`start_date "${short(c.start_date)}" is not a date like 2026-11-09.`);
-    if (fee === undefined || fee < 0) return bad(`platform_fee "${short(c.platform_fee)}" is not an amount.`);
-    if (minimum === undefined || minimum < 0) return bad(`minimum "${short(c.minimum)}" is not an amount.`);
+    if (fee === undefined || fee < 0) return bad(`platform_fee "${short(c.platform_fee)}" is not an amount like 1250.00.`);
+    if (minimum === undefined || minimum < 0) return bad(`minimum "${short(c.minimum)}" is not an amount like 1250.00.`);
     if (discount < 0 || discount > 10_000) return bad(`discount_pct "${short(c.discount_pct)}" is not between 0 and 100.`);
     if (!tiers) return bad(`tiers "${short(c.tiers)}" must look like 50000:1.20|200000:0.95|*:0.80, with rising limits and * last.`);
     book.contracts.set(c.account, { account: c.account, start: c.start_date, fee, discount, minimum, tiers });
@@ -117,7 +118,7 @@ export function loadFiles(usage: string, contracts: string, invoices: string): {
   reader.read("Old invoices", invoices, ["account", "month", "total"], (c, bad) => {
     const total = money(c.total), contract = book.contracts.get(c.account);
     if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(c.month)) return bad(`month "${short(c.month)}" must look like 2026-11.`);
-    if (total === undefined) return bad(`total "${short(c.total)}" is not an amount.`);
+    if (total === undefined) return bad(`total "${short(c.total)}" is not an amount like 1250.00.`);
     if (!contract) return bad(`no contract for "${short(c.account)}".`);
     if (contract.start.slice(0, 7) > c.month) return bad(`the contract of ${short(c.account)} starts ${contract.start}, after this invoice.`);
     if (seen.has(`${c.month} ${c.account}`)) return bad(`${short(c.account)} already has an invoice for ${c.month}.`);
@@ -131,11 +132,11 @@ export function loadFiles(usage: string, contracts: string, invoices: string): {
   if (!errors.length && !book.invoices.length) errors.push("Old invoices: no invoice to compare with.");
   if (errors.length) return { errors: errors.length > SHOWN ? [...errors.slice(0, SHOWN), `and ${errors.length - SHOWN} more.`] : errors };
 
-  if (strangers) book.notes.push(`${strangers} usage events belong to accounts with no contract. They are not billed here.`);
+  if (strangers) book.notes.push(strangers === 1 ? "1 usage event belongs to an account with no contract. It is not billed here." : `${strangers} usage events belong to accounts with no contract. They are not billed here.`);
   const months = [...new Set(book.invoices.map((i) => i.month))];
   for (const month of months) {
     const unbilled = [...book.contracts.values()].filter((c) => c.start.slice(0, 7) <= month && !seen.has(`${month} ${c.account}`));
-    if (unbilled.length) book.notes.push(`${unbilled.length} accounts with a contract have no old invoice for ${month}: ${unbilled.slice(0, 3).map((c) => short(c.account)).join(", ")}${unbilled.length > 3 ? " and more" : ""}.`);
+    if (unbilled.length) book.notes.push(`${unbilled.length === 1 ? "1 account with a contract has" : `${unbilled.length} accounts with a contract have`} no old invoice for ${month}: ${unbilled.slice(0, 3).map((c) => short(c.account)).join(", ")}${unbilled.length > 3 ? " and more" : ""}.`);
   }
   book.invoices.sort((a, b) => a.account.localeCompare(b.account) || a.month.localeCompare(b.month));
   return { book, errors: [] };
