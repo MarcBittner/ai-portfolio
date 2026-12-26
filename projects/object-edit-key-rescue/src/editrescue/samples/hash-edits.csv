@@ -1,0 +1,31 @@
+edit_id,edited_at,edited_by,key,property,value
+e001,2026-03-02T09:05,planner 1,654313ecae,promised_date,2026-04-09
+e002,2026-03-02T09:20,planner 1,2dace8d9e9,note,"arrived, count pending"
+e003,2026-03-02T10:10,planner 2,7025ff655f,promised_date,2026-04-21
+e004,2026-03-02T10:40,planner 2,7025ff655f,expedite,yes
+e005,2026-03-02T13:15,planner 3,a85dacc405,promised_date,2026-04-02
+e006,2026-03-02T14:00,planner 3,30430ff577,note,supplier offers mk2
+e007,2026-03-02T15:30,planner 4,ffab9d0048,expedite,yes
+e008,2026-03-02T16:10,planner 4,5a0abd1bec,promised_date,2026-03-30
+e009,2026-03-03T08:50,planner 1,415f696144,promised_date,2026-04-14
+e010,2026-03-03T09:15,planner 1,1b24b7355a,promised_date,2026-04-20
+e011,2026-03-03T09:40,planner 2,3199eda5e9,expedite,yes
+e012,2026-03-03T10:20,planner 2,7203cd60ff,promised_date,2026-03-27
+e013,2026-03-03T11:00,planner 3,ff66f2ef56,priority,high
+e014,2026-03-03T13:05,planner 3,bb157384f3,note,split shipment agreed
+e015,2026-03-03T14:45,planner 4,25f3e6b043,expedite,yes
+e016,2026-03-03T15:20,planner 4,9c10b59a07,note,waiting for drawing
+e017,2026-03-04T08:30,planner 1,1b24b7355a,expedite,yes
+e018,2026-03-04T09:10,planner 1,2384446293,promised_date,2026-04-28
+e019,2026-03-04T09:55,planner 2,3199eda5e9,note,air freight booked
+e020,2026-03-04T10:30,planner 2,587f056ee0,priority,high
+e021,2026-03-04T11:10,planner 3,e5ea252569,expedite,yes
+e022,2026-03-04T14:20,planner 3,a85dacc405,expedite,yes
+e023,2026-03-04T15:00,planner 4,ffab9d0048,promised_date,2026-04-07
+e024,2026-03-04T16:30,planner 4,2b1883a822,note,call on Friday
+e025,2026-03-05T08:20,planner 1,5e82b3ecfb,expedite,yes
+e026,2026-03-05T08:45,planner 2,ad1bad8b98,note,certificate missing
+e027,2026-03-05T09:30,planner 2,334fa16744,priority,high
+e028,2026-03-05T10:15,planner 3,f0148c3658,expedite,yes
+e029,2026-03-05T11:00,planner 3,7527b51ebf,note,dock 4
+e030,2026-03-05T12:40,planner 4,e5ea252569,note,crane needed
