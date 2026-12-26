@@ -1,0 +1,59 @@
+:root{--ink:#1d2b28;--soft:#586964;--line:#d7dfdb;--paper:#f6f8f6;--go:#214e46;--send:#cfeadb;--private:#cfe6ef;--hold:#fbe6b5;--manager:#e3d9f2;--safety:#f8cfc9;--none:#e7ebe9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+header{display:flex;gap:20px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+header>div{flex:1 1 480px;max-width:48em}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+h2{font-size:19px;line-height:1.35;margin:0 0 8px}
+h3{font-size:16px;margin:18px 0 4px}
+p{margin:0 0 10px}
+header p,.meta,.why{color:var(--soft)}
+.meta{font-size:14px}
+section{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px;margin:14px 0}
+section>h2:not(:first-child){margin-top:22px}
+.head{border-bottom:1px solid var(--line);margin-bottom:14px;padding-bottom:10px}
+.head h2{font-size:21px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.two>div{min-width:0}
+.comment{font-size:18.5px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+mark{color:inherit;padding:3px 2px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark b{font-size:12px;margin:0 5px 0 3px;vertical-align:2px}
+.over{outline:2px solid var(--ink)}
+.r-send{background:var(--send)}.r-private{background:var(--private)}.r-hold{background:var(--hold)}.r-manager{background:var(--manager)}.r-safety{background:var(--safety)}.r-none{background:var(--none)}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);border-radius:3px}
+.parts li:last-child{border-bottom:0}
+.parts div>*{display:block;overflow-wrap:anywhere}
+.parts div>span{color:var(--soft)}
+.num{height:26px;border-radius:4px;text-align:center;font-weight:700;line-height:26px;font-size:14px}
+.thrown{background:var(--none);border-radius:4px;padding:8px 10px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
+button{font:inherit;font-weight:600;border:1px solid var(--go);background:var(--go);color:#fff;border-radius:5px;padding:8px 14px;min-height:42px;cursor:pointer}
+button.quiet{background:#fff;color:var(--ink);border-color:#a5b3ad;font-weight:500}
+button.quiet[aria-pressed=true]{border:2px solid var(--go);background:#eaf3ef}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #6fa8d8;outline-offset:1px}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid #a5b3ad;border-radius:5px;padding:8px;max-width:100%;background:#fff}
+label{font-size:14px;color:var(--soft)}
+form label{display:block;margin-bottom:10px}
+form.row label{margin:0}
+form.row input,form.row select{display:block}
+textarea{display:block;width:100%;font:13px/1.45 ui-monospace,Consolas,monospace;margin:4px 0 8px}
+textarea.big{font:inherit}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+nav button{background:transparent;color:var(--ink);border-color:transparent;border-bottom:3px solid transparent;border-radius:0;font-weight:500}
+nav button[aria-pressed=true]{border-bottom-color:var(--go);font-weight:700}
+.cards{list-style:none;padding:0;margin:0}
+.card{border-top:1px solid var(--line);padding:12px 0}
+.card:first-child{border-top:0;padding-top:4px}
+blockquote{margin:0 0 6px;font-size:17px;overflow-wrap:anywhere}
+.msg{position:sticky;top:8px;z-index:2;background:#e5f1ec;border:1px solid #b6d3c7;border-radius:5px;padding:10px 14px;margin:14px 0 0}
+.msg.bad{background:#fdecea;border-color:#eab5b0;color:#7c1a14}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 14px 7px 0;border-top:1px solid var(--line)}
+th{border:0;font-size:13.5px;font-weight:500;color:var(--soft)}
+ul{padding-left:20px}
+footer{color:var(--soft);font-size:14px}
+@media(max-width:760px){main{padding:14px 12px 30px}section{padding:14px 12px}.two{grid-template-columns:1fr;gap:10px}h1{font-size:23px}.head h2{font-size:18px}.comment{font-size:17px}}
