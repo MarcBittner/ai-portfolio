@@ -1,0 +1,27 @@
+Vorgang;Referenz;Buchungstag;Art;Haendler;Whg;Bruttobetrag;Gebuehr;Status
+70427;B-8136;02.04.2026;Zahlung;Nordlicht Shop;EUR;182,13;2,80;abgerechnet
+70428;B-8137;02.04.2026;Zahlung;Nordlicht Shop;EUR;28,51;0,65;abgerechnet
+70429;B-8138;02.04.2026;Zahlung;Nordlicht Shop;EUR;71,32;1,25;abgerechnet
+70744;B-8451;07.04.2026;Zahlung;Atelier Sued;EUR;32,01;0,70;abgerechnet
+70745;B-8452;07.04.2026;Zahlung;Kaffee Import 24;EUR;44,36;0,87;abgerechnet
+70746;B-8453;07.04.2026;Zahlung;Kaffee Import 24;EUR;44,32;0,87;abgerechnet
+70747;B-8454;07.04.2026;Zahlung;Nordlicht Shop;EUR;135,65;2,15;abgerechnet
+70748;B-8455;07.04.2026;Zahlung;Atelier Sued;EUR;14,53;0,45;abgerechnet
+70749;B-8456;07.04.2026;Zahlung;Nordlicht Shop;EUR;9,17;0,38;abgerechnet
+70750;A-6925;07.04.2026;Gutschrift;Nordlicht Shop;EUR;13,29;0,00;abgerechnet
+70751;B-8458;07.04.2026;Zahlung;Atelier Sued;GBP;72,51;1,27;abgerechnet
+70752;B-8459;07.04.2026;Zahlung;Kaffee Import 24;GBP;76,11;1,32;abgerechnet
+70753;B-8460;07.04.2026;Zahlung;Atelier Sued;GBP;22,96;0,57;abgerechnet
+70754;B-8461;07.04.2026;Zahlung;Nordlicht Shop;GBP;114,12;1,85;abgerechnet
+70755;B-8462;07.04.2026;Zahlung;Atelier Sued;GBP;138,55;2,19;abgerechnet
+70756;B-8463;07.04.2026;Zahlung;Kaffee Import 24;GBP;55,20;1,02;abgerechnet
+70757;A-6362;07.04.2026;Gutschrift;Kaffee Import 24;GBP;14,56;0,00;abgerechnet
+70758;B-8465;07.04.2026;Zahlung;Kaffee Import 24;JPY;1696;54;abgerechnet
+70759;B-8466;07.04.2026;Zahlung;Nordlicht Shop;JPY;26039;395;abgerechnet
+70760;B-8467;07.04.2026;Zahlung;Nordlicht Shop;JPY;5610;109;abgerechnet
+70761;B-8468;07.04.2026;Zahlung;Nordlicht Shop;JPY;24367;371;abgerechnet
+70762;B-8469;07.04.2026;Zahlung;Nordlicht Shop;JPY;1558;52;abgerechnet
+70763;B-8470;07.04.2026;Zahlung;Kaffee Import 24;JPY;16435;260;abgerechnet
+70764;A-7290;07.04.2026;Gutschrift;Atelier Sued;JPY;1927;0;abgerechnet
+70765;B-8121;07.04.2026;Rückbelastung;Atelier Sued;EUR;54,00;15,00;abgerechnet
+70766;B-8473;07.04.2026;Zahlung;Atelier Sued;GBP;33,00;0,00;abgelehnt
