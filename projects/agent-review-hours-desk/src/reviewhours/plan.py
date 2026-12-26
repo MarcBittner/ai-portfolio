@@ -136,17 +136,20 @@ def _why(c: Change, kind: str, a: Area, people: list[Person], risk: float, limit
     return f"{reason} Too few hours left with {' or '.join(p.name for p in free)}."
 
 
-def missing_hours(changes: list[Change], area_list: list[Area], people: list[Person], e: Evidence, limit: float) -> dict[str, float] | None:
-    """The fewest extra hours, in halves, that clear each change which blocks the release. None when hours cannot do it.
+def missing_hours(changes: list[Change], area_list: list[Area], people: list[Person], e: Evidence,
+                  limit: float) -> tuple[dict[str, float] | None, bool]:
+    """The extra hours, in halves, that clear each change which blocks the release, and whether they are proven to be the fewest.
+
+    None when hours cannot do it.
 
     Raises Overloaded when the search runs out of time."""
     areas = {a.name: a for a in area_list}
     must = [c for c in changes if c.release and needs_person(c, areas, e, limit)]
     if not must:
-        return {}
+        return {}, True
     pairs, n = _pairs(must, people), len(people)
     if {i for i, _ in pairs} != set(range(len(must))):
-        return None
+        return None, True
     rows = [[1.0 if a == i else 0.0 for a, _ in pairs] + [0.0] * n for i in range(len(must))]
     rows += [[float(must[a].minutes) if b == k else 0.0 for a, b in pairs] + [-30.0 if j == k else 0.0 for j in range(n)]
              for k in range(n)]
@@ -154,10 +157,10 @@ def missing_hours(changes: list[Change], area_list: list[Area], people: list[Per
     high = [1.0] * len(must) + [p.hours * 60 for p in people]
     cost = np.array([0.0] * len(pairs) + [1.0] * n)
     try:
-        x, _ = _solve(cost, rows, low, high, np.array([1.0] * len(pairs) + [float(MOST_EXTRA)] * n))
+        x, fewest = _solve(cost, rows, low, high, np.array([1.0] * len(pairs) + [float(MOST_EXTRA)] * n))
     except Infeasible:
-        return None
-    return {p.name: float(h) / 2 for p, h in zip(people, x[len(pairs):], strict=True) if h}
+        return None, True
+    return {p.name: float(h) / 2 for p, h in zip(people, x[len(pairs):], strict=True) if h}, fewest
 
 
 def usual_ways(changes: list[Change], area_list: list[Area], people: list[Person], e: Evidence) -> tuple[dict, dict]:

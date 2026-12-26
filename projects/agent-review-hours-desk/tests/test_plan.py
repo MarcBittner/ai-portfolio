@@ -4,6 +4,7 @@ import random
 
 import pytest
 
+from reviewhours import plan
 from reviewhours.plan import make_plan, missing_hours, usual_ways
 from reviewhours.rates import Evidence
 from reviewhours.tables import Area, Change, Person
@@ -33,8 +34,8 @@ def change(id, area="Web", minutes=60, author="ana", agent="pass", release=False
 WEB, LIC = Area("Web", 4, False), Area("Licence", 1, True)
 
 
-def where(plan):
-    return {d.change.id: (d.kind, d.person) for d in plan.decisions}
+def where(p):
+    return {d.change.id: (d.kind, d.person) for d in p.decisions}
 
 
 def test_low_risk_goes_out_on_the_agents_word_and_high_risk_gets_a_person():
@@ -73,8 +74,15 @@ def test_missing_hours_are_the_fewest_that_free_the_release():
     lic = [change("a", "Licence", 90, release=True), change("b", "Licence", 60, release=True), change("c", "Licence", 60)]
     people = [Person("bo", ["Licence"], 1), Person("cy", ["Licence"], 1)]
     # 150 minutes for the release against 60 + 60: one of them needs 30 more. The third change is not asked for.
-    assert missing_hours(lic, [LIC], people, ev(Licence=0.5), 1) in ({"bo": 0.5}, {"cy": 0.5})
-    assert missing_hours(lic, [LIC], [Person("bo", ["Web"], 9)], ev(Licence=0.5), 1) is None
+    assert missing_hours(lic, [LIC], people, ev(Licence=0.5), 1) in (({"bo": 0.5}, True), ({"cy": 0.5}, True))
+    assert missing_hours(lic, [LIC], [Person("bo", ["Web"], 9)], ev(Licence=0.5), 1) == (None, True)
+
+
+def test_missing_hours_that_are_not_proven_to_be_the_fewest_are_not_called_so(monkeypatch):
+    solve = plan._solve
+    monkeypatch.setattr(plan, "_solve", lambda *a: (solve(*a)[0], False))
+    hours, fewest = missing_hours([change("a", "Licence", 90, release=True)], [LIC], [Person("bo", ["Licence"], 1)], ev(Licence=0.5), 1)
+    assert hours == {"bo": 0.5} and not fewest
 
 
 def test_reviewing_everything_at_a_pace_between_the_two_records_catches_a_share_between_them():

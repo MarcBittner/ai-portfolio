@@ -19,17 +19,19 @@ def listed(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1] if items else "none"
 
 
-def answer(desk: Desk, today: date, version: str, limit: float, hours: dict[str, float]) -> dict:
+def answer(desk: Desk, today: date, version: str, limit: float, hours: dict[str, float], stand_in: bool = False) -> dict:
     people = [replace(p, hours=hours.get(p.name, p.hours)) for p in desk.people]
     e = evidence(desk.reviews, desk.tests, [a.name for a in desk.areas], version, today)
     plan = make_plan(desk.changes, desk.areas, people, e, limit)
     try:
-        missing, searched = missing_hours(desk.changes, desk.areas, people, e, limit), True
+        (missing, fewest), searched = missing_hours(desk.changes, desk.areas, people, e, limit), True
     except Overloaded:
-        missing, searched = None, False
+        missing, fewest, searched = None, False, False
     everything, trust = usual_ways(desk.changes, desk.areas, people, e)
     waits = [d for d in plan.decisions if d.kind == "wait"]
     held = list(dict.fromkeys(d.change.target or "the release" for d in waits if d.change.release))
+    if held and missing == {}:  # the plan ran out of time, though the hours would do
+        missing, searched = None, False
     out = {
         "decisions": [{"id": d.change.id, "title": d.change.title, "area": d.change.area, "author": d.change.author, "agent": d.change.agent,
                        "minutes": d.change.minutes, "release": d.change.target, "blocks": d.change.release, "kind": d.kind,
@@ -47,13 +49,13 @@ def answer(desk: Desk, today: date, version: str, limit: float, hours: dict[str,
         "need_hours": sum(c.minutes for c in desk.changes) / 60, "have_hours": sum(p.hours for p in people),
         "catch": {"full": [e.full_caught, e.full_caught + e.full_missed], "quick": [e.quick_caught, e.quick_caught + e.quick_missed]},
         "pace": {"full": e.full_pace, "quick": e.quick_pace}, "young": e.young,
-        "held": held, "missing": missing, "searched": searched, "exact": plan.exact,
+        "held": held, "missing": missing, "fewest": fewest, "searched": searched, "exact": plan.exact,
         "versions": list(dict.fromkeys([r.version for r in desk.reviews] + [t.version for t in desk.tests])),
     }
-    return {**out, "update": update(out, today, version, limit)}
+    return {**out, "update": update(out, today, version, limit, stand_in)}
 
 
-def update(o: dict, today: date, version: str, limit: float) -> str:
+def update(o: dict, today: date, version: str, limit: float, stand_in: bool) -> str:
     kinds = {k: [d for d in o["decisions"] if d["kind"] == k] for k in ("person", "agent", "wait")}
     stuck = [d for d in kinds["wait"] if d["blocks"]]
     named = listed([f"{d['id']} ({d['title']})" for d in stuck])
@@ -61,7 +63,7 @@ def update(o: dict, today: date, version: str, limit: float) -> str:
     if not stuck:
         lines.append("No decision needed. Each change that blocks a release gets through this week.")
     elif o["missing"]:
-        ask = listed([f"{count(h, 'more hour')} from the {n}" for n, h in o["missing"].items()])
+        ask = listed([f"{count(h, 'more hour')} from {n}" for n, h in o["missing"].items()])
         lines.append(f"Decision needed: {ask} for reviews this week. Without it {listed(o['held'])} does not get {named}.")
     elif not o["searched"]:
         lines.append(f"Decision needed: {listed(o['held'])} does not get {named}. The search for the missing hours took too long.")
@@ -78,6 +80,8 @@ def update(o: dict, today: date, version: str, limit: float) -> str:
     caught = sum(a["caught"] for a in o["areas"])
     seen = caught + sum(a["missed"] for a in o["areas"])
     lines += ["", f"Review agent, version {version}: " + (f"it caught {caught} of {seen} known defects." if seen else "it has no record yet.")]
+    if stand_in:
+        lines[-1] += " The desk's fixed rules stood in for the agent in its known-bug test."
     lines.append(f"Its word is enough for {listed(enough)}. " if enough else "Its word is not enough in any area. ")
     lines[-1] += f"The limit is {limit:g} days of expected repair for one change."
     alone = [d for d in kinds["wait"] if "their own change" in d["why"] or "Nobody on the list" in d["why"]]

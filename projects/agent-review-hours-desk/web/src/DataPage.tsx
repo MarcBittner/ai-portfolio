@@ -12,7 +12,7 @@ const ABOUT: [Table, string, string][] = [
 ];
 const BIGGEST = 300_000;
 
-export function DataPage({ draft, sample, onDraft, onUse }: { draft: Desk; sample: Sample; onDraft: (d: Desk) => void; onUse: (d: Desk, a: Answer) => void }) {
+export function DataPage({ draft, current, sample, onDraft, onUse }: { draft: Desk; current: Desk; sample: Sample; onDraft: (d: Desk) => void; onUse: (d: Desk, a: Answer) => void }) {
   const [faults, setFaults] = useState<Fault[]>([]);
   const [wrong, setWrong] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,7 +23,10 @@ export function DataPage({ draft, sample, onDraft, onUse }: { draft: Desk; sampl
     setWrong("");
     setFaults([]);
     const own = !sameTables(draft.tables, sample.tables);
-    const next: Desk = { ...draft, version: draft.version.trim(), hours: {}, own, run: null };
+    const version = draft.version.trim();
+    // Nothing new in the tables: keep the hours and the test run that belong to them.
+    const same = version === current.version && sameTables(draft.tables, current.tables);
+    const next: Desk = same ? { ...current, today: draft.today } : { ...draft, version, hours: {}, own, run: null };
     try {
       onUse(next, await getPlan(next));
     } catch (e) {

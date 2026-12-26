@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Answer, AreaRow, Desk, Sample, TestRun } from "./types.ts";
-import { addHours, count, hoursLabel, listed, nextStep, sayDate, switchLabel, withRun, worked, wouldTake } from "./words.ts";
+import { addHours, canFreeze, count, hoursLabel, hurried, listed, nextStep, sayDate, switchLabel, withRun, worked, wouldTake } from "./words.ts";
 
 const run = { areas: { "Web audio": { caught: 5, missed: 1, false_alarms: 0 } } } as unknown as TestRun;
 const area: AreaRow = {
@@ -46,6 +46,25 @@ test("the buttons say what they do", () => {
   expect(switchLabel("5")).toBe("Switch to agent version 5");
   expect(hoursLabel({ "DSP lead": 1 })).toBe("Add 1 hour for DSP lead");
   expect(hoursLabel({ "DSP lead": 1.5, "QE lead": 2 })).toBe("Add 1.5 hours for DSP lead and 2 hours for QE lead");
+});
+
+test("a release can freeze only when nothing that blocks it waits", () => {
+  const d = (release: string, kind: string, blocks = true) => ({ release, kind, blocks });
+  const a = (decisions: unknown[], held: string[]) => ({ decisions, held }) as unknown as Answer;
+  expect(canFreeze(a([d("6.2", "person"), d("6.2", "agent"), d("6.2", "wait", false)], []))).toEqual({
+    title: "6.2 can freeze once the reviews are done.",
+    text: "2 changes block it: 1 with a reviewer who has the time and 1 on the agent's word.",
+  });
+  expect(canFreeze(a([d("6.2", "wait"), d("6.2", "person")], ["6.2"]))).toBeNull();
+  expect(canFreeze(a([d("6.2", "wait"), d("6.3", "agent")], ["6.2"]))!).toEqual({ title: "6.3 can freeze once the reviews are done.", text: "1 change blocks it: 1 on the agent's word." });
+  expect(canFreeze(a([d("", "agent")], []))!.title).toBe("The release can freeze once the reviews are done.");
+  expect(canFreeze(a([d("", "wait")], ["the release"]))).toBeNull();
+});
+
+test("hurrying is called no help only when the record shows it", () => {
+  expect(hurried({ quick: [1, 8], full: [8, 9] })).toBe("Hurrying does not help: with");
+  expect(hurried({ quick: [5, 5], full: [1, 5] })).toBe("With");
+  expect(hurried({ quick: [1, 2], full: [2, 4] })).toBe("With");
 });
 
 test("small words", () => {

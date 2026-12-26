@@ -5,7 +5,7 @@ import { DataPage } from "./DataPage.tsx";
 import { TestPanel } from "./TestPanel.tsx";
 import { Trust } from "./Trust.tsx";
 import type { Answer, Desk, Sample } from "./types.ts";
-import { addHours, count, days, hours, hoursLabel, listed, nextStep, percent, sayDate, switchLabel, withRun } from "./words.ts";
+import { addHours, canFreeze, count, days, hours, hoursLabel, hurried, listed, nextStep, percent, sayDate, start, switchLabel, withRun } from "./words.ts";
 
 const KEPT = "review-hours-desk-1";
 const opening = (s: Sample): Desk => ({ tables: s.tables, today: s.today, version: s.version, limit: s.limit, hours: {}, own: false, run: null });
@@ -59,6 +59,7 @@ function Ways({ a }: { a: Answer }) {
       <p className="fine">
         The first line spreads the hours evenly and lets anybody review anything, so it is priced too kindly. Hurried reviews on record took
         {" "}{percent(a.pace.quick)} of the planned time and full ones {percent(a.pace.full)}; a pace between them counts in proportion.
+        A change that waits adds no repair here, but it does not ship either.
       </p>
     </section>
   );
@@ -73,7 +74,7 @@ function People({ a, busy, onHours }: { a: Answer; busy: boolean; onHours: (name
         {a.people.map((p) => (
           <li key={p.name}>
             <span><b>{p.name}</b><small>{p.areas.join(", ")}</small></span>
-            <span className="num">{hours(p.used)} used of</span>
+            <span className="num">{+p.used.toFixed(2)} of {hours(p.hours)} used</span>
             <span className="step">
               <button aria-label={`Half an hour less for ${p.name}`} disabled={busy || p.hours <= 0} onClick={() => onHours(p.name, Math.max(0, p.hours - 0.5))}>-</button>
               <b>{hours(p.hours)}</b>
@@ -172,7 +173,8 @@ export function App() {
   const kinds = { person: 0, agent: 0, wait: 0 };
   for (const d of a.decisions) kinds[d.kind]++;
   const stuck = a.decisions.filter((d) => d.kind === "wait" && d.blocks);
-  const extra = a.missing && Object.entries(a.missing).map(([n, h]) => `${count(h, "hour")} for ${n}`);
+  const extra = a.missing && Object.entries(a.missing).map(([n, h]) => `${count(h, "more hour")} from ${n}`);
+  const ready = canFreeze(a);
   const [full, quick] = [a.catch.full, a.catch.quick];
   const reset = () => {
     setDraft(null);
@@ -198,7 +200,7 @@ export function App() {
         </nav>
       </header>
       {route === "data" ? (
-        <DataPage draft={draft ?? desk} sample={sample} onDraft={setDraft} onUse={(d, answer) => {
+        <DataPage draft={draft ?? desk} current={desk} sample={sample} onDraft={setDraft} onUse={(d, answer) => {
           turn.current++;
           setBusy("");
           setDraft(null);
@@ -210,8 +212,8 @@ export function App() {
         <main aria-busy={busy !== ""}>
           <section className="brief">
             <p className="who">
-              Review call, {sayDate(desk.today)}. Agents write the changes and review each other. People approve, and have too few hours.
-              {desk.own ? " Your data." : " Sample data from an audio plug-in team, all invented."}
+              <b>For the person who runs the release call: which of the changes that agents wrote and reviewed must a person still look at this week?</b>{" "}
+              {desk.own ? "Your data" : "Sample data from an invented audio plug-in team"}, {sayDate(desk.today)}.
             </p>
             <h1>
               {kinds.person} of {count(a.decisions.length, "change")} get a full human review. {kinds.agent} can go out on the agent's word.
@@ -219,18 +221,19 @@ export function App() {
             </h1>
             {stuck.length > 0 && (
               <p className="alarm">
-                <b>{listed(a.held)} cannot freeze:</b> {listed(stuck.map((d) => `${d.id} ${d.title}`))} {stuck.length === 1 ? "has" : "have"} no reviewer with time.{" "}
-                {extra ? <>It takes {listed(extra)} to clear it.</> : a.searched ? "More hours cannot fix this. Move the change or find a second reviewer." : "The search for the missing hours took too long."}
+                <b>{start(listed(a.held))} cannot freeze:</b> {listed(stuck.map((d) => `${d.id} ${d.title}`))} {stuck.length === 1 ? "has" : "have"} no reviewer with time.{" "}
+                {extra ? <>{listed(extra)} would clear {stuck.length === 1 ? "it" : "them"}.</> : a.searched ? "More hours cannot fix this. Move the change or find a second reviewer." : "The search for the missing hours took too long."}
               </p>
             )}
+            {ready && <p className="state"><b>{ready.title}</b> {ready.text}</p>}
             <p className="lead">
               Full reviews of everything take {hours(a.need_hours)}. Your reviewers have {hours(a.have_hours)}.
-              {full[1] > 0 && quick[1] > 0 && <> Hurrying does not help: with less than half the planned time, people found <b>{quick[0]} of {quick[1]}</b> defects the agent had let pass. With more, <b>{full[0]} of {full[1]}</b>.</>}
+              {full[1] > 0 && quick[1] > 0 && <> {hurried(a.catch)} less than half the planned time, people found <b>{quick[0]} of {quick[1]}</b> defects the agent had let pass. With more, <b>{full[0]} of {full[1]}</b>.</>}
             </p>
             {!desk.own && desk.version === sample.next_version && (
               <p className="state">
                 {desk.run
-                  ? <><b>Agent version {desk.version} is tested.</b> Its word is enough again in {listed(a.areas.filter((r) => r.word).map((r) => r.name)) || "no area"}.</>
+                  ? <><b>Agent version {desk.version} is tested.</b> {desk.run.by === "rules" && "This app's fixed rules stood in for the agent. "}Its word is enough again in {listed(a.areas.filter((r) => r.word).map((r) => r.name)) || "no area"}.</>
                   : <><b>Agent version {desk.version} is new.</b> What version {sample.version} proved does not count for it, so most changes need a person until it is tested.</>}
               </p>
             )}
@@ -240,7 +243,7 @@ export function App() {
               {step === "test" && <><button className="main" disabled={busy !== ""} onClick={async () => { if (await test()) to("test"); }}>{busy === "test" ? "Reviewing 56 changes..." : "Run the known-bug test"}</button>
                 <span className="hint">The agent reviews 42 changes with a planted bug and 14 clean ones, now.</span></>}
               {step === "hours" && <><button className="main" disabled={busy !== ""} onClick={() => change({ hours: { ...desk.hours, ...addHours(a) } })}>{hoursLabel(a.missing!)}</button>
-                <span className="hint">The fewest hours that let {listed(a.held)} freeze.</span></>}
+                <span className="hint">{a.fewest ? "The fewest hours that let" : "Enough hours to let"} {listed(a.held)} freeze.</span></>}
               <button className={step === "update" ? "main" : undefined} onClick={() => { setShowUpdate(true); to("update"); }}>Write the update</button>
               {desk.run && <a href="#test" onClick={(e) => { e.preventDefault(); to("test"); }}>See the test</a>}
             </div>

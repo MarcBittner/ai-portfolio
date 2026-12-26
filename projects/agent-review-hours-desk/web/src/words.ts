@@ -1,7 +1,8 @@
-import type { Answer, AreaRow, Desk, Sample, TestRun, Tables } from "./types.ts";
+import type { Answer, AreaRow, Decision, Desk, Sample, TestRun, Tables } from "./types.ts";
 
 export const count = (n: number, one: string, many = `${one}s`) => `${+n.toFixed(2)} ${n === 1 ? one : many}`;
 export const listed = (x: string[]) => (x.length < 2 ? x.join("") : `${x.slice(0, -1).join(", ")} and ${x[x.length - 1]}`);
+export const start = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 export const percent = (x: number) => `${Math.round(x * 100)}%`;
 export const days = (x: number) => (x < 1 ? x.toFixed(2) : x.toFixed(1));
 export const hours = (x: number) => `${+x.toFixed(2)} h`;
@@ -30,6 +31,24 @@ export function addHours(a: Answer): Record<string, number> {
 
 export const switchLabel = (version: string) => `Switch to agent version ${version}`;
 export const hoursLabel = (missing: Record<string, number>) => `Add ${listed(Object.entries(missing).map(([n, h]) => `${count(h, "hour")} for ${n}`))}`;
+
+/** Hurrying is called no help only when the visitor's own record says so. */
+export const hurried = ({ quick, full }: Answer["catch"]) => (quick[0] / quick[1] < full[0] / full[1] ? "Hurrying does not help: with" : "With");
+
+/** The releases with nothing in their way, and how the changes that block them get through. */
+export function canFreeze(a: Answer): { title: string; text: string } | null {
+  const name = (d: Decision) => d.release || "the release";
+  const blocks = a.decisions.filter((d) => d.blocks && !a.held.includes(name(d)));
+  if (!blocks.length) return null;
+  const names = [...new Set(blocks.map(name))];
+  const people = blocks.filter((d) => d.kind === "person").length;
+  const ways = [[people, "with a reviewer who has the time"], [blocks.length - people, "on the agent's word"]].filter(([n]) => n);
+  return {
+    title: `${start(listed(names))} can freeze once the reviews are done.`,
+    text: `${count(blocks.length, "change")} ${blocks.length === 1 ? "blocks" : "block"} ${names.length === 1 ? "it" : "them"}: `
+      + `${listed(ways.map(([n, how]) => `${n} ${how}`))}.`,
+  };
+}
 
 /** The arithmetic behind one area, with the counts it starts from. */
 export function worked(r: AreaRow): string[] {

@@ -17,7 +17,7 @@ export interface Answer {
   ways: { everything: Way; trust: Way; plan: Way };
   need_hours: number; have_hours: number;
   catch: { full: [number, number]; quick: [number, number] };
-  pace: { full: number; quick: number }; young: number; held: string[]; missing: Record<string, number> | null; searched: boolean; exact: boolean; versions: string[]; update: string;
+  pace: { full: number; quick: number }; young: number; held: string[]; missing: Record<string, number> | null; fewest: boolean; searched: boolean; exact: boolean; versions: string[]; update: string;
 }
 export interface Sample { tables: Tables; today: string; version: string; next_version: string; limit: number; columns: Record<Table, string[]> }
 export interface Fault { table: Table; line: number; text: string }

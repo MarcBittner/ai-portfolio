@@ -41,7 +41,7 @@ export function TestPanel({ run }: { run: TestRun }) {
           <li key={c.id} className={good(c) ? "ok" : "over"}>
             <h3>{c.title} <span>{said[c.verdict]}</span></h3>
             {c.lines.length > 0 && <p><b>Planted:</b> {c.planted}</p>}
-            {c.line > 0 && <p><b>The agent said, line {c.line}:</b> {c.said || "no reason given"}</p>}
+            {c.line > 0 && <p><b>{run.by === "model" ? "The agent" : "The rules"} said, line {c.line}:</b> {c.said || "no reason given"}</p>}
             <Code c={c} />
           </li>
         ))}

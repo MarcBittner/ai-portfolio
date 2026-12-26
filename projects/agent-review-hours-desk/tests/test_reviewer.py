@@ -87,3 +87,21 @@ def test_a_dead_gateway_falls_back(monkeypatch, fault):
     monkeypatch.setattr(httpx, "post", post)
     r = run()
     assert r["by"] == "rules" and "did not answer" in r["why"]
+
+
+def test_a_dead_gateway_is_left_alone_for_a_while(monkeypatch):
+    """Otherwise each visitor in the queue waits for the full timeout again."""
+    calls = []
+
+    def post(*a, **k):
+        calls.append(1)
+        raise httpx.ReadTimeout("x")
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.test")
+    monkeypatch.setattr(httpx, "post", post)
+    first = run()
+    asked = len(calls)
+    second = run()
+    assert len(calls) == asked and second["why"] == first["why"]
+    monkeypatch.setattr(reviewer, "PAUSE", 0)
+    run()
+    assert len(calls) > asked

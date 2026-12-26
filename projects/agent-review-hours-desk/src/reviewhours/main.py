@@ -1,6 +1,6 @@
 """Serves the page, plans the review week and runs the known-bug test. Keeps nothing that a visitor sends."""
 import os
-import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from typing import Annotated
@@ -24,7 +24,8 @@ HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
 }
-_solving = threading.Semaphore(2)
+# One thread for all plans: the solver keeps memory for each thread that calls it, and the container has 256 MB.
+_solver = ThreadPoolExecutor(1)
 
 
 class Tables(BaseModel):
@@ -41,6 +42,7 @@ class Week(BaseModel):
     version: str = Field(min_length=1, max_length=40)
     limit: float = Field(ge=0, le=100, allow_inf_nan=False)
     hours: dict[str, Annotated[float, Field(ge=0, le=60, allow_inf_nan=False)]] = Field(default={}, max_length=15)
+    stand_in: bool = False  # the fixed rules took the known-bug test in the agent's place
 
 
 class BodyLimit:
@@ -108,8 +110,7 @@ def create_app(web: Path) -> FastAPI:
         desk, faults = read(week.tables.model_dump())
         if faults:
             return JSONResponse({"detail": "Some lines cannot be used.", "faults": faults}, 422)
-        with _solving:
-            return answer(desk, week.today, week.version.strip(), week.limit, week.hours)
+        return _solver.submit(answer, desk, week.today, week.version.strip(), week.limit, week.hours, week.stand_in).result()
 
     @app.post("/api/known-bug-test")
     def known_bug_test() -> dict:

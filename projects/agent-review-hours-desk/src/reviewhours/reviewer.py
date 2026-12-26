@@ -16,6 +16,7 @@ import httpx
 
 MAX_CALLS_PER_HOUR = 60
 KEEP = 3600
+PAUSE = 300  # seconds without a new call after the model failed
 SYSTEM = (
     "You are the adversarial reviewer for a team that makes audio plug-ins. You get several small code changes, each under a "
     "heading '### ID'. Lines are numbered. Some have exactly one real defect, others are fine. For each change name the one line where "
@@ -148,8 +149,10 @@ def run() -> dict:
     if not os.environ.get("LLM_GATEWAY_URL"):
         return _report({c.id: by_rules(c) for c in CASES}, "rules", "No language model is connected, so the app's fixed rules did the review.")
     with _run_lock:
-        if _kept and time.monotonic() - _kept["at"] < KEEP:
+        if "report" in _kept and time.monotonic() - _kept["at"] < KEEP:
             return _kept["report"]
+        if "failed" in _kept and time.monotonic() - _kept["failed"] < PAUSE:
+            return _report({c.id: by_rules(c) for c in CASES}, "rules", _kept["why"])
         groups = [[c for c in CASES if c.area == a] for a in dict.fromkeys(c.area for c in CASES)]
         why = "The language model did not answer, so the app's fixed rules did the review."
         if not _budget(len(groups)):
@@ -165,6 +168,7 @@ def run() -> dict:
                 pass
             except (LookupError, TypeError, ValueError, AttributeError):
                 why = "The language model's review was not used, because it did not cover the changes. The app's fixed rules did it."
+            _kept.update(failed=time.monotonic(), why=why)
         return _report({c.id: by_rules(c) for c in CASES}, "rules", why)
 
 

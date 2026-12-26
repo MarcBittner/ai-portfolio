@@ -6,7 +6,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from reviewhours import reviewer
+from reviewhours import main, reviewer
 from reviewhours.main import MAX_BODY, create_app
 
 
@@ -72,7 +72,11 @@ def test_a_lower_limit_sends_more_to_people(client, body):
 
 def test_the_update_says_what_is_asked_and_what_it_costs(client, body):
     text = plan(client, with_test(client, body))["update"]
-    assert "Decision needed: 1 more hour from the DSP lead" in text
+    assert "Decision needed: 1 more hour from DSP lead" in text
+    assert "stood in" not in text
+    text = plan(client, with_test(client, body), stand_in=True)["update"]
+    assert "fixed rules stood in for the agent" in text
+    text = plan(client, with_test(client, body))["update"]
     assert "caught 21 of 42" in text and "C-41" in text
     text = plan(client, body)["update"]
     assert "No decision needed" in text
@@ -152,3 +156,19 @@ def test_a_model_run_is_kept_for_the_next_visitor(client, monkeypatch):
     monkeypatch.setattr(httpx, "post", post)
     first, second = client.post("/api/known-bug-test").json(), client.post("/api/known-bug-test").json()
     assert first == second and first["by"] == "model" and len(calls) == 7
+
+
+def test_one_thread_does_all_the_searching(client, body, monkeypatch):
+    """The solver keeps memory for each thread that calls it. With many threads the container ran out of its 256 MB."""
+    seen, real = set(), main.answer
+
+    def watched(*a):
+        seen.add(threading.get_ident())
+        return real(*a)
+    monkeypatch.setattr(main, "answer", watched)
+    each = [threading.Thread(target=plan, args=(client, body)) for _ in range(6)]
+    for t in each:
+        t.start()
+    for t in each:
+        t.join()
+    assert len(seen) == 1
