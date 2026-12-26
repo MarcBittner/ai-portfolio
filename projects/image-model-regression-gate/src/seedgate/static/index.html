@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image model regression gate</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23111827'/><path d='M4 8l3 3 5-6' stroke='white' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Can this pull request merge?</h1>
+    <p>It makes image models faster and touches <b id="pair-count">21</b> pairs of model and GPU type. Pixels move
+      either way, so a pixel check cannot tell different from worse. This gate runs old and new code on the same
+      seeds, and spends GPU time only where the answer is still open.</p>
+  </div>
+  <button id="reset" class="plain">Reset sample data</button>
+</header>
+<div id="error" role="alert" hidden></div>
+<main>
+  <section id="pr" aria-labelledby="pr-h">
+    <h2 id="pr-h">Pull request: faster sampling for all image models</h2>
+    <div class="parts">
+      <label><input type="checkbox" id="attention"> Half-precision attention</label>
+      <label><input type="checkbox" id="cache-on"> Step cache, reuse every</label>
+      <select id="cache" aria-label="Step cache interval">
+        <option value="2">2nd step</option><option value="3">3rd step</option><option value="4">4th step</option>
+        <option value="5">5th step</option><option value="6">6th step</option>
+      </select>
+      <label><input type="checkbox" id="decode"> Half-precision decoder</label>
+      <label class="num">Allowed quality loss
+        <input type="number" id="allowed" min="0.5" max="20" step="0.5" inputmode="decimal"> of 100 points</label>
+    </div>
+  </section>
+
+  <section id="verdict" aria-live="polite">
+    <p id="verdict-line" class="line">Running the first 8 seeds…</p>
+    <p id="verdict-more"></p>
+    <div class="buttons"><button id="main-action" class="main" disabled>Run until decided</button>
+      <button id="one-round" class="plain" disabled>One more round</button></div>
+    <p id="spent" class="quiet"></p>
+  </section>
+
+  <section id="plans" hidden></section>
+  <section id="confirmed" hidden></section>
+
+  <section aria-labelledby="grid-h">
+    <h2 id="grid-h">Every model on every GPU type</h2>
+    <p class="quiet">Press a pair to see its pictures. “Golden” is the usual check: four fixed seeds, no pixel may
+      move by more than 8 of 255.</p>
+    <div class="scroll"><table id="grid"></table></div>
+  </section>
+
+  <section id="detail" aria-live="polite"></section>
+
+  <section id="own" aria-labelledby="own-h">
+    <h2 id="own-h">Judge your own results</h2>
+    <p>Paste a CSV with one line per pair and seed. An empty <code>new</code> means the picture broke. The same rule
+      runs in CI: <code>python -m seedgate results.csv</code> exits with 0 for merge, 1 for block, 2 for more seeds.</p>
+    <textarea id="csv" rows="8" spellcheck="false" aria-label="Results as CSV"></textarea>
+    <div class="buttons"><button id="judge" class="main">Judge these results</button>
+      <label class="num">Allowed loss <input type="number" id="own-allowed" value="3" min="0" max="1000" step="0.1"></label>
+      <button id="own-sample" class="plain">Put the sample back</button></div>
+    <div id="own-result" aria-live="polite"></div>
+  </section>
+</main>
+<footer class="quiet">Models, prices, traffic and step times are invented. The pictures are not stored: a small
+  diffusion sampler makes each one on this server's CPU, in real float16 where the page says fp16.
+  bf16 is emulated.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
