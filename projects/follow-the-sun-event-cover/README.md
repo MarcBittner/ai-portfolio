@@ -30,18 +30,18 @@ All venues, events, staff, rates and incidents are invented.
 | The week | Seven nights, each with its events and three lanes: desk, network and lead |
 | Your limits | Extra pay, late nights per person, hours of rest, and what a late change must save |
 | The moves, and why each one | The new shift, its price and the gap that opens without it |
-| What stays open | The risk you accept, by night |
+| What stays open | The risk you accept, by night, and desk handovers without an overlap |
 | What would close the rest? | Money, a looser rule or one more person, side by side |
 | Note for the director of operations | The moves and the open risk as text to copy |
-| Use your own week | Tables for events, roster and incidents that you can edit or paste over |
+| Use your own week | Tables for events, roster and incidents that you can edit or paste over from a spreadsheet |
 
 ## Why it is built this way
 
-- **One unit for each kind of gap.** People-hours at risk are the people who depend on an empty seat times the hours it is empty. An arena crowd outweighs a quiet office. The limit: it does not say how likely a fault is.
-- **The planner does not mark its own work.** SciPy's solver picks the moves in `planner.py`. The numbers on the screen come from `rules.py`, which has no solver. A test compares a small week with a search through all its rosters.
-- **Each reason is a test.** The app takes a move away, counts the risk again and shows the gap that opens. If going back would break the rest rule, it compares with a day off instead. The limit: moves are tested one at a time, not in pairs.
-- **A repair respects people who were already told.** After you agree a plan, each change has to save 5,000 people-hours by default. Days before the absence are locked.
-- **The incidents are kept away from the planner.** It sees events and shifts only, so the replay is a separate check. The limit: the replay assumes that a person can work on several incidents at once.
+- **One unit for each kind of gap.** People-hours at risk are the people who depend on an empty seat times the hours it is empty. The limit: it does not say how likely a fault is.
+- **The planner does not mark its own work.** SciPy's solver picks the moves in `planner.py`. The risk and the price on the screen come from `rules.py`, which has no solver. A test compares a small week with a search through all its rosters. The limit: both files use the same rules, so a wrong rule is wrong in both.
+- **Each reason is a test.** The app takes a move away, counts the risk again and shows the gap that opens. The limit: moves are tested one at a time, not in pairs.
+- **A repair respects people who were already told.** After you agree a plan, each change has to save 5,000 people-hours by default. Days before the absence are locked. The limit: it does not know who has already left home that day.
+- **The incidents are kept away from the planner.** The replay is a separate check. The limit: the replay assumes that a person can work on several incidents at once.
 
 ![The repaired plan after somebody is out, with who to call](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/follow-the-sun-event-cover/docs/detail.png)
 
@@ -86,9 +86,8 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** the server stores no week. It keeps up to 60 recent answers in memory, keyed by the full input, and a restart drops them. Your week stays in your browser.
-- **Search time:** the risk search stops after 10 seconds and the page then says that a better plan may exist. The price search may stop up to 1% above the lowest price, or earlier at its own limit.
-- **Limits of the model:** two cities, three teams, fixed shift shapes, at most 40 people and 40 events. Pay rules are simple percentages.
+- **Privacy:** the server stores no week. It keeps up to 60 recent answers in memory until a restart.
+- **Search time:** the server makes one plan at a time, so a second visitor waits. The risk search stops after 10 seconds, and the page then says that a better plan may exist. Among equally safe plans it takes a cheap one, not always the cheapest.
+- **Limits of the model:** two cities, three teams, fixed shift shapes, at most 40 people and 40 events. Pay rules are simple percentages. The rest rule does not count a night on call.
 - **Outside the week:** the shifts just before and after it are taken from the roster as it stands.
-- **Data:** the sample is a fixed week in `sample.py`.
 - **Not included:** sign-in, sending the note, reading a real roster or ticket system.

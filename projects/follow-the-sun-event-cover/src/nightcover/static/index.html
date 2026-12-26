@@ -11,15 +11,8 @@
 <header>
   <div>
     <p class="name">Event night cover</p>
-    <h1>Which event nights run while nobody who can fix it is on shift?</h1>
-    <p class="for">For the person who answers for technology operations and the global service desk in Los Angeles and London. It checks the roster against the event calendar and says which shifts to move.</p>
-  </div>
-  <div class="week">
-    <label>Week starting <input type="date" id="week" step="7"></label>
-    <div class="row">
-      <button id="clock" class="quiet">Clock-change week</button>
-      <button id="reset" class="quiet">Reset sample data</button>
-    </div>
+    <h1>Which event nights run with nobody on shift to fix a fault?</h1>
+    <p class="for">For the person who answers for technology operations and the global service desk in Los Angeles and London. It checks the roster against the event calendar and says which shifts to move. The week shown is invented; you can put in your own at the bottom.</p>
   </div>
 </header>
 <main>
@@ -30,7 +23,12 @@
       <h2>The week, 06:00 to 06:00 Pacific</h2>
       <div class="tabs" id="tabs"></div>
     </div>
-    <p class="legend"><span><i class="la"></i>Los Angeles on shift</span><span><i class="ldn"></i>London on shift</span><span><i class="call"></i>On call</span><span><i class="none"></i>Needed, nobody there</span></p>
+    <div class="week">
+      <label>Week starting <input type="date" id="week" min="2000-01-03" max="2099-12-28" step="7"></label>
+      <button id="clock" class="quiet">Clock-change week</button>
+      <button id="reset" class="quiet">Reset sample data</button>
+    </div>
+    <p class="legend"><span><i class="la"></i>Los Angeles on shift</span><span><i class="ldn"></i>London on shift</span><span><i class="call"></i>On call</span><span><i class="none"></i>Needed, nobody there</span><span><i class="show"></i>Event, doors to end</span><span><i class="around"></i>Two hours before, one hour after</span></p>
     <div id="chart"></div>
   </section>
   <section id="decide"></section>
@@ -40,7 +38,7 @@
   <section id="note"></section>
   <details id="own">
     <summary>Use your own week</summary>
-    <p>Change the tables or paste your own. The first line names the columns. Nothing is stored on the server; your week stays in this browser.</p>
+    <p>Change the tables, or paste your own from a spreadsheet. The first line names the columns. Nothing is stored on the server; your week stays in this browser.</p>
     <label>Events <textarea id="t-events" rows="9" spellcheck="false"></textarea></label>
     <label>Roster <textarea id="t-people" rows="15" spellcheck="false"></textarea></label>
     <label>Incidents of last month <textarea id="t-incidents" rows="9" spellcheck="false"></textarea></label>

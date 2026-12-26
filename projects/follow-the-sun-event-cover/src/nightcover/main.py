@@ -1,5 +1,5 @@
-import threading
 from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -18,7 +18,9 @@ STATIC = Path(__file__).parent / "static"
 MAX_BODY = 200_000
 
 app = FastAPI(title="Event night cover")
-_solver = threading.Lock()  # the machine is small: one plan at a time, the next visitor waits a moment
+# The machine is small: one plan at a time, the next visitor waits a moment. It is one fixed thread, not a lock,
+# because the solver keeps memory for each thread it ran in.
+_solver = ThreadPoolExecutor(max_workers=1)
 _answers: OrderedDict[str, dict] = OrderedDict()
 
 
@@ -73,12 +75,15 @@ async def wrong_whole(_, e: ValidationError):
 
 def _once(kind: str, ask: Ask, work):
     key = kind + ask.model_dump_json()
-    with _solver:
+
+    def answer():
         if key not in _answers:
             _answers[key] = work()
             while len(_answers) > 60:
                 _answers.popitem(last=False)
         return _answers[key]
+
+    return _solver.submit(answer).result()
 
 
 @app.get("/health")

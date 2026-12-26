@@ -10,7 +10,11 @@ h1{font-size:28px;line-height:1.2;margin:2px 0 6px;max-width:24em}
 h2{font-size:19px;margin:0}
 h3{font-size:16px;margin:16px 0 4px}
 .for{margin:0;color:var(--soft);max-width:46em}
-.week label{display:block;font-size:14px;color:var(--soft);margin-bottom:8px}
+.week{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.week label{font-size:14px;color:var(--soft);margin-right:8px}
+#verdict{scroll-margin-top:8px}
+.narrow{display:none}
+.show{background:#3b4660}.around{background:#dfe4ec}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 section,details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin:14px 0}
 section:empty{display:none}
@@ -44,12 +48,12 @@ textarea{display:block;width:100%;font:13px/1.45 ui-monospace,Consolas,monospace
 .track{position:relative;min-width:0}
 .axis{font-size:11.5px;color:var(--soft)}
 .axis .track{height:32px}
-.axis span{position:absolute;transform:translateX(-50%);text-align:center;line-height:1.3}
+.axis .track span{position:absolute;transform:translateX(-50%);text-align:center;line-height:1.3}
 .axis b{display:block;font-weight:600;color:var(--ink)}
 .ev{position:relative;height:20px;margin-bottom:3px}
 .ev i{position:absolute;top:0;bottom:0;background:#dfe4ec;border-radius:3px}
 .ev i.on{background:#3b4660}
-.ev span{position:absolute;top:0;font-size:12.5px;line-height:20px;white-space:nowrap;padding:0 6px;overflow:hidden;text-overflow:ellipsis}
+.ev>span{position:absolute;top:0;font-size:12.5px;line-height:20px;white-space:nowrap;padding:0 6px;overflow:hidden;text-overflow:ellipsis}
 .lane{position:relative;height:16px;margin-bottom:2px;background:linear-gradient(90deg,#f1f3f6 50%,#e4e8ef 50%)}
 .lane i{position:absolute;overflow:hidden;font-style:normal}
 .lane i.none{top:0;bottom:0;color:#fff;font-size:11px;font-weight:600;line-height:16px;text-align:center}
@@ -58,13 +62,12 @@ textarea{display:block;width:100%;font:13px/1.45 ui-monospace,Consolas,monospace
 .fields label{font-size:14px;color:var(--soft)}
 .fields input,.fields select{display:block;margin-top:3px;color:var(--ink)}
 .fields input{width:9em}
-.move{display:grid;grid-template-columns:185px 190px 70px 1fr;gap:4px 14px;border-top:1px solid var(--line);padding:8px 0}
+.move{display:grid;grid-template-columns:185px 215px 70px 1fr;gap:4px 14px;border-top:1px solid var(--line);padding:8px 0}
 .move.head{border:0;font-size:13px;color:var(--soft);padding-bottom:2px}
 .move .why{color:#333f56}
 .tag{display:inline-block;font-size:12px;font-weight:650;border-radius:3px;padding:0 6px;background:#e4effc;color:#1f4d87;margin-left:6px}
 ul{padding-left:20px;margin:6px 0}
 li{margin:3px 0}
-.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin-top:8px}
 th,td{text-align:left;padding:7px 12px 7px 0;border-top:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--soft);font-weight:500;border:0}
@@ -83,7 +86,17 @@ footer{color:var(--soft);font-size:14px;padding-bottom:30px}
  .night>div:first-child{font-size:13px;line-height:20px}
  .night small{display:none}
  .lane em{font-size:10.5px;margin-right:5px}
- .axis span.odd{display:none}
+ .axis span.odd,.wide,.crowd{display:none}
+ .narrow{display:inline}
+ .axis>div:first-child{line-height:1.3}
+ .week button{padding:9px 11px;font-size:15px}
+ table,tbody{display:block}
+ tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;border-top:1px solid var(--line);padding:10px 0}
+ tr:first-child{display:none}
+ td{border:0;padding:0}
+ td[data-h=When]{grid-column:1/3}
+ td:first-child{grid-column:1/3;font-weight:650}
+ td:not(:first-child)::before{content:attr(data-h);display:block;font-size:13px;font-weight:400;color:var(--soft)}
  .move{grid-template-columns:1fr auto;}
  .move.head{display:none}
  .move .shift{grid-column:1}.move .cost{grid-column:2;grid-row:1}

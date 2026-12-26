@@ -1,8 +1,11 @@
 import json
+import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi.testclient import TestClient
 
+from nightcover import main
 from nightcover.main import app
 
 c = TestClient(app)
@@ -71,6 +74,14 @@ def test_a_bad_table_names_the_line(s, which, text, words):
     assert r.status_code == 422 and words in r.json()["detail"]
 
 
+def test_a_text_or_a_list_that_is_too_long_is_said_in_words(s):
+    t = c.post("/api/tables", json={"scenario": s}).json()
+    r = c.post("/api/read", json={"scenario": s, **t, "events": "x" * 60_001})
+    assert r.json()["detail"] == "events: this is too long, use at most 60000 characters."
+    r = c.post("/api/evaluate", json={"scenario": {**s, "events": s["events"] * 6}})
+    assert r.json()["detail"] == "events: there are too many, use at most 40."
+
+
 def test_too_much_is_refused(s):
     assert c.post("/api/read", content="x" * 400_000).status_code == 413
 
@@ -81,3 +92,28 @@ def test_closers_and_replay_answer(s):
     r = c.post("/api/replay", json={"scenario": s, "moves": moves}).json()
     assert r["after"]["idle"] < r["before"]["idle"]
     assert (r["before"]["during"], r["before"]["in_time"], r["after"]["in_time"]) == (11, 1, 9)
+
+
+def test_all_searches_share_one_thread(s, monkeypatch):
+    """The solver keeps memory for each thread it ran in. With a thread per visitor the container ran out of it."""
+    seen, real = [], main.plan
+
+    def spy(*a, **k):
+        seen.append(threading.get_ident())
+        return real(*a, **k)
+
+    monkeypatch.setattr(main, "plan", spy)
+
+    def visit(budget):
+        mine = {**s, "settings": {**s["settings"], "budget": budget}}
+        return c.post("/api/plan", json={"scenario": mine}).status_code
+
+    with ThreadPoolExecutor(4) as visitors:
+        assert list(visitors.map(visit, (11, 12, 13, 14))) == [200] * 4
+    assert len(seen) == 4 and len(set(seen)) == 1
+
+
+def test_a_table_copied_from_a_spreadsheet_is_read(s):
+    t = c.post("/api/tables", json={"scenario": s}).json()
+    back = c.post("/api/read", json={"scenario": s, **{k: v.replace(",", "\t") for k, v in t.items()}})
+    assert back.status_code == 200 and back.json()["people"] == s["people"]

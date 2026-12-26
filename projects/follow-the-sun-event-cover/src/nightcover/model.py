@@ -143,6 +143,10 @@ def say(e: ValidationError) -> str:
         words = "use " + err["ctx"]["expected"]
     elif err["type"] == "string_pattern_mismatch":
         words = "write the time as 18:30"
+    elif err["type"] == "string_too_long":
+        words = f"this is too long, use at most {err['ctx']['max_length']} characters"
+    elif err["type"] == "too_long":
+        words = f"there are too many, use at most {err['ctx']['max_length']}"
     return f"{' '.join(where)}: {words}" if where else words
 
 
@@ -165,7 +169,9 @@ def _yes(text: str) -> bool:
 
 
 def _read(label: str, text: str, cols: list[str], cls, convert) -> list:
-    reader = csv.DictReader(io.StringIO(text.strip()), skipinitialspace=True)
+    text = text.strip()
+    tab = "\t" in text.split("\n")[0]  # cells copied from a spreadsheet arrive with tabs
+    reader = csv.DictReader(io.StringIO(text), delimiter="\t" if tab else ",", skipinitialspace=not tab)
     head = [(h or "").strip().lower() for h in (reader.fieldnames or [])]
     missing = [c for c in cols if c not in head]
     if missing:

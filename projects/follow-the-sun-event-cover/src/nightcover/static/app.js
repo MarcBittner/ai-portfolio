@@ -3,8 +3,8 @@ const KEY = "event-night-cover-1";
 const DAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const ROLE = { desk: "service desk", "second desk": "second desk seat", network: "network engineer", lead: "lead" };
 const SHIFT = {
-  "Los Angeles": { noon: "12:00 to 21:00", late: "16:00 to 01:00", later: "17:00 to 02:00", on_call: "day shift, then on call to 02:00", rest: "day off" },
-  London: { early: "05:00 to 14:00", late: "15:00 to 00:00", on_call: "day shift, then on call to 02:00", rest: "day off" },
+  "Los Angeles": { noon: "12:00 to 21:00 Pacific", late: "16:00 to 01:00 Pacific", later: "17:00 to 02:00 Pacific", on_call: "day shift, then on call to 02:00 Pacific", rest: "day off" },
+  London: { early: "05:00 to 14:00 London", late: "15:00 to 00:00 London", on_call: "day shift, then on call to 02:00 London", rest: "day off" },
 };
 const num = (n) => Math.round(n).toLocaleString("en-US");
 const usd = (n) => "$" + num(n);
@@ -12,12 +12,18 @@ const plural = (n, one, many = one + "s") => `${num(n)} ${n === 1 ? one : many}`
 
 let st = null; // everything a visitor has; the server keeps nothing
 let busy = false;
+let pressed = null; // the button that started the work, so that it can say what is going on
+for (const kind of ["click", "change"]) document.addEventListener(kind, (e) => { if (!busy) pressed = kind === "click" ? e.target.closest?.("button") : null; }, true);
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* a private window may refuse; the page works on without it */ }
+}
 
 function el(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (k === "style") e.style.cssText = v;
-    else if (k.startsWith("aria")) e.setAttribute(k, v);
+    else if (k.includes("-")) e.setAttribute(k, v);
     else e[k] = v;
   }
   e.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
@@ -27,8 +33,9 @@ function el(tag, props = {}, ...kids) {
 async function call(path, body) {
   let r;
   try {
-    r = await fetch("/api/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
-  } catch {
+    r = await fetch("/api/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(120000) } : undefined);
+  } catch (e) {
+    if (e.name === "TimeoutError") throw new Error("The search took more than two minutes. Press the button again, or try fewer people or events.");
     throw new Error("The server does not answer. Check the connection and press the button again.");
   }
   const data = await r.json().catch(() => ({}));
@@ -36,23 +43,41 @@ async function call(path, body) {
   return data;
 }
 
-async function run(what, work, errorBox = "error") {
+async function run(what, work, { errorBox = "error", stay = false } = {}) {
   if (busy) return;
   busy = true;
   $(errorBox).hidden = true;
   document.querySelectorAll("button, #week, .fields input").forEach((b) => (b.disabled = true));
   $("verdict").querySelector(".busy")?.remove();
-  $("verdict").append(el("p", { className: "busy" }, what));
+  const line = el("p", { className: "busy" }, what);
+  $("verdict").append(line);
+  const button = pressed;
+  const label = button?.textContent;
+  if (button) button.textContent = what;
+  const slow = setTimeout(() => {
+    line.textContent = `${what} The server makes one plan at a time, so another visitor may be ahead of you.`;
+    if (button) button.textContent = "Still working…";
+  }, 10000);
+  let ok = true;
   try {
     await work();
-    localStorage.setItem(KEY, JSON.stringify(st));
+    save();
   } catch (e) {
+    ok = false;
     $(errorBox).textContent = e.message;
     $(errorBox).hidden = false;
     $(errorBox).scrollIntoView({ block: "nearest" });
   }
+  clearTimeout(slow);
+  if (button) button.textContent = label;
   busy = false;
-  render();
+  if (st) render();
+  else {
+    line.remove();
+    document.querySelectorAll("button, #week").forEach((b) => (b.disabled = false));
+    $("verdict").replaceChildren(el("button", { onclick: () => run("Loading the sample…", () => fresh()) }, "Load the sample again"));
+  }
+  if (ok && !stay && $("verdict").getBoundingClientRect().top < 0) $("verdict").scrollIntoView();
 }
 
 const person = (id) => st.s.people.find((p) => p.id === id);
@@ -62,9 +87,9 @@ const coveredIn = (r) => r.events.filter((e) => e.covered).length;
 const shiftText = (m) => SHIFT[person(m.person)?.city ?? "Los Angeles"][m.shift];
 
 function gapText(g) {
-  const show = g.events.length ? `, ${g.events.join(" and ")}` : "";
+  const show = g.events.length ? ` for ${g.events.join(" and ")}` : "";
   const where = g.role === "network" ? ` in ${g.city}` : "";
-  return `${DAY[g.day]} ${g.pt_from} to ${g.pt_to}: no ${ROLE[g.role]}${where}${show}`;
+  return `${DAY[g.day]} ${g.pt_from} to ${g.pt_to} Pacific: no ${ROLE[g.role]}${where}${show}`;
 }
 
 // actions
@@ -158,9 +183,9 @@ function verdict() {
     lines.push(el("p", {}, "Now test it. Report somebody out below, or run last month's incidents through it."));
   } else {
     lines.push(el("p", { className: "big" }, worst
-      ? `${DAY[worst.day]} ${worst.pt_from} to ${worst.pt_to} Pacific: ${worst.events.join(" and ")} ${worst.events.length > 1 ? "run" : "runs"} with no ${ROLE[worst.role]} ${worst.role === "network" ? `in ${worst.city}` : "on shift anywhere"}.`
+      ? `${DAY[worst.day]} ${worst.pt_from} to ${worst.pt_to} Pacific: no ${ROLE[worst.role]} ${worst.role === "network" ? `in ${worst.city}` : "on shift in either city"}. ${worst.events.join(" and ")} ${worst.events.length > 1 ? "fall" : "falls"} in this gap.`
       : total ? "Each event has a service desk, a network engineer in its city and a lead." : "No events this week."));
-    lines.push(el("p", {}, `${covered} of ${plural(total, "event")} ${covered === 1 && total === 1 ? "has" : "have"} a service desk, a network engineer in the city and a lead from two hours before doors to one hour after the end. Counted as people who depend on an empty seat times the hours it is empty, that is ${num(r.at_risk)} people-hours at risk this week.`));
+    if (total) lines.push(el("p", {}, `${covered} of ${plural(total, "event")} ${total === 1 ? "has" : "have"} a service desk, a network engineer in the city and a lead from two hours before doors to one hour after the end. Counted as people who depend on an empty seat times the hours it is empty, that is ${num(r.at_risk)} people-hours at risk this week.`));
     buttons.push(el("button", { onclick: () => run("Searching the shift moves…", makePlan) }, "Plan the cover"));
   }
   box.replaceChildren(...lines, el("div", { className: "row" }, buttons));
@@ -177,19 +202,19 @@ function chart() {
     if (shift !== lastAxis || row.slots !== 48) {
       lastAxis = row.slots === 48 ? shift : "";
       const marks = row.hours.map((h, i) => [h, i]).filter(([, i]) => i % 3 === 0 && i > 0 && i < row.hours.length - 1);
-      out.push(el("div", { className: "axis" }, el("div", {}, "Los Angeles", el("br"), "London"),
+      out.push(el("div", { className: "axis" }, el("div", {}, el("span", { className: "wide" }, "Los Angeles"), el("span", { className: "narrow" }, "LA"), el("br"), el("span", { className: "wide" }, "London"), el("span", { className: "narrow" }, "LON")),
         el("div", { className: "track" }, marks.map(([h, i]) => el("span", { style: `left:${pct(i * 2)}`, className: i % 6 ? "odd" : "" }, el("b", {}, h[0] + ":00"), h[1] + ":00")))));
     }
     const track = el("div", { className: "track" });
     for (const e of r.events.filter((x) => x.row === row.day)) {
       const at = (x) => Math.max(0, Math.min(row.slots, x - row.first));
       const box = el("div", { className: "ev", title: `${e.name}, ${e.site}, ${num(e.people)} people. Doors ${e.doors}, ends ${e.end} ${e.city} time.` });
-      const text = `${e.name}, ${num(e.people)}`;
+      const text = () => [e.name, el("span", { className: "crowd" }, `, ${num(e.people)}`)];
       box.append(el("i", { style: `left:${pct(at(e.window_from))};width:${pct(at(e.window_to) - at(e.window_from))}` }),
         el("i", { className: "on", style: `left:${pct(at(e.doors_slot))};width:${pct(at(e.end_slot) - at(e.doors_slot))}` }),
         at(e.window_from) >= 18
-          ? el("span", { style: `right:${pct(48 - at(e.window_from))};max-width:${pct(at(e.window_from))}` }, text)
-          : el("span", { style: `left:${pct(at(e.window_to))};max-width:${pct(48 - at(e.window_to))}` }, text));
+          ? el("span", { style: `right:${pct(48 - at(e.window_from))};max-width:${pct(at(e.window_from))}` }, text())
+          : el("span", { style: `left:${pct(at(e.window_to))};max-width:${pct(48 - at(e.window_to))}` }, text()));
       track.append(box);
     }
     if (!track.childElementCount) track.append(el("div", { className: "ev" }));
@@ -212,19 +237,20 @@ function chart() {
   $("chart").replaceChildren(...out);
   const has = st.plan || st.agreed;
   $("tabs").replaceChildren(...(has ? [["base", "Roster today"], ["plan", st.hurt && !st.plan ? "Plan without " + st.s.absences.at(-1).person : "With the plan"]].map(([v, t]) =>
-    el("button", { "aria-pressed": st.view === v, onclick: () => { st.view = v; localStorage.setItem(KEY, JSON.stringify(st)); render(); } }, t)) : []));
+    el("button", { "aria-pressed": st.view === v, onclick: () => { st.view = v; save(); render(); } }, t)) : []));
 }
 
 function decide() {
   const box = $("decide");
   const set = st.s.settings;
+  const wrong = el("p", { className: "bad", hidden: true, role: "alert" });
   const field = (label, key, min, max, step, say) => el("label", {}, label, el("input", {
     type: "number", value: set[key], min, max, step,
     onchange: (e) => {
       const v = Number(e.target.value);
       if (e.target.value === "" || !(v >= min && v <= max)) {
-        $("error").textContent = `${label}: enter a number from ${num(min)} to ${num(max)}.`;
-        $("error").hidden = false;
+        wrong.textContent = `${label.replace(/, (\$|people-hours)$/, "")}: enter a number from ${num(min)} to ${num(max)}. It stays at ${say(set[key])}.`;
+        wrong.hidden = false;
         e.target.value = set[key];
         return;
       }
@@ -249,12 +275,12 @@ function decide() {
     field("Extra pay budget for the week, $", "budget", 0, 1000000, 100, usd),
     field("Late nights per person", "max_late_nights", 0, 7, 1, String),
     field("Hours of rest between shifts", "min_rest", 0, 16, 1, String),
-    field("A change after agreeing must save, people-hours", "change_worth", 0, 10000000, 1000, num)));
+    field("A change after agreeing must save, people-hours", "change_worth", 0, 10000000, 1000, num)), wrong);
   box.replaceChildren(...parts);
 }
 
 function reasonText(r) {
-  if (r.kind === "rest") return r.why;
+  if (r.kind === "rest") return `Without it, ${r.why}`;
   if (r.kind === "kept") return "Stays as agreed. Going back would not make the week safer.";
   const g = r.opens[0];
   const cold = "The desk would hand over with nobody who saw both shifts.";
@@ -281,7 +307,7 @@ d.closed.length ? el("p", {}, el("b", {}, "Gaps that are gone: "), d.closed.join
       return el("li", {}, el("b", {}, `${c.person}, ${DAY[c.day]}: `), `${as(c.now)}, was ${as(c.was)}.`);
     })));
   }
-  const list = el("div", {}, el("div", { className: "move head" }, ["Who", "New shift, local time", "Extra pay", "Why"].map((x) => el("div", {}, x))));
+  const list = el("div", {}, el("div", { className: "move head" }, ["Who", "New shift", "Extra pay", "Why"].map((x) => el("div", {}, x))));
   for (const r of p.reasons) {
     const isNew = p.changes?.some((c) => c.person === r.person && c.day === r.day);
     list.append(el("div", { className: "move" },
@@ -298,6 +324,12 @@ d.closed.length ? el("p", {}, el("b", {}, "Gaps that are gone: "), d.closed.join
   box.replaceChildren(...parts.filter(Boolean));
 }
 
+function table(heads, rows) {
+  // on a phone each row becomes a small card and data-h names its values
+  for (const r of rows) [...r.children].forEach((c, i) => c.setAttribute("data-h", heads[i]));
+  return el("table", {}, el("tr", {}, heads.map((h) => el("th", {}, h))), rows);
+}
+
 function closers() {
   const box = $("closers");
   if (!st.plan && !(st.agreed && !st.hurt)) return box.replaceChildren();
@@ -305,11 +337,11 @@ function closers() {
   const parts = [el("h2", {}, "What would close the rest?")];
   if (!st.closers) {
     parts.push(el("p", {}, "Plans the same week again with more money, one more late night, or one more person."),
-      el("button", { className: "quiet", onclick: () => run("Planning the week several more times…", async () => { st.closers = (await call("closers", { scenario: st.s, moves: planNow(), adopted: st.agreed && st.s.absences.length ? st.agreed : null })).options; }) }, "Compare the ways"));
+      el("button", { className: "quiet", onclick: () => run("Planning the week several more times…", async () => { st.closers = (await call("closers", { scenario: st.s, moves: planNow(), adopted: st.agreed && st.s.absences.length ? st.agreed : null })).options; }, { stay: true }) }, "Compare the ways"));
   } else {
     const now = st.closers[0];
     const total = st.s.events.length;
-    const name = (k) => k === "now" ? "The plan as it is" : k === "money" ? "No budget limit" : k === "nights" ? "One more late night per person"
+    const name = (k) => k === "now" ? "The plan as it is" : k === "money" ? "More extra pay, no budget limit" : k === "nights" ? "One more late night per person"
       : `One more ${ROLE[k.split("-")[1]]} in ${k.split("-")[2]}, Tuesday to Saturday, evenings`;
     const pay = (o) => o.cost + (o.pay ?? 0);
     const better = st.closers.slice(1).filter((o) => now.at_risk - o.at_risk > 1 && o.pay !== null);
@@ -320,9 +352,8 @@ function closers() {
     if (best) say.push(`Most risk removed per extra dollar: ${name(best.key).toLowerCase().replace("los angeles", "Los Angeles").replace("london", "London").replace("tuesday to saturday", "Tuesday to Saturday")}. ${num(now.at_risk - best.at_risk)} people-hours for ${usd(pay(best) - pay(now))} more a week.`);
     say.push(full ? `Cheapest way here to cover all ${total} events: ${usd(pay(full))} a week.` : "None of these alone covers every event.");
     if (useless.length) say.push(`Changes nothing: ${useless.join("; ")}.`);
-    parts.push(el("p", {}, el("b", {}, say.join(" "))), el("div", { className: "scroll" }, el("table", {},
-      el("tr", {}, ["Way", "People-hours at risk", "Events covered", "Extra pay a week", "New salary a week"].map((h) => el("th", {}, h))),
-      st.closers.map((o) => el("tr", {}, el("td", {}, name(o.key), o.proven === false ? " (best found in the time allowed)" : ""), el("td", {}, num(o.at_risk)), el("td", {}, `${o.covered} of ${total}`), el("td", {}, usd(o.cost)), el("td", {}, o.pay === null ? "no rate in the roster" : o.pay ? usd(o.pay) : "none"))))));
+    parts.push(el("p", {}, el("b", {}, say.join(" "))), table(["Way", "People-hours at risk", "Events covered", "Extra pay a week", "New salary a week"],
+      st.closers.map((o) => el("tr", {}, el("td", {}, name(o.key), o.proven === false ? " (best found in the time allowed)" : ""), el("td", {}, num(o.at_risk)), el("td", {}, `${o.covered} of ${total}`), el("td", {}, usd(o.cost)), el("td", {}, o.pay === null ? "no rate in the roster" : o.pay ? usd(o.pay) : "none")))));
   }
   box.replaceChildren(...parts);
 }
@@ -333,7 +364,7 @@ function replayView() {
   const parts = [el("h2", {}, "Last month's incidents against the plan")];
   if (!st.replay) {
     parts.push(el("p", {}, `Runs ${plural(st.s.incidents.length, "past incident")} through the roster and through the plan, at the same weekday and hour. The planner has never seen them.`),
-      el("button", { className: "quiet", onclick: () => run("Replaying…", async () => { st.replay = await call("replay", { scenario: st.s, moves: planNow() }); }) }, "Replay the incidents"));
+      el("button", { className: "quiet", onclick: () => run("Replaying…", async () => { st.replay = await call("replay", { scenario: st.s, moves: planNow() }); }, { stay: true }) }, "Replay the incidents"));
   } else {
     const { before: b, after: a } = st.replay;
     const hours = (m) => (m === null ? "not in 2 days" : m === 0 ? "at once" : m < 90 ? `${m} min` : `${(m / 60).toFixed(1)} h`);
@@ -342,12 +373,11 @@ function replayView() {
       el("div", {}, el("b", {}, `${b.in_time} of ${b.during}, now ${a.in_time}`), "event incidents fixed before the event ended"),
       el("div", {}, el("b", {}, `${num(b.idle / 60)} h, now ${num(a.idle / 60)} h`), "in which nobody could work on an open incident"),
       b.never + a.never ? el("div", {}, el("b", {}, `${b.never}, now ${a.never}`), "not fixed within 2 days") : null),
-      el("div", { className: "scroll" }, el("table", {},
-        el("tr", {}, ["Incident", "When", "Nobody on it, roster", "Nobody on it, plan", "Fixed, roster (Pacific)", "Fixed, plan (Pacific)"].map((h) => el("th", {}, h))),
+      table(["Incident", "When", "Nobody on it, roster", "Nobody on it, plan", "Fixed, roster (Pacific)", "Fixed, plan (Pacific)"],
         b.rows.map((r, i) => [r, a.rows[i]]).sort((x, y) => (y[0].idle ?? 1e6) - (y[1].idle ?? 1e6) - (x[0].idle ?? 1e6) + (x[1].idle ?? 1e6)).map(([r, q]) => el("tr", {},
           el("td", {}, r.title, r.event ? el("small", {}, ` (${r.event})`) : ""), el("td", {}, `${DAY[r.day].slice(0, 3)} ${r.time} ${r.city}`),
           el("td", {}, hours(r.idle)), el("td", {}, hours(q.idle)),
-          el("td", { className: r.before_end === false ? "bad" : "" }, fixed(r)), el("td", { className: q.before_end === false ? "bad" : q.before_end ? "good" : "" }, fixed(q)))))),
+          el("td", { className: r.before_end === false ? "bad" : "" }, fixed(r)), el("td", { className: q.before_end === false ? "bad" : q.before_end ? "good" : "" }, fixed(q))))),
       el("p", { className: "busy" }, "Red: fixed only after the event ended. Work counts only while everyone the incident needs is there. A lead on call joins after 30 minutes."));
   }
   box.replaceChildren(...parts);
@@ -387,8 +417,9 @@ function rules() {
     `Outside events the desk needs one person at all hours, and two in Los Angeles office hours (weekdays 08:00 to 17:00).`,
     `People-hours at risk = people who depend on an empty seat x hours it is empty. The event crowd counts for its own seats. The desk also carries ${num(s.overnight_staff)} staff at night, ${num(s.office_staff_la)} in Los Angeles office hours and ${num(s.office_staff_london)} in London office hours. Half of the Los Angeles office staff depend on the second desk seat.`,
     "A desk handover with nobody on both sides counts as half an hour with an empty desk.",
-    `Moved evening hours (18:00 to 08:00) cost ${s.evening_premium}% on top of the rate. An extra shift costs ${s.overtime_rate}% of the rate, at most one a week each. A night on call costs ${usd(s.call_fee)}. Only leads can cover from home on call.`,
-    "The plan with the least risk wins. Among equally safe plans it takes a cheap one, at most 1% above the lowest price it could prove.",
+    `Moved evening hours (18:00 to 08:00) cost ${s.evening_premium}% on top of the rate. An extra shift costs ${s.overtime_rate}% of the rate, at most one a week each. A night on call costs ${usd(s.call_fee)}. Only leads can cover from home on call. The rest rule does not count a night on call.`,
+    "Late nights are moved shifts that start at 05:00 or end at midnight or later, and nights on call.",
+    "The plan with the least risk wins. Among equally safe plans it takes a cheap one, not always the cheapest.",
     "After an absence, days that are over stay as agreed. London's shift on the first day of the absence counts as over.",
   ].map((x) => el("li", {}, x)));
 }
@@ -405,15 +436,23 @@ for (const k of ["events", "people", "incidents"]) $("t-" + k).oninput = (e) => 
 const clean = () => ["events", "people", "incidents"].forEach((k) => delete $("t-" + k).dataset.dirty);
 
 $("reset").onclick = () => { clean(); $("own-error").hidden = true; run("Loading the sample…", () => fresh()); };
+const monday = (v) => {
+  const d = new Date(v + "T12:00Z");
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+};
 const setWeek = (v) => run("Reading the clocks for that week…", () => change(`Week moved to ${v}.`, (s) => { s.week = v; }));
-$("week").onchange = (e) => { if (e.target.value) setWeek(e.target.value); else render(); };
+$("week").onchange = (e) => {
+  const v = e.target.value;
+  if (v >= "2000-01-03" && v <= "2099-12-31") setWeek(monday(v)); // a year that is still being typed is left alone
+};
+$("week").onblur = () => { if (st && !busy) $("week").value = st.s.week; };
 $("clock").onclick = () => setWeek("2027-03-15");
 $("use").onclick = () => run("Reading your tables…", async () => {
   const s = await call("read", { scenario: st.s, events: $("t-events").value, people: $("t-people").value, incidents: $("t-incidents").value });
   clean();
   await fresh(s);
-  $("verdict").scrollIntoView();
-}, "own-error");
+}, { errorBox: "own-error" });
 
 try { st = JSON.parse(localStorage.getItem(KEY)); if (!st?.s?.people || !st.tables) st = null; } catch { st = null; }
 if (st) render();
