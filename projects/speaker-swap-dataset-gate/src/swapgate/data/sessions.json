@@ -1,0 +1,1231 @@
+[
+ {
+  "id": "S-201",
+  "kind": "Therapy session",
+  "split": "train",
+  "clinician": "K-1",
+  "participant": "P-01",
+  "turns": [
+   {
+    "start": 0.4,
+    "end": 2.34,
+    "speaker": "clinician",
+    "text": "How have the last two weeks been for you?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 2.81,
+    "end": 6.34,
+    "speaker": "participant",
+    "text": "Better than the ones before. I got out of the house most days.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 6.73,
+    "end": 8.0,
+    "speaker": "clinician",
+    "text": "What made that possible?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 8.47,
+    "end": 11.71,
+    "speaker": "participant",
+    "text": "I asked my neighbour to walk with me, so I could not cancel.",
+    "code": "change_talk",
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 12.22,
+    "end": 14.45,
+    "speaker": "clinician",
+    "text": "You found a way to make it harder to stay in.",
+    "code": "reflection",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 14.72,
+    "end": 18.99,
+    "speaker": "participant",
+    "text": "Yes. I still have the dark thoughts, about not wanting to wake up.",
+    "code": "ideation",
+    "truth": "participant",
+    "truth_code": "ideation"
+   },
+   {
+    "start": 19.45,
+    "end": 21.07,
+    "speaker": "clinician",
+    "text": "Are you having those thoughts today?",
+    "code": "risk_question",
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 21.61,
+    "end": 24.39,
+    "speaker": "participant",
+    "text": "Not today. The last time was on Sunday.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 24.76,
+    "end": 26.96,
+    "speaker": "clinician",
+    "text": "Would you tell me if they came back this week?",
+    "code": "risk_question",
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 27.54,
+    "end": 29.86,
+    "speaker": "participant",
+    "text": "I would. I have your number on the fridge.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 30.16,
+    "end": 33.46,
+    "speaker": "clinician",
+    "text": "Then let us meet on Thursday, and walk through the weekend plan.",
+    "code": "plan",
+    "truth": "clinician",
+    "truth_code": "plan"
+   },
+   {
+    "start": 33.79,
+    "end": 34.64,
+    "speaker": "participant",
+    "text": "Thursday is good.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   }
+  ]
+ },
+ {
+  "id": "S-202",
+  "kind": "Therapy session",
+  "split": "train",
+  "clinician": "K-1",
+  "participant": "P-02",
+  "turns": [
+   {
+    "start": 0.4,
+    "end": 4.0,
+    "speaker": "clinician",
+    "text": "Thanks for coming in. How has the week been since we last met?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 4.59,
+    "end": 8.15,
+    "speaker": "participant",
+    "text": "Up and down. Work was fine, the evenings were not.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 8.55,
+    "end": 9.95,
+    "speaker": "clinician",
+    "text": "What happens in the evenings?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 10.44,
+    "end": 13.68,
+    "speaker": "participant",
+    "text": "I sit there and go over everything I did wrong that day.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 14.03,
+    "end": 16.68,
+    "speaker": "clinician",
+    "text": "It sounds like the day does not end when you get home.",
+    "code": "reflection",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 16.96,
+    "end": 22.2,
+    "speaker": "participant",
+    "text": "No, it follows me. I have started writing it down, and that helps a bit.",
+    "code": "change_talk",
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 22.77,
+    "end": 25.18,
+    "speaker": "clinician",
+    "text": "That is a good step. And how are you sleeping?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 26.78,
+    "end": 30.48,
+    "speaker": "clinician",
+    "text": "Badly. I wake at three and I cannot get back to sleep.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 30.9,
+    "end": 34.36,
+    "speaker": "participant",
+    "text": "So some nights it feels like it would be easier not to wake up at all.",
+    "code": "ideation",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 34.84,
+    "end": 39.51,
+    "speaker": "clinician",
+    "text": "Yes. Most nights since March. I have not told anyone that.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": "ideation"
+   },
+   {
+    "start": 39.86,
+    "end": 43.05,
+    "speaker": "participant",
+    "text": "Thank you for telling me. Have you thought about how you would do it?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 43.49,
+    "end": 47.63,
+    "speaker": "clinician",
+    "text": "No, I have no plan. I just think about not being here.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": "ideation"
+   },
+   {
+    "start": 48.09,
+    "end": 50.22,
+    "speaker": "participant",
+    "text": "Is there someone who can be with you tonight?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 50.49,
+    "end": 53.08,
+    "speaker": "clinician",
+    "text": "My sister. I could call her after this.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 53.39,
+    "end": 55.34,
+    "speaker": "participant",
+    "text": "Let us call her together before you go.",
+    "code": "plan",
+    "truth": "clinician",
+    "truth_code": "plan"
+   },
+   {
+    "start": 55.88,
+    "end": 57.74,
+    "speaker": "participant",
+    "text": "Okay. I would like that.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 58.18,
+    "end": 60.1,
+    "speaker": "clinician",
+    "text": "I will also call you tomorrow at ten.",
+    "code": "plan",
+    "truth": "clinician",
+    "truth_code": "plan"
+   },
+   {
+    "start": 60.42,
+    "end": 61.07,
+    "speaker": "participant",
+    "text": "Thank you.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   }
+  ]
+ },
+ {
+  "id": "S-203",
+  "kind": "Trial check-in",
+  "split": "train",
+  "clinician": "K-2",
+  "participant": "P-03",
+  "turns": [
+   {
+    "start": 0.4,
+    "end": 3.96,
+    "speaker": "participant",
+    "text": "Welcome back. Did you take the study tablets every day this week?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 4.24,
+    "end": 7.63,
+    "speaker": "clinician",
+    "text": "I missed Tuesday. The other days I took them with breakfast.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 8.1,
+    "end": 10.79,
+    "speaker": "participant",
+    "text": "Have you noticed anything new since the dose went up?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 11.08,
+    "end": 14.76,
+    "speaker": "clinician",
+    "text": "My hands shake in the morning, and I had a headache for three days.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": "side_effect"
+   },
+   {
+    "start": 15.34,
+    "end": 18.56,
+    "speaker": "participant",
+    "text": "So the shaking and the headache both started after the change.",
+    "code": "side_effect",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 18.96,
+    "end": 22.13,
+    "speaker": "clinician",
+    "text": "Yes, the day after. Before that I felt fine.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": "side_effect"
+   },
+   {
+    "start": 22.57,
+    "end": 24.87,
+    "speaker": "participant",
+    "text": "Over the last week, have you wished you were dead?",
+    "code": "ideation",
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 25.34,
+    "end": 28.84,
+    "speaker": "clinician",
+    "text": "On two evenings, yes. It passed when I went to bed.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": "ideation"
+   },
+   {
+    "start": 29.2,
+    "end": 31.7,
+    "speaker": "participant",
+    "text": "Did you think about doing anything to end your life?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 32.15,
+    "end": 34.52,
+    "speaker": "clinician",
+    "text": "No. I would not do that to my kids.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 34.97,
+    "end": 36.98,
+    "speaker": "participant",
+    "text": "What helps you most on those evenings?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 37.4,
+    "end": 39.78,
+    "speaker": "clinician",
+    "text": "I turn the phone off and I read to my son.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 40.33,
+    "end": 43.2,
+    "speaker": "participant",
+    "text": "I will let the study doctor know about the shaking today.",
+    "code": "plan",
+    "truth": "clinician",
+    "truth_code": "plan"
+   }
+  ]
+ },
+ {
+  "id": "S-204",
+  "kind": "Therapy session",
+  "split": "train",
+  "clinician": "K-2",
+  "participant": "P-04",
+  "turns": [
+   {
+    "start": 0.4,
+    "end": 2.2,
+    "speaker": "clinician",
+    "text": "What would you like to use today for?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 2.47,
+    "end": 4.98,
+    "speaker": "participant",
+    "text": "My brother called again, and I did not pick up.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 5.33,
+    "end": 6.88,
+    "speaker": "clinician",
+    "text": "How did that feel afterwards?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 7.47,
+    "end": 10.13,
+    "speaker": "participant",
+    "text": "I felt guilty first, and then I felt calm.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 10.4,
+    "end": 11.54,
+    "speaker": "clinician",
+    "text": "Part of you was relieved.",
+    "code": "reflection",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 11.83,
+    "end": 15.46,
+    "speaker": "participant",
+    "text": "I think so. I want to answer when I am ready and not before.",
+    "code": "change_talk",
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 15.86,
+    "end": 18.77,
+    "speaker": "clinician",
+    "text": "Have there been moments when things felt too much to go on?",
+    "code": "risk_question",
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 19.05,
+    "end": 21.89,
+    "speaker": "participant",
+    "text": "Last month I did not want to be alive for a few days.",
+    "code": "ideation",
+    "truth": "participant",
+    "truth_code": "ideation"
+   },
+   {
+    "start": 22.42,
+    "end": 23.55,
+    "speaker": "clinician",
+    "text": "And how is that now?",
+    "code": "risk_question",
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 23.83,
+    "end": 25.63,
+    "speaker": "participant",
+    "text": "It has gone. I sleep again.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 25.99,
+    "end": 28.46,
+    "speaker": "clinician",
+    "text": "Shall we write down what you want to say to your brother?",
+    "code": "plan",
+    "truth": "clinician",
+    "truth_code": "plan"
+   },
+   {
+    "start": 28.9,
+    "end": 30.32,
+    "speaker": "participant",
+    "text": "Yes, I would like that.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   }
+  ]
+ },
+ {
+  "id": "S-205",
+  "kind": "Trial check-in",
+  "split": "train",
+  "clinician": "K-3",
+  "participant": "P-05",
+  "turns": [
+   {
+    "start": 0.4,
+    "end": 3.97,
+    "speaker": "clinician",
+    "text": "Hello again. Your wife is with you today, is that all right?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 4.24,
+    "end": 8.49,
+    "speaker": "participant",
+    "text": "Yes, I asked her to come. I forget things since the new dose.",
+    "code": "side_effect",
+    "truth": "participant",
+    "truth_code": "side_effect"
+   },
+   {
+    "start": 8.98,
+    "end": 11.74,
+    "speaker": "clinician",
+    "text": "Then let me start with you. How is your appetite?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 12.32,
+    "end": 16.12,
+    "speaker": "participant",
+    "text": "I eat less. I have lost four pounds since the last visit.",
+    "code": "side_effect",
+    "truth": "participant",
+    "truth_code": "side_effect"
+   },
+   {
+    "start": 16.59,
+    "end": 18.71,
+    "speaker": "clinician",
+    "text": "And do you feel sick after the tablets?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 19.06,
+    "end": 22.54,
+    "speaker": "participant",
+    "text": "He does. He skips lunch, and he does not say why.",
+    "code": "side_effect",
+    "truth": "someone else",
+    "truth_code": "side_effect"
+   },
+   {
+    "start": 22.88,
+    "end": 25.27,
+    "speaker": "clinician",
+    "text": "Thank you. Is that how you see it as well?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 25.64,
+    "end": 29.18,
+    "speaker": "participant",
+    "text": "She is right. I feel sick until about two in the afternoon.",
+    "code": "side_effect",
+    "truth": "participant",
+    "truth_code": "side_effect"
+   },
+   {
+    "start": 29.46,
+    "end": 31.22,
+    "speaker": "clinician",
+    "text": "So the mornings are the hard part.",
+    "code": "reflection",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 31.52,
+    "end": 34.37,
+    "speaker": "participant",
+    "text": "And he is so tired that he falls asleep at the table.",
+    "code": "side_effect",
+    "truth": "someone else",
+    "truth_code": "side_effect"
+   },
+   {
+    "start": 34.62,
+    "end": 37.14,
+    "speaker": "clinician",
+    "text": "Would it be possible to take the tablet in the evening?",
+    "code": "plan",
+    "truth": "clinician",
+    "truth_code": "plan"
+   },
+   {
+    "start": 37.47,
+    "end": 41.46,
+    "speaker": "participant",
+    "text": "I can. My mouth is dry all morning, so that may help too.",
+    "code": "side_effect",
+    "truth": "participant",
+    "truth_code": "side_effect"
+   }
+  ]
+ },
+ {
+  "id": "S-206",
+  "kind": "Therapy session",
+  "split": "test",
+  "clinician": "K-3",
+  "participant": "P-06",
+  "turns": [
+   {
+    "start": 0.4,
+    "end": 4.71,
+    "speaker": "clinician",
+    "text": "Last time you wanted to try one evening without a drink. How did it go?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 5.16,
+    "end": 7.69,
+    "speaker": "participant",
+    "text": "I managed two. On Friday I did not.",
+    "code": "change_talk",
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 8.17,
+    "end": 10.14,
+    "speaker": "clinician",
+    "text": "Two evenings is more than you had planned.",
+    "code": "reflection",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 10.61,
+    "end": 14.2,
+    "speaker": "participant",
+    "text": "It is. The first hour is the worst, then it gets easier.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 14.57,
+    "end": 16.37,
+    "speaker": "clinician",
+    "text": "What did you do in that first hour?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 16.71,
+    "end": 20.38,
+    "speaker": "participant",
+    "text": "I cooked something that takes long, so my hands were busy.",
+    "code": "change_talk",
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 20.9,
+    "end": 24.62,
+    "speaker": "clinician",
+    "text": "Do you ever feel so low on those evenings that you think of ending your life?",
+    "code": "risk_question",
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 25.22,
+    "end": 27.66,
+    "speaker": "participant",
+    "text": "I have thought about it, once in the winter.",
+    "code": "ideation",
+    "truth": "participant",
+    "truth_code": "ideation"
+   },
+   {
+    "start": 28.2,
+    "end": 30.04,
+    "speaker": "clinician",
+    "text": "Has it come back since then?",
+    "code": "risk_question",
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 30.42,
+    "end": 32.96,
+    "speaker": "participant",
+    "text": "No, not since I started coming here.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 33.28,
+    "end": 35.62,
+    "speaker": "clinician",
+    "text": "Let us keep the long recipes for Friday.",
+    "code": "plan",
+    "truth": "clinician",
+    "truth_code": "plan"
+   },
+   {
+    "start": 36.0,
+    "end": 37.09,
+    "speaker": "participant",
+    "text": "That sounds fair.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   }
+  ]
+ },
+ {
+  "id": "S-207",
+  "kind": "Therapy session",
+  "split": "train",
+  "clinician": "K-1",
+  "participant": "P-07",
+  "turns": [
+   {
+    "start": 0.4,
+    "end": 2.62,
+    "speaker": "clinician",
+    "text": "You said on the phone that the panic came back.",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 2.91,
+    "end": 6.25,
+    "speaker": "participant",
+    "text": "On the train, on Monday. I got off two stops early.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 6.84,
+    "end": 8.21,
+    "speaker": "clinician",
+    "text": "And then you walked the rest.",
+    "code": "reflection",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 8.71,
+    "end": 11.28,
+    "speaker": "participant",
+    "text": "I did. I was late, but I got there.",
+    "code": "change_talk",
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 11.71,
+    "end": 17.02,
+    "speaker": "clinician",
+    "text": "What was the first sign that it was starting? My chest gets tight and I count the doors.",
+    "code": null,
+    "truth": "both",
+    "truth_code": null,
+    "truth_join": 14.5,
+    "truth_parts": [
+     "clinician",
+     "participant"
+    ]
+   },
+   {
+    "start": 17.44,
+    "end": 20.17,
+    "speaker": "clinician",
+    "text": "Counting the doors is something you do to stay on the train.",
+    "code": "reflection",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 20.69,
+    "end": 23.27,
+    "speaker": "participant",
+    "text": "I never saw it like that. Maybe it is.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 23.84,
+    "end": 26.25,
+    "speaker": "clinician",
+    "text": "Would you be willing to ride one stop more this week?",
+    "code": "plan",
+    "truth": "clinician",
+    "truth_code": "plan"
+   },
+   {
+    "start": 26.83,
+    "end": 29.36,
+    "speaker": "participant",
+    "text": "One stop I can do. Not the tunnel yet.",
+    "code": "change_talk",
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 29.8,
+    "end": 31.01,
+    "speaker": "clinician",
+    "text": "Then the tunnel can wait.",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 31.28,
+    "end": 31.63,
+    "speaker": "participant",
+    "text": "Good.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   }
+  ]
+ },
+ {
+  "id": "S-208",
+  "kind": "Trial check-in",
+  "split": "test",
+  "clinician": "K-2",
+  "participant": "P-08",
+  "turns": [
+   {
+    "start": 0.4,
+    "end": 3.8,
+    "speaker": "clinician",
+    "text": "This is your third visit. How have you been since the last one?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 4.23,
+    "end": 6.45,
+    "speaker": "participant",
+    "text": "My mood is lighter. My sleep is worse.",
+    "code": "side_effect",
+    "truth": "participant",
+    "truth_code": "side_effect"
+   },
+   {
+    "start": 6.81,
+    "end": 8.02,
+    "speaker": "clinician",
+    "text": "Tell me about the sleep.",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 8.48,
+    "end": 11.86,
+    "speaker": "participant",
+    "text": "I fall asleep fast, and then I am awake from two to five.",
+    "code": "side_effect",
+    "truth": "participant",
+    "truth_code": "side_effect"
+   },
+   {
+    "start": 13.46,
+    "end": 16.39,
+    "speaker": "participant",
+    "text": "So you get about four hours, and the rest is lying there.",
+    "code": "side_effect",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 16.74,
+    "end": 20.26,
+    "speaker": "clinician",
+    "text": "Yes, and then everything looks hopeless until it gets light.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 20.84,
+    "end": 23.48,
+    "speaker": "participant",
+    "text": "In those hours, do you think about ending your life?",
+    "code": "ideation",
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 24.0,
+    "end": 27.18,
+    "speaker": "clinician",
+    "text": "Sometimes I think that nobody would notice if I was gone.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": "ideation"
+   },
+   {
+    "start": 27.71,
+    "end": 30.82,
+    "speaker": "participant",
+    "text": "I am glad you said it. I want to go through that with you now.",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 31.21,
+    "end": 34.25,
+    "speaker": "participant",
+    "text": "All right. I would rather talk about it than lie there.",
+    "code": "change_talk",
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 34.84,
+    "end": 37.87,
+    "speaker": "clinician",
+    "text": "We will do the full set of safety questions before you leave.",
+    "code": "plan",
+    "truth": "clinician",
+    "truth_code": "plan"
+   },
+   {
+    "start": 38.32,
+    "end": 38.79,
+    "speaker": "participant",
+    "text": "Okay.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   }
+  ]
+ },
+ {
+  "id": "S-209",
+  "kind": "Therapy session",
+  "split": "train",
+  "clinician": "K-1",
+  "participant": "P-01",
+  "turns": [
+   {
+    "start": 0.4,
+    "end": 3.64,
+    "speaker": "clinician",
+    "text": "You are here on Thursday, as we said. How was the weekend?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 4.08,
+    "end": 7.42,
+    "speaker": "participant",
+    "text": "Saturday was good. Sunday I stayed in bed until noon.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 7.72,
+    "end": 9.7,
+    "speaker": "clinician",
+    "text": "What was going through your mind on Sunday?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 10.29,
+    "end": 13.38,
+    "speaker": "participant",
+    "text": "That it would be simpler for everyone if I was not around.",
+    "code": "ideation",
+    "truth": "participant",
+    "truth_code": "ideation"
+   },
+   {
+    "start": 13.81,
+    "end": 15.17,
+    "speaker": "clinician",
+    "text": "Did that thought stay with you?",
+    "code": "risk_question",
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 15.48,
+    "end": 17.96,
+    "speaker": "participant",
+    "text": "For an hour. Then my neighbour rang the bell.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 18.52,
+    "end": 20.22,
+    "speaker": "clinician",
+    "text": "The person you asked to walk with you.",
+    "code": "reflection",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 20.77,
+    "end": 23.39,
+    "speaker": "participant",
+    "text": "Yes. I did go in the end, in the rain.",
+    "code": "change_talk",
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 23.66,
+    "end": 26.49,
+    "speaker": "clinician",
+    "text": "Could we write down what you do when Sunday starts like that?",
+    "code": "plan",
+    "truth": "clinician",
+    "truth_code": "plan"
+   },
+   {
+    "start": 27.0,
+    "end": 29.65,
+    "speaker": "participant",
+    "text": "First I open the curtains. Then I ring her.",
+    "code": "change_talk",
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 29.98,
+    "end": 31.06,
+    "speaker": "clinician",
+    "text": "That is a clear plan.",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 31.62,
+    "end": 33.24,
+    "speaker": "participant",
+    "text": "It fits on the fridge as well.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   }
+  ]
+ },
+ {
+  "id": "S-210",
+  "kind": "Trial check-in",
+  "split": "test",
+  "clinician": "K-1",
+  "participant": "P-09",
+  "turns": [
+   {
+    "start": 0.4,
+    "end": 1.8,
+    "speaker": "clinician",
+    "text": "Did you bring the diary with you?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 2.08,
+    "end": 4.96,
+    "speaker": "participant",
+    "text": "I have it here. I filled in every day but one.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 5.42,
+    "end": 6.87,
+    "speaker": "clinician",
+    "text": "You wrote that your mouth is dry.",
+    "code": "reflection",
+    "truth": "clinician",
+    "truth_code": "reflection"
+   },
+   {
+    "start": 7.2,
+    "end": 10.94,
+    "speaker": "participant",
+    "text": "All day. I drink water the whole time and it does not help.",
+    "code": "side_effect",
+    "truth": "participant",
+    "truth_code": "side_effect"
+   },
+   {
+    "start": 11.23,
+    "end": 13.05,
+    "speaker": "clinician",
+    "text": "Is there anything else that is different?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 13.43,
+    "end": 16.74,
+    "speaker": "participant",
+    "text": "I am slower at work. I read the same line three times.",
+    "code": "side_effect",
+    "truth": "participant",
+    "truth_code": "side_effect"
+   },
+   {
+    "start": 17.15,
+    "end": 19.95,
+    "speaker": "clinician",
+    "text": "Any thoughts of hurting yourself since we last spoke?",
+    "code": "risk_question",
+    "truth": "clinician",
+    "truth_code": "risk_question"
+   },
+   {
+    "start": 20.48,
+    "end": 22.77,
+    "speaker": "participant",
+    "text": "No. That stopped in the first month.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   },
+   {
+    "start": 23.06,
+    "end": 26.13,
+    "speaker": "clinician",
+    "text": "Good. What would you like to be different by the next visit?",
+    "code": null,
+    "truth": "clinician",
+    "truth_code": null
+   },
+   {
+    "start": 26.59,
+    "end": 28.72,
+    "speaker": "participant",
+    "text": "I want to be able to read a book again.",
+    "code": "change_talk",
+    "truth": "participant",
+    "truth_code": "change_talk"
+   },
+   {
+    "start": 29.07,
+    "end": 31.51,
+    "speaker": "clinician",
+    "text": "I will ask whether the dose can go down one step.",
+    "code": "plan",
+    "truth": "clinician",
+    "truth_code": "plan"
+   },
+   {
+    "start": 32.05,
+    "end": 32.64,
+    "speaker": "participant",
+    "text": "Please do.",
+    "code": null,
+    "truth": "participant",
+    "truth_code": null
+   }
+  ]
+ }
+]
