@@ -78,7 +78,6 @@ cd projects/speaker-swap-dataset-gate
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-ruff check src tests
 pytest -q
 python -m uvicorn swapgate.main:app --port 8080
 ```
