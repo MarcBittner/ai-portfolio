@@ -12,6 +12,8 @@ A mortgage servicer wants AI to sort borrower mail. Some letters start a legal d
 using the legal words. This gate tests the AI's instructions on letters with known answers, and says
 whether the pilot may start, on what terms, and what a month would cost.
 
+With no model connected, plain phrase rules read the letters, and the decision holds for those rules only.
+
 **Live demo: [borrower-letter-pilot-gate-demo.tanglement.dev](https://borrower-letter-pilot-gate-demo.tanglement.dev)**
 
 The letters, loans and cost figures are invented.
@@ -24,7 +26,7 @@ The letters, loans and cost figures are invented.
 2. Press **Teach the sheet from all** 6 missed. Practice misses fall to 0. Held-back misses stay at 7, so the decision stays "Not yet".
 3. Press **Turn on the safety net**. Letters with no known wording now go to a person. Held-back misses fall to 3.
 4. Press **Open the held-back letters**, then **Teach the sheet from all** 3 missed. The opened letters are practice now, and 16 fresh ones take their place. The decision becomes "Shadow run only", with 49 more letters to pass.
-5. Press **Download the playbook**. The file holds the decision, the test, the steps for the desk and the prompt.
+5. Press **Download the playbook**. The file holds the decision, the test, the steps for the desk and the prompt. It also says that no AI model has read these letters yet.
 
 ## What it does
 
@@ -44,7 +46,7 @@ The letters, loans and cost figures are invented.
 - **A quote must be in the letter.** Each answer names a route and copies the words that decided it. If the words are not in the letter, or the route does not exist, a person gets the letter. The limit: a real quote can still support a wrong route.
 - **A small clean test is not a pass.** The gate uses the exact 95% upper limit on the miss rate. With no miss in 10 that is 26%, so it allows a shadow run only. The limit: it assumes your test letters look like your real mail.
 - **Safe but useless is refused too.** If spot checks and handed-over letters eat the savings, the answer is "Do not build it". The limit: the cost inputs are yours to get right.
-- **The page says who read the letters.** With no model, or a failed call, the phrase rules read them and the line "Read by" says so.
+- **The page says who read the letters.** With no model, or a failed call, the phrase rules read them. The line "Read by" and the playbook say so. The limit: for pasted answers the page cannot tell which tool wrote them.
 
 ![After the guided path: a shadow run is allowed, with the number of letters still needed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/borrower-letter-pilot-gate/docs/detail.png)
 

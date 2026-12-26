@@ -26,10 +26,10 @@ button { font: inherit; min-height: 42px; padding: 8px 14px; border: 1px solid #
 button:hover:not(:disabled) { border-color: var(--main); } button:disabled { opacity: .55; cursor: default; }
 button.main { background: var(--main); border-color: var(--main); color: #fff; font-weight: 600; }
 button.quiet { background: none; }
-button.link { border: 0; background: none; padding: 0 2px; min-height: 0; color: var(--main); text-decoration: underline; }
+button.link { border: 0; background: none; padding: 9px 2px; color: var(--main); text-decoration: underline; }
 :focus-visible { outline: 3px solid #e0a72e; outline-offset: 2px; }
 input, textarea { font: inherit; color: inherit; width: 100%; max-width: 100%; padding: 8px 10px; border: 1px solid #93a5ab; border-radius: 6px; background: #fff; }
-textarea { resize: vertical; display: block; }
+textarea { resize: vertical; display: block; field-sizing: content; min-height: 62px; max-height: 320px; }
 label { display: block; margin: 8px 0; }
 .check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; background: var(--paper); border-radius: 6px; }
 .check input { width: 20px; height: 20px; flex: none; margin-top: 2px; }
@@ -52,6 +52,7 @@ tr.earned { background: var(--okbg); } .loss { color: var(--bad); }
 .inputs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 16px; align-items: end; }
 .inputs label { font-size: 14px; }
 .alarm { color: var(--bad); font-weight: 600; } .note { background: var(--okbg); padding: 8px 12px; border-radius: 6px; overflow-wrap: anywhere; }
+.toast { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 640px; margin: 0 auto; padding: 12px 16px; background: var(--badbg); border: 1px solid var(--bad); border-radius: 8px; z-index: 5; }
 .readby { margin: 0 2px 18px; }
 dialog { width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow-y: auto; border: 0; border-radius: 10px; padding: 20px; color: var(--ink); box-shadow: 0 12px 50px rgb(0 0 0 / .35); }
 dialog::backdrop { background: rgb(22 48 60 / .55); }
@@ -64,8 +65,13 @@ dl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 12px; 
   main { padding: 14px 12px 40px; } h1 { font-size: 28px; } section { padding: 14px; }
   .verdict, .two { grid-template-columns: minmax(0, 1fr); gap: 14px; } .two { gap: 0; }
   .inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .route textarea { min-height: 90px; }
+  table { min-width: 0; } table, tbody, tr, th, td { display: block; } thead { display: none; }
+  tr { border-top: 1px solid var(--line); padding: 10px 6px; } th, td { border: 0; padding: 2px 0; }
+  td { display: flex; justify-content: space-between; gap: 12px; } td::before { content: attr(data-label); color: var(--soft); }
 }
 @media (max-width: 460px) {
   .lead { font-size: 15px; } .scores { gap: 8px; } .score { padding: 10px; } .big { font-size: 34px; } .big span { display: block; }
   .letters button { grid-template-columns: minmax(0, 1fr); gap: 4px; } dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } dd { margin-bottom: 8px; }
 }
+#own textarea, #readers section > label textarea { min-height: 130px; }

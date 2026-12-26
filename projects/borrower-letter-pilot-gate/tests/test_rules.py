@@ -217,18 +217,19 @@ def test_the_guided_path_on_the_sample():
         return a, judge.judge(ls, a, INPUTS)
 
     a, r = run()
-    assert r["gate"]["status"] == "not_yet" and r["practice"]["missed"] >= 3 and r["held"]["missed"] >= 3
+    assert r["gate"]["status"] == "not_yet" and (r["practice"]["missed"], r["held"]["missed"]) == (6, 7)
     sheet, _ = reader.teach(sheet, ls, a)
     a, r = run()
-    assert r["practice"]["missed"] == 0 and r["held"]["missed"] >= 3, "practice is learned by heart, unseen mail is not"
+    assert (r["practice"]["missed"], r["held"]["missed"]) == (0, 7), "practice is learned by heart, unseen mail is not"
     sheet["unmatched_to_person"] = True
     a, r = run()
-    assert 1 <= r["held"]["missed"] <= 3 and r["gate"]["status"] == "not_yet"
+    assert r["held"]["missed"] == 3 and r["gate"]["status"] == "not_yet"
     ls = [{**x, "set": {"held": "practice", "reserve": "held"}.get(x["set"], x["set"])} for x in ls]
     a, r = run()
+    assert (r["practice"]["missed"], r["held"]["n"]) == (3, 16)
     sheet, _ = reader.teach(sheet, ls, a)
     a, r = run()
-    assert r["held"]["missed"] == 0 and r["gate"]["status"] == "shadow"
+    assert (r["held"]["missed"], r["need_more"]) == (0, 49) and r["gate"]["status"] == "shadow"
 
 
 def test_sample_letters_are_sound():
@@ -245,3 +246,9 @@ def test_a_miss_you_already_know_about_blocks_even_a_clean_held_back_set():
     an.append(ans("p1", "general"))
     g = judge.judge(ls, an, INPUTS)["gate"]
     assert g["status"] == "not_yet" and "practice" in g["why"]
+
+
+def test_letters_needed_is_the_smallest_number_that_passes():
+    for k, tol in ((0, 0.01), (3, 0.05), (20, 0.1), (150, 0.02)):
+        n = judge.letters_needed(k, tol)
+        assert judge.upper_bound(k, n) <= tol + 1e-9 < judge.upper_bound(k, n - 1) + 1e-9

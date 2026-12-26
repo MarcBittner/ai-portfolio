@@ -1,4 +1,5 @@
 """Asks an OpenAI-compatible model to sort the letters. Any failure falls back to the phrase rules, and says so."""
+import logging
 import os
 import threading
 import time
@@ -57,7 +58,8 @@ def read(sheet: dict, letters: list[dict], asker=ask) -> dict:
                 return {"answers": reader.check_answers(letters, raw), "by": "model", "label": got[0][1] if got else "",
                         "notice": ""}
             except Exception as e:  # any fault of the other side must end in an answer, not an error page
-                why = f"The model did not give a usable answer ({type(e).__name__})."
+                why = "The model did not give a usable answer."
+                logging.getLogger("uvicorn.error").warning("model call failed: %s", type(e).__name__)
             finally:
                 _busy.release()
     return {"answers": reader.read_by_phrases(sheet, letters), "by": "rules", "label": "Phrase rules",

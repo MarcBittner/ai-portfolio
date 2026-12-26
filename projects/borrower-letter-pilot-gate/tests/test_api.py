@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import time
 
 import httpx
 import pytest
@@ -136,3 +137,32 @@ def test_deadlines_refuse_a_bad_date():
 
 def test_unknown_api_address_is_a_404():
     assert client.get("/api/nothing").status_code == 404
+
+
+def test_many_misses_and_a_strict_limit_are_judged_quickly(start):
+    letters = [{**start["letters"][0], "id": str(n), "set": "held"} for n in range(200)]
+    answers = [{"id": str(n), "route": "general"} for n in range(200)]
+    began = time.monotonic()
+    r = client.post("/api/judge", json={"letters": letters, "answers": answers, "inputs": {**start["inputs"], "tolerance_pct": 1}})
+    assert r.status_code == 200 and r.json()["need_total"] > 20_000
+    assert time.monotonic() - began < 2
+
+
+def test_a_quote_that_never_closes_gets_a_plain_sentence(start):
+    long = "x" * 200_000
+    for r in (client.post("/api/letters", json={"text": f'id,type,text\n1,error,"{long}'}),
+              client.post("/api/read", json=body(start, reader="paste", pasted=f'id,route,quote\n1,error,"{long}'))):
+        assert r.status_code == 422 and "quotation mark" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("ext", ["csv", "xlsx", "pdf", "zip", "png"])
+def test_a_file_address_is_never_answered_with_the_page_or_kept(ext):
+    r = client.get(f"/letters.{ext}")
+    assert r.status_code == 404 and r.headers["cache-control"] == "private, no-store"
+
+
+def test_playbook_says_when_no_model_was_tested(start):
+    a = client.post("/api/read", json=body(start)).json()["answers"]
+    book = lambda **kw: client.post("/api/playbook", json=body(start, answers=a, inputs=start["inputs"], **kw)).json()["text"]  # noqa: E731
+    assert "No AI model read these letters" in book()
+    assert "No AI model read these letters" not in book(by="stub-1", reader="model")

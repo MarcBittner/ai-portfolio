@@ -1,5 +1,5 @@
 """Scores a reader against the known answers, prices three ways of running it, and says which one it has earned."""
-from math import ceil, comb
+from math import ceil, exp, lgamma, log, log1p
 
 CLOCK = ("error", "info", "hardship")
 TRUTHS = (*CLOCK, "general")
@@ -19,7 +19,8 @@ def outcome(truth: str, route: str) -> str:
 
 
 def _at_most(k: int, n: int, p: float) -> float:
-    return sum(comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k + 1))
+    """Chance of k misses or fewer in n letters. Logarithms, because the binomial numbers outgrow a float."""
+    return sum(exp(lgamma(n + 1) - lgamma(i + 1) - lgamma(n - i + 1) + i * log(p) + (n - i) * log1p(-p)) for i in range(k + 1))
 
 
 def upper_bound(k: int, n: int) -> float:
@@ -34,10 +35,14 @@ def upper_bound(k: int, n: int) -> float:
 
 
 def letters_needed(k: int, tolerance: float) -> int:
-    n = k + 1
-    while _at_most(k, n, tolerance) > 0.05:
-        n += 1
-    return n
+    """The smallest number of clock letters that shows a rate under the tolerance when k of them are missed."""
+    low, high = k, 2 * k + 1
+    while _at_most(k, high, tolerance) > 0.05:
+        low, high = high, 2 * high
+    while high - low > 1:
+        mid = (low + high) // 2
+        low, high = (mid, high) if _at_most(k, mid, tolerance) > 0.05 else (low, mid)
+    return high
 
 
 def tally(letters: list[dict], answers: dict[str, dict]) -> dict:

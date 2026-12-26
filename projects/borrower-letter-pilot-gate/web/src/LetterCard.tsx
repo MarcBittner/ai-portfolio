@@ -4,7 +4,7 @@ import { NAMES, isIn, outcome } from "./flow";
 import type { Answer, Deadline, Letter } from "./types";
 
 interface Props {
-  letter: Letter; answer: Answer; onClose: () => void; onTeach: (words: string) => void; onNext?: () => void; busy: boolean;
+  letter: Letter; answer: Answer; onClose: () => void; onTeach: (words: string) => void; onNext?: () => void; busy: boolean; error: string;
 }
 
 function Marked({ text, quote }: { text: string; quote: string }) {
@@ -13,7 +13,7 @@ function Marked({ text, quote }: { text: string; quote: string }) {
   return <>{text.slice(0, at)}<mark>{text.slice(at, at + quote.length)}</mark>{text.slice(at + quote.length)}</>;
 }
 
-export default function LetterCard({ letter, answer, onClose, onTeach, onNext, busy }: Props) {
+export default function LetterCard({ letter, answer, onClose, onTeach, onNext, busy, error }: Props) {
   const box = useRef<HTMLDialogElement>(null);
   const [words, setWords] = useState(letter.words);
   const [due, setDue] = useState<Deadline[]>([]);
@@ -54,9 +54,10 @@ export default function LetterCard({ letter, answer, onClose, onTeach, onNext, b
             <input value={words} maxLength={80} onChange={(e) => setWords(e.target.value)} />
           </label>
           <button className="main" disabled={!usable || busy}>Teach these words</button>
-          {!usable && <p className="small">{words.trim() ? "These words are not in the letter." : "Copy a few words from the letter."}</p>}
+          {!usable && <p className="small">{words.trim() ? "These are not whole words from the letter." : "Copy a few words from the letter."}</p>}
         </form>
       )}
+      {error && <p className="alarm" role="alert">{error}</p>}
       {onNext && <button onClick={onNext}>Next letter that went wrong</button>}
     </dialog>
   );

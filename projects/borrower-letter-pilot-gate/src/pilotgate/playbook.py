@@ -21,10 +21,14 @@ def _cell(s: str) -> str:
     return " ".join(str(s).split()).replace("|", "\\|")
 
 
-def build(sheet: dict, letters: list[dict], answers: list[dict], result: dict, v: dict, by: str) -> str:
+def build(sheet: dict, letters: list[dict], answers: list[dict], result: dict, v: dict, by: str,
+          reader: str = "rules") -> str:
     g, h, p = result["gate"], result["held"], result["practice"]
     out = [f"# Borrower letter sorting: {TITLES[g['status']]}", "", g["why"], "", "## What was tested", "",
-           f"Read by: {_cell(by)}", "", "| Letters | Read | With a clock | Missed clock | Wrong desk | False alarm | To a person |",
+           f"Read by: {_cell(by)}", "",
+           *(["**No AI model read these letters.** The result holds for the phrase rules only. Have your model read the letters with "
+              "the prompt below, and judge again, before you start a run with it.", ""] if reader == "rules" else []),
+           "| Letters | Read | With a clock | Missed clock | Wrong desk | False alarm | To a person |",
            "|---|---|---|---|---|---|---|"]
     for name, t in (("Practice (used to write the sheet)", p), ("Held back (not opened)", h)):
         out.append(f"| {name} | {t['n']} | {t['clock']} | {t['missed']} | {t['wrong_desk']} | {t['false_alarm']} | {t['person']} |")

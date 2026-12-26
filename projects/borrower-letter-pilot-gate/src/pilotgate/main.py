@@ -1,4 +1,5 @@
 """HTTP layer. The server keeps nothing: the page sends the sheet and letters with each request."""
+import csv
 import os
 from pathlib import Path
 from typing import Annotated, Literal
@@ -97,6 +98,7 @@ class TeachIn(Strict):
 class PlaybookIn(JudgeIn):
     sheet: Sheet
     by: Annotated[str, StringConstraints(max_length=80)] = "Phrase rules"
+    reader: Literal["rules", "model", "paste"] = "rules"
 
 
 class ParseIn(Strict):
@@ -123,6 +125,11 @@ async def invalid(_: Request, exc: RequestValidationError):
 @app.exception_handler(ValueError)
 async def bad_value(_: Request, exc: ValueError):
     return JSONResponse({"detail": str(exc)[:300]}, 422)
+
+
+@app.exception_handler(csv.Error)
+async def bad_csv(_: Request, exc: csv.Error):
+    return JSONResponse({"detail": "This does not read as CSV. Check that every quotation mark that opens is closed again."}, 422)
 
 
 @app.middleware("http")
@@ -201,7 +208,7 @@ def deadlines(clock: str, received: str):
 @app.post("/api/playbook")
 def make_playbook(q: PlaybookIn):
     ls, an, v = plain(q.letters), plain(q.answers), q.inputs.model_dump()
-    return {"text": playbook.build(q.sheet.model_dump(), ls, an, judging.judge(ls, an, v), v, q.by)}
+    return {"text": playbook.build(q.sheet.model_dump(), ls, an, judging.judge(ls, an, v), v, q.by, q.reader)}
 
 
 @app.api_route("/api/{rest:path}", methods=["GET", "POST"], include_in_schema=False)
@@ -217,6 +224,8 @@ def page(path: str):
     f = (DIST / path).resolve()
     if path and f.is_relative_to(DIST.resolve()) and f.is_file():
         return FileResponse(f, headers={"cache-control": "public, max-age=31536000, immutable"} if path.startswith("assets/") else {})
+    if Path(path).suffix:  # a missing file is not the page, and nobody in between may keep the answer
+        return JSONResponse({"detail": "There is no such file."}, 404, headers={"cache-control": "private, no-store"})
     index = DIST / "index.html"
     if not index.is_file():
         return JSONResponse({"detail": "The page is not built. Run npm run build in web."}, 404)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isIn, mergeLetters, missedPractice, money, nextStep, openHeldBack, outcome } from "./flow";
+import { isIn, afterTeaching, mergeLetters, missedPractice, money, nextStep, openHeldBack, outcome } from "./flow";
 import type { Letter, Result, Sheet } from "./types";
 
 const L = (id: string, set: Letter["set"], truth: Letter["truth"] = "error"): Letter =>
@@ -32,7 +32,25 @@ describe("next step", () => {
   });
 });
 
+describe("an old score", () => {
+  it("asks for a new reading before anything else", () => {
+    expect(nextStep(res(2, 3), sheet(false), [L("1", "practice")], true)).toBe("reread");
+  });
+});
+
+describe("after teaching a letter", () => {
+  const hard = L("1", "practice", "hardship");
+  it("says so when other wording still wins", () => {
+    expect(afterTeaching(hard, { id: "1", route: "info", quote: "send me", note: "" })).toMatch(/still goes to Request for information.*"send me"/);
+    expect(afterTeaching(hard, { id: "1", route: "hardship", quote: "x", note: "" })).toBe("");
+  });
+});
+
 describe("small things", () => {
+  it("does not take half a word, the phrase rules match whole words", () => {
+    expect(isIn("mist", "My mistake")).toBe(false);
+    expect(isIn("my mistake", "My mistake, sorry")).toBe(true);
+  });
   it("names the outcome", () => {
     expect(outcome("error", "general")).toBe("Missed clock");
     expect(outcome("general", "error")).toBe("False alarm");

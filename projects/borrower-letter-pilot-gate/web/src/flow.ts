@@ -19,6 +19,14 @@ export function outcome(truth: Route, filed: string): string {
   return truth === "general" ? "False alarm" : "Wrong desk";
 }
 
+/** What to tell the user when the taught words were not enough, or nothing when the letter now goes the right way. */
+export function afterTeaching(letter: Letter, answer?: Answer): string {
+  if (!answer || answer.route === letter.truth) return "";
+  if (answer.route === "person") return `${letter.id} still goes to a person. ${answer.note}`;
+  return `${letter.id} still goes to ${NAMES[answer.route]}, because of the words "${answer.quote}". `
+    + `Take that wording off the sheet, or turn on "Two types".`;
+}
+
 /** Opening held-back letters ends their use as a test: they become practice, and the reserve is dealt. */
 export function openHeldBack(letters: Letter[]): Letter[] {
   return letters.map((x) => ({ ...x, set: x.set === "held" ? "practice" : x.set === "reserve" ? "held" : x.set }));
@@ -29,9 +37,10 @@ export function missedPractice(letters: Letter[], answers: Answer[]): Letter[] {
   return letters.filter((x) => x.set === "practice" && x.truth !== "general" && by.get(x.id) === "general");
 }
 
-export type Step = "teach" | "net" | "open_held" | "add_letters" | "playbook";
+export type Step = "reread" | "teach" | "net" | "open_held" | "add_letters" | "playbook";
 
-export function nextStep(r: Result, sheet: Sheet, letters: Letter[]): Step {
+export function nextStep(r: Result, sheet: Sheet, letters: Letter[], stale = false): Step {
+  if (stale) return "reread";
   if (r.practice.missed) return "teach";
   if (r.held.missed && !sheet.unmatched_to_person) return "net";
   if (r.held.missed && letters.some((x) => x.set === "reserve")) return "open_held";
@@ -59,7 +68,9 @@ export function mergeLetters(have: Letter[], fresh: Letter[]): Letter[] {
   return [...have, ...fresh];
 }
 
+/** Whole words only, as the phrase rules on the server match them. */
 export function isIn(words: string, text: string): boolean {
   const flat = (s: string) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim().toLowerCase();
-  return flat(words).length > 1 && flat(text).includes(flat(words));
+  const w = flat(words).replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  return flat(words).length > 1 && new RegExp(`(?<![\\p{L}\\p{N}_])${w}(?![\\p{L}\\p{N}_])`, "u").test(flat(text));
 }
