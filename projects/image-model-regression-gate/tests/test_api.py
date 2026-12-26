@@ -90,5 +90,28 @@ def test_wrong_input_gets_a_sentence_back(path, body):
 def test_dead_model_still_gives_the_cause(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
     cause = client.post("/api/cause", json={}).json()
-    assert cause["suspects_by"] == "rule: the language model did not give a usable answer"
+    assert cause["suspects_by"] == "a rule: the language model did not give a usable answer"
     assert len(cause["pairs"]) == 5
+
+
+def test_a_plan_that_is_not_confirmed_can_still_ship_without_the_open_pair():
+    # A cache on every 3rd step leaves one pair too close to call on new seeds.
+    gate = {"change": {"attention": True, "cache": 3, "decode": True}}
+    plan = client.post("/api/cause", json=gate).json()["plans"][0]
+    done = client.post("/api/confirm", json=gate | {"holds": plan["holds"]}).json()
+    left = [r["cell"] for r in done["rows"] if r["state"] != "pass"]
+    assert left and done["rollout"] is None
+    holds = plan["holds"] | {c: ["attention", "cache", "decode"] for c in left}
+    again = client.post("/api/confirm", json=gate | {"holds": holds}).json()
+    assert again["overall"] == "pass"
+    assert "{endpoint: base, gpu: T4, attention: full, cache: off, decode: full}" in again["rollout"]
+
+
+def test_a_wrong_address_leads_back_to_the_page():
+    reply = client.get("/nope")
+    assert reply.status_code == 404
+    assert 'href="/"' in reply.text
+
+
+def test_api_answers_are_not_cached():
+    assert client.get("/api/setup").headers["cache-control"] == "private, no-store"

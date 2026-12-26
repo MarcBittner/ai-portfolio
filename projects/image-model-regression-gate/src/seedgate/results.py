@@ -5,7 +5,7 @@ import io
 import json
 import math
 
-from .rules import ROUNDS, judge, next_round
+from .rules import judge, next_round
 
 MAX_ROWS, MAX_PAIRS = 20_000, 200
 NEEDED = ("pair", "seed", "old", "new")
@@ -57,6 +57,9 @@ def parse(text):
         seeds[cells["seed"]] = (old, new, again, used or 0.0)
     if not pairs:
         raise BadResults("There are column names but no results below them.")
+    scores = [q for seeds in pairs.values() for s in seeds.values() for q in s[:2] if q is not None]
+    if any(scores) and all(0 <= q <= 1 for q in scores):
+        raise BadResults("These scores run from 0 to 1. The gate needs 0 to 100: multiply old and new by 100.")
     if len(pairs) > MAX_PAIRS:
         raise BadResults(f"More than {MAX_PAIRS} pairs.")
     return pairs
@@ -70,19 +73,24 @@ def judge_all(pairs, allowed_loss):
     return out
 
 
-def next_matrix(verdicts):
-    """The strategy.matrix of the next CI round: only the pairs that still need seeds."""
+def next_matrix(verdicts, pairs=None):
+    """The strategy.matrix of the next CI round: only the pairs that still need seeds.
+
+    pairs: the parsed file, so that the new seeds start after the last one in it.
+    """
     include = []
     for pair, v in verdicts.items():
         following = next_round(v.n)
         if v.state == "more" and following:
-            include.append({"pair": pair, "first_seed": v.n, "seeds": following - v.n})
+            ran = [int(s) for s in pairs[pair] if s.isdecimal()] if pairs else []
+            include.append({"pair": pair, "first_seed": max([v.n, *(s + 1 for s in ran)]), "seeds": following - v.n})
     return json.dumps({"include": include})
 
 
-def explain(v, allowed_loss):
+def explain(v, allowed_loss, rerun=True):
+    """rerun: whether we know that a broken picture was made a second time."""
     if v.reason == "broken":
-        return f"{v.broken} of {v.n} pictures broke, and broke again on a second run"
+        return f"{v.broken} of {v.n} pictures broke" + (", and broke again on a second run" if rerun else "")
     if v.reason == "range":
         # Rounded down: 99.97% must not read as 100%, which would be a break.
         used = int(v.range_used * 1000) / 10
@@ -94,5 +102,5 @@ def explain(v, allowed_loss):
     if v.state == "pass":
         return f"loses at most {max(v.high, 0):.1f} points, {allowed_loss:g} allowed"
     if v.reason == "limit":
-        return f"still unclear after {ROUNDS[-1]} seeds: between {v.low:.1f} and {v.high:.1f} points"
+        return f"still unclear after {v.n} seeds: between {v.low:.1f} and {v.high:.1f} points"
     return f"unclear: between {v.low:.1f} and {v.high:.1f} points"

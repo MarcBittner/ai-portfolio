@@ -261,16 +261,24 @@ def error_rates(body: CellIn):
 @app.post("/api/judge")
 def judge_results(body: ResultsIn):
     try:
-        verdicts = results.judge_all(results.parse(body.csv), body.allowed_loss)
+        pairs = results.parse(body.csv)
+        verdicts = results.judge_all(pairs, body.allowed_loss)
     except results.BadResults as err:
         raise HTTPException(422, str(err)) from None
     return {
         "rows": [
-            {"pair": p, "state": v.state, "n": v.n, "loss": v.loss, "why": results.explain(v, body.allowed_loss)}
+            {
+                "pair": p,
+                "state": v.state,
+                "reason": v.reason,
+                "n": v.n,
+                "loss": v.loss,
+                "why": results.explain(v, body.allowed_loss, rerun=False),
+            }
             for p, v in verdicts.items()
         ],
         "overall": rules.overall(v.state for v in verdicts.values()),
-        "matrix": results.next_matrix(verdicts),
+        "matrix": results.next_matrix(verdicts, pairs),
     }
 
 

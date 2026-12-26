@@ -3,7 +3,7 @@ import json
 import pytest
 
 from seedgate.__main__ import main
-from seedgate.results import BadResults, judge_all, next_matrix, parse
+from seedgate.results import BadResults, explain, judge_all, next_matrix, parse
 
 HEAD = "pair,seed,old,new\n"
 
@@ -59,3 +59,35 @@ def test_command_line_exit_codes(tmp_path, monkeypatch, losses, code):
     assert main([str(f)]) == code
     assert out.read_text().startswith("verdict=")
     assert main([str(tmp_path / "missing.csv")]) == 3
+
+
+def test_a_break_is_only_called_repeated_when_the_file_says_so():
+    broke = HEAD + rows("a", [0] * 7) + "a,7,90,\n"
+    v = judge_all(parse(broke), 3.0)["a"]
+    assert v.state == "block"
+    assert explain(v, 3.0, rerun=False) == "1 of 8 pictures broke"
+
+
+def test_the_next_round_starts_after_the_last_seed_in_the_file():
+    pairs = parse(HEAD + rows("a", [0, 6] * 4, first=100))
+    got = json.loads(next_matrix(judge_all(pairs, 3.0), pairs))
+    assert got == {"include": [{"pair": "a", "first_seed": 108, "seeds": 8}]}
+
+
+def test_scores_from_0_to_1_are_refused_and_not_judged_on_the_wrong_scale():
+    with pytest.raises(BadResults, match="0 to 100"):
+        parse(HEAD + "a,1,0.91,0.90\na,2,0.88,0.7\n")
+
+
+def test_a_pair_left_open_after_the_last_round_is_for_a_person_and_counts_its_own_seeds():
+    pairs = parse(HEAD + rows("a", [0, 6] * 100))
+    verdicts = judge_all(pairs, 3.0)
+    assert explain(verdicts["a"], 3.0).startswith("still unclear after 200 seeds")
+    assert json.loads(next_matrix(verdicts, pairs)) == {"include": []}
+
+
+@pytest.mark.parametrize("args", [[], ["x.csv", "--allowed-loss", "abc"], ["x.csv", "--allowed-loss", "nan"]])
+def test_a_wrong_command_is_not_mistaken_for_more_seeds(args):
+    with pytest.raises(SystemExit) as stop:
+        main(args)
+    assert stop.value.code == 3

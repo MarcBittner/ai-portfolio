@@ -84,14 +84,14 @@ def test_model_reply_is_cut_to_known_pairs_and_parts():
 @pytest.mark.parametrize("reply", ["", "no idea", "{}", '{"suspects": []}', '{"suspects": {"base:T4": ["decode"]}}'])
 def test_useless_model_reply_falls_back_to_the_rule(reply):
     named, by = ai.suspects(EVIDENCE, ALL.active(), chat=lambda m: reply)
-    assert named == {} and by.startswith("rule")
+    assert named == {} and by.startswith("a rule")
 
 
 def test_no_gateway_and_dead_gateway_fall_back(monkeypatch):
     monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
-    assert ai.suspects(EVIDENCE, ALL.active()) == ({}, "rule: no language model is connected")
+    assert ai.suspects(EVIDENCE, ALL.active()) == ({}, "a rule: no language model is connected")
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
-    assert ai.suspects(EVIDENCE, ALL.active())[1].startswith("rule: the language model did not")
+    assert ai.suspects(EVIDENCE, ALL.active())[1].startswith("a rule: the language model did not")
 
 
 def test_a_gateway_that_answers_over_http(monkeypatch):

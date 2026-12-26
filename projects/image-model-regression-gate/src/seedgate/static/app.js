@@ -28,8 +28,8 @@ const pairName = (cell) => {
 async function call(path, body) {
   let reply;
   try {
-    reply = await fetch(path, body === undefined ? {} : {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    reply = await fetch(path, body === undefined ? { signal: AbortSignal.timeout(60000) } : {
+      signal: AbortSignal.timeout(60000), method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
     });
   } catch {
     throw new Error('The server did not answer. Your settings are kept: press the button again.');
@@ -51,7 +51,7 @@ async function work(label, job) {
   } catch (err) {
     if (mine === turn) { $('error').textContent = err.message; $('error').hidden = false; }
   }
-  if (mine === turn) { busy = false; if (run) verdict(); buttons(); }
+  if (mine === turn) { busy = false; if (run) verdict(); else $('verdict-line').textContent = 'Not started yet'; buttons(); }
 }
 
 const gate = () => ({ change: state.change, allowed_loss: state.allowed_loss });
@@ -60,7 +60,10 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } c
 function load() {
   try {
     const old = JSON.parse(localStorage.getItem(KEY));
-    if (old?.change && old.seeds && setup.cells.includes(old.cell)) return old;
+    const c = old.change, within = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi;
+    if (typeof c.attention === 'boolean' && typeof c.decode === 'boolean' && [0, 2, 3, 4, 5, 6].includes(c.cache)
+      && within(old.allowed_loss, 0.5, 20) && within(old.upkeep, 0, 10000) && setup.cells.includes(old.cell)
+      && Object.entries(old.seeds).every(([k, n]) => setup.cells.includes(k) && setup.rounds.includes(n))) return old;
   } catch { /* unreadable: start from the sample */ }
   return structuredClone(SAMPLE);
 }
@@ -147,12 +150,12 @@ function verdict() {
   $('verdict-line').textContent = nothing ? 'Nothing is switched on, so old and new are the same code.'
     : blocked ? `Do not merge as it is: ${plural(blocked, 'pair')} blocked${rest}`
     : parts.length ? `Not decided yet: ${parts.join(', ')}`
-    : `Merge: no pair loses more than ${state.allowed_loss} points`;
+    : `Merge: the likely loss is within ${state.allowed_loss} points on all ${run.rows.length} pairs`;
   const missed = run.rows.filter((r) => r.state === 'block' && !r.golden_moved);
   const falseAlarm = run.rows.filter((r) => r.state === 'pass' && r.golden_moved);
   const said = [];
-  if (missed.length) said.push(`The golden check sees no change on ${missed.map((r) => pairName(r.cell)).join(', ')}, which is blocked here.`);
-  if (falseAlarm.length) said.push(`It complains about ${falseAlarm.length} that pass here.`);
+  if (missed.length) said.push(`A pixel check on four seeds sees no change on ${missed.map((r) => pairName(r.cell)).join(', ')}, which is blocked here.`);
+  if (falseAlarm.length) said.push(`A pixel check would stop ${plural(falseAlarm.length, 'pair')} that ${falseAlarm.length === 1 ? 'passes' : 'pass'} here.`);
   if (!nothing) said.push(`Shipped everywhere, the change saves ${money(saved)} of GPU time a day.`);
   $('verdict-more').textContent = said.join(' ');
   spent();
@@ -168,7 +171,7 @@ function grid() {
       className: `pair ${r.state}`, 'aria-pressed': String(r.cell === state.cell), onclick: () => show(r.cell),
     }, el('span', { className: 'phone' }, g.id), el('b', {}, r.state === 'more' && !r.next ? 'Too close to call' : WORD[r.state]),
     el('span', {}, r.why),
-    el('span', { className: off ? 'golden-off' : '' }, r.golden_moved ? `golden: ${r.golden_moved} of ${setup.golden_seeds} moved` : 'golden: no change'),
+    el('span', { className: off ? 'golden-off' : '' }, r.golden_moved ? `pixel check: ${r.golden_moved} of ${setup.golden_seeds} moved` : 'pixel check: no change'),
     el('span', { className: 'quiet' }, `${r.n} seeds`)));
   };
   $('grid').replaceChildren(
@@ -245,11 +248,19 @@ async function detail(current = () => true) {
     el('h3', {}, 'First eight seeds: old code above, new code below'),
     strip(data),
     el('p', { className: 'quiet' }, 'Below each pair: quality with the new code, and with the old. 100 is a clean picture for the prompt.'),
+    el('p', { className: 'quiet' }, sums(r)),
     el('div', { className: 'buttons' },
       el('button', { className: 'plain', onclick: (e) => side(e.target, () => further(cell, more)) }, 'Look further for a broken picture'),
       el('button', { className: 'plain', onclick: (e) => side(e.target, () => rates(cell, more)) }, 'How often is this gate wrong?')),
     more,
   );
+}
+
+/* Where the money and the GPU time on this page come from, for one pair. */
+function sums(r) {
+  const gpu = setup.gpus.find((g) => r.cell.endsWith(`:${g.id}`)), ms = (x) => `${x.toLocaleString('en-US', { maximumFractionDigits: 0 })} ms`;
+  return `One picture takes ${ms(r.ms_old)} on the old code and ${ms(r.ms_new)} on the new. At ${setup.images_per_day[r.cell].toLocaleString('en-US')} pictures a day `
+    + `and $${gpu.usd_hour.toFixed(2)} an hour the change saves ${money(r.saved)} a day here. Gate cost so far: ${r.n} seeds, old and new, ${minutes(r.runner_ms)} of GPU time. Times, prices and traffic are invented.`;
 }
 
 async function side(button, job) {
@@ -263,12 +274,12 @@ async function further(cell, box) {
   box.replaceChildren(el('p', {}, 'Looking through 600 seeds…'));
   const got = await call('/api/look-further', { ...gate(), cell });
   if (got.seed === null) {
-    box.replaceChildren(el('p', {}, `None of ${got.looked_at} seeds breaks on this pair.`));
+    box.replaceChildren(el('p', {}, `None of ${got.looked_at} seeds breaks on this pair.${run.rows.find((r) => r.cell === cell)?.reason === 'range' ? ' It is blocked because it comes close to the end of the number range, not for a break we have seen.' : ''}`));
     return;
   }
   const data = await call('/api/pictures', { ...gate(), cell, first_seed: got.seed });
   box.replaceChildren(el('p', {}, el('b', {}, `Seed ${got.seed} is black, twice in a row. `),
-    got.seed >= 8 ? `The ${got.seed} seeds before it look fine, and so would a golden set.` : 'It is one of the first eight.'), strip(data));
+    got.seed >= 8 ? `None of the ${got.seed} seeds before it does that, so a check on a few fixed seeds would miss it.` : 'It is one of the first eight.'), strip(data));
 }
 
 async function rates(cell, box) {
@@ -312,7 +323,7 @@ function showPlans(got) {
   const ms = got.pairs.flatMap((p) => p.trials).reduce((s, t) => s + t.runner_ms, 0);
   $('plans').replaceChildren(
     el('h2', {}, 'What did it, and what can still ship'),
-    el('p', { className: 'quiet' }, `First suspect named by ${got.suspects_by}. The gate then ran again without it, so a wrong suspect only costs time. ${minutes(ms)} of GPU time.`),
+    el('p', { className: 'quiet' }, `First suspect named by ${got.suspects_by}. The gate then ran again without it, so a wrong suspect only costs time. These reruns took ${minutes(ms)} of GPU time.`),
     el('div', { className: 'scroll' }, el('table', { className: 'list' },
       el('thead', {}, el('tr', {}, el('th', {}, 'Stuck pair'), el('th', {}, 'Rerun'), el('th', {}, 'Must stay off'))),
       el('tbody', {}, got.pairs.map((p) => el('tr', {}, el('td', {}, pairName(p.cell)), el('td', {}, p.trials.map(trial)), el('td', {}, el('b', {}, names(p.drop)))))))),
@@ -324,27 +335,31 @@ function showPlans(got) {
         el('b', {}, own ? `Ship it with ${plural(held, 'exception')}` : `Cut the ${names(got.cut)} for all`),
         el('p', {}, own ? 'Stuck pairs keep the old code for the part that hurt them. The rest get the whole change.' : 'One code path for every pair, and less of the change left.'),
         el('p', {}, `Saves ${money(p.saved)} a day${own ? `, less ${money(p.upkeep)} upkeep = ${money(p.net)}` : ''}.${i ? '' : ' The better one at this upkeep.'}`),
-        el('button', { className: `plan-button ${i ? 'plain' : 'main'}`, onclick: () => confirmPlan(p, own) }, own ? 'Confirm with exceptions' : 'Confirm the cut'));
+        el('button', { className: `plan-button ${i ? 'plain' : 'main'}`, onclick: () => confirmPlan(p.holds, own ? '' : `without the ${names(got.cut)}`) }, own ? 'Confirm with exceptions' : 'Confirm the cut'));
     })),
   );
   $('plans').hidden = false;
 }
 
-function confirmPlan(plan, own) {
+function confirmPlan(holds, cut, left = {}) {
   return work('Judging the changed pairs again on new seeds…', async (current) => {
-    const got = await call('/api/confirm', { ...gate(), holds: plan.holds });
+    const got = await call('/api/confirm', { ...gate(), holds: { ...holds, ...left } });
     if (!current()) return;
     const fresh = got.rows.filter((r) => r.fresh), bad = got.rows.filter((r) => r.state !== 'pass');
+    const gone = Object.keys(left).length;
     const saved = got.rows.reduce((s, r) => s + r.saved, 0);
     const copy = el('button', { className: 'plain', onclick: async () => {
       try { await navigator.clipboard.writeText(got.rollout); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select the text and copy it'; }
     } }, 'Copy the flags file');
     $('confirmed').replaceChildren(...[
       el('p', { className: `line t-${got.overall}` }, bad.length ? `Not confirmed: ${plural(bad.length, 'pair')} did not pass on new seeds`
-        : `Merge ${own ? `with ${plural(Object.keys(plan.holds).length, 'exception')}` : `without the ${names(plan.holds[setup.cells[0]])}`}`),
+        : cut ? `Merge ${cut}${gone ? `, with the old code on ${plural(gone, 'pair')}` : ''}` : `Merge with ${plural(Object.keys({ ...holds, ...left }).length, 'exception')}`),
       el('p', {}, `The plan changes ${plural(fresh.length, 'pair')}. ${fresh.length === 1 ? 'It was' : 'They were'} judged again on seeds from 1000 up, which had no part in choosing the plan. `
         + (bad.length ? '' : `All ${got.rows.length} pairs pass, and the change saves ${money(saved)} a day.`)),
       bad.length ? el('ul', {}, bad.map((r) => el('li', {}, `${pairName(r.cell)}: ${r.why}`))) : null,
+      bad.length ? el('div', {}, el('p', {}, `The other ${got.rows.length - bad.length} pairs pass. You can ship to them now and leave the old code on ${bad.length === 1 ? 'this one' : 'these'}.`),
+        el('button', { className: 'main plan-button', onclick: () => confirmPlan(holds, cut,
+          { ...left, ...Object.fromEntries(bad.map((r) => [r.cell, Object.keys(PART)])) }) }, 'Leave the old code there and confirm')) : null,
       got.rollout ? el('div', {}, el('h3', {}, 'Flags file for the merge'), el('pre', {}, got.rollout), copy) : null,
     ].filter(Boolean));
     $('confirmed').hidden = false;
@@ -367,7 +382,7 @@ async function judgeOwn() {
       el('p', { className: `line t-${got.overall}` }, { pass: 'Merge', block: 'Do not merge', more: 'Not decided yet' }[got.overall]),
       el('div', { className: 'scroll' }, el('table', { className: 'list' },
         el('thead', {}, el('tr', {}, ['Pair', 'Verdict', 'Why', 'Seeds'].map((h) => el('th', {}, h)))),
-        el('tbody', {}, got.rows.map((r) => el('tr', {}, el('td', {}, r.pair), el('td', { className: `t-${r.state}` }, WORD[r.state]), el('td', {}, r.why), el('td', {}, r.n)))))),
+        el('tbody', {}, got.rows.map((r) => el('tr', {}, el('td', {}, r.pair), el('td', { className: `t-${r.state}` }, r.reason === 'limit' ? 'Too close to call' : WORD[r.state]), el('td', {}, r.why), el('td', {}, r.n)))))),
       need ? el('div', {}, el('h3', {}, 'Matrix for the next CI round'), el('p', { className: 'quiet' }, 'Feed it to strategy.matrix in GitHub Actions. Only open pairs are in it.'), el('pre', {}, got.matrix)) : null,
     ].filter(Boolean));
   } catch (err) {

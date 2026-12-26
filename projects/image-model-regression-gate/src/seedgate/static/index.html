@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Image model regression gate</title>
+<title>Image model regression gate: can this pull request merge?</title>
+<meta name="description" content="A merge gate for teams that serve image models: did a speed-up make the pictures worse, on which model and GPU, and what can still ship.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23111827'/><path d='M4 8l3 3 5-6' stroke='white' stroke-width='2' fill='none'/></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div>
+    <p class="quiet">Image model regression gate, for the engineers who ship image models</p>
     <h1>Can this pull request merge?</h1>
-    <p>It makes image models faster and touches <b id="pair-count">21</b> pairs of model and GPU type. Pixels move
-      either way, so a pixel check cannot tell different from worse. This gate runs old and new code on the same
-      seeds, and spends GPU time only where the answer is still open.</p>
+    <p>It speeds up <b id="pair-count">21</b> pairs of model and GPU type, and the pictures change a little. Did they
+      get worse? This gate runs old and new code on the same seeds, scores every picture, and adds seeds only where
+      the answer is open. Press the blue button to get to a verdict.</p>
   </div>
   <button id="reset" class="plain">Reset sample data</button>
 </header>
@@ -47,8 +49,8 @@
 
   <section aria-labelledby="grid-h">
     <h2 id="grid-h">Every model on every GPU type</h2>
-    <p class="quiet">Press a pair to see its pictures. “Golden” is the usual check: four fixed seeds, no pixel may
-      move by more than 8 of 255.</p>
+    <p class="quiet">Press a pair to see its pictures. “Pixel check” is the usual golden-picture test: four
+      fixed seeds, no pixel may move by more than 8 of 255. It is here to compare and does not decide.</p>
     <div class="scroll"><table id="grid"></table></div>
   </section>
 
@@ -56,8 +58,8 @@
 
   <section id="own" aria-labelledby="own-h">
     <h2 id="own-h">Judge your own results</h2>
-    <p>Paste a CSV with one line per pair and seed. An empty <code>new</code> means the picture broke. The same rule
-      runs in CI: <code>python -m seedgate results.csv</code> exits with 0 for merge, 1 for block, 2 for more seeds.</p>
+    <p>Paste a CSV with one line per pair and seed. <code>old</code> and <code>new</code> are quality scores from 0
+      to 100, higher is better. An empty <code>new</code> means the picture broke. The same rule runs in CI: <code>python -m seedgate results.csv</code> exits with 0 for merge, 1 for block, 2 for not decided yet.</p>
     <textarea id="csv" rows="8" spellcheck="false" aria-label="Results as CSV"></textarea>
     <div class="buttons"><button id="judge" class="main">Judge these results</button>
       <label class="num">Allowed loss <input type="number" id="own-allowed" value="3" min="0" max="1000" step="0.1"></label>

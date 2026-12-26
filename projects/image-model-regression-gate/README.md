@@ -7,9 +7,9 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)](https://numpy.org/)
 
-A team that serves image models wants to merge a speed-up. The pictures change a little on every
-model and GPU type, and a pixel check cannot say whether they got worse. This gate decides, spends
-GPU time only where the answer is open, and shows what can still ship when a part is bad.
+A team that serves image models wants to merge a speed-up. The pictures change a little, and a
+pixel check cannot say whether they got worse. This gate decides, spends
+GPU time only where the answer is open, and shows what can still ship.
 
 **Live demo: [image-model-regression-gate-demo.tanglement.dev](https://image-model-regression-gate-demo.tanglement.dev)**
 
@@ -22,7 +22,7 @@ The models, prices, traffic and step times are invented. The pictures come from 
 1. Press **Reset sample data**. After eight seeds two pairs are blocked. One is "text-to-image base" on the T4, where the pixel check sees no change.
 2. Under its pictures press **Look further for a broken picture**. The first eight look fine. Seed 280 is black.
 3. Press **Run until decided**. Open pairs get more seeds. Five pairs end up blocked, for well under half the GPU time of a fixed plan.
-4. Press **Find the cause**. The gate undoes one part at a time and offers two ways to ship. Set the daily cost of an exception to 1000 and the advice turns around.
+4. Press **Find the cause**. The gate undoes one part at a time and offers two ways to ship. Set the daily cost of an exception to 1000 and the advice changes.
 5. Press **Confirm with exceptions**. The changed pairs are judged again on new seeds, and you get the flags file for the merge.
 
 ## What it does
@@ -87,9 +87,9 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **CI step:** `python -m seedgate` exits with 0 for merge, 1 for block, 2 for more seeds and 3 for a bad file. With `GITHUB_OUTPUT` set it also writes the verdict and a matrix with only the open pairs.
+- **CI step:** `python -m seedgate` exits with 0 for merge, 1 for block, 2 for not decided yet and 3 for a bad file or command. With `GITHUB_OUTPUT` set it also writes the verdict and a matrix with only the pairs that need more seeds. Empty means a person decides.
 - **Real and simulated:** fp16 is real float16 arithmetic. bf16 is emulated by cutting digits. No GPU is used, and GPU minutes come from step counts and invented times.
-- **Rounds:** 8, 16, 32, 64 and 128 seeds. A pair that is still open after the last round is left to a person.
-- **Privacy:** the server stores nothing. The page keeps its settings in your browser. With a gateway set, it receives the blocked pairs and their findings, not your CSV.
-- **CSV limits:** 20,000 lines, 200 pairs, 1 MB.
-- **Not included:** a runner for real GPUs, a real image quality model, latency tests, a link to your repository.
+- **Rounds:** 8, 16, 32, 64 and 128 seeds. After that a person decides.
+- **Privacy:** the server stores nothing. Settings stay in your browser. With a gateway set, it receives the pairs that did not pass and their findings, not your CSV.
+- **CSV:** quality scores from 0 to 100, higher is better. At most 20,000 lines, 200 pairs, 1 MB.
+- **Not included:** a runner for real GPUs, a real image quality model, latency tests.

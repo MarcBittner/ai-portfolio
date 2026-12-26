@@ -57,13 +57,13 @@ def checked(text, pairs, active):
 def suspects(evidence, active, chat=None):
     """(suspect by pair, who named them). An empty dict means the rule decides."""
     if chat is None and not os.environ.get("LLM_GATEWAY_URL"):
-        return {}, "rule: no language model is connected"
+        return {}, "a rule: no language model is connected"
     facts = {"parts": {a: PARTS[a] for a in active}, "blocked_pairs": evidence}
     try:
         messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": json.dumps(facts)}]
         named = checked((chat or gateway)(messages), evidence, active)
     except BAD_REPLY:
-        return {}, "rule: the language model did not give a usable answer"
+        return {}, "a rule: the language model did not give a usable answer"
     if not named:
-        return {}, "rule: the language model did not give a usable answer"
+        return {}, "a rule: the language model did not give a usable answer"
     return named, "language model" if len(named) == len(evidence) else "language model, and the rule for the rest"

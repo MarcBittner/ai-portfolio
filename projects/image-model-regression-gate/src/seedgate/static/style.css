@@ -30,6 +30,7 @@ textarea { width: 100%; font: 13px/1.4 ui-monospace, monospace; }
 #error { max-width: 1148px; margin: 12px auto 0; padding: 10px 14px; background: var(--block-back); color: var(--block); border-radius: 6px; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; }
+td { overflow-wrap: anywhere; } .list td:first-child { min-width: 84px; }
 th, td { text-align: left; padding: 6px; vertical-align: top; }
 #grid { table-layout: fixed; min-width: 860px; }
 #grid th:first-child { width: 170px; }
@@ -60,4 +61,6 @@ summary { cursor: pointer; padding: 8px 0; }
   #grid { min-width: 0; } #grid, #grid tbody { display: block; } #grid thead, #grid .none { display: none; }
   #grid tr { display: grid; grid-template-columns: 1fr 1fr; } #grid tbody th { grid-column: 1 / -1; width: auto; padding-top: 12px; }
   .pair .phone { display: block; font-weight: 700; }
+  main { display: flex; flex-direction: column; } section { margin: 7px 0; min-width: 0; } #pr { order: 0; } #verdict { order: -1; }
+  pre { white-space: pre-wrap; }
 }
