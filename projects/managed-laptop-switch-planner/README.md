@@ -8,9 +8,8 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A company wants staff to sign in from managed laptops only. The switch itself is one tick in a policy. The
-trouble is the morning after: people locked out, a payroll job that fails, and a help desk that sleeps in the
-wrong time zone. This planner tells the head of IT who would stand outside, what to repair first, and which
+A company turns on device trust: staff sign in only from laptops that its MDM manages. The trouble is the morning after: people locked out, a payroll job that fails, and a help desk that sleeps in the
+wrong time zone. This planner tells the head of IT who would be locked out, what to repair first, and which
 team goes on which day.
 
 **Live demo: [managed-laptop-switch-planner-demo.tanglement.dev](https://managed-laptop-switch-planner-demo.tanglement.dev)**
@@ -21,11 +20,11 @@ The company, its people and its laptops are invented.
 
 ## Try it
 
-1. Read the dark box. Switched on for everyone on Monday, 26 people are locked out, and India has no help desk. One team a day ends on Tuesday of week 2 with 4 locked out.
+1. Read the dark box. Switched on for everyone on Monday, 26 people are locked out, and India has no help desk. One team a day ends on Tuesday of week 2 with 9 locked out, and a help desk that has time for each.
 2. Press **The Europe help desk is out**. The yellow line names the teams that move. Engineering, the last one, slips to Wednesday.
 3. In the Engineering list, press **Repaired** beside **Deploy job**. That frees two hours of repair time, and Engineering is back on Tuesday.
 4. Press **The device sync has been dead for 8 days**. The page says to switch nobody. Counted from today, over a hundred people would look locked out, although no laptop has changed. Press **The sync is repaired** and the plan is back.
-5. Press **Write the switch plan**. It lists the work, who to contact, and when to switch each team back.
+5. Press **Write the switch plan**. It lists the work, who to contact, when to switch back, and the accounts an auditor will ask about.
 
 ## What it does
 
@@ -35,14 +34,14 @@ The company, its people and its laptops are invented.
 | The switch, team by team | A day for each team, its repairs, and who is still locked out on that day |
 | Repair before the switch | Person by person: the reason, the work and the hours, with a button for repaired and one for an exception |
 | When to switch back | The number of locked-out people each desk can serve on that day |
-| Exceptions | The list an auditor will ask for |
+| Exceptions | The accounts you left outside the rule, for the auditor |
 | Plan it for your own company | Reads your staff, device and sign-in exports as CSV |
 
 ## Why it is built this way
 
-- **A silent list is not a silent laptop.** When no managed laptop has checked in for more than a day, the planner blames the sync and stops the switch. The limit: a sync that fails for only some laptops is not noticed.
-- **Some accounts must work from the first minute.** People on call, jobs and emergency accounts are dealt with before their team switches. The limit: it knows them only from the people list.
-- **The help desk sets the pace.** A team may switch when each region's desk can serve the people still locked out. The cheapest repairs come first. The limit: the time per ticket is one average that you enter.
+- **A silent list is not a silent laptop.** When no managed laptop has checked in for more than a day, the planner blames the sync and stops the switch. The limit: it misses a sync that fails for only some laptops.
+- **Some accounts must work from the first minute.** People on call, jobs and emergency accounts are dealt with before their team switches. The limit: the people list must name them.
+- **The help desk sets the pace.** A team may switch when each region's desk can serve the people still locked out. Whoever needs an update or a new laptop is dealt with before that day. The limit: the time per ticket is one average that you enter.
 - **The order is searched, not guessed.** With up to seven teams after the first one, the planner tries each order. It keeps the one with most people in time, then the earliest end, then the fewest locked out. The limit: with more teams it uses one sorted order.
 - **A colleague's laptop does not count.** A person is safe only with a healthy company laptop of their own. The limit: the device list must name the right owner.
 
@@ -90,8 +89,8 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** the lists you paste stay in this browser tab. The server only sends the page.
-- **Repair times:** half an hour to enrol a laptop, two hours to move a job to an API token, one hour and three working days to send a laptop. These are house rules in `engine.ts`.
+- **Repair times:** half an hour to enrol a laptop, two hours to move a job to an API token, one hour and three working days to send a laptop. The hours for a laptop in the post are booked three working days before the switch. These are house rules in `engine.ts`.
 - **Limits:** 2,000 people, 4,000 devices, 60,000 sign-ins, 8 teams and three working weeks. One team switches per day.
+- **Unknown accounts:** sign-ins from accounts that are not in the people list are left out, and the page names up to five.
 - **Dates:** the age of a check-in is counted from the newest line in your lists, not from today's clock.
-- **Tests:** the rules run on small teams worked out by hand, and on the sample.
-- **Not included:** a link to your sign-in or device system, sign-in to this page, public holidays, and an end date for exceptions. It changes no policy.
+- **Not included:** a link to your sign-in system or MDM, public holidays, and end dates for exceptions. It changes no policy.

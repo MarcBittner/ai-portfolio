@@ -23,6 +23,11 @@ describe("what happens to one person when the switch goes on", () => {
     expect(one({}, { managed: false })).toMatchObject({ state: "out", fix: { hours: 0.5, lead: 0 } });
     expect(one({}, { os: "macOS 13.6", lastSeen: NOW - 9 * DAY }).fix!.hours).toBeCloseTo(0.35);
   });
+  it("finds what is still wrong with a laptop after it is enrolled", () => {
+    expect(one({}, { managed: false, os: "macOS 13.6", encrypted: false })).toMatchObject({ why: "company laptop is not managed, macOS 13.6 is too old, disk is not encrypted", fix: { hours: 1, lead: 1 } });
+    expect(one({}, { managed: false, os: "Ubuntu 22.04" }).fix!.text).toBe("Send a company laptop");
+    expect(one({}, { managed: false, os: "" }).fix!.text).toBe("Enrol the laptop");
+  });
   it("says when a system has no rule, instead of calling it too old", () => {
     expect(one({}, { os: "Ubuntu 22.04" })).toMatchObject({ state: "out", why: "Ubuntu 22.04 is not an allowed system", fix: { hours: 1, lead: 3 } });
     expect(one({}, { os: "" }).why).toBe("the system is not known");
@@ -54,6 +59,18 @@ describe("what happens to one person when the switch goes on", () => {
   it("believes a mark that says the laptop is repaired or excepted", () => {
     const i = input([[person("a"), { managed: false }], [person("b"), null]]);
     expect(judge({ ...i, marks: { a: "done", b: "exception" } }, S).map((x) => x.state)).toEqual(["ok", "excepted"]);
+  });
+  it("keeps an account that stays outside the rule on the exception list, whichever button was pressed", () => {
+    const i = input([[person("a", { kind: "contractor" }), null], [person("b", { kind: "emergency" }), null], [person("c", { kind: "service" }), null]]);
+    expect(judge({ ...i, marks: { a: "done", b: "done", c: "done" } }, S).map((x) => x.state)).toEqual(["excepted", "excepted", "ok"]);
+  });
+  it("does not invent a second device when the sign-in log has no serials", () => {
+    const i = input([[person("a"), {}]]); i.signIns[0].serial = "";
+    expect(judge(i, S)[0].state).toBe("ok");
+  });
+  it("matches a serial without regard to case", () => {
+    const i = input([[person("a"), {}]]); i.signIns[0].serial = "l-A";
+    expect(judge(i, S)[0].state).toBe("ok");
   });
   it("reads versions by number", () => {
     expect(osOk("macOS 14.0", S)).toBe(true); expect(osOk("Windows 10", S)).toBe(false); expect(osOk("Windows 11 23H2", S)).toBe(true); expect(osOk("Ubuntu 24.04", S)).toBe(false); expect(osOk("iOS 9.3", S)).toBe(false);
@@ -99,6 +116,18 @@ describe("the plan", () => {
     expect(p.waves[0].left).toEqual([]);
     expect(p.waves[0].line.find((l) => l.region === "India")!.calls).toBe(0);
   });
+  it("leaves nobody to the help desk whose repair takes longer than the day", () => {
+    const p = makePlan(judge(input([[person("a"), null], [person("b"), { encrypted: false }], out("c"), out("d"), out("e"), out("f"), out("g")]), S), { ...S, desk: { EU: 8 }, fixHours: 1 });
+    // Three hours by Thursday: 1 for a, 0.25 for b, and 1.5 for three of the five who only need half an hour.
+    expect(p.waves[0].day).toBe(3);
+    expect(p.waves[0].first.map((x) => x.person.id)).toEqual(["a", "b", "c", "d", "e"]);
+    expect(p.waves[0].left.map((x) => x.person.id)).toEqual(["f", "g"]);
+  });
+  it("does not spend Monday twice when a laptop has to leave on Monday", () => {
+    // One hour a day. The laptop for Post leaves three working days before, so its hour and the hour for Quick cannot both be Monday's.
+    const i = input([[person("a", { team: "Post", region: "India" }), null], out("b", { team: "Quick", region: "India" }), out("c", { team: "Quick", region: "India" })]);
+    expect(makePlan(judge(i, S), { ...S, fixHours: 1 }).waves.map((w) => [w.team, w.day])).toEqual([["Quick", 2], ["Post", 3]]);
+  });
   it("switches a team without trouble on Monday, one team a day, and waits for a laptop in the post", () => {
     const i = input([[person("a", { team: "Clean" }), {}], [person("b", { team: "Post", onCall: true }), null], out("c", { team: "Quick", onCall: true })]);
     expect(makePlan(judge(i, S), S).waves.map((w) => [w.team, w.day])).toEqual([["Clean", 0], ["Quick", 1], ["Post", 3]]);
@@ -126,10 +155,10 @@ describe("the plan", () => {
     for (let k = 0; k < 40; k++) {
       const i = input(Array.from({ length: 30 }, (_, n) => [person(`p${n}`, { team: `T${r(5)}`, region: ["EU", "US", "India"][r(3)], onCall: r(6) === 0, kind: r(9) === 0 ? "contractor" : "employee" }), [{}, { managed: false }, { encrypted: false }, null][r(4)] as Partial<Device> | null]));
       const p = makePlan(judge(i, S), S);
-      let used = 0;
+      const jobs = p.waves.filter((x) => x.day !== null).flatMap((w) => w.first.map((x) => ({ hours: x.fix!.hours, days: w.day! + 1 - Math.max(1, x.fix!.lead) })));
+      for (let d = 0; d <= S.deadline; d++) expect(jobs.filter((j) => j.days <= d).reduce((n, j) => n + j.hours, 0)).toBeLessThanOrEqual(S.fixHours * d + 1e-9);
       for (const w of p.waves.filter((x) => x.day !== null)) {
-        used += w.first.reduce((s, x) => s + x.fix!.hours, 0);
-        expect(used).toBeLessThanOrEqual(S.fixHours * w.day! + 1e-9);
+        expect(w.left.every((x) => x.fix!.lead === 0)).toBe(true);
         expect(w.first.every((x) => x.fix!.lead <= w.day!)).toBe(true);
         expect(w.left.some((x) => x.hard)).toBe(false);
         for (const region of ["EU", "US", "India"]) expect(w.left.filter((x) => x.person.region === region).length * S.ticketHours).toBeLessThanOrEqual(S.desk[region] ?? 0);

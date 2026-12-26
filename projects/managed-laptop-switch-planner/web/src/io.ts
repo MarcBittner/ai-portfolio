@@ -1,4 +1,4 @@
-import { MAX_TEAMS } from "./engine";
+import { MAX_TEAMS, plural } from "./engine";
 import type { Device, Input, Judged, Kind, Person, Plan, Settings, SignIn } from "./engine";
 
 export const COLUMNS = { people: "person,name,team,region,kind,on_call", devices: "serial,owner,company,managed,os,encrypted,last_seen", signIns: "person,app,serial,time" };
@@ -7,7 +7,7 @@ export const LIMITS: Record<ListName, number> = { people: 2000, devices: 4000, s
 export const LAST_DAY = 14;
 export const dayName = (d: number) => `${["Mon", "Tue", "Wed", "Thu", "Fri"][d % 5]}, week ${Math.floor(d / 5) + 1}`;
 export const h = (n: number) => `${Number(n.toFixed(2))} h`;
-export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export { plural };
 const iso = (t: number | null) => (t === null ? "" : `${new Date(t).toISOString().slice(0, 16)}Z`);
 export const stamp = (t: number) => iso(t).replace("T", " ").replace("Z", " UTC");
 const cell = (v: string) => { const s = /^[=+\-@\t]/.test(v) ? `'${v}` : v; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -53,6 +53,7 @@ const time = (v: string, k: string) => {
   const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d:\d\d)(?::\d\d(?:\.\d+)?)?)?\s*(Z|UTC|[+-]\d\d:?\d\d)?$/.exec(v), back = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   const t = m && back!.getUTCDate() === +m[3] && back!.getUTCMonth() === +m[2] - 1 ? Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4] ?? "00:00"}:00${!m[5] || m[5] === "UTC" ? "Z" : m[5]}`) : NaN;
   if (Number.isNaN(t)) throw new Error(`${k} "${v}" is no date. Write 2026-03-09 14:05`);
+  if (t > Date.now() + 86_400_000) throw new Error(`${k} "${v}" lies in the future`);
   return t;
 };
 const KINDS: Kind[] = ["employee", "contractor", "service", "emergency"];
@@ -75,14 +76,16 @@ export function parseLists(text: Record<ListName, string>): Input {
     serials.add(serial);
     return { serial, owner: g("owner").toLowerCase(), company: g("company") ? bool(g("company"), "company") : true, managed: bool(g("managed"), "managed"), os: g("os"), encrypted: bool(g("encrypted"), "encrypted"), lastSeen: g("last_seen") ? time(g("last_seen"), "last_seen") : null };
   });
+  const strangers = new Set<string>();
   const signIns = table<SignIn>("signIns", text.signIns, ["person", "app", "serial", "time"], (g) => {
     const person = must(g("person"), "person").toLowerCase();
-    if (!ids.has(person)) throw new Error(`"${person}" is not in the people list`);
+    if (!ids.has(person)) strangers.add(person);
     return { person, app: must(g("app"), "app"), serial: g("serial"), time: time(must(g("time"), "time"), "time") };
-  });
+  }).filter((x) => ids.has(x.person));
+  if (!signIns.length) throw new Error("Sign-ins: none of the accounts is in the people list. Both lists must name people the same way");
   // The export is as old as the newest line in it; a pasted list from last week must not look stale by itself.
   const now = Math.max(...[signIns.reduce((m, s) => Math.max(m, s.time), 0), devices.reduce((m, d) => Math.max(m, d.lastSeen ?? 0), 0)]);
-  return { now, people, devices, signIns, marks: {} };
+  return { now, people, devices, signIns, marks: {}, strangers: [...strangers] };
 }
 
 /** Devices whose owner is nobody in the people list: often a sign that the two lists name people differently. */
@@ -91,19 +94,21 @@ export const orphans = (i: Input) => { const ids = new Set(i.people.map((p) => p
 /** Fields that a new list needs: a desk line for each region. */
 export const deskFor = (i: Input, s: Settings): Settings => ({ ...s, pilot: i.people.some((p) => p.team === s.pilot) ? s.pilot : "", desk: Object.fromEntries([...new Set(i.people.map((p) => p.region))].map((r) => [r, s.desk[r] ?? 0])) });
 
-const line = (x: Judged) => `  - ${x.person.name} (${x.person.region}${x.person.onCall ? ", on call" : ""}): ${x.why}. ${x.fix!.text}.`;
+/** A laptop in the post has to leave days before the switch; other repairs can wait until the day before. */
+export const startBy = (x: Judged, day: number | null) => (day !== null && x.fix && x.fix.lead > 1 ? `start by ${dayName(day - x.fix.lead)}` : "");
+const line = (x: Judged, day: number | null = null) => `  - ${x.person.name} (${x.person.region}${x.person.onCall ? ", on call" : ""}): ${x.why}. ${x.fix!.text}${startBy(x, day) && `, ${startBy(x, day)}`}.`;
 export function planText(p: Plan, list: Judged[], stale: string | null): string {
-  const except = list.filter((x) => x.state === "excepted"), away = list.filter((x) => x.state === "away");
+  const except = list.filter((x) => x.state === "excepted" || x.fix?.exception), away = list.filter((x) => x.state === "away");
   return ["# Switch plan: sign-in from managed laptops only", "",
     ...(stale ? [`STOP. The device list ended on ${stale}. Switch nobody before it is running again.`, ""] : []),
     ...p.waves.flatMap((w) => [`## ${w.day === null ? "Not before the deadline" : dayName(w.day)}: ${w.team}, ${plural(w.people, "account")}`,
-      ...(w.first.length ? [`Before the switch, ${h(w.hours)} of work:`, ...w.first.map(line)] : ["Nothing to repair first."]),
-      ...(w.left.length ? ["Will be locked out and served by the help desk:", ...w.left.map(line)] : ["Nobody is expected to be locked out."]),
+      ...(w.first.length ? [w.hours ? `Before the switch, ${h(w.hours)} of work:` : "Before the switch:", ...w.first.map((x) => line(x, w.day))] : ["Nothing to repair first."]),
+      ...(w.left.length ? ["Will be locked out and served by the help desk:", ...w.left.map((x) => line(x))] : ["Nobody is expected to be locked out."]),
       `Switch back when more people are locked out than the desk can serve: ${w.line.map((l) => `${l.region} ${l.calls}`).join(", ") || "no staff in this team"}.`, ""]),
     ...(away.length ? ["## Tell their managers", ...away.map((x) => `  - ${x.person.name}: ${x.why}`), ""] : []),
-    ...(except.length ? ["## Exceptions to show the auditor", ...except.map((x) => `  - ${x.person.name} (${x.person.team}, ${x.person.kind}): needs an owner and an end date`), ""] : [])].join("\n");
+    ...(except.length ? ["## Accounts outside the rule: the auditor will ask for each", ...except.map((x) => `  - ${x.person.name} (${x.person.team}, ${x.person.kind}): ${x.person.kind === "emergency" ? "needs an owner and an alarm on each use" : "needs an owner and an end date"}`), ""] : [])].join("\n");
 }
 export function contactCsv(p: Plan): string {
-  return ["day,team,person,name,region,on_call,reason,work,when,hours", ...p.waves.flatMap((w) => [...w.first.map((x) => [x, "before the switch"] as const), ...w.left.map((x) => [x, "help desk on the day"] as const)].map(([x, when]) =>
+  return ["day,team,person,name,region,on_call,reason,work,when,hours", ...p.waves.flatMap((w) => [...w.first.map((x) => [x, startBy(x, w.day) || "before the switch"] as const), ...w.left.map((x) => [x, "help desk on the day"] as const)].map(([x, when]) =>
     [w.day === null ? "after the deadline" : dayName(w.day), w.team, x.person.id, x.person.name, x.person.region, yes(x.person.onCall), x.why, x.fix!.text, when, String(x.fix!.hours)].map(cell).join(",")))].join("\n") + "\n";
 }

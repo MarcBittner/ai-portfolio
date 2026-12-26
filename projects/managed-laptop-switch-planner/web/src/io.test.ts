@@ -32,7 +32,7 @@ describe("the sample company", () => {
   });
   it("shows the numbers the README names", () => {
     const { all, plan } = run(), left = (p: typeof plan) => p.waves.reduce((n, w) => n + w.left.length, 0);
-    expect([all.out, plan.done, left(plan)]).toEqual([26, 6, 4]);
+    expect([all.out, plan.done, left(plan)]).toEqual([26, 6, 9]);
     const out = run(1);
     expect([out.plan.done, out.plan.waves[out.plan.waves.length - 1].team]).toEqual([7, "Engineering"]);
     const job = base.people.find((p) => p.name === "Deploy job")!;
@@ -51,6 +51,14 @@ describe("the sample company", () => {
     expect(run(1).plan.waves.reduce((n, w) => n + w.first.filter((x) => x.person.region === "Europe").length, 0)).toBeGreaterThanOrEqual(run().plan.waves.reduce((n, w) => n + w.first.filter((x) => x.person.region === "Europe").length, 0));
   });
   it("says which teams miss an early deadline", () => expect(run(2).plan.late.length).toBeGreaterThan(0));
+  it("says when a laptop has to leave, and lists each account outside the rule", () => {
+    const { plan, list } = run(), text = planText(plan, list, null);
+    const theo = plan.waves.find((w) => w.team === "Engineering")!.first[0];
+    expect([theo.person.name, theo.fix!.lead]).toEqual(["Theo Bn.", 3]);
+    expect(text).toContain("Theo Bn. (Europe): signs in from a private or unknown machine only. Send a company laptop, start by Thu, week 1.");
+    expect(contactCsv(plan)).toContain('"start by Thu, week 1"');
+    expect(text.split("## Accounts outside the rule")[1]).toMatch(/Cora Bc\..*end date[^]*Emergency account 1.*alarm/);
+  });
   it("writes a plan without holes", () => {
     const { plan, list } = run();
     expect(planText(plan, list, null)).not.toMatch(/undefined|NaN|Infinity/);
@@ -76,10 +84,16 @@ describe("pasted lists", () => {
     [{ people: `${t.people}\na,Ann,Ops,EU,employee,no` }, /People, line 3: "a" is there twice/],
     [{ people: `${COLUMNS.people}\na,Ann,Ops,EU,robot,no` }, /kind "robot"/],
     [{ devices: `${COLUMNS.devices}\nS1,a,yes,maybe,macOS 15,yes,` }, /line 2: managed "maybe"/],
-    [{ signIns: `${COLUMNS.signIns}\nghost,Mail,S1,2026-03-02` }, /Sign-ins, line 2: "ghost" is not in the people list/],
+    [{ signIns: `${COLUMNS.signIns}\nghost,Mail,S1,2026-03-02` }, /Sign-ins: none of the accounts is in the people list/],
+    [{ devices: `${COLUMNS.devices}\nS1,a,yes,yes,macOS 15,yes,2126-03-02` }, /Devices, line 2: last_seen "2126-03-02" lies in the future/],
     [{ signIns: `${COLUMNS.signIns}\na,Mail,S1,2026-02-30` }, /is no date/],
     [{ people: `${COLUMNS.people}\n${Array.from({ length: 9 }, (_, n) => `p${n},,T${n},EU,,`).join("\n")}` }, /9 teams are too many/],
   ])("name the list and the line they cannot read", (more, message) => expect(() => parseLists({ ...t, ...more })).toThrow(message));
+  it("leave out sign-ins of accounts nobody has listed, and name those accounts", () => {
+    const i = parseLists({ ...t, signIns: `${t.signIns}\nghost,Mail,S1,2026-03-02\nGhost,Chat,S1,2026-03-02` });
+    expect(i.signIns).toHaveLength(1);
+    expect(i.strangers).toEqual(["ghost"]);
+  });
   it("do not hand a formula to a spreadsheet", () => {
     const i = parseLists({ ...t, people: `${COLUMNS.people}\na,=1+1,Ops,EU,employee,yes`, devices: `${COLUMNS.devices}\nS1,a,yes,no,macOS 15,yes,` });
     expect(contactCsv(makePlan(judge(i, S), S))).toContain("'=1+1");
