@@ -17,9 +17,9 @@ export function RulesPage({ desk, worth, change }: { desk: Desk; worth: Record<s
   const must = (key: keyof HouseRules["require"], label: string) => <Check label={label} value={r.require[key]} onChange={(v) => set({ require: { ...r.require, [key]: v } })} />;
   const cost = (label: string, c: HouseRules["partner"], put: (c: HouseRules["partner"]) => void) => (
     <tr key={label}><th scope="row">{label}</th>
-      <td><NumberField bare label={`Fixed cost, ${label}`} value={c.flat} min={0} max={10_000_000} onChange={(flat) => put({ ...c, flat })} /></td>
-      <td><NumberField bare label={`Cost per article, ${label}`} value={c.perArticle} min={0} max={10_000} onChange={(perArticle) => put({ ...c, perArticle })} /></td>
-      <td><NumberField bare label={`Weeks, ${label}`} value={c.weeks} min={0} max={520} onChange={(weeks) => put({ ...c, weeks })} /></td></tr>
+      <td data-label="Fixed cost, $"><NumberField bare label={`Fixed cost, ${label}`} value={c.flat} min={0} max={10_000_000} onChange={(flat) => put({ ...c, flat })} /></td>
+      <td data-label="Per article, $"><NumberField bare label={`Cost per article, ${label}`} value={c.perArticle} min={0} max={10_000} onChange={(perArticle) => put({ ...c, perArticle })} /></td>
+      <td data-label="Weeks"><NumberField bare label={`Weeks, ${label}`} value={c.weeks} min={0} max={520} onChange={(weeks) => put({ ...c, weeks })} /></td></tr>
   );
   return (
     <>
@@ -38,10 +38,10 @@ export function RulesPage({ desk, worth, change }: { desk: Desk; worth: Record<s
       <section>
         <h3>Does the author agreement let you grant this use?</h3>
         <p>These are cautious starting answers. Ask your counsel, then set your own. A change clears your counters.</p>
-        <Scroll><table className="matrix">
+        <Scroll><table className="matrix cards">
           <thead><tr><th>Author agreement</th>{USES.map((u) => <th key={u}>{USE_LABEL[u]}</th>)}</tr></thead>
           <tbody>{AGREEMENTS.map((a) => <tr key={a}><th scope="row">{AGREEMENT_LABEL[a]}</th>{USES.map((u) => (
-            <td key={u}><Pick label={`${AGREEMENT_LABEL[a]}: ${USE_LABEL[u]}`} value={r.matrix[a][u]} options={HELD}
+            <td key={u} data-label={USE_LABEL[u]}><Pick label={`${AGREEMENT_LABEL[a]}: ${USE_LABEL[u]}`} value={r.matrix[a][u]} options={HELD}
               onChange={(v) => set({ matrix: { ...r.matrix, [a]: { ...r.matrix[a], [u]: v } } })} /></td>))}</tr>)}
           </tbody>
         </table></Scroll>
@@ -83,7 +83,7 @@ export function RulesPage({ desk, worth, change }: { desk: Desk; worth: Record<s
       </section>
       <section>
         <h3>What it takes to clear a missing right</h3>
-        <Scroll><table>
+        <Scroll><table className="cards">
           <thead><tr><th>Whom you ask</th><th>Fixed cost, $</th><th>Per article, $</th><th>Weeks</th></tr></thead>
           <tbody>
             {AGREEMENTS.filter((a) => a !== "none").map((a) => cost(AGREEMENT_LABEL[a], r.clearance[a], (c) => set({ clearance: { ...r.clearance, [a]: c } })))}

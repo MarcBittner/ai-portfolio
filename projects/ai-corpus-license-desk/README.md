@@ -20,10 +20,10 @@ The publisher, journals, buyers and amounts are invented.
 
 ## Try it
 
-1. Open **Offers**. **Northlight Models** offers $5,400,000, and the desk says -$1,016,003 would be left. Below are the rights, the money and the 11 rules the draft breaks.
-2. Press **Find the best counter**. Three routes appear, from signing now to waiting for each permission that pays for itself.
-3. Press **Use this counter** on the row "Inside the buyer's deadline". The fee falls to $1,006,000, but $672,914 is left. Each cut has its reason, and a brief and a reply are ready to copy.
-4. Open **House rules**. In the row "Copyright transfer, silent on machine use", set **Model training** to **No**. The advice for Northlight Models changes to **Decline**, because too little of the request is left.
+1. Open **Offers**. **Northlight Models** offers $5,400,000, and the desk says -$1,016,003 would be left. Below are the 11 rules the draft breaks.
+2. Press **Find the best counter**. Three routes appear, from signing now to waiting for permissions.
+3. Press **Use this counter** on the row "Inside the buyer's deadline". The fee falls to $1,006,000, but $672,914 is left. A brief and a reply are ready.
+4. Open **House rules**. In the row "Copyright transfer, silent on machine use", set **Model training** to **No**. The advice for Northlight Models changes to **Decline**.
 5. Open **Read a letter**, press **Use the sample letter**, then **Read the letter**. Each term shows its sentence, or says it was not stated. Press **Add to offers**.
 
 ## Screens
@@ -37,11 +37,11 @@ The publisher, journals, buyers and amounts are invented.
 
 ## How the AI is kept honest
 
-- **The model reads the letter. It does not give the advice.** Written rules read the letter first, and a model may then add to that reading. Rights, money and counters are plain code. The limit: the rules match words, so check the table before you use it.
+- **The model reads the letter. It does not give the advice.** Written rules read the letter first, then a model may add to it. Rights, money and counters are plain code. The limit: the rules match words, so check the table.
 - **A model value needs a sentence from the letter.** Code looks the quote up in the text and drops the value if it is not there. A fee must also be a figure in that sentence. The limit: the quote can be real and still be misread.
-- **The model may make the terms stricter for you, not softer.** If it finds a protection the rules missed, the page asks you to press **Accept this reading**. If the rules read the opposite, the model's value is dropped.
+- **The model may make the terms stricter for you, not softer.** If it finds a protection the rules missed, the page asks you to press **Accept this reading**. If the rules read the opposite, the model's value is dropped. The limit: a fee, term or deadline the rules missed is filled in from the model if its quote states that number.
 - **Silence counts against the publisher.** If the letter does not mention an audit, deletion or later models, the desk assumes the worse case and says so. Exclusivity is the exception: it counts only when asked for.
-- **The page says who did the reading.** With no model, or one that fails, it shows "Rules only, no model" and the rules' reading stands.
+- **The page says who did the reading.** With no model, or one that fails, it shows "Rules only, no model" and the rules' reading stands. The limit: it says that a model answered, not that it was right.
 
 ![The counter in use, with the rights it keeps and what is left](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-corpus-license-desk/docs/detail.png)
 
@@ -90,10 +90,10 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **How a counter is found:** with the clauses fixed, each block's money depends on that block alone. The engine tries the clause combinations and picks the best uses block by block. A test compares this with trying each combination on 60 random small deals.
+- **How a counter is found:** with the clauses fixed, each block's money depends on that block alone. The engine tries the clause combinations and picks the best uses block by block. On 60 random small deals a test tries each combination and gets the same result, within the $1,000 rounding of the fee.
 - **Fee of a counter:** the buyer's own price level against the rate card, applied to what is left. An offer under the card is raised to the card.
-- **Guesses:** the expected subscription losses are assumptions, not measurements. The page shows how far they can be off before the deal misses your minimum.
-- **Clearing permissions:** the desk assumes that each request succeeds in the time and at the cost you set.
+- **Guesses:** the expected subscription losses are assumptions. The page shows how far off they can be before the deal misses your minimum.
+- **Clearing permissions:** each request is assumed to succeed in the time and at the cost you set.
 - **Privacy:** offers, ledger and rules stay in the browser. A letter goes to the server, and to the model if one is connected. It is not stored.
 - **Model settings:** `LLM_MODEL` and `LLM_API_KEY` are optional. The server makes at most 12 model calls a minute, then uses the rules.
 - **Not included:** legal advice, sign-in, sharing between people, currencies other than US dollars, and contracts already signed.

@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import type { Offer } from "./data";
 import {
   cellStatus, clearanceOf, evaluate, explainChanges, lotName, solve, usd, USE_LABEL, USES,
-  type Counter, type Decision, type Lot, type Result, type Status, type Terms, type Use,
+  keptShare, type Counter, type Decision, type Lot, type Result, type Status, type Terms, type Use,
 } from "./engine";
 import { brief, reply } from "./letters";
 import { Check, CopyText, NumberField, Scroll } from "./parts";
@@ -37,7 +37,7 @@ function Offers({ desk, worth, change }: { desk: Desk; worth: Record<string, Dec
 
 function Money({ r, terms }: { r: Result; terms: Terms }) {
   const rows: [string, number, string][] = [
-    ["Paid for rights you do not hold", r.notHeld, "Your own rate card splits the fee over the blocks and uses. This part you would have to give back."],
+    ["Paid for rights you do not hold", r.notHeld, "The share of the fee for cells marked Not ours or Ask first, split by your rate card. Counted as money to give back."],
     ["Partner's share", r.partnerPaid, "Goes to the co-publisher."],
     ["Clearing permissions", r.clearing, "Finding authors, asking partners, legal review."],
     ["Subscriptions at risk", r.atRisk, terms.keepCopy ? "Your loss estimate, counted beyond the term because the buyer keeps its copy." : "Your loss estimate over the term."],
@@ -62,7 +62,7 @@ function Rights({ desk, offer, terms, act }: { desk: Desk; offer: Offer; terms: 
   const others = desk.lots.filter((l) => !shown.includes(l));
   const lot = at && desk.lots.find((l) => l.id === at.lot.id);
   const panel = () => {
-    if (!at || !lot) return <p className="hint">Press a cell to see why, and to take it out or put it in.</p>;
+    if (!at || !lot) return null;
     const { status, why } = cellStatus(lot, at.use, terms.commercial, desk.rules);
     const uses = terms.scope[lot.id] ?? [];
     const inside = uses.includes(at.use);
@@ -85,11 +85,12 @@ function Rights({ desk, offer, terms, act }: { desk: Desk; offer: Offer; terms: 
   return (
     <div>
       <h3>Which rights are yours to grant</h3>
+      <p className="hint">Press a cell to see why, and to take it out or put it in.</p>
       <Scroll>
         <table className="rights">
           <thead><tr><th>Block of articles</th>{USES.map((u) => <th key={u}>{USE_LABEL[u]}</th>)}</tr></thead>
-          <tbody>{shown.map((l) => (
-            <tr key={l.id}>
+          <tbody>{shown.map((l) => (<Fragment key={l.id}>
+            <tr>
               <th scope="row">{l.collection}<small>{l.years}, {l.articles.toLocaleString("en-US")} articles</small></th>
               {USES.map((u) => {
                 const { status } = cellStatus(l, u, terms.commercial, desk.rules);
@@ -97,13 +98,14 @@ function Rights({ desk, offer, terms, act }: { desk: Desk; offer: Offer; terms: 
                 const wanted = offer.asked.scope[l.id]?.includes(u);
                 const text = inside ? (status === "ask" && terms.clear.includes(l.id) ? "After permission" : CELL[status]) : wanted ? "Taken out" : "Not asked";
                 const on = at?.lot.id === l.id && at.use === u;
-                return <td key={u}><button className={`cell ${inside ? status : "out"}${on ? " on" : ""}`} aria-pressed={on} onClick={() => setAt({ lot: l, use: u })}>{text}</button></td>;
+                return <td key={u} data-label={USE_LABEL[u]}><button className={`cell ${inside ? status : "out"}${on ? " on" : ""}`} aria-pressed={on} onClick={() => setAt({ lot: l, use: u })}>{text}</button></td>;
               })}
-            </tr>))}
+            </tr>
+            {at?.lot.id === l.id && <tr className="answer"><td colSpan={5}>{panel()}</td></tr>}
+          </Fragment>))}
           </tbody>
         </table>
       </Scroll>
-      {panel()}
       {others.length > 0 && <p className="hint">Not asked for: {others.map(lotName).join("; ")}.</p>}
     </div>
   );
@@ -135,7 +137,7 @@ function Routes({ desk, offer, others, chosen, use }: { desk: Desk; offer: Offer
   const same = (a: Counter | null, b: Counter | null) => JSON.stringify(a?.terms) === JSON.stringify(b?.terms);
   return (
     <Scroll>
-      <table className="routes">
+      <table className="routes cards">
         <thead><tr><th>Route</th><th className="num">Left for you</th><th className="num">Fee</th><th className="num">Wait</th><th className="num">Request granted</th></tr></thead>
         <tbody>{found.map(({ name, best }, i) => {
           const twin = i > 0 && same(best, found[i - 1].best);
@@ -145,8 +147,8 @@ function Routes({ desk, offer, others, chosen, use }: { desk: Desk; offer: Offer
           return (
             <tr key={name} className={picked ? "on" : undefined}>
               <th scope="row">{name}<br /><button className="primary" disabled={!!picked} onClick={() => use(best.terms)}>{picked ? "In use" : "Use this counter"}</button></th>
-              <td className="num"><b>{usd(best.result.net)}</b></td><td className="num">{usd(best.terms.fee)}</td>
-              <td className="num">{best.result.weeks} weeks</td><td className="num">{best.kept.toFixed(0)}%</td>
+              <td className="num" data-label="Left for you"><b>{usd(best.result.net)}</b></td><td className="num" data-label="Fee">{usd(best.terms.fee)}</td>
+              <td className="num" data-label="Wait">{best.result.weeks} weeks</td><td className="num" data-label="Request granted">{best.kept.toFixed(0)}%</td>
             </tr>);
         })}</tbody>
       </table>
@@ -156,10 +158,10 @@ function Routes({ desk, offer, others, chosen, use }: { desk: Desk; offer: Offer
 
 export function DealPage({ desk, worth, change }: { desk: Desk; worth: Record<string, Decision>; change: (p: Partial<Desk>) => void }) {
   const offer = desk.offers.find((o) => o.id === desk.selected) ?? desk.offers[0];
-  return <><Offers desk={desk} worth={worth} change={change} /><Deal key={offer.id} desk={desk} offer={offer} d={worth[offer.id]} worth={worth} change={change} /></>;
+  return <><Offers desk={desk} worth={worth} change={change} /><Deal key={offer.id} desk={desk} offer={offer} d={worth[offer.id]} change={change} /></>;
 }
 
-function Deal({ desk, offer, d, worth, change }: { desk: Desk; offer: Offer; d: Decision; worth: Record<string, Decision>; change: (p: Partial<Desk>) => void }) {
+function Deal({ desk, offer, d, change }: { desk: Desk; offer: Offer; d: Decision; change: (p: Partial<Desk>) => void }) {
   const counter = desk.counters[offer.id];
   const [view, setView] = useState<"offer" | "counter">(counter ? "counter" : "offer");
   const [routes, setRoutes] = useState(!!counter);
@@ -168,8 +170,7 @@ function Deal({ desk, offer, d, worth, change }: { desk: Desk; offer: Offer; d: 
   const routesAt = useRef<HTMLElement>(null);
   const top = useRef<HTMLElement>(null);
   const { lots, rules } = desk;
-  // What the other offers would leave: the desk's own sum for an exclusive version of this one.
-  const others = Object.entries(worth).reduce((s, [id, x]) => (id === offer.id || x.verdict === "decline" ? s : s + (x.verdict === "sign" ? x.offer.net : x.counter!.result.net)), 0);
+  const { others } = d;
   const showing = view === "counter" && counter ? counter : offer.asked;
   const isCounter = showing === counter;
   const r = evaluate(showing, lots, rules, others);
@@ -203,10 +204,12 @@ function Deal({ desk, offer, d, worth, change }: { desk: Desk; offer: Offer; d: 
     setTimeout(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   };
 
+  const kept = isCounter ? keptShare(offer.asked, showing, lots, rules) : 100;
+  const tooLittle = kept < rules.minKept;
   const headline = isCounter
-    ? r.stops.length ? `This counter still breaks ${r.stops.length === 1 ? "a rule" : `${r.stops.length} rules`}` : "This counter is ready to send"
+    ? r.stops.length ? `This counter still breaks ${r.stops.length === 1 ? "a rule" : `${r.stops.length} rules`}` : tooLittle ? "This counter breaks no rule, but it grants too little" : "This counter is ready to send"
     : d.verdict === "sign" ? `Sign the ${offer.buyer} offer` : d.verdict === "decline" ? `Decline the ${offer.buyer} offer` : `Do not sign the ${offer.buyer} draft. Counter it.`;
-  const tone = isCounter ? (r.stops.length ? "decline" : "sign") : d.verdict;
+  const tone = isCounter ? (r.stops.length ? "decline" : tooLittle ? "counter" : "sign") : d.verdict;
   const changes = isCounter ? explainChanges(offer.asked, showing, lots, rules, Math.max(offer.deadlineWeeks, r.weeks)) : [];
   const late = isCounter && r.weeks > offer.deadlineWeeks;
 
@@ -216,6 +219,7 @@ function Deal({ desk, offer, d, worth, change }: { desk: Desk; offer: Offer; d: 
         <h2>{headline}</h2>
         <p className="sums">{isCounter ? "Fee" : "They offer"} <b>{usd(showing.fee)}</b>. Left for you after rights, costs and lost subscriptions: <b className={r.net < 0 ? "bad" : "good"}>{usd(r.net)}</b>.</p>
         {!isCounter && <p>{d.reason}</p>}
+        {isCounter && tooLittle && <p>It grants {kept.toFixed(0)}% of what the buyer asked for. Your rules say stop under {rules.minKept}%.</p>}
         {isCounter && <p>The draft would have left {usd(d.offer.net)}.
           {r.breakEven !== null && r.breakEven >= 1 && ` Your minimum of ${usd(rules.minNet)} is still met until the subscription loss is ${r.breakEven.toFixed(1)} times your estimate.`}
           {late && ` One block needs up to ${r.weeks} weeks, which is past the buyer's deadline of ${offer.deadlineWeeks}.`}</p>}
@@ -234,7 +238,7 @@ function Deal({ desk, offer, d, worth, change }: { desk: Desk; offer: Offer; d: 
 
       <section>
         <h3>{r.stops.length ? `Why you cannot ${isCounter ? "send" : "sign"} this yet (${r.stops.length})` : "No rule is broken"}</h3>
-        {r.stops.length === 0 && <p>The rights are yours or will be cleared first, the clauses are safe and the price is on or above your card.</p>}
+        {r.stops.length === 0 && <p>The rights are yours, open to all, or will be cleared first, the clauses are safe and the price is on or above your card.</p>}
         <ul className="stops">{r.stops.map((s) => (
           <li key={s.id}><div><b>{s.title}</b><p>{s.why}</p></div>{s.fix && <button onClick={() => act(s.fix!.terms)}>{s.fix.label}</button>}</li>))}
         </ul>
@@ -245,7 +249,7 @@ function Deal({ desk, offer, d, worth, change }: { desk: Desk; offer: Offer; d: 
           <h3>Three ways to answer</h3>
           <p>Each row is the counter that leaves you the most, breaks none of your rules and fits the time given.</p>
           <Routes desk={desk} offer={offer} others={others} chosen={counter} use={use} />
-          {d.verdict === "decline" && <p><b>Still advised: decline.</b> {d.reason}</p>}
+          {!isCounter && d.verdict === "decline" && <p><b>Still advised: decline.</b> {d.reason}</p>}
         </section>
       )}
 
@@ -266,7 +270,7 @@ function Deal({ desk, offer, d, worth, change }: { desk: Desk; offer: Offer; d: 
           {paper === "brief"
             ? <CopyText name="Brief" text={brief(offer, isCounter ? showing : null, lots, rules, others)} />
             : isCounter && r.stops.length ? <p>The counter still breaks a rule, so there is no letter to send yet.</p>
-              : <CopyText name="Reply" text={reply(offer, isCounter ? showing : null, lots, rules)} />}
+              : <CopyText name="Reply" text={reply(offer, isCounter ? showing : null, lots, rules, others)} />}
         </section>
       )}
 

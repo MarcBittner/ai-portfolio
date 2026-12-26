@@ -36,12 +36,13 @@ export function toOffer(f: Record<string, Read>, id: string): Offer {
     keepCopy: is("keep_copy"), bulk: is("bulk"), audit: is("audit"), namedHosts: is("named_hosts"), usageReports: is("usage_reports"),
     corrections: is("corrections"), credit: is("credit"), figures: is("figures"),
   };
-  return { id, buyer: String(f.buyer.value), kind: "From a letter", deadlineWeeks: Number(f.deadline_weeks.value), asked };
+  return { id, buyer: String(f.buyer.value).trim() || "Unnamed buyer", kind: "From a letter", deadlineWeeks: Number(f.deadline_weeks.value), asked };
 }
 
 export function ReaderPage({ lots, add }: { lots: Lot[]; add: (o: Offer) => void }) {
   const [text, setText] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
+  const [id, setId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const names = new Map(lots.map((l) => [l.id, `${l.collection}, ${l.years}`]));
@@ -62,7 +63,7 @@ export function ReaderPage({ lots, add }: { lots: Lot[]; add: (o: Offer) => void
         body: JSON.stringify({ text, blocks: lots.map(({ id, collection, years }) => ({ id, collection, years })) }),
       });
       const body = await res.json();
-      if (res.ok) setAnswer(body as Answer);
+      if (res.ok) { setAnswer(body as Answer); setId(`letter-${Date.now()}`); }
       else setError(typeof body.detail === "string" ? body.detail : "The letter could not be read.");
     } catch {
       setError("The server did not answer. Your letter is still here. Try again in a moment.");
@@ -70,6 +71,7 @@ export function ReaderPage({ lots, add }: { lots: Lot[]; add: (o: Offer) => void
       setBusy(false);
     }
   };
+  const rename = (value: string) => setAnswer((a) => a && { ...a, fields: { ...a.fields, buyer: { ...a.fields.buyer, value } } });
   const accept = (key: string) => {
     if (!answer) return;
     const { [key]: taken, ...rest } = answer.suggested;
@@ -96,12 +98,13 @@ export function ReaderPage({ lots, add }: { lots: Lot[]; add: (o: Offer) => void
           {Object.entries(answer.suggested).map(([key, s]) => (
             <div key={key} className="why"><p>The model reads <b>{LABEL.find(([k]) => k === key)?.[1]}: {show(key, s.value)}</b> in “{s.quote}”. The rules could not confirm it, so you decide.</p>
               <button onClick={() => accept(key)}>Accept this reading</button></div>))}
-          <div className="row"><button className="primary" onClick={() => add(toOffer(answer.fields, `letter-${Date.now()}`))}>Add to offers</button></div>
-          <Scroll><table className="reading">
+          <div className="row"><button className="primary" onClick={() => add(toOffer(answer.fields, id))}>Add to offers</button></div>
+          <p className="hint">Check each line first. If a use or a journal is wrong, change the letter above and read it again. Fee, term and clauses can be corrected after you add the offer.</p>
+          <Scroll><table className="reading cards">
             <thead><tr><th>Term</th><th>Reading</th><th>Sentence in the letter</th></tr></thead>
             <tbody>{LABEL.map(([key, label]) => {
               const f = answer.fields[key];
-              return <tr key={key}><th scope="row">{label}</th><td>{show(key, f.value)}</td><td>{f.quote ? `“${f.quote}”` : <span className="silent">{key === "exclusive" ? "Not stated, so not asked for" : key === "buyer" || key === "fee" ? "Not found. Enter it yourself." : key === "deadline_weeks" ? "Not stated. Set to 8 to start with." : key === "years" ? "Not stated. Set to 5." : "Not stated, so read against you"}</span>}</td></tr>;
+              return <tr key={key}><th scope="row">{label}</th><td data-label="Reading">{key === "buyer" ? <input aria-label="Buyer" maxLength={60} value={String(f.value)} onChange={(e) => rename(e.target.value)} /> : show(key, f.value)}</td><td data-label="Sentence in the letter">{f.quote ? `“${f.quote}”` : <span className="silent">{key === "exclusive" ? "Not stated, so not asked for" : key === "buyer" ? "Not found. Type the name here." : key === "fee" ? "Not found. Enter it after you press Add to offers." : key === "deadline_weeks" ? "Not stated. Set to 8 to start with." : key === "years" ? "Not stated. Set to 5." : "Not stated, so read against you"}</span>}</td></tr>;
             })}</tbody>
           </table></Scroll>
           {answer.rejected.length > 0 && <><h3>What the model got wrong</h3><ul>{answer.rejected.map((x) => <li key={x}>{x}</li>)}</ul></>}

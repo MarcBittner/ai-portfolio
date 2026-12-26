@@ -69,6 +69,18 @@ describe("the sample story", () => {
   });
 });
 
+describe("fixing a draft rule by rule", () => {
+  it("offers credit and links when their absence is what costs too much", () => {
+    const desk = sample();
+    const quarry = desk.offers.find((o) => o.id === "quarry")!;
+    const stop = evaluate(quarry.asked, desk.lots, desk.rules).stops.find((s) => s.id === "below-minimum")!;
+    expect(stop.why).toContain("$444,000");
+    expect(stop.fix!.terms.credit).toBe(true);
+    const sound = { ...quarry.asked, credit: true, fee: 0 };
+    expect(evaluate(sound, desk.lots, desk.rules).stops.find((s) => s.id === "below-minimum")!.fix).toBeUndefined();
+  });
+});
+
 describe("the write-up", () => {
   const [northlight, , harrow, cinder] = OFFERS;
   const s = solve(northlight.asked, LOTS, RULES, 10)!;
@@ -91,6 +103,35 @@ describe("the write-up", () => {
     expect(brief(cinder, null, LOTS, RULES, 0)).toContain("DECLINE");
     expect(brief(harrow, null, LOTS, RULES, 0)).toContain("SIGN");
     expect(reply(harrow, null, LOTS, RULES)).toContain("$145,000");
+  });
+});
+
+describe("a page, a brief and a reply that agree", () => {
+  it("does not accept in the reply what the desk refuses because of the other offers", () => {
+    const desk = sample();
+    desk.rules.require = { nonExclusive: false, namedModel: false, deleteCopy: false, secureCopy: false, usageReports: false, corrections: false };
+    desk.rules.minNet = 150_000;
+    const offer = desk.offers.find((o) => o.id === "harrow")!;
+    Object.assign(offer.asked, { exclusive: true, fee: 220_000 });
+    const d = worthOf(desk).harrow;
+    expect(d.verdict).toBe("decline");
+    expect(reply(offer, null, desk.lots, desk.rules, d.others)).toContain("We cannot license");
+  });
+  it("does not recommend a counter that grants less than the house rule asks for", () => {
+    const desk = sample();
+    const offer = desk.offers[0];
+    const { terms } = worthOf(desk).northlight.counter!;
+    expect(brief(offer, terms, desk.lots, desk.rules, 0)).toContain("RECOMMENDATION: COUNTER");
+    desk.rules.minKept = 60;
+    const text = brief(offer, terms, desk.lots, desk.rules, 0);
+    expect(text).not.toContain("RECOMMENDATION: COUNTER");
+    expect(text).toContain("NOT ADVISED");
+  });
+  it("does not say the minimum is met when it is missed", () => {
+    const desk = sample();
+    const { terms } = worthOf(desk).northlight.counter!;
+    desk.rules.minNet = 800_000;
+    expect(brief(desk.offers[0], terms, desk.lots, desk.rules, 0)).not.toContain("still leaves our minimum");
   });
 });
 

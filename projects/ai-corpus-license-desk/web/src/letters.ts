@@ -17,27 +17,30 @@ export function brief(offer: Offer, counter: Terms | null, lots: Lot[], rules: H
     return [`RECOMMENDATION: DECLINE the ${buyer} offer.`, "", d.verdict === "decline" ? d.reason : "The draft breaks our rules and no counter was chosen.", drafted, "",
       "Why it cannot be signed:", ...d.offer.stops.map((s) => `- ${s.title}. ${s.why}`)].join("\n");
   const r = evaluate(counter, lots, rules, otherOffers);
+  const kept = keptShare(asked, counter, lots, rules);
   const allowed = Math.max(deadlineWeeks, r.weeks);
   return [
-    r.stops.length ? `NOT READY: the ${buyer} counter still breaks ${r.stops.length === 1 ? "a rule" : `${r.stops.length} rules`}.` : `RECOMMENDATION: COUNTER the ${buyer} offer.`,
+    r.stops.length ? `NOT READY: the ${buyer} counter still breaks ${r.stops.length === 1 ? "a rule" : `${r.stops.length} rules`}.` :
+      kept < rules.minKept ? `NOT ADVISED: this ${buyer} counter breaks no rule, but it grants only ${kept.toFixed(0)}% of the request. Our rules say stop under ${rules.minKept}%.` :
+        `RECOMMENDATION: COUNTER the ${buyer} offer.`,
     ...r.stops.map((s) => `- ${s.title}. ${s.why}`), "",
     drafted,
-    `Our counter: fee ${usd(counter.fee)} over ${years(counter.years)}, left for the society ${usd(r.net)}. It grants ${keptShare(asked, counter, lots, rules).toFixed(0)}% of the request.`, "",
+    `Our counter: fee ${usd(counter.fee)} over ${years(counter.years)}, left for the society ${usd(r.net)}. It grants ${kept.toFixed(0)}% of the request.`, "",
     "How the money breaks down:",
     `- Paid for rights we do not hold: ${usd(r.notHeld)}`, `- To partners: ${usd(r.partnerPaid)}`, `- Clearing permissions: ${usd(r.clearing)}`,
     `- Subscriptions at risk (our estimate): ${usd(r.atRisk)}`, `- Set-up: ${usd(r.setup)}`,
     ...(r.shutOut ? [`- Other offers shut out: ${usd(r.shutOut)}`] : []), "",
     "What we change, and why:", ...explainChanges(asked, counter, lots, rules, allowed).map((c) => `- ${c.what}. ${c.why}`), "",
     r.weeks ? `Permissions still to clear: up to ${weeks(r.weeks)}. The buyer's deadline is ${weeks(deadlineWeeks)}.` : "Nothing has to be cleared first.",
-    ...(r.breakEven ? [`This still leaves our minimum of ${usd(rules.minNet)} until the subscription loss is ${r.breakEven.toFixed(1)} times our estimate.`] : []),
+    ...(r.breakEven !== null && r.breakEven >= 1 ? [`This still leaves our minimum of ${usd(rules.minNet)} until the subscription loss is ${r.breakEven.toFixed(1)} times our estimate.`] : []),
   ].join("\n");
 }
 
 /** The letter to the buyer. It leaves out costs, estimates and limits, which are for the inside only. */
-export function reply(offer: Offer, counter: Terms | null, lots: Lot[], rules: HouseRules): string {
+export function reply(offer: Offer, counter: Terms | null, lots: Lot[], rules: HouseRules, otherOffers = 0): string {
   const { asked, buyer, deadlineWeeks } = offer;
   const open = `To ${buyer},\n\nThank you for your offer.`;
-  const d = decide(asked, lots, rules, deadlineWeeks);
+  const d = decide(asked, lots, rules, deadlineWeeks, otherOffers);
   if (!counter && d.verdict === "sign")
     return `${open} We accept it: ${usd(asked.fee)} over ${years(asked.years)}, on the terms in your letter. We will send the contract.`;
   if (!counter)

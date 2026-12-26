@@ -42,8 +42,10 @@ NUMBERS = dict(zip("one two three four five six seven eight nine ten eleven twel
 NUM = r"(\d{1,3}|" + "|".join(NUMBERS) + r")"
 MONEY = re.compile(r"(?:US\$|\$|\bUSD) ?(\d[\d,]*(?:\.\d+)?) ?(million|billion|thousand|bn|m|k)?\b"
                    r"|\b(\d[\d,]*(?:\.\d+)?) (million |billion |thousand )?(?:US )?dollars\b", re.I)
+OTHER_MONEY = re.compile(r"[€£¥] ?\d|\b(?:EUR|GBP|CHF|JPY|CNY) ?\d|\d ?(?:million |thousand )?(?:euros?|pounds)\b", re.I)
 SCALE = {"million": 1e6, "m": 1e6, "billion": 1e9, "bn": 1e9, "thousand": 1e3, "k": 1e3}
-NO_BEFORE = re.compile(r"\b(?:no|not|without|never|cannot|can't|won't|don't|doesn't|excluding|except|exclude|excludes|decline|refuse)\b"
+NO_BEFORE = re.compile(r"\b(?:no|not|neither|nor|without|never|cannot|can't|won't"
+                       r"|don't|doesn't|excluding|except|exclude|excludes|decline|refuse)\b"
                        r"(?! only\b| limited to\b| limited\b)", re.I)
 NO_AFTER = re.compile(r"^\W*(?:is|are|will be)? ?(?:not (?!only|limited)|excluded|prohibited|forbidden)", re.I)
 EVERYTHING = (r"\b(?:all|entire|full|whole|complete)\b (?:of )?(?:your |the )?(?:\w+ ){0,2}"
@@ -148,11 +150,18 @@ def by_rules(text: str, blocks: list[dict]) -> dict:
     if offered:
         s, yearly = offered[0], r"\b(?:per year|per annum|a year|each year|annually|yearly)\b"
         fee = amounts(s)[0]
-        out["fee"] = field(round(fee * out["years"]["value"] if re.search(yearly, s, re.I) else fee), s)
+        # "a year" belongs to the first amount only when it stands before the second one.
+        found = list(MONEY.finditer(s))
+        near = s[:found[1].start()] if len(found) > 1 else s
+        out["fee"] = field(round(fee * out["years"]["value"] if re.search(yearly, near, re.I) else fee), s)
         if sum(len(amounts(x)) for x in offered) > 1:
             flags.append("The letter names more than one amount. The first is used as the fee, so check it.")
     elif MONEY.search(text):
-        flags.append("The letter names an amount, but not as a total fee in US dollars. Enter the fee yourself.")
+        flags.append("The letter names an amount, but not as a total fee in US dollars. Enter the fee after you add the offer.")
+
+    if OTHER_MONEY.search(text):
+        flags.append("The letter names an amount in a currency other than US dollars. It is not converted. "
+                     "Enter the fee in US dollars after you add the offer.")
 
     out["deadline_weeks"] = field(SILENT_DEADLINE)
     for s in sentences(text):

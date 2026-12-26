@@ -241,8 +241,17 @@ function findStops(t: Terms, lots: Lot[], r: HouseRules, card: number, net: numb
     stops.push({ id: "figures", title: "Figures that belong to others", why: `${list(figs.map(lotName))} ${figs.length > 1 ? "contain" : "contains"} figures reused by permission. That permission does not pass to the buyer.`, fix: { label: "Deliver text only", terms: { ...t, figures: false } } });
   if (t.fee < card - 0.5)
     stops.push({ id: "below-card", title: t.fee > 0 ? "The fee is below your rate card" : "No fee is stated", why: `These terms cost ${usd(card)} on your card. The fee is ${usd(t.fee)}.`, fix: { label: "Raise to the card", terms: { ...t, fee: roundUp(card) } } });
-  if (net < r.minNet)
-    stops.push({ id: "below-minimum", title: "Too little is left for the society", why: `${usd(net)} is left after costs. Your minimum is ${usd(r.minNet)}.` });
+  if (net < r.minNet) {
+    const linked: Terms = { ...t, credit: true };
+    const saved = picked.reduce((sum, l) => sum + lotRisk(l, t.scope[l.id], t, r) - lotRisk(l, t.scope[l.id], linked, r), 0);
+    // The credit rule for open articles already offers the same fix.
+    const helps = saved > 0.5 && !stops.some((s) => s.id === "no-credit");
+    stops.push({
+      id: "below-minimum", title: "Too little is left for the society",
+      why: `${usd(net)} is left after costs. Your minimum is ${usd(r.minNet)}.${helps ? ` Credit and links in the answers would keep ${usd(saved)} of subscriptions.` : ""}`,
+      ...(helps ? { fix: { label: "Require credit and links", terms: linked } } : {}),
+    });
+  }
   return stops;
 }
 
@@ -367,23 +376,25 @@ export interface Decision {
   reason: string;
   offer: Result;
   counter: Counter | null;
+  /** What the other offers would leave, charged to this one if it is exclusive. */
+  others: number;
 }
 
 export function decide(asked: Terms, lots: Lot[], r: HouseRules, deadlineWeeks: number, otherOffers = 0): Decision {
   const offer = evaluate(asked, lots, r, otherOffers);
   const counter = solve(asked, lots, r, deadlineWeeks, otherOffers);
   if (!offer.stops.length)
-    return { verdict: "sign", reason: "The offer breaks none of your rules and pays more than your minimum.", offer, counter };
+    return { verdict: "sign", reason: "The offer breaks none of your rules and pays more than your minimum.", offer, counter, others: otherOffers };
   if (!counter)
-    return { verdict: "decline", reason: "No part of the request can be granted in time and still pay for itself.", offer, counter };
+    return { verdict: "decline", reason: "No part of the request can be granted in time and still pay for itself.", offer, counter, others: otherOffers };
   if (counter.result.net < r.minNet)
-    return { verdict: "decline", reason: `Even the best counter leaves ${usd(counter.result.net)}. Your minimum is ${usd(r.minNet)}.`, offer, counter };
+    return { verdict: "decline", reason: `Even the best counter leaves ${usd(counter.result.net)}. Your minimum is ${usd(r.minNet)}.`, offer, counter, others: otherOffers };
   if (counter.kept < r.minKept)
-    return { verdict: "decline", reason: `The best counter grants only ${counter.kept.toFixed(0)}% of what the buyer asked for. Your rules say stop under ${r.minKept}%. Invite a new, smaller offer instead.`, offer, counter };
+    return { verdict: "decline", reason: `The best counter grants only ${counter.kept.toFixed(0)}% of what the buyer asked for. Your rules say stop under ${r.minKept}%. Invite a new, smaller offer instead.`, offer, counter, others: otherOffers };
   return {
     verdict: "counter",
     reason: `The draft breaks ${plural(offer.stops.length, "rule")}. A counter that breaks none leaves ${usd(counter.result.net)}.`,
-    offer, counter,
+    offer, counter, others: otherOffers,
   };
 }
 

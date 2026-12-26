@@ -5,9 +5,10 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as AnyHTTPException
 
 from . import reader
 
@@ -33,6 +34,15 @@ async def refuse(_: Request, exc: RequestValidationError) -> JSONResponse:
     words = "The letter is too long or missing. Paste up to 20,000 characters." if where == "text" else \
         "Send a letter and between 1 and 200 blocks of articles."
     return JSONResponse({"detail": words}, status_code=422)
+
+
+@app.exception_handler(AnyHTTPException)
+async def lead_back(request: Request, exc: AnyHTTPException) -> Response:
+    """A person who opens an address that does not exist lands on the desk. A program gets the 404."""
+    asks_for_a_page = request.method == "GET" and "text/html" in request.headers.get("accept", "")
+    if exc.status_code == 404 and asks_for_a_page and not request.url.path.startswith("/api/"):
+        return RedirectResponse("/")
+    return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)
 
 
 def model_is_busy() -> bool:

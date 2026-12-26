@@ -45,3 +45,9 @@ def test_too_many_model_calls_fall_back_to_the_rules(monkeypatch):
 
 def test_unknown_api_path_is_not_the_page():
     assert client.get("/api/nothing").status_code == 404
+
+
+def test_a_mistyped_address_leads_back_to_the_desk():
+    r = client.get("/offers", headers={"accept": "text/html"}, follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "/"
+    assert client.get("/gone.js").status_code == 404

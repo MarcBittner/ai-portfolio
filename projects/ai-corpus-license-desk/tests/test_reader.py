@@ -68,6 +68,9 @@ def test_silence_is_read_against_the_publisher():
     ("We offer USD 90k for two years.", "fee", 90_000),
     ("Your society has $40 million in revenue. We offer $90,000.", "fee", 90_000),
     ("For internal research by our own staff.", "uses", ["research"]),
+    ("We offer $2 million upfront and $500,000 a year for 3 years.", "fee", 2_000_000),
+    ("We offer a yearly fee of $200,000 for 3 years.", "fee", 600_000),
+    ("We will neither resell nor redistribute the articles; we train only.", "uses", ["training"]),
     ("We may sublicense derived datasets to our customers.", "uses", ["resale"]),
 ])
 def test_single_sentences(sentence, field, expected):
@@ -140,6 +143,13 @@ def test_two_amounts_are_pointed_out():
     r = reader.by_rules("We offer $500,000 at signing. We also pay $200,000 on delivery.", BLOCKS)
     assert r["fields"]["fee"]["value"] == 500_000
     assert any("more than one amount" in f for f in r["flags"])
+
+
+@pytest.mark.parametrize("text", ["We offer €2 million for three years.", "We pay GBP 90,000 in total."])
+def test_another_currency_is_pointed_out_and_not_converted(text):
+    r = reader.by_rules(text, BLOCKS)
+    assert r["fields"]["fee"]["value"] == 0
+    assert any("other than US dollars" in f for f in r["flags"])
 
 
 @pytest.mark.parametrize("text, uses", [

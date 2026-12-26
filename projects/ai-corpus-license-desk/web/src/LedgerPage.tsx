@@ -20,7 +20,7 @@ export function LedgerPage({ desk, change }: { desk: Desk; change: (p: Partial<D
     const offers = desk.offers.map((o) => rescope(o, got.lots));
     const moved = offers.filter((o, i) => o !== desk.offers[i]).length;
     change({ lots: got.lots, offers, counters: {} });
-    setSaid(`${got.lots.length} blocks loaded.${moved ? ` ${moved} offers named blocks that are gone. They now ask for every block.` : ""}`);
+    setSaid(`${got.lots.length} ${got.lots.length === 1 ? "block" : "blocks"} loaded.${moved ? ` ${moved === 1 ? "1 offer" : `${moved} offers`} named blocks that are gone, and now ${moved === 1 ? "asks" : "ask"} for every block.` : ""}`);
   };
   const file = async (f?: File) => {
     if (!f) return;
@@ -35,17 +35,17 @@ export function LedgerPage({ desk, change }: { desk: Desk; change: (p: Partial<D
         <h2>What you publish, and what the authors signed</h2>
         <p>One row is a block of articles with the same rights. A change here changes each offer's advice and clears your counters.</p>
         <Scroll>
-          <table className="ledger">
+          <table className="ledger cards">
             <thead><tr><th>Block of articles</th><th>Author agreement</th><th>Access</th><th>Articles</th><th>Subscriptions a year, $</th><th>Co-publisher</th><th>Figures</th></tr></thead>
             <tbody>{desk.lots.map((l) => (
               <tr key={l.id}>
                 <th scope="row">{l.collection}<small>{l.years}</small></th>
-                <td><Pick label={`Agreement for ${l.collection}, ${l.years}`} value={l.agreement} options={AGREEMENTS.map((a) => [a, AGREEMENT_LABEL[a]] as const)} onChange={(agreement) => set(l.id, { agreement })} /></td>
-                <td><Pick label={`Access for ${l.collection}, ${l.years}`} value={l.access} options={ACCESS.map((a) => [a, ACCESS_LABEL[a]] as const)} onChange={(access) => set(l.id, { access })} /></td>
-                <td><NumberField bare label={`Articles in ${l.collection}, ${l.years}`} value={l.articles} min={0} max={50_000_000} onChange={(n) => set(l.id, { articles: Math.round(n) })} /></td>
-                <td><NumberField bare label={`Subscriptions for ${l.collection}, ${l.years}`} value={l.subscriptionRevenue} min={0} max={10_000_000_000} onChange={(subscriptionRevenue) => set(l.id, { subscriptionRevenue })} /></td>
-                <td>{l.partner ? <Check label={`${l.partner} (${l.partnerShare}%) has agreed`} value={l.partnerConsent} onChange={(partnerConsent) => set(l.id, { partnerConsent })} /> : "None"}</td>
-                <td><Check label="Some are third-party" value={l.thirdPartyFigures} onChange={(thirdPartyFigures) => set(l.id, { thirdPartyFigures })} /></td>
+                <td data-label="Author agreement"><Pick label={`Agreement for ${l.collection}, ${l.years}`} value={l.agreement} options={AGREEMENTS.map((a) => [a, AGREEMENT_LABEL[a]] as const)} onChange={(agreement) => set(l.id, { agreement })} /></td>
+                <td data-label="Access"><Pick label={`Access for ${l.collection}, ${l.years}`} value={l.access} options={ACCESS.map((a) => [a, ACCESS_LABEL[a]] as const)} onChange={(access) => set(l.id, { access })} /></td>
+                <td data-label="Articles"><NumberField bare label={`Articles in ${l.collection}, ${l.years}`} value={l.articles} min={0} max={50_000_000} onChange={(n) => set(l.id, { articles: Math.round(n) })} /></td>
+                <td data-label="Subscriptions a year, $"><NumberField bare label={`Subscriptions for ${l.collection}, ${l.years}`} value={l.subscriptionRevenue} min={0} max={10_000_000_000} onChange={(subscriptionRevenue) => set(l.id, { subscriptionRevenue })} /></td>
+                <td data-label="Co-publisher">{l.partner ? <Check label={`${l.partner} (${l.partnerShare}%) has agreed`} value={l.partnerConsent} onChange={(partnerConsent) => set(l.id, { partnerConsent })} /> : "None"}</td>
+                <td data-label="Figures"><Check label="Some are third-party" value={l.thirdPartyFigures} onChange={(thirdPartyFigures) => set(l.id, { thirdPartyFigures })} /></td>
               </tr>))}
             </tbody>
           </table>
