@@ -69,9 +69,10 @@ export function worstHole(r: Replay, d: Desk, log: Log): Hole | null {
   const work = d.work.filter((w) => w.people > 0 && (!day.weekend || w.weekend) && overlaps(utc(d, w.site, w.start), w.length));
   const causes = work.map((w) => `"${w.name}" takes ${count(w.people, "person", "people")} in ${w.site} off the queue from ${clock(utc(d, w.site, w.start))} to ${clock(utc(d, w.site, w.start) + w.length)} UTC.`);
   const low = Math.min(...day.slots.slice(a, b + 1).map((s) => s.low));
-  const on = d.shifts.filter((s) => (day.weekend ? s.weekend : s.weekday) > 0 && overlaps(utc(d, s.site, s.start), s.length));
+  const staffed = d.shifts.filter((s) => (day.weekend ? s.weekend : s.weekday) > 0);
+  const on = staffed.filter((s) => overlaps(utc(d, s.site, s.start), s.length));
   const site = work[0]?.site ?? on[0]?.site ?? d.sites[0].name;
-  for (const s of on) {
+  for (const s of staffed) {
     const start = utc(d, s.site, s.start), end = mod(start + s.length, DAY);
     if (end > from && end < to) causes.push(`${s.name} ends at ${clock(end)} UTC.`);
     if (start > from && start <= to) causes.push(`${s.name} starts at ${clock(start)} UTC.`);

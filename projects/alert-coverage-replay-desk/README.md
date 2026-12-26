@@ -7,7 +7,7 @@
 [![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-For a director of security operations with analysts in several countries. The monthly total can look fine while critical alerts wait at one hour of the day. This page replays four weeks of alerts against the roster, shows that hour and its cause, and finds the cheapest safe change: move a meeting, move a shift, let an agent close some alerts, or hire.
+For a director of security operations with analysts in several countries. The monthly total can look fine while critical alerts wait at one hour of the day. This page replays four weeks of alerts against the roster, shows that hour and its cause, and finds the cheapest safe change.
 
 **Live demo: [alert-coverage-replay-desk-demo.tanglement.dev](https://alert-coverage-replay-desk-demo.tanglement.dev)**
 
@@ -94,6 +94,6 @@ npm test
 - **Log columns:** `time`, `rule`, `severity`, `minutes`, `real` and `agent`. A time without a zone is read as UTC.
 - **Costs:** a hire is a price for each year and site. The agent has a price for each alert it closes, scaled from the log to a year. Moving a shift or a meeting counts as free.
 - **Agent sample:** an analyst still gets one in ten of the alerts the agent closes.
-- **Limits:** a log of up to 40,000 alerts and 62 days. The form cannot add sites or shifts.
+- **Limits:** 40,000 alerts and 62 days. The form cannot add sites or shifts.
 - **Tests:** small queues were worked out on paper. Random logs are replayed a second way that follows each analyst, and both must agree.
 - **Not included:** sign-in, live links to an alert or ticket system, public holidays and labor rules. No AI model is called: the agent's verdicts are part of the log.
