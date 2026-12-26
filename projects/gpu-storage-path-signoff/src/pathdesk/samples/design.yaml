@@ -1,0 +1,54 @@
+# The joint design under test. Edit anything; the advice is worked out again.
+name: Training node with four shared storage NICs
+promise_gb_s_per_gpu: 22
+
+storage:
+  servers: 8
+  read_gb_s_per_server: 25
+  transport: userspace-rdma      # or nvme-of
+
+nic_gbps: 400
+round_trip_us: 12                # NIC to storage server and back
+
+pairs:                           # which NIC feeds which GPU
+  0: mlx5_0
+  1: mlx5_0
+  2: mlx5_1
+  3: mlx5_1
+  4: mlx5_2
+  5: mlx5_2
+  6: mlx5_3
+  7: mlx5_3
+
+leaf_ports:
+  mlx5_0: Ethernet0
+  mlx5_1: Ethernet8
+  mlx5_2: Ethernet16
+  mlx5_3: Ethernet24
+
+# Three limits no command prints. Measure them once in your own lab.
+lab_limits:
+  copy_through_host_memory_gb_s_per_socket: 35
+  through_root_complex_gb_s_per_socket: 40
+  between_sockets_gb_s: 60
+
+healthy_run_reaches: 0.96        # part of the ceiling a clean run gets
+explained_from: 0.85             # below this part of the ceiling, something is missing
+
+partners:
+  server:   {name: Server partner, lead_days: 5}
+  network:  {name: Network partner, lead_days: 2}
+  platform: {name: Linux and Kubernetes partner, lead_days: 1}
+  storage:  {name: Our storage team, lead_days: 1}
+
+supported_versions:              # lowest and highest each partner signs for
+  driver:
+    server:   ["565", "575"]
+    platform: ["570", "580"]
+    storage:  ["550", "570"]
+  kernel:
+    platform: ["5.14.0-427", "5.14.0-570"]
+    storage:  ["5.14.0-427", "5.14.0-503"]
+  ofed:
+    network:  ["24.10", "25.01"]
+    storage:  ["24.07", "24.10"]
