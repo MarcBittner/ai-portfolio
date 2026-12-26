@@ -1,8 +1,9 @@
 """HTTP layer. The server keeps nothing: every request carries the desk it is about."""
 
 import os
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
+from threading import Lock
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request
@@ -18,6 +19,8 @@ MAX_BODY = 1_000_000
 Amount = Annotated[float, Field(ge=0, le=1e12, allow_inf_nan=False)]
 Text = Annotated[str, Field(min_length=1, max_length=60)]
 Level = Literal["review", "hold"]
+# Desks are worked out in turn: side by side, large files slow each other down several times over.
+_turn = Lock()
 
 
 class Condition(BaseModel):
@@ -69,8 +72,10 @@ class Desk(BaseModel):
             raise ValueError("Two rules have the same id.")
         return self
 
+    @contextmanager
     def open(self):
-        return closing(load(sample.sample_rows() if self.csv is None else read_csv(self.csv)))
+        with _turn, closing(load(sample.sample_rows() if self.csv is None else read_csv(self.csv))) as db:
+            yield db
 
     def parts(self):
         return self.settings.model_dump(), [r.model_dump() for r in self.rules]

@@ -38,7 +38,7 @@ All accounts, cases and rules are invented.
 
 ## Why it is built this way
 
-- **Proof is counted after appeals.** A sanction that was overturned counts as an innocent player. The share shown is the low end of a 95% Wilson interval, so 8 right out of 8 proves only 74.7%. The limit: closed cases were picked by older rules and reports, so they may not represent the accounts nobody checked.
+- **Proof is counted after appeals.** A sanction that was overturned counts as an innocent player. The share shown is the one-sided 95% lower Wilson bound, so 8 right out of 8 proves only 74.7%. The limit: closed cases were picked by older rules and reports, so they may not represent the accounts nobody checked.
 - **Thresholds are set and judged on different accounts.** The search reads the earlier half of the weeks, and the later half judges the result. The limit: you can still tune by hand against the judging weeks.
 - **A sign-off can be refused.** The server works the numbers out again and refuses a level the cases do not support, or a rule that takes the team over its hours. The limit: there is no sign-in and nothing is connected to a real poker site.
 - **Freezing and reviewing keep different amounts.** If a rule only opens a case, money withdrawn before an analyst opens it counts as lost. The limit: this uses one waiting time for the whole team.

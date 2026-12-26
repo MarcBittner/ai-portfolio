@@ -9,6 +9,7 @@ from .records import SIGNALS, floor
 LEVELS = ("shadow", "review", "hold")
 LEVEL_NAMES = {"shadow": "Log only", "review": "Open a case", "hold": "Freeze withdrawals"}
 MAX_CONDITIONS = 4
+LISTED = 50  # accounts of each result that go to the page
 
 
 class Refused(Exception):
@@ -46,6 +47,18 @@ def measure(db, conditions, part="judging"):
     return {"right": right, "wrong": wrong, "unchecked": len(accounts) - right - wrong,
             "first_right": right + overturned, "first_wrong": wrong - overturned, "overturned": overturned,
             "floor": floor(right, right + wrong), "accounts": accounts}
+
+
+def _listed(proof):
+    """The proof as the page shows it: full counts, and the first accounts of each result."""
+    if not proof:
+        return None
+    left, short = dict.fromkeys(("cheat", "cleared", "unchecked"), LISTED), []
+    for account in proof["accounts"]:
+        if left[account["result"]]:
+            left[account["result"]] -= 1
+            short.append(account)
+    return {**proof, "accounts": short}
 
 
 def clean_cases_needed(right, checked, bar):
@@ -168,7 +181,7 @@ def assess(db, settings, rules):
         run_hours, run_money = together([view["running_case"]], weeks)
         out.append({
             "id": rule["id"], "problem": view["problem"], "proven": view["proven"], "best": view["best"],
-            "changed": view["changed"], "proof": proof, "hours": rule_hours, "money": rule_money,
+            "changed": view["changed"], "proof": _listed(proof), "hours": rule_hours, "money": rule_money,
             "running_hours": run_hours, "running_money": run_money,
             "sql": None if view["problem"] else sql_for(db, rule["draft"]),
             "advice": _advice(view, i in chosen, settings, rule_hours, capacity, fits),

@@ -24,6 +24,10 @@ test("the headline names the rules by what to do", () => {
   const all = { rules: [result("a", "release"), result("b", "stop"), result("c", "release"), result("d", "fix", "review")] } as Result;
   expect(headline(all, rules)).toBe("Tighten D. Turn off B. Release A and C.");
   expect(headline({ rules: [result("a", "keep")] } as Result, rules)).toBe("Nothing to change this week.");
+  expect(headline({ rules: [result("a", "blocked"), result("b", "blocked")] } as Result, rules))
+    .toBe("No rule can be judged on these accounts.");
+  expect(headline({ rules: [result("a", "keep"), result("b", "blocked")] } as Result, rules))
+    .toBe("Nothing to change in the rules that can be judged.");
 });
 
 test("a rule that is off and not proven is not told to tighten", () => {

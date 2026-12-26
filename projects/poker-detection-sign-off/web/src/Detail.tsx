@@ -6,6 +6,7 @@ import type { Account, Condition, Desk, Level, Refusal, Result, Start } from "./
 import { adviceLabel, hours, money, patchRule, share, signLabel, turnOffLabel, weeks } from "./view";
 
 type Props = { id: string; desk: Desk; start: Start; result: Result; change: (next: (d: Desk) => Desk) => void };
+const COPY_FAILED = "Not copied. Select the text instead";
 const GROUPS = [["cleared", "Innocent"], ["cheat", "Cheating"], ["unchecked", "Never checked"]] as const;
 
 export default function Detail({ id, desk, start, result, change }: Props) {
@@ -14,7 +15,9 @@ export default function Detail({ id, desk, start, result, change }: Props) {
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const [note, setNote] = useState<{ text: string; version: string } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState("Copy note");
+  // The answer appears beside the button that was pressed, so it is in sight on a phone too.
+  const [spot, setSpot] = useState<"flags" | "decision">("decision");
   const [group, setGroup] = useState<Account["result"]>("cleared");
   const signal = (name: string) => start.signals.find((s) => s.id === name)!;
   const version = JSON.stringify([rule.running, rule.hours_per_case]);
@@ -25,30 +28,30 @@ export default function Detail({ id, desk, start, result, change }: Props) {
     setRefusal(null); setSaid(null); setNote(null);
     change((d) => patchRule(d, id, { draft }));
   };
-  const run = async (work: () => Promise<void>) => {
+  const run = async (at: typeof spot, work: () => Promise<void>) => {
     if (busy) return;
-    setBusy(true); setRefusal(null); setSaid(null);
+    setSpot(at); setBusy(true); setRefusal(null); setSaid(null);
     try { await work(); } catch (e) {
       setRefusal(e instanceof ApiError ? e.refusal : { message: "Something went wrong. Try again." });
     } finally { setBusy(false); }
   };
-  const tighten = () => run(async () => {
+  const tighten = () => run("flags", async () => {
     const t = await api.tighten(desk, id);
     const { right, wrong } = t.learning, { learning, judging } = result.records;
     const same = JSON.stringify(t.conditions) === JSON.stringify(rule.draft);
     if (!same) change((d) => patchRule(d, id, { draft: t.conditions }));
     const found = `On ${weeks(learning)} ${same ? "these thresholds" : "the new thresholds"} find ${right} cheating and ${wrong} innocent.`;
     setNote(null);
-    setSaid(t.reached ? `${found} Judged below on ${weeks(judging)}, which the search did not see.`
-      : `${found} That is not enough for the bar, whatever the threshold. The rule needs another signal or more checked cases.`);
+    setSaid(t.reached ? `${found} Section 2 judges them on ${weeks(judging)}, which the search did not see.`
+      : `${found} That is not enough for the bar, and no tighter threshold it tried did better. The rule needs another signal or more checked cases.`);
   });
-  const sign = (level: Level) => run(async () => {
+  const sign = (level: Level) => run("decision", async () => {
     const done = await api.signOff(desk, id, level);
     change((d) => patchRule(d, id, { running: done.running }));
-    setNote({ text: done.note, version: JSON.stringify([done.running, rule.hours_per_case]) }); setCopied(false);
+    setNote({ text: done.note, version: JSON.stringify([done.running, rule.hours_per_case]) }); setCopied("Copy note");
   });
   const turnOff = (other: string) => {
-    setRefusal(null);
+    setRefusal(null); setSpot("decision");
     change((d) => patchRule(d, other, { running: null }));
     setSaid(`${desk.rules.find((x) => x.id === other)?.name} is off.`);
   };
@@ -57,6 +60,18 @@ export default function Detail({ id, desk, start, result, change }: Props) {
   const rows = p?.accounts.filter((a) => a.result === group) ?? [];
   const checked = p ? p.right + p.wrong : 0;
   const cols = [...new Set(rule.draft.map((c) => c.signal))];
+
+  const answer = (
+    <div aria-live="polite">
+      {said && <p className="said">{said}</p>}
+      {refusal && <div className="alert">{refusal.message}
+        {!!refusal.offers?.length && <ul>{refusal.offers.map((o) => (
+          <li key={o.id}><button onClick={() => turnOff(o.id)}>{turnOffLabel(o.name)}</button>{" "}
+            frees up to {hours(o.hours)} hours, gives up {money(o.money)} a week</li>))}</ul>}
+      </div>}
+    </div>
+  );
+  const count = { cleared: p?.wrong ?? 0, cheat: p?.right ?? 0, unchecked: p?.unchecked ?? 0 };
 
   return (
     <section className="detail">
@@ -88,6 +103,7 @@ export default function Detail({ id, desk, start, result, change }: Props) {
             {rule.draft.length < start.max_conditions && <button onClick={() =>
               edit([...rule.draft, { signal: start.signals.find((s) => !cols.includes(s.id))!.id, op: ">=", value: 0 }])}>Add a condition</button>}
           </div>
+          {spot === "flags" && answer}
           <NumberField label="Analyst hours per case" value={rule.hours_per_case} min={0.1} max={40}
             onChange={(n) => { setNote(null); change((d) => patchRule(d, id, { hours_per_case: n })); }} />
         </div>
@@ -113,37 +129,30 @@ export default function Detail({ id, desk, start, result, change }: Props) {
             {rule.running && <button disabled={busy} onClick={() => turnOff(id)}>Turn off</button>}
           </div>
           {rule.running && <p className="small">Live now: {start.levels[rule.running.level]}{r.changed ? ", with the old thresholds until you sign again" : ""}.</p>}
-          <div aria-live="polite">
-            {said && <p className="said">{said}</p>}
-            {refusal && <div className="alert">{refusal.message}
-              {!!refusal.offers?.length && <ul>{refusal.offers.map((o) => (
-                <li key={o.id}><button onClick={() => turnOff(o.id)}>{turnOffLabel(o.name)}</button>{" "}
-                  frees up to {hours(o.hours)} hours, gives up {money(o.money)} a week</li>))}</ul>}
-            </div>}
-          </div>
+          {spot === "decision" && answer}
         </div>
       </div>
       {note?.version === version && <div className="note">
         <h3>Signed. Your sign-off note</h3>
         <pre>{note.text}</pre>
-        <button onClick={() => navigator.clipboard?.writeText(note.text).then(() => setCopied(true), () => setCopied(false))}>
-          {copied ? "Copied" : "Copy note"}</button>
+        <button onClick={() => navigator.clipboard?.writeText(note.text).then(() => setCopied("Copied"), () => setCopied(COPY_FAILED)) ?? setCopied(COPY_FAILED)}>
+          {copied}</button>
       </div>}
       {p && <>
         <h3>Who this rule hits</h3>
         <div className="row tabs" role="group" aria-label="Which accounts">
           {GROUPS.map(([key, label]) => <button key={key} aria-pressed={group === key} onClick={() => setGroup(key)}>
-            {label}: {p.accounts.filter((a) => a.result === key).length}</button>)}
+            {label}: {count[key]}</button>)}
         </div>
         {rows.length ? <div className="wide"><table>
           <thead><tr><th>Account</th><th>Week</th>{cols.map((c) => <th key={c}>{signal(c).label}</th>)}<th>How the case ended</th><th>Took</th></tr></thead>
-          <tbody>{rows.slice(0, 50).map((a) => <tr key={a.account}><td>{a.account}</td><td>{a.week}</td>
+          <tbody>{rows.map((a) => <tr key={a.account}><td>{a.account}</td><td>{a.week}</td>
             {cols.map((c) => <td key={c}>{a[c] === null ? "" : Math.round(Number(a[c]) * 10) / 10} {signal(c).unit}</td>)}
             <td>{a.result === "unchecked" ? "No case yet" : a.appeal === "overturned" ? "Sanctioned, then cleared on appeal"
               : a.appeal === "upheld" ? "Confirmed, appeal rejected" : a.result === "cheat" ? "Confirmed" : "Cleared by an analyst"}</td>
             <td>{a.result === "cheat" ? money(a.taken_usdt ?? 0) : ""}</td></tr>)}</tbody>
         </table></div> : <p>None.</p>}
-        {rows.length > 50 && <p className="small">The first 50 of {rows.length}.</p>}
+        {count[group] > rows.length && <p className="small">The first {rows.length} of {count[group]}.</p>}
         <details><summary>Show the query</summary><pre>{r.sql}</pre></details>
       </>}
     </section>

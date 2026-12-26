@@ -64,7 +64,7 @@ export default function App() {
   }, [shown, ready]);
 
   const trouble = error && (
-    <div className="alert" role="alert">{error} <button onClick={() => setRound((n) => n + 1)}>Try again</button></div>
+    <div className="alert" role="alert">{error}{result && " The figures below do not include your latest changes."} <button onClick={() => setRound((n) => n + 1)}>Try again</button></div>
   );
   if (!start || !desk || !result) {
     return <main><h1>Poker detection sign-off</h1>{trouble || <p>Working out the week…</p>}
@@ -108,7 +108,7 @@ export default function App() {
         <div>
           <h1>Poker detection sign-off</h1>
           <p>For the head of game security: which detection rules may act on players this week,
-            and do your analysts have the hours?</p>
+            and do your analysts have the hours?{!desk.csv && " All accounts here are invented."}</p>
         </div>
         <div className="tools">
           <button disabled={!past.length} onClick={() => { setDesk(past[past.length - 1]); setPast(past.slice(0, -1)); }}>
@@ -154,7 +154,7 @@ export default function App() {
         {live.length > 0 && <><h2>Live now</h2><ul>{live.map((r) => row(r.id))}</ul></>}
         <p className="foot">Judged on accounts from {weeks(result.records.judging)}, counted after appeals. “Kept” is money that confirmed cheats
           took and that was still on the site when the rule acted.
-          {" "}{desk.csv ? `Your file: ${desk.file}.` : "All accounts are invented."}</p>
+          {" "}{desk.csv && `Your file: ${desk.file}.`}</p>
       </section>
 
       <div ref={detail} className="anchor">

@@ -43,7 +43,9 @@ export function headline(result: Result, rules: Rule[]): string {
       .map((r) => rules.find((x) => x.id === r.id)?.name ?? r.id)],
     ["Turn off", named("stop")], ["Lower", named("lower")], ["Release", named("release")],
   ].filter(([, names]) => names.length) as [string, string[]][];
-  if (!parts.length) return "Nothing to change this week.";
+  const blocked = result.rules.filter((r) => r.advice.action === "blocked").length;
+  if (!parts.length && blocked === result.rules.length) return "No rule can be judged on these accounts.";
+  if (!parts.length) return blocked ? "Nothing to change in the rules that can be judged." : "Nothing to change this week.";
   return parts.map(([verb, names]) => `${verb} ${list(names)}.`).join(" ");
 }
 

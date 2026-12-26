@@ -77,3 +77,13 @@ def test_a_rule_without_conditions_is_blocked_not_run(body):
     out = client.post("/api/assess", json=body).json()["rules"][0]
     assert out["advice"]["action"] == "blocked" and out["proof"] is None
     assert client.post("/api/sign-off", json={**body, "rule_id": "solver", "level": "review"}).status_code == 409
+
+
+def test_a_large_file_sends_back_only_the_accounts_the_page_lists(body):
+    rows = [f"P-{i},{1 + i % 2},5,{'confirmed' if i % 4 < 2 else 'cleared'}" for i in range(4000)]
+    body["csv"] = "account,week,vpn_logins,verdict\n" + "\n".join(rows)
+    proof = client.post("/api/assess", json=body).json()["rules"][-1]["proof"]
+    # Half of the 4,000 are in the judging week. Of those, half are confirmed.
+    assert (proof["right"], proof["wrong"], proof["unchecked"]) == (1000, 1000, 0)
+    assert [a["result"] for a in proof["accounts"]].count("cheat") == 50
+    assert len(proof["accounts"]) == 100
