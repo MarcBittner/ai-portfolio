@@ -24,6 +24,7 @@ export function BriefPanel({ brief }: { brief: Brief }) {
       <p className="by"><span className="tag plain">{brief.by === "model" ? "Model, checked by code" : "Rules, no model"}</span> {brief.note}</p>
       <div ref={body}>
         <p>{brief.opening}</p>
+        {brief.promises && <p><b>{brief.promises}</b></p>}
         <ul className="brief">
           {brief.lines.map((x) => (
             <li key={x.id}><span className={`tag ${x.decision}`}>{WORD[x.decision]}</span>

@@ -21,6 +21,6 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 const inputs = (d: Desk) => ({ ...d.agenda, recorded: d.recorded });
 export const getSample = () => call<Agenda>("/api/sample");
 export const getPlan = (d: Desk) => call<Plan>("/api/plan", inputs(d));
-export const getBrief = (d: Desk) => call<Brief>("/api/brief", { ...inputs(d), recorded: null });
+export const getBrief = (d: Desk) => call<Brief>("/api/brief", inputs(d));
 export const readTable = (text: string) => call<Pick<Agenda, "asks" | "processes">>("/api/sheet", { text });
 export const writeTable = (d: Desk) => call<{ text: string }>("/api/sheet/text", { ...inputs(d), recorded: null });

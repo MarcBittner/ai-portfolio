@@ -183,10 +183,12 @@ class Desk:
         if a.stage == "pilot" and a.evidence == "estimate" and late > GRACE_DAYS:
             return f"The pilot's exit date passed {late} days ago and nobody has measured the result."
         p = self.process.get(a.process)
-        full = (self._share(a) * p.hours * p.rate * self._counted(a) if p else 0) + a.other_cash
+        time = self._share(a) * p.hours * p.rate if p else 0
+        full = time * self._counted(a) + a.other_cash
         if full < a.run_cost:
-            return (f"Even if every number is right it brings in {usd(full)} a year and costs "
-                    f"{usd(a.run_cost)} a year to run.")
+            idle = time - time * self._counted(a)
+            return (f"Even if every number is right, {usd(full)} a year counts against {usd(a.run_cost)} a year to run."
+                    + (f" The {usd(idle)} of freed time has no cash lever." if idle >= 1 else ""))
         return ""
 
     def _rules(self, required: list[int], out: list[int]) -> np.ndarray:
@@ -334,11 +336,15 @@ def _funded(d: Desk, i: int, members: list[int], v: dict, base: int | None) -> d
         why = f"Must be done: {a.must_do}."
     elif a.id in d.g.force and not (base is not None and base >> i & 1):
         promised = getattr(d.g, "recorded", None) and d.g.recorded.decisions.get(a.id) == "fund"
-        why = "You kept this in, as recorded." if promised else "You put this in."
+        why = "Kept in because it was promised." if promised else "Put in by choice, not by the desk."
         if d.dead[i]:
             why += f" {d.dead[i]}"
         elif d.blockers[i]:
-            why += f" On its own rules it would wait: {names(d.blockers[i])}."
+            why += f" By the desk's rules it would wait: {names(d.blockers[i])}."
+        elif v["stands"]:
+            why += f" {usd(v['stands'])} a year stands up, {EVIDENCE[a.evidence]}."
+        elif needed:
+            why += f" {d.called(needed)} cannot start without it."
     elif needed and v["net"] <= 0:
         why = f"It returns {'nothing' if v['stands'] == 0 else 'less than it costs'} itself, " \
               f"but {d.called(needed)} cannot start without it."
@@ -355,7 +361,8 @@ def _not_funded(d: Desk, i: int, plan: int, members: list[int], anything: int) -
     a = d.asks[i]
     who = a.sponsor or "the sponsor"
     if a.id in d.g.out:
-        return {"decision": "hold", "why": "You kept this out.", "next": f"Tell {who} what would bring it back."}
+        return {"decision": "hold", "why": "Kept out by choice, not by the desk.",
+                "next": f"Tell {who} what would bring it back."}
     twin = _twin(d, i, members)
     if twin is not None:
         t = d.asks[twin]

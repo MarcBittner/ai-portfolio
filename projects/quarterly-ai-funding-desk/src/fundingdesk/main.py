@@ -6,9 +6,10 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
+from starlette.exceptions import HTTPException
 
 from . import brief
 from .engine import plan
@@ -30,7 +31,6 @@ class Strict(BaseModel):
 
 class Sheet(Strict):
     text: str
-
 
 
 class TooBig:
@@ -90,6 +90,14 @@ def bad_input(_: Request, e: RequestValidationError):
             where = where[2:] if asks else where
         problems.append(f"{': '.join([*asks, '.'.join(where)])}: {x['msg'].removeprefix('Value error, ')}")
     return JSONResponse({"problems": problems[:12]}, 422)
+
+
+@app.exception_handler(404)
+def not_found(request: Request, _: HTTPException):
+    """There is one page, so a mistyped address leads to it."""
+    if request.method == "GET" and not request.url.path.startswith(("/api/", "/assets/")):
+        return RedirectResponse("/")
+    return JSONResponse({"problems": ["There is nothing at this address."]}, 404)
 
 
 def solve(inputs: Inputs) -> dict:

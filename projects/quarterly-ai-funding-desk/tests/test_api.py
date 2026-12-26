@@ -87,3 +87,24 @@ def test_sixteen_asks_answer_quickly(body):
     start = time.perf_counter()
     assert client.post("/api/plan", json=body).status_code == 200
     assert time.perf_counter() - start < 5
+
+
+def test_the_brief_names_the_broken_promise_and_speaks_to_a_committee(body):
+    p = client.post("/api/plan", json=body).json()
+    assert client.post("/api/brief", json=body).json()["promises"] == ""
+    after = copy.deepcopy(body)
+    after["capacity"]["security"] -= 12
+    after["recorded"] = {"inputs": body, "decisions": {r["id"]: r["decision"] for r in p["asks"]}}
+    after["force"] = client.post("/api/plan", json=after).json()["since"]["fewest"]["keep"]
+    b = client.post("/api/brief", json=after).json()
+    assert b["promises"] == "This plan breaks 1 promise from the recorded decision: Ticket answer assistant."
+    text = {x["id"]: x["text"] for x in b["lines"]}
+    assert text["AI-5"].startswith("Kept in because it was promised. $310,000 a year stands up")
+    assert "Power billing check cannot start without it" in text["DATA-1"]
+    assert not any(t.startswith("You ") for t in text.values())
+
+
+def test_a_wrong_address_leads_back_to_the_desk():
+    r = client.get("/no-such-page", follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (307, "/")
+    assert client.get("/api/no-such-thing", follow_redirects=False).status_code == 404

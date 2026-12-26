@@ -1,16 +1,18 @@
 import { useEffect, useId, useState } from "react";
+import { wrongNumber } from "./view";
 
-interface Props { label: string; value: number; unit: string; hide?: boolean; save: (n: number) => Promise<boolean> }
+interface Props { label: string; value: number; unit: string; hide?: boolean; max?: number; save: (n: number) => Promise<boolean> }
 
-export function NumberField({ label, value, unit, hide, save }: Props) {
+export function NumberField({ label, value, unit, hide, max, save }: Props) {
   const id = useId();
   const [text, setText] = useState(String(value));
   const [wrong, setWrong] = useState("");
   useEffect(() => { setText(String(value)); setWrong(""); }, [value]);
   const commit = async () => {
     const plain = text.replace(/[$,%\s]/g, "");
-    if (!/^\d+(\.\d+)?$/.test(plain)) {
-      setWrong(`"${text.slice(0, 20)}" is not a number of zero or more. It stays at ${value}.`);
+    const refused = wrongNumber(text, unit, max);
+    if (refused) {
+      setWrong(`${refused} It stays at ${value.toLocaleString("en-US")}.`);
       setText(String(value));
       return;
     }

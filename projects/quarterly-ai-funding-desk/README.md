@@ -20,11 +20,11 @@ The operator of data centers, its projects and its figures are invented.
 
 ## Try it
 
-1. Press **Reset sample data**. The desk funds 5 of 14 asks. Sponsors claim $9,850,000 a year, and $1,008,306 stands up. Press **1. Record this decision**.
+1. Press **Reset sample data**. The desk funds 5 of 14 asks, and $1,008,306 a year of their benefit stands up. Sponsors claim $9,850,000 for all 14. Press **1. Record this decision**.
 2. Press **2. An incident takes** 12 security days. The best plan now breaks 3 recorded promises. The box also shows how to break only one, and that this costs $31,714 in the first year.
 3. Press **Keep the other promises**. Only Ticket answer assistant has to wait.
 4. Press **Proposal writer**, the biggest claim, then **Fund it anyway**. No plan fits: security review is 13 days short. Press **Let go of** Proposal writer to recover.
-5. Press **3. Write the committee brief**. Each ask gets its decision, the reason and the next step.
+5. Press **3. Write the committee brief**. It names the broken promise, then gives each ask its decision, reason and next step.
 
 ## What it does
 
@@ -93,7 +93,7 @@ Then open http://localhost:8080.
 - **How a claim is counted:** process hours, times time saved, times adoption, times the cost of an hour. Only the share that leaves the budget counts, plus other yearly cash. An estimate counts 25% and a result with no baseline 50%, until you change that.
 - **First-year result:** what stands up, less a year of running cost and the cost of this step. The plan has the highest total that fits the days and the funding. Must-do work goes in first.
 - **Not ready:** an ask waits when it has no business owner, or when it is already running and nobody measured it. A pilot more than 60 days past its exit date with no measurement is stopped.
-- **Privacy:** the server keeps no agenda. Your agenda stays in your browser. With a gateway set, the brief sends the ask names, decisions and reasons to it.
+- **Privacy:** the server keeps no agenda. Your agenda stays in your browser. With a gateway set, the brief sends it the totals and the ask names, decisions and reasons.
 - **Model limit:** 60 briefs an hour for all visitors together. After that the rules write the brief.
-- **Tests:** the counting and the plan are checked against sums worked out by hand, and the search against adding up each set one by one.
+- **Tests:** counting and plan are checked against sums worked out by hand, the search against adding up each set.
 - **Not included:** sign-in, a schedule inside the quarter, a dollar value for risk reduction, and links to finance systems.

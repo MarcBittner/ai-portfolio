@@ -5,7 +5,7 @@ import re
 
 import httpx
 
-from .engine import LABEL, amount, usd
+from .engine import LABEL, amount, names, usd
 
 SYSTEM = (
     "You write the reasons in a steering committee brief. You get JSON with facts and one entry for each ask. "
@@ -45,7 +45,8 @@ def problem(text: str, facts: str, decision: str = "") -> str:
 
 def opening(p: dict) -> str:
     t = p["totals"]
-    s = (f"Sponsors claim {usd(t['claimed'])} a year across {len(p['asks'])} asks. The plan funds {len(p['funded'])} "
+    asks = "1 ask" if len(p["asks"]) == 1 else f"{len(p['asks'])} asks"
+    s = (f"Sponsors claim {usd(t['claimed'])} a year across {asks}. The plan funds {len(p['funded'])} "
          f"of them for {usd(t['cost'])}, and {usd(t['stands_funded'])} a year of their benefit stands up.")
     full = max((r for r in p["resources"] if r["next_extra"]), key=lambda r: r["next_gain"] / r["next_extra"]
                if r["resource"] != "funds" else 0, default=None)
@@ -53,6 +54,16 @@ def opening(p: dict) -> str:
         s += (f" The tightest limit is {LABEL[full['resource']]}: {amount(full['resource'], full['next_extra'])} more "
               f"would add {usd(full['next_gain'])} in the first year.")
     return s
+
+
+def promises(p: dict) -> str:
+    """Always written by rules: a committee has to hear which of its own decisions no longer hold."""
+    broken = (p["since"] or {}).get("broken")
+    if not broken:
+        return ""
+    called = {r["id"]: r["name"] for r in p["asks"]}
+    return (f"This plan breaks {len(broken)} promise{'' if len(broken) == 1 else 's'} from the recorded decision: "
+            f"{names([called[i] for i in broken])}.")
 
 
 def ask_model(system: str, facts: dict) -> dict:
@@ -72,7 +83,7 @@ def write(p: dict, chat=ask_model) -> dict:
     lines = [{"id": r["id"], "name": r["name"], "decision": r["decision"], "text": r["why"], "next": r["next"],
               "by": "rules", "rejected": ""} for r in p["asks"]]
     lines.sort(key=lambda x: list(DECISION).index(x["decision"]))
-    out = {"opening": opening(p), "opening_by": "rules", "lines": lines, "by": "rules",
+    out = {"opening": opening(p), "opening_by": "rules", "promises": promises(p), "lines": lines, "by": "rules",
            "note": "No model is connected. Every sentence was written by rules."}
     if chat is ask_model and not os.environ.get("LLM_GATEWAY_URL"):
         return out

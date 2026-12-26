@@ -45,6 +45,6 @@ export interface Plan {
   conflict?: string; shortages?: Short[]; let_go?: string[]; required?: string[];
 }
 export interface Brief {
-  opening: string; opening_by: string; by: "rules" | "model"; note: string;
+  opening: string; opening_by: string; promises: string; by: "rules" | "model"; note: string;
   lines: { id: string; name: string; decision: Decision; text: string; next: string; by: string; rejected: string }[];
 }

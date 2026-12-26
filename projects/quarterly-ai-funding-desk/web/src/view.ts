@@ -9,6 +9,15 @@ export const short = (n: number) => {
 export const amount = (r: Resource, n: number) => (r === "funds" ? usd(n) : `${n} ${n === 1 ? "day" : "days"}`);
 export const list = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
+const MOST: Record<string, number> = { days: 5000, "%": 100, $: 1e9, h: 1e8 };
+/** Why a typed number cannot be used, or an empty string. The server checks the same limits again. */
+export function wrongNumber(text: string, unit: string, max = MOST[unit] ?? 1e9): string {
+  const plain = text.replace(/[$,%\s]/g, "");
+  if (!/^\d+(\.\d+)?$/.test(plain)) return "Type a number of zero or more.";
+  if (unit === "days" && !Number.isInteger(Number(plain))) return "Type whole days.";
+  return Number(plain) > max ? `The most this field takes is ${max.toLocaleString("en-US")}.` : "";
+}
+
 export const INCIDENT_DAYS = 12;
 export const WORD: Record<Decision, string> = { fund: "Fund", hold: "Hold", merge: "Merge", stop: "Stop", none: "No plan" };
 const ORDER: Decision[] = ["fund", "hold", "merge", "stop", "none"];
@@ -46,7 +55,7 @@ export const record = (d: Desk, p: Plan): Desk => ({
 export function steps(p: Plan) {
   const t = p.totals;
   const rows = [
-    { label: "Claimed by sponsors", note: "Added up from the slides, a year", total: true, value: t.claimed },
+    { label: "Claimed by sponsors", note: "All asks added up, a year", total: true, value: t.claimed },
     { label: "Not backed by hours or cash", note: "Hours, saving, adoption and rate give less", value: -t.not_in_hours },
     { label: "Time freed, but no cash lever", note: "Nobody named a contractor, a role or a contract that goes", value: -t.no_lever },
     { label: "Not proven yet", note: "Estimates, and results with no baseline", value: -t.unproven },
@@ -65,4 +74,4 @@ export function steps(p: Plan) {
 }
 
 export const briefText = (b: Brief) =>
-  [b.opening, ...b.lines.map((x) => `${WORD[x.decision].toUpperCase()}: ${x.name}. ${x.text} Next: ${x.next}`)].join("\n\n");
+  [b.opening, ...(b.promises ? [b.promises] : []), ...b.lines.map((x) => `${WORD[x.decision].toUpperCase()}: ${x.name}. ${x.text} Next: ${x.next}`)].join("\n\n");

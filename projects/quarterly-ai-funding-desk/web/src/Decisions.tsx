@@ -1,19 +1,20 @@
 import { Fragment } from "react";
 import type { Change } from "./App";
 import { NumberField } from "./NumberField";
-import type { Agenda, Ask, Plan, Row } from "./types";
+import type { Agenda, Ask, Desk, Plan, Row } from "./types";
 import { inOrder, keepOut, letDecide, list, putIn, usd, WORD } from "./view";
 
 interface Props {
-  plan: Plan; agenda: Agenda; open: string; setOpen: (id: string) => void; name: (id: string) => string; change: Change;
+  plan: Plan; agenda: Agenda; open: string; setOpen: (id: string) => void; name: (id: string) => string; change: Change; overrule: (f: (d: Desk) => Desk) => void;
 }
 
-export function Decisions({ plan, agenda, open, setOpen, name, change }: Props) {
+export function Decisions({ plan, agenda, open, setOpen, name, change, overrule }: Props) {
   const asks = new Map(agenda.asks.map((a) => [a.id, a]));
   return (
     <section className="panel">
       <h2>Decisions for the committee</h2>
-      <p>Press an ask to see how its claim was counted, change its numbers or overrule the desk.</p>
+      <p>Press an ask to see how its claim was counted, change its numbers or overrule the desk. For an ask that is not funded,
+        "Stands up" is what would count if it joined this plan.</p>
       <div className="scroll">
         <table>
           <thead><tr><th>Ask</th><th>Decision</th><th className="num">Claimed a year</th><th className="num">Stands up</th>
@@ -34,7 +35,7 @@ export function Decisions({ plan, agenda, open, setOpen, name, change }: Props) 
                     <td className="num" data-label="Security days">{a.security}</td>
                     <td data-label="Why">{r.why}{r.next && <small><b>Next:</b> {r.next}</small>}</td>
                   </tr>
-                  {on && <tr className="more"><td colSpan={6}><Detail row={r} ask={a} plan={plan} agenda={agenda} name={name} change={change} /></td></tr>}
+                  {on && <tr className="more"><td colSpan={6}><Detail row={r} ask={a} plan={plan} agenda={agenda} name={name} change={change} overrule={overrule} /></td></tr>}
                 </Fragment>
               );
             })}
@@ -48,7 +49,7 @@ export function Decisions({ plan, agenda, open, setOpen, name, change }: Props) 
 const EVIDENCE = { measured: "Measured against a baseline", no_baseline: "Measured, but no baseline", estimate: "Estimate only" };
 const STAGE = { idea: "Idea, wants a pilot", pilot: "Pilot, wants production", live: "Live, wants a wider roll-out" };
 
-function Detail({ row, ask, plan, agenda, name, change }: { row: Row; ask: Ask } & Omit<Props, "open" | "setOpen">) {
+function Detail({ row, ask, plan, agenda, name, change, overrule }: { row: Row; ask: Ask } & Omit<Props, "open" | "setOpen">) {
   const v = row.value;
   const p = agenda.processes.find((x) => x.name === ask.process);
   const set = <K extends keyof Ask>(k: K, x: Ask[K]) =>
@@ -88,9 +89,9 @@ function Detail({ row, ask, plan, agenda, name, change }: { row: Row; ask: Ask }
             {agenda.out.includes(ask.id) && <p>You kept this out.</p>}
             {!f && !chosen && row.decision !== "fund" && <p>The sponsor may push for it. Put it in and see what gives way.</p>}
             <div className="row">
-              {!agenda.force.includes(ask.id) && row.decision !== "fund" && <button className="main" onClick={() => void change((d) => putIn(d, [ask.id]))}>Fund it anyway</button>}
-              {!agenda.out.includes(ask.id) && row.decision === "fund" && <button onClick={() => void change((d) => keepOut(d, ask.id))}>Keep it out</button>}
-              {chosen && <button onClick={() => void change((d) => letDecide(d, ask.id))}>Let the desk decide</button>}
+              {!agenda.force.includes(ask.id) && row.decision !== "fund" && <button className="main" onClick={() => overrule((d) => putIn(d, [ask.id]))}>Fund it anyway</button>}
+              {!agenda.out.includes(ask.id) && row.decision === "fund" && <button onClick={() => overrule((d) => keepOut(d, ask.id))}>Keep it out</button>}
+              {chosen && <button onClick={() => overrule((d) => letDecide(d, ask.id))}>Let the desk decide</button>}
             </div>
           </>}
           {ask.needs.length > 0 && <p>Cannot start before: {list(ask.needs.map(name))}.</p>}
@@ -115,7 +116,7 @@ function Detail({ row, ask, plan, agenda, name, change }: { row: Row; ask: Ask }
           <NumberField label="Claimed a year" unit="$" value={ask.claimed} save={(n) => set("claimed", n)} />
           {p && <>
             <NumberField label={`Hours a year, ${p.name.toLowerCase()}`} unit="h" value={p.hours} save={setProcess("hours")} />
-            <NumberField label="Cost of an hour" unit="$" value={p.rate} save={setProcess("rate")} />
+            <NumberField label="Cost of an hour" unit="$" value={p.rate} max={10_000} save={setProcess("rate")} />
             <NumberField label="Time saved" unit="%" value={ask.saving_pct} save={(n) => set("saving_pct", n)} />
             <NumberField label="Adoption" unit="%" value={ask.adoption_pct} save={(n) => set("adoption_pct", n)} />
             <NumberField label="Share that leaves the budget" unit="%" value={ask.cash_pct} save={(n) => set("cash_pct", n)} />

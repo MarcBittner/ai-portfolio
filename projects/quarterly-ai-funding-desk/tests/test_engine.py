@@ -205,3 +205,9 @@ def test_your_own_choices_are_named_among_the_causes():
     rec = {"inputs": then.model_dump(mode="json", exclude={"recorded"}), "decisions": {"Y": "fund", "Z": "fund"}}
     s = run(*KNAP, capacity={"security": 12}, force=["X"], recorded=rec)["since"]
     assert s["causes"] == ["put in by you: Ask X", "no longer put in by you: Ask Z"]
+
+
+def test_a_stop_says_that_the_time_is_real_but_no_cash_comes_of_it():
+    lic = ask("S", stage="live", process="Tickets", saving_pct=10, adoption_pct=100, claimed=50_000, run_cost=20_000)
+    # 1,000 h x $50 = $50,000 of time is freed; none of it leaves the budget.
+    assert "$50,000 of freed time has no cash lever" in row(run(lic), "S")["why"]
