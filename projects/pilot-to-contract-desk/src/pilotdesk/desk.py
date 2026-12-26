@@ -35,9 +35,14 @@ def _draft(cases: list[Case], kinds: list[Kind], design: str, t: Terms) -> dict:
             "mix_right": sum(k.monthly * sum(right[k.name]) / len(right[k.name]) for k in known) / total if total else None}
 
 
+def _any_price(kinds: list[Kind], t: Terms) -> tuple[list[Kind], Terms]:
+    """The same proposal with work so dear and mistakes so cheap that a plan is worth its cost: what is left is whether it clears the bar."""
+    return [replace(k, minutes=1, wrong_cost=0) for k in kinds], replace(t, person_hour=1e9)
+
+
 def _single(chosen_on: list[Case], kinds: list[Kind], t: Terms) -> dict[str, Choice] | None:
     """The best contract with one design and one threshold for each kind."""
-    best, worth = None, 0.0
+    best, worth = None, -math.inf
     for design in dict.fromkeys(c.design for c in chosen_on):
         for threshold in THRESHOLDS:
             plan = {k.name: Choice(design, threshold) for k in kinds}
@@ -49,6 +54,7 @@ def _single(chosen_on: list[Case], kinds: list[Kind], t: Terms) -> dict[str, Cho
 
 def _highest(chosen_on: list[Case], kinds: list[Kind], t: Terms, forced: set[str]) -> float | None:
     """The highest whole per cent for which some plan clears the bar on the choosing half."""
+    kinds, t = _any_price(kinds, t)
     low, high = 0, 100
     while high - low > 1:
         middle = (low + high) // 2
@@ -73,6 +79,7 @@ def answer(kinds: list[Kind], cases: list[Case], t: Terms, draft_design: str, fo
     plan = {k.name: by_hand.get(k.name, Choice(None)) for k in kinds} if by_hand else search(choosing, kinds, t, forced)
     if plan and not any(c.design for c in plan.values()) and not by_hand:
         plan = None
+    highest = None if plan else _highest(choosing, kinds, t, forced)
     single = _single(choosing, kinds, t)
     out: dict = {
         "draft": _draft(cases, kinds, draft_design, t),
@@ -80,7 +87,8 @@ def answer(kinds: list[Kind], cases: list[Case], t: Terms, draft_design: str, fo
         "kinds": [], "plan": None, "more": [], "months_by_hand": sum(k.monthly * k.minutes * t.person_hour / 60 for k in kinds),
         "single": None if single is None else {**_summary(judge(measuring, kinds, single, t), t), "design": next(iter(single.values())).design,
                                                "threshold": next(iter(single.values())).threshold},
-        "highest": None if plan else _highest(choosing, kinds, t, forced),
+        "highest": highest,
+        "unpaid": highest is not None and highest >= t.bar - 1e-9,  # some plan clears the bar, and people still cost the client less
     }
     for k in kinds:
         mine = [c for c in cases if c.kind == k.name]

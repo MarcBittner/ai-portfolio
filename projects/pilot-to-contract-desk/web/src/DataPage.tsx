@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getAnswer, Refused } from "./api.ts";
 import type { Answer, Desk, Fault, Sample, Table } from "./types.ts";
 
@@ -7,6 +7,14 @@ const ABOUT: [Table, string, string][] = [
   ["log", "The pilot log", "One line for each case and design. confidence is from 0 to 1, as the design gave it. right is yes or no, as a person judged it. Cases are split in the order they stand here."],
 ];
 const BIGGEST = 500_000;
+
+/** Keeps what is typed, so the field can be empty for a moment. An empty field is refused by name when it is used. */
+function Amount({ value, onValue, ...rest }: { value: number; onValue: (n: number) => void; min: number; max?: number }) {
+  const [typed, setTyped] = useState(String(value));
+  const read = (s: string) => (s === "" ? NaN : Number(s));
+  useEffect(() => setTyped((s) => (Object.is(read(s), value) ? s : Number.isNaN(value) ? "" : String(value))), [value]);
+  return <input type="number" step="any" {...rest} value={typed} onChange={(e) => { setTyped(e.target.value); onValue(read(e.target.value)); }} />;
+}
 
 export function DataPage({ draft, sample, onDraft, onUse }: { draft: Desk; sample: Sample; onDraft: (d: Desk) => void; onUse: (d: Desk, a: Answer) => void }) {
   const [faults, setFaults] = useState<Fault[]>([]);
@@ -20,7 +28,7 @@ export function DataPage({ draft, sample, onDraft, onUse }: { draft: Desk; sampl
     setWrong("");
     setFaults([]);
     const own = draft.tables.kinds !== sample.tables.kinds || draft.tables.log !== sample.tables.log || draft.client.trim() !== sample.client;
-    const next: Desk = { ...draft, client: draft.client.trim(), draft_design: draft.draft_design.trim(), forced: [], plan: null, stage: "draft", own };
+    const next: Desk = { ...draft, client: draft.client.trim(), draft_design: draft.draft_design.trim(), forced: [], promise: draft.bar, plan: null, stage: "draft", own };
     try {
       onUse(next, await getAnswer(next));
     } catch (e) {
@@ -53,9 +61,9 @@ export function DataPage({ draft, sample, onDraft, onUse }: { draft: Desk; sampl
       <section className="use">
         <label>Client <input maxLength={60} value={draft.client} onChange={(e) => change({ client: e.target.value })} /></label>
         <label>Design in the draft <input maxLength={60} value={draft.draft_design} onChange={(e) => change({ draft_design: e.target.value })} /></label>
-        <label>Promised right, % <input type="number" min={50} max={99} step={1} value={Math.round(draft.bar * 100)} onChange={(e) => change({ bar: Number(e.target.value) / 100 })} /></label>
-        <label>Cost of a person's hour, $ <input type="number" min={0} value={draft.person_hour} onChange={(e) => change({ person_hour: Number(e.target.value) })} /></label>
-        <label>Credit for a missed month, $ <input type="number" min={0} value={draft.credit} onChange={(e) => change({ credit: Number(e.target.value) })} /></label>
+        <label>Promised right, % <Amount min={50} max={99} value={Math.round(draft.bar * 100)} onValue={(n) => change({ bar: Math.round(n) / 100 })} /></label>
+        <label>Cost of a person's hour, $ <Amount min={0} value={draft.person_hour} onValue={(n) => change({ person_hour: n })} /></label>
+        <label>Credit for a missed month, $ <Amount min={0} value={draft.credit} onValue={(n) => change({ credit: n })} /></label>
         <div className="actions">
           <button className="main" disabled={busy || !draft.client.trim() || !draft.draft_design.trim()} onClick={use}>{busy ? "Reading..." : "Use this pilot"}</button>
           <button onClick={back}>Put the sample back</button>

@@ -40,8 +40,8 @@ def plain(f: Facts) -> str:
     people = (f" People at the client keep handling this kind of case in full: {f.by_people[0]}." if len(f.by_people) == 1 else
               f" People at the client keep handling these kinds of case in full: {listed(f.by_people)}." if f.by_people else "")
     return (
-        f"The system handles these kinds of case for {f.client}: {listed(f.by_system)}. When its confidence is below the agreed level, it hands "
-        f"the case to a person.{people}\n\n"
+        f"The system handles these kinds of case for {f.client}: {listed(f.by_system)}. Where a hand-over level is agreed, a "
+        f"case below it goes to a person.{people}\n\n"
         f"In a calendar month, at least {f.right}% of the cases the system completes without a person are right. In the same month, the system "
         f"completes at least {f.alone}% of all cases without a person.\n\n"
         "Both numbers rest on the pilot and on the mix of cases in the client's volumes. If the share of each kind changes, both sides measure "
@@ -78,7 +78,7 @@ def check(text: str, f: Facts) -> list[dict]:
         return {"rule": rule, "says": says, "ok": not fault, "fault": fault}
 
     return [
-        line("right", f"Promises {f.right}% right and no more",
+        line("right", f"Promises {f.right}% right",
              "" if stated(f.right, r"\bright\b|correct|accura") and swapped != "right" else f"it does not promise {f.right}% right"),
         line("alone", f"Promises {f.alone}% handled without a person",
              "" if stated(f.alone, r"without a person|without human|on its own|alone|automat") and swapped != "alone"
@@ -87,7 +87,7 @@ def check(text: str, f: Facts) -> list[dict]:
         line("people", "Names each kind that stays with people", f"it leaves out {unnamed[0]}" if unnamed else ""),
         line("mix", "Ties the numbers to the client's mix of cases",
              "" if re.search(r"\bmix\b|share of each kind", low) else "it does not mention the mix"),
-        line("words", "Does not claim more than a rate", f"it says \"{loud[0]}\"" if loud else ""),
+        line("words", "Avoids words such as guarantee, always and never", f"it says \"{loud[0]}\"" if loud else ""),
         line("length", "Is 40 to 220 words long", "" if 40 <= words <= 220 else f"it has {words} words"),
     ]
 

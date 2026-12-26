@@ -38,10 +38,10 @@ The client, the cases and the pilot results are invented.
 
 ## How the AI is kept honest
 
-- **The pilot is weighed by the client's volumes.** Each kind of case is counted apart, so a pilot full of easy cases cannot lift the promise. The limit: it knows only the kinds you list, and last month's volumes can change.
+- **The pilot is weighed by the client's volumes.** Each kind of case is counted apart, so a pilot full of easy cases cannot lift the promise. The limit: it knows only the kinds you list, and volumes can change.
 - **One half of the pilot chooses, the other half checks.** The plan is measured on cases that had no part in the choice. The limit: a plan you tune by hand while you watch the counts loses this protection, and the page says so.
-- **The promise is a floor, not an average.** It is the rate that holds in 9 of 10 worlds the checked counts still allow. The limit: it covers luck in the sample, not a system that gets worse later.
-- **A model may word the clause, and code decides if you see it.** It must give both rates, use no other number and avoid words such as "guarantee". A clause that fails is replaced by one from fixed rules, and the page says which you see. The limit: these are word checks, not legal advice.
+- **The promise is a floor, not an average.** It is the rate that holds in 9 of 10 worlds the checked counts still allow. The limit: it covers luck in the sample, not a system that gets worse later or a month with few cases. Both rates hold together in fewer worlds, about 8 of 10 in the sample.
+- **A model may word the clause, and code decides if you see it.** It must give both rates, use no other number and avoid words such as "guarantee". If it fails, fixed rules write the clause, and the page says so. The limit: these are word checks, not legal advice.
 
 ![A plan that can be signed, with its design for each kind of case](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pilot-to-contract-desk/docs/detail.png)
 
@@ -92,7 +92,7 @@ Open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** your tables go to the server for each answer and are not stored there. The browser tab keeps them until you close it. The model gets the client's name, the two rates and the kinds of case, not the log.
+- **Privacy:** the server gets your tables for each answer and stores nothing. The browser tab keeps them until it closes. The model gets the client's name, the two rates and the kinds of case, not the log.
 - **Method:** each rate has a beta distribution with one right and one wrong case added. The floor is the 10% point of 20,000 draws with a fixed seed, so the same input gives the same answer.
 - **Search:** it looks for the plan that saves the client most and clears the bar. A test compares it with trying each combination.
 - **Model:** `LLM_MODEL`, `LLM_API_KEY` and `LLM_TIMEOUT` are optional. At most 60 calls an hour.

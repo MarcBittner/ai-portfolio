@@ -7,8 +7,8 @@ import { Compare, Demands, More, PlanTable } from "./Plan.tsx";
 import type { Answer, Desk, Sample } from "./types.ts";
 import { facts, verdict } from "./words.ts";
 
-const KEPT = "pilot-to-contract-desk-1";
-const opening = ({ columns: _, ...s }: Sample): Desk => ({ ...s, forced: [], plan: null, stage: "draft", own: false });
+const KEPT = "pilot-to-contract-desk-2";
+const opening = ({ columns: _, ...s }: Sample): Desk => ({ ...s, promise: s.bar, forced: [], plan: null, stage: "draft", own: false });
 
 function kept(): Desk | null {
   try {
@@ -116,7 +116,7 @@ export function App() {
   const v = verdict(desk, a);
   const f = facts(desk, a);
   const planned = desk.stage === "plan";
-  const searched = planned && (desk.plan !== null || desk.forced.length > 0 || desk.bar !== sample.bar);
+  const searched = planned && (desk.plan !== null || desk.forced.length > 0 || desk.bar !== desk.promise);
 
   return (
     <>
@@ -129,7 +129,7 @@ export function App() {
         </nav>
       </header>
       {route === "data" ? (
-        <DataPage draft={draft ?? desk} sample={sample} onDraft={setDraft} onUse={(d, answer) => {
+        <DataPage draft={draft ?? { ...desk, bar: desk.promise }} sample={sample} onDraft={setDraft} onUse={(d, answer) => {
           turn.current++;
           setBusy(false);
           setDraft(null);
@@ -141,7 +141,7 @@ export function App() {
         <main aria-busy={busy}>
           <section className="brief">
             <p className="who">
-              Proposal for {desk.client}: an AI system that reads and settles incoming cases. For whoever signs off what the firm promises.
+              <b>What an AI pilot lets you promise in the contract, for the consultant who signs it off.</b> Proposal for {desk.client}.
               {desk.own ? " Your data." : " Sample data, all invented."}
             </p>
             <h1>{v.title} {v.bad && <span className="bad">{v.bad}</span>}</h1>
@@ -150,8 +150,8 @@ export function App() {
               {!planned && <button className="main" disabled={busy} onClick={() => change({ stage: "plan" })}>{busy ? "Working..." : "Find what we can sign"}</button>}
               {!planned && <span className="hint">It picks a design for each kind of case on one half of the pilot and checks it on the other.</span>}
               {planned && f && !writing && <button className="main" disabled={busy} onClick={() => { setWriting(true); setTimeout(() => document.getElementById("clause")?.scrollIntoView({ behavior: "smooth" }), 60); }}>Write the clause</button>}
-              {searched && <button disabled={busy} onClick={() => change({ bar: desk.own ? desk.bar : sample.bar, forced: [], plan: null })}>Undo my changes</button>}
-              {planned && <button disabled={busy} onClick={() => { setWriting(false); change({ stage: "draft", plan: null, forced: [] }); }}>Back to the draft</button>}
+              {searched && <button disabled={busy} onClick={() => change({ bar: desk.promise, forced: [], plan: null })}>Undo my changes</button>}
+              {planned && <button disabled={busy} onClick={() => { setWriting(false); change({ stage: "draft", bar: desk.promise, plan: null, forced: [] }); }}>Back to the draft</button>}
             </div>
             <div role="status">{wrong && <p className="bad">{wrong}</p>}</div>
           </section>
@@ -167,6 +167,7 @@ export function App() {
               Each kind of case is counted apart and weighed by the client's volumes. Half of the pilot chooses the design and the hand-over level that save
               the client most and still clear the bar. The other half measures them. You can sign the rate that holds in 9 of 10 worlds these counts still
               allow. Each rate gets one extra right and one extra wrong case, so a handful of cases cannot look perfect.
+              The two numbers you sign are worked out one at a time, so both hold together in a little fewer worlds. A month with few cases swings more than this shows.
             </p>
           </footer>
         </main>

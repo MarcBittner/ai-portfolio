@@ -82,6 +82,25 @@ def test_more_cases_raise_the_floor_and_say_where(client, body):
     assert more[0]["name"] == PHOTO
 
 
+def test_a_plan_that_reaches_the_bar_and_does_not_pay_is_not_called_out_of_reach(client, body):
+    a = ask(client, body, person_hour=0)      # nothing to save, so each run and each mistake is a loss
+    assert a["plan"] is None and a["unpaid"]
+    assert a["highest"] >= 0.92
+    assert not ask(client, body, forced=[HAND])["unpaid"]
+
+
+def test_one_design_for_all_that_loses_money_is_shown_with_its_loss(client, body):
+    one = ask(client, body, bar=0.7, person_hour=1)["single"]
+    assert one["sign"] and one["saving"] < 0
+
+
+def test_a_setting_out_of_range_is_named_as_on_the_page(client, body):
+    for change, said in (({"bar": 1.5}, "Promised right must be from 50 to 99%."), ({"person_hour": None}, "Cost of a person's hour must be"),
+                         ({"credit": -1}, "Credit for a missed month must be")):
+        r = client.post("/api/desk", json={**body, **change})
+        assert r.status_code == 422 and r.json()["detail"].startswith(said)
+
+
 def test_wrong_input_is_refused_in_words(client, body):
     for change in ({"bar": 2}, {"bar": 0}, {"person_hour": -1}, {"credit": "x"}, {"tables": {}}, {"forced": ["x"] * 99}, {"draft_design": ""},
                    {"plan": {HAND: {"design": "Tool-using agent", "threshold": 7}}}):

@@ -113,3 +113,18 @@ def test_a_kind_the_client_wants_automated_never_goes_to_a_person_and_may_have_n
     free = search(cases, [FORM, SCAN], TERMS, set())
     assert free["Scan"].design is None and free["Form"].design == "A"
     assert search(cases, [FORM, SCAN], TERMS, {"Scan"}) is None
+
+
+def test_both_signed_numbers_hold_together_in_about_8_of_10_worlds():
+    import numpy as np
+
+    # The sample plan on the checking half: right, wrong and handed over, at the client's volumes.
+    rng, n = np.random.default_rng(3), 200_000
+    alone, right = np.zeros(n), np.zeros(n)
+    for monthly, good, bad, person in ((3000, 74, 0, 1), (4200, 34, 1, 7), (2200, 19, 0, 6)):
+        a = monthly * rng.beta(good + bad + 1, person + 1, n)
+        alone += a
+        right += a * rng.beta(good + 1, bad + 1, n)
+    rate = right / alone
+    both = (rate >= np.quantile(rate, 0.1)) & (alone >= np.quantile(alone, 0.1))
+    assert both.mean() == pytest.approx(0.81, abs=0.01)

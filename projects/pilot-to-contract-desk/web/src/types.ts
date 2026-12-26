@@ -15,10 +15,12 @@ export interface Answer {
   single: (Summary & Pick) | null;
   more: { name: string; floor: number; goal: number; needed: number | null }[];
   highest: number | null;
+  /** Some plan clears the bar, but none of them saves the client money. */
+  unpaid: boolean;
 }
 export interface Settings { client: string; bar: number; person_hour: number; credit: number; draft_design: string }
 export interface Sample extends Settings { tables: Tables; columns: Record<Table, string[]> }
-export interface Desk extends Settings { tables: Tables; forced: string[]; plan: Record<string, Pick> | null; stage: "draft" | "plan"; own: boolean }
+export interface Desk extends Settings { tables: Tables; /** The rate the draft promises, before the reader tries others. */ promise: number; forced: string[]; plan: Record<string, Pick> | null; stage: "draft" | "plan"; own: boolean }
 export interface Fault { table: Table; line: number; text: string }
 export interface Check { rule: string; says: string; ok: boolean; fault: string }
 export interface Clause { text: string; by: "rules" | "model"; why: string; checks: Check[] }

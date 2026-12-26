@@ -25,6 +25,12 @@ HEADERS = {
 }
 
 
+RANGES = {
+    "bar": "Promised right must be from 50 to 99%.",
+    "person_hour": "Cost of a person's hour must be a number from 0 to 10,000.",
+    "credit": "Credit for a missed month must be a number from 0 to 1,000,000,000.",
+    "draft_design": "Design in the draft must have 1 to 60 letters.",
+}
 _working = threading.Semaphore(2)
 
 
@@ -102,6 +108,8 @@ def create_app(web: Path) -> FastAPI:
     @app.exception_handler(RequestValidationError)
     async def unreadable(request: Request, e: RequestValidationError):
         first = e.errors()[0]
+        if says := RANGES.get(str(first["loc"][-1])):
+            return JSONResponse({"detail": says}, 422)
         where = ".".join(str(x) for x in first["loc"][1:]) or "the request"
         return JSONResponse({"detail": f"{where}: {first['msg']}"[:300]}, 422)
 

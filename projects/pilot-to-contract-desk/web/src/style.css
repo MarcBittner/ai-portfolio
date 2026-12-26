@@ -13,6 +13,7 @@ h2 { font-size: 1.4rem; line-height: 1.25; letter-spacing: -.012em; font-weight:
 small, .fine { font-size: .89rem; }
 small { display: block; color: var(--soft); font-weight: 400; }
 .fine, .who, .hint { color: var(--soft); }
+.who b { display: block; color: var(--ink); font-weight: 600; }
 .fine, .text { max-width: 88ch; }
 .bad { color: var(--bad); }
 a { color: var(--blue); }
@@ -97,5 +98,11 @@ footer p { max-width: 90ch; color: var(--soft); }
   button.main { width: 100%; }
   .more li { grid-template-columns: minmax(0, 1fr); }
   table { font-size: .94rem; }
-  .scroll table { min-width: 560px; }
+  .stack thead { display: none; }
+  .stack, .stack tbody, .stack tr, .stack th { display: block; }
+  .stack tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .stack th, .stack td { border: 0; padding: 2px 0; }
+  .stack td { display: flex; justify-content: space-between; gap: 16px; }
+  .stack td > span { text-align: right; }
+  .stack td[data-label]::before { content: attr(data-label); color: var(--soft); }
 }

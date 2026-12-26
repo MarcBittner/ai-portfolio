@@ -23,6 +23,10 @@ def test_the_plain_clause_passes_its_own_checks():
     assert bad(plain(F.model_copy(update={"by_people": []})), F.model_copy(update={"by_people": []})) == []
 
 
+def test_the_plain_clause_is_true_for_a_plan_without_a_hand_over_level():
+    assert "Where a hand-over level is agreed" in plain(F)
+
+
 @pytest.mark.parametrize("change,rule", [
     (lambda t: t.replace("93%", "95%"), "right"),
     (lambda t: t.replace("93%", "ninety-five percent"), "right"),

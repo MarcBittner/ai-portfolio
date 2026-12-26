@@ -68,7 +68,7 @@ export function Compare({ d, a }: { d: Desk; a: Answer }) {
     <tr className={ours ? "ours" : undefined}>
       <th scope="row">{name}<small>{text}</small></th>
       {s?.sign ? (
-        <><td><b>{s.sign.right}% right</b></td><td>{s.sign.alone}%</td><td>{money(s.saving)}</td><td>{money(s.credit)}</td></>
+        <><td data-label="You could sign"><b>{s.sign.right}% right</b></td><td data-label="Without a person">{s.sign.alone}%</td><td data-label="Client saves a month">{money(s.saving)}</td><td data-label="You expect to pay back a month">{money(s.credit)}</td></>
       ) : <td colSpan={4}>Does not reach {percent(d.bar)} on the half that chooses.</td>}
     </tr>
   );
@@ -76,7 +76,7 @@ export function Compare({ d, a }: { d: Desk; a: Answer }) {
     <section>
       <h2>Three contracts, priced</h2>
       <div className="scroll">
-        <table>
+        <table className="stack">
           <thead><tr><th>Contract</th><th>You could sign</th><th>Without a person</th><th>Client saves a month</th><th>You expect to pay back a month</th></tr></thead>
           <tbody>
             {row("The draft", `${a.draft.design} for each case, no hand-over`, a.draft)}
@@ -86,7 +86,7 @@ export function Compare({ d, a }: { d: Desk; a: Answer }) {
         </table>
       </div>
       <p className="fine">
-        The pay-back is the {money(d.credit)} credit for a month under {percent(d.bar)}, times the chance that the true rate is under it.
+        The draft is measured on the whole pilot, the other two on the half that checks. The pay-back is the {money(d.credit)} credit for a month under {percent(d.bar)}, times the chance that the true rate is under it.
         The saving takes off run cost and the cost of mistakes. A negative saving means the mistakes cost the client more than the work saved.
       </p>
     </section>
@@ -118,7 +118,7 @@ export function More({ d, a }: { d: Desk; a: Answer }) {
               <span>
                 {k.measured} checked cases. {k.measured < k.to_prove
                   ? `Too few for ${percent(d.bar)}: on its own this kind needs ${k.to_prove} without one mistake, and as many again to choose the design.`
-                  : a.plan ? "Enough to judge. The plan still does better with people here." : "Enough to judge. More cases alone would not change the answer much."}
+                  : a.plan?.by_hand ? "Enough to judge. In your plan people do these." : a.plan ? "Enough to judge. The plan still does better with people here." : "Enough to judge. More cases alone would not change the answer much."}
               </span>
             </li>
           ))}
