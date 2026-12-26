@@ -21,7 +21,7 @@ The mine, people and procedures are invented.
 ## Try it
 
 1. Press **Ask the agent**. A plan appears next to two habits that break the clay limit. It puts 8,800 t of ore through the crusher by 15:40 and passes the check. Ramp B closes for the blast.
-2. One log line is unclear, so the desk asks you. Press **Changes nothing**, then **Approve the plan** as **dispatcher**. It is refused: 5 trucks change place, and a dispatcher may move 3.
+2. One log line is unclear, so the desk asks you. Press **Changes nothing**, then **Approve the plan** as **dispatcher**. It is refused: 5 trucks change place, a dispatcher may move 3.
 3. Press **Radio call: T02 tagged out**. The plan is now out of date. Press **Ask the agent again**, choose **shift supervisor** and approve. The order is recorded without T02.
 4. Press **Reset sample data**. Under **Make something go wrong in the next run**, choose **The model invents facts** and ask again. Three made-up facts are refused, with reasons.
 5. Choose **The agent stops after step 4** and press **Run again**, then **Resume**. The four finished steps are kept.
@@ -89,7 +89,7 @@ pytest
 python -m uvicorn hauldesk.main:app --app-dir src --port 8080
 ```
 
-Then open http://localhost:8080. For a model, set `LLM_GATEWAY_URL` first.
+Open http://localhost:8080. For a model, set `LLM_GATEWAY_URL` first.
 
 ## Technical details
 
