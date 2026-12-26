@@ -1,0 +1,159 @@
+id,area,agent_version,agent,person,minutes,planned_minutes,shipped,defect
+R-301,Web audio,3,pass,approve,34,45,2026-09-18,no
+R-302,Host wrappers,3,pass,approve,4,90,2026-09-22,yes
+R-303,Web audio,3,pass,approve,37,45,2026-09-22,no
+R-304,Pitch model,3,pass,approve,135,120,2026-09-23,no
+R-305,Host wrappers,3,pass,approve,25,120,2026-09-25,no
+R-306,Pitch model,3,pass,approve,9,90,2026-09-25,no
+R-307,Pitch model,3,pass,send back,141,120,2026-09-25,yes
+R-308,Real-time audio,3,pass,approve,97,90,2026-09-25,no
+R-309,Installer,3,pass,approve,7,60,2026-09-29,yes
+R-310,Web audio,3,pass,send back,72,60,2026-09-29,yes
+R-311,Licensing and activation,3,pass,approve,32,120,2026-10-01,no
+R-312,Installer,3,pass,approve,43,60,2026-10-02,no
+R-313,Real-time audio,3,pass,send back,21,120,2026-10-02,yes
+R-314,Installer,3,pass,approve,8,60,2026-10-05,no
+R-315,Real-time audio,3,pass,approve,11,120,2026-10-05,no
+R-316,Web audio,3,pass,approve,37,60,2026-10-06,no
+R-317,Host wrappers,3,pass,approve,6,90,2026-10-07,no
+R-318,Host wrappers,3,pass,approve,13,90,2026-10-07,no
+R-319,Preset browser,3,pass,approve,8,30,2026-10-07,no
+R-320,Preset browser,3,pass,approve,9,45,2026-10-07,no
+R-321,Installer,3,pass,approve,90,90,2026-10-08,no
+R-322,Licensing and activation,3,pass,approve,125,120,2026-10-09,no
+R-323,Real-time audio,3,pass,approve,4,90,2026-10-13,no
+R-324,Real-time audio,3,pass,send back,100,150,2026-10-14,yes
+R-325,Host wrappers,3,pass,approve,32,120,2026-10-15,no
+R-326,Installer,3,pass,approve,12,60,2026-10-15,no
+R-327,Host wrappers,3,pass,approve,6,90,2026-10-16,yes
+R-328,Installer,3,pass,approve,6,90,2026-10-16,no
+R-329,Preset browser,3,pass,approve,10,30,2026-10-16,no
+R-330,Web audio,3,pass,approve,43,45,2026-10-16,no
+R-331,Web audio,3,pass,approve,44,45,2026-10-16,no
+R-332,Preset browser,3,pass,approve,8,30,2026-10-20,no
+R-333,Pitch model,3,pass,approve,19,90,2026-10-21,no
+R-334,Web audio,3,pass,send back,36,45,2026-10-21,yes
+R-335,Licensing and activation,3,pass,approve,24,120,2026-10-22,yes
+R-336,Real-time audio,3,pass,approve,16,150,2026-10-22,no
+R-337,Preset browser,3,pass,send back,22,30,2026-10-23,yes
+R-338,Real-time audio,3,flag,send back,96,90,2026-10-23,yes
+R-339,Host wrappers,3,flag,send back,121,120,2026-10-26,yes
+R-340,Licensing and activation,3,pass,send back,84,90,2026-10-26,yes
+R-341,Host wrappers,4,flag,send back,79,90,2026-11-03,yes
+R-342,Host wrappers,4,pass,approve,34,120,2026-11-03,no
+R-343,Installer,4,flag,send back,55,60,2026-11-03,yes
+R-344,Real-time audio,4,flag,send back,69,90,2026-11-03,yes
+R-345,Installer,4,pass,approve,68,90,2026-11-04,no
+R-346,Licensing and activation,4,pass,approve,28,120,2026-11-04,no
+R-347,Real-time audio,4,pass,approve,32,120,2026-11-04,yes
+R-348,Licensing and activation,4,pass,approve,85,90,2026-11-05,no
+R-349,Host wrappers,4,pass,approve,22,120,2026-11-06,no
+R-350,Host wrappers,4,pass,approve,101,90,2026-11-06,no
+R-351,Installer,4,pass,approve,10,60,2026-11-06,no
+R-352,Pitch model,4,pass,approve,16,90,2026-11-06,no
+R-353,Real-time audio,4,flag,send back,91,150,2026-11-06,yes
+R-354,Web audio,4,flag,approve,40,45,2026-11-06,no
+R-355,Web audio,4,flag,send back,69,60,2026-11-06,yes
+R-356,Installer,4,flag,send back,69,60,2026-11-09,yes
+R-357,Preset browser,4,pass,approve,10,45,2026-11-09,no
+R-358,Real-time audio,4,flag,approve,101,120,2026-11-09,no
+R-359,Pitch model,4,pass,approve,21,120,2026-11-10,no
+R-360,Real-time audio,4,pass,approve,127,150,2026-11-10,yes
+R-361,Web audio,4,pass,approve,11,60,2026-11-10,no
+R-362,Installer,4,pass,approve,64,60,2026-11-11,no
+R-363,Pitch model,4,flag,send back,106,90,2026-11-11,yes
+R-364,Host wrappers,4,flag,approve,119,120,2026-11-12,no
+R-365,Real-time audio,4,pass,approve,28,90,2026-11-12,yes
+R-366,Real-time audio,4,pass,approve,57,90,2026-11-12,no
+R-367,Web audio,4,pass,approve,44,45,2026-11-12,no
+R-368,Installer,4,pass,approve,25,90,2026-11-13,no
+R-369,Licensing and activation,4,flag,approve,58,90,2026-11-13,no
+R-370,Licensing and activation,4,pass,approve,108,90,2026-11-13,no
+R-371,Pitch model,4,pass,approve,5,90,2026-11-13,no
+R-372,Pitch model,4,pass,approve,12,120,2026-11-13,no
+R-373,Preset browser,4,pass,approve,7,30,2026-11-13,no
+R-374,Real-time audio,4,flag,send back,140,150,2026-11-13,yes
+R-375,Web audio,4,pass,approve,9,45,2026-11-13,no
+R-376,Host wrappers,4,pass,approve,19,120,2026-11-16,no
+R-377,Installer,4,pass,approve,14,60,2026-11-16,no
+R-378,Preset browser,4,pass,approve,5,30,2026-11-16,no
+R-379,Web audio,4,pass,approve,12,45,2026-11-16,no
+R-380,Installer,4,pass,approve,17,60,2026-11-17,no
+R-381,Real-time audio,4,pass,approve,19,90,2026-11-17,no
+R-382,Web audio,4,flag,send back,55,60,2026-11-17,yes
+R-383,Web audio,4,pass,approve,13,45,2026-11-17,no
+R-384,Licensing and activation,4,flag,send back,84,90,2026-11-19,yes
+R-385,Host wrappers,4,pass,send back,103,90,2026-11-20,yes
+R-386,Installer,4,pass,approve,97,90,2026-11-20,no
+R-387,Pitch model,4,pass,approve,9,120,2026-11-20,no
+R-388,Pitch model,4,pass,approve,33,120,2026-11-20,no
+R-389,Web audio,4,pass,approve,69,60,2026-11-20,no
+R-390,Web audio,4,pass,approve,14,45,2026-11-23,no
+R-391,Installer,4,pass,approve,6,60,2026-11-24,no
+R-392,Pitch model,4,flag,send back,68,90,2026-11-24,yes
+R-393,Real-time audio,4,pass,approve,28,90,2026-11-24,no
+R-394,Host wrappers,4,flag,send back,82,90,2026-11-25,yes
+R-395,Web audio,4,pass,approve,4,60,2026-11-25,no
+R-396,Web audio,4,pass,approve,12,45,2026-11-25,no
+R-397,Host wrappers,4,pass,approve,30,90,2026-11-26,no
+R-398,Real-time audio,4,pass,approve,62,90,2026-11-26,no
+R-399,Web audio,4,pass,approve,12,60,2026-11-26,no
+R-400,Host wrappers,4,flag,send back,74,120,2026-11-27,yes
+R-401,Host wrappers,4,pass,approve,8,90,2026-11-27,no
+R-402,Host wrappers,4,pass,approve,12,90,2026-11-27,no
+R-403,Installer,4,pass,approve,63,60,2026-11-27,no
+R-404,Pitch model,4,pass,approve,16,90,2026-11-27,no
+R-405,Preset browser,4,flag,send back,33,45,2026-11-27,yes
+R-406,Preset browser,4,pass,approve,6,45,2026-11-27,no
+R-407,Preset browser,4,pass,approve,21,30,2026-11-27,no
+R-408,Preset browser,4,pass,approve,43,45,2026-11-27,no
+R-409,Real-time audio,4,pass,approve,90,150,2026-11-27,no
+R-410,Real-time audio,4,pass,send back,87,90,2026-11-27,yes
+R-411,Web audio,4,flag,send back,51,45,2026-11-27,yes
+R-412,Web audio,4,pass,approve,4,45,2026-11-27,no
+R-413,Preset browser,4,pass,approve,5,30,2026-12-01,no
+R-414,Real-time audio,4,flag,send back,168,150,2026-12-01,yes
+R-415,Web audio,4,flag,send back,71,60,2026-12-01,yes
+R-416,Host wrappers,4,flag,send back,56,90,2026-12-02,yes
+R-417,Host wrappers,4,pass,approve,94,90,2026-12-02,no
+R-418,Host wrappers,4,pass,approve,40,120,2026-12-03,no
+R-419,Installer,4,pass,approve,44,60,2026-12-03,no
+R-420,Licensing and activation,4,pass,approve,27,90,2026-12-03,no
+R-421,Preset browser,4,flag,send back,21,30,2026-12-03,yes
+R-422,Host wrappers,4,pass,approve,7,90,2026-12-04,no
+R-423,Licensing and activation,4,pass,approve,6,90,2026-12-04,no
+R-424,Licensing and activation,4,pass,approve,117,120,2026-12-04,no
+R-425,Pitch model,4,pass,approve,60,90,2026-12-04,no
+R-426,Preset browser,4,pass,approve,5,45,2026-12-04,no
+R-427,Preset browser,4,pass,approve,9,45,2026-12-04,no
+R-428,Real-time audio,4,pass,approve,22,90,2026-12-04,no
+R-429,Web audio,4,pass,approve,11,45,2026-12-04,no
+R-430,Installer,4,pass,approve,74,90,2026-12-07,no
+R-431,Pitch model,4,pass,approve,105,90,2026-12-07,no
+R-432,Real-time audio,4,pass,approve,28,120,2026-12-07,no
+R-433,Real-time audio,4,pass,approve,125,120,2026-12-07,no
+R-434,Preset browser,4,pass,approve,36,30,2026-12-08,no
+R-435,Installer,4,pass,approve,92,90,2026-12-09,no
+R-436,Licensing and activation,4,flag,send back,91,90,2026-12-09,yes
+R-437,Pitch model,4,flag,send back,140,120,2026-12-09,yes
+R-438,Real-time audio,4,flag,send back,57,90,2026-12-09,yes
+R-439,Host wrappers,4,pass,approve,101,90,2026-12-10,no
+R-440,Installer,4,flag,send back,66,60,2026-12-10,yes
+R-441,Licensing and activation,4,pass,approve,6,120,2026-12-10,yes
+R-442,Pitch model,4,pass,approve,20,120,2026-12-10,no
+R-443,Preset browser,4,pass,approve,30,45,2026-12-10,no
+R-444,Installer,4,pass,approve,70,90,2026-12-11,no
+R-445,Pitch model,4,flag,send back,94,120,2026-12-11,yes
+R-446,Real-time audio,4,pass,approve,25,120,2026-12-11,no
+R-447,Web audio,4,pass,approve,15,45,2026-12-16,no
+R-448,Web audio,4,pass,approve,10,60,2026-12-17,no
+R-449,Host wrappers,4,pass,approve,144,120,2026-12-18,no
+R-450,Licensing and activation,4,pass,approve,4,90,2026-12-28,no
+R-451,Preset browser,4,pass,approve,31,45,2026-12-29,no
+R-452,Web audio,4,pass,approve,5,45,2026-12-29,no
+R-453,Installer,4,pass,approve,29,90,2026-12-31,no
+R-454,Installer,4,pass,approve,50,60,2026-12-31,no
+R-455,Pitch model,4,pass,approve,127,120,2027-01-01,no
+R-456,Preset browser,4,pass,approve,37,45,2027-01-01,no
+R-457,Host wrappers,4,pass,approve,88,90,2027-01-06,no
+R-458,Real-time audio,4,pass,approve,14,90,2027-01-06,no
