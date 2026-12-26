@@ -3,7 +3,7 @@ import type { Cause, Result } from "./api.ts";
 import { answer, bars, headline, notice, setLoad, usd } from "./words.ts";
 
 const result = (crm: number, billing: number, wrong: number, all = 44) => ({
-  totals: { crm, billing, ledger: billing }, firms: { all, wrong, agree: all - wrong }, causes: [], agents: [], loads: [], written: [],
+  totals: { crm, billing, ledger: billing }, firms: { all, wrong, agree: all - wrong }, causes: [], agents: [], loads: [], written: [], booked_month: "2026-09",
 }) as Result;
 
 it("the headline says when a small gap hides wrong firms", () => {
@@ -42,4 +42,19 @@ it("a notice names the firms, the values, the owner and the day it is due", () =
 it("moves one load into the past", () => {
   expect(setLoad("system,loaded_at\ncrm,2026-10-05 05:10\nbilling,2026-10-05 04:40\n", "billing", "2026-10-02 04:40"))
     .toBe("system,loaded_at\ncrm,2026-10-05 05:10\nbilling,2026-10-02 04:40\n");
+});
+
+it("a load that is late comes first, whatever changed before it", () => {
+  const r = { ...result(100, 90, 1), loads: [{ system: "billing", loaded_at: "", problem: "the billing load is 56 hours old, and its contract allows 12", owner: "Billing" }] };
+  expect(answer(r, result(100, 50, 3))).toBe("Agents that read billing are stopped: the billing load is 56 hours old, and its contract allows 12.");
+});
+
+it("a second notice names the first one and gives no new days", () => {
+  const firm = { id: "A141", firm: "Cobble & Vine", amount: -594, note: "", crm: {}, billing: {}, sent: "2026-09-28" as string | null, days: 7, escalate: true };
+  const cause: Cause = { id: "not_billed", title: "Sold, but never billed", leg: "crm", who: "billing", owner: "Billing", fix_days: 3, amount: -594, firms: [firm] };
+  const again = notice(cause, "2026-10-05 08:00");
+  expect(again).toContain("First told on 28 September 2026, due by 1 October 2026");
+  expect(again).not.toContain("8 October");
+  expect(again).toContain("no billing record");
+  expect(notice({ ...cause, firms: [{ ...firm, sent: null }] }, "2026-10-05 08:00")).toContain("at the source by 8 October 2026");
 });

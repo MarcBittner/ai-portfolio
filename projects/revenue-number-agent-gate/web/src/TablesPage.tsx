@@ -9,8 +9,8 @@ const HELP: Record<string, string> = {
   contracts: "Owners, deadlines, which system decides each field, what an agent may write, and what each agent needs. YAML.",
   crm: "billing_id links an account to billing. Leave it empty when there is no link.",
   billing: "The record for seats, price, period, currency and dates.",
-  ledger: "What was booked for the last closed month, in US dollars.",
-  rates: "US dollars for one unit of the currency, now and last month.",
+  ledger: "What was booked for each firm, in US dollars. Only the last month in the table is compared.",
+  rates: "US dollars for one unit of the currency: the agreed rate, and the one of the month before.",
   notices: "Which owner was told about which firm and cause, and when.",
   loads: "When each system was last loaded.",
 };
@@ -53,7 +53,7 @@ export function TablesPage({ draft, setDraft, check }: { draft: Texts; setDraft:
           <h2>The SQL that runs</h2>
           {Object.keys(sql ?? {}).map((t) => <button key={t} className={at === `sql:${t}` ? "file on" : "file"} onClick={() => pick(`sql:${t}`)}>{t}.sql</button>)}
         </aside>
-        {isSql ? <div id="pad"><p className="small">Read only. $today, $tolerance and the two readings are filled in as values.</p><pre>{sql?.[at.slice(4)]}</pre></div>
+        {isSql ? <div id="pad"><p className="small">Read only. Names that begin with $ are filled in as values.</p><pre>{sql?.[at.slice(4)]}</pre></div>
           : <div id="pad"><label className="pad"><span><b>{TITLES[at]}.</b> {HELP[at]}</span>
               <textarea spellCheck={false} value={draft[at as keyof Texts]} onChange={(e) => setDraft({ ...draft, [at]: e.target.value })} /></label>
               <label className="up">Open a file instead <input type="file" accept={at === "contracts" ? ".yaml,.yml" : ".csv"} onChange={(e) => { void open(e.target.files?.[0]); e.target.value = ""; }} /></label></div>}

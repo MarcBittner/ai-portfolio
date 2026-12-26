@@ -78,7 +78,7 @@ def create_app(web: Path) -> FastAPI:
         return JSONResponse({"detail": str(e)[:400]}, 422)
 
     @app.get("/health")
-    def health() -> dict:
+    async def health() -> dict:
         return {"status": "ok"}
 
     @app.get("/api/sample")

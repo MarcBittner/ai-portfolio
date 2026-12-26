@@ -52,7 +52,7 @@ money as (
       then round(seats * price
         / case when reads_period and period = 'year' then 12 else 1 end
         * case when reads_currency then usd else 1 end, 2)
-      else 0 end::decimal(14, 2) as mrr
+      else 0 end::decimal(28, 2) as mrr
   from valued
 )
 select

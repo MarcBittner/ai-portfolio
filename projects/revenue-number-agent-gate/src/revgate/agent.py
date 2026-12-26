@@ -8,7 +8,7 @@ from decimal import Decimal
 import httpx
 
 from . import inputs
-from .decide import Books, Order, Write, _reconcile
+from .decide import CAUSES, Books, Order, Write, _reconcile, _turn
 
 MAX_CALLS_PER_HOUR = 60
 MAX_WRITES = 60
@@ -36,7 +36,7 @@ def _may_call() -> bool:
         return True
 
 
-def facts(books: Books, order: Order) -> list[dict]:
+def facts(books: Books) -> list[dict]:
     """What the model may see: the firms that differ, without the fields the contracts call personal."""
     state = _reconcile(books, books.tables["crm"])
     hidden = set(books.rules["personal"])
@@ -44,6 +44,8 @@ def facts(books: Books, order: Order) -> list[dict]:
     bills = {r["billing_id"]: r for r in books.tables["billing"]}
     out = {}
     for cause, firms in state["found"].items():
+        if CAUSES[cause][1] == "nobody":
+            continue
         for f in firms:
             account = crm.get(f["id"]) or next((r for r in crm.values() if r["billing_id"] == f["id"]), None)
             bill = bills.get(f["id"]) or (bills.get(account["billing_id"]) if account else None)
@@ -119,8 +121,8 @@ def _ask(found: list[dict]) -> tuple[list[Write] | None, str]:
 
 
 def propose(order: Order) -> dict:
-    books = Books(order)
-    found = facts(books, order)
+    with _turn:
+        found = facts(Books(order))
     if not found:
         return {"source": "none", "why": "", "writes": []}
     writes, why = _ask(found)

@@ -3,7 +3,7 @@ import { Agents } from "./Agents.tsx";
 import { decide, getSample, type Order, type Result, type Texts, type Write } from "./api.ts";
 import { Bridge } from "./Bridge.tsx";
 import { TablesPage } from "./TablesPage.tsx";
-import { answer, headline, setLoad, usd } from "./words.ts";
+import { answer, count, headline, setLoad, usd } from "./words.ts";
 import { WriteBack } from "./WriteBack.tsx";
 
 const KEY = "revenue-gate-1";
@@ -72,23 +72,25 @@ export function App() {
 }
 
 const LONG: Record<string, string> = { crm: "CRM", billing: "Billing", ledger: "Ledger" };
-const SAY: Record<string, string> = { crm: "what was sold", billing: "what is charged, the record", ledger: "what was booked last month" };
+const SAY: Record<string, string> = { crm: "what was sold", billing: "what is charged, the record" };
 
 function Gate({ round, order, now, before, busy, change }: { round: number; order: Order; now: Result; before: Result | null; busy: boolean; change: (p: Partial<Order>) => void }) {
+  const ours = now.causes.filter((c) => c.who === "ours").length;
   return (
     <div className={busy ? "busy" : undefined} aria-busy={busy}>
       <section className="lead">
         <p className="who">For the person who owns the data that agents and reports read. This page compares three systems firm by firm and says which agents may use the numbers today.</p>
         <h1>{headline(now)}</h1>
         <p className="answer" role="status">{answer(now, before)}</p>
-        {now.causes.some((c) => c.who === "ours") && <p className="small start">Start with the two causes marked "Our own mistake". The company, its firms and all amounts in the sample are invented.</p>}
+        {ours > 0 && <p className="start"><b>Start here:</b> press "Correct in the data layer" below. {count(ours, "cause is", "causes are")} our own misreading, so no source system has to change for {ours === 1 ? "it" : "them"}.</p>}
+        <p className="small">The sample company, its firms and all amounts are invented.</p>
       </section>
       <dl className="three">
         {now.loads.map((l) => {
           const value = now.totals[l.system as keyof Result["totals"]];
           return (
             <div key={l.system} className={l.problem ? "late" : undefined}>
-              <dt>{LONG[l.system]} <span>{SAY[l.system]}</span></dt>
+              <dt>{LONG[l.system]} <span>{SAY[l.system] ?? `what was booked for ${now.booked_month}`}</span></dt>
               <dd>{usd(value)}</dd>
               <p>{l.problem ? `Stopped: ${l.problem}.` : `Loaded ${l.loaded_at}. Owner: ${l.owner}.`}</p>
             </div>
@@ -96,7 +98,7 @@ function Gate({ round, order, now, before, busy, change }: { round: number; orde
         })}
       </dl>
       <div className="split">
-        <Bridge now={now} order={order} read={(id) => change({ reads: order.reads.includes(id) ? order.reads.filter((r) => r !== id) : [...order.reads, id] })} />
+        <Bridge now={now} order={order} read={(id, on) => change({ reads: [...order.reads.filter((r) => r !== id), ...(on ? [id] : [])] })} />
         <div>
           <Agents now={now} late={(system, at) => change({ loads: setLoad(order.loads, system, at) })} today={order.now} />
           <WriteBack key={round} order={order} written={now.written} write={(writes) => change({ writes: [...order.writes, ...writes] })} />

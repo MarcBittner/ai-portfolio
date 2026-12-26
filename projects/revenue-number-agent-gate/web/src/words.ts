@@ -21,8 +21,12 @@ export function headline(r: Result): string {
 
 const gap = (r: Result) => Math.abs(r.totals.crm - r.totals.billing);
 
+const NAMED: Record<string, string> = { crm: "the CRM", billing: "billing", ledger: "the ledger" };
+
 /** One sentence under the headline: what the last step changed, or why the total cannot be trusted. */
 export function answer(now: Result, before: Result | null): string {
+  const stopped = now.loads.filter((l) => l.problem);
+  if (stopped.length) return `Agents that read ${stopped.map((l) => NAMED[l.system]).join(" or ")} are stopped: ${stopped.map((l) => l.problem).join("; ")}.`;
   if (before && now.firms.wrong < before.firms.wrong) {
     const start = `${count(before.firms.wrong - now.firms.wrong, "more firm is", "more firms are")} right, and the gap`;
     return gap(now) > gap(before) + 0.5
@@ -52,6 +56,9 @@ export const NAMES: Record<string, string> = {
 };
 export const fieldsOf = (cause: string) => FIELDS[cause] ?? [];
 
+export const noteOf = (cause: string, note: string) =>
+  note || (cause === "not_billed" ? "Active in the CRM, no billing record." : cause === "not_in_crm" ? "Billed, no CRM account." : "");
+
 export function dueDay(now: string, days: number): string {
   const d = new Date(`${now.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return `${days} days from now`;
@@ -63,10 +70,11 @@ export function notice(c: Cause, now: string): string {
   const out = [`To: ${c.owner}`, `Contract breach: ${c.title}`, "", `${count(c.firms.length, "firm")}, ${usd(Math.abs(c.amount))} a month in total.`, ""];
   for (const f of c.firms) {
     const values = fieldsOf(c.id).map((k) => `${NAMES[k]}: CRM ${f.crm[k] || "none"}, billing ${f.billing[k] || "none"}`);
-    out.push(`- ${f.firm} (${f.id}), ${usd(f.amount, true)} a month. ${[...values, f.note].filter(Boolean).join(". ")}`);
+    const told = f.sent && c.fix_days !== null ? `First told on ${dueDay(f.sent, 0)}, due by ${dueDay(f.sent, c.fix_days)}` : "";
+    out.push(`- ${f.firm} (${f.id}), ${usd(f.amount, true)} a month. ${[...values, noteOf(c.id, f.note).replace(/\.$/, ""), told].filter(Boolean).join(". ")}`);
   }
-  if (c.fix_days !== null) out.push("", `The contract gives ${count(c.fix_days, "day")}, so please correct it at the source by ${dueDay(now, c.fix_days)}.`);
-  out.push("Until then, agents leave these firms alone.");
+  if (c.fix_days !== null && c.firms.some((f) => !f.sent)) out.push("", `The contract gives ${count(c.fix_days, "day")}, so please correct it at the source by ${dueDay(now, c.fix_days)}.`);
+  out.push("", "Until then, agents that need both systems to agree on each firm leave these firms alone.");
   return out.join("\n");
 }
 

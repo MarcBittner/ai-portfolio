@@ -1,7 +1,9 @@
 """Decides which agents may use the revenue number today, and which of their writes are proved."""
+import calendar
+import threading
 from collections import defaultdict
-from datetime import date, datetime
-from decimal import Decimal, InvalidOperation
+from datetime import date, datetime, timedelta
+from decimal import Decimal
 
 import duckdb
 from pydantic import BaseModel, Field
@@ -11,10 +13,12 @@ from .inputs import HERE, PAIRS, InputError
 
 TEXT = Field(max_length=300_000)
 OURS = "Data layer"
+# One question at a time. Large tables from many visitors at once would need more memory than the container has.
+_turn = threading.Lock()
 # id: (what is wrong, who must act)
 CAUSES = {
     "layer_period": ("Yearly price read as a monthly price", "ours"),
-    "layer_currency": ("Pounds and dollars added without converting", "ours"),
+    "layer_currency": ("Other currencies added up as dollars", "ours"),
     "ended": ("Ended in one system, running in the other", "crm"),
     "start_date": ("Start date differs", "crm"),
     "currency": ("Currency differs", "crm"),
@@ -24,22 +28,24 @@ CAUSES = {
     "twice_in_crm": ("One firm, two CRM accounts", "crm"),
     "not_in_crm": ("Billed, but not in the CRM", "crm"),
     "not_billed": ("Sold, but never billed", "billing"),
-    "old_rate": ("Booked at last month's exchange rate", "ledger"),
+    "old_rate": ("Booked at the previous month's exchange rate", "ledger"),
     "not_converted": ("Booked without converting the currency", "ledger"),
     "whole_year": ("Whole year booked in one month", "ledger"),
     "booked_twice": ("Booked twice", "ledger"),
     "nothing_booked": ("Billed, but not booked", "ledger"),
     "ended_still_booked": ("Ended, but still booked", "ledger"),
     "unexplained": ("No known mistake gives the booked amount", "ledger"),
+    "after_month": ("Started or ended after the booked month", "nobody"),
+    "within": ("Small differences within the tolerance", "nobody"),
 }
-GUESS = {"old_rate": "last month's rate", "not_converted": "not converted", "whole_year": "the whole year at once",
+GUESS = {"old_rate": "the previous month's rate", "not_converted": "not converted", "whole_year": "the whole year at once",
          "booked_twice": "booked twice", "nothing_booked": "nothing booked", "ended_still_booked": "still booked after the end"}
 TYPES = {
     "crm": "account_id text, billing_id text, firm text, status text, seats integer, price decimal(18,6), period text, "
            "currency text, start_date date, end_date date",
     "billing": "billing_id text, firm text, status text, seats integer, price decimal(18,6), period text, currency text, "
                "start_date date, end_date date",
-    "ledger": "billing_id text, amount_usd decimal(18,2)",
+    "ledger": "billing_id text, month text, amount_usd decimal(18,2)",
     "rates": "currency text, usd double, usd_last_month double",
 }
 
@@ -79,12 +85,19 @@ class Books:
                 if r["currency"] not in known:
                     raise InputError(f"There is no exchange rate for {r['currency'] or 'an empty currency'} ({name}, {r['firm']}).")
         self.loaded = {r["system"]: r["loaded_at"] for r in self.tables["loads"]}
+        # The ledger can hold several months. Only the last one is compared.
+        self.month = max((r["month"] for r in self.tables["ledger"]),
+                         default=(self.now.date().replace(day=1) - timedelta(days=1)).isoformat()[:7])
+        year, month = int(self.month[:4]), int(self.month[5:])
+        self.month_end = min(date(year, month, calendar.monthrange(year, month)[1]), self.now.date())
         for system in inputs.SYSTEMS:
             if system not in self.loaded:
                 raise InputError(f"The table loads has no line for {system}.")
 
     def late(self, system: str) -> str:
         hours = int((self.now - self.loaded[system]).total_seconds() // 3600)
+        if hours < 0:
+            return f"the {system} load is dated after today"
         limit = self.rules["contracts"][system]["fresh_hours"]
         return f"the {system} load is {hours} hours old, and its contract allows {limit}" if hours > limit else ""
 
@@ -94,7 +107,7 @@ class Books:
         return self.late(system)
 
     def owner(self, who: str) -> str:
-        return OURS if who == "ours" else self.rules["contracts"][who]["owner"]
+        return {"ours": OURS, "nobody": "Nobody"}.get(who) or self.rules["contracts"][who]["owner"]
 
     def crm_with(self, writes: list[Write]) -> list[dict]:
         rows = [dict(r) for r in self.tables["crm"]]
@@ -122,13 +135,22 @@ def _query(books: Books, crm: list[dict]) -> tuple[list[dict], list[dict]]:
             return [dict(zip(heads, row, strict=True)) for row in cursor.fetchall()]
 
         return (run("bridge.sql", today=today, read_period="period" in books.reads, read_currency="currency" in books.reads),
-                run("ledger.sql", today=today, tolerance=books.rules["tolerance"]))
+                run("ledger.sql", today=today, month=books.month, month_end=books.month_end, tolerance=books.rules["tolerance"]))
     finally:
         con.close()
 
 
 def _shown(row: dict | None, fields: list[str]) -> dict:
     return {f: "" if row[f] is None else format(row[f], ".2f") if f == "price" else str(row[f]) for f in fields} if row else {}
+
+
+def _firm(id_: str, firm: str, amount: Decimal, note: str, account: dict | None, bill: dict | None) -> dict:
+    return {"id": id_, "firm": firm, "amount": float(amount), "note": note,
+            "crm": _shown(account, inputs.SUBSCRIPTION), "billing": _shown(bill, inputs.SUBSCRIPTION)}
+
+
+def _booked(books: Books, r: dict) -> str:
+    return f"For {books.month}, billing says ${r['due']:,.2f} and the ledger has ${r['booked']:,.2f}."
 
 
 def _reconcile(books: Books, crm: list[dict]) -> dict:
@@ -143,9 +165,7 @@ def _reconcile(books: Books, crm: list[dict]) -> dict:
 
     def add(cause: str, leg: str, firm_key: str, id_: str, firm: str, amount: Decimal, note: str = "") -> None:
         wrong[leg][firm_key].add(cause)
-        found[cause].append({"id": id_, "firm": firm, "amount": float(amount), "note": note,
-                             "crm": _shown(accounts.get(id_), inputs.SUBSCRIPTION),
-                             "billing": _shown(bills.get(firm_key), inputs.SUBSCRIPTION)})
+        found[cause].append(_firm(id_, firm, amount, note, accounts.get(id_), bills.get(firm_key)))
 
     for key, line in pairs.items():
         first, last = line[0], line[-1]
@@ -172,12 +192,15 @@ def _reconcile(books: Books, crm: list[dict]) -> dict:
                     # Each step changes one field, so an amount that moves without a difference is a fault in the SQL.
                     raise AssertionError(f"{key}: {s['cause']} moved the amount without a difference")
     for r in ledger:
-        if r["agrees"]:
-            continue
         firm = r["firm"] or "Not in billing"
+        if r["agrees"]:
+            if r["gap"]:
+                # Nobody's mistake, so no agent loses the firm. The amount still belongs in the sum.
+                cause = "within" if r["live"] == r["live_today"] else "after_month"
+                found[cause].append(_firm(r["billing_id"], firm, r["gap"], _booked(books, r), None, bills.get(r["billing_id"])))
+            continue
         universe.setdefault(r["billing_id"], firm)
-        amount = r["booked"] - r["due"]
-        note = f"Billing says ${r['due']:,.2f}, the ledger has ${r['booked']:,.2f}."
+        amount, note = r["gap"], _booked(books, r)
         if len(r["mistakes"]) == 1:
             parts = r["mistakes"][0].split("+")
             extra = f" Two mistakes together: {' and '.join(GUESS[p] for p in parts)}." if len(parts) > 1 else ""
@@ -191,7 +214,7 @@ def _reconcile(books: Books, crm: list[dict]) -> dict:
 
 def _notice(books: Books, cause: str, firm_id: str, who: str) -> dict:
     sent = max((n["sent_on"] for n in books.tables["notices"] if n["firm_id"] == firm_id and n["cause"] == cause), default=None)
-    if sent is None or who == "ours":
+    if sent is None or who in ("ours", "nobody"):
         return {"sent": None, "days": None, "escalate": False}
     days = (books.now.date() - sent).days
     return {"sent": sent.isoformat(), "days": days, "escalate": days > books.rules["contracts"][who]["fix_days"]}
@@ -229,6 +252,11 @@ def _sentence(text: str) -> str:
 
 
 def decide(order: Order) -> dict:
+    with _turn:
+        return _decide(order)
+
+
+def _decide(order: Order) -> dict:
     books = Books(order)
     # These went through earlier. A load that turns late stops new writes, but it does not take these back.
     verdicts = _judge(books, order.writes, done=True)
@@ -241,13 +269,14 @@ def decide(order: Order) -> dict:
             continue
         rows = [{**f, **_notice(books, cause, f["id"], who)} for f in sorted(firms, key=lambda f: -abs(f["amount"]))]
         causes.append({
-            "id": cause, "title": title, "leg": "ledger" if who == "ledger" else "crm", "who": who, "owner": books.owner(who),
-            "fix_days": None if who == "ours" else books.rules["contracts"][who]["fix_days"],
+            "id": cause, "title": title, "leg": "ledger" if who in ("ledger", "nobody") else "crm", "who": who, "owner": books.owner(who),
+            "fix_days": None if who in ("ours", "nobody") else books.rules["contracts"][who]["fix_days"],
             "amount": float(sum(Decimal(str(f["amount"])) for f in firms)), "firms": rows})
     wrong = sum(1 for k in state["universe"] if state["wrong"]["crm"].get(k))
     return {
         "totals": {k: float(v) for k, v in state["total"].items()},
         "firms": {"all": len(state["universe"]), "agree": len(state["universe"]) - wrong, "wrong": wrong},
+        "booked_month": books.month,
         "causes": causes,
         "agents": _agents(books, state),
         "loads": [{"system": s, "loaded_at": books.loaded[s].strftime("%Y-%m-%d %H:%M"), "problem": books.stopped(s),
@@ -259,12 +288,10 @@ def decide(order: Order) -> dict:
 def _same(a, b: str, field: str) -> bool:
     if a is None:
         return b.strip() == ""
-    if field in ("price", "seats"):
-        try:
-            return Decimal(str(a)) == Decimal(b.strip())
-        except InvalidOperation:
-            return False
-    return str(a) == b.strip()
+    try:
+        return inputs.READ.get(field, str)(b.strip()) == a
+    except ValueError:
+        return False
 
 
 def _alone(books: Books, w: Write, done: bool) -> str:
@@ -284,6 +311,8 @@ def _alone(books: Books, w: Write, done: bool) -> str:
         return f"The contracts say an agent may not write {w.field} in the {w.system}."
     if record != "billing":
         return f"No other system decides {w.field}, so nothing proves this value."
+    if w.field not in inputs.COLUMNS["billing"]:
+        return f"Billing does not hold {w.field}, so nothing proves this value."
     for system in ("crm", "billing"):
         if not done and (why := books.stopped(system)):
             return _sentence(why)
@@ -309,7 +338,8 @@ def _judge(books: Books, writes: list[Write], done: bool = False) -> list[dict]:
     left = [w for w, r in zip(writes, reasons, strict=True) if not r]
     if left:
         after = _reconcile(books, books.crm_with(left))
-        still = {f["id"]: CAUSES[c][0].lower() for c, firms in after["found"].items() if CAUSES[c][1] != "ledger" for f in firms}
+        still = {f["id"]: CAUSES[c][0].lower() for c, firms in after["found"].items()
+                 if CAUSES[c][1] not in ("ledger", "nobody") for f in firms}
         reasons = [r or (f"The firm would still differ: {still[w.id]}." if w.id in still else "")
                    for w, r in zip(writes, reasons, strict=True)]
     bills = {b["billing_id"]: b["firm"] for b in books.tables["billing"]}
@@ -321,4 +351,5 @@ def _judge(books: Books, writes: list[Write], done: bool = False) -> list[dict]:
 
 
 def judge(order: Order, writes: list) -> list[dict]:
-    return _judge(Books(order), [w if isinstance(w, Write) else Write(**w) for w in writes])
+    with _turn:
+        return _judge(Books(order), [w if isinstance(w, Write) else Write(**w) for w in writes])

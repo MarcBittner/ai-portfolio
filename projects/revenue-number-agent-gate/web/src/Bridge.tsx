@@ -1,12 +1,12 @@
 import { useState } from "react";
 import type { Cause, Order, Result } from "./api.ts";
 import { Copy } from "./Copy.tsx";
-import { bars, count, fieldsOf, NAMES, notice, usd } from "./words.ts";
+import { bars, count, fieldsOf, NAMES, noteOf, notice, usd } from "./words.ts";
 
 const READING: Record<string, string> = { layer_period: "period", layer_currency: "currency" };
 
 /** From one system's total to the next, one cause after another. */
-export function Bridge({ now, order, read }: { now: Result; order: Order; read: (id: string) => void }) {
+export function Bridge({ now, order, read }: { now: Result; order: Order; read: (id: string, on: boolean) => void }) {
   const [open, setOpen] = useState<string | null>(null);
   const crm = now.causes.filter((c) => c.leg === "crm"), ledger = now.causes.filter((c) => c.leg === "ledger");
   const legs = [
@@ -17,7 +17,7 @@ export function Bridge({ now, order, read }: { now: Result; order: Order; read: 
     <section className="bridge" aria-label="Why the numbers differ">
       <h2>Why the numbers differ</h2>
       {order.reads.length > 0 && <p className="mended">Corrected in the data layer: {order.reads.map((r) => (
-        <span key={r}>{r === "period" ? "yearly prices" : "currency"} <button className="link" onClick={() => read(r)}>Undo<span className="sr"> {r}</span></button> </span>))}</p>}
+        <span key={r}>{r === "period" ? "yearly prices" : "currency"} <button className="link" onClick={() => read(r, false)}>Undo<span className="sr"> {r}</span></button> </span>))}</p>}
       {legs.map((l) => {
         const all = bars(l.start, l.causes), low = Math.min(l.start, l.end, ...all.map((b) => b.from)), high = Math.max(l.start, l.end, ...all.map((b) => b.to));
         const room = (high - low) * 0.08 || 1, scale = (n: number) => (100 * (n - low + room)) / (high - low + 2 * room);
@@ -28,7 +28,7 @@ export function Bridge({ now, order, read }: { now: Result; order: Order; read: 
             {!l.causes.length && <p className="same">Each firm agrees.</p>}
             {l.causes.map((c, i) => (
               <CauseRow key={c.id} c={c} bar={{ left: scale(all[i].from), width: Math.max(scale(all[i].to) - scale(all[i].from), 0.6) }} open={open === c.id}
-                toggle={() => setOpen(open === c.id ? null : c.id)} now={order.now} read={READING[c.id] ? () => { setOpen(null); read(READING[c.id]); } : undefined} />
+                toggle={() => setOpen(open === c.id ? null : c.id)} now={order.now} read={READING[c.id] ? () => { setOpen(null); read(READING[c.id], true); } : undefined} />
             ))}
             <div className="end"><span>{l.to} says</span><b>{usd(l.end)}</b></div>
           </div>
@@ -59,7 +59,7 @@ function CauseRow({ c, bar, open, toggle, now, read }: RowProps) {
 function Firms({ c, now, ours }: { c: Cause; now: string; ours: boolean }) {
   const fields = fieldsOf(c.id);
   const zero = c.firms.some((f) => !f.amount && fields.length);
-  const text = ours ? "" : notice(c, now);
+  const text = ours || c.who === "nobody" ? "" : notice(c, now);
   return (
     <div className="firms">
       <div className="scroll"><table>
@@ -67,7 +67,7 @@ function Firms({ c, now, ours }: { c: Cause; now: string; ours: boolean }) {
         <tbody>{c.firms.map((f) => (
           <tr key={f.id}><td>{f.firm}<br /><small>{f.id}</small></td>
             {fields.map((k) => <td key={k} className={f.crm[k] !== f.billing[k] ? "diff" : undefined}>{f.crm[k] || "none"} / {f.billing[k] || "none"}</td>)}
-            {!fields.length && <td>{f.note || (c.id === "not_billed" ? "Active in the CRM, no billing record." : "Billed, no CRM account.")}</td>}
+            {!fields.length && <td>{noteOf(c.id, f.note)}</td>}
             <td className="n">{usd(f.amount, true)}</td></tr>))}</tbody>
       </table></div>
       {zero && <p className="small">Some amounts did not move, because other differences on the same firm balance them. The fields are still wrong.</p>}

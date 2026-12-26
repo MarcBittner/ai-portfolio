@@ -53,6 +53,13 @@ def _day(text: str) -> date:
         raise ValueError(f'"{text[:40]}" is not a date like 2026-10-05') from None
 
 
+def _month(text: str) -> str:
+    try:
+        return date.fromisoformat(f"{text}-01").isoformat()[:7]
+    except ValueError:
+        raise ValueError(f'"{text[:40]}" is not a month like 2026-09') from None
+
+
 def _one_of(*allowed: str):
     def read(text: str) -> str:
         if text not in allowed:
@@ -77,7 +84,7 @@ READ = {
     "status": _one_of("active", "cancelled"), "period": _one_of("month", "year"), "seats": _seats,
     "price": lambda t: _number(t, "1000000"), "amount_usd": lambda t: _number(t, "100000000", sign=True),
     "usd": lambda t: _number(t, "10000"), "usd_last_month": lambda t: _number(t, "10000"),
-    "start_date": _day, "end_date": lambda t: _day(t) if t else None, "sent_on": _day,
+    "start_date": _day, "end_date": lambda t: _day(t) if t else None, "sent_on": _day, "month": _month,
     "loaded_at": moment, "system": _one_of(*SYSTEMS),
 }
 
@@ -135,6 +142,10 @@ def contracts(text: str) -> dict:
     except yaml.YAMLError as e:
         mark = getattr(e, "problem_mark", None)
         raise InputError(f"The contracts are not valid YAML{f', line {mark.line + 1}' if mark else ''}.") from None
+    except InputError:
+        raise
+    except ValueError:
+        raise InputError("The contracts hold a date that does not exist.") from None
     except RecursionError:
         raise InputError("The contracts are nested too deeply.") from None
     if not isinstance(doc, dict) or not isinstance(doc.get("contracts"), dict):

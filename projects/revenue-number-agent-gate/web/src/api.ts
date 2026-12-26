@@ -10,7 +10,7 @@ export interface Firm {
   sent: string | null; days: number | null; escalate: boolean;
 }
 export interface Cause {
-  id: string; title: string; leg: "crm" | "ledger"; who: "ours" | "crm" | "billing" | "ledger"; owner: string;
+  id: string; title: string; leg: "crm" | "ledger"; who: "ours" | "crm" | "billing" | "ledger" | "nobody"; owner: string;
   fix_days: number | null; amount: number; firms: Firm[];
 }
 export interface Agent {
@@ -20,7 +20,7 @@ export interface Agent {
 export interface Result {
   totals: { crm: number; billing: number; ledger: number };
   firms: { all: number; agree: number; wrong: number };
-  causes: Cause[]; agents: Agent[];
+  booked_month: string; causes: Cause[]; agents: Agent[];
   loads: { system: string; loaded_at: string; problem: string; owner: string }[];
   written: Write[];
 }
