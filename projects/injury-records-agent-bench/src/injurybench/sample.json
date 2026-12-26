@@ -1,0 +1,16 @@
+{
+  "case": {
+    "client": "Dana Reyes",
+    "accident": "2026-03-13",
+    "providers": [
+      {"name": "Harbor Orthopedics", "channel": "portal", "days": 12,
+       "visits": [{"date": "2026-03-05", "amount": 1850}, {"date": "2026-03-20", "amount": 420}, {"date": "2026-04-17", "amount": 420}]},
+      {"name": "Lakeside Emergency", "channel": "fax", "days": 20,
+       "visits": [{"date": "2026-03-03", "amount": 3940}, {"date": "2026-03-14", "amount": 260}]}
+    ],
+    "corrected_accident": "2026-03-03",
+    "corrected_bill": 610,
+    "extra_provider": {"name": "Bayview Imaging", "channel": "fax", "days": 9, "visits": [{"date": "2026-03-18", "amount": 1480}]}
+  },
+  "note": "Client called back. The accident was on March 3, not March 13. She also had an MRI at Bayview Imaging, they only take fax."
+}
