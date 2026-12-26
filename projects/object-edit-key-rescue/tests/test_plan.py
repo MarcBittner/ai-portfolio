@@ -106,6 +106,36 @@ def test_a_bar_inside_a_value_cannot_forge_a_key():
     assert key_of({"a": "x|y", "b": "z"}, ("a", "b")) != key_of({"a": "x", "b": "y|z"}, ("a", "b"))
 
 
+def test_a_key_that_holds_is_not_blamed_when_the_other_columns_change():
+    # The key is a stable record number. Name and date are the only other key, and the date of one object moves.
+    b = ("build,k,part,due,site,bin\n2026-03-01,r1,pump,1 Apr,north,a\n2026-03-01,r2,pump,2 Apr,south,b\n2026-03-01,r3,shaft,3 Apr,east,c\n"
+         "2026-03-02,r1,pump,9 Apr,north,a\n2026-03-02,r2,pump,2 Apr,south,b\n2026-03-02,r3,shaft,3 Apr,east,d\n")
+    for text in (b, b.replace("south", "north").replace(",a\n", ",z\n").replace(",b\n", ",z\n")):
+        p = make_plan(text, E + "e1,2026-03-01T10:00,p,r1,note,x", "", "k", None, {})
+        assert (p["verdict"], p["search"]["old"]["ok"], edit(p, "e1")["merge"]) == ("fine", True, "right")
+
+
+def test_a_row_number_is_not_trusted_when_only_the_last_rows_move():
+    rows = lambda names: "".join(f"{i},{n},{n}x,{n}y\n" for i, n in enumerate(names))
+    day = lambda d, names: "".join(f"2026-03-0{d},{r}\n" for r in rows(names).splitlines())
+    text = "build,k,a,b,c\n" + day(1, "pqrstuvw") + day(2, "pqrstuvnw")
+    p = make_plan(text, E + "e1,2026-03-01T10:00,p,7,note,x", "", "k", None, {})
+    assert p["verdict"] == "stop" and edit(p, "e1")["merge"] == "wrong"
+
+
+def test_a_property_without_a_live_edit_asks_for_no_choice():
+    gone = BUILDS.replace("2026-03-04T02:00,5,A,800,10,gear box,2026-04-03,2026-03-03T17:00\n", "")
+    p = plan(["e1,2026-03-03T10:00,p,4,due,2026-04-12", "e2,2026-03-03T10:00,p,2,note,x"], builds=gone)
+    assert p["verdict"] == "ready" and [x["name"] for x in p["properties"]] == ["note"]
+
+
+def test_new_keys_that_repeat_an_old_edited_key_are_counted():
+    b = "build,k,no,part\n2026-03-01,1,5,pump\n2026-03-01,2,1,shaft\n2026-03-02,1,9,seal\n2026-03-02,2,5,pump\n2026-03-02,3,1,shaft\n"
+    p = make_plan(b, E + "e1,2026-03-01T10:00,p,1,note,x", "", "k", ["no"], {})
+    assert p["verdict"] == "ready" and p["reused"] == 1
+    assert plan(["e1,2026-03-03T10:00,p,4,note,x"])["reused"] == 0
+
+
 def test_no_key_at_all():
     b = "build,k,colour\n2026-03-01,1,red\n2026-03-01,2,red\n2026-03-02,1,red\n2026-03-02,2,red\n"
     assert make_plan(b, E + "e,2026-03-01T10:00,p,1,note,x", "", "k", None, {})["verdict"] == "nokey"

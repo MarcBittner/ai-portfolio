@@ -73,7 +73,7 @@ export default function App() {
         <nav aria-label="Data">
           {(Object.keys(SAMPLES) as (keyof typeof SAMPLES)[]).map((s) => <button key={s} aria-pressed={source === s} onClick={() => void load(s)}>{SAMPLES[s]}</button>)}
           <button aria-pressed={source === "own"} onClick={() => document.getElementById("own")?.scrollIntoView({ behavior: "smooth" })}>Your own files</button>
-          <span>{source === "own" ? "Your files stay in this tab. The server keeps no copy." : "An invented buying desk: planners edit order lines that come from an ERP system each night."}</span>
+          <span>{source === "own" ? "Your files are sent to the server to be compared. It keeps no copy." : "An invented buying desk: planners edit order lines that come from an ERP system each night."}</span>
         </nav>
         {error && <p className="error" id="error" role="alert">{error}</p>}
         {!plan && !error && <p>Comparing the builds…</p>}
@@ -82,13 +82,14 @@ export default function App() {
             <section className={`verdict ${h.tone}`} aria-live="polite">
               <div><h2>{h.title}</h2><p>{h.text}</p></div>
               {best && !plan.tried_key?.ok && plan.verdict === "stop" && <button className="main" onClick={() => setColumns(best.columns)}>Use {keyWords(best.columns)}</button>}
+              {!best && plan.tried_key && !plan.tried_key.ok && <button className="main" onClick={() => setColumns([])}>Go back to {plan.old_key}</button>}
               {plan.verdict === "decide" && <button className="main" onClick={toDecide}>Go to step 3</button>}
               {plan.verdict === "ready" && <a className="button" href="#files">Go to the files</a>}
             </section>
             {plan.edits.length > 0 && <EditTable plan={plan} />}
             <KeyPanel plan={plan} columns={columns} choose={setColumns} />
-            {plan.properties.length > 0 && <SidePanel plan={plan} wins={wins} choose={(p, s) => setWins((w) => ({ ...w, [p]: s }))} />}
-            {plan.edits.length > 0 && (
+            {plan.verdict !== "fine" && plan.properties.length > 0 && <SidePanel plan={plan} wins={wins} choose={(p, s) => setWins((w) => ({ ...w, [p]: s }))} />}
+            {plan.verdict !== "fine" && plan.edits.length > 0 && (
               <section id="files">
                 <h2>4. Move the edits</h2>
                 {files!.late.trim() && source !== "own" && (
@@ -100,8 +101,9 @@ export default function App() {
                     <ol className="steps">
                       <li>Switch the edit actions off in the app. An edit made after {when(plan.last_edit)} is not in this plan.</li>
                       <li>Merge the branch with <b>transform.py</b> in front of the object type. <button onClick={() => save("transform.py")}>Download transform.py</button></li>
-                      {plan.properties.filter((p) => p.in_source && p.choice === "column").map((p) => (
-                        <li key={p.name}>Give {p.name} a backing dataset of its own, together with {p.name}_changed_at. The platform sets the winning side per dataset, not per property.</li>))}
+                      {plan.properties.filter((p) => p.in_source && (p.choice === "column" || p.choice === "row")).map((p) => (
+                        <li key={p.name}>Give {p.name} a backing dataset of its own, together with {p.choice === "row" ? plan.changed_at : `${p.name}_changed_at`}, and let the newer value win there. The platform sets the winning side per dataset, not per property.</li>))}
+                      {plan.reused > 0 && <li>Delete the old edits first. {plural(plan.reused, "edit")} sit under a key that the new keys use again for an object, so they would show there.</li>}
                       <li>Apply the {plan.totals.fates.move} edits through the app's own edit action. <button onClick={() => save("edits_to_apply.csv")}>Download edits_to_apply.csv</button></li>
                       <li>Compare a few objects with the table above, then switch the edit actions on.</li>
                     </ol>

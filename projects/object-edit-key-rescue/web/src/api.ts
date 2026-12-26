@@ -17,13 +17,13 @@ export type Plan = {
   verdict: "stop" | "fine" | "decide" | "ready" | "nokey"; old_key: string; columns: string[]; builds: { time: string; rows: number }[];
   search: { best: Judged | null; old: Judged; tried: number }; tried_key: Judged | null; edits: Edit[]; properties: Property[];
   totals: { edits: number; fates: Record<Fate, number>; today: Record<Lands, number>; merge: Record<Lands, number> };
-  undecided: string[]; changed_at: string; last_edit: string; late: number; files?: Record<string, string>;
+  undecided: string[]; reused: number; changed_at: string; last_edit: string; late: number; files?: Record<string, string>;
 };
 
 export async function get<T>(path: string, body?: unknown): Promise<T> {
   let r: Response;
   try {
-    r = await fetch(path, body === undefined ? undefined : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    r = await fetch(path, body === undefined ? undefined : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) });
   } catch {
     throw new Error("The server did not answer. Check the connection and try again.");
   }

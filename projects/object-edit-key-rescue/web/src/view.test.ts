@@ -15,7 +15,17 @@ describe("headline", () => {
     expect(headline({ ...base, tried_key: { columns: ["a", "b"], ok: false, why: "Blank.", kept: 0, score: 0 } }).text).toBe("a + b: Blank.");
   });
   it("counts what stays behind", () => {
-    expect(headline({ ...base, verdict: "ready" }).text).toContain("1 stay behind");
+    expect(headline({ ...base, verdict: "ready" }).text).toContain("1 stays behind");
+  });
+  it("gives no green light for edits it could not check", () => {
+    const h = headline({ ...base, verdict: "fine", totals: { edits: 3, merge: { right: 1, gone: 1, unplaced: 1 } } } as unknown as Plan);
+    expect(h.tone).toBe("wait");
+    expect(h.title).toBe("1 edit cannot be checked");
+    expect(h.text).toContain("1 of 3 edits stays on its object.");
+  });
+  it("does not promise an object to an edit that has none", () => {
+    const h = headline({ ...base, verdict: "decide", undecided: ["due"], totals: { edits: 3, fates: { gone: 1, unplaced: 1 } } } as unknown as Plan);
+    expect(h.text).toContain("2 of 3 edits have no object to go to.");
   });
 });
 

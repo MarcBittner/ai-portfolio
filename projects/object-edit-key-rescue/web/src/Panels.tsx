@@ -65,7 +65,7 @@ export function SidePanel({ plan, wins, choose }: { plan: Plan; wins: Record<str
       {inside.map((p) => (
         <fieldset key={p.name}>
           <legend>{p.name}</legend>
-          <p>{plural(p.edits, "edit")}: the source left {p.same} alone, took over {p.caught_up} itself and later changed {p.newer} to something else.</p>
+          <p>{plural(p.edits, "edit")}: the source left {p.same} alone, took over {p.caught_up} itself and later changed {p.newer} to something else, as seen from build to build.</p>
           {options(p, plan.changed_at).map((o) => (
             <label key={o.side} className={o.bad ? "bad" : ""}>
               <input type="radio" name={"side-" + p.name} checked={(wins[p.name] ?? p.choice) === o.side} onChange={() => choose(p.name, o.side)} />
@@ -76,7 +76,7 @@ export function SidePanel({ plan, wins, choose }: { plan: Plan; wins: Record<str
             <div className="scroll"><table><thead><tr><th>Object</th><th>Edit</th><th>Source then</th><th>Source now</th><th>What happened</th></tr></thead>
               <tbody>{p.examples.map((x, i) => <tr key={i}><td>{name(x.line)}</td><td>{x.edit}</td><td>{x.was || "blank"}</td><td>{x.now || "blank"}</td><td>{x.kind === "newer" ? "the source changed this value" : "another column changed"}</td></tr>)}</tbody></table></div></details>}
         </fieldset>))}
-      {!inside.length && <p>None of the edited properties is a column of the source.</p>}
+      {!inside.length && <p>No edit competes with a column of the source.</p>}
       {only.length > 0 && <p>Only the app holds {only.map((p) => p.name).join(" and ")}, so nothing competes with those edits.</p>}
     </section>);
 }

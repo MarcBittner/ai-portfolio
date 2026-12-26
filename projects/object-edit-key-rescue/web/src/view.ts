@@ -11,7 +11,13 @@ export function headline(p: Plan): { title: string; text: string; tone: "stop" |
     return { tone: "stop", title: "No key found", text: "No set of up to three columns names the same object in each build. Add a column from the source that does, such as its own record number." };
   }
   if (p.verdict === "fine") {
-    return { tone: "go", title: "The merge does no harm", text: `All ${plural(n, "edit")} that can be placed stay on their object with the key the branch has now.` };
+    const { right, gone, unplaced } = p.totals.merge;
+    const rest = gone ? ` ${gone} ${gone === 1 ? "belongs to an object" : "belong to objects"} the source no longer has.` : "";
+    const stay = `${right} of ${plural(n, "edit")} ${right === 1 ? "stays on its object" : "stay on their object"}.${rest}`;
+    if (unplaced) {
+      return { tone: "wait", title: `${plural(unplaced, "edit")} cannot be checked`, text: `No build in the file shows which object ${unplaced === 1 ? "it was" : "they were"} made on. Add the build that was live at that time. ${stay}` };
+    }
+    return { tone: "go", title: "The merge moves no edit to another object", text: `${stay} The key the branch has now can stay.` };
   }
   if (p.tried_key && !p.tried_key.ok) {
     return { tone: "stop", title: "This key does not hold", text: `${keyWords(p.tried_key.columns)}: ${p.tried_key.why}` };
@@ -28,10 +34,11 @@ export function headline(p: Plan): { title: string; text: string; tone: "stop" |
     };
   }
   if (p.verdict === "decide") {
-    return { tone: "wait", title: "The key holds. Now say who wins.", text: `Each edit finds its object again. For ${p.undecided.join(" and ")} the source keeps a value too, so choose in step 3 which side counts.` };
+    const none = p.totals.fates.gone + p.totals.fates.unplaced;
+    return { tone: "wait", title: "The key holds. Now say who wins.", text: `${none ? `${none} of ${plural(n, "edit")} ${none === 1 ? "has" : "have"} no object to go to. The others find theirs again.` : "Each edit finds its object again."} For ${p.undecided.join(" and ")} the source keeps a value too, so choose in step 3 which side counts.` };
   }
   const f = p.totals.fates;
-  return { tone: "go", title: "Ready to merge", text: `${f.move} of ${plural(n, "edit")} are applied again on the right object. ${n - f.move} stay behind, each with a reason. The plan covers edits up to ${when(p.last_edit)}.` };
+  return { tone: "go", title: "Ready to merge with the steps below", text: `${f.move} of ${plural(n, "edit")} can be applied again on the right object. ${n - f.move} ${n - f.move === 1 ? "stays" : "stay"} behind, each with a reason. The plan covers edits up to ${when(p.last_edit)}.` };
 }
 
 const LANDS = { lost: "nowhere, the key is gone", gone: "nowhere, the object is closed", unplaced: "unknown" };
@@ -41,6 +48,6 @@ export const landing = (e: Edit, at: "today" | "merge") => {
 };
 
 export const FATE: Record<Edit["fate"], string> = {
-  move: "Applied again", undecided: "Waits for your choice", caught_up: "Not needed", source: "Source wins", dropped: "Dropped for no reason",
+  move: "Apply again", undecided: "Waits for your choice", caught_up: "Not needed", source: "Source wins", dropped: "Dropped for no reason",
   replaced: "Replaced", gone: "Object is gone", unplaced: "Cannot be placed",
 };

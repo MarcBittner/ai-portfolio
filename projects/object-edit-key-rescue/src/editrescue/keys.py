@@ -10,6 +10,7 @@ from collections import Counter
 
 MAX_PARTS = 3
 ALIKE = 0.5
+MAX_CHANGED = 20  # objects per build that may look very different before a key is no longer trusted
 
 
 def clean(value: str) -> str:
@@ -77,6 +78,19 @@ def judge(names: list[str], keys: list[list], cells: Cells) -> dict:
     return out | {"ok": True}
 
 
+def steady(keys: list[list], cells: Cells) -> bool:
+    """No object looks more like another row of the next build than like the row under its own key."""
+    alike = lambda a, b: sum(w for x, y, w in zip(a, b, cells.weight) if x == y) / cells.total
+    line = cells.chance + ALIKE * (1 - cells.chance)
+    for n in range(len(keys) - 1):
+        after = dict(zip(keys[n + 1], cells.rows[n + 1]))
+        changed = [(k, a, alike(a, after[k])) for k, a in zip(keys[n], cells.rows[n]) if k in after]
+        changed = [c for c in changed if c[2] < line]
+        if len(changed) > MAX_CHANGED or any(own <= cells.chance or any(alike(a, b) > own for b in cells.rows[n + 1]) for _, a, own in changed):
+            return False
+    return True
+
+
 def identity_index(columns, builds: list) -> list[dict]:
     return [{key_of(r, columns): r for r in rows} for _, rows in builds]
 
@@ -115,10 +129,14 @@ def search(columns: list[str], old_key: str, builds: list) -> dict:
             if found["ok"]:
                 good.append((at, found))
     best = max((f for _, f in good), key=lambda f: (round(f["score"], 9), -len(f["columns"])), default=None)
-    old = judge([old_key], [[(r[old_key],) for r in rows] for _, rows in builds], cells)
+    old_keys = [[(r[old_key],) for r in rows] for _, rows in builds]
+    old = judge([old_key], old_keys, cells)
+    # A key that keeps more than any set of columns, and never jumps to a different-looking object, is right already.
+    if old["ok"] and cells.total and round(old["score"], 9) > (round(best["score"], 9) if best else 0) and steady(old_keys, cells):
+        return {"best": None, "old": old, "tried": tried, "truth": [old_key]}
     if best:
         old = against(old, lambda r: r[old_key], best["columns"], builds)
-    return {"best": best, "old": old, "tried": tried}
+    return {"best": best, "old": old, "tried": tried, "truth": best["columns"] if best else None}
 
 
 def judge_one(columns: list[str], builds: list, all_columns: list[str], truth: list[str] | None) -> dict:

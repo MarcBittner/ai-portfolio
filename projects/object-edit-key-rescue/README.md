@@ -20,9 +20,9 @@ The buying desk, its orders and its edits are invented.
 ## Try it
 
 1. Read the red verdict. With a row number as key, 29 of 30 edits would show on the wrong object after the merge, and 22 already do.
-2. Under **Try a key of your own**, tick `po_number` and `po_line` and press **Try this key**. It fails, because the branch brings a second company with the same order numbers. Press the button **Use** company + po_number + po_line.
+2. Under **Try a key of your own**, tick `po_number` and `po_line` and press **Try this key**. It fails, because the branch brings a second company with the same order numbers. Press **Use** company + po_number + po_line.
 3. In step 3, for `promised_date`, compare the three choices. Take **The newer one wins, by this column's own change time**. For `priority`, take **The edit wins**.
-4. Press the button that adds the 2 **edits made since** the export. One replaces an older note.
+4. Press the button that adds the 2 **edits made since**. One replaces an older note.
 5. Press **Download transform.py** and **Download edits_to_apply.csv**. **What stays behind** names each edit that is not applied again, with the reason.
 
 ## What it does
@@ -30,7 +30,7 @@ The buying desk, its orders and its edits are invented.
 | Part | What it does |
 |---|---|
 | Where each edit lands | The object an edit was made on, where the live app shows it, and where the merge puts it |
-| A key that names the same object in each build | Tests sets of up to three columns over the builds, and explains why others fail |
+| A key that names the same object in each build | Tests sets of up to three columns over the builds, and says why your own try fails |
 | Who wins when the source has a value too | Three choices for each property, with the edits each one would cost |
 | Move the edits | The order of steps, a PySpark transform and the list of edits to apply |
 | Your own files | Paste, edit or choose your own builds and edits |
@@ -38,11 +38,11 @@ The buying desk, its orders and its edits are invented.
 ## Why it is built this way
 
 - **An edit is read against the build of its day.** With an unstable key, the same key meant another line on Monday. The app looks the key up in the build that was live when the edit was made. The limit: it needs that build in the file, and says so when it is missing.
-- **The key is chosen by what it finds again.** A row number is unique and never blank, yet it points to another line tomorrow. So the app compares the content behind each key from one build to the next. The limit: it knows these builds only, and a later source can still collide.
+- **The key is chosen by what it finds again.** A row number is unique and never blank, yet it points to another line tomorrow. So the app compares the content behind each key, build to build. A present key that does this better stays. The limit: it knows these builds only, and a later source can still collide.
 - **A row's change time is a trap.** If the newer value wins by the time of the whole row, a new quantity removes a planner's date. The app counts those edits and writes a change time for the single column. The limit: that time is as fine as the builds are.
 - **The transform gives the same keys as the app.** `tests/spark_parity.py` runs the generated code in a local Spark and compares keys and change times. The limit: the platform's own module is replaced by a stand-in, so it has not run on the platform.
 
-![The new key holds, and each edit is applied again or has a reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/object-edit-key-rescue/docs/detail.png)
+![The steps that move the edits, and why six stay behind](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/object-edit-key-rescue/docs/detail.png)
 
 ## Architecture
 
@@ -88,7 +88,7 @@ Then open http://localhost:8080. The Spark check needs Java and `pyspark`.
 ## Technical details
 
 - **Privacy:** the server has no database and writes no file. A reload starts again with the sample.
-- **Second sample:** **Hash with a date in it** holds the same work under another bad key. There the edits vanish on the lines whose date moved. A test checks that both samples give the same list of rescued edits.
+- **Second sample:** **Hash with a date in it** holds the same work under another bad key. There the edits vanish where the date moved. A test checks that both samples give the same list of rescued edits.
 - **Keys:** spaces, letter case and leading zeros are ignored, so `00010` and `10` are one line.
 - **Input:** up to 3000 rows, 20 columns and 2000 edits. Edits of single values only: no created or deleted objects, no links.
 - **Edit times:** edits that are applied again carry the time of the move on the platform. The original time and person stay in the file.

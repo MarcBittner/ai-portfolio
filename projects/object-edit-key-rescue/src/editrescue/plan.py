@@ -40,9 +40,8 @@ def make_plan(builds_text: str, edits_text: str, late_text: str, old_key: str, c
     if columns and (len(set(columns)) != len(columns) or set(columns) - set(names)):
         raise Refused("The new key can use each column of the dataset once.")
     found = search(names, old_key, builds)
-    best = found["best"]
     # What the person really edited is judged with the best key, whatever key is being tried.
-    truth = best["columns"] if best else None
+    truth = found["truth"]
     out = {"old_key": old_key, "columns": names, "search": found, "builds": [
         {"time": t.isoformat(), "rows": len(b)} for t, b in builds], "tried_key": judge_one(columns, builds, names, truth) if columns else None}
     if truth is None:
@@ -130,6 +129,8 @@ def make_plan(builds_text: str, edits_text: str, late_text: str, old_key: str, c
 
     properties = []
     for prop, s in stats.items():
+        if not s["edits"]:
+            continue
         inside = prop in names
         want, why = suggest(prop, s, not inside)
         choice = wins.get(prop) if inside else "edit"
@@ -161,6 +162,9 @@ def make_plan(builds_text: str, edits_text: str, late_text: str, old_key: str, c
             if new_key:
                 apply.append({"key": key_of(target, new_key), "property": item["property"], "value": item["value"],
                               "edited_at": item["edited_at"], "edited_by": item["edited_by"], "edit_id": item["edit_id"]})
+    # The platform keeps the old edits under their old keys. Where a new key has the same text, they would show again.
+    new_keys = {key_of(r, new_key) for r in builds[-1][1]} if new_key else set()
+    reused = sum(e["key"] in new_keys for e in placed)
     count = lambda f, v: sum(e[f] == v for e in placed)
     placed.sort(key=lambda e: (order[e["merge"]], e["edited_at"]))
     totals = {"edits": len(placed), "fates": {f: count("fate", f) for f in
@@ -169,6 +173,6 @@ def make_plan(builds_text: str, edits_text: str, late_text: str, old_key: str, c
     undecided = [p["name"] for p in properties if p["in_source"] and not p["choice"]]
     bad = totals["merge"]["wrong"] + totals["merge"]["lost"]
     verdict = ("stop" if bad else "fine") if not columns else "stop" if not new_key else "decide" if undecided else "ready"
-    return out | {"verdict": verdict, "edits": placed, "properties": properties, "totals": totals, "undecided": undecided,
+    return out | {"verdict": verdict, "edits": placed, "properties": properties, "totals": totals, "undecided": undecided, "reused": reused,
                   "apply": apply, "changed_at": changed_at, "branch_time": branch_time.isoformat(),
                   "last_edit": edits[-1]["edited_at"], "late": sum(e["late"] for e in edits)}

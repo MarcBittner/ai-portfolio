@@ -33,12 +33,13 @@ def with_key(df: DataFrame) -> DataFrame:
 
 
 def own_change_time(archive: DataFrame, column: str) -> DataFrame:
-    """When this column of a line last changed. The row's own change time also moves when another column changes."""
+    """When this column of a line last changed, or else the first build that has the line.
+    The row's own change time also moves when another column changes."""
     order = Window.partitionBy(KEY).orderBy("build")
     now = F.coalesce(clean(column), F.lit(""))
     before = F.lag(now).over(order)
     marked = with_key(archive).withColumn("_changed", F.when(before.isNotNull() & (before != now), F.col("build")))
-    return marked.groupBy(KEY).agg(F.max("_changed").alias(column + "_changed_at"))
+    return marked.groupBy(KEY).agg(F.coalesce(F.max("_changed"), F.min("build")).alias(column + "_changed_at"))
 
 
 @transform_df(
