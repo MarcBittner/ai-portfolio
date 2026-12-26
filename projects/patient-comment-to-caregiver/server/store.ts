@@ -19,7 +19,9 @@ export class Store {
   private constructor(private readonly pool: Pool) {}
 
   static async open(url: string): Promise<Store> {
-    const pool = mysql.createPool({ uri: url, connectionLimit: 12, charset: "utf8mb4", multipleStatements: false });
+    // A new MySQL 8.4 asks for its public key at the first login. Without TLS that is safe only on this machine.
+    const local = ["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname);
+    const pool = mysql.createPool({ uri: url, connectionLimit: 12, charset: "utf8mb4", multipleStatements: false, allowPublicKeyRetrieval: local });
     for (let i = 0; ; i++) {
       try {
         for (const sql of SCHEMA) await pool.query(sql);
@@ -87,7 +89,7 @@ export class Store {
     for (const p of sampleCaregivers) await this.putCaregiver(c, space, p);
     const { comment, ...visit } = sampleVisits[0];
     const answer = proposeByRules(comment, visit, sampleCaregivers);
-    await this.write(c, space, randomUUID(), visit, comment, answer, "Plain rules, no model", sampleCaregivers);
+    await this.write(c, space, randomUUID(), visit, comment, answer, "Plain rules, no model", (await this.roster(space, c)).people);
   }
 
   private async putCaregiver(c: PoolConnection, space: string, p: Caregiver) {
@@ -223,9 +225,9 @@ export class Store {
       const who = people.find((x) => x.id === caregiverId)?.name ?? "This person";
       const [left] = await c.execute<Row[]>("SELECT 1 FROM recipients WHERE piece_id = ? LIMIT 1", [id]);
       const detail = { ...p.detail, reasons: [...p.detail.reasons, `${who} says it was not them.`],
-        candidates: people.filter((x) => x.id !== caregiverId && x.shifts.some((s) => s.visit === p.visitId)).map((x) => x.id) };
+        candidates: p.detail.candidates.filter((x) => x !== caregiverId) };
       await c.execute("UPDATE pieces SET status = ?, route = ?, detail = ? WHERE id = ?",
-        left.length ? [p.status, p.route, JSON.stringify({ ...detail, candidates: p.detail.candidates }), id] : ["open", "hold", JSON.stringify(detail), id]);
+        left.length ? [p.status, p.route, JSON.stringify(detail), id] : ["open", "hold", JSON.stringify(detail), id]);
     });
   }
 

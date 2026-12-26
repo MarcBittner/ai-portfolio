@@ -5,17 +5,23 @@ import { sampleVisits } from "../server/sample.js";
 
 const ROUTE: Record<Piece["route"], { label: string; count: (n: number) => string }> = {
   send: { label: "Thank-you board", count: (n) => `${n} on the thank-you board` },
-  private: { label: "Only the caregiver sees it", count: (n) => `${n} only for the caregiver` },
-  hold: { label: "Waits for a person", count: (n) => `${n} waiting for a person` },
+  private: { label: "For the caregiver, not on the board", count: (n) => `${n} only for the caregiver` },
+  hold: { label: "Needs a decision", count: (n) => `${n} ${n === 1 ? "needs" : "need"} a decision` },
   manager: { label: "Unit manager", count: (n) => `${n} for the unit manager` },
   safety: { label: "Safety review", count: (n) => `${n} for safety review` },
   none: { label: "Nothing to pass on", count: (n) => `${n} with nothing to pass on` },
 };
 const ORDER: Piece["route"][] = ["send", "private", "hold", "manager", "safety", "none"];
 const JOBS = ["Nurse", "Nursing assistant", "Physical therapist", "Respiratory therapist"];
-type Tab = "waiting" | "board" | "write" | "roster";
+const TABS = ["waiting", "board", "write", "roster"] as const;
+type Tab = (typeof TABS)[number];
+const tabNow = (): Tab => TABS.find((t) => location.hash === `#${t}`) ?? "waiting";
 
 const countOf = (ps: { route: Piece["route"] }[]) => ORDER.map((r) => [r, ps.filter((p) => p.route === r).length] as const).filter(([, n]) => n).map(([r, n]) => ROUTE[r].count(n));
+
+const partsOf = (ps: { route: Piece["route"] }[]) => `${ps.length} ${ps.length === 1 ? "part" : "parts"}: ${countOf(ps).join(", ")}`;
+const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const stay = (v: { from: string; to: string }) => `${day(v.from)} to ${day(v.to)}, ${v.to.slice(0, 4)}`;
 
 function verdict({ p, watch }: { p: Preview; watch: string }): string {
   if (watch) {
@@ -91,7 +97,7 @@ export function App() {
   const [preview, setPreview] = useState<{ p: Preview; said: string; watch: string } | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [over, setOver] = useState(-1);
-  const [tab, setTab] = useState<Tab>("waiting");
+  const [tab, setTab] = useState<Tab>(tabNow);
   const [write, setWrite] = useState({ visitId: "v2", text: sampleVisits[1].comment, key: uuid() });
   const [sent, setSent] = useState<{ visitId: string; text: string; key: string } | null>(null);
   const [add, setAdd] = useState({ visitId: "v1", name: "", goesBy: "", role: "Nurse", shift: "day" });
@@ -100,6 +106,12 @@ export function App() {
 
   const load = useCallback(async () => setS(await call<State>("state")), []);
   useEffect(() => { load().catch((e: Error) => setError(e.message)); }, [load]);
+
+  useEffect(() => {
+    const go = () => { setTab(tabNow()); setNote(""); setError(""); };
+    window.addEventListener("hashchange", go);
+    return () => window.removeEventListener("hashchange", go);
+  }, []);
 
   const run = async (work: () => Promise<string | void>) => {
     if (lock.current) return;
@@ -135,14 +147,15 @@ export function App() {
   });
   const post = (c: { visitId: string; text: string; key: string }) => run(async () => {
     const r = await call<{ commentId: number; repeated: boolean }>("comments", c);
-    await load();
+    const fresh = await call<State>("state");
+    setS(fresh);
     setSent(c);
     setWrite({ ...c, text: r.repeated ? write.text : "", key: r.repeated ? write.key : uuid() });
     if (r.repeated) return "The server had this comment already. It gave the first result again: no second thank-you, no second points.";
     setAt(r.commentId);
     setPreview(null);
     setDraft(null);
-    return "Saved. The comment and its parts are shown at the top of the page.";
+    return `Saved. ${partsOf(fresh.comments.find((k) => k.id === r.commentId)?.pieces ?? [])}. See the top of the page.`;
   });
 
   return (
@@ -150,29 +163,29 @@ export function App() {
       <header>
         <div>
           <h1>Patient comment to caregiver</h1>
-          <p>A patient writes one comment. The thanks in it must reach the right caregiver, and a medication error must not land on a thank-you board. This app splits the comment and checks each part before anyone reads it.</p>
+          <p>For hospital staff who read patient feedback. One comment can hold thanks, a complaint and a medication error. This app splits it, finds the right caregiver for the thanks, and keeps the rest off the thank-you board.</p>
+          {isSample && <p><b>Start here:</b> press “{FAULTS[0].name}” and see how the check stops a wrong AI answer.</p>}
         </div>
-        <button className="quiet" disabled={busy} onClick={() => run(async () => { await call("reset", {}); await load(); setAt(null); setPreview(null); setDraft(null); setSent(null); setWrite({ visitId: "v2", text: sampleVisits[1].comment, key: uuid() }); return "The sample is back."; })}>Reset sample data</button>
       </header>
-      {error && <p className="msg bad" role="alert">{error}</p>}
-      {note && <p className="msg" role="status">{note}</p>}
+      {(error || note) && <div className={error ? "msg bad" : "msg"} role={error ? "alert" : "status"}><span>{error || note}</span><button className="quiet" onClick={() => { setError(""); setNote(""); }}>Close</button></div>}
+      {busy && <div className="msg wait" role="status">Working…{s.model && " A model can take up to 25 seconds."}</div>}
 
       <section className="top">
         <div className="head" ref={head}>
-          <h2>{preview ? "Test of an answer. Nothing is saved." : `One comment, ${seen.pieces.length} ${seen.pieces.length === 1 ? "part" : "parts"}: ${countOf(seen.pieces).join(", ")}.`}</h2>
+          <h2>{preview ? "Test of an answer. Nothing is saved." : `One comment, ${partsOf(seen.pieces)}.`}</h2>
           {preview && <p><b>{preview.said}</b> {verdict(preview)}</p>}
           {preview && <button className="quiet" onClick={() => { setPreview(null); setDraft(null); }}>Back to the saved result</button>}
         </div>
         <div className="two">
           <div>
-            <p className="meta">{visit.unit}, room {visit.room}, {visit.patient}. Stay {visit.from} to {visit.to}.
+            <p className="meta">{visit.unit}, room {visit.room}, {visit.patient}. Stay {stay(visit)}.
               {s.comments.length > 1 && <> <label>Comment <select value={now.id} onChange={(e) => { setAt(Number(e.target.value)); setPreview(null); setDraft(null); }}>{s.comments.map((c) => <option key={c.id} value={c.id}>{c.text.slice(0, 40)}…</option>)}</select></label></>}</p>
             <Marked text={now.text} pieces={seen.pieces} over={over} onOver={setOver} />
             <p className="meta">Split by: {preview ? preview.p.source || "the answer under test" : now.source}. Checked by: code, on the roster of this stay.</p>
             {isSample && <div className="faults">
               <h3>Try a bad AI answer</h3>
-              <p>The same check runs on it.</p>
-              <div className="row">{FAULTS.map((f) => <button key={f.name} className="quiet" disabled={busy} aria-pressed={preview?.said === f.said}
+              <p>Each button feeds the check a different mistake. Nothing is saved.</p>
+              <div className="row">{FAULTS.map((f) => <button key={f.name} className={f === FAULTS[0] ? "" : "quiet"} disabled={busy} aria-pressed={preview?.said === f.said}
                 onClick={() => tryAnswer(JSON.stringify({ pieces: f.make(JSON.parse(now.answer).pieces) }, null, 2), f.said, f.watch)}>{f.name}</button>)}</div>
             </div>}
             <div className="row">
@@ -193,11 +206,11 @@ export function App() {
 
       <nav>
         {([["waiting", `Waiting for a person (${waiting})`], ["board", "Thank-you board"], ["write", "Write a comment"], ["roster", "Who worked when"]] as [Tab, string][]).map(([k, t]) =>
-          <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}
+          <button key={k} aria-pressed={tab === k} onClick={() => { location.hash = k; }}>{t}</button>)}
       </nav>
 
       {tab === "waiting" && <section>
-        <h2>Thanks that need a decision</h2>
+        <h2>Parts that need a decision</h2>
         {s.held.length ? <ul className="cards">{s.held.map((p) => <Held key={p.id} p={p} s={s} act={act} busy={busy} />)}</ul> : <p>Nothing waits.</p>}
         <h2>Safety review</h2>
         {s.safety.length ? <ul className="cards">{s.safety.map((p) => <li key={p.id} className="card"><blockquote>{p.text}</blockquote><p className="why">{p.reasons.join(" ")}</p><button className="quiet" disabled={busy} onClick={() => act(`pieces/${p.id}/decide`, { action: "read" }, "Marked as read.")}>Mark as read</button></li>)}</ul> : <p>Nothing waits.</p>}
@@ -209,14 +222,14 @@ export function App() {
         <div>
           <h2>What the unit reads</h2>
           {s.board.items.length ? <ul className="cards">{s.board.items.map((p) => <li key={p.id} className="card">
-            {p.route === "private" ? <p><b>{p.caregiverIds.map(nameOf).join(", ") || "The unit manager"}</b> got a thank-you that names a treatment. {p.caregiverIds.length ? "Only they can read the words." : "The words stay with the manager."}</p>
+            {p.route === "private" ? <p><b>{p.caregiverIds.map(nameOf).join(", ") || "The whole team"}</b> got a thank-you that names a treatment. The words stay off this board.</p>
               : <><blockquote>{p.publicText}</blockquote><p><b>For {p.caregiverIds.map(nameOf).join(", ") || "the whole team"}</b></p></>}
             <div className="row">{p.caregiverIds.map((id) => <button key={id} className="quiet" disabled={busy} onClick={() => act(`pieces/${p.id}/not-me`, { caregiverId: id }, `${nameOf(id)} gave the thanks back. They wait for a person again.`)}>{nameOf(id)}: this was not me</button>)}</div>
           </li>)}</ul> : <p>No thanks yet.</p>}
         </div>
         <div>
           <h2>Points</h2>
-          <p>10 points for each stay in which a patient thanks a caregiver, however often.</p>
+          <p>A caregiver gets 10 points when a patient thanks them. More thanks from the same stay add no points.</p>
           <div className="scroll"><table><thead><tr><th>Caregiver</th><th>Job</th><th>Thanks</th><th>Points</th></tr></thead><tbody>{s.board.people.map((c) => <tr key={c.id}><td>{c.name}</td><td>{c.role}</td><td>{c.thanks}</td><td><b>{c.points}</b></td></tr>)}</tbody></table></div>
           <h3>Points entries</h3>
           <ul>{s.ledger.map((l, i) => <li key={i}>{nameOf(l.caregiverId)}: {l.points > 0 ? "+" : ""}{l.points}, {l.why}</li>)}</ul>
@@ -226,18 +239,18 @@ export function App() {
       {tab === "write" && <section>
         <h2>Write a comment as a patient</h2>
         <form onSubmit={(e: FormEvent) => { e.preventDefault(); post(write); }}>
-          <label>Your stay <select value={write.visitId} onChange={(e) => setWrite({ ...write, visitId: e.target.value })}>{s.visits.map((v) => <option key={v.id} value={v.id}>{v.unit}, room {v.room}, {v.from}</option>)}</select></label>
+          <label>Your stay <select value={write.visitId} onChange={(e) => setWrite({ ...write, visitId: e.target.value })}>{s.visits.map((v) => <option key={v.id} value={v.id}>{v.unit}, room {v.room}, {stay(v)}</option>)}</select></label>
           <label>Your comment<textarea className="big" rows={5} maxLength={3000} value={write.text} onChange={(e) => setWrite({ ...write, text: e.target.value })} /></label>
           <div className="row"><button disabled={busy || !write.text.trim()}>Send the comment</button>
             <button type="button" className="quiet" disabled={busy || !sent} onClick={() => sent && post(sent)}>Send the same one again</button></div>
-          <p className="meta">Use the second button for a phone that lost its signal and tries again.</p>
+          <p className="meta">The second button acts like a phone that lost its signal and sends the comment twice.</p>
         </form>
       </section>}
 
       {tab === "roster" && <section>
         <h2>Who worked when</h2>
-        <p>The check only accepts people who are on the roster of the patient's stay.</p>
-        <div className="scroll"><table><thead><tr><th>Caregiver</th><th>Patients say</th><th>Job</th>{s.visits.map((v) => <th key={v.id}>{v.unit}, {v.from} to {v.to}</th>)}</tr></thead>
+        <p>The check sends thanks only to people on the roster of the patient's stay.</p>
+        <div className="scroll"><table><thead><tr><th>Caregiver</th><th>Patients say</th><th>Job</th>{s.visits.map((v) => <th key={v.id}>{v.unit}, {stay(v)}</th>)}</tr></thead>
           <tbody>{s.people.map((c) => <tr key={c.id}><td>{c.name}</td><td>{c.goesBy || "-"}</td><td>{c.role}</td>{s.visits.map((v) => <td key={v.id}>{c.shifts.filter((x) => x.visit === v.id).map((x) => x.shift).join(", ") || "-"}</td>)}</tr>)}</tbody></table></div>
         <h3>Add a caregiver</h3>
         <form className="row" onSubmit={(e) => { e.preventDefault(); act("caregivers", add, `${add.name} is on the roster.`); setAdd({ ...add, name: "", goesBy: "" }); }}>
@@ -249,7 +262,7 @@ export function App() {
           <button disabled={busy}>Add to the roster</button>
         </form>
       </section>}
-      <footer>All patients, caregivers, units and comments are invented. Do not enter real patient data.</footer>
+      <footer>All patients, caregivers, units and comments are invented. Do not enter real patient data. <span className="reset"><button className="quiet" disabled={busy} onClick={() => run(async () => { await call("reset", {}); await load(); setAt(null); setPreview(null); setDraft(null); setSent(null); setAdd({ visitId: "v1", name: "", goesBy: "", role: "Nurse", shift: "day" }); setWrite({ visitId: "v2", text: sampleVisits[1].comment, key: uuid() }); return "The sample is back."; })}>Reset sample data</button></span></footer>
     </main>
   );
 }

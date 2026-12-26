@@ -1,6 +1,6 @@
 import type { Answer } from "./check.js";
 import { findPeople, type Caregiver, type Visit } from "./people.js";
-import { CONCERN, praise, SAFETY } from "./words.js";
+import { CONCERN, praise, SAFETY, straight } from "./words.js";
 
 export type Span = { start: number; end: number };
 
@@ -25,7 +25,8 @@ export function sentences(text: string, from = 0, to = text.length): Span[] {
   return out;
 }
 
-export function kindOf(text: string): "thanks" | "concern" | "safety" | "other" {
+export function kindOf(said: string): "thanks" | "concern" | "safety" | "other" {
+  const text = straight(said);
   if (SAFETY.test(text)) return "safety";
   const p = praise(text);
   if (CONCERN.test(text) || (p.denied && !p.found)) return "concern";
@@ -45,7 +46,7 @@ export function proposeByRules(text: string, visit: Visit, people: Caregiver[]):
     for (const h of halves) {
       const quote = text.slice(h.start, h.end);
       const who = findPeople(quote, visit, people, before);
-      if (who.clear) before = who.ids;
+      before = who.clear ? who.ids : null;
       out.push({ quote, kind: kindOf(quote), caregiverIds: kindOf(quote) === "thanks" ? who.ids : [] });
     }
   }

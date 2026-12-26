@@ -134,7 +134,12 @@ export async function createApp(web?: string): Promise<INestApplication> {
     if (req.path.startsWith("/api")) res.setHeader("Cache-Control", "no-store");
     next();
   });
-  if (web) app.useStaticAssets(web);
+  if (web) {
+    app.useStaticAssets(web);
+    // An address that does not exist leads to the page, not to an error in JSON.
+    app.use((req: { method: string; path: string }, res: { redirect: (to: string) => void }, next: () => void) =>
+      req.method === "GET" && !/^\/(api|health)(\/|$)/.test(req.path) ? res.redirect("/") : next());
+  }
   app.enableShutdownHooks();
   return app;
 }

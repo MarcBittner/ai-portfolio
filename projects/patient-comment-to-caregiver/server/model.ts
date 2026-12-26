@@ -61,7 +61,7 @@ export async function propose(text: string, visit: Visit, people: Caregiver[]): 
       return { answer, source: `AI model (${label})` };
     } catch (e) {
       console.error("model:", e instanceof Error ? e.message : e);
-      return { answer: proposeByRules(text, visit, people), source: "Plain rules, the model did not answer" };
+      return { answer: proposeByRules(text, visit, people), source: "Plain rules, the model gave no usable answer" };
     }
   }
   return { answer: proposeByRules(text, visit, people), source: "Plain rules, no model" };

@@ -100,6 +100,48 @@ describe("what must never go out as praise", () => {
   });
 });
 
+describe("sentences that look like praise and are not", () => {
+  it("reads the curly apostrophe of a phone like a straight one", () => {
+    expect(run("Danny wasn’t kind to me.").pieces[0].route).toBe("manager");
+    expect(run("I couldn’t breathe.").pieces[0].route).toBe("safety");
+  });
+  it.each(["Thanks for nothing, Danny.", "I wish Danny had listened to me.", "Danny was wonderful, unlike Priya.", "Great, Danny forgot me again.",
+    "Danny could have been kinder and more helpful.", "Danny gave me some kind of injection."])(
+    "a person reads: %s", (text) => expect(run(text).pieces[0].route).toBe("hold"));
+  it("does not give thanks for an unknown name to the one person with that job", () => {
+    expect(run("Bettina was a great physical therapist.").pieces[0].route).toBe("hold");
+  });
+  it("does not carry a name past a sentence about somebody else", () => {
+    expect(run("Danny was great. Bettina visited. She was so kind.").pieces[2].route).toBe("hold");
+    expect(run("Danny was great. My daughter came every day and she was lovely.").pieces[1].route).toBe("hold");
+  });
+  it("does not take a common word for a caregiver's name", () => {
+    const will = { id: "will", name: "Will Archer", goesBy: "", role: "Nurse", shifts: [{ visit: "v1", shift: "day" as const }] };
+    const text = "I will thank Danny for his kindness.";
+    const more = [...people, will];
+    expect(check(text, visit, more, proposeByRules(text, visit, more)).pieces[0]).toMatchObject({ route: "send", caregiverIds: ["daniel"] });
+    expect(check("Will was so kind.", visit, more, proposeByRules("Will was so kind.", visit, more)).pieces[0].caregiverIds).toEqual(["will"]);
+  });
+  it("says when it read a name as a spelling mistake", () => {
+    expect(run("Pryia was wonderful.").pieces[0].reasons.join()).toContain('"Pryia" is read as Priya Raman');
+  });
+  it.each(["I cannot thank Danny enough.", "I can’t thank Danny enough.", "Danny could not have been more helpful.", "Danny’s kindness touched my heart."])(
+    "is praise after all: %s", (text) => expect(run(text).pieces[0]).toMatchObject({ route: "send", caregiverIds: ["daniel"] }));
+  it("does not take falling asleep for a fall", () => {
+    expect(run("Danny stayed until I fell asleep, so kind.").pieces[0].route).toBe("send");
+  });
+});
+
+describe("what no rule knows", () => {
+  it.each(["They gave me my neighbour's tablets.", "The night nurse injected me twice.", "I was on the floor and nobody saw me."])(
+    "is not dropped: %s", (text) => {
+      expect(["hold", "safety"]).toContain(run(text).pieces[0].route);
+      expect(["hold", "safety"]).toContain(run(text, [{ quote: text, kind: "other", caregiverIds: [] }]).pieces[0].route);
+    });
+  it.each(["I was in room 412, Ruth.", "My name is Ruth Calloway.", "I stayed from Tuesday to Friday."])(
+    "a plain fact is: %s", (text) => expect(run(text).pieces[0].route).toBe("none"));
+});
+
 describe("the whole comment is accounted for", () => {
   const text = "Danny was wonderful. Nobody answered the call bell for an hour. I also fell on Thursday.";
   it("finds what the answer left out", () => {
@@ -138,6 +180,9 @@ describe("what others may read", () => {
     const p = run("Danny was wonderful, says Ruth Calloway, room 412, 555-201-7788, ruth@mail.example, 3/4/2027.").pieces[0];
     expect(p.publicText).toContain("Danny was wonderful");
     expect(p.publicText).not.toMatch(/Ruth|Calloway|412|7788|@|2027/);
+  });
+  it("takes out a date with the day first and a room with the word number", () => {
+    expect(run("Danny was so kind on 4 March in room number 412.").pieces[0].publicText).not.toMatch(/4/);
   });
   it("shows thanks that name a treatment only to the caregiver", () => {
     expect(run("Danny was wonderful after my surgery.").pieces[0].route).toBe("private");

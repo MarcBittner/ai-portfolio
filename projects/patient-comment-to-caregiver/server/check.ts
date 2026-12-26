@@ -1,7 +1,7 @@
 // The gate between an answer, from a model or from plain rules, and what anyone gets to read.
 import { findPeople, list, type Caregiver, type Visit } from "./people.js";
 import { kindOf, sentences, type Span } from "./propose.js";
-import { CONCERN, HEALTH, praise, SAFETY } from "./words.js";
+import { CONCERN, DOUBT, FACT, HEALTH, praise, SAFETY, straight } from "./words.js";
 
 export type Kind = "thanks" | "concern" | "safety" | "other";
 export type Answer = { quote: string; kind: Kind; caregiverIds: string[] }[];
@@ -37,12 +37,16 @@ export function mask(text: string, visit: Visit): string {
   const own = visit.patient.split(/\s+/).filter((n) => n.length > 1).map(escape).join("|");
   return text
     .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[removed]")
-    .replace(/\b(room|bed|rm)\.?\s*#?\s*\d+\w?\b/gi, "[removed]")
+    .replace(/\b(room|bed|rm)\.?\s*(number|no\.?|#)?\s*\d+\w?\b/gi, "[removed]")
     .replace(/\b\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}\b/g, "[removed]")
+    .replace(/\b\d{1,2}(st|nd|rd|th)?\s+(of\s+)?(january|february|march|april|may|june|july|august|september|october|november|december)\b(,?\s+\d{4})?/gi, "[removed]")
     .replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2}(st|nd|rd|th)?(,?\s+\d{4})?\b/gi, "[removed]")
     .replace(/\+?\(?\d[\d\s().-]{5,}\d/g, "[removed]")
     .replace(new RegExp(`(?<![\\p{L}])(${own})(?![\\p{L}])`, "giu"), "[removed]");
 }
+
+/** True when nothing but the stay, the room, a date or the patient's name is in it. */
+const plainFact = (text: string, visit: Visit) => !/[\p{L}\p{N}]/u.test(straight(mask(text, visit)).replace(FACT, " "));
 
 export function check(text: string, visit: Visit, people: Caregiver[], answer: Answer): Checked {
   const rejected: Checked["rejected"] = [];
@@ -71,10 +75,10 @@ export function check(text: string, visit: Visit, people: Caregiver[], answer: A
     pieces: spans.map((s): Piece => {
       const said = text.slice(s.start, s.end);
       const who = findPeople(said, visit, people, before);
-      if (who.clear) before = who.ids;
+      before = who.clear ? who.ids : null;
       const piece: Piece = {
         start: s.start, end: s.end, text: said, caregiverIds: [], candidates: [], reasons: [], route: "hold",
-        publicText: mask(said, visit), private: HEALTH.test(said), leftOut: !s.item, team: false,
+        publicText: mask(said, visit), private: HEALTH.test(straight(said)), leftOut: !s.item, team: false,
       };
       const nameOf = (id: string) => people.find((c) => c.id === id)?.name ?? id;
       const go = (route: Route, why: string) => {
@@ -86,15 +90,21 @@ export function check(text: string, visit: Visit, people: Caregiver[], answer: A
       const kind = s.item?.kind ?? kindOf(said);
       const { found, denied } = praise(said);
 
-      const harm = SAFETY.exec(said);
+      const flat = straight(said);
+      const harm = SAFETY.exec(flat);
       if (harm) return go("safety", `"${harm[0]}" may be a safety event${kind === "thanks" ? ", even though the answer calls it thanks" : ""}.`);
       if (kind === "safety") return go("safety", "The answer sees a safety event here.");
-      const bad = CONCERN.exec(said);
+      const bad = CONCERN.exec(flat);
       if (bad && found) return go("hold", `It holds praise and a complaint ("${bad[0]}") in one part.`);
       if (kind === "concern" || bad || (denied && !found)) return go("manager", bad ? `"${bad[0]}" is a complaint about care.` : "It reads as a complaint about care.");
       if (kind === "other") {
-        return found ? go("hold", "The answer says there is nothing here, but it holds a word of thanks.") : go("none", "A plain fact. Nothing to pass on.");
+        if (found) return go("hold", "The answer says there is nothing here, but it holds a word of thanks.");
+        if (plainFact(said, visit)) return go("none", "Only the stay, the room, a date or the patient's name.");
+        piece.candidates = who.ids;
+        return go("hold", "No rule knows what this is, so a person reads it.");
       }
+      const doubt = DOUBT.exec(flat);
+      if (found && doubt) return go("hold", `It holds a word of thanks, but "${doubt[0]}" may turn it around.`);
       if (!found) return go("hold", "The answer calls this thanks, but no word of thanks is in it.");
 
       piece.caregiverIds = who.ids;
@@ -108,12 +118,12 @@ export function check(text: string, visit: Visit, people: Caregiver[], answer: A
       }
       const own = whole.find((w) => w.start <= s.start && s.end <= w.end);
       const rest = own ? text.slice(own.start, s.start) + " | " + text.slice(s.end, own.end) : "";
-      if (SAFETY.test(rest)) {
+      if (SAFETY.test(straight(rest))) {
         piece.candidates = who.ids;
         return go("hold", `${who.why} It shares a sentence with a possible safety event, so a person reads it first.`);
       }
       piece.team = who.team;
-      if (piece.private) return go("private", `${who.why} It names a treatment, so only ${who.team ? "the unit manager" : list(who.ids.map(nameOf))} can read it.`);
+      if (piece.private) return go("private", `${who.why} It names a treatment, so it stays off the board.`);
       return go("send", who.why);
     }),
   };

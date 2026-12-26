@@ -1,4 +1,4 @@
-import { DAYTIME, NIGHT, NOT_NAMES, PRONOUN, ROLES, TEAM } from "./words.js";
+import { DAYTIME, NIGHT, NOT_NAMES, OPENERS, PRONOUN, RELATIVE, ROLES, TEAM, WORD_NAMES } from "./words.js";
 
 export type Shift = "day" | "night";
 export type Caregiver = { id: string; name: string; goesBy: string; role: string; shifts: { visit: string; shift: Shift }[] };
@@ -38,26 +38,29 @@ export function findPeople(text: string, visit: Visit, people: Caregiver[], befo
   const words = [...text.matchAll(/\p{L}[\p{L}'’-]*/gu)].map((m) => ({ raw: m[0].replace(/['’]s$/, ""), at: m.index, end: m.index + m[0].length }));
   const shift: Shift | null = NIGHT.test(text) === DAYTIME.test(text) ? null : NIGHT.test(text) ? "night" : "day";
 
-  type Mention = { raw: string; ids: string[]; end: number };
+  type Mention = { raw: string; ids: string[]; end: number; guess: boolean };
   const mentions: Mention[] = [];
   const strangers: string[] = [];
+  const maybe: string[] = []; // a capital word that opens a sentence: a name, or only a word
   words.forEach((w, i) => {
     const low = plain(w.raw);
     const capital = /^\p{Lu}\p{Ll}/u.test(w.raw);
-    let ids = low.length < 4 && !capital ? [] : people.filter((c) => namesOf(c).includes(low)).map((c) => c.id);
-    if (!ids.length && capital && !patient.has(low) && !NOT_NAMES.has(w.raw)) {
+    let ids = !capital && (low.length < 4 || WORD_NAMES.has(low)) ? [] : people.filter((c) => namesOf(c).includes(low)).map((c) => c.id);
+    const exact = ids.length > 0;
+    if (!exact && capital && !patient.has(low) && !NOT_NAMES.has(w.raw)) {
       ids = people.filter((c) => namesOf(c).some((n) => nearly(n, low))).map((c) => c.id);
     }
     if (ids.length) {
       const last = mentions.at(-1);
       const both = last && /^\s+$/.test(text.slice(last.end, w.at)) ? last.ids.filter((x) => ids.includes(x)) : [];
-      if (last && both.length) Object.assign(last, { raw: `${last.raw} ${w.raw}`, ids: both, end: w.end });
-      else mentions.push({ raw: w.raw, ids, end: w.end });
+      if (last && both.length) Object.assign(last, { raw: `${last.raw} ${w.raw}`, ids: both, end: w.end, guess: last.guess || !exact });
+      else mentions.push({ raw: w.raw, ids, end: w.end, guess: !exact });
     } else if (capital && !patient.has(low) && !NOT_NAMES.has(w.raw)) {
       const title = i > 0 && /^(nurse|dr|doctor)$/i.test(words[i - 1].raw);
       const pair = /^\s+(and|&)\s+\p{Lu}/u.test(text.slice(w.end)) || /\p{Lu}\p{Ll}+,?\s+(and|&)\s+$/u.test(text.slice(0, w.at));
       const middle = i > 0 && !/[.!?\n"“]\s*$/.test(text.slice(0, w.at));
       if (title || pair || middle) strangers.push(w.raw);
+      else if (!OPENERS.has(w.raw) && !/['’]/.test(w.raw)) maybe.push(w.raw);
     }
   });
 
@@ -65,6 +68,7 @@ export function findPeople(text: string, visit: Visit, people: Caregiver[], befo
 
   if (mentions.length) {
     const ids = new Set<string>();
+    const read: string[] = [];
     for (const m of mentions) {
       let on = m.ids.filter((x) => here(people.find((c) => c.id === x)!, visit.id));
       if (!on.length) return no(`${nameOf(m.ids[0])} did not work on ${visit.unit} during this stay.`);
@@ -79,12 +83,14 @@ export function findPeople(text: string, visit: Visit, people: Caregiver[], befo
       }
       if (on.length > 1) return no(`"${m.raw}" fits ${on.length} people who worked this stay: ${list(on.map(nameOf))}.`, on);
       ids.add(on[0]);
+      if (m.guess) read.push(`"${m.raw}" is read as ${nameOf(on[0])}.`);
     }
     if (strangers.length) return no(`It also names ${list([...new Set(strangers)])}, and nobody on the roster has that name.`, [...ids]);
     const all = [...ids];
-    return { ids: all, open: [], why: `The text names ${list(all.map(nameOf))}, on shift during this stay.`, clear: true, team: false };
+    return { ids: all, open: [], why: [...read, `The text names ${list(all.map(nameOf))}, on shift during this stay.`].join(" "), clear: true, team: false };
   }
   if (strangers.length) return no(`Nobody on the roster is called ${list([...new Set(strangers)])}.`);
+  if (maybe.length) return no(`"${maybe[0]}" may be a name, and nobody on the roster has it.`);
 
   const role = ROLES.find(([, rx]) => rx.test(text))?.[0];
   if (role) {
@@ -98,6 +104,8 @@ export function findPeople(text: string, visit: Visit, people: Caregiver[], befo
   }
   if (TEAM.test(text)) return { ids: [], open: [], why: `It thanks the whole team of ${visit.unit}.`, clear: true, team: true };
   if (PRONOUN.test(text)) {
+    const other = RELATIVE.exec(text);
+    if (other && other.index < PRONOUN.exec(text)!.index) return no(`It speaks of "${other[0]}" first, so it is not clear who is thanked.`, before ?? []);
     if (before?.length === 1) return { ids: before, open: [], why: `No name here. The sentence before is about ${nameOf(before[0])}.`, clear: true, team: false };
     return no("It says she, he or they, and it is not clear who that is.", before ?? []);
   }

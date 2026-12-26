@@ -90,6 +90,14 @@ describe("a person decides", () => {
     expect(s.held.some((h: any) => h.id === item.id)).toBe(true);
     expect((await go("POST", `/api/pieces/${item.id}/not-me`, { caregiverId: "daniel" })).status).toBe(409);
   });
+  it("after it was not me, suggests only who was in question before", async () => {
+    const go = visitor();
+    const p = await held(go);
+    await go("POST", `/api/pieces/${p.id}/decide`, { action: "send", caregiverIds: ["maria-s"] });
+    await go("POST", `/api/pieces/${p.id}/not-me`, { caregiverId: "maria-s" });
+    const again = (await go("GET", "/api/state")).body.held.find((h: any) => h.id === p.id);
+    expect(again.candidates).toEqual(["maria-k"]);
+  });
   it("a safety report can only be closed as read, never sent as thanks", async () => {
     const go = visitor();
     const p = (await go("GET", "/api/state")).body.safety[0];
@@ -146,6 +154,19 @@ describe("visitors and wrong input", () => {
     expect((await go("POST", "/api/comments", send(randomUUID(), text))).status).toBe(201);
     expect((await go("GET", "/api/state")).body.comments[0].text).toBe(text);
   });
+  it("leads an address that does not exist to the page, and keeps errors of the interface as errors", async () => {
+    const web = await createApp("web");
+    await web.listen(0, "127.0.0.1");
+    try {
+      const at = `http://127.0.0.1:${(web.getHttpServer().address() as { port: number }).port}`;
+      const r = await fetch(`${at}/no/such/page`, { redirect: "manual" });
+      expect([r.status, r.headers.get("location")]).toEqual([302, "/"]);
+      expect((await fetch(`${at}/api/nothing`)).status).toBe(404);
+      expect((await fetch(`${at}/health`)).status).toBe(200);
+    } finally {
+      await web.close();
+    }
+  });
   it("reset brings the sample back", async () => {
     const go = visitor();
     await go("POST", "/api/comments", send(randomUUID(), "Priya was wonderful."));
@@ -168,7 +189,7 @@ describe("the model's answer", () => {
       const go = visitor();
       const r = await go("POST", "/api/comments", send(randomUUID(), "Danny was wonderful."));
       expect(r.status).toBe(201);
-      expect((await go("GET", "/api/state")).body.comments[0].source).toBe("Plain rules, the model did not answer");
+      expect((await go("GET", "/api/state")).body.comments[0].source).toBe("Plain rules, the model gave no usable answer");
     } finally {
       delete process.env.LLM_GATEWAY_URL;
     }
