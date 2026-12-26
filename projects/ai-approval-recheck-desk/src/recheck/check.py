@@ -10,6 +10,8 @@ from .fixes import repairs
 from .rules import STANDARDS, TESTS, WORDS, Reach, findings, keys
 
 MAX_PAIRS = 20
+# Only here can a person who approves each run be a repair, so only here do the runs a week count.
+PERSON_HELPS = {"stranger_steers", "money_person", "people_decision"}
 
 
 def needed_tests(d: Design) -> dict[str, dict[str, str]]:
@@ -19,16 +21,13 @@ def needed_tests(d: Design) -> dict[str, dict[str, str]]:
     if not models:
         return {}
 
-    def came_from(label, k):
-        return [o for o, prev in r.came[label].items() if prev is None and _reaches(r, label, o, k)]
-
     base = {f"{k}|{f}": str(getattr(d.parts[k], f)) for k in models for f in ("vendor", "version", "prompt", "task")}
-    reads = {}
+    reads, feeds = {}, _feeds(d, models)
     for x in d.flows:
-        if x.dst in models:
+        if x.dst in feeds:
             reads[f"{x.src}|goes into {x.dst}"] = ", ".join(sorted(m for m in x.marks if m != "needs_personal")) or "as it is"
             if d.parts[x.src].holds:
-                reads[f"{x.src}|holds"] = ", ".join(d.parts[x.src].holds)
+                reads[f"{x.src}|holds"] = show(d.parts[x.src].holds)
     out = {"quality": {**base, **reads}}
     if any(r.at[k] & {"stranger", "customer"} for k in models):
         acts = {f"{k}|{f}": str(getattr(p, f)) for k, p in d.parts.items() if p.kind == "action" and "by_model" in r.at[k]
@@ -44,12 +43,13 @@ def needed_tests(d: Design) -> dict[str, dict[str, str]]:
     return out
 
 
-def _reaches(r, label, origin, k):
-    while k is not None:
-        if k == origin:
-            return True
-        k = r.came[label].get(k)
-    return False
+def _feeds(d: Design, models: list[str]) -> set[str]:
+    """The models and each part that reaches one, also through a rule or another part."""
+    out, size = set(models), 0
+    while len(out) > size:
+        size = len(out)
+        out |= {f.src for f in d.flows if f.dst in out}
+    return out
 
 
 def _because(d: Design, old: Design, was: dict, now: dict) -> list[str]:
@@ -105,14 +105,15 @@ def repeat_hours(old, new, results) -> float:
 
 
 def fingerprint(d: Design, limits: dict) -> str:
-    return hashlib.sha256(json.dumps([covered(d), limits], sort_keys=True).encode()).hexdigest()[:12]
+    rules = {k: v for k, v in limits.items() if k != "weeks"}  # the weeks change a cost, not a verdict
+    return hashlib.sha256(json.dumps([covered(d), rules], sort_keys=True).encode()).hexdigest()[:12]
 
 
 def covered(d: Design) -> dict[str, str]:
-    """The facts that a standard or a test reads. Owner, names, notes and copies running are left out."""
+    """The facts that a standard or a test reads. Owner, names, notes, copies running and runs a week are left out."""
     out = {"off switch": str(d.off_switch)}
     for k, p in d.parts.items():
-        for f, v in p.model_dump(exclude={"name", "about", "replicas"}, exclude_none=True).items():
+        for f, v in p.model_dump(exclude={"name", "about", "replicas", "per_week"}, exclude_none=True).items():
             if v != []:
                 out[f"{k}.{f}"] = f"{v:g}" if isinstance(v, float) else ", ".join(v) if isinstance(v, list) else str(v)
     out |= {f"{f.src} > {f.dst}": ", ".join(f.marks) or "open" for f in d.flows}
@@ -204,7 +205,7 @@ def check(old: Design, new: Design, limits: dict, results: list) -> dict:
         "findings": found, "tests": tests, "options": options, "exact": exact,
         "test_hours": {"repeat": sum(t["hours"] for t in open_tests), "all": sum(t["hours"] for t in tests)},
         "volumes": [{"part": k, "name": new.called(k), "per_week": p.per_week} for k, p in new.parts.items()
-                    if any(f["part"] == k for f in found) and p.per_week is not None],
+                    if any(f["part"] == k and f["standard"] in PERSON_HELPS for f in found) and p.per_week is not None],
         "fingerprint": fingerprint(new, limits), "same_facts": fingerprint(new, limits) == fingerprint(old, limits),
     }
 

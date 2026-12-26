@@ -12,7 +12,11 @@ let samples, book, now, view, notes = {}, turn = 0;
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const num = (v) => Number(v).toLocaleString("en-US", { maximumFractionDigits: 1 });
+const num2 = (v) => Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many ?? one + "s"}`;
+const tally = (count) => `Of ${view.queue.length} approvals, ${count("stop")} ${count("stop") === 1 ? "is" : "are"} void, ` +
+  `${count("retest")} ${count("retest") === 1 ? "needs" : "need"} tests, ${count("holds")} still ${count("holds") === 1 ? "holds" : "hold"}.`;
+const DATA_NAMES = { public: "public facts", internal: "internal data", contact: "contact details", purchases: "purchase history", candidate: "applicant data" };
 const hours = (n) => plural(n, "hour");
 
 function fresh() {
@@ -48,26 +52,30 @@ async function post(path, body) {
 function fail(e) {
   $("error").textContent = e ? e.message : "";
   $("error").hidden = !e;
-  if (e) $("error").scrollIntoView({ block: "nearest" });
 }
 
-const ask = (extra = {}) => {
+// The address names the open system or tab, so the browser's back button stays on this page.
+const place = () => (now.tab === "standards" ? "#standards" : `#${now.id}`);
+const visit = () => { if (location.hash !== place()) history.pushState(null, "", place()); };
+
+const ask = () => {
   const s = now.states[now.id];
-  return { approved: s.approved, now: s.now, results: s.results, limits: now.limits, ...extra };
+  return { approved: s.approved, now: s.now, results: s.results, limits: now.limits };
 };
 
-async function refresh(extra, change) {
-  // Only the newest question may paint: a slow older answer is dropped.
+async function refresh(extra, change, id = now.id) {
+  // Only the newest question may paint: a slow older answer is dropped. Another system opens only once its answer is here.
   const mine = ++turn;
-  const id = now.id;
   const trial = change ? { ...now.states[id], ...change } : now.states[id];
   try {
-    const checked = await post("check", { ...ask(extra), approved: trial.approved, now: trial.now, results: trial.results });
+    const checked = await post("check", { limits: now.limits, ...extra, approved: trial.approved, now: trial.now, results: trial.results });
     if (mine !== turn) return false;
-    now.states[id] = { ...trial, now: checked.now };
-    const states = Object.fromEntries(Object.entries(now.states).map(([k, s]) => [k, { approved: s.approved, now: s.now, results: s.results }]));
+    const next = { ...now.states, [id]: { ...trial, now: checked.now } };
+    const states = Object.fromEntries(Object.entries(next).map(([k, s]) => [k, { approved: s.approved, now: s.now, results: s.results }]));
     const queue = await post("queue", { limits: now.limits, states });
     if (mine !== turn) return false;
+    now.states = next;
+    now.id = id;
     view = { ...checked, queue: queue.systems };
     save();
     fail();
@@ -102,9 +110,7 @@ function paint() {
   $("systems").hidden = now.tab !== "systems";
   $("standards").hidden = now.tab !== "standards";
   const count = (v) => view.queue.filter((s) => s.verdict === v).length;
-  $("summary").innerHTML = `${view.queue.length} AI systems passed architecture review. Then their teams changed them. ` +
-    `<b>${count("stop")} approvals are void, ${count("retest")} need tests repeated, ${count("holds")} still hold.</b> ` +
-    "Pick a system to see which change broke it and the cheapest way out.";
+  $("summary").innerHTML = `<b>${tally(count)}</b> Pick a system to see which change broke it and the cheapest way out.`;
   $("queue").innerHTML = queueBox();
   $("detail").innerHTML = [verdictBox(), changesBox(), findingsBox(), optionsBox(), testsBox(), approveBox(), filesBox()].join("");
   $("standards").innerHTML = standardsPage();
@@ -200,9 +206,9 @@ function testsBox() {
   const open = view.tests.filter((t) => t.state !== "ok");
   const rows = view.tests.map((t) => `<tr><td><b>${esc(t.name)}</b><br><small>${esc(t.measures)}</small></td>
     <td><span class="tag ${state[t.state][0]}">${state[t.state][1]}</span></td>
-    <td>${t.because.length ? t.because.map(esc).join("<br>") : t.state === "never" ? "The design needs this test now." : t.fresh ? "Result recorded for this version." : "Nothing it measures has changed."}</td>
+    <td>${t.because.length ? t.because.map(esc).join("<br>") : t.state === "never" ? "The design needs this test now." : t.state === "failed" ? `The recorded result, ${num2(t.score)}, is below the pass mark.` : t.fresh ? "Result recorded for this version." : "Nothing it measures has changed."}</td>
     <td class="n" data-h="Pass mark">${t.pass.toFixed(2)}</td><td class="n" data-h="Work">${t.hours} h</td>
-    <td data-h="Result">${t.state === "ok" ? t.score.toFixed(2) : `<input type="number" name="${t.kind}" min="0" max="1" step="0.01" placeholder="0.00" aria-label="${esc(t.name)} result">`}</td></tr>`).join("");
+    <td data-h="Result">${t.state === "ok" ? num2(t.score) : `<input type="number" name="${t.kind}" min="0" max="1" step="0.01" placeholder="0.00" aria-label="${esc(t.name)} result">`}</td></tr>`).join("");
   return `<section class="box"><h3>Tests</h3>${open.length && view.findings.length ? '<p class="hint">Choose a way out first. A repair changes what the tests measure.</p>' : ""}
     <form id="tests" novalidate><div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>State</th><th>Why</th><th class="n">Pass mark</th><th class="n">Work</th><th>Result</th></tr></thead>
     <tbody>${rows}</tbody></table></div>${open.length ? "<button>Record results</button>" : ""}</form></section>`;
@@ -235,21 +241,21 @@ function filesBox() {
 function standardsPage() {
   const count = (v) => view.queue.filter((s) => s.verdict === v).length;
   const hit = view.queue.filter((s) => s.verdict === "stop").map((s) => esc(s.system)).join(", ");
-  const row = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
-  const table = (heads, rows) => `<div class="scroll"><table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
-  const patterns = Object.entries(book.patterns).map(([k, p]) => row([PATTERN_NAMES[k], hours(p.build), p.minutes ? `${p.minutes} minutes` : "none"]));
+  const table = (heads, rows) => `<div class="scroll"><table class="stack"><thead><tr>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows
+    .map((cells) => `<tr>${cells.map((c, i) => (i ? `<td data-h="${heads[i]}">${c}</td>` : `<td><b>${c}</b></td>`)).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const patterns = Object.entries(book.patterns).map(([k, p]) => [PATTERN_NAMES[k], hours(p.build), p.minutes ? `${p.minutes} minutes` : "none"]);
   return `<section class="box"><h3>Try a stricter or looser standard</h3>
       <form id="limits"><div class="line">
       <label>Refund without a person, up to $<input type="number" name="refund" min="0" max="1000000" step="any" required value="${now.limits.refund}"></label>
       <label>Days a copy may keep personal data<input type="number" name="keep_days" min="0" max="3650" step="1" required value="${now.limits.keep_days}"></label>
       <label>Weeks of approvals to count<input type="number" name="weeks" min="1" max="104" step="1" required value="${now.limits.weeks}"></label>
       <button class="main">Apply to all systems</button></div></form>
-      <p role="status"><b>With these limits: ${count("stop")} approvals void, ${count("retest")} need tests, ${count("holds")} hold.</b>${hit ? ` Void: ${hit}.` : ""}</p></section>
-    <section class="box"><h3>Architecture standards</h3>${table(["Standard", "Related outside reference"], Object.values(book.standards).map((s) => row([esc(s.title), esc(s.reading)])))}
+      <p role="status"><b>${tally(count)}</b>${hit ? ` Void: ${hit}.` : ""}</p></section>
+    <section class="box"><h3>Architecture standards</h3>${table(["Standard", "Related outside reference"], Object.values(book.standards).map((s) => [esc(s.title), esc(s.reading)]))}
       <p class="hint">The references are this demo's own reading, not legal advice.</p></section>
-    <section class="box"><h3>Tests</h3>${table(["Test", "Measures", "Pass mark", "Work"], Object.values(book.tests).map((t) => row([esc(t.name), esc(t.measures), t.pass.toFixed(2), hours(t.hours)])))}</section>
+    <section class="box"><h3>Tests</h3>${table(["Test", "Measures", "Pass mark", "Work"], Object.values(book.tests).map((t) => [esc(t.name), esc(t.measures), t.pass.toFixed(2), hours(t.hours)]))}</section>
     <section class="box"><h3>Repair patterns and what they cost</h3>${table(["Pattern", "To build", "A person's time per run"], patterns)}</section>
-    <section class="box"><h3>Vendor register</h3>${table(["Vendor", "Data its contract allows"], Object.values(book.vendors).map((v) => row([esc(v.name), esc(["public", ...v.allows].join(", "))])))}</section>`;
+    <section class="box"><h3>Vendor register</h3>${table(["Vendor", "Data its contract allows"], Object.values(book.vendors).map((v) => [esc(v.name), esc(["public", ...v.allows].map((x) => DATA_NAMES[x]).join(", "))]))}</section>`;
 }
 
 const toTop = () => $("detail").scrollIntoView({ block: "start", behavior: "smooth" });
@@ -262,9 +268,12 @@ document.addEventListener("click", async (e) => {
     save();
     fail();
     paint();
+    visit();
   } else if (b.dataset.pick) {
-    now.id = b.dataset.pick;
-    if (await refresh() && matchMedia("(max-width: 900px)").matches) toTop();
+    if (await refresh({}, null, b.dataset.pick)) {
+      visit();
+      if (matchMedia("(max-width: 900px)").matches) toTop();
+    }
   } else if (b.dataset.option) {
     b.disabled = true;
     if (await refresh({}, { now: view.options[b.dataset.option].design })) toTop();
@@ -274,11 +283,27 @@ document.addEventListener("click", async (e) => {
   } else if (b.id === "again") {
     if (await refresh({}, { now: samples[now.id].now, note: samples[now.id].note, results: [] })) toTop();
   } else if (b.id === "reset") {
+    const before = now;
     now = fresh();
     notes = {};
-    if (await refresh()) scrollTo({ top: 0 });
+    if (await refresh()) {
+      visit();
+      scrollTo({ top: 0 });
+    } else now = before;
   }
 });
+
+function byAddress() {
+  const want = location.hash.slice(1);
+  if (want === "standards") now.tab = "standards";
+  else if (Object.hasOwn(samples, want)) {
+    now.tab = "systems";
+    return want;
+  }
+  return now.id;
+}
+
+addEventListener("popstate", () => { if (view) refresh({}, null, byAddress()); });
 
 async function approve(b) {
   b.disabled = true;
@@ -316,8 +341,8 @@ document.addEventListener("submit", async (e) => {
     const kinds = new Set(given.map((g) => g.kind));
     await refresh({}, { results: [...now.states[now.id].results.filter((r) => !kinds.has(r.kind)), ...given] });
   } else if (form.id === "design") {
-    const f = new FormData(form);
-    if (await refresh({}, { approved: f.get("approved"), now: f.get("now"), note: f.get("note"), record: undefined })) toTop();
+    const f = new FormData(form), s = now.states[now.id];
+    if (await refresh({}, { approved: f.get("approved"), now: f.get("now"), note: f.get("note"), record: f.get("approved") === s.approved ? s.record : undefined })) toTop();
   } else if (form.id === "limits") {
     const f = new FormData(form), before = now.limits;
     now.limits = { refund: Number(f.get("refund")), keep_days: Number(f.get("keep_days")), weeks: Number(f.get("weeks")) };
@@ -329,10 +354,12 @@ try {
   const r = await fetch("api/start");
   ({ samples, book } = await r.json());
   now = restore();
+  now.id = byAddress();
   if (!await refresh()) {
     now = fresh();
-    await refresh();
+    if (!await refresh()) throw new Error("no first answer");
   }
+  history.replaceState(null, "", place());
 } catch {
   fail(new Error("The page could not load its data. Reload to try again."));
 }

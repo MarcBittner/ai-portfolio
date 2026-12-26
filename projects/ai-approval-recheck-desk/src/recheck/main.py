@@ -18,7 +18,6 @@ from .samples import SAMPLES
 MAX_BODY = 500_000
 WEB = Path(os.environ.get("WEB_DIR", Path(__file__).resolve().parents[2] / "web"))
 app = FastAPI(title="AI approval re-check desk")
-Yaml = Annotated[str, Field(max_length=20_001)]
 
 
 class Limits(BaseModel):
@@ -34,8 +33,8 @@ class Result(BaseModel):
 
 
 class State(BaseModel):
-    approved: Yaml
-    now: Yaml
+    approved: str
+    now: str
     results: list[Result] = Field(default_factory=list, max_length=20)
 
 
@@ -50,8 +49,8 @@ class Queue(BaseModel):
 
 
 class Note(BaseModel):
-    approved: Yaml
-    now: Yaml
+    approved: str
+    now: str
     note: str = Field(max_length=2000)
 
 

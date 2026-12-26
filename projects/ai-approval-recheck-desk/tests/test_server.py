@@ -85,6 +85,7 @@ def test_volume_edit_changes_the_advice():
 @pytest.mark.parametrize("change, says", [
     ({"now": "system: x\nparts: 5"}, "Version now"),
     ({"approved": ""}, "Approved version"),
+    ({"now": "x" * 25_000}, "Version now: The file is over 20,000 characters."),
     ({"limits": {"refund": -1, "keep_days": 30, "weeks": 12}}, "refund"),
     ({"results": [{"kind": "quality", "score": 9, "facts": {}}]}, "score"),
     ({"volumes": {"nope": 4}}, "nope"),

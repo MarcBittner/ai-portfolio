@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field
 
 from .design import Design, clone
+from .rules import WORDS
 
 FIELDS = ["kind", "written_by", "holds", "vendor", "version", "prompt", "task", "effect", "limit", "recipient", "use",
           "per_week", "keep_days", "replicas", "about", "name"]
@@ -34,7 +35,7 @@ def show(v) -> str:
     if isinstance(v, bool):
         return "yes" if v else "no"
     if isinstance(v, list):
-        return ", ".join(MARKS.get(x, x) for x in v) or "none"
+        return ", ".join(MARKS.get(x) or WORDS.get(x, x) for x in v) or "none"
     if isinstance(v, float) and v.is_integer():
         v = int(v)
     return "none" if v is None or v == "" else SAY.get(v, str(v)) if isinstance(v, str) else str(v)

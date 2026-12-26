@@ -27,7 +27,7 @@ button:disabled { opacity: .55; cursor: default; }
 input, textarea { font: inherit; max-width: 100%; border: 1px solid #a8b3ad; border-radius: 6px; padding: 7px 9px; background: #fff; color: var(--ink); }
 input[type=number] { width: 104px; min-height: 40px; }
 textarea { width: 100%; min-height: 330px; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow: auto; }
-.error { background: var(--stop-bg); color: var(--stop); padding: 10px 14px; border-radius: 6px; overflow-wrap: anywhere; }
+.error { position: sticky; top: 8px; z-index: 2; border: 1px solid var(--stop); background: var(--stop-bg); color: var(--stop); padding: 10px 14px; border-radius: 6px; overflow-wrap: anywhere; }
 
 .row { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; width: 100%; text-align: left; border-radius: 0; border: 0; border-bottom: 1px solid var(--line); padding: 11px 14px; border-left: 4px solid transparent; }
 .row:first-child { border-radius: 8px 8px 0 0; }
@@ -88,6 +88,8 @@ code { font: 13px ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywh
   .columns { grid-template-columns: minmax(0, 1fr); }
   main { padding: 14px 12px 24px; }
   .bar { padding: 8px 12px; }
+  .bar strong { flex: 1; }
+  nav { order: 1; flex: 1 0 100%; }
   h1 { font-size: 23px; }
   .box, .verdict { padding: 13px 13px; }
   .path small { flex-basis: 100%; }

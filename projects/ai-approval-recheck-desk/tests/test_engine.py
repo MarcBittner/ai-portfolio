@@ -17,7 +17,7 @@ def run(name, now=None, limits=None, results=(), approved=None):
 
 
 def canon(d):
-    return covered(d), d.owner, {k: (p.name, p.replicas) for k, p in d.parts.items()}
+    return covered(d), d.owner, {k: (p.name, p.replicas, p.per_week) for k, p in d.parts.items()}
 
 
 def keys(result):
@@ -227,6 +227,46 @@ flows: [t > a, a > b, b > a, b > m]
 """
     d = load(text)
     assert [(f.standard, f.part) for f in findings(d, LIMITS)] == [("stranger_steers", "m")]
+
+
+BEHIND_A_RULE = """
+system: Lookup
+off_switch: true
+parts:
+  d: {kind: data, name: Price list, holds: [public]}
+  r: {kind: rule, name: Exact lookup}
+  m: {kind: model, name: Writer, vendor: northgate, version: a, prompt: b}
+  p: {kind: action, name: Page, effect: answer}
+flows: [d > r, r > m, m > p]
+tests: {quality: 0.95}
+"""
+
+
+@pytest.mark.parametrize("before, after, says", [
+    ("holds: [public]", "holds: [purchases]", "Price list: holds public facts → purchase history"),
+    ("[d > r, ", "[", "Price list: goes into Exact lookup, gone"),
+])
+def test_a_change_behind_a_rule_still_makes_the_model_test_stale(before, after, says):
+    r = check(load(BEHIND_A_RULE), load(BEHIND_A_RULE.replace(before, after)), LIMITS, [])
+    assert r["verdict"] == "retest" and says in r["tests"][0]["because"]
+
+
+def test_an_approval_lists_only_facts_that_a_standard_or_a_test_reads():
+    a = load(SAMPLES["returns"]["approved"])
+    b = load(SAMPLES["returns"]["approved"].replace("per_week: 400", "per_week: 4000"))
+    assert not any("per_week" in k for k in covered(a))
+    assert fingerprint(a, LIMITS) == fingerprint(b, {**LIMITS, "weeks": 30})
+    assert fingerprint(a, LIMITS) != fingerprint(a, {**LIMITS, "keep_days": 14})
+
+
+def test_a_failed_result_is_shown_with_its_score():
+    facts = run("demand")["tests"][0]["facts"]
+    assert run("demand", results=[{"kind": "quality", "score": 0.89, "facts": facts}])["tests"][0]["score"] == 0.89
+
+
+def test_volume_is_asked_only_where_a_person_could_approve():
+    assert [v["part"] for v in run("returns")["volumes"]] == ["email"]
+    assert run("outfits")["volumes"] == []
 
 
 def test_unknown_vendor_is_a_finding_and_not_a_crash():
