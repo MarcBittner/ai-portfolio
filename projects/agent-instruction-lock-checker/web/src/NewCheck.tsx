@@ -44,7 +44,7 @@ export function NewCheck({ work, report, busy, change }: Props) {
           <option value="person">hand-over to a person</option>{actions.map((a) => <option key={a}>{a}</option>)}</select></label>
         <label>Only when (optional)<input maxLength={300} placeholder="@variables.refund_total <= 200" value={goal.condition} onChange={(e) => setGoal({ ...goal, condition: e.target.value })} /></label>
         <label>Contacts a month<input type="number" min="0" value={goal.volume} onChange={(e) => setGoal({ ...goal, volume: e.target.value })} /></label>
-        <button disabled={busy || full || !goal.text.trim() || !/^\d+$/.test(goal.volume)} onClick={() => void add({ ...goal, text: goal.text.trim(), volume: Number(goal.volume) }, "G")}>Add this request</button>
+        <button disabled={busy || full || !goal.text.trim() || !/^\d{1,8}$/.test(goal.volume)} onClick={() => void add({ ...goal, text: goal.text.trim(), volume: Number(goal.volume) }, "G")}>Add this request</button>
         {full && <p className="soft">30 checks is the most this page takes.</p>}
       </div>
     </section>

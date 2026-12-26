@@ -20,6 +20,7 @@ class Variable:
     kind: str
     start: object
     line: int
+    linked: bool = False  # filled from outside, so its first value is not known
 
 
 @dataclass
@@ -28,6 +29,7 @@ class Condition:
     names: set[str]
     numbers: dict[str, set[float]]
     texts: dict[str, set[str]]
+    pairs: set[tuple[str, str]] = field(default_factory=set)  # variables compared with each other
 
 
 @dataclass
@@ -72,6 +74,12 @@ class Script:
     lines: list[str]
 
 
+def split_note(line: str) -> tuple[str, str]:
+    """The line without a note after it, and the note. A # inside quotes is not a note."""
+    m = re.match(r"""((?:"[^"]*"|'[^']*'|[^"'#])*)(\s#.*)$""", line)
+    return (m[1].rstrip(), line[len(m[1].rstrip()):]) if m and not line.lstrip().startswith("|") else (line, "")
+
+
 def sample() -> str:
     return (Path(__file__).parent / "sample.agent").read_text()
 
@@ -99,7 +107,7 @@ def read_condition(text: str, known: set[str]) -> Condition:
         at = m.end()
     if len(tokens) > 120:
         raise ScriptError("a condition is too long")
-    names, numbers, texts = set(), {}, {}
+    names, numbers, texts, pairs = set(), {}, {}, set()
     pos = 0
 
     def peek():
@@ -148,10 +156,14 @@ def read_condition(text: str, known: set[str]) -> Condition:
                     numbers.setdefault(a, set()).add(b)
                 elif a and isinstance(b, str):
                     texts.setdefault(a, set()).add(b)
+            if name and other:
+                pairs.add((name, other))
             test = COMPARE[op]
             return lambda f: test(f[name] if name else fixed, f[other] if other else limit) is not negate
         if not name:
             raise ScriptError(f"'{text[:80]}' compares nothing")
+        numbers.setdefault(name, set()).add(0.0)
+        texts.setdefault(name, set()).add("")
         return lambda f: bool(f[name])
 
     def no():
@@ -182,7 +194,7 @@ def read_condition(text: str, known: set[str]) -> Condition:
     holds = either()
     if pos != len(tokens):
         raise ScriptError(f"'{peek()}' is not expected in '{text[:80]}'")
-    return Condition(holds, names, numbers, texts)
+    return Condition(holds, names, numbers, texts, pairs)
 
 
 def _text(raw: str) -> str:
@@ -206,7 +218,7 @@ def _variable(name: str, rest: str, n: int) -> Variable:
             raise ScriptError(f"Line {n}: '{raw[:30]}' is not a number") from None
     else:
         start = _text(raw)
-    return Variable(name, kind, start, n)
+    return Variable(name, kind, start, n, rest.strip().startswith("linked"))
 
 
 def parse(text: str) -> Script:
@@ -222,7 +234,7 @@ def parse(text: str) -> Script:
     action = ""
 
     for n, raw in enumerate(lines, 1):
-        line = raw.strip()
+        line = split_note(raw)[0].strip()
         if not line or line.startswith("#"):
             continue
         if "\t" in raw[: len(raw) - len(raw.lstrip())]:

@@ -60,3 +60,8 @@ topic other:
 def test_faults_name_the_line(text, said):
     with pytest.raises(ScriptError, match=said):
         parse(text)
+
+
+def test_a_note_after_a_condition_is_not_part_of_it():
+    s = parse(sample().replace("available when @variables.verified == True", 'available when @variables.order_id != "#1"  # agreed'))
+    assert s.topics["account"].moves[1].lock_text == '@variables.order_id != "#1"'

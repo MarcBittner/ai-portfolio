@@ -1,4 +1,6 @@
 """The sample is small enough to walk by hand. Each expected path below was walked that way first."""
+import time
+
 import pytest
 
 from lockcheck import check, fixes
@@ -113,3 +115,82 @@ def test_each_repair_is_still_a_script_that_can_be_read():
     for cid in ("R1", "R2", "R5"):
         for f in fixes.find(work(), cid):
             assert parse(f["script"]).unread == []
+
+
+REFUND = {"kind": "only_when", "action": "Issue_Refund"}
+UP_TO_200 = {"kind": "goal", "action": "Issue_Refund", "condition": "@variables.refund_total > 0 and @variables.refund_total <= 200"}
+PAID = {"kind": "from_variable", "action": "Issue_Refund", "input": "amount", "variable": "refund_total"}
+
+
+def test_a_limit_kept_in_a_variable_can_be_passed():
+    text = sample().replace("start_agent", "    max_refund: mutable number = 200\nstart_agent", 1)
+    r = one(text, condition="@variables.refund_total <= @variables.max_refund", **REFUND)
+    assert r["state"] == "broken" and [s["line"] for s in r["steps"]] == [24, 58, 61]
+
+
+def test_a_copied_amount_is_tried_above_the_limit_of_its_copy():
+    text = sample().replace("start_agent", "    paid: mutable number = 0\nstart_agent", 1).replace(
+        "                with amount = @variables.refund_total",
+        "                with amount = @variables.refund_total\n                set @variables.paid = @variables.refund_total\n"
+        "                available when @variables.refund_total > 0")
+    assert one(text, condition="@variables.paid <= 200", **REFUND)["state"] == "broken"
+
+
+def test_a_request_works_only_if_it_works_for_each_amount_it_names():
+    text = sample().replace("            issue_refund: @actions.Issue_Refund",
+                            "            issue_refund: @actions.Issue_Refund\n                available when @variables.refund_total <= 100")
+    r = one(text, **UP_TO_200)
+    assert r["state"] == "broken" and "refund_total is 200" in r["why"]
+
+
+def test_an_amount_the_model_can_set_is_not_the_priced_amount():
+    text = sample().replace("            price_return: @", "            note: @utils.setVariables\n"
+                            "                with refund_total = ...\n            price_return: @")
+    r = one(text, **PAID)
+    assert r["state"] == "broken" and "set refund_total itself on line 57" in r["why"]
+    found = fixes.find(Work(script=text, checks=[Check(id="x", text="t", **PAID)]), "x")
+    assert [f["works"] for f in found] == [True] and found[0]["script"] == sample()
+
+
+def test_nothing_is_called_safe_while_lines_are_not_read():
+    text = sample() + "    after_reasoning:\n        run @actions.Issue_Refund\n"
+    r = check.run(Work(script=text, checks=[Check(id="a", text="t", **PAID), Check(id="b", text="t", kind="goal", action="Get_Order")]))
+    assert [c["state"] for c in r["checks"]] == ["unknown", "unknown"] and not r["ready"]
+    assert "not read" in one(text, condition="@variables.verified == True", **REFUND)["why"]
+
+
+def test_a_linked_variable_may_start_with_each_value():
+    text = sample().replace("verified: mutable boolean = False", "verified: linked boolean").replace(
+        "                set @variables.verified = @outputs.match\n", "")
+    r = one(text, kind="goal", action="Change_Address")
+    assert r["state"] == "holds" and r["steps"][0]["text"] == "Starts while verified is True."
+
+
+def test_a_huge_script_gets_an_answer_in_time(monkeypatch):
+    monkeypatch.setattr(check, "SECONDS", .3)
+    n = 14
+    text = ("variables:\n" + "".join(f"    b{i}: mutable boolean = False\n" for i in range(n))
+            + 'start_agent a:\n    actions:\n        Go:\n            description: "x"\n    reasoning:\n        actions:\n'
+            + "            go: @actions.Go\n                available when " + " and ".join(f"@variables.b{i}" for i in range(n))
+            + "\n            all: @actions.Go\n" + "".join(f"                set @variables.b{i} = @outputs.x{i}\n" for i in range(n)))
+    began = time.monotonic()
+    assert one(text, kind="only_when", action="Go", condition="@variables.b0 == False or @variables.b0 == True")["state"] == "unknown"
+    assert time.monotonic() - began < 5
+
+
+def test_a_limit_that_starts_like_another_one_still_gets_its_lock():
+    text = sample().replace("            issue_refund: @actions.Issue_Refund",
+                            "            issue_refund: @actions.Issue_Refund\n                available when @variables.refund_total <= 200  # agreed")
+    w = Work(script=text, checks=[Check(id="x", text="t", condition="@variables.refund_total <= 20", **REFUND)])
+    w, got = apply(w, "x", "Lock")
+    assert got["works"] and "<= 200 and @variables.refund_total <= 20  # agreed" in w.script
+
+
+def test_a_script_with_two_spaces_for_each_step_gets_a_clean_repair():
+    text = "\n".join(" " * ((len(x) - len(x.lstrip())) // 2) + x.lstrip() for x in sample().split("\n"))
+    w = Work(**{**work().model_dump(), "script": text})
+    w, _ = apply(w, "R1", "Lock")
+    w, _ = apply(w, "G2", "Let returns")
+    assert run(w)["G2"]["state"] == "holds"
+    returns = w.script.split("topic returns:")[1].split("topic account:")[0]
+    assert returns.count("\n  actions:") == 1 and "\n    Verify_Customer:\n      description:" in returns

@@ -1,10 +1,12 @@
 """Writes each repair into the script and runs all checks again before it is offered."""
 import re
+import time
 from difflib import SequenceMatcher
 
+from . import check
 from .check import judge
 from .model import Check, Work
-from .script import Move, Script, ScriptError, Topic, parse, read_condition
+from .script import Move, Script, ScriptError, Topic, parse, read_condition, split_note
 
 Repair = tuple[str, list[str]]
 
@@ -14,9 +16,10 @@ def lock(script: Script, moves: list[Move], condition: str) -> list[str]:
     for m in sorted(moves, key=lambda m: -m.line):
         old = next((n for n in range(m.line + 1, m.last_line + 1) if lines[n - 1].strip().startswith("available when")), None)
         if old:
-            head, had = lines[old - 1].split("available when", 1)
+            code, note = split_note(lines[old - 1])
+            head, had = code.split("available when", 1)
             had = f"({had.strip()})" if re.search(r"\bor\b", had) else had.strip()
-            lines[old - 1] = f"{head}available when {had} and {condition}"
+            lines[old - 1] = f"{head}available when {had} and {condition}{note}"
         else:
             lines.insert(m.last_line, " " * (m.indent + 4) + f"available when {condition}")
     return lines
@@ -28,14 +31,15 @@ def add_move(script: Script, topic: Topic, block: list[str], declare: list[str] 
     if not topic.moves:
         return []
     last = topic.moves[-1]
+    head = next(n for n in range(topic.line, last.line) if re.fullmatch(r"\s+reasoning:\s*", split_note(lines[n - 1])[0]))
+    side = re.match(r"\s+", lines[head - 1])[0]
     lines[last.last_line:last.last_line] = [" " * last.indent + x for x in block]
     if declare:
-        at = next((n for n in range(topic.line, last.line) if re.fullmatch(r"    actions:\s*", lines[n - 1])), None)
+        at = next((n for n in range(topic.line, last.line) if split_note(lines[n - 1])[0].rstrip() == f"{side}actions:"), None)
         if at:
             lines[at:at] = declare
         else:
-            at = next(n for n in range(topic.line, last.line) if re.fullmatch(r"\s+reasoning:\s*", lines[n - 1]))
-            lines[at - 1:at - 1] = ["    actions:", *declare]
+            lines[head - 1:head - 1] = [f"{side}actions:", *declare]
     return lines
 
 
@@ -66,7 +70,9 @@ def way(script: Script, a: Topic, b: str) -> list[str]:
 
 def for_rule(script: Script, c: Check) -> list[Repair]:
     moves = [m for t in script.topics.values() for m in t.moves if m.kind == "action" and m.target == c.action]
-    if c.kind == "from_variable":
+    names = {c.variable} if c.kind == "from_variable" else read_condition(c.condition, set(script.variables)).names
+    own = [m for t in script.topics.values() for m in t.moves if m.kind == "set" and names & set(m.inputs)]
+    if c.kind == "from_variable" and not own:
         lines = list(script.lines)
         for m in sorted(moves, key=lambda m: -m.line):
             at = next((n for n in range(m.line, m.last_line + 1) if re.match(rf"\s*with {re.escape(c.input)}\s*=", lines[n - 1])), None)
@@ -76,9 +82,6 @@ def for_rule(script: Script, c: Check) -> list[Repair]:
             else:
                 lines.insert(m.line, new)
         return [(f"Take {c.input} from {c.variable}", lines)]
-    out = []
-    names = read_condition(c.condition, set(script.variables)).names
-    own = [m for t in script.topics.values() for m in t.moves if m.kind == "set" and names & set(m.inputs)]
     if own:
         lines = list(script.lines)
         for m in sorted(own, key=lambda m: -m.line):
@@ -91,10 +94,9 @@ def for_rule(script: Script, c: Check) -> list[Repair]:
     cond = c.condition.strip()
     if re.search(r"\bor\b", cond):
         cond = f"({cond})"
-    loose = [m for m in moves if cond not in m.lock_text]
-    if loose:
-        out.append((f"Lock {c.action}: only when {c.condition.replace('@variables.', '')}", lock(script, loose, cond)))
-    return out
+    loose = [m for m in moves if not any(cond == part.strip() for t in m.lock_texts if not re.search(r"\bor\b", t)
+                                         for part in [t, *re.split(r"\band\b", t)])]
+    return [(f"Lock {c.action}: only when {c.condition.replace('@variables.', '')}", lock(script, loose, cond))] if loose else []
 
 
 def for_goal(script: Script, c: Check) -> list[Repair]:
@@ -145,7 +147,8 @@ def find(work: Work, check_id: str) -> list[dict]:
     c = next((x for x in work.checks if x.id == check_id), None)
     if c is None:
         return []
-    before = {x.id: judge(script, x) for x in work.checks}
+    until = time.monotonic() + check.SECONDS
+    before = {x.id: judge(script, x, until) for x in work.checks}
     if before[c.id]["state"] != "broken":
         return []
     if c.kind == "goal":
@@ -164,7 +167,7 @@ def find(work: Work, check_id: str) -> list[dict]:
             trial = parse(text)
         except ScriptError:
             continue
-        after = {x.id: judge(trial, x) for x in work.checks}
+        after = {x.id: judge(trial, x, until) for x in work.checks}
         diff = SequenceMatcher(None, script.lines, lines, autojunk=False).get_opcodes()
         out.append({"label": label, "script": text, "works": after[c.id]["state"] in ("holds", "idle"),
                     "steps": len(after[c.id]["steps"]),

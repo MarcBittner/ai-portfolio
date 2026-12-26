@@ -56,7 +56,9 @@ function Repairs({ id, work, report, busy, change }: Props & { id: string }) {
   const good = found?.filter((r) => r.works) ?? [];
   if (error) return <p className="error" role="alert">{error} <button onClick={() => setTries(tries + 1)}>Try again</button></p>;
   if (!found) return <p className="soft">Trying repairs…</p>;
-  if (!good.length) return <p>No repair this page knows works here. Edit the script on this page and check again.</p>;
+  if (!good.length) return <p>{report.checks.find((c) => c.id === id)?.kind === "goal"
+    ? "No repair this page knows works here. A rule may forbid what this request needs. Ask the client which of the two counts, then remove the other or edit the script."
+    : "No repair this page knows works here. Edit the script on this page and check again."}</p>;
   return (
     <div className="repairs"><p><b>Repairs, each one tried on all checks:</b></p>
       {good.map((r) => <div key={r.label}>

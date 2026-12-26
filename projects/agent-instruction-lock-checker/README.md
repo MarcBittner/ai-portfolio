@@ -22,9 +22,9 @@ The store, its agent and its numbers are invented.
 
 1. Press **Reset sample data**. The page says "Not ready: 3 of 9 checks do not pass". Under **No refund before the customer is verified** you see the two steps that break it, although line 54 of the script says "Always verify".
 2. Press the button that starts with **Lock Issue_Refund**. The rule holds, but now **Get a refund of up to 200 dollars** reads "Customer is stuck": the topic has no way to verify anybody.
-3. Press **Let returns run Verify_Customer**. The refund works again. The next open rule is the 200 dollar limit. Press its **Lock Issue_Refund** button.
-4. Open **A person is never more than 2 steps away** and press **Add a way to a person**. The page says "Ready: all 9 checks hold".
-5. Under **What the client said** press **Read this rule**. You see how "Refunds over 100 dollars need a person" is understood. Press **Add this rule**, and it can be broken at once.
+3. Press **Let returns run Verify_Customer**. The refund works again. The 200 dollar limit is open next. Press its **Lock Issue_Refund** button.
+4. **A person is never more than 2 steps away** is open now. Press the button that starts with **Add a way to a person**. The page says "Ready: all 9 checks hold".
+5. Under **What the client said** press **Read this rule**. Check how it is understood. Press **Add this rule** and lock it. Now the 200 dollar refund is stuck: rule and request contradict each other, and the client must choose.
 
 ## What it does
 
@@ -34,13 +34,13 @@ The store, its agent and its numbers are invented.
 | What customers must be able to do | Shows if a customer can still finish each request |
 | The agent's script | Marks sentences that only ask, conditions that lock, and the steps on the way |
 | Add a rule in the client's words | Turns one sentence into a check that you accept or drop |
-| Worth | Monthly saving from requests that work and break no rule |
+| Monthly saving | From requests that work and break no rule, on assumed volumes |
 
 ## How the AI is kept honest
 
 - **Instructions count for nothing.** The app walks the orders of steps that the script allows and assumes the model may skip any instruction. The limit: it reads the script. It does not test how a real model talks or picks a topic.
-- **"Not certain" is an answer.** Script lines the app cannot read are listed, and then a rule is not called safe. The same goes for a script with more than 20,000 combinations. The limit: a condition on a value sees only the script, not what the flow behind an action does.
-- **A repair is tried before it is offered.** The app writes it into a copy of the script and runs the checks again. If something else stops working, the page says what. The limit: it knows a few kinds of repair, such as a lock, a missing step or a way to a person.
+- **"Not certain" is an answer.** Script lines the app cannot read are listed, and then a rule is not called safe. The same goes for a script with more than 20,000 combinations, or one that takes over 5 seconds. The limit: a condition on a value sees only the script, not what the flow behind an action does.
+- **A repair is tried before it is offered.** The app writes it into a copy of the script and runs the checks again. If something else stops working, the page says what. The limit: it knows few kinds of repair, such as a lock or a missing step.
 - **A model may read a sentence, but code decides.** The reading must name an action and variables from the script and use only numbers from the sentence. Otherwise word rules read it, and the page says which of the two you see. The limit: a wrong reading can still fit, so you see it in plain form before you add it.
 
 ![After the first lock the refund cannot be reached, and two repairs are offered](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-instruction-lock-checker/docs/detail.png)
@@ -86,13 +86,12 @@ pytest
 uvicorn lockcheck.main:app --port 8080
 ```
 
-Then open http://localhost:8080. Set `LLM_GATEWAY_URL` before the last command to use a model.
+Open http://localhost:8080. For a model, set `LLM_GATEWAY_URL` before the last command.
 
 ## Technical details
 
 - **Script format:** a part of Agent Script: variables, topics, actions, `available when`, `set`, transitions and `@utils.escalate`. Code in `before_reasoning` or `after_reasoning`, and actions run from inside instructions, are listed as not read.
-- **Privacy:** the script lives in your browser and goes to the server only to be checked. The server keeps no copy. With a model, the sentence, the names and descriptions of actions and variables, and your address as a visitor id go to the gateway.
-- **Values:** numbers are tried below, at and above each limit in the script and the rules.
+- **Privacy:** the script lives in your browser and goes to the server only to be checked. The server keeps no copy. With a model, the gateway gets the sentence, the names and descriptions of actions and variables, and your address.
+- **Values:** numbers are tried below, at and above each limit in the script and the rules. A request passes only if it works for each value it names. A `linked` variable starts with each value in turn.
 - **Money:** contacts, costs and the share finished are assumptions you can edit.
-- **Tests:** paths in the sample were walked by hand first.
 - **Not included:** sign-in, a link to a live org, and test chats with a model.

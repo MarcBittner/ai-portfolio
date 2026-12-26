@@ -1,13 +1,15 @@
 """Walks every order of steps the script allows, on the view that a model may skip any instruction."""
 import re
+import time
 from collections import deque
 from dataclasses import dataclass
-from itertools import pairwise
+from itertools import pairwise, product
 
 from .model import Check, Work
 from .script import Condition, Move, Script, ScriptError, parse, read_condition
 
 MAX_STATES = 20_000
+SECONDS = 5  # for one request, all its checks and repairs together
 State = tuple[str, tuple]
 
 
@@ -30,28 +32,53 @@ class Walk:
         return out[::-1]
 
 
-def possible(script: Script, name: str, conditions: list[Condition]) -> list:
-    """One value for each group that the conditions can tell apart."""
+def kin(script: Script, names: list[str], conditions: list[Condition]) -> dict[str, list[str]]:
+    """Variables that are compared with each other or copied into each other need the same limits tried."""
+    group = {n: [n] for n in names}
+    pairs = [p for c in conditions for p in c.pairs]
+    for t in script.topics.values():
+        for m in t.moves:
+            for var, source in (m.inputs if m.kind == "set" else m.sets).items():
+                if copied := re.fullmatch(r"@variables\.(\w+)", source.strip()):
+                    pairs.append((var, copied[1]))
+    for a, b in pairs:
+        if a in group and b in group and group[a] is not group[b]:
+            joined = group[a] + group[b]
+            for n in joined:
+                group[n] = joined
+    return group
+
+
+def possible(script: Script, name: str, conditions: list[Condition], group: list[str]) -> list:
+    """One value for each group that the conditions can tell apart. Linked variables get as many as can differ."""
     v = script.variables[name]
+    many = len(group)
     if v.kind == "boolean":
         return [True, False]
     if v.kind == "number":
-        edges = sorted({n for c in conditions for n in c.numbers.get(name, ())})
-        if not edges:
-            return [v.start, 1.0]
-        between = [(a + b) / 2 for a, b in pairwise(edges)]
-        return list(dict.fromkeys([v.start, edges[0] - 1, *edges, *between, edges[-1] + 1]))
-    return list(dict.fromkeys([v.start, "some text", *sorted({t for c in conditions for t in c.texts.get(name, ())})]))
+        edges = {n for c in conditions for g in group for n in c.numbers.get(g, ())}
+        if many > 1:
+            edges |= {s for g in group if isinstance(s := script.variables[g].start, float)}
+        edges = sorted(edges or {0.0})
+        between = [a + (b - a) * i / (many + 1) for a, b in pairwise(edges) for i in range(1, many + 1)]
+        out = [x for i in range(1, many + 1) for x in (edges[0] - i, edges[-1] + i)]
+        return list(dict.fromkeys([v.start, *edges, *between, *out]))
+    texts = sorted({t for c in conditions for g in group for t in c.texts.get(g, ())})
+    return list(dict.fromkeys([v.start, "some text", *(f"other text {i}" for i in range(1, many)), *texts]))
 
 
-def walk(script: Script, extra: list[Condition]) -> Walk:
+def walk(script: Script, extra: list[Condition], until: float) -> Walk:
     conditions = [c for t in script.topics.values() for m in t.moves for c in m.locks] + extra
     names = sorted({n for c in conditions for n in c.names})
-    values = {n: possible(script, n, conditions) for n in names}
-    first = (script.start, tuple(script.variables[n].start for n in names))
-    came: dict = {first: None}
+    group = kin(script, names, conditions)
+    values = {n: possible(script, n, conditions, group[n]) for n in names}
+    came: dict = {}
     nxt: dict = {}
-    queue = deque([first])
+    for held in product(*(values[n] if script.variables[n].linked else [script.variables[n].start] for n in names)):
+        if len(came) >= MAX_STATES:
+            return Walk(names, came, nxt, False)
+        came[(script.start, held)] = None
+    queue = deque(came)
     while queue:
         state = queue.popleft()
         topic, held = state
@@ -65,8 +92,10 @@ def walk(script: Script, extra: list[Condition]) -> Walk:
                 if var not in values:
                     continue
                 after = [{**f, var: x} for f in after for x in _result(source, facts, values[var], script)]
-                if len(after) > MAX_STATES:
+                if len(after) > MAX_STATES or time.monotonic() > until:
                     return Walk(names, came, nxt, False)
+            if time.monotonic() > until:
+                return Walk(names, came, nxt, False)
             for f in after:
                 new = (m.target if m.kind == "transition" else topic, tuple(f[n] for n in names))
                 nxt[state].append((new, m))
@@ -98,11 +127,13 @@ def show(x) -> str:
     return {"": "empty", None: "not set"}.get(x, str(x)) if not isinstance(x, bool) else str(x)
 
 
-def tell(w: Walk, path: list[tuple[State, Move]]) -> list[dict]:
-    out, before = [], {}
-    if path:
-        first = next(iter(w.came))
-        before = w.facts(first)
+def tell(w: Walk, script: Script, end: State) -> list[dict]:
+    """The steps to a state, in words. What a linked variable must be at the start comes first."""
+    path, out = w.path(end), []
+    before = w.facts(w.came[path[0][0]][0] if path else end)
+    if known := [n for n in w.names if script.variables[n].linked]:
+        out.append({"line": script.variables[known[0]].line,
+                    "text": f"Starts while {', '.join(f'{n} is {show(before[n])}' for n in known)}."})
     for state, m in path:
         after = w.facts(state)
         text = f"Moves to topic {m.target}." if m.kind == "transition" else f"Runs {m.target}."
@@ -159,7 +190,8 @@ def says(c: Check) -> str:
     return f"A customer can {what}" + (f" when {cond}" if cond else "")
 
 
-def judge(script: Script, c: Check) -> dict:
+def judge(script: Script, c: Check, until: float | None = None) -> dict:
+    until = until or time.monotonic() + SECONDS
     base = {"id": c.id, "text": c.text, "kind": c.kind, "says": says(c), "steps": [], "why": ""}
     try:
         cond = verify(script, c)
@@ -167,32 +199,43 @@ def judge(script: Script, c: Check) -> dict:
         return {**base, "state": "cannot run", "why": str(e)}
     moves = [(t, m) for t in script.topics.values() for m in t.moves]
     if c.kind == "from_variable":
-        for _, m in moves:
+        calls = [m for _, m in moves if m.kind == "action" and m.target == c.action]
+        for m in calls:
             got = m.inputs.get(c.input, "nothing")
-            if m.kind == "action" and m.target == c.action and got != f"@variables.{c.variable}":
+            if got != f"@variables.{c.variable}":
                 at = next((n for n in range(m.line, m.last_line + 1) if f"with {c.input}" in script.lines[n - 1]), m.line)
                 who = "the model fills it in" if got == "..." else f"it gets {got}"
                 return {**base, "state": "broken", "why": f"On line {at} {who}."}
-        return {**base, "state": "holds"}
-    if c.kind == "only_when":
+    if c.kind in ("only_when", "from_variable"):
         for _, m in moves:
-            if m.kind == "set" and (own := sorted(cond.names & set(m.inputs))):
+            if m.kind == "set" and (own := sorted((cond.names if cond else {c.variable}) & set(m.inputs))):
                 return {**base, "state": "broken",
                         "why": f"The model can set {own[0]} itself on line {m.line}, so a lock on it proves nothing."}
-    w = walk(script, [cond] if cond else [])
-    unsure = {**base, "state": "unknown", "why": "There are too many combinations to walk them all." if not w.ended
-              else "The script has lines this app does not read. They are listed under the script."}
+    unread = "The script has lines this app does not read. They are listed under the script."
+    if c.kind == "from_variable":
+        if script.unread:
+            return {**base, "state": "unknown", "why": unread}
+        return {**base, "state": "holds"} if calls else {**base, "state": "idle", "why": f"It holds only because {c.action} can never run."}
+    w = walk(script, [cond] if cond else [], until)
+    unsure = {**base, "state": "unknown", "why": "There are too many combinations to try them all." if not w.ended else unread}
+    maybe = " Lines that are not read may change this." if script.unread else ""
     if c.kind == "person_near":
         far = person_steps(w, script)
         worst = next((s for s in w.came if far.get(s, c.steps + 1) > c.steps), None)
         if worst is None or not w.ended:
             return unsure if script.unread or not w.ended else {**base, "state": "holds"}
-        steps = tell(w, w.path(worst))
+        steps = tell(w, script, worst)
         gone = "there is no way to a person" if worst not in far else f"a person is {far[worst]} steps away"
-        return {**base, "state": "broken", "steps": steps, "why": f"In topic {worst[0]} {gone}.", "topic": worst[0]}
+        return {**base, "state": "broken", "steps": steps, "why": f"In topic {worst[0]} {gone}.{maybe}", "topic": worst[0]}
     ran = False
+    asked: dict[tuple, dict] = {}  # each set of values the request names, as far as it can come up
+    served: set[tuple] = set()
+    first: list[dict] = []
     for s in w.came:
         facts = w.facts(s)
+        named = tuple(facts[n] for n in sorted(cond.names)) if cond else ()
+        if c.kind == "goal" and (cond is None or cond.holds(facts)):
+            asked.setdefault(named, facts)
         for m in script.topics[s[0]].moves:
             hit = m.kind == "escalate" if c.action == "person" else m.kind == "action" and m.target == c.action
             if not hit or not m.open(facts):
@@ -200,16 +243,22 @@ def judge(script: Script, c: Check) -> dict:
             ran = True
             if c.kind == "goal" and (cond is None or cond.holds(facts)):
                 last = "Hands over to a person." if c.action == "person" else f"Runs {m.target}."
-                return {**base, "state": "holds", "steps": [*tell(w, w.path(s)), {"line": m.line, "text": last}]}
+                first = first or [*tell(w, script, s), {"line": m.line, "text": last}]
+                served.add(named)
             if c.kind == "only_when" and not cond.holds(facts):
                 held = ", ".join(f"{n} is {show(facts[n])}" for n in sorted(cond.names))
                 last = {"line": m.line, "text": f"Runs {m.target} while {held}."}
-                return {**base, "state": "broken", "steps": [*tell(w, w.path(s)), last], "topic": s[0],
-                        "why": "No lock on this action stops it. An instruction is a request, and a model can miss it."
-                        if not m.locks else "The lock on this action does not cover the rule."}
+                return {**base, "state": "broken", "steps": [*tell(w, script, s), last], "topic": s[0],
+                        "why": ("No lock on this action stops it. An instruction is a request, and a model can miss it."
+                                if not m.locks else "The lock on this action does not cover the rule.") + maybe}
     if script.unread or not w.ended:
         return unsure
     if c.kind == "goal":
+        if left := next((f for k, f in asked.items() if k not in served), None) if served else None:
+            held = " and ".join(f"{n} is {show(left[n])}" for n in sorted(cond.names))
+            return {**base, "state": "broken", "why": f"It works for some customers, but not when {held}."}
+        if served:
+            return {**base, "state": "holds", "steps": first}
         return {**base, "state": "broken", "why": "No order of steps gets there. The customer is stuck."}
     if not ran:
         return {**base, "state": "idle", "why": f"It holds only because {c.action} can never run."}
@@ -218,7 +267,8 @@ def judge(script: Script, c: Check) -> dict:
 
 def run(work: Work) -> dict:
     script = parse(work.script)
-    checks = [judge(script, c) for c in work.checks]
+    until = time.monotonic() + SECONDS
+    checks = [judge(script, c, until) for c in work.checks]
     state = {c["id"]: c["state"] for c in checks}
     each = max(0, work.costs.person - work.costs.agent) * work.costs.finished_pct / 100
     now = ceiling = 0.0
