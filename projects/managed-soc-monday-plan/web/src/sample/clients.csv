@@ -1,0 +1,10 @@
+client,status,handling,monthly_fee,platform_cost,target_pct,critical_min,high_min,medium_min,low_min,renewal
+Marlbrook Health Plan,live,US only,41000,5900,95,15,30,480,1440,2027-01-31
+Fernhollow Regional Hospital,live,any site,34000,5200,95,15,30,480,1440,2027-06-30
+Kestrel Bay Medical Center,live,any site,29000,4600,95,15,30,480,1440,2027-02-15
+Ashcombe Community Hospitals,live,US only,27000,4300,95,15,30,480,1440,2027-09-30
+Tansley Clinic Group,live,any site,16000,2600,95,15,60,480,1440,2027-03-31
+Larkfield Digital Health,live,any site,13500,2100,95,15,60,480,1440,2027-11-30
+Wrenfield Behavioral Health,live,any site,12000,1900,95,15,60,480,1440,2027-05-31
+Dunmere Physicians,live,any site,9500,1500,95,15,60,480,1440,2027-08-31
+Pellworth Hospital Group,cutover,any site,38000,6100,95,15,30,480,1440,2028-11-30

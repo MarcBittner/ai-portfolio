@@ -1,0 +1,1007 @@
+id,client,opened,severity,rule,entity,minutes,outcome,picked_up
+A-0001,Kestrel Bay Medical Center,2026-11-02 00:07,Low,Policy change on endpoint,WS-505,6,benign,2026-11-02 00:08
+A-0002,Fernhollow Regional Hospital,2026-11-02 00:11,Medium,New device on clinical network,WS-413,8,benign,2026-11-02 00:11
+A-0003,Larkfield Digital Health,2026-11-02 00:26,Medium,Expired account sign-in,USR-688,8,benign,2026-11-02 00:28
+A-0004,Kestrel Bay Medical Center,2026-11-02 00:50,Critical,EHR service account used from new host,WS-552,26,incident,2026-11-02 00:53
+A-0005,Pellworth Hospital Group,2026-11-02 00:52,Critical,EHR service account used from new host,WS-124,43,incident,
+A-0006,Dunmere Physicians,2026-11-02 00:56,High,Mailbox forwarding rule created,WS-830,17,benign,2026-11-02 00:57
+A-0007,Ashcombe Community Hospitals,2026-11-02 01:03,High,Mailbox forwarding rule created,SRV-781,20,benign,2026-11-02 07:01
+A-0008,Dunmere Physicians,2026-11-02 01:03,Low,Unwanted software removed,USR-247,6,benign,2026-11-02 01:04
+A-0009,Kestrel Bay Medical Center,2026-11-02 01:24,Medium,Macro blocked by EDR,WS-592,12,benign,2026-11-02 01:26
+A-0010,Fernhollow Regional Hospital,2026-11-02 02:05,Low,Unwanted software removed,WS-837,6,benign,2026-11-02 02:05
+A-0011,Marlbrook Health Plan,2026-11-02 02:09,High,Remote tool installed,USR-183,21,benign,2026-11-02 07:01
+A-0012,Pellworth Hospital Group,2026-11-02 02:25,Medium,New device on clinical network,WS-265,15,benign,
+A-0013,Fernhollow Regional Hospital,2026-11-02 02:38,High,Mailbox forwarding rule created,WS-606,24,benign,2026-11-02 02:41
+A-0014,Tansley Clinic Group,2026-11-02 02:41,Medium,Macro blocked by EDR,WS-123,17,benign,2026-11-02 02:44
+A-0015,Pellworth Hospital Group,2026-11-02 02:57,Medium,Macro blocked by EDR,SRV-572,9,benign,
+A-0016,Marlbrook Health Plan,2026-11-02 02:58,Medium,Unusual upload to cloud storage,USR-106,17,benign,2026-11-02 07:23
+A-0017,Marlbrook Health Plan,2026-11-02 03:21,Medium,Unusual upload to cloud storage,WS-533,16,benign,2026-11-02 08:14
+A-0018,Wrenfield Behavioral Health,2026-11-02 04:12,Low,Policy change on endpoint,SRV-183,6,benign,2026-11-02 04:14
+A-0019,Ashcombe Community Hospitals,2026-11-02 04:34,Low,Port scan from guest network,USR-145,8,benign,2026-11-02 09:59
+A-0020,Tansley Clinic Group,2026-11-02 04:53,High,"Many failed sign-ins, then success",WS-567,14,benign,2026-11-02 04:55
+A-0021,Kestrel Bay Medical Center,2026-11-02 04:54,Medium,New device on clinical network,WS-516,10,benign,2026-11-02 04:55
+A-0022,Fernhollow Regional Hospital,2026-11-02 05:10,High,Credential dumping tool blocked,SRV-381,17,benign,2026-11-02 05:13
+A-0023,Fernhollow Regional Hospital,2026-11-02 05:11,Medium,Expired account sign-in,SRV-498,16,benign,2026-11-02 05:11
+A-0024,Kestrel Bay Medical Center,2026-11-02 05:21,Medium,Macro blocked by EDR,WS-844,9,benign,2026-11-02 05:24
+A-0025,Marlbrook Health Plan,2026-11-02 05:43,Low,Port scan from guest network,SRV-410,9,benign,2026-11-02 10:07
+A-0026,Fernhollow Regional Hospital,2026-11-02 05:47,Low,Policy change on endpoint,USR-335,9,benign,2026-11-02 05:48
+A-0027,Ashcombe Community Hospitals,2026-11-02 05:57,Low,Policy change on endpoint,WS-783,8,benign,2026-11-02 10:15
+A-0028,Marlbrook Health Plan,2026-11-02 06:01,Medium,New device on clinical network,WS-385,16,benign,2026-11-02 08:34
+A-0029,Fernhollow Regional Hospital,2026-11-02 06:04,Medium,Expired account sign-in,USR-868,14,benign,2026-11-02 08:34
+A-0030,Fernhollow Regional Hospital,2026-11-02 06:14,Low,Policy change on endpoint,WS-272,9,benign,2026-11-02 10:20
+A-0031,Fernhollow Regional Hospital,2026-11-02 06:16,High,Remote tool installed,WS-459,14,benign,2026-11-02 07:02
+A-0032,Dunmere Physicians,2026-11-02 06:18,Low,Unwanted software removed,WS-438,5,benign,2026-11-02 10:30
+A-0033,Tansley Clinic Group,2026-11-02 06:31,Medium,Expired account sign-in,WS-463,17,benign,2026-11-02 08:37
+A-0034,Marlbrook Health Plan,2026-11-02 06:38,High,Credential dumping tool blocked,WS-541,19,benign,2026-11-02 07:21
+A-0035,Ashcombe Community Hospitals,2026-11-02 06:38,Medium,Macro blocked by EDR,USR-750,11,benign,2026-11-02 08:47
+A-0036,Kestrel Bay Medical Center,2026-11-02 06:51,High,Remote tool installed,WS-156,23,benign,2026-11-02 07:22
+A-0037,Kestrel Bay Medical Center,2026-11-02 06:53,Low,Unwanted software removed,USR-726,6,benign,2026-11-02 10:28
+A-0038,Wrenfield Behavioral Health,2026-11-02 07:00,Medium,Expired account sign-in,USR-459,16,benign,2026-11-02 09:04
+A-0039,Pellworth Hospital Group,2026-11-02 07:00,Medium,Unusual upload to cloud storage,USR-762,8,benign,
+A-0040,Fernhollow Regional Hospital,2026-11-02 07:18,Medium,New device on clinical network,USR-276,18,benign,2026-11-02 09:28
+A-0041,Wrenfield Behavioral Health,2026-11-02 07:32,Critical,Domain admin added,WS-504,30,benign,2026-11-02 07:34
+A-0042,Tansley Clinic Group,2026-11-02 07:36,Medium,New device on clinical network,USR-800,13,benign,2026-11-02 09:34
+A-0043,Larkfield Digital Health,2026-11-02 07:37,High,Mailbox forwarding rule created,USR-573,12,benign,2026-11-02 07:41
+A-0044,Dunmere Physicians,2026-11-02 07:39,High,Mailbox forwarding rule created,USR-636,16,benign,2026-11-02 07:57
+A-0045,Marlbrook Health Plan,2026-11-02 07:47,High,Credential dumping tool blocked,USR-458,14,benign,2026-11-02 07:59
+A-0046,Dunmere Physicians,2026-11-02 07:52,Medium,Unusual upload to cloud storage,WS-857,8,benign,2026-11-02 09:35
+A-0047,Marlbrook Health Plan,2026-11-02 08:04,Low,Unwanted software removed,WS-307,4,benign,2026-11-02 10:35
+A-0048,Marlbrook Health Plan,2026-11-02 08:11,High,Mailbox forwarding rule created,WS-466,13,benign,2026-11-02 08:14
+A-0049,Marlbrook Health Plan,2026-11-02 08:18,Medium,Unusual upload to cloud storage,WS-532,10,benign,2026-11-02 09:47
+A-0050,Dunmere Physicians,2026-11-02 08:25,Medium,Expired account sign-in,WS-190,14,benign,2026-11-02 09:46
+A-0051,Larkfield Digital Health,2026-11-02 08:45,Critical,EHR service account used from new host,WS-809,28,benign,2026-11-02 08:46
+A-0052,Wrenfield Behavioral Health,2026-11-02 08:48,Critical,Domain admin added,SRV-448,27,incident,2026-11-02 08:49
+A-0053,Marlbrook Health Plan,2026-11-02 08:52,Low,Unwanted software removed,WS-869,7,benign,2026-11-02 10:40
+A-0054,Kestrel Bay Medical Center,2026-11-02 09:22,Low,Unwanted software removed,WS-708,5,benign,2026-11-02 10:38
+A-0055,Marlbrook Health Plan,2026-11-02 09:27,Low,Unwanted software removed,WS-228,7,benign,2026-11-02 10:44
+A-0056,Fernhollow Regional Hospital,2026-11-02 09:46,High,"Many failed sign-ins, then success",WS-619,21,benign,2026-11-02 09:51
+A-0057,Wrenfield Behavioral Health,2026-11-02 09:52,Low,Policy change on endpoint,USR-158,9,benign,2026-11-02 10:55
+A-0058,Wrenfield Behavioral Health,2026-11-02 10:00,Low,Policy change on endpoint,WS-266,7,benign,2026-11-02 11:03
+A-0059,Tansley Clinic Group,2026-11-02 10:04,Medium,New device on clinical network,USR-413,11,benign,2026-11-02 10:07
+A-0060,Wrenfield Behavioral Health,2026-11-02 10:18,High,Mailbox forwarding rule created,WS-740,24,benign,2026-11-02 10:20
+A-0061,Fernhollow Regional Hospital,2026-11-02 10:32,Low,Port scan from guest network,USR-546,6,benign,2026-11-02 11:07
+A-0062,Ashcombe Community Hospitals,2026-11-02 10:39,High,Credential dumping tool blocked,USR-177,16,benign,2026-11-02 10:44
+A-0063,Kestrel Bay Medical Center,2026-11-02 10:49,High,Remote tool installed,WS-202,15,benign,2026-11-02 10:55
+A-0064,Wrenfield Behavioral Health,2026-11-02 11:04,Low,Port scan from guest network,USR-481,9,benign,2026-11-02 11:10
+A-0065,Tansley Clinic Group,2026-11-02 11:12,Medium,New device on clinical network,USR-561,9,benign,2026-11-02 11:14
+A-0066,Fernhollow Regional Hospital,2026-11-02 11:27,High,Mailbox forwarding rule created,WS-225,18,incident,2026-11-02 11:30
+A-0067,Larkfield Digital Health,2026-11-02 12:01,Low,Port scan from guest network,WS-740,10,benign,2026-11-02 12:03
+A-0068,Larkfield Digital Health,2026-11-02 12:10,Medium,Unusual upload to cloud storage,USR-769,17,benign,2026-11-02 12:11
+A-0069,Pellworth Hospital Group,2026-11-02 12:10,High,Mailbox forwarding rule created,WS-641,12,benign,
+A-0070,Fernhollow Regional Hospital,2026-11-02 12:12,High,"Many failed sign-ins, then success",WS-775,15,benign,2026-11-02 12:12
+A-0071,Marlbrook Health Plan,2026-11-02 12:18,Medium,Expired account sign-in,WS-673,16,benign,2026-11-02 12:20
+A-0072,Marlbrook Health Plan,2026-11-02 12:20,High,Credential dumping tool blocked,WS-583,15,benign,2026-11-02 12:33
+A-0073,Ashcombe Community Hospitals,2026-11-02 12:22,Medium,New device on clinical network,WS-874,17,benign,2026-11-02 12:35
+A-0074,Marlbrook Health Plan,2026-11-02 12:32,High,Credential dumping tool blocked,WS-351,23,benign,2026-11-02 12:36
+A-0075,Kestrel Bay Medical Center,2026-11-02 12:35,Medium,Unusual upload to cloud storage,USR-787,9,benign,2026-11-02 12:49
+A-0076,Dunmere Physicians,2026-11-02 12:49,High,Remote tool installed,USR-178,23,benign,2026-11-02 12:58
+A-0077,Kestrel Bay Medical Center,2026-11-02 12:52,High,Credential dumping tool blocked,SRV-360,24,benign,2026-11-02 12:59
+A-0078,Tansley Clinic Group,2026-11-02 12:56,Medium,New device on clinical network,USR-568,11,benign,2026-11-02 13:02
+A-0079,Kestrel Bay Medical Center,2026-11-02 13:03,Medium,New device on clinical network,SRV-390,12,benign,2026-11-02 13:12
+A-0080,Marlbrook Health Plan,2026-11-02 13:09,Low,Unwanted software removed,SRV-543,5,benign,2026-11-02 13:21
+A-0081,Fernhollow Regional Hospital,2026-11-02 13:19,Low,Policy change on endpoint,WS-163,5,benign,2026-11-02 13:21
+A-0082,Ashcombe Community Hospitals,2026-11-02 13:49,Medium,Macro blocked by EDR,WS-214,13,benign,2026-11-02 13:49
+A-0083,Tansley Clinic Group,2026-11-02 13:49,Low,Unwanted software removed,SRV-393,4,benign,2026-11-02 13:50
+A-0084,Ashcombe Community Hospitals,2026-11-02 14:01,High,Credential dumping tool blocked,USR-876,18,benign,2026-11-02 14:02
+A-0085,Larkfield Digital Health,2026-11-02 14:02,High,Credential dumping tool blocked,WS-333,24,benign,2026-11-02 14:02
+A-0086,Kestrel Bay Medical Center,2026-11-02 14:06,Low,Unwanted software removed,USR-351,6,benign,2026-11-02 14:11
+A-0087,Ashcombe Community Hospitals,2026-11-02 14:28,Medium,Macro blocked by EDR,WS-784,16,benign,2026-11-02 14:31
+A-0088,Ashcombe Community Hospitals,2026-11-02 14:32,High,"Many failed sign-ins, then success",WS-407,16,incident,2026-11-02 14:32
+A-0089,Kestrel Bay Medical Center,2026-11-02 15:10,High,Mailbox forwarding rule created,WS-844,14,benign,2026-11-02 15:12
+A-0090,Ashcombe Community Hospitals,2026-11-02 15:17,Low,Unwanted software removed,SRV-302,8,benign,2026-11-02 15:18
+A-0091,Fernhollow Regional Hospital,2026-11-02 15:22,Low,Policy change on endpoint,WS-718,8,benign,2026-11-02 15:31
+A-0092,Ashcombe Community Hospitals,2026-11-02 15:25,High,Mailbox forwarding rule created,SRV-869,14,benign,2026-11-02 15:27
+A-0093,Kestrel Bay Medical Center,2026-11-02 15:31,High,Mailbox forwarding rule created,USR-526,17,benign,2026-11-02 15:38
+A-0094,Ashcombe Community Hospitals,2026-11-02 15:40,Medium,Unusual upload to cloud storage,SRV-604,14,benign,2026-11-02 15:49
+A-0095,Tansley Clinic Group,2026-11-02 15:40,Low,Unwanted software removed,WS-453,9,benign,2026-11-02 16:20
+A-0096,Kestrel Bay Medical Center,2026-11-02 15:46,Medium,New device on clinical network,WS-753,17,benign,2026-11-02 16:01
+A-0097,Fernhollow Regional Hospital,2026-11-02 15:55,Medium,Expired account sign-in,WS-138,14,benign,2026-11-02 16:04
+A-0098,Dunmere Physicians,2026-11-02 16:00,Low,Unwanted software removed,USR-490,8,benign,2026-11-02 16:31
+A-0099,Ashcombe Community Hospitals,2026-11-02 16:05,Low,Policy change on endpoint,SRV-859,5,benign,2026-11-02 16:36
+A-0100,Pellworth Hospital Group,2026-11-02 16:17,Low,Unwanted software removed,WS-327,9,benign,
+A-0101,Marlbrook Health Plan,2026-11-02 16:21,Low,Policy change on endpoint,USR-458,8,benign,2026-11-02 16:56
+A-0102,Ashcombe Community Hospitals,2026-11-02 16:23,High,Mailbox forwarding rule created,SRV-704,23,benign,2026-11-02 16:27
+A-0103,Kestrel Bay Medical Center,2026-11-02 16:26,Low,Port scan from guest network,USR-100,10,benign,2026-11-02 17:02
+A-0104,Pellworth Hospital Group,2026-11-02 16:34,Low,Unwanted software removed,WS-427,6,benign,
+A-0105,Dunmere Physicians,2026-11-02 16:38,High,Credential dumping tool blocked,WS-247,23,benign,2026-11-02 16:43
+A-0106,Fernhollow Regional Hospital,2026-11-02 16:39,Low,Policy change on endpoint,USR-802,4,benign,2026-11-02 17:09
+A-0107,Pellworth Hospital Group,2026-11-02 17:02,High,Impossible travel sign-in,USR-903,9,benign,
+A-0108,Pellworth Hospital Group,2026-11-02 17:13,High,Impossible travel sign-in,USR-903,12,benign,
+A-0109,Pellworth Hospital Group,2026-11-02 17:25,High,Impossible travel sign-in,USR-903,9,benign,
+A-0110,Pellworth Hospital Group,2026-11-02 17:32,High,Impossible travel sign-in,USR-903,13,benign,
+A-0111,Pellworth Hospital Group,2026-11-02 17:44,High,Impossible travel sign-in,USR-903,13,benign,
+A-0112,Fernhollow Regional Hospital,2026-11-02 17:50,High,"Many failed sign-ins, then success",WS-341,15,benign,2026-11-02 17:50
+A-0113,Kestrel Bay Medical Center,2026-11-02 17:56,High,Mailbox forwarding rule created,USR-845,21,benign,2026-11-02 17:57
+A-0114,Tansley Clinic Group,2026-11-02 18:01,Medium,Macro blocked by EDR,USR-507,15,benign,2026-11-02 18:08
+A-0115,Tansley Clinic Group,2026-11-02 18:04,Medium,New device on clinical network,SRV-310,15,benign,2026-11-02 18:21
+A-0116,Ashcombe Community Hospitals,2026-11-02 18:15,Low,Port scan from guest network,USR-642,7,benign,2026-11-02 18:20
+A-0117,Pellworth Hospital Group,2026-11-02 18:19,High,Impossible travel sign-in,USR-904,9,benign,
+A-0118,Pellworth Hospital Group,2026-11-02 18:22,Medium,New device on clinical network,SRV-523,10,benign,
+A-0119,Pellworth Hospital Group,2026-11-02 18:26,High,Impossible travel sign-in,USR-905,12,benign,
+A-0120,Pellworth Hospital Group,2026-11-02 18:29,High,Impossible travel sign-in,USR-904,12,benign,
+A-0121,Wrenfield Behavioral Health,2026-11-02 18:34,High,"Many failed sign-ins, then success",USR-766,22,benign,2026-11-02 18:35
+A-0122,Pellworth Hospital Group,2026-11-02 18:36,High,Impossible travel sign-in,USR-904,12,benign,
+A-0123,Pellworth Hospital Group,2026-11-02 18:36,High,Impossible travel sign-in,USR-905,9,benign,
+A-0124,Pellworth Hospital Group,2026-11-02 18:41,Medium,Macro blocked by EDR,WS-278,13,benign,
+A-0125,Pellworth Hospital Group,2026-11-02 18:45,High,Impossible travel sign-in,USR-905,12,benign,
+A-0126,Pellworth Hospital Group,2026-11-02 18:48,High,Impossible travel sign-in,USR-904,13,benign,
+A-0127,Marlbrook Health Plan,2026-11-02 18:49,High,Mailbox forwarding rule created,WS-794,22,benign,2026-11-02 18:49
+A-0128,Pellworth Hospital Group,2026-11-02 18:53,High,Impossible travel sign-in,USR-905,9,benign,
+A-0129,Pellworth Hospital Group,2026-11-02 18:57,High,Impossible travel sign-in,USR-904,12,benign,
+A-0130,Fernhollow Regional Hospital,2026-11-02 18:58,Low,Policy change on endpoint,WS-626,5,benign,2026-11-02 19:05
+A-0131,Pellworth Hospital Group,2026-11-02 19:03,High,Impossible travel sign-in,USR-905,8,benign,
+A-0132,Kestrel Bay Medical Center,2026-11-02 19:06,Low,Port scan from guest network,SRV-888,10,benign,2026-11-02 19:13
+A-0133,Pellworth Hospital Group,2026-11-02 19:20,High,Impossible travel sign-in,USR-902,11,benign,
+A-0134,Pellworth Hospital Group,2026-11-02 19:23,High,Impossible travel sign-in,USR-901,11,benign,
+A-0135,Dunmere Physicians,2026-11-02 19:26,Low,Policy change on endpoint,SRV-408,6,benign,2026-11-02 19:26
+A-0136,Pellworth Hospital Group,2026-11-02 19:33,High,Impossible travel sign-in,USR-901,8,benign,
+A-0137,Pellworth Hospital Group,2026-11-02 19:33,High,Impossible travel sign-in,USR-902,9,benign,
+A-0138,Pellworth Hospital Group,2026-11-02 19:42,High,Impossible travel sign-in,USR-901,13,benign,
+A-0139,Wrenfield Behavioral Health,2026-11-02 19:43,High,Mailbox forwarding rule created,USR-430,22,benign,2026-11-02 19:44
+A-0140,Pellworth Hospital Group,2026-11-02 19:45,High,Impossible travel sign-in,USR-902,13,benign,
+A-0141,Kestrel Bay Medical Center,2026-11-02 19:46,Medium,Unusual upload to cloud storage,WS-129,17,benign,2026-11-02 19:49
+A-0142,Pellworth Hospital Group,2026-11-02 19:51,High,Impossible travel sign-in,USR-902,9,benign,
+A-0143,Pellworth Hospital Group,2026-11-02 19:52,High,Impossible travel sign-in,USR-901,13,benign,
+A-0144,Pellworth Hospital Group,2026-11-02 20:00,High,Impossible travel sign-in,USR-901,13,benign,
+A-0145,Pellworth Hospital Group,2026-11-02 20:03,High,Impossible travel sign-in,USR-902,11,benign,
+A-0146,Pellworth Hospital Group,2026-11-02 20:09,High,Impossible travel sign-in,USR-900,10,benign,
+A-0147,Pellworth Hospital Group,2026-11-02 20:17,High,Impossible travel sign-in,USR-900,10,benign,
+A-0148,Pellworth Hospital Group,2026-11-02 20:28,High,Impossible travel sign-in,USR-900,13,benign,
+A-0149,Ashcombe Community Hospitals,2026-11-02 20:31,Low,Unwanted software removed,WS-735,6,benign,2026-11-02 20:34
+A-0150,Pellworth Hospital Group,2026-11-02 20:37,High,Impossible travel sign-in,USR-900,8,benign,
+A-0151,Pellworth Hospital Group,2026-11-02 20:42,High,Mailbox forwarding rule created,SRV-326,15,benign,
+A-0152,Pellworth Hospital Group,2026-11-02 20:43,High,Impossible travel sign-in,USR-900,10,benign,
+A-0153,Pellworth Hospital Group,2026-11-02 21:12,Medium,Unusual upload to cloud storage,SRV-438,10,benign,
+A-0154,Larkfield Digital Health,2026-11-02 21:29,Low,Unwanted software removed,USR-588,10,benign,2026-11-02 21:29
+A-0155,Kestrel Bay Medical Center,2026-11-02 21:44,Low,Unwanted software removed,WS-693,10,benign,2026-11-02 21:47
+A-0156,Marlbrook Health Plan,2026-11-02 22:03,Medium,Macro blocked by EDR,WS-530,11,benign,2026-11-02 22:05
+A-0157,Fernhollow Regional Hospital,2026-11-02 22:12,Medium,Macro blocked by EDR,WS-326,16,benign,2026-11-02 22:14
+A-0158,Larkfield Digital Health,2026-11-02 22:32,Medium,Unusual upload to cloud storage,USR-261,11,benign,2026-11-02 22:33
+A-0159,Fernhollow Regional Hospital,2026-11-02 22:41,High,"Many failed sign-ins, then success",USR-501,12,benign,2026-11-02 22:44
+A-0160,Fernhollow Regional Hospital,2026-11-02 23:05,Medium,Expired account sign-in,USR-725,11,benign,2026-11-02 23:07
+A-0161,Ashcombe Community Hospitals,2026-11-02 23:07,Low,Port scan from guest network,SRV-555,7,benign,2026-11-03 08:12
+A-0162,Kestrel Bay Medical Center,2026-11-02 23:20,Medium,Expired account sign-in,USR-156,10,benign,2026-11-02 23:23
+A-0163,Marlbrook Health Plan,2026-11-02 23:33,High,Mailbox forwarding rule created,USR-452,13,benign,2026-11-03 07:01
+A-0164,Ashcombe Community Hospitals,2026-11-02 23:43,Medium,Unusual upload to cloud storage,WS-517,16,benign,2026-11-03 07:16
+A-0165,Larkfield Digital Health,2026-11-02 23:54,Low,Port scan from guest network,USR-667,9,benign,2026-11-02 23:56
+A-0166,Fernhollow Regional Hospital,2026-11-03 00:18,Low,Port scan from guest network,WS-393,8,benign,2026-11-03 00:20
+A-0167,Kestrel Bay Medical Center,2026-11-03 00:46,Medium,New device on clinical network,WS-360,12,benign,2026-11-03 00:49
+A-0168,Tansley Clinic Group,2026-11-03 00:50,Medium,Macro blocked by EDR,USR-255,16,benign,2026-11-03 00:50
+A-0169,Dunmere Physicians,2026-11-03 00:53,Critical,EHR service account used from new host,WS-617,40,benign,2026-11-03 00:54
+A-0170,Wrenfield Behavioral Health,2026-11-03 01:08,Medium,New device on clinical network,USR-611,13,benign,2026-11-03 01:11
+A-0171,Kestrel Bay Medical Center,2026-11-03 01:28,Low,Unwanted software removed,WS-260,5,benign,2026-11-03 01:30
+A-0172,Kestrel Bay Medical Center,2026-11-03 02:28,Low,Policy change on endpoint,WS-358,4,benign,2026-11-03 02:28
+A-0173,Marlbrook Health Plan,2026-11-03 02:43,Medium,New device on clinical network,USR-730,10,benign,2026-11-03 07:23
+A-0174,Marlbrook Health Plan,2026-11-03 02:44,High,Mailbox forwarding rule created,WS-167,22,benign,2026-11-03 07:03
+A-0175,Kestrel Bay Medical Center,2026-11-03 02:45,Medium,Macro blocked by EDR,WS-182,9,benign,2026-11-03 02:47
+A-0176,Pellworth Hospital Group,2026-11-03 02:52,Medium,Unusual upload to cloud storage,SRV-131,9,benign,
+A-0177,Larkfield Digital Health,2026-11-03 03:03,High,Credential dumping tool blocked,WS-262,22,benign,2026-11-03 03:03
+A-0178,Larkfield Digital Health,2026-11-03 03:22,Medium,Macro blocked by EDR,WS-423,11,benign,2026-11-03 03:24
+A-0179,Marlbrook Health Plan,2026-11-03 03:27,High,"Many failed sign-ins, then success",USR-759,12,benign,2026-11-03 07:01
+A-0180,Larkfield Digital Health,2026-11-03 03:50,Medium,Macro blocked by EDR,WS-252,11,benign,2026-11-03 03:52
+A-0181,Ashcombe Community Hospitals,2026-11-03 04:34,Medium,Unusual upload to cloud storage,SRV-712,16,benign,2026-11-03 07:31
+A-0182,Marlbrook Health Plan,2026-11-03 04:43,Low,Port scan from guest network,WS-144,5,benign,2026-11-03 08:19
+A-0183,Kestrel Bay Medical Center,2026-11-03 04:57,Medium,New device on clinical network,WS-853,16,benign,2026-11-03 04:59
+A-0184,Fernhollow Regional Hospital,2026-11-03 06:07,Medium,Unusual upload to cloud storage,WS-534,14,benign,2026-11-03 07:30
+A-0185,Pellworth Hospital Group,2026-11-03 06:33,Medium,Expired account sign-in,WS-348,13,benign,
+A-0186,Fernhollow Regional Hospital,2026-11-03 06:36,Low,Unwanted software removed,SRV-492,10,benign,2026-11-03 08:20
+A-0187,Wrenfield Behavioral Health,2026-11-03 06:39,Medium,Macro blocked by EDR,USR-776,15,benign,2026-11-03 07:45
+A-0188,Pellworth Hospital Group,2026-11-03 06:45,Low,Port scan from guest network,SRV-451,4,benign,
+A-0189,Ashcombe Community Hospitals,2026-11-03 06:50,Low,Port scan from guest network,WS-583,8,benign,2026-11-03 08:22
+A-0190,Wrenfield Behavioral Health,2026-11-03 06:54,Medium,New device on clinical network,WS-523,13,benign,2026-11-03 07:50
+A-0191,Marlbrook Health Plan,2026-11-03 06:56,Low,Port scan from guest network,WS-317,6,benign,2026-11-03 08:24
+A-0192,Ashcombe Community Hospitals,2026-11-03 07:05,Medium,New device on clinical network,WS-530,9,benign,2026-11-03 07:54
+A-0193,Marlbrook Health Plan,2026-11-03 07:15,Medium,New device on clinical network,SRV-891,15,benign,2026-11-03 07:56
+A-0194,Marlbrook Health Plan,2026-11-03 07:21,High,Credential dumping tool blocked,SRV-584,24,incident,2026-11-03 07:24
+A-0195,Kestrel Bay Medical Center,2026-11-03 07:30,Medium,Macro blocked by EDR,SRV-654,17,benign,2026-11-03 08:04
+A-0196,Wrenfield Behavioral Health,2026-11-03 08:07,Medium,New device on clinical network,WS-608,9,benign,2026-11-03 08:08
+A-0197,Larkfield Digital Health,2026-11-03 08:26,High,Mailbox forwarding rule created,WS-346,20,benign,2026-11-03 08:31
+A-0198,Ashcombe Community Hospitals,2026-11-03 08:27,Medium,New device on clinical network,SRV-768,8,benign,2026-11-03 08:35
+A-0199,Marlbrook Health Plan,2026-11-03 08:37,Medium,New device on clinical network,WS-348,17,benign,2026-11-03 08:40
+A-0200,Kestrel Bay Medical Center,2026-11-03 08:59,High,"Many failed sign-ins, then success",USR-849,18,benign,2026-11-03 09:02
+A-0201,Marlbrook Health Plan,2026-11-03 09:01,Low,Policy change on endpoint,USR-550,5,benign,2026-11-03 09:04
+A-0202,Ashcombe Community Hospitals,2026-11-03 09:03,Medium,Expired account sign-in,WS-650,17,benign,2026-11-03 09:06
+A-0203,Ashcombe Community Hospitals,2026-11-03 09:24,Medium,Expired account sign-in,SRV-578,14,benign,2026-11-03 09:25
+A-0204,Tansley Clinic Group,2026-11-03 09:31,Low,Port scan from guest network,USR-558,7,benign,2026-11-03 09:31
+A-0205,Marlbrook Health Plan,2026-11-03 09:54,Medium,Macro blocked by EDR,SRV-808,13,benign,2026-11-03 09:56
+A-0206,Fernhollow Regional Hospital,2026-11-03 09:57,Medium,New device on clinical network,WS-259,9,benign,2026-11-03 09:59
+A-0207,Dunmere Physicians,2026-11-03 10:04,Low,Unwanted software removed,WS-127,10,benign,2026-11-03 10:05
+A-0208,Ashcombe Community Hospitals,2026-11-03 10:19,Low,Port scan from guest network,WS-614,8,benign,2026-11-03 10:22
+A-0209,Kestrel Bay Medical Center,2026-11-03 10:35,High,Mailbox forwarding rule created,WS-539,13,benign,2026-11-03 10:36
+A-0210,Kestrel Bay Medical Center,2026-11-03 10:44,High,Mailbox forwarding rule created,WS-752,23,benign,2026-11-03 10:44
+A-0211,Fernhollow Regional Hospital,2026-11-03 10:55,High,Credential dumping tool blocked,USR-350,22,benign,2026-11-03 10:55
+A-0212,Wrenfield Behavioral Health,2026-11-03 11:01,Low,Policy change on endpoint,WS-389,7,benign,2026-11-03 11:03
+A-0213,Pellworth Hospital Group,2026-11-03 11:11,Medium,New device on clinical network,USR-646,10,benign,
+A-0214,Ashcombe Community Hospitals,2026-11-03 11:29,Low,Unwanted software removed,WS-431,5,benign,2026-11-03 11:31
+A-0215,Pellworth Hospital Group,2026-11-03 11:29,Medium,Unusual upload to cloud storage,WS-833,15,benign,
+A-0216,Pellworth Hospital Group,2026-11-03 11:34,Low,Unwanted software removed,USR-128,9,benign,
+A-0217,Marlbrook Health Plan,2026-11-03 11:41,Medium,Macro blocked by EDR,WS-882,12,benign,2026-11-03 11:41
+A-0218,Fernhollow Regional Hospital,2026-11-03 11:53,Medium,Expired account sign-in,WS-523,17,benign,2026-11-03 11:53
+A-0219,Larkfield Digital Health,2026-11-03 12:03,Medium,New device on clinical network,WS-154,12,benign,2026-11-03 12:04
+A-0220,Kestrel Bay Medical Center,2026-11-03 12:06,Low,Policy change on endpoint,USR-855,5,benign,2026-11-03 12:08
+A-0221,Marlbrook Health Plan,2026-11-03 12:23,High,Mailbox forwarding rule created,USR-235,14,benign,2026-11-03 12:25
+A-0222,Wrenfield Behavioral Health,2026-11-03 12:30,Low,Port scan from guest network,WS-268,9,benign,2026-11-03 12:32
+A-0223,Kestrel Bay Medical Center,2026-11-03 12:34,High,"Many failed sign-ins, then success",SRV-764,16,benign,2026-11-03 12:37
+A-0224,Ashcombe Community Hospitals,2026-11-03 12:53,Medium,Expired account sign-in,SRV-668,8,benign,2026-11-03 12:54
+A-0225,Ashcombe Community Hospitals,2026-11-03 12:54,High,Remote tool installed,WS-241,20,benign,2026-11-03 12:56
+A-0226,Ashcombe Community Hospitals,2026-11-03 13:04,High,Remote tool installed,USR-620,19,incident,2026-11-03 13:07
+A-0227,Fernhollow Regional Hospital,2026-11-03 13:06,Low,Unwanted software removed,WS-508,8,benign,2026-11-03 13:07
+A-0228,Marlbrook Health Plan,2026-11-03 13:07,Low,Policy change on endpoint,SRV-590,5,benign,2026-11-03 13:12
+A-0229,Ashcombe Community Hospitals,2026-11-03 13:24,High,Credential dumping tool blocked,WS-225,21,benign,2026-11-03 13:24
+A-0230,Ashcombe Community Hospitals,2026-11-03 13:28,Medium,New device on clinical network,WS-852,9,benign,2026-11-03 13:30
+A-0231,Tansley Clinic Group,2026-11-03 13:33,Low,Unwanted software removed,WS-391,6,benign,2026-11-03 13:35
+A-0232,Kestrel Bay Medical Center,2026-11-03 13:39,Low,Unwanted software removed,USR-514,7,benign,2026-11-03 13:40
+A-0233,Kestrel Bay Medical Center,2026-11-03 13:49,High,"Many failed sign-ins, then success",WS-292,13,benign,2026-11-03 13:51
+A-0234,Marlbrook Health Plan,2026-11-03 13:51,Low,Port scan from guest network,WS-576,9,benign,2026-11-03 13:53
+A-0235,Tansley Clinic Group,2026-11-03 14:00,Medium,New device on clinical network,WS-286,16,benign,2026-11-03 14:03
+A-0236,Fernhollow Regional Hospital,2026-11-03 14:32,Medium,Unusual upload to cloud storage,WS-763,13,benign,2026-11-03 14:34
+A-0237,Marlbrook Health Plan,2026-11-03 14:34,High,Mailbox forwarding rule created,WS-432,12,benign,2026-11-03 14:34
+A-0238,Larkfield Digital Health,2026-11-03 14:37,High,Credential dumping tool blocked,SRV-321,13,benign,2026-11-03 14:38
+A-0239,Pellworth Hospital Group,2026-11-03 14:47,High,"Many failed sign-ins, then success",SRV-678,19,benign,
+A-0240,Marlbrook Health Plan,2026-11-03 14:57,High,"Many failed sign-ins, then success",WS-523,13,benign,2026-11-03 15:00
+A-0241,Kestrel Bay Medical Center,2026-11-03 15:08,Medium,Unusual upload to cloud storage,USR-404,17,benign,2026-11-03 15:11
+A-0242,Ashcombe Community Hospitals,2026-11-03 15:32,High,Mailbox forwarding rule created,USR-257,20,benign,2026-11-03 15:35
+A-0243,Fernhollow Regional Hospital,2026-11-03 15:39,High,"Many failed sign-ins, then success",USR-294,23,benign,2026-11-03 15:55
+A-0244,Dunmere Physicians,2026-11-03 15:44,Low,Policy change on endpoint,WS-732,4,benign,2026-11-03 22:34
+A-0245,Ashcombe Community Hospitals,2026-11-03 15:58,High,Mailbox forwarding rule created,WS-281,23,benign,2026-11-03 16:27
+A-0246,Pellworth Hospital Group,2026-11-03 16:21,High,"Many failed sign-ins, then success",SRV-271,14,benign,
+A-0247,Pellworth Hospital Group,2026-11-03 16:37,High,Impossible travel sign-in,USR-914,10,benign,
+A-0248,Pellworth Hospital Group,2026-11-03 16:39,Medium,Unusual upload to cloud storage,WS-799,16,benign,
+A-0249,Ashcombe Community Hospitals,2026-11-03 16:41,Low,Unwanted software removed,USR-382,7,benign,2026-11-04 09:32
+A-0250,Marlbrook Health Plan,2026-11-03 16:46,Medium,New device on clinical network,WS-146,18,benign,2026-11-03 16:52
+A-0251,Pellworth Hospital Group,2026-11-03 16:48,High,Impossible travel sign-in,USR-916,9,benign,
+A-0252,Pellworth Hospital Group,2026-11-03 16:50,High,Impossible travel sign-in,USR-914,10,benign,
+A-0253,Tansley Clinic Group,2026-11-03 16:51,Medium,Expired account sign-in,USR-122,9,benign,2026-11-03 17:33
+A-0254,Pellworth Hospital Group,2026-11-03 16:52,High,Impossible travel sign-in,USR-912,8,benign,
+A-0255,Pellworth Hospital Group,2026-11-03 16:56,High,Impossible travel sign-in,USR-916,10,benign,
+A-0256,Fernhollow Regional Hospital,2026-11-03 16:58,Medium,Macro blocked by EDR,WS-101,9,benign,2026-11-03 17:43
+A-0257,Pellworth Hospital Group,2026-11-03 16:59,High,Impossible travel sign-in,USR-912,12,benign,
+A-0258,Ashcombe Community Hospitals,2026-11-03 17:01,High,Mailbox forwarding rule created,USR-207,20,benign,2026-11-03 17:10
+A-0259,Fernhollow Regional Hospital,2026-11-03 17:02,Medium,New device on clinical network,SRV-880,11,benign,2026-11-03 17:52
+A-0260,Pellworth Hospital Group,2026-11-03 17:02,High,Impossible travel sign-in,USR-914,13,benign,
+A-0261,Pellworth Hospital Group,2026-11-03 17:03,Medium,Macro blocked by EDR,SRV-849,9,benign,
+A-0262,Pellworth Hospital Group,2026-11-03 17:03,High,Impossible travel sign-in,USR-916,12,benign,
+A-0263,Pellworth Hospital Group,2026-11-03 17:08,High,Impossible travel sign-in,USR-912,13,benign,
+A-0264,Pellworth Hospital Group,2026-11-03 17:08,High,Impossible travel sign-in,USR-918,10,benign,
+A-0265,Pellworth Hospital Group,2026-11-03 17:10,High,Impossible travel sign-in,USR-914,9,benign,
+A-0266,Pellworth Hospital Group,2026-11-03 17:10,High,Impossible travel sign-in,USR-916,8,benign,
+A-0267,Pellworth Hospital Group,2026-11-03 17:14,High,Impossible travel sign-in,USR-912,11,benign,
+A-0268,Larkfield Digital Health,2026-11-03 17:16,Medium,Unusual upload to cloud storage,WS-468,12,benign,2026-11-03 18:07
+A-0269,Pellworth Hospital Group,2026-11-03 17:16,High,Impossible travel sign-in,USR-918,10,benign,
+A-0270,Pellworth Hospital Group,2026-11-03 17:19,High,Impossible travel sign-in,USR-914,8,benign,
+A-0271,Pellworth Hospital Group,2026-11-03 17:22,Medium,Macro blocked by EDR,WS-100,16,benign,
+A-0272,Pellworth Hospital Group,2026-11-03 17:22,High,Impossible travel sign-in,USR-916,9,benign,
+A-0273,Pellworth Hospital Group,2026-11-03 17:23,High,Impossible travel sign-in,USR-912,10,benign,
+A-0274,Ashcombe Community Hospitals,2026-11-03 17:24,Low,Port scan from guest network,WS-823,8,benign,2026-11-04 09:33
+A-0275,Pellworth Hospital Group,2026-11-03 17:24,High,Impossible travel sign-in,USR-918,12,benign,
+A-0276,Pellworth Hospital Group,2026-11-03 17:34,High,Impossible travel sign-in,USR-918,10,benign,
+A-0277,Pellworth Hospital Group,2026-11-03 17:45,High,Impossible travel sign-in,USR-918,10,benign,
+A-0278,Marlbrook Health Plan,2026-11-03 17:54,Medium,New device on clinical network,WS-146,17,benign,2026-11-03 21:42
+A-0279,Pellworth Hospital Group,2026-11-03 17:55,High,Remote tool installed,USR-609,20,benign,
+A-0280,Pellworth Hospital Group,2026-11-03 17:56,High,Impossible travel sign-in,USR-913,9,benign,
+A-0281,Larkfield Digital Health,2026-11-03 17:58,Low,Port scan from guest network,USR-355,5,benign,2026-11-03 22:42
+A-0282,Pellworth Hospital Group,2026-11-03 18:08,High,Impossible travel sign-in,USR-913,9,benign,
+A-0283,Pellworth Hospital Group,2026-11-03 18:12,High,Impossible travel sign-in,USR-917,9,benign,
+A-0284,Ashcombe Community Hospitals,2026-11-03 18:13,High,Mailbox forwarding rule created,SRV-659,22,benign,2026-11-03 18:26
+A-0285,Pellworth Hospital Group,2026-11-03 18:20,High,Impossible travel sign-in,USR-913,13,benign,
+A-0286,Pellworth Hospital Group,2026-11-03 18:21,High,Impossible travel sign-in,USR-917,11,benign,
+A-0287,Marlbrook Health Plan,2026-11-03 18:25,High,Mailbox forwarding rule created,WS-773,19,benign,2026-11-03 19:48
+A-0288,Marlbrook Health Plan,2026-11-03 18:25,Medium,Macro blocked by EDR,WS-178,8,incident,2026-11-03 22:22
+A-0289,Pellworth Hospital Group,2026-11-03 18:27,High,Impossible travel sign-in,USR-913,8,benign,
+A-0290,Pellworth Hospital Group,2026-11-03 18:28,High,Impossible travel sign-in,USR-917,14,benign,
+A-0291,Pellworth Hospital Group,2026-11-03 18:34,High,Impossible travel sign-in,USR-913,10,benign,
+A-0292,Pellworth Hospital Group,2026-11-03 18:38,High,Impossible travel sign-in,USR-917,14,benign,
+A-0293,Pellworth Hospital Group,2026-11-03 18:39,High,"Many failed sign-ins, then success",WS-315,13,benign,
+A-0294,Ashcombe Community Hospitals,2026-11-03 18:40,High,Remote tool installed,WS-549,18,benign,2026-11-03 20:10
+A-0295,Marlbrook Health Plan,2026-11-03 18:50,High,Mailbox forwarding rule created,SRV-716,21,benign,2026-11-03 20:25
+A-0296,Pellworth Hospital Group,2026-11-03 18:50,High,Impossible travel sign-in,USR-917,11,benign,
+A-0297,Larkfield Digital Health,2026-11-03 18:54,Critical,EHR service account used from new host,USR-258,37,benign,2026-11-03 18:57
+A-0298,Fernhollow Regional Hospital,2026-11-03 19:12,Low,Unwanted software removed,SRV-786,9,benign,2026-11-03 22:42
+A-0299,Fernhollow Regional Hospital,2026-11-03 19:21,High,Mailbox forwarding rule created,WS-875,22,benign,2026-11-03 20:49
+A-0300,Kestrel Bay Medical Center,2026-11-03 19:27,High,"Many failed sign-ins, then success",WS-533,14,benign,2026-11-03 21:22
+A-0301,Dunmere Physicians,2026-11-03 19:35,Medium,Expired account sign-in,USR-108,9,benign,2026-11-03 22:01
+A-0302,Pellworth Hospital Group,2026-11-03 19:40,High,Impossible travel sign-in,USR-915,10,benign,
+A-0303,Pellworth Hospital Group,2026-11-03 19:41,High,Impossible travel sign-in,USR-919,9,benign,
+A-0304,Kestrel Bay Medical Center,2026-11-03 19:49,Medium,Macro blocked by EDR,WS-748,11,benign,2026-11-03 22:03
+A-0305,Pellworth Hospital Group,2026-11-03 19:50,High,Impossible travel sign-in,USR-919,9,benign,
+A-0306,Pellworth Hospital Group,2026-11-03 19:51,High,Impossible travel sign-in,USR-915,10,benign,
+A-0307,Pellworth Hospital Group,2026-11-03 19:57,Critical,Domain admin added,WS-291,43,benign,
+A-0308,Pellworth Hospital Group,2026-11-03 20:00,High,Impossible travel sign-in,USR-915,9,benign,
+A-0309,Pellworth Hospital Group,2026-11-03 20:01,High,Impossible travel sign-in,USR-919,8,benign,
+A-0310,Ashcombe Community Hospitals,2026-11-03 20:05,Medium,Expired account sign-in,WS-243,14,benign,2026-11-03 22:32
+A-0311,Larkfield Digital Health,2026-11-03 20:05,Low,Port scan from guest network,SRV-596,4,benign,2026-11-03 22:46
+A-0312,Pellworth Hospital Group,2026-11-03 20:09,High,Impossible travel sign-in,USR-915,12,benign,
+A-0313,Pellworth Hospital Group,2026-11-03 20:09,High,Impossible travel sign-in,USR-919,10,benign,
+A-0314,Kestrel Bay Medical Center,2026-11-03 20:15,Low,Port scan from guest network,USR-687,8,benign,2026-11-03 22:46
+A-0315,Pellworth Hospital Group,2026-11-03 20:19,High,Impossible travel sign-in,USR-915,14,benign,
+A-0316,Pellworth Hospital Group,2026-11-03 20:21,High,Impossible travel sign-in,USR-919,10,benign,
+A-0317,Tansley Clinic Group,2026-11-03 20:48,Medium,Unusual upload to cloud storage,USR-769,16,benign,2026-11-03 22:03
+A-0318,Marlbrook Health Plan,2026-11-03 20:51,Low,Policy change on endpoint,WS-507,6,benign,2026-11-04 09:40
+A-0319,Larkfield Digital Health,2026-11-03 20:56,Medium,New device on clinical network,WS-777,11,benign,2026-11-03 22:13
+A-0320,Tansley Clinic Group,2026-11-03 21:10,Medium,Unusual upload to cloud storage,SRV-137,12,benign,2026-11-03 22:16
+A-0321,Fernhollow Regional Hospital,2026-11-03 21:19,Medium,Unusual upload to cloud storage,WS-788,15,benign,2026-11-03 22:23
+A-0322,Marlbrook Health Plan,2026-11-03 21:31,Medium,Expired account sign-in,SRV-500,9,benign,2026-11-03 22:54
+A-0323,Fernhollow Regional Hospital,2026-11-03 21:43,High,Credential dumping tool blocked,USR-754,14,benign,2026-11-03 22:00
+A-0324,Kestrel Bay Medical Center,2026-11-03 21:46,Medium,Unusual upload to cloud storage,WS-244,11,benign,2026-11-03 22:28
+A-0325,Pellworth Hospital Group,2026-11-03 21:59,Medium,Unusual upload to cloud storage,WS-782,15,benign,
+A-0326,Dunmere Physicians,2026-11-03 22:32,Medium,New device on clinical network,SRV-371,11,benign,2026-11-03 22:34
+A-0327,Kestrel Bay Medical Center,2026-11-03 22:49,Low,Unwanted software removed,WS-688,6,benign,2026-11-03 22:50
+A-0328,Marlbrook Health Plan,2026-11-03 22:55,Medium,Expired account sign-in,WS-119,11,benign,2026-11-04 08:21
+A-0329,Larkfield Digital Health,2026-11-03 22:57,Low,Unwanted software removed,WS-595,9,benign,2026-11-03 22:58
+A-0330,Wrenfield Behavioral Health,2026-11-03 23:21,High,Mailbox forwarding rule created,WS-878,18,benign,2026-11-03 23:23
+A-0331,Pellworth Hospital Group,2026-11-03 23:22,Medium,Unusual upload to cloud storage,WS-610,8,benign,
+A-0332,Marlbrook Health Plan,2026-11-04 00:10,Low,Policy change on endpoint,SRV-858,6,benign,2026-11-04 09:41
+A-0333,Wrenfield Behavioral Health,2026-11-04 00:46,High,Remote tool installed,USR-739,21,benign,2026-11-04 00:49
+A-0334,Kestrel Bay Medical Center,2026-11-04 00:48,Medium,Expired account sign-in,USR-753,14,benign,2026-11-04 00:48
+A-0335,Tansley Clinic Group,2026-11-04 00:50,Low,Policy change on endpoint,WS-345,7,benign,2026-11-04 00:53
+A-0336,Kestrel Bay Medical Center,2026-11-04 01:19,Medium,Unusual upload to cloud storage,WS-638,11,benign,2026-11-04 01:19
+A-0337,Kestrel Bay Medical Center,2026-11-04 01:22,Low,Port scan from guest network,SRV-781,7,benign,2026-11-04 01:23
+A-0338,Fernhollow Regional Hospital,2026-11-04 01:24,Low,Unwanted software removed,USR-355,6,benign,2026-11-04 01:24
+A-0339,Larkfield Digital Health,2026-11-04 02:25,High,"Many failed sign-ins, then success",USR-431,22,benign,2026-11-04 02:28
+A-0340,Marlbrook Health Plan,2026-11-04 03:07,Medium,New device on clinical network,WS-106,12,benign,2026-11-04 08:24
+A-0341,Tansley Clinic Group,2026-11-04 03:15,Medium,Unusual upload to cloud storage,WS-158,13,benign,2026-11-04 03:15
+A-0342,Marlbrook Health Plan,2026-11-04 03:19,High,Credential dumping tool blocked,SRV-405,24,benign,2026-11-04 07:01
+A-0343,Fernhollow Regional Hospital,2026-11-04 03:20,Low,Unwanted software removed,USR-164,9,benign,2026-11-04 03:22
+A-0344,Ashcombe Community Hospitals,2026-11-04 03:22,Low,Unwanted software removed,WS-385,5,benign,2026-11-04 09:44
+A-0345,Ashcombe Community Hospitals,2026-11-04 03:42,Low,Policy change on endpoint,WS-566,8,benign,2026-11-04 09:50
+A-0346,Wrenfield Behavioral Health,2026-11-04 03:54,Medium,Expired account sign-in,USR-648,14,benign,2026-11-04 03:56
+A-0347,Kestrel Bay Medical Center,2026-11-04 03:55,Low,Unwanted software removed,WS-516,7,benign,2026-11-04 03:56
+A-0348,Pellworth Hospital Group,2026-11-04 04:11,High,"Many failed sign-ins, then success",USR-626,21,benign,
+A-0349,Dunmere Physicians,2026-11-04 04:34,High,Remote tool installed,WS-150,14,benign,2026-11-04 04:35
+A-0350,Dunmere Physicians,2026-11-04 04:40,High,Remote tool installed,WS-678,16,benign,2026-11-04 04:42
+A-0351,Kestrel Bay Medical Center,2026-11-04 04:53,Medium,Macro blocked by EDR,WS-525,17,benign,2026-11-04 04:56
+A-0352,Pellworth Hospital Group,2026-11-04 05:20,Medium,Macro blocked by EDR,USR-110,18,benign,
+A-0353,Fernhollow Regional Hospital,2026-11-04 05:23,High,Remote tool installed,WS-328,16,benign,2026-11-04 05:25
+A-0354,Larkfield Digital Health,2026-11-04 05:32,High,Credential dumping tool blocked,SRV-240,19,benign,2026-11-04 05:34
+A-0355,Wrenfield Behavioral Health,2026-11-04 05:46,Low,Policy change on endpoint,USR-399,10,benign,2026-11-04 05:49
+A-0356,Wrenfield Behavioral Health,2026-11-04 06:00,Medium,New device on clinical network,WS-899,13,benign,2026-11-04 08:26
+A-0357,Ashcombe Community Hospitals,2026-11-04 06:01,Low,Unwanted software removed,USR-168,4,benign,2026-11-04 09:51
+A-0358,Ashcombe Community Hospitals,2026-11-04 06:08,High,Mailbox forwarding rule created,SRV-452,15,benign,2026-11-04 07:26
+A-0359,Wrenfield Behavioral Health,2026-11-04 06:09,High,Credential dumping tool blocked,WS-754,23,benign,2026-11-04 07:40
+A-0360,Fernhollow Regional Hospital,2026-11-04 06:13,Critical,EHR service account used from new host,USR-886,42,benign,2026-11-04 07:03
+A-0361,Fernhollow Regional Hospital,2026-11-04 06:17,High,Mailbox forwarding rule created,WS-752,14,benign,2026-11-04 07:46
+A-0362,Fernhollow Regional Hospital,2026-11-04 06:21,Medium,Expired account sign-in,WS-661,12,benign,2026-11-04 08:36
+A-0363,Kestrel Bay Medical Center,2026-11-04 06:25,High,Credential dumping tool blocked,WS-856,19,benign,2026-11-04 07:50
+A-0364,Kestrel Bay Medical Center,2026-11-04 06:26,Critical,Ransomware behaviour on endpoint,USR-518,38,benign,2026-11-04 07:03
+A-0365,Kestrel Bay Medical Center,2026-11-04 06:27,Low,Policy change on endpoint,WS-587,9,benign,2026-11-04 09:55
+A-0366,Larkfield Digital Health,2026-11-04 06:29,Medium,Macro blocked by EDR,WS-203,9,benign,2026-11-04 08:40
+A-0367,Marlbrook Health Plan,2026-11-04 06:38,Medium,Macro blocked by EDR,WS-828,10,benign,2026-11-04 08:44
+A-0368,Fernhollow Regional Hospital,2026-11-04 06:51,Medium,Unusual upload to cloud storage,WS-270,17,benign,2026-11-04 08:48
+A-0369,Kestrel Bay Medical Center,2026-11-04 06:51,Medium,Macro blocked by EDR,WS-563,14,benign,2026-11-04 08:52
+A-0370,Ashcombe Community Hospitals,2026-11-04 07:04,High,Remote tool installed,USR-562,22,benign,2026-11-04 07:59
+A-0371,Pellworth Hospital Group,2026-11-04 07:12,Low,Policy change on endpoint,WS-702,7,benign,
+A-0372,Fernhollow Regional Hospital,2026-11-04 07:25,Medium,New device on clinical network,USR-279,8,benign,2026-11-04 08:59
+A-0373,Fernhollow Regional Hospital,2026-11-04 07:33,High,"Many failed sign-ins, then success",USR-259,21,benign,2026-11-04 08:02
+A-0374,Marlbrook Health Plan,2026-11-04 07:34,Low,Port scan from guest network,SRV-187,7,benign,2026-11-04 10:02
+A-0375,Fernhollow Regional Hospital,2026-11-04 07:44,Medium,Expired account sign-in,SRV-251,13,benign,2026-11-04 09:08
+A-0376,Ashcombe Community Hospitals,2026-11-04 07:46,Medium,Unusual upload to cloud storage,WS-134,15,benign,2026-11-04 09:16
+A-0377,Pellworth Hospital Group,2026-11-04 08:00,Low,Port scan from guest network,WS-734,5,benign,
+A-0378,Pellworth Hospital Group,2026-11-04 08:34,Low,Port scan from guest network,WS-340,7,benign,
+A-0379,Fernhollow Regional Hospital,2026-11-04 08:44,Medium,Unusual upload to cloud storage,WS-536,15,benign,2026-11-04 09:19
+A-0380,Fernhollow Regional Hospital,2026-11-04 08:50,Low,Policy change on endpoint,WS-723,10,benign,2026-11-04 10:07
+A-0381,Fernhollow Regional Hospital,2026-11-04 08:55,Low,Unwanted software removed,SRV-190,6,benign,2026-11-04 10:09
+A-0382,Tansley Clinic Group,2026-11-04 09:07,Low,Policy change on endpoint,USR-505,5,benign,2026-11-04 10:15
+A-0383,Larkfield Digital Health,2026-11-04 09:07,High,"Many failed sign-ins, then success",USR-396,21,benign,2026-11-04 09:13
+A-0384,Marlbrook Health Plan,2026-11-04 09:11,Low,Port scan from guest network,WS-244,10,benign,2026-11-04 10:17
+A-0385,Kestrel Bay Medical Center,2026-11-04 09:14,Low,Unwanted software removed,USR-327,8,benign,2026-11-04 10:18
+A-0386,Marlbrook Health Plan,2026-11-04 09:41,Critical,EHR service account used from new host,SRV-212,30,incident,2026-11-04 09:44
+A-0387,Ashcombe Community Hospitals,2026-11-04 10:18,High,"Many failed sign-ins, then success",SRV-485,18,benign,2026-11-04 10:23
+A-0388,Ashcombe Community Hospitals,2026-11-04 10:19,High,Remote tool installed,USR-340,14,benign,2026-11-04 10:25
+A-0389,Ashcombe Community Hospitals,2026-11-04 10:24,High,Mailbox forwarding rule created,WS-615,16,benign,2026-11-04 10:28
+A-0390,Tansley Clinic Group,2026-11-04 10:28,Medium,New device on clinical network,USR-191,12,benign,2026-11-04 10:41
+A-0391,Larkfield Digital Health,2026-11-04 10:33,High,Remote tool installed,USR-693,23,incident,2026-11-04 10:39
+A-0392,Marlbrook Health Plan,2026-11-04 10:40,Medium,Unusual upload to cloud storage,WS-243,9,benign,2026-11-04 10:45
+A-0393,Marlbrook Health Plan,2026-11-04 10:44,High,Mailbox forwarding rule created,USR-533,13,benign,2026-11-04 10:51
+A-0394,Fernhollow Regional Hospital,2026-11-04 10:59,Medium,New device on clinical network,USR-527,13,benign,2026-11-04 11:00
+A-0395,Ashcombe Community Hospitals,2026-11-04 11:22,Medium,Unusual upload to cloud storage,WS-327,15,benign,2026-11-04 11:22
+A-0396,Pellworth Hospital Group,2026-11-04 11:51,Low,Unwanted software removed,USR-679,5,benign,
+A-0397,Marlbrook Health Plan,2026-11-04 11:57,High,Remote tool installed,SRV-344,20,benign,2026-11-04 11:59
+A-0398,Fernhollow Regional Hospital,2026-11-04 11:59,Low,Policy change on endpoint,WS-376,7,benign,2026-11-04 12:01
+A-0399,Fernhollow Regional Hospital,2026-11-04 12:02,Medium,New device on clinical network,SRV-746,17,benign,2026-11-04 12:05
+A-0400,Fernhollow Regional Hospital,2026-11-04 12:43,High,Credential dumping tool blocked,WS-707,16,benign,2026-11-04 12:46
+A-0401,Ashcombe Community Hospitals,2026-11-04 12:51,Medium,Expired account sign-in,SRV-359,13,benign,2026-11-04 12:52
+A-0402,Tansley Clinic Group,2026-11-04 12:56,Low,Unwanted software removed,WS-498,8,benign,2026-11-04 12:59
+A-0403,Fernhollow Regional Hospital,2026-11-04 13:15,Medium,Macro blocked by EDR,WS-596,13,benign,2026-11-04 13:16
+A-0404,Tansley Clinic Group,2026-11-04 13:16,Medium,Macro blocked by EDR,USR-429,9,benign,2026-11-04 13:19
+A-0405,Fernhollow Regional Hospital,2026-11-04 13:21,High,Mailbox forwarding rule created,USR-687,20,benign,2026-11-04 13:23
+A-0406,Marlbrook Health Plan,2026-11-04 13:22,High,Credential dumping tool blocked,WS-559,14,incident,2026-11-04 13:28
+A-0407,Ashcombe Community Hospitals,2026-11-04 13:25,Medium,Macro blocked by EDR,WS-741,11,benign,2026-11-04 13:30
+A-0408,Kestrel Bay Medical Center,2026-11-04 13:39,Low,Policy change on endpoint,SRV-472,7,benign,2026-11-04 13:41
+A-0409,Pellworth Hospital Group,2026-11-04 13:44,Low,Policy change on endpoint,WS-735,8,benign,
+A-0410,Wrenfield Behavioral Health,2026-11-04 13:46,Medium,Macro blocked by EDR,SRV-797,11,benign,2026-11-04 13:46
+A-0411,Ashcombe Community Hospitals,2026-11-04 13:57,High,Credential dumping tool blocked,USR-396,21,incident,2026-11-04 13:58
+A-0412,Fernhollow Regional Hospital,2026-11-04 14:05,High,Mailbox forwarding rule created,USR-630,13,benign,2026-11-04 14:05
+A-0413,Pellworth Hospital Group,2026-11-04 14:21,Low,Unwanted software removed,WS-322,5,benign,
+A-0414,Fernhollow Regional Hospital,2026-11-04 14:29,Medium,Unusual upload to cloud storage,USR-579,16,benign,2026-11-04 14:31
+A-0415,Kestrel Bay Medical Center,2026-11-04 14:30,Medium,Unusual upload to cloud storage,WS-705,16,benign,2026-11-04 14:33
+A-0416,Kestrel Bay Medical Center,2026-11-04 14:32,High,"Many failed sign-ins, then success",WS-479,16,benign,2026-11-04 14:35
+A-0417,Tansley Clinic Group,2026-11-04 14:38,Medium,Unusual upload to cloud storage,USR-817,9,benign,2026-11-04 14:51
+A-0418,Kestrel Bay Medical Center,2026-11-04 14:59,High,Remote tool installed,USR-751,13,benign,2026-11-04 15:01
+A-0419,Ashcombe Community Hospitals,2026-11-04 15:06,Low,Unwanted software removed,SRV-834,10,benign,2026-11-04 15:08
+A-0420,Ashcombe Community Hospitals,2026-11-04 15:38,High,"Many failed sign-ins, then success",USR-289,15,benign,2026-11-04 15:38
+A-0421,Kestrel Bay Medical Center,2026-11-04 15:41,Low,Policy change on endpoint,WS-343,6,benign,2026-11-04 15:42
+A-0422,Larkfield Digital Health,2026-11-04 15:56,High,Credential dumping tool blocked,SRV-820,22,benign,2026-11-04 15:56
+A-0423,Dunmere Physicians,2026-11-04 16:01,Medium,Macro blocked by EDR,USR-343,14,benign,2026-11-04 16:04
+A-0424,Kestrel Bay Medical Center,2026-11-04 16:06,Low,Unwanted software removed,WS-798,8,benign,2026-11-04 16:21
+A-0425,Kestrel Bay Medical Center,2026-11-04 16:14,Low,Policy change on endpoint,USR-806,10,benign,2026-11-04 16:31
+A-0426,Wrenfield Behavioral Health,2026-11-04 16:21,Low,Unwanted software removed,USR-650,5,benign,2026-11-04 16:45
+A-0427,Marlbrook Health Plan,2026-11-04 16:25,Medium,Expired account sign-in,WS-475,17,benign,2026-11-04 16:28
+A-0428,Dunmere Physicians,2026-11-04 16:35,High,"Many failed sign-ins, then success",WS-522,23,benign,2026-11-04 16:38
+A-0429,Pellworth Hospital Group,2026-11-04 16:40,High,Impossible travel sign-in,USR-927,14,benign,
+A-0430,Pellworth Hospital Group,2026-11-04 16:48,High,Impossible travel sign-in,USR-927,14,benign,
+A-0431,Marlbrook Health Plan,2026-11-04 16:54,Medium,Expired account sign-in,USR-421,8,benign,2026-11-04 16:57
+A-0432,Pellworth Hospital Group,2026-11-04 16:56,Low,Unwanted software removed,USR-146,9,benign,
+A-0433,Pellworth Hospital Group,2026-11-04 16:56,High,Impossible travel sign-in,USR-927,10,benign,
+A-0434,Pellworth Hospital Group,2026-11-04 16:58,Medium,Expired account sign-in,WS-111,10,benign,
+A-0435,Pellworth Hospital Group,2026-11-04 17:05,High,Impossible travel sign-in,USR-927,10,benign,
+A-0436,Pellworth Hospital Group,2026-11-04 17:05,High,Impossible travel sign-in,USR-977,9,benign,
+A-0437,Marlbrook Health Plan,2026-11-04 17:09,Low,Port scan from guest network,SRV-236,5,benign,2026-11-04 17:12
+A-0438,Pellworth Hospital Group,2026-11-04 17:12,High,Impossible travel sign-in,USR-927,12,benign,
+A-0439,Pellworth Hospital Group,2026-11-04 17:19,High,Impossible travel sign-in,USR-977,9,benign,
+A-0440,Ashcombe Community Hospitals,2026-11-04 17:30,Medium,Macro blocked by EDR,WS-212,16,benign,2026-11-04 17:30
+A-0441,Pellworth Hospital Group,2026-11-04 17:35,High,Impossible travel sign-in,USR-924,11,benign,
+A-0442,Pellworth Hospital Group,2026-11-04 17:45,High,Impossible travel sign-in,USR-924,9,benign,
+A-0443,Tansley Clinic Group,2026-11-04 17:48,High,Remote tool installed,USR-311,18,benign,2026-11-04 17:49
+A-0444,Larkfield Digital Health,2026-11-04 17:54,Medium,Unusual upload to cloud storage,USR-226,14,benign,2026-11-04 17:54
+A-0445,Pellworth Hospital Group,2026-11-04 17:57,High,Impossible travel sign-in,USR-924,9,benign,
+A-0446,Pellworth Hospital Group,2026-11-04 18:04,High,Impossible travel sign-in,USR-924,11,benign,
+A-0447,Marlbrook Health Plan,2026-11-04 18:08,High,Remote tool installed,WS-163,24,benign,2026-11-04 18:10
+A-0448,Pellworth Hospital Group,2026-11-04 18:11,High,Impossible travel sign-in,USR-924,9,benign,
+A-0449,Pellworth Hospital Group,2026-11-04 18:27,High,Impossible travel sign-in,USR-926,14,benign,
+A-0450,Pellworth Hospital Group,2026-11-04 18:34,High,Impossible travel sign-in,USR-926,10,benign,
+A-0451,Ashcombe Community Hospitals,2026-11-04 18:36,Medium,New device on clinical network,USR-864,10,benign,2026-11-04 18:38
+A-0452,Pellworth Hospital Group,2026-11-04 18:40,High,Impossible travel sign-in,USR-926,11,benign,
+A-0453,Pellworth Hospital Group,2026-11-04 18:40,High,Impossible travel sign-in,USR-977,40,incident,
+A-0454,Pellworth Hospital Group,2026-11-04 18:44,High,Impossible travel sign-in,USR-931,14,benign,
+A-0455,Marlbrook Health Plan,2026-11-04 18:47,Low,Unwanted software removed,SRV-530,10,benign,2026-11-04 18:48
+A-0456,Pellworth Hospital Group,2026-11-04 18:51,High,Impossible travel sign-in,USR-926,12,benign,
+A-0457,Pellworth Hospital Group,2026-11-04 18:51,High,Impossible travel sign-in,USR-928,12,benign,
+A-0458,Pellworth Hospital Group,2026-11-04 18:52,High,Impossible travel sign-in,USR-931,9,benign,
+A-0459,Pellworth Hospital Group,2026-11-04 18:57,High,Impossible travel sign-in,USR-926,13,benign,
+A-0460,Pellworth Hospital Group,2026-11-04 18:59,High,Impossible travel sign-in,USR-925,9,benign,
+A-0461,Pellworth Hospital Group,2026-11-04 19:00,High,Impossible travel sign-in,USR-928,13,benign,
+A-0462,Pellworth Hospital Group,2026-11-04 19:05,High,Impossible travel sign-in,USR-931,10,benign,
+A-0463,Pellworth Hospital Group,2026-11-04 19:07,High,Impossible travel sign-in,USR-928,8,benign,
+A-0464,Pellworth Hospital Group,2026-11-04 19:08,High,Impossible travel sign-in,USR-925,10,benign,
+A-0465,Fernhollow Regional Hospital,2026-11-04 19:09,Medium,Unusual upload to cloud storage,SRV-336,9,benign,2026-11-04 19:09
+A-0466,Pellworth Hospital Group,2026-11-04 19:11,High,Impossible travel sign-in,USR-929,12,benign,
+A-0467,Pellworth Hospital Group,2026-11-04 19:12,High,Impossible travel sign-in,USR-931,12,benign,
+A-0468,Pellworth Hospital Group,2026-11-04 19:17,High,Impossible travel sign-in,USR-925,10,benign,
+A-0469,Pellworth Hospital Group,2026-11-04 19:20,High,Impossible travel sign-in,USR-928,8,benign,
+A-0470,Pellworth Hospital Group,2026-11-04 19:24,High,Impossible travel sign-in,USR-929,13,benign,
+A-0471,Pellworth Hospital Group,2026-11-04 19:24,High,Impossible travel sign-in,USR-931,13,benign,
+A-0472,Pellworth Hospital Group,2026-11-04 19:26,High,Impossible travel sign-in,USR-928,13,benign,
+A-0473,Pellworth Hospital Group,2026-11-04 19:28,High,Impossible travel sign-in,USR-925,12,benign,
+A-0474,Ashcombe Community Hospitals,2026-11-04 19:34,Medium,Expired account sign-in,WS-543,14,benign,2026-11-04 19:34
+A-0475,Pellworth Hospital Group,2026-11-04 19:37,High,Impossible travel sign-in,USR-929,13,benign,
+A-0476,Pellworth Hospital Group,2026-11-04 19:39,High,Impossible travel sign-in,USR-925,12,benign,
+A-0477,Pellworth Hospital Group,2026-11-04 19:48,High,Impossible travel sign-in,USR-929,10,benign,
+A-0478,Pellworth Hospital Group,2026-11-04 19:56,High,Impossible travel sign-in,USR-929,11,benign,
+A-0479,Pellworth Hospital Group,2026-11-04 20:16,High,Impossible travel sign-in,USR-930,11,benign,
+A-0480,Pellworth Hospital Group,2026-11-04 20:17,Medium,New device on clinical network,SRV-809,15,benign,
+A-0481,Larkfield Digital Health,2026-11-04 20:18,Low,Unwanted software removed,SRV-671,9,benign,2026-11-04 20:18
+A-0482,Dunmere Physicians,2026-11-04 20:22,High,Remote tool installed,USR-758,12,benign,2026-11-04 20:23
+A-0483,Pellworth Hospital Group,2026-11-04 20:29,High,Impossible travel sign-in,USR-930,13,benign,
+A-0484,Pellworth Hospital Group,2026-11-04 20:41,High,Impossible travel sign-in,USR-930,11,benign,
+A-0485,Pellworth Hospital Group,2026-11-04 20:52,High,Impossible travel sign-in,USR-930,13,benign,
+A-0486,Pellworth Hospital Group,2026-11-04 21:03,High,Impossible travel sign-in,USR-930,10,benign,
+A-0487,Pellworth Hospital Group,2026-11-04 21:12,Low,Port scan from guest network,SRV-698,9,benign,
+A-0488,Kestrel Bay Medical Center,2026-11-04 21:20,Low,Policy change on endpoint,WS-174,9,benign,2026-11-04 21:22
+A-0489,Ashcombe Community Hospitals,2026-11-04 21:49,Medium,Macro blocked by EDR,SRV-483,10,benign,2026-11-04 21:52
+A-0490,Fernhollow Regional Hospital,2026-11-04 22:09,High,Mailbox forwarding rule created,WS-130,13,benign,2026-11-04 22:09
+A-0491,Marlbrook Health Plan,2026-11-04 22:56,Medium,New device on clinical network,WS-863,13,benign,2026-11-04 22:57
+A-0492,Marlbrook Health Plan,2026-11-04 23:01,Medium,Macro blocked by EDR,WS-592,18,benign,2026-11-05 08:19
+A-0493,Fernhollow Regional Hospital,2026-11-04 23:48,Medium,Unusual upload to cloud storage,USR-149,15,benign,2026-11-04 23:51
+A-0494,Pellworth Hospital Group,2026-11-05 00:13,High,Credential dumping tool blocked,WS-890,18,benign,
+A-0495,Ashcombe Community Hospitals,2026-11-05 00:20,Critical,Ransomware behaviour on endpoint,SRV-859,27,benign,2026-11-05 07:01
+A-0496,Kestrel Bay Medical Center,2026-11-05 00:29,High,Mailbox forwarding rule created,USR-882,18,benign,2026-11-05 00:30
+A-0497,Larkfield Digital Health,2026-11-05 00:31,Low,Port scan from guest network,WS-232,9,benign,2026-11-05 00:34
+A-0498,Kestrel Bay Medical Center,2026-11-05 00:33,High,Mailbox forwarding rule created,USR-117,13,benign,2026-11-05 00:34
+A-0499,Fernhollow Regional Hospital,2026-11-05 00:40,High,"Many failed sign-ins, then success",SRV-472,23,benign,2026-11-05 00:45
+A-0500,Tansley Clinic Group,2026-11-05 00:45,Medium,Unusual upload to cloud storage,WS-510,11,benign,2026-11-05 00:48
+A-0501,Pellworth Hospital Group,2026-11-05 01:25,Medium,Macro blocked by EDR,WS-367,15,benign,
+A-0502,Kestrel Bay Medical Center,2026-11-05 02:08,Low,Policy change on endpoint,SRV-567,9,benign,2026-11-05 02:10
+A-0503,Kestrel Bay Medical Center,2026-11-05 02:22,Low,Port scan from guest network,USR-704,6,benign,2026-11-05 02:23
+A-0504,Marlbrook Health Plan,2026-11-05 02:37,Medium,Macro blocked by EDR,WS-615,16,benign,2026-11-05 08:27
+A-0505,Marlbrook Health Plan,2026-11-05 03:23,High,Credential dumping tool blocked,WS-286,24,benign,2026-11-05 07:00
+A-0506,Kestrel Bay Medical Center,2026-11-05 04:00,High,"Many failed sign-ins, then success",USR-717,22,benign,2026-11-05 04:02
+A-0507,Marlbrook Health Plan,2026-11-05 04:15,Low,Unwanted software removed,USR-481,8,benign,2026-11-05 09:15
+A-0508,Wrenfield Behavioral Health,2026-11-05 04:15,Medium,New device on clinical network,USR-550,10,benign,2026-11-05 04:17
+A-0509,Pellworth Hospital Group,2026-11-05 04:18,High,Mailbox forwarding rule created,WS-550,20,benign,
+A-0510,Marlbrook Health Plan,2026-11-05 05:04,High,Remote tool installed,SRV-802,21,benign,2026-11-05 07:00
+A-0511,Ashcombe Community Hospitals,2026-11-05 05:10,High,Mailbox forwarding rule created,WS-623,14,benign,2026-11-05 07:24
+A-0512,Kestrel Bay Medical Center,2026-11-05 05:20,Low,Unwanted software removed,USR-275,7,benign,2026-11-05 05:22
+A-0513,Marlbrook Health Plan,2026-11-05 05:39,Medium,Expired account sign-in,SRV-691,10,benign,2026-11-05 08:36
+A-0514,Kestrel Bay Medical Center,2026-11-05 05:59,Medium,Unusual upload to cloud storage,WS-710,15,benign,2026-11-05 06:02
+A-0515,Marlbrook Health Plan,2026-11-05 06:11,High,Mailbox forwarding rule created,WS-800,14,benign,2026-11-05 07:28
+A-0516,Pellworth Hospital Group,2026-11-05 06:12,Medium,New device on clinical network,USR-102,15,benign,
+A-0517,Fernhollow Regional Hospital,2026-11-05 06:14,High,"Many failed sign-ins, then success",WS-191,20,benign,2026-11-05 07:35
+A-0518,Tansley Clinic Group,2026-11-05 06:24,Medium,Expired account sign-in,WS-406,17,benign,2026-11-05 08:37
+A-0519,Larkfield Digital Health,2026-11-05 06:29,Low,Policy change on endpoint,WS-888,6,benign,2026-11-05 09:18
+A-0520,Larkfield Digital Health,2026-11-05 06:30,Medium,Unusual upload to cloud storage,USR-630,15,benign,2026-11-05 08:45
+A-0521,Ashcombe Community Hospitals,2026-11-05 06:36,High,Remote tool installed,USR-187,24,benign,2026-11-05 07:37
+A-0522,Fernhollow Regional Hospital,2026-11-05 06:37,High,"Many failed sign-ins, then success",WS-244,24,benign,2026-11-05 07:38
+A-0523,Wrenfield Behavioral Health,2026-11-05 06:46,High,Remote tool installed,WS-345,23,benign,2026-11-05 08:01
+A-0524,Pellworth Hospital Group,2026-11-05 06:55,Medium,New device on clinical network,WS-271,15,benign,
+A-0525,Marlbrook Health Plan,2026-11-05 06:58,Low,Policy change on endpoint,USR-277,8,benign,2026-11-05 09:18
+A-0526,Fernhollow Regional Hospital,2026-11-05 07:20,Low,Port scan from guest network,WS-108,5,benign,2026-11-05 09:22
+A-0527,Fernhollow Regional Hospital,2026-11-05 07:21,High,Remote tool installed,USR-527,15,benign,2026-11-05 08:11
+A-0528,Marlbrook Health Plan,2026-11-05 07:25,Low,Policy change on endpoint,WS-691,6,benign,2026-11-05 09:23
+A-0529,Kestrel Bay Medical Center,2026-11-05 07:30,High,"Many failed sign-ins, then success",WS-842,13,benign,2026-11-05 08:19
+A-0530,Wrenfield Behavioral Health,2026-11-05 07:45,Low,Policy change on endpoint,WS-504,8,benign,2026-11-05 09:27
+A-0531,Fernhollow Regional Hospital,2026-11-05 08:08,Medium,Unusual upload to cloud storage,USR-505,12,benign,2026-11-05 08:50
+A-0532,Marlbrook Health Plan,2026-11-05 08:10,Low,Policy change on endpoint,USR-283,6,benign,2026-11-05 09:33
+A-0533,Fernhollow Regional Hospital,2026-11-05 08:10,Low,Unwanted software removed,SRV-110,7,benign,2026-11-05 09:36
+A-0534,Wrenfield Behavioral Health,2026-11-05 08:11,Medium,Unusual upload to cloud storage,USR-627,17,benign,2026-11-05 08:52
+A-0535,Kestrel Bay Medical Center,2026-11-05 08:22,Low,Port scan from guest network,WS-410,5,benign,2026-11-05 09:41
+A-0536,Pellworth Hospital Group,2026-11-05 08:38,Medium,Expired account sign-in,WS-635,9,benign,
+A-0537,Marlbrook Health Plan,2026-11-05 08:45,Medium,New device on clinical network,USR-675,11,benign,2026-11-05 09:03
+A-0538,Pellworth Hospital Group,2026-11-05 08:48,Low,Unwanted software removed,USR-632,9,benign,
+A-0539,Ashcombe Community Hospitals,2026-11-05 08:50,Low,Port scan from guest network,USR-862,7,benign,2026-11-05 09:44
+A-0540,Wrenfield Behavioral Health,2026-11-05 08:53,Medium,Unusual upload to cloud storage,SRV-349,11,benign,2026-11-05 09:02
+A-0541,Fernhollow Regional Hospital,2026-11-05 08:55,Low,Policy change on endpoint,WS-836,10,benign,2026-11-05 09:51
+A-0542,Dunmere Physicians,2026-11-05 09:13,Low,Unwanted software removed,USR-575,9,benign,2026-11-05 09:59
+A-0543,Marlbrook Health Plan,2026-11-05 09:23,Medium,New device on clinical network,WS-744,16,benign,2026-11-05 09:26
+A-0544,Pellworth Hospital Group,2026-11-05 09:26,Medium,Macro blocked by EDR,WS-597,15,benign,
+A-0545,Ashcombe Community Hospitals,2026-11-05 09:31,Low,Unwanted software removed,WS-751,4,benign,2026-11-05 10:04
+A-0546,Ashcombe Community Hospitals,2026-11-05 09:36,Medium,New device on clinical network,SRV-119,15,incident,2026-11-05 09:40
+A-0547,Fernhollow Regional Hospital,2026-11-05 09:45,High,Credential dumping tool blocked,WS-471,13,benign,2026-11-05 09:51
+A-0548,Ashcombe Community Hospitals,2026-11-05 10:05,High,Remote tool installed,USR-444,19,benign,2026-11-05 10:07
+A-0549,Pellworth Hospital Group,2026-11-05 10:47,High,Remote tool installed,WS-555,15,benign,
+A-0550,Fernhollow Regional Hospital,2026-11-05 11:06,Medium,Unusual upload to cloud storage,USR-471,12,benign,2026-11-05 11:06
+A-0551,Wrenfield Behavioral Health,2026-11-05 11:07,Medium,Macro blocked by EDR,USR-604,14,benign,2026-11-05 11:07
+A-0552,Kestrel Bay Medical Center,2026-11-05 11:26,Low,Unwanted software removed,WS-805,4,benign,2026-11-05 11:28
+A-0553,Tansley Clinic Group,2026-11-05 11:33,High,Remote tool installed,WS-730,21,benign,2026-11-05 11:35
+A-0554,Ashcombe Community Hospitals,2026-11-05 12:04,Medium,Macro blocked by EDR,WS-553,10,benign,2026-11-05 12:04
+A-0555,Kestrel Bay Medical Center,2026-11-05 12:05,High,Remote tool installed,USR-425,15,benign,2026-11-05 12:08
+A-0556,Larkfield Digital Health,2026-11-05 12:25,High,"Many failed sign-ins, then success",WS-237,22,benign,2026-11-05 12:27
+A-0557,Tansley Clinic Group,2026-11-05 12:27,Medium,New device on clinical network,WS-364,13,benign,2026-11-05 12:27
+A-0558,Fernhollow Regional Hospital,2026-11-05 12:34,High,"Many failed sign-ins, then success",USR-152,15,benign,2026-11-05 12:37
+A-0559,Marlbrook Health Plan,2026-11-05 12:39,Low,Unwanted software removed,USR-713,6,benign,2026-11-05 12:42
+A-0560,Pellworth Hospital Group,2026-11-05 13:01,Low,Port scan from guest network,USR-358,9,benign,
+A-0561,Dunmere Physicians,2026-11-05 13:04,Medium,Expired account sign-in,USR-450,15,benign,2026-11-05 13:04
+A-0562,Ashcombe Community Hospitals,2026-11-05 13:44,Low,Unwanted software removed,USR-267,9,benign,2026-11-05 13:44
+A-0563,Marlbrook Health Plan,2026-11-05 14:04,Medium,Expired account sign-in,WS-893,17,benign,2026-11-05 14:05
+A-0564,Fernhollow Regional Hospital,2026-11-05 14:32,High,Credential dumping tool blocked,WS-108,22,benign,2026-11-05 14:34
+A-0565,Kestrel Bay Medical Center,2026-11-05 14:51,Medium,Unusual upload to cloud storage,SRV-712,17,benign,2026-11-05 14:52
+A-0566,Fernhollow Regional Hospital,2026-11-05 15:21,High,Credential dumping tool blocked,WS-440,15,incident,2026-11-05 15:22
+A-0567,Pellworth Hospital Group,2026-11-05 15:23,High,Remote tool installed,USR-472,21,benign,
+A-0568,Fernhollow Regional Hospital,2026-11-05 15:30,High,Credential dumping tool blocked,SRV-758,23,benign,2026-11-05 15:30
+A-0569,Fernhollow Regional Hospital,2026-11-05 15:56,High,Remote tool installed,WS-647,22,benign,2026-11-05 15:57
+A-0570,Kestrel Bay Medical Center,2026-11-05 16:05,High,Mailbox forwarding rule created,WS-303,16,benign,2026-11-05 16:06
+A-0571,Kestrel Bay Medical Center,2026-11-05 16:09,High,Credential dumping tool blocked,SRV-656,18,benign,2026-11-05 16:26
+A-0572,Ashcombe Community Hospitals,2026-11-05 16:24,Medium,Unusual upload to cloud storage,SRV-762,11,benign,2026-11-05 16:30
+A-0573,Pellworth Hospital Group,2026-11-05 16:36,High,Impossible travel sign-in,USR-937,13,benign,
+A-0574,Marlbrook Health Plan,2026-11-05 16:38,Medium,New device on clinical network,WS-712,18,benign,2026-11-05 16:42
+A-0575,Pellworth Hospital Group,2026-11-05 16:38,Low,Unwanted software removed,WS-554,8,benign,
+A-0576,Pellworth Hospital Group,2026-11-05 16:43,High,Impossible travel sign-in,USR-937,11,benign,
+A-0577,Wrenfield Behavioral Health,2026-11-05 16:50,High,Credential dumping tool blocked,WS-691,23,benign,2026-11-05 16:52
+A-0578,Pellworth Hospital Group,2026-11-05 16:50,High,Impossible travel sign-in,USR-937,14,benign,
+A-0579,Fernhollow Regional Hospital,2026-11-05 16:59,Medium,New device on clinical network,USR-137,8,benign,2026-11-05 17:03
+A-0580,Pellworth Hospital Group,2026-11-05 16:59,High,Impossible travel sign-in,USR-941,14,benign,
+A-0581,Pellworth Hospital Group,2026-11-05 17:02,High,Impossible travel sign-in,USR-937,11,benign,
+A-0582,Pellworth Hospital Group,2026-11-05 17:04,High,Impossible travel sign-in,USR-936,11,benign,
+A-0583,Pellworth Hospital Group,2026-11-05 17:07,High,Impossible travel sign-in,USR-941,8,benign,
+A-0584,Pellworth Hospital Group,2026-11-05 17:13,High,Impossible travel sign-in,USR-937,8,benign,
+A-0585,Pellworth Hospital Group,2026-11-05 17:15,High,Impossible travel sign-in,USR-941,9,benign,
+A-0586,Pellworth Hospital Group,2026-11-05 17:17,High,Impossible travel sign-in,USR-936,8,benign,
+A-0587,Pellworth Hospital Group,2026-11-05 17:23,High,Impossible travel sign-in,USR-936,10,benign,
+A-0588,Pellworth Hospital Group,2026-11-05 17:23,High,Impossible travel sign-in,USR-941,13,benign,
+A-0589,Pellworth Hospital Group,2026-11-05 17:34,High,Impossible travel sign-in,USR-941,11,benign,
+A-0590,Pellworth Hospital Group,2026-11-05 17:35,High,Impossible travel sign-in,USR-936,11,benign,
+A-0591,Ashcombe Community Hospitals,2026-11-05 17:39,Medium,Unusual upload to cloud storage,WS-516,17,benign,2026-11-05 17:42
+A-0592,Pellworth Hospital Group,2026-11-05 17:41,High,Impossible travel sign-in,USR-940,11,benign,
+A-0593,Pellworth Hospital Group,2026-11-05 17:42,High,Impossible travel sign-in,USR-936,13,benign,
+A-0594,Dunmere Physicians,2026-11-05 17:46,High,Credential dumping tool blocked,WS-326,23,benign,2026-11-05 17:49
+A-0595,Dunmere Physicians,2026-11-05 17:48,High,Credential dumping tool blocked,WS-311,22,benign,2026-11-05 18:05
+A-0596,Pellworth Hospital Group,2026-11-05 17:53,High,Impossible travel sign-in,USR-940,11,benign,
+A-0597,Pellworth Hospital Group,2026-11-05 18:02,High,Impossible travel sign-in,USR-940,9,benign,
+A-0598,Pellworth Hospital Group,2026-11-05 18:12,High,Impossible travel sign-in,USR-940,8,benign,
+A-0599,Pellworth Hospital Group,2026-11-05 18:20,High,Impossible travel sign-in,USR-940,11,benign,
+A-0600,Dunmere Physicians,2026-11-05 18:22,Low,Unwanted software removed,SRV-143,7,benign,2026-11-05 18:25
+A-0601,Kestrel Bay Medical Center,2026-11-05 18:36,Low,Policy change on endpoint,SRV-737,9,benign,2026-11-05 18:37
+A-0602,Kestrel Bay Medical Center,2026-11-05 18:58,Medium,Expired account sign-in,SRV-606,13,benign,2026-11-05 18:59
+A-0603,Fernhollow Regional Hospital,2026-11-05 18:59,Critical,EHR service account used from new host,WS-404,32,benign,2026-11-05 19:02
+A-0604,Marlbrook Health Plan,2026-11-05 19:01,Medium,Unusual upload to cloud storage,WS-496,10,benign,2026-11-05 19:18
+A-0605,Marlbrook Health Plan,2026-11-05 19:07,Medium,Unusual upload to cloud storage,SRV-205,10,benign,2026-11-05 19:54
+A-0606,Ashcombe Community Hospitals,2026-11-05 19:11,Medium,Macro blocked by EDR,WS-129,16,benign,2026-11-05 20:04
+A-0607,Ashcombe Community Hospitals,2026-11-05 19:20,High,Mailbox forwarding rule created,WS-862,17,benign,2026-11-05 19:32
+A-0608,Wrenfield Behavioral Health,2026-11-05 19:23,High,Mailbox forwarding rule created,WS-158,15,benign,2026-11-05 19:37
+A-0609,Larkfield Digital Health,2026-11-05 19:32,Medium,Unusual upload to cloud storage,SRV-769,11,benign,2026-11-05 20:16
+A-0610,Pellworth Hospital Group,2026-11-05 19:37,High,Impossible travel sign-in,USR-938,12,benign,
+A-0611,Pellworth Hospital Group,2026-11-05 19:45,High,Impossible travel sign-in,USR-938,13,benign,
+A-0612,Marlbrook Health Plan,2026-11-05 19:46,High,Remote tool installed,USR-620,20,benign,2026-11-05 19:49
+A-0613,Marlbrook Health Plan,2026-11-05 19:52,Medium,New device on clinical network,WS-312,15,benign,2026-11-05 20:27
+A-0614,Pellworth Hospital Group,2026-11-05 19:54,High,Impossible travel sign-in,USR-942,9,benign,
+A-0615,Pellworth Hospital Group,2026-11-05 19:57,High,Impossible travel sign-in,USR-938,8,benign,
+A-0616,Pellworth Hospital Group,2026-11-05 19:57,High,Impossible travel sign-in,USR-939,11,benign,
+A-0617,Pellworth Hospital Group,2026-11-05 20:02,High,Impossible travel sign-in,USR-942,12,benign,
+A-0618,Pellworth Hospital Group,2026-11-05 20:05,High,Impossible travel sign-in,USR-939,10,benign,
+A-0619,Larkfield Digital Health,2026-11-05 20:06,Medium,New device on clinical network,USR-432,16,benign,2026-11-05 20:32
+A-0620,Pellworth Hospital Group,2026-11-05 20:07,High,Impossible travel sign-in,USR-938,11,benign,
+A-0621,Pellworth Hospital Group,2026-11-05 20:08,High,Impossible travel sign-in,USR-942,12,benign,
+A-0622,Pellworth Hospital Group,2026-11-05 20:17,High,Impossible travel sign-in,USR-938,12,benign,
+A-0623,Pellworth Hospital Group,2026-11-05 20:18,High,Impossible travel sign-in,USR-939,13,benign,
+A-0624,Pellworth Hospital Group,2026-11-05 20:19,High,Impossible travel sign-in,USR-942,13,benign,
+A-0625,Kestrel Bay Medical Center,2026-11-05 20:25,Low,Port scan from guest network,SRV-195,10,benign,2026-11-05 20:42
+A-0626,Pellworth Hospital Group,2026-11-05 20:27,High,Impossible travel sign-in,USR-942,13,benign,
+A-0627,Pellworth Hospital Group,2026-11-05 20:29,High,Impossible travel sign-in,USR-939,14,benign,
+A-0628,Pellworth Hospital Group,2026-11-05 20:38,High,Impossible travel sign-in,USR-939,10,benign,
+A-0629,Marlbrook Health Plan,2026-11-05 20:49,High,Mailbox forwarding rule created,WS-533,24,benign,2026-11-05 20:53
+A-0630,Pellworth Hospital Group,2026-11-05 20:58,Medium,Expired account sign-in,WS-110,13,benign,
+A-0631,Wrenfield Behavioral Health,2026-11-05 21:16,Low,Policy change on endpoint,WS-809,8,benign,2026-11-05 21:18
+A-0632,Larkfield Digital Health,2026-11-05 21:22,High,Credential dumping tool blocked,WS-543,14,benign,2026-11-05 21:23
+A-0633,Kestrel Bay Medical Center,2026-11-05 21:44,Low,Policy change on endpoint,USR-466,9,benign,2026-11-05 21:44
+A-0634,Tansley Clinic Group,2026-11-05 21:45,Medium,New device on clinical network,WS-188,14,benign,2026-11-05 21:45
+A-0635,Marlbrook Health Plan,2026-11-05 21:47,Low,Policy change on endpoint,SRV-672,6,benign,2026-11-05 21:57
+A-0636,Marlbrook Health Plan,2026-11-05 21:59,Medium,New device on clinical network,WS-263,13,incident,2026-11-05 22:03
+A-0637,Ashcombe Community Hospitals,2026-11-05 22:06,Medium,Macro blocked by EDR,SRV-683,11,benign,2026-11-05 22:09
+A-0638,Larkfield Digital Health,2026-11-05 22:08,Low,Port scan from guest network,USR-238,10,benign,2026-11-05 22:09
+A-0639,Kestrel Bay Medical Center,2026-11-05 22:24,Medium,New device on clinical network,WS-475,9,benign,2026-11-05 22:26
+A-0640,Fernhollow Regional Hospital,2026-11-05 22:39,Medium,Macro blocked by EDR,SRV-704,11,benign,2026-11-05 22:40
+A-0641,Ashcombe Community Hospitals,2026-11-05 22:56,Medium,Expired account sign-in,WS-824,13,benign,2026-11-05 22:57
+A-0642,Pellworth Hospital Group,2026-11-05 23:11,Medium,Expired account sign-in,WS-300,17,benign,
+A-0643,Pellworth Hospital Group,2026-11-05 23:12,Medium,Macro blocked by EDR,WS-209,17,benign,
+A-0644,Marlbrook Health Plan,2026-11-05 23:13,High,Credential dumping tool blocked,WS-861,22,benign,2026-11-06 07:03
+A-0645,Kestrel Bay Medical Center,2026-11-05 23:14,Medium,New device on clinical network,WS-766,12,benign,2026-11-05 23:14
+A-0646,Ashcombe Community Hospitals,2026-11-05 23:29,Medium,Macro blocked by EDR,SRV-868,18,benign,2026-11-06 07:58
+A-0647,Wrenfield Behavioral Health,2026-11-05 23:32,Low,Port scan from guest network,WS-179,5,benign,2026-11-05 23:35
+A-0648,Kestrel Bay Medical Center,2026-11-05 23:36,Medium,New device on clinical network,SRV-851,12,benign,2026-11-05 23:37
+A-0649,Tansley Clinic Group,2026-11-05 23:39,Critical,EHR service account used from new host,USR-742,41,incident,2026-11-05 23:40
+A-0650,Larkfield Digital Health,2026-11-05 23:48,Medium,Macro blocked by EDR,WS-269,14,benign,2026-11-05 23:48
+A-0651,Kestrel Bay Medical Center,2026-11-05 23:52,Low,Policy change on endpoint,WS-893,6,benign,2026-11-05 23:57
+A-0652,Marlbrook Health Plan,2026-11-05 23:56,High,Remote tool installed,WS-470,17,benign,2026-11-06 07:02
+A-0653,Tansley Clinic Group,2026-11-05 23:56,Medium,Unusual upload to cloud storage,SRV-767,17,benign,2026-11-06 00:02
+A-0654,Ashcombe Community Hospitals,2026-11-06 00:00,Medium,Unusual upload to cloud storage,WS-684,12,benign,2026-11-06 08:01
+A-0655,Pellworth Hospital Group,2026-11-06 00:02,Medium,Macro blocked by EDR,USR-647,14,benign,
+A-0656,Ashcombe Community Hospitals,2026-11-06 00:12,Medium,Expired account sign-in,WS-753,12,benign,2026-11-06 08:18
+A-0657,Wrenfield Behavioral Health,2026-11-06 00:16,Low,Unwanted software removed,WS-377,4,benign,2026-11-06 00:16
+A-0658,Ashcombe Community Hospitals,2026-11-06 01:03,High,Mailbox forwarding rule created,USR-612,19,benign,2026-11-06 07:03
+A-0659,Ashcombe Community Hospitals,2026-11-06 01:06,Medium,Expired account sign-in,WS-854,12,benign,2026-11-06 08:19
+A-0660,Ashcombe Community Hospitals,2026-11-06 01:50,High,Credential dumping tool blocked,WS-299,24,benign,2026-11-06 07:25
+A-0661,Pellworth Hospital Group,2026-11-06 02:14,Low,Policy change on endpoint,WS-564,6,benign,
+A-0662,Pellworth Hospital Group,2026-11-06 02:15,High,Mailbox forwarding rule created,SRV-367,22,benign,
+A-0663,Fernhollow Regional Hospital,2026-11-06 03:50,Medium,Expired account sign-in,WS-294,13,benign,2026-11-06 03:53
+A-0664,Ashcombe Community Hospitals,2026-11-06 04:01,Medium,New device on clinical network,WS-885,12,benign,2026-11-06 08:21
+A-0665,Pellworth Hospital Group,2026-11-06 04:03,Low,Port scan from guest network,WS-345,7,benign,
+A-0666,Pellworth Hospital Group,2026-11-06 04:17,Low,Port scan from guest network,USR-667,6,benign,
+A-0667,Kestrel Bay Medical Center,2026-11-06 05:27,Medium,New device on clinical network,USR-214,12,benign,2026-11-06 05:30
+A-0668,Wrenfield Behavioral Health,2026-11-06 06:00,Low,Unwanted software removed,USR-655,9,benign,2026-11-06 09:27
+A-0669,Marlbrook Health Plan,2026-11-06 06:07,High,"Many failed sign-ins, then success",WS-863,18,benign,2026-11-06 07:26
+A-0670,Pellworth Hospital Group,2026-11-06 06:19,Medium,New device on clinical network,USR-823,9,benign,
+A-0671,Marlbrook Health Plan,2026-11-06 06:20,Medium,Unusual upload to cloud storage,WS-888,12,benign,2026-11-06 08:27
+A-0672,Marlbrook Health Plan,2026-11-06 06:24,Low,Policy change on endpoint,WS-569,9,benign,2026-11-06 09:30
+A-0673,Pellworth Hospital Group,2026-11-06 06:29,High,Credential dumping tool blocked,WS-267,14,benign,
+A-0674,Tansley Clinic Group,2026-11-06 06:30,High,"Many failed sign-ins, then success",USR-709,21,benign,2026-11-06 07:30
+A-0675,Marlbrook Health Plan,2026-11-06 06:32,Low,Policy change on endpoint,WS-150,4,benign,2026-11-06 09:33
+A-0676,Fernhollow Regional Hospital,2026-11-06 06:53,Low,Unwanted software removed,USR-574,8,benign,2026-11-06 09:39
+A-0677,Kestrel Bay Medical Center,2026-11-06 07:07,Medium,New device on clinical network,SRV-749,15,benign,2026-11-06 08:28
+A-0678,Pellworth Hospital Group,2026-11-06 07:24,Low,Port scan from guest network,SRV-795,5,benign,
+A-0679,Kestrel Bay Medical Center,2026-11-06 07:25,High,Mailbox forwarding rule created,WS-156,22,incident,2026-11-06 07:53
+A-0680,Tansley Clinic Group,2026-11-06 07:28,Low,Policy change on endpoint,USR-432,4,benign,2026-11-06 09:37
+A-0681,Larkfield Digital Health,2026-11-06 07:28,Low,Unwanted software removed,SRV-197,8,benign,2026-11-06 09:43
+A-0682,Marlbrook Health Plan,2026-11-06 07:33,Low,Port scan from guest network,USR-100,9,benign,2026-11-06 09:49
+A-0683,Tansley Clinic Group,2026-11-06 07:42,Medium,New device on clinical network,USR-778,17,benign,2026-11-06 09:04
+A-0684,Marlbrook Health Plan,2026-11-06 07:45,Low,Unwanted software removed,WS-221,9,benign,2026-11-06 09:59
+A-0685,Kestrel Bay Medical Center,2026-11-06 08:25,Medium,Unusual upload to cloud storage,USR-585,15,benign,2026-11-06 09:08
+A-0686,Ashcombe Community Hospitals,2026-11-06 08:32,High,Mailbox forwarding rule created,WS-245,17,benign,2026-11-06 08:39
+A-0687,Kestrel Bay Medical Center,2026-11-06 08:35,High,Remote tool installed,SRV-887,21,benign,2026-11-06 08:44
+A-0688,Wrenfield Behavioral Health,2026-11-06 08:44,High,Mailbox forwarding rule created,SRV-237,13,benign,2026-11-06 08:49
+A-0689,Fernhollow Regional Hospital,2026-11-06 08:53,Medium,Unusual upload to cloud storage,USR-111,8,benign,2026-11-06 09:16
+A-0690,Kestrel Bay Medical Center,2026-11-06 09:23,High,Mailbox forwarding rule created,WS-818,22,benign,2026-11-06 09:26
+A-0691,Pellworth Hospital Group,2026-11-06 09:30,Medium,New device on clinical network,SRV-372,13,benign,
+A-0692,Larkfield Digital Health,2026-11-06 09:35,Low,Port scan from guest network,SRV-269,7,benign,2026-11-06 09:57
+A-0693,Tansley Clinic Group,2026-11-06 09:46,Low,Policy change on endpoint,WS-586,6,benign,2026-11-06 10:09
+A-0694,Marlbrook Health Plan,2026-11-06 09:48,High,Remote tool installed,WS-465,21,benign,2026-11-06 09:50
+A-0695,Pellworth Hospital Group,2026-11-06 09:50,Low,Unwanted software removed,USR-241,6,benign,
+A-0696,Fernhollow Regional Hospital,2026-11-06 09:58,Critical,EHR service account used from new host,WS-899,37,benign,2026-11-06 10:01
+A-0697,Kestrel Bay Medical Center,2026-11-06 10:23,Low,Policy change on endpoint,WS-756,5,benign,2026-11-06 10:25
+A-0698,Pellworth Hospital Group,2026-11-06 10:28,Medium,Unusual upload to cloud storage,SRV-511,9,benign,
+A-0699,Fernhollow Regional Hospital,2026-11-06 10:29,Low,Policy change on endpoint,WS-513,7,benign,2026-11-06 10:31
+A-0700,Pellworth Hospital Group,2026-11-06 10:59,Medium,Expired account sign-in,SRV-300,8,benign,
+A-0701,Larkfield Digital Health,2026-11-06 11:27,High,Mailbox forwarding rule created,USR-690,19,benign,2026-11-06 11:30
+A-0702,Marlbrook Health Plan,2026-11-06 11:52,Medium,Unusual upload to cloud storage,SRV-440,10,benign,2026-11-06 11:54
+A-0703,Tansley Clinic Group,2026-11-06 11:52,High,Remote tool installed,WS-703,12,benign,2026-11-06 11:54
+A-0704,Tansley Clinic Group,2026-11-06 11:59,High,Mailbox forwarding rule created,USR-164,19,benign,2026-11-06 11:59
+A-0705,Larkfield Digital Health,2026-11-06 12:05,Low,Policy change on endpoint,WS-406,4,benign,2026-11-06 12:06
+A-0706,Wrenfield Behavioral Health,2026-11-06 12:16,Medium,Unusual upload to cloud storage,USR-770,18,benign,2026-11-06 12:17
+A-0707,Fernhollow Regional Hospital,2026-11-06 12:46,Medium,Macro blocked by EDR,WS-358,11,benign,2026-11-06 12:47
+A-0708,Fernhollow Regional Hospital,2026-11-06 13:12,Low,Policy change on endpoint,WS-749,5,benign,2026-11-06 13:13
+A-0709,Pellworth Hospital Group,2026-11-06 13:14,Medium,Expired account sign-in,WS-198,10,benign,
+A-0710,Wrenfield Behavioral Health,2026-11-06 13:19,Medium,Unusual upload to cloud storage,WS-733,15,benign,2026-11-06 13:20
+A-0711,Marlbrook Health Plan,2026-11-06 13:21,Medium,Macro blocked by EDR,USR-212,16,benign,2026-11-06 13:23
+A-0712,Fernhollow Regional Hospital,2026-11-06 13:27,High,Mailbox forwarding rule created,USR-479,18,benign,2026-11-06 13:27
+A-0713,Pellworth Hospital Group,2026-11-06 13:34,High,Remote tool installed,WS-257,21,benign,
+A-0714,Pellworth Hospital Group,2026-11-06 13:38,Medium,New device on clinical network,WS-358,12,benign,
+A-0715,Fernhollow Regional Hospital,2026-11-06 13:41,Medium,Unusual upload to cloud storage,WS-166,16,benign,2026-11-06 13:41
+A-0716,Pellworth Hospital Group,2026-11-06 13:41,Medium,Macro blocked by EDR,USR-875,13,benign,
+A-0717,Fernhollow Regional Hospital,2026-11-06 13:47,Medium,Macro blocked by EDR,WS-428,9,benign,2026-11-06 13:50
+A-0718,Dunmere Physicians,2026-11-06 13:59,Low,Port scan from guest network,WS-621,10,benign,2026-11-06 14:00
+A-0719,Marlbrook Health Plan,2026-11-06 14:08,Low,Policy change on endpoint,USR-823,6,benign,2026-11-06 14:11
+A-0720,Pellworth Hospital Group,2026-11-06 14:14,Medium,New device on clinical network,SRV-256,13,benign,
+A-0721,Marlbrook Health Plan,2026-11-06 14:15,Low,Unwanted software removed,WS-110,9,benign,2026-11-06 14:15
+A-0722,Kestrel Bay Medical Center,2026-11-06 14:19,Medium,New device on clinical network,WS-537,17,benign,2026-11-06 14:21
+A-0723,Tansley Clinic Group,2026-11-06 14:33,Medium,Macro blocked by EDR,WS-385,11,benign,2026-11-06 14:35
+A-0724,Ashcombe Community Hospitals,2026-11-06 14:47,Low,Policy change on endpoint,USR-664,9,benign,2026-11-06 14:47
+A-0725,Marlbrook Health Plan,2026-11-06 14:52,Medium,Unusual upload to cloud storage,USR-644,16,benign,2026-11-06 14:55
+A-0726,Fernhollow Regional Hospital,2026-11-06 14:58,Critical,Ransomware behaviour on endpoint,USR-201,43,benign,2026-11-06 15:01
+A-0727,Kestrel Bay Medical Center,2026-11-06 15:04,Low,Policy change on endpoint,WS-876,9,benign,2026-11-06 15:05
+A-0728,Ashcombe Community Hospitals,2026-11-06 15:13,Medium,New device on clinical network,SRV-619,15,benign,2026-11-06 15:13
+A-0729,Fernhollow Regional Hospital,2026-11-06 15:17,High,"Many failed sign-ins, then success",USR-692,14,benign,2026-11-06 15:19
+A-0730,Fernhollow Regional Hospital,2026-11-06 15:34,Medium,Macro blocked by EDR,WS-279,11,benign,2026-11-06 15:37
+A-0731,Fernhollow Regional Hospital,2026-11-06 15:52,Medium,Expired account sign-in,SRV-415,10,benign,2026-11-06 15:54
+A-0732,Kestrel Bay Medical Center,2026-11-06 15:52,High,"Many failed sign-ins, then success",SRV-185,21,incident,2026-11-06 15:53
+A-0733,Marlbrook Health Plan,2026-11-06 15:56,Medium,Unusual upload to cloud storage,USR-606,13,benign,2026-11-06 16:02
+A-0734,Dunmere Physicians,2026-11-06 16:05,Medium,Macro blocked by EDR,USR-379,12,benign,2026-11-06 16:21
+A-0735,Fernhollow Regional Hospital,2026-11-06 16:41,Medium,New device on clinical network,USR-444,14,benign,2026-11-06 16:43
+A-0736,Pellworth Hospital Group,2026-11-06 16:42,High,Impossible travel sign-in,USR-951,10,benign,
+A-0737,Marlbrook Health Plan,2026-11-06 16:43,Medium,Expired account sign-in,WS-720,12,benign,2026-11-06 16:43
+A-0738,Pellworth Hospital Group,2026-11-06 16:49,High,Impossible travel sign-in,USR-951,9,benign,
+A-0739,Pellworth Hospital Group,2026-11-06 16:52,Low,Unwanted software removed,USR-102,7,benign,
+A-0740,Pellworth Hospital Group,2026-11-06 16:54,High,Impossible travel sign-in,USR-950,13,benign,
+A-0741,Pellworth Hospital Group,2026-11-06 16:56,High,Impossible travel sign-in,USR-951,10,benign,
+A-0742,Kestrel Bay Medical Center,2026-11-06 17:04,Low,Port scan from guest network,WS-708,8,benign,2026-11-06 17:04
+A-0743,Pellworth Hospital Group,2026-11-06 17:05,High,Impossible travel sign-in,USR-950,14,benign,
+A-0744,Pellworth Hospital Group,2026-11-06 17:07,High,Impossible travel sign-in,USR-951,12,benign,
+A-0745,Pellworth Hospital Group,2026-11-06 17:13,High,Impossible travel sign-in,USR-950,14,benign,
+A-0746,Pellworth Hospital Group,2026-11-06 17:19,High,Impossible travel sign-in,USR-951,9,benign,
+A-0747,Pellworth Hospital Group,2026-11-06 17:22,High,Impossible travel sign-in,USR-950,13,benign,
+A-0748,Pellworth Hospital Group,2026-11-06 17:28,High,Impossible travel sign-in,USR-949,12,benign,
+A-0749,Pellworth Hospital Group,2026-11-06 17:29,High,Impossible travel sign-in,USR-950,10,benign,
+A-0750,Fernhollow Regional Hospital,2026-11-06 17:32,High,Remote tool installed,WS-303,24,benign,2026-11-06 17:33
+A-0751,Pellworth Hospital Group,2026-11-06 17:39,High,Impossible travel sign-in,USR-949,11,benign,
+A-0752,Pellworth Hospital Group,2026-11-06 17:50,High,Impossible travel sign-in,USR-949,8,benign,
+A-0753,Pellworth Hospital Group,2026-11-06 17:56,High,Impossible travel sign-in,USR-949,8,benign,
+A-0754,Wrenfield Behavioral Health,2026-11-06 17:57,Medium,New device on clinical network,SRV-460,14,benign,2026-11-06 18:00
+A-0755,Pellworth Hospital Group,2026-11-06 18:09,High,Impossible travel sign-in,USR-949,8,benign,
+A-0756,Fernhollow Regional Hospital,2026-11-06 18:34,Medium,New device on clinical network,WS-499,16,benign,2026-11-06 18:34
+A-0757,Marlbrook Health Plan,2026-11-06 18:43,High,"Many failed sign-ins, then success",WS-753,12,benign,2026-11-06 18:44
+A-0758,Pellworth Hospital Group,2026-11-06 19:10,High,"Many failed sign-ins, then success",USR-546,14,benign,
+A-0759,Wrenfield Behavioral Health,2026-11-06 19:16,High,Credential dumping tool blocked,SRV-810,22,benign,2026-11-06 19:16
+A-0760,Marlbrook Health Plan,2026-11-06 19:18,High,"Many failed sign-ins, then success",WS-338,18,benign,2026-11-06 19:20
+A-0761,Ashcombe Community Hospitals,2026-11-06 19:18,Medium,Unusual upload to cloud storage,USR-713,18,benign,2026-11-06 19:34
+A-0762,Tansley Clinic Group,2026-11-06 19:29,Medium,New device on clinical network,USR-428,15,benign,2026-11-06 19:40
+A-0763,Tansley Clinic Group,2026-11-06 19:29,Low,Policy change on endpoint,USR-257,6,benign,2026-11-06 19:51
+A-0764,Pellworth Hospital Group,2026-11-06 19:31,High,Impossible travel sign-in,USR-948,10,benign,
+A-0765,Pellworth Hospital Group,2026-11-06 19:39,High,Impossible travel sign-in,USR-948,11,benign,
+A-0766,Pellworth Hospital Group,2026-11-06 19:46,High,Impossible travel sign-in,USR-948,8,benign,
+A-0767,Marlbrook Health Plan,2026-11-06 19:52,Low,Policy change on endpoint,WS-355,8,benign,2026-11-06 19:55
+A-0768,Marlbrook Health Plan,2026-11-06 19:57,Low,Policy change on endpoint,WS-399,6,benign,2026-11-06 20:01
+A-0769,Pellworth Hospital Group,2026-11-06 19:59,High,Impossible travel sign-in,USR-948,10,benign,
+A-0770,Pellworth Hospital Group,2026-11-06 20:04,High,Impossible travel sign-in,USR-952,12,benign,
+A-0771,Pellworth Hospital Group,2026-11-06 20:10,High,Impossible travel sign-in,USR-952,10,benign,
+A-0772,Pellworth Hospital Group,2026-11-06 20:11,High,Impossible travel sign-in,USR-948,9,benign,
+A-0773,Dunmere Physicians,2026-11-06 20:14,Medium,Unusual upload to cloud storage,USR-148,12,benign,2026-11-06 20:15
+A-0774,Tansley Clinic Group,2026-11-06 20:18,Low,Port scan from guest network,SRV-499,5,benign,2026-11-06 20:18
+A-0775,Pellworth Hospital Group,2026-11-06 20:18,High,Impossible travel sign-in,USR-952,11,benign,
+A-0776,Pellworth Hospital Group,2026-11-06 20:28,High,Impossible travel sign-in,USR-952,9,benign,
+A-0777,Marlbrook Health Plan,2026-11-06 20:31,High,Mailbox forwarding rule created,SRV-253,20,benign,2026-11-06 20:32
+A-0778,Pellworth Hospital Group,2026-11-06 20:35,High,Impossible travel sign-in,USR-952,13,benign,
+A-0779,Larkfield Digital Health,2026-11-06 20:44,High,"Many failed sign-ins, then success",USR-120,24,benign,2026-11-06 20:44
+A-0780,Fernhollow Regional Hospital,2026-11-06 21:07,High,Credential dumping tool blocked,USR-488,23,benign,2026-11-06 21:07
+A-0781,Kestrel Bay Medical Center,2026-11-06 21:12,Low,Port scan from guest network,USR-482,10,benign,2026-11-06 21:17
+A-0782,Marlbrook Health Plan,2026-11-06 21:16,Medium,Expired account sign-in,USR-588,9,benign,2026-11-06 21:27
+A-0783,Pellworth Hospital Group,2026-11-06 21:17,High,Credential dumping tool blocked,WS-479,24,benign,
+A-0784,Ashcombe Community Hospitals,2026-11-06 21:25,Medium,New device on clinical network,SRV-277,12,benign,2026-11-06 21:40
+A-0785,Dunmere Physicians,2026-11-06 21:25,Medium,Unusual upload to cloud storage,USR-818,9,benign,2026-11-06 21:42
+A-0786,Pellworth Hospital Group,2026-11-06 21:27,Low,Unwanted software removed,SRV-786,7,benign,
+A-0787,Fernhollow Regional Hospital,2026-11-06 21:53,Low,Policy change on endpoint,USR-188,5,benign,2026-11-06 21:55
+A-0788,Marlbrook Health Plan,2026-11-06 22:03,High,Remote tool installed,WS-603,17,benign,2026-11-06 22:04
+A-0789,Marlbrook Health Plan,2026-11-06 22:40,High,Mailbox forwarding rule created,USR-804,19,benign,2026-11-06 22:40
+A-0790,Fernhollow Regional Hospital,2026-11-06 23:07,Low,Policy change on endpoint,WS-591,4,benign,2026-11-06 23:09
+A-0791,Marlbrook Health Plan,2026-11-06 23:11,High,"Many failed sign-ins, then success",WS-857,17,benign,2026-11-07 07:03
+A-0792,Tansley Clinic Group,2026-11-06 23:28,Medium,Expired account sign-in,USR-842,15,benign,2026-11-06 23:29
+A-0793,Marlbrook Health Plan,2026-11-06 23:43,Medium,New device on clinical network,SRV-689,14,benign,2026-11-07 08:21
+A-0794,Fernhollow Regional Hospital,2026-11-07 00:58,Low,Unwanted software removed,USR-307,8,benign,2026-11-07 00:58
+A-0795,Kestrel Bay Medical Center,2026-11-07 01:28,Medium,Expired account sign-in,USR-581,10,benign,2026-11-07 01:28
+A-0796,Marlbrook Health Plan,2026-11-07 01:30,Medium,Macro blocked by EDR,USR-253,16,benign,2026-11-07 08:34
+A-0797,Ashcombe Community Hospitals,2026-11-07 01:32,Medium,Macro blocked by EDR,SRV-165,17,benign,2026-11-07 08:42
+A-0798,Fernhollow Regional Hospital,2026-11-07 02:11,Low,Unwanted software removed,USR-545,10,benign,2026-11-07 02:12
+A-0799,Marlbrook Health Plan,2026-11-07 02:58,High,Credential dumping tool blocked,WS-695,19,benign,2026-11-07 07:00
+A-0800,Marlbrook Health Plan,2026-11-07 03:06,Medium,New device on clinical network,WS-416,11,benign,2026-11-07 08:49
+A-0801,Ashcombe Community Hospitals,2026-11-07 03:41,High,Mailbox forwarding rule created,WS-721,21,benign,2026-11-07 07:21
+A-0802,Fernhollow Regional Hospital,2026-11-07 03:43,Low,Port scan from guest network,WS-107,9,benign,2026-11-07 03:46
+A-0803,Ashcombe Community Hospitals,2026-11-07 03:52,Medium,Macro blocked by EDR,WS-877,10,benign,2026-11-07 08:59
+A-0804,Marlbrook Health Plan,2026-11-07 04:24,Medium,Unusual upload to cloud storage,USR-191,14,benign,2026-11-07 09:01
+A-0805,Marlbrook Health Plan,2026-11-07 04:57,Medium,Macro blocked by EDR,USR-240,8,benign,2026-11-07 09:10
+A-0806,Fernhollow Regional Hospital,2026-11-07 05:14,Medium,Unusual upload to cloud storage,WS-683,15,benign,2026-11-07 05:17
+A-0807,Kestrel Bay Medical Center,2026-11-07 05:19,High,Mailbox forwarding rule created,USR-165,14,benign,2026-11-07 05:20
+A-0808,Tansley Clinic Group,2026-11-07 05:43,Medium,Macro blocked by EDR,WS-400,18,benign,2026-11-07 05:44
+A-0809,Marlbrook Health Plan,2026-11-07 05:46,High,"Many failed sign-ins, then success",WS-770,14,benign,2026-11-07 07:25
+A-0810,Pellworth Hospital Group,2026-11-07 05:48,Medium,Macro blocked by EDR,USR-503,9,benign,
+A-0811,Dunmere Physicians,2026-11-07 05:56,Medium,Unusual upload to cloud storage,USR-675,16,benign,2026-11-07 05:57
+A-0812,Ashcombe Community Hospitals,2026-11-07 06:17,High,Credential dumping tool blocked,SRV-260,15,benign,2026-11-07 07:41
+A-0813,Kestrel Bay Medical Center,2026-11-07 06:25,Low,Unwanted software removed,WS-103,8,benign,2026-11-07 11:51
+A-0814,Tansley Clinic Group,2026-11-07 06:45,Low,Port scan from guest network,WS-476,7,benign,2026-11-07 11:54
+A-0815,Tansley Clinic Group,2026-11-07 06:48,Medium,Expired account sign-in,WS-169,13,benign,2026-11-07 09:17
+A-0816,Larkfield Digital Health,2026-11-07 06:49,Low,Unwanted software removed,USR-552,8,benign,2026-11-07 12:00
+A-0817,Ashcombe Community Hospitals,2026-11-07 06:59,High,Credential dumping tool blocked,SRV-709,17,benign,2026-11-07 07:55
+A-0818,Marlbrook Health Plan,2026-11-07 07:12,Medium,New device on clinical network,USR-853,17,benign,2026-11-07 09:20
+A-0819,Kestrel Bay Medical Center,2026-11-07 07:14,Medium,Macro blocked by EDR,SRV-800,13,benign,2026-11-07 09:33
+A-0820,Pellworth Hospital Group,2026-11-07 07:27,Low,Policy change on endpoint,SRV-155,7,benign,
+A-0821,Wrenfield Behavioral Health,2026-11-07 07:34,High,Mailbox forwarding rule created,SRV-332,22,benign,2026-11-07 07:54
+A-0822,Marlbrook Health Plan,2026-11-07 07:44,Medium,New device on clinical network,USR-401,10,benign,2026-11-07 09:38
+A-0823,Pellworth Hospital Group,2026-11-07 07:55,High,"Many failed sign-ins, then success",WS-530,14,benign,
+A-0824,Tansley Clinic Group,2026-11-07 08:05,High,Remote tool installed,SRV-883,13,benign,2026-11-07 08:19
+A-0825,Pellworth Hospital Group,2026-11-07 08:12,Low,Policy change on endpoint,USR-279,7,benign,
+A-0826,Ashcombe Community Hospitals,2026-11-07 08:31,Medium,New device on clinical network,SRV-243,18,benign,2026-11-07 09:42
+A-0827,Ashcombe Community Hospitals,2026-11-07 08:34,Medium,Expired account sign-in,WS-440,10,benign,2026-11-07 09:46
+A-0828,Fernhollow Regional Hospital,2026-11-07 08:35,Medium,Macro blocked by EDR,USR-660,9,benign,2026-11-07 09:58
+A-0829,Wrenfield Behavioral Health,2026-11-07 08:35,Medium,Unusual upload to cloud storage,WS-600,8,benign,2026-11-07 09:58
+A-0830,Kestrel Bay Medical Center,2026-11-07 08:39,Medium,Expired account sign-in,WS-140,17,benign,2026-11-07 10:10
+A-0831,Fernhollow Regional Hospital,2026-11-07 08:43,Low,Policy change on endpoint,USR-577,5,benign,2026-11-07 12:06
+A-0832,Tansley Clinic Group,2026-11-07 08:54,Medium,Macro blocked by EDR,USR-594,14,benign,2026-11-07 10:09
+A-0833,Pellworth Hospital Group,2026-11-07 08:59,Medium,Unusual upload to cloud storage,USR-275,17,benign,
+A-0834,Marlbrook Health Plan,2026-11-07 10:09,High,"Many failed sign-ins, then success",WS-558,18,benign,2026-11-07 10:33
+A-0835,Larkfield Digital Health,2026-11-07 10:20,Critical,EHR service account used from new host,USR-240,45,benign,2026-11-07 10:20
+A-0836,Fernhollow Regional Hospital,2026-11-07 10:23,High,Mailbox forwarding rule created,SRV-162,22,incident,2026-11-07 10:48
+A-0837,Kestrel Bay Medical Center,2026-11-07 10:34,Medium,Expired account sign-in,WS-388,10,benign,2026-11-07 11:04
+A-0838,Wrenfield Behavioral Health,2026-11-07 10:53,Medium,Unusual upload to cloud storage,SRV-589,12,benign,2026-11-07 11:20
+A-0839,Kestrel Bay Medical Center,2026-11-07 11:16,Medium,Unusual upload to cloud storage,WS-621,12,benign,2026-11-07 11:21
+A-0840,Ashcombe Community Hospitals,2026-11-07 11:21,Medium,Unusual upload to cloud storage,USR-657,16,benign,2026-11-07 11:37
+A-0841,Pellworth Hospital Group,2026-11-07 11:26,Medium,New device on clinical network,USR-794,17,benign,
+A-0842,Pellworth Hospital Group,2026-11-07 11:33,High,Mailbox forwarding rule created,WS-169,18,benign,
+A-0843,Fernhollow Regional Hospital,2026-11-07 11:36,Medium,New device on clinical network,USR-247,16,benign,2026-11-07 11:38
+A-0844,Kestrel Bay Medical Center,2026-11-07 11:56,Low,Policy change on endpoint,USR-539,6,benign,2026-11-07 12:09
+A-0845,Pellworth Hospital Group,2026-11-07 12:14,Low,Port scan from guest network,USR-738,8,benign,
+A-0846,Kestrel Bay Medical Center,2026-11-07 12:18,Medium,New device on clinical network,USR-696,12,benign,2026-11-07 12:21
+A-0847,Larkfield Digital Health,2026-11-07 12:28,Medium,Unusual upload to cloud storage,WS-192,15,benign,2026-11-07 12:30
+A-0848,Tansley Clinic Group,2026-11-07 12:31,High,Remote tool installed,WS-343,13,benign,2026-11-07 12:32
+A-0849,Kestrel Bay Medical Center,2026-11-07 13:06,Medium,Unusual upload to cloud storage,SRV-367,16,benign,2026-11-07 13:07
+A-0850,Ashcombe Community Hospitals,2026-11-07 13:06,Medium,Macro blocked by EDR,USR-704,14,benign,2026-11-07 13:08
+A-0851,Pellworth Hospital Group,2026-11-07 13:07,High,Mailbox forwarding rule created,SRV-183,17,benign,
+A-0852,Ashcombe Community Hospitals,2026-11-07 13:12,Medium,New device on clinical network,WS-327,13,benign,2026-11-07 13:27
+A-0853,Larkfield Digital Health,2026-11-07 13:31,Low,Policy change on endpoint,USR-832,6,benign,2026-11-07 13:32
+A-0854,Marlbrook Health Plan,2026-11-07 13:50,High,Mailbox forwarding rule created,WS-582,18,incident,2026-11-07 13:50
+A-0855,Fernhollow Regional Hospital,2026-11-07 13:52,Medium,Unusual upload to cloud storage,WS-193,11,benign,2026-11-07 13:53
+A-0856,Ashcombe Community Hospitals,2026-11-07 14:19,High,Mailbox forwarding rule created,SRV-323,13,benign,2026-11-07 14:21
+A-0857,Tansley Clinic Group,2026-11-07 14:22,High,Credential dumping tool blocked,WS-374,14,benign,2026-11-07 14:25
+A-0858,Marlbrook Health Plan,2026-11-07 14:23,High,"Many failed sign-ins, then success",WS-462,15,incident,2026-11-07 14:36
+A-0859,Fernhollow Regional Hospital,2026-11-07 14:28,High,"Many failed sign-ins, then success",WS-269,21,benign,2026-11-07 14:35
+A-0860,Fernhollow Regional Hospital,2026-11-07 14:30,Medium,Unusual upload to cloud storage,WS-772,10,benign,2026-11-07 14:53
+A-0861,Wrenfield Behavioral Health,2026-11-07 14:45,Low,Unwanted software removed,USR-556,9,benign,2026-11-07 14:55
+A-0862,Larkfield Digital Health,2026-11-07 15:06,Medium,Macro blocked by EDR,USR-733,14,benign,2026-11-07 15:09
+A-0863,Tansley Clinic Group,2026-11-07 15:14,High,Remote tool installed,WS-610,19,benign,2026-11-07 15:14
+A-0864,Kestrel Bay Medical Center,2026-11-07 15:34,Medium,New device on clinical network,WS-237,15,benign,2026-11-07 15:34
+A-0865,Kestrel Bay Medical Center,2026-11-07 16:35,Low,Unwanted software removed,WS-270,7,benign,2026-11-07 16:35
+A-0866,Tansley Clinic Group,2026-11-07 16:47,Medium,Macro blocked by EDR,USR-229,17,benign,2026-11-07 16:48
+A-0867,Marlbrook Health Plan,2026-11-07 16:51,Medium,Unusual upload to cloud storage,USR-705,17,benign,2026-11-07 16:52
+A-0868,Larkfield Digital Health,2026-11-07 17:02,Low,Unwanted software removed,USR-610,5,benign,2026-11-07 17:12
+A-0869,Fernhollow Regional Hospital,2026-11-07 17:07,Low,Policy change on endpoint,SRV-564,4,benign,2026-11-07 17:14
+A-0870,Fernhollow Regional Hospital,2026-11-07 17:31,Low,Port scan from guest network,WS-647,9,benign,2026-11-07 17:34
+A-0871,Kestrel Bay Medical Center,2026-11-07 17:41,High,Credential dumping tool blocked,SRV-613,18,benign,2026-11-07 17:44
+A-0872,Fernhollow Regional Hospital,2026-11-07 18:09,High,Remote tool installed,WS-827,14,benign,2026-11-07 18:11
+A-0873,Dunmere Physicians,2026-11-07 18:17,Low,Policy change on endpoint,WS-347,8,benign,2026-11-07 18:17
+A-0874,Pellworth Hospital Group,2026-11-07 18:27,Medium,Expired account sign-in,USR-551,11,benign,
+A-0875,Fernhollow Regional Hospital,2026-11-07 18:37,High,"Many failed sign-ins, then success",WS-861,22,benign,2026-11-07 18:39
+A-0876,Marlbrook Health Plan,2026-11-07 18:43,Low,Port scan from guest network,WS-297,5,benign,2026-11-07 18:43
+A-0877,Wrenfield Behavioral Health,2026-11-07 18:47,Low,Policy change on endpoint,USR-185,9,benign,2026-11-07 18:50
+A-0878,Kestrel Bay Medical Center,2026-11-07 19:20,Medium,Unusual upload to cloud storage,WS-776,12,benign,2026-11-07 19:20
+A-0879,Ashcombe Community Hospitals,2026-11-07 20:23,Medium,Unusual upload to cloud storage,SRV-120,12,benign,2026-11-07 20:26
+A-0880,Wrenfield Behavioral Health,2026-11-07 20:34,Low,Port scan from guest network,SRV-612,8,benign,2026-11-07 20:34
+A-0881,Pellworth Hospital Group,2026-11-07 20:48,Medium,New device on clinical network,SRV-871,11,benign,
+A-0882,Pellworth Hospital Group,2026-11-07 20:57,Low,Unwanted software removed,WS-835,7,benign,
+A-0883,Ashcombe Community Hospitals,2026-11-07 21:00,Low,Unwanted software removed,USR-307,10,benign,2026-11-07 21:03
+A-0884,Wrenfield Behavioral Health,2026-11-07 21:00,Low,Port scan from guest network,WS-152,8,benign,2026-11-07 21:03
+A-0885,Ashcombe Community Hospitals,2026-11-07 21:04,Medium,Expired account sign-in,SRV-581,8,benign,2026-11-07 21:17
+A-0886,Wrenfield Behavioral Health,2026-11-07 21:09,High,"Many failed sign-ins, then success",USR-887,14,benign,2026-11-07 21:11
+A-0887,Marlbrook Health Plan,2026-11-07 21:37,Low,Port scan from guest network,WS-730,9,benign,2026-11-07 21:38
+A-0888,Kestrel Bay Medical Center,2026-11-07 21:40,High,Mailbox forwarding rule created,USR-682,22,benign,2026-11-07 21:42
+A-0889,Marlbrook Health Plan,2026-11-07 21:58,Medium,Unusual upload to cloud storage,WS-494,10,benign,2026-11-07 21:58
+A-0890,Pellworth Hospital Group,2026-11-07 22:12,Low,Port scan from guest network,WS-548,5,benign,
+A-0891,Kestrel Bay Medical Center,2026-11-07 22:13,Medium,Unusual upload to cloud storage,USR-489,13,benign,2026-11-07 22:15
+A-0892,Larkfield Digital Health,2026-11-07 22:27,Low,Port scan from guest network,USR-221,10,benign,2026-11-07 22:29
+A-0893,Fernhollow Regional Hospital,2026-11-07 22:34,High,"Many failed sign-ins, then success",SRV-264,14,benign,2026-11-07 22:35
+A-0894,Pellworth Hospital Group,2026-11-07 22:42,Low,Port scan from guest network,WS-409,4,benign,
+A-0895,Ashcombe Community Hospitals,2026-11-07 22:52,Low,Port scan from guest network,SRV-166,5,benign,2026-11-07 22:55
+A-0896,Ashcombe Community Hospitals,2026-11-07 22:54,High,"Many failed sign-ins, then success",USR-537,22,benign,2026-11-07 22:54
+A-0897,Tansley Clinic Group,2026-11-07 23:38,Medium,Expired account sign-in,USR-378,13,benign,2026-11-07 23:41
+A-0898,Marlbrook Health Plan,2026-11-07 23:48,Medium,Macro blocked by EDR,WS-551,11,benign,2026-11-08 08:24
+A-0899,Larkfield Digital Health,2026-11-08 00:41,Low,Unwanted software removed,USR-685,9,benign,2026-11-08 00:42
+A-0900,Dunmere Physicians,2026-11-08 01:04,Medium,New device on clinical network,USR-474,11,benign,2026-11-08 01:05
+A-0901,Pellworth Hospital Group,2026-11-08 01:24,Medium,Expired account sign-in,USR-795,16,benign,
+A-0902,Fernhollow Regional Hospital,2026-11-08 01:34,High,Remote tool installed,USR-897,17,benign,2026-11-08 01:34
+A-0903,Pellworth Hospital Group,2026-11-08 01:48,Medium,Macro blocked by EDR,USR-692,8,benign,
+A-0904,Kestrel Bay Medical Center,2026-11-08 01:59,High,"Many failed sign-ins, then success",WS-645,21,benign,2026-11-08 02:02
+A-0905,Ashcombe Community Hospitals,2026-11-08 02:09,Medium,Expired account sign-in,WS-832,8,benign,2026-11-08 08:36
+A-0906,Ashcombe Community Hospitals,2026-11-08 02:33,Low,Unwanted software removed,USR-580,8,benign,2026-11-08 11:40
+A-0907,Dunmere Physicians,2026-11-08 02:35,High,"Many failed sign-ins, then success",USR-339,21,benign,2026-11-08 02:38
+A-0908,Fernhollow Regional Hospital,2026-11-08 03:02,Medium,New device on clinical network,USR-628,11,benign,2026-11-08 03:04
+A-0909,Ashcombe Community Hospitals,2026-11-08 03:31,High,Remote tool installed,WS-358,15,benign,2026-11-08 07:00
+A-0910,Ashcombe Community Hospitals,2026-11-08 03:33,High,Mailbox forwarding rule created,WS-413,18,benign,2026-11-08 07:02
+A-0911,Ashcombe Community Hospitals,2026-11-08 03:43,High,Credential dumping tool blocked,USR-262,21,benign,2026-11-08 07:20
+A-0912,Marlbrook Health Plan,2026-11-08 04:02,Medium,Macro blocked by EDR,USR-683,8,benign,2026-11-08 08:44
+A-0913,Ashcombe Community Hospitals,2026-11-08 04:03,Low,Unwanted software removed,WS-388,9,benign,2026-11-08 11:46
+A-0914,Larkfield Digital Health,2026-11-08 04:06,Medium,Unusual upload to cloud storage,WS-266,10,benign,2026-11-08 04:06
+A-0915,Marlbrook Health Plan,2026-11-08 04:14,Low,Port scan from guest network,WS-347,9,benign,2026-11-08 11:59
+A-0916,Pellworth Hospital Group,2026-11-08 04:35,High,Mailbox forwarding rule created,SRV-886,23,benign,
+A-0917,Dunmere Physicians,2026-11-08 04:49,High,"Many failed sign-ins, then success",SRV-616,18,benign,2026-11-08 04:50
+A-0918,Marlbrook Health Plan,2026-11-08 05:06,Low,Policy change on endpoint,USR-348,5,benign,2026-11-08 12:02
+A-0919,Fernhollow Regional Hospital,2026-11-08 05:16,High,Mailbox forwarding rule created,USR-594,16,benign,2026-11-08 05:16
+A-0920,Fernhollow Regional Hospital,2026-11-08 05:25,Low,Port scan from guest network,WS-303,5,benign,2026-11-08 05:25
+A-0921,Fernhollow Regional Hospital,2026-11-08 05:37,Low,Unwanted software removed,WS-445,10,benign,2026-11-08 05:39
+A-0922,Ashcombe Community Hospitals,2026-11-08 06:19,Medium,Macro blocked by EDR,WS-481,9,benign,2026-11-08 08:48
+A-0923,Larkfield Digital Health,2026-11-08 06:23,High,Mailbox forwarding rule created,USR-249,23,benign,2026-11-08 07:21
+A-0924,Larkfield Digital Health,2026-11-08 06:23,High,Remote tool installed,WS-616,21,benign,2026-11-08 07:47
+A-0925,Kestrel Bay Medical Center,2026-11-08 06:29,Medium,Unusual upload to cloud storage,WS-107,9,benign,2026-11-08 08:58
+A-0926,Marlbrook Health Plan,2026-11-08 06:35,High,Credential dumping tool blocked,WS-296,21,benign,2026-11-08 07:58
+A-0927,Fernhollow Regional Hospital,2026-11-08 06:35,Low,Unwanted software removed,USR-197,5,benign,2026-11-08 12:05
+A-0928,Marlbrook Health Plan,2026-11-08 06:41,Medium,New device on clinical network,USR-759,12,benign,2026-11-08 09:08
+A-0929,Ashcombe Community Hospitals,2026-11-08 06:43,Low,Unwanted software removed,WS-240,10,benign,2026-11-08 12:08
+A-0930,Marlbrook Health Plan,2026-11-08 06:55,Medium,New device on clinical network,USR-871,18,benign,2026-11-08 09:06
+A-0931,Ashcombe Community Hospitals,2026-11-08 06:59,Low,Unwanted software removed,USR-467,6,benign,2026-11-08 12:14
+A-0932,Kestrel Bay Medical Center,2026-11-08 07:02,Medium,New device on clinical network,USR-178,12,benign,2026-11-08 09:21
+A-0933,Marlbrook Health Plan,2026-11-08 07:03,Medium,New device on clinical network,USR-134,9,benign,2026-11-08 09:27
+A-0934,Dunmere Physicians,2026-11-08 07:10,Medium,Unusual upload to cloud storage,USR-390,8,benign,2026-11-08 09:36
+A-0935,Kestrel Bay Medical Center,2026-11-08 07:25,High,Credential dumping tool blocked,USR-455,17,benign,2026-11-08 08:10
+A-0936,Ashcombe Community Hospitals,2026-11-08 07:27,Medium,Unusual upload to cloud storage,USR-261,17,benign,2026-11-08 09:38
+A-0937,Fernhollow Regional Hospital,2026-11-08 07:29,Medium,Macro blocked by EDR,SRV-215,18,benign,2026-11-08 09:45
+A-0938,Fernhollow Regional Hospital,2026-11-08 07:31,Medium,Unusual upload to cloud storage,USR-187,10,benign,2026-11-08 09:54
+A-0939,Ashcombe Community Hospitals,2026-11-08 07:33,Medium,Unusual upload to cloud storage,WS-772,15,benign,2026-11-08 10:07
+A-0940,Tansley Clinic Group,2026-11-08 07:36,High,Remote tool installed,WS-578,17,benign,2026-11-08 08:18
+A-0941,Ashcombe Community Hospitals,2026-11-08 07:43,Medium,Unusual upload to cloud storage,WS-780,17,benign,2026-11-08 10:08
+A-0942,Dunmere Physicians,2026-11-08 07:58,Medium,Unusual upload to cloud storage,SRV-784,10,benign,2026-11-08 10:20
+A-0943,Marlbrook Health Plan,2026-11-08 08:02,Low,Unwanted software removed,WS-470,4,benign,2026-11-08 12:21
+A-0944,Marlbrook Health Plan,2026-11-08 08:16,Medium,Unusual upload to cloud storage,WS-339,11,benign,2026-11-08 10:21
+A-0945,Ashcombe Community Hospitals,2026-11-08 08:26,Medium,New device on clinical network,WS-349,15,benign,2026-11-08 10:33
+A-0946,Ashcombe Community Hospitals,2026-11-08 08:26,Medium,New device on clinical network,SRV-469,12,benign,2026-11-08 10:35
+A-0947,Tansley Clinic Group,2026-11-08 08:27,Low,Unwanted software removed,SRV-589,9,benign,2026-11-08 12:23
+A-0948,Marlbrook Health Plan,2026-11-08 08:34,Low,Port scan from guest network,WS-107,5,benign,2026-11-08 12:24
+A-0949,Tansley Clinic Group,2026-11-08 08:42,High,Mailbox forwarding rule created,WS-531,16,benign,2026-11-08 08:45
+A-0950,Dunmere Physicians,2026-11-08 08:48,Medium,Macro blocked by EDR,USR-859,11,benign,2026-11-08 10:57
+A-0951,Fernhollow Regional Hospital,2026-11-08 08:53,Low,Unwanted software removed,WS-846,7,benign,2026-11-08 12:32
+A-0952,Wrenfield Behavioral Health,2026-11-08 08:58,Medium,New device on clinical network,WS-821,17,benign,2026-11-08 11:11
+A-0953,Larkfield Digital Health,2026-11-08 09:28,Medium,Expired account sign-in,SRV-432,10,benign,2026-11-08 11:16
+A-0954,Tansley Clinic Group,2026-11-08 10:26,Low,Port scan from guest network,USR-702,5,benign,2026-11-08 12:37
+A-0955,Marlbrook Health Plan,2026-11-08 10:33,Medium,Expired account sign-in,SRV-181,12,benign,2026-11-08 11:28
+A-0956,Fernhollow Regional Hospital,2026-11-08 10:45,High,Mailbox forwarding rule created,WS-308,14,benign,2026-11-08 10:51
+A-0957,Ashcombe Community Hospitals,2026-11-08 11:23,Low,Policy change on endpoint,WS-622,10,benign,2026-11-08 12:42
+A-0958,Ashcombe Community Hospitals,2026-11-08 11:24,Medium,Unusual upload to cloud storage,USR-362,17,benign,2026-11-08 11:36
+A-0959,Wrenfield Behavioral Health,2026-11-08 12:03,Low,Policy change on endpoint,WS-219,7,benign,2026-11-08 12:40
+A-0960,Pellworth Hospital Group,2026-11-08 12:52,Medium,Expired account sign-in,WS-828,14,benign,
+A-0961,Wrenfield Behavioral Health,2026-11-08 13:00,Medium,Expired account sign-in,WS-639,10,benign,2026-11-08 13:03
+A-0962,Marlbrook Health Plan,2026-11-08 13:05,Low,Policy change on endpoint,SRV-745,7,benign,2026-11-08 13:07
+A-0963,Marlbrook Health Plan,2026-11-08 13:06,Low,Unwanted software removed,USR-863,8,benign,2026-11-08 13:12
+A-0964,Tansley Clinic Group,2026-11-08 13:07,Medium,New device on clinical network,WS-529,17,benign,2026-11-08 13:11
+A-0965,Tansley Clinic Group,2026-11-08 13:19,Medium,New device on clinical network,USR-321,17,benign,2026-11-08 13:21
+A-0966,Fernhollow Regional Hospital,2026-11-08 13:25,High,Mailbox forwarding rule created,WS-540,21,benign,2026-11-08 13:34
+A-0967,Tansley Clinic Group,2026-11-08 13:42,Low,Unwanted software removed,USR-292,10,benign,2026-11-08 13:44
+A-0968,Kestrel Bay Medical Center,2026-11-08 14:13,High,"Many failed sign-ins, then success",USR-238,14,benign,2026-11-08 14:14
+A-0969,Dunmere Physicians,2026-11-08 14:20,Low,Unwanted software removed,USR-456,9,benign,2026-11-08 14:22
+A-0970,Marlbrook Health Plan,2026-11-08 14:27,Low,Port scan from guest network,WS-723,10,benign,2026-11-08 14:29
+A-0971,Ashcombe Community Hospitals,2026-11-08 14:37,Medium,Unusual upload to cloud storage,SRV-413,13,benign,2026-11-08 14:39
+A-0972,Tansley Clinic Group,2026-11-08 14:46,High,Remote tool installed,WS-842,19,benign,2026-11-08 14:47
+A-0973,Kestrel Bay Medical Center,2026-11-08 15:08,Low,Port scan from guest network,SRV-596,7,benign,2026-11-08 15:11
+A-0974,Pellworth Hospital Group,2026-11-08 15:24,Low,Unwanted software removed,WS-245,7,benign,
+A-0975,Tansley Clinic Group,2026-11-08 15:40,Medium,Expired account sign-in,USR-141,17,benign,2026-11-08 15:43
+A-0976,Ashcombe Community Hospitals,2026-11-08 15:42,Medium,Unusual upload to cloud storage,USR-700,13,benign,2026-11-08 15:44
+A-0977,Dunmere Physicians,2026-11-08 15:50,Low,Unwanted software removed,USR-768,7,benign,2026-11-08 16:02
+A-0978,Marlbrook Health Plan,2026-11-08 15:52,High,Remote tool installed,USR-221,16,benign,2026-11-08 15:59
+A-0979,Ashcombe Community Hospitals,2026-11-08 16:13,Low,Unwanted software removed,USR-162,9,benign,2026-11-08 16:13
+A-0980,Pellworth Hospital Group,2026-11-08 16:15,Medium,Expired account sign-in,WS-294,10,benign,
+A-0981,Marlbrook Health Plan,2026-11-08 16:17,Medium,Macro blocked by EDR,USR-785,8,benign,2026-11-08 16:18
+A-0982,Dunmere Physicians,2026-11-08 16:24,Low,Policy change on endpoint,WS-101,9,benign,2026-11-08 16:25
+A-0983,Ashcombe Community Hospitals,2026-11-08 16:59,High,"Many failed sign-ins, then success",SRV-159,18,benign,2026-11-08 17:01
+A-0984,Marlbrook Health Plan,2026-11-08 17:10,Low,Unwanted software removed,WS-334,6,benign,2026-11-08 17:12
+A-0985,Marlbrook Health Plan,2026-11-08 17:18,Medium,Unusual upload to cloud storage,WS-637,18,benign,2026-11-08 17:19
+A-0986,Marlbrook Health Plan,2026-11-08 17:32,Medium,New device on clinical network,WS-808,17,benign,2026-11-08 17:33
+A-0987,Marlbrook Health Plan,2026-11-08 17:51,High,Mailbox forwarding rule created,WS-411,20,incident,2026-11-08 17:51
+A-0988,Tansley Clinic Group,2026-11-08 18:05,High,Remote tool installed,USR-361,23,benign,2026-11-08 18:05
+A-0989,Tansley Clinic Group,2026-11-08 18:36,Low,Unwanted software removed,WS-479,8,benign,2026-11-08 18:38
+A-0990,Marlbrook Health Plan,2026-11-08 18:38,High,"Many failed sign-ins, then success",USR-733,17,benign,2026-11-08 18:41
+A-0991,Larkfield Digital Health,2026-11-08 19:29,High,"Many failed sign-ins, then success",WS-525,21,benign,2026-11-08 19:29
+A-0992,Dunmere Physicians,2026-11-08 19:40,High,Credential dumping tool blocked,WS-634,16,benign,2026-11-08 19:43
+A-0993,Kestrel Bay Medical Center,2026-11-08 20:25,High,Credential dumping tool blocked,WS-406,15,benign,2026-11-08 20:28
+A-0994,Marlbrook Health Plan,2026-11-08 20:47,Low,Unwanted software removed,USR-341,10,benign,2026-11-08 20:50
+A-0995,Marlbrook Health Plan,2026-11-08 20:58,High,Credential dumping tool blocked,WS-144,17,benign,2026-11-08 21:01
+A-0996,Kestrel Bay Medical Center,2026-11-08 21:20,High,Mailbox forwarding rule created,WS-783,21,benign,2026-11-08 21:21
+A-0997,Larkfield Digital Health,2026-11-08 21:25,High,"Many failed sign-ins, then success",WS-691,22,benign,2026-11-08 21:28
+A-0998,Larkfield Digital Health,2026-11-08 22:10,High,Mailbox forwarding rule created,WS-122,15,benign,2026-11-08 22:10
+A-0999,Marlbrook Health Plan,2026-11-08 22:16,High,"Many failed sign-ins, then success",WS-264,19,benign,2026-11-08 22:18
+A-1000,Tansley Clinic Group,2026-11-08 22:18,Medium,Macro blocked by EDR,WS-624,17,benign,2026-11-08 22:20
+A-1001,Kestrel Bay Medical Center,2026-11-08 22:37,Low,Unwanted software removed,WS-438,8,benign,2026-11-08 22:39
+A-1002,Marlbrook Health Plan,2026-11-08 22:49,High,Credential dumping tool blocked,USR-500,17,benign,2026-11-08 22:51
+A-1003,Pellworth Hospital Group,2026-11-08 23:23,Low,Port scan from guest network,WS-145,9,benign,
+A-1004,Fernhollow Regional Hospital,2026-11-08 23:53,High,"Many failed sign-ins, then success",USR-891,12,benign,2026-11-08 23:53
+A-1005,Ashcombe Community Hospitals,2026-11-08 23:53,Medium,Macro blocked by EDR,WS-840,11,benign,2026-11-09 07:03
+A-1006,Ashcombe Community Hospitals,2026-11-08 23:54,Low,Port scan from guest network,WS-111,10,benign,2026-11-09 07:02
