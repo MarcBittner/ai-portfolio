@@ -24,7 +24,7 @@ The tickets, rules and limits are invented. There is no patient data.
 2. Press **Use the suggestions**. Two differences are marked as asked for and three as not. Use **Asked for** or **Not asked for** to change one.
 3. Press **Correct and test**. Edits 2 and 4 are taken out. The page says **Not ready yet**: one agent test expects a result you turned down.
 4. Press **Drop that test**. The page says **Ready to merge**. Below are the new xUnit tests, run on all three versions, and the merge note.
-5. Open **Refund when a plan is paused**. One edit there holds a wanted and an unwanted result, so the rule cannot split it. After **Correct and test**, move the new check below the `alreadyPaidOut` check in the box and press **Check this version**.
+5. Open **Refund when a plan is paused**. One edit there holds a wanted and an unwanted result. After **Correct and test**, move the new check below the `alreadyPaidOut` check in the box and press **Check this version**.
 
 ## What it does
 
@@ -43,10 +43,10 @@ The tickets, rules and limits are invented. There is no patient data.
 Without `LLM_GATEWAY_URL` the suggestions come from a word match with the ticket and corrections from a fixed rule. The page says which one you see.
 
 - **The differences are measured, not guessed.** Both versions are compiled and run on the same inputs, without a model. The limit: inputs are sampled, so a rare difference can be missed.
-- **An edit is blamed by taking it out.** The app runs the agent's code again without that edit. If the result changes, the edit is behind it. The limit: edits that only compile together count as one.
-- **"Asked for" needs a quote.** When a model suggests this, it must quote at least three words that are in the ticket. Otherwise the word match is used. You still decide.
+- **An edit is blamed by taking it out.** If the agent's code gives another result without it, the edit is behind the difference. The limit: edits that only compile together count as one.
+- **"Asked for" needs a quote.** When a model suggests this, it must quote at least three words that are in the ticket. Otherwise the word match is used.
 - **A model's correction is run before you see it.** It must compile, pass the new tests and give the results you decided on. If not, the fixed rule takes over. The limit: the same sampled inputs.
-- **Ready has conditions.** The corrected code must match your decisions on at least 1,000 inputs, and the remaining tests must pass. The limit: inputs where a hand-split edit meets another edit are counted in the note, not judged.
+- **Ready has conditions.** The corrected code must match your decisions on the inputs tried, and the remaining tests must pass. A run cut short below 1,000 inputs is not signed off. The limit: inputs where a hand-split edit meets another edit are counted in the note, not judged.
 
 ![The corrected version is checked and one agent test is wrong](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-edit-behavior-review/docs/detail.png)
 
@@ -67,11 +67,10 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | App | C#, .NET 10, ASP.NET Core with Razor Pages |
-| Code analysis | `Microsoft.CodeAnalysis.CSharp`, the C# compiler as a library |
-| Page | JavaScript without a framework |
+| Code analysis | `Microsoft.CodeAnalysis.CSharp` |
+| Page | Plain JavaScript |
 | AI | Optional gateway, `LLM_GATEWAY_URL` |
 | Tests | xUnit |
-| Container | Docker |
 
 ## Run it
 
@@ -88,7 +87,7 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Your own code:** one public method in one file that returns a result. It can take numbers, bool, string, dates, enums, records and lists of these. A database query cannot be compared.
-- **Inputs:** values from the code, the tests and a fixed random seed. Lists get up to three items. A run stops after about 20,000 inputs or 12 seconds.
+- **Inputs:** values from the code, the tests and a fixed random seed. Lists get up to three items. A run stops after about 20,000 different inputs, 12 seconds, or when it finds no new ones.
 - **Safety:** code may only use the types on an allow list. It runs in a second process with a memory limit and 3 seconds per call.
 - **Privacy:** pasted code is kept in memory for the last 16 changes and lost at a restart. A gateway receives the ticket, the code and a hash of the visitor's address. Text with what looks like an email address, phone number, social security number, date of birth or record number is not sent. Names are not recognised.
 - **Not included:** sign-in, a link to a code host, and changes across several files.

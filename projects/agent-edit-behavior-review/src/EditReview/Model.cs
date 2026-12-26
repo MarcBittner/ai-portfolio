@@ -3,7 +3,7 @@ namespace EditReview;
 /// <summary>A problem in what the visitor sent. The text is shown as it is.</summary>
 public sealed class InputException(string message) : Exception(message);
 
-public sealed class BusyException() : Exception("Two other reviews are running. Try again in a few seconds.");
+public sealed class BusyException() : Exception("Three other reviews are running or waiting. Try again in a few seconds.");
 
 public sealed record Change(string? Ticket, string? Before, string? After, string? Tests, string? Method = null);
 

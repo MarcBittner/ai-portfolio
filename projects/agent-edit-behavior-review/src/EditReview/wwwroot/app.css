@@ -74,4 +74,6 @@ pre.file { margin: 0; max-height: 420px; overflow: auto; background: #fafbfc; bo
   .side { order: 2; } .layout.first .side { order: 0; }
   .change { grid-template-columns: minmax(0, 1fr); }
   .pick button { flex: 1; }
+  /* All three results must be in sight, so the long test names wrap. */
+  .tests th, .tests td { padding-right: 8px; font-size: 13px; } .tests td.name { font-size: 12px; overflow-wrap: anywhere; min-width: 96px; }
 }

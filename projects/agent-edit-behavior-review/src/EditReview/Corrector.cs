@@ -134,7 +134,7 @@ public sealed partial class Corrector(Reviewer reviewer, ModelGateway model)
                 var reply = await model.AskAsync(
                     "You correct C# code after a review. Return the whole corrected file and nothing else. Keep the class, the method and its signature.",
                     Brief(study, decided, tests), 6000, visitor, stop);
-                var result = await Judge(Hunks.Normal(CodeIn(reply)), true, "A model wrote this. It compiled and passed the checks below before you saw it.");
+                var result = await Judge(Hunks.Normal(CodeIn(reply)), true, "A model wrote this. Before you saw it, it was compiled and run: it gives the results you decided on.");
                 if (Clean(result.Judgement) && result.Tests.Where(t => t.FromReview).All(t => t.Corrected == true)) return result;
                 refusal = " The model's version was refused: it did not do what you decided.";
             }
@@ -207,7 +207,7 @@ public sealed partial class Corrector(Reviewer reviewer, ModelGateway model)
         if (j.StillThere.Count > 0) blocks.Add($"On {N(j.StillThere.Count)} it still does something you turned down.");
         if (j.Lost.Count > 0) blocks.Add($"On {N(j.Lost.Count)} it no longer does what the ticket asks for.");
         if (j.New.Count > 0) blocks.Add($"On {N(j.New.Count)} it does something neither decided on nor seen before.");
-        if (j.Cases < Reviewer.FewestCases) blocks.Add($"Only {N(j.Cases)} could be tried in the time allowed. That is too few to sign off.");
+        if (result.Partial && j.Cases < Reviewer.FewestCases) blocks.Add($"Only {N(j.Cases)} could be tried in the time allowed. That is too few to sign off.");
         foreach (var w in wrong) blocks.Add($"The agent's test {w} expects a result you turned down.");
         var failing = rows.Count(r => r.Corrected != true && !wrong.Contains(r.Name));
         if (failing > 0) blocks.Add($"{failing} {(failing == 1 ? "test fails" : "tests fail")} on the corrected code.");
@@ -243,7 +243,7 @@ public sealed partial class Corrector(Reviewer reviewer, ModelGateway model)
             foreach (var (b, asked) in mine) s.Append($"- {Line(b)}. {(asked ? "Asked for, kept." : "Not asked for, turned down.")}\n");
         }
         s.Append("\n### Checked\n");
-        s.Append($"- Merged code against the old code and the decisions above on {j.Cases:N0} inputs: {j.StillThere.Count} turned-down results left, {j.Lost.Count} wanted results lost, {j.New.Count} unseen differences.\n");
+        s.Append($"- Merged code against the old code and the decisions above on {j.Cases:N0} inputs: {j.StillThere.Count:N0} turned-down results left, {j.Lost.Count:N0} wanted results lost, {j.New.Count:N0} unseen differences.\n");
         if (j.NotJudged > 0) s.Append($"- Not judged: on {N(j.NotJudged)} an edit you split by hand meets another edit, and your decisions do not say which result is right.\n");
         s.Append($"- Tests on the merged code: {rows.Count(r => r.Corrected == true)} of {rows.Count} pass, {rows.Count(r => r.FromReview)} of them written in this review.\n");
         foreach (var d in dropped) s.Append($"- Removed the agent's test {d}: it expected a result that was turned down.\n");

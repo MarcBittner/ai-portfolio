@@ -16,6 +16,9 @@ public sealed class ModelGateway(string? address, HttpClient? http = null)
     {
         if (!Configured) throw new NoModelException("no model is connected");
         if (Private.Find(prompt) is { } found) throw new NoModelException($"nothing was sent to the model, because the text seems to hold {found}");
+        // The page waits for the suggestions, so a short answer gets less time than a whole file.
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(stop);
+        limit.CancelAfter(TimeSpan.FromSeconds(tokens < 2000 ? 15 : 40));
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, address!.TrimEnd('/') + "/v1/chat/completions")
@@ -23,9 +26,9 @@ public sealed class ModelGateway(string? address, HttpClient? http = null)
                 Content = JsonContent.Create(new { messages = new[] { new { role = "system", content = system }, new { role = "user", content = prompt } }, max_tokens = tokens }),
             };
             if (visitor is not null) request.Headers.TryAddWithoutValidation("x-visitor-id", visitor);
-            using var response = await client.SendAsync(request, stop);
+            using var response = await client.SendAsync(request, limit.Token);
             if (!response.IsSuccessStatusCode) throw new NoModelException($"the model answered with status {(int)response.StatusCode}");
-            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(stop));
+            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(limit.Token));
             var root = json.RootElement;
             if (root.TryGetProperty("x_tier", out var tier) && tier.ValueKind == JsonValueKind.String && tier.GetString() == "offline")
                 throw new NoModelException("the model is offline");

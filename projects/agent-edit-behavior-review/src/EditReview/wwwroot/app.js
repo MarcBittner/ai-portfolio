@@ -25,7 +25,11 @@ class Told extends Error { }
 async function ask(path, body) {
   let r;
   try {
-    r = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+    // 409: other visitors' runs are in the queue. Wait for a place before saying so.
+    for (let i = 0; i < 6 && (!r || r.status === 409); i++) {
+      if (r) await new Promise(next => setTimeout(next, 2500));
+      r = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(120000) } : { signal: AbortSignal.timeout(20000) });
+    }
   } catch { throw new Told('The server did not answer. Check your connection and try again.'); }
   let data = null;
   try { data = await r.json(); } catch { /* handled below */ }
@@ -120,22 +124,24 @@ function decide(id, asked) {
 function drawSummary() {
   const list = open(), left = list.filter(b => !(b.id in decisions)).length;
   const tests = review.agentTests, good = tests.filter(t => t.passed).length;
-  const unseen = review.edits.filter(e => e.testsThatNotice === 0).flatMap(e => e.behaviours).length;
+  const unseen = review.edits.filter(e => e.testsThatNotice === 0).flatMap(e => e.behaviours);
   const said = tests.length ? `${good} of ${tests.length} agent tests pass. ` : '';
-  const tried = h('p', { class: 'small' }, `${plural(review.cases, 'input', 'inputs')} tried, made up from the numbers in the code and its tests. No patient data is involved.`
+  const tried = h('p', { class: 'small' }, `${plural(review.cases, 'different input', 'different inputs')} tried, made up from the numbers in the code and its tests.${tab === 'own' ? '' : ' The rules and limits are invented.'}`
     + (review.partial ? ' Time or room ran out, so some differences may be missing.' : ''));
   const box = (good_, big, ...rest) => $('summary').replaceChildren(h('div', { class: good_ ? 'good' : '' }, h('p', { class: 'big' }, big), ...rest));
 
   if (review.stuck) {
     const s = review.stuck;
-    return box(false, `Stopped: ${s.variant} ${s.problem}.`, h('p', {}, 'It happened with ', h('code', {}, s.what), '. Nothing else was compared. Send this input back to the agent first.'));
+    return box(false, `Stopped: ${s.variant} ${s.problem}.`, h('p', {}, 'It happened with ', h('code', {}, s.what), '. Nothing else was compared.' + (s.variant === 'the old code' ? '' : ' Send this input back to the agent first.')));
   }
   const problem = review.testsProblem && h('p', { class: 'fail' }, review.testsProblem);
   if (!list.length) return box(!review.partial, `${said}No difference found between the old code and the agent's code.`, problem, tried,
     h('div', { class: 'row' }, h('button', { class: 'main', id: 'check', onclick: () => check() }, 'Run the tests and write the merge note')));
-  const notice = unseen ? ` The agent's tests notice nothing when the edit behind ${unseen === 1 ? 'one of them' : unseen + ' of them'} is taken out.` : '';
+  const first = unseen[0];
+  const notice = first && h('p', {}, `The agent's tests miss at least ${unseen.length === 1 ? 'this one' : `${unseen.length} of them. One`}: `, ...when(first).map((x, i) => i === 0 ? x[0].toLowerCase() + x.slice(1) : x),
+    ', the old code gives ', h('span', { class: 'was' }, result_(first.example.before)), " and the agent's code gives ", h('span', { class: 'now' }, result_(first.example.after)), '.');
   box(false, `${said}The agent's code still gives a different result in ${plural(list.length, 'situation', 'situations')}.`,
-    h('p', {}, 'Decide for each one: did the ticket ask for it?' + notice), problem, tried,
+    notice, h('p', {}, 'Decide for each one: did the ticket ask for it?'), problem, tried,
     h('div', { class: 'row' },
       h('button', { class: left ? 'main' : '', disabled: !hints, onclick: useHints }, hints ? 'Use the suggestions' : 'Reading the ticket...'),
       h('button', { class: left ? '' : 'main', id: 'check', disabled: left > 0, onclick: () => check() }, 'Correct and test'),
@@ -272,10 +278,10 @@ function drawResult() {
   const drop = () => { dropped = [...dropped, ...r.wrongTests]; check({ code: r.code }); };
   const count = (t, text, saw) => h('li', { class: t.count ? 'fail' : '' }, `${plural(t.count, 'input', 'inputs')} ${text}`,
     t.example && h('span', { class: 'small' }, ` For example: ${result_(t.example.before)} before, ${result_(t.example.after)} ${saw}.`));
-  $('result').replaceChildren(
+  $('result').replaceChildren(...[
     h('article', { class: 'card state' + (r.ready ? ' good' : '') },
       h('h2', {}, r.ready ? 'Ready to merge' : 'Not ready yet'),
-      r.ready ? h('p', { style: 'margin:0' }, `The corrected code does what you decided on all ${plural(j.cases - j.notJudged, 'input', 'inputs')} it could judge, and all ${r.tests.length} tests pass.${j.notJudged ? ` ${plural(j.notJudged, 'input was', 'inputs were')} left out: two edits meet there and your decisions do not say which result is right.` : ''} The merge note is below.`)
+      r.ready ? h('p', { style: 'margin:0' }, `The corrected code does what you decided on all ${plural(j.cases - j.notJudged, 'input', 'inputs')} ${j.notJudged ? 'it could judge' : 'tried'}${r.tests.length ? `, and all ${r.tests.length} tests pass` : ''}.${j.notJudged ? ` ${plural(j.notJudged, 'input was', 'inputs were')} left out: two edits meet there and your decisions do not say which result is right.` : ''} The merge note is below.`)
         : h('ul', {}, r.blocks.map(b => h('li', {}, b))),
       r.wrongTests.length > 0 && h('button', { class: 'main', onclick: drop }, r.wrongTests.length === 1 ? 'Drop that test' : `Drop those ${r.wrongTests.length} tests`)),
     h('article', { class: 'card' }, h('h2', {}, 'Corrected version'), h('p', {}, r.source),
@@ -286,13 +292,13 @@ function drawResult() {
       h('ul', { class: 'list' }, count(j.stillThere, 'still give a result you turned down.', 'now'), count(j.lost, 'lost a result the ticket asks for.', 'now'), count(j.new, 'give a result nobody has looked at.', 'now'))),
     r.tests.length > 0 && h('article', { class: 'card' }, h('h2', {}, 'Tests on three versions'),
       h('p', { class: 'small' }, 'A test written here must fail on one of the first two versions. Otherwise it would prove nothing.'),
-      h('div', { class: 'scroll' }, h('table', {}, h('tr', {}, ['Test', 'Written by', 'Old code', "Agent's code", 'Corrected'].map(t => h('th', {}, t))),
+      h('div', { class: 'scroll' }, h('table', { class: 'tests' }, h('tr', {}, ['Test', 'Written by', 'Old code', "Agent's code", 'Corrected'].map(t => h('th', {}, t))),
         r.tests.map(t => h('tr', {}, h('td', { class: 'name', title: t.message }, t.name), h('td', {}, t.fromReview ? 'this review' : 'the agent'),
           h('td', {}, mark(t.old)), h('td', {}, mark(t.agent)), h('td', {}, mark(t.corrected))))))),
     r.reviewTests && file('New xUnit tests', r.reviewTests, 'Copy the tests', 'One test for each decision, with the edges of its range. Add this file to your test project.'),
     dropped.length > 0 && file("The agent's tests, without the dropped ones", r.testFile, 'Copy the test file', `Taken out: ${dropped.join(', ')}.`, true),
     file('Merge note', r.note, 'Copy the merge note', 'What each edit changed, what you decided and what was checked. Paste it into the pull request.'),
-    !r.ready || r.removedEdits.length || r.mixedEdits.length ? file('Brief for the agent', r.brief, 'Copy the brief', 'To let the agent redo the change instead: what to keep, what to undo, and the tests it must pass.', true) : '');
+    !r.ready || r.removedEdits.length || r.mixedEdits.length ? file('Brief for the agent', r.brief, 'Copy the brief', 'To let the agent redo the change instead: what to keep, what to undo, and the tests it must pass.', true) : ''].filter(Boolean));
 }
 
 // ---- start ----

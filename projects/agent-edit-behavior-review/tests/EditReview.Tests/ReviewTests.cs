@@ -73,6 +73,21 @@ public class ReviewTests
         var rounding = r.ToDecide.Single(b => b.To == "a lower amount");
         var cents = decimal.Parse(rounding.Example.Before.Text) - decimal.Parse(rounding.Example.After.Text);
         Assert.Equal(0.01m, cents);
+        // By hand: with 5 of 30 days left, 99.99 gives 16.665 and 100.11 gives 16.685. Both end on half a cent and round differently.
+        // So one price must not be called the only one.
+        Assert.All(rounding.Facts.Where(f => f.Unusual), f => Assert.DoesNotContain("exactly", f.When));
+    }
+
+    [Fact]
+    public async Task The_same_input_is_counted_once()
+    {
+        var change = new Change("", Rule("        return a && b ? 1 : 0;", "bool a, bool b"), Rule("        return a ? 1 : 0;", "bool a, bool b"), null);
+        var r = await Reviewer.ReviewAsync(change);
+        Assert.Equal(4, r.Cases);
+        Assert.False(r.Partial);
+        // All there is was tried, so four inputs are enough here.
+        var check = await new Corrector(Reviewer, new ModelGateway(null)).CheckAsync(new(change, r.ToDecide.Select(b => new Decision(b.Id, false)).ToList()));
+        Assert.True(check.Ready, string.Join("; ", check.Blocks));
     }
 
     [Fact]
@@ -149,6 +164,8 @@ public class ReviewTests
     [Theory]
     [InlineData("", "public class X {}", "old code")]
     [InlineData("public static class R { public static int F(int a) => a; }", "public static class R { public static int F(int a) => a }", "Line 1")]
+    [InlineData("public static class R { public static int F(int a) => a; }", "hello <b>x</b>", "does not compile")]
+    [InlineData("public static class R { public static int F(int a) => a; }", "broken", "'broken' could not be found")]
     [InlineData("public static class R { public static int F(int a) => a; }", "public static class R { public static int G(int a) => a; }", "same public method")]
     [InlineData("public static class R { public static int F(System.Text.StringBuilder a) => 1; }", "public static class R { public static int F(System.Text.StringBuilder a) => 2; }", "StringBuilder")]
     [InlineData("public static class R { public static void F(int a) { } }", "public static class R { public static void F(int a) { return; } }", "returns nothing")]

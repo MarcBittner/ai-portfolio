@@ -20,6 +20,8 @@ public sealed class Worker
     readonly Random random = new(236);
     readonly Stopwatch clock = Stopwatch.StartNew();
     readonly bool negative;
+    /// <summary>For each difference and input field: did the difference also show up with another value there?</summary>
+    readonly Dictionary<string, bool[]> varies = [];
     string running = "", input = "";
     long started;
 
@@ -175,14 +177,21 @@ public sealed class Worker
         var shapes = new HashSet<string>();
         var frontier = new Queue<string?[]>();
         var judge = new Judge(this);
-        var cases = 0;
+        var tried = new HashSet<string>();
+        int cases = 0, repeats = 0;
 
         void Try(string?[] values)
         {
-            cases++;
+            if (!tried.Add(string.Join('\u0001', values.Select((v, i) => Used(values, i) ? v ?? "\u0002" : "")))) { repeats++; return; }
+            (cases, repeats) = (cases + 1, 0);
             var seen = Compare(values);
             var fix = corrected is null ? null : Call(corrected, values);
             judge.Add(values, seen, fix);
+            if (seen is not null && found.TryGetValue(seen.Key, out var other))
+            {
+                if (!varies.TryGetValue(seen.Key, out var changed)) varies[seen.Key] = changed = new bool[values.Length];
+                for (var i = 0; i < values.Length; i++) changed[i] |= values[i] != other.Values[i] && Used(values, i) && Used(other.Values, i);
+            }
             // Of all inputs that show the same difference, the one closest to an ordinary case explains it best.
             if (seen is not null && (!found.TryGetValue(seen.Key, out var known) || Odd(values) < Odd(known.Values))) found[seen.Key] = (seen, values);
             var shape = seen?.Key ?? Call(before, values).Text;
@@ -215,7 +224,8 @@ public sealed class Worker
                     Try(next);
                 }
         }
-        while (cases < job.MaxCases / 2 && Time()) Try(job.Leaves.Select((_, k) => Draw(k)).ToArray());
+        // A rule with few possible inputs runs out of new ones. Then this stops.
+        while (cases < job.MaxCases / 2 && repeats < 2000 && Time()) Try(job.Leaves.Select((_, k) => Draw(k)).ToArray());
 
         var list = new List<Behaviour>();
         foreach (var (seen, values) in found.Values.OrderBy(f => f.Seen.Edits.Length).ThenBy(f => f.Seen.Lead).ThenBy(f => f.Seen.Edits[0]).ThenBy(f => f.Seen.Key, StringComparer.Ordinal))
@@ -296,7 +306,7 @@ public sealed class Worker
             {
                 var (low, high, min, max) = Range(leaf.Kind, values[i]!, v => Holds(i, v));
                 string Show(decimal d) => Scale(leaf.Kind, d);
-                when = low == high ? $"exactly {Show(low)}"
+                when = low == high ? (varies.TryGetValue(seen.Key, out var changed) && changed[i] ? $"{Show(low)} (other values too)" : $"exactly {Show(low)}")
                     : low == min && high == max ? "any value"
                     : high == max ? $"{Show(low)} or more"
                     : low == min && (leaf.Kind == "date" || negative) ? $"{Show(high)} or less" : $"{Show(low)} to {Show(high)}";

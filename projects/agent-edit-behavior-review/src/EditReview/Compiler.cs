@@ -36,7 +36,8 @@ public static class Compiler
         using var image = new MemoryStream();
         var result = c.Emit(image, cancellationToken: stop);
         var error = result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)
-            .OrderBy(d => d.Location.SourceTree == testTree).ThenBy(d => d.Location.SourceSpan.Start).FirstOrDefault();
+            .OrderBy(d => d.Location.SourceTree == testTree).ThenBy(d => d.Id == "CS8805") // "top-level statements" says little about pasted text
+            .ThenBy(d => d.Location.SourceSpan.Start).FirstOrDefault();
         if (error is null) return new(Convert.ToBase64String(image.ToArray()), c, tree, testTree, null);
         var where = error.Location.SourceTree == testTree && testTree is not null ? "tests, line" : "line";
         return new(null, c, tree, testTree, $"{where} {error.Location.GetLineSpan().StartLinePosition.Line + 1}: {error.GetMessage()}");
@@ -46,7 +47,8 @@ public static class Compiler
     public static Compiled Checked(string code, string name, CancellationToken stop)
     {
         var c = Compile(code, null, stop);
-        Fence(() => Guard.Check(c.Model, c.Code.GetRoot(stop), false), name);
+        // Text that is not C# gets the compiler's answer, not one about what the allow list makes of it.
+        if (c.Code.GetDiagnostics(stop).All(d => d.Severity != DiagnosticSeverity.Error)) Fence(() => Guard.Check(c.Model, c.Code.GetRoot(stop), false), name);
         if (c.Error is not null) throw new InputException($"The {name} does not compile. {char.ToUpper(c.Error[0])}{c.Error[1..]}");
         return c;
     }
