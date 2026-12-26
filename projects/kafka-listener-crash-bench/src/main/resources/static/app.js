@@ -245,10 +245,14 @@ function show(r) {
 function verdict() {
   const r = report;
   const extra = r.note ? [r.note] : [];
+  if (r.ok && !r.groups[0].first.steps.some((s) => s.kind === "write" || s.kind === "send")) {
+    say("", "Nothing to judge", "The listener changed no row and sent no message, so there is no end to compare.", ...extra);
+    return;
+  }
   if (r.ok) {
     const next = !changed() && opened < 3 ? [nextButton("second")] : [];
     say("good", "Can be merged, as far as these stories go",
-      `The end is right in all ${r.tried} stories. Tables and outgoing messages are the same as on a day without trouble.`, ...extra,
+      `The end is right in all ${r.tried} stories: the same rows and outgoing messages as when each message comes once.`, ...extra,
       ...(next.length ? [el("div", { className: "row" }, ...next)] : []));
     return;
   }
@@ -271,7 +275,7 @@ function nothing(g) {
 function showGroups() {
   $("groups").replaceChildren(...report.groups.map((g) => {
     const [cls, word] = g.failed ? ["bad", g.id === "clean" ? "wrong" : `${g.failed} of ${g.tried} wrong`]
-      : g.tried ? ["good", g.id === "clean" ? "right" : `all ${g.tried} right`] : ["none", nothing(g)];
+      : g.tried ? [g.id === "clean" ? "none" : "good", g.id === "clean" ? "to compare with" : `all ${g.tried} right`] : ["none", nothing(g)];
     const b = el("button", { type: "button", disabled: !g.first, onclick: () => { group = g.id; nowLine = 0; showGroups(); showStory(); marks(); } },
       el("b", { textContent: g.name }), el("em", { className: cls, textContent: word }),
       ...(g.id === group ? [el("span", { className: "small", textContent: g.about })] : []));

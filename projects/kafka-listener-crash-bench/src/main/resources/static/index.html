@@ -11,8 +11,9 @@
 <header>
   <div>
     <h1>Kafka listener crash bench</h1>
-    <p>An AI assistant wrote this Spring listener. It works when each message comes once. <b>Can it be merged?</b>
-      The bench runs it on PostgreSQL and tries what production will do: a message comes twice, the consumer dies, the broker is away, two consumers meet.</p>
+    <p>For Java developers who review code from an AI assistant. This Spring listener works when each message comes once. <b>Can it be merged?</b>
+      The bench runs it on PostgreSQL and plays what production will do: a message comes twice, the consumer dies, the broker is away, two consumers meet.
+      Go through the four answers, or paste your own listener.</p>
   </div>
   <button id="reset" type="button" class="quiet">Reset sample data</button>
 </header>
@@ -40,10 +41,12 @@
       <summary>What this bench can run</summary>
       <ul class="small">
         <li>One class with one <code>@KafkaListener</code> method that takes the event. The code is read and stepped through. It is not compiled.</li>
-        <li><code>@Transactional</code> on the listener or its class, with <code>rollbackFor</code> for Exception.</li>
+        <li><code>@Transactional</code> on the listener or its class, with <code>rollbackFor</code>. Other options that matter, such as propagation or isolation, are refused with the line.</li>
         <li><code>JdbcTemplate</code>: update, queryForObject, queryForList, queryForMap. The SQL runs on PostgreSQL.</li>
         <li><code>KafkaTemplate.send</code> with get, join or a whenComplete that only logs.</li>
         <li>Own methods, if, loops, try and catch, numbers, texts, BigDecimal, UUID, Map.of, List.of. Streams and other libraries are not known, and the bench names the line.</li>
+        <li>The clock stands still. <code>==</code> compares values, and whole numbers do not overflow as an int does in Java.</li>
+        <li>A message is tried three times, then set aside. Spring tries ten times unless you set it.</li>
         <li>Tables: CREATE TABLE, CREATE UNIQUE INDEX, INSERT INTO. Messages: one to four JSON objects with plain values.</li>
       </ul>
     </details>

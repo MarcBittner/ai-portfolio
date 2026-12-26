@@ -21,6 +21,8 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -38,13 +40,15 @@ class Bench {
     private static final long SECONDS = 20;
     /** More changes between the two consumers than this are not tried. */
     private static final int CHANGES = 2;
+    /** One run at a time: the machine is small. A repair gives its place back between runs, and while it waits for a model. */
+    private static final Semaphore TURN = new Semaphore(1, true);
     private static final ObjectMapper JSON = new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
     private final Draft draft;
     final Handler handler;
     final List<Map<String, Object>> events;
     private final List<String> names = new ArrayList<>();
-    private final long end = System.nanoTime() + SECONDS * 1_000_000_000L;
+    private long end;
 
     Bench(Draft draft) {
         this.draft = draft;
@@ -101,6 +105,23 @@ class Bench {
     }
 
     Report run() {
+        try {
+            if (!TURN.tryAcquire(30, TimeUnit.SECONDS)) {
+                throw new Busy();
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new Busy();
+        }
+        try {
+            end = System.nanoTime() + SECONDS * 1_000_000_000L;
+            return inTurn();
+        } finally {
+            TURN.release();
+        }
+    }
+
+    private Report inTurn() {
         ExecutorService pool = Executors.newFixedThreadPool(2, r -> {
             Thread t = new Thread(null, r, "consumer", 512 * 1024);
             t.setDaemon(true);
@@ -126,9 +147,9 @@ class Bench {
         }
         Outcome clean = play.apply(all);
         List<Group> groups = new ArrayList<>();
-        Tally plain = new Tally("clean", "Each message once", "Nothing goes wrong. This is what most unit tests try.");
+        Tally plain = new Tally("clean", "Each message once", "Nothing goes wrong here. All other stories are compared with this end, so check that it is what you want.");
         if (clean.parked()) {
-            plain.add(new Story("Each message arrives once", List.of("The listener fails without any trouble from outside."), clean.steps(),
+            plain.add(new Story("Each message arrives once", List.of("The listener fails without any trouble from outside"), clean.steps(),
                     "This is an ordinary bug. The other stories start when plain delivery works."));
             groups.add(plain.group());
             return report(groups, clean);
@@ -305,6 +326,8 @@ class Bench {
             have.forEach((m, copies) -> {
                 if (!want.containsKey(m)) {
                     out.add("Sent, but it should not exist: " + m);
+                } else if (count(got.sent(), m) < count(right.sent(), m)) {
+                    out.add("Never sent: " + m + " (" + count(got.sent(), m) + " of " + count(right.sent(), m) + " went out)");
                 } else if (copies.size() > want.get(m).size()) {
                     out.add("Sent " + copies.size() + " times with a new random id each time, so no reader can tell it is the same: " + m);
                 }
@@ -313,6 +336,10 @@ class Bench {
                 out.add("A message ends in the dead letter topic");
             }
             return out;
+        }
+
+        private static long count(List<String> sent, String message) {
+            return sent.stream().filter(m -> plain(m).equals(message)).count();
         }
 
         private static Map<String, Set<String>> byPlain(List<String> sent) {

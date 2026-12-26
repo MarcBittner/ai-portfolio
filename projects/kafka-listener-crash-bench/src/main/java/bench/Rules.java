@@ -90,13 +90,14 @@ class Rules {
     private static Edited rollbackForChecked(Bench bench, Draft d, Report r) {
         Rules x = new Rules(bench, d);
         AnnotationExpr a = x.h.annotation;
-        if (a == null || x.h.rollbackForChecked || x.h.entry.getThrownExceptions().isEmpty()) {
+        if (a == null || x.h.rollbackFor.contains("Exception") || x.h.rollbackFor.contains("Throwable") || x.h.entry.getThrownExceptions().isEmpty()) {
             return null;
         }
         if (a instanceof MarkerAnnotationExpr) {
             x.edits.add(new Edit(x.end(a), x.end(a), CHECKED));
-        } else if (a instanceof NormalAnnotationExpr) {
-            x.edits.add(new Edit(x.end(a) - 1, x.end(a) - 1, ", rollbackFor = Exception.class"));
+        } else if (a instanceof NormalAnnotationExpr n) {
+            var old = n.getPairs().stream().filter(p -> p.getNameAsString().equals("rollbackFor")).findFirst();
+            old.ifPresentOrElse(p -> x.edits.add(new Edit(x.start(p.getValue()), x.end(p.getValue()), "Exception.class")), () -> x.edits.add(new Edit(x.end(a) - 1, x.end(a) - 1, ", rollbackFor = Exception.class")));
         } else {
             return null;
         }

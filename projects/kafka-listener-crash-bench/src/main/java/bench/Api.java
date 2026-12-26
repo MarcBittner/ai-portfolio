@@ -9,10 +9,8 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.Semaphore;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -24,13 +22,17 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @RestController
 class Api {
     private static final int MAX_BYTES = 60_000;
-    /** One check at a time: the machine is small, and a check takes a second or two. */
-    private final Semaphore turn = new Semaphore(1, true);
-    private final Repair repair = Repair.fromEnvironment();
+    private final Repair repair;
     private final ObjectMapper json;
 
+    @Autowired
     Api(ObjectMapper json) {
+        this(json, Repair.fromEnvironment());
+    }
+
+    Api(ObjectMapper json, Repair repair) {
         this.json = json;
+        this.repair = repair;
     }
 
     @PostConstruct
@@ -53,15 +55,15 @@ class Api {
 
     @PostMapping("/api/check")
     ResponseEntity<Object> check(HttpServletRequest request) throws IOException {
-        return inTurn(request, d -> new Bench(d).run());
+        return read(request, false);
     }
 
     @PostMapping("/api/repair")
     ResponseEntity<Object> repair(HttpServletRequest request) throws IOException {
-        return inTurn(request, repair::repair);
+        return read(request, true);
     }
 
-    private ResponseEntity<Object> inTurn(HttpServletRequest request, Function<Draft, Object> work) throws IOException {
+    private ResponseEntity<Object> read(HttpServletRequest request, boolean repairs) throws IOException {
         byte[] body = request.getInputStream().readNBytes(MAX_BYTES + 1);
         if (body.length > MAX_BYTES) {
             return says(413, "This is too long. The listener may have 12000 characters, the tables and the messages 6000 each.");
@@ -75,19 +77,16 @@ class Api {
         if (draft == null) {
             return says(422, "Send code, schema, events and key as JSON.");
         }
-        try {
-            if (!turn.tryAcquire(30, TimeUnit.SECONDS)) {
-                return says(429, "Other visitors are running stories. Try again in a moment.");
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return says(429, "The bench is stopping. Try again in a moment.");
-        }
-        try {
-            return ResponseEntity.ok(work.apply(draft));
-        } finally {
-            turn.release();
-        }
+        return ResponseEntity.ok(answer(draft, repairs));
+    }
+
+    Object answer(Draft draft, boolean repairs) {
+        return repairs ? repair.repair(draft) : new Bench(draft).run();
+    }
+
+    @ExceptionHandler(Busy.class)
+    ResponseEntity<Object> busy(Busy e) {
+        return says(429, e.getMessage());
     }
 
     @ExceptionHandler(BadInput.class)

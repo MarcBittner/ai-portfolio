@@ -5,6 +5,10 @@ import com.github.javaparser.ast.expr.*;
 import com.github.javaparser.ast.stmt.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -56,6 +60,8 @@ class Interpreter {
     }
 
     private static final int MAX_STEPS = 3000;
+    /** The clock stands still, so that a story can be repeated. */
+    private static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");
     private final Handler handler;
     private final Effects out;
     private final String message;
@@ -493,7 +499,13 @@ class Interpreter {
         String call = type + "." + m.getNameAsString();
         return switch (call) {
             case "UUID.randomUUID" -> "random-" + message + "-" + ++calls;
-            case "Instant.now", "LocalDateTime.now", "OffsetDateTime.now", "System.currentTimeMillis", "System.nanoTime" -> null;
+            case "Instant.now" -> NOW;
+            case "OffsetDateTime.now" -> NOW.atOffset(ZoneOffset.UTC);
+            case "LocalDateTime.now" -> LocalDateTime.ofInstant(NOW, ZoneOffset.UTC);
+            case "Timestamp.from" -> Timestamp.from((Instant) a.getFirst());
+            case "Timestamp.valueOf" -> Timestamp.valueOf((LocalDateTime) a.getFirst());
+            case "System.currentTimeMillis" -> NOW.toEpochMilli();
+            case "System.nanoTime" -> 0L;
             case "String.valueOf", "Long.toString", "Integer.toString" -> text(a.getFirst());
             case "Long.valueOf", "Integer.valueOf", "Long.parseLong", "Integer.parseInt" -> {
                 try {

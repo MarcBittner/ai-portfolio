@@ -260,4 +260,79 @@ class BenchTest {
             assertThat(db.snapshot().get("accounts")).containsExactly("id acc-1, balance_cents 1000");
         }
     }
+
+    private static final String WAITS = """
+            if (jdbc.update("INSERT INTO processed_event VALUES (?) ON CONFLICT DO NOTHING", e.paymentId()) == 0) return;
+            kafka.send("out", e.paymentId(), "done").get();""";
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            rollbackFor = ExecutionException.class                                | true
+            rollbackFor = {InterruptedException.class, ExecutionException.class}  | true
+            rollbackFor = java.lang.Exception.class                               | true
+            propagation = Propagation.REQUIRED, rollbackFor = Throwable.class     | true
+            rollbackFor = IOException.class                                       | false
+            timeout = 5                                                           | false
+            """)
+    void rollbackForCountsForTheClassesItNames(String options, boolean right) {
+        assertThat(check(body("@Transactional(" + options + ")", WAITS)).ok()).isEqualTo(right);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            @Transactional(propagation = Propagation.NOT_SUPPORTED) | propagation
+            @Transactional(noRollbackFor = Exception.class)         | noRollbackFor
+            @Transactional(isolation = Isolation.SERIALIZABLE)      | isolation
+            @Transactional("kafkaTransactionManager")               | transaction manager
+            @Async                                                  | @Async
+            @Transactional private                                  | private
+            """)
+    void whatWouldChangeTheVerdictIsRefusedAndNotSkipped(String before, String says) {
+        assertThatThrownBy(() -> check(body(before, WAITS))).isInstanceOf(BadInput.class).hasMessageStartingWith("Line ").hasMessageContaining(says);
+    }
+
+    @Test
+    void aSecondListenerIsNotLeftOutInSilence() {
+        Draft d = body("", WAITS);
+        String two = d.code().substring(0, d.code().lastIndexOf('}')) + "\n@KafkaListener void two(E e) { } }";
+        assertThatThrownBy(() -> check(new Draft(two, d.schema(), d.events(), d.key()))).isInstanceOf(BadInput.class).hasMessageContaining("one listener");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"OffsetDateTime.now()", "LocalDateTime.now()", "Timestamp.from(Instant.now())"})
+    void theTimeCanBeWrittenToAColumnThatNeedsOne(String now) {
+        Draft d = body("@Transactional", WAITS.replace(".get()", ".join()") + "\njdbc.update(\"INSERT INTO audit VALUES (?, ?)\", e.paymentId(), " + now + ");");
+        Report r = check(new Draft(d.code(), d.schema() + "CREATE TABLE audit (id VARCHAR(20) PRIMARY KEY, at TIMESTAMPTZ NOT NULL);", d.events(), d.key()));
+        assertThat(r.ok()).as(r.headline()).isTrue();
+    }
+
+    private static String cause(Report r, String id) {
+        return group(r, id).first().cause();
+    }
+
+    private static final String MARK = "if (jdbc.update(\"INSERT INTO processed_event VALUES (?) ON CONFLICT DO NOTHING\", e.paymentId()) == 0) return;\n";
+    private static final String CREDIT = "jdbc.update(\"UPDATE accounts SET balance_cents = balance_cents + ? WHERE id = ?\", e.amountCents(), e.accountId());\n";
+
+    @Test
+    void theReasonFitsTheStoryThatIsShown() {
+        // Here the second consumer starts when the first has finished.
+        assertThat(cause(check(answer(1)), "twin")).startsWith("Nothing in the listener notices");
+        assertThat(cause(check(answer(2)), "twin")).contains("looks before");
+        assertThat(cause(check(answer(1)), "pair")).contains("read the old value");
+        // Saved, but not told to Kafka: the work is done again, not skipped.
+        assertThat(cause(check(body("@Transactional", CREDIT)), "crash")).contains("handled again");
+        assertThat(cause(check(body("@Transactional", MARK + CREDIT + "kafka.send(\"out\", UUID.randomUUID().toString()).join();")), "crash"))
+                .contains("new id").doesNotContain("committed");
+        // join() did throw. The mark was saved before it, so the retry skips the send.
+        assertThat(cause(check(body("", MARK + "kafka.send(\"out\", \"x\").join();")), "broker")).contains("takes the message for handled");
+        assertThat(cause(check(body("", MARK + "try { kafka.send(\"out\", \"x\").join(); } catch (Exception x) { }")), "broker")).contains("caught");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\"x\"", "UUID.randomUUID().toString()"})
+    void aLostMessageIsNoticedWhenAnotherOneLooksTheSame(String value) {
+        Report r = check(body("", MARK + "kafka.send(\"out\", " + value + ");"));
+        assertThat(group(r, "broker").failed()).isEqualTo(2);
+        assertThat(group(r, "broker").first().wrong().getFirst()).startsWith("Never sent").endsWith("(1 of 2 went out)");
+    }
 }

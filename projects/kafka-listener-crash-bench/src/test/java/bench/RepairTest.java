@@ -175,4 +175,38 @@ class RepairTest {
         Answer a = model(200, "{\"x_tier\":\"offline\"," + says("```java\n" + BenchTest.answer(4).code() + "```").substring(1)).repair(BenchTest.answer(1));
         assertThat(a.by()).isEqualTo("rules");
     }
+
+    @Test
+    void aSlowModelDoesNotKeepOtherVisitorsWaiting() throws Exception {
+        var inModel = new java.util.concurrent.CountDownLatch(1);
+        var letGo = new java.util.concurrent.CountDownLatch(1);
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/v1/chat/completions", x -> {
+            inModel.countDown();
+            try {
+                letGo.await(20, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            x.sendResponseHeaders(500, -1);
+            x.close();
+        });
+        server.start();
+        Api api = new Api(new com.fasterxml.jackson.databind.ObjectMapper(), new Repair("http://127.0.0.1:" + server.getAddress().getPort(), "", ""));
+        var slow = java.util.concurrent.CompletableFuture.supplyAsync(() -> api.answer(BenchTest.answer(3), true));
+        assertThat(inModel.await(20, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+        var other = java.util.concurrent.CompletableFuture.supplyAsync(() -> api.answer(BenchTest.answer(4), false));
+        assertThat(other.get(15, java.util.concurrent.TimeUnit.SECONDS)).isInstanceOf(Bench.Report.class);
+        assertThat(slow.isDone()).isFalse();
+        letGo.countDown();
+        assertThat(((Answer) slow.get()).by()).isEqualTo("rules");
+    }
+
+    @Test
+    void anExistingRollbackForIsWidenedAndNotWrittenTwice() {
+        Draft d = BenchTest.answer(3);
+        Answer a = rules().repair(new Draft(d.code().replace("@Transactional\n", "@Transactional(rollbackFor = IOException.class)\n"), d.schema(), d.events(), d.key()));
+        assertThat(a.report().ok()).isTrue();
+        assertThat(a.draft().code()).contains("@Transactional(rollbackFor = Exception.class)\n");
+    }
 }

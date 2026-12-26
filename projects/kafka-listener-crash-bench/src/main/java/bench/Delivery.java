@@ -187,7 +187,7 @@ class Delivery {
             } catch (Thrown t) {
                 step(t.line, "error", t.describe());
                 if (tx && !t.type.equals(COMMIT_FAILED)) {
-                    boolean back = t.unchecked() || handler.rollbackForChecked;
+                    boolean back = handler.rollsBack(t);
                     if (back || dead) {
                         end(false, "The database takes all of it back");
                     } else {
