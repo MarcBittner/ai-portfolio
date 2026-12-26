@@ -27,7 +27,7 @@ export function TradeBoard({ t, limit, pending, visits, busy, change }: Props) {
   );
 }
 
-const W = 560, H = 190, L = 44, R = 12, T = 14, B = 30;
+const W = 560, H = 190, L = 58, R = 12, T = 14, B = 30;
 
 function Curve({ t, limit }: { t: Trade; limit: number }) {
   const [at, setAt] = useState<number | null>(null);

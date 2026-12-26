@@ -115,6 +115,12 @@ def test_a_failing_model_leaves_the_rules(client, gateway, status, content, why)
     assert got["source"] == "rules" and why in got["why"]
 
 
+def test_a_model_that_does_not_answer_is_left_alone_for_a_minute(client, gateway):
+    seen, reply = gateway
+    reply["status"] = 500
+    assert [agent.read({"a": "x"})[1] for _ in range(4)] == ["The model did not answer."] * 4 and len(seen) == 1
+
+
 def test_the_hourly_share_of_model_calls(client, gateway, monkeypatch):
     seen, reply = gateway
     monkeypatch.setattr(agent, "MAX_CALLS_PER_HOUR", 1)

@@ -106,7 +106,7 @@ def test_the_first_one_means_the_first_that_was_offered():
     assert "Tue 8-12 or Wed 12-4 or Thu 8-12" in say(b, "A", "sure").say
     say(b, "B", "Tuesday please")  # B takes what A was offered first
     again = say(b, "A", "the first one is fine")
-    assert again.result == "offered" and again.say == "That time is not open. We have Wed 12-4 or Thu 8-12. Which one works?"
+    assert again.result == "offered" and again.say == "That time was just taken. We have Wed 12-4 or Thu 8-12. Which one works?"
     assert say(b, "A", "the second one").visit == "V3"
 
 
@@ -221,6 +221,8 @@ def test_weeks_of_waves_seldom_promise_too_much():
     ("STOP", "stop"), ("please stop", "stop"), ("Stop by Tuesday morning", "visit"), ("stop texting me", "stop"), ("wrong number", "stop"),
     ("I smell gas near the furnace", "person"), ("the CO detector keeps beeping, Tuesday?", "person"), ("yes but how much is it", "person"),
     ("No thanks", "no"), ("no problem, Tuesday works", "visit"), ("No, Tuesday works better", "person"), ("Not Tuesday, any other day", "visit"),
+    ("Please no more texts", "stop"), ("opt out", "stop"), ("take my number off your list", "stop"), ("can you stop please", "stop"), ("please go away", "stop"),
+    ("I don't want this, ok?", "no"), ("no heating at all", "person"), ("ok I will sue you", "person"), ("ok but can I pay monthly", "person"),
     ("hm", "unclear"), ("yes", "visit"), ("Is this a robot?", "person"), ("we already had it done", "no"),
 ])
 def test_rules_read(text, intent):
@@ -231,6 +233,9 @@ def test_rules_read(text, intent):
     ("Tuesday at 2", "Tue", "", 14, False), ("weds after lunch", "Wed", "afternoon", 0, False), ("9am tues", "Tue", "", 9, False),
     ("Tuesday or Wednesday morning", "", "", 0, False), ("I have 3 units, thursday", "Thu", "", 0, False), ("12pm Fri", "Fri", "", 12, False),
     ("whenever you can", "", "", 0, True), ("thurs, between morning and afternoon", "Thu", "", 0, False),
+    ("I am free Wed", "Wed", "", 0, False), ("tues am", "Tue", "morning", 0, False), ("Wed 12-4", "Wed", "", 12, False), ("Tue 8-12 please", "Tue", "", 8, False),
+    ("I have 2-3 units, thursday", "Thu", "", 0, False), ("Yes but Tuesday is better", "Tue", "", 0, False),
+    ("I can't make either", "", "", 0, False), ("Tuesday but not in the morning", "", "", 0, False),
 ])
 def test_rules_read_the_time(text, day, part, hour, any_time):
     r = by_rules(text)
@@ -240,6 +245,63 @@ def test_rules_read_the_time(text, day, part, hour, any_time):
 def test_not_a_day():
     r = by_rules("Can't do Tuesday, Wednesday is fine")
     assert (r.day, r.not_days) == ("Wed", ["Tue"])
+
+
+def test_a_time_the_homeowner_refuses_is_not_booked():
+    b = Board(state([person("A")], [wave("A")], keep={}))
+    say(b, "A", "sure")
+    for text in ("not the first one", "either is bad, I can't", "none of those, whenever I am back", "Tuesday but not in the morning"):
+        assert say(b, "A", text).result == "offered", text
+
+
+def test_every_day_but_one():
+    assert by_rules("any day but Tuesday").not_days == ["Tue"]
+
+
+def test_yes_to_a_single_offer_books_it():
+    b = Board(state([person("A")], [wave("A"), Step(kind="out", visit="V1"), Step(kind="offer", id="A", offer=["Wed 12-4"], say="We have Wed 12-4. Does that work?")], keep={}))
+    assert say(b, "A", "yes, that works").visit == "V2"
+    b = Board(state([person("A")], [wave("A"), Step(kind="offer", id="A", offer=["Wed 12-4"])], keep={}))
+    assert say(b, "A", "ok, what else do you have").result == "offered"
+
+
+def test_typing_an_offered_time_back_books_it():
+    b = Board(state([person("A")], [wave("A")], visits=VISITS + "V4,Wed,8-12,heating,June\n", keep={}))
+    say(b, "A", "sure")
+    assert say(b, "A", "Wed 12-4").visit == "V2"
+
+
+def test_stop_does_not_hide_a_danger():
+    b = Board(state([person("A"), person("B")], [wave("A", "B")]))
+    say(b, "A", "I smell gas")
+    assert say(b, "A", "STOP").result == "stopped" and b.people["A"]["urgent"]
+    b.apply(Step(kind="handled", id="A"))
+    assert (b.people["A"]["status"], b.people["A"]["urgent"]) == ("stopped", False)
+    both = say(b, "B", "stop texting me, the basement is flooded")
+    assert (both.result, both.urgent) == ("stopped", True) and "call you right away" in both.say
+
+
+@pytest.mark.parametrize("text", ["STOP", "how much is it?", "I smell gas"])
+def test_the_agent_stays_silent_when_a_technician_is_out_and_a_person_has_the_talk(text):
+    b = Board(state([person("A")], [wave("A")], keep={}))
+    say(b, "A", "Tuesday please")
+    say(b, "A", text)
+    b.apply(Step(kind="out", visit="V1"))
+    p = b.people["A"]
+    assert (p["status"], p["visit"], p["talk"][-1]["say"]) == ("person", "", "") and "Tue 8-12" in p["talk"][-1]["note"]
+    assert b.to_ask() == [] and p["urgent"] == (text == "I smell gas")
+    b.apply(Step(kind="handled", id="A"))
+    assert (say(b, "A", "yes, Wednesday").result == "person") == (text == "STOP")
+
+
+def test_why_names_what_put_a_homeowner_in_this_place():
+    b = Board(state([person("A", value=90, wait=20), person("B", value=90, wait=5), person("C", "estimate", 10), person("D", value=50), person("E", value=50)], limit_percent=50))
+    why = {p["id"]: p["why"] for p in b.view()["people"]}
+    assert why["C"].startswith("Number 1 of ") and why["C"].endswith("estimate comes first in your order")
+    assert why["A"].endswith("maintenance comes next in your order")
+    assert why["B"].endswith("same worth as Name A, shorter wait")
+    assert why["D"].endswith("worth less than Name B")
+    assert why["E"].endswith("same worth and wait as Name D")
 
 
 def test_the_model_cannot_overrule_the_careful_cases():
@@ -254,6 +316,8 @@ def test_the_model_may_read_more_but_must_quote_the_time():
     assert (r.intent, r.day, r.part) == ("visit", "Wed", "afternoon")
     r = settle("yes", {"intent": "visit", "day": "Wed", "part": "afternoon", "quote": "Wednesday"})
     assert (r.day, r.part) == ("", "") and "not in the text" in r.note
+    r = settle("Tuesday but not in the morning", {"intent": "visit", "day": "Tue", "part": "afternoon", "quote": "Tuesday but not in the morning"})
+    assert (r.day, r.part, r.note) == ("Tue", "afternoon", "")
     r = settle("yes tuesday", {"intent": "visit", "day": "Wed", "quote": "tuesday"})
     assert r.day == "" and "asks again" in r.note
     assert settle("yes", {"intent": "sing"}).intent == "person"

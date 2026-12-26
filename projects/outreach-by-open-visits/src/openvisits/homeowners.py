@@ -29,5 +29,7 @@ def first_reply(i: str, share: float) -> str | None:
     return OTHER[int(pick * len(OTHER))] if d > 0.89 else None
 
 
-def second_reply(i: str) -> str:
+def second_reply(i: str, times: int) -> str:
+    if times == 1:
+        return "Yes, that works for us"
     return ["The first one is fine", "Whichever is first", "Either works for us"][int(_draw(i, "again") * 3)]

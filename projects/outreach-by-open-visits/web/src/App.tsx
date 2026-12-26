@@ -63,7 +63,7 @@ export function App() {
       const got = await what(state);
       if (mine !== turn.current) return false;
       if (got.source) setReader({ source: got.source, why: got.why });
-      setState({ ...state, log: [...state.log, ...got.steps] });
+      setState((s) => s && { ...s, log: [...state.log, ...got.steps] }); // a rule may have changed meanwhile
       return true;
     } catch (e) {
       if (mine === turn.current) setError((e as Error).message);

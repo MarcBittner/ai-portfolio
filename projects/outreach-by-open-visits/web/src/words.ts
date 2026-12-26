@@ -22,7 +22,7 @@ export function headline(b: Board): string {
   const open = `${count(n.fill, "visit is", "visits are")} ${b.waves ? "still open" : "open"}`;
   if (!n.due) return `${open}, and nobody is left to text.`;
   if (!n.wave) return `${open}, but one more text would pass your limit.`;
-  return b.waves ? `${open}. Text ${n.wave} more now.` : n.wave < n.due ? `${open} and ${count(n.due, "homeowner is", "homeowners are")} due. Text ${n.wave} now, not all ${n.due}.`
+  return b.waves ? `${open}. Text ${n.wave} more now.` : n.wave < n.due ? `${open} and ${count(n.due, "homeowner is", "homeowners are")} due. Text ${n.wave} now, not all ${n.due.toLocaleString("en-US")}.`
     : `${open}. All ${count(n.due, "homeowner")} who are due can be texted now.`;
 }
 
@@ -30,7 +30,7 @@ export function answer(b: Board): string {
   const n = numbers(b);
   if (b.pending) return "Nothing more goes out until they are in. Whoever stays silent then counts as a no.";
   if (b.can_answer) return "The agent asks them before it texts anyone new.";
-  if (n.line) return "This is what texting too many does. They are first in line now, and the agent offers them the next visit that opens before it texts anyone new.";
+  if (n.line) return "More said yes than the week can hold. They are on the waiting list, and the agent offers them the next visit that opens before it texts anyone new.";
   if (spareFor(b)) return "The agent may not give away a visit that is kept for emergencies. You may. Otherwise someone from the office should call.";
   if (n.short) return "The agent has no other time to offer. Someone from the office should call.";
   if (!n.fill) return n.texted ? `${count(n.booked, "homeowner is", "homeowners are")} booked after ${count(n.texted, "text")}. ${count(n.due, "homeowner")} can wait for a week with open visits.` : "Open a visit, or keep fewer for emergencies.";
@@ -44,7 +44,7 @@ export const spareFor = (b: Board): Trade | undefined => b.pending ? undefined :
   && b.visits.some((v) => v.trade === t.trade && !v.by && !v.out));
 
 export const RESULT: Record<string, string> = {
-  booked: "Booked", offered: "Offered times", moved: "Needs a new time", line: "First in line", person: "For a person", handled: "Office has called", stopped: "No more texts", no: "Said no", texted: "No answer",
+  booked: "Booked", offered: "Offered times", moved: "Needs a new time", line: "Waiting list", person: "For a person", handled: "Office has called", stopped: "No more texts", no: "Said no", texted: "No answer",
 };
 const RANK = ["moved", "line", "person", "offered", "booked", "stopped", "no", "handled", "texted"];
 export const sortTalks = <T extends { urgent: boolean; status: string; wave: number }>(talks: T[]) =>

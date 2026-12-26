@@ -64,7 +64,7 @@ def replies(state: State) -> dict:
             if i in board.to_ask() and (offer := board.offer_for(i)):
                 steps.append(offer)
                 board.apply(offer)
-        again = {i: second_reply(i) for i in board.to_ask()}
+        again = {i: second_reply(i, len(board.people[i]["offer"])) for i in board.to_ask()}
         more, source2, why2 = _handle(board, again)
         steps, source, why = steps + more, "rules" if "rules" in (source, source2) else source or source2, why or why2
     if board.pending:

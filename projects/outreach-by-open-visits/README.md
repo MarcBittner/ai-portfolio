@@ -23,7 +23,7 @@ The company, its customers and their replies are invented. No text message is se
 2. Press **Reset sample data**, then **Send these texts** and **Let the replies come in**. 4 are booked, and one who smells gas goes to a person at once.
 3. Send the next two rounds the same way. The week is full after 33 texts, and nobody was turned away.
 4. Press **Tech is out** beside Quinn Hale. The agent may not give away the visit kept for emergencies. Press **Use a visit kept for emergencies**, then **Let the replies come in**. Quinn Hale has a new time.
-5. Under "Write a reply yourself", type "stop by Wednesday after lunch" and press **Let the agent read it**. It is not taken for a STOP.
+5. Under "Write a reply yourself", type "stop by Wednesday after lunch" and press **Let the agent read it**. It is not taken for a STOP. The week is full by now, so the answer is the waiting list.
 
 ## Screens
 
@@ -36,7 +36,7 @@ The company, its customers and their replies are invented. No text message is se
 
 - **The open visits set the number of texts.** The app works out the chance that more homeowners say yes than there are visits, and stops before it passes the limit. With few past texts the guess is wide, so fewer go out. The limit: 10% counts for one round and one trade. In 2,000 simulated weeks of three rounds, 18% had more yes than visits.
 - **Danger, money and STOP are never left to the model.** Fixed rules read each reply first. Gas, smoke, a flood, a price or a complaint goes to a person, who keeps the talk until the office presses **Office has called**. The limit: the rules know a list of English words, and a danger told in other words depends on the model.
-- **A visit is booked only on a time the homeowner named or was offered.** The model must quote the words that name the time. If the quote is not in the message, or rules and model read different days, the agent asks again. The limit: a quote proves the words were there, not that the model understood them.
+- **A visit is booked when the homeowner names an open time, takes an offered one or says that any time works.** The model must quote the words that name the time. If the quote is not in the message, or rules and model read different days, the agent asks again. The same goes for "not in the morning". The limit: a quote proves the words were there, not that the model understood them.
 - **Without a model it still works.** The rules read alone, unclear messages go to a person, and the page says which of the two was at work.
 
 ![Replies from homeowners, what the agent answered, and the one that needs a call now](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/outreach-by-open-visits/docs/detail.png)
@@ -89,6 +89,6 @@ Open http://localhost:8080.
 - **Learning:** the answers of this week join the past ones. Silence counts as no once the replies are in. A late yes still counts and is still read.
 - **State:** the page keeps a log of steps, and the server works the week out from it each time. Your data stays in the browser tab. The server stores nothing.
 - **Sample replies:** they were picked so that texting all gives about as many yes as the past answers predict.
-- **Model:** it gets an id and the message, no name. `LLM_MODEL`, `LLM_API_KEY` and `LLM_TIMEOUT` are optional. At most 60 calls an hour.
+- **Model:** it gets an id and the message, no name. `LLM_MODEL`, `LLM_API_KEY` and `LLM_TIMEOUT` are optional. At most 60 calls an hour, and none for a minute after one that failed.
 - **Limits:** 3,000 customers and 200 visits. A visit fits by trade and time only, not by skill, address or drive time.
-- **Not included:** sending real texts, phone calls, sign-in, links to a booking system.
+- **Not included:** sending real texts, quiet hours, phone calls, sign-in, links to a booking system.

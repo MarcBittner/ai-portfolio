@@ -10,6 +10,7 @@ from .inputs import InputError
 from .reading import Reading
 
 WANTS = {"booked", "offered", "moved", "line"}
+ALARM = "Someone from the office will call you right away. If you are in danger, leave the house and call 911."
 DUE = {"offered", "moved"}
 
 
@@ -40,6 +41,10 @@ class State(BaseModel):
     history: str = Field(max_length=10_000)
     rules: Rules = Rules()
     log: list[Step] = Field([], max_length=6000)
+
+
+def _ask(times: list[str]) -> str:
+    return f"We have {' or '.join(times)}. {'Which one works?' if len(times) > 1 else 'Does that work?'}"
 
 
 def window(v: dict) -> str:
@@ -87,15 +92,18 @@ class Board:
             v["out"] = True
             if v["by"]:
                 p = self.people[v["by"]]
-                p |= {"status": "moved", "visit": "", "offer": []}
-                sorry = f"We are sorry, {v['technician'] or 'the technician'} is out on {window(v)}. We are looking for another time."
-                p["talk"].append({"text": "", "say": sorry, "source": "", "note": "", "result": ""})
+                held = p["status"] == "person" or self._stopped(p)  # no text from the agent, the office calls
+                p |= {"status": "person" if held else "moved", "visit": "", "offer": []}
+                gone = f"{v['technician'] or 'the technician'} is out on {window(v)}"
+                p["talk"].append({"text": "", "say": "" if held else f"We are sorry, {gone}. We are looking for another time.",
+                                  "source": "", "result": "",
+                                  "note": f"The booked visit is gone, {gone}. The agent may not text here, so the office must call." if held else ""})
                 v["by"] = ""
         elif s.kind == "back":
             self.visits[s.visit]["out"] = False
         elif s.kind == "handled":
             p = self.people[s.id]
-            p |= {"status": "booked" if p["visit"] else "handled", "urgent": False}
+            p |= {"status": "booked" if p["visit"] else "stopped" if self._stopped(p) else "handled", "urgent": False}
         elif s.kind == "offer":
             p = self.people[s.id]
             p |= {"status": "offered", "offer": s.offer}
@@ -111,6 +119,10 @@ class Board:
                 p["status"] = s.result
             p["urgent"], p["offer"] = s.urgent, s.offer
             p["talk"].append({"text": s.text, "say": s.say, "source": s.source, "note": s.note, "result": s.result, "urgent": s.urgent})
+
+    @staticmethod
+    def _stopped(p: dict) -> bool:
+        return any(t["result"] == "stopped" for t in p["talk"])
 
     def _book(self, s: Step, p: dict) -> None:
         v = self.visits[s.visit]
@@ -138,7 +150,7 @@ class Board:
         times = list(dict.fromkeys(window(v) for v in self.open(self.customers[i]["trade"])))[:3]
         if any(t in times for t in self.people[i]["offer"]):
             return None
-        return Step(kind="offer", id=i, offer=times, say=f"We have {' or '.join(times)}. Which one works?")
+        return Step(kind="offer", id=i, offer=times, say=_ask(times))
 
     def to_ask(self) -> list[str]:
         """Homeowners the agent owes a time, and those first in line once a visit is free."""
@@ -200,7 +212,7 @@ class Board:
                 "shares": [{"reason": r, "texts": known.get(r, (0, 0))[0], "yes": known.get(r, (0, 0))[1], "share": expected(*known.get(r, (0, 0)))}
                            for r in sorted(set(reasons) | set(known), key=lambda r: (self.rules.order.index(r) if r in self.rules.order else 99, r))]})
             for place, c in enumerate(ranked, 1):
-                people.append(self._row(c, "now" if place <= n else "wait", self._why(c, place, n, fill)))
+                people.append(self._row(c, "now" if place <= n else "wait", self._why(ranked, place, n, fill)))
         for c in self.customers.values():
             if c["id"] not in self.people and (why := self.barred(c)):
                 people.append(self._row(c, "not", why))
@@ -214,12 +226,26 @@ class Board:
     def _row(self, c: dict, status: str, why: str) -> dict:
         return {k: c[k] for k in ("id", "name", "trade", "reason", "value_usd", "days_waiting")} | {"status": status, "why": why}
 
-    def _why(self, c: dict, place: int, n: int, fill: int) -> str:
+    def _place(self, ranked: list[dict], place: int) -> str:
+        """What put this homeowner here, told against the one before."""
+        c, before = ranked[place - 1], ranked[place - 2] if place > 1 else None
+        if not before or before["reason"] != c["reason"]:
+            return f"{c['reason']} comes {'next' if before else 'first'} in your order"
+        if before["value_usd"] != c["value_usd"]:
+            return f"worth less than {before['name']}"
+        return f"same worth {'as' if before['days_waiting'] != c['days_waiting'] else 'and wait as'} {before['name']}" + (
+            ", shorter wait" if before["days_waiting"] != c["days_waiting"] else "")
+
+    def _why(self, ranked: list[dict], place: int, n: int, fill: int) -> str:
         if self.pending:
             return "Waits until the last texts are answered"
         if place <= n:
-            return f"Number {place} of {n} for {fill} open {'visit' if fill == 1 else 'visits'}"
-        return "No visit is left to offer" if fill <= 0 else f"Number {place}. The first {n} are enough for {fill} open {'visit' if fill == 1 else 'visits'}"
+            return f"Number {place} of {n}: {self._place(ranked, place)}"
+        if fill <= 0:
+            return "No visit is left to offer"
+        if not n:
+            return "One text would already pass your limit"
+        return f"Number {place}. The first {f'{n} are' if n > 1 else 'one is'} enough for {fill} open {'visit' if fill == 1 else 'visits'}"
 
     # What the agent does with a reply
 
@@ -228,28 +254,31 @@ class Board:
             raise InputError("This homeowner was not texted, so there is no reply to read.")
         base = {"kind": "reply", "id": i, "text": text, "source": r.source, "note": r.note, "urgent": r.urgent}
         c, p = self.customers[i], self.people[i]
-        if p["status"] in ("person", "stopped") and r.intent != "stop":
-            note = "The office has this conversation." if p["status"] == "person" else "Asked for no texts before, so a person looks at this."
+        if (p["status"] == "person" or self._stopped(p)) and r.intent != "stop":
+            note = "Asked for no texts before, so a person looks at this." if self._stopped(p) else "The office has this conversation."
             return Step(**base | {"note": note, "urgent": r.urgent or p["urgent"]}, result="person", say="Someone from the office will get back to you.")
         if r.intent == "stop":
             stays = f" Your visit on {window(self.visits[p['visit']])} stays booked. Please call us to change it." if p["visit"] else ""
-            return Step(**base, result="stopped", say=f"You will get no more texts from us.{stays}")
+            call = f"{ALARM} " if r.urgent else ""
+            return Step(**base | {"urgent": r.urgent or p["urgent"]}, result="stopped", say=f"{call}You will get no more texts from us.{stays}")
         if r.intent == "no":
             return Step(**base, result="no", say="Thanks for letting us know.")
         if r.intent != "visit":
-            say = ("Someone from the office will call you right away. If you are in danger, leave the house and call 911."
-                   if r.urgent else "Someone from the office will get back to you about this.")
+            say = ALARM if r.urgent else "Someone from the office will get back to you about this."
             return Step(**base, result="person", say=say)
         mine = [self.visits[p["visit"]]] if p["visit"] else []
         room = self.free_for(i) + len(mine)
         free = sorted(self.open(c["trade"]) + mine, key=lambda v: (inputs.DAYS.index(v["day"]), v["window"]))
         if room <= 0 or not free:
-            return Step(**base, result="line", say="This week is full. You are first in line if a visit opens.")
+            return Step(**base, result="line", say="This week is full. You are on the waiting list, and we text you if a visit opens.")
         fits = [v for v in free if self._fits(v, r)]
         named = r.day or r.hour or r.part or r.pick
         if p["offer"] and (r.pick or r.any_time):  # "the first one" means the first of the times this homeowner was offered
             meant = p["offer"][r.pick - 1:][:1] if r.pick > 0 else p["offer"][-1:] if r.pick else p["offer"]
             fits = [v for v in fits if window(v) in meant]
+        elif r.agrees and len(p["offer"]) == 1:  # "yes" to a single time takes it
+            fits = [v for v in fits if window(v) in p["offer"]]
+            named = True
         elif r.pick:
             fits = []
         if fits and (r.any_time or named and len({(v["day"], v["window"]) for v in fits}) == 1):
@@ -257,8 +286,8 @@ class Board:
             tech = f" with {v['technician']}" if v["technician"] else ""
             return Step(**base, result="booked", visit=v["visit"], say=f"You are booked for {window(v)}{tech}. Reply here if that does not work.")
         options = list(dict.fromkeys(window(v) for v in fits or [v for v in free if v["day"] not in r.not_days] or free))[:3]
-        gone = "That time is not open. " if named and not fits else ""
-        return Step(**base, result="offered", offer=options, say=f"{gone}We have {' or '.join(options)}. Which one works?")
+        gone = "" if fits or not named else "That time was just taken. " if p["offer"] and (r.pick or r.agrees) else "That time is not open. "
+        return Step(**base, result="offered", offer=options, say=gone + _ask(options))
 
     @staticmethod
     def _fits(v: dict, r: Reading) -> bool:

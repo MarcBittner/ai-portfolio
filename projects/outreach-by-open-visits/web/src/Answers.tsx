@@ -37,8 +37,8 @@ function Row({ t, busy, handled }: { t: Talk; busy: boolean; handled?: () => voi
   return (
     <li className={`talk ${tone}`}>
       <p className="name"><b>{t.name}</b><small>{t.trade}, {t.reason}</small></p>
-      <div>{t.talk.map((x, i) => <div key={i} className="turn">{x.text && <p>"{x.text}"</p>}<p className="say">Agent: {x.say}{x.note && <small> {x.note}</small>}</p></div>)}</div>
-      <p className="result">{t.urgent ? "Call now" : RESULT[t.status]}{t.visit && <small>{t.visit}</small>}{handled && t.status === "person" && <button className="link" disabled={busy} onClick={handled}>Office has called</button>}</p>
+      <div>{t.talk.map((x, i) => <div key={i} className="turn">{x.text && <p>"{x.text}"</p>}<p className="say">{x.say && `Agent: ${x.say}`}{x.note && <small> {x.note}</small>}</p></div>)}</div>
+      <p className="result">{t.urgent ? "Call now" : RESULT[t.status]}{t.visit && <small>{t.visit}</small>}{handled && (t.urgent || t.status === "person") && <button className="link" disabled={busy} onClick={handled}>Office has called</button>}</p>
     </li>
   );
 }

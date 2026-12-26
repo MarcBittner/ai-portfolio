@@ -31,7 +31,7 @@ export function TablesPage({ draft, setDraft, check }: { draft: Texts; setDraft:
     <div className="tables">
       <section className="lead">
         <h1>The tables behind the plan</h1>
-        <p className="answer">Edit them or paste your own exports. They go to the server for each answer and are not kept there. A new plan starts the week again.</p>
+        <p className="answer">Edit them or paste your own with the same columns. They go to the server for each answer and are not kept there. A new plan starts the week again.</p>
         <p className="acts"><button className="go" onClick={run} disabled={busy}>{busy ? "Checking…" : "Plan with these tables"}</button></p>
         {error && <p className="error" role="alert">{error}</p>}
       </section>
