@@ -1,0 +1,5 @@
+shift,site,us_based,time_zone,start,hours,days,heads,hourly_cost
+US day,US,yes,America/New_York,07:00,8,Mon-Fri,3,62
+US weekend day,US,yes,America/New_York,07:00,8,Sat Sun,2,62
+US evening,US,yes,America/New_York,15:00,8,Mon-Sun,2,62
+Pune night cover,Pune,no,Asia/Kolkata,08:30,8,Mon-Sun,3,21
