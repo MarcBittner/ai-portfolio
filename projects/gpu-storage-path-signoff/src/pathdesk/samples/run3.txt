@@ -1,0 +1,550 @@
+##> date -Is
+2026-03-11T14:50:19+00:00
+##> uptime -s
+2026-03-11 14:25:40
+##> uname -r
+5.14.0-503.26.1.el9_5.x86_64
+##> ofed_info -s
+OFED-internal-24.10-2.1.8:
+##> nvidia-smi --query-gpu=index,pci.bus_id,driver_version --format=csv,noheader
+0, 00000000:17:00.0, 570.86.15
+1, 00000000:18:00.0, 570.86.15
+2, 00000000:39:00.0, 570.86.15
+3, 00000000:3A:00.0, 570.86.15
+4, 00000000:99:00.0, 570.86.15
+5, 00000000:9A:00.0, 570.86.15
+6, 00000000:B9:00.0, 570.86.15
+7, 00000000:BA:00.0, 570.86.15
+##> rdma link
+link mlx5_0/1 state ACTIVE physical_state LINK_UP netdev ens1np0 
+link mlx5_1/1 state ACTIVE physical_state LINK_UP netdev ens2np0 
+link mlx5_2/1 state ACTIVE physical_state LINK_UP netdev ens3np0 
+link mlx5_3/1 state ACTIVE physical_state LINK_UP netdev ens4np0 
+##> rdma sysfs
+/sys/class/infiniband/mlx5_0/device/uevent:PCI_SLOT_NAME=0000:19:00.0
+/sys/class/infiniband/mlx5_0/ports/1/rate:400 Gb/sec (4X NDR)
+/sys/class/infiniband/mlx5_0/ports/1/state:4: ACTIVE
+/sys/class/infiniband/mlx5_0/tc/1/traffic_class:Global tclass=106
+/sys/class/infiniband/mlx5_0/ports/1/counters/port_rcv_packets:240000000
+/sys/class/infiniband/mlx5_0/ports/1/hw_counters/out_of_sequence:0
+/sys/class/infiniband/mlx5_0/ports/1/hw_counters/rp_cnp_handled:18204
+/sys/class/infiniband/mlx5_1/device/uevent:PCI_SLOT_NAME=0000:3b:00.0
+/sys/class/infiniband/mlx5_1/ports/1/rate:400 Gb/sec (4X NDR)
+/sys/class/infiniband/mlx5_1/ports/1/state:4: ACTIVE
+/sys/class/infiniband/mlx5_1/tc/1/traffic_class:Global tclass=106
+/sys/class/infiniband/mlx5_1/ports/1/counters/port_rcv_packets:965242880
+/sys/class/infiniband/mlx5_1/ports/1/hw_counters/out_of_sequence:0
+/sys/class/infiniband/mlx5_1/ports/1/hw_counters/rp_cnp_handled:19181
+/sys/class/infiniband/mlx5_2/device/uevent:PCI_SLOT_NAME=0000:9b:00.0
+/sys/class/infiniband/mlx5_2/ports/1/rate:400 Gb/sec (4X NDR)
+/sys/class/infiniband/mlx5_2/ports/1/state:4: ACTIVE
+/sys/class/infiniband/mlx5_2/tc/1/traffic_class:Global tclass=106
+/sys/class/infiniband/mlx5_2/ports/1/counters/port_rcv_packets:242621440
+/sys/class/infiniband/mlx5_2/ports/1/hw_counters/out_of_sequence:0
+/sys/class/infiniband/mlx5_2/ports/1/hw_counters/rp_cnp_handled:20158
+/sys/class/infiniband/mlx5_3/device/uevent:PCI_SLOT_NAME=0000:bb:00.0
+/sys/class/infiniband/mlx5_3/ports/1/rate:400 Gb/sec (4X NDR)
+/sys/class/infiniband/mlx5_3/ports/1/state:4: ACTIVE
+/sys/class/infiniband/mlx5_3/tc/1/traffic_class:Global tclass=106
+/sys/class/infiniband/mlx5_3/ports/1/counters/port_rcv_packets:243932160
+/sys/class/infiniband/mlx5_3/ports/1/hw_counters/out_of_sequence:0
+/sys/class/infiniband/mlx5_3/ports/1/hw_counters/rp_cnp_handled:21135
+##> ibv_devinfo
+hca_id:	mlx5_0
+	transport:			InfiniBand (0)
+	fw_ver:				28.43.2026
+		port:	1
+			state:			PORT_ACTIVE (4)
+			max_mtu:		4096 (5)
+			active_mtu:		4096 (5)
+			link_layer:		Ethernet
+
+hca_id:	mlx5_1
+	transport:			InfiniBand (0)
+	fw_ver:				28.43.2026
+		port:	1
+			state:			PORT_ACTIVE (4)
+			max_mtu:		4096 (5)
+			active_mtu:		1024 (3)
+			link_layer:		Ethernet
+
+hca_id:	mlx5_2
+	transport:			InfiniBand (0)
+	fw_ver:				28.43.2026
+		port:	1
+			state:			PORT_ACTIVE (4)
+			max_mtu:		4096 (5)
+			active_mtu:		4096 (5)
+			link_layer:		Ethernet
+
+hca_id:	mlx5_3
+	transport:			InfiniBand (0)
+	fw_ver:				28.43.2026
+		port:	1
+			state:			PORT_ACTIVE (4)
+			max_mtu:		4096 (5)
+			active_mtu:		4096 (5)
+			link_layer:		Ethernet
+
+##> mlnx_qos -i ens1np0
+DCBX mode: OS controlled
+Priority trust state: dscp
+dscp2prio mapping:
+	prio:0 dscp:07,06,05,04,03,02,01,00,
+	prio:1 dscp:15,14,13,12,11,10,09,08,
+	prio:2 dscp:23,22,21,20,19,18,17,16,
+	prio:3 dscp:31,30,29,28,27,26,25,24,
+	prio:4 dscp:39,38,37,36,35,34,33,32,
+	prio:5 dscp:47,46,45,44,43,42,41,40,
+	prio:6 dscp:55,54,53,52,51,50,49,48,
+	prio:7 dscp:63,62,61,60,59,58,57,56,
+default priority:
+Receive buffer size (bytes): 19872,243072,0,0,0,0,0,0,max_buffer_size=2069280
+Cable len: 7
+PFC configuration:
+	priority    0   1   2   3   4   5   6   7
+	enabled     0   0   0   1   0   0   0   0   
+	buffer      0   0   0   1   0   0   0   0   
+##> mlnx_qos -i ens2np0
+DCBX mode: OS controlled
+Priority trust state: dscp
+dscp2prio mapping:
+	prio:0 dscp:07,06,05,04,03,02,01,00,
+	prio:1 dscp:15,14,13,12,11,10,09,08,
+	prio:2 dscp:23,22,21,20,19,18,17,16,
+	prio:3 dscp:31,30,29,28,27,26,25,24,
+	prio:4 dscp:39,38,37,36,35,34,33,32,
+	prio:5 dscp:47,46,45,44,43,42,41,40,
+	prio:6 dscp:55,54,53,52,51,50,49,48,
+	prio:7 dscp:63,62,61,60,59,58,57,56,
+default priority:
+Receive buffer size (bytes): 19872,243072,0,0,0,0,0,0,max_buffer_size=2069280
+Cable len: 7
+PFC configuration:
+	priority    0   1   2   3   4   5   6   7
+	enabled     0   0   0   1   0   0   0   0   
+	buffer      0   0   0   1   0   0   0   0   
+##> mlnx_qos -i ens3np0
+DCBX mode: OS controlled
+Priority trust state: dscp
+dscp2prio mapping:
+	prio:0 dscp:07,06,05,04,03,02,01,00,
+	prio:1 dscp:15,14,13,12,11,10,09,08,
+	prio:2 dscp:23,22,21,20,19,18,17,16,
+	prio:3 dscp:31,30,29,28,27,26,25,24,
+	prio:4 dscp:39,38,37,36,35,34,33,32,
+	prio:5 dscp:47,46,45,44,43,42,41,40,
+	prio:6 dscp:55,54,53,52,51,50,49,48,
+	prio:7 dscp:63,62,61,60,59,58,57,56,
+default priority:
+Receive buffer size (bytes): 19872,243072,0,0,0,0,0,0,max_buffer_size=2069280
+Cable len: 7
+PFC configuration:
+	priority    0   1   2   3   4   5   6   7
+	enabled     0   0   0   1   0   0   0   0   
+	buffer      0   0   0   1   0   0   0   0   
+##> mlnx_qos -i ens4np0
+DCBX mode: OS controlled
+Priority trust state: dscp
+dscp2prio mapping:
+	prio:0 dscp:07,06,05,04,03,02,01,00,
+	prio:1 dscp:15,14,13,12,11,10,09,08,
+	prio:2 dscp:23,22,21,20,19,18,17,16,
+	prio:3 dscp:31,30,29,28,27,26,25,24,
+	prio:4 dscp:39,38,37,36,35,34,33,32,
+	prio:5 dscp:47,46,45,44,43,42,41,40,
+	prio:6 dscp:55,54,53,52,51,50,49,48,
+	prio:7 dscp:63,62,61,60,59,58,57,56,
+default priority:
+Receive buffer size (bytes): 19872,243072,0,0,0,0,0,0,max_buffer_size=2069280
+Cable len: 7
+PFC configuration:
+	priority    0   1   2   3   4   5   6   7
+	enabled     0   0   0   1   0   0   0   0   
+	buffer      0   0   0   1   0   0   0   0   
+##> lsmod
+Module                  Size  Used by
+nvidia_uvm           1884160  32
+nvidia_fs             327680  0
+nvidia_peermem         16384  0
+nvidia              11579392  412 nvidia_uvm,nvidia_fs
+mlx5_ib               536576  0
+mlx5_core            2445312  1 mlx5_ib
+##> gdscheck -p
+ GDS release version: 1.13.1.3
+ nvidia_fs version:  2.24 libcufile version: 2.12
+ Platform: x86_64
+ ============
+ DRIVER CONFIGURATION:
+ ============
+ NVMe               : Unsupported
+ NVMeOF             : Supported
+ NFS                : Unsupported
+ Userspace RDMA     : Supported
+ --Mellanox PeerDirect : Enabled
+ =========
+ PLATFORM INFO:
+ =========
+ IOMMU: disabled
+ Platform verification succeeded
+##> gdsio -D /mnt/lab/gpu0 -d 0 -w 16 -s 16G -i 1M -x 0 -I 0 -T 60
+IoType: READ XferType: GPUD Threads: 16 DataSetSize: 1383984375/268435456(KiB) IOSize: 1024(KiB) Throughput: 21.997839 GiB/sec, Avg_Latency: 710.297036 usecs ops: 1351547 total_time 60.000000 secs
+##> gdsio -D /mnt/lab/gpu1 -d 1 -w 16 -s 16G -i 1M -x 0 -I 0 -T 60
+IoType: READ XferType: GPUD Threads: 16 DataSetSize: 1381054687/268435456(KiB) IOSize: 1024(KiB) Throughput: 21.951273 GiB/sec, Avg_Latency: 711.803818 usecs ops: 1348686 total_time 60.000000 secs
+##> gdsio -D /mnt/lab/gpu2 -d 2 -w 16 -s 16G -i 1M -x 0 -I 0 -T 60
+IoType: READ XferType: GPUD Threads: 16 DataSetSize: 1307226562/268435456(KiB) IOSize: 1024(KiB) Throughput: 20.777807 GiB/sec, Avg_Latency: 752.004303 usecs ops: 1276588 total_time 60.000000 secs
+##> gdsio -D /mnt/lab/gpu3 -d 3 -w 16 -s 16G -i 1M -x 0 -I 0 -T 60
+IoType: READ XferType: GPUD Threads: 16 DataSetSize: 1305468750/268435456(KiB) IOSize: 1024(KiB) Throughput: 20.749867 GiB/sec, Avg_Latency: 753.016876 usecs ops: 1274871 total_time 60.000000 secs
+##> gdsio -D /mnt/lab/gpu4 -d 4 -w 16 -s 16G -i 1M -x 0 -I 0 -T 60
+IoType: READ XferType: GPUD Threads: 16 DataSetSize: 1382812500/268435456(KiB) IOSize: 1024(KiB) Throughput: 21.979213 GiB/sec, Avg_Latency: 710.898983 usecs ops: 1350402 total_time 60.000000 secs
+##> gdsio -D /mnt/lab/gpu5 -d 5 -w 16 -s 16G -i 1M -x 0 -I 0 -T 60
+IoType: READ XferType: GPUD Threads: 16 DataSetSize: 1379296874/268435456(KiB) IOSize: 1024(KiB) Throughput: 21.923333 GiB/sec, Avg_Latency: 712.710960 usecs ops: 1346969 total_time 60.000000 secs
+##> gdsio -D /mnt/lab/gpu6 -d 6 -w 16 -s 16G -i 1M -x 0 -I 0 -T 60
+IoType: READ XferType: GPUD Threads: 16 DataSetSize: 1381054687/268435456(KiB) IOSize: 1024(KiB) Throughput: 21.951273 GiB/sec, Avg_Latency: 711.803818 usecs ops: 1348686 total_time 60.000000 secs
+##> gdsio -D /mnt/lab/gpu7 -d 7 -w 16 -s 16G -i 1M -x 0 -I 0 -T 60
+IoType: READ XferType: GPUD Threads: 16 DataSetSize: 1384570312/268435456(KiB) IOSize: 1024(KiB) Throughput: 22.007152 GiB/sec, Avg_Latency: 709.996445 usecs ops: 1352119 total_time 60.000000 secs
+##> lspci -vvv
+14:01.0 PCI bridge: Intel Corporation Device 352a (rev 04) (prog-if 00 [Normal decode])
+	NUMA node: 0
+	Bus: primary=14, secondary=15, subordinate=19, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+15:00.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 0
+	Bus: primary=15, secondary=16, subordinate=19, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+16:00.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 0
+	Bus: primary=16, secondary=17, subordinate=17, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+16:01.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 0
+	Bus: primary=16, secondary=18, subordinate=18, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+16:02.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 0
+	Bus: primary=16, secondary=19, subordinate=19, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+17:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+	NUMA node: 0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+18:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+	NUMA node: 0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+19:00.0 Ethernet controller: Mellanox Technologies MT2910 Family [ConnectX-7]
+	NUMA node: 0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+36:01.0 PCI bridge: Intel Corporation Device 352a (rev 04) (prog-if 00 [Normal decode])
+	NUMA node: 0
+	Bus: primary=36, secondary=37, subordinate=3b, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+37:00.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 0
+	Bus: primary=37, secondary=38, subordinate=3b, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+38:00.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 0
+	Bus: primary=38, secondary=39, subordinate=39, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+38:01.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 0
+	Bus: primary=38, secondary=3a, subordinate=3a, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+38:02.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 0
+	Bus: primary=38, secondary=3b, subordinate=3b, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+39:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+	NUMA node: 0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+3a:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+	NUMA node: 0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+3b:00.0 Ethernet controller: Mellanox Technologies MT2910 Family [ConnectX-7]
+	NUMA node: 0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+96:01.0 PCI bridge: Intel Corporation Device 352a (rev 04) (prog-if 00 [Normal decode])
+	NUMA node: 1
+	Bus: primary=96, secondary=97, subordinate=9b, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+97:00.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 1
+	Bus: primary=97, secondary=98, subordinate=9b, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+98:00.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 1
+	Bus: primary=98, secondary=99, subordinate=99, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+98:01.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 1
+	Bus: primary=98, secondary=9a, subordinate=9a, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+98:02.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 1
+	Bus: primary=98, secondary=9b, subordinate=9b, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+99:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+	NUMA node: 1
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+9a:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+	NUMA node: 1
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+9b:00.0 Ethernet controller: Mellanox Technologies MT2910 Family [ConnectX-7]
+	NUMA node: 1
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+b6:01.0 PCI bridge: Intel Corporation Device 352a (rev 04) (prog-if 00 [Normal decode])
+	NUMA node: 1
+	Bus: primary=b6, secondary=b7, subordinate=bb, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+b7:00.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 1
+	Bus: primary=b7, secondary=b8, subordinate=bb, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+b8:00.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 1
+	Bus: primary=b8, secondary=b9, subordinate=b9, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+b8:01.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 1
+	Bus: primary=b8, secondary=ba, subordinate=ba, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+b8:02.0 PCI bridge: Broadcom / LSI PEX890xx PCIe Gen 5 Switch (rev b0) (prog-if 00 [Normal decode])
+	NUMA node: 1
+	Bus: primary=b8, secondary=bb, subordinate=bb, sec-latency=0
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+	Capabilities: [170 v1] Access Control Services
+		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+b9:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+	NUMA node: 1
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+ba:00.0 3D controller: NVIDIA Corporation GH100 [H100 SXM5 80GB] (rev a1)
+	NUMA node: 1
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+bb:00.0 Ethernet controller: Mellanox Technologies MT2910 Family [ConnectX-7]
+	NUMA node: 1
+		DevCtl:	CorrErr- NonFatalErr- FatalErr- UnsupReq-
+			MaxPayload 256 bytes, MaxReadReq 4096 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM not supported
+		LnkSta:	Speed 32GT/s, Width x16
+
+##> kubelet configz
+{"kubeletconfig": {"cpuManagerPolicy": "static", "topologyManagerPolicy": "restricted", "topologyManagerScope": "pod"}}
+##> switch config_db.json
+{
+  "DSCP_TO_TC_MAP": {
+    "AZURE": {
+      "0": "0",
+      "26": "3",
+      "48": "6"
+    }
+  },
+  "PORT": {
+    "Ethernet0": {
+      "alias": "Eth1/1",
+      "mtu": "9100",
+      "speed": "400000"
+    },
+    "Ethernet8": {
+      "alias": "Eth2/1",
+      "mtu": "9100",
+      "speed": "400000"
+    },
+    "Ethernet16": {
+      "alias": "Eth3/1",
+      "mtu": "9100",
+      "speed": "400000"
+    },
+    "Ethernet24": {
+      "alias": "Eth4/1",
+      "mtu": "9100",
+      "speed": "400000"
+    }
+  },
+  "PORT_QOS_MAP": {
+    "Ethernet0": {
+      "dscp_to_tc_map": "AZURE",
+      "pfc_enable": "3,4",
+      "pfc_to_queue_map": "AZURE"
+    },
+    "Ethernet8": {
+      "dscp_to_tc_map": "AZURE",
+      "pfc_enable": "3,4",
+      "pfc_to_queue_map": "AZURE"
+    },
+    "Ethernet16": {
+      "dscp_to_tc_map": "AZURE",
+      "pfc_enable": "3,4",
+      "pfc_to_queue_map": "AZURE"
+    },
+    "Ethernet24": {
+      "dscp_to_tc_map": "AZURE",
+      "pfc_enable": "3,4",
+      "pfc_to_queue_map": "AZURE"
+    }
+  }
+}
+##> change log
+2026-03-11T08:10 gds nvidia_peermem loaded and added to modules-load.d
+2026-03-11T08:20 version:driver node moved to 570.86.15
+2026-03-11T08:25 topology-policy kubelet set to restricted
+2026-03-11T08:30 pfc-switch:mlx5_3 leaf port Ethernet24 now pauses classes 3 and 4
+2026-03-11T08:40 acs setpci run by hand on six switch ports
+2026-03-11T09:02 link:mlx5_2 node powered off, riser seated again
+2026-03-11T14:10 acs systemd unit clears it at each boot
