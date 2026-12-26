@@ -1,5 +1,5 @@
 import { expandLine, rollbackLine } from "./engine";
-import type { Decision, Plan, Session } from "./engine";
+import type { Decision, Judged, Plan, Session } from "./engine";
 import type { Experiment } from "./sample";
 
 export const COLUMNS = "home,provider,app,arm,started,said_fixed,called,technician";
@@ -73,35 +73,40 @@ export const endOf = (log: Session[]) => log.reduce((m, s) => Math.max(m, s.star
 
 export const LABEL: Record<Decision["call"], string> = { ship: "Ship", part: "Ship in part", stop: "Stop", wait: "Keep running", repair: "Repair first" };
 export const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
-const range = (d: Decision) => `${pts(d.judged.range.low)} to ${pts(d.judged.range.high)} points`;
+const range = (j: Judged) => `${pts(j.range.low)} to ${pts(j.range.high)} points`;
+const perDay = (j: Judged) => (j.perDay < 10 ? j.perDay.toFixed(1) : num(j.perDay));
 
-/** The reason for a call, in one or two sentences, from the numbers of the log. */
+/** The reason for a call, in one to three sentences, from the numbers of the log. */
 export function why(d: Decision, plan: Plan): string {
-  const j = d.judged, { arms } = j, small = `${(plan.minGain * 100).toFixed(1).replace(/\.0$/, "")} points`;
-  const again = (a: "new" | "old") => pct(j.arms[a].back / (j.arms[a].counted || 1));
+  // Where the new version does harm it is switched off, so the numbers are those of the other providers.
+  const j = d.rest ?? d.judged, { arms } = j, small = `${(plan.minGain * 100).toFixed(1).replace(/\.0$/, "")} points`;
+  const again = (a: "new" | "old") => pct((arms[a].said - arms[a].fixed) / (arms[a].said || 1));
+  const at = d.rest ? `At ${d.keepOut.join(" and ")} it does harm, so keep it out there. ` : "", other = d.rest ? " elsewhere" : "";
   switch (d.reason) {
-    case "oneside": return "The log has homes for only one version, so there is nothing to compare.";
+    case "oneside": return arms.new.homes + arms.old.homes ? "The log has homes for only one version, so there is nothing to compare." : "Every home is left out, so there is nothing to compare.";
     case "both": return `${num(j.both)} homes saw both versions. Give each home one version for the whole test, then start again.`;
-    case "split": return `The draw should give the new version ${pct(plan.share)} of homes. It got ${pct(arms.new.homes / (arms.new.homes + arms.old.homes))}: ${num(arms.new.homes)} against ${num(arms.old.homes)}. Homes are missing, so no number below can be trusted.${d.culprit ? ` The gap comes from ${d.culprit.field === "app" ? "app version" : "provider"} ${d.culprit.value}.` : ""}`;
-    case "young": return `${arms.new.counted ? "The old version has" : arms.old.counted ? "The new version has" : "The log has"} no home older than ${days(plan.window)}, so nobody can know yet who will call back.`;
+    case "split": return `The draw should give the new version ${pct(plan.share)} of homes. It got ${pct(arms.new.homes / (arms.new.homes + arms.old.homes))}: ${num(arms.new.homes)} against ${num(arms.old.homes)}. Homes are missing, so the gain cannot be trusted.${d.culprit ? ` The gap comes from ${d.culprit.field === "app" ? "app version" : "provider"} ${d.culprit.value}.` : ""}`;
+    case "young": return `${at}${arms.new.counted ? "The old version has" : arms.old.counted ? "The new version has" : "The log has"} no home${other} older than ${days(plan.window)}, so nobody can know yet who will call back.`;
     case "technicians": return `Technician visits go up by ${pts(j.tech.value)} points (${pts(j.tech.low)} to ${pts(j.tech.high)}).`;
-    case "harm": return `Fewer homes are fixed the first time: ${range(d)}.`;
-    case "gain": return `More homes stay fixed: ${range(d)}.${d.call === "part" ? ` At ${d.keepOut.join(" and ")} it does harm, so keep it out there.` : ""}`;
-    case "delayed": return `More homes say "fixed", but ${again("new")} ask for help again within ${days(plan.window)}, against ${again("old")} before. The real gain is ${range(d)}, less than the ${small} you need.`;
-    case "small": return `The gain is ${range(d)}, less than the ${small} you need.`;
-    case "tooslow": return `The range is still ${range(d)}. ${d.readyOn ? `At ${num(j.perDay)} homes a day it settles about ${day(d.readyOn)} ${new Date(d.readyOn).getUTCFullYear()}` : "At this traffic it does not settle"}, after your last day, ${day(plan.lastDay)}.`;
-    case "open": return `The range is still ${range(d)}. At ${num(j.perDay)} homes a day it should settle about ${day(d.readyOn!)}, before your last day, ${day(plan.lastDay)}.`;
+    case "harm": return `${at}Fewer homes${other} are fixed the first time: ${range(j)}.`;
+    case "gain": return `${at}More homes${other} stay fixed: ${range(j)}.`;
+    case "delayed": return `${at}Of the homes that tapped "fixed"${other}, ${again("new")} asked for help again within ${days(plan.window)}, against ${again("old")} with the old version. The real gain is ${range(j)}, less than the ${small} you need.`;
+    case "small": return `${at}The gain${other} is ${range(j)}, less than the ${small} you need.`;
+    case "tooslow": return `${at}The range${other} is still ${range(j)}. ${d.readyOn ? `At ${perDay(j)} homes a day it settles about ${day(d.readyOn)} ${new Date(d.readyOn).getUTCFullYear()}` : "At this traffic it does not settle"}, after your last day, ${day(plan.lastDay)}.`;
+    case "open": return `${at}The range${other} is still ${range(j)}. At ${perDay(j)} homes a day it should settle about ${day(d.readyOn!)}, before your last day, ${day(plan.lastDay)}.`;
   }
 }
 
 export function next(d: Decision): string {
   switch (d.reason) {
     case "gain": return "Go to the release check below.";
-    case "delayed": return "Switch it off. Next idea: find the cause before the restart hides it, or offer the restart last.";
+    case "delayed": return "Switch it off. Then find out why homes that tapped \"fixed\" came back.";
     case "tooslow": return "Switch it off, or run it at more providers.";
     case "split": return d.culprit ? "Fix that version, or judge the test without it." : "Find where homes drop out between the draw and the first screen.";
-    case "both": case "oneside": return "Fix the draw and start the test again.";
-    case "open": case "young": return "Leave it alone until then.";
+    case "oneside": if (!d.judged.arms.new.homes && !d.judged.arms.old.homes) return "Put a provider or an app version back.";
+    // falls through
+    case "both": return "Fix the draw and start the test again.";
+    case "open": case "young": return d.keepOut.length ? `Switch it off at ${d.keepOut.join(" and ")} now. Leave the rest alone until then.` : "Leave it alone until then.";
     default: return "Switch it off.";
   }
 }
@@ -116,10 +121,10 @@ export function note(list: { x: Experiment; d: Decision }[], signed: string[]): 
 }
 
 export interface Stage { share: number; homes: number; line: number; catches: number }
-/** Two days at each stage. The line counts calls within a day of the session, the one signal that is in by then. */
-export function stages(d: Decision, homesPerDay: number): { rate: number; stages: Stage[] } {
-  const n = d.judged.arms.new, rate = n.counted ? n.sameDay / n.counted : 0;
-  return { rate, stages: [0.1, 0.5, 1].map((share) => stageOf(Math.max(1, Math.round(homesPerDay * 2 * share)), rate, share)) };
+/** Two days at each stage. The line counts homes that ask again within a day of the session, the one signal that is in by then. */
+export function stages(j: Judged): { rate: number; stages: Stage[] } {
+  const n = j.arms.new, rate = n.counted ? n.sameDay / n.counted : 0;
+  return { rate, stages: [0.1, 0.5, 1].map((share) => stageOf(Math.max(1, Math.round(j.perDay * 2 * share)), rate, share)) };
 }
 export function stageOf(homes: number, rate: number, share: number): Stage {
   const line = rollbackLine(homes, rate);

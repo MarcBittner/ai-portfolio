@@ -28,7 +28,9 @@ export interface Judged {
 export type Call = "ship" | "part" | "stop" | "wait" | "repair";
 export type Reason = "gain" | "delayed" | "small" | "harm" | "technicians" | "tooslow" | "young" | "open" | "split" | "both" | "oneside";
 export interface Decision {
-  call: Call; reason: Reason; judged: Judged; keepOut: string[]; culprit?: Cut; readyOn?: number;
+  call: Call; reason: Reason; judged: Judged;
+  /** Providers where the new version does harm, and the test judged without them. */
+  keepOut: string[]; rest?: Judged; culprit?: Cut; readyOn?: number;
   dashboard: { says: "ship" | "stop" | "nothing"; gain: number; rates: Record<Arm, number> };
 }
 
@@ -65,13 +67,13 @@ export function binomialTail(n: number, p: number, k: number): number {
   for (let i = 1; i < k; i++) { log += Math.log(n - i + 1) - Math.log(i) + step; below += Math.exp(log); }
   return Math.max(0, 1 - below);
 }
-/** Fewest calls that a healthy release reaches in under 1 of 100 rollouts. */
+/** Fewest homes asking again that a release with this true rate reaches in at most 1 stage of 100. */
 export function rollbackLine(n: number, p: number): number {
   let lo = 0, hi = n + 1;
   while (lo < hi) { const m = (lo + hi) >> 1; if (binomialTail(n, p, m) <= 0.01) hi = m; else lo = m + 1; }
   return lo;
 }
-/** The call rate that this line catches nine times in ten. */
+/** The rate that this line catches nine times in ten. */
 export function expandLine(n: number, line: number): number {
   let lo = 0, hi = 1;
   for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (binomialTail(n, m, line) >= 0.9) hi = m; else lo = m; }
@@ -201,7 +203,7 @@ function settles(j: Judged, plan: Plan, now: number): number | undefined {
 }
 
 export function decide(log: Session[], plan: Plan, now: number): Decision {
-  const judged = judge(log, plan, now), { arms, range, tech, both } = judged;
+  const judged = judge(log, plan, now), { arms, tech, both } = judged;
   const say = (call: Call, reason: Reason, more: Partial<Decision> = {}): Decision =>
     ({ call, reason, judged, keepOut: [], dashboard: dash, ...more });
   const dash = dashboard(log);
@@ -210,14 +212,19 @@ export function decide(log: Session[], plan: Plan, now: number): Decision {
   if (judged.splitP < SPLIT_ALARM) return say("repair", "split", { culprit: findCulprit(log, plan) });
   if (!arms.new.counted || !arms.old.counted) return say("wait", "young", { readyOn: now + plan.window * DAY });
   if (tech.low > 0) return say("stop", "technicians");
-  if (range.high < 0) return say("stop", "harm");
   const hurt = judged.providers.filter((p) => p.range.high < 0).map((p) => p.name);
-  if (hurt.length) {
-    const rest = judge(log, { ...plan, leaveOut: [...(plan.leaveOut ?? []), ...hurt.map((value) => ({ field: "provider" as const, value }))] }, now);
-    if (rest.arms.new.counted && rest.range.low > 0) return say("part", "gain", { keepOut: hurt });
-  } else if (range.low > 0) return say("ship", "gain");
-  if (range.high < plan.minGain) return say("stop", dash.says === "ship" ? "delayed" : "small");
-  const readyOn = settles(judged, plan, now);
-  if (readyOn === undefined || readyOn > plan.lastDay) return say("stop", "tooslow", { readyOn });
-  return say("wait", "open", { readyOn });
+  if (hurt.length === judged.providers.length) return say("stop", "harm");
+  // A provider that is hurt is switched off, so the call is about the others.
+  const rest = hurt.length ? judge(log, { ...plan, leaveOut: [...(plan.leaveOut ?? []), ...hurt.map((value) => ({ field: "provider" as const, value }))] }, now) : undefined;
+  const { arms: a, range: r } = rest ?? judged, more = { keepOut: hurt, rest };
+  if (!a.new.counted || !a.old.counted) return say("wait", "young", { ...more, readyOn: now + plan.window * DAY });
+  if (r.high < 0) return say("stop", "harm", more);
+  if (r.high < plan.minGain) {
+    const cameBack = (x: ArmStats) => (x.said ? (x.said - x.fixed) / x.said : 0);
+    return say("stop", dash.says === "ship" && cameBack(a.new) > cameBack(a.old) ? "delayed" : "small", more);
+  }
+  if (r.low > 0) return say(rest ? "part" : "ship", "gain", more);
+  const readyOn = settles(rest ?? judged, plan, now);
+  if (readyOn === undefined || readyOn > plan.lastDay) return say("stop", "tooslow", { ...more, readyOn });
+  return say("wait", "open", { ...more, readyOn });
 }

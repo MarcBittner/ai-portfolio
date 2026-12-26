@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DAY, dashboard, decide } from "./engine";
-import { COLUMNS, endOf, note, parseLog, stageOf, stages, toCsv, why } from "./io";
+import { COLUMNS, endOf, note, parseLog, pts, stageOf, stages, toCsv, why } from "./io";
 import { sample } from "./sample";
 
 const NOW = Date.UTC(2026, 2, 9, 6);
@@ -59,11 +59,24 @@ describe("words and lines", () => {
     for (const { x, d } of list) expect(why(d, x.plan)).not.toMatch(/NaN|undefined|Infinity/);
     expect(note(list, [])).toContain("## Stop: Restart the router first");
   });
+  it("explains the false win by the homes that tapped and came back", () => {
+    const { x, d } = get("RS"), n = d.judged.arms.new;
+    expect(why(d, x.plan)).toContain(`Of the homes that tapped "fixed", ${(((n.said - n.fixed) / n.said) * 100).toFixed(1)}%`);
+  });
+  it("gives the range of the providers that ship, not of all", () => {
+    const { x, d } = get("SW");
+    expect(d.rest!.range.low).toBeGreaterThan(d.judged.range.low);
+    expect(why(d, x.plan)).toContain(pts(d.rest!.range.low));
+  });
+  it("says so when every home is left out", () => {
+    const { x } = get("LB"), plan = { ...x.plan, leaveOut: [{ field: "provider" as const, value: "Birch" }] };
+    expect(why(decide(x.log, plan, NOW), plan)).toContain("Every home is left out");
+  });
   it("frees only people who work on nothing else", () => {
     expect(note(list, [])).toContain("Free for the next item: Ines, Tomas.");
   });
   it("sets a stricter share for bigger stages", () => {
-    const s = stages(get("SW").d, 400).stages;
+    const s = stages({ ...get("SW").d.judged, perDay: 400 }).stages;
     expect(s.map((x) => x.homes)).toEqual([80, 400, 800]);
     expect(s[0].line / 80).toBeGreaterThan(s[2].line / 800);
     expect(s[0].catches).toBeGreaterThan(s[2].catches);

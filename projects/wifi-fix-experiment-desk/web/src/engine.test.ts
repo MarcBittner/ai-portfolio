@@ -70,7 +70,7 @@ describe("the numbers, against values worked out by hand", () => {
       ...homes("new", { good: 20, no: 80 }, { provider: "B" }), ...homes("old", { good: 60, no: 240 }, { provider: "B" })];
     expect(judge(log, PLAN, END).gain).toBeCloseTo(0, 10);
   });
-  it("keeps false wins under 5% when somebody looks every week, where the usual test does not", () => {
+  it("keeps false results under 5% when somebody looks every week, where the usual test does not", () => {
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     let ours = 0, usual = 0; const runs = 600;
     for (let r = 0; r < runs; r++) {
@@ -112,6 +112,31 @@ describe("the call", () => {
     const log = [...homes("new", big(4000, 0.62), { provider: "A" }), ...homes("old", big(4000, 0.5), { provider: "A" }),
       ...homes("new", big(1200, 0.35), { provider: "B" }), ...homes("old", big(1200, 0.5), { provider: "B" })];
     expect(decide(log, PLAN, END)).toMatchObject({ call: "part", keepOut: ["B"] });
+  });
+  it("does not ship a sure gain that is smaller than the one you need", () => {
+    const log = [...homes("new", big(40000, 0.515)), ...homes("old", big(40000, 0.5))];
+    const d = decide(log, PLAN, END);
+    expect(d.judged.range.low).toBeGreaterThan(0);
+    expect(d.judged.range.high).toBeLessThan(0.03);
+    expect(d).toMatchObject({ call: "stop", reason: "small" });
+  });
+  it("keeps the providers where it wins when one large provider pulls the sum below zero", () => {
+    const log = [...homes("new", big(3000, 0.62), { provider: "A" }), ...homes("old", big(3000, 0.5), { provider: "A" }),
+      ...homes("new", big(6000, 0.35), { provider: "B" }), ...homes("old", big(6000, 0.5), { provider: "B" })];
+    const d = decide(log, PLAN, END);
+    expect(d.judged.range.high).toBeLessThan(0);
+    expect(d).toMatchObject({ call: "part", keepOut: ["B"] });
+    expect(d.rest!.gain).toBeCloseTo(0.12, 6);
+  });
+  it("names a provider that is hurt while the test goes on", () => {
+    const log = [...homes("new", big(700, 0.56), { provider: "A" }), ...homes("old", big(700, 0.5), { provider: "A" }),
+      ...homes("new", big(300, 0.25), { provider: "B" }), ...homes("old", big(300, 0.5), { provider: "B" }),
+      ...homes("new", { good: 50 }, { provider: "A", day: 29 }), ...homes("old", { good: 50 }, { provider: "A", day: 29 })];
+    expect(decide(log, { ...PLAN, lastDay: T0 + 9000 * DAY }, END)).toMatchObject({ call: "wait", keepOut: ["B"] });
+  });
+  it("blames later calls only when more of the tapped homes came back", () => {
+    const log = [...homes("new", big(40000, 0.515, 0.02)), ...homes("old", big(40000, 0.5, 0.02))];
+    expect(decide(log, PLAN, END).reason).toBe("small");
   });
   it("does not trust a split that is off, names the app version, and recovers without it", () => {
     const log = [...homes("new", big(2500, 0.6), { app: "6.1" }), ...homes("old", big(2500, 0.5), { app: "6.1" }),

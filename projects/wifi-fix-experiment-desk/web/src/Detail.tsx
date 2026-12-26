@@ -64,6 +64,7 @@ export default function Detail({ x, d, setPlan, close, remove }: { x: Experiment
     [`Too recent: under ${days(x.plan.window)} old`, (a) => num(j.arms[a].homes - j.arms[a].counted)],
     ['Tapped "fixed"', (a) => share1(j.arms[a].said, j.arms[a].counted)],
     [`Asked for help again within ${days(x.plan.window)}`, (a) => share1(j.arms[a].back, j.arms[a].counted)],
+    ['Tapped "fixed", then asked for help again', (a) => share1(j.arms[a].said - j.arms[a].fixed, j.arms[a].said, `of ${num(j.arms[a].said)}`)],
     ["Technician sent", (a) => share1(j.arms[a].tech, j.arms[a].counted)],
     ['Fixed the first time: tapped "fixed" and stayed away', (a) => share1(j.arms[a].fixed, j.arms[a].counted)],
   ];
@@ -82,12 +83,14 @@ export default function Detail({ x, d, setPlan, close, remove }: { x: Experiment
         <Curve j={j} window={x.plan.window} />
         <div className="scroll"><table><thead><tr><th>Homes</th>{ARMS.map(([a, t]) => <th key={a}>{t}</th>)}</tr></thead>
           <tbody>{rows.map(([t, f], i) => <tr key={t} className={i === rows.length - 1 ? "total" : ""}><td>{t}</td><td>{f("new")}</td><td>{f("old")}</td></tr>)}</tbody></table>
+          {d.rest && <p className="small">Curve and table count all providers. The call is made without {d.keepOut.join(" and ")}: the gain is then {pts(d.rest.gain)} points, from {num(d.rest.arms.new.counted + d.rest.arms.old.counted)} homes.</p>}
           {j.both > 0 && <p className="small">{num(j.both)} homes saw both versions and are not counted.</p>}</div>
       </div>
       <h3>By provider</h3>
-      <div className="scroll"><table className="wide"><thead><tr><th>Provider</th><th>Homes new / old</th><th>Fixed first time, new</th><th>Fixed first time, old</th><th>Difference, points</th><th>Range</th></tr></thead>
-        <tbody>{j.providers.map((p) => <tr key={p.name}><td>{p.name}{d.keepOut.includes(p.name) && <> <span className="tag bad">keep out</span></>}</td><td>{num(p.arms.new.homes)} / {num(p.arms.old.homes)}{p.splitP < 0.001 && <> <span className="tag warn">split is off</span></>}</td>
-          <td>{share1(p.arms.new.fixed, p.arms.new.counted)}</td><td>{share1(p.arms.old.fixed, p.arms.old.counted)}</td><td>{p.arms.new.counted && p.arms.old.counted ? pts(p.range.value) : "n/a"}</td><td><Span {...p.range} need={x.plan.minGain} /></td></tr>)}</tbody></table></div>
+      <div className="scroll"><table className="wide stack"><thead><tr><th>Provider</th><th>Homes new / old</th><th>Fixed first time, new</th><th>Fixed first time, old</th><th>Difference, points</th><th>Range</th></tr></thead>
+        <tbody>{j.providers.map((p) => <tr key={p.name}><td>{p.name}{d.keepOut.includes(p.name) && <> <span className="tag bad">keep out</span></>}</td><td data-label="Homes new / old"><span>{num(p.arms.new.homes)} / {num(p.arms.old.homes)}{p.splitP < 0.001 && <> <span className="tag warn">split is off</span></>}</span></td>
+          <td data-label="Fixed, new"><span>{share1(p.arms.new.fixed, p.arms.new.counted)}</span></td><td data-label="Fixed, old"><span>{share1(p.arms.old.fixed, p.arms.old.counted)}</span></td>
+          <td data-label="Difference">{d.call === "repair" ? "not to be trusted yet" : p.arms.new.counted && p.arms.old.counted ? pts(p.range.value) : "n/a"}</td><td data-label="Range">{d.call !== "repair" && p.arms.new.counted > 0 && p.arms.old.counted > 0 && <Span {...p.range} need={x.plan.minGain} />}</td></tr>)}</tbody></table></div>
       <h3>Rules of this test</h3>
       <div className="fields three">
         <label>Smallest gain worth shipping, points<input inputMode="decimal" value={gain} onChange={(e) => { setGain(e.target.value); if (inside(e.target.value, 0.5, 30)) setPlan({ minGain: Number(e.target.value) / 100 }, `A gain now has to reach ${Number(e.target.value)} points.`); }} />{!inside(gain, 0.5, 30) && <span className="error" role="alert">Enter 0.5 to 30.</span>}</label>
@@ -101,4 +104,4 @@ export default function Detail({ x, d, setPlan, close, remove }: { x: Experiment
     </section>
   );
 }
-const share1 = (n: number, of: number) => (of ? <>{pct(n / of)} <span className="count">{num(n)} homes</span></> : <>none yet</>);
+const share1 = (n: number, of: number, base = "homes") => (of ? <>{pct(n / of)} <span className="count">{num(n)} {base}</span></> : <>none yet</>);

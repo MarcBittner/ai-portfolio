@@ -120,18 +120,18 @@ export default function App() {
 
       <section>
         <h2>The tests, log up to {day(Math.max(...work.tests.map((x) => endOf(x.log))))}</h2>
-        <div className="scroll"><table className="tests">
+        <div className="scroll"><table className="tests stack">
           <thead><tr><th>Test</th><th>Taps "fixed", points</th><th>Stays fixed, points</th><th>Call</th><th>Why</th></tr></thead>
           <tbody>{list.map(({ x, d }) => (
             <tr key={x.id} className={x.id === open ? "sel" : ""}>
               <th scope="row"><button className="name" onClick={() => show(x.id)}>{x.name}</button><span className="small">{x.people.join(", ")}</span></th>
               <td data-label='Taps "fixed"'><span><b>{pts(d.dashboard.gain)}</b> <span className="small">{d.dashboard.says === "ship" ? "looks like a win" : d.dashboard.says === "stop" ? "looks like a loss" : "no difference"}</span></span></td>
-              <td data-label="Stays fixed">{d.call === "repair" || d.reason === "young" ? <span className="small">{d.call === "repair" ? "not to be trusted yet" : "too early"}</span> : <span><b>{pts(d.judged.gain)}</b><Span {...d.judged.range} need={x.plan.minGain} /></span>}</td>
+              <td data-label="Stays fixed">{d.call === "repair" || d.reason === "young" ? <span className="small">{d.call === "repair" ? "not to be trusted yet" : "too early"}</span> : <span><b>{pts((d.rest ?? d.judged).gain)}</b>{d.rest && <span className="small"> without {d.keepOut.join(", ")}</span>}<Span {...(d.rest ?? d.judged).range} need={x.plan.minGain} /></span>}</td>
               <td data-label="Call"><Tag d={d} /></td>
               <td className="why">{why(d, x.plan)}</td>
             </tr>))}</tbody>
         </table></div>
-        <p className="small">Points compare the new version with the old one. The bar is the likely range, on a scale of −15 to +15 points. The line is zero, and the green part is a gain large enough to ship.</p>
+        <p className="small">Points compare the new version with the old one. The bar is the likely range, on a scale of −15 to +15 points. The line is zero, and the green part is a gain large enough to ship. A test ships when its whole bar is above zero and it reaches the green.</p>
       </section>
 
       <div ref={detail} className="anchor">
