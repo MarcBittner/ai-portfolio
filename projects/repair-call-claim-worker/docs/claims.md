@@ -1,0 +1,23 @@
+# Claims
+
+- "The car is on the lift, and the shop needs to know what will be paid." | src/claimworker/sample.py:69 | read the first sample call
+- "The shop said "just over 98,000, I think", and this contract ends at 100,000 miles." | src/claimworker/sample.py:69 | pytest: test_rough_mileage_is_asked_about_not_guessed
+- "The shop reads out 98,412." | src/claimworker/sample.py:75 | pressed Ask the shop in the container
+- "The result becomes "Authorize $876.00 of $1,807.00 asked", and the table under it gives the reason and clause for each line." | tests/test_rules.py:26 | by hand: 2.6 x 150 + 205 = 595; (3.8 - 1.9) x 150 + 96 = 381; 595 + 381 - 100 = 876; asked 713 + 756 + 338 = 1807; pytest
+- "Leave **Administrator's system** on "Saves it, but the reply is lost" and press **Authorize $876.00**." | tests/test_api.py:39 | pressed in the container
+- "The worker finds A-41201, sends nothing again and tells the shop the number." | src/claimworker/store.py:168 | pytest: test_lost_reply_is_recovered_without_a_second_authorization
+- "The table still has one row." | tests/test_api.py:39 | same test, and the container
+- "Six calls that people already decided are run again: 3 same, 1 different amount, 2 not decided, 0 opposite." | src/claimworker/sample.py:91 | pytest: test_replay_compares_with_the_adjudicators
+- "In the different one the person paid $285.00 more, for labor hours counted twice." | src/claimworker/sample.py:97 | by hand: 1.9 h x 150 = 285; 1161 - 876 = 285; pytest
+- "**The model reads, code decides.**" | src/claimworker/rules.py:114 | read: adjudicate makes no request
+- "The rules cover the nine parts and two plans of the sample data, not a real contract." | src/claimworker/sample.py:6 | counted PARTS and PLANS
+- "**A model reading must match the call.**" | src/claimworker/reader.py:78 | pytest: test_reader.py; container against a stand-in gateway that changed one price: rejected, rules used
+- "The page says which of the two was used." | src/claimworker/reader.py:146 | container with no gateway, a dead one, a wrong one and a correct one
+- "When only the model could name the part, the claim goes to a person." | src/claimworker/rules.py:158 | pytest
+- "**After a lost reply, look first and send second.**" | src/claimworker/store.py:157 | pytest: lost reply and write that did not arrive
+- "The administrator's system here saves whatever it is sent, twice if asked twice." | src/claimworker/admin.py:38 | read: a plain insert with no unique key
+- "**Doubt goes to a person.**" | src/claimworker/rules.py:114 | pytest: test_contract_checks, test_doubtful_cause_goes_to_a_person_and_is_never_denied_alone
+- "A doubtful cause, a mileage that went down, a VIN that does not match and an amount over $2,500 go to an adjudicator." | src/claimworker/rules.py:7 | pytest; the amount in the container: 5.2 x 140 + 1980 - 100 = 2608
+- "A dead address is waited for 15 seconds, then left alone for 60." | src/claimworker/reader.py:18 | container against an address that accepts and stays silent: 15.0 s, then under 0.1 s
+- "**Shared by visitors:** everyone sees the same five calls." | src/claimworker/sample.py:68 | two browsers at once
+- "They start over after a restart, after **Reset sample data**, or when someone opens the page and nobody has used it for 30 minutes." | src/claimworker/store.py:44 | pytest: test_a_new_visitor_does_not_land_in_an_old_half_finished_demo; container restarted
