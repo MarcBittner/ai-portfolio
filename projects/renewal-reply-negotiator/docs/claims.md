@@ -9,3 +9,4 @@
 - "A discount or seat count it reads has to be in the email." | src/negotiator/ai.py:66 | `pytest -k "rest_on_the_mail or another_role"`: a number from a price rise or a percentage is not taken as a wish
 - "The seat price in the place of the yearly total is refused, even though both amounts are right." | src/negotiator/language.py:158 | `pytest -k swapped`: the email with both amounts swapped was sent before this check existed
 - "It is rebuilt at each start, and when the sample data is over five days old." | src/negotiator/db.py:15 | restarted the container and read the first account again; `pytest -k five_days`: day 5 is kept, day 6 starts over
+- "At Nordlicht Reisen the order really is lost, and the check says it is safe to write again." | src/negotiator/api.py:253 | `pytest -k lost_order`, and the same clicks in a browser: the second write leaves one order
