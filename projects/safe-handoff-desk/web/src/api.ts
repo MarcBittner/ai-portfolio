@@ -5,11 +5,11 @@ export type Finding = { where: "email" | "text" | "note"; words: string; why: st
 export type Line = { kind: string; shown: string; ruling: Ruling; why: string; agreed: boolean; required: boolean; choices: string[]; options: { value: string; label: string }[] };
 export type Send = {
   key: string; state: SendState; attempts: number; problem: string; textSent: string | null; textWhy: string | null; partnerName: string;
-  payload: Record<string, string>; nextCheck: string | null; same: boolean; withdrawn: string[]; copy: Record<string, string> | null;
+  payload: Record<string, string>; nextCheck: string | null; same: boolean; withdrawn: string[]; removed: string[]; copy: Record<string, string> | null;
 };
 export type View = {
   id: string; name: string; age: number; county: string; phoneNumber: string; phoneUse: PhoneUse; phone: PhoneUse; message: string; partnerId: string; partnerName: string;
-  checked: boolean; takenAt: string | null; danger: boolean; spans: { start: number; length: number; kind: string; ruling: Ruling; source: string }[];
+  checked: boolean; takenAt: string | null; danger: boolean; stopped: boolean; spans: { start: number; length: number; kind: string; ruling: Ruling; source: string }[];
   lines: Line[]; blockers: string[]; payload: Record<string, string>; note: string; noteBy: "rules" | "model" | "you"; noteFindings: Finding[];
   text: { body: string | null; why: string }; hash: string; notCovered: string[]; notRead: string[]; noFit: string | null; fits: string[];
   prototype: { email: string; text: string; by: "model" | "stand-in"; findings: Finding[] };

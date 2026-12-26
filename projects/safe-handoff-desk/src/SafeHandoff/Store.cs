@@ -18,6 +18,8 @@ public sealed class Send
     public string Problem { get; set; } = "";
     public string? TextSent { get; set; }
     public string? TextWhy { get; set; }
+    /// <summary>What the partner took out again after a yes was taken back.</summary>
+    public List<string> Removed { get; set; } = [];
 }
 
 public sealed record Event(DateTimeOffset At, string Text);
@@ -135,6 +137,7 @@ public sealed class Store
     {
         var row = Load(c, "visitor=$1 AND id=$2", visitor, id).FirstOrDefault() ?? throw new Refusal(404, "This request is gone. The sample data was reset.");
         var result = change(row);
+        Run(c, "UPDATE visitors SET seen=$2 WHERE id=$1", visitor, Now);
         Run(c, "UPDATE requests SET doc=$3, send=$4, state=$5, due=$6 WHERE visitor=$1 AND id=$2", visitor, id, JsonSerializer.Serialize(row.Request),
             row.Send is null ? null : JsonSerializer.Serialize(row.Send), row.Send?.State.ToString(), row.Due?.ToUnixTimeMilliseconds());
         foreach (var text in row.Said) Run(c, "INSERT INTO events(visitor,request,at,text) VALUES($1,$2,$3,$4)", visitor, id, Now, text);

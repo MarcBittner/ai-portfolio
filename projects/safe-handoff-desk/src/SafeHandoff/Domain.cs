@@ -52,6 +52,8 @@ public sealed class Request
     public string? ModelPrototypeText { get; set; }
     public string? ModelProblem { get; set; }
     public string? OwnNote { get; set; }
+    /// <summary>A person read danger in the message that the rules and the model did not.</summary>
+    public bool Stopped { get; set; }
     public DateTimeOffset? TakenAt { get; set; }
 
     public HashSet<Kind> AgreedNow => Agreed.TryGetValue(PartnerId, out var a) ? [.. a] : [];

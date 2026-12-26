@@ -3,7 +3,7 @@ import { call, type Desk, type PhoneUse, type View } from "./api";
 import { Checked } from "./Checked";
 import { Own } from "./Own";
 import { Marked } from "./parts";
-import { askButtons, verdict, wordsOf } from "./view";
+import { askButtons, idOf, verdict, wordsOf } from "./view";
 
 const partnerMoods: [string, string][] = [
   ["saved", "saves it, then goes silent"],
@@ -11,7 +11,7 @@ const partnerMoods: [string, string][] = [
   ["refuse", "says no"],
   ["ok", "answers"],
 ];
-const hashId = () => decodeURIComponent(location.hash.slice(1));
+const hashId = () => idOf(location.hash);
 
 export function App() {
   const [desk, setDesk] = useState<Desk | null>(null);
@@ -86,13 +86,13 @@ export function App() {
     <>
       <header className="top">
         <p className="brand">Safe handoff desk</p>
-        <p className="mode">{desk.model ? "A model reads each message. English word rules read it too." : "No model connected: word rules read each message, in English."}</p>
+        <p className="mode">{desk.model ? "A model is set up to read each message. English word rules read it too." : "No model connected. Word rules read, in English only."}</p>
         <button onClick={reset} disabled={!!busy}>Reset sample data</button>
       </header>
       <main>
         <div className="intro">
           <h1>What may an AI draft tell a partner about a young person?</h1>
-          <p>A prototype turns a request for help into an email and a text. This desk decides what may leave, and finds out if it arrived. All people here are invented.</p>
+          <p>For staff who refer young people and families to partner agencies. An AI prototype turns each request into an email and a text. This desk decides what may leave, and finds out if it arrived. All people are invented.</p>
         </div>
 
         <nav aria-label="Requests" className="people">
@@ -142,7 +142,7 @@ export function App() {
             )}
 
             <div className="pair">
-              <Message v={v} kinds={desk.kinds} busy={!!busy} phone={(phoneUse) => act("Saving", "phone", { phoneUse })} />
+              <Message v={v} kinds={desk.kinds} busy={!!busy} phone={(phoneUse) => act("Saving", "phone", { phoneUse })} stop={() => { setSide("checked"); act("Stopping", "stop"); }} />
               {shownSide === "prototype" ? <Prototype v={v} model={desk.model} busy={!!busy} ask={() => act("Asking the model", "prototype")} />
                 : <Checked key={v.id} v={v} desk={desk} busy={!!busy} act={act} />}
             </div>
@@ -164,7 +164,7 @@ function badge(r: View): [string, string] | null {
 
 const phoneWords: Record<PhoneUse, string> = { Mine: "Only they see it", Shared: "Others see it too", Stopped: "It answered STOP" };
 
-function Message({ v, kinds, busy, phone }: { v: View; kinds: Record<string, string>; busy: boolean; phone: (p: PhoneUse) => void }) {
+function Message({ v, kinds, busy, phone, stop }: { v: View; kinds: Record<string, string>; busy: boolean; stop: () => void; phone: (p: PhoneUse) => void }) {
   const out = [];
   let at = 0;
   for (const s of v.spans) {
@@ -179,8 +179,9 @@ function Message({ v, kinds, busy, phone }: { v: View; kinds: Record<string, str
       <h3>What {v.name} wrote</h3>
       <p className="who">{v.name}, {v.age}, {v.county} County, {v.phoneNumber}</p>
       <blockquote>{out}</blockquote>
-      {v.checked ? <p className="legend"><mark className="goes">may go</mark> <mark className="ask">ask first</mark> <mark className="held">stays here</mark></p> : <p className="legend">Underlined: facts the rules read.</p>}
+      {v.checked ? <p className="legend"><mark className="goes">may go</mark> <mark className="ask">ask first</mark> <mark className="held">stays here</mark>{!v.danger && " The checks can miss danger."}</p> : <p className="legend">Underlined: facts the rules read.</p>}
       {v.notRead.length > 0 && v.checked && <p className="legend">Nothing was read from: “{v.notRead.join("” and “")}”. It goes to nobody. Read it yourself.</p>}
+      {v.checked && !v.danger && !["Sending", "Unknown", "Delivered"].includes(v.send?.state ?? "") && <button className="stop" onClick={stop} disabled={busy}>I read danger here: stop it</button>}
       <label>Who sees this phone, as {v.name} filled it in
         <select value={v.phoneUse} disabled={busy || v.send?.state === "Delivered"} onChange={(e) => phone(e.target.value as PhoneUse)}>
           {(Object.keys(phoneWords) as PhoneUse[]).map((p) => <option key={p} value={p}>{phoneWords[p]}</option>)}

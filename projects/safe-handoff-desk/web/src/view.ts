@@ -18,6 +18,15 @@ export type Verdict = { tone: Tone; title: string; detail: string };
 
 const count = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
+/** The request an address names. A broken address names none. */
+export function idOf(hash: string): string {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return "";
+  }
+}
+
 /** Questions that hold the handoff back and that a yes would settle. */
 /** More than two are ticked in the table instead. */
 export const askButtons = (v: View) => (toAsk(v).length <= 2 ? toAsk(v) : []);
@@ -45,11 +54,15 @@ export function verdict(v: View, side: "prototype" | "checked"): Verdict {
   if (s?.state === "Delivered") {
     if (s.withdrawn.length > 0)
       return { tone: "ask", title: `${v.name} took a yes back, and ${s.partnerName} still has it.`, detail: `Still there: ${s.withdrawn.join(", ").toLowerCase()}.` };
+    if (s.removed.length > 0) return { tone: "goes", title: `${s.partnerName} removed it.`, detail: `No longer there: ${s.removed.join(", ").toLowerCase()}. The note went too, because it could repeat it.` };
     return { tone: "goes", title: `${s.partnerName} has it.`, detail: s.textSent ? `Only now did the text go to ${v.name}.` : (s.textWhy ?? "") };
   }
   const why = s?.state === "Refused" ? s.problem + " " : "";
-  if (v.blockers.length > 0) return { tone: "ask", title: v.noFit ? "This partner is the wrong one." : "Not ready to send.", detail: why + v.blockers.join(" ") };
+  if (v.blockers.length > 0) return { tone: "ask", title: v.noFit ? "This partner is the wrong one." : "Not ready to send.", detail: why + v.blockers.join(" ") + (toAsk(v).length > 2 ? " Tick each yes in the table below." : "") };
+  if (s?.state === "Refused" && s.partnerName === v.partnerName)
+    return { tone: "ask", title: `${s.partnerName} said no.`, detail: `${s.problem.replace(`${s.partnerName} said no: `, "")} ${v.name} has been told nothing. Pick another partner below, or approve it again.` };
+  const unread = v.notRead.length > 0 ? `The rules could not read ${count(v.notRead.length, "sentence")} of the message. Read ${v.notRead.length === 1 ? "it" : "them"} yourself first. ` : "";
   const go = v.lines.filter((l) => l.ruling === "Goes").length;
   const stay = v.lines.filter((l) => l.ruling !== "Goes").length;
-  return { tone: s?.state === "Refused" ? "ask" : "goes", title: `${count(go, "fact")} can go. ${stay === 0 ? "Nothing" : count(stay, "topic")} ${stay === 1 ? "stays" : "stay" + (stay === 0 ? "s" : "")} here.`, detail: why + `Read what ${v.partnerName} would get, then approve it.` };
+  return { tone: s?.state === "Refused" ? "ask" : "goes", title: `${count(go, "fact")} can go. ${stay === 0 ? "Nothing" : count(stay, "topic")} ${stay === 1 ? "stays" : "stay" + (stay === 0 ? "s" : "")} here.`, detail: why + unread + `Read the message for danger. Then read what ${v.partnerName} would get, and approve it.` };
 }

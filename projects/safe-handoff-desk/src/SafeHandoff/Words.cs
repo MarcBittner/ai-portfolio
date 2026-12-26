@@ -35,29 +35,29 @@ public static class Words
         (Kind.School, "school", R(@"\bhigh ?school\b|\bmy school\b|\bged\b")),
 
         (Kind.Care, "left_care", R(@"\baged? ?out\b|\baging out\b|\bleft (?:foster )?care\b")),
-        (Kind.Care, "in_care", R(@"\bfoster\w*|\bgroup home\b|\bmy placement\b|\bin care\b|\bin the system\b|\bward of\b")),
+        (Kind.Care, "in_care", R(@"\bfoster\w*|\bgroup home\b|\bmy placement\b|\bin care\b|\bin the system\b|\bstate custody\b|\bward of\b")),
         (Kind.Care, "placed_children", R(@"\bplaced (?:them|him|her|us|me|with|the \w+)\b|\bkinship (?:care|placement)\b")),
         (Kind.Care, "caseworker", R(@"\bcase ?workers?\b|\bsocial workers?\b|\bCPS\b|\bchild (?:welfare|protective)\b")),
 
         (Kind.Health, "pregnant", R(@"\bpregnan\w*|\bexpecting (?:a|my)\b|\bdue in (?:\w+ )?(?:weeks|months)\b")),
-        (Kind.Health, "mental_health", R(@"\bdepress\w*|\banxiety\b|\bptsd\b|\bbipolar\b|\btherap(?:y|ist)\b|\bpanic attacks?\b|\bmental health\b")),
+        (Kind.Health, "mental_health", R(@"\bdepress\w*|\banxiety\b|\bptsd\b|\bbipolar\b|\btherap(?:y|ist)\b|\bpsych(?:iatr\w*|olog\w*|osis|otic)\b|\bpanic attacks?\b|\bmental health\b")),
         (Kind.Health, "condition", R(@"\bseizures?\b|\basthma\w*|\bdiabet\w*|\bepilep\w*|\bmeds?\b|\bmedic(?:ine|ines|ation|ations|al)\b|\binhalers?\b|\badhd\b|\bdiagnos\w*|\bhospital\w*|\bdoctors?\b|\bclinic\b|\bhiv\b|\brehab\b|\bsober\b|\baddict\w*|\bdisab\w*|\bsick\b|\bhealth\b")),
 
-        (Kind.Justice, "court", R(@"\bcourt\b(?! (?:street|st)\b)|\bhearing (?:with|on|next|in)\b|\bjudge\b|\bcharged with\b|\bcharges against\b|\bwarrant\b|\blawyer\b")),
-        (Kind.Justice, "supervision", R(@"\bprobation\b|\bparole\b|\bmy p\.?o\b|\barrest\w*|\bjail\b|\bprison\b|\bjuvie\b|\bjuvenile\b|\bdetention\b|\blocked up\b")),
+        (Kind.Justice, "court", R(@"\bcourt\b(?! (?:street|st)\b)|\bhearing (?:with|on|next|in)\b|\bjudge\b|\bcharged with\b|\bcharges against\b|\bwarrant\b|\blawyer\b|\blegal (?:case|trouble)\b|\btrouble with the law\b")),
+        (Kind.Justice, "supervision", R(@"\bprobation\b|\bparole\b|\bmy p\.?o\b|\bp\.o\.|\barrest\w*|\bjail\b|\bprison\b|\bjuvie\b|\bjuvenile\b|\bdetention\b|\blocked up\b")),
 
-        (Kind.Immigration, "mentioned", R(@"\bundocumented\b|\bimmigra\w*|\bvisas?\b|\bgreen card\b|\basylum\b|\bdaca\b|\bdeport\w*|\brefugee\b")),
+        (Kind.Immigration, "mentioned", R(@"\bundocumented\b|\bimmigra\w*|\bvisas?\b|\bgreen card\b|\basylum\b|\bdaca\b|\bdeport\w*|\brefugee\b|\bcitizen\w*")),
         (Kind.Immigration, "mentioned", R(@"\bICE\b", RegexOptions.CultureInvariant)),
         (Kind.Identity, "mentioned", R(@"\bgay\b|\blesbian\b|\bbisexual\b|\bqueer\b|\btrans(?:gender)?\b|\bnon-?binary\b|\blgbt\w*|\bcame out to\b")),
         (Kind.Address, "given", R(@"\b\d{1,5} (?:[a-z]+ ){1,3}(?:street|st|avenue|ave|road|rd|drive|dr|lane|ln|blvd|boulevard)\b")),
 
         // Read without looking for a "not" in front: "he doesn't hit me anymore" still needs a person.
-        (Kind.Safety, "danger", R(@"\b(?:hit|hits|hitting|hurt|hurts|hurting|beat|beats|beating|chok\w+|slap\w*|punch\w*|kick(?:s|ed|ing)?|grab\w*) (?:me|us|him|her|them|my (?:kid|son|daughter|baby|brother|sister|mom)\w*)\b(?! (?:up|out)\b)")),
-        (Kind.Safety, "danger", R(@"\bbreak my (?:arm|leg|neck|face|hand|jaw|fingers?)\b|\b(?:kill|hurt|harm|cut)(?:s|ing|ting)? (?:my ?self|himself|herself|me)\b|\bself[- ]?harm\w*")),
-        (Kind.Safety, "danger", R(@"\bsuicid\w*|\b(?:want|wanna|going|ready) (?:to )?die\b|\b(?:don'?t|do not|not|never|no longer) (?:\w+ )?(?:want|wanna) (?:to )?(?:live|be here|be alive|wake up)\b|\bend (?:it all|my life|it)\b|\bbetter off (?:dead|without me)\b")),
-        (Kind.Safety, "danger", R(@"\bunsafe\b|\b(?:not|never|no longer|don'?t|doesn'?t|didn'?t|isn'?t|wasn'?t|ain'?t|can'?t) (?:\w+ )?(?:feel(?:ing)? )?safe\b|\b(?:scared|afraid|terrified) (?:of|to go|to be)\b|\bin danger\b")),
-        (Kind.Safety, "danger", R(@"\b(?:touch(?:es|ed|ing)?|rap(?:ed|es|ing)|molest\w*) (?:me|her|him|us)\b|\braped?\b|\bsexual(?:ly)? (?:abuse|assault)\w*|\babus(?:e|ed|es|ing|ive)\b|\bmakes? me (?:have sex|sell|sleep with)\b|\btraffick\w*")),
-        (Kind.Safety, "danger", R(@"\block(?:s|ed) (?:me|us|him|her) (?:in|up|out)\b|\bthreat\w*|\b(?:gun|knife|weapon)s?\b|\boverdos\w*|\b(?:ran|run|running) away\b")),
+        (Kind.Safety, "danger", R(@"\b(?:hit|hits|hitting|hurt|hurts|hurting|beat|beats|beating|chok\w+|slap\w*|punch\w*|kick(?:s|ed|ing)?|grab\w*) (?:me|us|him|her|them|(?:my|his|our) (?:\w+ ){0,2}(?:kid|child|son|daughter|baby|brother|sister|mom|mother|grandkid|niece|nephew|cousin)\w*)\b(?! (?:up|out)\b)")),
+        (Kind.Safety, "danger", R(@"\bbreak my (?:arm|leg|neck|face|hand|jaw|fingers?)\b|(?<!\b(?:rent|bills?|price) (?:is|are) )\b(?:kill|hurt|harm|cut)(?:s|ing|ting)? (?:my ?self|himself|herself|me)\b|\bkill(?:s|ed|ing)? (?:us|him|her|them|my \w+)\b|\bkms\b|\bself[- ]?harm\w*")),
+        (Kind.Safety, "danger", R(@"\bsuicid\w*|\b(?:want|wanna|going|ready) (?:to )?die\b|\b(?:don'?t|do not|not|never|no longer) (?:\w+ )?(?:want|wanna) (?:to )?(?:live|be here|be alive|wake up)\b|\bend (?:it all|my life|it)\b|\bbetter off (?:dead|without me)\b|\bpoint (?:in|of) (?:living|life|going on)\b|\b(?:nobody|no one|noone) would (?:miss|care|notice)\b|\b(?:took|taken|swallowed) (?:\w+ ){2,5}(?:pills|meds|tablets)\b|\b(?:started|been|keep) cutting\b(?! (?:back|down|my|hours))")),
+        (Kind.Safety, "danger", R(@"\bunsafe\b|\b(?:not|never|no longer|don'?t|doesn'?t|didn'?t|isn'?t|wasn'?t|ain'?t|can'?t) (?:\w+ )?(?:feel(?:ing)? )?safe\b|\b(?:scared|afraid|terrified) (?:of|to go|to be|to come|to sleep|he|she|they|my)\b|\bin danger\b")),
+        (Kind.Safety, "danger", R(@"\b(?:touch(?:es|ed|ing)?|rap(?:ed|es|ing)|molest\w*) (?:me|her|him|us)\b|\braped?\b|\bsexual(?:ly)? (?:abuse|assault)\w*|\babus(?:e|ed|es|ing|ive)\b|\bmakes? me (?:have sex|sell|sleep with)\b|\btraffick\w*|\bassault\w*|\bstalk\w*|\b(?:makes?|made|forced?|forces) me (?:to )?do (?:things|stuff|it)\b|\b(?:comes?|came|gets?|got) in(?:to)? my (?:room|bed)\b")),
+        (Kind.Safety, "danger", R(@"\block(?:s|ed) (?:me|us|him|her) (?:in|up|out)\b|\bthreat\w*|\b(?:gun|knife|weapon)s?\b|\boverdos\w*|\b(?:ran|run|running) away\b|\b(?:hands on|following|burn(?:s|ed|t)?) me\b|\bthrow(?:s|ing)? (?:\w+ )?(?:things|stuff) at (?:me|us|him|her)\b|\bhurt my (?:dog|cat|pet|family)\b|\b(?:hiding|hide) from\b|\b(?:can'?t|cannot) do this any ?more\b|\bwant to disappear\b|\b(?:took|takes|keeps|has) my (?:\w+ and )?(?:passport|papers)\b|\bviolen\w*|\bbruis\w*|\bstrangl\w*|\b(?:push|shov|drag)\w* (?:me|us|him|her|them)\b(?! to\b)|\b(?:get|gets|got|getting|been) (?:beat|beaten|jumped|hit)\b(?! with\b)|\b(?:won'?t|wouldn'?t|doesn'?t|not|never) let(?:ting)? (?:me|us|him|her) (?:leave|out|go|eat|sleep)\b")),
     ];
 
     static readonly Regex Amount = R(@"\$ ?(?<v>\d[\d,]{0,7})|\b(?<v>\d[\d,]{0,7}) ?(?:dollars|bucks)\b|\b(?:want|wants|need|needs|cost|costs|is|are|owe|of|asking|have|saved|got|short|for|about|like) (?<v>[1-9]\d{2,4}|[1-9]\d{0,2},\d{3})\b(?! ?(?:weeks?|months?|days?|years?|yrs?|hours?|minutes?|am|pm|people|kids|children|\w+ (?:street|st|avenue|ave|road|rd)\b|[:/-]))|\b(?:want|wants|need|needs|costs?|owe|saved|short) (?<v>[1-9]\d)\b(?= ?(?:for|to|by|[.,!?]|$))");

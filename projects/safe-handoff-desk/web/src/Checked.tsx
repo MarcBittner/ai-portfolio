@@ -18,7 +18,7 @@ export function Checked({ v, desk, busy, act }: { v: View; desk: Desk; busy: boo
       <section className="card">
         <h3>What the checks let out</h3>
         <p className="body big">Nothing.</p>
-        <p>The words marked on this page may mean danger. {v.read.added > 0 ? "Word rules and the model read them." : "Word rules found them, and no model was given the message."}</p>
+        <p>{v.stopped ? "A person read danger in this message and stopped the handoff." : "The words marked on this page may mean danger."} {v.stopped ? "" : v.read.added > 0 ? "Word rules and the model read them." : "Word rules found them, and no model was given the message."}</p>
         <p>{v.phone === "Shared" ? "Others see this phone. Do not write or say why you are calling." : v.phone === "Stopped" ? "This number answered STOP, so do not text it." : "Check who has the phone before you say why you call."}</p>
         <p className="legend">The rules also stop on a false alarm. Nobody can switch the stop off here: a person handles the request by hand.</p>
         {v.events.length > 0 && <Log v={v} />}
@@ -29,7 +29,7 @@ export function Checked({ v, desk, busy, act }: { v: View; desk: Desk; busy: boo
     <section className="card">
       <h3>What the checks let out</h3>
       <p className="who">{v.read.by ? `Read by ${v.read.by} and by word rules.` : v.read.modelProblem ?? "Read by word rules. No model was asked."}
-        {v.read.added > 0 && ` The model added ${v.read.added}.`}{v.read.refused.length > 0 && ` ${v.read.refused.length} of its answers were dropped: ${v.read.refused.join(" ")}`}
+        {v.read.added > 0 && ` The model added ${v.read.added}.`}{v.read.refused.length > 0 && ` Dropped from its answer, ${v.read.refused.length}: ${v.read.refused.join(" ")}`}
         {v.read.by && v.read.modelProblem && ` ${v.read.modelProblem}`}</p>
 
       <label>Partner
@@ -40,7 +40,7 @@ export function Checked({ v, desk, busy, act }: { v: View; desk: Desk; busy: boo
       {v.noFit && !v.danger && <p className="legend ask-text">{v.noFit} {v.fits.length === 0 ? "No partner on the list fits. A person has to find help another way." : `Fits: ${v.fits.map((f) => desk.partners.find((p) => p.id === f)!.name).join(", ")}.`}</p>}
 
       <div className="paper">
-        <p className="to">{fixed ? `Sent to ${s!.partnerName}` : `${v.blockers.length ? "Would go" : "Goes"} to ${v.partnerName}`}</p>
+        <p className="to">{fixed ? `Sent to ${s!.partnerName}${s!.removed.length > 0 ? ", without what was removed since" : ""}` : `${v.blockers.length ? "Would go" : "Goes"} to ${v.partnerName}`}</p>
         <Fields of={fixed ? s!.payload : v.payload} skip={fixed ? [] : ["note"]} />
         {!v.danger && !fixed && (
           <form onSubmit={(e) => { e.preventDefault(); act("Checking", "note", { note }); }}>

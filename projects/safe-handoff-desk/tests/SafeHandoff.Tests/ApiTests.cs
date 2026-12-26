@@ -76,6 +76,7 @@ public class ApiTests
         var v = await t.Send("dez", "saved");
         Assert.Equal("Unknown", State(v));
         Assert.False(Texted(v));
+        Assert.Equal(JsonValueKind.Null, v.GetProperty("send").GetProperty("copy").ValueKind);
         v = await t.Ok("requests/dez/ask-partner");
         Assert.Equal("Delivered", State(v));
         Assert.DoesNotContain("Dez", v.GetProperty("send").GetProperty("textSent").GetString());
@@ -147,6 +148,7 @@ public class ApiTests
         Assert.True(v.GetProperty("send").GetProperty("copy").TryGetProperty("housing", out _));
         v = await t.Ok("requests/dez/remove");
         Assert.Equal(0, v.GetProperty("send").GetProperty("withdrawn").GetArrayLength());
+        Assert.Equal("Where they sleep now", v.GetProperty("send").GetProperty("removed")[0].GetString());
         var copy = v.GetProperty("send").GetProperty("copy");
         Assert.False(copy.TryGetProperty("housing", out _));
         Assert.False(copy.TryGetProperty("note", out _));
@@ -199,6 +201,25 @@ public class ApiTests
     }
 
     [Fact]
+    public async Task A_person_can_raise_the_stop_the_rules_missed()
+    {
+        await using var d = new Desk();
+        var t = d.Visit();
+        await t.Desk();
+        var hash = (await t.Ok("requests/dez/check")).GetProperty("hash").GetString();
+        var v = await t.Ok("requests/dez/stop");
+        Assert.True(v.GetProperty("danger").GetBoolean());
+        Assert.True(v.GetProperty("stopped").GetBoolean());
+        Assert.NotEmpty(v.GetProperty("prototype").GetProperty("findings")[0].GetProperty("words").GetString()!);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await t.Post("requests/dez/send", new { hash, partnerSystem = "ok" })).Status);
+        Assert.Equal(0, Copies(d));
+        await t.Ok("requests/dez/take");
+        await t.Ok("reset");
+        await t.Send("dez", "saved");
+        Assert.Equal(HttpStatusCode.Conflict, (await t.Post("requests/dez/stop")).Status);
+    }
+
+    [Fact]
     public async Task Stop_between_send_and_answer_means_no_text()
     {
         await using var d = new Desk();
@@ -234,6 +255,18 @@ public class ApiTests
         Assert.Equal(HttpStatusCode.NotFound, (await t.Post("requests/dez/check")).Status);
         await t.Ok("reset");
         Assert.Equal(4, (await t.Desk()).GetProperty("requests").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Work_counts_as_a_visit()
+    {
+        await using var d = new Desk();
+        var t = d.Visit();
+        await t.Desk();
+        await Task.Delay(1500);
+        await t.Ok("requests/dez/check");
+        d.Services.GetRequiredService<Store>().Purge(TimeSpan.FromSeconds(1), 300);
+        await t.Ok("requests/dez/check");
     }
 
     [Fact]

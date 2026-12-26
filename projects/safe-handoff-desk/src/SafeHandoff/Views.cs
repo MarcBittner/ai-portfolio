@@ -20,7 +20,7 @@ public static class Views
             r.Id, r.Name, r.Age, r.County, phoneNumber = r.Phone, r.PhoneUse, r.Message, r.PartnerId, r.Checked, r.TakenAt,
             partnerName = partner.Name,
             spans = Spans(o.Facts, rulings),
-            o.Danger, phone = o.Phone, o.Lines, o.Blockers, o.Payload, o.Note, o.NoteBy, o.NoteFindings, o.Text, o.Hash, o.NotCovered, o.NotRead,
+            o.Danger, r.Stopped, phone = o.Phone, o.Lines, o.Blockers, o.Payload, o.Note, o.NoteBy, o.NoteFindings, o.Text, o.Hash, o.NotCovered, o.NotRead,
             noFit = Registry.WhyNoFit(partner, r, needs),
             fits = Registry.Partners.Where(p => Registry.WhyNoFit(p, r, needs) is null).Select(p => p.Id),
             prototype = new { email, text, by = r.ModelPrototypeEmail is not null ? "model" : "stand-in", findings = Rules.Judge(r, email, text) },
@@ -32,7 +32,9 @@ public static class Views
                 nextCheck = row.Due,
                 same = o.Hash == s.Hash && o.Blockers.Count == 0,
                 withdrawn = withdrawn.Select(k => Rules.KindLabels[k]),
-                copy = await delivery.PartnerCopy(s.Key),
+                s.Removed,
+                // Nobody has asked yet while a send is open, so the page is not told either.
+                copy = s.State is SendState.Sending or SendState.Unknown ? null : await delivery.PartnerCopy(s.Key),
             },
             events,
         };

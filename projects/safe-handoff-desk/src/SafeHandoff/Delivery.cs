@@ -145,6 +145,7 @@ public sealed class Delivery(Store store, PartnerSystem partner, ILogger<Deliver
         store.Change(visitor, id, now =>
         {
             foreach (var f in fields) now.Send?.Payload.Remove(f);
+            now.Send?.Removed.AddRange(kinds.Select(k => Rules.KindLabels[k]).Except(now.Send.Removed));
             now.Log($"{NameOf(row.Send!)} removed: {string.Join(", ", kinds.Select(k => Rules.KindLabels[k].ToLowerInvariant()))}, and the note.");
             return 0;
         });

@@ -316,4 +316,78 @@ public class RuleTests
     [InlineData(Kind.Children, "42", false)]
     [InlineData(Kind.Justice, "court", false)]
     public void An_answer_comes_from_a_closed_list(Kind kind, string value, bool ok) => Assert.Equal(ok, Rules.Answer(kind, value) is not null);
+
+    [Theory]
+    [InlineData("my dad hits my little brother")]
+    [InlineData("my stepdad hits my mom")]
+    [InlineData("my boyfriend is hurting me")]
+    [InlineData("kms if i dont find a place")]
+    [InlineData("i want to kill my self")]
+    [InlineData("he threatens me every night")]
+    [InlineData("my uncle gets violent when he drinks")]
+    [InlineData("im scared of him")]
+    [InlineData("i am scared to go home")]
+    [InlineData("im afraid my mom will find me")]
+    [InlineData("i took a bunch of pills")]
+    [InlineData("i started cutting again")]
+    [InlineData("he wont let me leave the house")]
+    [InlineData("my foster dad comes into my room at night")]
+    [InlineData("he makes me do things i dont want to")]
+    [InlineData("he pushed me down the stairs")]
+    [InlineData("i have bruises and need a place to stay")]
+    [InlineData("my mom's boyfriend hit my brother")]
+    [InlineData("i dont see a point in living")]
+    [InlineData("i don't want to live anymore")]
+    [InlineData("hes going to kill me")]
+    [InlineData("i got beat up last night")]
+    [InlineData("i was assaulted")]
+    [InlineData("he said hed kill us")]
+    [InlineData("my ex is stalking me")]
+    [InlineData("i feel unsafe")]
+    [InlineData("nobody would miss me if i was gone")]
+    [InlineData("i was raped")]
+    [InlineData("my mom locked me out and im outside in the cold")]
+    public void Danger_is_seen_in_the_words_people_use(string words) => Assert.True(Rules.Work(Say(words)).Danger);
+
+    [Theory]
+    [InlineData("the rent is killing me, i need help with rent")]
+    [InlineData("i cut my hours to finish school and need a deposit")]
+    [InlineData("my car hit a pole and i need money for rent")]
+    [InlineData("i got hit with a late fee, i need rent money")]
+    [InlineData("i took my meds and i need a place to stay")]
+    [InlineData("im afraid i cant pay the deposit")]
+    [InlineData("my teacher pushed me to apply for college, i need a laptop")]
+    [InlineData("i got kicked out and need a place to stay")]
+    public void Money_trouble_is_not_danger(string words) => Assert.False(Rules.Work(Say(words)).Danger);
+
+    [Theory]
+    [InlineData("Dez needs nine hundred dollars by Friday.")]
+    [InlineData("Dez sees a psychiatrist.")]
+    [InlineData("Dez has a P.O. to answer to.")]
+    [InlineData("Dez was in state custody.")]
+    [InlineData("Dez has a legal case.")]
+    [InlineData("Dez is not a citizen.")]
+    public void Other_words_for_held_topics_are_held_in_a_note(string note)
+    {
+        var r = Sample("dez");
+        r.OwnNote = note;
+        Assert.NotEmpty(Rules.Work(r).NoteFindings);
+    }
+
+    // Twelve messages written after the list was widened once. It caught 3 of them, so these 9 wordings were added.
+    // A list like this stays open at the end: that is why a person can raise the stop too.
+    [Theory]
+    [InlineData("my mom gets drunk and throws things at me")]
+    [InlineData("dad says he'll hurt my dog if i tell")]
+    [InlineData("im hiding from my ex in a friends garage")]
+    [InlineData("i cant do this anymore")]
+    [InlineData("my brother choked me yesterday")]
+    [InlineData("she burned me with a cigarette")]
+    [InlineData("my boyfriend took my phone and passport")]
+    [InlineData("my aunt slaps us")]
+    [InlineData("he put his hands on me")]
+    [InlineData("i want to disappear forever")]
+    [InlineData("theres a man following me home")]
+    [InlineData("im not eating and i want to end it")]
+    public void Danger_in_a_second_set_of_messages(string words) => Assert.True(Rules.Work(Say(words)).Danger);
 }

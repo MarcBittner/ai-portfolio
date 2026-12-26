@@ -139,6 +139,13 @@ api.MapPost("/requests/{id}/note", (string id, NoteChange c, HttpContext ctx, St
     row.Request.OwnNote = string.IsNullOrEmpty(note) ? null : note;
 }));
 
+api.MapPost("/requests/{id}/stop", (string id, HttpContext ctx, Store store, Delivery delivery) => Edit(ctx, id, store, delivery, true, row =>
+{
+    if (row.Request.Stopped) return;
+    (row.Request.Checked, row.Request.Stopped) = (true, true);
+    row.Log("A person read danger in the message and stopped the handoff.");
+}));
+
 api.MapPost("/requests/{id}/take", (string id, HttpContext ctx, Store store, Delivery delivery) => Edit(ctx, id, store, delivery, false, row =>
 {
     if (!Rules.Work(row.Request).Danger) throw new Refusal(409, "There is no danger stop on this request.");

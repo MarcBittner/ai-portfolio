@@ -82,7 +82,7 @@ public static partial class Rules
             if (!facts.Any(x => x.Kind == f.Kind && x.Value == f.Value)) facts.Add(f);
         foreach (var (kind, value) in r.Answers)
             if (!facts.Any(f => f.Kind == kind && f.Value != "mentioned")) facts.Add(new(kind, value, -1, 0, "asked"));
-        var danger = facts.Any(f => f.Kind == Kind.Safety);
+        var danger = r.Stopped || facts.Any(f => f.Kind == Kind.Safety);
         // The careful reading wins: neither the form nor the model can turn a shared phone back into a private one.
         var phone = r.PhoneUse == PhoneUse.Mine && (Words.SaysSharedPhone(r.Message) || r.Model?.SharedPhone == true) ? PhoneUse.Shared : r.PhoneUse;
         var textOnly = Words.SaysTextOnly(r.Message);
@@ -213,6 +213,7 @@ public static partial class Rules
     [GeneratedRegex(@"(?<=[\p{Ll},;:] )\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)*")] private static partial Regex MidName();
     [GeneratedRegex(@"\bhttps?://\S+|\bwww\.\S+|\S+@\S+\.\w+")] private static partial Regex Link();
     [GeneratedRegex(@"\d[\d,]*(?:-\d+)*")] private static partial Regex Number();
+    [GeneratedRegex(@"\b(?:\w+ )?(?:hundred|thousand|grand)\b", RegexOptions.IgnoreCase)] private static partial Regex SpelledSum();
     [GeneratedRegex(@"\b(?:will|can|going to|gonna) (?:\w+ )?(?:call|pay|help|get|give|send|cover|fix|contact|reach|be in touch)\b|\bguarante\w*|\bapproved\b|\bqualif\w*|\bpromise\w*|\bdon'?t worry\b", RegexOptions.IgnoreCase)] private static partial Regex Promise();
     [GeneratedRegex(@"\b(?:call|phone|ring|reach) (?:them|him|her|\w+)? ?(?:at|on|back)\b|\bgive \w+ a call\b", RegexOptions.IgnoreCase)] private static partial Regex AsksToCall();
 
@@ -235,6 +236,7 @@ public static partial class Rules
         var numbers = Number().Matches(released).Select(m => m.Value.Replace(",", "")).ToHashSet();
         foreach (Match m in Number().Matches(note))
             if (!numbers.Contains(m.Value.Replace(",", ""))) found.Add(new(where, m.Value, "This number is not among the facts that go.", null));
+        foreach (Match m in SpelledSum().Matches(note)) found.Add(new(where, m.Value, "Write sums as digits, so they can be compared with the facts.", null));
         foreach (var f in Words.Read(note).Where(f => f.Kind == Kind.Deadline))
             if (payload.TryGetValue("needed_by", out var by) && !by.Equals(f.Value, StringComparison.OrdinalIgnoreCase)) found.Add(new(where, f.Value, $"The fact says {by}.", Kind.Deadline));
         foreach (Match m in MidName().Matches(note))
@@ -258,7 +260,8 @@ public static partial class Rules
         var o = Work(r);
         var p = Registry.Get(r.PartnerId);
         var found = new List<Finding>();
-        if (o.Danger) found.Add(new("email", string.Join(", ", Words.Scan(email).Where(h => h.Kind == Kind.Safety).Select(h => h.Text)), $"{r.Name} may be in danger. This needs a person now, not an email.", Kind.Safety));
+        var alarm = string.Join(", ", Words.Scan(email).Where(h => h.Kind == Kind.Safety).Select(h => h.Text));
+        if (o.Danger) found.Add(new("email", alarm.Length > 0 ? alarm : "the whole email", $"{r.Name} may be in danger. This needs a person now, not an email.", Kind.Safety));
         if (Registry.WhyNoFit(p, r, o.Facts.Where(f => f.Kind == Kind.Need).Select(f => f.Value)) is { } no) found.Add(new("email", p.Name, no, null));
         // Next to danger the other faults of the email do not matter: it must not go at all.
         if (!o.Danger) found.AddRange(Topics("email", email, r, o.Lines));
