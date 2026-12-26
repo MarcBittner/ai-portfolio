@@ -1,4 +1,4 @@
-const KEY = "approval-recheck-1";
+const KEY = "approval-recheck-2";
 const $ = (id) => document.getElementById(id);
 const VERDICT = { stop: "Approval void", retest: "Repeat tests", holds: "Approval holds" };
 const PATTERN_NAMES = {
@@ -21,7 +21,7 @@ const hours = (n) => plural(n, "hour");
 
 function fresh() {
   const states = {};
-  for (const [id, s] of Object.entries(samples)) states[id] = { approved: s.approved, now: s.now, note: s.note, results: [] };
+  for (const [id, s] of Object.entries(samples)) states[id] = { approved: s.approved, now: s.now, note: s.note, team: s.now, teamNote: s.note, results: [] };
   return { tab: "systems", id: Object.keys(samples)[0], limits: { ...book.limits }, states };
 }
 
@@ -126,7 +126,7 @@ function queueBox() {
   });
   const total = view.queue.reduce((a, s) => [a[0] + s.test_hours.repeat, a[1] + s.test_hours.all], [0, 0]);
   return `<div class="list">${rows.join("")}</div>
-    <p class="hint" style="margin-top:8px">Tests to run: ${num(total[0])} of ${hours(total[1])}. The rest still count, because nothing they measure has changed.</p>`;
+    <p class="hint" style="margin-top:8px">Tests to run: ${num(total[0])} of ${hours(total[1])}. The other results still count.</p>`;
 }
 
 function verdictBox() {
@@ -137,7 +137,7 @@ function verdictBox() {
     retest: `No standard is broken. ${plural(t, "test needs", "tests need")} a new result, about ${hours(view.test_hours.repeat)} of work.`,
     holds: view.changes.length === 0 ? "This is the approved version."
       : now.states[now.id].results.length ? "No standard is broken and each test has a passing result. You can approve this version."
-        : "No standard is broken, and no test measures what changed. No new review is needed.",
+        : "No standard is broken, and no test measures what changed. Under these standards it needs no new review.",
   }[view.verdict];
   return `<div class="verdict ${view.verdict}"><p class="who">${esc(view.system)}${view.owner ? ` · ${esc(view.owner)}` : ""}</p>
     <h2>${VERDICT[view.verdict]}</h2><p>${say}</p></div>`;
@@ -164,7 +164,7 @@ function findingsBox() {
   if (!view.findings.length) return "";
   const text = new Map(view.changes.map((c) => [c.id, c.text]));
   const parts = view.findings.map((f) => {
-    const touched = new Set(f.causes.map((c) => c.replace(/^[+-]/, "").split(/[.>]/)[0]));
+    const touched = new Set(f.causes.flatMap((c) => c.replace(/^[+-]/, "").split(".")[0].split(">")));
     const paths = f.paths.map((p) => `<div class="path"><small>${esc(p.carries)}</small>${p.steps
       .map((s) => `<span class="${touched.has(s.id) ? "new" : ""}">${esc(s.name)}</span>`).join("→")}</div>`).join("");
     const names = f.causes.map((c) => `<b>${esc(text.get(c))}</b>`);
@@ -221,7 +221,7 @@ function approveBox() {
   const given = record ? `<p><b>Approved ${esc(record.approved_at)}</b>, fingerprint <code>${esc(record.fingerprint)}</code>.
       Later versions are compared with this one.</p>
       <details><summary>The ${facts.length} facts this approval rests on</summary><p>${facts.map(([k, v]) => `<code>${esc(k)}: ${esc(v)}</code>`).join("<br>")}</p></details>
-      ${nothing ? '<p><button type="button" id="again">Check the first version again</button></p>' : ""}` : "";
+      ${nothing && record.repaired ? `<p><button type="button" id="again">Check the team's first version again</button></p>` : ""}` : "";
   const text = nothing ? "" : `<p>An approval covers the facts that a standard or a test reads. When one of them changes, this page shows what it breaks.</p>
       <p><button type="button" class="main" id="approve">Approve this version</button></p><div id="refused" role="status"></div>`;
   return `<section class="box"><h3>Approval</h3>${given}${text || (record ? "" : "<p>Nothing to approve: this is the approved version.</p>")}</section>`;
@@ -281,7 +281,7 @@ document.addEventListener("click", async (e) => {
   } else if (b.id === "approve") {
     await approve(b);
   } else if (b.id === "again") {
-    if (await refresh({}, { now: samples[now.id].now, note: samples[now.id].note, results: [] })) toTop();
+    if (await refresh({}, { now: now.states[now.id].team, note: now.states[now.id].teamNote, results: [] })) toTop();
   } else if (b.id === "reset") {
     const before = now;
     now = fresh();
@@ -307,13 +307,13 @@ addEventListener("popstate", () => { if (view) refresh({}, null, byAddress()); }
 
 async function approve(b) {
   b.disabled = true;
-  const id = now.id;
+  const id = now.id, s = now.states[id], repaired = s.now !== s.team;
   try {
     const r = await post("approve", ask());
     if (now.id !== id) return;
     if (r.reasons) {
       $("refused").innerHTML = `<div class="refused"><b>Not approved.</b><ul>${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
-    } else if (await refresh({}, { approved: r.design, now: r.design, note: "", results: [], record: r })) {
+    } else if (await refresh({}, { approved: r.design, now: r.design, note: "", results: [], record: { ...r, repaired } })) {
       $("approve")?.focus();
     }
   } catch (err) {
@@ -342,7 +342,8 @@ document.addEventListener("submit", async (e) => {
     await refresh({}, { results: [...now.states[now.id].results.filter((r) => !kinds.has(r.kind)), ...given] });
   } else if (form.id === "design") {
     const f = new FormData(form), s = now.states[now.id];
-    if (await refresh({}, { approved: f.get("approved"), now: f.get("now"), note: f.get("note"), record: f.get("approved") === s.approved ? s.record : undefined })) toTop();
+    if (await refresh({}, { approved: f.get("approved"), now: f.get("now"), note: f.get("note"),
+      team: f.get("now"), teamNote: f.get("note"), record: f.get("approved") === s.approved ? s.record : undefined })) toTop();
   } else if (form.id === "limits") {
     const f = new FormData(form), before = now.limits;
     now.limits = { refund: Number(f.get("refund")), keep_days: Number(f.get("keep_days")), weeks: Number(f.get("weeks")) };

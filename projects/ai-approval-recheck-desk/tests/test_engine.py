@@ -120,6 +120,20 @@ def test_stricter_change_costs_nothing():
     assert len(r["changes"]) == 1 and r["test_hours"]["repeat"] == 0
 
 
+@pytest.mark.parametrize("tool", ["effect: write", "effect: money, limit: 90", "effect: send"])
+def test_a_new_tool_the_model_can_use_never_passes_without_a_test(tool):
+    now = SAMPLES["demand"]["approved"].replace(
+        "flows:\n", f"  extra: {{kind: action, name: New tool, {tool}, per_week: 5}}\nflows:\n  - writer > extra\n")
+    r = run("demand", now)
+    assert r["verdict"] == "retest"
+    assert any(b.startswith("New tool: effect") for b in r["tests"][0]["because"])
+
+
+def test_the_reasons_use_the_words_of_the_page():
+    attack = next(t for t in run("points")["tests"] if t["kind"] == "attack")
+    assert "Points helper: sees public facts → public facts, purchase history" in attack["because"]
+
+
 def test_a_failed_test_blocks_and_a_passed_one_clears():
     r = run("demand")
     facts = r["tests"][0]["facts"]

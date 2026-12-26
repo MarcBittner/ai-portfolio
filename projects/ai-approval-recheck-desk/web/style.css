@@ -16,7 +16,7 @@ header button { background: none; color: #dfe7e2; border-color: transparent; }
 header button[aria-current=true] { color: #fff; border-color: #7f9a8f; }
 #reset { border-color: #55655e; }
 main { max-width: 1320px; margin: auto; padding: 18px 20px 30px; }
-.intro p { max-width: 86ch; color: var(--soft); }
+.intro p { max-width: 100ch; color: var(--soft); }
 .columns { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 12px; }
 footer { max-width: 1320px; margin: auto; padding: 0 20px 28px; color: var(--soft); font-size: 13px; }
 button { font: inherit; min-height: 40px; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }

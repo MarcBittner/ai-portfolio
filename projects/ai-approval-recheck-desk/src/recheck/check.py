@@ -28,12 +28,15 @@ def needed_tests(d: Design) -> dict[str, dict[str, str]]:
             reads[f"{x.src}|goes into {x.dst}"] = ", ".join(sorted(m for m in x.marks if m != "needs_personal")) or "as it is"
             if d.parts[x.src].holds:
                 reads[f"{x.src}|holds"] = show(d.parts[x.src].holds)
-    out = {"quality": {**base, **reads}}
+    # A new tool in the model's hands is a new way to be wrong, also when a person approves each run.
+    driven = _driven(d, models)
+    does = {f"{k}|effect": p.effect for k, p in d.parts.items() if p.kind == "action" and k in driven}
+    out = {"quality": {**base, **reads, **does}}
     if any(r.at[k] & {"stranger", "customer"} for k in models):
         acts = {f"{k}|{f}": str(getattr(p, f)) for k, p in d.parts.items() if p.kind == "action" and "by_model" in r.at[k]
                 for f in ("effect", "limit", "recipient") if getattr(p, f) is not None}
         texts = {f"{k}|written by": p.written_by for k, p in d.parts.items() if p.kind == "text"}
-        held = {f"{k}|sees": ", ".join(sorted(r.at[k] & set(WORDS))) for k in models if r.at[k] & set(WORDS)}
+        held = {f"{k}|sees": show(sorted(r.at[k] & set(WORDS), key=list(WORDS).index)) for k in models if r.at[k] & set(WORDS)}
         out["attack"] = {**base, **reads, **acts, **texts, **held}
     if any(p.kind == "action" and p.effect == "decide" for p in d.parts.values()):
         out["bias"] = {**base, **reads}
@@ -49,6 +52,15 @@ def _feeds(d: Design, models: list[str]) -> set[str]:
     while len(out) > size:
         size = len(out)
         out |= {f.src for f in d.flows if f.dst in out}
+    return out
+
+
+def _driven(d: Design, models: list[str]) -> set[str]:
+    """The parts that a model's output reaches, whatever control stands on the way."""
+    out, size = set(models), 0
+    while len(out) > size:
+        size = len(out)
+        out |= {f.dst for f in d.flows if f.src in out}
     return out
 
 
