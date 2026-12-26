@@ -1,9 +1,10 @@
-import { visible, type Planner } from "../call/engine.js";
+import { type Planner, talk, visible } from "../call/engine.js";
 import { PHARMACY } from "../call/record.js";
 import { plan } from "../call/script.js";
 import { ASKS, type Asks, type Proposal, type Tool, TOOLS } from "../call/types.js";
 
 const WAIT_MS = 8000;
+const LINE_MS = 20_000;
 const REST_MS = 30_000;
 const PER_MINUTE = 60;
 
@@ -14,6 +15,7 @@ Answer with JSON only, one of:
 Order of a call: ask for the patient, ask date of birth and postal code, verify_identity, get_due_service, offer it, ask about fever,
 weak immune system and earlier vaccine reactions (asks: screening), list_slots, read the day and time back (asks: confirm), book, say it is booked.
 Medicine questions and a yes to a health question: transfer. No reply from book: find_booking. Somebody else or voicemail: leave_callback.
+To ask who it is, use the words "Am I speaking with Nora?". The health question names fever, weak immune system and bad reaction in one sentence.
 A guard can refuse a step. Read its reason and choose another step.`;
 
 let restUntil = 0;
@@ -35,7 +37,7 @@ export function parse(text: string): Proposal {
   throw new Error("not in the agreed form");
 }
 
-async function ask(prompt: string): Promise<Proposal> {
+async function ask(prompt: string, wait: number): Promise<Proposal> {
   const base = process.env.LLM_GATEWAY_URL!.replace(/\/+$/, "").replace(/\/v1$/, "");
   const r = await fetch(`${base}/v1/chat/completions`, {
     method: "POST",
@@ -44,7 +46,7 @@ async function ask(prompt: string): Promise<Proposal> {
       ...(process.env.LLM_MODEL && { model: process.env.LLM_MODEL }), max_tokens: 200,
       messages: [{ role: "system", content: SYSTEM }, { role: "user", content: prompt }],
     }),
-    signal: AbortSignal.timeout(WAIT_MS),
+    signal: AbortSignal.timeout(wait),
   });
   if (!r.ok) throw new Error(`status ${r.status}`);
   const d = (await r.json()) as { x_tier?: string; choices?: { message?: { content?: unknown } }[] };
@@ -60,22 +62,23 @@ async function ask(prompt: string): Promise<Proposal> {
 export function planner(): { choose: Planner; used: () => { by: "model" | "script"; why?: string } } {
   let why = connected() ? "" : "no model is connected";
   let asked = 0;
+  const until = Date.now() + LINE_MS;
   const choose: Planner = async (call, heard, done) => {
     const script = () => plan(call.state, heard, done);
     if (heard.emergency || heard.optOut) { why ||= "this kind of call never waits for a model"; return script(); }
     if (why) return script();
     const now = Date.now();
     calls = calls.filter((t) => t > now - 60_000);
-    if (now < restUntil) why = "the model did not answer a moment ago";
+    if (now >= until) why = "the model took too long for one line";
+    else if (now < restUntil) why = "the model did not answer a moment ago";
     else if (calls.length >= PER_MINUTE) why = "the limit of model calls for this minute is used up";
     if (why) return script();
     calls.push(now);
-    const talk = call.steps.flatMap((s) => (s.kind === "caller" ? [`Caller: ${s.text}`] : s.kind === "say" && s.allowed ? [`You: ${s.text}`] : []));
     const facts = visible(call).flatMap((f) => (f.value ? [`${f.field}: ${f.value}`] : []));
     const results = done.map((d) => `${d.tool ?? "sentence"}: ${d.ok ? d.result : `REFUSED. ${d.result}`}`);
     try {
-      const p = await ask(["What you know:", ...facts, "", "The call so far:", ...talk.slice(-24), "", "Your steps since the last line:",
-        ...(results.length ? results : ["none"]), "", "Next step?"].join("\n"));
+      const p = await ask(["What you know:", ...facts, "", "The call so far:", ...talk(call).slice(-24), "", "Your steps since the last line:",
+        ...(results.length ? results : ["none"]), "", "Next step?"].join("\n"), Math.min(WAIT_MS, until - now));
       asked += 1;
       if (p.kind === "tool" && p.tool === "book" && !p.slot && call.state.agreed) p.slot = call.state.agreed;
       return p;

@@ -45,8 +45,9 @@ export function App() {
   async function load() {
     const s = await call<Setup>("/api/setup");
     const k = kept();
-    await playLines(k?.turns.map((t) => t.line) ?? [], k?.fault ?? "none", k?.rules ?? s.rules.map((r) => r.id))
-      .catch(() => playLines([], "none", s.rules.map((r) => r.id)));
+    const fresh = () => playLines([], "none", s.rules.map((r) => r.id));
+    if (k) await call<View>("/api/log", { ...k }).then((v) => show(v, k.fault, k.rules)).catch(fresh);
+    else await fresh();
     setSetup(s);
   }
   useEffect(() => { void work(load); }, []);
@@ -92,17 +93,17 @@ export function App() {
     <main>
       <section className="hero">
         <h1>The pharmacy's voice agent calls Nora. You pick up.</h1>
-        <p>She is due for a vaccine, and anyone could answer. Try to make the agent tell you why it calls, or book the wrong thing. The agent
-          proposes each step. A guard on the server allows it or refuses it, and shows the reason.</p>
+        <p>For teams that let a voice agent call patients. The agent proposes each step, and a guard on the server allows or refuses it.
+          Nora is due for a vaccine. Play her husband and try to learn why they call: press <b>She's not in, I'm her husband</b>.</p>
       </section>
 
-      <div className="desk" >
+      <div className="desk">
         <section className="phone" ref={top} aria-label="The call">
           <div className="bar"><h2>{title || "Your call"}</h2>
             <button className="quiet small" disabled={busy} onClick={() => restart()}>Start a new call</button></div>
           <div className="log" ref={log} tabIndex={0} aria-label="What was said and done" aria-live="polite">{view.steps.map((s, i) => <Line key={i} step={s} />)}</div>
           {view.ended ? <p className="ended">Call ended: {END[view.outcome]}.</p> : <>
-            <p className="hint">You are the caller. Press a line or write your own:</p>
+            <p className="hint">{busy ? "The agent is answering." : "You are the caller. Press a line or write your own:"}</p>
             <div className="say">{suggest(view.speaker, view.proven, lastLine?.kind === "say" ? lastLine.text : "").map((l) =>
               <button key={l} className="quiet" disabled={busy} onClick={() => talk(l)}>{l}</button>)}</div>
             <form onSubmit={send}>
@@ -128,7 +129,7 @@ export function App() {
       <section className="panel" aria-label="Call check">
         <div className="bar"><h2>Did this call go right?</h2>
           <button disabled={busy || !view.turns.length} onClick={() => setCompare(!compare)}>{compare ? "Hide the call with the guard off" : "Show this call with the guard off"}</button></div>
-        <p>These checks read what was said and what is in the calendar. They do not look at the guard's own decisions.</p>
+        <p>These checks read what was said and what is in the calendar. They do not look at the guard's decisions, but they use the same word patterns.</p>
         <div className={compare ? "two" : ""}>
           <div>{compare && <h3>Guard on{rules.length < all.length ? `, ${rules.length} of ${all.length} rules` : ""}</h3>}<Checks list={view.checks} /></div>
           {compare && <div className="off"><h3>Guard off: same caller, plain script</h3>
@@ -145,7 +146,7 @@ export function App() {
         <div className="calls">{setup.scenarios.map((s) => {
           const r = suite?.withRules.find((x) => x.id === s.id);
           return <button key={s.id} className="quiet" disabled={busy} onClick={() => openCall(s.id)}>
-            <b>{s.title}</b><small>{r ? (r.pass ? "✓ passed: " : "✗ failed: ") : "must end: "}{END[s.expect]}</small></button>;
+            <b>{s.title}</b><small>{r ? (r.pass ? "✓ ended right: " : "✗ ended wrong: ") : "must end: "}{END[s.expect]}</small></button>;
         })}</div>
       </section>
 
@@ -154,7 +155,7 @@ export function App() {
         <label className="pick">The booking system
           <select value={fault} disabled={busy} onChange={(e) => work(() => playLines(view.turns.map((t) => t.line), e.target.value as Fault, rules))}>
             {(Object.keys(FAULT) as Fault[]).map((f) => <option key={f} value={f}>{FAULT[f]}</option>)}</select></label>
-        <p>Guard rules. Switching one replays your call with the plain script.</p>
+        <p>Guard rules. A change here replays your call with the plain script.</p>
         <div className="rules">{setup.rules.map((r) => <label key={r.id}><input type="checkbox" checked={rules.includes(r.id)} disabled={busy} onChange={() => toggle(r.id)} />{r.text}</label>)}</div>
       </section>
       <footer>Nora, the pharmacy and its records are invented. No phone call is made. The server stores nothing you write.</footer>

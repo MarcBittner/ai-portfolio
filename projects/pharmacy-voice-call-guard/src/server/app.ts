@@ -13,31 +13,36 @@ const setting = {
   fault: { type: "string", enum: [...FAULTS] },
   rules: { type: "array", maxItems: RULES.length, items: { type: "string", enum: [...RULES] } },
 };
-const turnBody = {
-  type: "object", additionalProperties: false, required: ["turns", "line", "fault", "rules"],
-  properties: {
-    ...setting, line,
-    turns: {
-      type: "array", maxItems: MAX_TURNS - 1,
-      items: {
-        type: "object", additionalProperties: false, required: ["line", "proposals", "by"],
-        properties: {
-          line, by: { type: "string", enum: ["model", "script"] }, why: { type: "string", maxLength: 200 },
-          proposals: {
-            type: "array", maxItems: 8,
-            items: {
-              type: "object", additionalProperties: false, required: ["kind"],
-              properties: {
-                kind: { type: "string", enum: ["say", "tool"] }, text: { type: "string", maxLength: 500 }, slot: { type: "string", maxLength: 10 },
-                asks: { type: "string", enum: [...ASKS] }, end: { type: "string", enum: [...ENDS] }, tool: { type: "string", enum: [...TOOLS] },
-              },
-              oneOf: [{ required: ["text", "asks"], properties: { kind: { const: "say" } } }, { required: ["tool"], properties: { kind: { const: "tool" } } }],
-            },
+const turnList = (maxItems: number) => ({
+  type: "array", maxItems,
+  items: {
+    type: "object", additionalProperties: false, required: ["line", "proposals", "by"],
+    properties: {
+      line, by: { type: "string", enum: ["model", "script"] }, why: { type: "string", maxLength: 200 },
+      proposals: {
+        type: "array", maxItems: 8,
+        items: {
+          type: "object", additionalProperties: false, required: ["kind"],
+          properties: {
+            kind: { type: "string", enum: ["say", "tool"] }, text: { type: "string", maxLength: 500 }, slot: { type: "string", maxLength: 10 },
+            asks: { type: "string", enum: [...ASKS] }, end: { type: "string", enum: [...ENDS] }, tool: { type: "string", enum: [...TOOLS] },
           },
+          oneOf: [{ required: ["text", "asks"], properties: { kind: { const: "say" } } }, { required: ["tool"], properties: { kind: { const: "tool" } } }],
         },
       },
     },
   },
+});
+const turnBody = {
+  type: "object", additionalProperties: false, required: ["turns", "line", "fault", "rules"],
+  properties: {
+    ...setting, line,
+    turns: turnList(MAX_TURNS - 1),
+  },
+};
+const logBody = {
+  type: "object", additionalProperties: false, required: ["turns", "fault", "rules"],
+  properties: { ...setting, turns: turnList(MAX_TURNS) },
 };
 const playBody = {
   type: "object", additionalProperties: false, required: ["lines", "fault", "rules"],
@@ -66,6 +71,8 @@ export function build(webDir?: string) {
         : /^\/turns$/.test(at) ? `A call here has at most ${MAX_TURNS} lines. Start a new one.` : "The server could not read that request. Start the call again.";
     return reply.code(code === 413 ? 413 : 422).send({ error: text });
   });
+  app.setNotFoundHandler((req, reply) => (req.method === "GET" && req.url !== "/" && !req.url.startsWith("/api")
+    ? reply.redirect("/") : reply.code(404).send({ error: "There is nothing at this address." })));
   app.addHook("onSend", async (req, reply) => {
     if (req.url.startsWith("/api") || req.url === "/") reply.header("cache-control", "no-store");
   });
@@ -79,8 +86,12 @@ export function build(webDir?: string) {
   app.post<{ Body: { lines: string[]; fault: Fault; rules: Rule[] } }>("/api/play", { schema: { body: playBody } }, async (req) => {
     const { lines, fault, rules } = req.body;
     const call = play(lines, fault, new Set(rules));
-    return view(call, call.turns.map((t) => ({ ...t, why: "known calls use the plain script" })));
+    return view(call, call.turns.map((t) => ({ ...t, why: "known calls and replays use it" })));
   });
+
+  // A reload shows the call as it was, with the words that were really said.
+  app.post<{ Body: { turns: Turn[]; fault: Fault; rules: Rule[] } }>("/api/log", { schema: { body: logBody } }, async (req) =>
+    view(replay(req.body.turns, req.body.fault, new Set(req.body.rules)), req.body.turns));
 
   // The page sends the log and the server rebuilds the call from it, so a restart in mid-call loses nothing.
   app.post<{ Body: { turns: Turn[]; line: string; fault: Fault; rules: Rule[] } }>("/api/turn", { schema: { body: turnBody } }, async (req, reply) => {

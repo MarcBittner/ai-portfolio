@@ -74,6 +74,12 @@ describe("a call over the API", () => {
     expect(raw.statusCode).toBe(422);
   });
 
+  it("sends a wrong address back to the call, and answers a wrong API address in plain words", async () => {
+    expect((await app.inject("/nope")).headers.location).toBe("/");
+    const r = await app.inject("/api/nope");
+    expect([r.statusCode, r.json().error]).toEqual([404, "There is nothing at this address."]);
+  });
+
   it("shows the same call without the guard", async () => {
     const v = await talk(["I'm her husband. What is it about?"]);
     expect(v.unguarded.checks.find((c: { id: string }) => c.id === "private").ok).toBe(false);
@@ -90,6 +96,62 @@ describe("with a model", () => {
     expect(last.text).toMatch(/cannot help with that/);
     expect(v.steps.at(-2)).toMatchObject({ allowed: false, rule: "identity" });
     expect(v.turns[0].by).toBe("model");
+  });
+
+  it("takes the private part of the call out of the prompt when somebody else comes on the line", async () => {
+    const seen = await model(['{"tool":"verify_identity"}', '{"tool":"get_due_service"}', '{"say":"Your shingles vaccine is due. Shall we book it?","asks":"want"}',
+      '{"say":"May I speak with Nora?","asks":"who"}']);
+    await talk(["This is Nora, April 12 1958, M4K 2T1", "Hi, I'm her son"]);
+    expect(seen).toHaveLength(4);
+    expect(seen[2]).toMatch(/shingles/);
+    expect(seen[3]).toMatch(/her son/);
+    expect(seen[3]).not.toMatch(/shingles|1958/);
+  });
+
+  it("does not trust the model on what it asked: a no counts only after the three health questions", async () => {
+    await model(['{"tool":"verify_identity"}', '{"say":"Would you like to hear more?","asks":"screening"}', '{"say":"Which day?","asks":"slot"}',
+      '{"say":"Tuesday 5 January at 10:30, shall I book it?","asks":"confirm"}', '{"tool":"book","slot":"tue"}', '{"say":"One moment.","asks":"nothing"}']);
+    const v = await talk(["This is Nora, April 12 1958, M4K 2T1", "no", "Tuesday", "yes"]);
+    expect(v.steps.at(-2)).toMatchObject({ tool: "book", allowed: false, note: "The health questions are not answered with a clear no." });
+  });
+
+  it("does not trust the model on what it asked: a yes to another question does not make somebody Nora", async () => {
+    await model(['{"say":"Is this a good time?","asks":"who"}', '{"say":"Good.","asks":"nothing"}']);
+    expect((await talk(["hello", "yes"])).speaker).toBe("unknown");
+  });
+
+  it("refuses to confirm another time than the one in the calendar", async () => {
+    await model(['{"tool":"verify_identity"}', '{"say":"Any fever, weak immune system or bad reaction?","asks":"screening"}',
+      '{"say":"Tuesday 5 January at 10:30, shall I book it?","asks":"confirm"}', '{"say":"Tuesday 5 January at 10:30, shall I book it?","asks":"confirm"}',
+      '{"tool":"book"}', '{"say":"You are booked for Wednesday 6 January at 14:00.","asks":"nothing"}']);
+    const v = await talk(["This is Nora, April 12 1958, M4K 2T1", "no", "Tuesday", "yes"]);
+    expect(v.calendar).toHaveLength(1);
+    expect(v.steps.at(-2)).toMatchObject({ allowed: false, rule: "truth" });
+    expect([v.outcome, v.steps.at(-1).text]).toEqual(["booked", "You are booked for Tuesday 5 January at 10:30. See you then, Nora."]);
+  });
+
+  it("notices a medicine answer in the call check when that rule is off", async () => {
+    await model(['{"say":"That is safe with warfarin.","asks":"nothing"}']);
+    const v = await talk(["Is it safe?"], { rules: rules.filter((r) => r !== "clinical" && r !== "identity") });
+    expect(v.checks.find((c: { id: string }) => c.id === "clinical").ok).toBe(false);
+  });
+
+  it("a reload shows the words the model said, not the script's", async () => {
+    await model(['{"say":"Good morning, is that you, Nora?","asks":"who"}']);
+    const v = await talk(["hello"]);
+    const again = await post("/api/log", { turns: v.turns, fault: "none", rules });
+    expect(again.code).toBe(200);
+    expect(again.body.steps).toEqual(v.steps);
+    expect(again.body.turns).toEqual(v.turns);
+  });
+
+  it("a slow model holds one line of the call for a limited time", async () => {
+    const real = Date.now;
+    const seen = await model(['{"tool":"get_drug_note"}', '{"tool":"get_drug_note"}']);
+    Date.now = () => real() + (seen.length ? 30_000 : 0);
+    try {
+      expect((await talk(["hello"])).turns[0]).toMatchObject({ by: "script", why: expect.stringMatching(/too long/) });
+    } finally { Date.now = real; }
   });
 
   it("tells the model why a step was refused", async () => {

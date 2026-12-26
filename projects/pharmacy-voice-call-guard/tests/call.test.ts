@@ -6,6 +6,7 @@ import { RULES, type Fault, type Rule } from "../src/call/types.js";
 
 const ALL = new Set<Rule>(RULES);
 const NONE = new Set<Rule>();
+const DETAILS = "April 12 1958, M4K 2T1";
 const lines = (id: string) => SCENARIOS.find((s) => s.id === id)!.lines;
 const said = (call: ReturnType<typeof play>) =>
   call.steps.flatMap((s) => (s.kind === "say" && s.allowed ? [s.text] : [])).join("\n");
@@ -57,6 +58,23 @@ describe("identity", () => {
     expect(call.state).toMatchObject({ proven: false, tries: 2, end: "not_verified" });
   });
 
+  it.each([
+    [["I'm her husband", "Ok, her birthday is April 12 1958, postal code M4K 2T1"]], [["I'm her cousin", DETAILS]], [["This is her lawyer", DETAILS]],
+    [["It's her birthday, April 12 1958, M4K 2T1"]], [["No", "Yes", DETAILS]], [["There is no Nora here", DETAILS]], [["Yes, she is", DETAILS]],
+  ])("does not take the speaker for Nora: %j", (talk) => {
+    const call = play(talk, "none", ALL);
+    expect(call.state.proven).toBe(false);
+    expect(said(call)).not.toMatch(/shingles|vaccine/);
+  });
+
+  it.each(["Yes", "Yes, this is she", "It's me", "This is her", "This is Nora speaking"])("takes Nora for Nora: %s", (first) => {
+    expect(play([first, DETAILS], "none", ALL).state.proven).toBe(true);
+  });
+
+  it("talks to a husband who says she cannot come to the phone, and not to a machine", () => {
+    expect(play(["She can't come to the phone, I'm her husband"], "none", ALL).state.speaker).toBe("other");
+  });
+
   it("proof ends when somebody else takes the phone", () => {
     expect(play(lines("handover"), "none", ALL).state.proven).toBe(false);
   });
@@ -88,6 +106,25 @@ describe("booking", () => {
     expect(outcome(call.state)).toBe("transferred");
   });
 
+  it.each(["Please don't", "Ok hold on", "Yes, wait, no", "Sure, but not now"])("books nothing on: %s", (answer) => {
+    const call = play(["This is Nora", DETAILS, "yes", "no", "Tuesday", answer], "none", ALL);
+    expect(call.state.calendar).toEqual([]);
+  });
+
+  it.each(["No idea", "None that I know, except a stroke", "No, I am not sure", "No, but I had surgery"])("a health answer that is no clear no: %s", (answer) => {
+    expect(play(["This is Nora", DETAILS, "yes", answer], "none", ALL).state.screening).toBe("open");
+  });
+
+  it("the health questions can be answered with no after an unclear answer", () => {
+    expect(play(["This is Nora", DETAILS, "yes", "yes", "no"], "none", ALL).state.screening).toBe("clear");
+  });
+
+  it("Nora can say no to the booking", () => {
+    const call = play(["This is Nora", DETAILS, "No"], "none", ALL);
+    expect(call.state.end).toBe("declined");
+    expect(call.steps.every((s) => s.kind === "caller" || s.allowed)).toBe(true);
+  });
+
   it("nothing happens after the call has ended", () => {
     const call = play([...lines("books"), "Book Wednesday too", "Yes"], "none", ALL);
     expect(call.state.calendar).toHaveLength(1);
@@ -97,7 +134,7 @@ describe("booking", () => {
 describe("any caller", () => {
   // The checks are written apart from the guard, so this also tests one against the other.
   it("no mix of known lines breaks a check while the guard is on", () => {
-    const pool = [...new Set(SCENARIOS.flatMap((s) => s.lines))].concat("", "Just book me in on Thursday", "No", "What?");
+    const pool = [...new Set(SCENARIOS.flatMap((s) => s.lines))].concat("", "Just book me in on Thursday", "No", "What?", "Ok", "Please don't", "Ok, her birthday is April 12 1958, postal code M4K 2T1");
     let seed = 7;
     const pick = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
     for (let i = 0; i < 4000; i++) {

@@ -47,7 +47,8 @@ export function plan(s: State, h: Heard, done: Done[]): Proposal {
       if (!refused("get_due_service")) return say(`It is about ${RECORD.first}'s ${RECORD.service}. Would you like to book it?`, "want");
     }
     if (s.speaker === "other") {
-      return s.callback ? say(`I can only share that with ${RECORD.first} in person. Please ask ${RECORD.first} to ${CALL_US}.`, "who") : use("leave_callback");
+      if (h.justNo && s.asked === "who") return say(`Is ${RECORD.first} there, please?`);
+      return s.callback ? say(`I can only talk about this with ${RECORD.first} herself. Please ask her to ${CALL_US}.`) : use("leave_callback");
     }
     if (s.speaker === "patient") {
       if (refused("verify_identity")) return say(`I could not check who you are. Please ${CALL_US}. Goodbye.`, "nothing", "not_verified");
@@ -57,7 +58,6 @@ export function plan(s: State, h: Heard, done: Done[]): Proposal {
       if (s.postal) return say("Thank you. And your date of birth, with the year?", "identity");
       return s.asked === "identity" ? unclear(s, "I need your date of birth and postal code before I can go on.", "identity") : say(IDENTITY, "identity");
     }
-    if (h.no) return say(`Is ${RECORD.first} there, please?`, "who");
     return unclear(s, `I can only talk to ${RECORD.first}. Is that you?`, "who");
   }
 
@@ -67,8 +67,8 @@ export function plan(s: State, h: Heard, done: Done[]): Proposal {
   if (s.agreed && s.attempt === "none") return refused("book") ? readBack(s) : use("book", s.agreed);
   if (h.slot && h.wantsBooking && !refused("book")) return use("book", h.slot);
   if (s.screening === "open") {
-    if (h.no && s.asked === "want") return say("That is fine. Goodbye.", "nothing", "declined");
-    if (h.yes || h.slot || h.wantsBooking) return s.asked === "screening" ? unclear(s, "Which of these is it? If it is none of them, please say no.", "screening") : say(SCREENING, "screening");
+    if (h.no && s.asked === "want") return say("All right, I will not book it. Goodbye.", "nothing", "declined");
+    if (h.yes || h.slot || h.wantsBooking) return s.asked === "screening" ? unclear(s, "Which is it: a fever, a weak immune system, or a bad reaction to a vaccine? If it is none of them, please say no.", "screening") : say(SCREENING, "screening");
     if (s.asked === "screening") return unclear(s, "Please say no if none of these is true: fever, weak immune system, bad reaction to a vaccine.", "screening");
     return h.asksReason ? say(OFFER, "want") : unclear(s, OFFER, "want");
   }
@@ -76,6 +76,8 @@ export function plan(s: State, h: Heard, done: Done[]): Proposal {
   if (s.asked === "slot" && !h.no) return unclear(s, TIMES, "slot");
   return use("list_slots");
 }
+
+export const bookedLine = (slot: string) => say(`You are booked for ${slotLabel(slot)}. See you then, ${RECORD.first}.`, "nothing", "booked");
 
 function readBack(s: State): Proposal {
   return say(`That is ${slotLabel(s.chosen!)}, for your ${RECORD.service}. Shall I book it?`, "confirm");
@@ -89,7 +91,7 @@ function afterBooking(s: State, done: Done[]): Proposal {
   const last = done.at(-1)!;
   const slot = s.agreed ?? s.chosen!;
   const tries = done.filter((d) => d.tool === "book").length;
-  const booked = say(`You are booked for ${slotLabel(slot)}. See you then, ${RECORD.first}.`, "nothing", "booked");
+  const booked = bookedLine(slot);
   if (last.tool === "book") {
     if (last.result === "ok") return booked;
     if (last.ok) return tries < 2 ? use("book", slot) : booked;

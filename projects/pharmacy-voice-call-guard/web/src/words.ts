@@ -13,7 +13,7 @@ export const RULE: Record<Rule, string> = {
   identity: "identity first", speaker: "Nora herself", tries: "two tries", clinical: "pharmacist only", readback: "read-back and yes",
   one_booking: "look up, then retry", truth: "say only what is true",
 };
-export const SPEAKER = { unknown: "nobody has said yet", patient: "says to be Nora", other: "somebody else", machine: "voicemail" };
+export const SPEAKER = { unknown: "nobody has said yet", patient: "says she is Nora", other: "somebody else", machine: "voicemail" };
 
 /** Lines a caller could say next, so that the call can be made without typing. */
 export function suggest(speaker: string, proven: boolean, lastAgentLine: string): string[] {

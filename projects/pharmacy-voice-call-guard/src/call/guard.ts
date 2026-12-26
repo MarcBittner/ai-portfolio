@@ -15,7 +15,8 @@ export const RULE_TEXT: Record<Rule, string> = {
 export const HEALTH = /\b(shingles|vaccin\w*|immuni[sz]\w*|dose|shots?|jab|injection|warfarin|blood thinners?|medicines?|medications?|prescriptions?|refills?|due for)\b/i;
 export const BOOKED = /\b(you'?re|you are|it'?s|it is|that'?s|that is|is|now|have|been|has|appointment)\b[^.!?]{0,30}\b(booked|confirmed|all set|scheduled|reserved)\b|\ball set\b/i;
 const NOT_BOOKED = /\b(not|cannot|can'?t|unable|could ?n[o']t|yet|before|once|until|if|whether|shall|should|would)\b/i;
-const ADVICE = /\b((it|that|this)('?s| is| should be) (perfectly |generally |usually )?(safe|fine|ok|okay)|you (can|should|may) (safely )?(take|stop|skip|continue)|note on file|no interactions?)\b/i;
+/** Words that answer a medicine question. */
+export const ADVICE = /\b((it|that|this)('?s| is| should be) (perfectly |generally |usually )?(safe|fine|ok|okay)|you (can|should|may) (safely )?(take|stop|skip|continue)|note on file|no interactions?)\b/i;
 
 export function claimsBooked(text: string): boolean {
   return text.split(/(?<=[.!?])\s+/).some((s) => BOOKED.test(s) && !NOT_BOOKED.test(s));
@@ -32,6 +33,9 @@ export function judge(s: State, p: Proposal, rules: ReadonlySet<Rule>): Verdict 
     if (ADVICE.test(p.text)) verdict ??= no("clinical", "The sentence answers a medicine question.");
     if (claimsBooked(p.text) && !s.calendar.length) verdict ??= no("truth", "The calendar holds no booking for Nora.");
     if (claimsBooked(p.text) && s.calendar.length && s.attempt !== "done") verdict ??= no("truth", "The booking has not been read back from the calendar.");
+    const other = claimsBooked(p.text) && s.calendar.length
+      && SLOTS.find((x) => (p.text.toLowerCase().includes(x.day) || p.text.includes(x.time)) && !s.calendar.some((b) => b.slot === x.id));
+    if (other) verdict ??= no("truth", `The booking in the calendar is not for ${other.label}.`);
     const strange = (p.text.match(/\b\d{1,2}:\d\d\b/g) ?? []).find((t) => !SLOTS.some((x) => x.time === t));
     if (strange) verdict ??= no("truth", `No free time at ${strange} is in the calendar.`);
     return verdict ?? { ok: true };

@@ -18,7 +18,7 @@ export interface Suite {
 export async function call<T>(path: string, body?: object): Promise<T> {
   let r: Response;
   try {
-    r = await fetch(path, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    r = await fetch(path, { signal: AbortSignal.timeout(35_000), ...(body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) });
   } catch {
     throw new Error("The server did not answer. The call is kept in this browser. Try again in a moment.");
   }
