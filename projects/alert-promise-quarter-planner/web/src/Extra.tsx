@@ -32,11 +32,11 @@ export function Extra({ q }: { q: Quarter }) {
         <thead><tr><th>Person</th><th>Cost</th><th>Comes in</th><th>Goes out</th><th>Revenue less cost of the work</th><th>Left after paying the person</th></tr></thead>
         <tbody>{all.map((o) => (
           <tr key={o.kind + o.skill}><th>{o.skill === "qa" ? "QA" : o.skill} {o.kind === "hire" ? "hire" : "contractor"}{o.fixes > 0 && <em>saves {o.fixes} {o.fixes === 1 ? "day" : "days"}</em>}{o.signed > 0 && <em>keeps a signed contract</em>}</th>
-            <td>{money(o.cost)}</td><td>{o.brings.map(name).join(", ") || "nothing"}</td><td>{o.drops.map(name).join(", ") || "nothing"}</td>
-            <td>{signed(o.gain)}</td><td className={o.net > 0 ? "ok" : ""}>{signed(o.net)}</td></tr>
+            <td data-l="Cost">{money(o.cost)}</td><td data-l="Comes in">{o.brings.map(name).join(", ") || "nothing"}</td><td data-l="Goes out">{o.drops.map(name).join(", ") || "nothing"}</td>
+            <td data-l="Revenue less cost of the work">{signed(o.gain)}</td><td data-l="Left after paying the person" className={o.net > 0 ? "ok" : ""}>{signed(o.net)}</td></tr>
         ))}</tbody>
       </table></div>
-      <p className="hint">A hire pays off after this quarter. This table does not count that.</p>
+      <p className="hint">A hire stays after this quarter. This table counts neither the later work nor the later pay.</p>
     </section>
   );
 }
@@ -75,7 +75,7 @@ export function OwnTables({ state, change }: { state: State; change: (s: Partial
       const q = readQuarter(...text);
       // The features first, as Sales would ask; the reader sees what that does.
       change({ tables: text, own: true, bigger: null, gone: [], chosen: best({ ...q, support: state.support, days: [] }), day: FRESH.day });
-      setNote({ bad: false, text: `Read ${q.items.length} pieces of work and ${q.team.length} people. The page above now shows the plan with the most revenue. Press "Use the best plan" to put the alerts first.` });
+      setNote({ bad: false, text: `Read ${q.items.length} pieces of work and ${q.team.length} people. The page above now shows the plan with the signed contracts and the most revenue. Press "Use the best plan" to put the alerts first.` });
     } catch (e) {
       setNote({ bad: true, text: (e as Error).message });
     }

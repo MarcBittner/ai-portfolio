@@ -10,17 +10,18 @@ export function Days({ q, chosen, plan, now, goal, same, day, setDay }: Props) {
   return (
     <section>
       <h2>How long an alert takes, day by day</h2>
+      <p>Calculated second by second from the speed of each step, not measured in a live alert. Texts, app pushes and phone calls count. Email does not, because people may read it too late.</p>
       <div className="scroll"><table className="wide">
         <thead><tr><th>Day</th><th>People</th><th>Your plan</th><th>Why</th>{!same && <th>Best plan</th>}<th>Chart</th></tr></thead>
         <tbody>{q.days.map((d, i) => {
           const ok = kept(q, now.times[i]);
           return (
             <tr key={d.id}>
-              <th>{d.name}</th><td>{whole(d.people)}</td>
-              <td className={ok ? "ok" : "no"}>{ok ? "✓" : "✕"} {clock(now.times[i])}</td>
-              <td className="why">{ok ? "Within the promise." : sayCause(cause(p, d, q.share / 100, q.minutes * 60))}</td>
-              {!same && <td className={kept(q, goal.times[i]) ? "ok" : "no"}>{kept(q, goal.times[i]) ? "✓" : "✕"} {clock(goal.times[i])}</td>}
-              <td><button className="plain" aria-pressed={shown.id === d.id} onClick={() => setDay(d.id)}>Show</button></td>
+              <th>{d.name}</th><td data-l="People">{whole(d.people)}</td>
+              <td data-l="Your plan" className={ok ? "ok" : "no"}>{ok ? "✓" : "✕"} {clock(now.times[i])}</td>
+              <td className="why">{ok ? "Within the promise." : sayCause(cause(p, d, q.share / 100, q.minutes * 60), q.minutes * 60)}</td>
+              {!same && <td data-l="Best plan" className={kept(q, goal.times[i]) ? "ok" : "no"}>{kept(q, goal.times[i]) ? "✓" : "✕"} {clock(goal.times[i])}</td>}
+              <td><button className="plain" aria-pressed={shown.id === d.id} aria-label={`Show ${d.name}`} onClick={() => setDay(d.id)}>Show</button></td>
             </tr>
           );
         })}</tbody>
@@ -30,7 +31,7 @@ export function Days({ q, chosen, plan, now, goal, same, day, setDay }: Props) {
   );
 }
 
-const W = 760, H = 250, L = 48, R = 16, T = 14, B = 30;
+const W = 760, H = 260, L = 72, R = 44, T = 24, B = 36;
 
 function Chart({ title, minutes, share, yours, best }: { title: string; minutes: number; share: number; yours: number[]; best: number[] | null }) {
   const reach = (c: number[] | null) => { const i = c?.findIndex((v) => v >= share / 100) ?? 0; return i < 0 ? 0 : i; };

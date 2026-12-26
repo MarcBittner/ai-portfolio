@@ -67,14 +67,14 @@ const WITHOUT: Record<Step, (p: Platform, l: Load) => [Platform, Load]> = {
 };
 
 /**
- * What holds the alert back. If the promise holds without the trouble of the day, that trouble is the cause.
+ * What holds the alert back. It is the trouble of the day when the promise holds without it, or when it costs at least half of the time.
  * Otherwise it is the step of our own that costs most: each is taken out of the way in turn.
  */
 export function cause(p: Platform, load: Load, share: number, within: number): { step: Step; after: number | null } | null {
   const tryWithout = (step: Step) => ({ step, after: reachedAfter(...WITHOUT[step](p, load), share) });
-  const trouble = (["routine", "outage", "zone"] as Step[]).map(tryWithout).find((x) => x.after !== null && x.after <= within);
-  if (trouble) return trouble;
   const now = reachedAfter(p, load, share) ?? Infinity;
+  const trouble = (["routine", "outage", "zone"] as Step[]).map(tryWithout).find((x) => x.after !== null && (x.after <= within || 2 * x.after <= now));
+  if (trouble) return trouble;
   const own = (["lookup", "sms", "voice"] as Step[]).map(tryWithout).filter((x) => (x.after ?? Infinity) < now);
   return own.sort((a, b) => a.after! - b.after!)[0] ?? null;
 }

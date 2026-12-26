@@ -9,9 +9,9 @@ export function WorkList({ q, chosen, plan, set }: { q: Quarter; chosen: string[
       <tr key={i.id}>
         <td><label className="tick"><input type="checkbox" checked={chosen.includes(i.id)} onChange={() => toggle(i.id)} /><span>{i.name}
           {i.signed && <em>signed contract</em>}{isWork(i) && <small>{sayEffect(i.effect)}</small>}</span></label></td>
-        <td>{i.value ? money(i.value) : "–"}</td><td>{i.cost ? money(i.cost) : "–"}</td>
-        {SKILLS.map((s) => <td key={s}>{i.weeks[s] || "–"}</td>)}
-        <td>{plan.includes(i.id) ? "yes" : "no"}</td>
+        <td data-l="Revenue" className={i.value ? "" : "none"}>{i.value ? money(i.value) : "–"}</td><td data-l="Cost" className={i.cost ? "" : "none"}>{i.cost ? money(i.cost) : "–"}</td>
+        {SKILLS.map((s) => <td key={s} data-l={`${s === "qa" ? "QA" : s} weeks`} className={i.weeks[s] ? "" : "none"}>{i.weeks[s] || "–"}</td>)}
+        <td data-l="In the best plan">{plan.includes(i.id) ? "yes" : "no"}</td>
       </tr>
     ))}</tbody>
   );

@@ -61,6 +61,9 @@ test("work changes the platform only through its stated effect", () => {
 test("the cause is the trouble of the day when the promise holds without it, else our own slowest step", () => {
   expect(cause(plain, { ...quiet, routine: 60_000 }, 0.9, 120)).toEqual({ step: "routine", after: 90 });
   expect(cause(plain, { ...quiet, smsDown: true }, 0.9, 120)).toEqual({ step: "outage", after: 90 });
-  // even without the newsletter 90 s are too long for a promise of 60: the lookup is to blame, 9,000 / 200 = 45 s without it
+  // without the trouble the day is still too slow for a promise of 60, but the trouble costs most of the time: it is named
+  expect(cause(plain, { ...quiet, routine: 60_000 }, 0.9, 60)).toEqual({ step: "routine", after: 90 });
+  expect(cause(plain, { ...quiet, smsDown: true }, 0.9, 60)).toEqual({ step: "outage", after: 90 });
+  // on a quiet day 90 s are too long for a promise of 60: the lookup is to blame, 9,000 / 200 = 45 s without it
   expect(cause(plain, quiet, 0.9, 60)).toEqual({ step: "lookup", after: 45 });
 });

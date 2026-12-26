@@ -27,14 +27,14 @@ export function clock(seconds: number | null): string {
 }
 
 const CAUSE: Record<Step, string> = {
-  routine: "It waits behind the routine messages", lookup: "Finding the recipients is the slowest step", sms: "Sending the texts is the slowest step",
-  voice: "The phone calls are the slowest step", outage: "No texts leave while the provider is down", zone: "The lost zone takes capacity with it",
+  routine: "It waits behind the routine messages", lookup: "Finding the recipients holds it back most", sms: "Sending the texts holds it back most",
+  voice: "The phone calls hold it back most", outage: "No texts leave while the provider is down", zone: "The lost zone takes capacity with it",
 };
 
-export function sayCause(c: { step: Step; after: number | null } | null): string {
+export function sayCause(c: { step: Step; after: number | null } | null, within: number): string {
   if (!c) return "No single step explains it: several are too slow.";
   const without = c.step === "routine" || c.step === "outage" || c.step === "zone" ? "Without that" : "With that step out of the way";
-  return `${CAUSE[c.step]}. ${without}: ${clock(c.after)}.`;
+  return `${CAUSE[c.step]}. ${without}: ${clock(c.after)}${c.after === null || c.after > within ? ", still too slow" : ""}.`;
 }
 
 const EFFECT: Record<keyof Effect, (n: number) => string> = {
@@ -46,8 +46,8 @@ export const sayEffect = (e: Effect) => (Object.entries(e) as [keyof Effect, num
 
 export function headline(q: Quarter, j: Judged, tooMuch: string[] = []): string {
   if (j.broken === 0 && tooMuch.length) return "The alert promise would hold, but this is too much work";
-  if (j.broken === 0) return `The alert promise holds on all ${q.days.length} days tested`;
-  return `The alert promise breaks on ${j.broken} of ${q.days.length} days tested`;
+  if (j.broken === 0) return `The alert promise holds on all ${q.days.length} modeled days`;
+  return `The alert promise breaks on ${j.broken} of ${q.days.length} modeled days`;
 }
 
 /** Skills that are asked for more weeks than there are. */
@@ -72,16 +72,23 @@ export function boardNote(q: Quarter, ids: string[], j: Judged, plan: string[], 
   const lines = [
     "This quarter in engineering", "",
     `Our promise: ${q.share}% of the people in an alert are reached within ${q.minutes} minutes.`,
-    j.broken === 0 ? `With this plan it holds on all ${q.days.length} days we tested, for up to ${whole(Math.max(...q.days.map((d) => d.people)))} people.`
-      : `With this plan it breaks on ${j.broken} of ${q.days.length} days we tested:`,
-    ...q.days.flatMap((d, i) => (kept(q, j.times[i]) ? [] : [`- ${d.name}: ${clock(j.times[i])}`])), "",
+    j.broken === 0 ? `With this plan it holds on all ${q.days.length} modeled days, for up to ${whole(Math.max(...q.days.map((d) => d.people)))} people.`
+      : `With this plan it breaks on ${j.broken} of ${q.days.length} modeled days:`,
+    ...q.days.flatMap((d, i) => (kept(q, j.times[i]) ? [] : [`- ${d.name}: ${clock(j.times[i])}`])),
+    "These times are calculated from the speed of each step. They are not measured in a live alert.", "",
     `We do: ${list(yes.map((i) => i.name))}.`,
     `We do not do this quarter: ${list(no.map((i) => `${i.name} (${money(i.value)}${i.signed ? ", signed" : ""})`))}.`,
     `Revenue in the plan: ${money(j.value)}. Bought services: ${money(j.cost)}.`,
   ];
   if (tooMuch.length) lines.push(`This plan does not fit the team: ${tooMuch.join(", ")}.`);
-  if (!same) lines.push("", `The best plan we found breaks the promise on ${bestJudged.broken} days and brings ${money(bestJudged.value)}${leftOut(q, plan)}.`);
+  if (!same) lines.push("", `The best plan we found ${bestJudged.broken ? `breaks the promise on ${bestJudged.broken} of ${q.days.length} modeled days` : "keeps the promise on all modeled days"} and brings ${money(bestJudged.value)}${leftOut(q, plan)}.`);
   if (same && help && (help.net > 0 || help.fixes > 0 || help.signed > 0))
-    lines.push("", `To decide: a ${help.skill} ${help.kind === "hire" ? "hire" : "contractor"} for ${money(help.cost)} would add ${list(help.brings.map(name))}${help.drops.length ? ` in place of ${list(help.drops.map(name))}` : ""}, ${money(Math.abs(help.gain))} ${help.gain < 0 ? "less" : "more"} after bought services${help.signed > 0 ? ", and keep a signed contract" : ""}.`);
+    lines.push("", [
+      `To decide: a ${help.skill === "qa" ? "QA" : help.skill} ${help.kind} for ${money(help.cost)}.`,
+      help.fixes > 0 && `That saves ${help.fixes} more ${help.fixes === 1 ? "day" : "days"}.`,
+      help.signed > 0 && "That keeps a signed contract.",
+      `${help.signed > 0 || help.fixes > 0 ? "It" : "That"} adds ${list(help.brings.map(name))}${help.drops.length ? ` and drops ${list(help.drops.map(name))}` : ""}.`,
+      `After bought services it brings ${money(Math.abs(help.gain))} ${help.gain < 0 ? "less" : "more"}, before the ${help.kind} is paid.`,
+    ].filter(Boolean).join(" "));
   return lines.join("\n");
 }

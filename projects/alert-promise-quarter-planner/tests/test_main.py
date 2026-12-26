@@ -11,4 +11,6 @@ def test_health_and_page(tmp_path, monkeypatch):
     client = TestClient(importlib.reload(main).app)
     assert client.get("/health").json() == {"ok": True}
     assert "page" in client.get("/").text
-    assert client.get("/nothing-here").status_code == 404
+    lost = client.get("/nothing-here")
+    assert lost.status_code == 404
+    assert 'href="/"' in lost.text and "detail" not in lost.text

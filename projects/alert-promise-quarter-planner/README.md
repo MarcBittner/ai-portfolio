@@ -19,8 +19,8 @@ The service, its customers, team and amounts are invented.
 
 ## Try it
 
-1. Press **Reset sample data**. The draft Sales asked for brings $1,170k and buys more text throughput. The page still reads "The alert promise breaks on 4 of 5 days tested", with the cause for each day.
-2. Press **Use the best plan**. The promise holds on all days tested, and revenue in the plan falls to $660k. The table **Why this platform work, and not just the cheapest piece** shows that text throughput saves no day alone, and is needed all the same.
+1. Press **Reset sample data**. The draft Sales asked for brings $1,170k and buys more text throughput. The page reads "The alert promise breaks on 4 of 5 modeled days", with the cause for each day.
+2. Press **Use the best plan**. The promise holds on all modeled days, and revenue in the plan falls to $660k. The table **Why this platform work, and not just the cheapest piece** shows that text throughput saves no day alone, and is needed all the same.
 3. Under **What if?** press **Emeka, cloud engineer, leaves**. The plan is now 3 cloud weeks too large. Press **Use the best plan** again: a signed contract drops out.
 4. Read **One more person: what it brings back this quarter**. A cloud hire is listed first and marked "keeps a signed contract".
 5. Press **Write the board note** for the text with what is done, what is not, and what is left to decide.
@@ -41,9 +41,9 @@ The service, its customers, team and amounts are invented.
 - **Delivery is played through, not scored.** Each day runs second by second: find the recipients, wait behind routine messages, send texts, pushes and calls. A person counts once, by the first channel. The limit: steady speeds and independent channels, no retries.
 - **The best plan is the best of the full set.** The app compares each combination of the work, 4,096 in the sample. The limit: 16 pieces of work, 8 of them with an effect on the platform.
 - **Lives come before contracts, and contracts before revenue.** The plan first breaks the promise on the fewest days, then keeps the most signed contracts, then brings the most revenue less cost. The limit: this order is fixed.
-- **A cause is tested, not guessed.** The app takes the day's trouble or one step away, plays the day again and shows the new time. The limit: when several steps are too slow, it names the one that costs most.
+- **A cause is worked out, not guessed.** The app takes the day's trouble or one step away, plays the day again and shows the new time. The limit: it names one cause, and says "still too slow" when more is wrong.
 
-![The best plan, with the work it needs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/alert-promise-quarter-planner/docs/detail.png)
+![After an engineer leaves: why each piece is needed, and what one more person brings back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/alert-promise-quarter-planner/docs/detail.png)
 
 ## Architecture
 
@@ -89,6 +89,7 @@ Then open http://localhost:8080.
 
 - **Privacy:** what you type stays in the browser tab. The server has no address that takes data.
 - **The five days:** an ordinary day, a warning behind the newsletters, one storm at several customers, a text provider down, a cloud zone lost.
+- **On a phone:** each row of the wide tables becomes a card, so no number is off the screen.
 - **Email is left out:** the model does not count it, because people may not read it in time.
 - **Team weeks:** the share for support and incidents comes off each person's weeks. A contractor's or a hire's weeks are taken as given.
 - **Work is all or nothing:** a piece is done this quarter or not. Order within the quarter is not planned.

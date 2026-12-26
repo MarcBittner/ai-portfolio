@@ -51,7 +51,7 @@ export default function App() {
         <p>The promise: {q.share}% of the people in an alert are reached within {q.minutes} minutes. This plan brings {money(now.value)} in revenue
           {tooMuch.length > 0 ? <>, but it does not fit the team: <b>{tooMuch.join(", ")}</b>.</> : ` and fits the team${leftOut(q, chosen)}.`}</p>
         {same ? <p><b>This is the best plan.</b> All {whole(2 ** q.items.length)} combinations of the work were compared{goal.broken > 0 && ": none that fits the team keeps the promise on more days"}.</p>
-          : <p><button onClick={() => change({ chosen: plan })}>Use the best plan</button> <span>It {goal.broken ? `breaks on ${goal.broken} days` : "holds on every day tested"} and brings {money(goal.value)}{leftOut(q, plan)}.</span></p>}
+          : <p><button onClick={() => change({ chosen: plan })}>Use the best plan</button> <span>It {goal.broken ? `breaks on ${goal.broken} of ${q.days.length} modeled days` : "holds on all modeled days"} and brings {money(goal.value)}{leftOut(q, plan)}.</span></p>}
         {!state.own && String(state.chosen) !== String(FRESH.chosen) && <button className="link" onClick={() => change({ chosen: FRESH.chosen })}>Back to the draft Sales asked for</button>}
       </section>
 

@@ -21,7 +21,7 @@ select, textarea { font: inherit; max-width: 100%; min-height: 40px; border: 1px
 table { border-collapse: collapse; width: 100%; font-size: .95rem; } th, td { border-bottom: 1px solid var(--line); padding: 7px 10px 7px 0; text-align: left; vertical-align: top; } thead th { font-size: .87rem; color: var(--soft); vertical-align: bottom; }
 table.wide { min-width: 860px; }
 .which { margin: 0; font-weight: 600; color: var(--soft); }
-tbody th { font-weight: 600; min-width: 150px; } .why { min-width: 210px; } td.ok, td.no { white-space: nowrap; font-weight: 700; } .ok { color: var(--green); } .no { color: var(--red); }
+tbody th::first-letter { text-transform: uppercase; } tbody th { font-weight: 600; min-width: 150px; } .why { min-width: 210px; } td.ok, td.no { white-space: nowrap; font-weight: 700; } .ok { color: var(--green); } .no { color: var(--red); }
 .part th { background: #eef5f4; padding-left: 8px; }
 em { font-style: normal; font-size: .8rem; font-weight: 600; background: #ffe9b8; border-radius: 4px; padding: 0 6px; margin-left: 6px; white-space: nowrap; } small { display: block; color: var(--soft); font-weight: 400; }
 .tick { display: flex; gap: 10px; min-width: 250px; min-height: 28px; } .tick input { width: 20px; height: 20px; flex: none; margin: 2px 0 0; accent-color: var(--deep); }
@@ -35,4 +35,10 @@ figure { margin: 14px 0 0; } figcaption { font-weight: 600; } svg { width: 100%;
 summary { cursor: pointer; font-weight: 600; padding: 6px 0; } .table { display: block; margin: 12px 0; } .table span { color: var(--soft); font-size: .92rem; }
 textarea { display: block; width: 100%; margin-top: 4px; font: .82rem/1.5 ui-monospace, Consolas, monospace; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f2f7f6; border: 1px solid var(--line); border-radius: 6px; padding: 14px; font: .92rem/1.55 ui-monospace, Consolas, monospace; }
-@media (max-width: 760px) { .weeks { grid-template-columns: minmax(0, 1fr); } .verdict h2 { font-size: 1.35rem; } }
+@media (max-width: 760px) { .weeks { grid-template-columns: minmax(0, 1fr); } .verdict h2 { font-size: 1.35rem; }
+  /* wide tables become cards, so that no number is off the screen */
+  table.wide { min-width: 0; } .wide, .wide tbody, .wide tr, .wide tbody th { display: block; } .wide thead, .wide td.none { display: none; }
+  .wide tr { border-bottom: 1px solid var(--line); padding: 8px 0; } .wide th, .wide td { border: 0; padding: 2px 0; }
+  .wide td { display: inline-block; margin-right: 16px; } .wide td.why, .wide td:has(.tick) { display: block; }
+  .wide td[data-l]::before { content: attr(data-l) ": "; color: var(--soft); font-weight: 400; }
+  svg { min-width: 0; } svg text { font-size: 26px; } }
