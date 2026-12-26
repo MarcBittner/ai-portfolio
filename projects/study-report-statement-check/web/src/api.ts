@@ -7,7 +7,7 @@ export type Change = { before: string; after: string; by: "model" | "rules"; ref
 export type Repaired = { text: string; changes: Change[]; added: string[]; why: string; name: string };
 export type Drafted = { text: string; by: "model" | "rules"; name: string; why: string };
 export type Sample = { tables: string; new_cut: string; text: string; model: boolean };
-export type Labelled = { rows: { kind: string; good: boolean; total: number; ok: number; wrong: number; person: number }[]; slips: { text: string; said: string; kind: string }[] };
+export type Labelled = { rows: { kind: string; good: boolean; total: number; ok: number; wrong: number; person: number }[]; slips: { text: string; said: string; kind: string }[]; fresh: { faulty: number; passed: number } };
 export type OneDigit = { cells: number; caught: number; missed: { text: string; cell: string }[] };
 export type Section = { tables: string; text: string; alpha: number };
 

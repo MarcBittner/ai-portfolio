@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { Checked, Sentence } from "./api";
-import { gapRows, outdated, pieces, record, verdict } from "./view";
+import { gapRows, outdated, pieces, ready, record, verdict } from "./view";
 
 const s = (text: string, level: Sentence["level"], findings: Partial<Sentence["findings"][0]>[] = []): Sentence =>
   ({ text, level, measures: [], findings: findings.map((f) => ({ level: "wrong", kind: "value", text: "t", said: "", start: 0, end: 1, cell: "", ...f })) });
@@ -27,6 +27,16 @@ it("calls a sentence out of date only when it was right before", () => {
   const before = c([s("was right", "ok"), s("was wrong", "wrong")]);
   expect([...outdated(before, c([s("was right", "wrong"), s("was wrong", "wrong"), s("new", "wrong")]))]).toEqual(["was right"]);
   expect(outdated(null, before).size).toBe(0);
+});
+
+it("is ready only when a person has checked what the tables cannot settle", () => {
+  const r = c([s("A.", "ok"), s("B.", "unclear")]);
+  expect(ready(r, new Set())).toBe(false);
+  expect(ready(r, new Set(["B."]))).toBe(true);
+  expect(verdict(r, new Set(["B."]))).toBe("1 sentence agrees with the tables, you checked 1 yourself, and no required result is missing.");
+  expect(record(r, 0.05, new Set(["B."]))).toContain("2. CHECKED BY A PERSON: B.");
+  expect(ready(c([s("A.", "wrong")]), new Set(["A."]))).toBe(false);
+  expect(ready(c([]), new Set())).toBe(false);
 });
 
 it("writes a record with a line for each sentence", () => {

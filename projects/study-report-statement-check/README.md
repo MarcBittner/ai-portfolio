@@ -10,7 +10,7 @@
 
 An AI tool can draft the results section of a clinical study report in seconds. A medical writer then
 has to trace each number back to the source tables, and again when the tables change. This page does
-that tracing. It says which sentences go against the tables, repairs them, and hands over what it cannot settle.
+that tracing. It says which sentences go against the tables, repairs them, and hands a person the wording it cannot settle.
 
 **Live demo: [study-report-statement-check-demo.tanglement.dev](https://study-report-statement-check-demo.tanglement.dev)**
 
@@ -20,11 +20,11 @@ The trial, its tables and the draft are invented.
 
 ## Try it
 
-1. Press **Reset sample data**. The page says **Not yet**: 5 of 10 sentences are wrong and 2 required results are missing.
-2. Press the sentence about nausea. Its table opens and shows that the two doses were swapped.
-3. Press **Repair what is wrong**. The page turns to **Ready**, and each new sentence shows the old one and who wrote it.
-4. Press **Load the new data cut**. The text is the same, but two sentences are now marked **Out of date**. Repair them the same way.
-5. Press **Test it on this section**. The page changes the cited cells one digit at a time and counts how many changes it notices.
+1. Press **Reset sample data**. The page says **Not yet**: 5 of 11 sentences are wrong, 1 needs a person and 2 required results are missing.
+2. Press the red sentence about nausea. Its table opens and shows that the two doses were swapped.
+3. Press **Repair what is wrong**. Each new sentence shows the old one and who wrote it. "Most cases of nausea were mild" is left, because no table gives severity. Press **I checked this myself** and the page turns to **Ready**.
+4. Press **Load the new data cut**. Two sentences are now marked **Out of date**. Your own check is asked for again.
+5. Press **Test it on this section**. It changes the cited cells one digit at a time and counts the changes it notices.
 
 ## What it does
 
@@ -33,19 +33,19 @@ The trial, its tables and the draft are invented.
 | The section, sentence by sentence | Marks each sentence as agreeing, wrong, out of date or for a person, with the reason |
 | Source table | Opens under a sentence, with the cited cells marked |
 | Required results the section leaves out | Lists cells marked as required that the text does not report |
-| How far can you trust this check? | The one digit test, and 62 sentences labelled by hand with the mistakes shown |
+| How far can you trust this check? | The one digit test, and 118 sentences labelled by hand with the mistakes shown |
 | Check your own text | Takes your section, your tables and your significance level |
 | Copy the check record | A plain text record, one entry for each sentence |
 
 ## How the AI is kept honest
 
-- **The model writes and the code decides.** A model's sentence is used only if its numbers and comparisons pass the check and it still reports the same result. After two tries, fixed rules write the sentence from the cells. The limit: a pass covers numbers, comparisons and listed words, so "after the first dose" can slip through.
+- **The model writes and the code decides.** A model's sentence is used only if its numbers and comparisons pass the check and it still reports the same result. After two tries, fixed rules write the sentence from the cells. The limit: a pass means the sentence agrees with the cells, not that it reads well or belongs in the report.
 - **A number needs the right cell.** The check reads the result, group, visit, analysis set and statistic from the words around a number. A true number under the wrong dose is wrong. The limit: it knows only the names listed in the tables.
-- **Doubtful sentences go to a person.** "Mostly mild" or "the higher dose" is not passed and not rewritten. The limit: this list of doubtful words is short.
+- **Unknown wording goes to a person.** A word that is neither plain report wording nor found in the tables, such as "women" or "after the first dose", stops the pass. The limit: it reads words and not grammar, so "of the patients reported with nausea, 21.7% received 100 mg" passes.
 - **A result left out is asked for.** The sample draft skips the 50 mg result with p = 0.052, and the page asks for it. The limit: someone has to mark the cell as required.
-- **It shows its own mistakes.** Of 36 faulty sentences, 27 were called wrong, 7 went to a person and 2 were passed. Of 26 correct ones, 1 was called wrong. The limit: the author wrote and labelled them, and some rules were adjusted on them.
+- **It shows its own mistakes.** Of 66 faulty sentences, 35 were called wrong, 28 went to a person and 3 were passed. Of 52 correct ones, 1 was called wrong and 9 went to a person. The limit: the author wrote and labelled them, and the rules were adjusted on most. All 3 passes are among the 14 faulty ones written after that.
 
-![The repaired section, with the old sentence under each new one](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/study-report-statement-check/docs/detail.png)
+![After a new data cut: the sentences that were right before are marked out of date, with the source table open](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/study-report-statement-check/docs/detail.png)
 
 ## Architecture
 

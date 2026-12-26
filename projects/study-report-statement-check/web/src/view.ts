@@ -4,15 +4,23 @@ export const STAT: Record<string, string> = { n: "Patients", N: "In the group", 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
-export function verdict(c: Checked): string {
+const forPerson = (s: Sentence) => s.level === "unclear" || s.level === "none";
+/** Sentences for a person that nobody has marked as checked yet. */
+const waiting = (c: Checked, seen: Set<string>) => c.sentences.filter((s) => forPerson(s) && !seen.has(s.text)).length;
+export const ready = (c: Checked, seen: Set<string>) => c.sentences.length > 0 && !c.count.wrong && !c.left_out.length && !waiting(c, seen);
+
+export function verdict(c: Checked, seen: Set<string> = new Set()): string {
   if (!c.sentences.length) return "There is no text to check.";
-  if (c.ready) return `The numbers and comparisons in ${plural(c.sentences.length, "sentence")} agree with the tables, and no required result is missing.`;
-  const { wrong, unclear, none } = c.count;
-  const open = unclear + none;
+  const { wrong, ok } = c.count;
+  const open = waiting(c, seen);
+  if (ready(c, seen)) {
+    const mine = c.sentences.length - ok;
+    return `${plural(ok, "sentence")} ${ok === 1 ? "agrees" : "agree"} with the tables${mine ? `, you checked ${mine} yourself` : ""}, and no required result is missing.`;
+  }
   const gaps = gapRows(c.left_out).length;
   return [
     wrong ? `${wrong} of ${plural(c.sentences.length, "sentence")} ${wrong === 1 ? "goes" : "go"} against the tables` : "",
-    open ? `${open} ${open === 1 ? "needs" : "need"} a person` : "",
+    open ? `${wrong ? open : plural(open, "sentence")} ${open === 1 ? "needs" : "need"} a person` : "",
     gaps ? `${plural(gaps, "required result")} ${gaps === 1 ? "is" : "are"} missing` : "",
   ].filter(Boolean).join(", ") + ".";
 }
@@ -61,11 +69,11 @@ export function outdated(before: Checked | null, now: Checked): Set<string> {
   return new Set(now.sentences.filter((s) => s.level === "wrong" && good.has(s.text)).map((s) => s.text));
 }
 
-export function record(c: Checked, alpha: number): string {
+export function record(c: Checked, alpha: number, seen: Set<string> = new Set()): string {
   const word = { ok: "AGREES", wrong: "WRONG", unclear: "FOR A PERSON", none: "FOR A PERSON" };
   return [
-    `Section check: ${verdict(c)} Significance level ${alpha}.`, "",
-    ...c.sentences.map((s, i) => `${i + 1}. ${word[s.level]}: ${s.text}\n${[...new Set(s.findings.map((f) => f.text))].map((t) => `   - ${t}`).join("\n") || "   - No number or comparison to check."}`),
+    `Section check: ${verdict(c, seen)} Significance level ${alpha}.`, "",
+    ...c.sentences.map((s, i) => `${i + 1}. ${forPerson(s) && seen.has(s.text) ? "CHECKED BY A PERSON" : word[s.level]}: ${s.text}\n${[...new Set(s.findings.map((f) => f.text))].map((t) => `   - ${t}`).join("\n") || "   - No number or comparison to check."}`),
     ...gapRows(c.left_out).map((g) => `MISSING: ${g.measure}. ${g.text}`),
   ].join("\n");
 }

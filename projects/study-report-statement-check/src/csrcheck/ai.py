@@ -18,7 +18,7 @@ from .write import section, sentences_for
 RULES = (
     "You write results sentences for a clinical study report. Use only the numbers given, exactly as given. Name the group for each number, "
     "and give the visit and the analysis set when there is one. Call a difference significant only when its p-value is below {alpha}. "
-    "State results only: no opinion on safety, benefit or cause. No headings, no lists."
+    "State results only: no opinion on safety, benefit or cause, and nothing about time, severity or subgroups that the cells do not hold. No headings, no lists."
 )
 CALLS, WINDOW = 40, 600
 _recent: deque[float] = deque()

@@ -30,6 +30,7 @@ button.line:hover { background: #f6f5f9; }
 mark { color: inherit; border-radius: 3px; padding: 0 1px; } mark.ok { background: var(--okbg); } mark.wrong { background: var(--nobg); text-decoration: underline 2px var(--no); text-underline-offset: 3px; } mark.unclear { background: var(--perbg); }
 .why, .was, .sentences .scroll { margin: 2px 4px 2px 124px; }
 .why { color: var(--no); } .unclear > .why, .none > .why { color: var(--per); }
+.mine { margin: 4px 4px 4px 124px; }
 .was { color: var(--soft); font-size: .9rem; }
 .gone { margin: 8px 4px; color: var(--soft); }
 .gaps { margin-top: 10px; padding: 10px 12px; border-radius: 6px; background: var(--perbg); } .gaps ul { margin: 0; padding-left: 20px; }
@@ -45,7 +46,7 @@ textarea, input { font: inherit; max-width: 100%; color: inherit; background: #f
 textarea { display: block; width: 100%; margin-top: 4px; }
 .mono { font: .84rem/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow-x: auto; }
 .alpha input { width: 90px; }
-summary { cursor: pointer; margin-top: 8px; min-height: 28px; }
+summary { cursor: pointer; margin-top: 8px; padding: 9px 0; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .84rem/1.5 ui-monospace, Menlo, Consolas, monospace; background: #f6f5f9; border-radius: 6px; padding: 12px; }
 @media (max-width: 700px) {
   main { padding: 12px 12px 40px; }
@@ -53,6 +54,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .84rem/1.5 ui-monosp
   .actions button { flex: 1 1 100%; }
   .verdict { flex-direction: column; align-items: flex-start; gap: 6px; }
   button.line { grid-template-columns: 1fr; gap: 4px; }
-  .why, .was, .sentences .scroll { margin-left: 4px; }
+  .why, .was, .mine, .sentences .scroll { margin-left: 4px; }
   th, td { padding: 5px 7px; }
+  .trust { font-size: .84rem; } .trust th, .trust td { padding: 4px 5px; }
 }

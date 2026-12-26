@@ -81,9 +81,51 @@ def test_what_cannot_be_tied_to_a_cell_goes_to_a_person(text):
     assert one(text)["level"] == "unclear"
 
 
+@pytest.mark.parametrize(("text", "kind"), [
+    ("Nausea was reported by 21.7% of women on 100 mg.", "words"),
+    ("Nausea was not reported by 21.7% of patients on 100 mg.", "words"),
+    ("Serious adverse events were not reported by seven patients on 100 mg.", "words"),
+    ("In the per-protocol set, nausea was reported by 21.7% on 100 mg.", "words"),
+    ("The median change from baseline in HbA1c was −0.92 with 100 mg.", "words"),
+    ("The change in nausea from baseline was 21.7% with 100 mg.", "words"),
+    ("There were no deaths or serious adverse events.", "result"),
+    ("Nausea was reported by 26 patients on 100 mg and placebo.", "group"),
+    ("There were 26 nausea events on 100 mg.", "events"),
+    ("Nausea was reported by fewer than 26 patients on 100 mg.", "bound"),
+    ("The HbA1c difference for 100 mg was −0.71 (99% CI −1.02 to −0.40).", "level"),
+    ("Treatment with 100 mg reduced nausea to 21.7% of patients.", "direction"),
+])
+def test_a_right_number_with_words_the_tables_do_not_settle_goes_to_a_person(text, kind):
+    assert one(text)["level"] == "unclear"
+    assert kind in kinds(text)
+
+
+@pytest.mark.parametrize(("text", "kind"), [
+    ("The difference from 50 mg in HbA1c was −0.71 for 100 mg.", "no source"),
+    ("The difference between 50 mg and 100 mg in HbA1c was −0.71.", "no source"),
+    ("HbA1c was significantly reduced with 100 mg compared with 50 mg.", "no source"),
+    ("HbA1c was significantly increased with 100 mg.", "direction"),
+    ("Nausea was reported by 21.7% of patients on 100 mg (Table 14.3.9).", "table"),
+])
+def test_a_right_number_in_the_wrong_comparison_is_wrong(text, kind):
+    assert one(text)["level"] == "wrong"
+    assert kind in kinds(text)
+
+
+@pytest.mark.parametrize("text", [
+    "The LS mean reduction in HbA1c was 0.92% with 100 mg versus 0.21% with placebo.",
+    "The HbA1c difference for 50 mg was −0.31 (p>0.05).",
+    "Nausea was reported by 21.7% of patients on 100 mg (Table 14.3.2).",
+    "There was no statistically significant difference in HbA1c change between 50 mg and placebo (p=0.052).",
+])
+def test_the_usual_ways_to_write_it_pass(text):
+    assert one(text)["level"] == "ok", one(text)["findings"]
+
+
 def test_the_planted_faults_and_the_result_left_out():
     r = check(T, DRAFT)
-    assert [i for i, s in enumerate(r["sentences"], 1) if s["level"] == "wrong"] == [3, 6, 7, 8, 10]
+    assert [i for i, s in enumerate(r["sentences"], 1) if s["level"] == "wrong"] == [3, 6, 8, 9, 11]
+    assert [i for i, s in enumerate(r["sentences"], 1) if s["level"] == "unclear"] == [7]
     assert ("Change from baseline in HbA1c (%)", "Study drug 50 mg") in {(g["measure"], g["arm"]) for g in r["left_out"]}
     assert not r["ready"]
 
@@ -108,8 +150,9 @@ def test_the_labelled_sentences_give_the_numbers_the_page_shows():
     r = trust.labelled()
     good = next(x for x in r["rows"] if x["good"])
     bad = [x for x in r["rows"] if not x["good"]]
-    assert (good["total"], good["ok"], good["person"], good["wrong"]) == (26, 22, 3, 1)
-    assert (sum(x["total"] for x in bad), sum(x["wrong"] for x in bad), sum(x["person"] for x in bad), sum(x["ok"] for x in bad)) == (36, 27, 7, 2)
+    assert (good["total"], good["ok"], good["person"], good["wrong"]) == (52, 42, 9, 1)
+    assert (sum(x["total"] for x in bad), sum(x["wrong"] for x in bad), sum(x["person"] for x in bad), sum(x["ok"] for x in bad)) == (66, 35, 28, 3)
+    assert r["fresh"] == {"faulty": 14, "passed": 3}
 
 
 def test_positions_point_at_the_words():
@@ -141,3 +184,11 @@ def test_a_table_pasted_from_a_spreadsheet_with_other_names():
     t = parse("Table\tPopulation\tMeasure\tWords\tArm\tStat\tValue\n9.1\tSafety set\tRash\trash\tArm A\tpct\t4.0\n9.1\tSafety set\tRash\trash\tArm B\tpct\t6.5\n")
     assert one("Rash was seen in 6.5% with Arm B and 4.0% with Arm A.", tables=t)["level"] == "ok"
     assert one("Rash was seen in 6.5% with Arm A.", tables=t)["level"] == "wrong"
+
+
+def test_a_group_called_a_or_1_does_not_take_the_article_or_a_number():
+    head = "table,population,measure,words,arm,stat,value\n"
+    lettered = parse(head + "1,Safety set,Rash,rash,Arm A,pct,4.0\n1,Safety set,Rash,rash,Arm B,pct,6.5\n")
+    assert one("Rash as a reaction was seen in 6.5% with Arm B.", tables=lettered)["findings"][0]["level"] == "ok"
+    numbered = parse(head + "1,Safety set,Rash,rash,Cohort 1,pct,1.0\n1,Safety set,Rash,rash,Cohort 2,pct,2.5\n")
+    assert one("Rash was seen in 1.0% with Cohort 1 and 2.5% with Cohort 2.", tables=numbered)["level"] == "ok"

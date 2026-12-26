@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass
 from decimal import Decimal
+from functools import lru_cache
 
 from .tables import Tables
 
@@ -14,6 +15,8 @@ LABELS = re.compile(
 NUMBER = re.compile(r"(?<![\w.])(?P<sign>-(?=\.?\d))?(?P<num>\d{1,3}(?:,\d{3})+|\d*\.\d+|\d+)(?P<pct>\s?%|\s+percent\b)?(?![\w]|\.\d)")
 WORDS = {w: i for i, w in enumerate(["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"])} | {"zero": 0, "none": 0}
 COUNTED = re.compile(r"\b(no|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?=(?:patient|participant|subject|death|event)s?\b)", re.IGNORECASE)
+BELOW = re.compile(r"(?:<=?|≤|\bless than|\bbelow)\s*$", re.IGNORECASE)
+ABOVE = re.compile(r"(?:>=?|≥|\bgreater than|\babove)\s*$", re.IGNORECASE)
 PEOPLE = re.compile(r"\s*(?:\(|(?:patient|participant|subject|death|event|responder)s?\b|(?:in|with|on|of)\b)", re.IGNORECASE)
 
 
@@ -34,6 +37,7 @@ class Number:
     places: int
     stat: str  # a statistic, or "value" when only the words around it can tell
     below: bool = False
+    above: bool = False
     measure: str | None = None
     arm: str | None = None
     why_not: str = ""
@@ -55,13 +59,17 @@ def sentences(text: str) -> list[str]:
     return out
 
 
+@lru_cache(4096)
+def _pattern(term: str) -> re.Pattern:
+    return re.compile(r"(?<![\w])" + r"[\s-]+".join(re.escape(w) for w in term.split()) + r"(?![\w])")
+
+
 def mentions(low: str, names: dict[str, list[str]]) -> list[Mention]:
     """The longest name wins, so 'serious adverse events' is not also 'adverse events'."""
     found: list[Mention] = []
     pairs = sorted(((t, k) for k, ts in names.items() for t in ts), key=lambda x: -len(x[0]))
     for term, key in pairs:
-        pattern = r"(?<![\w])" + r"[\s-]+".join(re.escape(w) for w in term.split()) + r"(?![\w])"
-        for m in re.finditer(pattern, low):
+        for m in _pattern(term).finditer(low):
             if not any(m.start() < f.end and f.start < m.end() for f in found):
                 found.append(Mention(m.start(), m.end(), key))
     return sorted(found, key=lambda m: m.start)
@@ -75,7 +83,7 @@ def arms_in(low: str, tables: Tables) -> list[Mention]:
 
 
 def _stat(low: str, m: re.Match, before: str, after: str) -> str:
-    if re.search(r"\bp(?:[- ]?values?)?\s*(?:of|was|is|:)?\s*(?:[=<≤]|<=)?\s*$", before):
+    if re.search(r"\bp(?:[- ]?values?)?\s*(?:of|was|is|:)?\s*(?:[=<≤>≥]|<=|>=|below|less than|above|greater than)?\s*$", before):
         return "p"
     if m["pct"]:
         return "pct"
@@ -101,10 +109,11 @@ def numbers(low: str, taken: list[Mention]) -> list[Number]:
         before = low[: m.start()]
         for a, b in hidden:  # a name between a number and its label must not lend its digits
             before = before[:a] + "·" * (min(b, len(before)) - a) + before[b:] if a < len(before) else before
+        before = before[-80:]
         digits = m["num"].replace(",", "")
         value = Decimal(("-" if m["sign"] else "") + digits)
         out.append(Number(m.start(), m.end(), m[0].strip(), value, len(digits.partition(".")[2]), _stat(low, m, before, low[m.end():]),
-                          bool(re.search(r"(?:<|less than|below)\s*$", before))))
+                          bool(BELOW.search(before)), bool(ABOVE.search(before))))
     for m in COUNTED.finditer(low):
         out.append(Number(m.start(), m.end(1), m[1], Decimal(WORDS[m[1].lower()]), 0, "n"))
     out.sort(key=lambda n: n.start)

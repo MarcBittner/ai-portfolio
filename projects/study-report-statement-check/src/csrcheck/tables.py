@@ -8,7 +8,7 @@ from decimal import Decimal
 
 COLUMNS = ["table", "population", "measure", "words", "visit", "arm", "stat", "value", "must"]
 STATS = {
-    "n": "patients", "N": "patients in the group", "pct": "percent", "mean": "mean", "se": "standard error", "sd": "standard deviation",
+    "n": "number of patients", "N": "number of patients in the group", "pct": "percent", "mean": "mean", "se": "standard error", "sd": "standard deviation",
     "diff": "difference from control", "ci_low": "lower confidence limit", "ci_high": "upper confidence limit", "p": "p-value",
 }
 MAX_ROWS = 400
@@ -79,8 +79,9 @@ def short_names(arms: list[str]) -> dict[str, list[str]]:
             shared = 0
             while a != b and shared < min(len(words), len(other)) - 1 and words[shared] == other[shared]:
                 shared += 1
-            if shared:
-                out[a].append(" ".join(words[shared:]))
+            rest = " ".join(words[shared:])
+            if shared and len(rest) > 2 and re.search(r"[a-z]", rest):  # not the 'a' of 'Arm A' or the '1' of 'Cohort 1'
+                out[a].append(rest)
         out[a] = sorted(set(out[a]), key=len, reverse=True)
     return out
 

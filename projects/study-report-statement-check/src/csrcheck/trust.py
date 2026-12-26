@@ -18,7 +18,7 @@ MAX_CELLS = 200
 def labelled() -> dict:
     """The sentences were written and labelled by hand, for the sample tables."""
     tables = parse((DATA / "tables.csv").read_text())
-    rows, slips = {}, []
+    rows, slips, fresh = {}, [], {"faulty": 0, "passed": 0}
     for case in json.loads((DATA / "cases.json").read_text()):
         levels = [s["level"] for s in check(tables, case["text"])["sentences"]]
         said = "wrong" if "wrong" in levels else "ok" if set(levels) == {"ok"} else "person"
@@ -26,9 +26,12 @@ def labelled() -> dict:
         row = rows.setdefault(kind, {"kind": kind, "good": case["good"], "total": 0, "ok": 0, "wrong": 0, "person": 0})
         row["total"] += 1
         row[said] += 1
+        if case.get("fresh") and not case["good"]:  # written after the rules were fixed, and not used to change them
+            fresh["faulty"] += 1
+            fresh["passed"] += said == "ok"
         if said == ("wrong" if case["good"] else "ok"):
             slips.append({"text": case["text"], "said": said, "kind": kind})
-    return {"rows": list(rows.values()), "slips": slips}
+    return {"rows": list(rows.values()), "slips": slips, "fresh": fresh}
 
 
 def nudged(c: Cell) -> Cell:

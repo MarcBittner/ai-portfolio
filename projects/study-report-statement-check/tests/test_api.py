@@ -16,10 +16,10 @@ def test_the_guided_path():
     first = client.post("/api/check", json={"tables": s["tables"], "text": s["text"]}).json()
     assert first["count"]["wrong"] == 5
     fixed = client.post("/api/repair", json={"tables": s["tables"], "text": s["text"]}).json()["text"]
-    assert client.post("/api/check", json={"tables": s["tables"], "text": fixed}).json()["ready"]
+    assert client.post("/api/check", json={"tables": s["tables"], "text": fixed}).json()["count"] == {"ok": 9, "wrong": 0, "unclear": 1, "none": 0}
     assert client.post("/api/check", json={"tables": s["new_cut"], "text": fixed}).json()["count"]["wrong"] == 2
     again = client.post("/api/repair", json={"tables": s["new_cut"], "text": fixed}).json()["text"]
-    assert client.post("/api/check", json={"tables": s["new_cut"], "text": again}).json()["ready"]
+    assert client.post("/api/check", json={"tables": s["new_cut"], "text": again}).json()["count"]["wrong"] == 0
 
 
 def test_refusals_are_plain_words():

@@ -14,7 +14,9 @@ def no_model(system, prompt):
 
 def test_repair_without_a_model_leaves_nothing_wrong():
     r = ai.repair(T, DRAFT, 0.05, no_model)
-    assert check(T, r["text"])["ready"]
+    left = check(T, r["text"])
+    assert (left["count"]["wrong"], left["left_out"]) == (0, [])
+    assert [s["text"] for s in left["sentences"] if s["level"] != "ok"] == ["Most cases of nausea were mild."]
     assert {c["by"] for c in r["changes"]} == {"rules"}
     assert r["why"] == "no model is connected"
     assert next(c for c in r["changes"] if "safe and well" in c["before"])["after"] == ""
