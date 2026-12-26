@@ -14,6 +14,7 @@ export function LostTime({ data, c }: { data: Data; c: Decision }) {
         Of all {num(b.hours)} engineer hours lost, {num(b.causes[0].hours)} come from {b.causes[0].name}.
       </p>
       <h3>Engineer hours: where it showed, and what caused it</h3>
+      <p className="small swipe">Swipe the table sideways to see every cause.</p>
       <div className="scroll"><table className="matrix">
         <thead><tr><th>Showed in</th>{b.causes.map((x) => <th key={x.name}>{x.name}</th>)}<th>All</th></tr></thead>
         <tbody>{b.screens.map((r) => (
@@ -24,13 +25,13 @@ export function LostTime({ data, c }: { data: Data; c: Decision }) {
         ))}</tbody>
       </table></div>
       <h3>What each cause costs, and what would remove it</h3>
-      <div className="scroll"><table>
+      <div className="scroll"><table className="stack">
         <thead><tr><th>Cause</th><th>Incidents</th><th>Engineer hours</th><th>Funding stopped, hours</th><th>Cost in this log</th><th className="wide">Work that removes it</th></tr></thead>
         <tbody>{b.causes.map((x) => {
           const fixes = data.work.filter((w) => w.fixes === x.name && w.removes);
           return (
-            <tr key={x.name}><th>{x.name}</th><td>{x.incidents}</td><td>{num(x.hours)}</td><td>{num(x.stopped)}</td>
-              <td>{money((x.hours / 40) * s.weekCost + x.stopped * s.stopCost)}</td>
+            <tr key={x.name}><th>{x.name}</th><td data-label="Incidents">{x.incidents}</td><td data-label="Engineer hours">{num(x.hours)}</td><td data-label="Funding stopped, hours">{num(x.stopped)}</td>
+              <td data-label="Cost in this log">{money((x.hours / 40) * s.weekCost + x.stopped * s.stopCost)}</td>
               <td className="wide">{fixes.length ? fixes.map((w) => <div key={w.name}>{w.name}: {num(w.removes)}% for {num(totalWeeks(w))} weeks. <b>{CALLS[c.calls.find((k) => k.name === w.name)!.call].tag}</b></div>) : "Nothing on the list. Nobody has asked for this repair."}</td></tr>
           );
         })}</tbody>

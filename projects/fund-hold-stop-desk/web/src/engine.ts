@@ -24,7 +24,8 @@ export interface Plan {
   used: [ByTeam, ByTeam];
 }
 export interface Short { team: string; quarter: 1 | 2; need: number; have: number }
-export type Solved = Plan | { ok: false };
+/** `cut` is set when the search stopped before it had tried everything. */
+export type Solved = Plan | { ok: false; cut?: boolean };
 
 const EPS = 1e-6;
 const Z = 1.645;
@@ -131,7 +132,7 @@ function direct(w: Work, s: Slot, m: Model): number {
 }
 
 export function planValue(m: Model, slots: Record<string, Slot>): number {
-  let v = 0;
+  let v = -m.data.settings.contract;
   for (const w of m.data.work) v += direct(w, slots[w.name], m);
   for (const c of Object.keys(m.loss)) {
     const per = lossPerQuarter(m, c);
@@ -249,8 +250,8 @@ export function solve(m: Model, most = MOST_STEPS): Solved {
       for (let k = 0; k < free.length; k++) free[k] += o.use[k];
     }
   };
-  walk(0, 0);
-  return best ? { ...(best as Plan), exact: steps <= most } : { ok: false };
+  walk(0, -m.data.settings.contract);
+  return best ? { ...(best as Plan), exact: steps <= most } : { ok: false, cut: steps > most };
 }
 
 /** Prices per team week, found by subgradient steps, that bring the priced ceiling down. */
@@ -377,30 +378,31 @@ export const movesBetween = (data: Data, a: Record<string, Slot>, b: Record<stri
     .map((w) => ({ name: w.name, from: a[w.name] ?? "none", to: b[w.name] ?? "none" }));
 
 export type Price =
-  | { ok: true; cost: number; moves: Move[] }
+  | { ok: true; cost: number; moves: Move[]; exact: boolean }
   | { ok: false; why: "room"; short: Short[] }
   | { ok: false; why: "needs"; needs: string }
   | { ok: false; why: "clash" };
 
 /** What it costs to say yes to one job this quarter: the best plan there is, less the best plan that includes it. */
-export function priceOfPromise(data: Data, locks: Locks, name: string): Price {
-  const now = solve(prepare(data, locks));
+export function priceOfPromise(data: Data, locks: Locks, name: string, now: Solved = solve(prepare(data, locks))): Price {
   const m = prepare(data, { ...locks, [name]: "promise" });
   const w = data.work.find((x) => x.name === name)!;
   if (w.needs) return { ok: false, why: "needs", needs: w.needs };
   const then = solve(m);
-  if (then.ok && now.ok) return { ok: true, cost: Math.max(0, now.value - then.value), moves: movesBetween(data, now.slots, then.slots) };
+  if (then.ok && now.ok) return { ok: true, cost: Math.max(0, now.value - then.value), exact: now.exact && then.exact, moves: movesBetween(data, now.slots, then.slots) };
   const short = shortage(m);
   return short.length ? { ok: false, why: "room", short } : { ok: false, why: "clash" };
 }
 
 /** What the rest of the plan would be worth without this job. */
-export function lostWithout(data: Data, locks: Locks, name: string): number | null {
-  const now = solve(prepare(data, locks));
+export function lostWithout(data: Data, locks: Locks, name: string, now: Solved = solve(prepare(data, locks))): { worth: number; exact: boolean } | null {
   const { [name]: _, ...others } = locks;
   const loose = { ...data, work: data.work.map((w) => (w.name === name ? { ...w, mustBy: 0 as const } : w)) };
   const then = solve(prepare(loose, { ...others, [name]: "out" }));
-  return now.ok && then.ok ? now.value - then.value : null;
+  if (!now.ok || !then.ok) return null;
+  const free = !locks[name] && !data.work.find((w) => w.name === name)!.mustBy, worth = now.value - then.value;
+  // Only a fixed or promised job can cost the plan money. Anything else below zero is a search that was cut off.
+  return { worth: free ? Math.max(0, worth) : worth, exact: now.exact && then.exact };
 }
 
 const CEILING = 1e8;
@@ -433,14 +435,15 @@ export function thinnest(data: Data, locks: Locks): string | null {
   return worst;
 }
 
-export interface Way { label: string; data: Data; locks: Locks; value: number }
+export interface Way { label: string; data: Data; locks: Locks; value: number; exact: boolean }
 
 /** Single changes after which every promise and date fits again. Each is solved before it is offered. */
 export function waysOut(data: Data, locks: Locks): Way[] {
   const out: Way[] = [];
-  const offer = (label: string, d: Data, l: Locks, cost = 0) => {
-    const p = solve(prepare(d, l), FEW_STEPS);
-    if (p.ok) out.push({ label, data: d, locks: l, value: p.value - cost });
+  const offer = (label: string, d: Data, l: Locks) => {
+    let p = solve(prepare(d, l), FEW_STEPS);
+    if (!p.ok && p.cut) p = solve(prepare(d, l));
+    if (p.ok) out.push({ label, data: d, locks: l, value: p.value, exact: p.exact });
     return p.ok;
   };
   const shift = (from: string | null, to: string, n: number): Data => ({
@@ -463,7 +466,8 @@ export function waysOut(data: Data, locks: Locks): Way[] {
       for (let n = 1; n <= Math.min(5, from.engineers); n++) if (offer(`Move ${people(n)} from ${from.name} to ${to}`, shift(from.name, to, n), locks)) break;
     }
     const s = data.settings;
-    for (let n = 1; n <= 10; n++) if (offer(`Add ${people(n)} on contract to ${to}`, shift(null, to, n), locks, 2 * n * s.weeksPerEngineer * s.weekCost)) break;
+    const hire = (n: number): Data => ({ ...shift(null, to, n), settings: { ...s, contract: s.contract + 2 * n * s.weeksPerEngineer * s.weekCost } });
+    for (let n = 1; n <= 10; n++) if (offer(`Add ${people(n)} on contract to ${to}`, hire(n), locks)) break;
   }
   return out.sort((x, y) => y.value - x.value);
 }

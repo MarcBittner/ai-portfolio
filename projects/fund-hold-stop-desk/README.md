@@ -20,7 +20,7 @@ The company, its teams, incidents and pilots are invented.
 ## Try it
 
 1. Under **Start here**, press the first button: the CEO wants **Instant offers for brokers**. It cannot be done this quarter: the database fix has to be finished first. The plan does that fix now and the feature next quarter.
-2. Press **Check the AI pilot's numbers**. The claim is $1.10M a year, and the pilot backs $372k. Change **Cases with a mistake** with the tool from 14 to 40 and press Enter. The call turns to "Stop". Press **Undo**.
+2. Press **Check the AI pilot's numbers**. The claim is $1.10M a year, and the pilot backs $372k. Change **Cases with a mistake** with the tool from 14 to 40 and press Enter. The call for the **AI bank statement reader** turns to "Stop". Press **Undo**.
 3. Press the third button, **Lose two** Platform engineers. A job with a fixed date no longer fits. Press the first way out, **Move 1 engineer from Data and AI to Platform**, and the plan fits again.
 4. Press **Read the note to the CEO**. It lists the calls, the reasons and the price of a yes. Press **Copy the note**.
 
@@ -36,9 +36,9 @@ The company, its teams, incidents and pilots are invented.
 ## Why it is built this way
 
 - **Repairs compete with features in the same sum.** A repair gives engineer weeks back next quarter, and that can make room for a bigger job. The plan looks for the best mix over two quarters. The limit: it plans two quarters only, and a repair's percentage is your estimate.
-- **A claim is not a value.** An estimate counts at 50%, which you can change. A pilot counts at the low end of its measured range, after mistakes and tool cost. The limit: the range assumes that the cases were shared out fairly between the two sides.
+- **A claim is not a value.** An estimate counts at 50%, which you can change. A pilot counts at the low end of its measured range, after mistakes and tool cost. The limit: the range assumes that the cases were shared out fairly between the two sides, and saved staff time is counted as money.
 - **A yes has a price.** The desk plans again with the job promised and shows the difference and what moves. The limit: prices are shown only while the plan fits.
-- **When the plan breaks, the ways out are tested first.** Each one offered was planned again and fits. The limit: it tries single changes, not pairs.
+- **When the plan breaks, the ways out are tested first.** Each one offered was planned again and fits, and the cost of a contract engineer comes off the plan. The limit: it tries single changes, not pairs.
 - **The plan is searched, not ranked.** Tests compare it with a full search on 150 random companies. The limit: a search is cut off after 100,000 steps, and the page then says that a better plan may exist.
 
 ![A broken plan with its tested ways out](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fund-hold-stop-desk/docs/detail.png)

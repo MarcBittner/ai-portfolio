@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readTables } from "./csv";
 import { decide, priceOfPromise, thinnest, waysOut } from "./engine";
-import { ceoNote, money, reason } from "./explain";
+import { ceoNote, money, priceLine, reason, totals } from "./explain";
 import { SAMPLE, SETTINGS } from "./sample";
 import type { Data, Locks } from "./types";
 
@@ -50,6 +50,23 @@ describe("the sample company", () => {
     expect(ceoNote(d, c)).toContain("does not fit");
   });
 
+  it("shows the same worth after a way out is taken as when it was offered, and keeps the contract's cost", () => {
+    const d = team(sample, "Platform", 3), ways = waysOut(d, {});
+    for (const w of ways) expect(decide(w.data, w.locks).shown.value).toBeCloseTo(w.value, 4);
+    const hire = ways.find((w) => w.label === "Add 1 engineer on contract to Platform")!;
+    // One engineer for two quarters: 2 x 11 weeks x $4,200 = $92,400.
+    expect(hire.data.settings.contract).toBe(92400);
+    expect(ceoNote(hire.data, decide(hire.data, hire.locks))).toContain("$92k for contract engineers");
+    expect(ceoNote(sample, decide(sample, {}))).not.toContain("contract");
+  });
+
+  it("gives a total that is the sum of the weeks shown for each team", () => {
+    const c = decide(sample, {});
+    // 27.9 + 41.2 + 27 + 33.4, each rounded down as the table shows them.
+    expect(totals(sample, c).have).toBeCloseTo(129.5, 6);
+    expect(ceoNote(sample, c)).toContain("the teams have 129.5.");
+  });
+
   it("puts a price on releasing automation first", () => {
     const p = priceOfPromise(sample, {}, "Automated releases with rollback");
     expect(p.ok && p.moves.map((m) => m.name)).toContain("Instant offers for brokers");
@@ -67,4 +84,11 @@ it("writes a note with every piece of work, its call and the price of a yes", ()
 it("never shows a team that is just short as if it had enough", () => {
   // Platform with 3 engineers has 33 - 16 - 11.05 = 5.95 weeks and spends 4: 1.95 left, 2 needed.
   expect(why(team(sample, "Platform", 3), "Second bank data provider")).toContain("Platform has 1.9 weeks left of the 2 it needs");
+});
+
+it("does not give a price as exact when the search was cut off", () => {
+  const p = { ok: true as const, cost: 21000, moves: [{ name: "A", from: "none" as const, to: "now" as const }] };
+  const c = decide(sample, {});
+  expect(priceLine(sample, c, "A", { ...p, exact: true })).toContain("costs $21k over");
+  expect(priceLine(sample, c, "A", { ...p, exact: false })).toContain("costs roughly $21k over");
 });

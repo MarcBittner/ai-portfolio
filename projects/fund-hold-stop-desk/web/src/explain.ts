@@ -110,7 +110,7 @@ export function priceLine(d: Data, c: Decision, name: string, p: Price): string 
   if (p.ok) {
     if (!p.moves.length) return "It is already in the plan. A yes costs nothing.";
     const lost = p.moves.filter((m) => m.name !== name);
-    return `A yes this quarter costs ${money(p.cost)} over ${d.settings.horizon * 3} months.${lost.length ? "" : " Nothing else moves."}`;
+    return `A yes this quarter costs ${p.exact ? "" : "roughly "}${money(p.cost)} over ${d.settings.horizon * 3} months.${lost.length ? "" : " Nothing else moves."}`;
   }
   if (p.why === "needs") return `Cannot be done this quarter. ${provider(d, c, p.needs) ?? p.needs} has to be finished first.`;
   if (p.why === "room") return `Cannot be done this quarter. ${shortLine(p.short)}`;
@@ -121,6 +121,7 @@ export function priceLine(d: Data, c: Decision, name: string, p: Price): string 
 export function reopenLine(d: Data, c: Decision, name: string): string {
   const w = d.work.find((x) => x.name === name)!;
   if (c.model.locks[name] === "out") return "";
+  if (c.plan.ok && !c.plan.exact) return "There are too many combinations to work this out.";
   const v = needToFund(d, c.model.locks, name);
   if (Number.isNaN(v)) return "There are too many combinations to work this out.";
   if (v === null) return "No value would get it into these two quarters: the weeks or the work it waits for are not there.";
@@ -142,8 +143,14 @@ export function reopenLine(d: Data, c: Decision, name: string): string {
 export function totals(d: Data, c: Decision) {
   const sum = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
   const want = asked(d);
-  return { want, asked: sum(want), have: sum(c.shown.rooms[0]) };
+  return { want, asked: sum(want), have: roomTotal(c.shown.rooms[0]) };
 }
+
+/** The sum of the weeks as each team's line shows them, so that a reader who adds them up gets this figure. */
+export const roomTotal = (r: Record<string, number>) => Object.values(r).reduce((a, n) => a + room(n), 0);
+
+export const afterCosts = (d: Data) =>
+  d.settings.contract ? `after cash, engineer time and ${money(d.settings.contract)} for contract engineers` : "after cash and engineer time";
 
 export function lostTo(d: Data, team: string): number {
   return (d.incidents.reduce((a, i) => a + (i.team === team ? i.hours : 0), 0) / 40) * (13 / d.settings.logWeeks);
@@ -155,7 +162,7 @@ export function ceoNote(d: Data, c: Decision): string {
   const of = (kind: CallKind) => c.calls.filter((k) => k.call === kind);
   out.push("Technology plan for this quarter", "");
   out.push(`Everything asked for would take ${num(t.asked)} engineer-weeks this quarter if it all started now. After keeping systems running and handling incidents, the teams have ${num(t.have)}.`);
-  if (c.plan.ok) out.push(`The plan below is worth ${money(c.plan.value)} over ${months} months, after cash and engineer time.`);
+  if (c.plan.ok) out.push(`The plan below is worth ${money(c.plan.value)} over ${months} months, ${afterCosts(d)}.`);
   else {
     out.push(`This plan does not fit what is fixed. ${shortLine(c.short)}`);
     const [best] = waysOut(d, c.model.locks);
@@ -175,13 +182,14 @@ export function ceoNote(d: Data, c: Decision): string {
       .map((k) => d.work.find((w) => w.name === k.name)!).sort((x, y) => y.claim - x.claim).slice(0, 3);
     if (refused.length) out.push("", "THE PRICE OF A YES THIS QUARTER");
     for (const w of refused) {
-      const p = priceOfPromise(d, c.model.locks, w.name);
+      const p = priceOfPromise(d, c.model.locks, w.name, c.plan);
       out.push(`- ${w.name}. ${priceLine(d, c, w.name, p)}`);
       if (p.ok) for (const m of p.moves) if (m.name !== w.name) out.push(`    ${moveLine(m)}`);
     }
   }
   const soft = d.work.filter((w) => w.evidence === "estimate" && w.claim && c.shown.slots[w.name] !== "none");
   out.push("", "WHAT THIS RESTS ON");
+  if (c.plan.ok && !c.plan.exact) out.push("- There were too many combinations to search them all. A better plan may exist.");
   out.push(soft.length
     ? `- ${list(soft.map((w) => w.name))} ${soft.length > 1 ? "rest" : "rests"} on an estimate, counted at ${d.settings.estimatePct}%.`
     : "- No funded work rests on an estimate alone.");

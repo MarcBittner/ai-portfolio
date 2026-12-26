@@ -1,6 +1,6 @@
 import type { Settings } from "./types";
 
-export const SETTINGS: Settings = { horizon: 4, weeksPerEngineer: 11, weekCost: 4200, stopCost: 2400, estimatePct: 50, logWeeks: 13 };
+export const SETTINGS: Settings = { horizon: 4, weeksPerEngineer: 11, weekCost: 4200, stopCost: 2400, estimatePct: 50, logWeeks: 13, contract: 0 };
 
 const teams = `team,engineers,keep_running_weeks
 Platform,5,16

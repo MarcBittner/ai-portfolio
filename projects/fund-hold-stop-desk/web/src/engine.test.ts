@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { burden, decide, judgePilot, needToFund, priceOfPromise, prepare, solve, solveBySearch, waysOut } from "./engine";
+import { ceoNote } from "./explain";
 import type { Data, Pilot, Work } from "./types";
 
 const work = (name: string, w: Partial<Work> & { t?: number }): Work => ({
@@ -14,7 +15,7 @@ const base = (list: Work[]): Data => ({
   work: list,
   incidents: [{ id: "I1", date: "2026-01-05", showedIn: "Screen", cause: "DB", team: "T", hours: 160, stopped: 40 }],
   pilots: [],
-  settings: { horizon: 4, weeksPerEngineer: 10, weekCost: 1000, stopCost: 100, estimatePct: 50, logWeeks: 13 },
+  settings: { horizon: 4, weeksPerEngineer: 10, weekCost: 1000, stopCost: 100, estimatePct: 50, logWeeks: 13, contract: 0 },
 });
 const fix = work("Fix", { t: 6, fixes: "DB", removes: 50 });
 const a = work("A", { t: 10, claim: 40000 });
@@ -117,6 +118,7 @@ it("gives up in time on a list it cannot search, and says so", () => {
   expect(c.plan.ok && c.plan.exact).toBe(false);
   expect(c.shown.value).toBeGreaterThan(0);
   expect(needToFund(d, {}, "W0")).toBeNaN();
+  expect(ceoNote(d, c)).toContain("A better plan may exist");
 });
 
 const slots = (d: Data) => { const p = solve(prepare(d)); return p.ok ? p.slots : null; };

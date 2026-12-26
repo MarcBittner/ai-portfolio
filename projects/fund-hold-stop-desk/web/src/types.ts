@@ -47,6 +47,8 @@ export interface Settings {
   stopCost: number;
   estimatePct: number;
   logWeeks: number;
+  /** Dollars committed to contract engineers. They come off the worth of every plan. */
+  contract: number;
 }
 
 export interface Data {

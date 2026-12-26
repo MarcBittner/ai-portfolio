@@ -81,6 +81,8 @@ aside td .number input { width: 52px; }
 aside h2:not(:first-child) { margin-top: 16px; }
 .matrix td { border: 1px solid #fff; }
 .wide { min-width: 280px; }
+.swipe { display: none; }
+button:disabled { opacity: .5; cursor: default; }
 textarea { display: block; width: 100%; padding: 12px; line-height: 1.5; }
 .csv { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
 .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -101,4 +103,14 @@ footer { padding-top: 16px; padding-bottom: 28px; color: var(--soft); font-size:
   .nums { grid-template-columns: repeat(3, auto); text-align: left; justify-content: start; gap: 22px; margin-top: 4px; }
   .detail, .pilot .fields { grid-template-columns: minmax(0, 1fr); }
   .changed { flex-direction: column; }
+  .noted article { scroll-margin-top: 215px; }
+  .tabs:not(.small-tabs) { gap: 0; justify-content: space-between; }
+  .tabs a { padding: 10px 7px; font-size: 14px; }
+  .swipe { display: block; }
+  .stack thead { display: none; }
+  .stack tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .stack th, .stack td { display: block; padding: 2px 0; border: 0; text-align: left; }
+  .stack th { font-weight: 700; }
+  .stack td[data-label] { display: flex; justify-content: space-between; }
+  .stack td[data-label]::before { content: attr(data-label); color: var(--soft); }
 }

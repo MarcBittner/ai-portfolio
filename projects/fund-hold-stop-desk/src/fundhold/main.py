@@ -13,6 +13,12 @@ CSP = (
     "connect-src 'none'; form-action 'none'; base-uri 'none'"
 )
 
+NOT_HERE = (
+    '<!doctype html><html lang="en"><meta charset="utf-8">'
+    '<meta name="viewport" content="width=device-width, initial-scale=1"><title>Not here</title>'
+    '<p>There is no page here. <a href="/">Open the desk</a></p></html>'
+)
+
 app = FastAPI(title="Fund, hold or stop desk", docs_url=None, redoc_url=None, openapi_url=None)
 
 
@@ -36,7 +42,7 @@ def health():
 
 @app.exception_handler(404)
 async def missing(request, exc):
-    return HTMLResponse("<!doctype html><title>Not here</title><p>There is no page here. <a href='/'>Open the desk</a></p>", 404)
+    return HTMLResponse(NOT_HERE, 404)
 
 
 app.mount("/", StaticFiles(directory=DIST, html=True, check_dir=False))

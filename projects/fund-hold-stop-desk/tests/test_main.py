@@ -34,6 +34,6 @@ def test_the_browser_may_send_nothing_out(client):
 
 def test_a_wrong_address_leads_back_and_files_outside_stay_hidden(client):
     r = client.get("/nothing")
-    assert r.status_code == 404 and "Open the desk" in r.text
+    assert r.status_code == 404 and "Open the desk" in r.text and "width=device-width" in r.text
     assert client.get("/..%2f..%2fetc%2fpasswd").status_code == 404
     assert client.post("/").status_code == 405

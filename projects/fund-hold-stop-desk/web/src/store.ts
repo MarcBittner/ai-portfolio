@@ -6,7 +6,7 @@ export interface State { data: Data; locks: Locks }
 const KEY = "fund-hold-stop-desk";
 
 export const LIMITS: Record<Exclude<keyof Settings, "horizon">, [number, number]> = {
-  weeksPerEngineer: [1, 13], weekCost: [0, 50000], stopCost: [0, 1000000], estimatePct: [0, 100], logWeeks: [1, 104],
+  weeksPerEngineer: [1, 13], weekCost: [0, 50000], stopCost: [0, 1000000], estimatePct: [0, 100], logWeeks: [1, 104], contract: [0, 1e8],
 };
 
 export function sampleState(): State {

@@ -13,7 +13,7 @@ export function Decisions({ state, c, open, setOpen, change }: Props) {
   const was = useRef({ open, kind });
   useEffect(() => {
     // The row changes group when its call changes, so follow it.
-    if (open && was.current.open === open && was.current.kind !== kind) document.getElementById(`work-${open}`)?.scrollIntoView({ block: "center" });
+    if (open && was.current.open === open && was.current.kind !== kind) document.getElementById(`work-${open}`)?.scrollIntoView({ block: "start" });
     was.current = { open, kind };
   }, [open, kind]);
 
@@ -60,12 +60,12 @@ function Row({ call, state, c, change, open, toggle }: { call: Call; open: boole
 
 function Detail({ w, call, state, c, change }: { w: Work; call: Call } & Omit<Props, "open" | "setOpen">) {
   const { data, locks } = state;
-  const price = useMemo(() => (c.plan.ok ? priceOfPromise(data, locks, w.name) : null), [data, locks, w.name, c]);
+  const early = ["fund", "span"].includes(call.call);
+  const price = useMemo(() => (c.plan.ok ? priceOfPromise(data, locks, w.name, c.plan) : null), [data, locks, w.name, c]);
   const reopen = useMemo(() => (c.plan.ok ? reopenLine(data, c, w.name) : ""), [data, c, w.name]);
-  const worth = useMemo(() => (c.plan.ok ? lostWithout(data, locks, w.name) : null), [data, locks, w.name, c]);
+  const worth = useMemo(() => (c.plan.ok && early ? lostWithout(data, locks, w.name, c.plan) : null), [data, locks, w.name, c, early]);
   const pilot = data.pilots.find((p) => p.work === w.name);
   const lock = locks[w.name];
-  const early = ["fund", "span"].includes(call.call);
   const inPlan = early || call.call === "next";
 
   const setLock = (l: Lock | null) => {
@@ -78,9 +78,9 @@ function Detail({ w, call, state, c, change }: { w: Work; call: Call } & Omit<Pr
     <div className="detail">
       <div>
         <h3>{early ? "What it brings" : "If you say yes this quarter"}</h3>
-        {early && worth !== null && <p>{worth >= 0
-          ? `Without it the best plan would be worth ${money(worth)} less.`
-          : `Without it the plan would be worth ${money(-worth)} more. It is in because ${w.mustBy ? "the date is fixed" : "you promised it"}.`}</p>}
+        {early && worth && <p>{worth.worth >= 0
+          ? `Without it the best plan would be worth ${worth.exact ? "" : "roughly "}${money(worth.worth)} less.`
+          : `Without it the plan would be worth ${worth.exact ? "" : "roughly "}${money(-worth.worth)} more. It is in because ${w.mustBy ? "the date is fixed" : "you promised it"}.`}</p>}
         {!early && price && <p>{priceLine(data, c, w.name, price)}</p>}
         {!early && price?.ok && price.moves.length > 0 && <ul>{price.moves.map((m) => <li key={m.name}>{moveLine(m)}</li>)}</ul>}
         {!c.plan.ok && <p>Mend the plan first. Prices only mean something against a plan that fits.</p>}
@@ -131,7 +131,7 @@ function PilotForm({ pilot, w, state, change }: { pilot: Pilot; w: Work; state: 
   return (
     <div className="pilot">
       <h3>What the pilot measured</h3>
-      <p className="small">Change a number and press Enter. The call is made again. A case is one file, one call or one code change.</p>
+      <p className="small">Change a number, then press Enter or leave the field. The call is made again. A case is one file, one call or one code change.</p>
       <div className="scroll"><table>
         <thead><tr><th></th><th>Without the tool</th><th>With the tool</th></tr></thead>
         <tbody>{FIELDS.map(([f, label]) => <tr key={f}><th>{label}</th><td>{cell("without", f, label)}</td><td>{cell("withTool", f, label)}</td></tr>)}</tbody>
@@ -151,7 +151,7 @@ function PilotForm({ pilot, w, state, change }: { pilot: Pilot; w: Work; state: 
           ? `Only the low end counts: ${perFile(j.low)} × ${pilot.casesYear.toLocaleString("en-US")} cases = ${money(j.counted)} a year, against a claim of ${money(w.claim)}.`
           : "The low end is not above zero, so nothing is counted."}
       </p>
-      <p className="small">The range leaves a 1 in 20 chance that the true saving is below its low end.</p>
+      <p className="small">The range leaves a 1 in 20 chance that the true saving is below its low end. Saved time counts at the cost of a staff hour. It becomes cash only if those hours go to other work or are no longer paid.</p>
     </div>
   );
 }
