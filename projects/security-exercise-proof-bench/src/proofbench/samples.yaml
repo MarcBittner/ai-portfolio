@@ -1,0 +1,439 @@
+# Invented accounts, hosts and addresses. The expected values were worked out by hand from the log lines.
+chapter: Finding attackers in logs
+exercises:
+  - id: spray
+    title: Find the password spray
+    technique: ATT&CK T1110.003, password spraying
+    table: signins
+    task: |-
+      Someone is trying one common password on many accounts.
+      Write a query on the table signins that returns the address the attack comes from.
+    expected: [203.0.113.50]
+    solution: |-
+      SELECT ip, COUNT(*) AS total
+      FROM signins
+      WHERE result = 'failure'
+      GROUP BY ip
+      HAVING COUNT(*) >= 10
+    taught: [GROUP BY, HAVING, ORDER BY, DISTINCT]
+    checker: {columns: false, order: false, contains: [], runs_on: []}
+    csv: |-
+      time,account,ip,result
+      2026-03-02 08:02:00,adams,10.0.4.11,success
+      2026-03-02 08:05:00,baker,10.0.4.12,failure
+      2026-03-02 08:05:20,baker,10.0.4.12,success
+      2026-03-02 08:11:00,chen,10.0.4.13,success
+      2026-03-02 08:31:00,diaz,10.0.4.14,success
+      2026-03-02 08:47:00,evans,10.0.4.15,failure
+      2026-03-02 08:47:31,evans,10.0.4.15,failure
+      2026-03-02 08:48:00,evans,10.0.4.15,success
+      2026-03-02 09:00:07,adams,203.0.113.50,failure
+      2026-03-02 09:01:07,baker,203.0.113.50,failure
+      2026-03-02 09:02:07,chen,203.0.113.50,failure
+      2026-03-02 09:03:07,diaz,203.0.113.50,failure
+      2026-03-02 09:04:07,evans,203.0.113.50,failure
+      2026-03-02 09:05:07,fofana,203.0.113.50,failure
+      2026-03-02 09:06:07,garcia,203.0.113.50,failure
+      2026-03-02 09:07:07,haas,203.0.113.50,failure
+      2026-03-02 09:08:07,ito,203.0.113.50,failure
+      2026-03-02 09:09:07,jonas,203.0.113.50,failure
+      2026-03-02 09:10:07,kaur,203.0.113.50,failure
+      2026-03-02 09:11:07,lopez,203.0.113.50,failure
+      2026-03-02 09:20:00,okafor,10.0.4.16,success
+      2026-03-02 09:33:00,petrov,10.0.4.17,success
+    cases:
+      - id: forgot
+        name: Someone forgot a password
+        kind: harmless
+        story: One person types an old password 14 times and then gets in.
+        expected: []
+        csv: |-
+          time,account,ip,result
+          2026-03-02 07:40:12,novak,198.51.100.20,failure
+          2026-03-02 07:41:12,novak,198.51.100.20,failure
+          2026-03-02 07:42:12,novak,198.51.100.20,failure
+          2026-03-02 07:43:12,novak,198.51.100.20,failure
+          2026-03-02 07:44:12,novak,198.51.100.20,failure
+          2026-03-02 07:45:12,novak,198.51.100.20,failure
+          2026-03-02 07:46:12,novak,198.51.100.20,failure
+          2026-03-02 07:47:12,novak,198.51.100.20,failure
+          2026-03-02 07:48:12,novak,198.51.100.20,failure
+          2026-03-02 07:49:12,novak,198.51.100.20,failure
+          2026-03-02 07:50:12,novak,198.51.100.20,failure
+          2026-03-02 07:51:12,novak,198.51.100.20,failure
+          2026-03-02 07:52:12,novak,198.51.100.20,failure
+          2026-03-02 07:53:12,novak,198.51.100.20,failure
+          2026-03-02 07:55:00,novak,198.51.100.20,success
+          2026-03-02 08:02:00,adams,10.0.4.11,success
+      - id: two
+        name: Two sources in one night
+        kind: attack
+        story: Two addresses each try a password on 11 or 12 accounts.
+        expected: [203.0.113.61, 203.0.113.62]
+        csv: |-
+          time,account,ip,result
+          2026-03-02 01:00:00,adams,203.0.113.61,failure
+          2026-03-02 01:01:00,baker,203.0.113.61,failure
+          2026-03-02 01:02:00,chen,203.0.113.61,failure
+          2026-03-02 01:03:00,diaz,203.0.113.61,failure
+          2026-03-02 01:04:00,evans,203.0.113.61,failure
+          2026-03-02 01:05:00,fofana,203.0.113.61,failure
+          2026-03-02 01:06:00,garcia,203.0.113.61,failure
+          2026-03-02 01:07:00,haas,203.0.113.61,failure
+          2026-03-02 01:08:00,ito,203.0.113.61,failure
+          2026-03-02 01:09:00,jonas,203.0.113.61,failure
+          2026-03-02 01:10:00,kaur,203.0.113.61,failure
+          2026-03-02 01:30:00,evans,203.0.113.62,failure
+          2026-03-02 01:31:00,fofana,203.0.113.62,failure
+          2026-03-02 01:32:00,garcia,203.0.113.62,failure
+          2026-03-02 01:33:00,haas,203.0.113.62,failure
+          2026-03-02 01:34:00,ito,203.0.113.62,failure
+          2026-03-02 01:35:00,jonas,203.0.113.62,failure
+          2026-03-02 01:36:00,kaur,203.0.113.62,failure
+          2026-03-02 01:37:00,lopez,203.0.113.62,failure
+          2026-03-02 01:38:00,meyer,203.0.113.62,failure
+          2026-03-02 01:39:00,novak,203.0.113.62,failure
+          2026-03-02 01:40:00,okafor,203.0.113.62,failure
+          2026-03-02 01:41:00,petrov,203.0.113.62,failure
+          2026-03-02 08:02:00,adams,10.0.4.11,success
+      - id: office
+        name: An office behind one address
+        kind: harmless
+        story: 16 colleagues share one address. Three of them mistype once.
+        expected: []
+        csv: |-
+          time,account,ip,result
+          2026-03-02 08:00:00,adams,192.0.2.10,success
+          2026-03-02 08:03:00,baker,192.0.2.10,success
+          2026-03-02 08:06:00,chen,192.0.2.10,success
+          2026-03-02 08:07:00,chen,192.0.2.10,failure
+          2026-03-02 08:09:00,diaz,192.0.2.10,success
+          2026-03-02 08:12:00,evans,192.0.2.10,success
+          2026-03-02 08:15:00,fofana,192.0.2.10,success
+          2026-03-02 08:16:00,fofana,192.0.2.10,failure
+          2026-03-02 08:18:00,garcia,192.0.2.10,success
+          2026-03-02 08:21:00,haas,192.0.2.10,success
+          2026-03-02 08:24:00,ito,192.0.2.10,success
+          2026-03-02 08:27:00,jonas,192.0.2.10,success
+          2026-03-02 08:28:00,jonas,192.0.2.10,failure
+          2026-03-02 08:30:00,kaur,192.0.2.10,success
+          2026-03-02 08:33:00,lopez,192.0.2.10,success
+          2026-03-02 08:36:00,meyer,192.0.2.10,success
+          2026-03-02 08:39:00,novak,192.0.2.10,success
+          2026-03-02 08:42:00,okafor,192.0.2.10,success
+          2026-03-02 08:45:00,petrov,192.0.2.10,success
+      - id: wide
+        name: A spray from many addresses
+        kind: attack
+        story: The attacker rents 12 addresses and uses each of them once, so no single address stands out.
+        expected: [203.0.113.100, 203.0.113.107, 203.0.113.114, 203.0.113.121, 203.0.113.128, 203.0.113.135, 203.0.113.142, 203.0.113.149, 203.0.113.156, 203.0.113.163, 203.0.113.170, 203.0.113.177]
+        csv: |-
+          time,account,ip,result
+          2026-03-02 03:00:00,adams,203.0.113.100,failure
+          2026-03-02 03:04:00,baker,203.0.113.107,failure
+          2026-03-02 03:08:00,chen,203.0.113.114,failure
+          2026-03-02 03:12:00,diaz,203.0.113.121,failure
+          2026-03-02 03:16:00,evans,203.0.113.128,failure
+          2026-03-02 03:20:00,fofana,203.0.113.135,failure
+          2026-03-02 03:24:00,garcia,203.0.113.142,failure
+          2026-03-02 03:28:00,haas,203.0.113.149,failure
+          2026-03-02 03:32:00,ito,203.0.113.156,failure
+          2026-03-02 03:36:00,jonas,203.0.113.163,failure
+          2026-03-02 03:40:00,kaur,203.0.113.170,failure
+          2026-03-02 03:44:00,lopez,203.0.113.177,failure
+          2026-03-02 08:05:00,baker,10.0.4.12,failure
+          2026-03-02 08:05:20,baker,10.0.4.12,success
+  - id: guess
+    title: Which guessed password worked?
+    technique: ATT&CK T1110.001, password guessing
+    table: signins
+    task: |-
+      An attacker guesses passwords for one account until one works.
+      Return the account that had 5 or more failures and a success after the last of them.
+    expected: [kaur]
+    solution: |-
+      WITH fails AS (
+        SELECT account, COUNT(*) AS failures, MAX(time) AS last_failure
+        FROM signins
+        WHERE result = 'failure'
+        GROUP BY account
+      )
+      SELECT DISTINCT signins.account AS hacked_account
+      FROM fails
+      JOIN signins ON signins.account = fails.account
+      WHERE signins.result = 'success'
+        AND signins.time > fails.last_failure
+        AND fails.failures >= 5
+    taught: [GROUP BY, HAVING, ORDER BY, DISTINCT, JOIN, WITH, subquery]
+    checker: {columns: true, order: false, contains: [JOIN], runs_on: [two-guessed, failed]}
+    answers:
+      - label: "Tester 1: subqueries instead of a JOIN"
+        source: pilot
+        sql: |-
+          SELECT DISTINCT account AS hacked_account
+          FROM signins AS s
+          WHERE result = 'success'
+            AND (SELECT COUNT(*) FROM signins f WHERE f.account = s.account AND f.result = 'failure') >= 5
+            AND time > (SELECT MAX(time) FROM signins f WHERE f.account = s.account AND f.result = 'failure')
+      - label: "Tester 2: one GROUP BY with two MAX"
+        source: pilot
+        sql: |-
+          SELECT account
+          FROM signins
+          GROUP BY account
+          HAVING SUM(result = 'failure') >= 5
+            AND MAX(CASE WHEN result = 'success' THEN time END) > MAX(CASE WHEN result = 'failure' THEN time END)
+      - label: "Tester 3: five failures and any success"
+        source: pilot
+        sql: |-
+          SELECT account
+          FROM signins
+          GROUP BY account
+          HAVING SUM(result = 'failure') >= 5 AND SUM(result = 'success') > 0
+    csv: |-
+      time,account,ip,result
+      2026-03-02 02:00:03,kaur,203.0.113.77,failure
+      2026-03-02 02:01:03,kaur,203.0.113.77,failure
+      2026-03-02 02:02:03,kaur,203.0.113.77,failure
+      2026-03-02 02:03:03,kaur,203.0.113.77,failure
+      2026-03-02 02:04:03,kaur,203.0.113.77,failure
+      2026-03-02 02:05:03,kaur,203.0.113.77,failure
+      2026-03-02 02:06:03,kaur,203.0.113.77,failure
+      2026-03-02 02:07:03,kaur,203.0.113.77,success
+      2026-03-02 08:02:00,adams,10.0.4.11,success
+      2026-03-02 08:05:00,baker,10.0.4.12,failure
+      2026-03-02 08:05:20,baker,10.0.4.12,success
+      2026-03-02 08:11:00,chen,10.0.4.13,success
+      2026-03-02 08:31:00,diaz,10.0.4.14,success
+      2026-03-02 08:47:00,evans,10.0.4.15,failure
+      2026-03-02 08:47:31,evans,10.0.4.15,failure
+      2026-03-02 08:48:00,evans,10.0.4.15,success
+      2026-03-02 09:20:00,okafor,10.0.4.16,success
+      2026-03-02 09:33:00,petrov,10.0.4.17,success
+    cases:
+      - id: failed
+        name: The guessing failed
+        kind: harmless
+        story: Nine guesses on one account and none of them works.
+        expected: []
+        csv: |-
+          time,account,ip,result
+          2026-03-02 02:00:00,lopez,203.0.113.80,failure
+          2026-03-02 02:01:00,lopez,203.0.113.80,failure
+          2026-03-02 02:02:00,lopez,203.0.113.80,failure
+          2026-03-02 02:03:00,lopez,203.0.113.80,failure
+          2026-03-02 02:04:00,lopez,203.0.113.80,failure
+          2026-03-02 02:05:00,lopez,203.0.113.80,failure
+          2026-03-02 02:06:00,lopez,203.0.113.80,failure
+          2026-03-02 02:07:00,lopez,203.0.113.80,failure
+          2026-03-02 02:08:00,lopez,203.0.113.80,failure
+          2026-03-02 08:02:00,adams,10.0.4.11,success
+      - id: before
+        name: The owner signed in first
+        kind: harmless
+        story: The owner signs in, then eight guesses fail. The success came before the guesses.
+        expected: []
+        csv: |-
+          time,account,ip,result
+          2026-03-02 01:50:00,meyer,10.0.4.30,success
+          2026-03-02 02:00:00,meyer,203.0.113.81,failure
+          2026-03-02 02:01:00,meyer,203.0.113.81,failure
+          2026-03-02 02:02:00,meyer,203.0.113.81,failure
+          2026-03-02 02:03:00,meyer,203.0.113.81,failure
+          2026-03-02 02:04:00,meyer,203.0.113.81,failure
+          2026-03-02 02:05:00,meyer,203.0.113.81,failure
+          2026-03-02 02:06:00,meyer,203.0.113.81,failure
+          2026-03-02 02:07:00,meyer,203.0.113.81,failure
+      - id: two-guessed
+        name: Two accounts guessed
+        kind: attack
+        story: Two accounts fall in one night. A third person mistypes once.
+        expected: [haas, ito]
+        csv: |-
+          time,account,ip,result
+          2026-03-02 04:00:00,haas,203.0.113.90,failure
+          2026-03-02 04:01:00,haas,203.0.113.90,failure
+          2026-03-02 04:02:00,haas,203.0.113.90,failure
+          2026-03-02 04:03:00,haas,203.0.113.90,failure
+          2026-03-02 04:04:00,haas,203.0.113.90,failure
+          2026-03-02 04:05:00,haas,203.0.113.90,failure
+          2026-03-02 04:08:00,haas,203.0.113.90,success
+          2026-03-02 05:00:00,ito,203.0.113.91,failure
+          2026-03-02 05:01:00,ito,203.0.113.91,failure
+          2026-03-02 05:02:00,ito,203.0.113.91,failure
+          2026-03-02 05:03:00,ito,203.0.113.91,failure
+          2026-03-02 05:04:00,ito,203.0.113.91,failure
+          2026-03-02 05:05:00,ito,203.0.113.91,failure
+          2026-03-02 05:06:00,ito,203.0.113.91,failure
+          2026-03-02 05:07:00,ito,203.0.113.91,failure
+          2026-03-02 05:08:00,ito,203.0.113.91,failure
+          2026-03-02 05:09:00,ito,203.0.113.91,failure
+          2026-03-02 05:10:00,ito,203.0.113.91,failure
+          2026-03-02 05:11:00,ito,203.0.113.91,failure
+          2026-03-02 05:14:00,ito,203.0.113.91,success
+          2026-03-02 08:05:00,baker,10.0.4.12,failure
+          2026-03-02 08:05:20,baker,10.0.4.12,success
+  - id: beacon
+    title: Spot the beacon
+    technique: ATT&CK T1071.001, web protocols for command and control
+    table: web
+    task: |-
+      Malware on one computer calls home at a steady pace.
+      Return the host and the site for at least 8 requests where all gaps between two requests are equal to within 5 seconds.
+    expected: [wks-07]
+    solution: |-
+      WITH gaps AS (
+        SELECT host, site,
+          unixepoch(time) - LAG(unixepoch(time)) OVER (PARTITION BY host, site ORDER BY time) AS gap
+        FROM web
+      )
+      SELECT host, site
+      FROM gaps
+      GROUP BY host, site
+      HAVING COUNT(*) >= 8
+        AND MAX(gap) - MIN(gap) <= 5
+    taught: [GROUP BY, HAVING, ORDER BY, DISTINCT, JOIN, WITH, subquery]
+    checker: {columns: true, order: false, contains: [], runs_on: [chat]}
+    csv: |-
+      time,host,site,bytes_out
+      2026-03-02 13:00:03,wks-03,news.example,900
+      2026-03-02 13:00:04,wks-07,cdn-status.example,412
+      2026-03-02 13:00:09,wks-03,news.example,1200
+      2026-03-02 13:00:41,wks-03,news.example,700
+      2026-03-02 13:01:05,wks-07,cdn-status.example,412
+      2026-03-02 13:02:00,wks-07,mail.example,2200
+      2026-03-02 13:02:04,wks-07,cdn-status.example,412
+      2026-03-02 13:03:06,wks-07,cdn-status.example,412
+      2026-03-02 13:03:35,wks-07,mail.example,800
+      2026-03-02 13:04:05,wks-07,cdn-status.example,412
+      2026-03-02 13:05:00,wks-03,news.example,650
+      2026-03-02 13:05:04,wks-07,cdn-status.example,412
+      2026-03-02 13:05:12,wks-03,news.example,800
+      2026-03-02 13:06:05,wks-07,cdn-status.example,412
+      2026-03-02 13:07:04,wks-07,cdn-status.example,412
+      2026-03-02 13:08:06,wks-07,cdn-status.example,412
+      2026-03-02 13:09:04,wks-07,cdn-status.example,412
+      2026-03-02 13:13:40,wks-07,mail.example,5100
+      2026-03-02 13:14:00,wks-03,news.example,900
+      2026-03-02 13:14:06,wks-03,news.example,1500
+      2026-03-02 13:25:00,wks-03,news.example,640
+      2026-03-02 13:25:03,wks-03,news.example,980
+    cases:
+      - id: chat
+        name: Someone chats all morning
+        kind: harmless
+        story: Eleven requests to a chat site at uneven times.
+        expected: []
+        csv: |-
+          time,host,site,bytes_out
+          2026-03-02 10:00:00,wks-05,chat.example,300
+          2026-03-02 10:00:12,wks-05,chat.example,300
+          2026-03-02 10:00:15,wks-05,chat.example,300
+          2026-03-02 10:01:30,wks-05,chat.example,300
+          2026-03-02 10:05:00,wks-05,chat.example,300
+          2026-03-02 10:05:04,wks-05,chat.example,300
+          2026-03-02 10:10:00,wks-05,chat.example,300
+          2026-03-02 10:20:10,wks-05,chat.example,300
+          2026-03-02 10:20:50,wks-05,chat.example,300
+          2026-03-02 10:31:40,wks-05,chat.example,300
+          2026-03-02 10:31:43,wks-05,chat.example,300
+      - id: jitter
+        name: A beacon with jitter
+        kind: attack
+        story: The malware waits about a minute, give or take 13 seconds, to hide its rhythm.
+        expected: [srv-02]
+        csv: |-
+          time,host,site,bytes_out
+          2026-03-02 03:00:00,srv-02,img-cache.example,398
+          2026-03-02 03:01:11,srv-02,img-cache.example,398
+          2026-03-02 03:02:02,srv-02,img-cache.example,398
+          2026-03-02 03:03:01,srv-02,img-cache.example,398
+          2026-03-02 03:04:14,srv-02,img-cache.example,398
+          2026-03-02 03:05:03,srv-02,img-cache.example,398
+          2026-03-02 03:06:11,srv-02,img-cache.example,398
+          2026-03-02 03:07:00,srv-02,img-cache.example,398
+          2026-03-02 03:08:09,srv-02,img-cache.example,398
+      - id: update
+        name: An update service
+        kind: harmless
+        story: A computer asks for updates each five minutes. That is as regular as a beacon.
+        expected: []
+        csv: |-
+          time,host,site,bytes_out
+          2026-03-02 06:00:00,wks-11,updates.example,230
+          2026-03-02 06:05:00,wks-11,updates.example,230
+          2026-03-02 06:10:00,wks-11,updates.example,230
+          2026-03-02 06:15:00,wks-11,updates.example,230
+          2026-03-02 06:20:00,wks-11,updates.example,230
+          2026-03-02 06:25:00,wks-11,updates.example,230
+          2026-03-02 06:30:00,wks-11,updates.example,230
+          2026-03-02 06:35:00,wks-11,updates.example,230
+          2026-03-02 06:40:00,wks-11,updates.example,230
+  - id: into
+    title: Which accounts did the attacker get into?
+    technique: ATT&CK T1078, valid accounts
+    table: signins
+    task: |-
+      The address 203.0.113.50 tried many accounts.
+      Return each account it signed in to with success, once.
+    expected: [jonas]
+    solution: |-
+      SELECT DISTINCT account
+      FROM signins
+      WHERE ip = '203.0.113.50'
+        AND result = 'success'
+    taught: [GROUP BY, HAVING, ORDER BY, DISTINCT]
+    checker: {columns: false, order: false, contains: [], runs_on: [none-worked, two-worked]}
+    csv: |-
+      time,account,ip,result
+      2026-03-02 08:02:00,adams,10.0.4.11,success
+      2026-03-02 08:05:00,baker,10.0.4.12,failure
+      2026-03-02 08:05:20,baker,10.0.4.12,success
+      2026-03-02 08:11:00,chen,10.0.4.13,success
+      2026-03-02 08:31:00,diaz,10.0.4.14,success
+      2026-03-02 08:47:00,evans,10.0.4.15,failure
+      2026-03-02 08:47:31,evans,10.0.4.15,failure
+      2026-03-02 08:48:00,evans,10.0.4.15,success
+      2026-03-02 09:00:07,adams,203.0.113.50,failure
+      2026-03-02 09:01:07,baker,203.0.113.50,failure
+      2026-03-02 09:02:07,chen,203.0.113.50,failure
+      2026-03-02 09:03:07,diaz,203.0.113.50,failure
+      2026-03-02 09:04:07,evans,203.0.113.50,failure
+      2026-03-02 09:05:07,fofana,203.0.113.50,failure
+      2026-03-02 09:06:07,garcia,203.0.113.50,failure
+      2026-03-02 09:07:07,haas,203.0.113.50,failure
+      2026-03-02 09:08:07,ito,203.0.113.50,failure
+      2026-03-02 09:09:07,jonas,203.0.113.50,failure
+      2026-03-02 09:10:07,kaur,203.0.113.50,failure
+      2026-03-02 09:11:07,lopez,203.0.113.50,failure
+      2026-03-02 09:20:00,okafor,10.0.4.16,success
+      2026-03-02 09:33:00,petrov,10.0.4.17,success
+      2026-03-02 09:40:00,jonas,203.0.113.50,success
+      2026-03-02 09:58:00,jonas,203.0.113.50,success
+    cases:
+      - id: none-worked
+        name: No password worked
+        kind: harmless
+        story: The attacker fails on six accounts.
+        expected: []
+        csv: |-
+          time,account,ip,result
+          2026-03-02 08:02:00,adams,10.0.4.11,success
+          2026-03-02 09:00:00,adams,203.0.113.50,failure
+          2026-03-02 09:01:00,baker,203.0.113.50,failure
+          2026-03-02 09:02:00,chen,203.0.113.50,failure
+          2026-03-02 09:03:00,diaz,203.0.113.50,failure
+          2026-03-02 09:04:00,evans,203.0.113.50,failure
+          2026-03-02 09:05:00,fofana,203.0.113.50,failure
+      - id: two-worked
+        name: Two passwords worked
+        kind: attack
+        story: Two accounts open, one of them on the second try. Others sign in from their desks.
+        expected: [ito, kaur]
+        csv: |-
+          time,account,ip,result
+          2026-03-02 09:10:00,ito,203.0.113.50,success
+          2026-03-02 09:14:00,kaur,203.0.113.50,failure
+          2026-03-02 09:15:00,kaur,203.0.113.50,success
+          2026-03-02 09:16:00,lopez,203.0.113.50,failure
+          2026-03-02 09:30:00,meyer,10.0.4.31,success
