@@ -1,0 +1,49 @@
+{
+  "start": "2027-01-04", "weekly_volume": 56000, "growth_pct": 0.5, "reserve_pct": 10, "untested_pct": 70, "late_cost": 9,
+  "steps": [
+    {"id": "intake", "name": "Intake", "limit": 98000, "share_pct": 100},
+    {"id": "entry", "name": "Data entry", "limit": 40000, "share_pct": 45},
+    {"id": "claim", "name": "Insurance claim", "limit": 44000, "share_pct": 58},
+    {"id": "check", "name": "Pharmacist check", "limit": 88000, "share_pct": 100},
+    {"id": "ship", "name": "Fill and ship", "limit": 96000, "share_pct": 100}
+  ],
+  "teams": [
+    {"id": "orders", "name": "Orders and intake", "engineers": 20, "upkeep_pct": 40},
+    {"id": "claims", "name": "Claims and payments", "engineers": 16, "upkeep_pct": 50},
+    {"id": "floor", "name": "Pharmacy floor systems", "engineers": 24, "upkeep_pct": 45},
+    {"id": "partner", "name": "Partner API and patient app", "engineers": 26, "upkeep_pct": 35},
+    {"id": "cloud", "name": "Cloud platform", "engineers": 18, "upkeep_pct": 50}
+  ],
+  "items": [
+    {"id": "skin", "name": "Skin care clinic brand", "kind": "launch", "due": "2027-02-08", "volume": 5000, "ramp_weeks": 4,
+     "margin": 5.5, "delay_cost": 20000, "test_weeks": 1, "max_people": 8, "effort": {"partner": 30, "floor": 8},
+     "shares": {"intake": 100, "entry": 0, "claim": 5, "check": 100, "ship": 100}},
+    {"id": "weight", "name": "Weight care clinic brand", "kind": "launch", "due": "2027-03-01", "volume": 12000, "ramp_weeks": 6,
+     "margin": 6.5, "delay_cost": 60000, "test_weeks": 2, "max_people": 8, "effort": {"partner": 48, "floor": 24, "claims": 8},
+     "shares": {"intake": 100, "entry": 5, "claim": 25, "check": 100, "ship": 100}},
+    {"id": "employer", "name": "Employer benefit program", "kind": "launch", "due": "2027-03-15", "volume": 6000, "ramp_weeks": 4,
+     "margin": 4.8, "delay_cost": 25000, "test_weeks": 2, "max_people": 8, "effort": {"partner": 36, "claims": 20},
+     "shares": {"intake": 100, "entry": 40, "claim": 95, "check": 100, "ship": 100}},
+    {"id": "health", "name": "Regional health plan, home delivery", "kind": "launch", "due": "2027-04-05", "volume": 16000, "ramp_weeks": 8,
+     "margin": 5.2, "delay_cost": 90000, "test_weeks": 3, "max_people": 8, "effort": {"partner": 50, "claims": 36, "orders": 24},
+     "shares": {"intake": 100, "entry": 55, "claim": 100, "check": 100, "ship": 100}},
+    {"id": "app", "name": "Rebuild the patient app as one codebase", "kind": "fix", "max_people": 10, "test_weeks": 2,
+     "effort": {"partner": 110}, "upkeep_team": "partner", "upkeep_cut": 8},
+    {"id": "report", "name": "Controlled drug report, new state format", "kind": "legal", "due": "2027-04-26", "max_people": 6, "test_weeks": 2,
+     "effort": {"orders": 16, "floor": 22}},
+    {"id": "switch", "name": "Rebuild the insurance claim connection", "kind": "fix", "max_people": 8, "test_weeks": 2,
+     "effort": {"claims": 72, "cloud": 14}, "step": "claim", "gain": 40000},
+    {"id": "screen", "name": "Faster pharmacist review screen", "kind": "fix", "max_people": 10, "test_weeks": 2,
+     "effort": {"floor": 90}, "step": "check", "gain": 40000},
+    {"id": "ai", "name": "AI reading of faxed prescriptions", "kind": "fix", "max_people": 8, "test_weeks": 3,
+     "effort": {"orders": 48, "cloud": 10}, "step": "entry", "gain": 18000},
+    {"id": "database", "name": "Split the order database", "kind": "fix", "max_people": 8, "test_weeks": 2,
+     "effort": {"cloud": 64, "floor": 24}, "step": "ship", "gain": 36000},
+    {"id": "queue", "name": "Queue for incoming prescriptions", "kind": "fix", "max_people": 8, "test_weeks": 1,
+     "effort": {"orders": 30, "cloud": 16}, "step": "intake", "gain": 34000},
+    {"id": "label", "name": "Retire the old label printer service", "kind": "fix", "max_people": 6, "test_weeks": 1,
+     "effort": {"floor": 26}, "upkeep_team": "floor", "upkeep_cut": 12},
+    {"id": "warehouse", "name": "Move reports to a new data warehouse", "kind": "fix", "max_people": 6, "test_weeks": 1,
+     "effort": {"cloud": 40}, "upkeep_team": "cloud", "upkeep_cut": 6}
+  ]
+}
