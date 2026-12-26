@@ -51,11 +51,23 @@ def test_good_wording_is_used_under_the_planners_own_decision(monkeypatch):
 
 @pytest.mark.parametrize("text,why", [
     ("We can give you 6 hours next week.", "a number"), ("Give us four weeks for this.", "a number"),
+    ("Give us fifteen weeks for this.", "a number"), ("It is worth a million to us.", "a number"),
     ("This design is compliant now.", "compliant"), ("", "empty"), ("word " * 200, "too long")])
 def test_wording_that_adds_facts_is_thrown_away(monkeypatch, text, why):
     model_says(monkeypatch, text)
     d = client.post("/api/reply", json=FACTS).json()
     assert d["by"] == "rules" and why in d["note"]
+
+
+def test_a_word_from_the_facts_may_be_used(monkeypatch):
+    model_says(monkeypatch, "A payment approved by a code alone needs a second proof.")
+    facts = {**FACTS, "reasons": ["Payment approved by a code alone."]}
+    assert client.post("/api/reply", json=facts).json()["by"] == "model"
+
+
+@pytest.mark.parametrize("path", ["/%00", "/" + "a" * 400])
+def test_an_odd_address_is_a_404(path):
+    assert client.get(path).status_code == 404
 
 
 def test_a_dead_model_still_gives_an_answer(monkeypatch):

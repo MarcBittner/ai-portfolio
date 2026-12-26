@@ -23,7 +23,7 @@ The deals, regions and amounts are invented.
 1. Look at the first screen. The regions ask for 88 hours, you have 12 a week. The plan adds $275,000 a year. Serving the biggest deal first adds $138,000. Press **Open the largest blocked deal**.
 2. The AI calls customers without consent and takes card numbers. Press **Text first, the customer calls in**. One stop is gone and the plan has not moved.
 3. Press **Send a link to a payment page**. The deal enters the plan, the plan now adds $463,333, and a yellow line names the deal it pushed out.
-4. Press that deal, **Credit union group, loan onboarding**. "What would get it into the plan" says 3 more hours a week would do.
+4. Press **Close** to get back to the plan, then **Credit union group, loan onboarding**, the deal that fell out. "What would get it into the plan" says 3 more hours a week would do.
 5. Press **Write the reply**. The region gets the answer, the reason and the tested way in. A line under it says whether a model or the planner wrote it.
 
 ## What it does
@@ -40,10 +40,10 @@ The deals, regions and amounts are invented.
 
 ## Why it is built this way
 
-- **A blocked design earns no hours.** Seven checks look for things such as an AI voice calling out without consent in the US, or a payment approved by a text code alone in the EU. The limit: this is a short list and a simple reading of the rules, not legal advice.
+- **A blocked design earns no hours.** Seven checks look for things such as an AI voice calling out without consent in the US, or a payment approved by a text code alone in the UK and EU. The limit: this is a short list and a simple reading of the rules, not legal advice.
 - **The plan is the best one, not a ranking.** It searches the sets of deals whose hours fit before their decision week, in half-hour steps. A test compares it with trying each combination of eight deals. The limit: it trusts the win chances you enter.
 - **Big claims shrink without facts.** The lift counts by thirds: a sponsor with budget, a meeting with the risk team, a decision date in writing. The limit: thirds are a rule of thumb.
-- **A model words the reply but does not decide.** Code writes the first sentence. A wording with a number that is not in the facts, or with a word such as "compliant", is thrown away. The limit: a wrong claim without a number can pass.
+- **A model words the reply but does not decide.** Code writes the first sentence. A wording with a number that is not in the facts, or with a word such as "compliant" that the facts do not use, is thrown away. The limit: a wrong claim without a new number can pass.
 
 ![The largest deal after its redraw, now in the plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/bank-agent-deal-planner/docs/detail.png)
 

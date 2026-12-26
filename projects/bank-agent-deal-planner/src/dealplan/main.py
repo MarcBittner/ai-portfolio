@@ -65,8 +65,12 @@ DIST = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "we
 
 @app.get("/{path:path}", include_in_schema=False)
 def page(path: str):
-    f = (DIST / path).resolve()
-    if path and f.is_relative_to(DIST.resolve()) and f.is_file():
+    try:
+        f = (DIST / path).resolve()
+        found = bool(path) and f.is_relative_to(DIST.resolve()) and f.is_file()
+    except (OSError, ValueError):  # a name too long or with a zero byte
+        return JSONResponse({"detail": "There is no such page."}, 404)
+    if found:
         long = path.startswith("assets/")
         return FileResponse(f, headers={"cache-control": "public, max-age=31536000, immutable" if long else "no-cache"})
     if "." in path.rsplit("/", 1)[-1]:

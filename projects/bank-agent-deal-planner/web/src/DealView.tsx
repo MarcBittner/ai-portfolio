@@ -6,7 +6,7 @@ import { LIMITS, readNumber, replyFacts, salesPlay, usd } from "./io";
 
 interface Props {
   deal: Deal; deals: Deal[]; capacity: number; rules: Assumptions; inPlan: boolean; diff: string;
-  onChange: (d: Deal, what: string) => void; onCapacity: (more: number) => void; onClose: () => void; onDelete: () => void;
+  onChange: (d: Deal, what: string, field?: string) => void; onLeave: () => void; onCapacity: (more: number) => void; onClose: () => void; onDelete: () => void;
 }
 const WHO = { ai: "AI", person: "Person", system: "Fixed message" };
 
@@ -26,10 +26,9 @@ function StepEditor({ step, onSave, onRemove }: { step: Step; onSave: (s: Step) 
   );
 }
 
-export default function DealView({ deal, deals, capacity, rules, inPlan, diff, onChange, onCapacity, onClose, onDelete }: Props) {
+export default function DealView({ deal, deals, capacity, rules, inPlan, diff, onChange, onLeave, onCapacity, onClose, onDelete }: Props) {
   const [edit, setEdit] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
-  const [bad, setBad] = useState("");
   const [reply, setReply] = useState<{ text: string; note: string; of: string } | null>(null);
   const [waiting, setWaiting] = useState(false);
   const s = standing(deal, rules);
@@ -40,13 +39,17 @@ export default function DealView({ deal, deals, capacity, rules, inPlan, diff, o
   const name = (id: string) => deals.find((d) => d.id === id)?.name ?? id;
 
   function field(k: string, text: string) {
-    const next = { ...draft, [k]: text };
+    setDraft({ ...draft, [k]: text });
     try {
       const n = readNumber(k, text);
-      delete next[k];
-      setDraft(next); setBad("");
-      if (n !== deal[k as "value"]) onChange({ ...deal, [k]: n }, `${deal.name}, ${LIMITS[k][2].toLowerCase()} ${n.toLocaleString("en-US")}`);
-    } catch (e) { setDraft(next); setBad((e as Error).message); }
+      if (n !== deal[k as "value"]) onChange({ ...deal, [k]: n }, `${deal.name}, ${LIMITS[k][2].toLowerCase()} ${n.toLocaleString("en-US")}`, k);
+    } catch { /* shown under the fields */ }
+  }
+  const fault = (k: string) => { try { if (draft[k] !== undefined) readNumber(k, draft[k]); return ""; } catch (e) { return `${(e as Error).message} The plan still uses ${deal[k as "value"].toLocaleString("en-US")}.`; } };
+  /** A good number stays as typed until the field is left, so that "4." can become 4.5. */
+  function leave(k: string) {
+    onLeave();
+    if (!fault(k)) { const next = { ...draft }; delete next[k]; setDraft(next); }
   }
   function take(w: Way) {
     if (w.kind === "redraw") {
@@ -61,7 +64,7 @@ export default function DealView({ deal, deals, capacity, rules, inPlan, diff, o
     setWaiting(true);
     const of = JSON.stringify(facts);
     try {
-      const r = await fetch("/api/reply", { method: "POST", headers: { "content-type": "application/json" }, body: of });
+      const r = await fetch("/api/reply", { method: "POST", headers: { "content-type": "application/json" }, body: of, signal: AbortSignal.timeout(45_000) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.detail);
       setReply({ text: d.text, note: d.note, of });
@@ -105,14 +108,14 @@ export default function DealView({ deal, deals, capacity, rules, inPlan, diff, o
           <h3>What the region claims</h3>
           <div className="fields">
             {(["value", "now", "helped", "hours", "decision", "start"] as const).map((k) => <label key={k}>{LIMITS[k][2]}{k === "value" ? ", $" : k === "now" || k === "helped" ? ", %" : ""}
-              <input inputMode="decimal" value={draft[k] ?? String(deal[k])} onChange={(e) => field(k, e.target.value)} /></label>)}
+              <input inputMode="decimal" value={draft[k] ?? String(deal[k])} onChange={(e) => field(k, e.target.value)} onBlur={() => leave(k)} /></label>)}
             <label>Deal name<input key={deal.name} defaultValue={deal.name} maxLength={80} onBlur={(e) => {
               const n = e.target.value.trim();
               if (n && n !== deal.name) onChange({ ...deal, name: n }, `Renamed to ${n}`); else e.target.value = deal.name;
             }} /></label>
             <label>Market<select value={deal.market} onChange={(e) => onChange({ ...deal, market: e.target.value as Deal["market"] }, `${deal.name}, market ${e.target.value}`)}>{["US", "UK", "EU", "Other"].map((m) => <option key={m}>{m}</option>)}</select></label>
           </div>
-          {bad && <p className="error" role="alert">{bad}</p>}
+          {Object.keys(draft).filter(fault).map((k) => <p key={k} className="error" role="alert">{fault(k)}</p>)}
           {FACTS.map(([k, n]) => <label key={k} className="check"><input type="checkbox" checked={deal[k]} onChange={(e) => onChange({ ...deal, [k]: e.target.checked }, `${deal.name}: ${n}, ${e.target.checked ? "confirmed" : "not confirmed"}`)} />{n[0].toUpperCase() + n.slice(1)}</label>)}
           <p className="small">{s.worth > 0 ? `${usd(deal.value)} × (${deal.helped}% − ${deal.now}%) × ${s.facts}/3 = ${usd(s.worth)} a year` : "Adds $0 as it stands."}</p>
         </div>

@@ -12,6 +12,7 @@ export interface Deal {
   decision: number; start: number; sponsor: boolean; risk: boolean; dated: boolean; flow: Step[];
 }
 export interface Assumptions { consent: number; register: number; template: number; app: number }
+export const MAX_CAPACITY = 80;
 export const ASSUMPTIONS: Assumptions = { consent: 6, register: 3, template: 1, app: 4 };
 
 export interface Fix { id: string; label: string; note: string }
@@ -52,12 +53,12 @@ export function checkFlow(d: Deal, a: Assumptions): Finding[] {
     if (d.market === "US" && s.channel === "voice" && s.direction === "out" && s.by === "ai" && !s.consent)
       add("ai_call", "stop", "AI voice calls out without recorded consent", "US rules treat an AI voice as an artificial voice. The customer must agree before the call.",
         "TCPA, FCC ruling 24-17", s.job === "marketing" ? ["collect"] : ["call_in", "collect"]);
-    else if (s.job === "marketing" && s.direction === "out" && !s.consent && (["sms", "rcs", "whatsapp"].includes(s.channel) || (europe && s.channel === "email")))
-      add("marketing", "stop", "Offer sent without consent", "A product offer by message needs the customer's consent first.",
-        d.market === "US" ? "TCPA" : d.market === "UK" ? "PECR, regulation 22" : d.market === "EU" ? "ePrivacy Directive, article 13" : "House rule, check local law", ["collect"]);
+    else if (s.job === "marketing" && s.direction === "out" && !s.consent && (["sms", "rcs", "whatsapp"].includes(s.channel) || (s.channel === "voice" && s.by === "ai") || (europe && s.channel === "email")))
+      add("marketing", "stop", "Offer made without consent", "A product offer by message or by an AI voice needs the customer's consent first.",
+        d.market === "US" ? "TCPA" : d.market === "UK" ? `PECR, regulation ${s.channel === "voice" ? 19 : 22}` : d.market === "EU" ? "ePrivacy Directive, article 13" : "House rule, check local law", ["collect"]);
     if (s.job === "card" && (chat || (s.channel === "voice" && s.by === "ai")))
       add("card", "stop", "Card number inside the conversation", "The number would sit in message logs, recordings and the AI's transcript, and pull all of them into the card audit.",
-        "PCI DSS 4.0, requirements 3 and 4.2.2", ["pay_page"]);
+        "PCI DSS 4.0.1, requirements 3 and 4.2.2", ["pay_page"]);
     if (europe && s.job === "approve_payment" && ["sms", "rcs", "whatsapp", "email"].includes(s.channel))
       add("sca", "stop", "Payment approved by a code alone", "A code by message proves one thing only, that the customer has the phone. Payment approval needs two independent proofs.",
         "Strong authentication standard (SCA-RTS), articles 4 and 5", ["app"]);
@@ -82,10 +83,11 @@ export function checkFlow(d: Deal, a: Assumptions): Finding[] {
 export function applyFix(d: Deal, fix: string, stepId: string): Deal {
   const flow = d.flow.flatMap((s): Step[] => {
     if (s.id !== stepId) return [s];
-    if (fix !== "call_in") return [{ ...s, ...FIX_CHANGES[fix] }];
+    const label = { pay_page: "Link to the payment page", app: "Customer approves in the bank app", person: `${s.label}, a person confirms` }[fix] ?? s.label;
+    if (fix !== "call_in") return [{ ...s, ...FIX_CHANGES[fix], label }];
     return [
       { ...s, id: `${s.id}-text`, label: "Text with the number to call", channel: "sms", by: "system", job: "notify", consent: true },
-      { ...s, direction: "in", label: `${s.label}, when the customer calls` },
+      { ...s, direction: "in", label: "AI answers when the customer calls" },
     ];
   });
   return { ...d, flow };
@@ -218,7 +220,7 @@ export function wayIn(deals: Deal[], id: string, capacity: number, a: Assumption
       if (test({ ...d, hours: mid / 2 }).enters) low = mid; else high = mid;
     }
     if (low) ways.push({ kind: "hours", hours: low / 2, text: `Ask for ${low / 2} ${low === 2 ? "hour" : "hours"} instead of ${d.hours}`, ...test({ ...d, hours: low / 2 }) });
-    for (let more = 1; more <= 20; more++) {
+    for (let more = 1; more <= 20 && capacity + more <= MAX_CAPACITY; more++) {
       const t = test(d, capacity + more);
       if (t.enters) { ways.push({ kind: "capacity", hours: more, text: `Find ${more} more specialist ${more === 1 ? "hour" : "hours"} a week`, ...t }); break; }
     }

@@ -77,6 +77,13 @@ export function parseDeals(text: string): { deals: Deal[]; problems: string[] } 
   return { deals, problems };
 }
 
+/** The deals that are not in the list yet, by name and region. */
+export function fresh(list: Deal[], more: Deal[]): Deal[] {
+  const key = (d: Deal) => `${d.name}|${d.region}`.toLowerCase();
+  const seen = new Set(list.map(key));
+  return more.filter((d) => !seen.has(key(d)));
+}
+
 export interface ReplyFacts { deal: string; region: string; decision: "in" | "out" | "redraw" | "date" | "late" | "nolift"; when: string; reasons: string[]; ways: string[] }
 
 export function replyFacts(deals: Deal[], id: string, capacity: number, a: Assumptions): ReplyFacts {
@@ -93,8 +100,11 @@ export function replyFacts(deals: Deal[], id: string, capacity: number, a: Assum
   else if (s.state === "date") reasons = [`The start is promised for week ${d.start}, but the paperwork takes ${s.lead} weeks.`];
   else if (s.state === "late") reasons = ["The decision is due this week. Help would land after it."];
   else if (s.state === "nolift") reasons = [s.facts ? "The ask does not say what our help would change." : "None of the three facts behind the ask is confirmed."];
+  else if (d.hours > capacity * s.last) reasons = [`${d.hours} hours do not fit before the decision in week ${d.decision}, even with no other deal.`];
   else reasons = [`${d.hours} hours here would push out deals that add more.`];
   if (!inPlan && s.state === "open" && missing.length) reasons.push(`Not confirmed yet: ${missing.join(", ")}.`);
+  const short = ways.find((w) => !w.enters);
+  if (short) reasons = [...reasons.slice(0, 7), `With that changed it would add ${usd(short.worth)} a year, not yet enough to get hours.`];
   return { deal: d.name, region: d.region, decision: inPlan ? "in" : s.state === "open" ? "out" : s.state, when, reasons: reasons.slice(0, 8), ways: ways.filter((w) => w.enters).map((w) => `${w.text}.`).slice(0, 5) };
 }
 
@@ -106,7 +116,7 @@ export function salesPlay(d: Deal, a: Assumptions): string {
   const found = checkFlow(d, a);
   const lines = [`# Sales play: ${d.name}`, "", `${d.region}. ${usd(d.value)} a year. Decision in week ${d.decision}, start promised for week ${d.start}.`, "", "## The conversation, step by step", ""];
   d.flow.forEach((s, i) => {
-    lines.push(`${i + 1}. ${s.label}. ${CHANNELS[s.channel]}, ${s.direction === "out" ? "sent to" : "started by"} the customer, handled by ${BY[s.by]}. Carried by ${s.job === "login" && s.channel !== "app" ? "the verification API" : s.job === "pay_page" ? `${API[s.channel]}, then ${API.web}` : API[s.channel]}.`);
+    lines.push(`${i + 1}. ${s.label}. ${CHANNELS[s.channel]}, ${s.direction === "out" ? "sent to" : "started by"} the customer, handled by ${BY[s.by]}. Carried by ${s.job === "login" && s.channel !== "app" ? "the identity check API" : s.job === "pay_page" ? `${API[s.channel]}, then ${API.web}` : API[s.channel]}.`);
     for (const f of found.filter((x) => x.step === s.id)) lines.push(`   - ${f.kind === "stop" ? "STOP" : `Allow ${f.weeks} weeks`}: ${f.title}. ${f.why} (${f.source})${f.fixes.length ? ` Way out: ${f.fixes.map((x) => x.label).join(", or ")}.` : ""}`);
   });
   lines.push("", "## What to bring to the bank's risk team", "");

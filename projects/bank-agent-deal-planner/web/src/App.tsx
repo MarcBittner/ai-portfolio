@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import DealView from "./DealView";
-import { ASSUMPTIONS, biggestFirst, plan, standing, wayIn } from "./engine";
+import { ASSUMPTIONS, MAX_CAPACITY, biggestFirst, plan, standing, wayIn } from "./engine";
 import type { Assumptions, Deal, State } from "./engine";
-import { parseDeals, usd, weekPlan } from "./io";
+import { fresh, parseDeals, usd, weekPlan } from "./io";
 import { CAPACITY, sampleDeals } from "./sample";
 
 interface Work { deals: Deal[]; capacity: number; rules: Assumptions }
@@ -37,6 +37,8 @@ export default function App() {
   const [capError, setCapError] = useState("");
   const [own, setOwn] = useState("");
   const [ownNote, setOwnNote] = useState<[string, boolean]>(["", false]);
+  const typing = useRef("");
+  const top = useRef<HTMLElement>(null);
   const detail = useRef<HTMLDivElement>(null);
   const { deals, capacity, rules } = work;
 
@@ -54,18 +56,21 @@ export default function App() {
 
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(work)); } catch { /* private mode */ } }, [work]);
 
-  function change(next: Partial<Work>, what: string) {
+  /** Typing in one field counts as one change for Undo; `field` names it. */
+  function change(next: Partial<Work>, what: string, field = "") {
     const w = { ...work, ...next };
     const after = plan(w.deals, w.capacity, w.rules);
     const name = (id: string) => (w.deals.find((d) => d.id === id) ?? deals.find((d) => d.id === id))!.name;
     const came = after.chosen.filter((x) => !p.chosen.includes(x)).map(name);
     const went = p.chosen.filter((x) => !after.chosen.includes(x)).map(name);
-    setPast((x) => [...x.slice(-19), work]);
+    if (!field || field !== typing.current) setPast((x) => [...x.slice(-19), work]);
+    typing.current = field;
     setWork(w);
     setDiff(`${what}. ${came.length ? `Into the plan: ${came.join("; ")}. ` : ""}${went.length ? `Out of the plan: ${went.join("; ")}. ` : ""}${!came.length && !went.length ? "The same deals stay in. " : ""}The plan now adds ${usd(after.worth)} a year.`);
   }
   const show = (id: string) => { setOpen(id); setTimeout(() => detail.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 30); };
   const undo = () => {
+    typing.current = "";
     const w = past[past.length - 1];
     setPast(past.slice(0, -1)); setWork(w); setCap(String(w.capacity)); setCapError(""); setDiff("The last change is undone.");
     if (!w.deals.some((d) => d.id === open)) setOpen(null);
@@ -73,20 +78,23 @@ export default function App() {
   const setCapacity = (text: string) => {
     setCap(text);
     const n = Number(text);
-    if (!text.trim() || !Number.isInteger(n * 2) || n < 0.5 || n > 80) { setCapError("Enter 0.5 to 80 hours, in steps of half an hour."); return; }
+    if (!text.trim() || !Number.isInteger(n * 2) || n < 0.5 || n > MAX_CAPACITY) { setCapError(`Enter 0.5 to ${MAX_CAPACITY} hours, in steps of half an hour. The plan still uses ${capacity}.`); return; }
     setCapError("");
-    if (n !== capacity) change({ capacity: n }, `${n} specialist hours a week`);
+    if (n !== capacity) change({ capacity: n }, `${n} specialist hours a week`, "capacity");
   };
   const load = (add: boolean) => {
     try {
       const got = parseDeals(own);
       const stamp = Date.now().toString(36);
       const mine = got.deals.map((d) => ({ ...d, id: `${d.id}-${stamp}` }));
-      const next = add ? [...deals, ...mine] : mine;
+      const news = add ? fresh(deals, mine) : mine;
+      if (!news.length) throw new Error("These deals are already in the list. Nothing was added.");
+      const known = mine.length - news.length;
+      const next = add ? [...deals, ...news] : news;
       if (next.length > 40) throw new Error("At most 40 deals at a time.");
-      change({ deals: next }, `${mine.length} ${mine.length === 1 ? "deal" : "deals"} loaded`);
+      change({ deals: next }, `${news.length} ${news.length === 1 ? "deal" : "deals"} loaded`);
       setOpen(null);
-      setOwnNote([`${mine.length} loaded. ${got.problems.slice(0, 6).join(" ")}`, got.problems.length > 0]);
+      setOwnNote([`${news.length} loaded. ${known ? `${known} already in the list. ` : ""}${got.problems.slice(0, 6).join(" ")}`, got.problems.length > 0]);
     } catch (e) { setOwnNote([(e as Error).message, true]); }
   };
   const blank = () => {
@@ -108,7 +116,7 @@ export default function App() {
       <header>
         <div className="bar"><b>Bank agent deal planner</b>
           <span className="btns"><button onClick={undo} disabled={!past.length}>Undo</button>
-            <button onClick={() => { setWork(first()); setPast([]); setCap(String(CAPACITY)); setCapError(""); setOpen(null); setOwn(""); setOwnNote(["", false]); setDiff("The sample deals are back."); }}>Reset sample data</button></span></div>
+            <button onClick={() => { setPast((x) => [...x.slice(-19), work]); typing.current = ""; setWork(first()); setCap(String(CAPACITY)); setCapError(""); setOpen(null); setOwn(""); setOwnNote(["", false]); setDiff("The sample deals are back. Undo brings your list back."); }}>Reset sample data</button></span></div>
         <h1>Which bank deals get the specialist this week?</h1>
         <p className="lead">For the lead who supports regional sales on AI agents in financial services. The regions ask for {asked} hours, you
           have {capacity} a week. The planner checks each agent design for what a bank's risk team would stop, then spends the hours where they
@@ -134,9 +142,9 @@ export default function App() {
 
       <p className={`diff ${diff ? "" : "empty"}`} role="status" aria-live="polite">{diff}</p>
 
-      <section>
+      <section ref={top}>
         <div className="bar"><h2>The plan by week</h2>
-          <label className="inline">Specialist hours a week <input inputMode="decimal" value={cap} onChange={(e) => setCapacity(e.target.value)} /></label></div>
+          <label className="inline">Specialist hours a week <input inputMode="decimal" value={cap} onChange={(e) => setCapacity(e.target.value)} onBlur={() => { typing.current = ""; }} /></label></div>
         {capError && <p className="error" role="alert">{capError}</p>}
         <p className="small">Hours must land before the week of the decision. Press a deal to see its design and what would change the answer.</p>
         <div className="scroll" tabIndex={0} role="region" aria-label="Plan by week"><table className="plan">
@@ -148,7 +156,7 @@ export default function App() {
               {weeks.map((w) => <td key={w} data-label={w === 1 ? "This week" : `Week ${w}`} className={`wk ${w === d.decision ? "due" : ""} ${p.weeks[d.id]?.[w] || w === d.decision ? "" : "none"}`}>{p.weeks[d.id]?.[w] ? <span className="hours">{p.weeks[d.id][w]} h</span> : w === d.decision ? <span className="small">decision</span> : ""}</td>)}
               <td className="num" data-label="Help adds a year">{state === "in" || s.worth ? usd(s.worth) : "$0"}</td>
               <td className="why" data-label="What decides it">{state === "in" ? `Decision in week ${d.decision}` : state === "late" ? "Decided this week, help would land too late" : state === "redraw" ? s.stops.map((f) => f.title).join("; ")
-                : state === "date" ? `Paperwork takes ${s.lead} weeks, start promised for week ${d.start}` : state === "nolift" ? "The ask shows no gain backed by facts" : way ? way.text : "No single change gets it in"}</td>
+                : state === "date" ? `Paperwork takes ${s.lead} weeks, start promised for week ${d.start}` : state === "nolift" ? "The ask shows no gain backed by facts" : way ? `Would get in: ${way.text[0].toLowerCase()}${way.text.slice(1)}` : "No single change gets it in"}</td>
             </tr>))}</tbody>
         </table></div>
         <button onClick={blank} disabled={deals.length >= 40}>Add a deal</button>
@@ -156,8 +164,9 @@ export default function App() {
 
       <div ref={detail} className="anchor">
         {current && <DealView key={current.id} deal={current} deals={deals} capacity={capacity} rules={rules} diff={diff}
-          inPlan={p.chosen.includes(current.id)} onClose={() => setOpen(null)}
-          onChange={(d, what) => change({ deals: deals.map((x) => (x.id === d.id ? d : x)) }, what)}
+          inPlan={p.chosen.includes(current.id)} onClose={() => { setOpen(null); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+          onChange={(d, what, field) => change({ deals: deals.map((x) => (x.id === d.id ? d : x)) }, what, field && `${d.id} ${field}`)}
+          onLeave={() => { typing.current = ""; }}
           onCapacity={(more) => { setCap(String(capacity + more)); change({ capacity: capacity + more }, `${capacity + more} specialist hours a week`); }}
           onDelete={() => { setOpen(null); change({ deals: deals.filter((x) => x.id !== current.id) }, `${current.name} removed`); }} />}
       </div>

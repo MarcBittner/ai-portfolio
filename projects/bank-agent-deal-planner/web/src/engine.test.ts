@@ -66,6 +66,14 @@ describe("what a bank's risk team would stop", () => {
     expect(us({ by: "ai", job: "change_terms", person: false })).toContain("alone");
     expect(us({ by: "ai", job: "change_terms", person: true })).not.toContain("alone");
   });
+  it("an AI voice that sells without consent, in each market", () => {
+    for (const market of ["US", "UK", "EU", "Other"] as const) {
+      const d = (o: Partial<Step>) => deal("d", { market, flow: [step({ channel: "voice", by: "ai", job: "marketing", consent: false, ...o })] });
+      expect(standing(d({}), ASSUMPTIONS).state).toBe("redraw");
+      expect(ids(d({ consent: true }))).toEqual([]);
+      expect(ids(d({ by: "person" }))).toEqual([]);
+    }
+  });
   it("counts US text registration once, as time and not as a stop", () => {
     const d = deal("d", { market: "US", flow: [step({ id: "a" }), step({ id: "b" })] });
     expect(ids(d)).toEqual(["register"]);
@@ -91,6 +99,16 @@ describe("each fix clears its own finding", () => {
       const after = checkFlow(applyFix(d, fix.id, f.step), ASSUMPTIONS);
       expect(after.filter((x) => x.kind === "stop").map((x) => x.rule)).toEqual([]);
     }
+  });
+});
+
+describe("the step after a fix", () => {
+  it("no longer says what the fix took away", () => {
+    const after = (fix: string, label: string) => applyFix(deal("d", { flow: [step({ label })] }), fix, "s").flow.map((s) => s.label);
+    expect(after("pay_page", "AI takes the card number")).toEqual(["Link to the payment page"]);
+    expect(after("app", "Customer approves with a code")).toEqual(["Customer approves in the bank app"]);
+    expect(after("person", "AI agrees a plan")).toEqual(["AI agrees a plan, a person confirms"]);
+    expect(after("call_in", "AI calls about the payment")).toEqual(["Text with the number to call", "AI answers when the customer calls"]);
   });
 });
 
@@ -134,6 +152,11 @@ describe("what would get a deal into the plan", () => {
     const w = wayIn([small, s], "s", 10, ASSUMPTIONS).find((x) => x.kind === "hours")!;
     expect(w.hours).toBe(4);
     expect(w.out).toEqual([]);
+  });
+  it("never asks for more hours a week than the page accepts", () => {
+    const big = deal("big", { hours: 80 }), other = deal("other", { hours: 10, value: 50_000 });
+    expect(wayIn([big, other], "other", 80, ASSUMPTIONS).filter((w) => w.kind === "capacity")).toEqual([]);
+    expect(wayIn([big, other], "other", 70, ASSUMPTIONS).filter((w) => w.kind === "capacity")).toEqual([]);
   });
   it("offers the redraw when the design is the reason", () => {
     const d = deal("d", { market: "US", value: 900_000, flow: [step({ job: "card" })] });

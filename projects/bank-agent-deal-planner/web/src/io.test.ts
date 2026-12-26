@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ASSUMPTIONS as A, biggestFirst, plan, redraw, standing, wayIn } from "./engine";
-import { parseCsv, parseDeals, readNumber, replyFacts, salesPlay, weekPlan } from "./io";
+import { fresh, parseCsv, parseDeals, readNumber, replyFacts, salesPlay, weekPlan } from "./io";
 import { CAPACITY, sampleDeals } from "./sample";
 
 describe("the sample week", () => {
@@ -58,6 +58,20 @@ describe("what goes out to the regions", () => {
     expect(f.decision).toBe("redraw");
     expect(f.reasons.join(" ")).toContain("TCPA");
     expect(replyFacts(d, "servicer", CAPACITY, A)).toMatchObject({ decision: "late", ways: [] });
+  });
+  it("says when the hours do not fit at all, and does not blame other deals", () => {
+    const d = [{ ...sampleDeals()[3], hours: 40 }];
+    expect(replyFacts(d, "disputes", CAPACITY, A).reasons[0]).toBe("40 hours do not fit before the decision in week 3, even with no other deal.");
+  });
+  it("says when a new design alone is not enough", () => {
+    const d = sampleDeals().map((x) => (x.id === "collections" ? { ...x, value: 100_000 } : x));
+    const f = replyFacts(d, "collections", CAPACITY, A);
+    expect(f.ways).toEqual([]);
+    expect(f.reasons.at(-1)).toBe("With that changed it would add $13,333 a year, not yet enough to get hours.");
+  });
+  it("does not add a deal that is already in the list", () => {
+    const d = sampleDeals();
+    expect(fresh(d, [d[0], { ...d[0], region: "US West" }]).map((x) => x.region)).toEqual(["US West"]);
   });
   it("writes a play with every step and its stops, and a plan with every deal", () => {
     const d = sampleDeals();
