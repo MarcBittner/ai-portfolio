@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { FIELDS, USES, type Field, type Use, type Wish } from "./rules";
 
 export const MAX_WISHES = 12;
@@ -93,11 +94,12 @@ export async function readRequest(text: string, visitor: string): Promise<Readin
   const rules = readByRules(text);
   const base = process.env.LLM_GATEWAY_URL;
   if (!base) return { asks: rules, by: "rules", note: "No model is connected here." };
+  // The visitor id opens the desk, so the gateway gets a hash of it.
   const sent = scrub(text);
   try {
     const res = await fetch(base.replace(/\/$/, "") + "/v1/chat/completions", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-visitor-id": visitor },
+      headers: { "content-type": "application/json", "x-visitor-id": createHash("sha256").update(visitor).digest("hex").slice(0, 32) },
       body: JSON.stringify({ messages: [{ role: "system", content: SYSTEM }, { role: "user", content: sent }], max_tokens: 1200, temperature: 0 }),
       signal: AbortSignal.timeout(20_000),
     });

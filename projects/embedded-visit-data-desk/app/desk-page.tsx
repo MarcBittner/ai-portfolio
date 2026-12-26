@@ -7,7 +7,7 @@ import { CATEGORIES, FIELDS, ROADS, USES, judge, launch, roadReason, tally, type
 import { APPS, SAMPLES, type App } from "@/lib/sample";
 
 const MARK: Record<Verdict, { sign: string; label: string }> = {
-  leak: { sign: "✕", label: "Goes out without the right to" },
+  leak: { sign: "✕", label: "Goes out, but must not" },
   excess: { sign: "↑", label: "Sent, but more than the job needs" },
   sent: { sign: "↑", label: "Sent to the client's server" },
   shown: { sign: "▣", label: "Shown in the care card" },
@@ -83,18 +83,27 @@ export function DeskPage({ first: start, patient: wanted }: { first: Desk; patie
     history.replaceState(null, "", `?app=${desk.app}&patient=${id}`);
   }
 
+  /** The marked step of the guide does what the button of that name does, and shows where. */
+  async function step(i: number) {
+    if (i === 0) return run("verdict", { do: "safe" });
+    document.getElementById("send")?.scrollIntoView({ block: "center" });
+    await run("patient", { patient: p.id, do: ["send", "withdraw", "send", "arrive"][i - 1] });
+  }
+
   const now = new Date(desk.now);
   const t = tally(desk.asks, desk.patients, now);
   const p = desk.patients.find((x) => x.id === who) ?? desk.patients[0];
   const unchecked = desk.asks.some((a) => a.road === "post");
-  const gate = launch(desk.asks, desk.patients, now, desk.receiver);
+  const open = desk.patients.filter((x) => x.state === "correction" || x.state === "open_risk");
+  const gate = launch(desk.asks, desk.patients, now, desk.receiver, open.length);
   const [head, why] = {
     empty: ["The wish list is empty.", "Add a wish or read a request below."],
     unchecked: [
-      t.leaks ? `Do not switch this on. ${t.leaks} of ${t.values} values would go out without the right to.` : "Do not switch this on. A wish goes out unchecked.",
+      t.leaks ? `Do not switch this on. ${t.leaks} of ${t.values} values must not go out.` : "Do not switch this on. A wish goes out unchecked.",
       `${t.leaks ? `${t.people} of ${desk.patients.length} patients are affected.` : "Today's patients all allow it. The next one may not."} The visit is posted to the client's server and nobody checks the permission.`,
     ],
     late_message: ["Do not switch this on yet. The client's server takes late messages.", "It only skips repeats. A request that hangs could bring back what a patient has withdrawn. Ask the client to keep the highest message number."],
+    correction: [`Not settled. The client may hold data that ${open.length === 1 ? `${first(open[0])} does` : `${open.length} patients do`} not allow.`, `Send the correction for ${open.map(first).join(", ")}.`],
     ready: ["Safe to switch on. What goes out is checked against each permission.", `${t.excess ? `${t.excess} values are allowed, but more than the job needs. ` : ""}Now try what breaks it later: a request that hangs while the patient withdraws.`],
   }[gate];
   const said = (from: string) =>
@@ -109,7 +118,7 @@ export function DeskPage({ first: start, patient: wanted }: { first: Desk; patie
       <header className="top">
         <div>
           <h1>What may a doctor visit send back into the client&apos;s app?</h1>
-          <p>For engineers who embed care in health apps. The client wrote a wish list. This desk checks every wish against what each patient has signed.</p>
+          <p>For engineers who embed doctor visits in other companies&apos; health apps. The client lists the visit data it wants. This desk checks each wish against what the patient signed, and keeps health data (PHI) off the client&apos;s server where the job does not need it.</p>
         </div>
         <button onClick={() => run("top", { do: "reset" })} disabled={!!busy}>Reset sample data</button>
       </header>
@@ -138,13 +147,13 @@ export function DeskPage({ first: start, patient: wanted }: { first: Desk; patie
           {gate === "unchecked" ? (
             <button className="primary" onClick={() => run("verdict", { do: "safe" })} disabled={!!busy}>Use the safe plan</button>
           ) : (
-            <button onClick={() => run("verdict", { do: "asked" })} disabled={!!busy || !desk.asks.length}>Back to as asked</button>
+            <button onClick={() => run("verdict", { do: "asked" })} disabled={!!busy || !desk.asks.length}>Back to the client&apos;s request</button>
           )}
         </div>
       </section>
       {said("verdict")}
 
-      <Guide safe={!unchecked && desk.asks.length > 0} p={p} />
+      <Guide safe={!unchecked && desk.asks.length > 0} p={p} busy={!!busy} go={step} />
 
       <main>
         <div className="col">
@@ -184,11 +193,11 @@ export function DeskPage({ first: start, patient: wanted }: { first: Desk; patie
           <section className="card" aria-labelledby="request">
             <h2 id="request">The client&apos;s request</h2>
             <p className="soft">Paste your own. It should hold no patient data.</p>
-            <textarea aria-label="The client's request" value={message} maxLength={4000} rows={7} onChange={(e) => setMessage(e.target.value)} />
+            <textarea aria-label="The client's request" value={message} rows={7} onChange={(e) => setMessage(e.target.value)} />
             <div className="row">
               <button onClick={() => run("request", { do: "read", message })} disabled={!!busy}>{busy === "read" ? "Reading…" : "Read the request"}</button>
               <span className="soft">
-                {desk.readBy === "sample" ? "The sample was read by word rules, not by a model." : desk.readBy === "model" ? "Read by the model. Each wish quotes the client's own words." : "Read by word rules, not by a model."} {desk.readNote}
+                {desk.readBy === "sample" ? "The sample was read by word rules, not by a model." : desk.readBy === "model" ? "Read by the model. Each wish quotes the client's own words." : desk.readBy === "restored" ? "Put back from this browser." : "Read by word rules, not by a model."} {desk.readNote}
               </span>
             </div>
             {said("request")}
@@ -204,14 +213,14 @@ export function DeskPage({ first: start, patient: wanted }: { first: Desk; patie
   );
 }
 
-function Guide({ safe, p }: { safe: boolean; p: PatientView }) {
+function Guide({ safe, p, busy, go }: { safe: boolean; p: PatientView; busy: boolean; go: (step: number) => void }) {
   const last = p.attempts.at(-1);
   const out = p.attempts.some((a) => a.outcome === "unknown" || a.outcome === "delivered");
   const back = !!p.withdrawnAt && last?.outcome === "delivered" && Object.keys(last.data).length === 0;
   const steps: [string, string, boolean][] = [
-    ["Use the safe plan", "the wishes change road", safe],
+    ["Use the safe plan", "each wish is checked first", safe],
     ["Send the update", `${first(p)}'s visit goes to the client`, safe && out],
-    ["Patient withdraws permission", "what is out counts as out", out && !!p.withdrawnAt],
+    ["Patient withdraws permission", "but the data may be out already", out && !!p.withdrawnAt],
     ["Send the correction", "the client must drop it", back],
     ["Let the late request arrive", "the old data tries to come back", back && p.client.waiting === 0 && p.client.log.length > 1],
   ];
@@ -220,10 +229,11 @@ function Guide({ safe, p }: { safe: boolean; p: PatientView }) {
     <ol className="guide" aria-label="Try it in five clicks">
       {steps.map(([name, what, done], i) => (
         <li key={name} className={done ? "done" : i === next ? "next" : ""}>
-          <a href={i === 0 ? "#top" : "#patient"}>
-            <b>{name}</b>
-            <span>{done ? "Done" : what}</span>
-          </a>
+          {i === next ? (
+            <button onClick={() => go(i)} disabled={busy}><b>{name}</b><span>{what}</span></button>
+          ) : (
+            <div><b>{name}</b><span>{done ? "Done" : what}</span></div>
+          )}
         </li>
       ))}
     </ol>
@@ -267,7 +277,7 @@ function Row({ ask, pos, desk, now, served, chosen, pick, busy, run }: { ask: As
 }
 
 const STATE: Record<PatientView["state"], (p: PatientView) => { tone: string; head: string; text: string }> = {
-  nothing: () => ({ tone: "calm", head: "Nothing to send.", text: "This patient allows nothing that the plan needs." }),
+  nothing: () => ({ tone: "calm", head: "Nothing to send.", text: "Nothing in this plan may go to the client for this patient now. The reasons are below." }),
   in_step: (p) => ({ tone: "good", head: "In step.", text: `${Object.keys(p.wouldHold).length ? "The client holds what this patient allows, and no more." : "The client confirmed that it dropped everything."}${p.checkedAt && p.checkedAt > (p.attempts.at(-1)?.at ?? "") ? " Last checked with the client's server." : ""}` }),
   due: (p) => ({ tone: "calm", head: "Update due.", text: p.attempts.at(-1)?.outcome === "unknown" ? "The last request got no answer. It may have arrived. A repeat uses the same message number." : "The client does not have the current state yet." }),
   correction: (p) => ({ tone: "alarm", head: "Correction due.", text: `The client may hold what this patient does not allow: ${list(p.wrong)}.` }),
@@ -352,7 +362,7 @@ function PatientPanel({ desk, p, now, busy, run, said, pick }: { desk: Desk; p: 
         </figure>
       </div>
 
-      <div className={`state ${state.tone}`} aria-live="polite"><b>{state.head}</b> {state.text}</div>
+      <div id="send" className={`state ${state.tone}`} aria-live="polite"><b>{state.head}</b> {state.text}</div>
       <div className="row">
         <button className="primary" onClick={() => run({ do: "send" })} disabled={off}>{busy === "send" ? "Sending…" : p.state === "correction" ? "Send the correction" : "Send the update"}</button>
         {p.client.waiting > 0 && <button onClick={() => run({ do: "arrive" })} disabled={off}>Let the late request arrive</button>}
@@ -370,7 +380,7 @@ function PatientPanel({ desk, p, now, busy, run, said, pick }: { desk: Desk; p: 
         </label>
         <label>The client&apos;s server
           <select value={desk.receiver} disabled={off} onChange={(e) => run({ do: "receiver", receiver: e.target.value })}>
-            <option value="number">keeps the highest message number</option>
+            <option value="number">keeps the highest number</option>
             <option value="repeat">only skips repeats</option>
           </select>
         </label>

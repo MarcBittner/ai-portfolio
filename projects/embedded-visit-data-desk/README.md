@@ -8,9 +8,9 @@
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-A health app lets its users see a doctor inside the app, and then asks for the visit data back.
-This desk checks each wish against what every patient has signed, and finds a way to do the
-job with less data. It also gets data back out when a patient withdraws.
+For engineers who embed doctor visits in other companies' health apps. The client asks for the visit
+data back. This desk checks each wish against what the patient signed, does the job with less
+health data (PHI), and gets data back out when a patient withdraws.
 
 **Live demo: [embedded-visit-data-desk-demo.tanglement.dev](https://embedded-visit-data-desk-demo.tanglement.dev)**
 
@@ -20,11 +20,11 @@ All clients, patients and visits are invented.
 
 ## Try it
 
-1. The page opens on **Sleep app** and says not to switch it on: 33 of 52 values would go out without the right to. Press **Use the safe plan**. Diagnosis and medication move into the care card on the phone.
+1. The page opens on **Sleep app** and says not to switch it on: 33 of 52 values must not go out. Press **Use the safe plan**. Diagnosis and medication move into the care card on the phone.
 2. In the panel for Ana, press **Send the update**. The request hangs, and the desk says it may still have arrived.
-3. Press **Patient withdraws permission**. The desk names what the client may hold and asks for a correction.
+3. Press **Patient withdraws permission**. The desk names what the client may hold and asks for a correction. The banner turns red until that is done.
 4. Press **Send the correction**. The client confirms that it dropped everything.
-5. Press **Let the late request arrive**. The client's server refuses it as older. To see it go wrong, press **Reset sample data**, choose `only skips repeats` and repeat the steps: the withdrawn data comes back.
+5. Press **Let the late request arrive**. The client's server refuses it as older. To see it fail, press **Reset sample data**, choose `only skips repeats` and repeat: the withdrawn data comes back.
 
 ## What it does
 
@@ -39,10 +39,10 @@ All clients, patients and visits are invented.
 
 ## Why it is built this way
 
-- **The purpose decides the road.** To show a diagnosis, the care side draws it in a card and the client's server gets no copy. To pause a program, the server gets `program.action`, not the medication. The limit: the fields, purposes and rules are fixed in `lib/rules.ts`, and they are not legal advice.
+- **The purpose decides the road.** To show a diagnosis, the care side draws it in a card and the client's server gets no copy. To pause a program, the server gets `program.action`, not the medication. The client could guess the medication from it, so the permission must cover both. The limit: a visit has one instruction, the fields, purposes and rules are fixed in `lib/rules.ts`, and they are not legal advice.
 - **A timeout counts as delivered until proven otherwise.** The attempt is saved under a lock on the patient before the request leaves, so a withdrawal in the same moment still finds it. The limit: the desk cannot tell what the client did with it.
 - **Each message replaces the one before.** It carries the full state and a rising number, and the client keeps the highest. The limit: this needs the client's help. With a server that only skips repeats, the banner stays red.
-- **A model reads the request, and code checks it.** With `LLM_GATEWAY_URL` set, a wish is kept only if its field and purpose are known and its quote stands in the text. Without a model, or when it fails, word rules read it, and the screen says which one did. The limit: a real quote can still get the wrong purpose, so the wishes stay editable.
+- **A model reads the request, and code checks it.** With `LLM_GATEWAY_URL` set, a wish is kept only if its field and purpose are known and its quote stands in the text. Otherwise word rules read it, and the screen says so. The limit: a real quote can still get the wrong purpose, so the wishes stay editable.
 
 ![After the withdrawal: the late request is refused and the client holds nothing](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/embedded-visit-data-desk/docs/detail.png)
 
@@ -71,7 +71,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 22 and an empty PostgreSQL database. Put your own user, password and database name in the address.
+Needs Node 22 and an empty PostgreSQL database.
 
 ```bash
 cd projects/embedded-visit-data-desk
@@ -85,10 +85,10 @@ Then open http://localhost:3000.
 
 ## Technical details
 
-- **Privacy:** the model gets the text of the request and the field list, and no patient record. Email addresses, dates and long numbers in the text are masked first. Names are not.
+- **Privacy:** the model gets the text of the request and the field list, and no patient record. It also gets a hash of the visitor id. Email addresses, dates and long numbers in the text are masked first. Names are not.
 - **Logs:** a send writes a random message id, a number, a count, the outcome and the time taken. A test checks that no patient, field or value is in that line.
-- **Visitors:** each browser gets its own desk through a random cookie. The server keeps about 200 desks, each for up to 6 idle hours.
-- **Restart:** the container starts with fresh sample data. The browser offers **Put my request back** for your wishes. Permissions and sent messages are lost.
+- **Visitors:** each browser gets its own desk through a random cookie. The server keeps about 200 desks, and deletes one that was idle for 6 hours when the next new visitor comes.
+- **Restart:** the sample data is fresh. The browser offers **Put my request back**. Permissions and sent messages are lost.
 - **Signature:** messages carry an HMAC with a time, and the client's server refuses one older than 5 minutes.
-- **Limits:** a request holds up to 4000 characters and 12 wishes. Corrections are sent by hand here; a live system would send them at once.
+- **Limits:** a request holds up to 4000 characters and 12 wishes. Corrections are sent by hand here.
 - **Not included:** sign-in, a real mobile SDK, real client addresses, video visits and state law.

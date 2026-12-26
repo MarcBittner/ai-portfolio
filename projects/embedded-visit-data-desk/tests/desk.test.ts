@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { proxy } from "@/proxy";
 import { pool, ready } from "@/lib/db";
-import { act, view, type Body, type Carry } from "@/lib/desk";
+import { act, isWorkspaceId, view, type Body, type Carry } from "@/lib/desk";
 import { sign, takeMessage, tellHeld } from "@/lib/receiver";
 
 /** Hands the request to the client's code and gives up when the sender does, like a real connection. */
@@ -104,7 +106,7 @@ describe("sending", () => {
   it("sends nothing while a wish goes out unchecked, or for a patient who allowed nothing", async () => {
     await expect(go({ do: "send", ...ana })).rejects.toThrow(/Not sent/);
     await go({ do: "safe" });
-    await expect(go({ do: "send", patient: "sleep-dev" })).rejects.toThrow(/Nothing to send/);
+    await expect(go({ do: "send", patient: "sleep-dev" })).rejects.toThrow(/Nothing may be sent/);
     expect((await see()).attempts).toHaveLength(0);
   });
   it("writes no patient, field or value into the log", async () => {
@@ -147,6 +149,18 @@ describe("visitors", () => {
   it("open one new desk from two tabs at once", async () => {
     const [a, b] = await Promise.all([view(ws, "sleep"), view(ws, "sleep")]);
     expect([a.patients.length, b.patients.length]).toEqual([8, 8]);
+  });
+  it("gets a new desk when the cookie is damaged, and keeps a good one", () => {
+    const visit = (value: string) => proxy(new NextRequest("http://x/", { headers: { cookie: `desk=${value}` } })).cookies.get("desk")?.value;
+    expect(isWorkspaceId(visit("damaged"))).toBe(true);
+    expect(visit(randomUUID())).toBeUndefined();
+  });
+  it("stores a request with half a character in it", async () => {
+    expect((await go({ do: "read", message: "Show the diagnosis on the home screen \ud83d" })).status).toBe(200);
+  });
+  it("says a restored request was put back, not who read it", async () => {
+    await go({ do: "restore", message: "Show the dose.", asks: [{ field: "dose", use: "show", road: "card", quote: "" }] });
+    expect((await view(ws, "sleep")).readBy).toBe("restored");
   });
   it("refuses input it does not know with a plain sentence", async () => {
     for (const b of [{ do: "x" }, { do: "read", message: "" }, { do: "read", message: "x".repeat(4001) }, { do: "read", message: "hello" }, { do: "ask", pos: 99 }, { do: "ask", pos: 0, road: "constructor" }, { do: "send", patient: "nobody" }, { do: "restore", asks: [{ field: "ssn" }], message: "x" }])

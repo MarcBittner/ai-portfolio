@@ -43,12 +43,20 @@ describe("checking the model", () => {
     vi.stubGlobal("fetch", async () => { throw new Error("gone"); });
     expect((await readRequest(text, "v")).by).toBe("rules");
   });
+  it("does not hand the desk's cookie to the gateway", async () => {
+    process.env.LLM_GATEWAY_URL = "http://gateway.test";
+    const seen: string[] = [];
+    vi.stubGlobal("fetch", async (_: string, init: RequestInit) => (seen.push(JSON.stringify(init)), Response.json({})));
+    await readRequest(text, "11111111-2222-3333-4444-555555555555");
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).not.toContain("11111111-2222");
+  });
   it("names what the word rules saw and the model left out", async () => {
     process.env.LLM_GATEWAY_URL = "http://gateway.test";
     vi.stubGlobal("fetch", async () => Response.json({ choices: [{ message: { content: JSON.stringify({ asks: [good] }) } }] }));
     expect((await readRequest(text + " Show the dose too.", "v")).note).toMatch(/dose/i);
   });
   it("masks addresses, dates and long numbers before the text leaves", () => {
-    expect(scrub("Ask jo@clinic.test or +1 (555) 010-7788, born 1984-02-11 or 2/11/84, MRN 00482913")).toBe("Ask [email] or [number], born [date] or [date], MRN [number]");
+    expect(scrub("Ask jo@clinic.test or +1 (555) 010-7788, born 1979-02-11 or 2/11/79, MRN 00482913")).toBe("Ask [email] or [number], born [date] or [date], MRN [number]");
   });
 });

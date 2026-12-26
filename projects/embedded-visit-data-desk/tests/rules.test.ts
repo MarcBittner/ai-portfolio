@@ -11,7 +11,7 @@ const verdicts = (a: Ask) => patients.map((p) => `${p.name.split(" ")[0]}:${judg
 
 describe("the sample request as the client asked it", () => {
   // Worked out by hand: diagnosis 6, medication 4, next visit 3, medication again 4, goal 5, notes ready 3, score 8.
-  it("sends 33 of 52 values without the right to", () => {
+  it("would send 33 of 52 values that must not go out", () => {
     const t = tally(asked, patients, now);
     expect(asked.map((a) => patients.filter((p) => judge(a, p, now).verdict === "leak").length)).toEqual([6, 4, 3, 4, 5, 3, 8]);
     expect(t).toMatchObject({ leaks: 33, values: 52, people: 8 });
@@ -30,6 +30,12 @@ describe("the safe plan", () => {
   });
   it("hands over the instruction, never the medication behind it", () => {
     expect(snapshot(plan, who("Ana"), now)).toEqual({ "program.action": "pause", "tracker.goal": "In bed 23:30, up 06:30", nudge: true });
+  });
+  it("holds an instruction back when the client could read a refused medication out of it", () => {
+    const pete = samplePatients("alcohol", now).find((p) => p.name === "Pete J.")!;
+    const wish = ask("medication", "decide", "instruction");
+    expect(judge(wish, pete, now)).toMatchObject({ verdict: "held", why: expect.stringMatching(/Medications/) });
+    expect(judge(wish, { ...pete, categories: [...pete.categories, "medications"] }, now).verdict).toBe("sent");
   });
   it("sends only the nudge for a patient who allowed visits alone, and nothing without a permission", () => {
     expect(snapshot(plan, who("Ben"), now)).toEqual({ nudge: true });
@@ -86,6 +92,10 @@ describe("may it be switched on", () => {
     expect(launch(plan, patients, now, "repeat")).toBe("late_message");
     expect(launch(plan, patients, now, "number")).toBe("ready");
     expect(launch([], patients, now, "number")).toBe("empty");
+  });
+  it("does not call it safe while a client still holds what a patient took back", () => {
+    expect(launch(plan, patients, now, "number", 1)).toBe("correction");
+    expect(launch(plan, patients, now, "repeat", 1)).toBe("late_message");
   });
   it("stays closed while a wish is posted unchecked, even if nobody is hurt today", () => {
     const only = [ask("tracker.goal", "decide", "post")];

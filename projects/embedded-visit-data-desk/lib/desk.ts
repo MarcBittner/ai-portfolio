@@ -29,7 +29,7 @@ export type Desk = {
   born: string;
   now: string;
   message: string;
-  readBy: "model" | "rules" | "sample";
+  readBy: "model" | "rules" | "sample" | "restored";
   readNote: string;
   receiver: Receiver;
   nextRequest: Line;
@@ -38,7 +38,7 @@ export type Desk = {
 };
 export type Carry = (url: string, init: RequestInit) => Promise<Response>;
 
-export const isWorkspaceId = (x: unknown): x is string => typeof x === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x);
+export { isWorkspaceId } from "./id";
 export const isApp = (x: unknown): x is App => typeof x === "string" && Object.hasOwn(APPS, x);
 
 const KEEP = 200;
@@ -46,7 +46,7 @@ const SEND_LIMIT_MS = 1500;
 
 async function seed(c: pg.PoolClient, ws: string) {
   for (const app of Object.keys(APPS) as App[]) {
-    await c.query("insert into client_app (ws, app, message, read_by, asks, next_request) values ($1, $2, $3, 'sample', $4, $5)", [ws, app, SAMPLES[app].message, JSON.stringify(sampleAsks(app)), app === "sleep" ? "late" : "ok"]);
+    await c.query("insert into client_app (ws, app, message, read_by, asks, next_request) values ($1, $2, $3, 'sample', $4, 'late')", [ws, app, SAMPLES[app].message, JSON.stringify(sampleAsks(app))]);
     let pos = 0;
     for (const p of samplePatients(app, new Date())) await c.query("insert into patient (ws, app, id, pos, record) values ($1, $2, $3, $4, $5)", [ws, app, p.id, pos++, JSON.stringify(p)]);
   }
@@ -166,10 +166,10 @@ export async function send(ws: string, app: App, patientId: unknown, carry: Carr
     if (attempts.some((a) => a.outcome === "started")) throw new Refused("A send for this patient is still running.");
     const now = new Date();
     const leak = head.asks.find((a) => judge(a, p, now).verdict === "leak");
-    if (leak) throw new Refused(`Not sent. "${FIELDS[leak.field].label}" would go out as asked. ${judge(leak, p, now).why} Change how it travels first.`);
+    if (leak) throw new Refused(`Not sent. "${FIELDS[leak.field].label}" would go out unchecked. ${judge(leak, p, now).why} Press "Use the safe plan", or change how it travels.`);
     const desired = snapshot(head.asks, p, now);
     const { state } = situation({ desired, attempts, receiver: head.receiver, check: checked });
-    if (state === "nothing") throw new Refused("Nothing to send: this patient allows nothing that the plan needs.");
+    if (state === "nothing") throw new Refused('Nothing may be sent for this patient now. The reasons are listed under "Why, wish by wish".');
     if (state === "in_step") throw new Refused("Nothing new to send. The client holds exactly what this patient allows.");
     if (state === "open_risk") throw new Refused("Another send cannot close this. Check what the client holds, or let the client compare message numbers.");
     const next = nextMessage(desired, attempts);
@@ -225,15 +225,16 @@ const oneOf = <T extends string>(x: unknown, set: readonly T[] | Record<T, unkno
   if (!ok) throw new Refused(`Unknown ${what}.`, 422);
   return x as T;
 };
+/** Postgres stores neither a zero character nor half of a surrogate pair. */
+const storable = (s: string) => Buffer.from(s.replaceAll("\0", "")).toString();
 function cleanMessage(x: unknown): string {
   if (typeof x !== "string" || !x.trim()) throw new Refused("Paste the client's request first.", 422);
   if (x.length > MAX_MESSAGE) throw new Refused(`The text is too long. The limit is ${MAX_MESSAGE} characters.`, 422);
-  // Postgres cannot store a zero character.
-  return x.replaceAll("\0", "");
+  return storable(x);
 }
 function cleanAsk(x: unknown): Ask {
   const a = (x ?? {}) as Partial<Ask>;
-  return { field: oneOf(a.field, FIELDS, "field"), use: oneOf(a.use, USES, "purpose"), road: oneOf(a.road, ROADS, "way to travel"), quote: typeof a.quote === "string" ? a.quote.slice(0, MAX_MESSAGE).replaceAll("\0", "") : "" };
+  return { field: oneOf(a.field, FIELDS, "field"), use: oneOf(a.use, USES, "purpose"), road: oneOf(a.road, ROADS, "way to travel"), quote: typeof a.quote === "string" ? storable(a.quote.slice(0, MAX_MESSAGE)) : "" };
 }
 
 export type Body = Record<string, unknown> & { do?: unknown };
@@ -251,7 +252,7 @@ export async function act(ws: string, app: App, b: Body, carry?: Carry): Promise
     case "restore": {
       if (!Array.isArray(b.asks) || b.asks.length > MAX_WISHES) throw new Refused("There is nothing to put back.", 422);
       const asks = b.asks.map(cleanAsk);
-      await (await ready()).query("update client_app set message = $3, asks = $4, read_by = 'rules', read_note = 'Put back from this browser.' where ws = $1 and app = $2", [ws, app, cleanMessage(b.message), JSON.stringify(asks)]);
+      await (await ready()).query("update client_app set message = $3, asks = $4, read_by = 'restored', read_note = '' where ws = $1 and app = $2", [ws, app, cleanMessage(b.message), JSON.stringify(asks)]);
       return done("Your request is back.");
     }
     case "safe":
@@ -323,7 +324,7 @@ export async function act(ws: string, app: App, b: Body, carry?: Carry): Promise
       return check(ws, app, b.patient, carry);
     case "arrive": {
       const got = await letLateOnesIn(ws, app, String(b.patient ?? ""));
-      if (!got.length) throw new Refused("No late request is waiting.");
+      if (!got.length) throw new Refused('No late request is waiting. Set "The next request" to "hangs, and arrives late" before you send.');
       if (got.includes("stored")) return done("The late request arrived, and the client's server stored it.");
       return done(got.includes("older") ? "The late request arrived. The client's server refused it, because it holds a newer message." : "The late request arrived. The client's server had it already.");
     }

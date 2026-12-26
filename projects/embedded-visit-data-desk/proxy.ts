@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isWorkspaceId } from "./lib/id";
 
 export const config = { matcher: "/" };
 
 /** Each browser gets a desk of its own, named by a random id. */
 export function proxy(req: NextRequest) {
-  if (req.cookies.get("desk")) return NextResponse.next();
+  if (isWorkspaceId(req.cookies.get("desk")?.value)) return NextResponse.next();
   const id = crypto.randomUUID();
   req.cookies.set("desk", id);
   const res = NextResponse.next({ request: { headers: req.headers } });

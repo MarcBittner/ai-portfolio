@@ -47,8 +47,8 @@ export type Field = keyof typeof FIELDS;
 
 export const USES = {
   show: "Show it to the patient",
-  decide: "Change what the app or a coach does",
-  notify: "Send a push message",
+  decide: "Change the program",
+  notify: "Send a push",
   report: "Reports and product numbers",
   market: "Offers and ads",
   unknown: "Client did not say",
@@ -130,11 +130,12 @@ export function judge(ask: Ask, p: Patient, now: Date): Judgement {
     if (f.clinical && !p.doctorSigned) return { verdict: "held", why: UNSIGNED };
     return { verdict: "shown", why: "It is the patient's own record, drawn by the care side. The client's server gets nothing." };
   }
-  const why = barred(p, road === "nudge" ? "visits" : "plan", now) ?? (p.doctorSigned ? null : UNSIGNED);
+  // The client wrote the rule, so "pause" can tell it that a pill was prescribed. The source must be allowed too.
+  const why = barred(p, road === "nudge" ? "visits" : "plan", now) ?? (road === "instruction" ? barred(p, f.category, now) : null) ?? (p.doctorSigned ? null : UNSIGNED);
   if (why) return { verdict: "held", why };
   return road === "nudge"
     ? { verdict: "sent", why: "It says only that something is new. The text opens in the care card.", key: "nudge", value: true }
-    : { verdict: "sent", why: "The server learns what to do, not why.", key: "program.action", value: p.visit.action };
+    : { verdict: "sent", why: "The server gets what to do, not the record behind it. It may guess the reason, so the permission must cover that too.", key: "program.action", value: p.visit.action };
 }
 
 export function recommend(field: Field, use: Use): Road {
@@ -151,7 +152,7 @@ export function roadReason(ask: Ask): string {
   if (ask.road === "hold") return NO_ROAD[ask.use] ?? "You chose not to send this.";
   if (!DOES_JOB[ask.use].includes(ask.road)) return "This does not do the job the client named.";
   if (ask.road === "card") return "The care side draws it on the phone. The client's server gets nothing.";
-  if (ask.road === "instruction") return "The server learns what to do, not why.";
+  if (ask.road === "instruction") return "The server gets what to do, not the record behind it.";
   if (ask.road === "nudge") return "The server learns that something is new, not what.";
   if (FIELDS[ask.field].free) return "Free text can hold anything. No permission covers it.";
   return "Checked against the permission each time it is sent.";
@@ -167,12 +168,13 @@ export function snapshot(asks: Ask[], p: Patient, now: Date): Data {
   return data;
 }
 
-export type Launch = "empty" | "unchecked" | "late_message" | "ready";
+export type Launch = "empty" | "unchecked" | "late_message" | "correction" | "ready";
 /** An unchecked wish keeps the gate shut even when today's patients all allow it: the next patient may not. */
-export function launch(asks: Ask[], patients: Patient[], now: Date, receiver: "number" | "repeat"): Launch {
+export function launch(asks: Ask[], patients: Patient[], now: Date, receiver: "number" | "repeat", openCorrections = 0): Launch {
   if (!asks.length) return "empty";
   if (asks.some((a) => a.road === "post") || tally(asks, patients, now).leaks) return "unchecked";
-  return receiver === "repeat" ? "late_message" : "ready";
+  if (receiver === "repeat") return "late_message";
+  return openCorrections ? "correction" : "ready";
 }
 
 export type Tally = { leaks: number; excess: number; values: number; people: number; served: [number, number][] };

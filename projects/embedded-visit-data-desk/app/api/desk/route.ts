@@ -29,6 +29,6 @@ export async function POST(req: Request) {
     return Response.json({ desk: await view(ws, body.app), ...(error ? { error } : { notice }) }, { status });
   } catch (e) {
     console.error(JSON.stringify({ event: "desk.failed", code: (e as { code?: string }).code ?? (e as Error).name }));
-    return say(409, "The desk could not finish this. Nothing was sent. Try again.");
+    return say(409, "The desk could not finish this. Reload the page to see where it stands, then try again.");
   }
 }
