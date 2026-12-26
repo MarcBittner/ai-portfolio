@@ -1,4 +1,4 @@
-"""One worker process: python -m enginegate.worker FOLDER BUILD NUMBER KILL_AT LEASE_SECONDS"""
+"""One worker process: python -m enginegate.worker FOLDER BUILD NUMBER KILL_AT LEASE_SECONDS WORKERS"""
 
 import os
 import signal
@@ -14,6 +14,8 @@ from .builds import BUILDS, CHUNK, Worker, point_estimate
 from .data import Test
 
 NULL_CHUNKS = 4
+START_SECONDS = 15.0
+HOLD_SECONDS = 2.0  # below the lease, so a chunk in hand is not given away
 
 
 def save_test(folder: Path, test: Test) -> None:
@@ -38,8 +40,23 @@ def null_test(test: Test, build, number: int) -> bool:
     return bool(((low > 0) | (high < 0)).any())
 
 
-def main(folder: Path, build_id: str, number: int, kill_at: int, seconds: float) -> None:
+def meet(folder: Path, place: str, number: int, workers: int, seconds: float) -> None:
+    """Waits for the others, so that a short job is not over before the last worker has started.
+
+    A replacement for a dead worker does not wait, and nobody waits longer than `seconds` for one that died early.
+    """
+    if number > workers:
+        return
+    (folder / f"{place}-{number}").touch()
+    late = time.monotonic() + seconds
+    while len(list(folder.glob(f"{place}-*"))) < workers and time.monotonic() < late:
+        time.sleep(0.005)
+
+
+def main(folder: Path, build_id: str, number: int, kill_at: int, seconds: float, workers: int) -> None:
     test, build, own = load_test(folder), BUILDS[build_id], Worker()
+    meet(folder, "ready", number, workers, START_SECONDS)
+    first = True
     with closing(taskqueue.connect(folder / "queue.db")) as db:
         while True:
             job = taskqueue.lease(db, number, seconds)
@@ -49,6 +66,9 @@ def main(folder: Path, build_id: str, number: int, kill_at: int, seconds: float)
                 time.sleep(0.05)
                 continue
             task, kind, item = job
+            if first:
+                meet(folder, "leased", number, workers, HOLD_SECONDS)
+                first = False
             if kind == "null":
                 taskqueue.finish(db, task, number, np.array([float(null_test(test, build, item))]).tobytes())
                 continue
@@ -66,4 +86,4 @@ def main(folder: Path, build_id: str, number: int, kill_at: int, seconds: float)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]))
+    main(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), int(sys.argv[6]))

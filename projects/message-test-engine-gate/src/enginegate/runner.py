@@ -21,8 +21,10 @@ from .worker import save_test
 LEASE_SECONDS = 3.0
 NULL_LEASE_SECONDS = 30.0
 NULL_TESTS = 100
-# With a true rate of 5 in 100, more than 11 happens about 4 times in 1,000.
+# With a true rate of 5 in 100, more than 11 happens about 4 times in 1,000. The method itself runs nearer 7 on the
+# sample and higher in small groups, so a build over the limit is held against production on the same tests.
 MAX_FALSE = 11
+MARGIN = 5
 TOLERANCE = 1e-6
 KILL_AT = 17
 MAX_WORKERS = 3
@@ -64,7 +66,7 @@ def _work(test: Test, build: Build, tasks: list[tuple[str, int]], workers: int, 
             nonlocal started
             started += 1
             command = [sys.executable, "-m", "enginegate.worker", name, build.id, str(started),
-                       str(KILL_AT if kill else -1), str(lease)]
+                       str(KILL_AT if kill else -1), str(lease), str(workers)]
             return subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
         running = [start() for _ in range(workers)]
@@ -123,6 +125,10 @@ def call(low: float, high: float) -> str:
     return "raises" if low > 0 else "lowers" if high < 0 else "unclear"
 
 
+def plural(count: int, word: str) -> str:
+    return f"{count} {word}{'' if count == 1 else 's'}"
+
+
 def cells(test: Test, result: Run) -> list[dict]:
     names = [(group, video) for group in test.groups for video in test.videos]
     return [
@@ -139,24 +145,39 @@ def flips(test: Test, usual: Run, other: Run) -> list[dict]:
     ]
 
 
+def cost(work: Callable[[], object]) -> float:
+    """Processor time, best of three. Clock time would count the pauses of a machine that is shared or limited."""
+    times = []
+    for _ in range(3):
+        began = time.thread_time()
+        work()
+        times.append(time.thread_time() - began)
+    return min(times)
+
+
+def false_winners(test: Test, build: Build, watch) -> int:
+    tasks = [("null", number) for number in range(NULL_TESTS)]
+    bodies, _ = _work(test, build, tasks, MAX_WORKERS, False, NULL_LEASE_SECONDS, watch)
+    return int(sum(body[0] for body in bodies))
+
+
+def moved(usual: Run, other: Run) -> float:
+    """The furthest that any end of an interval moves."""
+    return float(max(np.abs(other.low - usual.low).max(), np.abs(other.high - usual.high).max()))
+
+
 def compare_with_reference(test: Test, build: Build) -> dict:
     draws = draw_by_chunk(Worker(), 0, len(test.video))
     build.solve(test, draws[:2])  # the first call pays for loading the maths library
-    began = time.perf_counter()
-    ours = build.solve(test, draws)
-    middle = time.perf_counter()
-    truth = reference(test, draws)
-    done = time.perf_counter()
-    BUILDS["production"].solve(test, draws)
-    end = time.perf_counter()
-    return {"largest": float(np.abs(ours - truth).max()), "seconds": middle - began, "reference_seconds": done - middle,
-            "production_seconds": end - done}
+    largest = float(np.abs(build.solve(test, draws) - reference(test, draws)).max())
+    return {"largest": largest, "seconds": cost(lambda: build.solve(test, draws)),
+            "reference_seconds": cost(lambda: reference(test, draws)),
+            "production_seconds": cost(lambda: BUILDS["production"].solve(test, draws))}
 
 
 def check(test: Test, build: Build, usual: Run, tell: Callable[[str, str, str], None], watch) -> dict:
     """The four questions a build must answer before release. `tell` reports each as it is known."""
     passed: dict[str, bool] = {}
-    shown = usual
 
     def report(key: str, ok: bool, text: str) -> None:
         passed[key] = ok
@@ -164,9 +185,9 @@ def check(test: Test, build: Build, usual: Run, tell: Callable[[str, str, str], 
 
     tell("reference", "running", "")
     parity = compare_with_reference(test, build)
-    report("reference", parity["largest"] <= TOLERANCE,
-           f"{CHUNK} draws, {test.cells} lifts each. Largest difference {parity['largest']:.2g} points "
-           f"(limit {TOLERANCE:.0e}).")
+    close = parity["largest"] <= TOLERANCE
+    size = "under 0.000001 points" if close else f"{parity['largest']:.2g} points, the limit is 0.000001"
+    report("reference", close, f"{CHUNK} draws, {plural(test.cells, 'lift')} each. Largest difference: {size}.")
 
     tell("workers", "running", "")
     alone = run(test, build, 1, False, watch)
@@ -185,20 +206,19 @@ def check(test: Test, build: Build, usual: Run, tell: Callable[[str, str, str], 
     report("killed", hurt.digest == alone.digest and hurt.draws == CHUNK * CHUNKS, detail)
 
     tell("false", "running", "")
-    tasks = [("null", number) for number in range(NULL_TESTS)]
-    bodies, _ = _work(test, build, tasks, MAX_WORKERS, False, NULL_LEASE_SECONDS, watch)
-    wrong = int(sum(body[0] for body in bodies))
-    report("false", wrong <= MAX_FALSE,
-           f"{wrong} of {NULL_TESTS} tests without any effect got a call. About 5 are expected, the limit is {MAX_FALSE}.")
-
-    for other in (alone, crowd, hurt):
-        if flips(test, usual, other):
-            shown = other
-            break
+    wrong = false_winners(test, build, watch)
+    detail = f"{wrong} of {NULL_TESTS} tests without an effect got a call. The aim is 5"
+    if wrong <= MAX_FALSE:
+        report("false", True, f"{detail}, up to {MAX_FALSE} pass.")
     else:
-        shown = hurt
+        usually = false_winners(test, BUILDS["production"], watch)
+        fair = wrong <= usually + MARGIN
+        detail += f". Production gets {usually} on the same tests"
+        report("false", fair, detail + (", so the method calls too often on this file, not only this build." if fair else "."))
+
+    shown = max((alone, crowd, hurt), key=lambda other: (len(flips(test, usual, other)), moved(usual, other)))
     return {"passed": passed, "speed": parity, "flips": flips(test, usual, shown),
-            "shift": float(np.abs(shown.point - usual.point).max()), "run": shown}
+            "shift": float(np.abs(shown.point - usual.point).max()), "moved": moved(usual, shown), "run": shown}
 
 
 def uncorrected(test: Test) -> int:

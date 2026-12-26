@@ -1,9 +1,10 @@
+import time
 from contextlib import closing
 
 import numpy as np
 import pytest
 
-from enginegate import runner, taskqueue
+from enginegate import data, runner, taskqueue
 from enginegate.builds import BUILDS, CHUNKS
 
 
@@ -52,3 +53,33 @@ def test_each_faulty_build_is_caught_by_its_own_check(sample, name, failed):
         assert f"of {CHUNKS} chunks hold different draws" in told["workers"]
     if name == "plain":
         assert {f["from"] for f in found["flips"]} == {"unclear"}
+    assert found["moved"] < 1e-6 if name == "batch" else found["moved"] > 0
+
+
+def small_test() -> data.Test:
+    rng = np.random.default_rng(7)
+    rows = [f"{video},{rng.uniform(0.5, 2):.2f},{rng.integers(0, 101)},{rng.integers(0, 101)}"
+            for _ in range(16) for video in ("control", "film")]
+    return data.read("\n".join(["content,weight,before,after", *rows]))
+
+
+@pytest.mark.parametrize("_", range(3))
+def test_each_worker_takes_part_even_when_the_job_is_short(_):
+    # Otherwise the first worker does the whole job, and a build that repeats draws passes the check.
+    crowd = runner.run(small_test(), BUILDS["stream"], 3)
+    assert {c["worker"] for c in crowd.chunks} == {1, 2, 3}
+    assert crowd.different < CHUNKS
+
+
+def test_a_sound_build_is_not_blamed_for_small_groups():
+    # 16 people a video: the method itself calls too often here, in production as much as in the new build.
+    small = small_test()
+    told = {}
+    found = runner.check(small, BUILDS["batch"], runner.run_here(small, BUILDS["production"]),
+                         lambda key, state, text: told.update({key: text}), lambda chunks: None)
+    assert found["passed"]["false"]
+    assert "Production gets" in told["false"]
+
+
+def test_time_is_processor_time():
+    assert runner.cost(lambda: time.sleep(0.05)) < 0.02

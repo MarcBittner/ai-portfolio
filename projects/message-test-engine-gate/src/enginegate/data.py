@@ -45,13 +45,17 @@ def _number(text: str, line: int, name: str, low: float, high: float) -> float:
 
 
 def read(text: str) -> Test:
-    rows = list(csv.reader(io.StringIO(text.lstrip("\ufeff"))))
+    text = text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    try:
+        rows = list(csv.reader(io.StringIO(text)))
+    except csv.Error:
+        raise BadFile("The file cannot be read as CSV. Look for a quote that is opened and not closed.") from None
     if not rows or not any(cell.strip() for cell in rows[0]):
         raise BadFile("The file is empty.")
     head = [name.strip().lower() for name in rows[0]]
     missing = [name for name in FIXED if name not in head]
     if missing:
-        raise BadFile(f"Missing column: {', '.join(missing)}. The first line must name the columns.")
+        raise BadFile(f"Missing column: {', '.join(missing)}. The first line must name the columns, separated by commas.")
     if len(set(head)) != len(head):
         raise BadFile("Two columns have the same name.")
     body = [(line, row) for line, row in enumerate(rows[1:], 2) if any(cell.strip() for cell in row)]

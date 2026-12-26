@@ -7,6 +7,9 @@ h2 { font-size: 18px; margin: 0 0 8px; }
 h3 { font-size: 16px; margin: 0 0 4px; }
 p { margin: 0 0 8px; }
 header { margin-bottom: 16px; }
+input[type="file"]::file-selector-button { font: inherit; min-height: 40px; padding: 6px 12px; }
+.lifts th { overflow-wrap: anywhere; }
+.swipe { display: none; }
 header p { color: var(--soft); max-width: 80ch; }
 nav, .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; min-width: 0; }
@@ -65,5 +68,13 @@ footer, .loading { color: var(--soft); font-size: 13px; }
   section { padding: 14px; }
   .columns { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   button, select { min-height: 44px; }
-  .lifts tbody th { white-space: normal; min-width: 84px; }
+  .swipe { display: block; }
+  .lifts th:first-child { position: sticky; left: 0; background: #fff; }
+  .lifts tbody th { white-space: normal; min-width: 84px; max-width: 120px; overflow-wrap: anywhere; }
+  .checks em { float: none; margin-left: 0; }
+  .checks b { margin-right: 6px; }
+  .runs thead { display: none; }
+  .runs tr { display: grid; grid-template-columns: 1fr 1fr; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .runs td { border: 0; padding: 3px 0; }
+  .runs td::before { content: attr(data-label); display: block; color: var(--soft); font-size: 12.5px; font-weight: 400; }
 }

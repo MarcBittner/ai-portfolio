@@ -2,7 +2,7 @@
 
 Lift is the coefficient of each video in a weighted regression of the view after on the video and the view before,
 fitted once per group. A draw gives each person a random weight (exponential, mean one: the Bayesian bootstrap) and
-fits again. Exponential weights are used because they are never zero, so no small cell can vanish from a draw.
+fits again. Exponential weights are used because they are never zero, so no small group can vanish from a draw.
 """
 
 from collections.abc import Callable

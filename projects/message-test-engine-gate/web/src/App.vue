@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { type Cell, type Checked, type Chunk, type Job, type Ran, type Setup, type Step, setup, type Test, work } from "./api";
-import { CHECKS, consequence, plural, sameAsFirst, signed, WORD } from "./view";
+import { CHECKS, consequence, ms, plural, sameAsFirst, signed, WORD } from "./view";
 
 const base = ref<Setup>();
 const test = ref<Test>();
@@ -30,7 +30,6 @@ const nameOf = (id: string) => base.value?.builds.find((b) => b.id === id)?.name
 const verdict = computed(() => verdicts.value[picked.value]);
 const shownSteps = computed(() => (busy.value === "check" ? steps.value : verdict.value?.steps ?? {}));
 const called = computed(() => test.value?.cells.filter((c) => c.call !== "unclear").length ?? 0);
-const ms = (seconds: number) => `${(seconds * 1000).toFixed(0)} ms`;
 const cell = (group: string, video: string): Cell => test.value!.cells.find((c) => c.group === group && c.video === video)!;
 
 async function load() {
@@ -44,13 +43,13 @@ async function load() {
 }
 onMounted(load);
 
-async function start<T>(kind: "check" | "run" | "open", order: object, watch: (job: Job<T>) => void): Promise<T | undefined> {
+async function start<T>(kind: "check" | "run" | "open", order: object, follow: (job: Job<T>) => void): Promise<T | undefined> {
   if (busy.value) return undefined;
   const mine = ++turn;
   busy.value = kind;
   problem.value = "";
   try {
-    return await work<T>({ action: kind, csv: csv.value, ...order }, (job) => { ahead.value = job.ahead; watch(job); }, () => mine === turn);
+    return await work<T>({ action: kind, csv: csv.value, ...order }, (job) => { ahead.value = job.ahead; follow(job); }, () => mine === turn);
   } catch (e) {
     if (mine === turn) problem.value = (e as Error).message;
     return undefined;
@@ -59,17 +58,36 @@ async function start<T>(kind: "check" | "run" | "open", order: object, watch: (j
   }
 }
 
+// The message stands at the top, the button that caused it may be far below.
+watch(problem, async (text) => {
+  await nextTick();
+  if (text) document.querySelector(".problem")?.scrollIntoView({ block: "nearest" });
+});
+
+// On a phone the answer appears below the button, so bring it into view.
+async function show(selector: string) {
+  await nextTick();
+  if (matchMedia("(max-width: 860px)").matches) document.querySelector(selector)?.scrollIntoView({ block: "nearest" });
+}
+
 async function check() {
+  if (busy.value) return;
   const build = picked.value;
   steps.value = {};
+  void show(".checks");
   const done = await start<Checked>("check", { build }, (job) => { steps.value = job.steps; });
-  if (done) verdicts.value = { ...verdicts.value, [build]: { ...done, steps: steps.value } };
+  if (!done) return;
+  verdicts.value = { ...verdicts.value, [build]: { ...done, steps: steps.value } };
+  void show(".verdict");
 }
 
 async function run() {
+  if (busy.value) return;
   chunks.value = [];
   const done = await start<Ran>("run", { build: runBuild.value, workers: workers.value, kill: kill.value }, (job) => { chunks.value = job.chunks; });
-  if (done) runs.value = [...runs.value, done].slice(-12);
+  if (!done) return;
+  runs.value = [...runs.value, done].slice(-12);
+  void show(".runs tbody tr:last-child");
 }
 
 function clear() {
@@ -80,6 +98,10 @@ function clear() {
 
 async function open() {
   const text = draft.value;
+  if (text.length > 1_000_000) {
+    problem.value = "The file is over 1 MB. The limit is 8,000 rows.";
+    return;
+  }
   const done = await start<Test>("open", { csv: text }, () => {});
   if (!done) return;
   test.value = done;
@@ -116,7 +138,7 @@ function reset() {
 <template>
   <header>
     <h1>Message test engine gate</h1>
-    <p>This engine tells a campaign which video moved opinion. Before a faster build replaces it, check that the build still gives the same answer.</p>
+    <p>For engineers who release the analysis behind message tests. Pick a faster build and press <b>Check this build</b>. It is blocked if it could change which video wins.</p>
     <nav>
       <button :aria-expanded="showFile" :disabled="!base || !!busy" @click="toggleFile">Use your own test</button>
       <button class="quiet" @click="reset">Reset sample data</button>
@@ -130,7 +152,7 @@ function reset() {
     <h2>Your own test</h2>
     <p class="hint">
       One row per person: content, weight, before, after. Write "control" for people who saw no video. Scores run from 0 to 100. Each further column becomes
-      a set of groups. The sample is filled in, so you can also change it. The limit is 8,000 rows; a check of that many takes over a minute. The rows go to the server for the job and are not kept.
+      a set of groups. The sample is filled in, so you can also change it. The limit is 8,000 rows; a check of that many takes 40 to 90 seconds. The rows go to the server for the job and are not kept.
     </p>
     <textarea v-model="draft" spellcheck="false" aria-label="Test rows as CSV"></textarea>
     <div class="row">
@@ -142,6 +164,7 @@ function reset() {
   <main v-if="base && test">
     <section class="gate">
       <h2>May this build go to production?</h2>
+      <p v-if="csv" class="hint">Checked with your own test: {{ plural(test.videos.length, "video") }}, {{ test.people.toLocaleString("en-US") }} people.</p>
       <div class="columns">
         <div>
           <fieldset :disabled="!!busy">
@@ -166,7 +189,7 @@ function reset() {
             <h3>{{ nameOf(picked) }}: {{ verdict.ok ? "may go to production" : "blocked" }}</h3>
             <p>
               {{ consequence(verdict) }}
-              50 draws took {{ ms(verdict.speed.seconds) }}, against {{ ms(verdict.speed.production_seconds) }} in production and {{ ms(verdict.speed.reference_seconds) }} in the notebook.
+              {{ base.draws_per_chunk }} draws cost {{ ms(verdict.speed.seconds) }} of processor time, against {{ ms(verdict.speed.production_seconds) }} in production and {{ ms(verdict.speed.reference_seconds) }} in the notebook.
             </p>
             <ul v-if="verdict.flips.length">
               <li v-for="f in verdict.flips.slice(0, 8)" :key="f.group + f.video">{{ f.video }}, {{ f.group }}: from "{{ WORD[f.from] }}" to "{{ WORD[f.to] }}"</li>
@@ -180,10 +203,12 @@ function reset() {
     <section>
       <h2>What production says about this test</h2>
       <p class="hint">
-        {{ test.people.toLocaleString("en-US") }} people, {{ plural(test.videos.length, "video") }} and a control group. Points of support gained or lost against control, on a scale of 100.
+        {{ test.people.toLocaleString("en-US") }} people, {{ plural(test.videos.length, "video") }} and a control group. Points of support gained or lost against control, on a scale of 100, with a 95% interval.
+        "Raises" or "lowers" is a call: the whole interval lies on one side of zero.
         Judged one by one, {{ test.uncorrected }} of {{ test.cells.length }} comparisons would get a call. Judged together, {{ called }} hold.
       </p>
-      <div class="scroll">
+      <p class="hint swipe">Swipe the table sideways for more groups.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Lift by video and group">
         <table class="lifts">
           <thead><tr><th>Video</th><th v-for="g in test.groups" :key="g">{{ g }}</th></tr></thead>
           <tbody>
@@ -216,15 +241,15 @@ function reset() {
         <p class="hint">Each box is a chunk with the number of the worker that did it. A thick frame means the chunk was taken twice.</p>
       </template>
       <div v-if="runs.length" class="scroll">
-        <table>
-          <thead><tr><th>Build</th><th>Workers</th><th>Killed one</th><th>Draws counted</th><th>Different chunks</th><th>Seconds</th><th>Fingerprint</th><th>Against the first run</th></tr></thead>
+        <table class="runs">
+          <thead><tr><th>Build</th><th>Workers</th><th>Killed one</th><th>Draws counted</th><th>Different chunks</th><th>Seconds</th><th>Fingerprint</th><th>Against this build's first run</th></tr></thead>
           <tbody>
             <tr v-for="(r, i) in runs" :key="i">
-              <td>{{ nameOf(r.build) }}</td><td>{{ r.workers }}</td><td>{{ r.kill ? "yes" : "no" }}</td>
-              <td :class="{ wrong: r.draws !== base.draws }">{{ r.draws.toLocaleString("en-US") }}</td>
-              <td :class="{ wrong: r.different !== base.chunks }">{{ r.different }}</td>
-              <td>{{ r.seconds.toFixed(1) }}</td><td><code>{{ r.digest }}</code></td>
-              <td :class="{ wrong: sameAsFirst(runs, i) === false }">{{ { undefined: "first run", true: "same", false: "differs" }[String(sameAsFirst(runs, i)) as "true"] }}</td>
+              <td data-label="Build">{{ nameOf(r.build) }}</td><td data-label="Workers">{{ r.workers }}</td><td data-label="Killed one">{{ r.kill ? "yes" : "no" }}</td>
+              <td data-label="Draws counted" :class="{ wrong: r.draws !== base.draws }">{{ r.draws.toLocaleString("en-US") }}</td>
+              <td data-label="Different chunks" :class="{ wrong: r.different !== base.chunks }">{{ r.different }}</td>
+              <td data-label="Seconds">{{ r.seconds.toFixed(1) }}</td><td data-label="Fingerprint"><code>{{ r.digest }}</code></td>
+              <td data-label="Against first run" :class="{ wrong: sameAsFirst(runs, i) === false }">{{ { undefined: "first run", true: "same", false: "differs" }[String(sameAsFirst(runs, i)) as "true"] }}</td>
             </tr>
           </tbody>
         </table>

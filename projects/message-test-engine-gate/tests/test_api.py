@@ -54,6 +54,8 @@ def test_own_file_and_its_notes(client):
         (HEAD + "control,0,2,3\n", "Line 2: weight"),
         (HEAD + "control,1,nan,3\n", "Line 2: before"),
         (HEAD + "control,1,2\n", "Line 2: 3 cells"),
+        (HEAD + f'"{"x" * 140_000}",1,2,3\n', "cannot be read as CSV"),
+        (HEAD.replace(",", ";") + "control;1;2;3\n", "commas"),
         (HEAD + "control,1,2,3\nx,1,2,3\n", "Each needs 15"),
         (HEAD + "control,1,2,3\nx,1,2,3\n" * 1 + "control,1,2,3\nx,1,2,3\n" * 20, "same 'before'"),
         (HEAD + "".join(f"{c},1,{b},50\n" for b in range(20) for c in ("control", "x")), "no error to measure"),
@@ -63,6 +65,15 @@ def test_broken_files_get_a_reason(client, text, message):
     job = finish(client, action="open", csv=text)
     assert job["status"] == "failed"
     assert message in job["error"]
+
+
+def test_old_mac_line_ends_are_read():
+    rows = "".join(f"{c},1,{b},{b % 7}\n" for b in range(20) for c in ("control", "x"))
+    assert len(data.read((HEAD + rows).replace("\n", "\r")).video) == 40
+
+
+def test_answers_are_not_cached(client):
+    assert client.get("/api/setup").headers["cache-control"] == "no-store"
 
 
 def test_bad_orders(client):

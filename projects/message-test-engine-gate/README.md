@@ -10,7 +10,7 @@
 
 A campaign shows people different videos and measures which one moved opinion. The engine behind
 that answer gets rewritten to run faster, and a small mistake can turn chance into a winner. This
-app checks a new build of the engine before release, and says what would go wrong.
+app is for the engineers who release it: it checks a new build and says what would go wrong.
 
 **Live demo: [message-test-engine-gate-demo.tanglement.dev](https://message-test-engine-gate-demo.tanglement.dev)**
 
@@ -20,10 +20,10 @@ The videos, people and scores are invented.
 
 ## Try it
 
-1. **Faster draws** is selected. Press **Check this build**. It is blocked: three workers give another result than one, because they repeated each other's random draws.
+1. **Faster draws** is selected. Press **Check this build**. It is blocked: three workers give another result than one, because they repeated each other's random draws. Some interval ends move by over half a point.
 2. Select **Append results** and press **Check this build**. It is blocked by the killed worker: one chunk was stored twice, so 2,050 draws were counted, not 2,000.
-3. Select **Plain 95% intervals** and check it. It is blocked: 64 of 100 tests without any effect got a call. Four calls in this test would change.
-4. Select **Batched solve** and check it. It passes all four and shows its time next to production and the notebook.
+3. Select **Plain 95% intervals** and check it. It is blocked: 64 of 100 tests without an effect got a call, and production gets 3 on the same tests. Four calls would change.
+4. Select **Batched solve** and check it. It passes the four checks and shows its processor time next to production and the notebook.
 5. Under "Run a job yourself", press **Run job** with **Kill a worker mid-job** ticked. The framed chunk was taken twice. Untick it and run again: the fingerprint is the same.
 
 ## What it does
@@ -33,16 +33,16 @@ The videos, people and scores are invented.
 | May this build go to production? | Five candidate builds, four checks, and the calls a release would change |
 | What production says about this test | Lift and interval for each video and group, with a call |
 | Run a job yourself | Choose the build, the number of workers and a kill, and compare fingerprints |
-| Use your own test | A CSV with one row per person |
+| Use your own test | A CSV, one row per person |
 
 ## Why it is built this way
 
 - **Random draws belong to the chunk, not to the worker.** Each chunk makes its own stream from the seed and its number, so it does not matter who runs it. The limit: another processor or NumPy version may change the last digits and so the fingerprint.
 - **A repeated chunk is stored once.** Result and "done" are one commit, keyed by chunk. If a worker dies, its 3-second lease runs out and another takes over. The limit: the queue is one SQLite file on one machine.
-- **The fast code is held against slow code.** The same 50 draws go through the new build and through one least-squares fit per draw and group. The largest difference must stay under one millionth of a point. The limit: this covers one chunk of 40.
-- **The error rate is measured.** The check shuffles who saw which video 100 times, so no effect is left, and counts how often the build still calls one. The limit: 100 tests catch a large fault, not a rate of 7% where 5% is meant.
+- **The fast code is held against slow code.** The same 50 draws go through the new build and through one least-squares fit per draw and group. The largest difference may be one millionth of a point. The limit: this covers one chunk of 40.
+- **The error rate is measured.** The check shuffles who saw which video 100 times, so no effect is left, and counts how often the build still calls one. Above 11, production gets the same tests, and the build is blocked if it calls over 5 more. The limit: 100 tests catch a large fault only. The method itself aims for 5% and is above it: 73 of 1,000 shuffles of the sample got a call, and more do in small groups.
 
-![A build blocked because a killed worker's chunk was counted twice](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/message-test-engine-gate/docs/detail.png)
+![A build blocked for calling false winners](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/message-test-engine-gate/docs/detail.png)
 
 ## Architecture
 
@@ -90,10 +90,11 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Method:** a weighted regression of the later score on the video and the earlier score, once per group. Uncertainty comes from 2,000 Bayesian bootstrap draws. One joint interval covers all comparisons, so more groups do not mean more false winners.
+- **Method:** a weighted regression of the later score on the video and the earlier score, once per group. Uncertainty comes from 2,000 Bayesian bootstrap draws. One joint interval covers all comparisons, to hold back false winners when there are many groups.
 - **The builds:** all five are real code in `builds.py`, and four carry a planted fault.
 - **The kill:** the worker sends itself `SIGKILL` after computing chunk 17 (counted from 0) and before the queue hears of it.
 - **Your file:** up to 8,000 rows, 10 videos and 8 groups. A video needs 15 people in a group, or the group is left out. The rows are held in memory and in a temporary folder during the job, then removed.
+- **Times:** processor time of the serving machine, best of three.
 - **Shared use:** jobs run one after another, and up to six wait. A restart loses them.
-- **Tests:** lifts and intervals worked out by hand, the lease, the killed worker, each faulty build against its own check, and broken files.
+- **Tests:** lifts and intervals worked out by hand, the lease, the killed worker, each faulty build against its own check, a sound build on small groups, and broken files.
 - **Not included:** a queue across machines, sign-in, and uploading your own build.

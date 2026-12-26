@@ -98,7 +98,8 @@ def order(o: Order):
                     "different": done.different, "seconds": done.seconds, "cells": runner.cells(test, done)}
         found = runner.check(test, build, usual, job.tell, job.watch)
         return {"build": build.id, "ok": all(found["passed"].values()), "speed": found["speed"],
-                "flips": found["flips"], "shift": found["shift"], "cells": runner.cells(test, found["run"])}
+                "flips": found["flips"], "shift": found["shift"], "moved": found["moved"],
+                "cells": runner.cells(test, found["run"])}
 
     try:
         return {"id": desk.add(work).id}
