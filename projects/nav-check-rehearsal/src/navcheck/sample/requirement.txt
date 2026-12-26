@@ -1,0 +1,1 @@
+Every business day, compare each fund's NAV per share move with its benchmark's move. Raise an exception when the difference is more than 50 bps, or more than 100 bps for emerging markets funds. Results must be in the oversight team's queue by 08:00.
