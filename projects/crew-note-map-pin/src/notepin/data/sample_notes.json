@@ -1,0 +1,58 @@
+[
+ {
+  "id": 1,
+  "text": "Culvert is washed out, left bank, about three hundred yards downstream of the Mill Road bridge.",
+  "meant": "C-13",
+  "fix": {
+   "lon": -99.635091,
+   "lat": 44.019325,
+   "accuracy": 12,
+   "age": 25
+  }
+ },
+ {
+  "id": 2,
+  "text": "Pump station 3 has no power, left bank just below the Ferry Road bridge.",
+  "meant": "P-3",
+  "fix": {
+   "lon": -99.60784,
+   "lat": 44.02153,
+   "accuracy": 8,
+   "age": 15
+  }
+ },
+ {
+  "id": 3,
+  "text": "Pipe is plugged with debris on Levee Road, about five hundred yards upstream of the Ferry Road bridge.",
+  "meant": "C-16",
+  "fix": null
+ },
+ {
+  "id": 4,
+  "text": "C twenty-one is cracked, Levee Road, five hundred yards upstream of the Mill Road bridge.",
+  "meant": "C-12",
+  "fix": {
+   "lon": -99.643447,
+   "lat": 44.0254,
+   "accuracy": 15,
+   "age": 30
+  }
+ },
+ {
+  "id": 5,
+  "text": "Culvert is gone by the creek, I can't get any closer. Need a crew here.",
+  "meant": "C-62",
+  "fix": null
+ },
+ {
+  "id": 6,
+  "text": "Second culvert north of the Mill Road bridge, water is over the road.",
+  "meant": "C-34",
+  "fix": {
+   "lon": -99.638708,
+   "lat": 44.02855,
+   "accuracy": 20,
+   "age": 150
+  }
+ }
+]
