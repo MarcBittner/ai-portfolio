@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS desk (
+  id TEXT PRIMARY KEY,
+  now TEXT NOT NULL,
+  claims TEXT NOT NULL,
+  log TEXT NOT NULL,
+  touched REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS file (
+  desk TEXT NOT NULL REFERENCES desk(id) ON DELETE CASCADE,
+  seq INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  control TEXT NOT NULL,
+  at TEXT NOT NULL,
+  body TEXT NOT NULL,
+  arrived INTEGER NOT NULL DEFAULT 0,
+  visible TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY (desk, seq),
+  UNIQUE (desk, kind, control)
+);
