@@ -2,10 +2,10 @@ import { addWeeks, type Inputs, type System } from "./model";
 
 const row = (
   name: string, need: System["need"], lead: number, gated: boolean, weeks: [number, number, number, number], after: string[],
-  licence: number, services: number, exitFee: number | null, stopgap: string, stopgapCost: number, stopgapWeeks: number, loss: number,
+  license: number, services: number, exitFee: number | null, stopgap: string, stopgapCost: number, stopgapWeeks: number, loss: number,
 ): System => ({
   name, need, lead, gated, choose: weeks[0], build: weeks[1], validate: weeks[2], train: weeks[3], after,
-  licence, services, exitFee, stopgap, stopgapCost, stopgapWeeks, loss,
+  license, services, exitFee, stopgap, stopgapCost, stopgapWeeks, loss,
 });
 
 const SYSTEMS: System[] = [

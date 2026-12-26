@@ -38,7 +38,7 @@ export function OwnData({ x, monday, onUse }: { x: Inputs; monday: string; onUse
         <label>Validation leads
           <select value={seats} onChange={(e) => setSeats(Number(e.target.value))}>{[1, 2, 3].map((n) => <option key={n}>{n}</option>)}</select>
         </label>
-        <label>Price of one more lead ($)<input inputMode="decimal" maxLength={14} value={price} onChange={(e) => setPrice(e.target.value)} /></label>
+        <label>One more lead, cost for the whole plan ($)<input inputMode="decimal" maxLength={14} value={price} onChange={(e) => setPrice(e.target.value)} /></label>
       </div>
       <label className="block">Systems, one line each. Paste from a spreadsheet or edit here.
         <textarea rows={8} spellCheck={false} value={csv} onChange={(e) => setCsv(e.target.value)} />

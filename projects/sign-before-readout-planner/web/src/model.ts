@@ -24,7 +24,7 @@ export interface System {
   validate: number;
   train: number;
   after: string[];
-  licence: number;
+  license: number;
   services: number;
   /** Price of the right to cancel at the trial result; null when the vendor refuses. */
   exitFee: number | null;
@@ -92,7 +92,7 @@ export function faults(x: Inputs, monday: string): string[] {
     for (const [k, v] of Object.entries(weeks))
       if (!Number.isInteger(v) || v < 0 || v > LIMITS.weeks) out.push(`${at}: ${k} must be a whole number from 0 to ${LIMITS.weeks}.`);
     if (s.build + s.validate + s.train === 0) out.push(`${at}: build, validate and train are all 0 weeks.`);
-    const money = { licence: s.licence, services: s.services, "exit fee": s.exitFee ?? 0, "stopgap per week": s.stopgapCost, "loss per week": s.loss };
+    const money = { license: s.license, services: s.services, "exit fee": s.exitFee ?? 0, "stopgap per week": s.stopgapCost, "loss per week": s.loss };
     for (const [k, v] of Object.entries(money))
       if (!(v >= 0 && v <= LIMITS.money)) out.push(`${at}: ${k} must be an amount from 0 to 1 billion.`);
     for (const a of s.after)

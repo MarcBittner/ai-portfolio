@@ -4,7 +4,7 @@ import type { Plan, Row } from "./plan";
 import { CHOICE, day, dollars, percent, short, weeks, whyDate } from "./words";
 
 const FIELDS: [keyof System, string][] = [
-  ["licence", "First-year licence ($)"], ["services", "Services to build it ($)"], ["exitFee", "Exit clause ($, empty if refused)"],
+  ["license", "First-year license ($)"], ["services", "Services to build it ($)"], ["exitFee", "Exit clause ($, empty if refused)"],
   ["choose", "Weeks to choose"], ["build", "Weeks to build"], ["validate", "Weeks to validate"], ["train", "Weeks to train"], ["lead", "Weeks before the deadline"],
   ["stopgapCost", "Stopgap per week ($)"], ["stopgapWeeks", "Stopgap lasts (weeks)"], ["loss", "Loss per week after that ($)"],
 ];
@@ -53,26 +53,27 @@ export function Detail({ r, s, x, plan, monday, onForce, onSave }: {
       {options.length > 0 && (
         <>
           <div className="scroll">
-            <table>
+            <table className="choices">
               <thead><tr><th>Your choice</th><th>Sign by</th><th>Goes live</th><th className="num">Lost if the trial fails</th><th className="num">Whole plan, average cost</th><th /></tr></thead>
               <tbody>
                 {options.map(({ c, cost, row }) => (
                   <tr key={c} className={r.choice === c ? "chosen" : ""}>
                     <th scope="row">{CHOICE[c]}{cost <= cheapest + 0.5 && <span className="tag">cheapest</span>}</th>
-                    <td>{day(monday, row.sign)}</td>
-                    <td>{row.late ? `${weeks(row.late)} late` : "On time"}</td>
-                    <td className="num">{dollars(row.lossIfFail)}</td>
-                    <td className="num">{dollars(cost)}</td>
+                    <td data-label="Sign by">{day(monday, row.sign)}</td>
+                    <td data-label="Goes live">{row.late ? `${weeks(row.late)} late` : "On time"}</td>
+                    <td className="num" data-label="Lost if the trial fails">{dollars(row.lossIfFail)}</td>
+                    <td className="num" data-label="Whole plan, average cost">{dollars(cost)}</td>
                     <td>{r.choice === c && (forced || cost <= cheapest + 0.5) ? "In the plan" : <button onClick={() => onForce(c)}>Plan with this</button>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="sum">The whole-plan cost includes what each choice does to the other systems.</p>
           {s.exitFee === null && <p>The vendor sells no exit clause.</p>}
           {r.lossIfFail > 0 && (
             <p className="sum">
-              Lost if the trial fails = {r.choice === "exit" ? `clause ${dollars(s.exitFee!)}` : `licence ${dollars(s.licence)}`} + services paid
+              Lost if the trial fails = {r.choice === "exit" ? `clause ${dollars(s.exitFee!)}` : `license ${dollars(s.license)}`} + services paid
               by the result {dollars(r.spentByResult)}. Services cost {dollars(s.services)} in total, spread evenly over {s.build + s.validate + s.train} weeks of building, validating and training.
             </p>
           )}

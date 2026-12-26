@@ -21,7 +21,7 @@ The company, its systems and all prices are invented.
 2. Press **Electronic batch records**. Three choices appear, each with its signing date, the money lost if the trial fails and the average cost of the whole plan. **Plan with this** forces one of them.
 3. Press **The result comes 8 weeks early**. The page lists what moves. Two systems are now late, and the advice on one more validation lead turns from "Not worth it" to "Hire one".
 4. Press **We hire one more validation lead**. The late systems are on time again. **Make this the plan** keeps it.
-5. Press **Write the note for the CFO** for a text you can copy. **Reset sample data** starts again.
+5. Press **Write the note for the CFO** and copy it. **Reset sample data** starts again.
 
 ## What it does
 
@@ -36,8 +36,8 @@ The company, its systems and all prices are invented.
 ## Why it is built this way
 
 - **Dates are counted back from the deadline.** Training, validation and build come off in whole weeks, and a system that others build on must be live before they start. The limit: work is planned in one unbroken stretch per step, with no holidays or freeze weeks.
-- **One validation lead is a real limit.** Two systems cannot be validated by the same person in the same week. The search compares the orders, and a list that is too long gets a warning that a cheaper plan may exist.
-- **Risk and delay are priced in the same unit.** Contract losses count with the chance that the trial fails, delays with the chance that it succeeds. The limit: this is an average. A company that cannot survive the loss should look at the "Lost if the trial fails" column instead.
+- **One validation lead is a real limit.** Two systems cannot be validated by the same person in the same week. The search compares the orders, and a list that is too long gets a warning that a cheaper plan may exist. The limit: a new lead counts as free to start this week.
+- **Risk and delay are priced in the same unit.** Contract losses count with the chance that the trial fails, delays with the chance that it succeeds. The limit: this is an average. A company that could not survive the loss should look at the "Lost if the trial fails" column instead.
 - **It compares meeting the date with waiting for the result.** Those are the two ends. Signing a few weeks late but still before the result is not offered.
 - **You can overrule it.** The plan keeps your choice, works around it and shows what it costs.
 
@@ -88,7 +88,8 @@ npm test
 ## Technical details
 
 - **Privacy:** the plan is worked out in your browser and kept in its local storage. The server sends the page and receives none of your entries.
-- **Money at risk:** the first-year licence, or the price of the exit clause, plus the services paid by the day of the result. Services are spread evenly over the weeks of building, validating and training.
+- **Money at risk:** the first-year license, or the price of the exit clause, plus the services paid by the day of the result. Services are spread evenly over the weeks of building, validating and training.
+- **After the result:** once that date has passed, the plan assumes success.
 - **Being late:** a stopgap has a weekly price for a number of weeks. After that the weekly loss applies.
 - **Sample dates:** counted from the Monday of the current week, so the sample does not age. Dates you enter stay as they are.
 - **Limits:** up to 14 systems and three validation leads.

@@ -58,7 +58,7 @@ describe("a pasted list", () => {
   it("survives the way out and back", () => expect(fromCsv(toCsv(x.systems))).toEqual({ systems: x.systems, errors: [] }));
   it("reads tabs from a spreadsheet and amounts with commas", () => {
     const tabs = toCsv(x.systems.slice(0, 1)).replace(/,/g, "\t").replace("90000", "$90,000");
-    expect(fromCsv(tabs).systems[0].licence).toBe(90_000);
+    expect(fromCsv(tabs).systems[0].license).toBe(90_000);
   });
   it("names the line and column of a fault", () => {
     const { errors } = fromCsv(toCsv(x.systems).replace("Submission publishing (RIM),Drug application filed,8", "Submission publishing (RIM),Someday,eight"));

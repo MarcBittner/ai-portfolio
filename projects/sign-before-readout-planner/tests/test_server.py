@@ -6,6 +6,7 @@ from readout.main import create_app
 def client(tmp_path):
     (tmp_path / "assets").mkdir()
     (tmp_path / "index.html").write_text("<title>plan</title>")
+    (tmp_path / "404.html").write_text("<a href='/'>Open the contract plan</a>")
     (tmp_path / "assets" / "a.js").write_text("1")
     return TestClient(create_app(tmp_path))
 
@@ -22,5 +23,6 @@ def test_a_new_release_reaches_a_returning_visitor(tmp_path):
 
 def test_unknown_and_outside_paths_are_not_served(tmp_path):
     c = client(tmp_path)
-    assert c.get("/nothing").status_code == 404
+    lost = c.get("/nothing")
+    assert lost.status_code == 404 and "Open the contract plan" in lost.text
     assert c.get("/..%2f..%2fetc%2fpasswd").status_code == 404

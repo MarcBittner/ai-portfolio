@@ -1,12 +1,12 @@
 import { MILESTONES, milestoneName, type MilestoneId, type System } from "./model";
 
 const COLUMNS = ["system", "needed by", "weeks before", "only if trial succeeds", "choose weeks", "build weeks", "validate weeks", "train weeks",
-  "after", "licence", "services", "exit fee", "stopgap", "stopgap per week", "stopgap weeks", "loss per week"] as const;
+  "after", "license", "services", "exit fee", "stopgap", "stopgap per week", "stopgap weeks", "loss per week"] as const;
 
 const quote = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 export const toCsv = (systems: System[]) =>
   [COLUMNS.join(","), ...systems.map((s) => [s.name, milestoneName(s.need), s.lead, s.gated ? "yes" : "no", s.choose, s.build, s.validate, s.train,
-    s.after.join("; "), s.licence, s.services, s.exitFee ?? "", s.stopgap, s.stopgapCost, s.stopgapWeeks, s.loss].map((v) => quote(String(v))).join(","))].join("\n");
+    s.after.join("; "), s.license, s.services, s.exitFee ?? "", s.stopgap, s.stopgapCost, s.stopgapWeeks, s.loss].map((v) => quote(String(v))).join(","))].join("\n");
 
 function cells(text: string): string[][] {
   // A sheet copied from a spreadsheet arrives with tabs.
@@ -55,7 +55,7 @@ export function fromCsv(raw: string): { systems: System[]; errors: string[] } {
       name: get("system"), need: (need?.[0] ?? "launch") as MilestoneId, lead: num("weeks before"), gated: yes === "yes",
       choose: num("choose weeks"), build: num("build weeks"), validate: num("validate weeks"), train: num("train weeks"),
       after: get("after").split(";").map((a) => a.trim()).filter(Boolean),
-      licence: num("licence"), services: num("services"), exitFee: get("exit fee") === "" ? null : num("exit fee"),
+      license: num("license"), services: num("services"), exitFee: get("exit fee") === "" ? null : num("exit fee"),
       stopgap: get("stopgap").slice(0, 120), stopgapCost: num("stopgap per week"), stopgapWeeks: num("stopgap weeks"), loss: num("loss per week"),
     };
   });

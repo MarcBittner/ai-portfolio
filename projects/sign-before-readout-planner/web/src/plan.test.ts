@@ -6,7 +6,7 @@ const MONDAY = "2027-01-04";
 const at = (w: number) => addWeeks(MONDAY, w);
 export const sys = (over: Partial<System> = {}): System => ({
   name: "A", need: "launch", lead: 0, gated: false, choose: 4, build: 10, validate: 4, train: 2, after: [],
-  licence: 100_000, services: 160_000, exitFee: null, stopgap: "", stopgapCost: 0, stopgapWeeks: 0, loss: 0, ...over,
+  license: 100_000, services: 160_000, exitFee: null, stopgap: "", stopgapCost: 0, stopgapWeeks: 0, loss: 0, ...over,
 });
 const inputs = (systems: System[], over: Partial<Inputs> = {}): Inputs => ({
   dates: { lock: at(26), readout: at(30), submission: at(31), inspection: at(32), approval: at(33), launch: at(40), sox: at(40) },
@@ -62,7 +62,7 @@ describe("one system needed only after a good result", () => {
 });
 
 describe("one validation lead for two systems", () => {
-  const two = [sys({ name: "A" }), sys({ name: "B", validate: 6, licence: 900_000 })];
+  const two = [sys({ name: "A" }), sys({ name: "B", validate: 6, license: 900_000 })];
   it("moves one of them earlier instead of overlapping", () => {
     const p = go(inputs(two));
     // B holds more money, so it keeps the late slot 32 to 38 and A validates 28 to 32.
@@ -109,7 +109,7 @@ describe("against slow independent checks", () => {
   const few = (n: number, gated: boolean) => Array.from({ length: n }, (_, i) => sys({
     name: "S" + i, need: rnd(2) ? "sox" : "launch", lead: rnd(4), gated: gated && rnd(2) === 0, choose: rnd(2), build: rnd(3) + 1,
     validate: rnd(3), train: rnd(2), after: i && rnd(3) === 0 ? ["S" + rnd(i)] : [], loss: rnd(9) * 10, stopgapCost: rnd(5), stopgapWeeks: rnd(3),
-    exitFee: rnd(2) ? rnd(50) : null, licence: rnd(100), services: rnd(100),
+    exitFee: rnd(2) ? rnd(50) : null, license: rnd(100), services: rnd(100),
   }));
   const tight = (systems: System[], seats: number) => inputs(systems, {
     seats, dates: { lock: at(2), readout: at(3), submission: at(4), inspection: at(5), approval: at(6), launch: at(7), sox: at(5) } });

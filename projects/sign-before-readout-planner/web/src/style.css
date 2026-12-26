@@ -88,4 +88,11 @@ textarea { font: 13px/1.5 ui-monospace, monospace; white-space: pre; overflow: a
   .axis { font-size: 11px; }
   .result { top: 0; bottom: 0; }
   .whatif .buttons > button { width: 100%; }
+  .choices, .choices tbody, .choices tr, .choices th, .choices td { display: block; }
+  .choices thead { display: none; }
+  .choices tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .choices th, .choices td { border: 0; padding: 3px 8px; white-space: normal; }
+  .choices td[data-label] { display: flex; justify-content: space-between; gap: 12px; }
+  .choices td[data-label]::before { content: attr(data-label); color: var(--soft); }
+  .choices td button { width: 100%; text-align: center; margin-top: 4px; }
 }

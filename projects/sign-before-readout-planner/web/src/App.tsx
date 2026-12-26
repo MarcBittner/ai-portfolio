@@ -15,10 +15,10 @@ const apply = (x: Inputs, w: WhatIf): Inputs => ({
   ...x, dates: slip(x.dates, w.slip), chance: w.chance ?? x.chance, seats: x.seats + (w.seat ? 1 : 0),
 });
 
-const GROUPS: { title: string; hint: string; has: Row["choice"][] }[] = [
+const groups = (past: boolean): { title: string; hint: string; has: Row["choice"][] }[] => [
   { title: "Sign before the trial result", hint: "Money at risk", has: ["sign", "exit"] },
-  { title: "Do not sign before the trial result", hint: "Nothing at risk", has: ["wait", "after"] },
-  { title: "Needed whatever the result", hint: "The trial does not change these", has: ["regardless"] },
+  { title: past ? "Needed because the trial succeeded" : "Do not sign before the trial result", hint: past ? "" : "No contract money at risk", has: ["wait", "after"] },
+  { title: "Needed whatever the result", hint: "Also if the trial fails", has: ["regardless"] },
 ];
 
 export function App() {
@@ -72,17 +72,18 @@ export function App() {
           For the head of IT at a drug company with one late-stage trial. Each system takes months to choose, build and validate.
           Sign too early, and the money is lost if the trial fails. Sign too late, and the launch waits.
         </p>
+        <p className="lead">This plan is for an invented company. <b>Press a system</b> to see the sums behind its date, or a <b>What if</b> button to see what moves.</p>
       </header>
 
       <section className="verdict" aria-live="polite">
         <div>
-          <span className="big">{past ? "The trial result is in" : early.length ? `Sign ${early.length} before the result` : "Sign nothing before the result"}</span>
-          <span>{past ? "No contract depends on it any more." : `The result is due ${date(x.dates.readout)}, with a ${percent(x.chance)} chance of success.`}</span>
+          <span className="big">{past ? "The trial result is in" : early.length ? `Sign ${early.length} contract${early.length === 1 ? "" : "s"} before the result` : "Sign nothing before the result"}</span>
+          <span>{past ? "This plan assumes that the trial succeeded." : `The result is due ${date(x.dates.readout)}, with a ${percent(x.chance)} chance of success.`}</span>
         </div>
-        <div><span className="big">{short(plan.lossIfFail)}</span><span>lost on these contracts if the trial fails</span></div>
+        {!past && <div><span className="big">{short(plan.lossIfFail)}</span><span>lost on these contracts if the trial fails</span></div>}
         <div>
-          <span className="big">{soon.length ? `Start ${soon.length} now` : "Start nothing yet"}</span>
-          <span>{soon.length ? `Choosing begins within four weeks: ${soon.map((r) => r.name).join(", ")}.` : `The first one starts ${day(monday, Math.min(...plan.rows.map((r) => r.choose)))}.`}</span>
+          <span className="big">{soon.length ? `Start choosing ${soon.length} now` : "Start nothing yet"}</span>
+          <span>{soon.length ? `Within four weeks: ${soon.map((r) => r.name).join(", ")}.` : `The first one starts ${day(monday, Math.min(...plan.rows.map((r) => r.choose)))}.`}</span>
         </div>
         {late.length > 0 && <div className="bad"><span className="big">⚠ {late.length} late</span><span>{late.map((r) => `${r.name}: ${weeks(r.late)}`).join(", ")}</span></div>}
       </section>
@@ -93,9 +94,9 @@ export function App() {
           <button aria-pressed={whatIf.slip === 12} onClick={() => setWhatIf({ ...whatIf, slip: whatIf.slip === 12 ? 0 : 12 })}>The trial runs 12 weeks late</button>
           <button aria-pressed={whatIf.slip === -8} onClick={() => setWhatIf({ ...whatIf, slip: whatIf.slip === -8 ? 0 : -8 })}>The result comes 8 weeks early</button>
           <button aria-pressed={whatIf.seat} disabled={plan0.seats >= 3} onClick={() => setWhatIf({ ...whatIf, seat: !whatIf.seat })}>We hire one more validation lead</button>
-          <label className="slider">Chance of success <b>{percent(live.chance)}</b>
+          {!past && <label className="slider">Chance of success <b>{percent(live.chance)}</b>
             <input type="range" min={5} max={95} step={5} value={Math.round(live.chance * 100)} onChange={(e) => setWhatIf({ ...whatIf, chance: Number(e.target.value) / 100 })} />
-          </label>
+          </label>}
         </div>
         {touched && (
           <div className="moved" aria-live="polite">
@@ -108,7 +109,7 @@ export function App() {
             </div>
           </div>
         )}
-        {seat && <p className="seat">{!whatIf.seat && <b>One more validation lead? </b>}{seat}</p>}
+        {seat && <p className="seat">{!whatIf.seat && <b>One more validation lead? </b>}{seat} This counts them as free to start this week.</p>}
       </section>
 
       <section className="plan">
@@ -120,7 +121,7 @@ export function App() {
           </ul>
         </div>
         <div className="row axisrow"><span className="hint">Press a system to see the sums.</span><Axis x={x} scale={scale} monday={monday} /></div>
-        {GROUPS.map((g) => {
+        {groups(past).map((g) => {
           const rows = plan.rows.filter((r) => g.has.includes(r.choice)).sort((a, b) => a.sign - b.sign);
           return rows.length > 0 && (
             <Fragment key={g.title}>
@@ -133,8 +134,8 @@ export function App() {
                     <button className="row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : r.name)}>
                       <span className="about">
                         <span className="name">{r.name}{r.late > 0 && <em>⚠ {weeks(r.late)} late</em>}</span>
-                        <span className="do"><b>{decision(r)}</b> · sign by {day(monday, r.sign)}{r.lossIfFail > 0 && <> · {short(r.lossIfFail)} at risk</>}</span>
-                        <span className="why">{whyChoice(r, s, x)}</span>
+                        <span className="do"><b>{decision(r, past)}</b> · sign by {day(monday, r.sign)}{r.lossIfFail > 0 && <> · {short(r.lossIfFail)} at risk</>}</span>
+                        <span className="why">{whyChoice(r, s, x, past)}</span>
                       </span>
                       <Track r={r} s={s} scale={scale} monday={monday} readout={plan.readout} />
                     </button>
@@ -159,7 +160,8 @@ export function App() {
           </span>
         </div>
         <p className="foot">
-          The average cost of this plan is {short(plan.cost)}: what is lost on contracts if the trial fails, exit clauses, and the cost of going live late, each weighted by its chance.
+          {past ? `Going live late costs ${short(plan.cost)} in this plan.`
+            : `The average cost of this plan is ${short(plan.cost)}: what is lost on contracts if the trial fails, exit clauses, and the cost of going live late, each weighted by its chance.`}
           {plan.complete ? " Each order in which the systems could be validated was compared or ruled out as dearer." : " The list is long, so not each validation order was tried. A cheaper plan may exist."}
         </p>
       </section>

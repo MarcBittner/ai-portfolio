@@ -2,7 +2,7 @@ import { daysBetween, topological, type Choice, type Inputs, type System } from 
 
 /** Weeks count from the Monday of this week; every step starts on a Monday. */
 export interface Steps { choose: number; sign: number; build: number; validate: number; train: number; live: number }
-export type Why = { kind: "date" } | { kind: "seat" | "after"; name: string } | { kind: "late" };
+export type Why = { kind: "date" } | { kind: "seat" | "after"; name: string } | { kind: "late"; name?: string };
 export interface Option { cost: number; row: Row }
 export interface Row extends Steps {
   name: string;
@@ -33,26 +33,39 @@ function paidShare(s: System, t: Steps, readout: number) {
 
 interface Best { cost: number; tie: number; steps: Steps[]; order: number[]; seat: number[] }
 
+/** The page asks for the same plan more than once, so the last few answers are kept. */
+const known = new Map<string, Plan>();
 export function solve(x: Inputs, monday: string): Plan {
-  const { systems, chance: p } = x;
+  const key = JSON.stringify([monday, x]);
+  const plan = known.get(key) ?? compute(x, monday);
+  known.delete(key);
+  known.set(key, plan);
+  if (known.size > 8) known.delete(known.keys().next().value!);
+  return plan;
+}
+
+function compute(x: Inputs, monday: string): Plan {
+  const { systems } = x;
   const n = systems.length;
   const week = (d: string) => daysBetween(monday, d) / 7;
   // A date inside a week: live by the Monday before it, and the result is known from the Monday after it.
   const need = systems.map((s) => Math.floor(week(x.dates[s.need])) - s.lead);
   const readout = Math.max(0, Math.ceil(week(x.dates.readout)));
+  // Once the result is in, the plan is the one for a trial that succeeded.
+  const p = readout > 0 ? x.chance : 1;
   const index = new Map(systems.map((s, i) => [s.name, i]));
   const before = systems.map((s) => s.after.map((a) => index.get(a)!));
   const behind = systems.map((_, i) => systems.flatMap((_, j) => (before[j].includes(i) ? [j] : [])));
   const topo = topological(systems)!;
   const chanceOf = systems.map((s) => (s.gated ? p : 1));
-  const size = systems.map((s) => s.licence + s.services + 1);
+  const size = systems.map((s) => s.license + s.services + 1);
   const validated = topo.filter((i) => systems[i].validate > 0).sort((a, b) => need[a] - need[b]);
   const gated = topo.filter((i) => systems[i].gated && readout > 0);
 
   const early = (i: number, s: Steps): { choice: Choice; loss: number; cost: number } => {
     const sys = systems[i];
     const spent = paidShare(sys, s, readout) * sys.services;
-    const plain = { choice: "sign" as const, loss: sys.licence + spent, cost: (1 - p) * (sys.licence + spent) };
+    const plain = { choice: "sign" as const, loss: sys.license + spent, cost: (1 - p) * (sys.license + spent) };
     if (sys.exitFee === null) return plain;
     const clause = { choice: "exit" as const, loss: sys.exitFee + spent, cost: sys.exitFee + (1 - p) * spent };
     const forced = x.forced[sys.name];
@@ -62,7 +75,7 @@ export function solve(x: Inputs, monday: string): Plan {
   };
 
   let leaves = 0;
-  const budget = Math.max(200, Math.floor(MAX_LEAVES / 2 ** gated.length));
+  const budget = Math.max(1, Math.floor(MAX_LEAVES / 2 ** gated.length));
   let complete = true;
 
   /** Cheapest plan in which exactly the systems in `wait` are signed after the result. */
@@ -184,7 +197,7 @@ export function solve(x: Inputs, monday: string): Plan {
       const e = early(i, t);
       choice = force ?? e.choice;
       const spent = paidShare(s, t, readout) * s.services;
-      loss = choice === "exit" ? s.exitFee! + spent : s.licence + spent;
+      loss = choice === "exit" ? s.exitFee! + spent : s.license + spent;
       cost += choice === "exit" ? s.exitFee! + (1 - p) * spent : (1 - p) * loss;
     } else if (a.wait.has(i) && late > 0) choice = "wait";
     return { ...t, name: s.name, need: need[i], late, choice, why: why(i, a.best, late), lossIfFail: loss, cost, options: {},
@@ -197,7 +210,11 @@ export function solve(x: Inputs, monday: string): Plan {
     if (systems[i].validate > 0 && next !== undefined && t.train - 0 > t.validate + systems[i].validate) return { kind: "seat", name: systems[next].name };
     const top = behind[i].find((j) => b.steps[j].build === t.live && t.live < need[i]);
     if (top !== undefined) return { kind: "after", name: systems[top].name };
-    return late > 0 ? { kind: "late" } : { kind: "date" };
+    if (late === 0) return { kind: "date" };
+    // Signed later than it could be: the seat was taken, if the one before it ends where this one starts.
+    const last = b.order.slice(0, k).reverse().find((j) => systems[i].validate > 0 && b.seat[j] === b.seat[i] && systems[j].validate > 0);
+    const slack = t.sign > Math.max(systems[i].choose, systems[i].gated && t.sign >= readout ? readout : 0);
+    return slack && last !== undefined && b.steps[last].validate + systems[last].validate === t.validate ? { kind: "late", name: systems[last].name } : { kind: "late" };
   };
 
   const rows = systems.map((s, i) => {
