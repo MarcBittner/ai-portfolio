@@ -20,6 +20,9 @@ MCG = {"mcg", "ug", "µg", "μg", "microgram", "micrograms", "mcgs"}
 MG = {"mg", "mgs", "milligram", "milligrams"}
 WORDS = {"half": Fraction(1, 2), "one": Fraction(1), "two": Fraction(2), "three": Fraction(3), "four": Fraction(4)}
 COUNT = r"(\d+\s*/\s*\d+|\d*\.\d+|\d+|half|one|two|three|four)"
+# A second active ingredient ("A/B", "A AND B") or a form that is not a tablet. "5 MG/TAB" is neither.
+MIXED = re.compile(r"[/+&]\s*(?!tab|cap)[a-z]|\b(?:and|with)\b")
+OTHER_FORM = re.compile(r"\b(?:creams?|gels?|ointments?|lotions?|susp\w*|solutions?|soln?|syrups?|drops?|inj\w*|supp\w*|troches?|patch(?:es)?|sprays?)\b")
 TABLET = r"(?:tablets?|tabs?|capsules?|caps?)\b"
 
 
@@ -151,6 +154,11 @@ def decide(order: dict, config: dict) -> dict:
     ing = ingredient_of(order["drug"], config["ingredients"])
     if ing is None:
         return hold("No single ingredient on the list matches this drug name.", "ingredient")
+    if MIXED.search(order["drug"].lower()) or OTHER_FORM.search(order["drug"].lower()):
+        return hold("The drug name points to a second ingredient or to something other than a tablet or capsule.", "form")
+    cell, named = order["unit"].lower().strip(" ."), unit_in_name(order["drug"])
+    if named and cell in MCG | MG and named != ("mcg" if cell in MCG else "mg"):
+        return hold(f"The unit column says {order['unit']}, the drug name says {named}.", "unit")
     try:
         t = tablet(order, tuple(config["reading"]))
         others = {}
@@ -167,9 +175,13 @@ def decide(order: dict, config: dict) -> dict:
         apart = (ing["factor"] - 1) * 100
         return hold(f"Not settled whether {show_mg(t[0])} is {name} or {ing['powder']}. {apart:.1f}% apart.", "basis:" + name)
     top = config["strongest"].get(name)
-    if top and float(t[0]) > 2 * top:
-        return hold(f"{show_mg(t[0])} is more than twice the strongest {name} tablet made here ({show_mg(top)}).", "strongest")
+    if not top:
+        return hold(f"No past order proves how a {name} tablet is read.", "unproven")
+    if float(t[0]) > 2 * top:
+        return hold(f"{show_mg(t[0])} is more than twice the strongest {name} tablet the past orders prove ({show_mg(top)}).", "strongest")
     factor = ing["factor"] if ing["factor"] != 1 and basis[0] == "base" else 1
+    if ing["factor"] != 1 and basis[0] == "salt":
+        name = ing["powder"]  # the strength is one of the powder, so the label must not call it the base
     return {"rx": order["rx"], "drug": order["drug"], "job": {
         "order": order["rx"], "ingredient": name, "powder": ing["powder"], "label_strength": show_mg(t[0]),
         "label_mg": round(float(t[0]), 9), "powder_mg_per_tablet": round(float(t[0]) * factor, 9), "tablets": t[1]}}
@@ -211,6 +223,7 @@ def run(text: str, config: dict) -> dict:
     now = tuple(config["reading"])
     best = max(score.values())
     out["known_read"] = len(seen)
+    trusted = lambda n: n >= MIN_KNOWN and 4 * (len(seen) - n) <= len(seen)
     changed = []
     for o in seen:
         try:
@@ -219,12 +232,15 @@ def run(text: str, config: dict) -> dict:
                 changed.append({"rx": o["rx"], "drug": o["drug"], "made": show(known[o["rx"]]), "reads": show(t)})
         except Unreadable as e:
             changed.append({"rx": o["rx"], "drug": o["drug"], "made": show(known[o["rx"]]), "reads": f"cannot be read: {e}"})
-    if best > score[now]:
+    if best > score[now] or not trusted(score[now]):
         # The reading nearest to the present one, so that a rule no order speaks about stays as it was.
         new = max((r for r in SITE_READINGS if score[r] == best), key=lambda r: sum(a == b for a, b in zip(r, now)))
         out["known_changed"] = changed
-        out["stop"] = (f"{len(changed)} orders that were already made now read as a different tablet. "
-                       "The export changed its meaning. Nothing was printed.")
+        out["stop"] = f"{len(changed)} of {len(seen)} orders that were already made now read as a different tablet. "
+        if best == score[now] or not trusted(best):
+            out["stop"] += "No other reading explains them, so ask the pharmacy what changed in the export. Nothing was printed."
+            return out
+        out["stop"] += "The export changed its meaning. Nothing was printed."
         out["proposal"] = {"reading": list(new), "standing": [list(r) for r in SITE_READINGS if score[r] > best - 2],
                            "fits": best, "fits_now": score[now], "of": len(seen)}
         return out

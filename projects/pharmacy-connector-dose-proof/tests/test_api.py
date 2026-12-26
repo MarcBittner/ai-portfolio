@@ -36,12 +36,13 @@ def test_guided_path():
     p = proof(s, m, p["suggested"])
     assert p["verdict"] == "part" and len(p["questions"]) == 3
     r = post("/api/run", {"export": s["today"], "config": p["config"]})
-    assert len(r["print"]) == 7 and {h["rule"] for h in r["held"]} == {
+    assert len(r["print"]) == 7 and len(r["held"]) == 6 and {h["rule"] for h in r["held"]} == {
         "amended", "basis:liothyronine", "basis:ketotifen", "strongest", "unreadable"}
     config = p["config"]
     for x in r["print"]:
         config["known"][x["rx"]] = [x["job"]["label_mg"], x["job"]["tablets"]]
     r = post("/api/run", {"export": s["after"], "config": config})
+    assert len(r["known_changed"]) == 5
     assert r["stop"] and not r["print"] and r["proposal"]["reading"] == ["name_mg", "tablet", "tablets"]
     config |= {"reading": r["proposal"]["reading"], "standing": r["proposal"]["standing"]}
     r = post("/api/run", {"export": s["after"], "config": config})
@@ -87,6 +88,20 @@ def test_downloaded_connector_decides_like_the_page_and_prints_once(tmp_path):
     assert len(list((tmp_path / "outbox").glob("*"))) == len(jobs)
 
 
+def test_downloaded_connector_says_stop_instead_of_crashing(tmp_path):
+    s, m = start("two")
+    (tmp_path / "connector.py").write_text(c.post("/api/connector", json=proof(s, m, {})["config"]).text)
+    (tmp_path / "today.csv").write_text(s["today"])
+    (tmp_path / "outbox").mkdir()
+
+    def go(name):
+        r = subprocess.run([sys.executable, "-I", "connector.py", name, "outbox"], cwd=tmp_path, capture_output=True, text=True, check=False)
+        return r.returncode, r.stdout[:5], r.stderr
+    assert go("missing.csv") == (2, "STOP:", "")
+    (tmp_path / "outbox" / "note.json").write_text('{"by": "someone else"}')
+    assert go("today.csv") == (2, "STOP:", "")
+
+
 def test_visitor_text_stays_text_in_the_connector():
     s, m = start("two")
     config = proof(s, m, {})["config"]
@@ -110,6 +125,18 @@ def test_bad_requests_get_a_sentence(change, status):
     r = c.post("/api/prove", json={"past": s["past"], "sheets": s["sheets"], "ingredients": s["ingredients"], "orders": m["orders"],
                                    "worksheet": m["sheets"], "rules": {}, "answers": {}, "tolerance": 3} | change)
     assert r.status_code == status and len(r.json()["error"]) > 15
+
+
+def test_too_long_file_is_named():
+    r = c.post("/api/columns", json={"past": "x" * 500_000, "sheets": "a,b"})
+    assert r.json()["error"] == "The past orders are longer than 400,000 characters."
+
+
+def test_wrong_column_is_not_ready():
+    s, m = start("one")
+    m["orders"]["strength"] = "DaysSupply"
+    p = proof(s, m, {})
+    assert p["verdict"] == "stop" and p["lost"] and not p["questions"]
 
 
 def test_model_is_checked_and_sees_no_values(monkeypatch):

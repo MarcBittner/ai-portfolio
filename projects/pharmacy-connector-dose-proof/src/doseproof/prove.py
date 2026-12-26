@@ -243,7 +243,11 @@ def prove(export: str, worksheets: str, ingredients: str, columns: dict, wcolumn
         tablets = f["tablets"] or (truth or t or (0, 0))[1]
         real = f["mg"] / tablets / (1 + extra / 100) if tablets else 0
         label = float(truth[0]) if explained else float(f"{real / (factor if best_basis[name] == 'base' else 1):.3g}")
-        row = {k: f[k] for k in ("rx", "drug", "said")} | {"made": show((label, tablets)) if tablets else "unknown", "ratio": None}
+        # Two tablets of 20 mg can still differ: the substance is named wherever the powder is not the ingredient itself.
+        settled = standing_basis.get(name, ["salt"])
+        said_as = {"base": f" {name}", "salt": f" {f['ing']['powder']}"} if factor != 1 else {"base": "", "salt": ""}
+        row = {k: f[k] for k in ("rx", "drug", "said")} | {"ratio": None, "made": "unknown" if not tablets else
+              show((label, tablets)) + (said_as[settled[0]] if len(settled) == 1 else "")}
         if t is None:
             row |= {"would": "cannot read it", "status": "held", "why": f"The connector holds it: {f['reasons'][now]}."}
         else:
@@ -253,7 +257,7 @@ def prove(export: str, worksheets: str, ingredients: str, columns: dict, wcolumn
                                                (factor if truth_basis == "base" else 1))
             else:
                 ratio = float(t[0]) * (factor if basis_now[name] == "base" else 1) / real if real else 0
-            row |= {"would": show(t), "ratio": round(ratio, 4), "why": ""}
+            row |= {"would": show(t) + said_as[basis_now[name]], "ratio": round(ratio, 4), "why": ""}
             if explained and any(fits(f, now, basis_now[name], e) for e in extras):
                 off = f["per_mg"][now] / ((factor if basis_now[name] == "base" else 1) * (1 + extra / 100)) - 1
                 row |= {"status": "same", "why": "fits either powder" if len(standing_basis.get(name, ["salt"])) > 1 else
@@ -285,16 +289,17 @@ def prove(export: str, worksheets: str, ingredients: str, columns: dict, wcolumn
     open_rules = [r for r in out_rules if r["state"] == "open"]
     against = [r for r in out_rules if r["against"] >= MARGIN]
     ruled_out = [r for r in out_rules if r["selected"] not in r["standing"] and r["state"] != "not seen"]
-    verdict = "stop" if wrong or against or ruled_out or now not in standing else "part" if open_rules or odd else "go"
+    lost = 4 * peak < 3 * len(facts)  # a quarter unexplained is no longer a few odd orders
+    verdict = "stop" if lost or wrong or against or ruled_out or now not in standing else "part" if open_rules or odd else "go"
     worst = max(wrong, key=lambda o: max(o["ratio"], 1 / o["ratio"]) if o["ratio"] else 0, default=None)
     open_rules.sort(key=lambda r: -(r["apart"] or 100))
     config = {"columns": columns, "reading": list(now), "standing": [list(r) for r in standing],
               "basis": {n: b for n, b in standing_basis.items()}, "ingredients": ings, "strongest": strongest, "known": known}
-    result = {"verdict": verdict, "wrong": len(wrong), "same": sum(o["status"] == "same" for o in orders), "worst": worst,
+    result = {"verdict": verdict, "lost": lost, "wrong": len(wrong), "same": sum(o["status"] == "same" for o in orders), "worst": worst,
               "compared": len(facts), "not_compared": len(notes), "unexplained": len(odd), "extra_percent": extra,
               "tolerance": tolerance, "rules": out_rules, "orders": orders, "config": config,
               "suggested": {**{k: chosen[k] for k in SITE}, "basis": {k[6:]: v for k, v in chosen.items() if ":" in k}}}
-    result["questions"] = _site_question([r["id"] for r in open_rules if ":" not in r["id"]], facts, standing) + [
+    result["questions"] = [] if lost else _site_question([r["id"] for r in open_rules if ":" not in r["id"]], facts, standing) + [
         _salt_question(r, facts, best_r) for r in open_rules if ":" in r["id"]] + [
         {"id": "order:" + o["rx"], "text": f"Order {o['rx']}, {o['drug']}: the system says {o['said'].split(' · ')[0]}, "
          f"the worksheet shows {o['made']}. What happened?",

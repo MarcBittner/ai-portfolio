@@ -21,6 +21,8 @@ nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bott
 nav button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
 nav span { color: var(--soft); font-size: 14px; }
 .error { background: var(--red-bg); color: var(--red); border-radius: 5px; padding: 10px 14px; font-weight: 600; }
+.error { position: sticky; top: 8px; z-index: 2; box-shadow: 0 2px 8px #0003; }
+.note { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 3; width: max-content; max-width: calc(100vw - 32px); margin: 0; padding: 10px 16px; background: var(--ink); color: #fff; border-radius: 5px; }
 .held { color: var(--amber); }
 .verdict { display: flex; gap: 20px; justify-content: space-between; align-items: center; border-left-width: 8px; }
 .verdict h2 { font-size: 24px; } .verdict p { font-size: 16px; max-width: 88ch; margin-bottom: 0; }

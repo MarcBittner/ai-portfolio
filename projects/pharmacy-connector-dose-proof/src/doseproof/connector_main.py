@@ -17,11 +17,15 @@ def main() -> int:
     outbox = pathlib.Path(sys.argv[2])
     outbox.mkdir(parents=True, exist_ok=True)
     for f in outbox.glob("*.json"):
-        job = json.loads(f.read_text())
-        CONFIG["known"][job["order"]] = [job["label_mg"], job["tablets"]]
+        try:
+            job = json.loads(f.read_text())
+            CONFIG["known"][job["order"]] = [job["label_mg"], job["tablets"]]
+        except (ValueError, KeyError, TypeError):
+            print(f"STOP: {f.name} in the outbox is not a print job of this connector. Nothing was printed.")
+            return 2
     try:
         result = run(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8-sig"), CONFIG)
-    except (Unreadable, UnicodeDecodeError) as e:
+    except (Unreadable, UnicodeDecodeError, OSError) as e:
         print(f"STOP: {e}")
         return 2
     if result["stop"]:

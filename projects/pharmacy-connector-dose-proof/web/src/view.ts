@@ -12,6 +12,11 @@ export const plural = (n: number, one: string, many = one + "s") => `${n} ${n ==
 
 export function headline(p: Proof): { title: string; text: string } {
   if (p.verdict === "stop") {
+    if (p.lost) return {
+      title: "Do not switch this connector on",
+      text: `The best set of rules explains only ${Math.max(...p.rules.flatMap((r) => r.options.map((o) => o.fits)))} of the ${p.compared} past orders. ` +
+        `First check which column is which, under "Your own files".`,
+    };
     if (!p.wrong) return { title: "Do not switch this connector on", text: "A rule or an answer goes against the powder that was weighed. See the rules below." };
     const w = p.worst!;
     return {
@@ -27,9 +32,11 @@ export function headline(p: Proof): { title: string; text: string } {
         `${plural(p.questions.length, "question")} for the pharmacist ${p.questions.length === 1 ? "is" : "are"} left. Until then the connector holds the orders they touch and prints the rest.`,
     };
   }
+  const aside = p.orders.filter((o) => o.status === "set aside").length;
   return {
     title: "Ready to switch on",
-    text: `${p.same} of ${p.compared} past orders come out as the tablet the pharmacy made, and no rule rests on a guess.`,
+    text: `${p.same} of ${p.compared} past orders come out as the tablet the pharmacy made, and no rule rests on a guess.` +
+      (aside ? ` ${plural(aside, "order")} ${aside === 1 ? "was" : "were"} explained by the pharmacist and set aside.` : ""),
   };
 }
 

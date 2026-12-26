@@ -110,6 +110,20 @@ def test_an_order_no_reading_explains_is_a_question_not_a_vote():
     assert case(*split(MEL + odd), aside=["M9"])["verdict"] == "go"
 
 
+def test_a_reading_that_explains_too_few_orders_is_red():
+    # The quantity column was taken for the strength, so no order fits. That is no list of questions for the pharmacist.
+    wrong = [(o.replace(",3,MG", ",30,MG").replace(",5,MG", ",60,MG").replace(",1,MG", ",31,MG"), m) for o, m in MEL]
+    r = case(*split(wrong))
+    assert r["lost"] and r["verdict"] == "stop" and not r["questions"]
+    assert not case(*split(MEL))["lost"]
+
+
+def test_rows_name_the_powder_where_the_number_alone_looks_right():
+    sil = [(f"S{n},SILDENAFIL TAB,20,MG,30,TAKE 1 TABLET DAILY", f"S{n},885,30") for n in range(3)]
+    row = next(o for o in case(*split(MEL + sil))["orders"] if o["rx"] == "S0")
+    assert (row["made"], row["would"]) == ("30 x 20 mg sildenafil", "30 x 20 mg sildenafil citrate")
+
+
 def test_potency_and_dilution():
     # 90 tablets of 10 mcg = 0.9 mg, x 1.0338 x 1.05 = 0.97695 mg, lot 98.5% pure = 0.99183, 1:1000 powder = 991.83 mg
     export = "Rx,Drug,Str,U,Qty,Sig\n" + "\n".join(f"T{n},LIOTHYRONINE TAB,10,MCG,90,TAKE 1 TABLET DAILY" for n in range(3))

@@ -83,7 +83,7 @@ def ask_model(heads: dict, client=httpx.Client) -> tuple[dict, str]:
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": json.dumps({"fields": ask, "files": heads})}]}
     key = os.environ.get("LLM_API_KEY")
-    with client(timeout=20) as c:
+    with client(timeout=8) as c:
         r = c.post(url, json=body, headers={"authorization": f"Bearer {key}"} if key else {})
         r.raise_for_status()
         d = r.json()

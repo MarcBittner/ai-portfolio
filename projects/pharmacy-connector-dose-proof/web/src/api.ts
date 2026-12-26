@@ -14,7 +14,7 @@ export type Order = { rx: string; drug: string; said: string; would: string; mad
 export type Question = { id: string; text: string; why: string; options: { label: string; set: Record<string, string>; aside?: string }[] };
 export type Config = { reading: string[]; standing: string[][]; known: Record<string, [number, number] | null>; [k: string]: unknown };
 export type Proof = {
-  verdict: "stop" | "part" | "go"; wrong: number; same: number; compared: number; not_compared: number; unexplained: number;
+  verdict: "stop" | "part" | "go"; lost: boolean; wrong: number; same: number; compared: number; not_compared: number; unexplained: number;
   extra_percent: number; worst: Order | null; rules: Rule[]; orders: Order[]; questions: Question[]; config: Config;
   suggested: Rules; handover: string;
 };

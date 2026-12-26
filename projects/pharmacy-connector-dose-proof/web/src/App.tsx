@@ -24,6 +24,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const turn = useRef(0);
+  const [loads, setLoads] = useState(0);
 
   const guard = useCallback(async (work: (mine: () => boolean) => Promise<void>) => {
     const id = ++turn.current;
@@ -42,8 +43,9 @@ export default function App() {
     const f = own ?? await get<Files>(`/api/sample/${next}`);
     const m = await get<Match>("/api/columns", { past: f.past, sheets: f.sheets });
     if (!mine()) return;
-    setSite(next); setFiles(f); setMatch(m); setRules(DRAFT); setAnswers({}); setAside([]); setTolerance("3");
+    setSite(next); setFiles(f); setLoads((n) => n + 1); setMatch(m); setRules(DRAFT); setAnswers({}); setAside([]); setTolerance("3");
     setProof(null); setConfig(null); setRuns({}); setNote("");
+    if (own) window.scrollTo({ top: 0 });
   }), [guard]);
 
   useEffect(() => { void load("one"); }, [load]);
@@ -90,8 +92,14 @@ export default function App() {
     try { await navigator.clipboard.writeText(text); setNote("Copied."); } catch { setNote("This browser does not allow copying. Select the text instead."); }
   };
 
+  useEffect(() => {
+    if (!note) return;
+    const t = setTimeout(() => setNote(""), 4000);
+    return () => clearTimeout(t);
+  }, [note]);
+
   const h = proof && headline(proof);
-  const canImprove = proof && (proof.wrong > 0 || proof.rules.some((r) => r.state === "settled" && r.selected !== r.best));
+  const canImprove = proof && !proof.lost && (proof.wrong > 0 || proof.rules.some((r) => r.state === "settled" && r.selected !== r.best));
   return (
     <>
       <header>
@@ -100,14 +108,14 @@ export default function App() {
           <p>For the engineer who joins a compounding pharmacy's order system to a tablet printer. Before the first print, this page sends the
             pharmacy's past orders through the new connector and compares each tablet with the powder that was really weighed.</p>
         </div>
-        <button className="quiet" onClick={() => void load("one")}>Reset sample data</button>
+        <button className="quiet" onClick={() => void load(site === "own" ? "one" : site)}>Reset sample data</button>
       </header>
       <main aria-busy={busy}>
         <nav aria-label="Pharmacy">
           {(Object.keys(SITES) as (keyof typeof SITES)[]).map((s) => (
             <button key={s} aria-pressed={site === s} onClick={() => void load(s)}>{SITES[s]}</button>))}
           <button aria-pressed={site === "own"} onClick={() => document.getElementById("own")?.scrollIntoView({ behavior: "smooth" })}>Your own files</button>
-          <span>{site === "own" ? "Your files stay in this tab. The server keeps no copy." : "Invented orders. No real pharmacy, no real patient."}</span>
+          <span>{site === "own" ? "The server works on your files and keeps no copy." : "Invented orders. No real pharmacy, no real patient."}</span>
         </nav>
         {error && <p className="error" role="alert">{error}</p>}
         {!proof && !error && <p>Reading the past orders…</p>}
@@ -157,11 +165,11 @@ export default function App() {
                   <details><summary>Read the needs</summary><pre>{proof.handover}</pre></details>
                 </div>
               </div>
-              {note && <p role="status">{note}</p>}
             </section>
           </>
         )}
-        {files && match && <OwnFiles key={site + files.past.length} files={files} match={match} setMatch={setMatch} use={(f) => void load("own", f)} />}
+        {note && <p className="note" role="status">{note}</p>}
+        {files && match && <OwnFiles key={loads} files={files} match={match} setMatch={setMatch} use={(f) => void load("own", f)} />}
       </main>
     </>
   );

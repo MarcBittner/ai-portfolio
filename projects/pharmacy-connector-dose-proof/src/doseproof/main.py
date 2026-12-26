@@ -94,6 +94,9 @@ async def malformed(_: Request, e: RequestValidationError):
     where = ".".join(str(x) for x in e.errors()[0]["loc"][1:])[:80]
     if where == "tolerance":
         return JSONResponse({"error": "The weighing error must be a number from 0.5 to 10 percent."}, 422)
+    names = {"past": "past orders", "sheets": "worksheets", "ingredients": "ingredients", "export": "orders in today's export"}
+    if e.errors()[0]["type"] == "string_too_long" and where in names:
+        return JSONResponse({"error": f"The {names[where]} are longer than 400,000 characters."}, 422)
     return JSONResponse({"error": f"This part of the request cannot be used: {where or 'body'}."}, 422)
 
 

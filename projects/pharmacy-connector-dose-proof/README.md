@@ -8,7 +8,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 
-An engineer connects a pharmacy's order system to a tablet printer. If the connector misreads one column, it prints the wrong strength. This app sends the pharmacy's past orders through the connector first. It compares each tablet with the powder that was really weighed, and says what only the pharmacist can answer.
+An engineer connects a pharmacy's order system to a tablet printer. If the connector misreads one column, it prints the wrong strength. This app first sends past orders through the connector, compares each tablet with the powder that was really weighed, and says what only the pharmacist can answer.
 
 **Live demo: [pharmacy-connector-dose-proof-demo.tanglement.dev](https://pharmacy-connector-dose-proof-demo.tanglement.dev)**
 
@@ -21,7 +21,7 @@ All orders, worksheets and pharmacies are invented. The printer is a stand-in.
 1. Read the red verdict. The draft connector gets 17 of 42 past orders wrong. The worst would print 7.5 mg where the pharmacy made 7.5 mcg.
 2. Press **Use the rules the powder supports**. Now 41 of 42 orders match. Under **Ask the pharmacist before you leave** stand the three questions the powder cannot answer.
 3. Press **Send today's orders**. Seven go to the printer. Six are held, each with its reason. Two of them wait for an answer about liothyronine.
-4. Press **Send the export after the update**. The columns look the same, but five finished orders now read differently, so nothing is printed.
+4. Press **Send the export after the update**. Same columns, but five finished orders now read differently, so nothing is printed.
 5. Press **Accept the new reading and send again**. Only new orders go out. Then press **Download connector.py**.
 
 ## What it does
@@ -41,7 +41,7 @@ All orders, worksheets and pharmacies are invented. The printer is a stand-in.
 - **It sees shapes, not orders.** It gets column names and one masked value each, such as `AAAA 9 AAAAAA`. Columns that look like patient data are left out. The limit: that is a check of the column name, so take names out of a file first.
 - **The powder judges the rules.** A rule is settled when each other choice explains at least two past orders fewer, with the other rules free to bend. The limit: a mistake the pharmacy makes in each batch looks like a rule.
 - **An open question holds only the orders it touches.** An order is printed when the readings still standing give the same tablet. The limit: it checks the reading of an order, not whether the prescription is right.
-- **Finished orders guard the next file.** If they fit another reading better, the run stops before printing. The limit: it needs three finished orders in the file, and it sees a change only when one of them is touched by it.
+- **Finished orders guard the next file.** If they fit another reading better, or more than a quarter of them read differently, the run stops before printing. The limit: it needs three finished orders in the file, and it sees a change only when one of them is touched by it.
 
 ![The export after the update: same columns, new meaning, nothing printed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pharmacy-connector-dose-proof/docs/detail.png)
 
@@ -92,6 +92,7 @@ Then open http://localhost:8080.
 
 - **Privacy:** the server has no database and writes no file. A reload starts again with the sample.
 - **The weighing:** strength, count, powder factor, extra powder, lot potency and dilution give the expected weight. Extra powder is tried from 0 to 15%. The error allowed is 3% and can be changed on the page.
-- **The downloaded file:** it uses the standard library only and carries `reading.py` unchanged below its first lines. A test runs it on the sample and compares its print jobs with the page. A second run prints no order again.
-- **Input:** up to 1000 lines a file, one ingredient per order, tablets or capsules, mg and mcg.
+- **The downloaded file:** it uses the standard library only and carries `reading.py` unchanged below its first lines. A second run prints no order again.
+- **Input:** up to 1000 lines a file, one ingredient per order, tablets or capsules, mg and mcg. An order is held when its drug name points to a second ingredient, another form or another unit. A word list decides this, so an unusual name can pass.
+- **Too few matches:** if the best rules leave more than a quarter of the past orders unexplained, the verdict stays red.
 - **Not included:** a link to a real printer or order system, best-before dates, sign-in, an audit trail, and a check of the medical dose. It does not replace the pharmacist's check.
