@@ -1,0 +1,4 @@
+test,measures,more_runs,new_meter_pct,days
+Calibrate the flow meter,isp,0,0.4,1
+Fire the thruster 6 more times,isp,6,1.2,4
+Weigh the parts not yet weighed,mass,0,0,2
