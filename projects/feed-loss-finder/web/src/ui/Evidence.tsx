@@ -11,7 +11,7 @@ export function Evidence({ r }: { r: Report }) {
   const rows: [string, string, number][] = [
     ["Before the first capture", own ? "This feed carries no readable packet numbers, so gaps on the camera side cannot be seen." : r.before ? "The camera's own packet numbers have gaps, and the far side lacks the same packets." : "The camera's packet numbers run without a gap.", r.before],
     ["Too big for the path", r.size
-      ? `Largest to arrive: ${n(r.size.passes)} bytes. Everything from ${n(r.size.fails)} up is gone.${r.size.named ? ` A router named the limit itself: ${n(r.size.named)}.` : " No router reported it (no ICMP “too big”)."}${r.size.firstFragments ? ` Of ${n(r.size.firstFragments)} only the first fragment arrived.` : ""}`
+      ? `Largest to arrive: ${n(r.size.passes)} bytes. Everything from ${n(r.size.fails)} up is gone.${r.size.named ? ` A router named the limit itself: ${n(r.size.named)}.` : r.size.icmpSeen ? " No router reported it (no ICMP “too big”)." : " This capture holds no ICMP, so it cannot tell whether a router reported it."}${r.size.firstFragments ? ` Of ${n(r.size.firstFragments)} only the first fragment arrived.` : ""}`
       : `${r.lost ? "Losses do not depend on size. " : ""}Packets of up to ${n(r.largestArrived)} bytes got through.`, r.causes.size],
     ["Link full", r.rate
       ? `A link of ${n(r.rate.kbps)} kbit/s ${r.rate.bufferSeen ? `with a ${n(r.rate.queueBytes / 1000)} kB buffer` : "that was full all the time"} explains the drops with a score of ${Math.round(r.rate.fit * 100)} out of 100. ${r.rate.riseMs > 30 ? `Delay rises by ${n(r.rate.riseMs)} ms: packets queue first.` : "Delay stays flat: the excess is cut off, not queued."}`

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { current, ms, type Advice, type Fix, type Limits, type Verdict } from "../engine/advice";
 import type { Report } from "../engine/diagnose";
 import { replay, type Outcome, type Protect } from "../engine/replay";
@@ -8,8 +8,10 @@ const WORDS: Record<Verdict, string> = { works: "✓ Works", late: "Too late", b
 
 export const frames = (o: Outcome) => (o.picture ? `${n(o.picture.shown)} of ${n(o.picture.frames)}` : "not readable");
 
-function Number_({ label, unit, value, min, max, step = 1, onChange }: { label: string; unit: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
+export function NumberField({ label, unit, value, min, max, step = 1, onChange }: { label: string; unit: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
   const [text, setText] = useState(String(value));
+  // The same value can be set in two places on the page.
+  useEffect(() => setText((t) => (Number(t) === value ? t : String(value))), [value]);
   const parsed = Number(text);
   const ok = text.trim() !== "" && Number.isFinite(parsed) && parsed >= min && parsed <= max;
   return (
@@ -38,20 +40,20 @@ export function Fixes({ r, list, advice, limits, setLimits, onNext }: { r: Repor
         {r.scatter > 0 && " Scattered losses are drawn at random at the measured share, so frame counts can differ a little."}
       </p>
       <div className="fields">
-        <Number_ label="Round trip" unit="ms" value={limits.rttMs} min={1} max={5000} onChange={(rttMs) => setLimits({ ...limits, rttMs })} />
-        <Number_ label="Longest delay the operator accepts" unit="ms" value={limits.maxDelayMs} min={0} max={20000} step={100} onChange={(maxDelayMs) => setLimits({ ...limits, maxDelayMs })} />
+        <NumberField label="Round trip" unit="ms" value={limits.rttMs} min={1} max={5000} onChange={(rttMs) => setLimits({ ...limits, rttMs, rttGuessed: false })} />
+        <NumberField label="Longest delay the operator accepts" unit="ms" value={limits.maxDelayMs} min={0} max={20000} step={100} onChange={(maxDelayMs) => setLimits({ ...limits, maxDelayMs })} />
       </div>
       <div className="scroll">
-        <table>
+        <table className="cards">
           <thead><tr><th>Change</th><th>Result</th><th>Frames shown</th><th>Packets lost</th><th>Load, kbit/s</th><th>Why</th></tr></thead>
           <tbody>
             {list.map((f) => (
               <tr key={f.id} className={advice.fix?.id === f.id ? "pick" : ""}>
                 <td><b>{f.label}</b></td>
                 <td><span className={`verdict ${f.verdict}`}>{f.verdict === "works" && r.finding === "size" && f.outcome.beyondRate ? "✓ Fits, rate unproven" : WORDS[f.verdict]}</span></td>
-                <td className="num">{frames(f.outcome)}</td>
-                <td className="num">{f.outcome.lostPct.toFixed(1)}%</td>
-                <td className="num">{n(f.outcome.loadKbps)}</td>
+                <td className="num" data-label="Frames shown">{frames(f.outcome)}</td>
+                <td className="num" data-label="Packets lost">{f.outcome.lostPct.toFixed(1)}%</td>
+                <td className="num" data-label="Load, kbit/s">{n(f.outcome.loadKbps)}</td>
                 <td className="why">{f.why}</td>
               </tr>
             ))}
@@ -81,14 +83,14 @@ function OwnMix({ r, limits }: { r: Report; limits: Limits }) {
     <div className="mix">
       <h3>Try your own settings</h3>
       <div className="fields">
-        <Number_ label="Bitrate" unit="% of today's" value={bitrate} min={5} max={300} onChange={setBitrate} />
-        <Number_ label="Largest packet" unit="bytes" value={packet} min={300} max={9000} onChange={setPacket} />
+        <NumberField label="Bitrate" unit="% of today's" value={bitrate} min={5} max={300} onChange={setBitrate} />
+        <NumberField label="Largest packet" unit="bytes" value={packet} min={300} max={9000} onChange={setPacket} />
         <label className="field"><span>Protection</span>
           <select value={protect} onChange={(e) => setProtect(e.target.value as Protect)}>
             <option value="none">None</option><option value="resend">Resend (SRT)</option><option value="parity">Parity (FEC 10 × 5)</option>
           </select>
         </label>
-        {protect === "resend" && <Number_ label="SRT buffer" unit="ms" value={latencyMs} min={20} max={20000} step={20} onChange={setLatency} />}
+        {protect === "resend" && <NumberField label="SRT buffer" unit="ms" value={latencyMs} min={20} max={20000} step={20} onChange={setLatency} />}
       </div>
       <p className="answer" aria-live="polite">
         {same ? <>These are today's settings. Change one to see the effect.</> : <>

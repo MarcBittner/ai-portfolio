@@ -7,7 +7,7 @@ import { findFrames, partsInTime, watch, type Frame, type Picture } from "./pict
 export type Cause = "size" | "rate" | "outage" | "scatter";
 export type Finding = "size" | "rate" | "radio" | "before" | "repaired" | "clean";
 
-export type SizeLimit = { passes: number; fails: number; count: number; named: number | null; firstFragments: number };
+export type SizeLimit = { passes: number; fails: number; count: number; named: number | null; /** The camera-side capture holds ICMP at all. */ icmpSeen: boolean; firstFragments: number };
 export type RateLimit = { kbps: number; queueBytes: number; bufferSeen: boolean; full: boolean; fit: number; riseMs: number };
 export type Outage = { from: number; to: number; packets: number };
 
@@ -47,7 +47,7 @@ export type Report = {
 
 const percentile = (sorted: number[], p: number) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))] : 0);
 
-export function findSizeLimit(sent: Pick<Sent, "arrival" | "udp" | "partial">[], named: number | null): SizeLimit | null {
+export function findSizeLimit(sent: Pick<Sent, "arrival" | "udp" | "partial">[], named: number | null, icmpSeen = false): SizeLimit | null {
   let passes = 0;
   for (const p of sent) if (p.arrival !== null) passes = Math.max(passes, p.udp.size);
   if (!passes) return null;
@@ -58,7 +58,7 @@ export function findSizeLimit(sent: Pick<Sent, "arrival" | "udp" | "partial">[],
   const chance = Math.max(lostBelow, 1) / below;
   if (above.length < 5 || chance ** above.length > 1e-4) return null;
   return {
-    passes, fails: above.reduce((n, p) => Math.min(n, p.udp.size), Infinity), count: above.length, named,
+    passes, fails: above.reduce((n, p) => Math.min(n, p.udp.size), Infinity), count: above.length, named, icmpSeen,
     firstFragments: above.filter((p) => p.partial).length,
   };
 }
@@ -150,7 +150,7 @@ export function diagnose(near: Capture, far: Capture, pair: Pair): Report {
   const start = sent[0].udp.t;
   const seconds = Math.max(0.001, sent[sent.length - 1].udp.t - start);
   const cause: (Cause | null)[] = sent.map(() => null);
-  const size = findSizeLimit(sent, near.icmpMtu);
+  const size = findSizeLimit(sent, near.icmpMtu, Boolean(near.other.ICMP || near.other.ICMPv6));
   if (size) sent.forEach((p, k) => p.udp.size > size.passes && (cause[k] = "size"));
 
   const rest = sent.map((p, k) => ({ k, t: p.udp.t, size: p.udp.size, lost: p.arrival === null })).filter((p) => cause[p.k] !== "size");

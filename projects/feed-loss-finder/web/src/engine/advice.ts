@@ -2,7 +2,8 @@
 import type { Report } from "./diagnose";
 import { ASK_MS, averageArrived, headOf, matrixDelayMs, replay, roomIn, type Matrix, type Outcome, type Settings } from "./replay";
 
-export type Limits = { rttMs: number; maxDelayMs: number };
+/** `rttGuessed`: nobody measured the round trip, so what rests on it says so. */
+export type Limits = { rttMs: number; maxDelayMs: number; rttGuessed?: boolean };
 export type FixId = "bitrate" | "packet" | "resend" | "parity";
 export type Verdict = "works" | "late" | "better" | "same" | "worse";
 export type Fix = { id: FixId; label: string; settings: Settings; outcome: Outcome; verdict: Verdict; why: string };
@@ -98,7 +99,7 @@ function why(r: Report, id: FixId, s: Settings, o: Outcome, verdict: Verdict, li
   if (r.finding === "rate") {
     if (id === "bitrate") return `The feed drops to ${n(o.loadKbps)} kbit/s and leaves ${Math.round((1 - o.loadKbps / r.rate!.kbps) * 100)}% of the link free.${s.maxFrame ? ` ${r.rate!.bufferSeen ? "The smaller key frames fit its buffer." : "Smaller key frames keep the bursts down."}` : ""}`;
     if (id === "packet") return "Smaller packets carry more headers, so the full link gets a little fuller.";
-    return `It adds traffic to a link that is already full: ${n(o.loadKbps)} kbit/s into ${n(r.rate!.kbps)}.`;
+    return `It adds traffic to a link that is already full: ${id === "resend" ? "up to " : ""}${n(o.loadKbps)} kbit/s into ${n(r.rate!.kbps)}.`;
   }
   const outage = r.outages.length ? ` An outage of ${ms(Math.max(...r.outages.map((x) => (x.to - x.from) * 1000)))} still gets through.` : "";
   if (id === "bitrate") return `The link loses ${(r.scatter * 100).toFixed(1)}% of packets however few you send.${outage}`;
@@ -127,16 +128,16 @@ export function advise(r: Report, limits: Limits, list = fixes(r, limits)): Advi
   if (r.finding === "rate")
     return {
       fix: get("bitrate"), headline: `The feed needs ${n(r.sentKbps)} kbit/s, the link carries ${n(r.rate!.kbps)}`,
-      change: `Bitrate: ${Math.round(get("bitrate").settings.bitrate * 100)}% of today's, so the feed uses at most ${HEADROOM * 100}% of the link.`,
+      change: `Bitrate: ${Math.round(get("bitrate").settings.bitrate * 100)}% of today's, so the feed uses about ${HEADROOM * 100}% of the link.`,
       leave: "Do not add resends or parity. They put more traffic on a full link.",
     };
   if (r.finding === "radio") {
     const resend = get("resend");
     const headline = r.outages.length
-      ? `The link drops out for up to ${ms(Math.max(...r.outages.map((o) => (o.to - o.from) * 1000)))} and loses ${(r.scatter * 100).toFixed(1)}% in between`
+      ? `The link drops out for ${ms(Math.max(...r.outages.map((o) => (o.to - o.from) * 1000)))} or more and loses ${(r.scatter * 100).toFixed(1)}% in between`
       : `The link loses ${pct}% of packets here and there, whatever their size`;
     if (resend.settings.latencyMs <= limits.maxDelayMs)
-      return { fix: resend, headline, change: `Resend lost packets: SRT with a ${ms(resend.settings.latencyMs)} buffer.`, leave: "Leave the bitrate alone. The share that gets lost would stay the same." };
+      return { fix: resend, headline, change: `Resend lost packets: SRT with a ${ms(resend.settings.latencyMs)} buffer${limits.rttGuessed ? `, if the round trip is ${ms(limits.rttMs)}` : ""}.`, leave: "Leave the bitrate alone. The share that gets lost would stay the same." };
     const parity = get("parity");
     if (parity.verdict === "late" || parity.outcome.delayMs > limits.maxDelayMs)
       return {
@@ -161,6 +162,12 @@ export function advise(r: Report, limits: Limits, list = fixes(r, limits)): Advi
       fix: null, headline: `The link still loses packets, and all ${n(r.repaired)} were resent in time`,
       change: `Nothing. ${n(r.lost)} copies were lost on the way and none is missing at the far side.`,
       leave: "Keep the resend buffer as it is.",
+    };
+  if (r.match.notJudged.after > 20)
+    return {
+      fix: null, headline: `Every packet arrived up to second ${r.seconds.toFixed(1)}, then the far side is silent`,
+      change: "Find out which capture stopped first. If the far one was still running, the feed died at that moment: check the tunnel and the route.",
+      leave: "If the far capture was simply stopped first, nothing is wrong.",
     };
   return {
     fix: null, headline: "Every packet arrived",

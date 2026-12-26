@@ -105,15 +105,28 @@ summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
 .drop { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--base); border-radius: 8px; min-width: 0; }
 .drop > span { color: var(--soft); }
 .file { overflow-wrap: anywhere; }
+.ask { margin-top: 12px; padding: 8px 12px; background: #fff8e6; border: 1px solid #ecd9a4; border-radius: 8px; }
 .problem { color: #a82626; font-weight: 600; overflow-wrap: anywhere; }
 footer { font-size: 13px; }
 @media (max-width: 860px) {
   #root { padding: 0 14px 24px; }
-  header { flex-direction: column; gap: 8px; }
   .finding, .two, .sheet, .drops { grid-template-columns: minmax(0, 1fr); }
   .finding h2 { font-size: 22px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps button { width: 100%; }
+  header { display: block; position: relative; }
+  header button { position: absolute; top: 10px; right: 0; }
+  header p { margin-top: 12px; }
+  .finding > div:first-child { display: flex; flex-direction: column; }
+  .stats { order: 1; margin-bottom: 0; }
+  .steps { margin-top: 12px; }
+  .cards, .cards tbody, .cards tr, .cards td { display: block; min-width: 0; }
+  .cards thead { display: none; }
+  .cards tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .cards td { padding: 2px 0; border: 0; }
+  .cards td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); }
+  .cards .pick { background: #edf7f0; box-shadow: -8px 0 0 #edf7f0, 8px 0 0 #edf7f0; }
+  .cards .pick td:first-child { box-shadow: none; }
   nav { gap: 0; }
   nav a { padding: 8px 10px; }
   .rounds li { flex: 1 1 100%; }

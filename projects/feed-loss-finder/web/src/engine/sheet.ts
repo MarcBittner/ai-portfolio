@@ -32,7 +32,7 @@ export function sheet(r: Report, limits: Limits, list?: Fix[]): Section[] {
   const port = to.slice(to.lastIndexOf(":") + 1);
   const host = to.slice(0, -port.length - 1).replace(/[[\]]/g, "");
   const ip = r.ipHead + 8;
-  const capture = (side: string) => code(`tcpdump -i <LAN interface> -s ${r.match.stream.codec === "MPEG-TS" ? 0 : 128} -w ${side}.pcap udp and host ${side === "camera-side" ? host : "<post>"}`);
+  const capture = (side: string) => code(`tcpdump -i <LAN interface> -s ${r.match.stream.codec === "MPEG-TS" ? 0 : 128} -w ${side}.pcap '(udp and host ${side === "camera-side" ? host : "<post>"}) or icmp or icmp6'`);
   const out: Section[] = [{ title: "Finding", lines: [say(advice.headline + "."), say(advice.change), say(advice.leave)] }];
   const change: Section = { title: "Change", lines: [] };
   const back: Section = { title: "Go back", lines: [] };
@@ -65,7 +65,7 @@ export function sheet(r: Report, limits: Limits, list?: Fix[]): Section[] {
         : "The link was full all the time, so the size of its buffer cannot be read from this capture. The bufsize above is a careful guess."),
       say("If the picture gets too soft at that rate, lower the resolution or frame rate, not the cap."));
     back.lines.push(say("Set the encoder back to its old bitrate and buffer. Note both before you start."));
-    prove.lines.push(say(`The feed must stay under ${Math.round(0.8 * r.rate!.kbps)} kbit/s with no loss for five minutes, moving scene included.`));
+    prove.lines.push(say(`The feed must average at most ${Math.round(0.85 * r.rate!.kbps)} kbit/s and lose no packet for five minutes, moving scene included.`));
     operator = "We are lowering the video rate to what the link can carry. Fine detail gets softer, but the picture stops freezing.";
   } else if (r.finding === "radio" && advice.fix?.id === "resend") {
     const s = advice.fix.settings;

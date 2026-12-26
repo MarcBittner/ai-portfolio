@@ -39,11 +39,11 @@ export function Own({ round, busy, problem, onCompare }: { round: number; busy: 
       <details open={round === 1}>
         <summary>How to take the captures</summary>
         <p>Start both, wait 30 seconds, stop both. Clocks and addresses may differ. Capture inside the tunnel or on the LAN side: outside it, the feed is encrypted.</p>
-        <pre>tcpdump -i &lt;LAN interface&gt; -s 128 -w camera-side.pcap udp</pre>
+        <pre>tcpdump -i &lt;LAN interface&gt; -s 128 -w camera-side.pcap 'udp or icmp or icmp6'</pre>
         <p>RTP, SRT and MPEG-TS over UDP are read. For SRT and MPEG-TS use <code>-s 0</code>, or the frames cannot be counted.</p>
       </details>
     </section>
   );
 }
 
-export const OWN_LIMITS: Limits = { rttMs: 100, maxDelayMs: 1000 };
+export const OWN_LIMITS: Limits = { rttMs: 100, maxDelayMs: 1000, rttGuessed: true };

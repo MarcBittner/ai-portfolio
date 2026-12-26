@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { compare } from ".";
 import { advise, neededLatency } from "./advice";
 import { findOutages, findRateLimit, findSizeLimit } from "./diagnose";
-import { capture, cell, ether, fragments, pcapOf, rtp, seeded, srt, type Shape } from "./packets.testkit";
+import { capture, cell, ether, fragments, ipPacket, pcapOf, rtp, seeded, srt, type Shape } from "./packets.testkit";
 import { watch } from "./picture";
 
 const KEY = [0x7c, 0x85];
@@ -182,4 +182,28 @@ test("says what is wrong when the captures do not fit together", () => {
   const sealed: Shape[] = Array.from({ length: 40 }, (_, i) => ({ t: i, dport: 51820, bytes: [4, 0, 0, 0, ...Array(28).fill(i)] }));
   expect(() => compare(capture(list), capture(sealed))).toThrow("WireGuard");
   expect(() => compare(capture(list.slice(0, 5)), capture(list))).toThrow("No feed in the camera-side capture");
+});
+
+test("silence about ICMP counts only when the capture could have shown it", () => {
+  const list = feed(50);
+  const arrives = far(list, (i) => i % 4 !== 3);
+  expect(compare(capture(list), arrives).report.size).toMatchObject({ named: null, icmpSeen: false });
+  // An echo request: ICMP was recorded, and no router message came with it.
+  const echo = ether([...ipPacket(list[0]).slice(0, 9), 1, ...ipPacket(list[0]).slice(10, 20), 8, 0, 0, 0, 0, 1, 0, 1]);
+  const withPing = pcapOf([{ t: 99, data: echo }, ...list.map((p) => ({ t: p.t, data: ether(ipPacket(p)) }))]);
+  expect(compare(withPing, arrives).report.size).toMatchObject({ named: null, icmpSeen: true });
+});
+
+test("a round trip nobody measured is named as a guess next to the buffer it leads to", () => {
+  const list = feed(100);
+  const { report } = compare(capture(list), far(list, (i) => i % 37 === 5));
+  expect(advise(report, { ...LIMITS, rttGuessed: true }).change).toContain("if the round trip is 100 ms");
+  expect(advise(report, LIMITS).change).not.toContain("if the round trip");
+});
+
+test("a feed that goes quiet before the end is not called whole", () => {
+  const list = feed(50);
+  const { report } = compare(capture(list), far(list, (i) => i >= 150));
+  // Packet 149 is in frame 37: 37 * 0.04 s = 1.5 s after the start.
+  expect(advise(report, LIMITS).headline).toBe("Every packet arrived up to second 1.5, then the far side is silent");
 });

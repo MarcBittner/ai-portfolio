@@ -9,7 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 A field engineer sets up a camera, a tunnel and a satellite link. Ping works, and the video is black.
-This app compares a packet capture from each end, finds which packets died and why, and names
+This app compares a packet capture from each end, finds which packets were lost and why, and names
 the setting to change.
 
 **Live demo: [feed-loss-finder-demo.tanglement.dev](https://feed-loss-finder-demo.tanglement.dev)**
@@ -92,9 +92,10 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** your captures stay in the browser tab. The page has no upload and the server accepts no files. A reload forgets them.
+- **Privacy:** your captures stay in the browser tab. The server accepts no files. A reload forgets them.
 - **Reads:** pcap and pcapng, IPv4 and IPv6, VLAN tags and IP fragments, up to 100 MB a file. RTP with H.264 or H.265, SRT, and MPEG-TS over UDP. Not TCP, and nothing inside an encrypted tunnel.
 - **Frames shown** is a strict count: after damage, nothing counts until the next whole key frame. MPEG-TS and SRT need captures without a snap length for this.
-- **Samples:** about 14 seconds each. `lab/samples.sh` records them again. It needs root and Python 3.12. The satellite is a delay, a loss rate and an outage, not a radio.
-- **Model limits:** resends are assumed to be asked for after one round trip. Real SRT also limits its resend rate, so its load on a full link can be lower than shown.
-- **Not included:** live capture, control of cameras or routers, and saved work.
+- **Samples:** 14 seconds each. `lab/samples.sh` records them again, with root and Python 3.12. The satellite is a delay, a loss rate and an outage, not a radio.
+- **Model limits:** resends are assumed to be asked for after one round trip. Real SRT may resend less, so its load is an upper limit.
+- **Round trip:** RTP and MPEG-TS captures do not show it. For your own files, type in your ping time.
+- **Not included:** live capture, device control, saved work.

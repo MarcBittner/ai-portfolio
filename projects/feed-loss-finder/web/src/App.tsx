@@ -6,9 +6,9 @@ import { CaptureError } from "./engine/pcap";
 import { INCIDENTS } from "./samples";
 import { SizeChart, TimeChart } from "./ui/Charts";
 import { Evidence, LostPackets } from "./ui/Evidence";
-import { Fixes } from "./ui/Fixes";
+import { Fixes, NumberField } from "./ui/Fixes";
 import { Own, OWN_LIMITS, type Pick } from "./ui/Own";
-import { go, routeHash, useRoute } from "./ui/route";
+import { go, parseRoute, routeHash, useRoute } from "./ui/route";
 import { Sheet } from "./ui/Sheet";
 import { progress } from "./ui/progress";
 
@@ -109,7 +109,9 @@ export default function App() {
 
   // A reload loses the reader's files, so a later round of theirs has nothing to stand on.
   useEffect(() => {
-    if (route.id === "own" && route.round > own.length + 1) go({ id: "own", round: own.length + 1, step: "" });
+    // Reset clears the files and moves on in one step: only the address knows the new place already.
+    const here = parseRoute(window.location.hash);
+    if (here.id === "own" && here.round > own.length + 1) go({ id: "own", round: own.length + 1, step: "" });
   }, [route, own.length]);
 
   const mine = own[route.round - 1];
@@ -118,7 +120,7 @@ export default function App() {
       <header>
         <div>
           <h1>Feed loss finder</h1>
-          <p>Field video is black, frozen or blocky. Compare a packet capture from each end of the link and see which packets died, why, and which one setting to change.</p>
+          <p>For field engineers whose video feed is black, frozen or blocky. Compare a packet capture from each end of the link: see which packets were lost, why, and what to change. Start with the blue button.</p>
         </div>
         <button type="button" onClick={reset}>Reset sample data</button>
       </header>
@@ -163,7 +165,7 @@ export default function App() {
   );
 }
 
-const ownLimits = (r?: Report): Limits => (r?.rttMs ? { ...OWN_LIMITS, rttMs: Math.max(1, Math.round(r.rttMs)) } : OWN_LIMITS);
+const ownLimits = (r?: Report): Limits => (r?.rttMs ? { ...OWN_LIMITS, rttMs: Math.max(1, Math.round(r.rttMs)), rttGuessed: false } : OWN_LIMITS);
 
 type RoundProps = {
   r: Report; before?: Report; limits: Limits; setLimits: (l: Limits) => void; list: ReturnType<typeof fixes>; route: ReturnType<typeof useRoute>;
@@ -193,8 +195,17 @@ function Round({ r, before, limits, setLimits, list, route, hasNext, files, own 
             <div><dt>Change</dt><dd>{advice.change}</dd></div>
             <div><dt>Note</dt><dd>{advice.leave}</dd></div>
           </dl>
+          {own && r.finding === "radio" && r.rttMs === null && (
+            <div className="ask">
+              <p>{limits.rttGuessed ? `These captures do not show the round trip. ${n(limits.rttMs)} ms is assumed. Enter your ping time and the delay the operator accepts:` : "The advice rests on these two:"}</p>
+              <div className="fields">
+              <NumberField label="Round trip" unit="ms" value={limits.rttMs} min={1} max={5000} onChange={(rttMs) => setLimits({ ...limits, rttMs, rttGuessed: false })} />
+              <NumberField label="Longest delay the operator accepts" unit="ms" value={limits.maxDelayMs} min={0} max={20000} step={100} onChange={(maxDelayMs) => setLimits({ ...limits, maxDelayMs })} />
+              </div>
+            </div>
+          )}
           <dl className="stats">
-            <div><dt>Packets sent</dt><dd>{n(r.sent)}</dd></div>
+            <div><dt>{r.finding === "before" ? "Reached the first capture" : "Packets sent"}</dt><dd>{n(r.sent)}</dd></div>
             <div><dt>{r.finding === "before" ? "Missing before" : "Lost on the way"}</dt><dd>{n(r.finding === "before" ? r.before : r.lost)}</dd></div>
             <div><dt>Key frames whole</dt><dd>{r.picture ? `${n(r.picture.keysWhole)} of ${n(r.picture.keys)}` : "not readable"}</dd></div>
             <div><dt>Frames shown</dt><dd>{r.picture ? `${n(r.picture.shown)} of ${n(r.picture.frames)}` : "not readable"}</dd></div>

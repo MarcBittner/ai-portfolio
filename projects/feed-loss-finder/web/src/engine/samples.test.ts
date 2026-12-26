@@ -79,3 +79,16 @@ test("less delay allowed changes the advice, and too little leaves none", () => 
   expect(ask(1000).fix?.id).toBe("parity");
   expect(ask(200).fix).toBeNull();
 });
+
+test("the capture after the bitrate change meets the target on the change sheet", () => {
+  const text = sheetText(sheet(load("tunnel-2").report, limits("tunnel")));
+  const target = Number(/average at most (\d+) kbit/.exec(text)?.[1]);
+  const { sentKbps, lost } = load("tunnel-3").report;
+  expect(sentKbps).toBeLessThanOrEqual(target);
+  expect(target).toBeLessThan(0.9 * load("tunnel-2").report.rate!.kbps);
+  expect(lost).toBe(0);
+});
+
+test("the capture commands also record the routers' ICMP messages", () => {
+  expect(sheetText(sheet(load("tunnel-1").report, limits("tunnel")))).toContain("'(udp and host 172.20.8.40) or icmp or icmp6'");
+});
