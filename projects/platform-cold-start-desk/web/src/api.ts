@@ -21,14 +21,18 @@ export type Answer = {
   diff: string; files: string; checked: boolean;
 };
 
+/** The server is away or failed. Unlike a refused input, the same request may work a moment later. */
+export class Away extends Error {}
+
 export async function get<T>(path: string, body?: unknown): Promise<T> {
   let r: Response;
   try {
     r = await fetch(path, body === undefined ? undefined : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) });
   } catch {
-    throw new Error("The server did not answer. Check the connection and try again.");
+    throw new Away("The server did not answer. Check the connection and try again.");
   }
   const answer = await r.json().catch(() => null);
   if (r.ok && answer) return answer as T;
-  throw new Error(answer?.error ?? `The server could not do this (${r.status}). Try again in a moment.`);
+  if (answer?.error) throw new Error(answer.error);
+  throw new Away(`The server could not do this (${r.status}). Try again in a moment.`);
 }

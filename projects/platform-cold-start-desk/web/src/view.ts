@@ -45,12 +45,19 @@ export function sameSet(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((x) => b.includes(x));
 }
 
+/** Adds one change to those chosen. Letting every pod pass takes the place of the exceptions for single namespaces. */
+export function pick(chosen: string[], id: string): string[] {
+  const [kind, checker] = id.split("|");
+  const rest = chosen.filter((x) => x !== id && !(kind === "ignore" && x.startsWith(`exempt|${checker}|`)));
+  return chosen.includes(id) ? chosen : [...rest, id];
+}
+
 export function note(a: Answer, plan: Plan): string {
   const all = a.workloads.length, crew = plan.staff;
   const lines = [
     a.loops_now
-      ? `Today, if this region goes dark, ${a.back_now} of our ${all} platform services come back by themselves. The other ${all - a.back_now} wait for each other until a person steps in.`
-      : `If this region goes dark, all ${all} platform services come back by themselves, by our files in about ${a.minutes_now} minutes.`,
+      ? `Today, if this region goes dark, ${a.back_now} of our ${all} platform services come back by themselves. The other ${all - a.back_now} stay down until a person steps in.`
+      : `If this region goes dark, ${all === 1 ? "our one platform service comes back by itself" : `all ${all} platform services come back by themselves`}, by our files in about ${count(a.minutes_now!, "minute")}.`,
   ];
   if (plan.fixes.length) {
     lines.push(plan.loops

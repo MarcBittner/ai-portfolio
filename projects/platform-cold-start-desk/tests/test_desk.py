@@ -101,6 +101,20 @@ def test_wrong_input_gets_a_sentence_and_no_crash(change):
     assert len(r.json()["error"]) > 15
 
 
+@pytest.mark.parametrize(("change", "says"), [
+    ({"max_nights": 99}, "Paged nights allowed: enter a whole number from 0 to 7."),
+    ({"target_minutes": 0}, "All back within: enter a number of minutes from 1 to 1440."),
+    ({"people": [SAMPLE["people"][0], SAMPLE["people"][1] | {"free": 50}]}, "Team, row 2, free days: enter a number from 0 to 7."),
+    ({"projects": [SAMPLE["projects"][0] | {"week_cost": -5}]}, "Projects, row 1, cost: enter a number from 0 to 1,000,000,000."),
+    ({"fixes": SAMPLE["fixes"] | {"move": {"days": 99, "allowed": True}}}, "Days for a kind of change: enter a number from 0.5 to 30."),
+    ({"boot_host": "https://boot.example/"}, "Outside registry: write the host name alone, such as boot.example.net."),
+    ({"files": "a" * 400_001}, "The manifests are too long. This demo takes 400 KB."),
+])
+def test_a_wrong_number_is_named_the_way_the_page_names_it(change, says):
+    r = api.post("/api/plan", json=copy.deepcopy(SAMPLE) | change)
+    assert (r.status_code, r.json()["error"]) == (422, says)
+
+
 ODD = """kind: Deployment
 metadata: {name: x, labels: 3}
 spec: {template: {metadata: {labels: [a]}, spec: {initContainers: x, tolerations: {}, volumes: [3, {csi: 4}], containers: [3, {image: [1], env: 5, args: {a: 1}, resources: 4}]}}}

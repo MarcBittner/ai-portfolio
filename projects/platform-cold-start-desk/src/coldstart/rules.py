@@ -120,11 +120,11 @@ def called(p: Platform, box: N, ns: str) -> list[tuple[Service, int, bool]]:
 
 @once(lambda: ())
 def asks(p: Platform) -> list[dict]:
-    """Calls named in the main containers. The files do not say whether a program can start without the answer."""
+    """Calls named in the containers that keep running. The files do not say whether a program can start without the answer."""
     out = []
     for w in p.workloads.values():
         for c in w.containers:
-            for s, line, _ in [] if c.init else called(p, c.node, w.ns):
+            for s, line, _ in [] if c.holds else called(p, c.node, w.ns):
                 out += [{"id": f"{w.id}>{b}", "who": w.id, "on": b, "line": line} for b in s.behind if b != w.id]
     return list({a["id"]: a for a in out}.values())
 
@@ -213,7 +213,15 @@ def needs(p: Platform, ch: Changes = NO_CHANGES, hard: frozenset = frozenset(), 
                     add(w, devices, "node", "device", f"It asks for {r}, which a node offers only once the device plugin runs.", c.node.get("resources").line)
                 elif "/" in r:
                     outside.add(f"The device plugin that offers {r}.")
+            if c.holds and (w.id, c.name) not in ch.no_wait:
+                for s, at, named in called(p, c.node, w.ns):
+                    add(w, s.behind, "init", "wait", f"Init container {c.name} waits for {s.name}.", at, (w.id, c.name))
+                    if named:
+                        by_name(w, at, "init", (w.id, c.name))
             if not c.host:
+                continue
+            if c.preloaded:
+                outside.add(f"The image of {c.name} in {w.id}, on each machine from the start (imagePullPolicy: Never).")
                 continue
             phase, host, line = "init_image" if c.init else "image", c.host, c.image.line
             comes = "comes from"
@@ -227,11 +235,6 @@ def needs(p: Platform, ch: Changes = NO_CHANGES, hard: frozenset = frozenset(), 
             if proxy and proxy_service and proxy_service.behind and host not in ch.direct and not skips_proxy(host, proxy.no_proxy):
                 add(w, proxy_service.behind, phase, "proxy",
                     f"Its image {comes} {host}, and the nodes reach that only through the proxy {proxy_host}.", line, (host, w.id))
-            if c.init and (w.id, c.name) not in ch.no_wait:
-                for s, at, named in called(p, c.node, w.ns):
-                    add(w, s.behind, "init", "wait", f"Init container {c.name} waits for {s.name}.", at, (w.id, c.name))
-                    if named:
-                        by_name(w, at, "init", (w.id, c.name))
     for a in asks(p):
         if a["id"] in hard:
             add(p.workloads[a["who"]], (a["on"],), "init", "asked", "You marked this call as needed to start.", a["line"])

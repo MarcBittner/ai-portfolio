@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Answer, Picture, Plan } from "./api";
-import { bars, clock, lostToRetries, note, span, ticks } from "./view";
+import { bars, clock, lostToRetries, note, pick, span, ticks } from "./view";
 
 const step = (from: number, up: number | null, to: number | null) => ({ phase: "image", from, up, to, on: ["a/r"], rule: "image", why: "", line: 1 });
 
@@ -34,4 +34,13 @@ test("the note says what is true for the plan it is given", () => {
   expect(good).toContain("- A check.");
   expect(note(answer, { ...plan, loops: 1 })).toContain("do not solve this yet");
   expect(note(answer, { ...plan, staff: { ...crew, ok: false, why_not: "Nobody knows it." } })).toContain("cannot staff this in one week: Nobody knows it.");
+  const free = { ...answer, loops_now: 0, minutes_now: 1 }, none = { ...plan, fixes: [] };
+  expect(note(free, none)).toContain("all 3 platform services come back by themselves, by our files in about 1 minute.");
+  expect(note({ ...free, workloads: [1] } as unknown as Answer, none)).toContain("our one platform service comes back by itself");
+});
+
+test("a change is added to what is chosen now, once, and the wide one replaces the narrow ones", () => {
+  expect(pick(["direct|q|"], "exempt|h|a")).toEqual(["direct|q|", "exempt|h|a"]);
+  expect(pick(["exempt|h|a"], "exempt|h|a")).toEqual(["exempt|h|a"]);
+  expect(pick(["exempt|h|a", "exempt|other|a"], "ignore|h|")).toEqual(["exempt|other|a", "ignore|h|"]);
 });

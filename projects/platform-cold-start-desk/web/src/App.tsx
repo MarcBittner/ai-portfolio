@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { type Answer, type Input, get } from "./api";
+import { type Answer, Away, type Input, get } from "./api";
 import { Chart, Loops, Take } from "./Panels";
 import { Team, Week } from "./Week";
 import { OwnFiles } from "./OwnFiles";
@@ -8,13 +8,13 @@ import { count, list, money, sameSet } from "./view";
 export default function App() {
   const [input, setInput] = useState<Input | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
   const [round, setRound] = useState(0);
   const latest = useRef(0);
 
   const load = () => {
-    get<Omit<Input, "chosen" | "hard">>("/api/sample").then((s) => { setInput({ ...s, chosen: [], hard: [] }); setRound((n) => n + 1); }, (e) => setError(e.message));
+    get<Omit<Input, "chosen" | "hard">>("/api/sample").then((s) => { setInput({ ...s, chosen: [], hard: [] }); setRound((n) => n + 1); }, setError);
   };
   useEffect(load, []);
   useEffect(() => {
@@ -23,13 +23,15 @@ export default function App() {
     setBusy(true);
     const t = setTimeout(() => {
       get<Answer>("/api/plan", input).then(
-        (a) => { if (mine === latest.current) { setAnswer(a); setError(""); setBusy(false); } },
-        (e) => { if (mine === latest.current) { setError(e.message); setBusy(false); } });
+        (a) => { if (mine === latest.current) { setAnswer(a); setError(null); setBusy(false); } },
+        (e) => { if (mine === latest.current) { setError(e); setBusy(false); } });
     }, 150);
     return () => clearTimeout(t);
   }, [input]);
 
   const change = (x: Partial<Input>) => setInput((old) => old && { ...old, ...x });
+  // Built on the newest input, not on the last answer: a second click can come before the first is answered.
+  const edit = (key: "chosen" | "hard", f: (old: string[]) => string[]) => setInput((old) => old && { ...old, [key]: f(old[key]) });
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
@@ -37,18 +39,18 @@ export default function App() {
       <header>
         <div>
           <h1>Platform cold start desk</h1>
-          <p>Reads the manifests of the layer under everything else. Shows what waits for what after a blackout, and what this week's work should be.</p>
+          <p>For the lead of the team that runs compute, discovery, routing and egress. It reads your Kubernetes manifests, shows what would stop the platform from starting again after a blackout, and plans the work to fix it. The sample platform, team and costs are invented.</p>
         </div>
         <button className="quiet" onClick={load}>Reset sample data</button>
       </header>
       <main aria-busy={busy}>
-        {error && <p className="error" role="alert">{error} {answer ? "The page still shows the last answer." : <button onClick={load}>Try again</button>}</p>}
+        {error && <p className="error" role="alert">{error.message} {answer && "The page still shows the last answer."} {(!answer || error instanceof Away) && <button onClick={() => (input ? change({}) : load())}>Try again</button>}</p>}
         {!answer && !error && <p>Reading the files…</p>}
         {input && answer && (
           <>
             <Verdict a={answer} go={go} use={() => { change({ chosen: answer.advice!.fixes.map((f) => f.id) }); go("start"); }} />
             <Chart a={answer} key={round} />
-            <Loops a={answer} setChosen={(chosen) => change({ chosen })} setHard={(hard) => change({ hard })} />
+            <Loops a={answer} hard={input.hard} setChosen={(f) => edit("chosen", f)} setHard={(f) => edit("hard", f)} />
             <Week a={answer} input={input} use={() => change({ chosen: answer.advice!.fixes.map((f) => f.id) })} />
             <Team input={input} change={change} key={`t${round}`} />
             <Take a={answer} />
@@ -67,7 +69,7 @@ function Verdict({ a, go, use }: { a: Answer; go: (id: string) => void; use: () 
     return (
       <section className="verdict go">
         <h2>If this region goes dark, the platform comes back by itself</h2>
-        <p>By these files all {all} services are ready after {a.minutes_now} minutes, and none waits for itself.</p>
+        <p>By these files {all === 1 ? "the one service is" : `all ${all} services are`} ready after {count(a.minutes_now!, "minute")}. No loop holds the start.</p>
       </section>
     );
   const solved = a.chosen.length > 0 && !a.mine.loops;
@@ -84,7 +86,7 @@ function Verdict({ a, go, use }: { a: Answer; go: (id: string) => void; use: () 
             {adv && !using && <button onClick={use}>Use the advised changes</button>}</nav>
         </div>
         <div className="call">
-          <h3>The call for this week</h3>
+          <h3>What to do this week</h3>
           {adv ? (
             <ul>
               {adv.staff.held.length > 0 && <li><b>Hold {list(adv.staff.held)}.</b> It copies these files, so the new site would have the same {count(a.loops_now, "loop")}.</li>}

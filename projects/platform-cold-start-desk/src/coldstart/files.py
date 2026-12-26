@@ -81,6 +81,15 @@ class Container:
     init: bool
 
     @property
+    def holds(self) -> bool:
+        """An init container has to end before the pod goes on. A sidecar (restartPolicy: Always) only has to run."""
+        return self.init and self.node.text("restartPolicy") != "Always"
+
+    @property
+    def preloaded(self) -> bool:
+        return self.node.text("imagePullPolicy") == "Never"
+
+    @property
     def host(self) -> str:
         return image_host(self.image.v) if self.image and isinstance(self.image.v, str) else ""
 

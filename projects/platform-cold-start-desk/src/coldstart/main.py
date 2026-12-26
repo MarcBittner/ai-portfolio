@@ -37,7 +37,7 @@ class ProjectIn(BaseModel):
 
 
 class FixIn(BaseModel):
-    days: float = Field(gt=0, le=30)
+    days: float = Field(ge=0.5, le=30)
     allowed: bool
 
 
@@ -48,9 +48,9 @@ class Ask(BaseModel):
     projects: list[ProjectIn] = Field(max_length=8)
     fixes: dict[Kind, FixIn] = Field(min_length=6)
     max_nights: int = Field(ge=0, le=7)
-    target_minutes: float = Field(gt=0, le=1440)
+    target_minutes: float = Field(ge=1, le=1440)
     boot_host: str = Field(default="", max_length=120, pattern=r"^([a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{2,5})?)?$")
-    chosen: list[Id] = Field(default_factory=list, max_length=60)
+    chosen: list[Id] = Field(default_factory=list, max_length=400)
     hard: list[Id] = Field(default_factory=list, max_length=200)
 
     @model_validator(mode="after")
@@ -59,6 +59,28 @@ class Ask(BaseModel):
             if len({x.name for x in what}) < len(what):
                 raise ValueError("Two people or two projects have the same name.")
         return self
+
+
+WRONG = {
+    "files": "The manifests are too long. This demo takes 400 KB.",
+    "seconds": "The start times are too long. This demo takes 40 KB.",
+    "max_nights": "Paged nights allowed: enter a whole number from 0 to 7.",
+    "target_minutes": "All back within: enter a number of minutes from 1 to 1440.",
+    "boot_host": "Outside registry: write the host name alone, such as boot.example.net.",
+    "free": "free days: enter a number from 0 to 7.",
+    "nights": "nights paged: enter a whole number from 0 to 7.",
+    "days": "days on the project: enter a number from 0 to 7.",
+    "week_cost": "cost: enter a number from 0 to 1,000,000,000.",
+}
+
+
+def in_words(where: tuple) -> str:
+    """Names a refused field the way the page names it."""
+    if where and where[0] == "fixes":
+        return "Days for a kind of change: enter a number from 0.5 to 30."
+    if len(where) > 2 and where[0] in ("people", "projects") and where[2] in WRONG:
+        return f"{'Team' if where[0] == 'people' else 'Projects'}, row {where[1] + 1}, {WRONG[where[2]]}"
+    return WRONG.get(where[0] if where else "", "The server cannot read this request. Press Reset sample data and try again.")
 
 
 @app.middleware("http")
@@ -81,12 +103,9 @@ async def refused(_: Request, e: Refused):
 @app.exception_handler(RequestValidationError)
 async def malformed(_: Request, e: RequestValidationError):
     first = e.errors()[0]
-    where = ".".join(str(x) for x in first["loc"][1:])[:80] or "body"
     if first["type"] == "value_error":
         return JSONResponse({"error": str(first["ctx"]["error"])}, 422)
-    if first["type"] == "string_too_long":
-        return JSONResponse({"error": f"The text for {where} is too long. It is over the limit of this demo."}, 422)
-    return JSONResponse({"error": f"This part of the request cannot be used: {where}."}, 422)
+    return JSONResponse({"error": in_words(first["loc"][1:])}, 422)
 
 
 @app.get("/health")

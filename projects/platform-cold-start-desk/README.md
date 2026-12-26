@@ -9,7 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white)](https://kubernetes.io/)
 
-A platform team runs the registry, service discovery, routing and egress that all other services stand on. After a full blackout these can wait for each other for ever, and the team learns it that night. This app reads the Kubernetes manifests, shows the loops, and tells the lead what to change, who can do it and which project stops.
+A platform team runs the registry, service discovery, routing and egress that all other services stand on. After a full blackout these can wait for each other for ever. This app reads the Kubernetes manifests, shows the loops, and tells the lead what to change, who can do it and which project stops.
 
 **Live demo: [platform-cold-start-desk-demo.tanglement.dev](https://platform-cold-start-desk-demo.tanglement.dev)**
 
@@ -19,9 +19,9 @@ The platform, the team and the costs are invented.
 
 ## Try it
 
-1. Read the red verdict: 3 of 15 services start. Press **Show what holds it**. Each link names the line in the files that causes it.
+1. Read the red verdict: 3 of 15 services start. Press **Show what holds it**. Each link names its line in the files.
 2. Cut the links by hand. In loop 1, choose the button that pulls the registry's image from `boot.example.net`, then the two that let `registry` and `security` start without the checker. A new loop appears: the moved image now needs the egress gateway, which needs the checker.
-3. Press **Use the advised changes**. All 15 services come back in 6.7 minutes. The chart shows in orange where a service lost time between two tries.
+3. Press **Use the advised changes**. All 15 services come back in 6.7 minutes. Orange in the chart is time lost between two tries.
 4. Under **Your team and your rules**, raise the paged nights from 2 to 4. The advice pauses another project, because one tired engineer may now help.
 5. Under **Take it with you**, press **Download platform.yaml** and **Copy the note**.
 
@@ -33,7 +33,7 @@ The platform, the team and the costs are invented.
 | What holds it | The loops, line by line, and the changes that can cut a link |
 | This week | The changes, who does them, which project is held or paused, and what is given up |
 | Your team and your rules | Skills, free days, paged nights, cost of a delay, and the kinds of change you accept |
-| Take it with you | A note for the board, a diff and the changed manifests |
+| Take it with you | A note for your leadership, a diff and the changed manifests |
 | Your own files | Paste, edit or choose your own manifests |
 
 ## Why it is built this way
@@ -93,5 +93,5 @@ Then open http://localhost:8080.
 - **Input:** up to 80 Deployments, StatefulSets and DaemonSets in 400 KB of YAML. Helm templates must be rendered first.
 - **Search:** cheapest sets first. With too many sets to try, it takes one that works and says so.
 - **Staffing:** one person does a change alone, within one week, in an area they know.
-- **Taken as given:** the cluster's API and its saved objects are back, and service addresses are routed on each machine.
+- **Taken as given:** the cluster's API and its saved objects are back, and service addresses are routed on each machine. Steps done by hand, such as unsealing a secret store, are not seen.
 - **Not included:** a connection to a cluster, applying the changes, and sign-in. No model is used.

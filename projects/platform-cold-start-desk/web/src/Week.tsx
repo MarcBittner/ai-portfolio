@@ -41,7 +41,7 @@ function Work({ plan, input }: { plan: Plan; input: Input }) {
     <>
       <div className="scroll"><table>
         <thead><tr><th>Change</th><th>Who</th><th>Days</th><th>What you give up</th></tr></thead>
-        <tbody>{plan.fixes.map((f) => <tr key={f.id}><td>{f.title}</td><td>{f.who || <span className="bad">nobody yet</span>}</td><td>{f.days}</td><td>{f.gives_up}</td></tr>)}</tbody>
+        <tbody>{plan.fixes.map((f) => <tr key={f.id}><td>{f.title}</td><td data-label="Who">{f.who || <span className="bad">nobody yet</span>}</td><td data-label="Days">{f.days}</td><td data-label="What you give up">{f.gives_up}</td></tr>)}</tbody>
       </table></div>
       <ul>
         {crew.held.length > 0 && <li><b>Hold {list(crew.held)}.</b> It copies these files. Its people are free until the loops are open.</li>}
@@ -75,29 +75,29 @@ export function Team({ input, change }: { input: Input; change: (x: Partial<Inpu
         <tbody>{input.people.map((p, i) => (
           <tr key={i}>
             <td>{p.name}</td>
-            <td className="knows">{AREAS.map((k) => <label key={k}><input type="checkbox" checked={p.knows.includes(k)} onChange={(e) => person(i, { knows: AREAS.filter((x) => (x === k ? e.target.checked : p.knows.includes(x))) })} /> {k}</label>)}</td>
-            <td><input aria-label={`Free days of ${p.name}`} type="number" min={0} max={7} step={0.5} defaultValue={p.free} onChange={(e) => person(i, { free: num(e.target.value) })} /></td>
-            <td><input aria-label={`Nights paged of ${p.name}`} type="number" min={0} max={7} defaultValue={p.nights} onChange={(e) => person(i, { nights: Math.round(num(e.target.value)) })} /></td>
-            <td><select aria-label={`Project of ${p.name}`} value={p.project} onChange={(e) => person(i, { project: e.target.value })}><option value="">none</option>{input.projects.map((x) => <option key={x.name}>{x.name}</option>)}</select></td>
-            <td><input aria-label={`Project days of ${p.name}`} type="number" min={0} max={7} step={0.5} defaultValue={p.days} onChange={(e) => person(i, { days: num(e.target.value) })} /></td>
+            <td className="knows" data-label="Knows">{AREAS.map((k) => <label key={k}><input type="checkbox" checked={p.knows.includes(k)} onChange={(e) => person(i, { knows: AREAS.filter((x) => (x === k ? e.target.checked : p.knows.includes(x))) })} /> {k}</label>)}</td>
+            <td data-label="Free days"><input aria-label={`Free days of ${p.name}`} type="number" min={0} max={7} step={0.5} defaultValue={p.free} onChange={(e) => person(i, { free: num(e.target.value) })} /></td>
+            <td data-label="Nights paged"><input aria-label={`Nights paged of ${p.name}`} type="number" min={0} max={7} defaultValue={p.nights} onChange={(e) => person(i, { nights: Math.round(num(e.target.value)) })} /></td>
+            <td data-label="Project"><select aria-label={`Project of ${p.name}`} value={p.project} onChange={(e) => person(i, { project: e.target.value })}><option value="">none</option>{input.projects.map((x) => <option key={x.name}>{x.name}</option>)}</select></td>
+            <td data-label="Days on it"><input aria-label={`Project days of ${p.name}`} type="number" min={0} max={7} step={0.5} defaultValue={p.days} onChange={(e) => person(i, { days: num(e.target.value) })} /></td>
           </tr>))}
         </tbody>
       </table></div>
       <div className="two">
         <div className="scroll"><table>
-          <thead><tr><th>Project</th><th>A week later costs</th><th>Copies these files</th></tr></thead>
+          <thead><tr><th>Project</th><th>Cost of one week's delay</th><th>Copies these files</th></tr></thead>
           <tbody>{input.projects.map((p, i) => (
             <tr key={i}><td>{p.name}</td>
-              <td><input aria-label={`Cost of a week for ${p.name}`} type="number" min={0} step={1000} defaultValue={p.week_cost} onChange={(e) => project(i, { week_cost: num(e.target.value) })} /></td>
-              <td><input aria-label={`${p.name} copies these files`} type="checkbox" checked={p.copies} onChange={(e) => project(i, { copies: e.target.checked })} /></td></tr>))}
+              <td data-label="Cost of one week's delay"><input aria-label={`Cost of a week for ${p.name}`} type="number" min={0} step={1000} defaultValue={p.week_cost} onChange={(e) => project(i, { week_cost: num(e.target.value) })} /></td>
+              <td data-label="Copies these files"><input aria-label={`${p.name} copies these files`} type="checkbox" checked={p.copies} onChange={(e) => project(i, { copies: e.target.checked })} /></td></tr>))}
           </tbody>
         </table></div>
         <div className="scroll"><table>
           <thead><tr><th>Kind of change</th><th>Days</th><th>Allowed</th></tr></thead>
           <tbody>{(Object.keys(KINDS) as Kind[]).map((k) => (
             <tr key={k}><td>{KINDS[k]}</td>
-              <td><input aria-label={`Days for: ${KINDS[k]}`} type="number" min={0.5} max={30} step={0.5} defaultValue={input.fixes[k].days} onChange={(e) => num(e.target.value) > 0 && rule(k, { days: num(e.target.value) })} /></td>
-              <td><input aria-label={`Allow: ${KINDS[k]}`} type="checkbox" checked={input.fixes[k].allowed} onChange={(e) => rule(k, { allowed: e.target.checked })} /></td></tr>))}
+              <td data-label="Days"><input aria-label={`Days for: ${KINDS[k]}`} type="number" min={0.5} max={30} step={0.5} defaultValue={input.fixes[k].days} onChange={(e) => num(e.target.value) > 0 && rule(k, { days: num(e.target.value) })} /></td>
+              <td data-label="Allowed"><input aria-label={`Allow: ${KINDS[k]}`} type="checkbox" checked={input.fixes[k].allowed} onChange={(e) => rule(k, { allowed: e.target.checked })} /></td></tr>))}
           </tbody>
         </table></div>
       </div>

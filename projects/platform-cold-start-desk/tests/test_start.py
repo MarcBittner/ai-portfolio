@@ -5,7 +5,7 @@ import pytest
 from coldstart.clock import loops, next_try, play
 from coldstart.files import Refused, image_host, read
 from coldstart.fixes import Fix, look, patch, search
-from coldstart.rules import matches, needs, skips_proxy
+from coldstart.rules import asks, matches, needs, skips_proxy
 
 ALL = {"exempt", "ignore", "direct", "move", "secret", "nowait"}
 DAYS = dict.fromkeys(ALL, 1.0)
@@ -133,6 +133,22 @@ def test_a_device_a_disk_and_a_secret_each_wait_for_what_provides_them():
 
 
 WAIT = "      initContainers:\n        - name: wait\n          image: o.example/b:1\n          command: [sh, -c, 'until nc -z {0}.a.svc 80; do sleep 1; done']\n"
+
+
+def test_a_sidecar_that_names_a_partner_does_not_hold_the_pod():
+    # An init container with restartPolicy: Always is a sidecar. Kubernetes goes on once it runs, whatever it calls.
+    sidecar = WAIT.format("y").replace("          command:", "          restartPolicy: Always\n          command:")
+    text = files(work("x", pod=sidecar), service("x"), work("y", pod=WAIT.format("x")), service("y"))
+    assert start(text).loops == [] and start(text).ready["a/x"] == 60
+    assert [a["id"] for a in asks(read(text))] == ["a/x>a/y"]
+    assert start(text, hard=frozenset({"a/x>a/y"})).loops
+
+
+def test_an_image_that_is_already_on_the_machine_is_not_pulled():
+    text = files(work("registry", image="reg.example/r:1\n          imagePullPolicy: Never"), service("registry", host="reg.example"))
+    s = start(text)
+    assert s.ready == {"a/registry": 60}
+    assert any("imagePullPolicy: Never" in x and "a/registry" in x for x in s.outside)
 
 
 def test_two_that_wait_for_each_other_and_a_third_behind_them():
