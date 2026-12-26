@@ -95,5 +95,5 @@ Then open http://localhost:8080.
 - **Privacy:** a log holds personal data, so it stays in the browser. The page has no code that sends it, and is served with `connect-src 'none'`, which blocks fetch and similar calls. The tab keeps names and counts until you close it.
 - **Log format:** Rails with SQL lines, PostgreSQL or MySQL quoting, request tags, Sidekiq or Active Job lines. Files up to 60 MB.
 - **Order:** up to 7 groups, the search covers all orders. With more, each next step is the one with the most tickets for a week of work.
-- **Tests:** groups, conflicts, hours and weeks worked out by hand.
+- **Tests:** expected results worked out by hand.
 - **Not included:** writing the new service, checking both apps against each other, sign-in, an AI model.
