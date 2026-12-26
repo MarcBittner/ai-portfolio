@@ -31,5 +31,5 @@ def page(path: str):
     index = DIST / "index.html"
     if not index.is_file():
         return JSONResponse({"detail": "The page is not built. Run npm run build in web."}, 404)
-    # The browser itself refuses to send anything from this page, so a log cannot leave it.
+    # The page has no code that sends the log. This policy also makes the browser refuse fetch and similar calls.
     return FileResponse(index, headers={"cache-control": "no-cache", "content-security-policy": POLICY})

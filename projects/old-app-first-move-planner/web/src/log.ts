@@ -7,12 +7,13 @@ export interface Log { endpoints: Endpoint[]; requests: number; statements: numb
 interface Request { id: string; open: Map<string, Write> | null; locks: Set<string>; done: Write[][]; reads: Map<string, boolean>; failed: boolean }
 
 const PREFIX = /^[DIWEFA], \[[^\]]*\]\s+\w+ -- [^:]*:\s?/;
-const TAGS = /^((?:\[[^\]\s][^\]]*\]\s*)*)(.*)$/;
+const TAGS = /^((?:\[[^\]\s][^\]]*\]\s*)*)(.*)$/s;
 const COLOUR = /\u001b\[[\d;]*m/g;
-const SQL = /\(\d+(?:\.\d+)?ms\)\s+(.*)$/;
+const SQL = /\(\d+(?:\.\d+)?ms\)\s+(.*)$/s;
 const NAME = /(?:["`]?\w+["`]?\.)?["`]?(\w+)["`]?/.source;
 const INSERT = new RegExp(`^INSERT\\s+(?:IGNORE\\s+)?INTO\\s+${NAME}`, "i");
-const UPDATE = new RegExp(`^UPDATE\\s+${NAME}\\s+SET\\s+(.*)$`, "i");
+const UPDATE = new RegExp(`^UPDATE\\s+${NAME}\\s+SET\\s+(.*)$`, "is");
+const UPSERT = /\bON (?:CONFLICT\b.*\bDO|DUPLICATE KEY) UPDATE\b/is;
 const DELETE = new RegExp(`^DELETE\\s+FROM\\s+${NAME}`, "i");
 const FROM = new RegExp(`\\b(?:FROM|JOIN)\\s+${NAME}`, "gi");
 const OWN_TABLES = new Set(["schema_migrations", "ar_internal_metadata"]);
@@ -62,11 +63,11 @@ export function readLog(text: string): Log {
     close(key);
     open.set(key, { id, open: null, locks: new Set(), done: [], reads: new Map(), failed: false });
   };
-  const write = (r: Request, table: string, op: string, cols: string[]) => {
+  const write = (r: Request, table: string, ops: string[], cols: string[]) => {
     if (OWN_TABLES.has(table)) return;
-    if (!r.open) { r.done.push([{ table, ops: [op], cols, locked: false }]); return; }
+    if (!r.open) { r.done.push([{ table, ops, cols, locked: false }]); return; }
     const w = r.open.get(table) ?? { table, ops: [], cols: [], locked: false };
-    w.ops = [...new Set([...w.ops, op])].sort();
+    w.ops = [...new Set([...w.ops, ...ops])].sort();
     w.cols = [...new Set([...w.cols, ...cols])].sort();
     r.open.set(table, w);
   };
@@ -104,9 +105,9 @@ export function readLog(text: string): Log {
     if (insert || update || remove || /^SELECT\b/i.test(sql)) {
       statements++;
       if (!r) { unplaced++; continue; }
-      if (insert) write(r, insert[1], "insert", []);
-      else if (update) write(r, update[1], "update", columns(update[2]));
-      else if (remove) write(r, remove[1], "delete", []);
+      if (insert) write(r, insert[1], UPSERT.test(sql) ? ["insert", "update"] : ["insert"], []);
+      else if (update) write(r, update[1], ["update"], columns(update[2]));
+      else if (remove) write(r, remove[1], ["delete"], []);
       else {
         const lock = /\bFOR (NO KEY )?UPDATE\b/i.test(sql);
         for (const t of sql.matchAll(FROM)) {

@@ -67,3 +67,15 @@ test("a row that is only locked belongs to the transaction too", () => {
   const r = readLog(REQUEST.split("\n").filter((l) => !l.includes("UPDATE \"slots\"")).join("\n"));
   expect(r.endpoints[1].txs[0].writes[0]).toEqual({ table: "slots", ops: ["lock"], cols: [], locked: true });
 });
+
+test("an insert that changes the row if it is there already counts as a change", () => {
+  const ops = (tail: string) => readLog(`Started POST "/a"\n  A Upsert (0.1ms)  INSERT INTO "a" ("k") VALUES (1) ${tail}\nCompleted 200 OK\n`).endpoints[0].txs[0].writes[0].ops;
+  expect(ops(`ON CONFLICT ("k") DO UPDATE SET "n" = 2`)).toEqual(["insert", "update"]);
+  expect(ops("ON DUPLICATE KEY UPDATE `n` = 2")).toEqual(["insert", "update"]);
+  expect(ops("ON CONFLICT DO NOTHING")).toEqual(["insert"]);
+});
+
+test("a line break character inside a value does not stop the reading", () => {
+  const r = readLog(`Started POST "/a"\n  A Create (0.1ms)  INSERT INTO "a" ("k") VALUES ('one\u2028two\rthree')\nCompleted 200 OK\n`);
+  expect(r.endpoints[0].txs[0].writes[0].table).toBe("a");
+});

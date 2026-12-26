@@ -1,11 +1,11 @@
 import { useMemo, useRef, useState } from "react";
 import TableMap from "./TableMap";
-import Plan from "./Plan";
+import Steps from "./Steps";
 import { cuts, keyOf, knots, safeFollowers, tablesOf } from "./knots";
 import { readLog, type Endpoint } from "./log";
 import { TEAM, order, type Team } from "./plan";
 import { GUARDED, PROPOSAL, TICKETS, sampleLog } from "./sample";
-import { listed, plural, verdict, workOrder } from "./work";
+import { listed, nextMove, plural, verdict, workOrder } from "./work";
 
 interface State { endpoints: Endpoint[]; follows: string[]; decided: string[]; chosen: string[]; guard: string[]; tickets: Record<string, number>; team: Team; source: string }
 const KEPT = "first-move";
@@ -53,7 +53,7 @@ export default function App() {
   const order1 = step ? workOrder(s.endpoints, follows, guard, step, stepAt! + 1, new Set(s.decided)) : "";
 
   const untie = () => { update({ follows: [...new Set([...s.follows, ...safe.map((f) => keyOf(f.endpoint, f.table))])] }, `${plural(waiting.length, "write")} may now arrive a moment later. The groups and the plan are worked out again.`); };
-  const reset = () => { setPast([]); setStepAt(null); setOwn(false); setNote(""); setProblem(""); keep(sample()); window.scrollTo({ top: 0 }); };
+  const reset = () => { setPast([]); setStepAt(null); setOwn(false); setText(""); setNote(""); setProblem(""); keep(sample()); window.scrollTo({ top: 0 }); };
   const load = (log: string, name: string) => {
     const read = readLog(log);
     if (!read.endpoints.some((e) => e.txs.length)) {
@@ -70,7 +70,7 @@ export default function App() {
   // The harmless writes make a dull example: show one that stays torn without them, if there is one.
   const hard = verdict(s.endpoints, new Set([...follows, ...safe.map((f) => keyOf(f.endpoint, f.table))]), new Set(s.chosen)).split[0];
   const worst = v.split.length ? hard ?? v.split[0] : undefined;
-  const mine = Math.max(0, best.steps.findIndex((x) => x.knot.tables.some((t) => v.tables.includes(t))));
+  const next = nextMove(v, waiting.length, options, groups, best.steps, s.chosen);
   const headline = v.empty ? (s.chosen.length ? "These endpoints only read. Pick one that changes something." : "Pick the endpoints you would move first.")
     : v.torn ? `Not as proposed. It would tear ${plural(v.torn, "transaction")} apart in this log.`
       : v.second ? `Almost. ${listed(v.secondList.map((x) => x.endpoint))} would still change the same tables from the old app.`
@@ -89,7 +89,7 @@ export default function App() {
       </header>
       <h1>Which part of the old Rails app can leave first?</h1>
       <p className="lead">
-        Your team wants to move endpoints to the new service, and the contractors leave in week {deadline}. This page reads a Rails log, finds the tables
+        For an engineering lead who replaces a Rails app piece by piece, with contractors who leave after week {deadline}. This page reads a Rails log, finds the tables
         that change in the same transaction, and plans moves that do not tear one apart.
       </p>
 
@@ -102,7 +102,7 @@ export default function App() {
             e.target.value = "";
             if (!f) return;
             if (f.size > MAX_FILE) return setProblem("The file is over 60 MB. Take one busy day, or cut it.");
-            load(await f.text(), f.name);
+            try { load(await f.text(), f.name); } catch { setProblem("The file could not be read. Choose it again."); }
           }} /></label>
           <label>Or paste lines<textarea rows={6} spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Started POST "/visits" for 10.0.0.4 at ...'} /></label>
           <div className="btns"><button className="main" disabled={!text.trim()} onClick={() => load(text, "Pasted log")}>Read these lines</button>
@@ -116,14 +116,16 @@ export default function App() {
           <p className="kicker">The move on the table: {chosenWriters.length ? listed(chosenWriters) : "nothing yet"}</p>
           <h2>{headline}</h2>
           {worst && <p>{worst.endpoint} changes {listed([...worst.move, ...worst.stay])} together. After the move, one half can be saved and the other lost.</p>}
-          {v.clean && best.steps.length > 0 && <p>{mine === 0 ? "The plan below starts with this group." : `The plan below moves ${best.steps[0].knot.tables.join(" + ")} first, because that frees more tickets sooner.`}</p>}
+          {next.kind === "order" && <p>{next.step === 0 ? "The plan below starts with this group." : `The plan below moves ${best.steps[0].knot.tables.join(" + ")} first, because that frees more tickets over the whole plan.`}</p>}
+          {next.kind === "unplanned" && <p>But the plan below does not start it: with these hours and dates it would not be finished.</p>}
           {!v.torn && v.second > 0 && <p>Two apps that write the same row overwrite each other.</p>}
           <div className="btns">
-            {waiting.length > 0 ? <button className="main" onClick={untie}>Untie the harmless writes ({waiting.length})</button>
-              : v.torn > 0 && options.length > 0 ? <button className="main" onClick={() => go(ties)}>See the decision that is left</button>
-                : !v.torn && v.second > 0 ? <button className="main" onClick={() => update({ chosen: [...s.chosen, ...v.secondList.map((x) => x.endpoint)] }, "Taken along. All writers of these tables now move at the same time.")}>{v.second === 1 ? "Take it along" : "Take them along"}</button>
-                  : best.steps.length > 0 && <button className="main" onClick={() => { setStepAt(mine); go(orders); }}>Write the work order for step {mine + 1}</button>}
+            {next.kind === "untie" && <button className="main" onClick={untie}>Untie the harmless writes ({waiting.length})</button>}
+            {next.kind === "decide" && <button className="main" onClick={() => go(ties)}>See the decision that is left</button>}
+            {next.kind === "take" && <button className="main" onClick={() => update({ chosen: [...s.chosen, ...next.endpoints] }, "Taken along. All endpoints that change these tables now move at the same time.")}>{next.endpoints.length === 1 ? "Take it along" : `Take ${next.endpoints.length} more endpoints along`}</button>}
+            {next.kind === "order" && <button className="main" onClick={() => { setStepAt(next.step); go(orders); }}>Write the work order for step {next.step + 1}</button>}
           </div>
+          {next.kind === "untie" && <p className="small">Such as {listed([...new Set(waiting.map((f) => f.cols.length ? `${f.table}.${f.cols[0]}` : `new rows in ${f.table}`))].slice(0, 2))}. They may arrive a moment later, so they need not hold tables together.</p>}
         </div>
         <dl>
           <div><dt>Groups of tables that must move as one</dt><dd>{groups.length}</dd></div>
@@ -149,7 +151,7 @@ export default function App() {
               const on = g.keys.every((k) => follows.has(k));
               return (
                 <li key={g.name}><b>{g.table}</b> {g.why === "history" ? `from ${plural(g.keys.length, "endpoint")}: ${plural(g.count, "new row")}, never changed and never read back in the same request.`
-                  : `from ${g.endpoint}: sets only ${listed(g.cols)}, which can be worked out again.`}
+                  : `from ${g.endpoint}: sets only ${listed(g.cols)}, ${g.cols.every((c) => /^(last|latest)_/.test(c)) ? "a time that the next event puts right" : "which can be worked out again"}.`}
                   <button onClick={() => update({ follows: on ? s.follows.filter((k) => !g.keys.includes(k)) : [...new Set([...s.follows, ...g.keys])] })}>{on ? "Tie it again" : "Untie"}</button></li>
               );
             })}</ul>
@@ -173,7 +175,7 @@ export default function App() {
 
       <section ref={plan} className="anchor">
         <h2>The order that frees most tickets</h2>
-        <Plan best={best} team={s.team} groups={groups} open={(i) => { setStepAt(i); go(orders); }} />
+        <Steps best={best} team={s.team} groups={groups} open={(i) => { setStepAt(i); go(orders); }} />
       </section>
 
       <section ref={orders} className="anchor">
@@ -206,7 +208,7 @@ export default function App() {
             <Num label="An event for the other app" k="event" team={s.team} save={(team) => update({ team })} max={400} />
           </div></details>
         <h3>Guarded tables</h3>
-        <p className="small">Patient data, for example. These steps take the larger in-house share, and no coding agent drafts them.</p>
+        <p className="small">Patient data, for example. A step that moves one takes the larger in-house share. A coding agent gets no endpoint that reads or changes one.</p>
         <div className="checks">{[...new Set([...tablesOf(s.endpoints), ...s.endpoints.flatMap((e) => e.reads.map((r) => r.table))])].sort().map((t) => (
           <label key={t}><input type="checkbox" checked={guard.has(t)} onChange={() => update({ guard: guard.has(t) ? s.guard.filter((x) => x !== t) : [...s.guard, t] })} />{t}</label>))}</div>
         <details><summary>Open tickets for each endpoint</summary>

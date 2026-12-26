@@ -20,7 +20,7 @@ export default function TableMap({ endpoints, follows, groups, chosen, choose }:
               for (const tx of e.txs) { const k = together(e, tx, follows); tx.writes.forEach((w) => (k.includes(w) ? now : later).add(w.table)); }
               return (
                 <tr key={e.id} className={chosen.includes(e.id) ? "sel" : ""}>
-                  <td><input type="checkbox" checked={chosen.includes(e.id)} aria-label={`Move ${e.id} first`} onChange={() => choose(e.id)} /></td>
+                  <td><label className="pick"><input type="checkbox" checked={chosen.includes(e.id)} aria-label={`Move ${e.id} first`} onChange={() => choose(e.id)} /></label></td>
                   <th scope="row">{e.id}</th>
                   <td className="runs">{e.calls}</td>
                   {tables.map((t) => {
@@ -33,6 +33,7 @@ export default function TableMap({ endpoints, follows, groups, chosen, choose }:
           </tbody>
         </table>
       </div>
+      <p className="small swipe">Swipe the table sideways to see all {tables.length} tables.</p>
       <ul className="legend"><li><i className="now g0" /> changes it in the transaction</li><li><i className="later" /> may arrive later</li><li><i className="read" /> only reads it</li><li>Tick a box to change the move on the table.</li></ul>
     </>
   );

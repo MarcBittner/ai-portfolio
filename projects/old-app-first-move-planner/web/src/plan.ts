@@ -22,7 +22,11 @@ export function rewriteHours(e: Endpoint, t: Team): number {
 }
 
 /** Tables that somebody must own because a transaction changes them. */
-function owners(endpoints: Endpoint[], follows: Set<string>) {
+const ownersOf = new WeakMap<Set<string>, { of: Endpoint[]; result: Owners }>();
+type Owners = { own: Map<string, Set<string>>; used: Set<string> };
+function owners(endpoints: Endpoint[], follows: Set<string>): Owners {
+  const seen = ownersOf.get(follows);
+  if (seen?.of === endpoints) return seen.result;
   const own = new Map<string, Set<string>>();
   const used = new Set<string>();
   for (const e of endpoints) {
@@ -30,6 +34,7 @@ function owners(endpoints: Endpoint[], follows: Set<string>) {
     own.set(e.id, mine);
     mine.forEach((t) => used.add(t));
   }
+  ownersOf.set(follows, { of: endpoints, result: { own, used } });
   return { own, used };
 }
 
@@ -56,11 +61,10 @@ export function interfaces(endpoints: Endpoint[], follows: Set<string>, moved: S
   return out;
 }
 
-export function stepHours(endpoints: Endpoint[], follows: Set<string>, moved: Set<string>, knot: Knot, t: Team) {
+export function stepHours(endpoints: Endpoint[], follows: Set<string>, moved: Set<string>, knot: Knot, t: Team, before = interfaces(endpoints, follows, moved)) {
   const { own, used } = owners(endpoints, follows);
   const after = new Set([...moved, ...knot.tables]);
   const moves = endpoints.filter((e) => !isNew(e, own.get(e.id)!, used, moved) && isNew(e, own.get(e.id)!, used, after));
-  const before = interfaces(endpoints, follows, moved);
   const bridgeList = [...interfaces(endpoints, follows, after)].filter((x) => !before.has(x)).sort();
   const bridges = bridgeList.reduce((n, x) => n + (x.startsWith("feed") ? t.feed : x.startsWith("event") ? t.event : t.call), 0);
   const rewrite = moves.reduce((n, e) => n + rewriteHours(e, t), 0);
@@ -75,10 +79,14 @@ export function order(endpoints: Endpoint[], follows: Set<string>, all: Knot[], 
   const worth = new Map(all.map((k) => [k.id, k.endpoints.reduce((n, e) => n + (tickets.get(e) ?? 0) / all.filter((o) => o.endpoints.includes(e)).length, 0)]));
   const guarded = (k: Knot) => k.tables.some((x) => guard.has(x));
   const memo = new Map<string, ReturnType<typeof stepHours>>();
+  let known = { name: "-", needs: new Set<string>() };  // what the finished steps already need, the same for each next step
   const hoursOf = (moved: Knot[], k: Knot) => {
-    const name = `${moved.map((m) => m.id).sort().join("|")}>${k.id}`;
+    const done = moved.map((m) => m.id).sort().join("|"), name = `${done}>${k.id}`;
     let h = memo.get(name);
-    if (!h) { h = stepHours(endpoints, follows, new Set(moved.flatMap((m) => m.tables)), k, t); memo.set(name, h); }
+    if (!h) {
+      const tables = new Set(moved.flatMap((m) => m.tables));
+      if (known.name !== done) known = { name: done, needs: interfaces(endpoints, follows, tables) };
+      h = stepHours(endpoints, follows, tables, k, t, known.needs); memo.set(name, h); }
     return h;
   };
   const deadline = t.contractEnd - t.handover;

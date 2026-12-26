@@ -1,4 +1,4 @@
-import { conflicts, keyOf, together } from "./knots";
+import { conflicts, keyOf, together, type Cut, type Knot } from "./knots";
 import type { Endpoint, Tx, Write } from "./log";
 import type { Step } from "./plan";
 
@@ -19,6 +19,19 @@ export function verdict(endpoints: Endpoint[], follows: Set<string>, chosen: Set
   return { ...c, clean: !empty && !torn && !second, empty, torn, tornBy: c.split.length, secondWrites: second, second: c.second.length, secondList: c.second };
 }
 
+export type Next = { kind: "untie" | "decide" | "unplanned" | "none" } | { kind: "take"; endpoints: string[] } | { kind: "order"; step: number };
+
+/** What the main button does next for the move on the table. */
+export function nextMove(v: ReturnType<typeof verdict>, waiting: number, options: Cut[], groups: Knot[], steps: Step[], chosen: string[]): Next {
+  if (waiting) return { kind: "untie" };
+  const mine = groups.filter((g) => g.tables.some((t) => v.tables.includes(t)));
+  if (v.torn && options.some((c) => mine.some((g) => g.tables.includes(c.table)))) return { kind: "decide" };
+  if (v.torn || v.second) return { kind: "take", endpoints: [...new Set(mine.flatMap((g) => g.endpoints))].filter((e) => !chosen.includes(e)).sort() };
+  if (v.empty) return { kind: "none" };
+  const step = steps.findIndex((s) => mine.includes(s.knot));
+  return step < 0 ? { kind: "unplanned" } : { kind: "order", step };
+}
+
 const what = (w: Write) => `${w.ops.join(" and ")} ${w.table}${w.cols.length ? ` (${w.cols.join(", ")})` : ""}`;
 
 /** The task as a contractor, an engineer or a coding agent gets it. */
@@ -30,7 +43,7 @@ export function workOrder(endpoints: Endpoint[], follows: Set<string>, guard: Se
     "", "THE RULE FOR THIS STEP", `From the switch on, only the new app changes ${listed(step.knot.tables)}. The old app gets no more write access to ${step.knot.tables.length === 1 ? "it" : "them"}.`, "", "ENDPOINTS"];
   for (const id of step.moves) {
     const e = byId.get(id)!;
-    out.push("", id, `  Who writes it: ${fitForAgent(e, follows, guard) ? "a coding agent may draft it, an engineer reviews it" : e.txs.length + e.reads.length && touches(e, guard) ? "In-house engineer, or a contractor with in-house review. It touches guarded data" : "an engineer. It changes more than one table at once"}.`);
+    out.push("", id, `  Who writes it: ${fitForAgent(e, follows, guard) ? "a coding agent may draft it, an engineer reviews it" : e.txs.length + e.reads.length && touches(e, guard) ? `${step.alone ? "an in-house engineer" : "an in-house engineer, or a contractor with in-house review"}. It touches guarded data` : `${step.alone ? "an in-house engineer" : "an engineer"}. It changes more than one table`}.`);
     for (const tx of e.txs) {
       const kept = together(e, tx, follows), later = tx.writes.filter((w) => !kept.includes(w));
       out.push(`  In one transaction: ${kept.map(what).join(", ")}. Seen ${plural(tx.count, "time")} in the log.`);

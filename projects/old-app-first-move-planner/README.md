@@ -9,7 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 A company replaces its old Rails app piece by piece. Move the wrong piece first, and a letter can be issued
-while the visit it belongs to never hears of it. This page reads a log of the old app, shows which tables must move together,
+while the visit it belongs to never hears of it. For the engineering lead who decides the order, this page reads a log of the old app, shows which tables must move together,
 and plans the steps before the contractors leave.
 
 **Live demo: [old-app-first-move-planner-demo.tanglement.dev](https://old-app-first-move-planner-demo.tanglement.dev)**
@@ -40,7 +40,7 @@ The app, its log and the open tickets are invented.
 ## Why it is built this way
 
 - **The log decides what belongs together.** It reads each request with its SQL lines. Tables changed in one committed transaction join a group. The limit: code that did not run while the log was written does not show.
-- **Harmless is a rule with evidence.** A table is history if most endpoints add rows and none changes them or reads them back. A column is derived if its name says so, such as `documents_count` or `last_seen_at`. The limit: names can mislead, so you can tie each one again.
+- **Harmless is a rule with evidence.** A table is history if at least half of the writing endpoints, and three or more, only add rows, and none changes them or reads them back in the same request. A column is derived if its name says so, such as `documents_count` or `last_seen_at`. The limit: names can mislead, so you can tie each one again.
 - **Money and states are left to a person.** For a tie that splits a group, the page shows how often it happens and what goes stale. The limit: it offers single writes, not combinations.
 - **Contractors build only what they can hand over.** A step that would end too late goes to the in-house team or is not started. The limit: hours come from simple rates that you set.
 - **Guarded data stays with people.** A coding agent gets endpoints that only read, or change one table, and touch no guarded table. The limit: you say which tables are guarded.
@@ -92,8 +92,8 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** a log holds personal data, so it stays in the browser. The page is served with `connect-src 'none'`, which stops its scripts from sending data. The browser tab keeps endpoint names, table names and counts until you close it.
+- **Privacy:** a log holds personal data, so it stays in the browser. The page has no code that sends it, and is served with `connect-src 'none'`, which blocks fetch and similar calls. The tab keeps names and counts until you close it.
 - **Log format:** Rails with SQL lines, PostgreSQL or MySQL quoting, request tags, Sidekiq or Active Job lines. Files up to 60 MB.
 - **Order:** up to 7 groups, the search covers all orders. With more, each next step is the one with the most tickets for a week of work.
-- **Tests:** groups, conflicts, hours and weeks worked out by hand, and a check against all orders of a small case.
+- **Tests:** groups, conflicts, hours and weeks worked out by hand.
 - **Not included:** writing the new service, checking both apps against each other, sign-in, an AI model.

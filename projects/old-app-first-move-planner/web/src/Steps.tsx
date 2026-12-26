@@ -2,7 +2,7 @@ import type { Knot } from "./knots";
 import type { Order, Team } from "./plan";
 import { listed, plural, week } from "./work";
 
-export default function Plan({ best, team, groups, open }: { best: Order; team: Team; groups: Knot[]; open: (i: number) => void }) {
+export default function Steps({ best, team, groups, open }: { best: Order; team: Team; groups: Knot[]; open: (i: number) => void }) {
   if (!best.steps.length && !best.left.length) return <p>There is nothing to plan yet.</p>;
   const end = Math.max(team.contractEnd + 2, ...best.steps.map((s) => s.done)) * 1.02;
   const at = (n: number) => `${(100 * n) / end}%`;

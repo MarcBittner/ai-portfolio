@@ -18,7 +18,7 @@ def test_health(client):
 
 
 @pytest.mark.parametrize("path", ["/", "/index.html", "/any/page"])
-def test_the_page_may_not_send_anything(client, path):
+def test_the_page_may_not_open_connections(client, path):
     r = client.get(path)
     assert r.status_code == 200 and "connect-src 'none'" in r.headers["content-security-policy"]
 
