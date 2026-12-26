@@ -22,10 +22,10 @@ The valley, the notes, the assets and the picture from the air are invented.
 ## Try it
 
 1. Press **Reset sample data**. The first note is open. Its words fit C-13, but the phone was on the other bank, 7 m from C-23. No pin is set.
-2. Press **Crew was not next to it: pin C-13**. The pin moves to the bank the crew described. Press **Add to test notes**.
-3. Press **Next open note**. Two culverts on one road are close together. Press **C-16, the one to the east**.
+2. Press **Crew was not next to it**: pin C-13. The pin moves to the bank the crew described. Press **Add to test notes**.
+3. Press **Next open note**. Two culverts on one road are close together. Press **C-16**, the one to the east.
 4. Press **Release check**. Five versions of the note reader run on the test notes, yours included. "Let the words overrule the phone" saves 8 questions and is held for 2 wrong pins.
-5. Press **Show wrong pins**, then **Open note 37 on the map**. Here the crew said left and meant right.
+5. Press **Show wrong pins**, then **Open note** 37 on the map. Here the crew said left and meant right.
 
 ## Screens
 
