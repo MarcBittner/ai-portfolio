@@ -1,4 +1,5 @@
 import { bits } from "./engine.ts";
+import { reveal } from "./reveal.ts";
 import type { Plan, Survey, Workspace } from "./types.ts";
 import { blocker, whyWaits } from "./words.ts";
 
@@ -22,8 +23,10 @@ export function Board({ ws, s, plan, must, toggle, open, setOpen }: Props) {
               <h3>{b.name}{b.version > 1 && <span className="v"> version {b.version}</span>}</h3>
               <p>{b.ticket}</p>
               <p className={fault ? "own bad" : "own"}>
-                {fault?.kind === "red" ? "Red on its own" : fault ? "Green, but proves nothing"
-                  : `Own checks green. ${p.red} of ${p.all} ${p.all === 1 ? "was" : "were"} red without the change.`}
+                {fault?.kind === "red" ? "Red on its own" : fault ? "Its own checks pass, but prove nothing"
+                  : p.starts
+                    ? `Its own checks pass. Without the change, ${p.red} of ${p.all} ${p.red === 1 ? "fails" : "fail"}.`
+                    : "Its own checks pass. Without the change they cannot start."}
               </p>
             </div>
             <label className="must"><input type="checkbox" checked={must.includes(b.id)} onChange={() => toggle(b.id)} />
@@ -33,7 +36,7 @@ export function Board({ ws, s, plan, must, toggle, open, setOpen }: Props) {
               <span className="verdict">{goes ? "Merge today" : fault ? "Send back" : "Hold"}</span>
             </div>
             {!goes && <p className="why">{plan.possible || fault ? whyWaits(ws, s, plan, i) : "Waits until your marks fit together."}{" "}
-              {key && (plan.possible || fault) && <button className="link" aria-expanded={open === key} onClick={() => { setOpen(key); document.getElementById("clashes")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }}>Show it<span className="sr"> for {b.name}</span></button>}</p>}
+              {key && (plan.possible || fault) && <button className="link" aria-expanded={open === key} onClick={() => { setOpen(key); reveal(); }}>Show it<span className="sr"> for {b.name}</span></button>}</p>}
           </article>
         );
       })}

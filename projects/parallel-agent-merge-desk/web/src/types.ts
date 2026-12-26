@@ -3,6 +3,8 @@ export type Files = Record<string, string>;
 /** One agent's work: the changed files in full, null for a deleted file, and the checks written for its ticket. */
 export interface Branch {
   id: string;
+  /** The branch in git, as the merge list names it. */
+  ref?: string;
   name: string;
   ticket: string;
   files: Record<string, string | null>;
@@ -26,15 +28,21 @@ export type Fault = { kind: "red"; reds: Red[] } | { kind: "proof"; checks: numb
 
 export interface Clash { mask: number; reds: Red[] }
 
+export interface Proof { red: number; all: number; /** False when the checks cannot even be loaded without the branch. */ starts: boolean }
+
 export interface Survey {
   baseReds: Red[];
   /** Per branch, on its own: null when it may be considered at all. */
   faults: (Fault | null)[];
   /** Own checks that are red on the shared code without the branch. */
-  proofs: { red: number; all: number }[];
+  proofs: Proof[];
   /** Red checks for each combination of branches that are fine alone. Index is the bit mask. */
   runs: Map<number, Run>;
   clashes: Clash[];
+  /** All branches that are not red alone, in one merge. */
+  together: Run;
+  /** What a merge queue would land: it takes branches as they arrive and refuses the one that turns a check red. */
+  queue: number;
   lines: number[];
 }
 

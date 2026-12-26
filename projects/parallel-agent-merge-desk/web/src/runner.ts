@@ -35,4 +35,4 @@ function start<T>(job: Job, stop: AbortSignal | undefined, onProgress?: (p: Prog
 }
 
 export const runSurvey = (ws: Workspace, stop?: AbortSignal, onProgress?: (p: Progress) => void) => start<Survey>({ kind: "survey", ws }, stop, onProgress);
-export const runReply = (ws: Workspace, id: string, reply: Reply, going: number) => start<Verdict>({ kind: "reply", ws, id, reply, going }, undefined);
+export const runReply = (ws: Workspace, id: string, reply: Reply, going: number, named: number[]) => start<Verdict>({ kind: "reply", ws, id, reply, going, named }, undefined);

@@ -1,5 +1,5 @@
 import { bits, makePlan, patches } from "./engine.ts";
-import type { Clash, Plan, Red, Survey, Workspace } from "./types.ts";
+import type { Branch, Clash, Plan, Red, Survey, Workspace } from "./types.ts";
 
 export const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 export const count = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
@@ -9,6 +9,15 @@ export const nameOf = (ws: Workspace, mask: number) => list(bits(mask).map((i) =
 export function blocker(s: Survey, plan: Plan, i: number): Clash | undefined {
   return s.clashes.find((c) => c.mask & (1 << i) && ((c.mask & ~(1 << i)) & ~plan.mask) === 0);
 }
+
+/** What a repair of this branch must solve: the open clash, and each clash with branches that are going. */
+export function clashesFor(s: Survey, plan: Plan, i: number, open: Clash | null): Clash[] {
+  const me = 1 << i;
+  return [...(open ? [open] : []), ...s.clashes.filter((c) => c !== open && c.mask & me && (c.mask & ~me & ~plan.mask) === 0)];
+}
+
+/** The branch in git. Names made here only hold letters, digits, dots, dashes and slashes. */
+export const refOf = (b: Branch) => b.ref ?? `agent/${b.id}`;
 
 export function whyWaits(ws: Workspace, s: Survey, plan: Plan, i: number): string {
   const fault = s.faults[i];
@@ -38,12 +47,15 @@ export interface Refusal { reason: string; reds: Red[] }
 const code = (name: string, text: string | null) => `--- ${name}\n${text === null ? "(deleted)" : text.trimEnd()}\n`;
 
 /** The whole order for the agent. It must be able to work from this text and nothing else. */
-export function brief(ws: Workspace, s: Survey, i: number, clash: Clash | null, refused: Refusal | null): string {
+export function brief(ws: Workspace, s: Survey, i: number, clashes: Clash[], refused: Refusal | null): string {
   const b = ws.branches[i], fault = s.faults[i], out = [`# ${b.name}: send back`, "", `Ticket: ${b.ticket}`];
-  const others = clash ? bits(clash.mask & ~(1 << i)).map((n) => ws.branches[n]) : [];
-  if (clash) {
-    out.push("", `Your branch is green alone. Together with ${list(others.map((o) => o.name))} this goes wrong:`);
-    for (const r of clash.reds) out.push(`- ${r.check}. ${r.why}`);
+  const others = bits(clashes.reduce((m, c) => m | c.mask, 0) & ~(1 << i)).map((n) => ws.branches[n]);
+  if (clashes.length) {
+    out.push("", "Your branch is green alone.");
+    for (const c of clashes) {
+      out.push(`Together with ${nameOf(ws, c.mask & ~(1 << i))} this goes wrong:`);
+      for (const r of c.reds) out.push(`- ${r.check}. ${r.why}`);
+    }
   } else if (fault?.kind === "proof") {
     out.push("", "Your checks also pass on the shared code without your change. They prove nothing yet.",
       "Write a check that fails on the shared code without your change, and passes with it. Test the case in the ticket.");
@@ -55,7 +67,7 @@ export function brief(ws: Workspace, s: Survey, i: number, clash: Clash | null, 
     out.push("", `Your last answer was refused. ${refused.reason}`);
     for (const r of refused.reds) out.push(`- ${r.check}. ${r.why}`);
   }
-  out.push("", "Done when:", `- the checks of your own ticket are green${others.length ? `, alone and together with ${list(others.map((o) => o.name))}` : ""}`,
+  out.push("", "Done when:", `- the checks of your own ticket are green${clashes.length ? `, alone and together with ${clashes.map((c) => nameOf(ws, c.mask & ~(1 << i))).join(", and with ")}` : ""}`,
     "- each of the team's rules is green");
   out.push("", "Limits:", "- Do not change rules.ts.", ...(fault?.kind === "proof" ? [] : ["- Do not change your own checks."]),
     "- Do not undo your ticket to get to green.", "- Send each file you change in full.");
@@ -86,17 +98,21 @@ export function reading(ws: Workspace, plan: Plan): Reading[] {
 
 export function mergeList(ws: Workspace, s: Survey, plan: Plan): string {
   const order = plan.order ?? bits(plan.mask);
-  const out = ["Merge today, in this order:"];
-  for (const i of order) out.push(`  git merge --no-ff agent/${ws.branches[i].id}`);
+  const newer = order.map((i) => ws.branches[i]).filter((b) => b.version > 1);
+  const out = newer.map((b) => `First: ${refOf(b)} does not hold the accepted answer yet. Commit the files at the end of this list to it.`);
+  out.push(plan.order ? "Merge today, in this order:" : "Merge today in one go. Between the single merges a check is red:");
+  for (const i of order) out.push(`  git merge --no-ff ${refOf(ws.branches[i])}`);
   const r = reading(ws, plan);
   if (r.length) out.push(`A person reads: ${r.map((x) => `${x.why} (${x.files.join(", ")}, ${count(x.lines, "line")})`).join("; ")}`);
   const rest = ws.branches.map((_, i) => i).filter((i) => !(plan.mask & (1 << i)));
   if (rest.length) out.push("Not today:", ...rest.map((i) => `  ${ws.branches[i].name}: ${whyWaits(ws, s, plan, i)}`));
+  for (const b of newer) out.push("", `Accepted files for ${refOf(b)}:`, ...Object.entries(b.files).map(([f, t]) => code(f, t)), code("the checks of its ticket", b.checks));
   return out.join("\n");
 }
 
-export function headline(n: number, redAlone: number, able: number, reds: number): string {
+export function headline(n: number, redAlone: number, able: number, reds: number, conflict = false): string {
   const start = redAlone ? `${n - redAlone} of ${count(n, "agent branch", "agent branches")} ${n - redAlone === 1 ? "is" : "are"} green alone.` : `${n === 1 ? "The agent branch is" : `All ${n} agent branches are`} green alone.`;
   if (able < 2) return able ? `${start} ${n === 1 ? "It" : "One"} can be merged.` : `${start} None can be merged yet.`;
+  if (conflict) return `${start} Merged together, git reports a conflict.`;
   return reds ? `${start} Merged together, ${count(reds, "check")} ${reds === 1 ? "goes" : "go"} red.` : `${start} Merged together, they stay green.`;
 }

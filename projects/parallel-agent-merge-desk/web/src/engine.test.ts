@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bits, makePlan, merge, queue, survey, tryReply } from "./engine.ts";
+import { bits, makePlan, merge, survey, tryReply } from "./engine.ts";
 import { replies, sample } from "./sample.ts";
 import type { Branch, Workspace } from "./types.ts";
 
@@ -99,6 +99,35 @@ describe("the sample, worked out by hand", () => {
 });
 
 describe("small cases", () => {
+  it("the headline counts all branches together, the one that proves nothing too", () => {
+    const ws = small(["a", "b"], `check("ab", () => { if (a && b) fail("ab"); });`);
+    ws.branches[1].checks = `check("empty", () => {});`;
+    const s = survey(ws);
+    expect(s.faults[1]).toMatchObject({ kind: "proof" });
+    expect(s.together.reds.map((r) => r.check)).toEqual(["ab"]);
+  });
+
+  it("a merge queue also lands a green branch that proves nothing", () => {
+    const ws = small(["a", "b"], "");
+    ws.branches[1].checks = `check("empty", () => {});`;
+    expect(names(ws, survey(ws).queue)).toEqual(["a", "b"]);
+  });
+
+  it("checks that cannot start without the change are told apart from checks that fail", () => {
+    const ws = small(["a"], "");
+    expect(survey(ws).proofs[0]).toEqual({ red: 1, all: 1, starts: true });
+    ws.branches[0].files["new.ts"] = "export const x = 1;\n";
+    ws.branches[0].checks = `import { x } from "./new"; check("x", () => same(x, 1)); check("y", () => {});`;
+    expect(survey(ws).proofs[0].starts).toBe(false);
+  });
+
+  it("a reply is also judged beside the branches its order names, when they are not going", () => {
+    const ws = small(["a", "b", "c"], `check("ab", () => { if (a && b) fail("x"); });\ncheck("ac", () => { if (a && c) fail("x"); });`);
+    const same_ = { files: { "a.ts": "export const on: boolean = true; // tried\n" } };
+    expect(tryReply(ws, "a", same_, 0)).toMatchObject({ ok: true });
+    expect(tryReply(ws, "a", same_, 0, [3])).toMatchObject({ ok: false, reason: expect.stringContaining("the order names") });
+  });
+
   it("a second clash hidden behind the first is still found", () => {
     const ws = small(["a", "b", "c"], `check("ab", () => { if (a && b) fail("ab"); });\ncheck("abc", () => { if (a && b && c) fail("abc"); });`);
     expect(survey(ws).clashes.map((c) => [names(ws, c.mask).join(""), c.reds.map((r) => r.check).join()])).toEqual([["ab", "ab"], ["abc", "abc"]]);
@@ -147,7 +176,7 @@ describe("small cases", () => {
   it("a queue in order of arrival keeps the early one and refuses the late one", () => {
     const ws = small(["a", "b", "c"], `check("ab", () => { if (a && b) fail("x"); });\ncheck("ac", () => { if (a && c) fail("x"); });`);
     const s = survey(ws);
-    expect(names(ws, queue(ws, s))).toEqual(["a"]);
+    expect(names(ws, s.queue)).toEqual(["a"]);
     expect(names(ws, makePlan(ws, s, 0).mask)).toEqual(["b", "c"]);
   });
 

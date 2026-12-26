@@ -6,6 +6,7 @@ const clean = (name: string | undefined) => (name ?? "").replace(/\t.*$/, "").re
 
 /** Turns the output of `git diff main...branch` into the changed files in full. */
 export function fromPatch(base: Files, text: string): Record<string, string | null> {
+  if (/^similarity index 100%$/m.test(text.replace(/\r/g, ""))) throw new Error("A file in this diff was only renamed. Use git diff --no-renames, which lists such a file in full.");
   let parts;
   try {
     parts = parsePatch(text.replace(/\r\n/g, "\n"));

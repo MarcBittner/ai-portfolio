@@ -1,7 +1,7 @@
 import { structuredPatch } from "diff";
 import { diff3Merge } from "node-diff3";
 import { transform } from "sucrase";
-import type { Branch, Clash, Fault, Files, Plan, Red, Reply, Run, Survey, Verdict, Workspace } from "./types.ts";
+import type { Branch, Clash, Fault, Files, Plan, Proof, Red, Reply, Run, Survey, Verdict, Workspace } from "./types.ts";
 
 export const MAX_BRANCHES = 10;
 export const RULES = "rules.ts";
@@ -63,7 +63,7 @@ function resolve(from: string, name: string, files: Files): string {
 const say = (e: unknown) => String(e instanceof Error ? e.message : e).slice(0, 400);
 
 /** Runs one file of checks against a set of files. Each file of checks gets fresh modules. */
-function runChecks(files: Files, source: string, at: string, owner: string): Run {
+function runChecks(files: Files, source: string, at: string, owner: string): Run & { starts: boolean } {
   const reds: Red[] = [], checks: [string, () => unknown][] = [], loaded = new Map<string, { exports: unknown }>();
   const fail = (why: string) => { throw new Error(why); };
   const same = (got: unknown, wanted: unknown, what = "value") => {
@@ -84,7 +84,7 @@ function runChecks(files: Files, source: string, at: string, owner: string): Run
   try {
     load(at, source);
   } catch (e) {
-    return { reds: [{ check: `The checks in ${at} cannot start`, owner, why: say(e) }], total: Math.max(1, checks.length) };
+    return { reds: [{ check: `The checks in ${at} cannot start`, owner, why: say(e) }], total: Math.max(1, checks.length), starts: false };
   }
   for (const [name, run] of checks) {
     try {
@@ -94,7 +94,7 @@ function runChecks(files: Files, source: string, at: string, owner: string): Run
       reds.push({ check: name, owner, why: say(e) });
     }
   }
-  return { reds, total: checks.length };
+  return { reds, total: checks.length, starts: true };
 }
 
 export function run(ws: Workspace, branches: Branch[]): Run {
@@ -107,12 +107,12 @@ export function run(ws: Workspace, branches: Branch[]): Run {
 }
 
 /** How many of the branch's own checks are red on the shared code. If none is, green says nothing about the branch. */
-function proof(ws: Workspace, b: Branch) {
+function proof(ws: Workspace, b: Branch): Proof {
   const without = runChecks(ws.base, b.checks, `checks of ${b.name}`, b.id);
-  return { red: without.reds.length, all: without.total };
+  return { red: without.reds.length, all: without.total, starts: without.starts };
 }
 
-function alone(ws: Workspace, b: Branch): { fault: Fault | null; proof: { red: number; all: number } } {
+function alone(ws: Workspace, b: Branch): { fault: Fault | null; proof: Proof } {
   const { reds } = run(ws, [b]), p = proof(ws, b);
   return { proof: p, fault: reds.length ? { kind: "red", reds } : p.red ? null : { kind: "proof", checks: p.all } };
 }
@@ -145,7 +145,12 @@ export function survey(ws: Workspace, progress: (done: number, all: number, mask
     progress(n, masks.length, mask);
     runs.set(mask, run(ws, bits(mask).map((i) => ws.branches[i])));
   });
-  return { baseReds: base.reds, faults, proofs: single.map((s) => s.proof), runs, clashes: findClashes(runs), lines: ws.branches.map((b) => changedLines(ws, b)) };
+  const sound = ws.branches.filter((_, i) => faults[i]?.kind !== "red");
+  const queue = base.reds.length ? 0 : ws.branches.reduce((mask, _, i) => {
+    const next = mask | (1 << i);
+    return (runs.get(next) ?? run(ws, bits(next).map((n) => ws.branches[n]))).reds.length ? mask : next;
+  }, 0);
+  return { together: base.reds.length ? base : run(ws, sound), queue, baseReds: base.reds, faults, proofs: single.map((s) => s.proof), runs, clashes: findClashes(runs), lines: ws.branches.map((b) => changedLines(ws, b)) };
 }
 
 /** The smallest sets in which a check goes red. Kept per check, so one clash cannot hide another. */
@@ -196,16 +201,8 @@ function mergeOrder(s: Survey, target: number): number[] | null {
   return walk(0);
 }
 
-/** What a merge queue does: takes branches as they arrive and refuses the one that turns the checks red. */
-export function queue(ws: Workspace, s: Survey): number {
-  return ws.branches.reduce((mask, _, i) => {
-    const next = mask | (1 << i);
-    return s.runs.get(next) && !s.runs.get(next)!.reds.length ? next : mask;
-  }, 0);
-}
-
-/** Judges what an agent sends back: first alone, then together with the branches that are going. */
-export function tryReply(ws: Workspace, id: string, reply: Reply, going: number): Verdict {
+/** Judges what an agent sends back: alone, with the branches that are going, and with each group its order names. */
+export function tryReply(ws: Workspace, id: string, reply: Reply, going: number, named: number[] = []): Verdict {
   const i = ws.branches.findIndex((b) => b.id === id), old = ws.branches[i];
   const no = (reason: string, reds: Red[] = []): Verdict => ({ ok: false, reason, reds });
   if (Object.keys(reply.files).some((f) => f.replace(/^.*\//, "") === RULES)) return no(`It changes ${RULES}. The team's rules are not the agent's to change.`);
@@ -215,8 +212,12 @@ export function tryReply(ws: Workspace, id: string, reply: Reply, going: number)
   const now = alone(ws, branch).fault;
   if (now?.kind === "red") return no(now.reds[0].owner === id ? "Its own ticket no longer holds." : "It is red before any other branch is merged.", now.reds);
   if (now?.kind === "proof") return no("Its checks still pass without the change, so they prove nothing.");
-  const others = bits(going & ~(1 << i)).map((n) => ws.branches[n]);
-  const { reds } = run(ws, [...ws.branches.filter((b) => others.includes(b) || b === old)].map((b) => (b === old ? branch : b)));
+  const beside = (mask: number) => run(ws, bits(mask | (1 << i)).map((n) => (n === i ? branch : ws.branches[n]))).reds;
+  const reds = beside(going);
   if (reds.length) return no("It is still red together with the branches that are going.", reds);
+  for (const mask of named) {
+    const left = beside(mask);
+    if (left.length) return no("It is still red together with the branches the order names.", left);
+  }
   return { ok: true, branch };
 }

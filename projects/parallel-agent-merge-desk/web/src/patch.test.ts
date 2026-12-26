@@ -35,3 +35,8 @@ it("says what does not fit", () => {
   expect(() => fromPatch(base, "--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-nine\n+y\n")).toThrow("does not fit a.ts");
   expect(() => fromPatch(base, "--- a/rules.ts\n+++ b/rules.ts\n@@ -1 +1 @@\n-x\n+y\n")).toThrow("rules.ts");
 });
+
+it("a file that was only renamed is not dropped in silence", () => {
+  const text = "diff --git a/a.ts b/c.ts\nsimilarity index 100%\nrename from a.ts\nrename to c.ts\n--- a/src/b.ts\n+++ b/src/b.ts\n@@ -1 +1 @@\n-x\n+y\n";
+  expect(() => fromPatch(base, text)).toThrow("--no-renames");
+});
