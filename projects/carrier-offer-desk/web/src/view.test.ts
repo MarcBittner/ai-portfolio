@@ -31,3 +31,9 @@ test("a changed log or lane is the reader's own load, a changed miss cost is not
   expect(isOwn({ ...s, load: { ...s.load, miss_cost: 9 } }, s)).toBe(false);
   expect(isOwn({ ...s, log: "x" }, s)).toBe(true);
 });
+
+test("three parts with one verdict read as a list", () => {
+  const part = (key: Part["key"]): Part => ({ key, verdict: "No proof", blend: { gain: 1, error: 1 }, by_day: [], upkeep: 3, pays_from: null });
+  expect(conclusion([part("rate_named"), part("reason"), part("day_check")]))
+    .toBe("No proof yet for reading the rate a carrier names ($1 a load), reading why a carrier said no ($1 a load) and asking if today is an ordinary day ($1 a load).");
+});

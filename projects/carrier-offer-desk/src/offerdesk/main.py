@@ -20,6 +20,7 @@ from .shapes import Carrier, Desk, Reply, State
 MAX_BODY = 120_000
 app = FastAPI(title="Carrier offer desk")
 _replays = threading.BoundedSemaphore(1)
+_queue = threading.BoundedSemaphore(8)  # a longer line would outlast the page's patience
 
 
 class Answer(BaseModel):
@@ -142,8 +143,13 @@ def _run(log: str, settings: str, calls: int, miss: int) -> Replay:
 def trial(body: Trial) -> Replay:
     load = body.state.load
     calls = max(1, min(10, (load.cover_by - load.start) // load.minutes_per_call))
-    with _replays:
-        return _run(body.state.log, body.settings.model_dump_json(), calls, load.miss_cost)
+    if not _queue.acquire(blocking=False):
+        raise HTTPException(503, "Other visitors are replaying loads right now. Press Replay the loads again in a moment.")
+    try:
+        with _replays:
+            return _run(body.state.log, body.settings.model_dump_json(), calls, load.miss_cost)
+    finally:
+        _queue.release()
 
 
 DIST = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "web" / "dist"))

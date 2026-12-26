@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from .shapes import Reading
 
 TIMEOUT = 20.0
+CONNECT_TIMEOUT = 3.0
 REST_S = 60.0
 PROMPT = """You read one message from a truck carrier answering a freight broker's offer for a load.
 Return one JSON object, nothing else: {"kind": "...", "amount": null, "quote": "..."}
@@ -46,9 +47,15 @@ NO_TRUCK = re.compile(
     r"(?:don'?t|do not|doesn'?t|won'?t) (?:run|go to|go into|service|haul)|broke down|broken down|breakdown|in the shop|"
     r"out of hours|only (?:have |run )?dry vans?|don'?t have (?:a|any) (?:truck|reefer|driver)", re.IGNORECASE)
 YES = re.compile(
-    r"\b(?:yes|yep|yeah|ok|okay|works|deal|confirmed|sounds good|book (?:it|us|me)|(?:we|i)(?:'ll| will) take it|"
-    r"send (?:me |us |over )?(?:the )?(?:rate ?con(?:firmation)?|rc))\b", re.IGNORECASE)
+    r"(?:(?:^|[.!,;:\n]|\d|\bthat'?s|\bhey|\bhi)\s*\b(?P<word>yes|yep|yeah|ok|okay)|\b(?:works|deal|confirmed|sounds good|book (?:it|us|me)|(?:we|i)(?:'ll| will) take it|"
+    r"send (?:me |us |over )?(?:the )?(?:rate ?con(?:firmation)?|rc)))\b", re.IGNORECASE)
 NEGATED = re.compile(r"\b(?:no|not|can'?t|cannot|won'?t|never)\b", re.IGNORECASE)
+BARE_NO = re.compile(r"\b(?:no|nope|nah|pass|not interested|(?:can'?t|cannot|won'?t) do)\b", re.IGNORECASE)
+OTHER_DAY = re.compile(
+    r"(?<!deliver )(?<!delivers )(?<!delivered )(?<!delivery )\b(?:tomorrow|tmrw|tmw|next week|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b",
+    re.IGNORECASE)
+WHICH_DAY = "The message names another day. Check that the truck is free for this pickup."
+WHICH_NO = "This is a no without a reason. Say whether it was the rate or the truck."
 
 
 def amounts(text: str, miles: int) -> tuple[list[tuple[int, str]], list[int]]:
@@ -86,13 +93,18 @@ def far_from(amount: int, usual: float) -> bool:
     return not 0.25 * usual <= amount <= 4 * usual
 
 
+def day_hold(kind: str, text: str) -> str | None:
+    """A price for a truck on another day is no price for this load."""
+    return WHICH_DAY if kind in ("yes", "ask") and OTHER_DAY.search(text) else None
+
+
 def read_rules(text: str, offer: int, usual: float, miles: int, pickup: int, note: str = "") -> Reading:
     found, times = amounts(text, miles)
     ready = max(times, default=None)
     strong, truck, yes = STRONG.search(text), NO_TRUCK.search(text), YES.search(STRONG.sub(" ", text))
 
-    def out(kind, quote="", amount=None):
-        return Reading(kind=kind, amount=amount, quote=quote, ready=ready, note=note)
+    def out(kind, quote="", amount=None, hold=None):
+        return Reading(kind=kind, amount=amount, quote=quote, ready=ready, note=note, hold=hold or day_hold(kind, text))
 
     odd = [a for a, _ in found if far_from(a, usual)]
     own = {a: q for a, q in found if a != offer}
@@ -106,8 +118,10 @@ def read_rules(text: str, offer: int, usual: float, miles: int, pickup: int, not
         return out("no_truck", truck[0])
     if yes:
         return out("unclear") if strong or "?" in text or NEGATED.search(STRONG.sub(" ", text)) and not times \
-            else out("yes", yes[0], offer)
-    return out("too_low", strong[0]) if strong else out("unclear")
+            else out("yes", yes["word"] or yes[0], offer)
+    if strong:
+        return out("too_low", strong[0])
+    return out("unclear", hold=WHICH_NO if BARE_NO.search(text) and "?" not in text else None)
 
 
 class ModelFailed(Exception):
@@ -140,7 +154,7 @@ def _post(text: str, offer: int, visitor: str) -> dict:
         head["authorization"] = f"Bearer {os.environ['LLM_API_KEY']}"
     try:
         url = os.environ["LLM_GATEWAY_URL"].rstrip("/")
-        reply = httpx.post(f"{url}/v1/chat/completions", json=body, headers=head, timeout=TIMEOUT)
+        reply = httpx.post(f"{url}/v1/chat/completions", json=body, headers=head, timeout=httpx.Timeout(TIMEOUT, connect=CONNECT_TIMEOUT))
         reply.raise_for_status()
         data = reply.json()
         if data.get("x_tier") == "offline":
@@ -198,7 +212,7 @@ def read(text: str, offer: int, usual: float, miles: int, pickup: int, visitor: 
     if isinstance(got, str):
         return read_rules(text, **ctx, note=f"The model's reading was dropped: {got}.")
     rules = read_rules(text, **ctx)
-    got = got.model_copy(update={"ready": rules.ready})
+    got = got.model_copy(update={"ready": rules.ready, "hold": day_hold(got.kind, text)})
     if rules.kind != "unclear" and (rules.kind, rules.amount) != (got.kind, got.amount):
         return got.model_copy(update={"hold": "The model and the fixed rules read this differently.", "other": rules})
     return got

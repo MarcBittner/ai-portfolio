@@ -56,9 +56,9 @@ export function Worth({ state }: { state: State }) {
             <thead><tr><th>Part</th><th>Without it</th>{DAYS.map((d) => <th key={d}>{d}</th>)}<th>Your mix</th><th>Pays for its upkeep</th><th>Verdict</th></tr></thead>
             <tbody>{got.parts.map((p) => <tr key={p.key}>
               <td><strong>{PARTS[p.key].name}</strong><br /><span className="small">{PARTS[p.key].by}</span></td>
-              <td>{PARTS[p.key].without}</td>
-              {[...p.by_day, p.blend].map((g, i) => <td key={i} className="num">{usd(g.gain)}<br /><span className="small">± {usd(1.96 * g.error)}</span></td>)}
-              <td>{paysFrom(p.pays_from)}</td>
+              <td><span className="cardonly">Without it: </span>{PARTS[p.key].without}</td>
+              {[...p.by_day, p.blend].map((g, i) => <td key={i} className="num"><span className="cardonly">{[...DAYS, "Your mix"][i]}</span>{usd(g.gain)}<br /><span className="small">± {usd(1.96 * g.error)}</span></td>)}
+              <td><span className="cardonly">Pays for its upkeep: </span>{paysFrom(p.pays_from)}</td>
               <td><span className={`tag ${p.verdict === "Keep it" ? "good" : p.verdict === "Drop it" ? "bad" : "warn"}`}>{MARKS[p.verdict]} {p.verdict}</span></td>
             </tr>)}</tbody></table></div>
           <p className="small">± is the 95% range for the average. “Keep it” means the whole range is above the upkeep, {usd(ran.upkeep)} a load for one part and {usd(ran.upkeep * 3)} for the whole desk. “Drop it” means the whole range is below. Otherwise there is no proof.</p>

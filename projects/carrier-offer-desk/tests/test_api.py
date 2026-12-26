@@ -76,3 +76,22 @@ def test_calling_list_runs_out():
 def test_replay_endpoint():
     r = client.post("/api/replay", json={"state": start()["state"], "settings": {"loads": 50}})
     assert r.status_code == 200 and len(r.json()["parts"]) == 4
+
+
+def test_a_missed_pickup_cheaper_than_any_offer_is_explained():
+    s = start()["state"]
+    s["load"]["miss_cost"] = 100
+    for path, body in (("/api/desk", s), ("/api/replay", {"state": s, "settings": {"loads": 50}})):
+        r = client.post(path, json=body)
+        assert r.status_code == 422 and "missed pickup" in r.json()["detail"]
+
+
+def test_a_full_replay_queue_says_so_at_once(monkeypatch):
+    monkeypatch.setattr(main, "_queue", main.threading.BoundedSemaphore(1))
+    main._queue.acquire()
+    r = client.post("/api/replay", json={"state": start()["state"], "settings": {"loads": 50}})
+    assert r.status_code == 503 and "again" in r.json()["detail"]
+
+
+def test_answers_are_not_kept_by_a_cache_on_the_way():
+    assert client.get("/api/sample").headers["cache-control"] == "private, no-store"

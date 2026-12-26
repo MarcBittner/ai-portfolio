@@ -32,15 +32,16 @@ export const isOwn = (now: State, sample: State) =>
   now.log !== sample.log || now.load.lane !== sample.load.lane || now.load.miles !== sample.load.miles;
 
 export const PARTS: Record<PartKey, { name: string; by: string; without: string }> = {
-  whole: { name: "The whole desk", by: "All of the parts", without: "Rate ladder: start 5% under the lane, add a step after each no" },
+  whole: { name: "The whole desk", by: "All of the parts", without: "Rate ladder: start 5% under the lane, add a step after each no, take an ask within one step" },
   rate_named: { name: "Reading the rate a carrier names", by: "Language model, or fixed rules", without: "A named rate is logged as a plain no" },
   reason: { name: "Reading why a carrier said no", by: "Language model, or fixed rules", without: "“No truck” is logged as “rate too low”" },
   day_check: { name: "Asking if today is an ordinary day", by: "Statistics", without: "The lane's history is always believed" },
 };
 
 export function conclusion(parts: Part[]): string {
-  const say = (v: string) => parts.filter((p) => p.key !== "whole" && p.verdict === v)
-    .map((p) => `${PARTS[p.key].name.toLowerCase()} (${usd(p.blend.gain)} a load)`).join(" and ");
+  const list = (xs: string[]) => (xs.length > 2 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs.join(" and "));
+  const say = (v: string) => list(parts.filter((p) => p.key !== "whole" && p.verdict === v)
+    .map((p) => `${PARTS[p.key].name.toLowerCase()} (${usd(p.blend.gain)} a load)`));
   const line = (v: string, lead: string) => (say(v) ? `${lead} ${say(v)}.` : "");
   return [line("Keep it", "Keep"), line("Drop it", "Drop"), line("No proof", "No proof yet for")].filter(Boolean).join(" ");
 }

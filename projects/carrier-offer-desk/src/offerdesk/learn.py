@@ -164,4 +164,7 @@ def price_steps(lane: Lane, miss: float) -> np.ndarray:
         else 250
     p = np.arange(math.floor(lane.rate * 0.6 / step), math.ceil(lane.rate * 1.9 / step) + 1) * float(step)
     keep = p[p <= miss]
-    return keep if len(keep) else p[:1]
+    if not len(keep):
+        raise BadLog(f"A missed pickup that costs ${miss:,.0f} is cheaper than any offer worth making on this lane, "
+                     f"where the going rate is ${lane.rate:,.0f}. Raise what a missed pickup costs.")
+    return keep

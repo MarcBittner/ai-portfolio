@@ -41,7 +41,7 @@ export function Chart({ desk, offer }: { desk: Desk; offer: number | null }) {
           <circle className="past" cx={x(xs[at])} cy={y(past[at])} r="4" /><circle className="today" cx={x(xs[at])} cy={y(today[at])} r="4" />
         </g>}
       </svg>
-      <p className="readout">{at === null ? "Point at the chart to read a rate."
+      <p className="readout">{at === null ? "Point at the chart, or tap it, to read a rate."
         : `At ${usd(xs[at])}: ${pct(past[at])} by lane history, ${pct(today[at])} with today's replies.`}</p>
       <details><summary>Show as a table</summary>
         <div className="scroll"><table><thead><tr><th>Rate</th><th>Lane history</th><th>Today</th></tr></thead>

@@ -94,7 +94,7 @@ def approvals(price: int, m: Learner, state: State) -> list[str]:
     out = []
     if m.ordinary() < TRUST_FLOOR:
         out.append(f"The chance that today is an ordinary day on this lane is {pct(m.ordinary())}. Below "
-                   f"{pct(TRUST_FLOOR)} the tool may not send on its own")
+                   f"{pct(TRUST_FLOOR)} a person approves each offer")
     limit = buy_limit(state.load)
     if price > limit:
         out.append(f"{usd(price)} is above the buy limit of {usd(limit)}, which keeps {state.load.margin_pct}% margin")
@@ -161,8 +161,8 @@ def evaluate(state: State) -> Desk:
         advice = Advice(kind="offer", offer=offers[0], headline=f"Offer the next carrier {usd(offers[0])}",
                         approval=approvals(offers[0], m, state), yes_chance=chance, why=[
                             f"{pct(chance)} chance that the next carrier takes it, with {calls} calls left before {clock(load.cover_by)}",
-                            (f"Any more now costs more than it saves: carrying on from here is expected to cost {usd(cost)}, "
-                            f"with {usd(load.miss_cost)} for a missed pickup counted in")])
+                            (f"This offer keeps the expected cost lowest, at {usd(cost)}. "
+                            f"That counts the chance of a missed pickup at {usd(load.miss_cost)}")])
     prices = np.linspace(lane.rate * 0.75, lane.rate * 1.5, 46)
     low, high = m.band()
     return Desk(

@@ -51,7 +51,7 @@ export function Cover({ answer, sample, booked, busy, run, book }: Props) {
   return (
     <>
       <h1>What do we offer the next carrier, and can we still trust that number today?</h1>
-      <p className="lead">For a freight broker with a truck to find before pickup. The desk reads each carrier's reply, works out today's rate, and says what to offer next. Press the blue button.</p>
+      <p className="lead">For a freight broker who must find a truck before pickup. Each carrier's reply changes the next offer. Press the blue button.</p>
 
       <dl className="strip">
         <div className="wide"><dt>Load</dt><dd>{load.lane}</dd><dd className="small">{load.freight}</dd></div>
@@ -68,9 +68,9 @@ export function Cover({ answer, sample, booked, busy, run, book }: Props) {
               <h2>Booked: {booked.who} at {usd(booked.price)}</h2>
               <p>{profit >= 0 ? `The desk keeps ${usd(profit)}, ${pct(profit / load.customer_pays)} of what the customer pays.` : `The desk loses ${usd(-profit)} on this load. A missed pickup would have cost ${usd(load.miss_cost)}.`}</p>
               {desk.ladder && <p>{desk.ladder.booked === null
-                ? `The usual habit, $50 more after each no, would have run out of time on this call list after ${desk.ladder.calls} calls.`
-                : `The usual habit, $50 more after each no, would have paid ${usd(desk.ladder.booked)} to ${desk.ladder.who} on call ${desk.ladder.calls} of the same list.`}</p>}
-              <p>One load proves little. <a href="#parts">See 300 loads on What each part is worth</a>.</p>
+                ? `The usual habit, $50 more after each no or a close ask taken, would have run out of time on this call list after ${desk.ladder.calls} calls.`
+                : `The usual habit, $50 more after each no or a close ask taken, would have paid ${usd(desk.ladder.booked)} to ${desk.ladder.who} on call ${desk.ladder.calls} of the same list.`}</p>}
+              <p>One load proves little. <a href="#parts">See 300 loads for each kind of day</a>.</p>
             </> : <>
               <h2>{advice.headline}</h2>
               {advice.why.map((w) => <p key={w}>{w.replace(/\.$/, "")}.</p>)}
@@ -97,7 +97,7 @@ export function Cover({ answer, sample, booked, busy, run, book }: Props) {
               <i className={desk.ordinary < 0.5 ? "low" : ""} style={{ width: `${desk.ordinary * 100}%` }} /><b /></div>
             <p><strong>{pct(desk.ordinary)}.</strong> {desk.ordinary < 0.5
               ? "Today's replies do not fit the lane's history. The desk now goes by the replies, and a person approves each offer."
-              : "Today's replies fit the lane's history, so the desk may send offers up to the buy limit by itself."}</p>
+              : "Today's replies fit the lane's history, so an offer up to the buy limit needs no approval."}</p>
           </section>
 
           <section>
@@ -105,7 +105,7 @@ export function Cover({ answer, sample, booked, busy, run, book }: Props) {
             <div className="scroll"><table className="why"><tbody>
               <tr><td>Going rate from {desk.log_rows} past offers</td><td>{usd(desk.lane_rate)}</td></tr>
               <tr><td>Going rate with today's replies<br /><span className="small">8 times in 10 it is between {usd(desk.band[0])} and {usd(desk.band[1])}</span></td><td>{usd(desk.rate)}</td></tr>
-              <tr><td>Carriers called who have a truck</td><td>{pct(desk.truck_share)}</td></tr>
+              <tr><td>Chance that a carrier has a truck for this load</td><td>{pct(desk.truck_share)}</td></tr>
               {calling && suggested !== null && <tr className="strong"><td>Next offer from the desk</td><td>{usd(suggested)}</td></tr>}
               {calling && desk.lane_only_offer !== null && <tr><td>Next offer if today had to be an ordinary day</td><td>{usd(desk.lane_only_offer)}</td></tr>}
               {calling && desk.every_no_offer !== null && <tr><td>Next offer if “no truck” counted as “too low”</td><td>{usd(desk.every_no_offer)}</td></tr>}

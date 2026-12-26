@@ -87,7 +87,7 @@ export function App() {
             <a href="#load" aria-current={tab === "load" ? "page" : undefined}>Cover this load</a>
             <a href="#parts" aria-current={tab === "parts" ? "page" : undefined}>What each part is worth</a>
           </nav>
-          <button className="quiet" disabled={!!busy} onClick={() => void start(false)}>Reset sample data</button>
+          <button className="quiet" disabled={!!busy} onClick={() => { location.hash = "load"; void start(false); }}>Reset sample data</button>
         </div>
       </header>
       <main>
@@ -97,7 +97,7 @@ export function App() {
           ? <Cover answer={answer} sample={sample} booked={booked} busy={busy} run={run} book={book} />
           : <Worth state={answer.state} />)}
       </main>
-      <footer>The load, the carriers and the offer log are invented. Your changes stay in this browser.</footer>
+      <footer>The load, the carriers and the offer log are invented. Your changes are saved in this browser and sent to the server only to be worked out.</footer>
     </>
   );
 }
