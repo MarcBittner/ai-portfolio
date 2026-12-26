@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Drill, Report } from "./types";
-import { alarm, CAUSES, DEFAULTS, drillLines, early, money, signed, span, stamp, verdict } from "./view";
+import { alarm, CAUSES, DEFAULTS, drillLines, early, FIELDS, money, problem, signed, span, stamp, verdict, wordLine } from "./view";
 
 const report = (over: Partial<Report>): Report => ({
   symbols: ["AAA", "BBB"], headlines: 1, from: 0, to: 1, bars: 4032, notebook: 10, port: 10, honest: 10, day_mean: 415,
@@ -43,6 +43,15 @@ describe("words on the page", () => {
     expect(d.text).toContain("counts $300 more");
   });
 
+  it("says which setting is wrong and what it takes", () => {
+    const [threshold, , , margin] = FIELDS;
+    for (const bad of ["", " ", "x", "-1", "11", "1e999"]) expect(problem(threshold, bad)).toBe("Entry threshold needs a number from 0.1 to 10");
+    expect(problem(margin, "2.5")).toContain("whole minutes from 0 to 30");
+    expect(problem(margin, "31")).toContain("from 0 to 30");
+    expect(problem(margin, "0")).toBeNull();
+    expect(problem(threshold, "1.5")).toBeNull();
+  });
+
   it("sets the alarm at the first delay that loses money", () => {
     expect(alarm(report({}))).toContain("more than 1 min later than today. At 2 min");
     expect(alarm(report({ delay_limit: 2 }))).toContain("longest delay tried");
@@ -54,6 +63,13 @@ describe("words on the page", () => {
     expect(early(s, 14)).toBeNull();
     expect(early(s, 10)).toBe("Arrived 4 min after the decision");
     expect(early({ ...s, revision: 1 }, 10)).toBe("This edit arrived 4 min after the decision");
+  });
+
+  it("lists words that sum to the score", () => {
+    const s = { story: "a", revision: 0, text: "", published: 0, received: 0, score: 0.83, words: [{ text: "adds", weight: 0.92 }, { text: "stable", weight: -0.09 }] };
+    expect(wordLine(s)).toEqual(["adds +0.92", "other words −0.09"]);
+    expect(wordLine({ ...s, score: 0.92, words: [s.words[0]] })).toEqual(["adds +0.92"]);
+    expect(wordLine({ ...s, score: 0, words: [] })).toEqual([]);
   });
 
   it("tells what a restart did", () => {

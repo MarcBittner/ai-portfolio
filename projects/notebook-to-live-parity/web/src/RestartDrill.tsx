@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ask } from "./engine";
 import type { Drill, Report, Settings } from "./types";
 import { drillLines, signed, stamp } from "./view";
@@ -16,14 +16,17 @@ export function RestartDrill({ report, fixed, settings, snapshots, start, onPoli
   const [error, setError] = useState("");
   const index = Math.min(at, report.times.length - 2);
 
-  // A result belongs to the settings it was made with.
-  useEffect(() => setResult(null), [fixed, settings, snapshots, report.times.length]);
+  // A result belongs to the settings it was made with, also when it arrives after they changed.
+  const asked = useRef(0);
+  const forget = () => { asked.current++; setResult(null); };
+  useEffect(forget, [fixed, settings, snapshots, report.times.length]);
 
   const run = async () => {
     setError("");
+    const id = ++asked.current;
     try {
       const drill = await ask<Drill>({ op: "drill", fixed, settings, snapshots, damaged: snapshots && damaged, crash: report.times[index], down });
-      setResult({ drill, snapshots });
+      if (id === asked.current) setResult({ drill, snapshots });
     } catch (e) {
       setError((e as Error).message);
     }
@@ -33,21 +36,21 @@ export function RestartDrill({ report, fixed, settings, snapshots, start, onPoli
   return (
     <section>
       <h2>Restart drill</h2>
-      <p className="lead">Stop the live engine in the middle of the run and see whether it still knows what it is doing when it comes back.</p>
+      <p className="lead">Stop the live engine in the middle of the run and see whether it decides the same after it comes back.</p>
       <fieldset>
         <legend>After a restart the port</legend>
-        <label><input type="radio" name="policy" checked={!snapshots} onChange={() => onPolicy(false)} /> starts empty (first port)</label>
+        <label><input type="radio" name="policy" checked={!snapshots} onChange={() => onPolicy(false)} /> starts empty, as the first port does</label>
         <label><input type="radio" name="policy" checked={snapshots} onChange={() => onPolicy(true)} /> loads the last snapshot, replays what it missed, and asks the venue what it holds</label>
         {snapshots && (
-          <label className="sub"><input type="checkbox" checked={damaged} onChange={(e) => { setDamaged(e.target.checked); setResult(null); }} /> damage the last snapshot first</label>
+          <label className="sub"><input type="checkbox" checked={damaged} onChange={(e) => { setDamaged(e.target.checked); forget(); }} /> damage the last snapshot first</label>
         )}
       </fieldset>
       <div className="row wide">
         <label className="grow">Stop at <b>{stamp(report.times[index])}</b>
-          <input type="range" min={0} max={report.times.length - 2} value={index} onChange={(e) => { setAt(Number(e.target.value)); setResult(null); }} />
+          <input type="range" min={0} max={report.times.length - 2} value={index} onChange={(e) => { setAt(Number(e.target.value)); forget(); }} />
         </label>
         <label>Down for{" "}
-          <select value={down} onChange={(e) => { setDown(Number(e.target.value)); setResult(null); }}>
+          <select value={down} onChange={(e) => { setDown(Number(e.target.value)); forget(); }}>
             <option value={15}>15 min</option><option value={60}>1 hour</option><option value={240}>4 hours</option>
           </select>
         </label>

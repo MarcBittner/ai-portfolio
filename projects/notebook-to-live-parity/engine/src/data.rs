@@ -6,6 +6,8 @@ use crate::tokens;
 
 pub const MAX_BARS: usize = 60_000;
 pub const MAX_HEADLINES: usize = 20_000;
+/// A price this many times the one before, up or down, is a slip in the file.
+const MAX_JUMP: f64 = 100.0;
 
 #[derive(Clone, Debug)]
 pub struct Headline {
@@ -204,7 +206,7 @@ pub fn load(headlines: &str, bars: &str, model: &str) -> Result<Data, String> {
         *slot = i;
     }
     let mut out = Vec::new();
-    let mut last: HashMap<usize, i64> = HashMap::new();
+    let mut last: HashMap<usize, (i64, f64)> = HashMap::new();
     for i in 0..t.rows.len() {
         let time = t.time(i, 0, "time")?;
         let symbol = names[t.cell(i, 1)];
@@ -212,8 +214,13 @@ pub fn load(headlines: &str, bars: &str, model: &str) -> Result<Data, String> {
             Ok(c) if c.is_finite() && c > 0.0 => c,
             _ => return t.fail(i, "close must be a number above zero"),
         };
-        if last.insert(symbol, time).is_some_and(|before| before >= time) {
-            return t.fail(i, "bars of one symbol must be in time order, each time once");
+        if let Some((before, price)) = last.insert(symbol, (time, close)) {
+            if before >= time {
+                return t.fail(i, "bars of one symbol must be in time order, each time once");
+            }
+            if !(1.0 / MAX_JUMP..=MAX_JUMP).contains(&(close / price)) {
+                return t.fail(i, "close is more than 100 times above or below the bar before");
+            }
         }
         out.push(Bar { time, symbol, close });
     }

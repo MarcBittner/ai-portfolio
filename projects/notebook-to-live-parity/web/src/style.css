@@ -29,6 +29,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 .verdict.stop { background: var(--stop); } .verdict.hold { background: var(--hold); } .verdict.go { background: var(--go); }
 .verdict h2 { font-size: 1.6rem; margin-bottom: 4px; }
 .verdict > div { flex: 1 1 380px; } .verdict p { max-width: 62ch; margin: 0; }
+.verdict button { margin-top: 12px; border-color: #fff; }
+.verdict { transition: opacity 0.2s 0.3s; } .verdict[aria-busy="true"] { opacity: 0.55; }
+.said { border-left: 5px solid var(--stop); padding: 2px 0 2px 12px; } .said.hold { border-color: var(--hold); } .said.go { border-color: var(--go); }
 .sums { display: flex; gap: 12px; margin: 0; flex: 0 1 auto; }
 .sums div { background: #fff; color: var(--ink); border-radius: 5px; padding: 10px 16px; min-width: 150px; }
 .sums dt { font-size: 0.88rem; color: var(--soft); }
@@ -83,7 +86,7 @@ select, input[type="number"] { min-height: 40px; padding: 6px 8px; border: 1px s
 .good > span:first-child { color: var(--go); font-weight: 700; } .bad > span:first-child { color: var(--stop); font-weight: 700; }
 .settings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 14px 0; }
 .settings label { font-size: 0.92rem; font-weight: 600; } .settings span { display: block; font-weight: 400; color: var(--soft); }
-.settings input { width: 86px; }
+.settings input { width: 86px; } .settings [aria-invalid="true"] { border: 2px solid var(--stop); }
 .files { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-bottom: 12px; } .files > div { min-width: 0; }
 textarea { display: block; width: 100%; height: 180px; margin: 6px 0; padding: 8px; border: 1px solid #aab1ba; border-radius: 5px; font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; white-space: pre; }
 .error { background: #fbeeea; border-left: 5px solid var(--stop); padding: 10px 14px; }
@@ -96,6 +99,7 @@ textarea { display: block; width: 100%; height: 180px; margin: 6px 0; padding: 8
   .verdict > div { flex-basis: 100%; }
   .sums { width: 100%; } .sums div { flex: 1; min-width: 0; padding: 8px 10px; } .sums dd { font-size: 1.35rem; }
   .checks li { grid-template-columns: 22px 1fr; } .checks li span:last-child { grid-column: 2; }
+  .settings input { display: block; width: 100%; }
   thead { display: none; } tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
   td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 3px 0; text-align: right; }
   td:first-child { display: block; text-align: left; }

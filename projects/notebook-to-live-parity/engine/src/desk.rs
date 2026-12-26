@@ -297,10 +297,11 @@ pub fn case(data: &Data, fixed: &Mistakes, bar: usize, s: &Settings) -> Option<C
 /// The corrected decisions as a file the port's own tests can compare with.
 pub fn expected(data: &Data, s: &Settings) -> String {
     let mut out = String::from("time,symbol,raw,z,position\n");
+    // An empty sum is minus zero; adding zero writes it as 0.
     for (b, d) in data.bars.iter().zip(live::run(data, false, s)) {
         let symbol = &data.symbols[b.symbol];
         let quoted = if symbol.contains([',', '"', '\n']) { format!("\"{}\"", symbol.replace('"', "\"\"")) } else { symbol.clone() };
-        out += &format!("{},{quoted},{:.6},{:.6},{}\n", crate::data::format_time(b.time), d.raw, d.z, d.position);
+        out += &format!("{},{quoted},{:.6},{:.6},{}\n", crate::data::format_time(b.time), d.raw + 0.0, d.z + 0.0, d.position);
     }
     out
 }

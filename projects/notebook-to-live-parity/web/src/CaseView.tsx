@@ -1,5 +1,5 @@
 import type { Case, Settings, Side } from "./types";
-import { caseLine, CAUSES, clock, early, money, position, signed, stamp } from "./view";
+import { caseLine, CAUSES, clock, decimal, early, money, position, signed, stamp, wordLine } from "./view";
 
 function Half({ c, side, which, sameBar, settings }: { c: Case; side: Side; which: "nb" | "pt"; sameBar: boolean; settings: Settings }) {
   const [from, to] = sameBar ? [c.before, c.close] : [c.close, c.next];
@@ -15,12 +15,10 @@ function Half({ c, side, which, sameBar, settings }: { c: Case; side: Side; whic
             <li key={s.story} className={late ? "late" : ""}>
               <strong>{s.text}</strong>
               <small>
-                {s.revision > 0 ? "Edit, published" : "Published"} {clock(s.published)}, received {clock(s.received)}. Score {s.score.toFixed(2)}
+                {s.revision > 0 ? "Edit, published" : "Published"} {clock(s.published)}, received {clock(s.received)}. Score {decimal(s.score)}
               </small>
               <span className="words">
-                {s.words.filter((w) => Math.abs(w.weight) >= 0.2).map((w, i) => (
-                  <span key={i}>{w.text} {w.weight > 0 ? "+" : "−"}{Math.abs(w.weight).toFixed(2)}</span>
-                ))}
+                {wordLine(s).map((w, i) => <span key={i}>{w}</span>)}
               </span>
               {late && <em>{late}</em>}
             </li>
@@ -28,9 +26,9 @@ function Half({ c, side, which, sameBar, settings }: { c: Case; side: Side; whic
         })}
       </ul>
       <dl>
-        <div><dt>Sum of scores</dt><dd>{side.raw.toFixed(2)}</dd></div>
-        <div><dt>Usual level and spread</dt><dd>{side.mean.toFixed(3)} and {side.std.toFixed(3)}</dd></div>
-        <div><dt>Scaled score (enters beyond ±{settings.threshold})</dt><dd>{side.z.toFixed(2)}</dd></div>
+        <div><dt>Sum of scores</dt><dd>{decimal(side.raw)}</dd></div>
+        <div><dt>Mean and standard deviation</dt><dd>{decimal(side.mean, 3)} and {side.std.toFixed(3)}</dd></div>
+        <div><dt>z-score (enters beyond ±{settings.threshold})</dt><dd>{decimal(side.z)}</dd></div>
         <div><dt>Price move{move === null ? "" : `, ${sameBar ? "bar before" : "bar after"} the decision`}</dt><dd>{move === null ? "none" : `${move >= 0 ? "+" : "−"}${Math.abs(move).toFixed(2)}%`}</dd></div>
         <div><dt>Result after costs</dt><dd>{signed(side.pnl)}</dd></div>
       </dl>
@@ -39,11 +37,11 @@ function Half({ c, side, which, sameBar, settings }: { c: Case; side: Side; whic
 }
 
 type Props = {
-  c: Case; cause: number; index: number; of: number; settings: Settings; sameBarOpen: boolean;
+  c: Case; cause: number; index: number; of: number; settles: number; settings: Settings; sameBarOpen: boolean;
   onStep: (by: number) => void; onClose: () => void;
 };
 
-export function CaseView({ c, cause, index, of, settings, sameBarOpen, onStep, onClose }: Props) {
+export function CaseView({ c, cause, index, of, settles, settings, sameBarOpen, onStep, onClose }: Props) {
   const k = CAUSES[cause];
   return (
     <section className="case" aria-label="One decision, both sides">
@@ -51,7 +49,7 @@ export function CaseView({ c, cause, index, of, settings, sameBarOpen, onStep, o
         <h3>{c.symbol} at {stamp(c.time)}: {k.name.toLowerCase()}</h3>
         <div className="row">
           <button onClick={() => onStep(-1)} disabled={index === 0}>Previous case</button>
-          <span className="soft">{index + 1} of {of}</span>
+          <span className="soft">{index + 1} of {of}{of < settles ? " largest" : ""}</span>
           <button onClick={() => onStep(1)} disabled={index + 1 >= of}>Next case</button>
           <button className="quiet" onClick={onClose}>Close</button>
         </div>

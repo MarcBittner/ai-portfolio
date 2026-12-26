@@ -21,28 +21,28 @@ export const CAUSES = [
   {
     name: "Uses headlines before they arrived",
     side: "notebook",
-    why: "It sorts news by the vendor's publish time. Live, a headline exists only once it is received.",
+    why: "The notebook sorts news by the vendor's publish time. Live, a headline exists only once it is received.",
     before: nb('time=("published_at", "min")'),
     after: ok('rows["received_at"] <= t'),
   },
   {
     name: "Reads the edited text too early",
     side: "notebook",
-    why: "The history file holds the last edit of each story. Live, the first version was all there was.",
+    why: "The history file holds the last edit of each story. Live, the edit counts only once it is received.",
     before: nb('text=("text", "last")'),
     after: ok('drop_duplicates("story", keep="last")'),
   },
   {
     name: "Scales with the whole sample",
     side: "notebook",
-    why: "Mean and spread include days that had not happened yet. Live, only the last 192 bars are known.",
+    why: "The notebook's mean and deviation include days that had not happened yet. Live, only the last 192 bars are known.",
     before: nb("raw.mean()"),
     after: ok("raw.rolling(192"),
   },
   {
     name: "Books the bar it has just seen",
     side: "notebook",
-    why: "The position is decided at the close, yet it earns the move before that close. A missing shift.",
+    why: "The notebook decides at the close, yet books the move before that close. A shift by one bar is missing.",
     before: nb("pct_change()"),
     after: ok("shift(-1)"),
   },
@@ -54,6 +54,23 @@ export const CAUSES = [
     after: rs("let joins"),
   },
 ] as const;
+
+export type Field = { key: keyof Settings; name: string; unit: string; step: string; min: number; max: number; whole?: boolean };
+/** The same limits as `Settings::check` in the engine. */
+export const FIELDS: Field[] = [
+  { key: "threshold", name: "Entry threshold", unit: "z-score", step: "0.1", min: 0.1, max: 10 },
+  { key: "cost_bps", name: "Cost per trade", unit: "basis points", step: "1", min: 0, max: 100 },
+  { key: "delay", name: "Extra feed delay", unit: "minutes", step: "1", min: 0, max: 240, whole: true },
+  { key: "margin", name: "Delay it must survive", unit: "minutes", step: "1", min: 0, max: 30, whole: true },
+];
+
+/** What is wrong with a typed setting, or null. */
+export function problem(f: Field, text: string): string | null {
+  const n = Number(text);
+  const range = `from ${f.min} to ${f.max}`;
+  if (text.trim() === "" || !Number.isFinite(n) || n < f.min || n > f.max) return `${f.name} needs a number ${range}`;
+  return f.whole && !Number.isInteger(n) ? `${f.name} needs whole minutes ${range}` : null;
+}
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const two = (n: number) => String(n).padStart(2, "0");
@@ -93,13 +110,13 @@ export function verdict(r: Report, s: Settings): Decision {
       const what = r.differ
         ? `The notebook and the live port decide differently on ${plural(r.differ, "bar")} of ${count(r.bars)}.`
         : `Both decide the same, yet the notebook counts ${money(Math.abs(r.notebook - r.port))} ${r.notebook > r.port ? "more" : "less"}.`;
-      return { tone: "stop", title: "Do not release", text: `${what} ${plural(open, "cause")} still open.` };
+      return { tone: "stop", title: "Do not release", text: `${what} ${plural(open, "cause")} ${open === 1 ? "is" : "are"} still open.` };
     }
     case "loses_state_on_restart":
       return {
         tone: "stop",
         title: "Do not release",
-        text: `Both sides now agree on every bar. But the port recovers from only ${r.restarts_ok} of ${r.restarts} restarts. See the restart drill.`,
+        text: `Both sides agree on every bar. But the port forgets what it knew when it stops: it recovers from ${r.restarts_ok} of ${r.restarts} trial restarts.`,
       };
     case "does_not_pay":
       return {
@@ -132,6 +149,18 @@ export function alarm(r: Report): string {
   const tested = r.delays[r.delays.length - 1][0];
   if (r.delay_limit === tested) return `It still pays ${tested} min later than today, the longest delay tried.`;
   return `Page someone when headlines run more than ${r.delay_limit} min later than today. At ${r.delay_limit + 1} min the replay loses money.`;
+}
+
+/** A number with a real minus sign. */
+export const decimal = (v: number, digits = 2) => v.toFixed(digits).replace(/^-(?=0\.?0*$)/, "").replace("-", "−");
+const weight = (v: number) => (v > 0 ? "+" : "") + decimal(v);
+
+/** The words that carry a score, and the rest in one figure, so that the line sums to the score. */
+export function wordLine(s: Seen): string[] {
+  const big = s.words.filter((w) => Math.abs(w.weight) >= 0.2);
+  const rest = s.score - big.reduce((sum, w) => sum + w.weight, 0);
+  const line = big.map((w) => `${w.text} ${weight(w.weight)}`);
+  return Math.abs(rest) >= 0.005 ? [...line, `${big.length ? "other words" : "all words"} ${weight(rest)}`] : line;
 }
 
 /** Why a story on one side should not have been there. */

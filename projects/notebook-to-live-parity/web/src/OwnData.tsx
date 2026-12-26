@@ -30,9 +30,9 @@ export function OwnData({ files, own, onLoad }: Props) {
 
   return (
     <section>
-      <h2>Check your own signal</h2>
+      <h2>Check your own data</h2>
       <p className="lead">
-        Edit the three tables or load your own CSV files. They stay in this browser tab. Times are UTC, like 2026-03-02T14:05Z.
+        The rule stays the same; the headlines, prices and word weights can be yours. Edit the three tables or load CSV files. They stay in this browser tab. Times are UTC, like 2026-03-02T14:05Z.
         {own ? " You are looking at your own data." : ""}
       </p>
       <div className="files">

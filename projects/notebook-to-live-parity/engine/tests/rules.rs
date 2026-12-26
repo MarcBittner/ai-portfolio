@@ -248,3 +248,35 @@ fn requests_that_make_no_sense_get_a_sentence_back() {
     assert!(answer("{").contains("Request not understood"));
     assert!(answer(r#"{"op":"expected","settings":{"threshold":1,"cost_bps":1,"notional":1,"delay":0,"margin":3}}"#).contains("No data loaded"));
 }
+
+#[test]
+fn a_price_that_jumps_out_of_scale_is_refused() {
+    let n = news(&[("a", 0, 1487, 1504, "good")]);
+    let why = data::load(&n, &bars(100, &[(4, 1e300)]), MODEL).unwrap_err();
+    assert!(why.contains("Prices, line 5") && why.contains("100 times"), "{why}");
+    assert!(data::load(&n, &bars(100, &[(4, 0.5)]), MODEL).unwrap_err().contains("100 times"));
+    assert!(data::load(&n, &bars(100, &[(4, 9_000.0)]), MODEL).is_ok());
+}
+
+#[test]
+fn the_largest_files_it_accepts_are_answered_in_seconds() {
+    let t0 = parse_time("2026-01-01T00:00Z").unwrap();
+    let mut text = String::from("story,revision,symbol,published_at,received_at,text\n");
+    for i in 0..data::MAX_HEADLINES as i64 {
+        let t = t0 + i * 45;
+        text += &format!("s{i},0,AAA,{},{},{}\n", format_time(t), format_time(t + 5), if i % 3 == 0 { "good" } else { "bad" });
+    }
+    let d = data::load(&text, &bars(data::MAX_BARS as i64, &[]), MODEL).unwrap();
+    let start = std::time::Instant::now();
+    desk::report(&d, &CLEAN, true, &Settings::default());
+    let took = start.elapsed().as_secs_f64();
+    println!("{took:.1} s");
+    assert!(took < 20.0, "{took} s");
+}
+
+#[test]
+fn the_expected_file_writes_no_minus_zero() {
+    let text = desk::expected(&sample(), &Settings::default());
+    assert_eq!(text.lines().nth(1), Some("2026-03-02T00:15Z,KELP,0.000000,0.000000,0"));
+    assert!(!text.contains(",-0.000000"));
+}

@@ -72,6 +72,9 @@ impl<'a> Plan<'a> {
         let mut engine = Engine::new(data.symbols.len());
         let mut snapshots: Vec<(i64, String)> = Vec::new();
         let mut bars = 0;
+        // Only the last two snapshots before the stop can be asked for, so only they are written.
+        let every = SNAPSHOT_BARS * data.symbols.len();
+        let last = self.events[..stop].iter().filter(|e| matches!(e.1, Event::Bar(_))).count() / every;
         // What the venue holds after each bar.
         let mut book = vec![0i8; data.bars.len()];
         let mut held = vec![0i8; data.symbols.len()];
@@ -82,11 +85,8 @@ impl<'a> Plan<'a> {
                 held[data.bars[b].symbol] = engine.position(data.bars[b].symbol);
                 book[b] = held[data.bars[b].symbol];
                 bars += 1;
-                if bars % (SNAPSHOT_BARS * data.symbols.len()) == 0 {
+                if bars % every == 0 && bars / every + 1 >= last {
                     snapshots.push((self.events[i].0, engine.save()));
-                    if snapshots.len() > 2 {
-                        snapshots.remove(0);
-                    }
                 }
             }
         }

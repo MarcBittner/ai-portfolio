@@ -9,8 +9,9 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 A trading signal that reads headlines looks great in the researcher's notebook and earns little
-once it runs live. This page replays both, finds which line of code causes which part of the
-difference, and says whether the live version may be released.
+once it runs live. This page is for the engineer who takes such a signal live. It replays the
+notebook and its Rust port, shows how much of the difference each of five known mistakes causes,
+and says whether the port may be released.
 
 **Live demo: [notebook-to-live-parity-demo.tanglement.dev](https://notebook-to-live-parity-demo.tanglement.dev)**
 
@@ -31,11 +32,11 @@ The tokens, headlines and prices are invented.
 | Part | What it does |
 |---|---|
 | Verdict | Release, hold or stop, with the reason |
-| Where the gap comes from | Five causes with file, line, dollars and the bars each one settles |
+| Where the gap comes from | Five causes with file, line, dollars and the decisions each one fixes alone |
 | One decision, both sides | The headlines, scores and price move each version used at one bar |
 | Restart drill | Stops the live engine at a chosen time and compares the rest with an uninterrupted run |
 | Release check | Five tests, the delay alert to set, and the settings |
-| Check your own signal | Takes your headlines, prices and word weights as CSV |
+| Check your own data | Runs the same rule on your headlines, prices and word weights, as CSV |
 
 ## Why it is built this way
 
@@ -97,10 +98,9 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Signal:** a headline counts for 60 minutes. The sum of word weights is scaled by the last 192 bars, with no position before bar 96. The position is held until the next bar.
+- **Signal:** a headline counts for 60 minutes. The sum of word weights is scaled by the last 192 bars, with no position before bar 96.
 - **Model:** a logistic regression on single words, trained on 40 earlier invented days by `research/train.py`.
-- **Money:** one position is $100,000. A change costs 5 basis points by default. Fills at the close, no slippage.
-- **Privacy:** your files are read in the browser tab and are not sent to the server.
-- **Limits:** up to 60,000 bars and 20,000 headline rows. A symbol needs more than 96 bars. The live engine keeps the id of each story it has seen.
-- **Tests:** late arrival, edits, scaling, costs and word splitting are checked against numbers worked out by hand.
-- **Not included:** other signal shapes, order handling, saved runs and sign-in.
+- **Money:** one position is $100,000. A change costs 5 basis points. Fills at the close, no slippage.
+- **Privacy:** your files stay in the browser tab.
+- **Limits:** the page takes up to 60,000 bars and 20,000 headline rows. A price more than 100 times above or below the bar before is refused. A symbol needs more than 96 bars.
+- **Not included:** finding mistakes that are not among the five, other signal shapes, a running alert, order handling, saved runs and sign-in.

@@ -31,11 +31,23 @@ pub struct Used {
 
 /// Stories in the window of one bar, in order of story.
 pub fn used(data: &Data, m: &Mistakes, delay: i64, symbol: usize, t: i64) -> Vec<Used> {
-    pick(data, &rows_of(data, symbol), m, delay, t)
+    pick(data, &stories_of(data, symbol, m, delay), m, delay, t)
 }
 
-/// Rows of one symbol grouped by story, revisions rising.
-fn rows_of(data: &Data, symbol: usize) -> Vec<Vec<usize>> {
+/// When a headline row counts as known: at its publish time with the mistake, else on arrival.
+fn clock(data: &Data, m: &Mistakes, delay: i64, row: usize) -> i64 {
+    let h = &data.headlines[row];
+    if m[PUBLISHED] { h.published } else { h.received + delay }
+}
+
+/// One story of a symbol: the minute it entered the window, and its rows with revisions rising.
+struct Story {
+    since: i64,
+    rows: Vec<usize>,
+}
+
+/// Stories of one symbol in the order they became known.
+fn stories_of(data: &Data, symbol: usize, m: &Mistakes, delay: i64) -> Vec<Story> {
     let mut rows: Vec<usize> =
         (0..data.headlines.len()).filter(|&i| data.headlines[i].symbol == symbol).collect();
     rows.sort_by_key(|&i| (data.headlines[i].story, data.headlines[i].revision));
@@ -46,27 +58,27 @@ fn rows_of(data: &Data, symbol: usize) -> Vec<Vec<usize>> {
             _ => out.push(vec![i]),
         }
     }
+    let since = |rows: &[usize]| rows.iter().map(|&i| clock(data, m, delay, i)).min().unwrap();
+    let mut out: Vec<Story> = out.into_iter().map(|rows| Story { since: since(&rows), rows }).collect();
+    out.sort_by_key(|s| s.since);
     out
 }
 
-fn pick(data: &Data, stories: &[Vec<usize>], m: &Mistakes, delay: i64, t: i64) -> Vec<Used> {
-    let clock = |i: usize| {
-        let h = &data.headlines[i];
-        if m[PUBLISHED] { h.published } else { h.received + delay }
-    };
-    let mut out = Vec::new();
-    for rows in stories {
-        let since = rows.iter().map(|&i| clock(i)).min().unwrap();
-        if since > t || since <= t - WINDOW {
-            continue;
-        }
-        let row = if m[FINAL_TEXT] {
-            *rows.last().unwrap()
-        } else {
-            *rows.iter().rev().find(|&&i| clock(i) <= t).unwrap()
-        };
-        out.push(Used { row, since });
-    }
+fn pick(data: &Data, stories: &[Story], m: &Mistakes, delay: i64, t: i64) -> Vec<Used> {
+    let from = stories.partition_point(|s| s.since <= t - WINDOW);
+    let to = stories.partition_point(|s| s.since <= t);
+    let mut out: Vec<Used> = stories[from..to]
+        .iter()
+        .map(|s| {
+            let row = if m[FINAL_TEXT] {
+                *s.rows.last().unwrap()
+            } else {
+                *s.rows.iter().rev().find(|&&i| clock(data, m, delay, i) <= t).unwrap()
+            };
+            Used { row, since: s.since }
+        })
+        .collect();
+    out.sort_by_key(|u| data.headlines[u.row].story);
     out
 }
 
@@ -75,7 +87,7 @@ pub fn decide(data: &Data, m: &Mistakes, s: &Settings) -> Vec<Decision> {
     let blank = Decision { raw: 0.0, mean: 0.0, std: 0.0, z: 0.0, position: 0 };
     let mut out = vec![blank; data.bars.len()];
     for (symbol, bars) in data.by_symbol.iter().enumerate() {
-        let stories = rows_of(data, symbol);
+        let stories = stories_of(data, symbol, m, s.delay);
         let raw: Vec<f64> = bars
             .iter()
             .map(|&b| {

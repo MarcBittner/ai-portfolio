@@ -34,6 +34,8 @@ struct Story {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 struct Book {
     stories: BTreeMap<usize, Story>,
+    /// Stories still inside the window, oldest first.
+    window: VecDeque<usize>,
     history: VecDeque<f64>,
     last_bar: Option<i64>,
     position: i8,
@@ -73,6 +75,7 @@ impl Engine {
                     // Stories stay known after they leave the window, so a late edit cannot bring one back.
                     None => {
                         book.stories.insert(h.story, Story { since: at, revision: h.revision, score });
+                        book.window.push_back(h.story);
                     }
                 }
                 None
@@ -85,12 +88,13 @@ impl Engine {
                     return None;
                 }
                 book.last_bar = Some(bar.time);
-                let raw = book
-                    .stories
-                    .values()
-                    .filter(|x| x.since > bar.time - WINDOW)
-                    .map(|x| x.score)
-                    .sum();
+                while book.window.front().is_some_and(|id| book.stories[id].since <= bar.time - WINDOW) {
+                    book.window.pop_front();
+                }
+                // Summed in order of story, as the history does it, so both round the same way.
+                let mut open: Vec<usize> = book.window.iter().copied().collect();
+                open.sort_unstable();
+                let raw = open.iter().map(|id| book.stories[id].score).sum();
                 book.history.push_back(raw);
                 if book.history.len() > SCALE_BARS {
                     book.history.pop_front();
