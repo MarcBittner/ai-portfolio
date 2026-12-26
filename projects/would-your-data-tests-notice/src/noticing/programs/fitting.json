@@ -1,0 +1,1082 @@
+{
+ "rent": {
+  "tried": 132,
+  "wolf": 16,
+  "tests": [
+   {
+    "kind": "not_null",
+    "table": "fct_payments",
+    "column": "county_name",
+    "args": {},
+    "mask": 8
+   },
+   {
+    "kind": "not_null",
+    "table": "fct_payments",
+    "column": "household_id",
+    "args": {},
+    "mask": 512
+   },
+   {
+    "kind": "not_null",
+    "table": "fct_payments",
+    "column": "region",
+    "args": {},
+    "mask": 8
+   },
+   {
+    "kind": "unique",
+    "table": "fct_payments",
+    "column": "payment_id",
+    "args": {},
+    "mask": 129
+   },
+   {
+    "kind": "not_null",
+    "table": "raw_applications",
+    "column": "household_id",
+    "args": {},
+    "mask": 512
+   },
+   {
+    "kind": "unique",
+    "table": "raw_counties",
+    "column": "county_code",
+    "args": {},
+    "mask": 128
+   },
+   {
+    "kind": "unique",
+    "table": "raw_payments",
+    "column": "payment_id",
+    "args": {},
+    "mask": 1
+   },
+   {
+    "kind": "accepted_values",
+    "table": "fct_payments",
+    "column": "county_name",
+    "args": {
+     "values": [
+      "Ashby",
+      "Barlow",
+      "Carden",
+      "Dunmore",
+      "Eastvale",
+      "Fernley",
+      "Garland",
+      "Hollis",
+      "Ivers",
+      "Juniper",
+      "Kenning",
+      "Larkin",
+      "Marlow",
+      "Norwood",
+      "Oakes",
+      "Pellham",
+      "Quarry",
+      "Redfield",
+      "Selby",
+      "Tarrant",
+      "Upton",
+      "Verity",
+      "Wexley",
+      "Yarrow"
+     ]
+    },
+    "mask": 128
+   },
+   {
+    "kind": "dbt_utils.unique_combination_of_columns",
+    "table": "fct_payments",
+    "column": null,
+    "args": {
+     "combination_of_columns": [
+      "application_id",
+      "household_id",
+      "paid_on"
+     ]
+    },
+    "mask": 129
+   },
+   {
+    "kind": "accepted_values",
+    "table": "raw_applications",
+    "column": "status",
+    "args": {
+     "values": [
+      "APPROVED",
+      "DENIED",
+      "IN REVIEW"
+     ]
+    },
+    "mask": 64
+   },
+   {
+    "kind": "dbt_utils.unique_combination_of_columns",
+    "table": "raw_applications",
+    "column": null,
+    "args": {
+     "combination_of_columns": [
+      "household_id",
+      "submitted_on"
+     ]
+    },
+    "mask": 512
+   },
+   {
+    "kind": "accepted_values",
+    "table": "raw_payments",
+    "column": "county_code",
+    "args": {
+     "values": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "006",
+      "007",
+      "008",
+      "009",
+      "010",
+      "011",
+      "012",
+      "013",
+      "014",
+      "015",
+      "016",
+      "017",
+      "018",
+      "019",
+      "020",
+      "021",
+      "022",
+      "023",
+      "024"
+     ]
+    },
+    "mask": 8
+   },
+   {
+    "kind": "dbt_expectations.expect_column_value_lengths_to_equal",
+    "table": "raw_payments",
+    "column": "county_code",
+    "args": {
+     "value": 3
+    },
+    "mask": 8
+   },
+   {
+    "kind": "dbt_utils.unique_combination_of_columns",
+    "table": "raw_payments",
+    "column": null,
+    "args": {
+     "combination_of_columns": [
+      "application_id",
+      "paid_on"
+     ]
+    },
+    "mask": 1
+   },
+   {
+    "kind": "dbt_utils.accepted_range",
+    "table": "fct_payments",
+    "column": "amount",
+    "args": {
+     "max_value": 3000,
+     "min_value": 0
+    },
+    "mask": 16
+   },
+   {
+    "kind": "relationships",
+    "table": "raw_counties",
+    "column": "county_name",
+    "args": {
+     "field": "county_name",
+     "to": "rpt_rent_by_county"
+    },
+    "mask": 74
+   },
+   {
+    "kind": "dbt_utils.accepted_range",
+    "table": "raw_payments",
+    "column": "amount",
+    "args": {
+     "max_value": 3000,
+     "min_value": 0
+    },
+    "mask": 16
+   },
+   {
+    "kind": "relationships",
+    "table": "raw_payments",
+    "column": "county_code",
+    "args": {
+     "field": "county_code",
+     "to": "raw_counties"
+    },
+    "mask": 8
+   },
+   {
+    "kind": "relationships",
+    "table": "raw_payments",
+    "column": "county_code",
+    "args": {
+     "field": "county_code",
+     "to": "raw_cover_sheets"
+    },
+    "mask": 8
+   },
+   {
+    "kind": "dbt_utils.accepted_range",
+    "table": "rpt_rent_by_county",
+    "column": "amount",
+    "args": {
+     "max_value": 300000,
+     "min_value": 0
+    },
+    "mask": 16
+   },
+   {
+    "kind": "dbt_utils.recency",
+    "table": "fct_payments",
+    "column": null,
+    "args": {
+     "datepart": "day",
+     "field": "paid_on",
+     "interval": 2
+    },
+    "mask": 64
+   },
+   {
+    "kind": "dbt_utils.recency",
+    "table": "fct_payments",
+    "column": null,
+    "args": {
+     "datepart": "day",
+     "field": "paid_on",
+     "group_by_columns": [
+      "county_name"
+     ],
+     "interval": 127
+    },
+    "mask": 64
+   },
+   {
+    "kind": "dbt_utils.recency",
+    "table": "raw_payments",
+    "column": null,
+    "args": {
+     "datepart": "day",
+     "field": "file_date",
+     "group_by_columns": [
+      "county_code"
+     ],
+     "interval": 1
+    },
+    "mask": 4
+   },
+   {
+    "kind": "row_count_change",
+    "table": "fct_payments",
+    "column": null,
+    "args": {
+     "max_percent": 10
+    },
+    "mask": 65
+   },
+   {
+    "kind": "row_count_change",
+    "table": "fct_payments",
+    "column": null,
+    "args": {
+     "max_percent": 25
+    },
+    "mask": 64
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_payments",
+    "column": null,
+    "args": {
+     "max_percent": 10
+    },
+    "mask": 1
+   },
+   {
+    "kind": "matches_total",
+    "table": "fct_payments",
+    "column": "amount",
+    "args": {
+     "field": "amount",
+     "to": "rpt_rent_by_county"
+    },
+    "mask": 8
+   },
+   {
+    "kind": "row_count_change",
+    "table": "fct_payments",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 25
+    },
+    "mask": 203
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_counties",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_code"
+     ],
+     "max_percent": 10
+    },
+    "mask": 128
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_counties",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 10
+    },
+    "mask": 128
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_counties",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_code"
+     ],
+     "max_percent": 25
+    },
+    "mask": 128
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_counties",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 25
+    },
+    "mask": 128
+   },
+   {
+    "kind": "matches_total",
+    "table": "raw_cover_sheets",
+    "column": "amount",
+    "args": {
+     "field": "amount",
+     "to": "raw_payments"
+    },
+    "mask": 55
+   },
+   {
+    "kind": "matches_total",
+    "table": "raw_payments",
+    "column": "amount",
+    "args": {
+     "field": "amount",
+     "to": "raw_cover_sheets"
+    },
+    "mask": 55
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_payments",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_code"
+     ],
+     "max_percent": 25
+    },
+    "mask": 11
+   },
+   {
+    "kind": "matches_total",
+    "table": "rpt_rent_by_county",
+    "column": "amount",
+    "args": {
+     "field": "amount",
+     "to": "fct_payments"
+    },
+    "mask": 8
+   },
+   {
+    "kind": "row_count_change",
+    "table": "rpt_rent_by_county",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 10
+    },
+    "mask": 202
+   },
+   {
+    "kind": "row_count_change",
+    "table": "rpt_rent_by_county",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 25
+    },
+    "mask": 202
+   },
+   {
+    "kind": "matches_total",
+    "table": "fct_payments",
+    "column": "amount",
+    "args": {
+     "by": [
+      "county_name"
+     ],
+     "field": "amount",
+     "to": "rpt_rent_by_county"
+    },
+    "mask": 8
+   },
+   {
+    "kind": "matches_total",
+    "table": "raw_cover_sheets",
+    "column": "amount",
+    "args": {
+     "by": [
+      "county_code"
+     ],
+     "field": "amount",
+     "to": "raw_payments"
+    },
+    "mask": 63
+   },
+   {
+    "kind": "matches_total",
+    "table": "raw_payments",
+    "column": "amount",
+    "args": {
+     "by": [
+      "county_code"
+     ],
+     "field": "amount",
+     "to": "raw_cover_sheets"
+    },
+    "mask": 63
+   },
+   {
+    "kind": "matches_total",
+    "table": "rpt_rent_by_county",
+    "column": "amount",
+    "args": {
+     "by": [
+      "county_name"
+     ],
+     "field": "amount",
+     "to": "fct_payments"
+    },
+    "mask": 8
+   }
+  ]
+ },
+ "meals": {
+  "tried": 99,
+  "wolf": 13,
+  "tests": [
+   {
+    "kind": "not_null",
+    "table": "fct_meals",
+    "column": "amount",
+    "args": {},
+    "mask": 272
+   },
+   {
+    "kind": "not_null",
+    "table": "fct_meals",
+    "column": "meals",
+    "args": {},
+    "mask": 256
+   },
+   {
+    "kind": "unique",
+    "table": "fct_meals",
+    "column": "claim_id",
+    "args": {},
+    "mask": 8
+   },
+   {
+    "kind": "not_null",
+    "table": "raw_claims",
+    "column": "meals",
+    "args": {},
+    "mask": 256
+   },
+   {
+    "kind": "unique",
+    "table": "raw_rates",
+    "column": "meal_type",
+    "args": {},
+    "mask": 8
+   },
+   {
+    "kind": "not_null",
+    "table": "rpt_meals_by_county",
+    "column": "amount",
+    "args": {},
+    "mask": 256
+   },
+   {
+    "kind": "not_null",
+    "table": "rpt_meals_by_county",
+    "column": "meals",
+    "args": {},
+    "mask": 256
+   },
+   {
+    "kind": "accepted_values",
+    "table": "fct_meals",
+    "column": "meal_type",
+    "args": {
+     "values": [
+      "breakfast",
+      "lunch",
+      "snack"
+     ]
+    },
+    "mask": 16
+   },
+   {
+    "kind": "dbt_utils.unique_combination_of_columns",
+    "table": "fct_meals",
+    "column": null,
+    "args": {
+     "combination_of_columns": [
+      "site_id",
+      "meal_type",
+      "served_on"
+     ]
+    },
+    "mask": 9
+   },
+   {
+    "kind": "accepted_values",
+    "table": "raw_claims",
+    "column": "meal_type",
+    "args": {
+     "values": [
+      "breakfast",
+      "lunch",
+      "snack"
+     ]
+    },
+    "mask": 16
+   },
+   {
+    "kind": "dbt_utils.unique_combination_of_columns",
+    "table": "raw_claims",
+    "column": null,
+    "args": {
+     "combination_of_columns": [
+      "site_id",
+      "meal_type",
+      "served_on"
+     ]
+    },
+    "mask": 1
+   },
+   {
+    "kind": "dbt_utils.accepted_range",
+    "table": "fct_meals",
+    "column": "amount",
+    "args": {
+     "max_value": 2000,
+     "min_value": 0
+    },
+    "mask": 32
+   },
+   {
+    "kind": "dbt_utils.accepted_range",
+    "table": "fct_meals",
+    "column": "meals",
+    "args": {
+     "max_value": 300,
+     "min_value": 0
+    },
+    "mask": 32
+   },
+   {
+    "kind": "relationships",
+    "table": "fct_meals",
+    "column": "meal_type",
+    "args": {
+     "field": "meal_type",
+     "to": "raw_rates"
+    },
+    "mask": 16
+   },
+   {
+    "kind": "dbt_utils.accepted_range",
+    "table": "raw_claims",
+    "column": "meals",
+    "args": {
+     "max_value": 300,
+     "min_value": 0
+    },
+    "mask": 32
+   },
+   {
+    "kind": "relationships",
+    "table": "raw_claims",
+    "column": "county_name",
+    "args": {
+     "field": "county_name",
+     "to": "rpt_meals_by_county"
+    },
+    "mask": 64
+   },
+   {
+    "kind": "relationships",
+    "table": "raw_claims",
+    "column": "meal_type",
+    "args": {
+     "field": "meal_type",
+     "to": "raw_rates"
+    },
+    "mask": 16
+   },
+   {
+    "kind": "relationships",
+    "table": "raw_claims",
+    "column": "site_id",
+    "args": {
+     "field": "site_id",
+     "to": "raw_sites"
+    },
+    "mask": 64
+   },
+   {
+    "kind": "relationships",
+    "table": "raw_sites",
+    "column": "county_name",
+    "args": {
+     "field": "county_name",
+     "to": "rpt_meals_by_county"
+    },
+    "mask": 2
+   },
+   {
+    "kind": "dbt_utils.accepted_range",
+    "table": "rpt_meals_by_county",
+    "column": "amount",
+    "args": {
+     "max_value": 40000,
+     "min_value": 0
+    },
+    "mask": 41
+   },
+   {
+    "kind": "dbt_utils.accepted_range",
+    "table": "rpt_meals_by_county",
+    "column": "meals",
+    "args": {
+     "max_value": 20000,
+     "min_value": 0
+    },
+    "mask": 32
+   },
+   {
+    "kind": "dbt_utils.recency",
+    "table": "fct_meals",
+    "column": null,
+    "args": {
+     "datepart": "day",
+     "field": "served_on",
+     "group_by_columns": [
+      "county_name"
+     ],
+     "interval": 6
+    },
+    "mask": 516
+   },
+   {
+    "kind": "dbt_utils.recency",
+    "table": "raw_claims",
+    "column": null,
+    "args": {
+     "datepart": "day",
+     "field": "file_date",
+     "group_by_columns": [
+      "county_name"
+     ],
+     "interval": 1
+    },
+    "mask": 4
+   },
+   {
+    "kind": "dbt_utils.recency",
+    "table": "raw_claims",
+    "column": null,
+    "args": {
+     "datepart": "day",
+     "field": "served_on",
+     "group_by_columns": [
+      "county_name"
+     ],
+     "interval": 6
+    },
+    "mask": 516
+   },
+   {
+    "kind": "row_count_change",
+    "table": "fct_meals",
+    "column": null,
+    "args": {
+     "max_percent": 25
+    },
+    "mask": 8
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_rates",
+    "column": null,
+    "args": {
+     "max_percent": 10
+    },
+    "mask": 8
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_rates",
+    "column": null,
+    "args": {
+     "max_percent": 25
+    },
+    "mask": 8
+   },
+   {
+    "kind": "row_count_change",
+    "table": "fct_meals",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 25
+    },
+    "mask": 75
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_claims",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 25
+    },
+    "mask": 3
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_sites",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 10
+    },
+    "mask": 64
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_sites",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 25
+    },
+    "mask": 64
+   },
+   {
+    "kind": "row_count_change",
+    "table": "rpt_meals_by_county",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 10
+    },
+    "mask": 66
+   },
+   {
+    "kind": "row_count_change",
+    "table": "rpt_meals_by_county",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 25
+    },
+    "mask": 66
+   }
+  ]
+ },
+ "visits": {
+  "tried": 77,
+  "wolf": 7,
+  "tests": [
+   {
+    "kind": "unique",
+    "table": "fct_visits",
+    "column": "visit_id",
+    "args": {},
+    "mask": 32
+   },
+   {
+    "kind": "unique",
+    "table": "raw_families",
+    "column": "family_id",
+    "args": {},
+    "mask": 32
+   },
+   {
+    "kind": "not_null",
+    "table": "raw_visits",
+    "column": "family_id",
+    "args": {},
+    "mask": 512
+   },
+   {
+    "kind": "dbt_utils.unique_combination_of_columns",
+    "table": "fct_visits",
+    "column": null,
+    "args": {
+     "combination_of_columns": [
+      "family_id",
+      "visited_on"
+     ]
+    },
+    "mask": 33
+   },
+   {
+    "kind": "accepted_values",
+    "table": "raw_visits",
+    "column": "outcome",
+    "args": {
+     "values": [
+      "cancelled",
+      "completed",
+      "no show"
+     ]
+    },
+    "mask": 16
+   },
+   {
+    "kind": "dbt_utils.unique_combination_of_columns",
+    "table": "raw_visits",
+    "column": null,
+    "args": {
+     "combination_of_columns": [
+      "family_id",
+      "visited_on"
+     ]
+    },
+    "mask": 513
+   },
+   {
+    "kind": "relationships",
+    "table": "raw_families",
+    "column": "county_name",
+    "args": {
+     "field": "county_name",
+     "to": "rpt_visits_by_county"
+    },
+    "mask": 2
+   },
+   {
+    "kind": "dbt_utils.accepted_range",
+    "table": "rpt_visits_by_county",
+    "column": "families_on_track",
+    "args": {
+     "max_value": 20,
+     "min_value": 0
+    },
+    "mask": 129
+   },
+   {
+    "kind": "dbt_utils.recency",
+    "table": "fct_visits",
+    "column": null,
+    "args": {
+     "datepart": "day",
+     "field": "visited_on",
+     "interval": 2
+    },
+    "mask": 16
+   },
+   {
+    "kind": "dbt_utils.recency",
+    "table": "fct_visits",
+    "column": null,
+    "args": {
+     "datepart": "day",
+     "field": "visited_on",
+     "group_by_columns": [
+      "county_name"
+     ],
+     "interval": 12
+    },
+    "mask": 532
+   },
+   {
+    "kind": "dbt_utils.recency",
+    "table": "raw_visits",
+    "column": null,
+    "args": {
+     "datepart": "day",
+     "field": "file_date",
+     "group_by_columns": [
+      "county_name"
+     ],
+     "interval": 1
+    },
+    "mask": 4
+   },
+   {
+    "kind": "dbt_utils.recency",
+    "table": "raw_visits",
+    "column": null,
+    "args": {
+     "datepart": "day",
+     "field": "visited_on",
+     "group_by_columns": [
+      "county_name"
+     ],
+     "interval": 11
+    },
+    "mask": 4
+   },
+   {
+    "kind": "row_count_change",
+    "table": "fct_visits",
+    "column": null,
+    "args": {
+     "max_percent": 10
+    },
+    "mask": 305
+   },
+   {
+    "kind": "row_count_change",
+    "table": "fct_visits",
+    "column": null,
+    "args": {
+     "max_percent": 25
+    },
+    "mask": 272
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_visits",
+    "column": null,
+    "args": {
+     "max_percent": 10
+    },
+    "mask": 1
+   },
+   {
+    "kind": "row_count_change",
+    "table": "fct_visits",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 25
+    },
+    "mask": 819
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_families",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 10
+    },
+    "mask": 32
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_families",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 25
+    },
+    "mask": 32
+   },
+   {
+    "kind": "row_count_change",
+    "table": "raw_visits",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 25
+    },
+    "mask": 3
+   },
+   {
+    "kind": "row_count_change",
+    "table": "rpt_visits_by_county",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 10
+    },
+    "mask": 2
+   },
+   {
+    "kind": "row_count_change",
+    "table": "rpt_visits_by_county",
+    "column": null,
+    "args": {
+     "group_by": [
+      "county_name"
+     ],
+     "max_percent": 25
+    },
+    "mask": 2
+   }
+  ]
+ }
+}

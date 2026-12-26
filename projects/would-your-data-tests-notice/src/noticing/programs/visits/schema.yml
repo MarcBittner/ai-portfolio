@@ -1,0 +1,22 @@
+sources:
+  - name: visits
+    tables:
+      - name: raw_visits
+        columns:
+          - name: visit_id
+            data_tests: [not_null, unique]
+          - name: family_id
+            data_tests: [not_null]
+      - name: raw_families
+        columns:
+          - name: family_id
+            data_tests: [not_null, unique]
+models:
+  - name: rpt_visits_by_county
+    data_tests:
+      - row_count_change:
+          arguments:
+            max_percent: 0
+    columns:
+      - name: county_name
+        data_tests: [not_null, unique]

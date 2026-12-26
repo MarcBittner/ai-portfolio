@@ -1,0 +1,56 @@
+sources:
+  - name: housing
+    tables:
+      - name: raw_applications
+        columns:
+          - name: application_id
+            data_tests: [not_null, unique]
+          - name: household_id
+            data_tests: [not_null]
+          - name: status
+            data_tests: [not_null]
+          - name: submitted_on
+            data_tests: [not_null]
+      - name: raw_payments
+        columns:
+          - name: payment_id
+            data_tests: [not_null]
+          - name: application_id
+            data_tests: [not_null]
+          - name: county_code
+            data_tests: [not_null]
+          - name: amount
+            data_tests: [not_null]
+          - name: paid_on
+            data_tests: [not_null]
+      - name: raw_counties
+        columns:
+          - name: county_code
+            data_tests: [not_null]
+          - name: county_name
+            data_tests: [not_null]
+models:
+  - name: fct_payments
+    columns:
+      - name: payment_id
+        data_tests: [not_null]
+      - name: application_id
+        data_tests: [not_null]
+      - name: household_id
+        data_tests: [not_null]
+      - name: amount
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: paid_on
+        data_tests: [not_null]
+  - name: rpt_rent_by_county
+    columns:
+      - name: county_name
+        data_tests: [not_null, unique]
+      - name: households
+        data_tests: [not_null]
+      - name: amount
+        data_tests: [not_null]

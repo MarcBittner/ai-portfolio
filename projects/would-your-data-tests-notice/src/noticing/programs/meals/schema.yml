@@ -1,0 +1,42 @@
+sources:
+  - name: meals
+    tables:
+      - name: raw_claims
+        columns:
+          - name: claim_id
+            data_tests: [not_null, unique]
+          - name: site_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('meals', 'raw_sites')
+                    field: site_id
+          - name: meal_type
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: [breakfast, lunch, snack]
+                  config:
+                    severity: warn
+      - name: raw_sites
+        columns:
+          - name: site_id
+            data_tests: [not_null, unique]
+models:
+  - name: fct_meals
+    columns:
+      - name: claim_id
+        data_tests: [not_null, unique]
+      - name: meals
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 400
+  - name: rpt_meals_by_county
+    columns:
+      - name: county_name
+        data_tests: [not_null, unique]
+      - name: amount
+        data_tests: [not_null]
