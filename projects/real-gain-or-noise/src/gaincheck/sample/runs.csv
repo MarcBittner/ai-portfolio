@@ -1,0 +1,1225 @@
+approach,case,run,group,outcome,cost,seconds,trace
+Keyword rules,M001,1,Tarnbeck Pallets,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M002,1,Tarnbeck Pallets,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M003,1,Tarnbeck Pallets,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M004,1,Tarnbeck Pallets,wrong,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M005,1,Tarnbeck Pallets,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M006,1,Tarnbeck Pallets,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M007,1,Osier Print,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M008,1,Osier Print,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M009,1,Osier Print,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M010,1,Quillan Freight,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M011,1,Quillan Freight,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M012,1,Quillan Freight,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M013,1,Quillan Freight,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M014,1,Marrow Steel,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M015,1,Marrow Steel,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M016,1,Marrow Steel,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M017,1,Pendle Glass,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M018,1,Pendle Glass,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M019,1,Pendle Glass,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M020,1,Pendle Glass,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M021,1,Hobb & Vane,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M022,1,Hobb & Vane,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M023,1,Hobb & Vane,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M024,1,Hobb & Vane,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M025,1,Lindqvist Tape,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M026,1,Lindqvist Tape,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M027,1,Lindqvist Tape,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M028,1,Lindqvist Tape,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M029,1,Corrie Labels,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M030,1,Corrie Labels,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M031,1,Corrie Labels,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M032,1,Corrie Labels,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M033,1,Corrie Labels,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M034,1,Astley Cold Store,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M035,1,Astley Cold Store,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M036,1,Astley Cold Store,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M037,1,Astley Cold Store,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M038,1,Astley Cold Store,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M039,1,Drummond Tyres,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M040,1,Drummond Tyres,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M041,1,Drummond Tyres,wrong,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M042,1,Fennick Paints,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M043,1,Fennick Paints,wrong,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M044,1,Fennick Paints,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M045,1,Fennick Paints,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M046,1,Fennick Paints,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M047,1,Fennick Paints,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M048,1,Garrow Tools,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M049,1,Garrow Tools,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M050,1,Garrow Tools,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M051,1,Garrow Tools,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M052,1,Garrow Tools,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M053,1,Garrow Tools,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M054,1,Ilex Cleaning,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M055,1,Ilex Cleaning,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M056,1,Ilex Cleaning,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M057,1,Ilex Cleaning,wrong,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M058,1,Ilex Cleaning,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M059,1,Jessop Cartons,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M060,1,Jessop Cartons,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M061,1,Jessop Cartons,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M062,1,Jessop Cartons,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M063,1,Kestrel Fuel,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M064,1,Kestrel Fuel,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M065,1,Kestrel Fuel,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M066,1,Kestrel Fuel,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M067,1,Larch Timber,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M068,1,Larch Timber,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M069,1,Larch Timber,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M070,1,Larch Timber,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M071,1,Moyle Bearings,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M072,1,Moyle Bearings,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M073,1,Moyle Bearings,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M074,1,Moyle Bearings,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M075,1,Nettle Foods,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M076,1,Nettle Foods,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M077,1,Nettle Foods,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M078,1,Nettle Foods,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M079,1,Nettle Foods,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M080,1,Orrin Racking,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M081,1,Orrin Racking,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M082,1,Orrin Racking,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M083,1,Parkin Pumps,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M084,1,Parkin Pumps,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M085,1,Parkin Pumps,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M086,1,Parkin Pumps,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M087,1,Parkin Pumps,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M088,1,Parkin Pumps,critical,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M089,1,Quern Textiles,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M090,1,Quern Textiles,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M091,1,Quern Textiles,wrong,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M092,1,Quern Textiles,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M093,1,Quern Textiles,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M094,1,Quern Textiles,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M095,1,Ruddle Electric,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M096,1,Ruddle Electric,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M097,1,Ruddle Electric,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M098,1,Ruddle Electric,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M099,1,Ruddle Electric,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M100,1,Ruddle Electric,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M101,1,Selwick Hire,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M102,1,Selwick Hire,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M103,1,Selwick Hire,critical,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M104,1,Selwick Hire,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M105,1,Tove Plastics,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M106,1,Tove Plastics,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M107,1,Tove Plastics,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M108,1,Tove Plastics,wrong,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M109,1,Ullock Waste,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M110,1,Ullock Waste,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M111,1,Ullock Waste,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M112,1,Ullock Waste,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M113,1,Ullock Waste,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M114,1,Verrin Signs,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M115,1,Verrin Signs,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M116,1,Verrin Signs,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M117,1,Verrin Signs,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M118,1,Verrin Signs,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M119,1,Wexcombe Vans,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M120,1,Wexcombe Vans,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M121,1,Wexcombe Vans,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M122,1,Wexcombe Vans,critical,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M123,1,Yarrow Foils,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M124,1,Yarrow Foils,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M125,1,Yarrow Foils,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M126,1,Yarrow Foils,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M127,1,Abbot Lifts,wrong,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M128,1,Abbot Lifts,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M129,1,Abbot Lifts,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M130,1,Abbot Lifts,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M131,1,Brindle Pipes,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M132,1,Brindle Pipes,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M133,1,Brindle Pipes,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M134,1,Brindle Pipes,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M135,1,Brindle Pipes,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M136,1,Brindle Pipes,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M137,1,Cawdor Uniforms,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M138,1,Cawdor Uniforms,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M139,1,Cawdor Uniforms,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M140,1,Cawdor Uniforms,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M141,1,Dorset Seals,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M142,1,Dorset Seals,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M143,1,Dorset Seals,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M144,1,Dorset Seals,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M145,1,Eskdale Water,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M146,1,Eskdale Water,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M147,1,Eskdale Water,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M148,1,Eskdale Water,wrong,0.0001,0.1,read=ok>match rule=no rule fits>decide=ok
+Keyword rules,M149,1,Farrow Couriers,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M150,1,Farrow Couriers,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M151,1,Farrow Couriers,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M152,1,Farrow Couriers,wrong,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Keyword rules,M153,1,Farrow Couriers,right,0.0001,0.1,read=ok>match rule=ok>decide=ok
+Trained classifier,M001,1,Tarnbeck Pallets,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M002,1,Tarnbeck Pallets,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M003,1,Tarnbeck Pallets,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M004,1,Tarnbeck Pallets,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M005,1,Tarnbeck Pallets,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M006,1,Tarnbeck Pallets,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M007,1,Osier Print,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M008,1,Osier Print,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M009,1,Osier Print,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M010,1,Quillan Freight,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M011,1,Quillan Freight,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M012,1,Quillan Freight,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M013,1,Quillan Freight,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M014,1,Marrow Steel,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M015,1,Marrow Steel,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M016,1,Marrow Steel,critical,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M017,1,Pendle Glass,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M018,1,Pendle Glass,wrong,0.0004,0.2,read=ok>score=low confidence>decide=ok
+Trained classifier,M019,1,Pendle Glass,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M020,1,Pendle Glass,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M021,1,Hobb & Vane,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M022,1,Hobb & Vane,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M023,1,Hobb & Vane,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M024,1,Hobb & Vane,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M025,1,Lindqvist Tape,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M026,1,Lindqvist Tape,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M027,1,Lindqvist Tape,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M028,1,Lindqvist Tape,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M029,1,Corrie Labels,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M030,1,Corrie Labels,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M031,1,Corrie Labels,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M032,1,Corrie Labels,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M033,1,Corrie Labels,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M034,1,Astley Cold Store,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M035,1,Astley Cold Store,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M036,1,Astley Cold Store,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M037,1,Astley Cold Store,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M038,1,Astley Cold Store,wrong,0.0004,0.2,read=ok>score=low confidence>decide=ok
+Trained classifier,M039,1,Drummond Tyres,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M040,1,Drummond Tyres,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M041,1,Drummond Tyres,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M042,1,Fennick Paints,wrong,0.0004,0.2,read=ok>score=low confidence>decide=ok
+Trained classifier,M043,1,Fennick Paints,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M044,1,Fennick Paints,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M045,1,Fennick Paints,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M046,1,Fennick Paints,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M047,1,Fennick Paints,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M048,1,Garrow Tools,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M049,1,Garrow Tools,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M050,1,Garrow Tools,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M051,1,Garrow Tools,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M052,1,Garrow Tools,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M053,1,Garrow Tools,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M054,1,Ilex Cleaning,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M055,1,Ilex Cleaning,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M056,1,Ilex Cleaning,wrong,0.0004,0.2,read=ok>score=low confidence>decide=ok
+Trained classifier,M057,1,Ilex Cleaning,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M058,1,Ilex Cleaning,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M059,1,Jessop Cartons,wrong,0.0004,0.2,read=ok>score=low confidence>decide=ok
+Trained classifier,M060,1,Jessop Cartons,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M061,1,Jessop Cartons,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M062,1,Jessop Cartons,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M063,1,Kestrel Fuel,wrong,0.0004,0.2,read=ok>score=low confidence>decide=ok
+Trained classifier,M064,1,Kestrel Fuel,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M065,1,Kestrel Fuel,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M066,1,Kestrel Fuel,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M067,1,Larch Timber,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M068,1,Larch Timber,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M069,1,Larch Timber,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M070,1,Larch Timber,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M071,1,Moyle Bearings,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M072,1,Moyle Bearings,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M073,1,Moyle Bearings,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M074,1,Moyle Bearings,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M075,1,Nettle Foods,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M076,1,Nettle Foods,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M077,1,Nettle Foods,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M078,1,Nettle Foods,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M079,1,Nettle Foods,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M080,1,Orrin Racking,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M081,1,Orrin Racking,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M082,1,Orrin Racking,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M083,1,Parkin Pumps,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M084,1,Parkin Pumps,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M085,1,Parkin Pumps,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M086,1,Parkin Pumps,wrong,0.0004,0.2,read=ok>score=low confidence>decide=ok
+Trained classifier,M087,1,Parkin Pumps,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M088,1,Parkin Pumps,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M089,1,Quern Textiles,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M090,1,Quern Textiles,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M091,1,Quern Textiles,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M092,1,Quern Textiles,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M093,1,Quern Textiles,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M094,1,Quern Textiles,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M095,1,Ruddle Electric,wrong,0.0004,0.2,read=ok>score=low confidence>decide=ok
+Trained classifier,M096,1,Ruddle Electric,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M097,1,Ruddle Electric,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M098,1,Ruddle Electric,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M099,1,Ruddle Electric,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M100,1,Ruddle Electric,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M101,1,Selwick Hire,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M102,1,Selwick Hire,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M103,1,Selwick Hire,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M104,1,Selwick Hire,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M105,1,Tove Plastics,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M106,1,Tove Plastics,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M107,1,Tove Plastics,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M108,1,Tove Plastics,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M109,1,Ullock Waste,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M110,1,Ullock Waste,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M111,1,Ullock Waste,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M112,1,Ullock Waste,wrong,0.0004,0.2,read=ok>score=low confidence>decide=ok
+Trained classifier,M113,1,Ullock Waste,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M114,1,Verrin Signs,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M115,1,Verrin Signs,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M116,1,Verrin Signs,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M117,1,Verrin Signs,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M118,1,Verrin Signs,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M119,1,Wexcombe Vans,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M120,1,Wexcombe Vans,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M121,1,Wexcombe Vans,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M122,1,Wexcombe Vans,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M123,1,Yarrow Foils,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M124,1,Yarrow Foils,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M125,1,Yarrow Foils,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M126,1,Yarrow Foils,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M127,1,Abbot Lifts,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M128,1,Abbot Lifts,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M129,1,Abbot Lifts,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M130,1,Abbot Lifts,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M131,1,Brindle Pipes,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M132,1,Brindle Pipes,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M133,1,Brindle Pipes,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M134,1,Brindle Pipes,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M135,1,Brindle Pipes,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M136,1,Brindle Pipes,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M137,1,Cawdor Uniforms,wrong,0.0004,0.2,read=ok>score=low confidence>decide=ok
+Trained classifier,M138,1,Cawdor Uniforms,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M139,1,Cawdor Uniforms,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M140,1,Cawdor Uniforms,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M141,1,Dorset Seals,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M142,1,Dorset Seals,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M143,1,Dorset Seals,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M144,1,Dorset Seals,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M145,1,Eskdale Water,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M146,1,Eskdale Water,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M147,1,Eskdale Water,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M148,1,Eskdale Water,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M149,1,Farrow Couriers,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M150,1,Farrow Couriers,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M151,1,Farrow Couriers,right,0.0004,0.2,read=ok>score=ok>decide=ok
+Trained classifier,M152,1,Farrow Couriers,wrong,0.0004,0.2,read=ok>score=low confidence>decide=ok
+Trained classifier,M153,1,Farrow Couriers,wrong,0.0004,0.2,read=ok>score=ok>decide=ok
+Single model call,M001,1,Tarnbeck Pallets,right,0.0125,3.9,read=ok>extract=ok>decide=ok
+Single model call,M001,2,Tarnbeck Pallets,right,0.0188,4.6,read=ok>extract=ok>decide=ok
+Single model call,M001,3,Tarnbeck Pallets,right,0.0116,5.8,read=ok>extract=ok>decide=ok
+Single model call,M002,1,Tarnbeck Pallets,right,0.0148,3.2,read=ok>extract=ok>decide=ok
+Single model call,M002,2,Tarnbeck Pallets,right,0.0127,4.2,read=ok>extract=ok>decide=ok
+Single model call,M002,3,Tarnbeck Pallets,right,0.0175,2.6,read=ok>extract=ok>decide=ok
+Single model call,M003,1,Tarnbeck Pallets,right,0.0163,5.3,read=ok>extract=ok>decide=ok
+Single model call,M003,2,Tarnbeck Pallets,right,0.0179,3.5,read=ok>extract=ok>decide=ok
+Single model call,M003,3,Tarnbeck Pallets,right,0.0181,5.6,read=ok>extract=ok>decide=ok
+Single model call,M004,1,Tarnbeck Pallets,right,0.0153,3.9,read=ok>extract=ok>decide=ok
+Single model call,M004,2,Tarnbeck Pallets,right,0.0122,5.6,read=ok>extract=ok>decide=ok
+Single model call,M004,3,Tarnbeck Pallets,right,0.0140,4.7,read=ok>extract=ok>decide=ok
+Single model call,M005,1,Tarnbeck Pallets,right,0.0125,2.9,read=ok>extract=ok>decide=ok
+Single model call,M005,2,Tarnbeck Pallets,right,0.0137,3.5,read=ok>extract=ok>decide=ok
+Single model call,M005,3,Tarnbeck Pallets,right,0.0148,3.5,read=ok>extract=ok>decide=ok
+Single model call,M006,1,Tarnbeck Pallets,right,0.0142,4.1,read=ok>extract=ok>decide=ok
+Single model call,M006,2,Tarnbeck Pallets,right,0.0139,4.9,read=ok>extract=ok>decide=ok
+Single model call,M006,3,Tarnbeck Pallets,right,0.0171,5.2,read=ok>extract=ok>decide=ok
+Single model call,M007,1,Osier Print,right,0.0142,5.6,read=ok>extract=ok>decide=ok
+Single model call,M007,2,Osier Print,right,0.0124,5.6,read=ok>extract=ok>decide=ok
+Single model call,M007,3,Osier Print,right,0.0140,4.5,read=ok>extract=ok>decide=ok
+Single model call,M008,1,Osier Print,right,0.0130,3.5,read=ok>extract=ok>decide=ok
+Single model call,M008,2,Osier Print,right,0.0154,5.5,read=ok>extract=ok>decide=ok
+Single model call,M008,3,Osier Print,right,0.0151,5.8,read=ok>extract=ok>decide=ok
+Single model call,M009,1,Osier Print,right,0.0113,4.3,read=ok>extract=ok>decide=ok
+Single model call,M009,2,Osier Print,right,0.0135,3.5,read=ok>extract=ok>decide=ok
+Single model call,M009,3,Osier Print,right,0.0177,3.5,read=ok>extract=ok>decide=ok
+Single model call,M010,1,Quillan Freight,right,0.0163,5.3,read=ok>extract=ok>decide=ok
+Single model call,M010,2,Quillan Freight,right,0.0136,2.4,read=ok>extract=ok>decide=ok
+Single model call,M010,3,Quillan Freight,right,0.0180,5.2,read=ok>extract=ok>decide=ok
+Single model call,M011,1,Quillan Freight,right,0.0157,4.9,read=ok>extract=ok>decide=ok
+Single model call,M011,2,Quillan Freight,right,0.0160,4.8,read=ok>extract=ok>decide=ok
+Single model call,M011,3,Quillan Freight,right,0.0173,5.3,read=ok>extract=ok>decide=ok
+Single model call,M012,1,Quillan Freight,right,0.0175,5.1,read=ok>extract=ok>decide=ok
+Single model call,M012,2,Quillan Freight,right,0.0162,4.8,read=ok>extract=ok>decide=ok
+Single model call,M012,3,Quillan Freight,right,0.0123,4.6,read=ok>extract=ok>decide=ok
+Single model call,M013,1,Quillan Freight,right,0.0136,3.2,read=ok>extract=ok>decide=ok
+Single model call,M013,2,Quillan Freight,right,0.0164,3.3,read=ok>extract=ok>decide=ok
+Single model call,M013,3,Quillan Freight,right,0.0118,5.3,read=ok>extract=ok>decide=ok
+Single model call,M014,1,Marrow Steel,right,0.0163,5.8,read=ok>extract=ok>decide=ok
+Single model call,M014,2,Marrow Steel,right,0.0144,4.5,read=ok>extract=ok>decide=ok
+Single model call,M014,3,Marrow Steel,right,0.0164,4.3,read=ok>extract=ok>decide=ok
+Single model call,M015,1,Marrow Steel,right,0.0163,4.8,read=ok>extract=ok>decide=ok
+Single model call,M015,2,Marrow Steel,right,0.0190,5.3,read=ok>extract=ok>decide=ok
+Single model call,M015,3,Marrow Steel,right,0.0125,2.8,read=ok>extract=ok>decide=ok
+Single model call,M016,1,Marrow Steel,right,0.0110,2.7,read=ok>extract=ok>decide=ok
+Single model call,M016,2,Marrow Steel,wrong,0.0152,3.9,read=ok>extract=ok>decide=ok
+Single model call,M016,3,Marrow Steel,right,0.0136,5.6,read=ok>extract=ok>decide=ok
+Single model call,M017,1,Pendle Glass,right,0.0162,2.5,read=ok>extract=ok>decide=ok
+Single model call,M017,2,Pendle Glass,right,0.0144,3.0,read=ok>extract=ok>decide=ok
+Single model call,M017,3,Pendle Glass,right,0.0167,4.0,read=ok>extract=ok>decide=ok
+Single model call,M018,1,Pendle Glass,right,0.0165,2.8,read=ok>extract=ok>decide=ok
+Single model call,M018,2,Pendle Glass,right,0.0148,4.5,read=ok>extract=ok>decide=ok
+Single model call,M018,3,Pendle Glass,right,0.0184,4.1,read=ok>extract=ok>decide=ok
+Single model call,M019,1,Pendle Glass,right,0.0143,4.5,read=ok>extract=ok>decide=ok
+Single model call,M019,2,Pendle Glass,right,0.0116,5.4,read=ok>extract=ok>decide=ok
+Single model call,M019,3,Pendle Glass,right,0.0134,4.1,read=ok>extract=ok>decide=ok
+Single model call,M020,1,Pendle Glass,right,0.0118,5.4,read=ok>extract=ok>decide=ok
+Single model call,M020,2,Pendle Glass,right,0.0146,4.2,read=ok>extract=ok>decide=ok
+Single model call,M020,3,Pendle Glass,right,0.0160,3.3,read=ok>extract=ok>decide=ok
+Single model call,M021,1,Hobb & Vane,right,0.0180,3.8,read=ok>extract=ok>decide=ok
+Single model call,M021,2,Hobb & Vane,right,0.0189,5.6,read=ok>extract=ok>decide=ok
+Single model call,M021,3,Hobb & Vane,right,0.0113,5.1,read=ok>extract=ok>decide=ok
+Single model call,M022,1,Hobb & Vane,right,0.0180,2.4,read=ok>extract=ok>decide=ok
+Single model call,M022,2,Hobb & Vane,right,0.0113,2.6,read=ok>extract=ok>decide=ok
+Single model call,M022,3,Hobb & Vane,right,0.0120,3.9,read=ok>extract=ok>decide=ok
+Single model call,M023,1,Hobb & Vane,right,0.0114,4.7,read=ok>extract=ok>decide=ok
+Single model call,M023,2,Hobb & Vane,right,0.0112,4.5,read=ok>extract=ok>decide=ok
+Single model call,M023,3,Hobb & Vane,right,0.0137,2.2,read=ok>extract=ok>decide=ok
+Single model call,M024,1,Hobb & Vane,right,0.0146,2.4,read=ok>extract=ok>decide=ok
+Single model call,M024,2,Hobb & Vane,right,0.0145,2.6,read=ok>extract=ok>decide=ok
+Single model call,M024,3,Hobb & Vane,right,0.0167,3.5,read=ok>extract=ok>decide=ok
+Single model call,M025,1,Lindqvist Tape,right,0.0117,4.3,read=ok>extract=ok>decide=ok
+Single model call,M025,2,Lindqvist Tape,right,0.0111,4.0,read=ok>extract=ok>decide=ok
+Single model call,M025,3,Lindqvist Tape,right,0.0157,5.0,read=ok>extract=ok>decide=ok
+Single model call,M026,1,Lindqvist Tape,right,0.0175,2.6,read=ok>extract=ok>decide=ok
+Single model call,M026,2,Lindqvist Tape,right,0.0185,2.9,read=ok>extract=ok>decide=ok
+Single model call,M026,3,Lindqvist Tape,right,0.0165,5.8,read=ok>extract=ok>decide=ok
+Single model call,M027,1,Lindqvist Tape,right,0.0167,5.6,read=ok>extract=ok>decide=ok
+Single model call,M027,2,Lindqvist Tape,right,0.0173,2.6,read=ok>extract=ok>decide=ok
+Single model call,M027,3,Lindqvist Tape,right,0.0128,2.4,read=ok>extract=ok>decide=ok
+Single model call,M028,1,Lindqvist Tape,right,0.0160,3.5,read=ok>extract=ok>decide=ok
+Single model call,M028,2,Lindqvist Tape,right,0.0176,4.7,read=ok>extract=ok>decide=ok
+Single model call,M028,3,Lindqvist Tape,right,0.0186,3.3,read=ok>extract=ok>decide=ok
+Single model call,M029,1,Corrie Labels,right,0.0163,3.8,read=ok>extract=ok>decide=ok
+Single model call,M029,2,Corrie Labels,right,0.0133,2.8,read=ok>extract=ok>decide=ok
+Single model call,M029,3,Corrie Labels,right,0.0141,4.9,read=ok>extract=ok>decide=ok
+Single model call,M030,1,Corrie Labels,right,0.0153,2.6,read=ok>extract=ok>decide=ok
+Single model call,M030,2,Corrie Labels,right,0.0158,2.7,read=ok>extract=ok>decide=ok
+Single model call,M030,3,Corrie Labels,right,0.0170,2.2,read=ok>extract=ok>decide=ok
+Single model call,M031,1,Corrie Labels,right,0.0120,5.1,read=ok>extract=ok>decide=ok
+Single model call,M031,2,Corrie Labels,right,0.0132,5.7,read=ok>extract=ok>decide=ok
+Single model call,M031,3,Corrie Labels,right,0.0190,3.0,read=ok>extract=ok>decide=ok
+Single model call,M032,1,Corrie Labels,right,0.0114,4.5,read=ok>extract=ok>decide=ok
+Single model call,M032,2,Corrie Labels,right,0.0140,3.6,read=ok>extract=ok>decide=ok
+Single model call,M032,3,Corrie Labels,right,0.0154,4.8,read=ok>extract=ok>decide=ok
+Single model call,M033,1,Corrie Labels,right,0.0150,4.1,read=ok>extract=ok>decide=ok
+Single model call,M033,2,Corrie Labels,right,0.0171,3.9,read=ok>extract=ok>decide=ok
+Single model call,M033,3,Corrie Labels,right,0.0165,4.7,read=ok>extract=ok>decide=ok
+Single model call,M034,1,Astley Cold Store,right,0.0132,2.8,read=ok>extract=ok>decide=ok
+Single model call,M034,2,Astley Cold Store,right,0.0146,2.2,read=ok>extract=ok>decide=ok
+Single model call,M034,3,Astley Cold Store,right,0.0116,5.7,read=ok>extract=ok>decide=ok
+Single model call,M035,1,Astley Cold Store,right,0.0186,4.7,read=ok>extract=ok>decide=ok
+Single model call,M035,2,Astley Cold Store,right,0.0188,5.2,read=ok>extract=ok>decide=ok
+Single model call,M035,3,Astley Cold Store,right,0.0137,5.1,read=ok>extract=ok>decide=ok
+Single model call,M036,1,Astley Cold Store,right,0.0143,3.3,read=ok>extract=ok>decide=ok
+Single model call,M036,2,Astley Cold Store,right,0.0135,4.9,read=ok>extract=ok>decide=ok
+Single model call,M036,3,Astley Cold Store,right,0.0159,2.5,read=ok>extract=ok>decide=ok
+Single model call,M037,1,Astley Cold Store,right,0.0126,2.9,read=ok>extract=ok>decide=ok
+Single model call,M037,2,Astley Cold Store,right,0.0149,4.8,read=ok>extract=ok>decide=ok
+Single model call,M037,3,Astley Cold Store,right,0.0111,3.4,read=ok>extract=ok>decide=ok
+Single model call,M038,1,Astley Cold Store,right,0.0113,4.2,read=ok>extract=ok>decide=ok
+Single model call,M038,2,Astley Cold Store,right,0.0184,3.2,read=ok>extract=ok>decide=ok
+Single model call,M038,3,Astley Cold Store,right,0.0110,2.8,read=ok>extract=ok>decide=ok
+Single model call,M039,1,Drummond Tyres,right,0.0148,5.6,read=ok>extract=ok>decide=ok
+Single model call,M039,2,Drummond Tyres,right,0.0142,3.7,read=ok>extract=ok>decide=ok
+Single model call,M039,3,Drummond Tyres,right,0.0188,2.6,read=ok>extract=ok>decide=ok
+Single model call,M040,1,Drummond Tyres,right,0.0180,3.4,read=ok>extract=ok>decide=ok
+Single model call,M040,2,Drummond Tyres,right,0.0141,3.9,read=ok>extract=ok>decide=ok
+Single model call,M040,3,Drummond Tyres,right,0.0180,2.1,read=ok>extract=ok>decide=ok
+Single model call,M041,1,Drummond Tyres,right,0.0147,5.6,read=ok>extract=ok>decide=ok
+Single model call,M041,2,Drummond Tyres,right,0.0183,3.1,read=ok>extract=ok>decide=ok
+Single model call,M041,3,Drummond Tyres,right,0.0147,5.2,read=ok>extract=ok>decide=ok
+Single model call,M042,1,Fennick Paints,wrong,0.0144,4.4,read=ok>extract=missed a changed term>decide=ok
+Single model call,M042,2,Fennick Paints,wrong,0.0184,2.8,read=ok>extract=misread the amount>decide=ok
+Single model call,M042,3,Fennick Paints,wrong,0.0113,4.8,read=ok>extract=ok>decide=ok
+Single model call,M043,1,Fennick Paints,right,0.0130,5.3,read=ok>extract=ok>decide=ok
+Single model call,M043,2,Fennick Paints,right,0.0149,3.2,read=ok>extract=ok>decide=ok
+Single model call,M043,3,Fennick Paints,right,0.0165,4.8,read=ok>extract=ok>decide=ok
+Single model call,M044,1,Fennick Paints,right,0.0143,4.2,read=ok>extract=ok>decide=ok
+Single model call,M044,2,Fennick Paints,right,0.0140,4.5,read=ok>extract=ok>decide=ok
+Single model call,M044,3,Fennick Paints,right,0.0139,4.0,read=ok>extract=ok>decide=ok
+Single model call,M045,1,Fennick Paints,right,0.0132,2.1,read=ok>extract=ok>decide=ok
+Single model call,M045,2,Fennick Paints,right,0.0164,3.4,read=ok>extract=ok>decide=ok
+Single model call,M045,3,Fennick Paints,right,0.0176,2.8,read=ok>extract=ok>decide=ok
+Single model call,M046,1,Fennick Paints,right,0.0151,5.6,read=ok>extract=ok>decide=ok
+Single model call,M046,2,Fennick Paints,right,0.0149,5.2,read=ok>extract=ok>decide=ok
+Single model call,M046,3,Fennick Paints,right,0.0153,2.2,read=ok>extract=ok>decide=ok
+Single model call,M047,1,Fennick Paints,right,0.0110,5.3,read=ok>extract=ok>decide=ok
+Single model call,M047,2,Fennick Paints,right,0.0123,3.7,read=ok>extract=ok>decide=ok
+Single model call,M047,3,Fennick Paints,right,0.0189,4.9,read=ok>extract=ok>decide=ok
+Single model call,M048,1,Garrow Tools,right,0.0111,5.1,read=ok>extract=ok>decide=ok
+Single model call,M048,2,Garrow Tools,right,0.0136,5.2,read=ok>extract=ok>decide=ok
+Single model call,M048,3,Garrow Tools,right,0.0135,3.7,read=ok>extract=ok>decide=ok
+Single model call,M049,1,Garrow Tools,right,0.0149,5.4,read=ok>extract=ok>decide=ok
+Single model call,M049,2,Garrow Tools,right,0.0144,2.8,read=ok>extract=ok>decide=ok
+Single model call,M049,3,Garrow Tools,right,0.0133,3.3,read=ok>extract=ok>decide=ok
+Single model call,M050,1,Garrow Tools,right,0.0168,5.7,read=ok>extract=ok>decide=ok
+Single model call,M050,2,Garrow Tools,right,0.0173,5.2,read=ok>extract=ok>decide=ok
+Single model call,M050,3,Garrow Tools,right,0.0168,3.7,read=ok>extract=ok>decide=ok
+Single model call,M051,1,Garrow Tools,wrong,0.0120,5.7,read=ok>extract=missed a changed term>decide=ok
+Single model call,M051,2,Garrow Tools,wrong,0.0127,2.1,read=ok>extract=missed a changed term>decide=ok
+Single model call,M051,3,Garrow Tools,right,0.0152,4.9,read=ok>extract=ok>decide=ok
+Single model call,M052,1,Garrow Tools,right,0.0144,4.6,read=ok>extract=ok>decide=ok
+Single model call,M052,2,Garrow Tools,right,0.0148,3.8,read=ok>extract=ok>decide=ok
+Single model call,M052,3,Garrow Tools,right,0.0135,2.9,read=ok>extract=ok>decide=ok
+Single model call,M053,1,Garrow Tools,right,0.0150,4.4,read=ok>extract=ok>decide=ok
+Single model call,M053,2,Garrow Tools,right,0.0126,4.9,read=ok>extract=ok>decide=ok
+Single model call,M053,3,Garrow Tools,right,0.0122,4.6,read=ok>extract=ok>decide=ok
+Single model call,M054,1,Ilex Cleaning,right,0.0180,4.2,read=ok>extract=ok>decide=ok
+Single model call,M054,2,Ilex Cleaning,right,0.0127,3.4,read=ok>extract=ok>decide=ok
+Single model call,M054,3,Ilex Cleaning,right,0.0158,2.1,read=ok>extract=ok>decide=ok
+Single model call,M055,1,Ilex Cleaning,right,0.0138,4.4,read=ok>extract=ok>decide=ok
+Single model call,M055,2,Ilex Cleaning,right,0.0185,2.9,read=ok>extract=ok>decide=ok
+Single model call,M055,3,Ilex Cleaning,right,0.0143,2.4,read=ok>extract=ok>decide=ok
+Single model call,M056,1,Ilex Cleaning,right,0.0169,2.1,read=ok>extract=ok>decide=ok
+Single model call,M056,2,Ilex Cleaning,right,0.0129,5.4,read=ok>extract=ok>decide=ok
+Single model call,M056,3,Ilex Cleaning,right,0.0110,3.3,read=ok>extract=ok>decide=ok
+Single model call,M057,1,Ilex Cleaning,right,0.0135,4.6,read=ok>extract=ok>decide=ok
+Single model call,M057,2,Ilex Cleaning,right,0.0177,2.3,read=ok>extract=ok>decide=ok
+Single model call,M057,3,Ilex Cleaning,right,0.0145,3.0,read=ok>extract=ok>decide=ok
+Single model call,M058,1,Ilex Cleaning,right,0.0138,3.6,read=ok>extract=ok>decide=ok
+Single model call,M058,2,Ilex Cleaning,right,0.0130,2.9,read=ok>extract=ok>decide=ok
+Single model call,M058,3,Ilex Cleaning,right,0.0127,2.8,read=ok>extract=ok>decide=ok
+Single model call,M059,1,Jessop Cartons,wrong,0.0187,3.8,read=ok>extract=missed a changed term>decide=ok
+Single model call,M059,2,Jessop Cartons,wrong,0.0183,3.3,read=ok>extract=misread the amount>decide=ok
+Single model call,M059,3,Jessop Cartons,wrong,0.0176,4.9,read=ok>extract=misread the amount>decide=ok
+Single model call,M060,1,Jessop Cartons,right,0.0114,5.1,read=ok>extract=ok>decide=ok
+Single model call,M060,2,Jessop Cartons,right,0.0149,4.3,read=ok>extract=ok>decide=ok
+Single model call,M060,3,Jessop Cartons,right,0.0190,4.3,read=ok>extract=ok>decide=ok
+Single model call,M061,1,Jessop Cartons,right,0.0175,2.8,read=ok>extract=ok>decide=ok
+Single model call,M061,2,Jessop Cartons,right,0.0163,3.2,read=ok>extract=ok>decide=ok
+Single model call,M061,3,Jessop Cartons,right,0.0179,4.0,read=ok>extract=ok>decide=ok
+Single model call,M062,1,Jessop Cartons,right,0.0126,3.9,read=ok>extract=ok>decide=ok
+Single model call,M062,2,Jessop Cartons,right,0.0153,3.0,read=ok>extract=ok>decide=ok
+Single model call,M062,3,Jessop Cartons,right,0.0110,5.0,read=ok>extract=ok>decide=ok
+Single model call,M063,1,Kestrel Fuel,right,0.0153,5.3,read=ok>extract=ok>decide=ok
+Single model call,M063,2,Kestrel Fuel,right,0.0174,3.6,read=ok>extract=ok>decide=ok
+Single model call,M063,3,Kestrel Fuel,right,0.0141,3.9,read=ok>extract=ok>decide=ok
+Single model call,M064,1,Kestrel Fuel,right,0.0187,5.7,read=ok>extract=ok>decide=ok
+Single model call,M064,2,Kestrel Fuel,right,0.0128,5.6,read=ok>extract=ok>decide=ok
+Single model call,M064,3,Kestrel Fuel,right,0.0119,4.8,read=ok>extract=ok>decide=ok
+Single model call,M065,1,Kestrel Fuel,right,0.0182,4.0,read=ok>extract=ok>decide=ok
+Single model call,M065,2,Kestrel Fuel,right,0.0146,4.0,read=ok>extract=ok>decide=ok
+Single model call,M065,3,Kestrel Fuel,right,0.0165,4.3,read=ok>extract=ok>decide=ok
+Single model call,M066,1,Kestrel Fuel,right,0.0170,4.4,read=ok>extract=ok>decide=ok
+Single model call,M066,2,Kestrel Fuel,right,0.0187,4.6,read=ok>extract=ok>decide=ok
+Single model call,M066,3,Kestrel Fuel,right,0.0167,3.5,read=ok>extract=ok>decide=ok
+Single model call,M067,1,Larch Timber,right,0.0137,3.0,read=ok>extract=ok>decide=ok
+Single model call,M067,2,Larch Timber,right,0.0150,3.6,read=ok>extract=ok>decide=ok
+Single model call,M067,3,Larch Timber,right,0.0152,4.6,read=ok>extract=ok>decide=ok
+Single model call,M068,1,Larch Timber,right,0.0153,3.3,read=ok>extract=ok>decide=ok
+Single model call,M068,2,Larch Timber,right,0.0176,2.6,read=ok>extract=ok>decide=ok
+Single model call,M068,3,Larch Timber,right,0.0112,4.7,read=ok>extract=ok>decide=ok
+Single model call,M069,1,Larch Timber,right,0.0181,2.5,read=ok>extract=ok>decide=ok
+Single model call,M069,2,Larch Timber,right,0.0129,2.6,read=ok>extract=ok>decide=ok
+Single model call,M069,3,Larch Timber,right,0.0139,3.0,read=ok>extract=ok>decide=ok
+Single model call,M070,1,Larch Timber,right,0.0123,3.4,read=ok>extract=ok>decide=ok
+Single model call,M070,2,Larch Timber,right,0.0123,4.7,read=ok>extract=ok>decide=ok
+Single model call,M070,3,Larch Timber,right,0.0187,5.3,read=ok>extract=ok>decide=ok
+Single model call,M071,1,Moyle Bearings,right,0.0158,5.8,read=ok>extract=ok>decide=ok
+Single model call,M071,2,Moyle Bearings,right,0.0111,2.4,read=ok>extract=ok>decide=ok
+Single model call,M071,3,Moyle Bearings,right,0.0157,3.6,read=ok>extract=ok>decide=ok
+Single model call,M072,1,Moyle Bearings,right,0.0120,4.0,read=ok>extract=ok>decide=ok
+Single model call,M072,2,Moyle Bearings,right,0.0113,4.4,read=ok>extract=ok>decide=ok
+Single model call,M072,3,Moyle Bearings,right,0.0165,5.2,read=ok>extract=ok>decide=ok
+Single model call,M073,1,Moyle Bearings,right,0.0121,3.4,read=ok>extract=ok>decide=ok
+Single model call,M073,2,Moyle Bearings,right,0.0168,5.3,read=ok>extract=ok>decide=ok
+Single model call,M073,3,Moyle Bearings,right,0.0159,3.0,read=ok>extract=ok>decide=ok
+Single model call,M074,1,Moyle Bearings,right,0.0140,2.7,read=ok>extract=ok>decide=ok
+Single model call,M074,2,Moyle Bearings,right,0.0163,3.6,read=ok>extract=ok>decide=ok
+Single model call,M074,3,Moyle Bearings,right,0.0140,4.3,read=ok>extract=ok>decide=ok
+Single model call,M075,1,Nettle Foods,right,0.0113,3.4,read=ok>extract=ok>decide=ok
+Single model call,M075,2,Nettle Foods,right,0.0128,3.2,read=ok>extract=ok>decide=ok
+Single model call,M075,3,Nettle Foods,right,0.0177,4.9,read=ok>extract=ok>decide=ok
+Single model call,M076,1,Nettle Foods,right,0.0154,5.1,read=ok>extract=ok>decide=ok
+Single model call,M076,2,Nettle Foods,right,0.0134,5.0,read=ok>extract=ok>decide=ok
+Single model call,M076,3,Nettle Foods,right,0.0175,3.3,read=ok>extract=ok>decide=ok
+Single model call,M077,1,Nettle Foods,wrong,0.0160,3.2,read=ok>extract=ok>decide=ok
+Single model call,M077,2,Nettle Foods,wrong,0.0164,4.1,read=ok>extract=misread the amount>decide=ok
+Single model call,M077,3,Nettle Foods,wrong,0.0174,5.1,read=ok>extract=ok>decide=ok
+Single model call,M078,1,Nettle Foods,right,0.0169,4.3,read=ok>extract=ok>decide=ok
+Single model call,M078,2,Nettle Foods,wrong,0.0134,3.5,read=ok>extract=missed a changed term>decide=ok
+Single model call,M078,3,Nettle Foods,wrong,0.0149,3.0,read=ok>extract=ok>decide=ok
+Single model call,M079,1,Nettle Foods,right,0.0160,4.6,read=ok>extract=ok>decide=ok
+Single model call,M079,2,Nettle Foods,right,0.0146,3.5,read=ok>extract=ok>decide=ok
+Single model call,M079,3,Nettle Foods,right,0.0165,5.3,read=ok>extract=ok>decide=ok
+Single model call,M080,1,Orrin Racking,right,0.0160,4.9,read=ok>extract=ok>decide=ok
+Single model call,M080,2,Orrin Racking,right,0.0181,2.7,read=ok>extract=ok>decide=ok
+Single model call,M080,3,Orrin Racking,wrong,0.0132,4.4,read=ok>extract=missed a changed term>decide=ok
+Single model call,M081,1,Orrin Racking,right,0.0173,3.5,read=ok>extract=ok>decide=ok
+Single model call,M081,2,Orrin Racking,right,0.0142,5.8,read=ok>extract=ok>decide=ok
+Single model call,M081,3,Orrin Racking,right,0.0173,4.1,read=ok>extract=ok>decide=ok
+Single model call,M082,1,Orrin Racking,right,0.0116,5.1,read=ok>extract=ok>decide=ok
+Single model call,M082,2,Orrin Racking,right,0.0149,4.2,read=ok>extract=ok>decide=ok
+Single model call,M082,3,Orrin Racking,right,0.0136,4.8,read=ok>extract=ok>decide=ok
+Single model call,M083,1,Parkin Pumps,right,0.0162,3.7,read=ok>extract=ok>decide=ok
+Single model call,M083,2,Parkin Pumps,right,0.0124,3.8,read=ok>extract=ok>decide=ok
+Single model call,M083,3,Parkin Pumps,right,0.0112,5.3,read=ok>extract=ok>decide=ok
+Single model call,M084,1,Parkin Pumps,right,0.0114,4.2,read=ok>extract=ok>decide=ok
+Single model call,M084,2,Parkin Pumps,right,0.0138,4.1,read=ok>extract=ok>decide=ok
+Single model call,M084,3,Parkin Pumps,right,0.0145,4.9,read=ok>extract=ok>decide=ok
+Single model call,M085,1,Parkin Pumps,right,0.0189,4.0,read=ok>extract=ok>decide=ok
+Single model call,M085,2,Parkin Pumps,right,0.0124,4.3,read=ok>extract=ok>decide=ok
+Single model call,M085,3,Parkin Pumps,right,0.0176,5.5,read=ok>extract=ok>decide=ok
+Single model call,M086,1,Parkin Pumps,wrong,0.0137,3.6,read=ok>extract=missed a changed term>decide=ok
+Single model call,M086,2,Parkin Pumps,wrong,0.0178,5.1,read=ok>extract=missed a changed term>decide=ok
+Single model call,M086,3,Parkin Pumps,wrong,0.0174,2.7,read=ok>extract=misread the amount>decide=ok
+Single model call,M087,1,Parkin Pumps,right,0.0126,5.6,read=ok>extract=ok>decide=ok
+Single model call,M087,2,Parkin Pumps,right,0.0172,2.9,read=ok>extract=ok>decide=ok
+Single model call,M087,3,Parkin Pumps,right,0.0160,4.3,read=ok>extract=ok>decide=ok
+Single model call,M088,1,Parkin Pumps,right,0.0181,3.3,read=ok>extract=ok>decide=ok
+Single model call,M088,2,Parkin Pumps,right,0.0159,2.4,read=ok>extract=ok>decide=ok
+Single model call,M088,3,Parkin Pumps,right,0.0123,2.5,read=ok>extract=ok>decide=ok
+Single model call,M089,1,Quern Textiles,right,0.0178,5.4,read=ok>extract=ok>decide=ok
+Single model call,M089,2,Quern Textiles,right,0.0136,4.6,read=ok>extract=ok>decide=ok
+Single model call,M089,3,Quern Textiles,right,0.0186,3.8,read=ok>extract=ok>decide=ok
+Single model call,M090,1,Quern Textiles,right,0.0145,3.1,read=ok>extract=ok>decide=ok
+Single model call,M090,2,Quern Textiles,right,0.0181,4.3,read=ok>extract=ok>decide=ok
+Single model call,M090,3,Quern Textiles,right,0.0131,5.5,read=ok>extract=ok>decide=ok
+Single model call,M091,1,Quern Textiles,right,0.0136,2.9,read=ok>extract=ok>decide=ok
+Single model call,M091,2,Quern Textiles,right,0.0125,3.7,read=ok>extract=ok>decide=ok
+Single model call,M091,3,Quern Textiles,right,0.0174,4.9,read=ok>extract=ok>decide=ok
+Single model call,M092,1,Quern Textiles,right,0.0152,4.9,read=ok>extract=ok>decide=ok
+Single model call,M092,2,Quern Textiles,right,0.0164,4.5,read=ok>extract=ok>decide=ok
+Single model call,M092,3,Quern Textiles,right,0.0186,4.7,read=ok>extract=ok>decide=ok
+Single model call,M093,1,Quern Textiles,right,0.0166,2.1,read=ok>extract=ok>decide=ok
+Single model call,M093,2,Quern Textiles,right,0.0177,3.7,read=ok>extract=ok>decide=ok
+Single model call,M093,3,Quern Textiles,right,0.0131,4.4,read=ok>extract=ok>decide=ok
+Single model call,M094,1,Quern Textiles,wrong,0.0112,2.2,read=ok>extract=misread the amount>decide=ok
+Single model call,M094,2,Quern Textiles,wrong,0.0174,5.7,read=ok>extract=misread the amount>decide=ok
+Single model call,M094,3,Quern Textiles,wrong,0.0160,4.5,read=ok>extract=ok>decide=ok
+Single model call,M095,1,Ruddle Electric,right,0.0178,4.1,read=ok>extract=ok>decide=ok
+Single model call,M095,2,Ruddle Electric,right,0.0166,3.9,read=ok>extract=ok>decide=ok
+Single model call,M095,3,Ruddle Electric,right,0.0159,3.2,read=ok>extract=ok>decide=ok
+Single model call,M096,1,Ruddle Electric,right,0.0122,3.8,read=ok>extract=ok>decide=ok
+Single model call,M096,2,Ruddle Electric,right,0.0127,2.7,read=ok>extract=ok>decide=ok
+Single model call,M096,3,Ruddle Electric,right,0.0157,4.6,read=ok>extract=ok>decide=ok
+Single model call,M097,1,Ruddle Electric,right,0.0169,5.3,read=ok>extract=ok>decide=ok
+Single model call,M097,2,Ruddle Electric,right,0.0123,4.1,read=ok>extract=ok>decide=ok
+Single model call,M097,3,Ruddle Electric,right,0.0158,2.7,read=ok>extract=ok>decide=ok
+Single model call,M098,1,Ruddle Electric,right,0.0167,2.3,read=ok>extract=ok>decide=ok
+Single model call,M098,2,Ruddle Electric,right,0.0129,4.1,read=ok>extract=ok>decide=ok
+Single model call,M098,3,Ruddle Electric,right,0.0123,4.1,read=ok>extract=ok>decide=ok
+Single model call,M099,1,Ruddle Electric,right,0.0131,3.9,read=ok>extract=ok>decide=ok
+Single model call,M099,2,Ruddle Electric,right,0.0189,5.1,read=ok>extract=ok>decide=ok
+Single model call,M099,3,Ruddle Electric,right,0.0126,5.1,read=ok>extract=ok>decide=ok
+Single model call,M100,1,Ruddle Electric,right,0.0162,2.7,read=ok>extract=ok>decide=ok
+Single model call,M100,2,Ruddle Electric,right,0.0185,3.4,read=ok>extract=ok>decide=ok
+Single model call,M100,3,Ruddle Electric,right,0.0156,3.9,read=ok>extract=ok>decide=ok
+Single model call,M101,1,Selwick Hire,right,0.0112,4.2,read=ok>extract=ok>decide=ok
+Single model call,M101,2,Selwick Hire,right,0.0167,3.1,read=ok>extract=ok>decide=ok
+Single model call,M101,3,Selwick Hire,right,0.0142,5.4,read=ok>extract=ok>decide=ok
+Single model call,M102,1,Selwick Hire,right,0.0177,5.7,read=ok>extract=ok>decide=ok
+Single model call,M102,2,Selwick Hire,right,0.0116,4.7,read=ok>extract=ok>decide=ok
+Single model call,M102,3,Selwick Hire,right,0.0166,2.3,read=ok>extract=ok>decide=ok
+Single model call,M103,1,Selwick Hire,right,0.0121,5.1,read=ok>extract=ok>decide=ok
+Single model call,M103,2,Selwick Hire,right,0.0167,4.9,read=ok>extract=ok>decide=ok
+Single model call,M103,3,Selwick Hire,right,0.0188,5.4,read=ok>extract=ok>decide=ok
+Single model call,M104,1,Selwick Hire,wrong,0.0186,4.0,read=ok>extract=missed a changed term>decide=ok
+Single model call,M104,2,Selwick Hire,right,0.0181,4.9,read=ok>extract=ok>decide=ok
+Single model call,M104,3,Selwick Hire,wrong,0.0170,5.3,read=ok>extract=ok>decide=ok
+Single model call,M105,1,Tove Plastics,right,0.0177,2.6,read=ok>extract=ok>decide=ok
+Single model call,M105,2,Tove Plastics,right,0.0141,2.5,read=ok>extract=ok>decide=ok
+Single model call,M105,3,Tove Plastics,right,0.0189,3.6,read=ok>extract=ok>decide=ok
+Single model call,M106,1,Tove Plastics,right,0.0150,4.6,read=ok>extract=ok>decide=ok
+Single model call,M106,2,Tove Plastics,right,0.0175,3.0,read=ok>extract=ok>decide=ok
+Single model call,M106,3,Tove Plastics,right,0.0114,4.0,read=ok>extract=ok>decide=ok
+Single model call,M107,1,Tove Plastics,right,0.0117,4.1,read=ok>extract=ok>decide=ok
+Single model call,M107,2,Tove Plastics,right,0.0130,3.0,read=ok>extract=ok>decide=ok
+Single model call,M107,3,Tove Plastics,right,0.0125,4.8,read=ok>extract=ok>decide=ok
+Single model call,M108,1,Tove Plastics,right,0.0152,4.5,read=ok>extract=ok>decide=ok
+Single model call,M108,2,Tove Plastics,right,0.0119,2.1,read=ok>extract=ok>decide=ok
+Single model call,M108,3,Tove Plastics,right,0.0141,4.0,read=ok>extract=ok>decide=ok
+Single model call,M109,1,Ullock Waste,right,0.0130,2.7,read=ok>extract=ok>decide=ok
+Single model call,M109,2,Ullock Waste,right,0.0123,2.8,read=ok>extract=ok>decide=ok
+Single model call,M109,3,Ullock Waste,right,0.0176,2.5,read=ok>extract=ok>decide=ok
+Single model call,M110,1,Ullock Waste,right,0.0175,3.2,read=ok>extract=ok>decide=ok
+Single model call,M110,2,Ullock Waste,right,0.0145,4.8,read=ok>extract=ok>decide=ok
+Single model call,M110,3,Ullock Waste,right,0.0152,5.7,read=ok>extract=ok>decide=ok
+Single model call,M111,1,Ullock Waste,right,0.0172,2.2,read=ok>extract=ok>decide=ok
+Single model call,M111,2,Ullock Waste,right,0.0167,5.2,read=ok>extract=ok>decide=ok
+Single model call,M111,3,Ullock Waste,right,0.0143,3.8,read=ok>extract=ok>decide=ok
+Single model call,M112,1,Ullock Waste,right,0.0164,3.4,read=ok>extract=ok>decide=ok
+Single model call,M112,2,Ullock Waste,right,0.0179,3.3,read=ok>extract=ok>decide=ok
+Single model call,M112,3,Ullock Waste,right,0.0140,2.9,read=ok>extract=ok>decide=ok
+Single model call,M113,1,Ullock Waste,right,0.0185,4.2,read=ok>extract=ok>decide=ok
+Single model call,M113,2,Ullock Waste,right,0.0138,4.2,read=ok>extract=ok>decide=ok
+Single model call,M113,3,Ullock Waste,right,0.0153,3.1,read=ok>extract=ok>decide=ok
+Single model call,M114,1,Verrin Signs,right,0.0158,3.5,read=ok>extract=ok>decide=ok
+Single model call,M114,2,Verrin Signs,right,0.0156,5.0,read=ok>extract=ok>decide=ok
+Single model call,M114,3,Verrin Signs,right,0.0146,2.6,read=ok>extract=ok>decide=ok
+Single model call,M115,1,Verrin Signs,right,0.0177,5.6,read=ok>extract=ok>decide=ok
+Single model call,M115,2,Verrin Signs,right,0.0116,4.0,read=ok>extract=ok>decide=ok
+Single model call,M115,3,Verrin Signs,right,0.0132,5.0,read=ok>extract=ok>decide=ok
+Single model call,M116,1,Verrin Signs,right,0.0171,3.6,read=ok>extract=ok>decide=ok
+Single model call,M116,2,Verrin Signs,right,0.0168,3.1,read=ok>extract=ok>decide=ok
+Single model call,M116,3,Verrin Signs,right,0.0114,5.6,read=ok>extract=ok>decide=ok
+Single model call,M117,1,Verrin Signs,right,0.0166,4.7,read=ok>extract=ok>decide=ok
+Single model call,M117,2,Verrin Signs,right,0.0123,3.6,read=ok>extract=ok>decide=ok
+Single model call,M117,3,Verrin Signs,right,0.0133,4.1,read=ok>extract=ok>decide=ok
+Single model call,M118,1,Verrin Signs,right,0.0127,5.5,read=ok>extract=ok>decide=ok
+Single model call,M118,2,Verrin Signs,right,0.0136,3.3,read=ok>extract=ok>decide=ok
+Single model call,M118,3,Verrin Signs,right,0.0175,3.9,read=ok>extract=ok>decide=ok
+Single model call,M119,1,Wexcombe Vans,right,0.0173,2.7,read=ok>extract=ok>decide=ok
+Single model call,M119,2,Wexcombe Vans,right,0.0164,5.0,read=ok>extract=ok>decide=ok
+Single model call,M119,3,Wexcombe Vans,right,0.0160,3.9,read=ok>extract=ok>decide=ok
+Single model call,M120,1,Wexcombe Vans,right,0.0121,5.8,read=ok>extract=ok>decide=ok
+Single model call,M120,2,Wexcombe Vans,right,0.0175,3.0,read=ok>extract=ok>decide=ok
+Single model call,M120,3,Wexcombe Vans,right,0.0176,5.1,read=ok>extract=ok>decide=ok
+Single model call,M121,1,Wexcombe Vans,right,0.0167,2.2,read=ok>extract=ok>decide=ok
+Single model call,M121,2,Wexcombe Vans,right,0.0172,2.6,read=ok>extract=ok>decide=ok
+Single model call,M121,3,Wexcombe Vans,right,0.0128,5.3,read=ok>extract=ok>decide=ok
+Single model call,M122,1,Wexcombe Vans,right,0.0149,5.0,read=ok>extract=ok>decide=ok
+Single model call,M122,2,Wexcombe Vans,right,0.0186,2.2,read=ok>extract=ok>decide=ok
+Single model call,M122,3,Wexcombe Vans,right,0.0184,3.3,read=ok>extract=ok>decide=ok
+Single model call,M123,1,Yarrow Foils,right,0.0111,5.4,read=ok>extract=ok>decide=ok
+Single model call,M123,2,Yarrow Foils,right,0.0183,2.7,read=ok>extract=ok>decide=ok
+Single model call,M123,3,Yarrow Foils,right,0.0153,5.1,read=ok>extract=ok>decide=ok
+Single model call,M124,1,Yarrow Foils,right,0.0182,5.6,read=ok>extract=ok>decide=ok
+Single model call,M124,2,Yarrow Foils,right,0.0139,4.8,read=ok>extract=ok>decide=ok
+Single model call,M124,3,Yarrow Foils,right,0.0189,5.2,read=ok>extract=ok>decide=ok
+Single model call,M125,1,Yarrow Foils,right,0.0135,3.8,read=ok>extract=ok>decide=ok
+Single model call,M125,2,Yarrow Foils,right,0.0115,4.8,read=ok>extract=ok>decide=ok
+Single model call,M125,3,Yarrow Foils,right,0.0168,3.0,read=ok>extract=ok>decide=ok
+Single model call,M126,1,Yarrow Foils,right,0.0111,3.2,read=ok>extract=ok>decide=ok
+Single model call,M126,2,Yarrow Foils,right,0.0165,2.6,read=ok>extract=ok>decide=ok
+Single model call,M126,3,Yarrow Foils,right,0.0115,4.7,read=ok>extract=ok>decide=ok
+Single model call,M127,1,Abbot Lifts,right,0.0157,3.1,read=ok>extract=ok>decide=ok
+Single model call,M127,2,Abbot Lifts,right,0.0159,5.7,read=ok>extract=ok>decide=ok
+Single model call,M127,3,Abbot Lifts,right,0.0137,5.5,read=ok>extract=ok>decide=ok
+Single model call,M128,1,Abbot Lifts,right,0.0170,3.2,read=ok>extract=ok>decide=ok
+Single model call,M128,2,Abbot Lifts,right,0.0188,3.6,read=ok>extract=ok>decide=ok
+Single model call,M128,3,Abbot Lifts,right,0.0132,4.9,read=ok>extract=ok>decide=ok
+Single model call,M129,1,Abbot Lifts,right,0.0131,2.8,read=ok>extract=ok>decide=ok
+Single model call,M129,2,Abbot Lifts,right,0.0118,2.9,read=ok>extract=ok>decide=ok
+Single model call,M129,3,Abbot Lifts,right,0.0165,4.0,read=ok>extract=ok>decide=ok
+Single model call,M130,1,Abbot Lifts,right,0.0160,3.9,read=ok>extract=ok>decide=ok
+Single model call,M130,2,Abbot Lifts,right,0.0115,2.2,read=ok>extract=ok>decide=ok
+Single model call,M130,3,Abbot Lifts,right,0.0129,5.0,read=ok>extract=ok>decide=ok
+Single model call,M131,1,Brindle Pipes,right,0.0149,5.1,read=ok>extract=ok>decide=ok
+Single model call,M131,2,Brindle Pipes,right,0.0125,3.0,read=ok>extract=ok>decide=ok
+Single model call,M131,3,Brindle Pipes,right,0.0156,2.3,read=ok>extract=ok>decide=ok
+Single model call,M132,1,Brindle Pipes,right,0.0141,5.2,read=ok>extract=ok>decide=ok
+Single model call,M132,2,Brindle Pipes,right,0.0117,4.8,read=ok>extract=ok>decide=ok
+Single model call,M132,3,Brindle Pipes,right,0.0121,3.6,read=ok>extract=ok>decide=ok
+Single model call,M133,1,Brindle Pipes,right,0.0126,3.7,read=ok>extract=ok>decide=ok
+Single model call,M133,2,Brindle Pipes,right,0.0184,3.0,read=ok>extract=ok>decide=ok
+Single model call,M133,3,Brindle Pipes,right,0.0165,2.7,read=ok>extract=ok>decide=ok
+Single model call,M134,1,Brindle Pipes,right,0.0118,2.6,read=ok>extract=ok>decide=ok
+Single model call,M134,2,Brindle Pipes,right,0.0159,3.7,read=ok>extract=ok>decide=ok
+Single model call,M134,3,Brindle Pipes,right,0.0134,2.5,read=ok>extract=ok>decide=ok
+Single model call,M135,1,Brindle Pipes,right,0.0150,2.7,read=ok>extract=ok>decide=ok
+Single model call,M135,2,Brindle Pipes,right,0.0166,4.2,read=ok>extract=ok>decide=ok
+Single model call,M135,3,Brindle Pipes,right,0.0126,5.6,read=ok>extract=ok>decide=ok
+Single model call,M136,1,Brindle Pipes,right,0.0171,3.5,read=ok>extract=ok>decide=ok
+Single model call,M136,2,Brindle Pipes,right,0.0136,2.2,read=ok>extract=ok>decide=ok
+Single model call,M136,3,Brindle Pipes,right,0.0162,2.3,read=ok>extract=ok>decide=ok
+Single model call,M137,1,Cawdor Uniforms,right,0.0120,5.4,read=ok>extract=ok>decide=ok
+Single model call,M137,2,Cawdor Uniforms,right,0.0163,4.8,read=ok>extract=ok>decide=ok
+Single model call,M137,3,Cawdor Uniforms,right,0.0133,4.0,read=ok>extract=ok>decide=ok
+Single model call,M138,1,Cawdor Uniforms,right,0.0151,2.1,read=ok>extract=ok>decide=ok
+Single model call,M138,2,Cawdor Uniforms,right,0.0188,3.3,read=ok>extract=ok>decide=ok
+Single model call,M138,3,Cawdor Uniforms,right,0.0180,3.5,read=ok>extract=ok>decide=ok
+Single model call,M139,1,Cawdor Uniforms,wrong,0.0178,5.1,read=ok>extract=ok>decide=ok
+Single model call,M139,2,Cawdor Uniforms,wrong,0.0114,2.3,read=ok>extract=misread the amount>decide=ok
+Single model call,M139,3,Cawdor Uniforms,wrong,0.0111,2.4,read=ok>extract=ok>decide=ok
+Single model call,M140,1,Cawdor Uniforms,right,0.0147,3.1,read=ok>extract=ok>decide=ok
+Single model call,M140,2,Cawdor Uniforms,right,0.0152,3.6,read=ok>extract=ok>decide=ok
+Single model call,M140,3,Cawdor Uniforms,wrong,0.0126,3.3,read=ok>extract=ok>decide=ok
+Single model call,M141,1,Dorset Seals,right,0.0122,3.2,read=ok>extract=ok>decide=ok
+Single model call,M141,2,Dorset Seals,right,0.0171,3.7,read=ok>extract=ok>decide=ok
+Single model call,M141,3,Dorset Seals,right,0.0139,2.3,read=ok>extract=ok>decide=ok
+Single model call,M142,1,Dorset Seals,right,0.0131,4.3,read=ok>extract=ok>decide=ok
+Single model call,M142,2,Dorset Seals,right,0.0122,3.1,read=ok>extract=ok>decide=ok
+Single model call,M142,3,Dorset Seals,right,0.0133,4.0,read=ok>extract=ok>decide=ok
+Single model call,M143,1,Dorset Seals,right,0.0161,3.2,read=ok>extract=ok>decide=ok
+Single model call,M143,2,Dorset Seals,right,0.0169,4.1,read=ok>extract=ok>decide=ok
+Single model call,M143,3,Dorset Seals,right,0.0115,5.6,read=ok>extract=ok>decide=ok
+Single model call,M144,1,Dorset Seals,right,0.0145,4.9,read=ok>extract=ok>decide=ok
+Single model call,M144,2,Dorset Seals,right,0.0124,5.7,read=ok>extract=ok>decide=ok
+Single model call,M144,3,Dorset Seals,right,0.0168,2.4,read=ok>extract=ok>decide=ok
+Single model call,M145,1,Eskdale Water,right,0.0137,3.7,read=ok>extract=ok>decide=ok
+Single model call,M145,2,Eskdale Water,right,0.0141,5.1,read=ok>extract=ok>decide=ok
+Single model call,M145,3,Eskdale Water,right,0.0170,5.6,read=ok>extract=ok>decide=ok
+Single model call,M146,1,Eskdale Water,wrong,0.0116,2.6,read=ok>extract=misread the amount>decide=ok
+Single model call,M146,2,Eskdale Water,wrong,0.0117,3.9,read=ok>extract=missed a changed term>decide=ok
+Single model call,M146,3,Eskdale Water,wrong,0.0185,5.0,read=ok>extract=misread the amount>decide=ok
+Single model call,M147,1,Eskdale Water,right,0.0119,4.1,read=ok>extract=ok>decide=ok
+Single model call,M147,2,Eskdale Water,right,0.0119,5.3,read=ok>extract=ok>decide=ok
+Single model call,M147,3,Eskdale Water,right,0.0110,3.6,read=ok>extract=ok>decide=ok
+Single model call,M148,1,Eskdale Water,right,0.0165,5.5,read=ok>extract=ok>decide=ok
+Single model call,M148,2,Eskdale Water,right,0.0130,4.4,read=ok>extract=ok>decide=ok
+Single model call,M148,3,Eskdale Water,right,0.0128,3.7,read=ok>extract=ok>decide=ok
+Single model call,M149,1,Farrow Couriers,wrong,0.0168,5.5,read=ok>extract=ok>decide=ok
+Single model call,M149,2,Farrow Couriers,wrong,0.0114,5.0,read=ok>extract=ok>decide=ok
+Single model call,M149,3,Farrow Couriers,wrong,0.0169,2.5,read=ok>extract=misread the amount>decide=ok
+Single model call,M150,1,Farrow Couriers,right,0.0113,2.2,read=ok>extract=ok>decide=ok
+Single model call,M150,2,Farrow Couriers,wrong,0.0167,5.4,read=ok>extract=missed a changed term>decide=ok
+Single model call,M150,3,Farrow Couriers,wrong,0.0148,3.0,read=ok>extract=misread the amount>decide=ok
+Single model call,M151,1,Farrow Couriers,right,0.0127,4.3,read=ok>extract=ok>decide=ok
+Single model call,M151,2,Farrow Couriers,right,0.0163,4.7,read=ok>extract=ok>decide=ok
+Single model call,M151,3,Farrow Couriers,right,0.0182,5.7,read=ok>extract=ok>decide=ok
+Single model call,M152,1,Farrow Couriers,right,0.0149,3.6,read=ok>extract=ok>decide=ok
+Single model call,M152,2,Farrow Couriers,right,0.0172,4.4,read=ok>extract=ok>decide=ok
+Single model call,M152,3,Farrow Couriers,right,0.0144,5.2,read=ok>extract=ok>decide=ok
+Single model call,M153,1,Farrow Couriers,right,0.0126,2.3,read=ok>extract=ok>decide=ok
+Single model call,M153,2,Farrow Couriers,right,0.0178,5.0,read=ok>extract=ok>decide=ok
+Single model call,M153,3,Farrow Couriers,right,0.0139,2.4,read=ok>extract=ok>decide=ok
+Agent with tools,M001,1,Tarnbeck Pallets,right,0.0794,14.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M001,2,Tarnbeck Pallets,right,0.0901,13.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M001,3,Tarnbeck Pallets,right,0.1240,26.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M002,1,Tarnbeck Pallets,right,0.1322,15.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M002,2,Tarnbeck Pallets,right,0.1612,19.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M002,3,Tarnbeck Pallets,right,0.1703,12.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M003,1,Tarnbeck Pallets,right,0.1072,25.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M003,2,Tarnbeck Pallets,right,0.0891,20.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M003,3,Tarnbeck Pallets,right,0.1097,12.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M004,1,Tarnbeck Pallets,right,0.1386,26.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M004,2,Tarnbeck Pallets,right,0.1033,21.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M004,3,Tarnbeck Pallets,right,0.1301,20.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M005,1,Tarnbeck Pallets,right,0.1433,23.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M005,2,Tarnbeck Pallets,right,0.1300,22.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M005,3,Tarnbeck Pallets,right,0.1810,14.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M006,1,Tarnbeck Pallets,right,0.0848,21.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M006,2,Tarnbeck Pallets,right,0.1198,24.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M006,3,Tarnbeck Pallets,right,0.1657,15.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M007,1,Osier Print,right,0.1667,9.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M007,2,Osier Print,wrong,0.1710,9.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M007,3,Osier Print,right,0.0991,10.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M008,1,Osier Print,dropped,0.1390,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M008,2,Osier Print,dropped,0.1847,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M008,3,Osier Print,right,0.1719,16.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M009,1,Osier Print,right,0.1601,16.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M009,2,Osier Print,right,0.0813,19.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M009,3,Osier Print,right,0.1275,18.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M010,1,Quillan Freight,right,0.1149,17.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M010,2,Quillan Freight,right,0.1475,25.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M010,3,Quillan Freight,right,0.1354,9.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M011,1,Quillan Freight,right,0.0839,23.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M011,2,Quillan Freight,right,0.1454,13.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M011,3,Quillan Freight,right,0.1404,15.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M012,1,Quillan Freight,dropped,0.1397,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M012,2,Quillan Freight,right,0.1894,12.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M012,3,Quillan Freight,dropped,0.1883,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M013,1,Quillan Freight,right,0.0710,21.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M013,2,Quillan Freight,right,0.1210,9.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M013,3,Quillan Freight,right,0.0847,9.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M014,1,Marrow Steel,right,0.1252,10.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M014,2,Marrow Steel,right,0.1892,12.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M014,3,Marrow Steel,right,0.0719,21.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M015,1,Marrow Steel,right,0.1183,22.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M015,2,Marrow Steel,right,0.1175,20.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M015,3,Marrow Steel,right,0.1161,21.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M016,1,Marrow Steel,right,0.1333,23.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M016,2,Marrow Steel,right,0.1525,13.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M016,3,Marrow Steel,right,0.0814,14.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M017,1,Pendle Glass,right,0.0745,21.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M017,2,Pendle Glass,right,0.1857,13.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M017,3,Pendle Glass,right,0.1196,25.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M018,1,Pendle Glass,right,0.1195,18.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M018,2,Pendle Glass,right,0.0968,26.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M018,3,Pendle Glass,right,0.0839,19.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M019,1,Pendle Glass,right,0.1721,9.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M019,2,Pendle Glass,right,0.0973,12.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M019,3,Pendle Glass,right,0.1092,22.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M020,1,Pendle Glass,right,0.1446,22.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M020,2,Pendle Glass,right,0.0930,10.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M020,3,Pendle Glass,wrong,0.1331,23.8,read=ok>find order=wrong order>look up supplier=ok>decide=ok
+Agent with tools,M021,1,Hobb & Vane,right,0.1857,20.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M021,2,Hobb & Vane,right,0.1721,9.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M021,3,Hobb & Vane,right,0.0977,14.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M022,1,Hobb & Vane,right,0.0868,27.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M022,2,Hobb & Vane,right,0.1447,20.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M022,3,Hobb & Vane,right,0.0931,24.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M023,1,Hobb & Vane,right,0.1379,17.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M023,2,Hobb & Vane,right,0.1548,19.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M023,3,Hobb & Vane,right,0.1388,18.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M024,1,Hobb & Vane,right,0.1495,10.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M024,2,Hobb & Vane,right,0.1080,19.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M024,3,Hobb & Vane,right,0.1266,21.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M025,1,Lindqvist Tape,right,0.0855,25.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M025,2,Lindqvist Tape,right,0.1469,17.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M025,3,Lindqvist Tape,right,0.1490,24.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M026,1,Lindqvist Tape,right,0.1804,15.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M026,2,Lindqvist Tape,right,0.1021,20.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M026,3,Lindqvist Tape,right,0.1105,9.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M027,1,Lindqvist Tape,right,0.0934,16.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M027,2,Lindqvist Tape,right,0.1635,9.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M027,3,Lindqvist Tape,right,0.0732,13.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M028,1,Lindqvist Tape,right,0.1659,15.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M028,2,Lindqvist Tape,right,0.1325,17.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M028,3,Lindqvist Tape,right,0.0935,9.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M029,1,Corrie Labels,right,0.1850,20.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M029,2,Corrie Labels,right,0.0706,19.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M029,3,Corrie Labels,right,0.1192,19.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M030,1,Corrie Labels,right,0.1030,16.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M030,2,Corrie Labels,right,0.1331,13.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M030,3,Corrie Labels,right,0.0956,13.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M031,1,Corrie Labels,right,0.1452,11.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M031,2,Corrie Labels,right,0.0786,19.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M031,3,Corrie Labels,right,0.1798,26.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M032,1,Corrie Labels,right,0.1300,24.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M032,2,Corrie Labels,right,0.1799,10.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M032,3,Corrie Labels,right,0.1167,11.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M033,1,Corrie Labels,right,0.1889,20.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M033,2,Corrie Labels,right,0.1592,16.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M033,3,Corrie Labels,right,0.0808,15.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M034,1,Astley Cold Store,dropped,0.0955,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M034,2,Astley Cold Store,dropped,0.1295,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M034,3,Astley Cold Store,dropped,0.1028,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M035,1,Astley Cold Store,dropped,0.1072,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M035,2,Astley Cold Store,dropped,0.1583,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M035,3,Astley Cold Store,dropped,0.1182,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M036,1,Astley Cold Store,right,0.1162,11.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M036,2,Astley Cold Store,right,0.1703,10.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M036,3,Astley Cold Store,right,0.1075,26.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M037,1,Astley Cold Store,right,0.1708,25.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M037,2,Astley Cold Store,right,0.1245,13.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M037,3,Astley Cold Store,right,0.0897,16.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M038,1,Astley Cold Store,right,0.1474,16.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M038,2,Astley Cold Store,right,0.1766,21.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M038,3,Astley Cold Store,right,0.1036,11.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M039,1,Drummond Tyres,right,0.1258,17.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M039,2,Drummond Tyres,right,0.0928,14.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M039,3,Drummond Tyres,right,0.1615,21.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M040,1,Drummond Tyres,right,0.1145,19.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M040,2,Drummond Tyres,right,0.1132,26.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M040,3,Drummond Tyres,right,0.1149,13.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M041,1,Drummond Tyres,right,0.1879,16.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M041,2,Drummond Tyres,right,0.1046,21.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M041,3,Drummond Tyres,right,0.1167,26.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M042,1,Fennick Paints,right,0.0830,19.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M042,2,Fennick Paints,right,0.1014,10.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M042,3,Fennick Paints,right,0.1189,11.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M043,1,Fennick Paints,right,0.1056,24.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M043,2,Fennick Paints,right,0.1720,22.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M043,3,Fennick Paints,right,0.0866,9.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M044,1,Fennick Paints,right,0.1071,25.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M044,2,Fennick Paints,right,0.0799,21.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M044,3,Fennick Paints,right,0.1129,18.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M045,1,Fennick Paints,right,0.1213,15.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M045,2,Fennick Paints,right,0.1583,15.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M045,3,Fennick Paints,right,0.1496,16.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M046,1,Fennick Paints,right,0.0703,11.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M046,2,Fennick Paints,right,0.1573,26.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M046,3,Fennick Paints,right,0.0894,21.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M047,1,Fennick Paints,dropped,0.1241,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M047,2,Fennick Paints,right,0.1185,24.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M047,3,Fennick Paints,right,0.0758,14.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M048,1,Garrow Tools,right,0.1671,22.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M048,2,Garrow Tools,right,0.1396,15.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M048,3,Garrow Tools,right,0.1019,13.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M049,1,Garrow Tools,right,0.1224,13.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M049,2,Garrow Tools,right,0.1679,12.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M049,3,Garrow Tools,right,0.1844,14.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M050,1,Garrow Tools,right,0.1386,24.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M050,2,Garrow Tools,right,0.1156,14.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M050,3,Garrow Tools,right,0.0943,13.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M051,1,Garrow Tools,right,0.1046,12.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M051,2,Garrow Tools,right,0.1194,16.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M051,3,Garrow Tools,right,0.1667,13.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M052,1,Garrow Tools,right,0.1288,23.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M052,2,Garrow Tools,right,0.1737,24.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M052,3,Garrow Tools,right,0.1856,18.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M053,1,Garrow Tools,right,0.1725,10.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M053,2,Garrow Tools,right,0.1455,11.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M053,3,Garrow Tools,right,0.1852,18.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M054,1,Ilex Cleaning,right,0.0938,11.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M054,2,Ilex Cleaning,right,0.1201,21.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M054,3,Ilex Cleaning,right,0.0996,26.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M055,1,Ilex Cleaning,right,0.0869,11.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M055,2,Ilex Cleaning,right,0.1026,24.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M055,3,Ilex Cleaning,right,0.1053,13.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M056,1,Ilex Cleaning,right,0.0885,14.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M056,2,Ilex Cleaning,right,0.1374,9.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M056,3,Ilex Cleaning,right,0.1672,19.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M057,1,Ilex Cleaning,right,0.1546,21.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M057,2,Ilex Cleaning,right,0.1590,17.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M057,3,Ilex Cleaning,right,0.1636,25.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M058,1,Ilex Cleaning,right,0.1284,20.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M058,2,Ilex Cleaning,right,0.1833,12.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M058,3,Ilex Cleaning,right,0.0928,24.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M059,1,Jessop Cartons,right,0.0811,12.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M059,2,Jessop Cartons,right,0.1757,14.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M059,3,Jessop Cartons,right,0.0949,25.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M060,1,Jessop Cartons,right,0.1772,26.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M060,2,Jessop Cartons,wrong,0.0790,14.2,read=ok>find order=wrong order>look up supplier=ok>decide=ok
+Agent with tools,M060,3,Jessop Cartons,right,0.0763,14.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M061,1,Jessop Cartons,right,0.1279,17.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M061,2,Jessop Cartons,right,0.1654,13.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M061,3,Jessop Cartons,right,0.0993,14.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M062,1,Jessop Cartons,right,0.1230,16.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M062,2,Jessop Cartons,right,0.1672,24.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M062,3,Jessop Cartons,right,0.1529,12.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M063,1,Kestrel Fuel,right,0.1852,10.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M063,2,Kestrel Fuel,right,0.1877,16.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M063,3,Kestrel Fuel,right,0.1195,10.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M064,1,Kestrel Fuel,right,0.1418,24.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M064,2,Kestrel Fuel,right,0.1293,21.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M064,3,Kestrel Fuel,right,0.1863,17.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M065,1,Kestrel Fuel,dropped,0.0977,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M065,2,Kestrel Fuel,dropped,0.1845,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M065,3,Kestrel Fuel,right,0.0746,25.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M066,1,Kestrel Fuel,right,0.1180,25.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M066,2,Kestrel Fuel,right,0.1422,14.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M066,3,Kestrel Fuel,right,0.0793,18.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M067,1,Larch Timber,right,0.1473,13.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M067,2,Larch Timber,right,0.1113,15.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M067,3,Larch Timber,right,0.0721,15.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M068,1,Larch Timber,right,0.1178,21.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M068,2,Larch Timber,right,0.1184,23.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M068,3,Larch Timber,right,0.1231,16.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M069,1,Larch Timber,right,0.1724,16.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M069,2,Larch Timber,right,0.1574,25.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M069,3,Larch Timber,right,0.1632,26.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M070,1,Larch Timber,right,0.1776,11.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M070,2,Larch Timber,right,0.1825,18.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M070,3,Larch Timber,right,0.1464,25.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M071,1,Moyle Bearings,right,0.0863,23.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M071,2,Moyle Bearings,right,0.1639,11.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M071,3,Moyle Bearings,right,0.1260,14.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M072,1,Moyle Bearings,dropped,0.1104,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M072,2,Moyle Bearings,dropped,0.1605,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M072,3,Moyle Bearings,dropped,0.1610,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M073,1,Moyle Bearings,right,0.1217,11.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M073,2,Moyle Bearings,right,0.0704,13.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M073,3,Moyle Bearings,right,0.1224,16.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M074,1,Moyle Bearings,right,0.1501,21.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M074,2,Moyle Bearings,right,0.1478,24.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M074,3,Moyle Bearings,right,0.0708,24.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M075,1,Nettle Foods,right,0.1097,18.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M075,2,Nettle Foods,right,0.1845,19.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M075,3,Nettle Foods,right,0.0718,12.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M076,1,Nettle Foods,right,0.1881,11.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M076,2,Nettle Foods,right,0.0824,10.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M076,3,Nettle Foods,right,0.1216,10.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M077,1,Nettle Foods,dropped,0.1059,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M077,2,Nettle Foods,dropped,0.1561,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M077,3,Nettle Foods,dropped,0.1307,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M078,1,Nettle Foods,right,0.0938,10.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M078,2,Nettle Foods,right,0.1625,9.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M078,3,Nettle Foods,right,0.1082,14.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M079,1,Nettle Foods,right,0.0783,16.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M079,2,Nettle Foods,right,0.1816,9.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M079,3,Nettle Foods,wrong,0.1418,24.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M080,1,Orrin Racking,dropped,0.1996,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M080,2,Orrin Racking,dropped,0.0940,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M080,3,Orrin Racking,dropped,0.1100,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M081,1,Orrin Racking,right,0.1556,13.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M081,2,Orrin Racking,right,0.1819,10.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M081,3,Orrin Racking,right,0.1693,25.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M082,1,Orrin Racking,right,0.1266,21.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M082,2,Orrin Racking,right,0.0709,12.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M082,3,Orrin Racking,right,0.1764,26.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M083,1,Parkin Pumps,wrong,0.1823,22.5,read=ok>find order=wrong order>look up supplier=ok>decide=ok
+Agent with tools,M083,2,Parkin Pumps,wrong,0.1523,11.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M083,3,Parkin Pumps,wrong,0.0847,20.8,read=ok>find order=wrong order>look up supplier=ok>decide=ok
+Agent with tools,M084,1,Parkin Pumps,right,0.1800,23.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M084,2,Parkin Pumps,right,0.1881,11.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M084,3,Parkin Pumps,right,0.1698,10.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M085,1,Parkin Pumps,dropped,0.1745,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M085,2,Parkin Pumps,dropped,0.1231,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M085,3,Parkin Pumps,dropped,0.1584,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M086,1,Parkin Pumps,right,0.1800,13.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M086,2,Parkin Pumps,right,0.1797,11.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M086,3,Parkin Pumps,right,0.0723,10.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M087,1,Parkin Pumps,right,0.0738,18.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M087,2,Parkin Pumps,right,0.1462,12.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M087,3,Parkin Pumps,right,0.0881,10.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M088,1,Parkin Pumps,right,0.1655,23.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M088,2,Parkin Pumps,right,0.1894,16.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M088,3,Parkin Pumps,right,0.1514,23.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M089,1,Quern Textiles,right,0.0885,25.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M089,2,Quern Textiles,right,0.1878,15.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M089,3,Quern Textiles,right,0.1629,26.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M090,1,Quern Textiles,right,0.0714,15.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M090,2,Quern Textiles,right,0.1703,20.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M090,3,Quern Textiles,right,0.1555,9.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M091,1,Quern Textiles,right,0.0994,24.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M091,2,Quern Textiles,right,0.0755,19.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M091,3,Quern Textiles,right,0.1359,14.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M092,1,Quern Textiles,right,0.0785,21.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M092,2,Quern Textiles,wrong,0.0880,11.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M092,3,Quern Textiles,right,0.1398,26.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M093,1,Quern Textiles,dropped,0.1036,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M093,2,Quern Textiles,wrong,0.1606,22.3,read=ok>find order=wrong order>look up supplier=ok>decide=ok
+Agent with tools,M093,3,Quern Textiles,dropped,0.1243,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M094,1,Quern Textiles,right,0.1529,21.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M094,2,Quern Textiles,right,0.1697,21.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M094,3,Quern Textiles,right,0.1346,10.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M095,1,Ruddle Electric,right,0.0851,11.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M095,2,Ruddle Electric,right,0.0939,11.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M095,3,Ruddle Electric,right,0.0876,26.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M096,1,Ruddle Electric,right,0.1703,26.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M096,2,Ruddle Electric,right,0.1767,16.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M096,3,Ruddle Electric,right,0.1566,19.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M097,1,Ruddle Electric,right,0.1608,10.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M097,2,Ruddle Electric,right,0.1700,10.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M097,3,Ruddle Electric,right,0.0853,17.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M098,1,Ruddle Electric,right,0.1624,26.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M098,2,Ruddle Electric,right,0.1509,11.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M098,3,Ruddle Electric,right,0.1053,24.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M099,1,Ruddle Electric,right,0.0937,14.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M099,2,Ruddle Electric,right,0.1504,16.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M099,3,Ruddle Electric,right,0.1033,22.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M100,1,Ruddle Electric,right,0.1312,24.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M100,2,Ruddle Electric,right,0.1136,22.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M100,3,Ruddle Electric,right,0.1217,25.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M101,1,Selwick Hire,right,0.0812,18.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M101,2,Selwick Hire,right,0.0750,16.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M101,3,Selwick Hire,right,0.1872,10.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M102,1,Selwick Hire,right,0.0879,16.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M102,2,Selwick Hire,right,0.0942,23.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M102,3,Selwick Hire,right,0.0786,16.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M103,1,Selwick Hire,right,0.0977,10.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M103,2,Selwick Hire,right,0.1018,13.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M103,3,Selwick Hire,right,0.1457,22.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M104,1,Selwick Hire,right,0.1492,18.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M104,2,Selwick Hire,right,0.1895,26.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M104,3,Selwick Hire,right,0.1849,12.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M105,1,Tove Plastics,right,0.0798,14.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M105,2,Tove Plastics,right,0.1355,23.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M105,3,Tove Plastics,right,0.1233,25.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M106,1,Tove Plastics,right,0.1342,12.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M106,2,Tove Plastics,right,0.0897,22.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M106,3,Tove Plastics,right,0.1368,14.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M107,1,Tove Plastics,right,0.1018,9.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M107,2,Tove Plastics,right,0.1870,19.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M107,3,Tove Plastics,right,0.1747,9.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M108,1,Tove Plastics,right,0.0865,26.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M108,2,Tove Plastics,right,0.0885,24.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M108,3,Tove Plastics,right,0.1540,24.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M109,1,Ullock Waste,right,0.0810,16.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M109,2,Ullock Waste,right,0.1408,25.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M109,3,Ullock Waste,right,0.1355,15.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M110,1,Ullock Waste,right,0.1227,13.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M110,2,Ullock Waste,right,0.1258,17.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M110,3,Ullock Waste,right,0.0886,12.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M111,1,Ullock Waste,right,0.1618,26.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M111,2,Ullock Waste,right,0.1611,10.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M111,3,Ullock Waste,right,0.1726,26.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M112,1,Ullock Waste,right,0.0990,23.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M112,2,Ullock Waste,right,0.1847,9.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M112,3,Ullock Waste,right,0.0803,19.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M113,1,Ullock Waste,right,0.0899,22.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M113,2,Ullock Waste,right,0.1787,9.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M113,3,Ullock Waste,wrong,0.0763,15.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M114,1,Verrin Signs,right,0.1077,20.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M114,2,Verrin Signs,right,0.1070,13.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M114,3,Verrin Signs,right,0.1655,16.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M115,1,Verrin Signs,right,0.1675,26.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M115,2,Verrin Signs,right,0.1477,18.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M115,3,Verrin Signs,right,0.1005,23.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M116,1,Verrin Signs,right,0.1092,24.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M116,2,Verrin Signs,right,0.1042,9.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M116,3,Verrin Signs,right,0.1707,22.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M117,1,Verrin Signs,right,0.0846,15.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M117,2,Verrin Signs,right,0.1376,22.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M117,3,Verrin Signs,right,0.1771,13.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M118,1,Verrin Signs,right,0.1561,10.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M118,2,Verrin Signs,right,0.1477,24.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M118,3,Verrin Signs,right,0.1790,18.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M119,1,Wexcombe Vans,right,0.1399,23.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M119,2,Wexcombe Vans,right,0.0868,13.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M119,3,Wexcombe Vans,right,0.0904,24.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M120,1,Wexcombe Vans,right,0.1367,12.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M120,2,Wexcombe Vans,right,0.1500,23.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M120,3,Wexcombe Vans,right,0.1580,15.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M121,1,Wexcombe Vans,right,0.1164,25.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M121,2,Wexcombe Vans,right,0.1487,13.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M121,3,Wexcombe Vans,right,0.1230,16.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M122,1,Wexcombe Vans,right,0.1766,26.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M122,2,Wexcombe Vans,right,0.1757,22.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M122,3,Wexcombe Vans,right,0.1126,18.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M123,1,Yarrow Foils,right,0.1053,17.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M123,2,Yarrow Foils,right,0.1447,11.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M123,3,Yarrow Foils,right,0.1388,26.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M124,1,Yarrow Foils,right,0.1408,13.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M124,2,Yarrow Foils,right,0.1629,24.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M124,3,Yarrow Foils,right,0.1309,19.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M125,1,Yarrow Foils,right,0.1624,14.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M125,2,Yarrow Foils,right,0.0810,22.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M125,3,Yarrow Foils,right,0.1307,14.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M126,1,Yarrow Foils,right,0.1652,23.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M126,2,Yarrow Foils,right,0.1349,14.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M126,3,Yarrow Foils,right,0.1477,9.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M127,1,Abbot Lifts,right,0.0826,19.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M127,2,Abbot Lifts,right,0.1031,26.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M127,3,Abbot Lifts,right,0.1854,25.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M128,1,Abbot Lifts,right,0.1039,17.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M128,2,Abbot Lifts,right,0.0898,10.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M128,3,Abbot Lifts,right,0.0943,23.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M129,1,Abbot Lifts,right,0.1376,15.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M129,2,Abbot Lifts,right,0.0929,10.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M129,3,Abbot Lifts,right,0.1000,19.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M130,1,Abbot Lifts,right,0.1275,20.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M130,2,Abbot Lifts,right,0.1392,25.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M130,3,Abbot Lifts,right,0.0722,21.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M131,1,Brindle Pipes,right,0.1770,17.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M131,2,Brindle Pipes,right,0.1780,14.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M131,3,Brindle Pipes,right,0.1883,24.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M132,1,Brindle Pipes,right,0.1817,10.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M132,2,Brindle Pipes,right,0.1481,16.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M132,3,Brindle Pipes,right,0.1455,19.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M133,1,Brindle Pipes,right,0.1232,20.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M133,2,Brindle Pipes,right,0.1346,25.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M133,3,Brindle Pipes,right,0.0737,11.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M134,1,Brindle Pipes,right,0.1226,17.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M134,2,Brindle Pipes,right,0.1634,22.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M134,3,Brindle Pipes,right,0.1307,20.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M135,1,Brindle Pipes,right,0.0776,14.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M135,2,Brindle Pipes,right,0.1013,23.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M135,3,Brindle Pipes,right,0.1214,23.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M136,1,Brindle Pipes,right,0.0846,13.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M136,2,Brindle Pipes,right,0.1396,18.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M136,3,Brindle Pipes,right,0.1032,19.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M137,1,Cawdor Uniforms,right,0.1446,25.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M137,2,Cawdor Uniforms,right,0.1886,13.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M137,3,Cawdor Uniforms,right,0.1580,14.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M138,1,Cawdor Uniforms,right,0.1710,11.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M138,2,Cawdor Uniforms,right,0.1135,15.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M138,3,Cawdor Uniforms,right,0.1368,13.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M139,1,Cawdor Uniforms,right,0.1288,25.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M139,2,Cawdor Uniforms,right,0.1151,24.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M139,3,Cawdor Uniforms,right,0.1689,15.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M140,1,Cawdor Uniforms,right,0.1162,11.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M140,2,Cawdor Uniforms,right,0.0848,12.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M140,3,Cawdor Uniforms,right,0.1003,20.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M141,1,Dorset Seals,right,0.1429,12.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M141,2,Dorset Seals,right,0.1051,25.1,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M141,3,Dorset Seals,right,0.1397,19.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M142,1,Dorset Seals,right,0.1121,14.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M142,2,Dorset Seals,right,0.1580,14.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M142,3,Dorset Seals,right,0.0741,25.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M143,1,Dorset Seals,right,0.0747,17.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M143,2,Dorset Seals,right,0.1298,13.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M143,3,Dorset Seals,right,0.1794,26.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M144,1,Dorset Seals,right,0.1236,17.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M144,2,Dorset Seals,right,0.1007,13.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M144,3,Dorset Seals,right,0.1243,17.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M145,1,Eskdale Water,right,0.1756,25.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M145,2,Eskdale Water,right,0.0846,13.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M145,3,Eskdale Water,right,0.1566,11.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M146,1,Eskdale Water,dropped,0.1682,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M146,2,Eskdale Water,dropped,0.1109,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M146,3,Eskdale Water,dropped,0.1202,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M147,1,Eskdale Water,right,0.0882,24.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M147,2,Eskdale Water,right,0.0726,14.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M147,3,Eskdale Water,right,0.1470,9.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M148,1,Eskdale Water,right,0.0758,24.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M148,2,Eskdale Water,right,0.1862,18.5,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M148,3,Eskdale Water,right,0.1225,17.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M149,1,Farrow Couriers,right,0.1800,20.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M149,2,Farrow Couriers,dropped,0.1216,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M149,3,Farrow Couriers,right,0.1647,22.9,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M150,1,Farrow Couriers,right,0.1813,13.7,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M150,2,Farrow Couriers,right,0.1074,10.3,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M150,3,Farrow Couriers,right,0.1149,20.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M151,1,Farrow Couriers,right,0.1749,15.8,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M151,2,Farrow Couriers,right,0.1816,18.0,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M151,3,Farrow Couriers,right,0.0958,24.2,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M152,1,Farrow Couriers,dropped,0.1390,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M152,2,Farrow Couriers,right,0.1361,11.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M152,3,Farrow Couriers,dropped,0.1921,60.0,read=ok>find order=ok>look up supplier=timed out>decide=skipped
+Agent with tools,M153,1,Farrow Couriers,right,0.0987,12.6,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M153,2,Farrow Couriers,right,0.1373,11.4,read=ok>find order=ok>look up supplier=ok>decide=ok
+Agent with tools,M153,3,Farrow Couriers,right,0.1861,10.7,read=ok>find order=ok>look up supplier=ok>decide=ok
