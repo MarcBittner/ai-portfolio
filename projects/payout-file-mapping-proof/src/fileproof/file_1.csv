@@ -1,0 +1,33 @@
+Vorgang;Referenz;Buchungstag;Art;Haendler;Whg;Betrag;Gebuehr;Status
+70412;B-8121;01.04.2026;Zahlung;Atelier Sued;EUR;15723;245;abgerechnet
+70413;B-8122;01.04.2026;Zahlung;Kaffee Import 24;EUR;16158;251;abgerechnet
+70414;B-8123;01.04.2026;Zahlung;Atelier Sued;EUR;17540;271;abgerechnet
+70442;B-8121;01.04.2026;Zahlung;Atelier Sued;EUR;4000;0;abgerechnet
+70415;B-8124;01.04.2026;Zahlung;Nordlicht Shop;EUR;7122;125;abgerechnet
+70443;B-8199;01.04.2026;Zahlung;Kaffee Import 24;EUR;4000;0;abgelehnt
+70416;A-6948;01.04.2026;Gutschrift;Atelier Sued;EUR;2546;0;abgerechnet
+70417;B-8126;01.04.2026;Zahlung;Atelier Sued;GBP;11419;185;abgerechnet
+70418;B-8127;01.04.2026;Zahlung;Nordlicht Shop;GBP;14092;222;abgerechnet
+70419;B-8128;01.04.2026;Zahlung;Kaffee Import 24;GBP;2642;62;abgerechnet
+70420;B-8129;01.04.2026;Zahlung;Nordlicht Shop;GBP;6070;110;abgerechnet
+70421;A-7840;01.04.2026;Gutschrift;Atelier Sued;GBP;1471;0;abgerechnet
+70422;B-8131;01.04.2026;Zahlung;Nordlicht Shop;JPY;21989;338;abgerechnet
+70423;B-8132;01.04.2026;Zahlung;Kaffee Import 24;JPY;20711;320;abgerechnet
+70424;B-8133;01.04.2026;Zahlung;Atelier Sued;JPY;16043;255;abgerechnet
+70425;B-8134;01.04.2026;Zahlung;Atelier Sued;JPY;25412;386;abgerechnet
+70426;A-5061;01.04.2026;Gutschrift;Atelier Sued;JPY;1845;0;abgerechnet
+70427;B-8136;02.04.2026;Zahlung;Nordlicht Shop;EUR;18213;280;abgerechnet
+70428;B-8137;02.04.2026;Zahlung;Nordlicht Shop;EUR;2851;65;abgerechnet
+70429;B-8138;02.04.2026;Zahlung;Nordlicht Shop;EUR;7132;125;abgerechnet
+70430;B-8139;02.04.2026;Zahlung;Kaffee Import 24;EUR;1885;51;abgerechnet
+70431;A-7420;02.04.2026;Gutschrift;Kaffee Import 24;EUR;1568;0;abgerechnet
+70432;B-8141;02.04.2026;Zahlung;Atelier Sued;GBP;4300;85;abgerechnet
+70433;B-8142;02.04.2026;Zahlung;Atelier Sued;GBP;4928;94;abgerechnet
+70434;B-8143;02.04.2026;Zahlung;Kaffee Import 24;GBP;5919;108;abgerechnet
+70435;B-8144;02.04.2026;Zahlung;Atelier Sued;GBP;1175;41;abgerechnet
+70436;A-7682;02.04.2026;Gutschrift;Kaffee Import 24;GBP;1448;0;abgerechnet
+70437;B-8146;02.04.2026;Zahlung;Kaffee Import 24;JPY;10314;174;abgerechnet
+70438;B-8147;02.04.2026;Zahlung;Nordlicht Shop;JPY;19263;300;abgerechnet
+70439;B-8148;02.04.2026;Zahlung;Kaffee Import 24;JPY;24393;372;abgerechnet
+70440;B-8149;02.04.2026;Zahlung;Nordlicht Shop;JPY;11531;191;abgerechnet
+70441;A-5121;02.04.2026;Gutschrift;Kaffee Import 24;JPY;3300;0;abgerechnet
