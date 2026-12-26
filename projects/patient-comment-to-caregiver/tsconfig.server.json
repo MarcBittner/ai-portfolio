@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": false, "rootDir": "server", "outDir": "dist/server", "types": ["node"] },
+  "include": ["server"]
+}
