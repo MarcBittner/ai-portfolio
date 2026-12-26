@@ -1,4 +1,4 @@
-export const SKILLS = ["Identity", "Endpoint and network", "Monitoring and mail"] as const;
+export const SKILLS = ["Identity", "Endpoint/network", "Monitoring/mail"] as const;
 
 export interface Step {
   id: string;
@@ -23,6 +23,10 @@ export interface Firm {
   connectBy: string;
   done: string[];
   failsFirst: string[];
+  /** The floor is a closing condition: the seller puts it in place. */
+  closing?: boolean;
+  /** The start of the season before the firm was asked for a later freeze. */
+  freezeWas?: string;
 }
 
 export interface Plan {
@@ -111,7 +115,7 @@ function prepare(plan: Plan): Prepared {
     if (firm.freezeFrom && firm.freezeTo) {
       const from = Math.max(0, Math.ceil((toDay(firm.freezeFrom) - start - 4) / 7));
       const to = Math.floor((toDay(firm.freezeTo) - start) / 7);
-      if (to >= from) { a = from; b = to; }
+      if (to >= from && from < HORIZON) { a = from; b = to; }
     }
     p.hours.push(plan.steps.map((s) => stepHours(s, firm.staff)));
     p.done.push(plan.steps.map((s) => firm.done.includes(s.id)));
@@ -125,6 +129,8 @@ function prepare(plan: Plan): Prepared {
   }
   return p;
 }
+
+const round = (n: number): number => Math.round(n * 100) / 100;
 
 interface Log { firm: number; step: number; week: number; hours: number; failed: boolean; finished: boolean }
 
@@ -151,8 +157,8 @@ function simulate(p: Prepared, hours: number[], extra: number[], extraUntil: num
         for (const need of p.needs[s]) if (end[f * n + need] >= w) { ready = false; break; }
         if (!ready || left[k] <= 0) continue;
         const take = Math.min(left[k], cap[skill]);
-        left[k] -= take;
-        cap[skill] -= take;
+        left[k] = round(left[k] - take);
+        cap[skill] = round(cap[skill] - take);
         const finished = left[k] <= 0;
         const failed = finished && p.fails[f][s] && tries[k] === 0;
         if (failed) { tries[k] = 1; left[k] = -p.hours[f][s]; } else if (finished) { end[k] = w; open--; }
@@ -183,10 +189,12 @@ export function run(plan: Plan, order: string[]): Outcome {
   for (const e of log) {
     const r = runs[e.firm].get(e.step) ?? { step: plan.steps[e.step].id, first: e.week, last: NEVER, weeks: {}, failed: null };
     r.weeks[e.week] = (r.weeks[e.week] ?? 0) + e.hours;
+    r.weeks[e.week] = round(r.weeks[e.week]);
     if (e.failed) r.failed = e.week;
     if (e.finished) r.last = e.week;
     runs[e.firm].set(e.step, r);
-    (usedByWeek[e.week] ??= [0, 0, 0])[p.skill[e.step]] += e.hours;
+    const used = (usedByWeek[e.week] ??= [0, 0, 0]);
+    used[p.skill[e.step]] = round(used[p.skill[e.step]] + e.hours);
   }
   const firms = idx.map((f): FirmResult => {
     const floorWeek = floorEnd(p, end, f);
@@ -198,7 +206,7 @@ export function run(plan: Plan, order: string[]): Outcome {
       floorWeek, connectWeek, seasonWeek: season,
       below: season < NO_SEASON && floorWeek >= season,
       slack: season < NO_SEASON && floorWeek < season ? season - 1 - floorWeek : null,
-      late: connectWeek > p.promise[f],
+      late: connectWeek >= 0 && connectWeek > p.promise[f],
     };
   });
   const score = scoreOf(p, idx, end);
@@ -217,7 +225,8 @@ function scoreOf(p: Prepared, order: number[], end: Int16Array): [number, number
     const done = floorEnd(p, end, f);
     if (p.season[f] < NO_SEASON && done >= p.season[f]) files += p.files[f];
     weeks += p.files[f] * Math.max(0, done + 1 - p.opens[f]);
-    if (p.connect >= 0 && end[f * p.skill.length + p.connect] > p.promise[f]) late++;
+    const connected = p.connect < 0 ? -1 : end[f * p.skill.length + p.connect];
+    if (connected >= 0 && connected > p.promise[f]) late++;
   }
   return [files, weeks, late];
 }
@@ -227,8 +236,8 @@ const less = (a: number[], b: number[]): boolean => {
   return false;
 };
 
-/** Every order of the list, the given one first; stops when visit returns true. */
-function permute(list: number[], visit: (order: number[]) => boolean): boolean {
+/** Every order of the list, the given one first; stops when visit returns true. Orders whose start does not fit are left out. */
+function permute(list: number[], visit: (order: number[]) => boolean, fits: (start: number[]) => boolean = () => true): boolean {
   const order: number[] = [], used = list.map(() => false);
   const go = (): boolean => {
     if (order.length === list.length) return visit(order);
@@ -236,7 +245,7 @@ function permute(list: number[], visit: (order: number[]) => boolean): boolean {
       if (used[i]) continue;
       used[i] = true;
       order.push(list[i]);
-      if (go()) return true;
+      if (fits(order) && go()) return true;
       order.pop();
       used[i] = false;
     }
@@ -291,7 +300,7 @@ export function bestOrder(plan: Plan, current: string[]): Best {
 
 export type Reason =
   | { kind: "sequence"; needWeeks: number; haveWeeks: number; closesInSeason: boolean }
-  | { kind: "skill"; skills: number[] }
+  | { kind: "skill"; skills: number[]; alone: boolean }
   | { kind: "shared" };
 
 const withHours = (plan: Plan, skills: number[]): Plan => ({ ...plan, hours: plan.hours.map((h, k) => (skills.includes(k) ? PLENTY : h)) });
@@ -305,10 +314,19 @@ export function reasonFor(plan: Plan, order: string[], id: string): Reason {
     const opens = Math.max(0, Math.ceil((toDay(firm.closes) - toDay(mondayOf(plan.start))) / 7));
     return { kind: "sequence", needWeeks: free.floorWeek + 1 - opens, haveWeeks: Math.max(0, alone.seasonWeek - opens), closesInSeason: alone.seasonWeek === opens && toDay(firm.closes) >= toDay(firm.freezeFrom) };
   }
+  // Would the firm still miss the floor with the whole team's hours to itself?
+  const starved = run({ ...plan, firms: [firm] }, [id]).firms[0].below;
   for (const skills of [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]]) {
-    if (!run(withHours(plan, skills), order).firms.find((f) => f.id === id)!.below) return { kind: "skill", skills };
+    if (!run(withHours(plan, skills), order).firms.find((f) => f.id === id)!.below) return { kind: "skill", skills, alone: starved };
   }
   return { kind: "shared" };
+}
+
+/** Can the firm reach the floor before its season when hours are no limit? */
+function inTimeWithPlenty(p: Prepared, f: number, end: Int16Array): boolean {
+  if (p.season[f] >= NO_SEASON) return false;
+  simulate(p, [PLENTY, PLENTY, PLENTY], [0, 0, 0], 0, [f], p.season[f], end);
+  return floorEnd(p, end, f) < p.season[f];
 }
 
 export interface Hours { extra: number[]; weeks: number; total: number; order: string[] }
@@ -321,13 +339,8 @@ export function leastHours(plan: Plan, current: string[], target: number): Hours
   const at = new Map(plan.firms.map((f, i) => [f.id, i]));
   const n = plan.steps.length;
   const end = new Int16Array(plan.firms.length * n);
-  const plenty = [PLENTY, PLENTY, PLENTY], none = [0, 0, 0];
   const start = current.map((id) => at.get(id)!);
-  const savable = start.filter((f) => {
-    if (p.season[f] >= NO_SEASON) return false;
-    simulate(p, plenty, none, 0, [f], p.season[f], end);
-    return floorEnd(p, end, f) < p.season[f];
-  });
+  const savable = start.filter((f) => inTimeWithPlenty(p, f, end));
   const weeks = Math.max(0, ...savable.map((f) => p.season[f]));
   const rest = start.filter((f) => !savable.includes(f));
   const lost = rest.reduce((sum, f) => sum + (p.season[f] < NO_SEASON ? p.files[f] : 0), 0);
@@ -338,13 +351,14 @@ export function leastHours(plan: Plan, current: string[], target: number): Hours
   for (const blocks of combos) {
     const extra = blocks.map((b) => b * BLOCK);
     let found: number[] | null = null;
-    permute(savable, (order) => {
+    // A firm lower in the order never takes hours from one above it, so a start of an order that loses too much rules out each order with that start.
+    const fits = (order: number[]): boolean => {
       simulate(p, plan.hours, extra, weeks, order, weeks, end);
       let files = lost;
       for (const f of order) if (floorEnd(p, end, f) >= p.season[f]) files += p.files[f];
-      if (files <= target) found = [...order];
-      return found !== null;
-    });
+      return files <= target;
+    };
+    permute(savable, (order) => { found = [...order]; return true; }, fits);
     if (found) {
       return { extra, weeks, total: extra.reduce((a, b) => a + b, 0) * weeks, order: [...(found as number[]), ...rest].map((i) => plan.firms[i].id) };
     }
@@ -370,7 +384,7 @@ export function remedies(plan: Plan, order: string[]): Remedy[] {
   const stuck = now.belowFirms.filter((id) => reasonFor(plan, order, id).kind === "sequence");
   for (const id of now.belowFirms) {
     const firm = plan.firms.find((f) => f.id === id)!;
-    if (toDay(firm.closes) > start) add("closing", changed(plan, id, { done: [...new Set([...firm.done, ...floor])] }), order, id);
+    if (toDay(firm.closes) > start) add("closing", changed(plan, id, { done: [...new Set([...firm.done, ...floor])], failsFirst: firm.failsFirst.filter((s) => !floor.includes(s)), closing: true }), order, id);
   }
   const lost = stuck.reduce((sum, id) => sum + plan.firms.find((f) => f.id === id)!.files, 0);
   if (stuck.length < now.belowFirms.length) {
@@ -380,7 +394,15 @@ export function remedies(plan: Plan, order: string[]): Remedy[] {
   for (const id of now.belowFirms) {
     const firm = plan.firms.find((f) => f.id === id)!;
     if (toDay(firm.freezeFrom) > start && toDay(firm.closes) < toDay(firm.freezeFrom))
-      add("later", changed(plan, id, { freezeFrom: fromDay(toDay(firm.freezeFrom) + 7) }), order, id);
+      add("later", changed(plan, id, { freezeFrom: fromDay(toDay(firm.freezeFrom) + 7), freezeWas: firm.freezeWas ?? firm.freezeFrom }), order, id);
   }
   return out;
+}
+
+/** Why extra hours are not among the remedies: no firm lacks hours, the list is too long to try them, or none of the blocks tried is enough. */
+export function hoursAnswer(plan: Plan, order: string[]): "useless" | "untried" | "short" {
+  const lacking = run(plan, order).belowFirms.filter((id) => reasonFor(plan, order, id).kind !== "sequence");
+  if (!lacking.length) return "useless";
+  const p = prepare(plan), end = new Int16Array(plan.firms.length * plan.steps.length);
+  return plan.firms.filter((_, f) => inTimeWithPlenty(p, f, end)).length > EXACT_LIMIT ? "untried" : "short";
 }

@@ -47,14 +47,14 @@ export function OwnData({ state, onChange }: { state: State; onChange: (next: Pa
           <label>Name<input value={firm.name} maxLength={60} onChange={(e) => edit({ name: e.target.value })} /></label>
           <label>Staff<input type="number" min={1} value={num(firm.staff)} onChange={(e) => edit({ staff: e.target.valueAsNumber })} /></label>
           <label>Client files<input type="number" min={0} value={num(firm.files)} onChange={(e) => edit({ files: e.target.valueAsNumber })} /></label>
-          <label>Deal closes<input type="date" value={firm.closes} onChange={(e) => edit({ closes: e.target.value })} /></label>
-          <label>Busy season from<input type="date" value={firm.freezeFrom} onChange={(e) => edit({ freezeFrom: e.target.value })} /></label>
+          <label>Deal closes<input type="date" value={firm.closes} onChange={(e) => edit({ closes: e.target.value, freezeWas: undefined })} /></label>
+          <label>Busy season from<input type="date" value={firm.freezeFrom} onChange={(e) => edit({ freezeFrom: e.target.value, freezeWas: undefined })} /></label>
           <label>Busy season to<input type="date" value={firm.freezeTo} onChange={(e) => edit({ freezeTo: e.target.value })} /></label>
           <label>Connection promised by<input type="date" value={firm.connectBy} onChange={(e) => edit({ connectBy: e.target.value })} /></label>
         </div>
         <fieldset>
           <legend>Already in place</legend>
-          {plan.steps.map((s) => <label key={s.id} className="tick"><input type="checkbox" checked={firm.done.includes(s.id)} onChange={(e) => edit({ done: e.target.checked ? [...firm.done, s.id] : firm.done.filter((d) => d !== s.id), failsFirst: firm.failsFirst.filter((d) => d !== s.id) })} /> {s.name}</label>)}
+          {plan.steps.map((s) => <label key={s.id} className="tick"><input type="checkbox" checked={firm.done.includes(s.id)} onChange={(e) => edit({ closing: undefined, done: e.target.checked ? [...firm.done, s.id] : firm.done.filter((d) => d !== s.id), failsFirst: firm.failsFirst.filter((d) => d !== s.id) })} /> {s.name}</label>)}
         </fieldset>
       </section>
 
@@ -87,7 +87,7 @@ export function OwnData({ state, onChange }: { state: State; onChange: (next: Pa
 
       <section className="panel">
         <h2>Paste your own list of firms</h2>
-        <p className="soft">One firm a line, from a spreadsheet or as CSV, {MAX_FIRMS} at most. Needed: name, staff, client files, closes. In "done" write any of: {plan.steps.map((s) => s.id).join(", ")}. The list stays in this browser tab.</p>
+        <p className="soft">One firm a line, from a spreadsheet or as CSV, {MAX_FIRMS} at most. Needed: name, staff, client files, closes. Dates as 2027-02-15 or 2/15/2027, month first. In "done" write any of: {plan.steps.map((s) => s.id).join(", ")}. The list stays in this browser tab.</p>
         <textarea aria-label="List of firms" rows={8} value={text} spellCheck={false} onChange={(e) => setText(e.target.value)} />
         <div className="row">
           <button className="main" onClick={useList}>Use this list</button>

@@ -38,7 +38,7 @@ export function ThisWeek({ plan, out }: { plan: Plan; out: Outcome }) {
         return (
           <div key={name}>
             <h3><span className={`key s${k}`}>{name}</span></h3>
-            {jobs.length ? <ul>{jobs.map(({ r, x }) => <li key={r.id + x.step}>{firmOf(plan, r.id).name}: {plan.steps.find((s) => s.id === x.step)!.name}, {x.weeks[0]} hours{x.last === 0 ? "" : ", goes on later"}</li>)}</ul> : <p className="soft">Nothing can be done this week.</p>}
+            {jobs.length ? <ul>{jobs.map(({ r, x }) => <li key={r.id + x.step}>{firmOf(plan, r.id).name}: {plan.steps.find((s) => s.id === x.step)!.name}, {x.weeks[0]} hours{x.last === 0 ? "" : ", goes on later"}</li>)}</ul> : <p className="soft">No work planned this week.</p>}
           </div>
         );
       })}

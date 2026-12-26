@@ -9,6 +9,12 @@ export const isDate = (v: string): boolean => {
   return !Number.isNaN(day) && new Date(day).toISOString().slice(0, 10) === v && v >= "2000-01-01" && v < "2100-01-01";
 };
 
+/** A spreadsheet in the United States copies 15 February as 2/15/2027. */
+const toIso = (v: string): string => {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);
+  return m ? `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : v;
+};
+
 const cell = (v: string | number): string => (/[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v));
 export const writeList = (firms: Firm[]): string =>
   [COLUMNS.join(","), ...firms.map((f) => [f.name, f.staff, f.files, f.closes, f.freezeFrom, f.freezeTo, f.connectBy, f.done.join(" ")].map(cell).join(","))].join("\n");
@@ -41,7 +47,7 @@ export function firmProblems(f: Firm): string[] {
   if (!f.name.trim()) out.push("the name is missing");
   if (!Number.isInteger(f.staff) || f.staff < 1 || f.staff > 5000) out.push("staff must be a whole number from 1 to 5000");
   if (!Number.isInteger(f.files) || f.files < 0 || f.files > 10_000_000) out.push("client files must be a whole number from 0 to 10,000,000");
-  if (!isDate(f.closes)) out.push("closes must be a date such as 2027-02-15");
+  if (!isDate(f.closes)) out.push("closes must be a date such as 2027-02-15 or 2/15/2027");
   if (Boolean(f.freezeFrom) !== Boolean(f.freezeTo)) out.push("busy from and busy to go together");
   else if (f.freezeFrom) {
     if (!isDate(f.freezeFrom) || !isDate(f.freezeTo)) out.push("the busy season needs two dates such as 2027-02-01");
@@ -83,12 +89,12 @@ export function readList(text: string, steps: Step[]): { firms: Firm[]; problems
     const num = (v: string) => (/^\d{1,3}(,\d{3})+$|^\d+$/.test(v) ? Number(v.replaceAll(",", "")) : NaN);
     const done = get("done").toLowerCase().split(/[\s;,]+/).filter(Boolean);
     const f: Firm = {
-      id: `f${i + 1}`, name: get("name").slice(0, 60), staff: num(get("staff")), files: num(get("client files")), closes: get("closes"),
-      freezeFrom: get("busy from"), freezeTo: get("busy to"), connectBy: get("connect by"), done: [...new Set(done)], failsFirst: [],
+      id: `f${i + 1}`, name: get("name").slice(0, 60), staff: num(get("staff")), files: num(get("client files")), closes: toIso(get("closes")),
+      freezeFrom: toIso(get("busy from")), freezeTo: toIso(get("busy to")), connectBy: toIso(get("connect by")), done: [...new Set(done)], failsFirst: [],
     };
     const wrong = firmProblems(f);
     const odd = done.filter((d) => !known.includes(d));
-    if (odd.length) wrong.push(`done has "${odd[0]}", which is none of ${known.join(", ")}`);
+    if (odd.length) wrong.push(`done has "${odd[0].slice(0, 30)}", which is none of ${known.join(", ")}`);
     if (seen.has(f.name.toLowerCase())) wrong.push("the name is in the list twice");
     seen.add(f.name.toLowerCase());
     if (wrong.length) problems.push(`Line ${line}, ${f.name || "no name"}: ${wrong.join("; ")}.`);

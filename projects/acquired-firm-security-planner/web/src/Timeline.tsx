@@ -38,7 +38,7 @@ export function Timeline({ state, out, onOrder }: { state: State; out: Outcome; 
                       <span>
                         <b>{i + 1}. {firm.name}</b>
                         <small>{count(firm.files)} files, {count(firm.staff)} staff</small>
-                        <small className={r.below ? "bad" : "ok"}>{r.below ? "Below the floor in season" : r.floorWeek < 0 ? "Floor in place" : `Floor ${finished(plan, r.floorWeek)}${r.slack === null ? "" : r.slack ? `, ${r.slack} wk spare` : ", none spare"}`}</small>
+                        <small className={r.below ? "bad" : "ok"}>{r.below ? "Below the floor in season" : r.floorWeek < 0 ? (firm.closing ? "Floor due at closing" : "Floor in place") : `Floor ${finished(plan, r.floorWeek)}${r.slack === null ? "" : r.slack ? `, ${r.slack} wk spare` : ", none spare"}`}</small>
                       </span>
                     </div>
                   </th>
@@ -73,7 +73,7 @@ export function Timeline({ state, out, onOrder }: { state: State; out: Outcome; 
           </tfoot>
         </table>
       </div>
-      <p className="soft small">"..." means the step goes on in a later week. Hours in bold red are used up in that week.</p>
+      <p className="soft small">"..." means the step goes on in a later week. Hours in bold red are used up in that week. Scroll the table sideways for later weeks.</p>
     </section>
   );
 }

@@ -23,7 +23,7 @@ The firms, dates and hours are invented.
 2. Press **Find the best order**. One firm stays below, with 8,300 files. The page names the price: two promised connections move from 29 January to spring, and five firms have no week to spare.
 3. Under **What if a rollout fails?** keep Fennimore Bay Tax and "MFA for all staff", and press **Fail the first try**. Now 22,900 files are below the floor.
 4. Press **Find the best order** again. The advice changes: it gives up the smallest firm and saves the largest, which leaves 10,400 files.
-5. Under **What would change this**, press **Use this** beside the extra Identity hours. The small firm is safe again, for $10,560. The **Note for your manager** follows each step.
+5. Under **What would change this**, press **Use this** beside the extra Identity hours. The small firm is safe again, for $10,560. The **Note for your manager** lists what the plan counts on.
 
 ## What it does
 
@@ -33,7 +33,7 @@ The firms, dates and hours are invented.
 | What if a rollout fails? | Plans a step with a failed first try and a rollback |
 | What would change this | Extra hours, a later freeze or a closing condition, each worked out as a whole new plan |
 | Work for the week | Who does what this week |
-| Note for your manager | The order, the risk somebody has to accept, and the dates that move |
+| Note for your manager | The order, what the plan counts on, the risk somebody has to accept, and the dates that move |
 | Paste your own list of firms | Reads your firms from CSV or a spreadsheet, and names the faulty line |
 
 ## Why it is built this way
@@ -41,7 +41,7 @@ The firms, dates and hours are invented.
 - **Client files decide, not closing dates.** The best order leaves the fewest files at firms below the floor in busy season, then the fewest file-weeks below it, then the fewest late connections. The limit: a file counts the same at each firm, and other risks are not weighed.
 - **Up to seven firms, the page tries each order.** Six firms make 720 orders. With more, it moves firms up and down from four starting orders, and the page says the search was not complete.
 - **A freeze is a wall, not a delay.** A step that touches staff stops for the season and goes on in the first free week. The limit: a week with one frozen working day counts as frozen.
-- **It separates "too few hours" from "too little time".** The page plans a firm alone with plenty of hours. If it still misses the date, more hours are not offered for it. The limit: extra help is tried up to 40 hours a week in each skill, in blocks of 8.
+- **It separates "too few hours" from "too little time".** The page plans a firm alone with plenty of hours. If it still misses the date, more hours are not offered for it. The limit: extra help is tried up to 40 hours a week in each skill, in blocks of 8, and only while at most seven firms can still make it.
 - **A failed try costs hours and a week.** The work is done twice, and the second try starts the week after. The limit: one failure for each step.
 
 ![The new plan after the rollout at the largest firm failed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/acquired-firm-security-planner/docs/detail.png)
@@ -51,7 +51,9 @@ The firms, dates and hours are invented.
 ```mermaid
 flowchart LR
   L[list.ts: pasted firms] --> P[React page]
-  P --> E[engine.ts: weeks, orders, remedies]
+  P --> K[worker.ts: search beside the page]
+  K --> E[engine.ts: weeks, orders, remedies]
+  P --> E
   E --> W[words.ts: reasons and note]
   W --> P
   F[FastAPI] -->|built files, /health| P
@@ -88,9 +90,9 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** the plan is worked out in the browser. The server has no address that takes your list. The tab keeps your last valid plan until you close it.
-- **Steps:** seven steps in three skills. A step starts in the week after the steps it needs. You can change the hours, which steps form the floor, and which ones may go on in busy season. What each step needs first is fixed.
-- **Priority:** in each week the top firm takes the hours it can use, then the next. Plans that split hours in another way are not searched.
+- **Privacy:** the plan is worked out in the browser. The server has no address that takes your list. The tab keeps your last valid plan.
+- **Steps:** seven steps in three skills. A step starts in the week after the steps it needs. You can change the hours, the floor, and what may go on in busy season. What each step needs first is fixed.
+- **Priority:** in each week the top firm takes the hours it can use, then the next. Other ways to split hours are not searched.
 - **Limits:** 14 firms, 80 weeks, one busy season for each firm. The sample hours are a starting point, not measured on real rollouts.
-- **Tests:** the schedule, the order and the least extra hours are checked against small cases worked out by hand.
-- **Not included:** sign-in, saved plans, links to a ticket or identity system.
+- **Tests:** the planner is checked against small cases worked out by hand.
+- **Not included:** sign-in, saved plans, ticket or identity systems.

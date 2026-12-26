@@ -48,7 +48,7 @@ describe("the words", () => {
     expect(work.during).toEqual(["Separate admin accounts, with MFA"]);
   });
   it("writes a note with the order, the risk to accept and the dates that move", () => {
-    const text = note(p, out);
+    const text = note(p, out, 165);
     expect(text).toContain("Quarrystone Tax Group, 8,300 client files, works from 15 Feb to 15 Apr without:");
     expect(text).toContain("Cobalt Ridge CPAs: promised 29 Jan, now 30 Apr");
     expect(text).toContain("no week to spare");

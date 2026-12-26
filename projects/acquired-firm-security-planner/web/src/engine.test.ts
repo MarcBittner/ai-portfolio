@@ -79,7 +79,7 @@ describe("the order", () => {
     expect(best).toMatchObject({ tried: 6, all: true });
   });
   it("says which skill ran out, or that no hours would help", () => {
-    expect(reasonFor(p, ["small", "mid", "big"], "big")).toEqual({ kind: "skill", skills: [0] });
+    expect(reasonFor(p, ["small", "mid", "big"], "big")).toEqual({ kind: "skill", skills: [0], alone: false });
     const long = plan([step("a", 0, 1), step("b", 0, 1, ["a"])], [firm("x", { freezeFrom: "2027-01-11" })]);
     expect(reasonFor(long, ["x"], "x")).toEqual({ kind: "sequence", needWeeks: 2, haveWeeks: 1, closesInSeason: false });
   });

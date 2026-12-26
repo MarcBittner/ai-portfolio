@@ -20,18 +20,23 @@ export function why(plan: Plan, id: string, reason: Reason): string {
   const firm = firmOf(plan, id);
   const need = (n: number) => (n >= NEVER ? "more than 80 weeks" : plural(n, "week"));
   if (reason.kind === "sequence") {
+    const waits = plan.steps.some((s) => s.floor && !s.inFreeze && !firm.done.includes(s.id));
+    if (reason.closesInSeason && !waits) return `It closes on ${day(firm.closes)}, inside its own busy season, so it starts below the floor. More hours do not change that.`;
     if (reason.closesInSeason) return `It closes on ${day(firm.closes)}, inside its own busy season. The steps that touch staff must wait until after ${day(firm.freezeTo)}, whatever hours you add.`;
     return `The steps must follow each other and need ${need(reason.needWeeks)}. ${reason.haveWeeks ? `There ${reason.haveWeeks === 1 ? "is" : "are"} ${plural(reason.haveWeeks, "week")}` : "There is no week"} left before ${day(firm.freezeFrom)}. More hours do not help.`;
   }
+  if (reason.kind === "skill" && reason.alone) return `Too few ${and(reason.skills.map((k) => SKILLS[k]))} hours before ${day(firm.freezeFrom)}, even with this firm at the top.`;
   if (reason.kind === "skill") return `${and(reason.skills.map((k) => SKILLS[k]))} hours run out before ${day(firm.freezeFrom)}. The firms above it use them first.`;
   return `The firms above it use the hours before ${day(firm.freezeFrom)}.`;
 }
+
+const extraHours = (extra: number[]): string => and(extra.flatMap((n, k) => (n ? [`${n} ${SKILLS[k]} hours`] : [])));
 
 export function remedyTitle(plan: Plan, r: Remedy): string {
   if (r.kind === "closing") return `Make the security floor a closing condition for ${firmOf(plan, r.firm!).name}`;
   if (r.kind === "later") return `Ask ${firmOf(plan, r.firm!).name} to start its freeze a week later`;
   const h = r.hours!;
-  return `Add ${and(h.extra.flatMap((n, k) => (n ? [`${n} ${SKILLS[k]} hours`] : [])))} a week for ${plural(h.weeks, "week")}`;
+  return `${plan.extra.some(Boolean) ? "Change the extra help to" : "Add"} ${extraHours(h.extra)} a week for ${plural(h.weeks, "week")}`;
 }
 
 export function remedyCost(plan: Plan, r: Remedy, rate: number): string {
@@ -48,20 +53,35 @@ export function seasonWork(plan: Plan, r: FirmResult): { open: string[]; during:
   return { open: open.map((s) => s.name), during: open.filter((s) => (r.runs.find((x) => x.step === s.id)?.last ?? NEVER) <= end).map((s) => s.name) };
 }
 
-export function note(plan: Plan, out: Outcome): string {
+/** What has to be agreed or paid before the plan holds. */
+function countsOn(plan: Plan, rate: number): string[] {
+  const lines: string[] = [];
+  for (const f of plan.firms) {
+    if (f.closing) lines.push(`- ${f.name} closes only with the security floor in place. The seller does the work before ${day(f.closes)}.`);
+    if (f.freezeWas) lines.push(`- ${f.name} starts its busy season freeze on ${day(f.freezeFrom)}, not on ${day(f.freezeWas)}.`);
+  }
+  const hours = plan.extra.reduce((a, b) => a + b, 0) * plan.extraWeeks;
+  if (hours) lines.push(`- Outside help: ${extraHours(plan.extra)} a week for ${plural(plan.extraWeeks, "week")}, $${count(hours * rate)} at $${count(rate)} an hour.`);
+  return lines;
+}
+
+export function note(plan: Plan, out: Outcome, rate: number): string {
   const lines = [`Security plan for new firms, week of ${dayYear(weekDate(plan.start, 0))}`, "", headline(plan, out), ""];
   lines.push("Order of work:");
   out.firms.forEach((r, i) => {
-    const safe = r.floorWeek < 0 ? "floor already in place" : `floor in place ${r.floorWeek >= NEVER ? "" : "by "}${finished(plan, r.floorWeek)}`;
-    lines.push(`${i + 1}. ${firmOf(plan, r.id).name}: ${safe}${r.slack === 0 ? ", no week to spare" : ""}`);
+    const firm = firmOf(plan, r.id);
+    const safe = firm.closing && r.floorWeek < 0 ? `floor in place at closing, ${day(firm.closes)}` : r.floorWeek < 0 ? "floor already in place" : `floor in place ${r.floorWeek >= NEVER ? "" : "by "}${finished(plan, r.floorWeek)}`;
+    lines.push(`${i + 1}. ${firm.name}: ${safe}${r.slack === 0 ? ", no week to spare" : ""}`);
   });
+  const terms = countsOn(plan, rate);
+  if (terms.length) lines.push("", "What this plan counts on:", ...terms);
   if (out.belowFirms.length) {
     lines.push("", "To accept, or to decide otherwise:");
     for (const r of out.firms.filter((f) => f.below)) {
       const firm = firmOf(plan, r.id), work = seasonWork(plan, r);
       lines.push(`- ${firm.name}, ${count(firm.files)} client files, works from ${day(r.seasonWeek > 0 ? weekDate(plan.start, r.seasonWeek) : firm.freezeFrom)} to ${day(firm.freezeTo)} without: ${work.open.join("; ")}.`);
       if (work.during.length) lines.push(`  Still done during the season: ${work.during.join("; ")}.`);
-      lines.push("  It stays off the shared platform until the floor is in place.");
+      if (!firm.done.includes("connect")) lines.push("  It stays off the shared platform until the floor is in place.");
     }
   }
   const late = out.firms.filter((f) => f.late);
