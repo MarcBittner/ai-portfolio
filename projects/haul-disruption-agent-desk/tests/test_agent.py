@@ -153,6 +153,7 @@ def test_a_failing_model_hands_over_to_the_rules(desk, monkeypatch, reply):
     run = go(desk, desk.open())
     assert run["status"] == "done"
     assert run["result"]["by"].startswith("Fixed rules, because")
+    assert {s["key"]: s["state"] for s in run["steps"]}["facts"] == "warn"
     assert run["result"]["plan"]["ore"] == 8800
 
 

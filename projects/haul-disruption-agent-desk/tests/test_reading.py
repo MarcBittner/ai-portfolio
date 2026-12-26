@@ -81,3 +81,48 @@ def test_grades():
 
 def test_fixed_rules_on_the_test_set():
     assert evals.evaluate()["totals"] == {"right": 9, "asked": 11, "wrong": 0}
+
+
+@pytest.mark.parametrize("text", [
+    "T04 not back in service.", "T04 will be released at 15:00.", "T04 can be released after the test, not before.",
+    "Ramp C open again at 15:00.", "Ramp C to be opened later.", "T04 back in service once the brakes are bled.",
+])
+def test_a_release_that_has_not_happened_is_put_to_a_person(text):
+    line = Line(1, "13:42", text)
+    asset = mentioned(text)[0]
+    assert read_by_rules(line) == []
+    raw = {"line": 1, "asset": asset, "state": "open" if "Ramp" in asset else "up", "until": None, "quote": text}
+    assert check(raw, {1: line})[0] is None
+    assert [o["assets"] for o in settle([], {1: line}, {})[1]] == [[asset]]
+
+
+def test_every_unit_of_a_list_or_a_range_is_seen():
+    assert mentioned("T01 and 2 tagged out") == ["T01", "T02"]
+    assert mentioned("Trucks 1, 2 and 3 parked up") == ["T01", "T02", "T03"]
+    assert mentioned("T1-T3 down, T5 to 7 fine") == ["T01", "T02", "T03", "T05", "T06", "T07"]
+    assert mentioned("Ramp B and C closed") == ["Ramp B", "Ramp C"]
+    assert mentioned("T04 to S1, 2 hours late") == ["T04", "S1"]
+    assert mentioned("Fitter's 2 hours late") == []
+
+
+@pytest.mark.parametrize("text", ["All trucks stop, lightning.", "Both ramps closed.", "The small loader is down.", "T15 tagged out.", "Crusher blocked."])
+def test_trouble_without_a_known_name_is_put_to_a_person(text):
+    line = {1: Line(1, "13:42", text)}
+    assert [o["assets"] for o in settle([], line, {})[1]] == [[]]
+    # There is nothing to take out, so that answer does not close the line.
+    assert len(settle([], line, {1: "out"})[1]) == 1
+    assert settle([], line, {1: "fine"})[1] == []
+
+
+@pytest.mark.parametrize("until", ["3:30", "02:00", "99:99", "13:42"])
+def test_an_end_that_is_not_later_than_the_line_is_no_end(until):
+    line = Line(1, "13:42", f"Ramp C closed until {until}.")
+    assert [(f.state, f.until) for f in read_by_rules(line)] == [("closed", None)]
+    found, _ = check({"line": 1, "asset": "Ramp C", "state": "closed", "until": until, "quote": "Ramp C closed"}, {1: line})
+    assert found.until is None
+
+
+def test_a_quote_with_the_name_taken_out_still_counts():
+    raw = {"line": 1, "asset": "S3", "state": "down", "until": "17:00", "quote": mask(LOG[0][1])}
+    assert check(raw, LINES)[0]
+    assert "okafor" not in mask("okafor waits")

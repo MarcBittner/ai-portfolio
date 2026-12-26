@@ -37,8 +37,8 @@ The mine, people and procedures are invented.
 
 ## How the AI is kept honest
 
-- **The model reads, code plans.** The model picks the order of the tools and turns log lines into facts. Code tries the splits of trucks over the loading units, and a separate function checks the chosen plan. The limit: both use one simple haulage model, with fixed cycle times and no queues.
-- **A fact needs its log line.** Line, equipment, state, time and quote are compared with the log. A quote that says something is back must name it. A line that names equipment but gives no fact goes to a person. The limit: a wrong "down" with a real quote gets through.
+- **The model reads, code plans.** The model picks the order of the tools and turns log lines into facts. Code tries the splits of trucks, and a separate function checks the chosen plan. The limit: both use one simple haulage model, with fixed cycle times and no queues.
+- **A fact needs its log line.** Line, equipment, state, time and quote are compared with the log. A quote that says something is back must name it. A release that is only planned does not count. A line that names equipment but gives no fact goes to a person, and so does trouble without a known name, such as "both ramps closed". The limit: word lists decide what sounds like trouble or a release, and a wrong "down" with a real quote gets through.
 - **Repeated calls end the list.** Repeated and unknown tools are refused, the list ends after 8 calls, and forgotten tools are added. The limit: the model chooses once and does not react to results.
 - **Silence counts as danger.** A tool gets 3 tries. If the blast schedule stays silent, Ramp B counts as closed for the whole window. The limit: only this tool can fail here.
 - **Search does not decide which rule holds.** The old blast rule (300 m) ranks first in the search, but it is marked as superseded, so the 500 m rule is used. The limit: somebody must mark old revisions.
@@ -69,7 +69,6 @@ flowchart LR
 | Journal | SQLite |
 | Page | React 18, TypeScript, Vite |
 | Tests | pytest, Vitest, ruff |
-| Container | Docker |
 
 ## Run it
 
@@ -89,14 +88,13 @@ pytest
 python -m uvicorn hauldesk.main:app --app-dir src --port 8080
 ```
 
-Open http://localhost:8080. For a model, set `LLM_GATEWAY_URL` first.
+Open http://localhost:8080. For a model, set `LLM_GATEWAY_URL` first. The gateway picks the model and holds the key: the desk sends neither.
 
 ## Technical details
 
-- **Without a model:** fixed rules read the log, and the page says so. They also take over when the model fails, and the step gives the reason. On the 20 labelled lines the rules get 9 right, put 11 to a person and get 0 wrong. Lines and rules were written together, so this is no forecast.
-- **Scripted failures:** the invented facts and the repeated call are fixed replies, labelled as such.
-- **Plan:** most ore, then most waste, then fewest moves, over the next 2 hours. Equipment that is down stays out until a newer line releases it.
+- **Without a model:** fixed rules read the log, and the page says so. They also take over when the model fails. On the 20 labelled lines the rules get 9 right, put 11 to a person and get 0 wrong. Lines and rules were written together, so this is no forecast.
+- **Scripted failures:** the invented facts and the repeated call are fixed replies.
+- **Plan:** most ore, then most waste, then fewest moves, over 2 hours. Equipment that is down stays out until a newer line releases it.
 - **Privacy:** crew names on a known list are taken out before a line goes to the model. Other names are not.
-- **Storage:** one SQLite file in the temporary folder. It keeps the newest 200 visits.
-- **Tests:** tonnes worked out by hand, random situations against the checker, each scripted failure, a restart mid-run, and a failing model.
+- **Storage:** one SQLite file with the newest 200 visits.
 - **Not included:** sign-in (you choose your role), a link to a real dispatch system, and memory between shifts.

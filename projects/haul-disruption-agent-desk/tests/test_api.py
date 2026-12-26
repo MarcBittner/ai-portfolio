@@ -55,3 +55,17 @@ def test_a_dispatcher_is_refused_over_http(client):
 
 def test_test_set_over_http(client):
     assert client.post("/api/evals", headers=visit(client)).json()["totals"]["wrong"] == 0
+
+
+def test_odd_input_gets_no_server_error(client):
+    me = visit(client)
+    assert client.post("/api/lines", content=b'{"text": "\\ud800 T02 down"}', headers=me).status_code == 422
+    assert client.post(f"/api/runs/{10**30}/approve", json={"role": "supervisor"}, headers=me).status_code == 422
+    assert client.post(f"/api/runs/{10**30}/resume", json={}, headers=me).status_code == 422
+
+
+def test_an_unknown_address_leads_to_the_page(client):
+    gone = client.get("/no/such/page", follow_redirects=False)
+    assert (gone.status_code, gone.headers["location"]) == (307, "/")
+    assert client.get("/api/nothing").status_code == 404
+    assert client.get("/assets/nothing.js").status_code == 404

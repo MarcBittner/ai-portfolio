@@ -177,7 +177,7 @@ class Agent:
         note = f"{by}: {len(facts)} facts."
         if dropped:
             note += f" {len(dropped)} refused by the check."
-        return "warn" if dropped else "ok", note, {"by": by, "facts": [f.view() for f in facts], "dropped": dropped}
+        return "warn" if dropped or by.startswith("Fixed rules, because") else "ok", note, {"by": by, "facts": [f.view() for f in facts], "dropped": dropped}
 
     def work(self) -> dict:
         wanted = self.step("order", "Decide which tools to call", self.order_of_tools)

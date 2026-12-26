@@ -79,7 +79,7 @@ class Desk:
             result = Agent(self.store, run).work()
             self.end(run, "done", None, result)
         except Stopped:
-            self.end(run, "stopped", "The agent's process is gone. Its journal is still there.", None)
+            self.end(run, "stopped", "It was stopped on purpose for this test.", None)
         except Exception:
             log.exception("run failed")
             self.end(run, "failed", "The run failed on our side. Start a new one.", None)

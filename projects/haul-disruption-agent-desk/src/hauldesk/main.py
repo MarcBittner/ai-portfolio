@@ -1,9 +1,10 @@
 import os
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, Header, Request
-from fastapi.responses import JSONResponse
+from fastapi import Path as InPath
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -14,6 +15,7 @@ from .site import CRUSHER_RATE, SHOVELS, TRUCKS
 
 DIST = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "web" / "dist"))
 MAX_BODY = 5_000
+RunId = Annotated[int, InPath(ge=1, le=2**53)]
 
 app = FastAPI(title="Haul disruption agent desk", docs_url=None, redoc_url=None, openapi_url=None)
 desk = Desk()
@@ -53,6 +55,15 @@ async def refused(_: Request, problem: Refused):
     return JSONResponse({"detail": str(problem)}, problem.code)
 
 
+@app.exception_handler(404)
+async def unknown(request: Request, _):
+    """A mistyped page address leads to the desk. Files and the API keep their 404."""
+    path = request.url.path
+    if request.method == "GET" and not path.startswith(("/api/", "/assets/")) and "." not in path and path != "/":
+        return RedirectResponse("/")
+    return JSONResponse({"detail": "Not found."}, 404)
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -62,7 +73,7 @@ def health():
 def site():
     return {
         "faults": [{"id": key, "name": name} for key, name in FAULTS.items()], "model": llm.connected(), "crusher": CRUSHER_RATE,
-        "shovels": [{"id": s.id, "material": s.material, "clay": s.clay, "routes": s.routes} for s in SHOVELS.values()],
+        "shovels": [{"id": s.id, "material": s.material, "clay": s.clay, "rate": s.rate, "routes": s.routes} for s in SHOVELS.values()],
         "trucks": {t.id: t.payload for t in TRUCKS.values()},
     }
 
@@ -93,21 +104,21 @@ def start(order: Start, x_visit: str = Header("")):
 
 
 @app.post("/api/runs/{run}/resume")
-def resume(run: int, x_visit: str = Header("")):
+def resume(run: RunId, x_visit: str = Header("")):
     desk.know(x_visit)
     desk.resume(x_visit, run)
     return desk.view(x_visit)
 
 
 @app.post("/api/runs/{run}/answer")
-def answer(run: int, given: Answer, x_visit: str = Header("")):
+def answer(run: RunId, given: Answer, x_visit: str = Header("")):
     desk.know(x_visit)
     desk.answer(x_visit, run, given.line, given.value)
     return desk.view(x_visit)
 
 
 @app.post("/api/runs/{run}/approve")
-def approve(run: int, given: Approval, x_visit: str = Header("")):
+def approve(run: RunId, given: Approval, x_visit: str = Header("")):
     desk.know(x_visit)
     desk.approve(x_visit, run, given.role)
     return desk.view(x_visit)

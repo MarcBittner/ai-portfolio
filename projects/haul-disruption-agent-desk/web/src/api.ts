@@ -16,7 +16,7 @@ export interface Run {
   sent: { at: string; role: Role; moves: Move[] } | null;
 }
 export interface Visit { visit: string; now: string; positions: Record<string, string>; lines: { number: number; at: string; text: string }[]; run: Run | null }
-export interface Site { faults: { id: string; name: string }[]; model: boolean; crusher: number; shovels: { id: string; material: string; clay: number; routes: [string, number][] }[]; trucks: Record<string, number> }
+export interface Site { faults: { id: string; name: string }[]; model: boolean; crusher: number; shovels: { id: string; material: string; clay: number; rate: number; routes: [string, number][] }[]; trucks: Record<string, number> }
 export interface Evals { by: string; ms: number; dropped: number; totals: Record<Grade, number>; rows: { text: string; expected: [string, string, string | null][]; got: [string, string, string | null][]; grade: Grade }[] }
 export type Grade = "right" | "asked" | "wrong";
 

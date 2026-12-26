@@ -125,3 +125,9 @@ def test_superseded_rule_ranks_first_and_is_passed_over():
 
 def test_all_rules_are_found():
     assert {key: look_up(key)["value"] for key in RULES} == RULES
+
+
+def test_the_first_habit_is_named_after_what_it_does():
+    assert alternatives(base())[0]["name"] == "Let the trucks of the stopped unit wait"
+    nobody_waits = Situation(0, ALL, NO_S3, positions={t: "S1" for t in ALL})
+    assert [a["name"] for a in alternatives(nobody_waits)] == ["Leave all trucks where they are"]

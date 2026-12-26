@@ -1,5 +1,5 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { ask, type Evals, Gone, type Judged, type Role, type Site, type Visit } from "./api";
+import { ask, type Evals, Gone, type Judged, type Plan, type Role, type Site, type Visit } from "./api";
 import { factText, parked, plural, stage, tonnes } from "./view";
 
 const KEY = "haul-desk-visit";
@@ -55,7 +55,7 @@ export function App() {
     if (!running || !visit) return;
     let live = true;
     const timer = setInterval(() => {
-      ask<Visit>("visit", visit.visit).then((v) => live && setVisit(v), (e: Error) => live && setProblem(e.message));
+      ask<Visit>("visit", visit.visit).then((v) => { if (live) { setVisit(v); setProblem(""); } }, (e: Error) => live && setProblem(e.message));
     }, 250);
     return () => { live = false; clearInterval(timer); };
   }, [running, visit?.visit]);
@@ -79,9 +79,9 @@ export function App() {
 
   const askButton = (label: string) => <button className="primary" disabled={busy || running} onClick={start}>{label}</button>;
   const banner: Record<typeof at, ReactNode> = {
-    start: <><h2>S3 has stopped. Where do its {plural(idle, "truck")} go now?</h2><p>The crusher needs feed, there is a blast at 14:30, and each wrong move costs a haul.</p>{askButton("Ask the agent")}</>,
+    start: <><h2>S3 has stopped. Where do its {plural(idle, "truck")} go now?</h2><p>The crusher needs ore. A blast at 14:30 closes a road, and too much clay stops the crusher.</p>{askButton("Ask the agent")}</>,
     running: <h2>The agent is working...</h2>,
-    stopped: <><h2>The agent stopped after {plural(run?.steps.length ?? 0, "step")}.</h2><p>{run?.error} Resume reads the finished steps from it and goes on with the next one.</p><button className="primary" disabled={busy} onClick={() => post(`runs/${run!.id}/resume`, {})}>Resume</button></>,
+    stopped: <><h2>The agent stopped after {plural(run?.steps.length ?? 0, "step")}.</h2><p>{run?.error} The finished steps are saved. Resume keeps them and goes on with the next one.</p><button className="primary" disabled={busy} onClick={() => post(`runs/${run!.id}/resume`, {})}>Resume</button></>,
     failed: <><h2>The run failed.</h2><p>{run?.error}</p>{askButton("Ask the agent again")}</>,
     stale: <><h2>The log has a new line that this {run?.sent ? "order" : "plan"} does not know.</h2><p>{visit.lines.at(-1)!.at} "{visit.lines.at(-1)!.text}"</p>{askButton("Ask the agent again")}</>,
     question: (
@@ -89,10 +89,12 @@ export function App() {
         <h2>{result?.open_lines.length === 1 ? "One log line needs you" : `${result?.open_lines.length} log lines need you`} before the plan can be approved.</h2>
         {result?.open_lines.map((o) => (
           <div className="ask" key={o.line}>
-            <p>{o.at} "{o.text}" It names {o.assets.join(" and ")}, but does not clearly say whether {o.assets.length > 1 ? "they" : "it"} can work.</p>
+            <p>{o.at} "{o.text}" {o.assets.length
+              ? `It names ${o.assets.join(" and ")}, but does not clearly say whether ${o.assets.length > 1 ? "they" : "it"} can work.`
+              : "It sounds like trouble, but names no truck, loading unit or road of this mine. If something is out, write a log line below that names it."}</p>
             <div className="row">
               <button disabled={busy} onClick={() => post(`runs/${run!.id}/answer`, { line: o.line, value: "fine" })}>Changes nothing</button>
-              <button disabled={busy} onClick={() => post(`runs/${run!.id}/answer`, { line: o.line, value: "out" })}>Take {o.assets.join(" and ")} out</button>
+              {o.assets.length > 0 && <button disabled={busy} onClick={() => post(`runs/${run!.id}/answer`, { line: o.line, value: "out" })}>Take {o.assets.join(" and ")} out</button>}
             </div>
           </div>
         ))}
@@ -101,7 +103,7 @@ export function App() {
     none: <><h2>There is no safe plan with what is left.</h2><p>No split of the trucks keeps the clay limit on open roads. Call the shift supervisor.</p></>,
     ready: (
       <>
-        <h2>The plan is ready: {plan && tonnes(plan.ore)} of ore by {result?.to}, {plural(plan?.moves.length ?? 0, "truck")} change place.</h2>
+        <h2>The plan is ready: {plan && (plan.ore ? `${tonnes(plan.ore)} of ore` : `no ore for the crusher, ${tonnes(plan.waste)} of waste`)} by {result?.to}. Trucks that change place: {plan?.moves.length}.</h2>
         <form className="row" onSubmit={(e) => { e.preventDefault(); void post(`runs/${run!.id}/approve`, { role }); }}>
           <label>You are the <select value={role} onChange={(e) => setRole(e.target.value as Role)}><option value="dispatcher">dispatcher</option><option value="supervisor">shift supervisor</option></select></label>
           <button className="primary" disabled={busy}>Approve the plan</button>
@@ -156,6 +158,7 @@ export function App() {
                   );
                 })}
               </div>
+              <Working site={site} plan={plan} />
               <p className="hint">Orange trucks change place. {result.out.filter((o) => o.startsWith("T")).length > 0 && `Out of work: ${result.out.filter((o) => o.startsWith("T")).join(", ")}. `}
                 {plan.timeline.map((t) => t.roads.S1 && `${t.from} to ${t.to}: S1 hauls on ${t.roads.S1}.`).filter(Boolean).join(" ")}
                 {plan.by_choice && " Ramp B stays unused by choice: a slower S1 keeps the clay down."} {plan.waits.join(" ")}</p>
@@ -190,7 +193,7 @@ export function App() {
             <button disabled={busy || running || !text.trim()}>Add to log</button>
           </form>
           <button className="radio" disabled={busy || running} onClick={() => add("T02 tagged out, steering warning.")}>Radio call: T02 tagged out</button>
-          <p className="hint">{site.model ? "A model reads the log. Crew names are taken out first." : "No model is connected here, so fixed rules read the log."} The tag shows the newest state that counts.</p>
+          <p className="hint">{site.model ? "A model is asked to read the log, without the known crew names. If it fails, fixed rules read it." : "No model is connected here, so fixed rules read the log."} The tag shows the newest state that counts.</p>
         </section>
 
         <section>
@@ -217,9 +220,9 @@ export function App() {
           <>
             <p className="score"><b>{evals.totals.right} right</b>, <b>{evals.totals.asked} put to a person</b>, <b>{evals.totals.wrong} wrong</b>. Read by: {evals.by.toLowerCase()}, in {evals.ms} ms.{evals.dropped > 0 && ` ${evals.dropped} facts refused by the check.`}</p>
             <div className="scroll">
-              <table>
+              <table className="cases">
                 <thead><tr><th>Log line</th><th>Should be</th><th>Read as</th><th>Result</th></tr></thead>
-                <tbody>{evals.rows.map((r) => <tr key={r.text}><td>{r.text}</td><td>{states(r.expected)}</td><td>{states(r.got)}</td><td className={r.grade}>{r.grade === "asked" ? "put to a person" : r.grade}</td></tr>)}</tbody>
+                <tbody>{evals.rows.map((r) => <tr key={r.text}><td>{r.text}</td><td data-label="Should be: ">{states(r.expected)}</td><td data-label="Read as: ">{r.grade === "asked" && !r.got.length ? "unclear" : states(r.got)}</td><td className={r.grade}>{r.grade === "asked" ? "put to a person" : r.grade}</td></tr>)}</tbody>
               </table>
             </div>
           </>
@@ -231,6 +234,27 @@ export function App() {
 }
 
 const states = (list: [string, string, string | null][]) => list.map(([a, s, u]) => `${a} ${s}${u ? ` until ${u}` : ""}`).join(", ") || "no change";
+
+/** The numbers behind the plan, so that the tonnes can be worked out by hand. */
+function Working({ site, plan }: { site: Site; plan: Plan }) {
+  const load = (unit: string) => Object.keys(plan.assign).filter((t) => plan.assign[t] === unit).reduce((sum, t) => sum + site.trucks[t], 0);
+  const sizes = [...new Set(Object.values(site.trucks))].map((size) => {
+    const those = Object.keys(site.trucks).filter((t) => site.trucks[t] === size);
+    return `${those[0]} to ${those.at(-1)} carry ${size} t each`;
+  });
+  return (
+    <details>
+      <summary>How the tonnes are worked out</summary>
+      <p>Tonnes an hour = tonnes on the trucks x 60 / minutes for one round trip, up to what the unit can load. The crusher takes up to {tonnes(site.crusher)} an hour. {sizes.join(", ")}. Queues are not counted.</p>
+      <ul>
+        {site.shovels.filter((s) => load(s.id)).map((s) => (
+          <li key={s.id}><b>{s.id}:</b> {tonnes(load(s.id))} on its trucks. Round trip {s.routes.map(([road, mins]) => `${mins} min on ${road}`).join(", ")}. Loads up to {tonnes(s.rate)} an hour.</li>
+        ))}
+        {plan.timeline.map((t) => <li key={t.from}><b>{t.from} to {t.to}:</b> {tonnes(t.ore_rate)} of ore an hour, {t.clay.toFixed(1)}% clay.</li>)}
+      </ul>
+    </details>
+  );
+}
 
 function Option({ name, judged, own }: { name: string; judged: Judged; own?: boolean }) {
   const tone = judged.faults.length ? "wrong" : "right";

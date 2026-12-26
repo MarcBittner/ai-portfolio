@@ -36,7 +36,7 @@ class Store:
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
         # A run that was going when the server stopped can be taken up again from its journal.
-        self.db.execute("UPDATE run SET status = 'stopped', error = 'The server restarted.' WHERE status = 'running'")
+        self.db.execute("UPDATE run SET status = 'stopped', error = 'The server restarted during the run.' WHERE status = 'running'")
 
     @contextmanager
     def change(self) -> Iterator[sqlite3.Connection]:

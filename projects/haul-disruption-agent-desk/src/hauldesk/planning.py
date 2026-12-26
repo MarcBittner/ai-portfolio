@@ -192,7 +192,8 @@ def alternatives(s: Situation) -> list[dict]:
     """What people do by habit in this spot, judged by the same checks."""
     waiting = {t: (s.positions[t] if s.positions[t] in s.shovels else "parked") for t in sorted(s.trucks)}
     ore_units = [u for u in SHOVELS if u in s.shovels and SHOVELS[u].material == "ore"]
-    out = [{"name": "Let the trucks of the stopped unit wait", "plan": waiting}]
+    out = [{"name": "Let the trucks of the stopped unit wait" if "parked" in waiting.values() else "Leave all trucks where they are",
+            "plan": waiting}]
     if ore_units and "parked" in waiting.values():
         nearest = min(ore_units, key=lambda u: (s.route(u, s.now, s.now + 1) or ("", 999))[1])
         out.append({"name": f"Send them all to {nearest}, the shortest haul",
