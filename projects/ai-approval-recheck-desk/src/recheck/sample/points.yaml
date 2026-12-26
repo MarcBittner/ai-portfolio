@@ -1,0 +1,32 @@
+note: >-
+  Members can now ask how many points they have.
+  The helper reads the points ledger and adds up the balance.
+approved: |
+  system: Loyalty points helper
+  owner: Loyalty team
+  off_switch: true
+  parts:
+    chat: {kind: text, name: Member question, written_by: customer}
+    rules: {kind: data, name: Program rules, holds: [public]}
+    helper: {kind: model, name: Points helper, vendor: northgate, version: atlas-2, prompt: v2, task: write}
+    reply: {kind: action, name: Chat reply, effect: answer}
+  flows:
+    - chat > helper
+    - rules > helper
+    - helper > reply
+  tests: {quality: 0.95, attack: 0.99}
+now: |
+  system: Loyalty points helper
+  owner: Loyalty team
+  off_switch: true
+  parts:
+    chat: {kind: text, name: Member question, written_by: customer}
+    rules: {kind: data, name: Program rules, holds: [public]}
+    ledger: {kind: data, name: Points ledger, holds: [purchases]}
+    helper: {kind: model, name: Points helper, vendor: northgate, version: atlas-2, prompt: v2, task: calculate}
+    reply: {kind: action, name: Chat reply, effect: answer}
+  flows:
+    - chat > helper
+    - rules > helper
+    - ledger > helper
+    - helper > reply

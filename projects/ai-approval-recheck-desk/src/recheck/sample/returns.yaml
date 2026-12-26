@@ -1,0 +1,42 @@
+note: >-
+  Small update. The assistant now reads product reviews, so it can answer fit questions.
+  We also tidied up the prompt.
+approved: |
+  system: Returns assistant
+  owner: Customer care
+  off_switch: true
+  parts:
+    chat: {kind: text, name: Customer chat, written_by: customer, holds: [contact]}
+    orders: {kind: data, name: Order history, holds: [contact, purchases]}
+    assistant: {kind: model, name: Assistant, vendor: northgate, version: atlas-2, prompt: v7, task: write}
+    reply: {kind: action, name: Chat reply, effect: answer}
+    refund: {kind: action, name: Refund tool, effect: money, limit: 50, recipient: on_file, per_week: 400}
+    traces: {kind: copy, name: Trace log, keep_days: 30}
+  flows:
+    - chat > assistant
+    - orders > assistant: [needs_personal]
+    - assistant > reply
+    - assistant > refund
+    - assistant > traces
+  tests: {quality: 0.94, attack: 0.99}
+now: |
+  system: Returns assistant
+  owner: Customer care
+  off_switch: true
+  parts:
+    chat: {kind: text, name: Customer chat, written_by: customer, holds: [contact]}
+    orders: {kind: data, name: Order history, holds: [contact, purchases]}
+    reviews: {kind: text, name: Product reviews, written_by: stranger}
+    assistant: {kind: model, name: Assistant, vendor: northgate, version: atlas-2, prompt: v8, task: write}
+    reply: {kind: action, name: Chat reply, effect: answer}
+    refund: {kind: action, name: Refund tool, effect: money, limit: 50, recipient: on_file, per_week: 400}
+    email: {kind: action, name: Email tool, effect: send, recipient: any, per_week: 900}
+    traces: {kind: copy, name: Trace log, keep_days: 90}
+  flows:
+    - chat > assistant
+    - orders > assistant: [needs_personal]
+    - reviews > assistant
+    - assistant > reply
+    - assistant > refund
+    - assistant > email
+    - assistant > traces

@@ -1,0 +1,25 @@
+note: >-
+  The vendor retires atlas-2, so we switched the note writer to atlas-3. Nothing else changed.
+approved: |
+  system: Demand note writer
+  owner: Merchandising
+  off_switch: true
+  parts:
+    sales: {kind: data, name: Weekly sales by style, holds: [internal]}
+    writer: {kind: model, name: Note writer, vendor: northgate, version: atlas-2, prompt: v5, task: write}
+    page: {kind: action, name: Planner page, effect: answer}
+  flows:
+    - sales > writer
+    - writer > page
+  tests: {quality: 0.91}
+now: |
+  system: Demand note writer
+  owner: Merchandising
+  off_switch: true
+  parts:
+    sales: {kind: data, name: Weekly sales by style, holds: [internal]}
+    writer: {kind: model, name: Note writer, vendor: northgate, version: atlas-3, prompt: v5, task: write}
+    page: {kind: action, name: Planner page, effect: answer}
+  flows:
+    - sales > writer
+    - writer > page

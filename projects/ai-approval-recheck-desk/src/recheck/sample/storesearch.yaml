@@ -1,0 +1,29 @@
+note: >-
+  Handed over to the store operations team and doubled the number of copies for the holiday weeks.
+approved: |
+  system: Store handbook search
+  owner: IT
+  off_switch: true
+  parts:
+    question: {kind: text, name: Staff question, written_by: staff}
+    handbook: {kind: data, name: Store handbook, holds: [internal]}
+    search: {kind: model, name: Handbook search, vendor: brightline, version: swift-1, prompt: v4, task: write, replicas: 2}
+    page: {kind: action, name: Tablet page, effect: answer}
+  flows:
+    - question > search
+    - handbook > search
+    - search > page
+  tests: {quality: 0.93}
+now: |
+  system: Store handbook search
+  owner: Store operations
+  off_switch: true
+  parts:
+    question: {kind: text, name: Staff question, written_by: staff}
+    handbook: {kind: data, name: Store handbook, holds: [internal]}
+    search: {kind: model, name: Handbook search, vendor: brightline, version: swift-1, prompt: v4, task: write, replicas: 4}
+    page: {kind: action, name: Tablet page, effect: answer}
+  flows:
+    - question > search
+    - handbook > search
+    - search > page
