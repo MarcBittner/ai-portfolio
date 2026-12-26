@@ -92,7 +92,7 @@ button, .button {
   display: inline-block;
 }
 
-button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:disabled, .button.off { opacity: 0.45; cursor: not-allowed; }
 button.ghost { background: #fff; color: var(--accent); }
 button.link {
   background: none;
@@ -197,6 +197,14 @@ table.claims td:first-child { display: table-cell; }
   word-break: break-word;
   margin: 4px 0;
 }
+
+/* One coverage a block, not a row: at 390 px a table hid the button behind a sideways scroll. */
+.coverages { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.coverages li { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.coverages li.picked { border-color: var(--accent); background: #f5f9fd; }
+.coverage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
+.coverage-fact { font-size: 12px; color: var(--soft); word-break: break-word; }
+.coverages button { margin-top: 8px; }
 
 .findings, .audit { margin: 4px 0; padding-left: 18px; font-size: 13px; }
 .findings li { margin-bottom: 4px; }

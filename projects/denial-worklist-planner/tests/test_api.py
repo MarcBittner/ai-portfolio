@@ -139,6 +139,33 @@ def test_the_same_idempotency_key_never_submits_twice():
     assert after["applied_count"] == 0 and after["held_count"] == first["held_count"]
 
 
+def test_a_corrected_claim_goes_out_when_the_batch_is_worked_again():
+    """The batch keeps its row while it holds claims, so a later press is a new attempt.
+
+    It must carry a key of its own: under the key of the first attempt the server replays
+    that answer and the corrected claim never goes out.
+    """
+    batch = npi_batch(board())
+    body = {"payer_id": batch["payer_id"], "carc": batch["carc"], "rarc": batch["rarc"]}
+    first = client.post("/api/batches/work", json=body, headers={"Idempotency-Key": "try-1"}).json()
+    stuck = next(h for h in first["held"] if h["code"] == "COVERAGE_IDENTITY")
+
+    detail = client.get(f"/api/claims/{stuck['id']}").json()
+    other = next(c for c in detail["coverages"] if c["id"] != detail["coverage"]["id"])
+    assert client.post(f"/api/claims/{stuck['id']}/coverage",
+                       json={"coverage_id": other["id"]}).status_code == 200
+
+    replayed = client.post("/api/batches/work", json=body, headers={"Idempotency-Key": "try-1"}).json()
+    assert replayed["replayed"] is True
+    assert client.get(f"/api/claims/{stuck['id']}").json()["status"] == "open"
+
+    again = client.post("/api/batches/work", json=body, headers={"Idempotency-Key": "try-2"}).json()
+    assert again["replayed"] is False
+    assert [a["id"] for a in again["applied"]] == [stuck["id"]]
+    assert again["held_count"] == first["held_count"] - 1
+    assert client.get(f"/api/claims/{stuck['id']}").json()["status"] == "resubmitted"
+
+
 def test_a_fix_that_changes_who_the_patient_is_is_never_applied_in_bulk():
     row = find("C49202")
     detail = client.get(f"/api/claims/{row['id']}").json()

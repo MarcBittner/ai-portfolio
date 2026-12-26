@@ -190,37 +190,35 @@ export default function ClaimDetail({ claimId, rateCents, onClose, onChanged }: 
                 Only coverage held for {claim.patient.name} can be chosen. The claim is on{" "}
                 {claim.coverage ? claim.coverage.member_id : "no coverage"} now.
               </p>
-              <div className="scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Member</th><th>Payer</th><th>Subscriber</th><th>Relation</th>
-                      <th>Active</th><th>Checked</th><th />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {claim.coverages.map((coverage) => (
-                      <tr key={coverage.id} className={claim.coverage?.id === coverage.id ? "picked" : ""}>
-                        <td><code>{coverage.member_id}</code></td>
-                        <td>{coverage.payer_name}</td>
-                        <td>{coverage.subscriber_name}, {coverage.subscriber_dob}</td>
-                        <td>{coverage.relationship}</td>
-                        <td>{coverage.active_from} to {coverage.active_to ?? "open"}</td>
-                        <td>{coverage.verified_on ?? "never"}</td>
-                        <td>
-                          <button
-                            disabled={busy || claim.coverage?.id === coverage.id}
-                            onClick={() => act(() => post(`/api/claims/${claimId}/coverage`,
-                              { coverage_id: coverage.id }))}
-                          >
-                            Use this coverage
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ul className="coverages">
+                {claim.coverages.map((coverage) => {
+                  const onClaim = claim.coverage?.id === coverage.id;
+                  return (
+                    <li key={coverage.id} className={onClaim ? "picked" : ""}>
+                      <div className="coverage-head">
+                        <code>{coverage.member_id}</code>
+                        <span className="chip">{coverage.relationship}</span>
+                        {onClaim && <span className="chip chip-done">on this claim now</span>}
+                      </div>
+                      <div className="coverage-fact">{coverage.payer_name}</div>
+                      <div className="coverage-fact">
+                        Subscriber {coverage.subscriber_name}, born {coverage.subscriber_dob}
+                      </div>
+                      <div className="coverage-fact">
+                        Active {coverage.active_from} to {coverage.active_to ?? "open"}, checked{" "}
+                        {coverage.verified_on ?? "never"}
+                      </div>
+                      <button
+                        disabled={busy || onClaim}
+                        onClick={() => act(() => post(`/api/claims/${claimId}/coverage`,
+                          { coverage_id: coverage.id }))}
+                      >
+                        Use this coverage
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           )}
 

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ClaimDetail from "./Detail";
 import PasteCheck from "./Paste";
 import { get, post } from "./api";
+import { batchKeys } from "./batchkeys";
 import type { Batch, BatchResult, Board, Row } from "./types";
 import { BUCKET_LABEL, clock, daysLeft, exact, money, reasonCode } from "./view";
 
@@ -37,10 +38,12 @@ export default function App() {
   const [batchResult, setBatchResult] = useState<BatchResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
-  const keys = useRef<Record<string, string>>({});
+  const keys = useRef(batchKeys());
 
   const rateCents = Math.round(Number(rate.replace(/[^0-9.]/g, "")) * 100) || 0;
   const hoursValue = Number(hours) || 0;
+  // The same limits the API holds. Outside them there is no plan, so there is nothing to download.
+  const canPlan = rateCents >= 500 && rateCents <= 50000 && hoursValue >= 0 && hoursValue <= 24;
 
   const load = useCallback(async () => {
     try {
@@ -61,17 +64,17 @@ export default function App() {
 
   const workBatch = async (batch: Batch) => {
     const name = `${batch.payer_id}:${reasonCode(batch.carc, batch.rarc)}`;
-    keys.current[name] = keys.current[name] ?? `${name}:${Date.now()}`;
     setBusy(true);
     try {
       const result = await post<BatchResult>("/api/batches/work", {
         payer_id: batch.payer_id, carc: batch.carc, rarc: batch.rarc,
-      }, { "Idempotency-Key": keys.current[name] });
+      }, { "Idempotency-Key": keys.current.take(name) });
       setBatchResult(result);
       await load();
     } catch (error) {
       setNote(error instanceof Error ? error.message : "The batch could not be worked.");
     } finally {
+      keys.current.done(name);
       setBusy(false);
     }
   };
@@ -80,7 +83,7 @@ export default function App() {
     setBusy(true);
     try {
       await post("/api/reset");
-      keys.current = {};
+      keys.current.clear();
       setSelected(null);
       setBatchResult(null);
       setQuery("");
@@ -135,9 +138,15 @@ export default function App() {
               onChange={(event) => setRate(event.target.value)}
             />
           </label>
-          <a className="button" href={`/api/plan/export?hours=${hoursValue}&rate_cents=${rateCents}`}>
-            Download the plan
-          </a>
+          {canPlan ? (
+            <a className="button" href={`/api/plan/export?hours=${hoursValue}&rate_cents=${rateCents}`}>
+              Download the plan
+            </a>
+          ) : (
+            <span className="button off" aria-disabled="true" title="Correct the hours or the rate first">
+              Download the plan
+            </span>
+          )}
         </div>
         <p className="advice">{plan.advice}</p>
         <dl className="plan-figures">
@@ -166,8 +175,9 @@ export default function App() {
           <p className="hint">
             {board.shown} of {board.open_claims} open claims match
             {board.shown > board.rows.length && `, showing the first ${board.rows.length}`}.
-            Closing appeal windows first, then dollars recovered per biller hour. Press a claim
-            number to see why the payer refused it and what it will accept.
+            Closing appeal windows first, then dollars recovered per biller hour. A green edge
+            marks the claims today&apos;s hours reach. Press a claim number to see why the payer
+            refused it and what it will accept.
           </p>
           <div className="scroll">
             <table className="claims">
@@ -199,7 +209,11 @@ export default function App() {
                     <td className="n">{daysLeft(row.days_left)}</td>
                     <td>
                       {row.fix_label}
-                      {row.needs_person && <span className="chip chip-person">a person</span>}
+                      {row.needs_person && (
+                        <span className="chip chip-person" title="Bulk work will not touch this; open the claim and decide">
+                          a person
+                        </span>
+                      )}
                       {!row.fix_matches_edits && (
                         <span className="chip chip-negative" title="The reason code and the open edits disagree">
                           read the remark
