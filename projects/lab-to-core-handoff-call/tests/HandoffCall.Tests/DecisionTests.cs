@@ -42,6 +42,11 @@ public class DecisionTests
     }
 
     [Fact]
+    public void Work_that_no_team_could_do_in_time_is_not_blamed_on_a_lab() =>
+        // 5,000 h in 9 days need 556 h a day.
+        Assert.Equal("It would take more than 200 hours a day to make the date.", View(Decision.Make(Workspace(Needing("x", 5000, yearly: 5_000_000))), "x").Lever);
+
+    [Fact]
     public void What_costs_more_to_prove_than_it_is_likely_to_earn_is_stopped()
     {
         // 40,000 a year on a guess counts as 2,000; 30 h at 100 cost 3,000. With a customer who asked it counts as 10,000.
@@ -63,7 +68,7 @@ public class DecisionTests
             checks: [Check("a", ["A"], 5, "mac", 6), Check("b", ["B"], 5, "mac", 5)],
             waiting: [Commit("w1", 4, "agent-7", "src/x.cs"), Commit("w2", 4, "Ana", "docs/x.md"), Commit("w3", 4, "Ana", "lib/x.cs")]);
         var w = View(Decision.Make(Workspace(c)), "x").Waiting;
-        Assert.Equal(["Hold", "Merge now", "Merge before the freeze"], w.Select(x => x.Verdict));
+        Assert.Equal(["Hold", "Merge now", "Merge before the runs"], w.Select(x => x.Verdict));
         Assert.Equal((5.0, 6), (w[0].ExtraHours, w[0].ExtraDays));
         Assert.Equal(["A"], w[0].Reopens);
         Assert.Empty(w[2].Reopens);

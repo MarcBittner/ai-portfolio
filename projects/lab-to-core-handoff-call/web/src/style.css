@@ -119,3 +119,6 @@ footer { font-size: 14px; }
   .all td:nth-child(5)::before { content: "Ready, if started today: "; color: var(--soft); }
   .all td:nth-child(6)::before { content: "Worth a year: "; color: var(--soft); }
 }
+/* Shows only when an answer takes longer than a moment. */
+.busy { position: fixed; z-index: 2; left: 50%; top: 10px; transform: translateX(-50%); margin: 0; padding: 6px 14px; border-radius: 6px; background: var(--ink); color: #fff; animation: late 0s 0.6s both; }
+@keyframes late { from { visibility: hidden; } to { visibility: visible; } }

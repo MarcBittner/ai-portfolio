@@ -1,7 +1,7 @@
 import type { Review, Workspace } from "./types";
 
 export class Refused extends Error {
-  constructor(public problems: string[]) { super(problems.join(" ")); }
+  constructor(public problems: string[], public status = 0) { super(problems.join(" ")); }
 }
 
 async function send<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
@@ -10,10 +10,10 @@ async function send<T>(path: string, body: unknown, signal?: AbortSignal): Promi
     r = await fetch(path, body === undefined ? { signal } : { method: "POST", signal, headers: { "content-type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body) });
   } catch (e) {
     if (signal?.aborted) throw e;
-    throw new Refused(["The server did not answer. Your changes are kept in this browser."]);
+    throw new Refused(["The server did not answer, so the last step did nothing. Your earlier changes are kept in this browser."]);
   }
   const data = await r.json().catch(() => null);
-  if (!r.ok || data === null) throw new Refused(data?.problems ?? ["The server did not answer as expected. Your changes are kept in this browser."]);
+  if (!r.ok || data === null) throw new Refused(data?.problems ?? ["The server did not answer as expected, so the last step did nothing. Your earlier changes are kept in this browser."], r.status);
   return data as T;
 }
 

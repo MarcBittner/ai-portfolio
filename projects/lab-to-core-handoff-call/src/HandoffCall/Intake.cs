@@ -71,15 +71,15 @@ public static partial class Intake
         Need(w.HoursPerDay is >= 1 and <= 400, "Hours a day must be between 1 and 400.");
         Need(w.HourlyCost is >= 0 and <= 10_000, "The cost of an hour must be between 0 and 10,000.");
         Need(w.ClosedDays.Count <= 200 && w.Labs.Count <= 20, "At most 200 closed days and 20 labs.");
-        Need(w.Capabilities.Count is >= 1 and <= 6, "Between 1 and 6 capabilities, please.");
+        Need(w.Capabilities.Count is >= 1 and <= 6, "Between 1 and 6 prototypes, please.");
         Unique(w.Labs.Select(l => l.Id), "Lab");
-        Unique(w.Capabilities.Select(c => c.Id), "Capability");
+        Unique(w.Capabilities.Select(c => c.Id), "Prototype");
         foreach (var l in w.Labs) Text(l.Name, $"Lab {l.Id}");
         foreach (var c in w.Capabilities)
         {
             if (bad.Count >= 8) break;
             var at = c.Name.Length > 0 ? c.Name : c.Id;
-            Text(c.Name, $"Capability {c.Id}");
+            Text(c.Name, $"Prototype {c.Id}");
             Need(c.About.Length <= 400 && c.Demand.Source.Length <= 400, $"{at}: the description and the demand source take at most 400 characters.");
             Need(c.Demand.Yearly is >= 0 and <= 1e10, $"{at}: the yearly value must be between 0 and 10 billion.");
             Need(c.Commits.Count is >= 1 and <= 300, $"{at}: between 1 and 300 commits, please.");
@@ -140,5 +140,5 @@ public static partial class Intake
         return bad.Count > 0 ? throw new BadInput([.. bad]) : w;
     }
 
-    public static Capability Capability(Workspace w, string id) => w.Capabilities.FirstOrDefault(c => c.Id == id) ?? throw new BadInput("Choose a capability first.");
+    public static Capability Capability(Workspace w, string id) => w.Capabilities.FirstOrDefault(c => c.Id == id) ?? throw new BadInput("Choose a prototype first.");
 }

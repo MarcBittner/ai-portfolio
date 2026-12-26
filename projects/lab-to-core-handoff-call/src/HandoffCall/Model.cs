@@ -44,11 +44,11 @@ public sealed record CellView(string Criterion, string Platform, CellState State
 
 public sealed record CriterionView(string Id, CellState State, bool Ticked, List<CellView> Cells);
 
-public sealed record PlanView(List<string> Fixes, List<string> Checks, List<string> Carried, double FixHours, double CheckHours,
-    double SupportHours, int FixDays, int CheckDays, string? BusiestLab, int BusiestLabDays)
+/// <summary>StartNow are the checks that need not wait for the fixes. TailDays is the time after the last fix.</summary>
+public sealed record PlanView(List<string> Fixes, List<string> Checks, List<string> StartNow, List<string> Carried, double FixHours, double CheckHours,
+    double SupportHours, int Days, int TailDays, string? BusiestLab, int BusiestLabDays)
 {
     public double Hours => FixHours + CheckHours;
-    public int Days => FixDays + CheckDays;
 }
 
 public sealed record WaitingView(string Commit, string Verdict, string Reason, List<string> Reopens, double ExtraHours, int ExtraDays);

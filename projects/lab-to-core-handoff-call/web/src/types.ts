@@ -19,8 +19,8 @@ export interface Workspace {
 export interface Cell { criterion: string; platform: string; state: CellState; reason: string; runId: string | null; brokenBy: string | null; file: string | null }
 export interface CriterionView { id: string; state: CellState; ticked: boolean; cells: Cell[] }
 export interface Plan {
-  fixes: string[]; checks: string[]; carried: string[]; fixHours: number; checkHours: number; supportHours: number; fixDays: number; checkDays: number;
-  busiestLab: string | null; busiestLabDays: number; hours: number; days: number;
+  fixes: string[]; checks: string[]; startNow: string[]; carried: string[]; fixHours: number; checkHours: number; supportHours: number; days: number; tailDays: number;
+  busiestLab: string | null; busiestLabDays: number; hours: number;
 }
 export interface Waiting { commit: string; verdict: string; reason: string; reopens: string[]; extraHours: number; extraDays: number }
 export interface CapabilityView {

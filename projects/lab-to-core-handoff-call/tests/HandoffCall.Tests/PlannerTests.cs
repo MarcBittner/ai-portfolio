@@ -29,7 +29,7 @@ public class PlannerTests
         Assert.Equal(["f"], p.Fixes);
         Assert.Equal(["a", "b"], p.Checks);
         Assert.Equal(13, p.Hours);
-        Assert.Equal((1, 1), (p.FixDays, p.CheckDays));
+        Assert.Equal((2, 1), (p.Days, p.TailDays));
     }
 
     [Fact]
@@ -56,8 +56,32 @@ public class PlannerTests
         // Mac lab 3 + 4 days in a row = 7 days, although the 10 hours fit in one.
         var p = Plan(Capability(commits: One, criteria: [Needs("A", ["src/"]), Needs("B", ["src/"])],
             checks: [Check("a", ["A"], 5, "mac", 3), Check("b", ["B"], 5, "mac", 4)]));
-        Assert.Equal(7, p.CheckDays);
+        Assert.Equal(7, p.Days);
         Assert.Equal(("mac", 7), (p.BusiestLab, p.BusiestLabDays));
+    }
+
+    [Fact]
+    public void A_run_that_the_fix_does_not_touch_starts_beside_the_fix()
+    {
+        // The fix for A takes 40 h = 4 days. B's lab run of 7 days depends on other files, so it need not wait: 7 days, not 4 + 7.
+        var c = Capability(commits: One, criteria: [Needs("A", ["src/"]), Needs("B", ["lib/"])], runs: [Run("r", "A", "a1", 1, pass: false)],
+            checks: [Check("a", ["A"], 0, "load", 2), Check("b", ["B"], 0, "mac", 7)], fixes: [Fix("f", "A", 40, "src/x.cs")]);
+        var p = Plan(c);
+        Assert.Equal(7, p.Days);
+        Assert.Equal(["b"], p.StartNow);
+        // When the fix changes B's files as well, B has to wait.
+        var late = Plan(c with { Fixes = [Fix("f", "A", 40, "src/x.cs", "lib/y.cs")] });
+        Assert.Equal(11, late.Days);
+        Assert.Empty(late.StartNow);
+    }
+
+    [Fact]
+    public void Runs_before_and_after_the_fix_share_a_lab_in_turn()
+    {
+        // Fix 1 day. Mac lab: 5 days now, then 3 days for A = 8, although 1 + 3 would do without B.
+        var p = Plan(Capability(commits: One, criteria: [Needs("A", ["src/"]), Needs("B", ["lib/"])], runs: [Run("r", "A", "a1", 1, pass: false)],
+            checks: [Check("a", ["A"], 0, "mac", 3), Check("b", ["B"], 0, "mac", 5)], fixes: [Fix("f", "A", 10, "src/x.cs")]));
+        Assert.Equal((8, 3), (p.Days, p.TailDays));
     }
 
     [Fact]

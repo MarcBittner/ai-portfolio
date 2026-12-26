@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addRun, freeId, mergeFix, mergeWaiting, planFix, recordCheck, ruleOf, setMust } from "./edit";
-import type { Capability } from "./types";
+import { addRun, freeId, remember, mergeFix, mergeWaiting, planFix, recordCheck, ruleOf, setMust } from "./edit";
+import type { Capability, Workspace } from "./types";
 
 const c: Capability = {
   id: "x", name: "X", about: "", demand: { yearly: 1, basis: "guess", source: "" },
@@ -32,6 +32,20 @@ describe("edits", () => {
   it("turns a read test into a reviewed run, and a rejected one into none", () => {
     expect(recordCheck(c, "read", true, "").runs[0].reviewedBy).toBe("you");
     expect(recordCheck(c, "read", false, "").runs).toEqual([]);
+  });
+  it("does not let a read test on one platform approve another platform's test", () => {
+    const two = { ...c, runs: [...c.runs, { ...c.runs[0], id: "R2", platforms: ["macOS"] }] };
+    expect(recordCheck(two, "read", true, "").runs.map((r) => r.reviewedBy)).toEqual(["you", undefined]);
+    expect(recordCheck(two, "read", false, "").runs.map((r) => r.id)).toEqual(["R2"]);
+  });
+  it("lets a person read a test that only another agent has read", () => {
+    expect(recordCheck({ ...c, runs: [{ ...c.runs[0], reviewedBy: "agent-9" }] }, "read", true, "").runs[0].reviewedBy).toBe("you");
+  });
+  it("takes back a typed number as one step", () => {
+    const w = (hoursPerDay: number) => ({ hoursPerDay }) as Workspace;
+    const typed = remember(remember([], { w: w(14), what: "Hours" }, true), { w: w(1), what: "Hours" }, true);
+    expect(typed.map((s) => s.w.hoursPerDay)).toEqual([14]);
+    expect(remember(typed, { w: w(16), what: "Hours" }, false)).toHaveLength(2);
   });
   it("sets and reads the rule for a criterion", () => {
     for (const rule of ["must", "carry", "cheaper"]) expect(ruleOf(setMust(c, "K", rule).criteria[0])).toBe(rule);

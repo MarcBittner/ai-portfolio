@@ -102,6 +102,14 @@ public class InputTests
         Assert.Null(run.TestBy);
     }
 
+    [Fact]
+    public async Task A_result_that_only_the_model_sees_is_named_for_checking()
+    {
+        var m = new ModelGateway("http://x", new(new Fake(() => Reply("{\"criterion\":\"A5\",\"passed\":true}"))));
+        Assert.Contains("the choice of criterion and the result: check those", (await LabNote.Read(Sample, Drain, "Cut the broker. All fine.", m, null, default)).Why);
+        Assert.Contains("the choice of criterion: check that one", (await LabNote.Read(Sample, Drain, "Cut the broker. It passed.", m, null, default)).Why);
+    }
+
     sealed class Fake(Func<HttpResponseMessage> answer) : HttpMessageHandler
     {
         public string? Sent;

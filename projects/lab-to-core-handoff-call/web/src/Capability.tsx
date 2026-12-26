@@ -1,15 +1,13 @@
 import { useState } from "react";
 import type { Edit } from "./App";
 import { NumberField } from "./App";
-import { change, mergeFix, mergeWaiting, planFix, recordCheck, ruleOf, setMust } from "./edit";
+import { change, isAgent, mergeFix, mergeWaiting, planFix, recordCheck, ruleOf, setMust } from "./edit";
 import Evidence from "./Evidence";
 import { count, day, money, shortDay, STATE } from "./format";
 import Record from "./Record";
-import type { Capability as Cap, CapabilityView, Cell, Commit, CriterionView, Workspace } from "./types";
+import type { Capability as Cap, CapabilityView, Check, Cell, Commit, CriterionView, Workspace } from "./types";
 
 interface Props { w: Workspace; c: Cap; view: CapabilityView; edit: Edit }
-
-const isAgent = (by: string) => /^agent|\[bot\]/i.test(by);
 
 export default function Capability({ w, c, view, edit }: Props) {
   const here = (what: string, f: (c: Cap) => Cap) => void edit(what, (x) => change(x, c.id, f));
@@ -98,22 +96,28 @@ function Plan({ w, c, view, here }: Props2) {
   const p = view.plan;
   if (!p) return <div className="box"><h3>No way to ready yet</h3>{view.blocked.map((b) => <p key={b}>{b}</p>)}{view.criteria.filter((k) => (k.state === "failed" || k.state === "unstable") && view.blocked.some((b) => b.startsWith(k.id + ":"))).map((k) => <NewFix key={k.id} c={c} id={k.id} here={here} />)}</div>;
   const lab = (id: string | null) => w.labs.find((l) => l.id === id)?.name;
-  // A run made before the fix lands would only record the old behaviour.
-  const early = (kind: string) => p.fixes.length > 0 && kind !== "review";
+  const now = c.checks.filter((q) => p.startNow.includes(q.id));
+  // A run made before the fix lands would only record the old behaviour, unless the fix leaves its files alone.
+  const later = c.checks.filter((q) => p.checks.includes(q.id) && !p.startNow.includes(q.id));
+  const proved = (ids: string[]) => ids.length > 0 && ids.every((id) => view.criteria.find((k) => k.id === id)?.state === "holds");
+  const step = (q: Check, waits: boolean) => <li key={q.id}><b>{q.kind === "review" ? "Read" : "Run"}</b> {q.name} <small className="soft">{q.hours} h{q.lab ? `, ${count(q.labDays, "day")} in ${lab(q.lab)}` : ""}, for {q.criteria.join(", ")}{waits && proved(q.criteria) ? ", because the fix changes its files" : ""}</small>
+    <button disabled={waits} onClick={() => here(`${q.name}: passed`, (x) => recordCheck(x, q.id, true, w.today))}>{q.kind === "review" ? "Test is sound" : "Passed"}</button>
+    <button disabled={waits} onClick={() => here(`${q.name}: failed`, (x) => recordCheck(x, q.id, false, w.today))}>{q.kind === "review" ? "Test is not sound" : "Failed"}</button></li>;
   const nothing = p.fixes.length + p.checks.length === 0;
   return <div className="box">
     <h3>Cheapest way to ready</h3>
     {nothing ? <p>Nothing left to run. The build can be handed over as it is.</p> : <p>{count(p.hours, "hour")}, {money(p.hours * w.hourlyCost)}. {view.lever ?? ""}</p>}
+    {now.length > 0 && <p><b>Start these now.</b> The fix leaves their files alone. Until the handoff, no other merge may touch those files.</p>}
+    {now.length > 0 && <ol className="steps">{now.map((q) => step(q, false))}</ol>}
+    {now.length > 0 && <p><b>Then, in this order:</b></p>}
     <ol className="steps">
       {c.fixes.filter((f) => p.fixes.includes(f.id)).map((f) => <li key={f.id}><b>Fix</b> {f.name} <small className="soft">{f.hours} h, for {f.criteria.join(", ")}</small>
         <button onClick={() => here(`Fixed: ${f.name}`, (x) => mergeFix(x, f.id, w.today))}>Mark fixed</button></li>)}
-      {!nothing && <li><b>Freeze the build</b> {view.lastMerge ? <>after {day(view.lastMerge)}, the last safe day to merge</> : view.daysShort > 0 ? "at once: the checks alone need the time" : "today"}</li>}
-      {c.checks.filter((q) => p.checks.includes(q.id)).map((q) => <li key={q.id}><b>{q.kind === "review" ? "Read" : "Run"}</b> {q.name} <small className="soft">{q.hours} h{q.lab ? `, ${count(q.labDays, "day")} in ${lab(q.lab)}` : ""}, for {q.criteria.join(", ")}</small>
-        <button disabled={early(q.kind)} onClick={() => here(`${q.name}: passed`, (x) => recordCheck(x, q.id, true, w.today))}>{q.kind === "review" ? "Test is sound" : "Passed"}</button>
-        <button disabled={early(q.kind)} onClick={() => here(`${q.name}: failed`, (x) => recordCheck(x, q.id, false, w.today))}>{q.kind === "review" ? "Test is not sound" : "Failed"}</button></li>)}
+      {!nothing && <li><b>Freeze the build</b> {view.lastMerge ? <>after {day(view.lastMerge)}, the last safe day for {p.fixes.length ? "the fix" : "a merge"}</> : view.daysShort > 0 ? "at once: the checks alone need the time" : "today"}</li>}
+      {later.map((q) => step(q, p.fixes.length > 0))}
       {p.carried.map((id) => <li key={id}><b>Carry as a named risk</b> {id} {c.criteria.find((k) => k.id === id)!.text} <small className="soft">{c.criteria.find((k) => k.id === id)!.supportHours} h of help after the handoff</small></li>)}
     </ol>
-    {!nothing && <p className="soft">{p.fixes.length > 0 && "Record the runs once the fix is in. "}This assumes that each check passes. {view.ready && `Ready on ${day(view.ready)}. `}{view.daysShort > 0 && `Waiting for ${day(w.nextOpening)} costs about ${money(view.waitCost)}.`}</p>}
+    {!nothing && <p className="soft">{later.length > 0 && p.fixes.length > 0 && "The runs after the fix can be recorded once it is marked fixed. "}This assumes that each check passes. {view.ready && `Ready on ${day(view.ready)}. `}{view.daysShort > 0 && `Waiting for ${day(w.nextOpening)} costs about ${money(view.waitCost)}.`}</p>}
   </div>;
 }
 
@@ -137,6 +141,6 @@ function WaitingList({ c, view, here }: Omit<Props2, "w">) {
     <ul className="waiting">{view.waiting.map((v) => {
       const m = c.waiting.find((x) => x.id === v.commit)!;
       return <li key={m.id}><span className={"chip " + tone(v.verdict)}>{v.verdict}</span> <b>{m.summary}</b> <small className="soft">{m.id}, {by(m)}</small><p>{v.reason}</p>
-        <button onClick={() => here(`Merged ${m.id}`, (x) => mergeWaiting(x, m.id))}>Merge it and see</button></li>;
+        <button onClick={() => here(`Merged ${m.id}. ${v.reason}`, (x) => mergeWaiting(x, m.id))}>Merge it and see</button></li>;
     })}</ul></div>;
 }

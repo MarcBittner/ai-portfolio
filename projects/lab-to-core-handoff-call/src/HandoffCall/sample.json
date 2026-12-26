@@ -38,7 +38,7 @@
    "commits": [
     {
      "id": "4e1c09a",
-     "on": "2026-12-02",
+     "on": "2026-11-18",
      "by": "Ines",
      "summary": "First full build of the drain planner",
      "files": [
@@ -50,7 +50,7 @@
     },
     {
      "id": "a83d5f2",
-     "on": "2026-12-08",
+     "on": "2026-11-24",
      "by": "agent-41",
      "summary": "Add the host list per tenant",
      "files": [
@@ -60,7 +60,7 @@
     },
     {
      "id": "61b7e30",
-     "on": "2026-12-10",
+     "on": "2026-11-27",
      "by": "Ines",
      "summary": "Weight Monday sign-ins in the forecast",
      "files": [
@@ -237,7 +237,7 @@
     },
     {
      "id": "R2",
-     "name": "Three Mondays replayed",
+     "name": "Four Mondays watched",
      "criteria": [
       "A2"
      ],
@@ -245,7 +245,7 @@
       "Windows 11 multi-session"
      ],
      "sessions": 500,
-     "commit": "d209c4b",
+     "commit": "61b7e30",
      "on": "2026-12-21",
      "pass": true,
      "result": "off by 7%",
@@ -299,7 +299,7 @@
      ],
      "sessions": 0,
      "commit": "a83d5f2",
-     "on": "2026-12-08",
+     "on": "2026-11-25",
      "pass": true,
      "result": "24 of 24 calls refused",
      "testBy": "agent-41",
@@ -392,7 +392,7 @@
     },
     {
      "id": "mondays",
-     "name": "Watch three Monday mornings",
+     "name": "Watch four Monday mornings",
      "criteria": [
       "A2"
      ],
@@ -402,7 +402,7 @@
      "sessions": 500,
      "hours": 12,
      "lab": "pool",
-     "labDays": 15,
+     "labDays": 20,
      "kind": "run"
     },
     {

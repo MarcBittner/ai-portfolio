@@ -135,8 +135,10 @@ public static partial class LabNote
             var criteria = string.Join("\n", c.Criteria.Select(k => $"{k.Id}: {k.Text} (platforms: {string.Join(", ", k.Platforms)})"));
             var answer = await model.Ask(system, $"Today is {w.Today:yyyy-MM-dd}.\nCriteria:\n{criteria}\n\nNote:\n{Mail().Replace(note, "[address]")}", visitor, stop);
             var (run, dropped) = CheckAnswer(c, note, w.Today, answer);
-            return new(run, "model", dropped.Count == 0 ? "A language model read the note. Each value it gave was found in the note, except the choice of criterion: check that one."
-                : $"A language model read the note. Dropped, because the note does not bear it out: {string.Join(", ", dropped)}.", MissingIn(c, run));
+            // Where the word rules see no clear result, nothing backs the model's reading of it.
+            var guessed = run.Pass is not null && ByRules(c, note, w.Today).Pass is null;
+            return new(run, "model", dropped.Count == 0 ? $"A language model read the note. Each value it gave was found in the note, except {(guessed ? "the choice of criterion and the result: check those" : "the choice of criterion: check that one")}."
+                : $"A language model read the note. Dropped, because the note does not bear it out: {string.Join(", ", dropped)}. Check {(guessed ? "the criterion and the result" : "the criterion")}.", MissingIn(c, run));
         }
         catch (NoModel e) { why = e.Message; }
         catch (JsonException) { why = "the model's answer could not be read"; }

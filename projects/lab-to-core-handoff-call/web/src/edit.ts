@@ -1,6 +1,12 @@
 import type { Capability, Commit, Run, Workspace } from "./types";
 
 export const YOU = "you";
+export const isAgent = (by: string) => /^agent|\[bot\]/i.test(by);
+
+export interface Step { w: Workspace; what: string }
+/** Typing a number sends one edit a key; Undo takes them back as one. */
+export const remember = (past: Step[], step: Step, typed: boolean): Step[] =>
+  typed && past[past.length - 1]?.what === step.what ? past : [...past.slice(-29), step];
 
 export const change = (w: Workspace, id: string, f: (c: Capability) => Capability): Workspace =>
   ({ ...w, capabilities: w.capabilities.map((c) => (c.id === id ? f(c) : c)) });
@@ -37,12 +43,13 @@ export const addRun = (c: Capability, run: Omit<Run, "id">): Capability =>
 export function recordCheck(c: Capability, id: string, pass: boolean, today: string): Capability {
   const q = c.checks.find((x) => x.id === id);
   if (!q) return c;
+  const read = (r: Run) => r.pass && isAgent(r.testBy) && (!r.reviewedBy || isAgent(r.reviewedBy)) && r.criteria.some((k) => q.criteria.includes(k)) && r.platforms.some((p) => q.platforms.includes(p));
   if (q.kind === "review" && pass) {
-    return { ...c, runs: c.runs.map((r) => (r.pass && /^agent|\[bot\]/i.test(r.testBy) && r.criteria.some((k) => q.criteria.includes(k)) ? { ...r, reviewedBy: YOU } : r)) };
+    return { ...c, runs: c.runs.map((r) => (read(r) ? { ...r, reviewedBy: YOU } : r)) };
   }
   if (q.kind === "review") {
     // A test that a person rejects proves nothing, so its passes go.
-    return { ...c, runs: c.runs.filter((r) => !(r.pass && !r.reviewedBy && /^agent|\[bot\]/i.test(r.testBy) && r.criteria.some((k) => q.criteria.includes(k)))) };
+    return { ...c, runs: c.runs.filter((r) => !read(r)) };
   }
   return addRun(c, {
     name: q.name, criteria: q.criteria, platforms: q.platforms, sessions: q.sessions, commit: c.commits[c.commits.length - 1].id,

@@ -34,10 +34,12 @@ public static class HandoffRecord
         else
         {
             if (v.Plan.Fixes.Count + v.Plan.Checks.Count == 0) Line("Nothing.");
+            void Do(Check q, string when) =>
+                Line($"- [ ] {(q.Kind == "review" ? "Read" : "Run")}: {q.Name} ({N(q.Hours)} h{(q.LabDays > 0 ? $", {q.LabDays} {(q.LabDays == 1 ? "day" : "days")} in {w.Labs.First(l => l.Id == q.Lab).Name}" : "")}) for {string.Join(", ", q.Criteria)}{when}");
+            foreach (var q in c.Checks.Where(q => v.Plan.StartNow.Contains(q.Id))) Do(q, ", can start now");
             foreach (var f in c.Fixes.Where(f => v.Plan.Fixes.Contains(f.Id))) Line($"- [ ] Fix: {f.Name} ({N(f.Hours)} h)");
             if (v.LastMerge is { } last && v.Plan.Checks.Count > 0) Line($"- [ ] Freeze the build: last merge on {Decision.LongDate(last)}");
-            foreach (var q in c.Checks.Where(q => v.Plan.Checks.Contains(q.Id)))
-                Line($"- [ ] {(q.Kind == "review" ? "Read" : "Run")}: {q.Name} ({N(q.Hours)} h{(q.LabDays > 0 ? $", {q.LabDays} days in {w.Labs.First(l => l.Id == q.Lab).Name}" : "")}) for {string.Join(", ", q.Criteria)}");
+            foreach (var q in c.Checks.Where(q => v.Plan.Checks.Contains(q.Id) && !v.Plan.StartNow.Contains(q.Id))) Do(q, "");
         }
         Line();
         Line("## Handed over as a named risk");
@@ -54,7 +56,7 @@ public static class HandoffRecord
         Line();
         Line("- a run in the list above fails, or is missing on the day");
         Line("- a file that a proof depends on changes after its run:");
-        foreach (var k in c.Criteria) Line($"  - {k.Id}: {string.Join(", ", k.Watches)}");
+        foreach (var k in c.Criteria.Where(k => v.Plan is null || !v.Plan.Carried.Contains(k.Id))) Line($"  - {k.Id}: {string.Join(", ", k.Watches)}");
         Line();
         Line("Signed for R&D: ____    Signed for Core: ____");
         return t.ToString();

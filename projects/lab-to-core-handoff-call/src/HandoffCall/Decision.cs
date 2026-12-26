@@ -52,7 +52,7 @@ public static class Decision
             var plan = x.Pick is null ? null : Planner.View(x.C, x.Pick, w.HoursPerDay);
             var need = plan?.Days ?? 0;
             DateOnly? ready = plan is null ? null : need == 0 ? w.Today : need <= calendar.Count ? calendar[need - 1] : null;
-            var lastIndex = days.Count - (plan?.CheckDays ?? 0) - 1;
+            var lastIndex = days.Count - (plan?.TailDays ?? 0) - 1;
             DateOnly? lastMerge = x.Fits && lastIndex >= 0 ? days[lastIndex] : null;
             var lever = plan is null || x.Fits ? null : Lever(x, w, days.Count);
             var lost = x.Judged.Where(k => k.Ticked && k.State == CellState.Stale)
@@ -81,7 +81,7 @@ public static class Decision
             said.Add(v.Plan.Days == 0
                 ? $"{chosen.C.Name}: all {v.Total} criteria are proved on today's build{(v.Plan.Carried.Count > 0 ? $", apart from {Count(v.Plan.Carried.Count, "named risk")}" : "")}."
                 : $"{chosen.C.Name}: {v.Ticked} of {v.Total} ticked, {v.Proved} still proved. {Count(v.Plan.Hours, "hour")} of work close the gap by {LongDate(v.Ready!.Value)}, {(spare == 0 ? "with no day to spare" : $"{Count(spare, "working day")} to spare")}."
-                    + (v.Plan.Carried.Count > 0 ? $" {string.Join(", ", v.Plan.Carried)} {(v.Plan.Carried.Count == 1 ? "goes" : "go")} along as a named risk, with {Count(v.Plan.SupportHours, "hour")} of help owed." : ""));
+                    + (v.Plan.Carried.Count > 0 ? $" {(v.Plan.Carried.Count == 1 ? $"{v.Plan.Carried[0]} ({chosen.C.Criteria.First(k => k.Id == v.Plan.Carried[0]).Text})" : string.Join(", ", v.Plan.Carried))} {(v.Plan.Carried.Count == 1 ? "goes" : "go")} along as a named risk, with {Count(v.Plan.SupportHours, "hour")} of help owed." : ""));
         }
         foreach (var x in byWorth.Where(x => x != chosen))
         {
@@ -100,7 +100,7 @@ public static class Decision
         {
             Call.Take => $"proved in {Count(need, "working day")} of the {days} left.",
             Call.Next => $"{outranked}{shortBy}Plan it for {LongDate(w.NextOpening)}.",
-            Call.Later => $"{outranked}{shortBy}Behind another one for {LongDate(w.NextOpening)} too.",
+            Call.Later => $"{outranked}{shortBy}Another one comes first on {LongDate(w.NextOpening)} too.",
             Call.Late => $"{outranked}{shortBy}Not ready for {LongDate(w.NextOpening)} either, after the work on the first.".Replace(", after the work on the first", chosen is null ? "" : ", after the work on the first"),
             Call.Stop => $"stop. Making it ready costs {Money(x.Cost)}, and a year of it is worth {Money(x.Expected)} on the demand shown so far.",
             _ => $"no way to ready yet. {x.Blocked[0]}",
@@ -113,16 +113,17 @@ public static class Decision
         for (var n = from; n <= Math.Max(200, from); n++)
             if (x.Options.Any(o => o.Days(n) <= days)) return $"It would make the date with {n} hours a day instead of {Num(w.HoursPerDay)}.";
         var fastest = Planner.View(x.C, Planner.Pick(x.Options, 1e6, days)!, 1e6);
+        if (fastest.Days <= days) return $"It would take more than {Math.Max(200, from)} hours a day to make the date.";
         var lab = w.Labs.FirstOrDefault(l => l.Id == fastest.BusiestLab)?.Name;
         return lab is null ? "More people would not help."
-            : $"More people would not help: {lab} alone is busy for {Count(fastest.BusiestLabDays, "day")}{(fastest.FixDays > 0 ? ", after the fixes" : "")}, and {days} are left.";
+            : $"More people would not help: {lab} alone is busy for {Count(fastest.BusiestLabDays, "day")}{(fastest.Days > fastest.BusiestLabDays ? ", part of the runs must wait for the fixes" : "")}, and {days} are left.";
     }
 
     static WaitingView Waiting(Work x, Commit m, Workspace w, int days)
     {
         var merged = x.C with { Commits = [.. x.C.Commits, m], Waiting = [] };
-        var before = x.Judged.Where(k => k.State == CellState.Holds).Select(k => k.Id).ToHashSet();
-        List<string> reopens = [.. Evidence.Judge(merged).Where(k => k.State != CellState.Holds && before.Contains(k.Id)).Select(k => k.Id)];
+        var before = x.Judged.SelectMany(k => k.Cells).Where(k => k.State == CellState.Holds).Select(k => (k.Criterion, k.Platform)).ToHashSet();
+        List<string> reopens = [.. Evidence.Judge(merged).Where(k => k.Cells.Any(y => y.State != CellState.Holds && before.Contains((y.Criterion, y.Platform)))).Select(k => k.Id)];
         var pick = Planner.Pick(Planner.Options(merged).Options, w.HoursPerDay, days);
         if (pick is null || x.Pick is null)
             return new(m.Id, x.Pick is null ? "No plan yet" : "Hold", x.Pick is null ? "There is no plan to hand this over, so the change makes no difference to the date." : "It reopens a proof that no listed check can renew.", reopens, 0, 0);
@@ -133,8 +134,8 @@ public static class Decision
         var (verdict, why) =
             x.Fits && late > 0 ? ("Hold", $"It reopens {string.Join(", ", reopens)}: {Count(hours, "hour")} of work and later help, and {Count(more, "working day")} more. The opening is missed by {Count(late, "working day")}.")
             : watched.Count == 0 ? ("Merge now", "No proof depends on its files.")
-            : reopens.Count == 0 && pick.Cost == x.Pick.Cost ? ("Merge before the freeze", $"The plan already shows {string.Join(", ", watched)} again, so it adds no work.")
-            : (x.Fits ? "Merge before the freeze" : "Adds work", $"It {(reopens.Count > 0 ? $"reopens {string.Join(", ", reopens)}" : "changes the plan")}: {Count(Math.Max(0, hours), "hour")} of work and later help, and {Count(Math.Max(0, more), "working day")} more.");
+            : reopens.Count == 0 && pick.Cost == x.Pick.Cost ? ("Merge before the runs", $"The plan already shows {string.Join(", ", watched)} again. Merged before those runs start, it adds no work.")
+            : (x.Fits ? "Merge before the runs" : "Adds work", $"It {(reopens.Count > 0 ? $"reopens {string.Join(", ", reopens)}" : "changes the plan")}: {Count(Math.Max(0, hours), "hour")} of work and later help, and {Count(Math.Max(0, more), "working day")} more.");
         return new(m.Id, verdict, why, reopens, hours, more);
     }
 }

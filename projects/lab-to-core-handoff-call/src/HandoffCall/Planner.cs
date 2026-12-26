@@ -7,14 +7,17 @@ public static class Planner
 {
     public const int MaxChecks = 12, MaxFixes = 6, MaxCells = 64;
 
-    public sealed record Option(int Fixes, int Checks, int Carried, double FixHours, double CheckHours, double SupportHours, int LabDays)
+    /// <summary>LateHours and LateLabDays belong to the checks that must wait for the fixes; LabDays counts each lab's checks, early and late.</summary>
+    public sealed record Option(int Fixes, int Checks, int Carried, double FixHours, double CheckHours, double SupportHours, int LabDays, double LateHours, int LateLabDays)
     {
         public double Cost => FixHours + CheckHours + SupportHours;
-        public int FixDays(double perDay) => Whole(FixHours / perDay);
-        public int CheckDays(double perDay) => Math.Max(Whole(CheckHours / perDay), LabDays);
-        public int Days(double perDay) => FixDays(perDay) + CheckDays(perDay);
+        double FirstHours => FixHours + CheckHours - LateHours;
+        /// <summary>The team first does the fixes and the hours of the early checks. A lab that began early goes on beside that.</summary>
+        public int Days(double perDay) => Math.Max(LabDays, Whole(FirstHours / perDay) + LateDays(perDay));
+        int LateDays(double perDay) => Math.Max(Whole(LateHours / perDay), LateLabDays);
+        public int TailDays(double perDay) => Fixes == 0 ? Days(perDay) : LateDays(perDay);
         static int Whole(double x) => (int)Math.Ceiling(Math.Round(x, 6));
-        public bool NoWorseThan(Option o) => FixHours <= o.FixHours && CheckHours <= o.CheckHours && SupportHours <= o.SupportHours && LabDays <= o.LabDays;
+        public bool NoWorseThan(Option o) => FirstHours <= o.FirstHours && LateHours <= o.LateHours && SupportHours <= o.SupportHours && LabDays <= o.LabDays && LateLabDays <= o.LateLabDays;
     }
 
     public static (PlanView? Plan, List<string> Blocked) Best(Capability c, double hoursPerDay, int workingDays)
@@ -28,13 +31,20 @@ public static class Planner
         options.Where(o => o.Days(perDay) <= workingDays).OrderBy(o => o.Cost).ThenBy(o => o.Days(perDay)).ThenBy(o => BitOperations.PopCount((uint)o.Checks)).FirstOrDefault()
         ?? options.OrderBy(o => o.Days(perDay)).ThenBy(o => o.Cost).FirstOrDefault();
 
+    /// <summary>A run made before a fix is worth nothing afterwards when the fix mends what it tests or changes a file it depends on.</summary>
+    static bool Waits(Capability c, IReadOnlyCollection<Fix> fixes, Check q) =>
+        c.Criteria.Where(k => q.Criteria.Contains(k.Id)).Any(k => fixes.Any(f => f.Criteria.Contains(k.Id)
+            || k.Platforms.Any(p => q.Platforms.Contains(p) && Evidence.FirstWatched(k, f.Touches, p) is not null)));
+
     public static PlanView View(Capability c, Option o, double perDay)
     {
-        var labs = c.Checks.Where((_, i) => (o.Checks >> i & 1) == 1).Where(k => k.Lab is not null).GroupBy(k => k.Lab).Select(g => (g.Key, Days: g.Sum(k => k.LabDays))).ToList();
+        var fixes = c.Fixes.Where((_, i) => (o.Fixes >> i & 1) == 1).ToList();
+        var checks = c.Checks.Where((_, i) => (o.Checks >> i & 1) == 1).ToList();
+        var labs = checks.Where(k => k.Lab is not null).GroupBy(k => k.Lab).Select(g => (g.Key, Days: g.Sum(k => k.LabDays))).ToList();
         var busiest = labs.Count == 0 ? (null, 0) : labs.MaxBy(l => l.Days);
-        return new([.. c.Fixes.Where((_, i) => (o.Fixes >> i & 1) == 1).Select(f => f.Id)], [.. c.Checks.Where((_, i) => (o.Checks >> i & 1) == 1).Select(k => k.Id)],
+        return new([.. fixes.Select(f => f.Id)], [.. checks.Select(k => k.Id)], [.. checks.Where(k => fixes.Count > 0 && !Waits(c, fixes, k)).Select(k => k.Id)],
             [.. c.Criteria.Where((_, i) => (o.Carried >> i & 1) == 1).Select(k => k.Id)], o.FixHours, o.CheckHours, o.SupportHours,
-            o.FixDays(perDay), o.CheckDays(perDay), busiest.Item1, busiest.Item2);
+            o.Days(perDay), o.TailDays(perDay), busiest.Item1, busiest.Item2);
     }
 
     public static (List<Option> Options, List<string> Blocked) Options(Capability c)
@@ -80,6 +90,7 @@ public static class Planner
             var fixHours = fixes.Sum(x => x.Hours);
             var touched = Mask(x => fixes.Any(y => Evidence.FirstWatched(x.k, y.Touches, x.p) is not null));
             var mended = Mask(x => fixes.Any(y => y.Criteria.Contains(x.k.Id)));
+            var late = c.Checks.Select((q, i) => Waits(c, fixes, q) ? 1 << i : 0).Sum();
             var open = unproved | touched;
             var hopeless = broken & ~mended;
             for (var s = 0; s < sets; s++)
@@ -98,7 +109,7 @@ public static class Planner
                     else if (!shown || need.Choice == "carry") { carried |= 1 << k; support += need.SupportHours; }
                 }
                 if (!fits) continue;
-                var option = new Option(f, s, carried, fixHours, hours[s], support, labDays[s]);
+                var option = new Option(f, s, carried, fixHours, hours[s], support, labDays[s], hours[s & late], labDays[s & late]);
                 if (front.Any(o => o.NoWorseThan(option))) continue;
                 front.RemoveAll(o => option.NoWorseThan(o));
                 front.Add(option);
