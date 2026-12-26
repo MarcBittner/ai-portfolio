@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event night cover</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23172033'/%3E%3Crect x='2' y='6' width='5' height='4' fill='%23e8a33d'/%3E%3Crect x='11' y='6' width='3' height='4' fill='%234b7fc4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <p class="name">Event night cover</p>
+    <h1>Which event nights run while nobody who can fix it is on shift?</h1>
+    <p class="for">For the person who answers for technology operations and the global service desk in Los Angeles and London. It checks the roster against the event calendar and says which shifts to move.</p>
+  </div>
+  <div class="week">
+    <label>Week starting <input type="date" id="week" step="7"></label>
+    <div class="row">
+      <button id="clock" class="quiet">Clock-change week</button>
+      <button id="reset" class="quiet">Reset sample data</button>
+    </div>
+  </div>
+</header>
+<main>
+  <p id="error" role="alert" hidden></p>
+  <section id="verdict" aria-live="polite"></section>
+  <section id="weekview">
+    <div class="bar">
+      <h2>The week, 06:00 to 06:00 Pacific</h2>
+      <div class="tabs" id="tabs"></div>
+    </div>
+    <p class="legend"><span><i class="la"></i>Los Angeles on shift</span><span><i class="ldn"></i>London on shift</span><span><i class="call"></i>On call</span><span><i class="none"></i>Needed, nobody there</span></p>
+    <div id="chart"></div>
+  </section>
+  <section id="decide"></section>
+  <section id="result"></section>
+  <section id="closers"></section>
+  <section id="replay"></section>
+  <section id="note"></section>
+  <details id="own">
+    <summary>Use your own week</summary>
+    <p>Change the tables or paste your own. The first line names the columns. Nothing is stored on the server; your week stays in this browser.</p>
+    <label>Events <textarea id="t-events" rows="9" spellcheck="false"></textarea></label>
+    <label>Roster <textarea id="t-people" rows="15" spellcheck="false"></textarea></label>
+    <label>Incidents of last month <textarea id="t-incidents" rows="9" spellcheck="false"></textarea></label>
+    <p id="own-error" role="alert" hidden></p>
+    <button id="use">Use these tables</button>
+  </details>
+  <details id="how">
+    <summary>How it decides</summary>
+    <ul id="rules"></ul>
+  </details>
+</main>
+<footer>All venues, events, staff, rates and incidents are invented.</footer>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
