@@ -10743,5 +10743,40 @@
     "name": "workflow-crash-rehearsal",
     "tag": "An AI prototype works in the demo. Then a process dies, an answer gets lost, or the model invents a value.",
     "url": "https://workflow-crash-rehearsal.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-approval-recheck-desk",
+    "tag": "A company reviews an AI system once and approves it. Then the team adds a tool, a data source or a cheaper model, and nobody knows whether the approval still counts.",
+    "url": "https://ai-approval-recheck-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cluster-default-deny-planner",
+    "tag": "Security standards ask for host firewalls that refuse whatever is not listed. On a Slurm research cluster that can hang jobs, because srun and Open MPI pick their ports by themselves.",
+    "url": "https://cluster-default-deny-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "denial-worklist-planner",
+    "tag": "A medical biller has hundreds of denied claims and six hours. Sorting by dollar amount leads to claims a payer will never pay, while small ones run out of appeal window unseen.",
+    "url": "https://denial-worklist-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "image-model-regression-gate",
+    "tag": "A team that serves image models wants to merge a speed-up. The pictures change a little, and a pixel check cannot say whether they got worse.",
+    "url": "https://image-model-regression-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "injury-records-agent-bench",
+    "tag": "An agent works an injury case for weeks. It asks doctors for records, drafts the letter that asks the insurer for money, and sends it once the attorney agrees.",
+    "url": "https://injury-records-agent-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "pilot-to-contract-desk",
+    "tag": "A consultancy runs an AI pilot, gets a good score and puts it in the contract. Then the client's real cases turn out harder than the test cases.",
+    "url": "https://pilot-to-contract-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "prefill-decode-split-planner",
+    "tag": "A team that serves large language models must decide whether reading prompts and writing tokens belong on separate servers.",
+    "url": "https://prefill-decode-split-planner.demo.tanglement.ai"
   }
 ]

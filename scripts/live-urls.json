@@ -1920,5 +1920,12 @@
  "vm-placement-desk": "https://vm-placement-desk.demo.tanglement.ai",
  "wake-up-ring-check": "https://wake-up-ring-check.demo.tanglement.ai",
  "wifi-fix-experiment-desk": "https://wifi-fix-experiment-desk.demo.tanglement.ai",
- "workflow-crash-rehearsal": "https://workflow-crash-rehearsal.demo.tanglement.ai"
+ "workflow-crash-rehearsal": "https://workflow-crash-rehearsal.demo.tanglement.ai",
+ "ai-approval-recheck-desk": "https://ai-approval-recheck-desk.demo.tanglement.ai",
+ "cluster-default-deny-planner": "https://cluster-default-deny-planner.demo.tanglement.ai",
+ "denial-worklist-planner": "https://denial-worklist-planner.demo.tanglement.ai",
+ "image-model-regression-gate": "https://image-model-regression-gate.demo.tanglement.ai",
+ "injury-records-agent-bench": "https://injury-records-agent-bench.demo.tanglement.ai",
+ "pilot-to-contract-desk": "https://pilot-to-contract-desk.demo.tanglement.ai",
+ "prefill-decode-split-planner": "https://prefill-decode-split-planner.demo.tanglement.ai"
 }

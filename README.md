@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 2242](https://img.shields.io/badge/projects-2242-blueviolet)](#live-demos)
+[![Projects: 2249](https://img.shields.io/badge/projects-2249-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -177,7 +177,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2142 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2149 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2328,6 +2328,13 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2132 | **wake-up-ring-check** | A bedside alarm that rings an hour late spoils a customer's morning, and support hears of it only afterwards. | Python · UI | [open ↗](https://wake-up-ring-check.demo.tanglement.ai) | [README](projects/wake-up-ring-check/README.md) |
 | 2133 | **wifi-fix-experiment-desk** | A support app tests ways to fix home WiFi. It reports a win when the subscriber taps "fixed", but some of them call again two days later. | FastAPI · UI | [open ↗](https://wifi-fix-experiment-desk.demo.tanglement.ai) | [README](projects/wifi-fix-experiment-desk/README.md) |
 | 2134 | **workflow-crash-rehearsal** | An AI prototype works in the demo. Then a process dies, an answer gets lost, or the model invents a value. | Python · UI · LLM | [open ↗](https://workflow-crash-rehearsal.demo.tanglement.ai) | [README](projects/workflow-crash-rehearsal/README.md) |
+| 2135 | **ai-approval-recheck-desk** | A company reviews an AI system once and approves it. Then the team adds a tool, a data source or a cheaper model, and nobody knows whether the approval still counts. | FastAPI · UI · LLM | [open ↗](https://ai-approval-recheck-desk.demo.tanglement.ai) | [README](projects/ai-approval-recheck-desk/README.md) |
+| 2136 | **cluster-default-deny-planner** | Security standards ask for host firewalls that refuse whatever is not listed. On a Slurm research cluster that can hang jobs, because srun and Open MPI pick their ports by themselves. | FastAPI · UI | [open ↗](https://cluster-default-deny-planner.demo.tanglement.ai) | [README](projects/cluster-default-deny-planner/README.md) |
+| 2137 | **denial-worklist-planner** | A medical biller has hundreds of denied claims and six hours. Sorting by dollar amount leads to claims a payer will never pay, while small ones run out of appeal window unseen. | FastAPI · UI · LLM | [open ↗](https://denial-worklist-planner.demo.tanglement.ai) | [README](projects/denial-worklist-planner/README.md) |
+| 2138 | **image-model-regression-gate** | A team that serves image models wants to merge a speed-up. The pictures change a little, and a pixel check cannot say whether they got worse. | FastAPI · UI · LLM | [open ↗](https://image-model-regression-gate.demo.tanglement.ai) | [README](projects/image-model-regression-gate/README.md) |
+| 2139 | **injury-records-agent-bench** | An agent works an injury case for weeks. It asks doctors for records, drafts the letter that asks the insurer for money, and sends it once the attorney agrees. | FastAPI · UI · LLM | [open ↗](https://injury-records-agent-bench.demo.tanglement.ai) | [README](projects/injury-records-agent-bench/README.md) |
+| 2140 | **pilot-to-contract-desk** | A consultancy runs an AI pilot, gets a good score and puts it in the contract. Then the client's real cases turn out harder than the test cases. | FastAPI · UI · LLM | [open ↗](https://pilot-to-contract-desk.demo.tanglement.ai) | [README](projects/pilot-to-contract-desk/README.md) |
+| 2141 | **prefill-decode-split-planner** | A team that serves large language models must decide whether reading prompts and writing tokens belong on separate servers. | FastAPI · UI | [open ↗](https://prefill-decode-split-planner.demo.tanglement.ai) | [README](projects/prefill-decode-split-planner/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
