@@ -1,0 +1,9 @@
+from,to,protocol,ports,why
+bastion,controller,tcp,22,Administrators log in through the bastion
+bastion,compute,tcp,22,Administrators log in through the bastion
+10.8.0.0/16,login,tcp,22,Researchers log in over the VPN
+monitoring,controller,tcp,9100,Host metrics
+monitoring,login,tcp,9100,Host metrics
+monitoring,compute,tcp,9100 9400,Host and GPU metrics
+compute,compute,tcp,29500,PyTorch rendezvous
+compute,compute,tcp,ephemeral,NCCL start-up sockets
