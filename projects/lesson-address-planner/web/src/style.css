@@ -1,0 +1,95 @@
+:root { --ink: #17202e; --quiet: #586173; --line: #d5dae3; --good: #d8f1df; --loose: #fdeec2; --bad: #fbd9d4; --rest: #e9ecf1; --blue: #1d4ed8; --red: #a91d12; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: #f5f6f9; }
+#root { max-width: 1240px; margin: 0 auto; padding: 16px; }
+header { display: flex; gap: 24px; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+header p { max-width: 78ch; margin: 4px 0 0; }
+h1 { font-size: 27px; line-height: 1.2; margin: 0; }
+h2 { font-size: 19px; margin: 0 0 8px; }
+h3 { font-size: 16px; margin: 14px 0 4px; overflow-wrap: anywhere; }
+section { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+p { margin: 0 0 8px; }
+ul { margin: 0 0 8px; padding-left: 20px; overflow-wrap: anywhere; }
+.quiet { color: var(--quiet); font-size: 14px; font-weight: 400; }
+.answer { border-left: 8px solid #2f9e5b; }
+.answer.bad { border-left-color: #c8392b; }
+.answer.loose { border-left-color: #d79b00; }
+.answer p:last-child { margin: 0; }
+.line { font-size: 24px; line-height: 1.25; font-weight: 700; }
+.problem { border-left: 8px solid #c8392b; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border-radius: 6px; padding: 8px 14px; border: 1px solid #98a1b1; background: #fff; }
+button.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+button:disabled { opacity: .55; cursor: default; }
+header button { flex: none; }
+:focus-visible { outline: 3px solid #7aa2ff; outline-offset: 1px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+input, select, textarea { border: 1px solid #98a1b1; border-radius: 6px; padding: 6px 8px; background: #fff; max-width: 100%; }
+input[type="number"] { width: 72px; }
+input.tag { width: 90px; }
+textarea { width: 100%; font: 13px/1.4 ui-monospace, monospace; }
+.field { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-bottom: 8px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); }
+.matrix { min-width: 760px; }
+.matrix th, .matrix td { border: 0; padding: 2px 4px 2px 0; vertical-align: middle; }
+.matrix th { font-size: 14px; }
+.matrix button { width: 100%; min-height: 52px; padding: 5px 8px; text-align: left; border-color: transparent; line-height: 1.25; font-size: 14px; }
+.matrix small { display: block; color: #404a5b; }
+.matrix button[aria-pressed="true"] { border: 2px solid var(--ink); padding: 4px 7px; }
+.good { background: var(--good); } .loose { background: var(--loose); } .bad { background: var(--bad); } .rest { background: var(--rest); }
+.answer.good, .answer.loose, .answer.bad { background: #fff; }
+.legend i { display: inline-block; width: 13px; height: 13px; border-radius: 3px; vertical-align: -2px; margin-left: 10px; }
+.legend i:first-child { margin-left: 0; }
+.detail { border-top: 1px solid var(--line); margin-top: 12px; }
+.detail table { min-width: 560px; margin-bottom: 10px; font-size: 14px; }
+.detail th { width: 190px; }
+.off { color: var(--red); font-weight: 600; }
+.new { color: #1e6b3d; font-weight: 600; }
+.tickets { min-width: 860px; }
+.tickets td { white-space: nowrap; }
+.tickets tr.done th { color: #1e6b3d; }
+.check { border-left: 6px solid #2f9e5b; padding: 2px 0 2px 12px; margin-top: 12px; }
+.check.stopped { border-left-color: #c8392b; }
+.check h3 { margin-top: 0; }
+pre { overflow-x: auto; background: #f2f4f8; padding: 10px; border-radius: 6px; font-size: 13px; margin: 6px 0 0; }
+code { font-size: 14px; overflow-wrap: anywhere; }
+footer { padding: 0 4px 20px; }
+.now { margin-top: 12px; }
+.next { margin-top: 12px; }
+.next p { margin-bottom: 8px; }
+a { color: var(--blue); }
+summary { padding: 8px 0; cursor: pointer; }
+.tags td, .tags th { overflow-wrap: anywhere; }
+/* Says so only when an answer takes a while. */
+.wait { visibility: hidden; }
+main[aria-busy="true"] .wait { animation: show 0s .5s forwards; }
+@keyframes show { to { visibility: visible; } }
+@media (max-width: 640px) {
+  header { flex-direction: column; gap: 10px; }
+  h1 { font-size: 23px; }
+  .line { font-size: 20px; }
+  input, select, textarea, button { min-height: 44px; }
+  .detail table { min-width: 0; table-layout: fixed; }
+  .detail th { width: auto; }
+  .detail th:first-child { width: 86px; }
+  /* Each address and each ticket becomes a block, so that nothing hides at the side. */
+  .matrix, .tickets { min-width: 0; }
+  .matrix, .matrix tbody, .tickets, .tickets tbody, .tickets tr, .matrix tbody th, .tickets tbody th { display: block; }
+  .matrix thead, .tickets thead, .matrix td.none { display: none; }
+  .matrix tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 10px; }
+  .matrix tbody th { grid-column: 1 / -1; padding: 0; overflow-wrap: anywhere; }
+  .matrix td { display: flex; flex-direction: column; padding: 0; font-size: 13px; }
+  .matrix td::before { content: attr(data-label); color: var(--quiet); }
+  .matrix button { flex: 1; font-size: 13px; padding: 5px 6px; }
+  .tickets tr { border-bottom: 1px solid var(--line); padding: 8px 0 12px; }
+  .tickets tbody th { border: 0; padding: 0 0 4px; }
+  .tickets td { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; padding: 3px 0; white-space: normal; text-align: right; }
+  .tickets td::before { content: attr(data-label); color: var(--quiet); text-align: left; }
+  .tickets td.off { flex-wrap: wrap; justify-content: flex-end; }
+  .tickets td.off::before { flex: 1; min-width: 60%; font-weight: 400; }
+  .tickets td:not([data-label])::before { display: none; }
+  .tickets td:empty { display: none; }
+  .tickets td button { width: 100%; }
+}
