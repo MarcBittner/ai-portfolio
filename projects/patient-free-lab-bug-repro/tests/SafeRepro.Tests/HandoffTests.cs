@@ -181,4 +181,40 @@ public class HandoffTests
         }
         Assert.Contains("30 - name.Length", Source.Line(first.Line));
     }
+
+    [Theory]
+    [InlineData('|', 300)]
+    [InlineData('~', 300)]
+    [InlineData('&', 300)]
+    public void ManyValuesInOneFieldDoNotHoldUpTheServer(char between, int count)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var h = new Handoff(Sample("long-name") + "\nZZZ|" + string.Join(between, Enumerable.Range(1000, count).Select(i => $"abcdefghijkl{i}")));
+        Assert.Equal(State.Ready, h.State);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(3), clock.Elapsed.ToString());
+    }
+
+    [Fact]
+    public void AMessageWithTooManyValuesIsRefusedInWords()
+    {
+        var e = Assert.Throws<BadInput>(() => new Handoff(Sample("long-name") + "\nZZZ|" + string.Join('~', Enumerable.Range(0, 1400))));
+        Assert.Contains($"{Handoff.MostFields}", e.Message);
+    }
+
+    [Fact]
+    public void EveryPartOfARealTimeNeedsASignature()
+    {
+        var times = new StandIn(Hl7.Parse(Sample("spring-night"))).Groups.Single(g => g.Name == "Times");
+        Assert.Equal(4, times.Levels.Count);
+        Assert.All(times.Levels.Skip(1), l => Assert.True(l.NeedsPrivacy, l.Keeps));
+    }
+
+    [Fact]
+    public void TheTestForTheAgentCountsTheResults()
+    {
+        Assert.Contains("Assert.Equal(2, filed.Rows.Count);", new Handoff(Sample("long-name")).Pack);
+        Assert.Contains("Assert.Single(filed.Rows);", new Handoff(Sample("name-in-result")).Pack);
+        var none = string.Join("\n", Sample("long-name").Split('\n').Where(l => !l.StartsWith("OBX", StringComparison.Ordinal)));
+        Assert.Contains("Assert.Empty(filed.Rows);", new Handoff(none).Pack);
+    }
 }

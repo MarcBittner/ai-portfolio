@@ -6,6 +6,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 60_000);
 builder.Services.Configure<FormOptions>(o => o.ValueCountLimit = 20);
+// In development too, a request that cannot be read is an answer and not an exception page.
+builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = false);
 builder.Services.AddRazorPages();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new() { Title = "Patient-free lab bug repro", Version = "v1" }));
@@ -19,7 +21,11 @@ app.Use(async (context, next) =>
     await next();
 });
 app.UseExceptionHandler("/Wrong");
-app.UseStatusCodePagesWithReExecute("/Wrong");
+app.UseWhen(c => !c.Request.Path.StartsWithSegments("/api"), pages => pages.UseStatusCodePagesWithReExecute("/Wrong"));
+app.UseWhen(c => c.Request.Path.StartsWithSegments("/api"), api => api.UseStatusCodePages(c => c.HttpContext.Response.WriteAsJsonAsync(
+    new HandoffError("POST JSON to /api/handoff: a message of up to 8000 characters, and signed, which is true or false."))));
+// After the pages for errors, so that a page shown for a wrong address is routed again.
+app.UseRouting();
 app.UseStaticFiles();
 app.UseSwagger();
 app.UseSwaggerUI();

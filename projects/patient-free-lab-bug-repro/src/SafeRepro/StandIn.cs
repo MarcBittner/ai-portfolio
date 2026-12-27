@@ -68,13 +68,21 @@ public sealed partial class StandIn
     /// <summary>The message with each group at its level.</summary>
     public Hl7 Build(IReadOnlyList<int> levels)
     {
-        var copy = original.Select(s => s.ToArray()).ToArray();
+        // Each field is taken apart once, however many values it holds.
+        var values = new Dictionary<Place, string>();
         for (var g = 0; g < groups.Count; g++)
         {
             for (var i = 0; i < groups[g].Places.Count; i++)
             {
-                Set(copy, groups[g].Places[i], groups[g].Levels[levels[g]].Values[i]);
+                values[groups[g].Places[i]] = groups[g].Levels[levels[g]].Values[i];
             }
+        }
+        var copy = original.Select(s => s.ToArray()).ToArray();
+        foreach (var (s, f) in values.Keys.Select(p => (p.Segment, p.Field)).Distinct())
+        {
+            copy[s][f] = string.Join('~', copy[s][f].Split('~').Select((repeat, r) =>
+                string.Join('^', repeat.Split('^').Select((component, c) =>
+                    string.Join('&', component.Split('&').Select((sub, u) => values.GetValueOrDefault(new(s, f, r, c, u), sub)))))));
         }
         return Hl7.Parse(string.Join("\n", copy.Select(s => s[0] == "MSH" ? "MSH|" + string.Join('|', s[2..]) : string.Join('|', s))));
     }
@@ -192,17 +200,6 @@ public sealed partial class StandIn
         }
     }
 
-    private static void Set(string[][] copy, Place at, string value)
-    {
-        var repeats = copy[at.Segment][at.Field].Split('~');
-        var components = repeats[at.Repeat].Split('^');
-        var subs = components[at.Component].Split('&');
-        subs[at.Sub] = value;
-        components[at.Component] = string.Join('&', subs);
-        repeats[at.Repeat] = string.Join('^', components);
-        copy[at.Segment][at.Field] = string.Join('~', repeats);
-    }
-
     private string Id(Place p) => $"{original[p.Segment][0]}-{p.Field}";
 
     private bool IsKept(Place p, string value) => Id(p) switch
@@ -286,7 +283,10 @@ public sealed partial class StandIn
         return levels;
     }
 
-    /// <summary>All times move by the same number of days, so the hours between them stay as they were.</summary>
+    /// <summary>
+    /// All times move by the same number of days, so the hours between them stay as they were.
+    /// Safe harbor lets only the year of a date go out, so an hour or a weekday needs a signature like a day or a month.
+    /// </summary>
     private static List<Level> Times(List<string> values, DateTime collected)
     {
         var levels = new List<Level>
@@ -301,8 +301,8 @@ public sealed partial class StandIn
                 levels.Add(new(keeps, privacy, values.Select(v => Written(v, Shift(Date(v)!.Value, days))).ToList()));
             }
         }
-        Add($"the time of day, {collected:HH:mm}, and the hours between the times", false, Day);
-        Add($"the time of day, {collected:HH:mm}, on a {collected.DayOfWeek}", false, Day.AddDays((int)collected.DayOfWeek - (int)Day.DayOfWeek));
+        Add($"the time of day, {collected:HH:mm}, and the hours between the times", true, Day);
+        Add($"the time of day, {collected:HH:mm}, on a {collected.DayOfWeek}", true, Day.AddDays((int)collected.DayOfWeek - (int)Day.DayOfWeek));
         if (collected.Year > 1800)
         {
             var nth = (collected.Day - 1) / 7;

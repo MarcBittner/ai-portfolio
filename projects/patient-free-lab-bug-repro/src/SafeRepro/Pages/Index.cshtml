@@ -16,19 +16,19 @@
 <header>
   <div>
     <h1>Patient-free lab bug repro</h1>
-    <p>A lab result was not filed as it should be. Your coding agent could fix the intake, <b>but it may not see the patient.</b>
-      This page builds a stand-in message that fails in the same way, and lets nothing else out.</p>
+    <p>For developers in a clinic who fix bugs with a coding agent. The lab message that shows the bug names a patient,
+      <b>so the agent may not see it.</b> This page builds a stand-in message without the patient that fails at the same line.</p>
   </div>
   <form method="post"><input type="hidden" name="ticket" value="long-name"><button class="quiet" name="step" value="open">Reset sample data</button></form>
 </header>
-<nav aria-label="Failed results of the night">
+<nav aria-label="Lab results that failed">
   @foreach (var t in SafeRepro.Pages.IndexModel.Tickets)
   {
     <form method="post"><input type="hidden" name="step" value="open"><button name="ticket" value="@t.Id" aria-current="@(t.Id == Model.Ticket ? "true" : "false")"><b>@t.Title</b><span>@t.About</span></button></form>
   }
 </nav>
 <main id="main" data-step="@Model.Step">
-<section>
+<section class="clinic">
   <h2>Stays in the clinic</h2>
   @if (h is not null)
   {
@@ -58,7 +58,7 @@
   </details>
 </section>
 
-<section aria-live="polite">
+<section class="agent" aria-live="polite">
   <h2>Goes to the agent</h2>
   @if (h is null)
   {
@@ -89,7 +89,7 @@
       }
       <form method="post">
         <input type="hidden" name="ticket" value="@Model.Ticket"><input type="hidden" name="message" value="@Model.Message">
-        <button name="step" value="keep">@(same ? "Build the hand-off" : "Keep what the failure needs")</button>
+        <button name="step" value="keep">@(same ? "Build the report" : "Build a stand-in that still fails")</button>
       </form>
     </div>
     <h3>The message with placeholders</h3>
@@ -101,7 +101,7 @@
   }
   else if (h.State is State.Leak)
   {
-    <div class="box bad"><strong>The gate is closed</strong><p>These words or numbers of the patient also stand in a field that is kept, such as the name of the test: @string.Join(", ", h.Leaks). Take them out of that field on the left and check again.</p></div>
+    <div class="box bad"><strong>The gate is closed</strong><p>These words or numbers of the patient also stand in a field that is kept, such as the name of the test: @string.Join(", ", h.Leaks). Take them out of that field in the message and check again.</p></div>
   }
   else
   {
@@ -112,7 +112,7 @@
         <strong>@(good ? "The real result is filed" : "The prepared fix is not enough")</strong>
         @if (good)
         {
-          <p>The prepared fix passes on the stand-in, and inside the clinic it files the real message too, see the left side. The agent never had to see it.</p>
+          <p>The prepared fix passes on the stand-in, and inside the clinic it files the real message too: see “Filed with the fix”. The agent did not see that message.</p>
         }
         else
         {
@@ -148,7 +148,7 @@
         else
         {
           <strong>Same failure, but a person has to decide</strong>
-          <p>The failure needs a part of a real date. Under the safe harbor rule a day or a month of the patient may not go out without a review, so the gate is closed until somebody signs.</p>
+          <p>The failure needs a part of a real date. The HIPAA safe harbor list lets only the year of a patient's date go out, so the gate stays closed until a privacy reviewer signs.</p>
         }
         <form method="post">
           <input type="hidden" name="ticket" value="@Model.Ticket"><input type="hidden" name="message" value="@Model.Message"><input type="hidden" name="signed" value="@(Model.Signed ? "true" : "false")">
@@ -181,9 +181,13 @@
     </table></div>
     @if (h.State == State.Ready)
     {
-      <h3>The report for the agent</h3>
-      <pre tabindex="0" class="pack">@h.Pack</pre>
-      <p class="small">A model also gets the source of Intake.cs, which holds no patient data.</p>
+      <details class="report" open="@(Model.Step == "keep")">
+        <summary>The report for the agent</summary>
+        <button class="quiet copy" type="button" hidden>Copy the report</button>
+        <pre tabindex="0" class="pack">@foreach (var line in h.Pack.TrimEnd().Split('\n'))
+{<span class="@(line.Contains('|') ? "code" : "")">@line@("\n")</span>}</pre>
+        <p class="small">“Ask for a diagnosis” sends this report and the source of Intake.cs, which holds no patient data.</p>
+      </details>
     }
     else
     {

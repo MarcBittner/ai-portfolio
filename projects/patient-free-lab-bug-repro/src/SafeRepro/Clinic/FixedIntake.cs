@@ -18,6 +18,7 @@ public static class FixedIntake
 
     private static string Label(string family, string given, string chart)
     {
+        // The label printer has 30 columns for the name.
         var name = $"{family}, {given}";
         return (name.Length > 30 ? name[..29] + " " : name.PadRight(30)) + chart;
     }

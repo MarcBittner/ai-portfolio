@@ -65,6 +65,16 @@ public class PageTests(WebApplicationFactory<Program> app) : IClassFixture<WebAp
     {
         Assert.Equal(HttpStatusCode.OK, (await http.GetAsync("/health")).StatusCode);
         Assert.Contains("/api/handoff", await http.GetStringAsync("/swagger/v1/swagger.json"));
-        Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync("/nope")).StatusCode);
+        var nope = await http.GetAsync("/nope");
+        Assert.Equal(HttpStatusCode.NotFound, nope.StatusCode);
+        Assert.Contains("There is no page here", await nope.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task TheApiAnswersARequestItCannotReadWithJson()
+    {
+        var r = await http.PostAsync("/api/handoff", new StringContent("{bad", System.Text.Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
+        Assert.Contains("8000 characters", (await r.Content.ReadFromJsonAsync<HandoffError>())!.Error);
     }
 }

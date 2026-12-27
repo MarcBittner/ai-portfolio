@@ -22,6 +22,9 @@ public sealed record Kept(string Field, string Trait, bool NeedsPrivacy);
 /// <summary>Finds the stand-in that keeps the least of the patient and still fails in the same way.</summary>
 public sealed class Handoff
 {
+    /// <summary>Each value costs a few runs of the intake, so a message with thousands would hold up the other visitors.</summary>
+    public const int MostFields = 400;
+
     public Outcome Original { get; }
     public Outcome Placeholders { get; }
     public string PlaceholderText { get; }
@@ -44,9 +47,13 @@ public sealed class Handoff
     public Handoff(string? message, bool signed = false)
     {
         var hl7 = Hl7.Parse(message);
-        Original = Clinic(hl7);
         var standIn = new StandIn(hl7);
         Fields = standIn.Groups.Sum(g => g.Places.Count);
+        if (Fields > MostFields)
+        {
+            throw new BadInput($"This message has {Fields} values that could name a patient. This page takes up to {MostFields}.");
+        }
+        Original = Clinic(hl7);
         Secrets = standIn.SecretCount;
         Replaced = standIn.Groups.SelectMany(g => g.Places).ToHashSet();
         var levels = new int[standIn.Groups.Count];
@@ -115,7 +122,14 @@ public sealed class Handoff
     {
         var o = Outcome!;
         var name = o.WantedFlag != "" ? "KeepsTheFlagOfTheLab" : "FilesTheResult";
-        var check = o.WantedFlag != "" ? $"Assert.Equal(\"{o.WantedFlag}\", filed.Rows[{o.WrongRow}].Flag);" : "Assert.NotEmpty(filed.Rows);";
+        // Counted, so that a fix that drops a result does not pass.
+        var check = o.WantedFlag != "" ? $"Assert.Equal(\"{o.WantedFlag}\", filed.Rows[{o.WrongRow}].Flag);"
+            : Hl7.Parse(Text).Rows("OBX").Count() switch
+            {
+                0 => "Assert.Empty(filed.Rows);",
+                1 => "Assert.Single(filed.Rows);",
+                var results => $"Assert.Equal({results}, filed.Rows.Count);",
+            };
         var b = new StringBuilder();
         b.Append($"# Fix the lab intake: {o.Where}\n\n");
         b.Append($"{o.Text}\n\n    {Source.Line(o.Line)}\n\n");
