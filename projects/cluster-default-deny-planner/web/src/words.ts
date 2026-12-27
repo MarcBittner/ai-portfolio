@@ -50,6 +50,9 @@ export function folded(hosts: string[]): string {
   return out.join(",");
 }
 
+/** True when the files already hold a port range. A job older than that range still sits on an old port, and squeue does not say so. */
+export const early = (a: Answer) => a.added.flatMap((x) => x.lines).length < 4;
+
 export const waits = (g: Group) => g.job !== null;
 
 export function closing(groups: Group[]): string {
@@ -65,6 +68,7 @@ export function runbook(a: Answer): string {
   if (a.added.length) {
     steps.push(["Set the port ranges on every host, then run: scontrol reconfigure", ...a.added.flatMap((x) => [`   ${x.file}`, ...x.lines.map((l) => `     ${l}`)])].join("\n"));
   }
+  steps.push(`Run squeue again. If a job is on it that this plan does not know, check the new list first, with slurm.conf and openmpi-mca-params.conf as they were before ${a.added.length ? "step 1" : "the port ranges were set"}`);
   steps.push("Keep the rules that are loaded now: nft list ruleset > /root/before.nft\n   To go back, run nft flush ruleset and then nft -f /root/before.nft");
   if (free.length) steps.push(`Test and load the final rules (nft -c -f, then nft -f) on ${folded(free.flatMap((g) => g.hosts))}`);
   if (held.length) {

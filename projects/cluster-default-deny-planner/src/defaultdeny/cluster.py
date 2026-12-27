@@ -34,6 +34,8 @@ class Slurm:
     node_port: Spans = ((6818, 6818),)
     srun: Spans | None = None
     srun_line: int = 0
+    pmix_line: int = 0
+    """Where MpiDefault makes PMIx the way ranks find each other, or 0."""
     accounting: str | None = None
     accounting_port: Spans = ((6819, 6819),)
     nodes: list[str] = field(default_factory=list)
@@ -152,6 +154,8 @@ def _range(value: str, line: int, key: str) -> Spans:
 
 def read_slurm(text: str) -> Slurm:
     s = Slurm()
+    if not text.strip():
+        raise Bad(1, "This file is empty. Paste the slurm.conf of the cluster.")
     kept, start = "", 0
     storage = ""
     for n, raw in enumerate(text.split("\n"), 1):
@@ -184,6 +188,8 @@ def read_slurm(text: str) -> Slurm:
                 s.node_port = _range(v, start, "SlurmdPort")
             elif key == "srunportrange":
                 s.srun, s.srun_line = _range(v, start, "SrunPortRange"), start
+            elif key == "mpidefault":
+                s.pmix_line = start if v.lower().startswith("pmix") else 0
             elif key == "accountingstoragetype":
                 storage = v
             elif key == "accountingstoragehost":

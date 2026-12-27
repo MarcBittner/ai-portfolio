@@ -6,14 +6,14 @@ import { Rollout, Rules, type Way } from "./Plan.tsx";
 import type { Answer, Fault, Files, Key, Sample } from "./types.ts";
 import { headline, plural } from "./words.ts";
 
-const KEPT = "default-deny-files";
+const KEPT = "default-deny-files", TYPED = "default-deny-typed";
 const same = (a: Files, b: Files) => (Object.keys(b) as Key[]).every((k) => a[k] === b[k]);
 
-function kept(): Files | null {
-  try { return JSON.parse(sessionStorage.getItem(KEPT) ?? "null"); } catch { return null; }
+function kept(key: string): Files | null {
+  try { return JSON.parse(sessionStorage.getItem(key) ?? "null"); } catch { return null; }
 }
-function keep(f: Files | null) {
-  try { f ? sessionStorage.setItem(KEPT, JSON.stringify(f)) : sessionStorage.removeItem(KEPT); } catch { /* A full or blocked store only costs the reload. */ }
+function keep(key: string, f: Files | null) {
+  try { f ? sessionStorage.setItem(key, JSON.stringify(f)) : sessionStorage.removeItem(key); } catch { /* A full or blocked store only costs the reload. */ }
 }
 
 export function App() {
@@ -22,20 +22,25 @@ export function App() {
   const [a, setAnswer] = useState<Answer | null>(null);
   const [error, setError] = useState("");
   const [faults, setFaults] = useState<Fault[]>([]);
+  const [typed, setTyped] = useState<Files | null>(null);
   const [busy, setBusy] = useState(true);
   const [wrote, setWrote] = useState(false);
   const [way, setWay] = useState<Way | null>(null);
   const [page, setPage] = useState(location.hash === "#files" ? "files" : "check");
   const turn = useRef(0);
 
-  async function check(next: Files, from: Sample) {
+  function type(f: Files | null) { setTyped(f); keep(TYPED, f); }
+
+  async function check(next: Files, from: Sample, opening = false) {
     const mine = ++turn.current;
     setBusy(true); setError(""); setFaults([]);
     try {
       const got = await getAnswer(next);
       if (mine !== turn.current) return;
       setFiles(next); setAnswer(got); setWrote(false); setWay(null);
-      keep(same(next, from.files) ? null : next);
+      keep(KEPT, same(next, from.files) ? null : next);
+      if (opening) return;
+      type(null);
       if (location.hash === "#files") location.hash = "";
       window.scrollTo(0, 0);
     } catch (e) {
@@ -51,10 +56,10 @@ export function App() {
     setBusy(true); setError("");
     try {
       const s = await getSample();
-      const own = kept();
-      const next = own && same(own, own) && Object.keys(s.files).every((k) => typeof own[k as Key] === "string") ? own : s.files;
-      setSample(s); setFiles(next);
-      await check(next, s);
+      const whole = (f: Files | null) => (f && Object.keys(s.files).every((k) => typeof f[k as Key] === "string") ? f : null);
+      const next = whole(kept(KEPT)) ?? s.files, unchecked = whole(kept(TYPED));
+      setSample(s); setFiles(next); setTyped(unchecked);
+      await check(next, s, true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Try again."); setBusy(false);
     }
@@ -76,12 +81,12 @@ export function App() {
       <header className="top">
         <a className="mark" href="#">Default deny planner</a>
         <nav aria-label="Pages">
-          <a href="#" aria-current={page === "check" ? "page" : undefined}>Check</a>
+          <a href="#" aria-current={page === "check" ? "page" : undefined}>Result</a>
           <a href="#files" aria-current={page === "files" ? "page" : undefined}>Your files</a>
           <button className="plain" disabled={!sample || busy} onClick={() => sample && void check(sample.files, sample)}>Reset sample data</button>
         </nav>
       </header>
-      {page === "files" && sample && files ? <FilesPage key={own ? "own" : "sample"} files={files} names={sample.names} faults={faults} error={error} busy={busy} check={(f) => void check(f, sample)} />
+      {page === "files" && sample && files ? <FilesPage mine={typed ?? files} type={type} unchecked={typed !== null && !same(typed, files)} names={sample.names} faults={faults} error={error} busy={busy} check={(f) => void check(f, sample)} />
         : !a || !n || !sample || !files ? (
           <main><section><h1>{error || "Checking the cluster's files"}</h1>
             {error && <p><button className="main" onClick={() => void start()}>Try again</button></p>}
@@ -89,7 +94,7 @@ export function App() {
         ) : (
           <main aria-busy={busy}>
             <section className="brief">
-              <p className="for">For the team that hardens a Slurm cluster</p>
+              <p className="for">For the team that hardens a Slurm cluster: test host firewall rules on paper before they cut running jobs.</p>
               <h1>{headline(a)}</h1>
               <p className="lead">{own ? "Your" : "The sample"} draft sets the host firewalls of {plural(a.hosts.controller, "controller")}, {plural(a.hosts.login, "login host")} and {plural(a.hosts.compute, "compute node")} to default deny.
                 {" "}{n.shut ? <>It stops <b>{n.shut} of {n.all} connections</b> that jobs and services need</> : <>All {n.all} connections that jobs and services need get through</>}{n.wide ? <>, and leaves <b>{plural(n.wide, "rule")} open to the whole network</b>.</> : "."}</p>

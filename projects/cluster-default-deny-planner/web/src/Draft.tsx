@@ -60,7 +60,7 @@ export function Draft({ a, files, names }: { a: Answer; files: Files; names: Rec
     <>
       <section>
         <h2>{shut.length ? "What the draft stops" : "The draft stops nothing the cluster needs"}</h2>
-        {shut.some((n) => n.total > 1) && <p className="key">Each strip runs from port 0 to 65535. <b className="no" /> needed but closed <b className="ok" /> needed and open</p>}
+        {shut.some((n) => n.total > 1) && <p className="key">Each strip runs from port 0 to 65535. <span><b className="no" />needed but closed</span> <span><b className="ok" />needed and open</span></p>}
         {shut.length > 0 && <ul className="needs">{shut.map((n) => <Broken key={n.id} need={n} files={files} names={names} />)}</ul>}
         <details>
           <summary>{plural(fine.length, "connection")} that {fine.length === 1 ? "gets" : "get"} through</summary>

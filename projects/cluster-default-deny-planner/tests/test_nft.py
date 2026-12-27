@@ -90,6 +90,11 @@ def test_what_is_not_understood_is_refused_with_its_line(rule, says):
     assert line == 5 and says in text
 
 
+def test_a_limit_on_ping_does_not_matter_to_tcp():
+    assert verdict(base("icmp type echo-request limit rate 5/second accept\ntcp dport 22 accept")) == (True, 6)
+    assert verdict(base("limit rate 5/second icmp type echo-request accept\ntcp dport 22 accept")) == (True, 6)
+
+
 def test_broken_files():
     assert "circle" in refused(base("jump a", more="chain a {\njump b\n}\nchain b {\njump a\n}"))[1]
     assert "closing bracket" in refused("table inet filter {\nchain input {\n")[1]

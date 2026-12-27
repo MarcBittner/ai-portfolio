@@ -37,6 +37,7 @@ button.main:hover:not(:disabled) { background: var(--ink); }
 button.plain { border: 0; padding: 8px 0; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
 button.plain:hover:not(:disabled) { background: none; color: var(--ink); }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.actions a { padding: 10px 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .tabs button { border-color: var(--line); color: var(--ink); font-weight: 400; }
@@ -59,8 +60,8 @@ button.plain:hover:not(:disabled) { background: none; color: var(--ink); }
 .strip i { position: absolute; top: 0; bottom: 0; min-width: 2px; }
 .strip .ok { background: var(--good); }
 .strip .no { background: var(--bad); }
-.key { color: var(--soft); }
-.key b { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin: 0 4px 0 14px; }
+.key { color: var(--soft); display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.key b { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; }
 .key .no { background: var(--bad); }
 .key .ok { background: var(--good); }
 .why { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 14px; }
@@ -77,7 +78,8 @@ button.plain:hover:not(:disabled) { background: none; color: var(--ink); }
 .set { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
 
 .scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.one { white-space: nowrap; }
+table { overflow-wrap: break-word; border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; vertical-align: top; padding: 11px 22px 11px 0; border-bottom: 1px solid var(--line); }
 thead th { font-size: .88rem; color: var(--soft); font-weight: 400; }
 tr.wide td:last-child { color: var(--bad); font-weight: 600; }
@@ -103,6 +105,7 @@ footer p { max-width: 88ch; }
   .brief { padding-top: 8px; gap: 14px; }
   .lead { font-size: 1.08rem; }
   .row { grid-template-columns: minmax(0, 1fr); }
+  th, td { padding-right: 12px; }
   button.main { width: 100%; }
   .copy, .copy button.main { max-width: 100%; }
 }

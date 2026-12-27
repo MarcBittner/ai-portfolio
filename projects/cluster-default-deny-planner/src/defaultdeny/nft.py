@@ -318,12 +318,8 @@ class Reader:
                 raise Bad(at, f'"{t}" stands after the verdict, where it has no effect.')
             if t in ("accept", "drop", "reject", "return"):
                 r.verdict = t
-                if limited:
-                    raise Bad(at, "This rule decides by how fast packets arrive. What happens to one connection cannot be said.")
             elif t in ("jump", "goto"):
                 r.verdict, r.target = t, self.word("a chain name")
-                if limited:
-                    raise Bad(at, "This rule decides by how fast packets arrive. What happens to one connection cannot be said.")
             elif t == "counter":
                 while self.peek() in ("packets", "bytes"):
                     self.take(), self.take()
@@ -344,6 +340,8 @@ class Reader:
                     self.take(), self.take(), self.take()
             else:
                 r.tests += self.test(t, at)
+        if limited and r.verdict and not any(t.kind == "proto" and not t.negated and not t.want & {"tcp", "udp"} for t in r.tests):
+            raise Bad(limited, "This rule decides by how fast packets arrive. What happens to one connection cannot be said.")
         if self.peek() == "}":
             raise Bad(self.line, 'nft wants a new line or ";" between a rule and the closing bracket.')
         return r

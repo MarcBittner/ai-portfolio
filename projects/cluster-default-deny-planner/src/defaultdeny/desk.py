@@ -66,6 +66,11 @@ def answer(given: dict[str, str]) -> dict:
     if named and (unused := sorted(listed - named)):
         notes.append(f"The inventory lists {', '.join(unused[:6])}{' and more' if len(unused) > 6 else ''} under compute, "
                      "but slurm.conf does not name them.")
+    if (books := slurm.accounting) and books not in ("localhost", "127.0.0.1"):
+        if books not in inv.hosts:
+            notes.append(f"slurm.conf names {books[:60]} as the accounting host, which the inventory does not list. The new rules would shut it out.")
+        elif not inv.role(books):
+            notes.append(f"No rules are checked or written for the accounting host {books}.")
     return {
         "hosts": {r: len(inv.groups[r]) for r in ROLES}, "needs": judged, "doors": sorted(wide, key=lambda d: (not d["anywhere"], -d["strangers"])),
         "notes": notes, "added": added, "files": files, "bridged": bridged,

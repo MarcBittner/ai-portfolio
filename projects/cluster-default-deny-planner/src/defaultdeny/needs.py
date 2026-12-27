@@ -21,7 +21,7 @@ class Need:
 
 
 SRUN = "Output, launch and end messages of srun"
-SRUN_BREAKS = "srun hangs: no output arrives and the step does not end"
+SRUN_BREAKS = "srun hangs, no output arrives and the step does not end"
 
 
 def list_needs(inv: Inventory, slurm: Slurm, mpi: OpenMpi, services: list[Service]) -> list[Need]:
@@ -55,6 +55,16 @@ def list_needs(inv: Inventory, slurm: Slurm, mpi: OpenMpi, services: list[Servic
              "openmpi-mca-params.conf, oob_tcp_dynamic_ipv4_ports" if mpi.control_set else
              "openmpi-mca-params.conf sets no range, so any port Linux gives out", True),
     ]
+    if slurm.pmix_line:
+        # Not in SrunPortRange: slurmstepd takes a port from Linux, and no setting gives it a range.
+        out.append(Need("pmix", "compute", "compute", "tcp", EPHEMERAL, "PMIx start-up between nodes, in slurmstepd",
+                        "Slurm kills MPI jobs that srun starts on more than one node", f"slurm.conf line {slurm.pmix_line}, MpiDefault", True))
+    if len(inv.groups["controller"]) > 1:
+        out.append(Need("ctl-ctl", "controller", "controller", "tcp", slurm.controller_ports, "The backup controller checks the first one",
+                        "the backup cannot see that the first controller is alive", boss))
+    if slurm.accounting in inv.hosts and inv.groups["controller"] != [slurm.accounting]:
+        out.append(Need("dbd-back", slurm.accounting, "controller", "tcp", slurm.controller_ports, "slurmdbd reports changed accounts and limits",
+                        "the controller works with old accounts and limits", "slurm.conf, AccountingStorageHost"))
     if slurm.accounting and (role := inv.role(slurm.accounting)):
         for who, why in (("controller", "The controller writes job records"), ("login", "sacct and sacctmgr")):
             if inv.groups[who] != [slurm.accounting]:

@@ -4,7 +4,7 @@ import type { Fault, Files, Key } from "./types.ts";
 
 const ABOUT: Record<Key, string> = {
   inventory: "Hosts in the groups controller, login and compute, each with ansible_host. More groups are fine.",
-  slurm: "Read for the ports, the accounting host and the node names.",
+  slurm: "Read for the ports, MpiDefault, the accounting host and the node names.",
   openmpi: "Read for the port ranges of Open MPI 4. Leave it empty if you have none.",
   services: "Everything else that has to reach these hosts. From is a group, a host, a network or any. Ports may be the word ephemeral.",
   compute: "The input rules you want to load on the compute nodes.",
@@ -14,10 +14,9 @@ const ABOUT: Record<Key, string> = {
 };
 const SQUEUE = 'squeue -t R -o "%A|%j|%B|%N|%e"';
 
-export function FilesPage({ files, names, faults, error, busy, check }: {
-  files: Files; names: Record<Key, string>; faults: Fault[]; error: string; busy: boolean; check: (f: Files) => void;
+export function FilesPage({ mine, type, unchecked, names, faults, error, busy, check }: {
+  mine: Files; type: (f: Files) => void; unchecked: boolean; names: Record<Key, string>; faults: Fault[]; error: string; busy: boolean; check: (f: Files) => void;
 }) {
-  const [mine, setMine] = useState(files);
   const [open, setOpen] = useState<Key>(faults[0]?.file ?? "slurm");
   const [read, setRead] = useState("");
   const box = useRef<HTMLTextAreaElement>(null);
@@ -40,8 +39,8 @@ export function FilesPage({ files, names, faults, error, busy, check }: {
     if (!file) return;
     if (file.size > 300_000) return setRead(`${file.name} is larger than 300 KB.`);
     const text = await file.text();
-    setMine((m) => ({ ...m, [open]: text }));
-    setRead(`${file.name} is in the box. It has not been checked yet.`);
+    type({ ...mine, [open]: text });
+    setRead(`${file.name} is in the box.`);
   }
 
   return (
@@ -54,11 +53,11 @@ export function FilesPage({ files, names, faults, error, busy, check }: {
         </div>
         <label htmlFor="text">{ABOUT[open]}</label>
         {open === "jobs" && <p><code>{SQUEUE}</code> <Copy text={SQUEUE} label="Copy the command" /></p>}
-        <textarea id="text" ref={box} rows={18} spellCheck={false} wrap="off" value={mine[open]} onChange={(e) => setMine({ ...mine, [open]: e.target.value })} />
+        <textarea id="text" ref={box} rows={18} spellCheck={false} wrap="off" value={mine[open]} onChange={(e) => type({ ...mine, [open]: e.target.value })} />
         <div className="actions">
           <button className="main" disabled={busy} onClick={() => check(mine)}>{busy ? "Checking" : "Check these files"}</button>
           <label className="upload">Upload {names[open]}<input type="file" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} /></label>
-          <span role="status">{read}</span>
+          <span role="status">{read}{unchecked && !error && " Your changes are not checked yet."}</span>
         </div>
         {(error || faults.length > 0) && <div role="alert" className="faults">
           <p className="bad">{error}</p>

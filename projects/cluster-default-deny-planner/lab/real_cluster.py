@@ -37,7 +37,8 @@ SlurmctldLogFile={d}/ctld.log
 SlurmdLogFile={d}/slurmd.%n.log
 ProctrackType=proctrack/linuxproc
 TaskPlugin=task/none
-MpiDefault=none
+MpiDefault=pmix
+TmpFS={d}/tmp.%n
 ReturnToService=2
 SelectType=select/cons_tres
 SelectTypeParameters=CR_Core
@@ -63,7 +64,8 @@ class Lab:
         self.d, self.old, self.new = d, d / "slurm.conf", d / "slurm-new.conf"
         self.old.write_text(slurm_conf(d))
         (d / "cgroup.conf").write_text("CgroupPlugin=cgroup/v1\n")
-        (d / "state").mkdir()
+        for name in ("state", *(f"tmp.{n}" for n in NODES)):
+            (d / name).mkdir()
         inventory = "\n".join(["[controller]", f"ctl1 ansible_host={HOSTS['ctl1']}", "[login]", f"login1 ansible_host={HOSTS['login1']}",
                                "[compute]", *(f"{n} ansible_host={HOSTS[n]}" for n in NODES)])
         sample = HERE.parent / "src" / "defaultdeny" / "sample"
@@ -105,13 +107,15 @@ class Lab:
         out.write_text("")
         loop = f"for i in $(seq 0 {seconds}); do echo round $i of {seconds}; [ $i = {seconds} ] || sleep 1; done"
         inner = {"srun": f"srun -N2 bash -c '{loop}'", "srun in a batch job": f"srun -N2 bash -c '{loop}'",
-                 "mpirun": f"mpirun {self.d}/ring {seconds}"}[kind]
+                 "srun of an MPI program": f"srun -N2 {self.d}/ring {seconds}",
+                 "mpirun": f"mpirun {self.d}/ring {seconds}",
+                 "mpirun, first message after 6 s": f"mpirun {self.d}/ring {seconds} 6"}[kind]
         if kind == "srun":
             cmd = inner
         else:
             script = self.d / "job.sh"
             script.write_text(f"#!/bin/bash\nexport SLURM_CONF={conf} OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1\n"
-                              f"export OMPI_MCA_mca_base_param_files={mca}\n{inner}\n")
+                              f"export OMPI_MCA_mca_base_param_files={mca}\n{inner}\necho exit $?\n")
             # sbatch -W asks ever more rarely whether the job has ended, so the queue is asked here twice a second.
             cmd = f"id=$(sbatch --parsable -N2 -n2 -o {out} {script}); while squeue -h -j $id | grep -q .; do sleep 0.5; done"
         with out.open("w") as f:
@@ -122,6 +126,8 @@ class Lab:
         began = time.time()
         try:
             code = p.wait(PATIENCE + seconds)
+            if said := re.search(r"^exit (\d+)$", out.read_text(), re.M):
+                code = int(said[1])
             ended = f"ended with code {code} after {time.time() - began:.0f} s"
         except sp.TimeoutExpired:
             ended = f"STILL WAITING after {PATIENCE + seconds} s"
@@ -144,7 +150,7 @@ def inside(d: Path) -> None:
     def say(what: str, result: str) -> None:
         print(f"{what}: {result}", flush=True)
 
-    kinds = ("srun", "srun in a batch job", "mpirun")
+    kinds = ("srun", "srun in a batch job", "srun of an MPI program", "mpirun")
     for name, files, new in (("no rules, no ranges", None, False), ("the draft, no ranges", lab.draft, False),
                              ("the written rules and ranges", lab.answer["files"], True)):
         for kind in kinds:
@@ -152,12 +158,15 @@ def inside(d: Path) -> None:
             say(f"{name} | {kind}", lab.finish(lab.start(kind, new, 2), 2))
     for name, files in (("written rules loaded under a running job", lab.answer["files"]),
                         ("same, with the bridge", lab.answer["bridged"])):
-        for kind in kinds:
+        for kind in (*kinds, "mpirun, first message after 6 s"):
             lab.rules(None)
             job = lab.start(kind, False, 8)
             time.sleep(4)
             lab.rules(files)
             say(f"{name} | {kind}", lab.finish(job, 8))
+    unlisted = {**lab.answer["files"], "compute": "\n".join(x for x in lab.answer["files"]["compute"].split("\n") if "PMIx" not in x)}
+    lab.rules(unlisted)
+    say("the written rules without the PMIx line | srun of an MPI program", lab.finish(lab.start("srun of an MPI program", True, 2), 2))
     quiet = lab.answer["bridged"]["login"].replace("ip saddr @controller tcp dport 32768-60999 accept", "ip saddr @controller tcp dport 32768-60999 drop")
     lab.rules({"login": quiet}, ("login",))
     say("only controller to srun closed | srun", lab.finish(lab.start("srun", False, 2), 2))

@@ -53,7 +53,7 @@ def test_doors_nobody_asked_for():
 
 def test_the_written_rules_let_in_the_needs_and_nothing_else():
     a = desk()
-    assert a["held"] == {"needs": 20, "stopped": 0, "doors": 0, "bridge_stopped": 0}
+    assert a["held"] == {"needs": 21, "stopped": 0, "doors": 0, "bridge_stopped": 0}
     assert a["added"][0]["lines"] == ["SrunPortRange=61001-62000"]
     assert "8888" not in a["files"]["compute"]
 
@@ -84,6 +84,34 @@ def test_a_cluster_with_ranges_already_set_needs_no_bridge():
     assert b["files"] == a["files"]
 
 
+def test_pmix_ports_stay_open_between_nodes():
+    """slurmstepd listens on a port Linux gives out, whatever SrunPortRange says. Closed, srun --mpi=pmix is killed."""
+    services = "from,to,protocol,ports,why\n"
+    a = desk(services=services)
+    pmix = need(a, "pmix")
+    assert (pmix["from"], pmix["to"], pmix["ports"], pmix["asks"]) == ("compute", "compute", "32768-60999", "slurm.conf line 8, MpiDefault")
+    assert "ip saddr @compute tcp dport 32768-60999 accept" in a["files"]["compute"]
+    other = desk(services=services, slurm=SAMPLE["slurm"].replace("pmix", "none"))
+    assert "32768-60999" not in other["files"]["compute"] and all(n["id"] != "pmix" for n in other["needs"])
+
+
+def test_a_backup_controller_reaches_the_first_one():
+    two = SAMPLE["inventory"].replace("[login]", "ctl2 ansible_host=10.20.0.3\n\n[login]", 1)
+    a = desk(inventory=two)
+    assert need(a, "ctl-ctl")["ports"] == "6817"
+    assert "ip saddr @controller tcp dport 6817 accept" in a["files"]["controller"]
+    assert all(n["id"] != "ctl-ctl" for n in desk()["needs"])
+
+
+def test_an_accounting_host_of_its_own():
+    slurm = SAMPLE["slurm"].replace("AccountingStorageHost=ctl1", "AccountingStorageHost=db1")
+    a = desk(slurm=slurm, inventory=SAMPLE["inventory"] + "\n[database]\ndb1 ansible_host=10.20.0.7\n")
+    assert need(a, "dbd-back")["from"] == "db1"
+    assert "ip saddr { 10.20.0.7 } tcp dport 6817 accept" in a["files"]["controller"]
+    assert a["notes"] == ["No rules are checked or written for the accounting host db1."]
+    assert "db1" in desk(slurm=slurm)["notes"][0] and "shut it out" in desk(slurm=slurm)["notes"][0]
+
+
 def test_the_ranges_step_aside_for_ports_in_use():
     a = desk(services=SAMPLE["services"] + "any,login,tcp,61500,Portal\n")
     assert a["added"][0]["lines"] == ["SrunPortRange=62001-63000"]
@@ -110,6 +138,7 @@ def test_an_interface_must_be_known():
 
 
 @pytest.mark.parametrize("change, where", [
+    ({"slurm": " \n"}, ("slurm.conf", 1)),
     ({"slurm": "SrunPortRange=60001-6x"}, ("slurm.conf", 1)),
     ({"inventory": "[compute]\ncn1\n"}, ("inventory.ini", 2)),
     ({"openmpi": "btl_tcp_port_min_v4 = 65000\nbtl_tcp_port_range_v4 = 5000"}, ("openmpi-mca-params.conf", 2)),
