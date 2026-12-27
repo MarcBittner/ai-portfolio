@@ -217,4 +217,38 @@ public class HandoffTests
         var none = string.Join("\n", Sample("long-name").Split('\n').Where(l => !l.StartsWith("OBX", StringComparison.Ordinal)));
         Assert.Contains("Assert.Empty(filed.Rows);", new Handoff(none).Pack);
     }
+
+    [Theory]
+    [InlineData("419-555-0168", "4195550168")]
+    [InlineData("+1 (419) 555.0168", "4195550168")]
+    [InlineData("01/05/1988", "1988-01-05")]
+    [InlineData("1988/01/05", "19880105")]
+    public void ANumberWrittenInAnotherWayInAFieldThatStaysClosesTheGate(string written, string found)
+    {
+        var h = new Handoff(Sample("name-in-result").Replace("2823-3^POTASSIUM||hem", $"2823-3^POTASSIUM {written}||hem"), signed: true);
+        Assert.Equal(State.Leak, h.State);
+        Assert.Contains(found, h.Leaks);
+    }
+
+    [Theory]
+    [InlineData("|19790322|", "|19800101|")]
+    [InlineData("|202506110755|", "|20230517|")]
+    [InlineData("|202506110755|", "|202305171200|")]
+    public void APatientWithTheDateOfThePlaceholderGetsAnotherDate(string real, string same)
+    {
+        var h = new Handoff(Sample("long-name").Replace(real, same));
+        Assert.Equal(State.Ready, h.State);
+        Assert.DoesNotContain(same, h.Text);
+    }
+
+    [Theory]
+    [InlineData("HH", "H")]
+    [InlineData("H", "H")]
+    public void ACriticalFlagOfTheLabCountsToo(string sent, string wanted)
+    {
+        var h = new Handoff(Sample("lost-flag").Replace("|40-130|H|", $"|40-130|{sent}|"));
+        Assert.Equal(State.Ready, h.State);
+        Assert.Contains($"Assert.Equal(\"{wanted}\", filed.Rows[0].Flag);", h.Pack);
+        Assert.False(Outcome.Run(Hl7.Parse(Sample("lost-flag").Replace("|40-130|H|", $"|40-130|{sent}|")), withFix: true).Failed);
+    }
 }

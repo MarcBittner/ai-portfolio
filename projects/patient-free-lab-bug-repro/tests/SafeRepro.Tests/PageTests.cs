@@ -35,6 +35,22 @@ public class PageTests(WebApplicationFactory<Program> app) : IClassFixture<WebAp
     }
 
     [Fact]
+    public async Task ASignedDateIsNotCalledFreeOfThePatient()
+    {
+        var page = await Post(("ticket", "leap-day"), ("step", "sign"));
+        Assert.Contains("Same failure, date signed", page);
+        Assert.DoesNotContain("Same failure, no patient", page);
+    }
+
+    [Fact]
+    public async Task AFailureWithoutAPreparedFixIsSaid()
+    {
+        var page = await Post(("message", Source.Read("name-in-result.hl7").Replace("|19880105|", "|unknown|")), ("step", "fix"));
+        Assert.Contains("The prepared fixes do not cover this", page);
+        Assert.DoesNotContain("The change in", page);
+    }
+
+    [Fact]
     public async Task OwnMessagesAreEscapedAndWrongOnesExplained()
     {
         Assert.Contains("not an HL7 v2 message", await Post(("message", "hello"), ("step", "start")));

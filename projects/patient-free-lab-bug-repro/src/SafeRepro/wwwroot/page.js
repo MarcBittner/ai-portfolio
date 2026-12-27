@@ -1,9 +1,10 @@
 "use strict";
-// The page works without this script. With it, a click does not jump to the top, and a reload keeps the step.
-const KEY = "patient-free-lab-bug-repro";
+// The page works without this script. With it, a click does not jump to the top. Each step is an entry in the
+// history of this tab, so that Back leads to the step before and a reload keeps the step.
+const FIRST = [["ticket", "long-name"], ["step", "open"]];
 let turn = 0;
 
-async function show(fields) {
+async function show(fields, isNew) {
   const mine = ++turn;
   document.body.classList.add("busy");
   let next = null;
@@ -31,11 +32,7 @@ async function show(fields) {
   document.getElementById("main").replaceWith(main);
   document.querySelector("nav").replaceWith(next.querySelector("nav"));
   offerCopy();
-  try {
-    sessionStorage.setItem(KEY, JSON.stringify(fields));
-  } catch {
-    // Without storage a reload starts from the first ticket.
-  }
+  if (isNew) history.pushState(fields, "");
   const box = main.querySelector(".agent .box");
   if (box && matchMedia("(max-width: 860px)").matches) box.scrollIntoView({ block: "start" });
   else if (box && box.getBoundingClientRect().top < 0) scrollTo({ top: 0 });
@@ -60,12 +57,8 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("submit", (e) => {
   if (e.target.method !== "post") return;
   e.preventDefault();
-  show([...new FormData(e.target, e.submitter)]);
+  show([...new FormData(e.target, e.submitter)], true);
 });
 
-try {
-  const kept = JSON.parse(sessionStorage.getItem(KEY));
-  if (Array.isArray(kept)) show(kept);
-} catch {
-  sessionStorage.removeItem(KEY);
-}
+addEventListener("popstate", (e) => show(e.state ?? FIRST, false));
+if (history.state) show(history.state, false);

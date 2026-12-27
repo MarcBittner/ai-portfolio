@@ -5,6 +5,6 @@
   <dt>Age</dt><dd>@Model.Age</dd>
   @foreach (var row in Model.Rows)
   {
-    <dt>@(row.Test == "" ? "Result" : row.Test)</dt><dd>@row.Value @row.Unit@(row.Flag == "" ? "" : $", flag {row.Flag}")</dd>
+    <dt>@(row.Test == "" ? "Result" : row.Test)</dt><dd>@row.Value @row.Unit@(row.Flag == "" ? "" : row.Flag is "H" or "L" or "N" ? $", flag {row.Flag}" : $" ({row.Flag})")</dd>
   }
 </dl>

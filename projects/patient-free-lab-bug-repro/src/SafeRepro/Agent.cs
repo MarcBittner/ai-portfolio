@@ -90,8 +90,7 @@ public sealed class Agent(HttpClient http, IConfiguration settings)
             return Rules(h, "The model's answer has no cause or no change, or is too long. Fixed rules answer.");
         }
         var method = h.Outcome!.Method;
-        var start = Source.LineOf($" {method}(string") is var s && Source.Broken.Contains($" {method}(string", StringComparison.Ordinal) ? s : Source.LineOf($" {method}(");
-        var end = start + Source.Method(Source.Broken, method).Split('\n').Length - 1;
+        var (start, end) = Source.Span(Source.Broken, method);
         if (line < start || line > end)
         {
             return Rules(h, $"The model points at line {line}. The failure is in {method}(), lines {start} to {end}. Its answer was refused, and fixed rules answer.");
@@ -103,8 +102,8 @@ public sealed class Agent(HttpClient http, IConfiguration settings)
     public static Diagnosis Rules(Handoff h, string note)
     {
         var o = h.Outcome!;
-        var needs = h.Kept.Count == 0 ? "It fails with placeholders too, so the text itself is not what matters."
-            : "It fails only when these hold: " + string.Join("; ", h.Kept.Select(k => $"{k.Field.ToLowerInvariant()}, {k.Trait}")) + ".";
+        var needs = h.Kept.Count == 0 ? "It fails with placeholders too, so the failure needs nothing from this patient."
+            : "In the forms that were tried, the failure needs: " + string.Join("; ", h.Kept.Select(k => $"{k.Field.ToLowerInvariant()}, {k.Trait}")) + ".";
         return new("rules", note, o.Line, $"{o.Where}. {needs}",
             $"Read “{Source.Line(o.Line)}” with these values, and make {o.Method}() handle them.");
     }

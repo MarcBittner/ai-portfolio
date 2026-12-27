@@ -22,8 +22,8 @@ public class AgentTests
 
     private static string Says(string content) => JsonSerializer.Serialize(new { model = "m-1", choices = new[] { new { message = new { content } } } });
 
-    private static Task<Diagnosis> Ask(Stub stub, string url = "http://model.test") =>
-        new Agent(new HttpClient(stub), new ConfigurationBuilder().AddInMemoryCollection([new("LLM_GATEWAY_URL", url)]).Build()).Ask(LongName, default);
+    private static Task<Diagnosis> Ask(Stub stub, string url = "http://model.test", Handoff? handoff = null) =>
+        new Agent(new HttpClient(stub), new ConfigurationBuilder().AddInMemoryCollection([new("LLM_GATEWAY_URL", url)]).Build()).Ask(handoff ?? LongName, default);
 
     [Fact]
     public async Task ACheckedAnswerIsShownAsTheModels()
@@ -55,6 +55,19 @@ public class AgentTests
         Assert.Equal("rules", d.By);
         Assert.Contains(why, d.Note);
         Assert.Contains("21 characters", d.Cause);
+    }
+
+    [Theory]
+    [InlineData("long-name", "return name")]
+    [InlineData("spring-night", "ConvertTimeToUtc(local")]
+    [InlineData("leap-day", "var birthday =")]
+    [InlineData("name-in-result", "decimal.Parse(row")]
+    [InlineData("lost-flag", "var adult =")]
+    public async Task ARightAnswerIsTakenForEachTicket(string ticket, string at)
+    {
+        var line = Source.LineOf(at);
+        var d = await Ask(new Stub(HttpStatusCode.OK, Says($"{{\"line\": {line}, \"cause\": \"x\", \"change\": \"y\"}}")), handoff: new(Source.Read(ticket + ".hl7"), signed: true));
+        Assert.Equal(("model", line), (d.By, d.Line));
     }
 
     [Fact]

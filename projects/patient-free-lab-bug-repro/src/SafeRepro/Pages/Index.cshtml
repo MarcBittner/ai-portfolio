@@ -32,7 +32,7 @@
   <h2>Stays in the clinic</h2>
   @if (h is not null)
   {
-    <p class="small">The message as the lab sent it. Marked: @h.Fields values that say, or could say, who the patient is. All of it is invented.</p>
+    <p class="small">The message as the lab sent it. Marked: @h.Fields values that say, or could say, who the patient is.@(Model.Ticket == "" ? "" : " All of it is invented.")</p>
     <partial name="_Message" model='(Model.Message, h.Replaced, "real")' />
     @if ((h.State == State.NoFailure ? h.Original : Model.FixedReal)?.Filed is { } filed && Model.FixedReal?.Failed != true)
     {
@@ -41,7 +41,7 @@
     }
     @if (h.Original.Failed)
     {
-      <h3>What the log says</h3>
+      <h3>@(h.Original.Filed is null ? "What the log says" : "What is wrong")</h3>
       <pre tabindex="0" class="log">@h.Original.Where
 @h.Original.Text</pre>
       <h3>Intake.cs, line @h.Original.Line</h3>
@@ -66,7 +66,7 @@
   }
   else if (h.State == State.NoFailure)
   {
-    <div class="box good"><strong>Nothing goes out</strong><p>The intake files this message, and its flags are those of the lab. There is no failure to hand over.</p></div>
+    <div class="box good"><strong>Nothing goes out</strong><p>The intake files this message. Where it sets H, L or N, the lab sent no other flag. There is no failure to hand over.</p></div>
   }
   else if (Model.Step == "start")
   {
@@ -109,20 +109,23 @@
     {
       var good = !Model.FixedReal!.Failed && !Model.FixedStandIn!.Failed;
       <div class="box @(good ? "good" : "bad")">
-        <strong>@(good ? "The real result is filed" : "The prepared fix is not enough")</strong>
+        <strong>@(good ? "The real result is filed" : "The prepared fixes do not cover this")</strong>
         @if (good)
         {
           <p>The prepared fix passes on the stand-in, and inside the clinic it files the real message too: see “Filed with the fix”. The agent did not see that message.</p>
         }
         else
         {
-          <p>@(Model.FixedReal.Failed ? $"With the fix the real message still fails: {Model.FixedReal.Kind} in {Model.FixedReal.Method}()." : "") The stand-in still shows this to the agent, without the patient.</p>
+          <p>@(Model.FixedReal.Failed ? $"With the fix the real message still fails: {Model.FixedReal.Kind} in {Model.FixedReal.Method}()." : "") The report still holds a test without the patient that shows this failure.</p>
         }
       </div>
-      <h3>The change in @(h.Outcome!.Method)()</h3>
-      <pre tabindex="0" class="diff">@foreach (var line in Diff.Lines(Source.Method(Source.Broken, h.Outcome.Method), Source.Method(Source.Fixed, h.Outcome.Method)))
+      @if (good)
+      {
+        <h3>The change in @(h.Outcome!.Method)()</h3>
+        <pre tabindex="0" class="diff">@foreach (var line in Diff.Lines(Source.Method(Source.Broken, h.Outcome.Method), Source.Method(Source.Fixed, h.Outcome.Method)))
 {<span class="@(line[0] == '+' ? "add" : line[0] == '-' ? "del" : "")">@line</span>}</pre>
-      <p class="small">This fix was written in advance for the five sample tickets. It does not come from the model.</p>
+      }
+      <p class="small">The fixes were written in advance for the five sample tickets. They do not come from the model.</p>
     }
     else if (Model.Step == "ask" && Model.Diagnosis is { } d)
     {
@@ -142,8 +145,8 @@
       <div class="box @(h.State == State.Ready ? "good" : "stop")">
         @if (h.State == State.Ready)
         {
-          <strong>Same failure, no patient</strong>
-          <p>@h.Runs runs of the intake found the least that has to stay. The report below is all that goes out.</p>
+          <strong>@(h.Kept.Any(k => k.NeedsPrivacy) ? "Same failure, date signed" : "Same failure, no patient")</strong>
+          <p>The intake ran @h.Runs times to find the plainest message that still fails. The report below is all of the message that goes out.</p>
         }
         else
         {
@@ -177,7 +180,7 @@
           <div><b>@k.Field:</b> @k.Trait @if (k.NeedsPrivacy) {<em class="@(Model.Signed ? "yes" : "no")">@(Model.Signed ? "signed" : "needs a signature")</em>}</div>
         }
       </td></tr>
-      <tr><th scope="row">Not replaced</th><td>sex, test, value, unit, range and flag, and the names of the lab and the clinic</td></tr>
+      <tr><th scope="row">Not replaced</th><td>sex, test, numeric value, unit, range and flag, and the names of the lab and the clinic</td></tr>
     </table></div>
     @if (h.State == State.Ready)
     {
@@ -197,7 +200,7 @@
   }
 </section>
 </main>
-<footer class="small">All patients, results and ranges are invented. The server works out each page from the message in your browser and stores nothing.
+<footer class="small">All patients, results and ranges are invented. The server works out each page from the message in the form and stores nothing.
   For a pipeline there is <a href="/swagger">the same gate as an API</a>.</footer>
 <script src="/page.js" asp-append-version="true"></script>
 </body>

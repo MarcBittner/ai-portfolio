@@ -26,14 +26,16 @@ public sealed record Outcome(string Kind, string Method, int Line, string Text, 
             return new Outcome(e.GetType().Name, frame?.GetMethod()?.Name ?? "File", frame?.GetFileLineNumber() ?? 0, e.Message.ReplaceLineEndings(" "), null);
         }
         // The lab sends its own flag. A different one here is a failure that throws nothing.
-        var flags = message.Rows("OBX").Select(row => row("8")).ToList();
+        // HH and LL are critical values. The intake knows H and L only.
+        var sent = message.Rows("OBX").Select(row => row("8")).ToList();
+        var flags = sent.Select(f => f is "HH" ? "H" : f is "LL" ? "L" : f).ToList();
         for (var i = 0; i < flags.Count; i++)
         {
             var flag = filed.Rows[i].Flag;
             if (flags[i] is "H" or "L" or "N" && flag is "H" or "L" or "N" && flags[i] != flag)
             {
                 return new Outcome("Wrong flag", "Row", Source.LineOf("var flag ="),
-                    $"The lab flagged result {i + 1} {flags[i]}. The intake filed it as {flag}.", filed, flags[i], i);
+                    $"The lab flagged result {i + 1} {sent[i]}. The intake filed it as {flag}.", filed, flags[i], i);
             }
         }
         return new Outcome("", "", 0, "", filed);
@@ -59,13 +61,20 @@ public static class Source
     /// <summary>One method with its comments, from the signature to the closing brace.</summary>
     public static string Method(string source, string name)
     {
+        var (from, to) = Span(source, name);
+        return from == 0 ? "" : string.Join("\n", source.Split('\n')[(from - 1)..to].Select(l => l.Length > 4 ? l[4..] : l));
+    }
+
+    /// <summary>The first and the last line of a method, counted from 1. Zeros when it is not there.</summary>
+    public static (int From, int To) Span(string source, string name)
+    {
         var lines = source.Split('\n');
         var from = Array.FindIndex(lines, l => l.StartsWith("    p", StringComparison.Ordinal) && l.Contains($" {name}(", StringComparison.Ordinal));
         if (from < 0)
         {
-            return "";
+            return (0, 0);
         }
         var to = Array.FindIndex(lines, from, l => l == "    }" || l.EndsWith(';') && l.StartsWith("        ", StringComparison.Ordinal) && lines[from].EndsWith("=>", StringComparison.Ordinal));
-        return string.Join("\n", lines[from..(to + 1)].Select(l => l.Length > 4 ? l[4..] : l));
+        return (from + 1, to + 1);
     }
 }

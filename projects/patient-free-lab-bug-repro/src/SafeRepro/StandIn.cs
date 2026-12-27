@@ -34,8 +34,13 @@ public sealed partial class StandIn
         ["NTE-3"] = "Note",
     };
 
-    /// <summary>The Wednesday on which each stand-in was collected.</summary>
-    private static readonly DateTime Day = new(2023, 5, 17);
+    // More than one, because a patient can have the date of the placeholder.
+    private static readonly string[] Wednesdays = ["20230517", "20220518", "20210519"];
+    private static readonly string[] BirthDates = ["19800101", "19810101", "19820101"];
+
+    /// <summary>The Wednesday on which the stand-in was collected.</summary>
+    private readonly DateTime day;
+    private readonly string birthDate;
 
     private readonly string[][] original;
     private readonly List<Group> groups = [];
@@ -48,10 +53,12 @@ public sealed partial class StandIn
         original = message.Segments.Select(s => s.ToArray()).ToArray();
         var replaced = Parts().Where(p => !IsKept(p.Place, p.Value)).ToList();
         Remember(replaced.Select(p => p.Value));
+        day = Date(Wednesdays.FirstOrDefault(d => !secrets.Contains(d)) ?? Wednesdays[0])!.Value;
+        birthDate = BirthDates.FirstOrDefault(d => !secrets.Contains(d)) ?? BirthDates[0];
 
         var times = replaced.Where(p => Id(p.Place) != "PID-7" && Date(p.Value) is not null).ToList();
         var main = times.FirstOrDefault(p => Id(p.Place) == "OBR-7");
-        var collected = Date((main.Value is null ? times.FirstOrDefault() : main).Value ?? "") ?? Day;
+        var collected = Date((main.Value is null ? times.FirstOrDefault() : main).Value ?? "") ?? day;
         foreach (var same in replaced.Except(times).GroupBy(p => (p.Value, Birth: Id(p.Place) == "PID-7" && Date(p.Value) is not null)))
         {
             var places = same.Select(p => p.Place).ToList();
@@ -141,9 +148,16 @@ public sealed partial class StandIn
     public IReadOnlyList<string> Found(string text)
     {
         var words = Words().Matches(text).Select(m => m.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return secrets.Where(s => words.Contains(s) || !Words().Match(s).Value.Equals(s, StringComparison.Ordinal) && text.Contains(s, StringComparison.OrdinalIgnoreCase))
+        var numbers = SplitNumbers().Matches(text).Select(m => Digits(m.Value)).ToList();
+        return secrets.Where(s => words.Contains(s) || !Words().Match(s).Value.Equals(s, StringComparison.Ordinal) && text.Contains(s, StringComparison.OrdinalIgnoreCase)
+                || numbers.Count > 0 && Digits(s) is { Length: >= 6 } digits && !s.Any(char.IsLetter) && numbers.Any(n => n.Contains(digits, StringComparison.Ordinal) || n == MonthFirst(s)))
             .Order(StringComparer.OrdinalIgnoreCase).ToList();
     }
+
+    private static string Digits(string text) => string.Concat(text.Where(char.IsAsciiDigit));
+
+    /// <summary>A date as it is written in the United States, 05/17/2023, without its signs. Empty for anything else.</summary>
+    private static string MonthFirst(string secret) => secret.Length == 10 && secret[4] == '-' && secret[7] == '-' ? secret[5..7] + secret[8..] + secret[..4] : "";
 
     public int SecretCount => secrets.Count;
 
@@ -249,13 +263,13 @@ public sealed partial class StandIn
         return levels;
     }
 
-    private static List<Level> Births(string value, DateTime collected, int count)
+    private List<Level> Births(string value, DateTime collected, int count)
     {
         var born = Date(value)!.Value.Date;
-        var day = collected.Date;
-        var age = day.Year - born.Year;
-        age -= born.AddYears(age) > day ? 1 : 0;
-        var levels = new List<Level> { Same("", false, "19800101", count) };
+        var on = collected.Date;
+        var age = on.Year - born.Year;
+        age -= born.AddYears(age) > on ? 1 : 0;
+        var levels = new List<Level> { Same("", false, birthDate, count) };
         void Add(string keeps, bool privacy, DateTime d)
         {
             var text = d.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
@@ -266,13 +280,13 @@ public sealed partial class StandIn
         }
         if (age is >= 0 and <= 89)
         {
-            Add($"age {age} on the day of collection", false, Day.AddYears(-age).AddDays(-183));
-            var since = (day - born.AddYears(age)).Days;
-            Add(since == 0 ? $"collected on the day of turning {age}" : $"age {age}, collected {since} days after the birthday", false, Day.AddYears(-age).AddDays(-since));
+            Add($"age {age} on the day of collection", false, day.AddYears(-age).AddDays(-183));
+            var since = (on - born.AddYears(age)).Days;
+            Add(since == 0 ? $"collected on the day of turning {age}" : $"age {age}, collected {since} days after the birthday", false, day.AddYears(-age).AddDays(-since));
         }
         else if (age is > 89 and < 130)
         {
-            Add("older than 89", false, Day.AddYears(-90).AddDays(-183));
+            Add("older than 89", false, day.AddYears(-90).AddDays(-183));
         }
         var leap = born is { Month: 2, Day: 29 };
         if (born.Year > 1800)
@@ -287,11 +301,11 @@ public sealed partial class StandIn
     /// All times move by the same number of days, so the hours between them stay as they were.
     /// Safe harbor lets only the year of a date go out, so an hour or a weekday needs a signature like a day or a month.
     /// </summary>
-    private static List<Level> Times(List<string> values, DateTime collected)
+    private List<Level> Times(List<string> values, DateTime collected)
     {
         var levels = new List<Level>
         {
-            new("", false, values.Select(v => Written(v, Day.AddHours(12))).ToList()),
+            new("", false, values.Select(v => Written(v, day.AddHours(12))).ToList()),
         };
         void Add(string keeps, bool privacy, DateTime target)
         {
@@ -301,8 +315,8 @@ public sealed partial class StandIn
                 levels.Add(new(keeps, privacy, values.Select(v => Written(v, Shift(Date(v)!.Value, days))).ToList()));
             }
         }
-        Add($"the time of day, {collected:HH:mm}, and the hours between the times", true, Day);
-        Add($"the time of day, {collected:HH:mm}, on a {collected.DayOfWeek}", true, Day.AddDays((int)collected.DayOfWeek - (int)Day.DayOfWeek));
+        Add($"the time of day, {collected:HH:mm}, and the hours between the times", true, day);
+        Add($"the time of day, {collected:HH:mm}, on a {collected.DayOfWeek}", true, day.AddDays((int)collected.DayOfWeek - (int)day.DayOfWeek));
         if (collected.Year > 1800)
         {
             var nth = (collected.Day - 1) / 7;
@@ -317,7 +331,7 @@ public sealed partial class StandIn
         return levels;
     }
 
-    private static DateTime Shift(DateTime d, int days)
+    private DateTime Shift(DateTime d, int days)
     {
         try
         {
@@ -325,7 +339,7 @@ public sealed partial class StandIn
         }
         catch (ArgumentOutOfRangeException)
         {
-            return Day;
+            return day;
         }
     }
 
@@ -343,6 +357,10 @@ public sealed partial class StandIn
 
     [GeneratedRegex("^[A-Z]{1,8}$")]
     private static partial Regex Code();
+
+    /// <summary>A number with signs between its digits, such as 419-555-0168.</summary>
+    [GeneratedRegex(@"\d+(?:[-+. ()/]+\d+)+")]
+    private static partial Regex SplitNumbers();
 
     [GeneratedRegex(@"[\p{L}\p{M}]+|\d+")]
     private static partial Regex Words();

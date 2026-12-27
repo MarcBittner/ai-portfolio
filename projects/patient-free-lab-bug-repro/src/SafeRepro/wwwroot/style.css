@@ -26,7 +26,7 @@ section.clinic { border-top: 4px solid #7a8b8f; }
 section.agent { border-top: 4px solid var(--teal); }
 section > p { margin: 0 0 8px; }
 pre { margin: 0; padding: 10px 12px; background: #f4f7f7; border: 1px solid var(--line); border-radius: 4px; font: 13px/20px ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; }
-pre.message, pre.log, pre.pack { white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.message, pre.log, pre.pack, pre code, pre.diff { white-space: pre-wrap; overflow-wrap: anywhere; }
 pre.message .line { display: block; padding-left: 28px; text-indent: -28px; }
 pre.log { background: var(--badback); border-color: #ecc4be; }
 mark { border-radius: 2px; color: inherit; padding: 1px 0; }
@@ -47,6 +47,7 @@ pre + .small { margin: 6px 0 0; }
 .box.good strong { color: var(--good); }
 .box.stop { background: var(--stopback); border-color: var(--stop); }
 .box.stop strong { color: var(--stop); }
+.box + .small { margin-top: 10px; }
 .box.failed { margin-bottom: 10px; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
@@ -63,7 +64,7 @@ em.no { background: var(--stopback); color: var(--stop); }
 .diff .add { background: #d6f0de; }
 .diff .del { background: #fadbd6; }
 details { margin-top: 14px; }
-summary { cursor: pointer; color: var(--teal); padding: 6px 0; }
+summary { cursor: pointer; color: var(--teal); padding: 10px 0; }
 textarea { display: block; width: 100%; max-width: 100%; margin: 6px 0 10px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; font: 13px/20px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 footer { padding-top: 16px; padding-bottom: 30px; }
 @media (max-width: 860px) {
