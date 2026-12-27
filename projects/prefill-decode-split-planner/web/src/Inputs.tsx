@@ -38,7 +38,7 @@ export function Inputs({ setup, onChange, ready }: { setup: Setup; onChange: (s:
   useEffect(() => { setConfig(setup.config); setLog(setup.log); }, [setup.config, setup.log]);
 
   return (
-    <section className="inputs" aria-label="Your case">
+    <section className="inputs" id="case" aria-label="Your case">
       <h2>Workload</h2>
       <div className="tabs">{WORKLOADS.map((x) => (
         <button key={x.id} aria-pressed={x.id === w.id && !setup.log} onClick={() => set({ workload: x, log: "" })}>{x.name}</button>
@@ -52,8 +52,8 @@ export function Inputs({ setup, onChange, ready }: { setup: Setup; onChange: (s:
           <Num label="Prompt already cached" unit="%" value={Math.round(w.cachedShare * 100)} onSet={(v) => work({ cachedShare: v / 100 })} />
         </div>}
       <div className="fields">
-        <Num label="First token within" unit="ms" value={w.ttftMs} onSet={(v) => set({ workload: { ...w, ttftMs: v } })} />
-        <Num label="Then per token" unit="ms" value={w.tpotMs} onSet={(v) => set({ workload: { ...w, tpotMs: v } })} />
+        <Num label="First token (TTFT) within" unit="ms" value={w.ttftMs} onSet={(v) => set({ workload: { ...w, ttftMs: v } })} />
+        <Num label="Then per token (TPOT)" unit="ms" value={w.tpotMs} onSet={(v) => set({ workload: { ...w, tpotMs: v } })} />
       </div>
 
       <h2>Model</h2>

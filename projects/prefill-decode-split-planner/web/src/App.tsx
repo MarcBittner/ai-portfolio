@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Drills } from "./Drills";
 import { Inputs } from "./Inputs";
 import { GainMap } from "./GainMap";
-import { gain } from "./plan";
 import { Pool } from "./pool";
 import { prepare, SAMPLE, type Setup } from "./setup";
 import { Why } from "./Why";
@@ -59,9 +58,10 @@ export function App() {
       <header>
         <div>
           <h1>Split prefill and decode, or keep them together?</h1>
-          <p>Prompts are bound by compute, tokens by memory bandwidth. Splitting them onto separate servers ends the
-            fight, but every KV cache must cross the network. This planner says which layout serves more requests on
-            time, each at its own best settings, and why.</p>
+          <p>For teams that run LLM inference on their own GPUs. On shared servers, long prompts hold up running answers.
+            On separate servers they do not, but each KV cache must cross the network. This planner says which layout
+            gives more goodput within your TTFT and TPOT limits, and why.</p>
+          <p><b>Pick a workload or change a number. The answer follows.</b> <a className="jump" href="#case">Change the case</a></p>
         </div>
         <button className="plain" onClick={() => setSetup(SAMPLE)}>Reset sample data</button>
       </header>
@@ -71,7 +71,7 @@ export function App() {
           <section className={`answer ${fresh?.verdict.choice ?? ""}`} aria-live="polite">
             {problem ? <p className="problem" role="alert">{problem}</p>
               : failed ? <p className="problem" role="alert">{failed}</p>
-              : !fresh ? <p className="line quiet">Simulating both layouts…</p>
+              : !fresh ? <p className="line quiet">Simulating both layouts… This takes a few seconds, with long answers up to a minute and a half.</p>
               : <>
                 <p className="line">{headline(fresh.verdict)}</p>
                 <p>{spread(fresh.verdict, setup.margin)}</p>
@@ -101,7 +101,7 @@ function Bars({ full, cost }: { full: Full; cost: (rate: number) => string | nul
           <div role="cell"><b>{rateText(c.rate)}</b> requests/s on time{cost(c.rate) && <>, {cost(c.rate)} per million tokens</>}</div>
         </div>
       ))}
-      <p className="quiet">On time means both limits met for at least 90% of the requests{gain(full.verdict.best) === Infinity ? "" : ", for the whole fleet"}. Each layout gets its best step size or server mix. Tokens count prompt and answer.</p>
+      <p className="quiet">This is goodput: the highest rate of the whole fleet at which at least 90% of the requests meet both limits. Each layout gets its best step size or server mix. Tokens count prompt and answer.</p>
     </div>
   );
 }

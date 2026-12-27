@@ -14,11 +14,11 @@ export function Why({ full, ready }: { full: Full; ready: Ready }) {
   const loser = splitAhead ? together : split;
   const rows: [string, (b: Breakdown) => string, ((b: Breakdown) => boolean)?][] = [
     ["Requests on time", (b) => `${Math.floor(100 * b.onTime)}%`, (b) => b.onTime < 0.9],
-    [`First token, 90% within (limit ${seconds(limits.ttft)})`, (b) => seconds(b.ttft), (b) => b.ttft > limits.ttft],
+    [`First token (TTFT), 90% within (limit ${seconds(limits.ttft)})`, (b) => seconds(b.ttft), (b) => b.ttft > limits.ttft],
     ["– waiting in the queue, on average", (b) => seconds(b.queued)],
     ["– computing the prompt", (b) => seconds(b.prefilled)],
     ["– moving the KV cache", (b) => (b.layout.kind === "split" ? seconds(b.moved) : "stays put")],
-    [`Per later token, 90% within (limit ${ms(limits.tpot * 1000)})`, (b) => ms(b.tpot * 1000), (b) => b.tpot > limits.tpot],
+    [`Per later token (TPOT), 90% within (limit ${ms(limits.tpot * 1000)})`, (b) => ms(b.tpot * 1000), (b) => b.tpot > limits.tpot],
     ["– the decode step alone, on average", (b) => ms(b.step)],
     ["– waiting for prompts in the same step", (b) => ms(b.waited)],
     ["Prompt time goes to", (b) => top(b.prefillBound)],

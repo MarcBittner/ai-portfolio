@@ -43,3 +43,16 @@ test.each([
   expect(() => readConfig(text)).toThrow(BadConfig);
   expect(() => readConfig(text)).toThrow(says);
 });
+
+test("a zero or a null in a config means there is none", () => {
+  const all = readConfig(JSON.stringify({ ...CONFIGS["DeepSeek-V3"], first_k_dense_replace: 0, n_shared_experts: 0 }));
+  expect(all.sparseLayers).toBe(61);
+  expect(readConfig(JSON.stringify({ ...CONFIGS["DeepSeek-V3"], q_lora_rank: null })).attention).toBe("MLA");
+});
+
+test("a model with mixed attention is refused, not misjudged", () => {
+  const mixed = { ...CONFIGS["Llama-3.3-70B"], layer_types: ["full_attention", "linear_attention"] };
+  expect(() => readConfig(JSON.stringify(mixed))).toThrow("linear_attention");
+  expect(() => readConfig(JSON.stringify({ ...CONFIGS["Llama-3.3-70B"], attn_type_list: [1, 0] }))).toThrow("attention");
+  expect(readConfig(JSON.stringify({ ...CONFIGS["Llama-3.3-70B"], layer_types: ["full_attention"], attn_type_list: [1] })).layers).toBe(80);
+});

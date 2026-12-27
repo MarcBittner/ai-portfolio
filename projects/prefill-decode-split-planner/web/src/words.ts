@@ -4,10 +4,10 @@ import { gain, type Breakdown, type Verdict } from "./plan";
 import type { Layout, Limits } from "./simulate";
 
 export const layoutName = (l: Layout) =>
-  l.kind === "split" ? `${l.prefill} prefill + ${l.decode} decode` : `${l.servers} that do both, ${l.chunk.toLocaleString("en-US")} tokens per step`;
+  l.kind === "split" ? `${l.prefill} prefill + ${l.decode} decode servers` : `${l.servers} servers that do both, up to ${l.chunk.toLocaleString("en-US")} tokens per step`;
 
 export const seconds = (s: number) => (s >= 100 ? `${Math.round(s)} s` : s >= 1 ? `${s.toFixed(1)} s` : `${Math.round(s * 1000)} ms`);
-export const ms = (v: number) => `${v < 10 ? v.toFixed(1) : Math.round(v)} ms`;
+export const ms = (v: number) => `${v < 0.05 ? "0" : v < 10 ? v.toFixed(1) : Math.round(v)} ms`;
 export const percent = (v: number) => (v === Infinity ? "only the split works" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(Math.round(v))}%`);
 export const rateText = (r: number) => (r === 0 ? "none" : r >= 100 ? r.toFixed(0) : r >= 1 ? r.toFixed(1) : r.toFixed(2));
 

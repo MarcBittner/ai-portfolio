@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { GPUS, promptStep, stepCost, transferSeconds, type Server } from "./hardware";
 import { preset } from "./models";
-import { capacity, compare, decide, drill, gain, takeApart, type Answer, type Fleet } from "./plan";
-import { simulate, type Layout, type Links } from "./simulate";
+import { capacity, compare, decide, drill, gain, settle, takeApart, type Answer, type Fleet } from "./plan";
+import { simulate, span, type Layout, type Links } from "./simulate";
 import { draw, WORKLOADS, type Request } from "./traffic";
 
 const llama: Server = { model: preset("Llama-3.3-70B"), gpu: GPUS[0], gpus: 4, weights: "fp8", computeShare: 0.5, memoryShare: 0.6 };
@@ -118,4 +118,20 @@ test("prefill is bound by arithmetic and decode by memory, and a dead server is 
   const d = drill(fleet, split(6, 2), trace, 15, "x", "decode", 30, false);
   expect(d.hit).toBeGreaterThan(0);
   expect(d.pause).toBeGreaterThan(0);
+});
+
+test("one mix of servers must serve all traces, not a new one for each", () => {
+  const w = WORKLOADS[2], traces = [1, 3].map((seed) => draw(w, 400, seed));
+  const fleet: Fleet = { server: deepseek, servers: 8, links: { gbit: 25, streamed: true }, limits: { ttft: 3, tpot: 0.04 } };
+  expect(new Set(traces.map((t) => JSON.stringify(compare(fleet, t).split.layout))).size).toBeGreaterThan(1);
+  const answers = settle(fleet, traces);
+  for (const kind of ["split", "together"] as const) expect(new Set(answers.map((a) => JSON.stringify(a[kind].layout))).size).toBe(1);
+}, 60_000);
+
+test("the whole of a long log is played, with the warm-up on top", () => {
+  // Calm for 1,900 requests, then a flood: a run that stops early would miss it.
+  const log: Request[] = Array.from({ length: 2000 }, (_, i) => ({ at: i < 1900 ? i : 1900 + (i - 1900) / 1000, prompt: 1000, cached: 0, output: 10 }));
+  const limits = { ttft: 1, tpot: 0.04 }, { seconds, warmUp } = span(log, 20, limits);
+  expect((seconds - warmUp) * 20).toBeGreaterThanOrEqual(log[log.length - 1].at);
+  expect(simulate(llama, together(4), fast, log, 20, limits).requests.length).toBeGreaterThanOrEqual(1990);
 });

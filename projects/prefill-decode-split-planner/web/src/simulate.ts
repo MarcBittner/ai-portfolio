@@ -141,8 +141,10 @@ export const onTime = (r: Served, l: Limits) =>
 /** How long requests keep coming. The first part only fills the servers and is not counted. */
 export function span(trace: Request[], rate: number, limits: Limits) {
   const output = trace.reduce((s, r) => s + r.output, 0) / trace.length;
-  // Long enough for several generations of answers, and for a queue to grow past the first-token limit.
-  const seconds = Math.max(10, 5 * output * limits.tpot, 4 * limits.ttft, 200 / rate);
+  // Long enough for several generations of answers, for a queue to grow past the first-token limit,
+  // and for the whole trace after the warm-up: a burst late in a log must not be missed.
+  const whole = (4 / 3) * (trace[trace.length - 1].at + 1);
+  const seconds = Math.max(10, 5 * output * limits.tpot, 4 * limits.ttft, 200 / rate, whole / rate);
   return { seconds, warmUp: seconds / 4 };
 }
 

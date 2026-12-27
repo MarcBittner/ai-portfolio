@@ -33,7 +33,7 @@ function need(raw: Raw, key: string): number {
 }
 
 function maybe(raw: Raw, ...keys: string[]): number {
-  for (const key of keys) if (typeof raw[key] === "number") return need(raw, key);
+  for (const key of keys) if (typeof raw[key] === "number") return raw[key] === 0 ? 0 : need(raw, key);
   return 0;
 }
 
@@ -46,6 +46,10 @@ export function readConfig(text: string, name = "your model"): Model {
   }
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new BadConfig("config.json must be one JSON object.");
   if (raw.text_config && typeof raw.text_config === "object") raw = raw.text_config as Raw;
+
+  const kinds = Array.isArray(raw.layer_types) ? raw.layer_types : [];
+  const other = kinds.find((k) => k !== "full_attention") ?? (Array.isArray(raw.attn_type_list) && raw.attn_type_list.includes(0) ? "linear" : undefined);
+  if (other) throw new BadConfig(`Some layers of this model use "${String(other).slice(0, 40)}" attention. The planner only knows full attention in each layer.`);
 
   const layers = need(raw, "num_hidden_layers");
   const hidden = need(raw, "hidden_size");
@@ -60,7 +64,7 @@ export function readConfig(text: string, name = "your model"): Model {
   let attentionParams: number, keyWidth: number, valueWidth: number, kvPerLayer: number;
   let attention: Model["attention"];
   if (kvRank) {
-    const qRank = need(raw, "q_lora_rank");
+    const qRank = maybe(raw, "q_lora_rank");
     const rope = need(raw, "qk_rope_head_dim");
     const nope = need(raw, "qk_nope_head_dim");
     const value = need(raw, "v_head_dim");
@@ -68,7 +72,7 @@ export function readConfig(text: string, name = "your model"): Model {
     keyWidth = heads * (rope + nope);
     valueWidth = heads * value;
     kvPerLayer = kvRank + rope;
-    attentionParams = hidden * qRank + qRank * keyWidth + hidden * (kvRank + rope) + kvRank * heads * (nope + value) + valueWidth * hidden;
+    attentionParams = (qRank ? hidden * qRank + qRank * keyWidth : hidden * keyWidth) + hidden * (kvRank + rope) + kvRank * heads * (nope + value) + valueWidth * hidden;
   } else {
     attention = kvHeads === heads ? "MHA" : kvHeads === 1 ? "MQA" : "GQA";
     keyWidth = valueWidth = heads * headDim;

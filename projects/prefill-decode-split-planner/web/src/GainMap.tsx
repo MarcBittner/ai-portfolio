@@ -10,6 +10,7 @@ const key = (p: number, o: number) => `${p}/${o}`;
 export function GainMap({ setup, ready, onPick }: { setup: Setup; ready: Ready; onPick: (s: Setup) => void }) {
   const [cells, setCells] = useState<Record<string, Answer>>({});
   const [state, setState] = useState<"" | "drawing" | "done">("");
+  const [failed, setFailed] = useState("");
   const pool = useRef(new Pool(Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1))));
   const w = setup.workload;
   // Everything the map depends on; the prompt and answer lengths are its axes.
@@ -17,6 +18,7 @@ export function GainMap({ setup, ready, onPick }: { setup: Setup; ready: Ready; 
   useEffect(() => {
     setCells({});
     setState("");
+    setFailed("");
     return () => pool.current.clear();
   }, [basis]);
 
@@ -24,10 +26,16 @@ export function GainMap({ setup, ready, onPick }: { setup: Setup; ready: Ready; 
     pool.current.clear();
     setCells({});
     setState("drawing");
+    setFailed("");
     const jobs = OUTPUTS.flatMap((output) => PROMPTS.map((prompt) =>
       pool.current.run({ kind: "cell", fleet: ready.fleet, workload: { ...w, prompt, output } })
         .then((a) => setCells((c) => ({ ...c, [key(prompt, output)]: a })))));
-    Promise.all(jobs).then(() => setState("done"), () => setState(""));
+    Promise.all(jobs).then(() => setState("done"), (e: Error) => {
+      pool.current.clear();
+      setCells({});
+      setState("");
+      setFailed(e.message);
+    });
   };
 
   const values = Object.values(cells), wins = values.filter((a) => gain(a) >= setup.margin).length;
@@ -38,6 +46,7 @@ export function GainMap({ setup, ready, onPick }: { setup: Setup; ready: Ready; 
       {state === "" ? <button className="main" onClick={draw}>Draw the map</button>
         : <p aria-live="polite">{state === "drawing" ? `${values.length} of ${PROMPTS.length * OUTPUTS.length} cases compared…`
           : `The split gains at least ${setup.margin}% in ${wins} of ${values.length} cases. Press one to load it.`}</p>}
+      {failed && <p className="problem" role="alert">{failed}</p>}
       {state && <div className="scroll"><table className="map">
         <thead><tr><th>Answer</th>{PROMPTS.map((p) => <th key={p}>{short(p)}</th>)}</tr></thead>
         <tbody>{OUTPUTS.map((o) => <tr key={o}><th>{short(o)}</th>{PROMPTS.map((p) => {
@@ -51,7 +60,7 @@ export function GainMap({ setup, ready, onPick }: { setup: Setup; ready: Ready; 
             {none ? "neither" : g === Infinity ? "split only" : percent(g)}</button></td>;
         })}</tr>)}</tbody>
       </table>
-      <p className="quiet">Columns: prompt tokens. Green: split wins. Amber: together wins. Grey: within {setup.margin}%. One drawn trace per case.</p></div>}
+      <p className="quiet">Columns: prompt tokens. Rows: answer tokens. Green: split wins. Amber: together wins. Grey: within {setup.margin}%. One drawn trace per case.</p></div>}
     </section>
   );
 }

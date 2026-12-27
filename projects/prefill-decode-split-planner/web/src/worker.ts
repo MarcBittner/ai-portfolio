@@ -1,4 +1,4 @@
-import { compare, decide, drill, takeApart, type Answer, type Breakdown, type Drill, type Fleet, type Verdict } from "./plan";
+import { compare, decide, drill, settle, takeApart, type Answer, type Breakdown, type Drill, type Fleet, type Verdict } from "./plan";
 import { draw, type Request, type Workload } from "./traffic";
 
 export type Ask =
@@ -31,7 +31,7 @@ function work(ask: Ask): Reply[Ask["kind"]] {
     }
     return { rate, rows };
   }
-  const answers = ask.traces.map((t) => compare(fleet, t));
+  const answers = settle(fleet, ask.traces);
   const verdict = decide(answers, ask.margin);
   const { together, split } = verdict.best;
   const rate = Math.max(together.rate, split.rate) || 0.1;

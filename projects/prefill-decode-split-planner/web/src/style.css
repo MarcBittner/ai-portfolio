@@ -4,7 +4,7 @@
 body { margin: 0; background: var(--back); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
 header, main, footer { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
 header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-top: 20px; }
-header p { max-width: 86ch; margin: 0; }
+header p { max-width: 86ch; margin: 0 0 4px; }
 h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; }
 h2 { font-size: 18px; margin: 0 0 8px; }
 h3 { font-size: 15px; margin: 14px 0 4px; }
@@ -48,8 +48,18 @@ th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var
 .map button { width: 100%; border: 1px solid transparent; padding: 6px 2px; font-size: 14px; font-weight: 600; color: var(--ink); }
 .map .split { background: var(--split-back); } .map .together { background: var(--together-back); } .map .even { background: #e8ebee; } .map .none { background: #fff; border-color: var(--line); color: var(--quiet); font-weight: 400; }
 .wait { color: var(--quiet); }
-.drills { min-width: 720px; } .drills th { font-size: 14px; }
+.jump { display: none; color: #0b5f59; } .drills th { font-size: 14px; }
 @media (max-width: 860px) {
   main { grid-template-columns: minmax(0, 1fr); } .results { order: -1; }
+  .jump { display: block; width: fit-content; padding: 8px 0 0; }
   header { flex-direction: column; gap: 10px; } h1 { font-size: 24px; } .line { font-size: 21px; }
+}
+@media (max-width: 640px) {
+  .map { min-width: 0; } .map th { font-size: 12px; } .map th, .map td { padding: 1px; } .map th:first-child { width: 50px; }
+  .map button { padding: 6px 0; font-size: 11px; letter-spacing: -.02em; }
+  .drills thead tr th:not(:first-child) { display: none; }
+  .drills tr, .drills th, .drills td { display: block; }
+  .drills th { border: 0; padding-right: 0; }
+  .drills td { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+  .drills td::before { content: attr(data-name); color: var(--quiet); font-weight: 400; }
 }

@@ -62,6 +62,28 @@ export const compare = (f: Fleet, trace: Request[]): Answer => ({
   split: best(f, splitLayouts(f.servers), trace),
 });
 
+/**
+ * A fleet is built once, so each layout keeps one setting on all traces. Where the traces disagree,
+ * the setting with the highest rate over all of them is taken.
+ */
+export function settle(f: Fleet, traces: Request[][]): Answer[] {
+  const each = traces.map((t) => compare(f, t));
+  const one = (kind: keyof Answer): Capacity[] => {
+    const layouts = [...new Map(each.map((a) => [JSON.stringify(a[kind].layout), a[kind].layout])).values()];
+    if (layouts.length === 1) return each.map((a) => a[kind]);
+    const sum = (all: Capacity[]) => all.reduce((s, c) => s + c.rate, 0);
+    const rate = (l: Layout, i: number): Capacity => {
+      const own = each[i][kind];
+      if (JSON.stringify(own.layout) === JSON.stringify(l)) return own;
+      const near = own.rate ? capacity(f, l, traces[i], own.rate * 0.7) : own; // saves the climb from a trickle
+      return near.rate ? near : capacity(f, l, traces[i]);
+    };
+    return layouts.map((l) => traces.map((_, i) => rate(l, i))).reduce((top, c) => (sum(c) > sum(top) ? c : top));
+  };
+  const together = one("together"), split = one("split");
+  return traces.map((_, i) => ({ together: together[i], split: split[i] }));
+}
+
 export interface Verdict {
   choice: "split" | "together" | "neither";
   /** Gain of the split in per cent, once per drawn trace, smallest first. */

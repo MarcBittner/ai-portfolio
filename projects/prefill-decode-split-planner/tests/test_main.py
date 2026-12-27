@@ -1,4 +1,5 @@
 import importlib
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -24,3 +25,11 @@ def test_health_page_and_caching(tmp_path, monkeypatch):
 def test_a_missing_file_is_not_cached(tmp_path, monkeypatch):
     missing = client(tmp_path, monkeypatch).get("/assets/gone.js")
     assert missing.status_code == 404 and missing.headers["cache-control"] == "no-cache"
+
+
+def test_a_wrong_address_shows_the_way_back(tmp_path, monkeypatch):
+    c = client(tmp_path, monkeypatch)
+    page = Path(__file__).parents[1] / "web" / "public" / "404.html"
+    (tmp_path / "404.html").write_text(page.read_text())
+    lost = c.get("/nope")
+    assert lost.status_code == 404 and '<a href="/">' in lost.text
