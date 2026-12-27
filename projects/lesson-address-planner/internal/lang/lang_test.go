@@ -15,6 +15,8 @@ func TestShares(t *testing.T) {
 		{"half and half", en + pt, "pt", 0.45, 0.6},
 		{"a formula says nothing", pt + "1/2 + 1/3 = 5/6. ", "pt", 1, 1},
 		{"hindi by its script", "भिन्नों को जोड़ने के लिए हर समान होना चाहिए।", "hi", 1, 1},
+		{"japanese with many chinese characters", "二つの分数の分母が同一の場合、分子同士を加算する。", "ja", 1, 1},
+		{"chinese", "两个分数的分母相同时，把分子相加。", "zh", 1, 1},
 		{"empty", "", "en", 0, 0},
 	} {
 		if got := Shares(c.text)[c.lang]; got < c.low || got > c.high {

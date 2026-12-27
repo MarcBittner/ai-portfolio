@@ -10,7 +10,7 @@ export function Matrix({ reply, setup, onLesson, onMain }: { reply: Reply; setup
     ?? reply.cells.find((c) => c.look === "bad" && c.say.startsWith("points to")) ?? reply.cells.find((c) => c.look === "bad") ?? reply.cells[0];
   return (
     <section>
-      <h2>One lesson, {lesson?.addresses ?? reply.cells.length} addresses</h2>
+      <h2>One lesson at {lesson?.addresses ?? reply.cells.length} {(lesson?.addresses ?? reply.cells.length) === 1 ? "address" : "addresses"}</h2>
       <label className="field"><span>Lesson</span>
         <select value={reply.open} onChange={(e) => onLesson(e.target.value)}>
           {!lesson && <option value={reply.open}>{short(reply.open)}</option>}
@@ -21,7 +21,7 @@ export function Matrix({ reply, setup, onLesson, onMain }: { reply: Reply; setup
         <thead><tr><th>Address</th>{reply.langs.map((l) => <th key={l}>{language(l)}</th>)}</tr></thead>
         <tbody>{reply.rows.map((row) => <tr key={row}><th>{row}</th>{reply.langs.map((l) => {
           const c = reply.cells.find((x) => x.row === row && x.lang === l);
-          return <td key={l}>{c && <button className={c.look} aria-pressed={c.url === cell?.url} onClick={() => setPicked(c.url)}>
+          return <td key={l} data-label={language(l)} className={c ? "" : "none"}>{c && <button className={c.look} aria-pressed={c.url === cell?.url} onClick={() => setPicked(c.url)}>
             <span>{c.say}</span><small>{{ main: "★ main", own: "★ own text", copy: "copy", untranslated: "not translated" }[c.role]}</small></button>}</td>;
         })}</tr>)}</tbody>
       </table></div>
@@ -46,7 +46,7 @@ function Detail({ cell: c, shipped, onMain }: { cell: Cell; shipped: boolean; on
       <p>{role(c)}</p>
       {c.notes && <p><b>What is wrong with this version of the lesson:</b></p>}
       {c.notes && <ul>{c.notes.map((n) => <li key={n}>{n[0].toUpperCase() + n.slice(1)}.</li>)}</ul>}
-      <div className="scroll"><table>
+      <div className="scroll"><table className="tags">
         <thead><tr><th /><th>{shipped ? "Now" : "Today"}</th><th>Planned</th></tr></thead>
         <tbody>{rows.map(([name, now, to]) => {
           const differs = to[0] !== "no matter" && now.join() !== to.join() && !(name === "Canonical" && now[0] === "none" && to[0] === short(c.url));

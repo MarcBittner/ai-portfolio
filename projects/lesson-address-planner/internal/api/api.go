@@ -455,10 +455,17 @@ func Handler(web string) http.Handler {
 	files := http.FileServer(http.Dir(web))
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-cache")
-		if strings.HasPrefix(r.URL.Path, "/assets/") {
-			if _, err := os.Stat(filepath.Join(web, filepath.Clean(r.URL.Path))); err == nil {
-				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-			}
+		file, err := os.Stat(filepath.Join(web, filepath.Clean(r.URL.Path)))
+		switch asset := strings.HasPrefix(r.URL.Path, "/assets/"); {
+		case asset && (err != nil || file.IsDir()):
+			http.NotFound(w, r)
+			return
+		case asset:
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		case err != nil:
+			// A mistyped address leads to the planner.
+			http.Redirect(w, r, "/", http.StatusFound)
+			return
 		}
 		files.ServeHTTP(w, r)
 	})

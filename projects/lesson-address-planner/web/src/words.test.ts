@@ -8,12 +8,17 @@ test("the headline follows the worst fault left", () => {
   expect(headline(reply({ bad: 16, untidy: 5 }))).toBe("16 of 22 lesson versions are hard to find");
   expect(headline(reply({ untidy: 5 }))).toContain("5 of 22 versions have loose ends");
   expect(headline(reply({}))).toContain("Each of the 22");
+  expect(headline({ ...reply({ bad: 15 }), differ: 41 })).toBe("This release would leave 15 of 22 lesson versions hard to find");
 });
 
 test("search engines and answer engines are told apart", () => {
-  expect(toll(reply({ bad: 2, answers: 600 }))).toContain("Search engines get by");
-  expect(toll(reply({ bad: 2, answers: 600, search: 500 }))).toContain("Search engines miss 500");
+  expect(toll(reply({ bad: 2, answers: 600 }))).toContain("many AI crawlers find no text");
+  expect(toll(reply({ bad: 2, answers: 600, search: 500 }))).toContain("At risk in search engines: 500. At risk in AI answers: all 600");
   expect(toll(reply({ bad: 2, answers: 600, search: 600 }))).toContain("hit alike");
+});
+
+test("a crawl without search numbers is not called safe", () => {
+  expect(toll({ ...reply({ bad: 2 }), searches: 0 })).toContain("no search numbers");
 });
 
 test("an untranslated page is named with its share", () => {

@@ -56,4 +56,40 @@ th, td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-
 pre { overflow-x: auto; background: #f2f4f8; padding: 10px; border-radius: 6px; font-size: 13px; margin: 6px 0 0; }
 code { font-size: 14px; overflow-wrap: anywhere; }
 footer { padding: 0 4px 20px; }
-@media (max-width: 640px) { .matrix { min-width: 660px; } .matrix tbody th { width: 120px; overflow-wrap: anywhere; font-size: 13px; } .detail th { width: 96px; } .detail table { min-width: 500px; } .tickets { min-width: 720px; } .tickets tbody th { width: 190px; } header { flex-direction: column; gap: 10px; } .line { font-size: 20px; } h1 { font-size: 23px; } }
+.now { margin-top: 12px; }
+.next { margin-top: 12px; }
+.next p { margin-bottom: 8px; }
+a { color: var(--blue); }
+summary { padding: 8px 0; cursor: pointer; }
+.tags td, .tags th { overflow-wrap: anywhere; }
+/* Says so only when an answer takes a while. */
+.wait { visibility: hidden; }
+main[aria-busy="true"] .wait { animation: show 0s .5s forwards; }
+@keyframes show { to { visibility: visible; } }
+@media (max-width: 640px) {
+  header { flex-direction: column; gap: 10px; }
+  h1 { font-size: 23px; }
+  .line { font-size: 20px; }
+  input, select, textarea, button { min-height: 44px; }
+  .detail table { min-width: 0; table-layout: fixed; }
+  .detail th { width: auto; }
+  .detail th:first-child { width: 86px; }
+  /* Each address and each ticket becomes a block, so that nothing hides at the side. */
+  .matrix, .tickets { min-width: 0; }
+  .matrix, .matrix tbody, .tickets, .tickets tbody, .tickets tr, .matrix tbody th, .tickets tbody th { display: block; }
+  .matrix thead, .tickets thead, .matrix td.none { display: none; }
+  .matrix tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 10px; }
+  .matrix tbody th { grid-column: 1 / -1; padding: 0; overflow-wrap: anywhere; }
+  .matrix td { display: flex; flex-direction: column; padding: 0; font-size: 13px; }
+  .matrix td::before { content: attr(data-label); color: var(--quiet); }
+  .matrix button { flex: 1; font-size: 13px; padding: 5px 6px; }
+  .tickets tr { border-bottom: 1px solid var(--line); padding: 8px 0 12px; }
+  .tickets tbody th { border: 0; padding: 0 0 4px; }
+  .tickets td { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; padding: 3px 0; white-space: normal; text-align: right; }
+  .tickets td::before { content: attr(data-label); color: var(--quiet); text-align: left; }
+  .tickets td.off { flex-wrap: wrap; justify-content: flex-end; }
+  .tickets td.off::before { flex: 1; min-width: 60%; font-weight: 400; }
+  .tickets td:not([data-label])::before { display: none; }
+  .tickets td:empty { display: none; }
+  .tickets td button { width: 100%; }
+}

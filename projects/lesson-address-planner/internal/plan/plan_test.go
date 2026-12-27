@@ -157,6 +157,17 @@ func TestHealth(t *testing.T) {
 	}
 }
 
+func TestALinkToASplitVersionIsNotCalledWrong(t *testing.T) {
+	alts := func(p *pages.Page) {
+		p.Hreflang = map[string]string{"en": host + "/a", "es": host + "/es/a", "de": host + "/de/a"}
+	}
+	p := New([]pages.Page{page("/a", "en", en), page("/b", "en", en), page("/es/a", "es", es, alts), page("/de/a", "de", en)}, set)
+	notes := strings.Join(p.Check(p.Today)[1].Notes, "; ")
+	if !strings.Contains(notes, "links for de lead") || !strings.Contains(notes, "versions in en have no single address") {
+		t.Errorf("the English link leads to the planned address, only the German one is wrong: %s", notes)
+	}
+}
+
 func TestLettingCopiesInTooEarlyMakesItWorse(t *testing.T) {
 	// French is fine only because its copy says noindex. English is lost behind noindex.
 	list := []pages.Page{

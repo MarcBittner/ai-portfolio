@@ -414,10 +414,15 @@ func (p *Plan) checkAlternates(now []pages.Page, out []Health) {
 		have := now[h.Found].Hreflang
 		want := map[string]string{}
 		var lost []string
+		waits := map[string]bool{} // links that already lead to a version which still has no single address
 		if group := byLesson[p.Versions[v].Lesson]; p.Versions[v].Main && len(group) > 1 {
 			for _, g := range group {
 				if out[g].Found < 0 {
-					lost = append(lost, p.Versions[g].Lang)
+					l := p.Versions[g].Lang
+					lost = append(lost, l)
+					if j, ok := p.byURL[have[l]]; ok && p.Of[j] == g {
+						waits[l] = true
+					}
 				} else {
 					want[p.Versions[g].Lang] = now[out[g].Found].URL
 				}
@@ -432,14 +437,14 @@ func (p *Plan) checkAlternates(now []pages.Page, out []Health) {
 			}
 		}
 		for l := range have {
-			if _, ok := want[l]; !ok && l != "x-default" && (len(want) > 0 || have[l] != now[h.Found].URL) {
+			if _, ok := want[l]; !ok && l != "x-default" && !waits[l] && (len(want) > 0 || have[l] != now[h.Found].URL) {
 				wrong = append(wrong, l)
 			}
 		}
 		for _, part := range []struct {
 			say  string
 			list []string
-		}{{"it does not link to its versions in %s", missing}, {"its hreflang links for %s lead to a wrong address", wrong}, {"it cannot link to %s, which cannot be found", lost}} {
+		}{{"it does not link to its versions in %s", missing}, {"its hreflang links for %s lead to a wrong address", wrong}, {"its versions in %s have no single address to link to yet", lost}} {
 			if len(part.list) > 0 {
 				sort.Strings(part.list)
 				h.Alternates = true

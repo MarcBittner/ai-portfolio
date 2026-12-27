@@ -72,6 +72,10 @@ func sentence(text string) (string, int) {
 			}
 		}
 	}
+	// Japanese mixes its own letters with Chinese ones. Chinese has none of the Japanese.
+	if by["ja"] > 0 {
+		by["ja"], by["zh"] = by["ja"]+by["zh"], 0
+	}
 	for _, s := range scripts {
 		if by[s.lang]*2 > letters {
 			return s.lang, max(len(list), letters/4)

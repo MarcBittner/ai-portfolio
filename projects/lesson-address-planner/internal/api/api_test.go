@@ -144,7 +144,7 @@ func TestFiles(t *testing.T) {
 	for path, want := range map[string]struct {
 		code  int
 		cache string
-	}{"/": {200, "no-cache"}, "/health": {200, ""}, "/assets/a.js": {200, "public, max-age=31536000, immutable"}, "/assets/b.js": {404, "no-cache"}} {
+	}{"/": {200, "no-cache"}, "/health": {200, ""}, "/assets/a.js": {200, "public, max-age=31536000, immutable"}, "/assets/b.js": {404, "no-cache"}, "/assets/": {404, ""}, "/no/such/page": {302, "no-cache"}} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
 		if w.Code != want.code || w.Header().Get("Cache-Control") != want.cache && w.Code != 404 {

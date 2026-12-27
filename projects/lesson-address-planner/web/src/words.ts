@@ -5,7 +5,7 @@ export const TICKETS: Record<Ticket, { name: string; what: string }> = {
   hreflang: { name: "Link the translations to each other", what: "Only main addresses carry hreflang, and only for languages the lesson is really written in." },
   sitemap: { name: "Only main addresses in the sitemap", what: "Copies and untranslated pages leave it, missing main addresses enter it." },
   index: { name: "Let crawlers in", what: "Drop noindex and the robots.txt blocks, so that crawlers can read the canonical." },
-  server: { name: "Send the lesson text from the server", what: "The main address shows its text without JavaScript, which most AI crawlers do not run." },
+  server: { name: "Send the lesson text from the server", what: "The main address shows its text without JavaScript, which many AI crawlers do not run." },
 };
 
 export const number = (n: number) => n.toLocaleString("en-US");
@@ -20,16 +20,18 @@ export const short = (url: string) => {
 };
 
 export function headline(r: Reply): string {
+  if (r.differ) return `This release would leave ${number(r.now.bad)} of ${number(r.versions)} lesson versions hard to find`;
   if (!r.now.bad && !r.now.untidy) return `Each of the ${number(r.versions)} lesson versions has one address to be found at`;
   if (!r.now.bad) return `Each lesson can be found. ${r.now.untidy} of ${number(r.versions)} versions have loose ends`;
   return `${number(r.now.bad)} of ${number(r.versions)} lesson versions are hard to find`;
 }
 
 export function toll(r: Reply): string {
+  if (!r.searches) return "This crawl has no search numbers, so searches at risk cannot be counted.";
   if (!r.now.bad) return "No monthly searches are at risk.";
-  return `${number(r.now.answers)} of ${number(r.searches)} monthly searches are for them. ${r.now.search === r.now.answers ? "Search and answer engines are hit alike."
-    : r.now.search ? `Search engines miss ${number(r.now.search)}; answer engines that run no JavaScript miss all ${number(r.now.answers)}.`
-      : "Search engines get by, but answer engines that run no JavaScript find no text."}`;
+  return `${number(r.now.answers)} of ${number(r.searches)} monthly searches are for them. ${r.now.search === r.now.answers ? "Search engines and AI answers are hit alike."
+    : r.now.search ? `At risk in search engines: ${number(r.now.search)}. At risk in AI answers: all ${number(r.now.answers)}, because many AI crawlers run no JavaScript.`
+      : "Search engines can read these lessons, but many AI crawlers find no text, because they run no JavaScript."}`;
 }
 
 export function role(c: Cell): string {

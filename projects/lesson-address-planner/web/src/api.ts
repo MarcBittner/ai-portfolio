@@ -33,13 +33,21 @@ export interface Reply {
   missing: { lang: string; lessons: number; searches: number }[];
 }
 
+const PATIENCE = 90_000;
+
 async function post(path: string, body: object, signal?: AbortSignal) {
+  const stop = new AbortController();
+  let late = false;
+  const timer = setTimeout(() => { late = true; stop.abort(); }, PATIENCE);
+  signal?.addEventListener("abort", () => stop.abort());
   let res: Response;
   try {
-    res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+    res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: stop.signal });
   } catch (err) {
     if (signal?.aborted) throw err;
-    throw new Error("The server cannot be reached. Your settings are kept. Try again in a moment.");
+    throw new Error(late ? "The server took too long. Try again, or send one section of the site at a time." : "The server cannot be reached. The page still shows the last answer. Try again in a moment.");
+  } finally {
+    clearTimeout(timer);
   }
   if (!res.ok) {
     const say = await res.json().then((r) => r.error as string, () => "");
@@ -48,5 +56,5 @@ async function post(path: string, body: object, signal?: AbortSignal) {
   return res;
 }
 
-export const plan = async (setup: Setup, lesson: string, signal: AbortSignal): Promise<Reply> => (await post("/api/plan", { ...setup, lesson }, signal)).json();
+export const plan = async (setup: Setup, lesson: string, signal?: AbortSignal): Promise<Reply> => (await post("/api/plan", { ...setup, lesson }, signal)).json();
 export const text = async (setup: Setup, kind: "map" | "sitemap" | "crawl") => (await post("/api/export", { ...setup, kind })).text();
