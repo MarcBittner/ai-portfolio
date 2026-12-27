@@ -1,0 +1,901 @@
+case,kind,design,confidence,right,run_cost
+P-037,Photos with a short note,Single prompt,0.67,no,0.034
+P-037,Photos with a short note,RAG pipeline,0.88,yes,0.069
+P-037,Photos with a short note,Tool-using agent,0.95,yes,0.303
+P-005,Photos with a short note,Single prompt,0.72,no,0.034
+P-005,Photos with a short note,RAG pipeline,0.87,no,0.070
+P-005,Photos with a short note,Tool-using agent,0.99,yes,0.332
+P-061,Photos with a short note,Single prompt,0.92,yes,0.047
+P-061,Photos with a short note,RAG pipeline,0.91,yes,0.072
+P-061,Photos with a short note,Tool-using agent,0.84,yes,0.341
+H-006,Handwritten scan,Single prompt,0.85,yes,0.046
+H-006,Handwritten scan,RAG pipeline,0.73,yes,0.076
+H-006,Handwritten scan,Tool-using agent,0.80,yes,0.258
+F-071,Typed claim form,Single prompt,0.85,yes,0.036
+F-071,Typed claim form,RAG pipeline,0.82,yes,0.058
+F-071,Typed claim form,Tool-using agent,0.93,yes,0.354
+F-098,Typed claim form,Single prompt,0.97,yes,0.036
+F-098,Typed claim form,RAG pipeline,0.86,yes,0.061
+F-098,Typed claim form,Tool-using agent,0.99,yes,0.311
+F-150,Typed claim form,Single prompt,0.80,yes,0.035
+F-150,Typed claim form,RAG pipeline,0.88,yes,0.067
+F-150,Typed claim form,Tool-using agent,0.90,yes,0.294
+F-120,Typed claim form,Single prompt,0.89,yes,0.033
+F-120,Typed claim form,RAG pipeline,0.86,yes,0.060
+F-120,Typed claim form,Tool-using agent,0.92,yes,0.302
+P-047,Photos with a short note,Single prompt,0.60,no,0.043
+P-047,Photos with a short note,RAG pipeline,0.83,yes,0.077
+P-047,Photos with a short note,Tool-using agent,0.98,yes,0.334
+F-011,Typed claim form,Single prompt,0.91,yes,0.033
+F-011,Typed claim form,RAG pipeline,0.88,yes,0.082
+F-011,Typed claim form,Tool-using agent,0.77,yes,0.304
+F-099,Typed claim form,Single prompt,0.92,yes,0.046
+F-099,Typed claim form,RAG pipeline,0.94,yes,0.081
+F-099,Typed claim form,Tool-using agent,0.86,yes,0.291
+H-010,Handwritten scan,Single prompt,0.44,no,0.036
+H-010,Handwritten scan,RAG pipeline,0.78,yes,0.075
+H-010,Handwritten scan,Tool-using agent,0.60,no,0.349
+F-109,Typed claim form,Single prompt,0.96,yes,0.041
+F-109,Typed claim form,RAG pipeline,0.82,yes,0.066
+F-109,Typed claim form,Tool-using agent,0.85,yes,0.364
+P-054,Photos with a short note,Single prompt,0.86,yes,0.040
+P-054,Photos with a short note,RAG pipeline,0.86,yes,0.082
+P-054,Photos with a short note,Tool-using agent,0.92,yes,0.322
+F-104,Typed claim form,Single prompt,0.99,yes,0.040
+F-104,Typed claim form,RAG pipeline,0.90,yes,0.081
+F-104,Typed claim form,Tool-using agent,0.94,yes,0.264
+P-060,Photos with a short note,Single prompt,0.85,yes,0.047
+P-060,Photos with a short note,RAG pipeline,0.87,yes,0.060
+P-060,Photos with a short note,Tool-using agent,0.93,yes,0.333
+P-020,Photos with a short note,Single prompt,0.99,yes,0.041
+P-020,Photos with a short note,RAG pipeline,0.80,yes,0.076
+P-020,Photos with a short note,Tool-using agent,0.90,yes,0.345
+F-105,Typed claim form,Single prompt,0.78,yes,0.040
+F-105,Typed claim form,RAG pipeline,0.88,yes,0.082
+F-105,Typed claim form,Tool-using agent,0.86,yes,0.354
+P-009,Photos with a short note,Single prompt,0.96,yes,0.038
+P-009,Photos with a short note,RAG pipeline,0.90,yes,0.074
+P-009,Photos with a short note,Tool-using agent,0.92,yes,0.304
+P-070,Photos with a short note,Single prompt,0.93,yes,0.044
+P-070,Photos with a short note,RAG pipeline,0.93,yes,0.067
+P-070,Photos with a short note,Tool-using agent,0.90,yes,0.336
+F-058,Typed claim form,Single prompt,0.99,yes,0.043
+F-058,Typed claim form,RAG pipeline,0.99,yes,0.071
+F-058,Typed claim form,Tool-using agent,0.84,yes,0.327
+F-076,Typed claim form,Single prompt,0.86,yes,0.041
+F-076,Typed claim form,RAG pipeline,0.91,yes,0.083
+F-076,Typed claim form,Tool-using agent,0.93,yes,0.355
+F-029,Typed claim form,Single prompt,0.88,yes,0.035
+F-029,Typed claim form,RAG pipeline,0.89,yes,0.065
+F-029,Typed claim form,Tool-using agent,0.80,yes,0.253
+P-043,Photos with a short note,Single prompt,0.97,yes,0.046
+P-043,Photos with a short note,RAG pipeline,0.87,yes,0.082
+P-043,Photos with a short note,Tool-using agent,0.79,yes,0.255
+P-010,Photos with a short note,Single prompt,0.84,yes,0.042
+P-010,Photos with a short note,RAG pipeline,0.88,yes,0.078
+P-010,Photos with a short note,Tool-using agent,0.89,no,0.275
+P-041,Photos with a short note,Single prompt,0.83,yes,0.034
+P-041,Photos with a short note,RAG pipeline,0.96,yes,0.061
+P-041,Photos with a short note,Tool-using agent,0.84,yes,0.318
+H-011,Handwritten scan,Single prompt,0.81,yes,0.034
+H-011,Handwritten scan,RAG pipeline,0.51,no,0.073
+H-011,Handwritten scan,Tool-using agent,0.92,yes,0.262
+P-050,Photos with a short note,Single prompt,0.38,no,0.040
+P-050,Photos with a short note,RAG pipeline,0.84,yes,0.061
+P-050,Photos with a short note,Tool-using agent,0.43,no,0.346
+T-006,Long e-mail thread,Single prompt,0.89,yes,0.037
+T-006,Long e-mail thread,RAG pipeline,0.92,yes,0.063
+T-006,Long e-mail thread,Tool-using agent,0.91,yes,0.284
+F-112,Typed claim form,Single prompt,0.94,yes,0.040
+F-112,Typed claim form,RAG pipeline,0.97,yes,0.061
+F-112,Typed claim form,Tool-using agent,0.90,yes,0.264
+P-023,Photos with a short note,Single prompt,0.94,yes,0.039
+P-023,Photos with a short note,RAG pipeline,0.84,yes,0.080
+P-023,Photos with a short note,Tool-using agent,0.59,no,0.282
+P-052,Photos with a short note,Single prompt,0.76,no,0.046
+P-052,Photos with a short note,RAG pipeline,0.71,no,0.080
+P-052,Photos with a short note,Tool-using agent,0.75,yes,0.285
+F-083,Typed claim form,Single prompt,0.86,yes,0.047
+F-083,Typed claim form,RAG pipeline,0.89,yes,0.078
+F-083,Typed claim form,Tool-using agent,0.94,yes,0.275
+P-035,Photos with a short note,Single prompt,0.85,yes,0.040
+P-035,Photos with a short note,RAG pipeline,0.50,no,0.063
+P-035,Photos with a short note,Tool-using agent,0.84,yes,0.281
+P-062,Photos with a short note,Single prompt,0.48,no,0.047
+P-062,Photos with a short note,RAG pipeline,0.84,yes,0.073
+P-062,Photos with a short note,Tool-using agent,0.86,yes,0.251
+F-053,Typed claim form,Single prompt,0.97,yes,0.044
+F-053,Typed claim form,RAG pipeline,0.89,yes,0.079
+F-053,Typed claim form,Tool-using agent,0.99,yes,0.252
+F-101,Typed claim form,Single prompt,0.94,yes,0.040
+F-101,Typed claim form,RAG pipeline,0.93,yes,0.083
+F-101,Typed claim form,Tool-using agent,0.84,yes,0.317
+F-093,Typed claim form,Single prompt,0.94,yes,0.048
+F-093,Typed claim form,RAG pipeline,0.85,yes,0.061
+F-093,Typed claim form,Tool-using agent,0.91,yes,0.309
+F-118,Typed claim form,Single prompt,0.84,yes,0.033
+F-118,Typed claim form,RAG pipeline,0.94,yes,0.066
+F-118,Typed claim form,Tool-using agent,0.75,yes,0.354
+T-048,Long e-mail thread,Single prompt,0.81,no,0.038
+T-048,Long e-mail thread,RAG pipeline,0.88,yes,0.064
+T-048,Long e-mail thread,Tool-using agent,0.95,yes,0.318
+F-027,Typed claim form,Single prompt,0.86,yes,0.040
+F-027,Typed claim form,RAG pipeline,0.88,yes,0.077
+F-027,Typed claim form,Tool-using agent,0.80,yes,0.285
+F-030,Typed claim form,Single prompt,0.99,yes,0.038
+F-030,Typed claim form,RAG pipeline,0.85,yes,0.073
+F-030,Typed claim form,Tool-using agent,0.94,yes,0.331
+T-039,Long e-mail thread,Single prompt,0.65,no,0.039
+T-039,Long e-mail thread,RAG pipeline,0.85,no,0.057
+T-039,Long e-mail thread,Tool-using agent,0.91,yes,0.265
+P-051,Photos with a short note,Single prompt,0.88,yes,0.040
+P-051,Photos with a short note,RAG pipeline,0.89,yes,0.081
+P-051,Photos with a short note,Tool-using agent,0.85,yes,0.369
+F-062,Typed claim form,Single prompt,0.87,yes,0.041
+F-062,Typed claim form,RAG pipeline,0.66,no,0.082
+F-062,Typed claim form,Tool-using agent,0.91,yes,0.280
+F-055,Typed claim form,Single prompt,0.88,yes,0.047
+F-055,Typed claim form,RAG pipeline,0.94,yes,0.064
+F-055,Typed claim form,Tool-using agent,0.43,no,0.346
+P-066,Photos with a short note,Single prompt,0.77,no,0.037
+P-066,Photos with a short note,RAG pipeline,0.95,yes,0.061
+P-066,Photos with a short note,Tool-using agent,0.92,yes,0.287
+F-056,Typed claim form,Single prompt,0.66,no,0.045
+F-056,Typed claim form,RAG pipeline,0.99,yes,0.081
+F-056,Typed claim form,Tool-using agent,0.97,yes,0.317
+F-073,Typed claim form,Single prompt,0.90,yes,0.033
+F-073,Typed claim form,RAG pipeline,0.88,yes,0.062
+F-073,Typed claim form,Tool-using agent,0.89,yes,0.283
+F-009,Typed claim form,Single prompt,0.91,yes,0.042
+F-009,Typed claim form,RAG pipeline,0.83,yes,0.065
+F-009,Typed claim form,Tool-using agent,0.86,yes,0.269
+F-091,Typed claim form,Single prompt,0.90,yes,0.038
+F-091,Typed claim form,RAG pipeline,0.89,yes,0.072
+F-091,Typed claim form,Tool-using agent,0.90,yes,0.280
+F-113,Typed claim form,Single prompt,0.72,yes,0.042
+F-113,Typed claim form,RAG pipeline,0.89,yes,0.062
+F-113,Typed claim form,Tool-using agent,0.94,yes,0.315
+P-049,Photos with a short note,Single prompt,0.87,yes,0.032
+P-049,Photos with a short note,RAG pipeline,0.42,no,0.060
+P-049,Photos with a short note,Tool-using agent,0.88,yes,0.317
+F-022,Typed claim form,Single prompt,0.86,yes,0.035
+F-022,Typed claim form,RAG pipeline,0.84,yes,0.082
+F-022,Typed claim form,Tool-using agent,0.87,yes,0.268
+F-035,Typed claim form,Single prompt,0.52,no,0.045
+F-035,Typed claim form,RAG pipeline,0.99,yes,0.067
+F-035,Typed claim form,Tool-using agent,0.90,yes,0.254
+P-081,Photos with a short note,Single prompt,0.84,yes,0.037
+P-081,Photos with a short note,RAG pipeline,0.99,yes,0.072
+P-081,Photos with a short note,Tool-using agent,0.80,yes,0.265
+H-013,Handwritten scan,Single prompt,0.82,yes,0.038
+H-013,Handwritten scan,RAG pipeline,0.60,no,0.060
+H-013,Handwritten scan,Tool-using agent,0.56,no,0.276
+F-081,Typed claim form,Single prompt,0.86,yes,0.042
+F-081,Typed claim form,RAG pipeline,0.83,yes,0.056
+F-081,Typed claim form,Tool-using agent,0.57,no,0.325
+F-001,Typed claim form,Single prompt,0.89,yes,0.048
+F-001,Typed claim form,RAG pipeline,0.94,yes,0.077
+F-001,Typed claim form,Tool-using agent,0.87,yes,0.309
+P-002,Photos with a short note,Single prompt,0.90,yes,0.036
+P-002,Photos with a short note,RAG pipeline,0.97,yes,0.070
+P-002,Photos with a short note,Tool-using agent,0.95,yes,0.277
+F-139,Typed claim form,Single prompt,0.87,yes,0.033
+F-139,Typed claim form,RAG pipeline,0.74,yes,0.068
+F-139,Typed claim form,Tool-using agent,0.74,yes,0.317
+F-020,Typed claim form,Single prompt,0.88,yes,0.039
+F-020,Typed claim form,RAG pipeline,0.90,yes,0.064
+F-020,Typed claim form,Tool-using agent,0.91,yes,0.294
+P-032,Photos with a short note,Single prompt,0.90,yes,0.032
+P-032,Photos with a short note,RAG pipeline,0.93,yes,0.082
+P-032,Photos with a short note,Tool-using agent,0.88,yes,0.271
+F-116,Typed claim form,Single prompt,0.75,yes,0.040
+F-116,Typed claim form,RAG pipeline,0.89,yes,0.066
+F-116,Typed claim form,Tool-using agent,0.86,yes,0.360
+F-107,Typed claim form,Single prompt,0.87,yes,0.041
+F-107,Typed claim form,RAG pipeline,0.86,yes,0.074
+F-107,Typed claim form,Tool-using agent,0.84,yes,0.326
+T-020,Long e-mail thread,Single prompt,0.86,yes,0.046
+T-020,Long e-mail thread,RAG pipeline,0.85,yes,0.066
+T-020,Long e-mail thread,Tool-using agent,0.57,no,0.318
+F-032,Typed claim form,Single prompt,0.82,yes,0.046
+F-032,Typed claim form,RAG pipeline,0.91,yes,0.075
+F-032,Typed claim form,Tool-using agent,0.95,yes,0.350
+T-040,Long e-mail thread,Single prompt,0.77,no,0.040
+T-040,Long e-mail thread,RAG pipeline,0.80,yes,0.076
+T-040,Long e-mail thread,Tool-using agent,0.77,yes,0.323
+T-035,Long e-mail thread,Single prompt,0.59,no,0.033
+T-035,Long e-mail thread,RAG pipeline,0.99,yes,0.077
+T-035,Long e-mail thread,Tool-using agent,0.91,yes,0.319
+F-145,Typed claim form,Single prompt,0.90,yes,0.047
+F-145,Typed claim form,RAG pipeline,0.92,yes,0.060
+F-145,Typed claim form,Tool-using agent,0.86,yes,0.297
+F-024,Typed claim form,Single prompt,0.98,yes,0.037
+F-024,Typed claim form,RAG pipeline,0.86,yes,0.061
+F-024,Typed claim form,Tool-using agent,0.90,yes,0.270
+F-115,Typed claim form,Single prompt,0.94,yes,0.044
+F-115,Typed claim form,RAG pipeline,0.76,yes,0.060
+F-115,Typed claim form,Tool-using agent,0.91,yes,0.330
+T-028,Long e-mail thread,Single prompt,0.89,yes,0.033
+T-028,Long e-mail thread,RAG pipeline,0.86,yes,0.077
+T-028,Long e-mail thread,Tool-using agent,0.71,no,0.323
+F-037,Typed claim form,Single prompt,0.73,no,0.036
+F-037,Typed claim form,RAG pipeline,0.82,yes,0.060
+F-037,Typed claim form,Tool-using agent,0.84,yes,0.291
+T-022,Long e-mail thread,Single prompt,0.44,no,0.035
+T-022,Long e-mail thread,RAG pipeline,0.59,no,0.075
+T-022,Long e-mail thread,Tool-using agent,0.96,yes,0.325
+T-033,Long e-mail thread,Single prompt,0.93,yes,0.048
+T-033,Long e-mail thread,RAG pipeline,0.90,yes,0.069
+T-033,Long e-mail thread,Tool-using agent,0.58,no,0.322
+P-071,Photos with a short note,Single prompt,0.90,yes,0.044
+P-071,Photos with a short note,RAG pipeline,0.95,yes,0.071
+P-071,Photos with a short note,Tool-using agent,0.99,yes,0.317
+F-103,Typed claim form,Single prompt,0.82,yes,0.041
+F-103,Typed claim form,RAG pipeline,0.88,yes,0.082
+F-103,Typed claim form,Tool-using agent,0.81,yes,0.308
+F-040,Typed claim form,Single prompt,0.83,yes,0.033
+F-040,Typed claim form,RAG pipeline,0.99,yes,0.066
+F-040,Typed claim form,Tool-using agent,0.87,yes,0.306
+P-063,Photos with a short note,Single prompt,0.86,yes,0.039
+P-063,Photos with a short note,RAG pipeline,0.99,yes,0.074
+P-063,Photos with a short note,Tool-using agent,0.99,yes,0.341
+P-031,Photos with a short note,Single prompt,0.92,yes,0.048
+P-031,Photos with a short note,RAG pipeline,0.91,yes,0.080
+P-031,Photos with a short note,Tool-using agent,0.96,yes,0.337
+T-037,Long e-mail thread,Single prompt,0.99,yes,0.048
+T-037,Long e-mail thread,RAG pipeline,0.94,yes,0.078
+T-037,Long e-mail thread,Tool-using agent,0.58,no,0.282
+P-080,Photos with a short note,Single prompt,0.67,no,0.047
+P-080,Photos with a short note,RAG pipeline,0.90,yes,0.072
+P-080,Photos with a short note,Tool-using agent,0.64,no,0.275
+F-047,Typed claim form,Single prompt,0.89,yes,0.033
+F-047,Typed claim form,RAG pipeline,0.77,yes,0.058
+F-047,Typed claim form,Tool-using agent,0.90,yes,0.331
+F-016,Typed claim form,Single prompt,0.99,yes,0.034
+F-016,Typed claim form,RAG pipeline,0.86,yes,0.071
+F-016,Typed claim form,Tool-using agent,0.91,yes,0.330
+P-082,Photos with a short note,Single prompt,0.90,yes,0.045
+P-082,Photos with a short note,RAG pipeline,0.86,yes,0.057
+P-082,Photos with a short note,Tool-using agent,0.85,yes,0.249
+P-076,Photos with a short note,Single prompt,0.82,yes,0.045
+P-076,Photos with a short note,RAG pipeline,0.99,yes,0.058
+P-076,Photos with a short note,Tool-using agent,0.87,yes,0.306
+F-089,Typed claim form,Single prompt,0.97,yes,0.042
+F-089,Typed claim form,RAG pipeline,0.89,yes,0.072
+F-089,Typed claim form,Tool-using agent,0.79,yes,0.359
+T-024,Long e-mail thread,Single prompt,0.77,yes,0.039
+T-024,Long e-mail thread,RAG pipeline,0.99,yes,0.079
+T-024,Long e-mail thread,Tool-using agent,0.99,yes,0.340
+P-040,Photos with a short note,Single prompt,0.86,yes,0.036
+P-040,Photos with a short note,RAG pipeline,0.58,no,0.080
+P-040,Photos with a short note,Tool-using agent,0.95,yes,0.264
+F-070,Typed claim form,Single prompt,0.81,yes,0.040
+F-070,Typed claim form,RAG pipeline,0.92,yes,0.083
+F-070,Typed claim form,Tool-using agent,0.98,yes,0.304
+T-041,Long e-mail thread,Single prompt,0.86,yes,0.048
+T-041,Long e-mail thread,RAG pipeline,0.89,yes,0.072
+T-041,Long e-mail thread,Tool-using agent,0.93,yes,0.250
+F-008,Typed claim form,Single prompt,0.94,yes,0.040
+F-008,Typed claim form,RAG pipeline,0.91,yes,0.067
+F-008,Typed claim form,Tool-using agent,0.91,yes,0.306
+P-007,Photos with a short note,Single prompt,0.62,no,0.046
+P-007,Photos with a short note,RAG pipeline,0.48,no,0.079
+P-007,Photos with a short note,Tool-using agent,0.87,yes,0.261
+F-049,Typed claim form,Single prompt,0.99,yes,0.037
+F-049,Typed claim form,RAG pipeline,0.91,yes,0.071
+F-049,Typed claim form,Tool-using agent,0.99,yes,0.283
+T-016,Long e-mail thread,Single prompt,0.89,yes,0.037
+T-016,Long e-mail thread,RAG pipeline,0.84,yes,0.065
+T-016,Long e-mail thread,Tool-using agent,0.84,yes,0.348
+F-036,Typed claim form,Single prompt,0.94,yes,0.035
+F-036,Typed claim form,RAG pipeline,0.91,yes,0.062
+F-036,Typed claim form,Tool-using agent,0.86,yes,0.339
+F-078,Typed claim form,Single prompt,0.87,yes,0.042
+F-078,Typed claim form,RAG pipeline,0.79,yes,0.070
+F-078,Typed claim form,Tool-using agent,0.84,yes,0.334
+P-075,Photos with a short note,Single prompt,0.91,yes,0.043
+P-075,Photos with a short note,RAG pipeline,0.61,no,0.078
+P-075,Photos with a short note,Tool-using agent,0.95,yes,0.267
+H-007,Handwritten scan,Single prompt,0.48,no,0.040
+H-007,Handwritten scan,RAG pipeline,0.81,yes,0.076
+H-007,Handwritten scan,Tool-using agent,0.86,yes,0.252
+F-025,Typed claim form,Single prompt,0.86,yes,0.045
+F-025,Typed claim form,RAG pipeline,0.99,yes,0.066
+F-025,Typed claim form,Tool-using agent,0.86,yes,0.297
+T-046,Long e-mail thread,Single prompt,0.90,yes,0.046
+T-046,Long e-mail thread,RAG pipeline,0.80,no,0.067
+T-046,Long e-mail thread,Tool-using agent,0.99,yes,0.309
+P-083,Photos with a short note,Single prompt,0.82,yes,0.040
+P-083,Photos with a short note,RAG pipeline,0.81,yes,0.075
+P-083,Photos with a short note,Tool-using agent,0.91,yes,0.289
+T-019,Long e-mail thread,Single prompt,0.92,yes,0.044
+T-019,Long e-mail thread,RAG pipeline,0.91,yes,0.065
+T-019,Long e-mail thread,Tool-using agent,0.92,yes,0.313
+P-030,Photos with a short note,Single prompt,0.73,no,0.042
+P-030,Photos with a short note,RAG pipeline,0.91,yes,0.082
+P-030,Photos with a short note,Tool-using agent,0.85,yes,0.362
+T-002,Long e-mail thread,Single prompt,0.86,yes,0.040
+T-002,Long e-mail thread,RAG pipeline,0.57,no,0.077
+T-002,Long e-mail thread,Tool-using agent,0.86,yes,0.257
+P-012,Photos with a short note,Single prompt,0.85,no,0.038
+P-012,Photos with a short note,RAG pipeline,0.84,yes,0.061
+P-012,Photos with a short note,Tool-using agent,0.84,yes,0.335
+F-100,Typed claim form,Single prompt,0.80,yes,0.043
+F-100,Typed claim form,RAG pipeline,0.93,yes,0.074
+F-100,Typed claim form,Tool-using agent,0.91,yes,0.293
+F-074,Typed claim form,Single prompt,0.90,yes,0.047
+F-074,Typed claim form,RAG pipeline,0.94,yes,0.075
+F-074,Typed claim form,Tool-using agent,0.96,yes,0.326
+F-114,Typed claim form,Single prompt,0.72,no,0.038
+F-114,Typed claim form,RAG pipeline,0.88,yes,0.066
+F-114,Typed claim form,Tool-using agent,0.91,yes,0.278
+P-026,Photos with a short note,Single prompt,0.79,yes,0.048
+P-026,Photos with a short note,RAG pipeline,0.99,yes,0.077
+P-026,Photos with a short note,Tool-using agent,0.90,yes,0.317
+F-135,Typed claim form,Single prompt,0.88,yes,0.038
+F-135,Typed claim form,RAG pipeline,0.82,yes,0.078
+F-135,Typed claim form,Tool-using agent,0.99,yes,0.346
+P-069,Photos with a short note,Single prompt,0.91,yes,0.036
+P-069,Photos with a short note,RAG pipeline,0.94,yes,0.073
+P-069,Photos with a short note,Tool-using agent,0.88,yes,0.360
+H-012,Handwritten scan,Single prompt,0.50,no,0.038
+H-012,Handwritten scan,RAG pipeline,0.67,no,0.067
+H-012,Handwritten scan,Tool-using agent,0.72,yes,0.259
+F-111,Typed claim form,Single prompt,0.84,yes,0.032
+F-111,Typed claim form,RAG pipeline,0.93,yes,0.067
+F-111,Typed claim form,Tool-using agent,0.98,yes,0.327
+F-085,Typed claim form,Single prompt,0.93,yes,0.046
+F-085,Typed claim form,RAG pipeline,0.94,yes,0.066
+F-085,Typed claim form,Tool-using agent,0.73,yes,0.365
+F-136,Typed claim form,Single prompt,0.98,yes,0.035
+F-136,Typed claim form,RAG pipeline,0.88,yes,0.079
+F-136,Typed claim form,Tool-using agent,0.89,yes,0.352
+T-032,Long e-mail thread,Single prompt,0.78,no,0.034
+T-032,Long e-mail thread,RAG pipeline,0.93,yes,0.076
+T-032,Long e-mail thread,Tool-using agent,0.90,yes,0.347
+F-057,Typed claim form,Single prompt,0.72,yes,0.039
+F-057,Typed claim form,RAG pipeline,0.88,yes,0.077
+F-057,Typed claim form,Tool-using agent,0.99,yes,0.357
+T-011,Long e-mail thread,Single prompt,0.99,yes,0.038
+T-011,Long e-mail thread,RAG pipeline,0.75,no,0.066
+T-011,Long e-mail thread,Tool-using agent,0.81,yes,0.356
+P-006,Photos with a short note,Single prompt,0.99,yes,0.045
+P-006,Photos with a short note,RAG pipeline,0.92,yes,0.080
+P-006,Photos with a short note,Tool-using agent,0.88,yes,0.277
+T-001,Long e-mail thread,Single prompt,0.89,yes,0.036
+T-001,Long e-mail thread,RAG pipeline,0.93,yes,0.064
+T-001,Long e-mail thread,Tool-using agent,0.55,no,0.295
+F-034,Typed claim form,Single prompt,0.82,yes,0.040
+F-034,Typed claim form,RAG pipeline,0.95,yes,0.065
+F-034,Typed claim form,Tool-using agent,0.92,yes,0.344
+F-010,Typed claim form,Single prompt,0.97,yes,0.039
+F-010,Typed claim form,RAG pipeline,0.85,yes,0.068
+F-010,Typed claim form,Tool-using agent,0.89,yes,0.293
+H-005,Handwritten scan,Single prompt,0.78,no,0.045
+H-005,Handwritten scan,RAG pipeline,0.78,yes,0.070
+H-005,Handwritten scan,Tool-using agent,0.64,no,0.335
+P-053,Photos with a short note,Single prompt,0.84,yes,0.046
+P-053,Photos with a short note,RAG pipeline,0.96,yes,0.080
+P-053,Photos with a short note,Tool-using agent,0.89,yes,0.265
+F-012,Typed claim form,Single prompt,0.94,yes,0.036
+F-012,Typed claim form,RAG pipeline,0.91,yes,0.061
+F-012,Typed claim form,Tool-using agent,0.89,yes,0.289
+T-012,Long e-mail thread,Single prompt,0.88,yes,0.042
+T-012,Long e-mail thread,RAG pipeline,0.68,no,0.061
+T-012,Long e-mail thread,Tool-using agent,0.90,yes,0.318
+P-013,Photos with a short note,Single prompt,0.93,yes,0.037
+P-013,Photos with a short note,RAG pipeline,0.97,yes,0.078
+P-013,Photos with a short note,Tool-using agent,0.77,yes,0.318
+F-028,Typed claim form,Single prompt,0.96,yes,0.046
+F-028,Typed claim form,RAG pipeline,0.83,yes,0.082
+F-028,Typed claim form,Tool-using agent,0.92,yes,0.282
+P-065,Photos with a short note,Single prompt,0.42,no,0.037
+P-065,Photos with a short note,RAG pipeline,0.98,yes,0.063
+P-065,Photos with a short note,Tool-using agent,0.94,yes,0.323
+F-080,Typed claim form,Single prompt,0.93,yes,0.048
+F-080,Typed claim form,RAG pipeline,0.87,yes,0.072
+F-080,Typed claim form,Tool-using agent,0.86,yes,0.342
+F-117,Typed claim form,Single prompt,0.85,yes,0.042
+F-117,Typed claim form,RAG pipeline,0.96,yes,0.062
+F-117,Typed claim form,Tool-using agent,0.84,yes,0.350
+F-067,Typed claim form,Single prompt,0.95,yes,0.034
+F-067,Typed claim form,RAG pipeline,0.91,yes,0.076
+F-067,Typed claim form,Tool-using agent,0.94,yes,0.359
+P-036,Photos with a short note,Single prompt,0.93,yes,0.046
+P-036,Photos with a short note,RAG pipeline,0.92,yes,0.064
+P-036,Photos with a short note,Tool-using agent,0.97,yes,0.256
+F-086,Typed claim form,Single prompt,0.80,yes,0.033
+F-086,Typed claim form,RAG pipeline,0.89,yes,0.069
+F-086,Typed claim form,Tool-using agent,0.78,yes,0.300
+T-021,Long e-mail thread,Single prompt,0.79,no,0.035
+T-021,Long e-mail thread,RAG pipeline,0.77,yes,0.075
+T-021,Long e-mail thread,Tool-using agent,0.98,yes,0.280
+P-058,Photos with a short note,Single prompt,0.88,yes,0.045
+P-058,Photos with a short note,RAG pipeline,0.95,yes,0.072
+P-058,Photos with a short note,Tool-using agent,0.93,yes,0.255
+T-013,Long e-mail thread,Single prompt,0.67,no,0.041
+T-013,Long e-mail thread,RAG pipeline,0.53,no,0.083
+T-013,Long e-mail thread,Tool-using agent,0.83,yes,0.369
+F-059,Typed claim form,Single prompt,0.81,yes,0.047
+F-059,Typed claim form,RAG pipeline,0.90,yes,0.060
+F-059,Typed claim form,Tool-using agent,0.89,yes,0.337
+P-021,Photos with a short note,Single prompt,0.96,yes,0.044
+P-021,Photos with a short note,RAG pipeline,0.87,yes,0.078
+P-021,Photos with a short note,Tool-using agent,0.88,yes,0.348
+F-002,Typed claim form,Single prompt,0.81,yes,0.042
+F-002,Typed claim form,RAG pipeline,0.90,yes,0.057
+F-002,Typed claim form,Tool-using agent,0.88,yes,0.358
+F-125,Typed claim form,Single prompt,0.72,no,0.033
+F-125,Typed claim form,RAG pipeline,0.96,yes,0.067
+F-125,Typed claim form,Tool-using agent,0.92,yes,0.371
+P-024,Photos with a short note,Single prompt,0.83,yes,0.040
+P-024,Photos with a short note,RAG pipeline,0.89,yes,0.061
+P-024,Photos with a short note,Tool-using agent,0.82,no,0.257
+P-044,Photos with a short note,Single prompt,0.72,no,0.039
+P-044,Photos with a short note,RAG pipeline,0.99,yes,0.063
+P-044,Photos with a short note,Tool-using agent,0.90,yes,0.364
+F-094,Typed claim form,Single prompt,0.93,yes,0.043
+F-094,Typed claim form,RAG pipeline,0.74,yes,0.060
+F-094,Typed claim form,Tool-using agent,0.93,yes,0.268
+P-084,Photos with a short note,Single prompt,0.84,yes,0.044
+P-084,Photos with a short note,RAG pipeline,0.63,no,0.065
+P-084,Photos with a short note,Tool-using agent,0.94,yes,0.339
+P-033,Photos with a short note,Single prompt,0.51,no,0.046
+P-033,Photos with a short note,RAG pipeline,0.82,yes,0.081
+P-033,Photos with a short note,Tool-using agent,0.94,yes,0.334
+P-068,Photos with a short note,Single prompt,0.64,no,0.034
+P-068,Photos with a short note,RAG pipeline,0.80,no,0.067
+P-068,Photos with a short note,Tool-using agent,0.93,yes,0.328
+F-026,Typed claim form,Single prompt,0.92,yes,0.045
+F-026,Typed claim form,RAG pipeline,0.90,yes,0.056
+F-026,Typed claim form,Tool-using agent,0.99,yes,0.269
+T-025,Long e-mail thread,Single prompt,0.57,no,0.048
+T-025,Long e-mail thread,RAG pipeline,0.87,yes,0.067
+T-025,Long e-mail thread,Tool-using agent,0.82,yes,0.248
+F-127,Typed claim form,Single prompt,0.97,yes,0.042
+F-127,Typed claim form,RAG pipeline,0.93,yes,0.076
+F-127,Typed claim form,Tool-using agent,0.77,yes,0.269
+T-030,Long e-mail thread,Single prompt,0.84,yes,0.041
+T-030,Long e-mail thread,RAG pipeline,0.95,yes,0.062
+T-030,Long e-mail thread,Tool-using agent,0.95,yes,0.289
+F-038,Typed claim form,Single prompt,0.98,yes,0.038
+F-038,Typed claim form,RAG pipeline,0.85,yes,0.073
+F-038,Typed claim form,Tool-using agent,0.93,yes,0.293
+T-023,Long e-mail thread,Single prompt,0.84,yes,0.043
+T-023,Long e-mail thread,RAG pipeline,0.91,yes,0.067
+T-023,Long e-mail thread,Tool-using agent,0.96,yes,0.319
+F-048,Typed claim form,Single prompt,0.99,yes,0.033
+F-048,Typed claim form,RAG pipeline,0.90,yes,0.074
+F-048,Typed claim form,Tool-using agent,0.88,yes,0.351
+F-110,Typed claim form,Single prompt,0.85,yes,0.045
+F-110,Typed claim form,RAG pipeline,0.93,yes,0.057
+F-110,Typed claim form,Tool-using agent,0.83,yes,0.276
+H-008,Handwritten scan,Single prompt,0.77,no,0.042
+H-008,Handwritten scan,RAG pipeline,0.66,no,0.068
+H-008,Handwritten scan,Tool-using agent,0.80,yes,0.281
+F-122,Typed claim form,Single prompt,0.96,yes,0.043
+F-122,Typed claim form,RAG pipeline,0.93,yes,0.059
+F-122,Typed claim form,Tool-using agent,0.79,yes,0.269
+T-009,Long e-mail thread,Single prompt,0.76,no,0.044
+T-009,Long e-mail thread,RAG pipeline,0.92,yes,0.081
+T-009,Long e-mail thread,Tool-using agent,0.71,yes,0.257
+F-050,Typed claim form,Single prompt,0.80,yes,0.038
+F-050,Typed claim form,RAG pipeline,0.94,yes,0.060
+F-050,Typed claim form,Tool-using agent,0.93,yes,0.340
+P-003,Photos with a short note,Single prompt,0.92,yes,0.048
+P-003,Photos with a short note,RAG pipeline,0.80,yes,0.070
+P-003,Photos with a short note,Tool-using agent,0.95,yes,0.250
+F-052,Typed claim form,Single prompt,0.98,yes,0.035
+F-052,Typed claim form,RAG pipeline,0.83,yes,0.082
+F-052,Typed claim form,Tool-using agent,0.90,yes,0.310
+P-025,Photos with a short note,Single prompt,0.91,yes,0.038
+P-025,Photos with a short note,RAG pipeline,0.93,yes,0.069
+P-025,Photos with a short note,Tool-using agent,0.90,yes,0.291
+T-026,Long e-mail thread,Single prompt,0.83,yes,0.039
+T-026,Long e-mail thread,RAG pipeline,0.87,yes,0.075
+T-026,Long e-mail thread,Tool-using agent,0.80,yes,0.260
+P-028,Photos with a short note,Single prompt,0.82,no,0.033
+P-028,Photos with a short note,RAG pipeline,0.92,yes,0.070
+P-028,Photos with a short note,Tool-using agent,0.99,yes,0.334
+F-143,Typed claim form,Single prompt,0.93,yes,0.042
+F-143,Typed claim form,RAG pipeline,0.84,yes,0.081
+F-143,Typed claim form,Tool-using agent,0.95,yes,0.318
+F-088,Typed claim form,Single prompt,0.78,yes,0.038
+F-088,Typed claim form,RAG pipeline,0.89,yes,0.084
+F-088,Typed claim form,Tool-using agent,0.93,yes,0.321
+F-079,Typed claim form,Single prompt,0.86,yes,0.042
+F-079,Typed claim form,RAG pipeline,0.88,yes,0.072
+F-079,Typed claim form,Tool-using agent,0.96,yes,0.314
+P-079,Photos with a short note,Single prompt,0.56,no,0.038
+P-079,Photos with a short note,RAG pipeline,0.86,yes,0.069
+P-079,Photos with a short note,Tool-using agent,0.94,yes,0.258
+F-023,Typed claim form,Single prompt,0.88,yes,0.046
+F-023,Typed claim form,RAG pipeline,0.99,yes,0.078
+F-023,Typed claim form,Tool-using agent,0.86,yes,0.296
+P-046,Photos with a short note,Single prompt,0.57,no,0.039
+P-046,Photos with a short note,RAG pipeline,0.99,yes,0.070
+P-046,Photos with a short note,Tool-using agent,0.84,yes,0.295
+F-144,Typed claim form,Single prompt,0.92,yes,0.032
+F-144,Typed claim form,RAG pipeline,0.93,yes,0.077
+F-144,Typed claim form,Tool-using agent,0.83,yes,0.312
+P-019,Photos with a short note,Single prompt,0.94,yes,0.046
+P-019,Photos with a short note,RAG pipeline,0.92,yes,0.077
+P-019,Photos with a short note,Tool-using agent,0.83,yes,0.305
+T-042,Long e-mail thread,Single prompt,0.84,yes,0.034
+T-042,Long e-mail thread,RAG pipeline,0.84,yes,0.061
+T-042,Long e-mail thread,Tool-using agent,0.99,yes,0.299
+P-056,Photos with a short note,Single prompt,0.73,yes,0.044
+P-056,Photos with a short note,RAG pipeline,0.77,yes,0.056
+P-056,Photos with a short note,Tool-using agent,0.56,no,0.265
+T-034,Long e-mail thread,Single prompt,0.78,yes,0.036
+T-034,Long e-mail thread,RAG pipeline,0.77,yes,0.082
+T-034,Long e-mail thread,Tool-using agent,0.83,yes,0.330
+T-018,Long e-mail thread,Single prompt,0.72,no,0.041
+T-018,Long e-mail thread,RAG pipeline,0.84,yes,0.058
+T-018,Long e-mail thread,Tool-using agent,0.91,yes,0.314
+F-133,Typed claim form,Single prompt,0.93,yes,0.039
+F-133,Typed claim form,RAG pipeline,0.93,yes,0.068
+F-133,Typed claim form,Tool-using agent,0.99,yes,0.255
+F-013,Typed claim form,Single prompt,0.78,yes,0.039
+F-013,Typed claim form,RAG pipeline,0.86,yes,0.066
+F-013,Typed claim form,Tool-using agent,0.99,yes,0.342
+T-045,Long e-mail thread,Single prompt,0.71,no,0.045
+T-045,Long e-mail thread,RAG pipeline,0.54,no,0.070
+T-045,Long e-mail thread,Tool-using agent,0.94,yes,0.285
+P-038,Photos with a short note,Single prompt,0.83,yes,0.035
+P-038,Photos with a short note,RAG pipeline,0.92,yes,0.078
+P-038,Photos with a short note,Tool-using agent,0.98,yes,0.282
+T-005,Long e-mail thread,Single prompt,0.86,yes,0.040
+T-005,Long e-mail thread,RAG pipeline,0.85,yes,0.063
+T-005,Long e-mail thread,Tool-using agent,0.82,yes,0.294
+T-047,Long e-mail thread,Single prompt,0.97,yes,0.047
+T-047,Long e-mail thread,RAG pipeline,0.45,no,0.082
+T-047,Long e-mail thread,Tool-using agent,0.82,yes,0.260
+H-002,Handwritten scan,Single prompt,0.83,yes,0.043
+H-002,Handwritten scan,RAG pipeline,0.71,no,0.083
+H-002,Handwritten scan,Tool-using agent,0.61,no,0.253
+P-011,Photos with a short note,Single prompt,0.77,yes,0.032
+P-011,Photos with a short note,RAG pipeline,0.89,yes,0.066
+P-011,Photos with a short note,Tool-using agent,0.84,yes,0.362
+F-130,Typed claim form,Single prompt,0.94,yes,0.034
+F-130,Typed claim form,RAG pipeline,0.96,yes,0.058
+F-130,Typed claim form,Tool-using agent,0.98,yes,0.266
+F-015,Typed claim form,Single prompt,0.83,yes,0.037
+F-015,Typed claim form,RAG pipeline,0.99,yes,0.067
+F-015,Typed claim form,Tool-using agent,0.53,no,0.262
+P-074,Photos with a short note,Single prompt,0.94,yes,0.045
+P-074,Photos with a short note,RAG pipeline,0.88,yes,0.069
+P-074,Photos with a short note,Tool-using agent,0.90,yes,0.288
+P-034,Photos with a short note,Single prompt,0.64,no,0.042
+P-034,Photos with a short note,RAG pipeline,0.90,yes,0.069
+P-034,Photos with a short note,Tool-using agent,0.91,yes,0.368
+F-087,Typed claim form,Single prompt,0.81,yes,0.037
+F-087,Typed claim form,RAG pipeline,0.98,yes,0.083
+F-087,Typed claim form,Tool-using agent,0.80,yes,0.311
+H-004,Handwritten scan,Single prompt,0.74,no,0.037
+H-004,Handwritten scan,RAG pipeline,0.77,yes,0.068
+H-004,Handwritten scan,Tool-using agent,0.74,no,0.301
+F-017,Typed claim form,Single prompt,0.74,yes,0.042
+F-017,Typed claim form,RAG pipeline,0.94,yes,0.084
+F-017,Typed claim form,Tool-using agent,0.90,yes,0.362
+F-042,Typed claim form,Single prompt,0.89,yes,0.045
+F-042,Typed claim form,RAG pipeline,0.74,yes,0.074
+F-042,Typed claim form,Tool-using agent,0.89,yes,0.363
+F-097,Typed claim form,Single prompt,0.94,yes,0.046
+F-097,Typed claim form,RAG pipeline,0.86,yes,0.080
+F-097,Typed claim form,Tool-using agent,0.79,yes,0.258
+F-063,Typed claim form,Single prompt,0.87,yes,0.043
+F-063,Typed claim form,RAG pipeline,0.87,yes,0.075
+F-063,Typed claim form,Tool-using agent,0.88,yes,0.324
+T-008,Long e-mail thread,Single prompt,0.84,yes,0.033
+T-008,Long e-mail thread,RAG pipeline,0.81,yes,0.077
+T-008,Long e-mail thread,Tool-using agent,0.71,no,0.362
+F-041,Typed claim form,Single prompt,0.94,yes,0.042
+F-041,Typed claim form,RAG pipeline,0.88,yes,0.079
+F-041,Typed claim form,Tool-using agent,0.99,yes,0.337
+F-018,Typed claim form,Single prompt,0.82,yes,0.046
+F-018,Typed claim form,RAG pipeline,0.93,yes,0.061
+F-018,Typed claim form,Tool-using agent,0.75,yes,0.310
+F-082,Typed claim form,Single prompt,0.96,yes,0.043
+F-082,Typed claim form,RAG pipeline,0.83,yes,0.057
+F-082,Typed claim form,Tool-using agent,0.95,yes,0.294
+T-043,Long e-mail thread,Single prompt,0.88,yes,0.045
+T-043,Long e-mail thread,RAG pipeline,0.76,yes,0.068
+T-043,Long e-mail thread,Tool-using agent,0.91,yes,0.282
+F-072,Typed claim form,Single prompt,0.93,yes,0.035
+F-072,Typed claim form,RAG pipeline,0.89,yes,0.071
+F-072,Typed claim form,Tool-using agent,0.87,yes,0.312
+P-029,Photos with a short note,Single prompt,0.82,yes,0.046
+P-029,Photos with a short note,RAG pipeline,0.75,no,0.070
+P-029,Photos with a short note,Tool-using agent,0.90,yes,0.338
+F-064,Typed claim form,Single prompt,0.93,yes,0.037
+F-064,Typed claim form,RAG pipeline,0.94,yes,0.078
+F-064,Typed claim form,Tool-using agent,0.92,yes,0.301
+F-065,Typed claim form,Single prompt,0.93,yes,0.048
+F-065,Typed claim form,RAG pipeline,0.90,yes,0.062
+F-065,Typed claim form,Tool-using agent,0.90,yes,0.319
+T-038,Long e-mail thread,Single prompt,0.62,no,0.034
+T-038,Long e-mail thread,RAG pipeline,0.78,no,0.057
+T-038,Long e-mail thread,Tool-using agent,0.99,yes,0.330
+F-061,Typed claim form,Single prompt,0.97,yes,0.034
+F-061,Typed claim form,RAG pipeline,0.96,yes,0.073
+F-061,Typed claim form,Tool-using agent,0.91,yes,0.290
+F-140,Typed claim form,Single prompt,0.93,yes,0.048
+F-140,Typed claim form,RAG pipeline,0.88,yes,0.071
+F-140,Typed claim form,Tool-using agent,0.86,yes,0.346
+P-004,Photos with a short note,Single prompt,0.87,yes,0.035
+P-004,Photos with a short note,RAG pipeline,0.93,yes,0.066
+P-004,Photos with a short note,Tool-using agent,0.80,yes,0.280
+F-132,Typed claim form,Single prompt,0.87,yes,0.032
+F-132,Typed claim form,RAG pipeline,0.92,yes,0.062
+F-132,Typed claim form,Tool-using agent,0.85,yes,0.322
+P-045,Photos with a short note,Single prompt,0.88,yes,0.046
+P-045,Photos with a short note,RAG pipeline,0.87,yes,0.058
+P-045,Photos with a short note,Tool-using agent,0.86,yes,0.307
+F-134,Typed claim form,Single prompt,0.87,yes,0.035
+F-134,Typed claim form,RAG pipeline,0.87,yes,0.059
+F-134,Typed claim form,Tool-using agent,0.87,yes,0.249
+F-019,Typed claim form,Single prompt,0.90,yes,0.038
+F-019,Typed claim form,RAG pipeline,0.89,yes,0.059
+F-019,Typed claim form,Tool-using agent,0.72,yes,0.259
+P-078,Photos with a short note,Single prompt,0.98,yes,0.044
+P-078,Photos with a short note,RAG pipeline,0.98,yes,0.065
+P-078,Photos with a short note,Tool-using agent,0.91,yes,0.253
+T-007,Long e-mail thread,Single prompt,0.65,no,0.048
+T-007,Long e-mail thread,RAG pipeline,0.76,no,0.063
+T-007,Long e-mail thread,Tool-using agent,0.98,yes,0.318
+F-090,Typed claim form,Single prompt,0.99,yes,0.040
+F-090,Typed claim form,RAG pipeline,0.89,yes,0.083
+F-090,Typed claim form,Tool-using agent,0.98,yes,0.346
+P-072,Photos with a short note,Single prompt,0.99,yes,0.033
+P-072,Photos with a short note,RAG pipeline,0.99,yes,0.066
+P-072,Photos with a short note,Tool-using agent,0.97,yes,0.338
+F-126,Typed claim form,Single prompt,0.99,yes,0.036
+F-126,Typed claim form,RAG pipeline,0.86,yes,0.065
+F-126,Typed claim form,Tool-using agent,0.93,yes,0.257
+F-129,Typed claim form,Single prompt,0.92,yes,0.039
+F-129,Typed claim form,RAG pipeline,0.86,yes,0.070
+F-129,Typed claim form,Tool-using agent,0.85,yes,0.306
+P-077,Photos with a short note,Single prompt,0.94,yes,0.035
+P-077,Photos with a short note,RAG pipeline,0.97,yes,0.070
+P-077,Photos with a short note,Tool-using agent,0.62,no,0.282
+F-096,Typed claim form,Single prompt,0.90,yes,0.048
+F-096,Typed claim form,RAG pipeline,0.86,yes,0.071
+F-096,Typed claim form,Tool-using agent,0.99,yes,0.297
+P-014,Photos with a short note,Single prompt,0.99,yes,0.039
+P-014,Photos with a short note,RAG pipeline,0.84,yes,0.070
+P-014,Photos with a short note,Tool-using agent,0.83,yes,0.369
+P-008,Photos with a short note,Single prompt,0.66,no,0.034
+P-008,Photos with a short note,RAG pipeline,0.99,yes,0.063
+P-008,Photos with a short note,Tool-using agent,0.95,yes,0.325
+P-042,Photos with a short note,Single prompt,0.94,yes,0.042
+P-042,Photos with a short note,RAG pipeline,0.88,yes,0.080
+P-042,Photos with a short note,Tool-using agent,0.90,yes,0.288
+T-003,Long e-mail thread,Single prompt,0.71,no,0.037
+T-003,Long e-mail thread,RAG pipeline,0.92,yes,0.078
+T-003,Long e-mail thread,Tool-using agent,0.90,yes,0.334
+H-009,Handwritten scan,Single prompt,0.57,no,0.032
+H-009,Handwritten scan,RAG pipeline,0.49,no,0.081
+H-009,Handwritten scan,Tool-using agent,0.82,yes,0.354
+F-128,Typed claim form,Single prompt,0.83,yes,0.042
+F-128,Typed claim form,RAG pipeline,0.75,yes,0.078
+F-128,Typed claim form,Tool-using agent,0.83,yes,0.333
+T-050,Long e-mail thread,Single prompt,0.74,no,0.039
+T-050,Long e-mail thread,RAG pipeline,0.95,yes,0.071
+T-050,Long e-mail thread,Tool-using agent,0.89,yes,0.254
+P-073,Photos with a short note,Single prompt,0.81,yes,0.032
+P-073,Photos with a short note,RAG pipeline,0.99,yes,0.060
+P-073,Photos with a short note,Tool-using agent,0.92,yes,0.325
+F-137,Typed claim form,Single prompt,0.96,yes,0.041
+F-137,Typed claim form,RAG pipeline,0.86,yes,0.078
+F-137,Typed claim form,Tool-using agent,0.83,yes,0.328
+F-046,Typed claim form,Single prompt,0.95,yes,0.041
+F-046,Typed claim form,RAG pipeline,0.91,yes,0.080
+F-046,Typed claim form,Tool-using agent,0.86,yes,0.312
+T-004,Long e-mail thread,Single prompt,0.55,no,0.042
+T-004,Long e-mail thread,RAG pipeline,0.88,yes,0.080
+T-004,Long e-mail thread,Tool-using agent,0.80,yes,0.330
+P-067,Photos with a short note,Single prompt,0.78,yes,0.047
+P-067,Photos with a short note,RAG pipeline,0.91,yes,0.069
+P-067,Photos with a short note,Tool-using agent,0.99,yes,0.268
+F-106,Typed claim form,Single prompt,0.70,no,0.048
+F-106,Typed claim form,RAG pipeline,0.86,yes,0.066
+F-106,Typed claim form,Tool-using agent,0.84,yes,0.264
+H-016,Handwritten scan,Single prompt,0.78,yes,0.047
+H-016,Handwritten scan,RAG pipeline,0.65,no,0.075
+H-016,Handwritten scan,Tool-using agent,0.67,yes,0.275
+F-045,Typed claim form,Single prompt,0.99,yes,0.034
+F-045,Typed claim form,RAG pipeline,0.94,yes,0.072
+F-045,Typed claim form,Tool-using agent,0.90,yes,0.325
+P-048,Photos with a short note,Single prompt,0.57,no,0.035
+P-048,Photos with a short note,RAG pipeline,0.87,yes,0.075
+P-048,Photos with a short note,Tool-using agent,0.92,yes,0.286
+F-142,Typed claim form,Single prompt,0.99,yes,0.045
+F-142,Typed claim form,RAG pipeline,0.83,yes,0.080
+F-142,Typed claim form,Tool-using agent,0.93,yes,0.317
+F-095,Typed claim form,Single prompt,0.93,yes,0.047
+F-095,Typed claim form,RAG pipeline,0.99,yes,0.076
+F-095,Typed claim form,Tool-using agent,0.90,yes,0.266
+F-014,Typed claim form,Single prompt,0.88,yes,0.036
+F-014,Typed claim form,RAG pipeline,0.95,yes,0.080
+F-014,Typed claim form,Tool-using agent,0.84,yes,0.348
+F-051,Typed claim form,Single prompt,0.99,yes,0.039
+F-051,Typed claim form,RAG pipeline,0.95,yes,0.066
+F-051,Typed claim form,Tool-using agent,0.91,yes,0.298
+F-005,Typed claim form,Single prompt,0.93,yes,0.048
+F-005,Typed claim form,RAG pipeline,0.87,yes,0.082
+F-005,Typed claim form,Tool-using agent,0.94,yes,0.343
+P-016,Photos with a short note,Single prompt,0.89,yes,0.034
+P-016,Photos with a short note,RAG pipeline,0.97,yes,0.077
+P-016,Photos with a short note,Tool-using agent,0.90,yes,0.303
+T-044,Long e-mail thread,Single prompt,0.86,yes,0.032
+T-044,Long e-mail thread,RAG pipeline,0.97,yes,0.070
+T-044,Long e-mail thread,Tool-using agent,0.89,yes,0.330
+F-138,Typed claim form,Single prompt,0.85,yes,0.037
+F-138,Typed claim form,RAG pipeline,0.81,yes,0.062
+F-138,Typed claim form,Tool-using agent,0.98,yes,0.255
+F-108,Typed claim form,Single prompt,0.97,yes,0.036
+F-108,Typed claim form,RAG pipeline,0.85,yes,0.083
+F-108,Typed claim form,Tool-using agent,0.88,yes,0.349
+P-039,Photos with a short note,Single prompt,0.79,yes,0.034
+P-039,Photos with a short note,RAG pipeline,0.68,no,0.066
+P-039,Photos with a short note,Tool-using agent,0.85,yes,0.340
+F-066,Typed claim form,Single prompt,0.86,yes,0.032
+F-066,Typed claim form,RAG pipeline,0.88,yes,0.075
+F-066,Typed claim form,Tool-using agent,0.93,yes,0.260
+F-119,Typed claim form,Single prompt,0.92,yes,0.034
+F-119,Typed claim form,RAG pipeline,0.82,yes,0.059
+F-119,Typed claim form,Tool-using agent,0.98,yes,0.285
+F-147,Typed claim form,Single prompt,0.96,yes,0.044
+F-147,Typed claim form,RAG pipeline,0.99,yes,0.083
+F-147,Typed claim form,Tool-using agent,0.94,yes,0.336
+F-148,Typed claim form,Single prompt,0.85,yes,0.046
+F-148,Typed claim form,RAG pipeline,0.85,yes,0.070
+F-148,Typed claim form,Tool-using agent,0.85,yes,0.282
+F-077,Typed claim form,Single prompt,0.98,yes,0.039
+F-077,Typed claim form,RAG pipeline,0.99,yes,0.070
+F-077,Typed claim form,Tool-using agent,0.88,yes,0.331
+F-031,Typed claim form,Single prompt,0.81,yes,0.036
+F-031,Typed claim form,RAG pipeline,0.68,no,0.061
+F-031,Typed claim form,Tool-using agent,0.99,yes,0.272
+F-006,Typed claim form,Single prompt,0.85,yes,0.042
+F-006,Typed claim form,RAG pipeline,0.85,yes,0.075
+F-006,Typed claim form,Tool-using agent,0.89,yes,0.289
+F-068,Typed claim form,Single prompt,0.79,no,0.034
+F-068,Typed claim form,RAG pipeline,0.94,yes,0.077
+F-068,Typed claim form,Tool-using agent,0.86,yes,0.263
+P-015,Photos with a short note,Single prompt,0.96,yes,0.046
+P-015,Photos with a short note,RAG pipeline,0.75,yes,0.082
+P-015,Photos with a short note,Tool-using agent,0.84,yes,0.347
+F-084,Typed claim form,Single prompt,0.86,yes,0.035
+F-084,Typed claim form,RAG pipeline,0.99,yes,0.073
+F-084,Typed claim form,Tool-using agent,0.85,yes,0.324
+P-018,Photos with a short note,Single prompt,0.70,no,0.036
+P-018,Photos with a short note,RAG pipeline,0.78,yes,0.065
+P-018,Photos with a short note,Tool-using agent,0.93,yes,0.342
+T-027,Long e-mail thread,Single prompt,0.65,no,0.038
+T-027,Long e-mail thread,RAG pipeline,0.87,yes,0.062
+T-027,Long e-mail thread,Tool-using agent,0.84,yes,0.309
+F-069,Typed claim form,Single prompt,0.92,yes,0.040
+F-069,Typed claim form,RAG pipeline,0.93,yes,0.081
+F-069,Typed claim form,Tool-using agent,0.81,yes,0.313
+F-021,Typed claim form,Single prompt,0.98,yes,0.047
+F-021,Typed claim form,RAG pipeline,0.88,yes,0.071
+F-021,Typed claim form,Tool-using agent,0.81,yes,0.324
+T-017,Long e-mail thread,Single prompt,0.90,yes,0.046
+T-017,Long e-mail thread,RAG pipeline,0.98,yes,0.079
+T-017,Long e-mail thread,Tool-using agent,0.92,yes,0.359
+P-022,Photos with a short note,Single prompt,0.84,yes,0.047
+P-022,Photos with a short note,RAG pipeline,0.67,no,0.080
+P-022,Photos with a short note,Tool-using agent,0.90,yes,0.365
+T-049,Long e-mail thread,Single prompt,0.90,yes,0.041
+T-049,Long e-mail thread,RAG pipeline,0.67,no,0.063
+T-049,Long e-mail thread,Tool-using agent,0.87,yes,0.275
+F-004,Typed claim form,Single prompt,0.87,yes,0.033
+F-004,Typed claim form,RAG pipeline,0.91,yes,0.082
+F-004,Typed claim form,Tool-using agent,0.99,yes,0.369
+H-003,Handwritten scan,Single prompt,0.78,no,0.045
+H-003,Handwritten scan,RAG pipeline,0.70,no,0.063
+H-003,Handwritten scan,Tool-using agent,0.66,yes,0.365
+F-092,Typed claim form,Single prompt,0.87,yes,0.045
+F-092,Typed claim form,RAG pipeline,0.99,yes,0.073
+F-092,Typed claim form,Tool-using agent,0.75,yes,0.365
+F-044,Typed claim form,Single prompt,0.85,yes,0.039
+F-044,Typed claim form,RAG pipeline,0.87,yes,0.083
+F-044,Typed claim form,Tool-using agent,0.92,yes,0.261
+F-054,Typed claim form,Single prompt,0.89,yes,0.046
+F-054,Typed claim form,RAG pipeline,0.88,yes,0.060
+F-054,Typed claim form,Tool-using agent,0.88,yes,0.265
+H-015,Handwritten scan,Single prompt,0.72,no,0.047
+H-015,Handwritten scan,RAG pipeline,0.49,no,0.059
+H-015,Handwritten scan,Tool-using agent,0.74,no,0.326
+P-057,Photos with a short note,Single prompt,0.99,yes,0.034
+P-057,Photos with a short note,RAG pipeline,0.87,yes,0.071
+P-057,Photos with a short note,Tool-using agent,0.95,yes,0.361
+F-102,Typed claim form,Single prompt,0.86,yes,0.036
+F-102,Typed claim form,RAG pipeline,0.97,yes,0.065
+F-102,Typed claim form,Tool-using agent,0.97,yes,0.306
+T-014,Long e-mail thread,Single prompt,0.59,no,0.043
+T-014,Long e-mail thread,RAG pipeline,0.53,no,0.069
+T-014,Long e-mail thread,Tool-using agent,0.78,yes,0.263
+F-124,Typed claim form,Single prompt,0.90,yes,0.044
+F-124,Typed claim form,RAG pipeline,0.92,yes,0.066
+F-124,Typed claim form,Tool-using agent,0.95,yes,0.259
+F-075,Typed claim form,Single prompt,0.75,yes,0.045
+F-075,Typed claim form,RAG pipeline,0.92,yes,0.060
+F-075,Typed claim form,Tool-using agent,0.82,yes,0.329
+F-033,Typed claim form,Single prompt,0.77,no,0.039
+F-033,Typed claim form,RAG pipeline,0.99,yes,0.063
+F-033,Typed claim form,Tool-using agent,0.98,yes,0.280
+T-031,Long e-mail thread,Single prompt,0.84,yes,0.043
+T-031,Long e-mail thread,RAG pipeline,0.99,yes,0.079
+T-031,Long e-mail thread,Tool-using agent,0.75,yes,0.273
+P-059,Photos with a short note,Single prompt,0.94,yes,0.045
+P-059,Photos with a short note,RAG pipeline,0.95,yes,0.083
+P-059,Photos with a short note,Tool-using agent,0.99,yes,0.325
+F-060,Typed claim form,Single prompt,0.93,yes,0.042
+F-060,Typed claim form,RAG pipeline,0.87,yes,0.082
+F-060,Typed claim form,Tool-using agent,0.99,yes,0.363
+T-010,Long e-mail thread,Single prompt,0.99,yes,0.044
+T-010,Long e-mail thread,RAG pipeline,0.85,yes,0.073
+T-010,Long e-mail thread,Tool-using agent,0.99,yes,0.308
+F-043,Typed claim form,Single prompt,0.79,yes,0.047
+F-043,Typed claim form,RAG pipeline,0.84,yes,0.073
+F-043,Typed claim form,Tool-using agent,0.84,yes,0.346
+P-017,Photos with a short note,Single prompt,0.96,yes,0.044
+P-017,Photos with a short note,RAG pipeline,0.81,yes,0.065
+P-017,Photos with a short note,Tool-using agent,0.89,yes,0.291
+F-131,Typed claim form,Single prompt,0.89,yes,0.038
+F-131,Typed claim form,RAG pipeline,0.70,yes,0.066
+F-131,Typed claim form,Tool-using agent,0.97,yes,0.370
+P-055,Photos with a short note,Single prompt,0.88,yes,0.036
+P-055,Photos with a short note,RAG pipeline,0.92,yes,0.075
+P-055,Photos with a short note,Tool-using agent,0.95,yes,0.352
+F-141,Typed claim form,Single prompt,0.88,yes,0.037
+F-141,Typed claim form,RAG pipeline,0.86,yes,0.082
+F-141,Typed claim form,Tool-using agent,0.97,yes,0.311
+P-064,Photos with a short note,Single prompt,0.89,yes,0.043
+P-064,Photos with a short note,RAG pipeline,0.93,yes,0.063
+P-064,Photos with a short note,Tool-using agent,0.87,yes,0.351
+F-149,Typed claim form,Single prompt,0.86,yes,0.037
+F-149,Typed claim form,RAG pipeline,0.87,yes,0.070
+F-149,Typed claim form,Tool-using agent,0.95,yes,0.300
+T-029,Long e-mail thread,Single prompt,0.72,no,0.038
+T-029,Long e-mail thread,RAG pipeline,0.97,yes,0.078
+T-029,Long e-mail thread,Tool-using agent,0.87,yes,0.283
+F-003,Typed claim form,Single prompt,0.81,yes,0.037
+F-003,Typed claim form,RAG pipeline,0.94,yes,0.082
+F-003,Typed claim form,Tool-using agent,0.84,yes,0.272
+F-007,Typed claim form,Single prompt,0.91,yes,0.039
+F-007,Typed claim form,RAG pipeline,0.76,yes,0.078
+F-007,Typed claim form,Tool-using agent,0.95,yes,0.338
+T-036,Long e-mail thread,Single prompt,0.91,yes,0.033
+T-036,Long e-mail thread,RAG pipeline,0.87,yes,0.057
+T-036,Long e-mail thread,Tool-using agent,0.88,yes,0.303
+P-027,Photos with a short note,Single prompt,0.87,yes,0.040
+P-027,Photos with a short note,RAG pipeline,0.99,yes,0.064
+P-027,Photos with a short note,Tool-using agent,0.97,yes,0.352
+H-001,Handwritten scan,Single prompt,0.79,yes,0.045
+H-001,Handwritten scan,RAG pipeline,0.91,yes,0.062
+H-001,Handwritten scan,Tool-using agent,0.69,no,0.276
+F-121,Typed claim form,Single prompt,0.83,yes,0.042
+F-121,Typed claim form,RAG pipeline,0.82,yes,0.077
+F-121,Typed claim form,Tool-using agent,0.88,yes,0.273
+F-039,Typed claim form,Single prompt,0.91,yes,0.036
+F-039,Typed claim form,RAG pipeline,0.91,yes,0.071
+F-039,Typed claim form,Tool-using agent,0.84,yes,0.264
+T-015,Long e-mail thread,Single prompt,0.97,yes,0.034
+T-015,Long e-mail thread,RAG pipeline,0.76,yes,0.056
+T-015,Long e-mail thread,Tool-using agent,0.69,no,0.337
+P-001,Photos with a short note,Single prompt,0.88,yes,0.042
+P-001,Photos with a short note,RAG pipeline,0.82,yes,0.083
+P-001,Photos with a short note,Tool-using agent,0.96,yes,0.288
+F-123,Typed claim form,Single prompt,0.89,yes,0.036
+F-123,Typed claim form,RAG pipeline,0.93,yes,0.068
+F-123,Typed claim form,Tool-using agent,0.99,yes,0.350
+F-146,Typed claim form,Single prompt,0.91,yes,0.041
+F-146,Typed claim form,RAG pipeline,0.96,yes,0.071
+F-146,Typed claim form,Tool-using agent,0.82,yes,0.283
+H-014,Handwritten scan,Single prompt,0.57,no,0.039
+H-014,Handwritten scan,RAG pipeline,0.92,yes,0.063
+H-014,Handwritten scan,Tool-using agent,0.52,no,0.268

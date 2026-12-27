@@ -1,0 +1,5 @@
+kind,cases_per_month,minutes_by_hand,cost_of_a_mistake
+Typed claim form,3000,12,60
+Photos with a short note,4200,18,90
+Handwritten scan,2600,25,90
+Long e-mail thread,2200,30,150
