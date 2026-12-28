@@ -154,7 +154,7 @@ describe("model suggestions are checked against the data", () => {
     const near = { ...cand, reasons: ["last name", "first name", "position", "class (one year on)", "height (1 in off)"] };
     const s = checkModel({ candidate_id: "a1", verdict: "merge", fields: ["last", "class", "height"], reason: "Same class and height." }, { ...rec, previous_school: "Carver Tech" }, [near], "test")!;
     expect(s.fields).toEqual(["last"]);
-    expect(s.reason).toBe("Last name, first name, position agree; home town is not listed.");
+    expect(s.reason).toBe("Last name, first name and position agree; home town is not listed.");
   });
 
   it("keeps the reason when the model also cites the sport, which every candidate shares", () => {

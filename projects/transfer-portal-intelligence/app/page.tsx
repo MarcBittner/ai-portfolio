@@ -1,99 +1,86 @@
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { CLASSES, CONFERENCES, SCHOOLS, SPORTS, STATES, STATUSES, ALL_POSITIONS } from "@/lib/domain";
-import { describeFilters, filtersToQuery, impossiblePosition, PRODS } from "@/lib/filters";
-import { parseQuery } from "@/lib/nl";
-import { PAGE, countAthletes, filtersFromParams, pageOf, searchAthletes } from "@/lib/queries";
-import { view } from "@/lib/view";
-import { AthleteRow } from "@/components/format";
-import { SaveList } from "@/components/SaveList";
-import { AskAnswer } from "@/components/AskAnswer";
+import Link from "@/components/Link";
+import { Wordmark } from "@/components/Logo";
+import { StartPath } from "@/components/Tour";
+import { Mark, BY_TEXT, day, type By } from "@/components/kit/fact";
+import { Pos } from "@/components/kit/ui";
+import { CYCLE, portalRows, realCards, searchReal } from "@/lib/real";
+import { LAW, WINDOWS } from "@/lib/law";
+import { tours } from "@/lib/tours";
+import { ctx, playerHref } from "@/lib/ui";
 
-type SP = Record<string, string | string[] | undefined>;
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
-const examples = ["junior corners from Texas still uncommitted", "basketball guards with an agent", "quarterbacks with 2 years left in the Tri-River Conference", "elite pitchers taller than 6'3\"", "best available left tackle over 300 pounds"];
-const HEIGHTS = Array.from({ length: 25 }, (_, i) => 66 + i);
+const AS_YOU = [
+  { key: "coach", href: "/coach", title: "I run a program", who: "Coaches and staff", also: { href: "/gm", text: "General manager: budget and pay ranges" } },
+  { key: "player", href: "/player", title: "I play", who: "Players and their families", also: null },
+  { key: "agency", href: "/agency", title: "I'm an agent", who: "Agencies", also: null },
+] as const;
 
-export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
-  const sp = await searchParams;
-  const { vid, day } = await view();
-  const ask = one(sp.ask).trim();
-  if (ask) {
-    const r = await parseQuery(ask, vid);
-    const u = new URLSearchParams(filtersToQuery(r.filters));
-    u.set("via", r.tierNote);
-    u.set("asked", ask.slice(0, 200));
-    if (r.unknown.length) u.set("unk", r.unknown.join(","));
-    if (r.rejected.length) u.set("note", r.rejected.join(" | ").slice(0, 400));
-    redirect(`/?${u.toString()}`);
-  }
-  const { filters: f, rejected } = filtersFromParams(sp);
-  const total = await countAthletes(vid, day, f);
-  const page = pageOf(one(sp.page), total);
-  const { rows } = await searchAthletes(vid, day, f, page);
-  const chips = describeFilters(f);
-  const q = filtersToQuery(f);
-  const asked = one(sp.asked);
-  const unk = one(sp.unk);
-  const note = one(sp.note);
-  const sel = (k: keyof typeof f) => { const v = f[k]; return Array.isArray(v) ? v[0] : (v as string | number | undefined); };
+export default async function Page() {
+  const c = await ctx();
+  const paths = await tours(c);
+  const [open, line, latest] = await Promise.all([
+    searchReal({ sport: "football", status: ["portal"] }, 1), searchReal({ sport: "football", status: ["portal"], pos: ["OL"], weight_min: 300 }, 1), portalRows("football", CYCLE.football, { limit: 12 }),
+  ]);
+  const ids = latest.flatMap((r) => (r.player_id ? [r.player_id] : [])).slice(0, 5);
+  const cards = await realCards(ids);
+  const answer: Record<string, React.ReactNode> = {
+    coach: <><b className="num">{open.total.toLocaleString("en-US")}</b> football players are reported for the portal, with no new school recorded. <b className="num">{line.total}</b> of them are offensive linemen of 300 pounds or more.</>,
+    player: <>Your page exists already, built from the public record. See it the way a coach sees it, and fix what's wrong.</>,
+    agency: <>Which teams will be short at your client's position, and the public facts that say so.</>,
+  };
   return (
-    <>
-      <h1>Search</h1>
-      <p className="intro">For college coaches: find replacements when players transfer.</p>
-      <p className="lead">Start by pressing one of the questions under Ask AI. It sets the filters, reads the matches and names the best fits. Then press <b>Advance one day</b> at the top to see new entries, commitments and roster listings arrive. All athletes and schools are invented.</p>
-      <form className="card" method="get">
-        <div className="row">
-          <label style={{ flex: "1 1 320px" }}>Ask AI
-            <input name="ask" placeholder={examples[0]} maxLength={300} />
-          </label>
-          <button type="submit">Ask</button>
-        </div>
-        <div className="muted" style={{ marginTop: 6 }}>Try: {examples.map((e, i) => <span key={e}><Link href={`/?ask=${encodeURIComponent(e)}`}>{e}</Link>{i < examples.length - 1 ? " · " : ""}</span>)}</div>
-      </form>
-      {asked ? (
-        <div className="card">
-          <b>You asked:</b> “{asked}”
-          <div className="chips">{chips.length ? chips.map((c) => <span className="chip" key={c}>{c}</span>) : <span className="muted">No filters recognised.</span>}</div>
-          <AskAnswer question={asked} filters={q} />
-          {unk ? <div className="muted">Not in this data: {unk.split(",").map((t) => <span className="chip x" key={t}>{t}</span>)}</div> : null}
-          <div className="muted">Filters set by: {one(sp.via)}</div>
-        </div>
-      ) : null}
-      {rejected.length || note ? (
-        <div className="card"><b>Not applied:</b>{(rejected.length ? rejected : note.split(" | ")).map((r) => <div className="muted" key={r}>{r}</div>)}</div>
-      ) : null}
-      <form className="card" method="get">
-        <div className="row">
-          <label>Name<input name="q" defaultValue={f.q ?? ""} maxLength={40} /></label>
-          <label>Sport<select name="sport" defaultValue={f.sport ?? ""}><option value="">Any</option>{SPORTS.map((s) => <option key={s}>{s}</option>)}</select></label>
-          <label>Position<select name="position" defaultValue={sel("position") as string ?? ""}><option value="">Any</option>{ALL_POSITIONS.map((s) => <option key={s}>{s}</option>)}</select></label>
-          <label>Class<select name="cls" defaultValue={sel("cls") as string ?? ""}><option value="">Any</option>{CLASSES.map((s) => <option key={s}>{s}</option>)}</select></label>
-          <label>Eligibility left (years, min)<select name="elig_min" defaultValue={f.elig_min ?? ""}><option value="">Any</option>{[1, 2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select></label>
-          <label>Conference<select name="conf" defaultValue={f.conf ?? ""}><option value="">Any</option>{CONFERENCES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-          <label>School<select name="school" defaultValue={f.school ?? ""}><option value="">Any</option>{SCHOOLS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-          <label>Home state<select name="state" defaultValue={sel("state") as string ?? ""}><option value="">Any</option>{Object.entries(STATES).map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select></label>
-          <label>Status<select name="status" defaultValue={sel("status") as string ?? ""}><option value="">Any</option>{STATUSES.map((s) => <option key={s} value={s}>{s === "portal" ? "In portal (uncommitted)" : s}</option>)}</select></label>
-          <label>Height min<select name="height_min" defaultValue={f.height_min ?? ""}><option value="">Any</option>{HEIGHTS.map((h) => <option key={h} value={h}>{Math.floor(h / 12)}&apos;{h % 12}&quot;</option>)}</select></label>
-          <label>Height max<select name="height_max" defaultValue={f.height_max ?? ""}><option value="">Any</option>{HEIGHTS.map((h) => <option key={h} value={h}>{Math.floor(h / 12)}&apos;{h % 12}&quot;</option>)}</select></label>
-          <label>Weight min (lb)<input name="weight_min" type="number" min={100} max={400} defaultValue={f.weight_min ?? ""} style={{ width: 100 }} /></label>
-          <label>Key stat min<input name="stat_min" type="number" min={0} max={10000} defaultValue={f.stat_min ?? ""} style={{ width: 100 }} /></label>
-          <label>Production<select name="prod" defaultValue={sel("prod") as string ?? ""}><option value="">Any</option>{PRODS.map((s) => <option key={s}>{s}</option>)}</select></label>
-          <label>Agent<select name="agent" defaultValue={f.agent ?? ""}><option value="">Any</option><option value="yes">Has an agent</option><option value="no">No agent</option></select></label>
-          <button type="submit">Apply filters</button>
-          <Link href="/">Clear</Link>
-        </div>
-        <div className="muted" style={{ marginTop: 6 }}>Key stat is the latest season&apos;s main stat for the position, so the unit differs by position (shown on each row).</div>
-      </form>
-      {chips.length ? <div className="card"><SaveList filters={f as Record<string, unknown>} /></div> : null}
-      <div className="card">
-        <div className="muted" style={{ marginBottom: 6 }}>{total.toLocaleString()} athletes match · {rows.length ? `showing ${(page - 1) * PAGE + 1}–${(page - 1) * PAGE + rows.length}` : "none to show"}</div>
-        {rows.length ? rows.map((a) => <AthleteRow key={a.id} a={a} />) : <p>{impossiblePosition(f) ?? "No athletes match these filters on this day. Advance the day or clear a filter."}</p>}
-        <div className="pager">
-          {page > 1 ? <Link href={`/?${q}${q ? "&" : ""}page=${page - 1}`}>← Previous</Link> : null}
-          {page * PAGE < total ? <Link href={`/?${q}${q ? "&" : ""}page=${page + 1}`}>Next →</Link> : null}
+    <div className="min-h-screen">
+      <div className="bg-deep text-white">
+        <div className="mx-auto max-w-page px-4 pb-12 pt-5 md:px-8 md:pb-16">
+          <Wordmark />
+          <div className="mt-9 grid gap-10 lg:mt-14 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] lg:gap-14">
+            <div>
+              <h1 className="!text-white !text-[38px] md:!text-[56px]">Every transfer fact, and who said it.</h1>
+              <p className="mt-4 max-w-[52ch] text-[17.5px] text-white/80">For football and men&apos;s basketball. Coaches decide in minutes, players control what is seen, agents show who they speak for. All from one record.</p>
+              <h2 className="mt-9 !text-white">Who are you today?</h2>
+              <div className="mt-3 flex flex-col gap-3">
+                {AS_YOU.map((p, i) => (
+                  <div key={p.key} className={`rounded-lg p-4 md:p-5 ${i === 0 ? "bg-flag text-deep" : "bg-white/[.08] text-white"}`}>
+                    <Link href={p.href} className={`group flex items-center justify-between gap-4 no-underline ${i === 0 ? "text-deep" : "text-white"}`}>
+                      <span><span className="block font-display text-[22px] font-extrabold leading-tight" style={{ fontStretch: "108%" }}>{p.title}</span><span className={`mt-1 block text-[15px] ${i === 0 ? "text-deep/85" : "text-white/75"}`}>{answer[p.key]}</span></span>
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 transition-transform group-hover:translate-x-1"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </Link>
+                    {p.also ? <Link href={p.also.href} className="mt-2.5 inline-block text-[14.5px] font-semibold text-deep underline decoration-deep/40">{p.also.text}</Link> : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="self-end">
+              <div className="rounded-lg bg-card text-ink shadow-pop">
+                <div className="flex items-baseline justify-between border-b border-line px-5 py-3.5"><h2>Newest portal reports</h2><span className="muted">Football, public record</span></div>
+                <ul className="px-5">
+                  {ids.map((id) => cards.find((x) => x.id === id)).filter((x) => !!x).map((x) => (
+                    <li key={x.id} className="flex items-center gap-3.5 border-b border-line/70 py-3 last:border-0">
+                      <Pos p={x.pos ?? "?"} />
+                      <span className="min-w-0 flex-1"><Link href={playerHref(x.id)} className="font-semibold text-ink">{x.name}</Link><span className="block truncate text-[13.5px] text-muted">{x.team_name}{x.cls ? `, ${x.cls}` : ""}{x.weight ? `, ${x.weight} lb` : ""}</span></span>
+                      <span className="whitespace-nowrap text-right text-[13.5px] text-muted">{day(x.status_date, false)} <Mark by="school" /></span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex flex-wrap gap-x-4 gap-y-1.5 rounded-b-lg bg-soft px-5 py-3 text-[13px] text-muted">{(["school", "player", "calc", "unknown"] as By[]).map((b) => <span key={b} className="inline-flex items-center gap-1.5"><Mark by={b} size={13} />{BY_TEXT[b]}</span>)}</div>
+              </div>
+              <p className="mt-4 text-[14px] text-white/70">Football window: {WINDOWS.football.text}. Until it opens, these are reports that a player will enter. Men&apos;s basketball: {WINDOWS.basketball.text}. New transfer law: {LAW.statusLine.replace("Passed by Congress", "passed by Congress")}</p>
+            </div>
+          </div>
         </div>
       </div>
-    </>
+      <div className="mx-auto max-w-page px-4 py-10 md:px-8 md:py-12">
+        <h2 className="!text-[24px]">Or start from a situation</h2>
+        <p className="lead !mt-1">Three to four steps each. Every step points at one thing and says which problem it solves. Leave whenever you like, and you are in the full product. To watch a season move, open the invented players and press &quot;Advance one day&quot;.</p>
+        <div className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {paths.map((p) => (
+            <StartPath key={p.key} path={p} className="flex flex-col items-start rounded-lg border border-line bg-card p-5 text-left shadow-card hover:border-pine">
+              <span className="font-display text-[18px] font-bold leading-snug text-deep">{p.name}</span>
+              <span className="mt-1 text-[14.5px] text-muted">{p.who}</span>
+              <span className="mt-4 text-[14px] font-semibold text-pine">Start, {p.steps.length} steps</span>
+            </StartPath>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

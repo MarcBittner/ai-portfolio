@@ -63,3 +63,9 @@ export async function rosterMatrix(_vid: string, day: number, school: string, sp
 export async function teamMoves(_vid: string, day: number, school: string): Promise<{ departures: AthleteCard[]; arrivals: AthleteCard[] }> {
   return rpc<{ departures: AthleteCard[]; arrivals: AthleteCard[] }>("tpi_moves", { p_day: day, p_school: school });
 }
+
+/** Open spots per school in one sport of the invented season. */
+export async function openSpots(day: number, sport: Sport): Promise<Map<string, Need[]>> {
+  const rows = await rpcRows<{ school: string; sport: string; position: string; n: number }>("tpi_needs", { p_day: day });
+  return new Map(SCHOOLS.map((s) => [s.id, needOf(rows.filter((r) => r.school === s.id)).filter((n) => n.sport === sport && n.open > 0)]));
+}

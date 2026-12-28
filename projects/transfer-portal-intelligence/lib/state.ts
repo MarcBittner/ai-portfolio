@@ -1,4 +1,4 @@
-import { DAYS } from "./domain";
+import { LAST_DAY } from "./domain";
 import { admin, rpc, sb } from "./db";
 
 export const SESSION_CAP = 200;
@@ -54,7 +54,7 @@ export async function evict(force = false) {
 }
 
 export async function advanceDay(_vid: string): Promise<number> {
-  return Number(await rpc<number | null>("tpi_advance", { p_max: DAYS })) || 1;
+  return Number(await rpc<number | null>("tpi_advance", { p_max: LAST_DAY })) || 1;
 }
 
 export async function resetVisitor(_vid: string) {

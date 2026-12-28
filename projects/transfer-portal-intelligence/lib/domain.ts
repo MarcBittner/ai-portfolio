@@ -1,8 +1,5 @@
 export const DAYS = 40;
-export const DAY1 = Date.UTC(2026, 11, 1);
-export function dayDate(day: number): string {
-  return new Date(DAY1 + (day - 1) * 86400000).toISOString().slice(0, 10);
-}
+export { dayDate, entryDate, LAST_DAY } from "./calendar";
 
 export const SPORTS = ["Football", "Basketball", "Baseball"] as const;
 export type Sport = (typeof SPORTS)[number];

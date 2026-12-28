@@ -8,7 +8,7 @@ import { FEEDS, validateRow, type Feed, type RawRow } from "./pipeline";
 
 export const SEED = 20261221;
 // Hash of the generated world. The test prints the new value when the data changes; a database holding another version is filled again.
-export const WORLD_VERSION = "152a904ef524";
+export const WORLD_VERSION = "b0db315e3fdb";
 
 const FIRSTS = [
   "Christopher", "Matthew", "Joshua", "Nicholas", "Cameron", "Zachary", "Benjamin", "Samuel", "Jacob", "Dominic", "Elijah", "Alexander",
@@ -394,7 +394,7 @@ export function generate(seed = SEED): World {
     const seasons = Math.min(3, Math.max(a.juco_school ? 2 : 1, CLASS_YEARS[a.cls] - (a.redshirt ? 1 : 0)));
     for (let s = 0; s < seasons; s++) {
       const f = s === 0 ? 1 : r.f() * 0.35 + 0.55 - 0.05 * s;
-      stats.push({ athlete_id: a.id, season: 2025 - s, source: a.juco_school && s > 0 ? "juco" : "roster", games: r.int(6, 13), stat_label: a.stat_label, stat_value: Math.max(1, Math.round(a.stat_value * f)) });
+      stats.push({ athlete_id: a.id, season: 2026 - s, source: a.juco_school && s > 0 ? "juco" : "roster", games: r.int(6, 13), stat_label: a.stat_label, stat_value: Math.max(1, Math.round(a.stat_value * f)) });
     }
   }
   const groupsByPos = new Map<string, AthleteRow[]>();

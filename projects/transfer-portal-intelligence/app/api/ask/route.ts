@@ -1,5 +1,7 @@
-import { answer } from "@/lib/ask";
-import { filtersFromParams } from "@/lib/queries";
+import { answer, coarse, ruleAnswer } from "@/lib/ask";
+import { filtersFromParams, searchAthletes } from "@/lib/queries";
+import { modelSay, fromParams, parseFor } from "@/lib/askreal";
+import { ctx } from "@/lib/ui";
 import { viewFrom } from "@/lib/view";
 
 const NONE = { error: "No written answer right now. The filters and results below still apply." };
@@ -8,6 +10,14 @@ const NONE = { error: "No written answer right now. The filters and results belo
 export async function POST(req: Request) {
   const { vid, day } = await viewFrom(req);
   const b = await req.json().catch(() => ({}));
+  const question = String(b?.question ?? "").slice(0, 300);
+  if (b?.world === "real") {
+    const c = await ctx();
+    const params = String(b?.filters ?? "").slice(0, 1000);
+    const f = params ? fromParams(Object.fromEntries(new URLSearchParams(params))) : (await parseFor(question, c.sport)).f;
+    const said = await modelSay(question, c, f).catch((e) => (console.error("ask", e instanceof Error ? e.message : e), null));
+    return new Response(JSON.stringify(said ?? NONE) + "\n", { headers: { "content-type": "application/x-ndjson", "cache-control": "no-store" } });
+  }
   const { filters } = filtersFromParams(Object.fromEntries(new URLSearchParams(String(b?.filters ?? "").slice(0, 1000))));
   const enc = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
@@ -22,7 +32,12 @@ export async function POST(req: Request) {
         if (text !== last) send({ partial: (last = text) });
       };
       try {
-        send((await answer(String(b?.question ?? ""), filters, vid, day, partial)) ?? NONE);
+        const written = await answer(question, filters, vid, day, partial);
+        if (written) send({ ...written, cant: [...coarse(question), written.caveat].filter(Boolean) });
+        else {
+          const r = await searchAthletes(vid, day, filters);
+          send({ ...ruleAnswer(question, r.rows, r.total), by: "" });
+        }
       } catch (e) {
         console.error("ask", e instanceof Error ? e.message : e);
         send(NONE);

@@ -2,7 +2,7 @@
   "name": "transfer-portal-intelligence",
   "version": "0.1.0",
   "private": true,
-  "description": "Transfer portal intelligence over synthetic athletes: search, plain-English filters, smart lists, insights, team pages, profiles with field sources, activity feed, AI-resolved destinations and a data pipeline view. Self-hosted Supabase (Postgres, Auth, row-level security), Next.js, Tailwind CSS.",
+  "description": "Firsthand: college transfers for football and men's basketball, with who said each fact and since when. Portals for coach, general manager, agency and player. Self-hosted Supabase, Next.js, Tailwind CSS.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
+    "@fontsource-variable/archivo": "6.0.1",
+    "@fontsource-variable/hanken-grotesk": "6.0.1",
     "@supabase/ssr": "0.6.1",
     "@supabase/supabase-js": "2.49.4",
     "next": "16.5.3",

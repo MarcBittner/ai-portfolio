@@ -46,11 +46,12 @@ export function rulesSuggest(rec: Record<string, unknown>, cands: CandView[]): S
   const fields = Array.from(new Set(top.reasons.map((r) => FIELD_OF[r]).filter(Boolean)));
   const missing: string[] = [];
   if (!rec.previous_school) missing.push("previous school is not listed");
-  if (!rec.home_town) missing.push("home town is not listed");
+  if (!rec.home_town) missing.push(rec.home_state ? `the listing gives only his home state, ${rec.home_state}` : "home town is not listed");
   const second = cands[1];
   const close = second && top.score - second.score < 0.15;
   const verdict: Suggestion["verdict"] = top.score >= 0.7 && !close ? "merge" : "unsure";
-  const why = `${top.reasons.filter((r) => FIELD_OF[r]).slice(0, 4).join(", ")} agree${missing.length ? `; ${missing[0]}` : ""}${close ? "; a second candidate is close" : ""}.`;
+  const said = top.reasons.filter((r) => FIELD_OF[r]).slice(0, 4).map((r) => (r === "first initial only" ? "first initial" : r));
+  const why = `${said.length > 1 ? `${said.slice(0, -1).join(", ")} and ${said[said.length - 1]} agree` : said.length ? `${said[0]} agrees` : "little agrees"}${missing.length ? `; ${missing[0]}` : ""}${close ? "; a second candidate is close" : ""}.`;
   return { verdict, candidate_id: top.id, fields, reason: why.charAt(0).toUpperCase() + why.slice(1), tier: "rules", tierNote: "rule-based comparison" };
 }
 

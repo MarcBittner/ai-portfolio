@@ -1,4 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { readFileSync, readdirSync } from "fs";
 import { join } from "path";
 import { CONFERENCES, SCHOOLS, schoolAliases } from "../lib/domain";
@@ -9,7 +10,7 @@ const DIR = join(__dirname, "../supabase/migrations");
 
 // The migrations and the generated data in a real Postgres, with the parts of the auth schema they use.
 export async function database(): Promise<{ db: PGlite; world: World; rpc: <T>(fn: string, ...args: unknown[]) => Promise<T> }> {
-  const db = new PGlite();
+  const db = new PGlite({ extensions: { pg_trgm } });
   await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth;
     create table auth.users (id uuid primary key); grant usage on schema auth to authenticated;
     create function auth.uid() returns uuid language sql stable as $$ select '${VISITOR}'::uuid $$;`);

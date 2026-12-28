@@ -3,7 +3,7 @@ import { statText } from "./domain";
 import { type Filters, describeFilters, filtersToQuery } from "./filters";
 import { MODEL_LABEL, claudeJson, list, obj } from "./claude";
 
-export interface Pick { id: string; name: string; why: string }
+export interface Pick { id: string; name: string; pos?: string; why: string }
 export interface Answer { answer: string; picks: Pick[]; caveat: string; read: number; total: number; by: string }
 
 const SCHEMA = obj({
@@ -45,6 +45,26 @@ export function checkPicks(raw: unknown, rows: AthleteCard[]): Pick[] {
 export function partialAnswer(json: string): string {
   const m = json.match(/^\s*\{\s*"answer"\s*:\s*"((?:[^"\\]|\\(?:u[0-9a-fA-F]{4}|[^u]))*)/);
   return m ? JSON.parse(`"${m[1]}"`) : "";
+}
+
+/** Words in a question that are finer than the data. */
+export function coarse(question: string): string[] {
+  const m = question.toLowerCase().match(/\b(left|right) (tackle|guard)s?\b/);
+  return m ? [`Our data says offensive line, not ${m[0].replace(/s$/, "")}.`] : [];
+}
+
+const GRADE = ["Elite", "High", "Solid", "Developing"];
+export const bestFirst = (rows: AthleteCard[]) => [...rows].sort((a, b) => GRADE.indexOf(a.prod) - GRADE.indexOf(b.prod) || Number(b.stat_value) - Number(a.stat_value) || a.id.localeCompare(b.id));
+
+/** The answer made by rules from the same rows, shown when no model answers. */
+export function ruleAnswer(question: string, rows: AthleteCard[], total: number, unused: string[] = []): { answer: string; picks: Pick[]; cant: string[]; gap?: string } {
+  const picks = bestFirst(rows).slice(0, 5).map((a) => ({
+    id: a.id, name: `${a.first} ${a.last}`, pos: a.position,
+    why: `${a.prod} production: ${statText(a.stat_value, a.stat_label)}, listed at ${inches(a.height)} and ${a.weight} pounds.`,
+  }));
+  const answer = picks.length ? `${total} invented ${total === 1 ? "player matches" : "players match"}. ${picks[0].name} is first on the list.` : "Nobody matches all of that. Remove a filter below to widen the search.";
+  const cant = [...coarse(question), "Best here means the production grade of the invented season, then his main number. It does not say whether he may play.", ...(unused.length ? [`We did not use these words: ${unused.join(", ")}.`] : [])];
+  return { answer, picks, cant, gap: coarse(question)[0] };
 }
 
 const cache = new Map<string, Answer>();

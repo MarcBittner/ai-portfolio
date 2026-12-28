@@ -29,15 +29,19 @@ const svcc = createClient(url, svc, opts);
 await A.c.from("lists").insert({ name: "A list", filters: { sport: "Football" }, seen_ids: [], seen_day: 1 });
 await A.c.from("notes").insert({ athlete_id: "a0007", note: "A note" });
 await A.c.from("follows").insert({ kind: "team", ref: "s2" });
+await A.c.from("vstate").insert({ key: "board", data: { items: [{ id: "A" }] } });
+await A.c.from("vlog").insert({ day: 1, actor: "You", kind: "board", text: "A line" });
 await A.c.from("decisions").insert({ record_id: "r-isolation-a", verdict: "no_match" });
 const bl = await B.c.from("lists").insert({ name: "B list", filters: { sport: "Football" }, seen_ids: [], seen_day: 1 }).select().single();
 check("B can create own list", !bl.error, bl.error?.message);
 await B.c.from("notes").insert({ athlete_id: "a0005", status: "offered", note: "B private note" });
+await B.c.from("vstate").insert({ key: "board", data: { items: [{ id: "B" }] } });
+await B.c.from("vlog").insert({ day: 1, actor: "You", kind: "board", text: "B private line" });
 await B.c.from("follows").insert({ kind: "team", ref: "s1" });
 await B.c.from("decisions").insert({ record_id: "r-isolation-test", verdict: "no_match" });
 await B.c.from("visitors").update({ day: 7 }).eq("id", B.id);
 
-for (const t of ["lists", "notes", "follows", "decisions"]) {
+for (const t of ["lists", "notes", "follows", "decisions", "vstate", "vlog"]) {
   const r = await rest(A.token, `${t}?visitor=eq.${B.id}`);
   check(`A reads 0 of B's rows in ${t} (REST, A's token)`, r.status === 200 && Array.isArray(r.body) && r.body.length === 0, `status ${r.status} rows ${Array.isArray(r.body) ? r.body.length : r.body?.message}`);
   const all = await rest(A.token, `${t}?select=visitor`);
@@ -52,6 +56,10 @@ const del = await rest(A.token, `notes?visitor=eq.${B.id}`, { method: "DELETE" }
 check("A cannot delete B's note", del.status === 200 && del.body.length === 0, `status ${del.status}`);
 const forge = await rest(A.token, "notes", { method: "POST", body: JSON.stringify({ visitor: B.id, athlete_id: "a0006", note: "forged" }) });
 check("A cannot write a row as B", forge.status >= 400, `status ${forge.status}`);
+const sf = await rest(A.token, "vstate", { method: "POST", body: JSON.stringify({ visitor: B.id, key: "me", data: {} }) });
+check("A cannot write B's private state", sf.status >= 400, `status ${sf.status}`);
+const so = await rest(A.token, `vstate?visitor=eq.${B.id}`, { method: "PATCH", body: JSON.stringify({ data: { items: [] } }) });
+check("A cannot change B's board", so.status === 200 && so.body.length === 0, `status ${so.status}`);
 const dv = await rest(A.token, `visitors?id=eq.${B.id}`, { method: "PATCH", body: JSON.stringify({ day: 30 }) });
 check("A cannot move B's day cursor", dv.status === 200 && dv.body.length === 0);
 
@@ -73,6 +81,10 @@ for (const [who, token] of [["authenticated visitor", A.token], ["anonymous (no 
   check(`${who} cannot write athletes`, wr.status >= 400, `status ${wr.status}`);
   const up2 = await rest(token, "athletes?id=eq.a0005", { method: "PATCH", body: JSON.stringify({ first: "Hacked" }) });
   check(`${who} cannot update athletes`, up2.status >= 400 || (Array.isArray(up2.body) && up2.body.length === 0), `status ${up2.status}`);
+  for (const t of ["r_players", "r_teams", "r_portal"]) {
+    const w = await rest(token, `${t}?id=like.*1`, { method: "PATCH", body: JSON.stringify({ name: "Hacked" }) });
+    check(`${who} cannot change ${t}`, w.status >= 400, `status ${w.status}`);
+  }
   const rd = await rest(token, "athletes?limit=1");
   if (token === anon) check("anonymous (no session) cannot read athletes", rd.status >= 400 || (Array.isArray(rd.body) && rd.body.length === 0), `status ${rd.status}`);
 }
