@@ -429,7 +429,7 @@ export async function modelSay(question: string, c: Ctx, f: Find): Promise<Said 
   let why = "";
   for (let i = 0; i < 2 && until - Date.now() > 1000; i++) {
     const j = await claudeJson(SYSTEM, why ? `${prompt}\nYour last try was refused. ${why}` : prompt, SCHEMA, c.vid, undefined, until - Date.now());
-    if (!j || typeof j.answer !== "string") return i ? rule : null;
+    if (!j || typeof j.answer !== "string") return rule;
     const no = refused(j.answer, rule.answer, first, soon);
     if (!no) {
       const out: Said = { ...rule, answer: j.answer.trim(), by: MODEL_LABEL };
