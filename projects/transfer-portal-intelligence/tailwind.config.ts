@@ -5,12 +5,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: "#f6f7f9", card: "#ffffff", ink: "#1b2430", muted: "#5d6b7c", line: "#dde2e9",
-        brand: "#1f5fbf", good: "#13795b", warn: "#a15c00", bad: "#b3261e", navy: "#0f2747",
+        bg: "#eef1ee", card: "#ffffff", ink: "#15221c", muted: "#57665e", line: "#d9e0db", soft: "#f6f8f6",
+        pine: "#0f5b3e", deep: "#0b2a20", moss: "#dcebe3", flag: "#f5c02e", flagsoft: "#fdf3d3",
+        accent: "rgb(var(--accent) / <alpha-value>)", accentsoft: "rgb(var(--accentsoft) / <alpha-value>)",
+        school: "#0f5b3e", player: "#b4501a", calc: "#2f5fa8", unknown: "#8b978f",
+        sample: "#6a4bb0", samplesoft: "#efeafa", bad: "#a62b23", badsoft: "#fbe9e7", warn: "#8a5a00",
+        brand: "#0f5b3e", good: "#0f5b3e", navy: "#0b2a20",
       },
-      screens: { md: "721px" },
-      maxWidth: { page: "1180px" },
-      fontFamily: { sans: ['system-ui', '-apple-system', '"Segoe UI"', "Roboto", "sans-serif"] },
+      screens: { md: "760px", lg: "1080px" },
+      maxWidth: { page: "1240px" },
+      fontFamily: { sans: ['"Hanken Grotesk Variable"', "system-ui", "sans-serif"], display: ['"Archivo Variable"', "system-ui", "sans-serif"] },
+      boxShadow: { card: "0 1px 2px rgb(11 42 32 / .05)", pop: "0 12px 40px rgb(11 42 32 / .22)" },
     },
   },
   plugins: [],

@@ -1,4 +1,5 @@
 import { sb } from "@/lib/db";
+import { realTeam } from "@/lib/real";
 import { SCHOOLS } from "@/lib/domain";
 import { viewFrom } from "@/lib/view";
 
@@ -8,7 +9,8 @@ export async function POST(req: Request) {
   const kind = b.kind === "list" ? "list" : "team";
   const ref = String(b.ref ?? "");
   const c = await sb();
-  if (kind === "team" && !SCHOOLS.some((s) => s.id === ref)) return Response.json({ error: "unknown team" }, { status: 400 });
+  const real = /^(fb|mb):\d{1,9}$/.test(ref);
+  if (kind === "team" && !(real ? await realTeam(ref) : SCHOOLS.some((s) => s.id === ref))) return Response.json({ error: "unknown team" }, { status: 400 });
   if (kind === "list") {
     const own = await c.from("lists").select("id").eq("id", Number(ref) || 0).eq("visitor", vid);
     if (!own.data?.length) return Response.json({ error: "unknown list" }, { status: 400 });

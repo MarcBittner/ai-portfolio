@@ -25,7 +25,7 @@ function allowed(visitor: string): boolean {
   return true;
 }
 
-export async function claudeJson(system: string, prompt: string, schema: Record<string, unknown>, visitor: string, onText?: (soFar: string) => void): Promise<Record<string, unknown> | null> {
+export async function claudeJson(system: string, prompt: string, schema: Record<string, unknown>, visitor: string, onText?: (soFar: string) => void, limitMs?: number): Promise<Record<string, unknown> | null> {
   if (!claudeConfigured() || Date.now() < downUntil || !allowed(visitor)) return null;
   client ??= new Anthropic({ timeout: 25000, maxRetries: 1 });
   try {
@@ -35,7 +35,7 @@ export async function claudeJson(system: string, prompt: string, schema: Record<
       system,
       output_config: { effort: "low", format: { type: "json_schema", schema } },
       messages: [{ role: "user", content: prompt }],
-    });
+    }, limitMs ? { signal: AbortSignal.timeout(limitMs), maxRetries: 0 } : undefined);
     if (onText) stream.on("text", (_delta, soFar) => onText(soFar));
     const r = await stream.finalMessage();
     if (r.stop_reason !== "end_turn") return null;
@@ -43,7 +43,9 @@ export async function claudeJson(system: string, prompt: string, schema: Record<
     const v = JSON.parse(text);
     return v && typeof v === "object" && !Array.isArray(v) ? v : null;
   } catch (e) {
-    if (e instanceof Anthropic.APIError) {
+    // Our own time limit ran out for one question. That says nothing about the service, so nobody else is kept waiting for it.
+    if (e instanceof Anthropic.APIUserAbortError) console.warn("claude: time limit");
+    else if (e instanceof Anthropic.APIError) {
       console.error("claude", e.status, e.name);
       downUntil = Date.now() + (e.status === 401 || e.status === 400 || e.status === 403 ? 300000 : 10000);
     } else console.error("claude", e instanceof Error ? e.name : "error");

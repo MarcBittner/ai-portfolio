@@ -108,6 +108,10 @@ describe("too many visitors", () => {
     expect(gone).toContain("once0");
     expect(gone).not.toContain("once299");
   });
+  it("never removes somebody who has just arrived, however full it is", () => {
+    const now = 100 * 3600000, back = Array.from({ length: 5000 }, (_, i) => ({ id: `back${i}`, created_at: 0, seen_at: now - i }));
+    expect(surplus([...back, { id: "new", created_at: now - 1000, seen_at: now - 1000 }], 2000, now)).not.toContain("new");
+  });
   it("drops the longest idle reader when all of them came back", () => {
     expect(surplus([1, 2, 3].map((n) => ({ id: `r${n}`, created_at: 0, seen_at: n })), 2)).toEqual(["r1"]);
   });
@@ -154,7 +158,7 @@ describe("model suggestions are checked against the data", () => {
     const near = { ...cand, reasons: ["last name", "first name", "position", "class (one year on)", "height (1 in off)"] };
     const s = checkModel({ candidate_id: "a1", verdict: "merge", fields: ["last", "class", "height"], reason: "Same class and height." }, { ...rec, previous_school: "Carver Tech" }, [near], "test")!;
     expect(s.fields).toEqual(["last"]);
-    expect(s.reason).toBe("Last name, first name, position agree; home town is not listed.");
+    expect(s.reason).toBe("Last name, first name and position agree; home town is not listed.");
   });
 
   it("keeps the reason when the model also cites the sport, which every candidate shares", () => {

@@ -1,35 +1,34 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "./globals.css";
-import { Clock } from "@/components/Clock";
-import { Nav, SCREENS } from "@/components/Nav";
-import { DAYS, dayDate } from "@/lib/domain";
-import { view } from "@/lib/view";
+import { Footer } from "@/components/Footer";
+import { Shell } from "@/components/Shell";
+import { Tour } from "@/components/Tour";
+import { LAST_DAY, dayDate } from "@/lib/domain";
+import { REAL_AS_OF } from "@/lib/facts";
+import { day as nice } from "@/components/kit/fact";
+import { tours } from "@/lib/tours";
+import { ctx } from "@/lib/ui";
 
 export const metadata: Metadata = {
-  title: "Transfer Portal Intelligence (synthetic demo)",
-  description: "Search, smart lists, insights, team pages, athlete profiles, activity feed, AI-resolved destinations and a data pipeline view over synthetic athletes.",
-  icons: { icon: "data:," },
+  title: { default: "Firsthand: college transfers, and who says so", template: "%s | Firsthand" },
+  description: "An independent demonstration of a college transfer service for football and men's basketball. Every fact shows who said it and since when.",
+  robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b2a20" };
 export const dynamic = "force-dynamic";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const { day } = await view();
+  const c = await ctx();
+  const paths = await tours(c);
   return (
     <html lang="en">
-      <body className="min-h-screen">
-        <header className="top">
-          <div className="in">
-            <span className="brand">Transfer Portal Intelligence</span>
-            <Nav screens={SCREENS} />
-            <Clock day={day} date={dayDate(day)} last={DAYS} />
-          </div>
-        </header>
-        <main>{children}</main>
-        <footer>
-          Independent demo. Synthetic data.
-          <div>All athletes, schools, conferences and agencies are invented. Eligibility and the calendar are simplified and make no claim of NCAA compliance. Built with Next.js, Tailwind CSS and a self-hosted Supabase stack (Postgres, Auth, row-level security) running on our own server, not Supabase's hosted service. Each visitor is an anonymous Supabase user and sees only their own changes.</div>
-        </footer>
+      <body>
+        <Shell ui={{ sport: c.sport, world: c.world, law: c.law, program: c.program, day: c.day, date: nice(dayDate(c.day, c.sport)), last: LAST_DAY, realAsOf: REAL_AS_OF }}>
+          {children}
+          <Footer />
+        </Shell>
+        <Suspense><Tour paths={paths} /></Suspense>
       </body>
     </html>
   );

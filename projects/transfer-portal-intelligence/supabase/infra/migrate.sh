@@ -1,7 +1,9 @@
 #!/bin/bash
 set -euo pipefail
-eval "$(sudo cat /etc/tpi-sb/env)"
-PSQL="sudo -n docker exec -i -e PGPASSWORD=$POSTGRES_PASSWORD tpi-sb-db psql -v ON_ERROR_STOP=1 -q -U supabase_admin -h 127.0.0.1 -d postgres"
+P=${STACK:-tpi-sb}
+ETC=${ETC:-/etc/$P}
+eval "$(${SUDO-sudo} cat $ETC/env)"
+PSQL="${DOCKER:-sudo -n docker} exec -i -e PGPASSWORD=$POSTGRES_PASSWORD $P-db psql -v ON_ERROR_STOP=1 -q -U supabase_admin -h 127.0.0.1 -d postgres"
 $PSQL </dev/null -c "create table if not exists public.tpi_migrations (name text primary key, applied_at timestamptz default now()); revoke all on public.tpi_migrations from anon, authenticated; alter table public.tpi_migrations enable row level security;"
 for f in "$MIGRATIONS_DIR"/*.sql; do
   n=$(basename "$f")
