@@ -82,6 +82,13 @@ def test_typescript_project_has_industry_standard_layout():
     assert pkg["name"] == "researcher" and "build" in pkg["scripts"]
 
 
+def test_typescript_checkpoint_store_refuses_unsafe_thread_ids():
+    src = scaffold(template("researcher"), "typescript")["src/orchestrate.ts"]
+    guard = src.index("THREAD_ID_RE.test(id)")
+    assert guard < src.index("return join(this.root, `${id}.json`)")
+    assert "/^[a-z0-9_-]{1,64}$/" in src
+
+
 # ---- Dockerfile-only + zip output --------------------------------------- #
 
 @pytest.mark.parametrize("language", LANGUAGES)

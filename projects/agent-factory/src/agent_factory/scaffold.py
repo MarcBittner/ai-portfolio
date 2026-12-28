@@ -1395,6 +1395,8 @@ export function newThreadId(): string {
   return randomUUID().replace(/-/g, "").slice(0, 12);
 }
 
+const THREAD_ID_RE = /^[a-z0-9_-]{1,64}$/;
+
 export class CheckpointStore {
   root: string;
   constructor(root?: string) {
@@ -1402,6 +1404,9 @@ export class CheckpointStore {
     mkdirSync(this.root, { recursive: true });
   }
   private path(id: string): string {
+    if (typeof id !== "string" || !THREAD_ID_RE.test(id)) {
+      throw new Error("invalid thread_id: must match [a-z0-9_-]{1,64}");
+    }
     return join(this.root, `${id}.json`);
   }
   save(id: string, data: object): void {
