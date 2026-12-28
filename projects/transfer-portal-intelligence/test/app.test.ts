@@ -108,6 +108,10 @@ describe("too many visitors", () => {
     expect(gone).toContain("once0");
     expect(gone).not.toContain("once299");
   });
+  it("never removes somebody who has just arrived, however full it is", () => {
+    const now = 100 * 3600000, back = Array.from({ length: 5000 }, (_, i) => ({ id: `back${i}`, created_at: 0, seen_at: now - i }));
+    expect(surplus([...back, { id: "new", created_at: now - 1000, seen_at: now - 1000 }], 2000, now)).not.toContain("new");
+  });
   it("drops the longest idle reader when all of them came back", () => {
     expect(surplus([1, 2, 3].map((n) => ({ id: `r${n}`, created_at: 0, seen_at: n })), 2)).toEqual(["r1"]);
   });

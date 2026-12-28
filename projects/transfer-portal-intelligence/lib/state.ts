@@ -1,7 +1,9 @@
 import { LAST_DAY } from "./domain";
 import { admin, rpc, sb } from "./db";
 
-export const SESSION_CAP = 200;
+export const SESSION_CAP = 2000;
+/** Somebody who has just arrived has opened one page, exactly like a crawler. Nobody is removed for lack of room before this. */
+export const SAFE_MS = 3 * 3600 * 1000;
 export const SESSION_TTL_MS = 6 * 3600 * 1000;
 const touched = new Map<string, number>();
 const UUID = /^[a-f0-9-]{36}$/;
@@ -29,9 +31,9 @@ export async function ensureVisitor(vid: string): Promise<{ day: number }> {
 let lastEvict = 0;
 
 // Checks and crawlers keep no cookie, so each of their requests is a new visitor that never returns. They go first.
-export function surplus(all: { id: string; created_at: number; seen_at: number }[], cap = SESSION_CAP): string[] {
+export function surplus(all: { id: string; created_at: number; seen_at: number }[], cap = SESSION_CAP, now = Date.now()): string[] {
   const back = (v: { created_at: number; seen_at: number }) => Number(v.seen_at > v.created_at);
-  return [...all].sort((a, b) => back(b) - back(a) || b.seen_at - a.seen_at).slice(cap).map((v) => v.id);
+  return [...all].sort((a, b) => back(b) - back(a) || b.seen_at - a.seen_at).slice(cap).filter((v) => now - v.seen_at > SAFE_MS).map((v) => v.id);
 }
 
 export async function evict(force = false) {
