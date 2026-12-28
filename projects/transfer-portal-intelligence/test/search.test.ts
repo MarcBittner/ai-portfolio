@@ -1,4 +1,5 @@
-import { refused } from "../lib/askreal";
+import { alike, chips, fromParams, refused, ruleSay, toParams, type Found } from "../lib/askreal";
+import { fitsName, nameSpots, parseReal, type Person } from "../lib/rnl";
 
 describe("the headline the model writes", () => {
   const rule = "239 offensive linemen of 300 pounds or more are reported for the portal. Ben Buxa of North Dakota is first on the list.";
@@ -30,5 +31,84 @@ describe("the headline the model writes", () => {
   ])("refuses %s", (_what, text) => expect(refused(text, rule, buxa, true)).not.toBeNull());
   it("refuses starts under the wrong school", () => {
     expect(refused("Iowa State's Braden Smith is first of at least 200 offensive linemen reported for the portal, with 14 starts in 2025.", smiths, smith, true)).toMatch(/Tarleton State/);
+  });
+});
+
+const TEAMS = [["fb:1", "Michigan"], ["fb:2", "Michigan State"], ["fb:3", "Texas"], ["fb:4", "Virginia"], ["fb:5", "Virginia Tech"], ["fb:6", "Miami"], ["fb:7", "Georgia"], ["fb:8", "Ohio State"]].map(([id, name]) => ({ id, name, conference: "SEC" }));
+const read = (q: string) => parseReal(q, "football", TEAMS);
+
+describe("a school and a state with one name", () => {
+  it.each([["players leaving Michigan", "fb:1"], ["linebackers from Georgia", "fb:7"], ["corners at Texas", "fb:3"], ["quarterbacks from ohio state", "fb:8"], ["safeties from Michigan State", "fb:2"], ["Virginia Tech receivers", "fb:5"]])("reads the school in: %s", (q, team) => {
+    expect(read(q).f.team).toBe(team);
+    expect(read(q).f.state).toBeUndefined();
+  });
+  it("offers the state only where one has the name", () => {
+    expect(read("players leaving Michigan").instead).toMatchObject({ state: "MI" });
+    expect(read("players from Miami").instead).toBeUndefined();
+  });
+  it.each([["safeties with home state Texas", ["TX"]], ["linebackers in Georgia", ["GA"]], ["Texas natives", ["TX"]], ["linebackers from Texas or Michigan", ["MI", "TX"]], ["tackles from West Virginia", ["WV"]]])("reads the state in: %s", (q, state) => {
+    expect(read(q).f.state?.sort()).toEqual(state);
+    expect(read(q).f.team).toBeUndefined();
+  });
+  it("keeps a school beside a home state", () => expect(read("players from Texas at Michigan").f).toMatchObject({ team: "fb:1", state: ["TX"] }));
+});
+
+describe("words that mean something", () => {
+  it.each(["tight end who started", "defensive tackle with starting experience", "experienced quarterback", "a corner who played a lot", "tackle who can play right away", "veteran guard"])("asks for six starts: %s", (q) => {
+    expect(read(q)).toMatchObject({ f: { starts: 6 }, unused: [] });
+  });
+  it("takes a number of starts from the question", () => expect(read("guards who started at least 10 games").f.starts).toBe(10));
+  it("orders by size", () => {
+    expect(read("tall receiver").f.sort).toBe("tallest");
+    expect(read("big defensive tackle").f.sort).toBe("heaviest");
+    expect(read("long snappers").f).toEqual({ pos: ["LS"] });
+    expect(parseReal("big men", "basketball").f).toEqual({ pos: ["F", "C"] });
+  });
+  it.each([["fast cornerback", "fast"], ["five star quarterback", "five star"], ["left-footed punter", "left-footed"], ["great kicker", "great"], ["young safety", "young"], ["quarterbacks not from Texas", "not from texas"], ["linebackers with the most tackles", "tackles"]])("says what it leaves out of: %s", (q, word) => {
+    expect(read(q).notes.join(" ")).toContain(word);
+    expect(read(q).f.team).toBeUndefined();
+  });
+  it("asks for no 2025 starts of a freshman", () => expect(read("freshman corner who started").f).toEqual({ pos: ["CB"], cls: ["FR"] }));
+  it("reads the roster", () => expect(read("Miami wide receivers on the roster")).toMatchObject({ f: { team: "fb:6", pos: ["WR"], status: ["rostered"] }, unused: [] }));
+});
+
+describe("names", () => {
+  const spots = (q: string) => nameSpots(q, read(q));
+  it("compares without accents, dots and suffixes", () => {
+    expect(fitsName("André O'Neill Jr.", "andre oneill")).toBe(true);
+    expect(fitsName("CJ Young", "Young")).toBe(true);
+    expect(fitsName("Young Smith", "Young")).toBe(false);
+    expect(fitsName("Max Youngblood", "Young")).toBe(false);
+  });
+  it("looks where a name can stand", () => {
+    expect(spots("Bryce Underwood").whole).toBe("Bryce Underwood");
+    expect(spots("Is Bryce Underwood in the portal?").inside).toContain("Bryce Underwood");
+    expect(spots("someone like joshua bates").like).toContain("joshua bates");
+    expect(spots("Young").whole).toBe("Young");
+  });
+  it.each(["young safety who is long", "best available left tackle over 300 pounds", "kickers", "white helmet kicker"])("finds no name in: %s", (q) => {
+    const s = spots(q);
+    expect([...s.like, ...s.inside]).toEqual([]);
+    if (q !== "white helmet kicker") expect(s.whole).toBe("");
+  });
+  const him: Person = { id: "fb:9", sport: "football", name: "Joshua Bates", last: "Bates", pos: "OL", cls: "SR", height: 75, weight: 310, team_id: "fb:1" };
+  it("takes position, size and years from the player named, and says so", () => {
+    const p = alike(him, read("someone"));
+    expect(p.f).toEqual({ pos: ["OL"], height_min: 73, height_max: 77, weight_min: 295, weight_max: 325, like: "fb:9" });
+    expect(p.notes[0]).toMatch(/does not say that they play alike/);
+    expect(chips(p.f, "football", [], p.likeName).map((c) => c.label)).toEqual(["Offensive linemen", "295 to 325 pounds", "6'1\" to 6'5\"", "Same years left as Joshua Bates"]);
+  });
+  it("lets the question change what alike means", () => expect(alike(him, read("someone but taller")).f).toMatchObject({ height_min: 76, weight_min: 295 }));
+  it("keeps a name and a likeness in an address", () => {
+    const f = { who: "Jon O'Neill", like: "fb:9", starts: 6 };
+    expect(fromParams(Object.fromEntries(toParams(f)))).toEqual(f);
+    expect(fromParams({ who: "<b>x</b>", like: "1 or 1" })).toEqual({});
+  });
+  it("says who the player is and never that he will leave", () => {
+    const row = { id: "fb:9", name: "A B", sport: "football", status: "rostered", team_name: "Duke", pos: "OL", cls: "SR", weight: 300, height: 75, facts: {}, moves: 0 } as never;
+    const found: Found = { rows: [row], total: 1, more: false, starts: {}, was: {} };
+    const s = ruleSay({ f: { who: "A B" }, notes: [], unused: [], who: { text: "A B", how: "full", other: [] } }, { who: "A B" }, found, "football", "unsigned");
+    expect(s.answer).toBe("A B is an offensive lineman at Duke. He is on the roster, not in the portal.");
+    expect(s.cant.join(" ")).toMatch(/Nobody calls a player on a roster/);
   });
 });

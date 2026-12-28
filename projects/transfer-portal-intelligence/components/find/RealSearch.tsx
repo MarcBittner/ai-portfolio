@@ -10,6 +10,7 @@ import { Empty, Pos, Seg } from "@/components/kit/ui";
 import { Answer } from "./Answer";
 import { EXAMPLES, Pager, SearchBox, Select, Tools } from "./Bits";
 import { SaveSearch } from "./SaveSearch";
+import { SwitchSport } from "./SwitchSport";
 
 const one = (v: string | string[] | undefined) => String((Array.isArray(v) ? v[0] : v) ?? "");
 
@@ -58,7 +59,7 @@ function Row({ c, law, starts, was }: { c: RCard; law: Ctx["law"]; starts: numbe
 export async function RealSearch({ c, sp }: { c: Ctx; sp: SP }) {
   const ask = one(sp.ask).trim().slice(0, 300), edited = !!one(sp.edited);
   const teams = await realTeams(c.sport);
-  const parsed: Parsed = ask ? await parseFor(ask, c.sport) : { f: {}, notes: [], unused: [] };
+  const parsed: Parsed = ask ? await parseFor(ask, c.sport, c.law) : { f: {}, notes: [], unused: [] };
   const fresh = !ask && !edited;
   let f: Find = edited || !ask ? fromParams(sp) : parsed.f;
   if (fresh && c.sport === "football") f = { status: ["portal"], ...f };
@@ -77,23 +78,26 @@ export async function RealSearch({ c, sp }: { c: Ctx; sp: SP }) {
   };
   const without = (key: string): Find => {
     const n = { ...f };
-    if (key === "moves") { delete n.moves_min; delete n.moves_max; } else delete n[key as keyof Find];
+    if (key === "moves") { delete n.moves_min; delete n.moves_max; } else if (key === "weight" || key === "height") { delete n[`${key}_min`]; delete n[`${key}_max`]; } else delete n[key as keyof Find];
     return n;
   };
   const moves = toParams(f).get("moves") ?? "";
   const confs = Array.from(new Set(teams.map((t) => t.conference).filter((x): x is string => !!x))).sort();
-  const suggested = (ask || chips(f, c.sport, teams).map((x) => x.label).join(", ") || "My search").replace(/^./, (x) => x.toUpperCase());
+  const suggested = (ask || chips(f, c.sport, teams, parsed.likeName).map((x) => x.label).join(", ") || "My search").replace(/^./, (x) => x.toUpperCase());
 
   const count = `${res.more ? `${res.total} or more` : res.total.toLocaleString("en-US")} ${fresh ? `${c.sport} ` : ""}${res.total === 1 ? "player" : "players"}${f.status?.join() === "portal" ? early(c.sport) ? " reported for the portal" : " in the portal" : ""}`;
 
   return (
     <>
       <SearchBox ask={ask} examples={EXAMPLES[c.sport]} />
-      {said ? <Answer first={said} ask={claudeConfigured() && said.picks.length ? { question: ask, filters: edited ? toParams(f).toString() : "", world: "real" } : null} onBoard={board.items.map((i) => i.id)} /> : null}
-      <Tools chips={chips(f, c.sport, teams).map((x) => ({ label: x.label, href: href(without(x.key)) }))} save={!fresh && res.total ? <SaveSearch key={ask + toParams(f)} suggested={suggested.slice(0, 60)} ask={edited ? "" : ask} params={toParams(f).toString()} /> : null}>
+      {said ? <Answer first={said} ask={claudeConfigured() && said.picks.length && !f.who ? { question: ask, filters: edited ? toParams(f).toString() : "", world: "real" } : null} onBoard={board.items.map((i) => i.id)} /> : null}
+      {parsed.instead && f.team === parsed.f.team ? <p className="muted">{parsed.instead.name} is read as the school. <Link href={href({ ...f, team: undefined, state: [parsed.instead.state] })} scroll={false}>Home state {parsed.instead.name} instead</Link></p> : null}
+      {f.who && parsed.who?.other.length && parsed.who.how !== "last" ? <SwitchSport to={parsed.who.other[0].sport} text={res.total ? `There ${parsed.who.other.length === 1 ? "is one" : `are ${parsed.who.other.length}`} in ${parsed.who.other[0].sport} too.` : `You are looking at ${c.sport}.`} /> : f.who && parsed.who?.other.length && !res.total ? <SwitchSport to={parsed.who.other[0].sport} text={`You are looking at ${c.sport}.`} /> : null}
+      <Tools chips={chips(f, c.sport, teams, parsed.likeName).map((x) => ({ label: x.label, href: href(without(x.key)) }))} save={!fresh && res.total ? <SaveSearch key={ask + toParams(f)} suggested={suggested.slice(0, 60)} ask={edited ? "" : ask} params={toParams(f).toString()} /> : null}>
         <form action="/coach/search" className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <input type="hidden" name="edited" value="1" />
           {ask ? <input type="hidden" name="ask" value={ask} /> : null}
+          {(["who", "like", "days", "height_max", "weight_max"] as const).map((k) => (f[k] ? <input key={k} type="hidden" name={k} value={String(f[k])} /> : null))}
           {f.sort ? <input type="hidden" name="sort" value={f.sort} /> : null}
           <Select name="pos" label="Position" value={f.pos?.join(",") ?? ""} options={POSITIONS_REAL[c.sport].map((p) => [p, posName(p).replace(/^./, (x) => x.toUpperCase())])} />
           <Select name="status" label="Where he is" value={f.status?.join(",") ?? ""} options={[["portal", early(c.sport) ? REPORTED.badge : "In the portal"], ["rostered", "On a roster"], ["moved", "At a new school"]]} />
@@ -106,7 +110,7 @@ export async function RealSearch({ c, sp }: { c: Ctx; sp: SP }) {
           <Select name="moves" label="Earlier moves" value={moves} options={[["never", "Never moved"], ["once", "Once"], ["twice", "Twice"], ["moved", "At least once"]]} />
           <label className="field">Weight, at least (pounds)<input key={`w${f.weight_min}`} name="weight_min" type="number" min={100} max={420} defaultValue={f.weight_min ?? ""} /></label>
           <label className="field">Height, at least (inches)<input key={`h${f.height_min}`} name="height_min" type="number" min={60} max={90} defaultValue={f.height_min ?? ""} /></label>
-          <Select name="started" label="Has started" value={f.started ? "1" : ""} options={[["1", c.sport === "football" ? "Started last season" : "Started this season"]]} />
+          <Select name="starts" label={c.sport === "football" ? "Games started in 2025, at least" : "Games started, at least"} value={f.starts ? String(f.starts) : f.started ? "1" : ""} options={[["1", "1"], ["3", "3"], ["6", "6"], ["10", "10"]]} />
           <div className="col-span-2 flex flex-wrap gap-2 md:col-span-4"><button className="btn">Show players</button><Link href="/coach/search" className="btn-quiet inline-flex items-center">Start over</Link></div>
         </form>
       </Tools>

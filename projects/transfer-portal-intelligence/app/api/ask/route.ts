@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (b?.world === "real") {
     const c = await ctx();
     const params = String(b?.filters ?? "").slice(0, 1000);
-    const f = params ? fromParams(Object.fromEntries(new URLSearchParams(params))) : (await parseFor(question, c.sport)).f;
+    const f = params ? fromParams(Object.fromEntries(new URLSearchParams(params))) : (await parseFor(question, c.sport, c.law)).f;
     const said = await modelSay(question, c, f).catch((e) => (console.error("ask", e instanceof Error ? e.message : e), null));
     return new Response(JSON.stringify(said ?? NONE) + "\n", { headers: { "content-type": "application/x-ndjson", "cache-control": "no-store" } });
   }
