@@ -5,6 +5,15 @@ import { useEffect, useRef, useState } from "react";
 export function NameLine({ name, rest }: { name: string; rest: string }) {
   const [out, setOut] = useState(false);
   const line = useRef<HTMLDivElement>(null);
+  // The head of the page is one or two rows high, so the line hangs under what is really there.
+  const [top, setTop] = useState<number>();
+  useEffect(() => {
+    const head = document.querySelector("header");
+    if (!head) return;
+    const ro = new ResizeObserver(() => setTop(head.offsetHeight - 1));
+    ro.observe(head);
+    return () => ro.disconnect();
+  }, []);
   useEffect(() => {
     const h = line.current?.parentElement?.querySelector("h1");
     if (!h) return;
@@ -13,7 +22,7 @@ export function NameLine({ name, rest }: { name: string; rest: string }) {
     return () => io.disconnect();
   }, [name]);
   return (
-    <div ref={line} className="sticky top-[110px] lg:top-[58px] z-20 -mb-4 h-0" aria-hidden={!out}>
+    <div ref={line} style={top === undefined ? undefined : { top }} className="sticky top-[110px] lg:top-[58px] z-20 -mb-4 h-0" aria-hidden={!out}>
       <p className={`-mx-1 !max-w-none truncate rounded-b-md border border-t-0 border-line bg-card px-4 py-1.5 text-[14px] shadow-card transition-opacity ${out ? "opacity-100" : "pointer-events-none opacity-0"}`}><b>{name}</b> <span className="text-muted">{rest}</span></p>
     </div>
   );

@@ -27,7 +27,7 @@ export function transferFact(moves: number | null, law: Ui["law"], cls?: string 
   const past = moves == null ? "Earlier moves: unknown" : moves === 0 ? "No move seen on a roster" : moves === 1 ? "Moved once" : moves === 2 ? "Moved twice" : `Moved ${moves} times`;
   if (law === "unsigned") return { value: "No limit today", note: `${past}. If the new law is signed, he starts with one free transfer.`, tone: "plain" };
   if (cls === "GR") return { value: "Not used", note: `${past}${moves ? ", before the law, and that does not count, by the NCAA's reading" : ""}. A move for a graduate degree costs him no year of games, even after the free one is used.`, tone: "good" };
-  return { value: "Not used", note: `${past}, before the law. Those moves do not count, by the NCAA's reading. Enrolling at a new school now uses it.`, tone: "good" };
+  return { value: "Not used", note: `${past}${moves ? `, before the law. ${moves === 1 ? "That move does" : "Those moves do"} not count, by the NCAA's reading` : ""}. Enrolling at a new school now uses it.`, tone: "good" };
 }
 export function clockFact(clock: number | null, cls: string | null, law: Ui["law"], sport: "football" | "basketball" = "football", quiet: string[] = []): RuleFact {
   if (clock == null) return { value: "Unknown", note: "His first college season is not in the rosters we have.", tone: "unknown" };

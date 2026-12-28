@@ -36,7 +36,7 @@ export function Tour({ paths }: { paths: TourPath[] }) {
       if (now && now !== el) {
         el?.removeAttribute("data-tour-on"); el = now; el.setAttribute("data-tour-on", "true");
         const r = el.getBoundingClientRect(), quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.scrollTo({ top: window.scrollY + r.top - (window.innerWidth < 1080 ? 156 : 112), behavior: quiet ? "auto" : "smooth" });
+        window.scrollTo({ top: window.scrollY + r.top - (document.querySelector("header")?.offsetHeight ?? 110) - 52, behavior: quiet ? "auto" : "smooth" });
       }
       if (++tries > 40) clearInterval(timer);
     };

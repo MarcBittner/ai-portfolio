@@ -52,7 +52,10 @@ export function Answer({ first, ask, onBoard }: { first: Shown; ask: { question:
       <div className="h-2 bg-accent" />
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="p-4 md:p-6">
-          <p data-say="answer" className="min-h-[2lh] !max-w-none font-display text-[20px] md:text-[25px] font-extrabold leading-[1.2] text-deep">{a.answer}</p>
+          <div className="grid font-display text-[20px] md:text-[25px] font-extrabold leading-[1.2] text-deep">
+            <p data-say="answer" className="min-h-[2lh] !max-w-none [grid-area:1/1]">{a.answer}</p>
+            {ask ? <p aria-hidden className="invisible !max-w-none [grid-area:1/1]">{first.answer} Room for some thirty letters.</p> : null}
+          </div>
           {a.gap ? <p className="mt-3 rounded-md bg-flagsoft px-3 py-2 text-[14.5px] font-semibold lg:hidden">{a.gap}</p> : null}
           {a.picks.length ? (
             <ol className="mt-3 flex flex-col">
