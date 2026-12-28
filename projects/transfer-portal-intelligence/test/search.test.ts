@@ -148,3 +148,10 @@ describe("names", () => {
     expect(s.cant.join(" ")).toMatch(/Nobody calls a player on a roster/);
   });
 });
+
+describe("a double name at the start of a sentence", () => {
+  const rule = "95 quarterbacks with 2 or more years left are reported for the portal. Jaron-Keawe Sagapolutele of California is first on the list.";
+  const first = { name: "Jaron-Keawe Sagapolutele", school: "California", facts: "Started 13 games in 2025, listed at 6'3\" and 225 pounds." };
+  it("passes when it is his", () => expect(refused("95 quarterbacks with 2 or more years left are reported for the portal. Jaron-Keawe Sagapolutele of California is first, with 13 starts in 2025.", rule, first, true)).toBeNull());
+  it("fails when half of it is somebody else's", () => expect(refused("95 quarterbacks with 2 or more years left are reported for the portal. Jaron-Malik Sagapolutele of California is first, with 13 starts in 2025.", rule, first, true)).not.toBeNull());
+});

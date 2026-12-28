@@ -363,7 +363,8 @@ const plain = (t: string) => t.replace(/(\d),(\d)/g, "$1$2");
 export function grounded(text: string, facts: string): boolean {
   const nums = new Set(plain(facts).match(/\d+(?:\.\d+)?/g) ?? []);
   if (BANNED.test(text) || !(plain(text).match(/\d+(?:\.\d+)?/g) ?? []).every((n) => nums.has(n))) return false;
-  const known = new Set(facts.toLowerCase().match(/[a-z'’-]+/g) ?? []);
+  // A sentence that opens with "Jaron-Keawe" is read from "Keawe" on, so the halves of a double name count as known too.
+  const known = new Set((facts.toLowerCase().match(/[a-z'’-]+/g) ?? []).flatMap((w) => [w, ...w.split("-")]));
   return (text.match(/(?<![.!?]\s|^)\b[A-Z][A-Za-z'’-]+/g) ?? []).every((w) => known.has(w.toLowerCase()) || known.has(w.toLowerCase().replace(/['’]s$/, "")));
 }
 
