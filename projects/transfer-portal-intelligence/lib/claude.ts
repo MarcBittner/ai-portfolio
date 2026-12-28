@@ -43,7 +43,9 @@ export async function claudeJson(system: string, prompt: string, schema: Record<
     const v = JSON.parse(text);
     return v && typeof v === "object" && !Array.isArray(v) ? v : null;
   } catch (e) {
-    if (e instanceof Anthropic.APIError) {
+    // Our own time limit ran out for one question. That says nothing about the service, so nobody else is kept waiting for it.
+    if (e instanceof Anthropic.APIUserAbortError) console.warn("claude: time limit");
+    else if (e instanceof Anthropic.APIError) {
       console.error("claude", e.status, e.name);
       downUntil = Date.now() + (e.status === 401 || e.status === 400 || e.status === 403 ? 300000 : 10000);
     } else console.error("claude", e instanceof Error ? e.name : "error");

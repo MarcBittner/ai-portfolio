@@ -49,6 +49,12 @@ it("hands over the start of the summary before the model has finished, then the 
   expect(seen.at(-1)).toBe("Al Bo is the best fit.");
 });
 
+it("does not shut everybody else out when one question runs out of time", async () => {
+  expect(await claudeJson("s", "p", obj({}), "v3", undefined, 150)).toBeNull();
+  const reply = claudeJson("s", "p", obj({}), "v4", () => finish());
+  expect(await reply).toEqual(JSON.parse(REPLY));
+});
+
 it("gives no answer, not half of one, when the reply breaks off", async () => {
   cut = true;
   expect(await claudeJson("s", "p", obj({}), "v2", () => {})).toBeNull();
