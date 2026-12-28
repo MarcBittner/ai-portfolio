@@ -1,4 +1,4 @@
-import { alike, chips, fromParams, refused, ruleSay, toParams, type Found } from "../lib/askreal";
+import { alike, chips, fromParams, refused, room, ruleSay, toParams, type Found } from "../lib/askreal";
 import { fitsName, nameSpots, parseReal, type Person } from "../lib/rnl";
 
 describe("the headline the model writes", () => {
@@ -29,6 +29,42 @@ describe("the headline the model writes", () => {
     ["no count", "Ben Buxa of North Dakota is first, with 14 starts in 2025."],
     ["no words", " "],
   ])("refuses %s", (_what, text) => expect(refused(text, rule, buxa, true)).not.toBeNull());
+  // Each allowance: a true sentence that passes, and its false neighbour that does not.
+  const holloman = { name: "Harper Holloman", school: "West Virginia", facts: "Started 13 games in 2025 at Western Kentucky, listed at 6'2\" and 255 pounds." };
+  const georgia = "4 linebackers of 225 pounds or more from the state of Georgia who started 9 games or more in 2025 are reported for the portal. Harper Holloman of West Virginia is first on the list.";
+  const lavelle = { name: "Ben Lavelle", school: "Dayton", facts: "Listed at 6'2\" and 185 pounds. No starts in 2025 on record." };
+  const ohio = "1 punter from the state of Ohio is reported for the portal. He is Ben Lavelle of Dayton.";
+  const howard = { name: "Hayward Howard Jr.", school: "Texas", facts: "2 Tackles in 2026, listed at 6'2\" and 182 pounds." };
+  const sec = "6 cornerbacks in the SEC with 3 or more years left are reported for the portal. Hayward Howard Jr. of Texas is first on the list.";
+  const wing = { name: "Joe Post", school: "Duke", facts: "Played 12 games this season, 7.2 points per game." };
+  const duke = "2 forwards at Duke. Joe Post of Duke is first on the list.";
+  it.each([
+    ["a small count in words", georgia, holloman, "Four linebackers of 225 pounds or more from the state of Georgia with at least 9 starts in 2025 are reported for the portal, and Harper Holloman of West Virginia is first.", "Five linebackers of 225 pounds or more from the state of Georgia with at least 9 starts in 2025 are reported for the portal, and Harper Holloman of West Virginia is first."],
+    ["the starts asked for without his school of then", georgia, holloman, "Harper Holloman of West Virginia is first of 4 linebackers from the state of Georgia reported for the portal who started 9 games or more in 2025.", "Harper Holloman of West Virginia is first of 4 linebackers from the state of Georgia reported for the portal, with 13 starts in 2025."],
+    ["starts in words", georgia, { ...holloman, facts: "Started 9 games in 2025." }, "Harper Holloman of West Virginia, with nine starts in 2025, heads 4 linebackers from the state of Georgia reported for the portal.", "Harper Holloman of West Virginia, with four starts in 2025, heads 4 linebackers from the state of Georgia reported for the portal."],
+    ["the only one", ohio, lavelle, "Ben Lavelle of Dayton is the only punter from the state of Ohio reported for the portal.", "Ben Lavelle of Dayton is the only punter reported for the portal."],
+    ["only before the count", georgia, holloman, "Only 4 linebackers from the state of Georgia are reported for the portal, and Harper Holloman of West Virginia is first.", "Harper Holloman of West Virginia is the only one of 4 linebackers from the state of Georgia reported for the portal."],
+    ["a single one", ohio, lavelle, "A single punter from the state of Ohio is reported for the portal: Ben Lavelle of Dayton.", "A single punter from the state of Ohio is reported for the portal: Ben Lavelle of Texas."],
+    ["years left without \"or more\"", sec, howard, "Hayward Howard Jr. of Texas is first of 6 SEC cornerbacks with at least 3 years left reported for the portal.", "Hayward Howard Jr. of Texas is first of 6 SEC cornerbacks with at least 2 years left reported for the portal."],
+    ["a height and a weight side by side", ohio, lavelle, "The 1 punter from the state of Ohio reported for the portal is Ben Lavelle of Dayton, listed at 6 feet 2 and 185 pounds.", "The 1 punter from the state of Ohio reported for the portal is Ben Lavelle of Dayton, listed at 6 feet 1 and 2 pounds."],
+    ["games he played in", duke, wing, "Joe Post of Duke, with 12 games this season, is first of 2 forwards there.", "Joe Post of Duke, with 12 starts this season, is first of 2 forwards there."],
+    ["the name of a conference", rule.replace("are reported", "in the Big Ten are reported"), buxa, "Ben Buxa of North Dakota is first of 239 Big Ten offensive linemen of 300 pounds or more reported for the portal.", "Ben Buxa of North Dakota is first of 239 offensive linemen of 300 pounds or more reported for the portal, with ten starts in 2025."],
+  ])("allows %s, and no more than that", (_what, line, first, yes, no) => {
+    expect(refused(yes, line, first, true)).toBeNull();
+    expect(refused(no, line, first, true)).not.toBeNull();
+  });
+  it("leaves a few letters of room and no more", () => {
+    const long = (n: number) => `${"Ben Buxa of North Dakota is first of 239 offensive linemen reported for the portal".padEnd(n - 1, " x")}.`;
+    expect(refused(long(room(rule) + 8), rule, buxa, true)).toBeNull();
+    expect(refused(long(room(rule) + 9), rule, buxa, true)).toMatch(/too long/);
+  });
+  it("gives a headline when one player matches", () => {
+    const row = { id: "fb:1", name: "Ben Lavelle", sport: "football", status: "portal", status_date: "2026-12-10", team_name: "Dayton", pos: "P", cls: "SR", weight: 185, height: 74, facts: {}, moves: 0 } as never;
+    const f = { pos: ["P"], state: ["OH"], status: ["portal"] };
+    const s = ruleSay({ f, notes: [], unused: [] }, f, { rows: [row], total: 1, more: false, starts: {}, was: {} }, "football", "unsigned");
+    expect(s.answer).toMatch(/^1 punter from the state of Ohio .*\. He is Ben Lavelle of Dayton\.$/);
+    expect(s.picks).toHaveLength(1);
+  });
   it("refuses starts under the wrong school", () => {
     expect(refused("Iowa State's Braden Smith is first of at least 200 offensive linemen reported for the portal, with 14 starts in 2025.", smiths, smith, true)).toMatch(/Tarleton State/);
   });
