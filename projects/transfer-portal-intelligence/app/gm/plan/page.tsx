@@ -87,7 +87,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
               <span className="muted">{man.tier}, {CLASS_WORD[man.cls]}, {man.stat}</span>
               <Link href={playerHref(man.id)} className="ml-auto text-[14px] font-semibold">Open his page</Link>
             </div>
-            <div className="mt-4"><Offer key={`${man.id}-${key}-${current?.offer ?? ""}`} id={man.id} plan={key} range={range} start={current?.offer ?? range?.mid ?? 50} taken={m.signed + m.promised} others={others.reduce((a, s) => a + s.offer, 0)} budget={m.budget} gaps={gaps} inPlan={Boolean(current)} /></div>
+            <div className="mt-4"><Offer key={`${man.id}-${key}-${current?.offer ?? ""}`} id={man.id} plan={key} range={range} start={current?.offer ?? Math.max(10, Math.round((range?.mid ?? 50) / 10) * 10)} taken={m.signed + m.promised} others={others.reduce((a, s) => a + s.offer, 0)} budget={m.budget} gaps={gaps} inPlan={Boolean(current)} /></div>
             <div className="mt-6 grid gap-x-8 gap-y-3 border-t border-line pt-4 md:grid-cols-2">
               <div>
                 <h3>{POS_WORD[man.pos].replace(/^./, (s) => s.toUpperCase())} next season with him</h3>

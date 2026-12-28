@@ -25,7 +25,7 @@ export async function stored(vid: string): Promise<Stored[]> {
 
 const READY: Record<SportKey, { key: string; name: string; f: Find }[]> = {
   football: [
-    { key: "big", name: "Linemen of 300 pounds or more", f: { status: ["portal"], pos: ["OL", "DL"], weight_min: 300 } },
+    { key: "big", name: "Offensive and defensive linemen, 300 pounds or more", f: { status: ["portal"], pos: ["OL", "DL"], weight_min: 300 } },
     { key: "qb", name: "Quarterbacks with 2 years left or more", f: { status: ["portal"], pos: ["QB"], years: 2 } },
     { key: "wr", name: "Receivers who have moved before", f: { status: ["portal"], pos: ["WR"], moves_min: 1 } },
   ],

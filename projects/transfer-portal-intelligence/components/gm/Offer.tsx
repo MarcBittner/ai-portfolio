@@ -34,7 +34,7 @@ export function Offer({ id, plan, range, start, taken, others, budget, gaps, inP
         <div aria-live="polite">
           <p className="label">Left after this</p>
           <p className={`num font-display text-[38px] font-extrabold leading-none ${left < 0 ? "text-bad" : "text-deep"}`}>{left < 0 ? `${usd(-left)} over` : usd(left)}</p>
-          <p className="mt-2 text-[14.5px]">{left < 0 ? "Lower the offer, or take somebody out of the plan." : open ? <>That is for {open} more open {open === 1 ? "spot" : "spots"}. {need ? <>Filling {open === 1 ? "it with a starter" : "them all with starters"} would take about <b className="num">{usd(need)}</b>{need > left ? <b className="text-warn">, more than you have.</b> : ", so it fits."}</> : null}</> : "No other spot is open."}</p>
+          <p className="mt-2 text-[14.5px]">{left < 0 ? "Lower the offer, or take somebody out of the plan." : open ? <>That is for {open} more open {open === 1 ? "spot" : "spots"}. {need ? <>Filling {open === 1 ? "it with a starter" : "them all with starters"} would take about <b className="num">{usd(Math.round(need / 10) * 10)}</b>{need > left ? <b className="text-warn">, more than you have.</b> : ", so it fits."}</> : null}</> : "No other spot is open."}</p>
         </div>
       </div>
       <div className="mt-5">

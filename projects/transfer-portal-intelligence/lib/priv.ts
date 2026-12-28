@@ -32,7 +32,7 @@ export function priv(a: AthleteCard): Priv {
   const r = rnd(a.id);
   const pick = <T,>(xs: readonly T[]) => xs[Math.floor(r() * xs.length)];
   const base = PAY_BASE[a.position] ?? 150;
-  const pay = Math.max(8, Math.round((base * TIER_X[tierOf(a)] * (0.78 + r() * 0.5)) / 5) * 5);
+  const pay = Math.max(10, Math.round((base * TIER_X[tierOf(a)] * (0.78 + r() * 0.5)) / 10) * 10);
   const gpa = Math.round((2.3 + r() * 1.7) * 100) / 100;
   const yrs = a.cls === "FR" ? 0 : a.cls === "SO" ? 1 : a.cls === "JR" ? 2 : 3;
   const hoops = a.sport === "Basketball";
@@ -49,4 +49,5 @@ export const HERO = { football: "a0121", basketball: "a0128" } as { football: st
 /** The program whose general manager you are, and the agency you work for. */
 export const GM_SCHOOL = "s1";
 export const MY_AGENCY = "Brightwater Group";
-export const usd = (thousands: number) => (thousands >= 1000 ? `$${(thousands / 1000).toFixed(thousands >= 10000 ? 1 : 2)}M` : `$${Math.round(thousands)}K`);
+/** A sum that does not end on ten thousand gets a third decimal, so the figures on a page always add up. */
+export const usd = (thousands: number) => (thousands >= 1000 ? `$${(thousands / 1000).toFixed(thousands >= 10000 ? 1 : thousands % 10 ? 3 : 2)}M` : `$${Math.round(thousands)}K`);

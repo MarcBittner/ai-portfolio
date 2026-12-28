@@ -3,7 +3,7 @@ import { searchReal } from "./real";
 import { playerHref, type Ctx } from "./ui";
 import type { Portal } from "./nav";
 
-export interface TourStep { path: string; target: string; title: string; problem: string; why: string; next?: string; set?: Partial<Record<"law", string>> }
+export interface TourStep { path: string; target: string; title: string; problem: string; why: string; next?: string; set?: Partial<Record<"law", string>>; act?: { op: string; input: Record<string, unknown> } }
 export interface TourPath { key: string; portal: Portal; name: string; who: string; steps: TourStep[]; set?: Partial<Record<"sport" | "world" | "law", string>> }
 
 const ASK = "best available left tackle over 300 pounds";
@@ -33,8 +33,8 @@ export async function tours(_c: Ctx): Promise<TourPath[]> {
     { key: "leaving", portal: "player", name: "I might leave, and nobody can know yet", who: "A player before the window opens", steps: [
       { path: "/player", target: "me-page", title: "Your page already exists", problem: "Coaches look at him before he has signed up anywhere.", why: "It was built from the public record. He fixes it, he doesn't start from zero." },
       { path: "/player", target: "me-fix", title: "Fix a fact, and follow the fix", problem: "A wrong weight costs him calls, and he never learns why.", why: "He sees when it's fixed, and so does everyone who saw the wrong one." },
-      { path: "/player/privacy", target: "me-soon", title: "Entering in January: only you see this", problem: "If his school hears it early, he can lose his place.", why: "A wrong weight is a fix. That leak you can't take back, so this never leaves his side." },
-      { path: "/player/privacy?view=school", target: "me-views", title: "What my school sees", problem: "He is afraid that signing up gives him away.", why: "The same page as yesterday. Claiming it gives nothing away." },
+      { path: "/player/privacy", target: "me-soon", title: "Thinking about entering: only you see this", next: "Turn it on", problem: "If his school hears it early, he can lose his place.", why: "A wrong weight is a fix. That leak you can't take back, so this never leaves his side." },
+      { path: "/player/privacy?view=school", target: "me-views", title: "What my school sees", act: { op: "me.soon", input: { on: true } }, problem: "He is afraid that signing up gives him away.", why: "It is on now, and his school still gets the same page as yesterday." },
     ] },
     { key: "client", portal: "agency", name: "Who will need my client?", who: "An agent planning the window", steps: [
       { path: "/agency", target: "clients", title: "Clients, confirmed by the player", problem: "Two people call about one player, and a program doesn't know whom to believe.", why: "Each link shows who confirmed it and on which date. The player's own word settles it." },

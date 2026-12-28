@@ -3,6 +3,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { TourPath } from "@/lib/tours";
 import { portalOf } from "@/lib/nav";
+import { act } from "./Act";
 import { setUi } from "./Shell";
 
 export function stepHref(p: TourPath, n: number) {
@@ -14,10 +15,10 @@ export function StartPath({ path, className, children }: { path: TourPath; class
   const router = useRouter();
   return <button type="button" className={className} onClick={() => { if (path.set) setUi(path.set); router.push(stepHref(path, 0)); router.refresh(); }}>{children}</button>;
 }
-/** Moves inside a path. A step may need the law on or off, so it turns the switch by itself. */
+/** Moves inside a path. A step may need the law or another switch on, so it turns that by itself. */
 export function StepLink({ path, n, className, children }: { path: TourPath; n: number; className: string; children: React.ReactNode }) {
   const router = useRouter();
-  return <button type="button" className={className} onClick={() => { const set = path.steps[n].set; if (set) setUi(set); router.push(stepHref(path, n), { scroll: false }); if (set) router.refresh(); }}>{children}</button>;
+  return <button type="button" className={className} onClick={async () => { const { set, act: does } = path.steps[n]; if (set) setUi(set); if (does) await act(does.op, does.input).catch(() => null); router.push(stepHref(path, n), { scroll: false }); if (set || does) router.refresh(); }}>{children}</button>;
 }
 export function Tour({ paths }: { paths: TourPath[] }) {
   const sp = useSearchParams(), at = usePathname(), router = useRouter();

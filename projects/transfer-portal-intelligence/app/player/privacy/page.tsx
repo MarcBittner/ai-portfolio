@@ -37,7 +37,6 @@ function Side({ title, badge, name, pos, facts, rows, other, className }: { titl
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const [c, sp] = await Promise.all([ctx(), searchParams]);
   const h = await hero(c), { a, me, name } = h;
-  const month = WINDOWS[c.sport].text.split(" ")[0];
   const other = viewOf("other", a, me, h.claim, h.flags), school = viewOf("school", a, me, h.claim, h.flags), before = yesterday(a, me, h.flags);
   const isFact = (r: Row) => ["position", "class", "height", "weight", "school", "home_town", "stat"].includes(r.key);
   const o = sideRows(other), s = sideRows(school), b = sideRows(before);
@@ -60,12 +59,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
               <div>
-                <h2 className="!text-[26px]">Entering in {month}: only you see this</h2>
+                <h2 className="!text-[26px]">Thinking about entering: only you see this</h2>
                 <p className="mt-1.5 text-[16px]">{me.enteringSoon ? "It is on. Your page helps you get ready, and nobody else can tell." : "Turn it on when you start to think about it. Nobody else can tell."}</p>
               </div>
               <Act op="me.soon" input={{ on: !me.enteringSoon }} label={me.enteringSoon ? "Turn it off" : "Turn it on"} className={me.enteringSoon ? "btn2" : "btn"} />
             </div>
-            <WhoSees items={[{ who: "You", sees: true, text: me.enteringSoon ? `Entering in ${month}: on` : `Entering in ${month}: off` }, { who: a.cur_name ?? "Your school", sees: false, text: "Sees nothing" }, { who: "Other programs", sees: false, text: "See nothing" }, { who: "Agents", sees: false, text: "See nothing" }]} />
+            <WhoSees items={[{ who: "You", sees: true, text: me.enteringSoon ? "Thinking about entering: on" : "Thinking about entering: off" }, { who: a.cur_name ?? "Your school", sees: false, text: "Sees nothing" }, { who: "Other programs", sees: false, text: "See nothing" }, { who: "Agents", sees: false, text: "See nothing" }]} />
             {sp.tell ? (
               <div className="mt-4 rounded-lg bg-flagsoft p-4 md:p-5">
                 <h3 className="!text-[19px]">This is the step your school hears about</h3>

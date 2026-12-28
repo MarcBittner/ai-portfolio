@@ -33,7 +33,7 @@ const clip = (i: Input, m: MeX): Film => {
 
 export const player: Record<string, Op> = {
   "me.claim": (c) => change(c, (m) => { m.claimed = true; m.claimedDay = c.day; }),
-  "me.soon": (c, i) => change(c, (m) => { m.enteringSoon = i.on === true; }),
+  "me.soon": (c, i) => change(c, (m) => { m.enteringSoon = i.on === true && !m.entered; }),
   "me.enter": (c) => change(c, (m, name) => {
     if (m.entered) return;
     m.entered = true; m.enteredDay = c.day; m.enteringSoon = false;
