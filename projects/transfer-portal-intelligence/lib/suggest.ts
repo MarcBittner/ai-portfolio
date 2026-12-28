@@ -1,3 +1,5 @@
+import { WORLD_VERSION } from "./gen";
+import { keep, kept } from "./kept";
 import { chat, extractJson } from "./llm";
 import { MODEL_LABEL, claudeJson, list, obj, orNull } from "./claude";
 import { rows as rpcRows } from "./db";
@@ -17,7 +19,6 @@ export interface Suggestion {
 
 interface CandView { id: string; first: string; last: string; position: string; cls: string; height: number; home_town: string; origin: string; score: number; reasons: string[] }
 
-const cache = new Map<string, Suggestion>();
 const SYSTEM = `You compare one college roster listing with candidate portal athletes. Reply with JSON only:
 {"candidate_id":"<id or null>","verdict":"merge|no_merge|unsure","fields":["fields that support the verdict"],"reason":"max 16 words"}.
 Allowed fields: ${CITE_FIELDS.join(", ")}. A name and position alone are not proof. Use unsure when the evidence is thin or two candidates fit.`;
@@ -85,8 +86,8 @@ export async function suggest(recordId: string, visitor: string): Promise<Sugges
   if (!rows.length) return null;
   const { fields: rec, candidates, cands: cs } = rows[0];
   const views: CandView[] = candidates.map((c) => ({ ...(cs.find((x) => x.id === c.athlete_id)!), score: c.score, reasons: c.reasons }));
-  const key = recordId;
-  const hit = cache.get(key);
+  const key = `match|${MODEL_LABEL}|${WORLD_VERSION}|${recordId}`;
+  const hit = await kept<Suggestion>(key);
   if (hit) return hit;
   const prompt = `Listing: ${JSON.stringify({ first: rec.first, last: rec.last, sport: rec.sport, position: rec.position, class: rec.class, home_town: rec.home_town ?? null, height: rec.height ? inches(Number(rec.height)) : null, previous_school: rec.previous_school ?? null })}
 Candidates: ${JSON.stringify(views.map((v) => ({ id: v.id, first: v.first, last: v.last, position: v.position, class: v.cls, home_town: v.home_town, height: inches(v.height), previous_school: v.origin })))}`;
@@ -103,7 +104,6 @@ Candidates: ${JSON.stringify(views.map((v) => ({ id: v.id, first: v.first, last:
     out = rulesSuggest(rec, views);
     out.tierNote = c || res ? "rule-based comparison (the model reply was not usable)" : "rule-based comparison (no model answered)";
   }
-  if (cache.size > 800) cache.clear();
-  if (out.tier === "model") cache.set(key, out);
+  if (out.tier === "model") await keep(key, out);
   return out;
 }

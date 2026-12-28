@@ -17,7 +17,9 @@ export function NameLine({ name, rest }: { name: string; rest: string }) {
   useEffect(() => {
     const h = line.current?.parentElement?.querySelector("h1");
     if (!h) return;
-    const io = new IntersectionObserver(([e]) => setOut(!e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "-60px 0px 0px 0px" });
+    // The entry comes at the moment his name slips under the head of the page, so it is measured against that edge and not against the window.
+    const edge = document.querySelector("header")?.offsetHeight ?? 60;
+    const io = new IntersectionObserver(([e]) => setOut(!e.isIntersecting && e.boundingClientRect.top < edge), { rootMargin: `-${edge}px 0px 0px 0px` });
     io.observe(h);
     return () => io.disconnect();
   }, [name]);

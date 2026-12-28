@@ -99,9 +99,9 @@ export function sideRows(view: Row[]): { key: string; label: string; value: stri
   const v = (k: string) => view.find((r) => r.key === k)?.value ?? null;
   const words = [v("coach"), v("why"), v("looking")].filter(Boolean).join(" ");
   return [
+    { key: "entered", label: "That you are leaving", value: v("entered") }, { key: "claimed", label: "That you claimed this page", value: v("claimed") },
     { key: "film", label: "Your film", value: v("film") }, { key: "words", label: "Your own words", value: words || null }, { key: "agent", label: "Your agent", value: v("agent")?.replace(", confirmed by him", "") ?? null },
     { key: "classes", label: "Your classes", value: v("classes") }, { key: "health", label: "Your health", value: v("health") },
-    { key: "claimed", label: "That you claimed this page", value: v("claimed") }, { key: "entered", label: "That you are leaving", value: v("entered") },
   ];
 }
 
