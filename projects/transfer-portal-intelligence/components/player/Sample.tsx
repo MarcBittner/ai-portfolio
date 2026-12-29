@@ -30,7 +30,7 @@ export async function SamplePlayer({ id, c }: { id: string; c: Ctx }) {
   // origin_name is the school he is leaving, so only a finished move counts as one.
   const moves = moved && a.origin_name ? 1 : 0, juco = a.juco_school ? `He started at ${a.juco_school}, a junior college, which uses up nothing.` : "";
   const signed = c.law === "signed";
-  const rule = transferFact(moves, c.law, a.cls);
+  const rule = transferFact(moves, c.law, a.cls, moves > 0);
   const tf = moves ? rule : { ...rule, note: signed && rule.tone === "good" ? `No earlier move between four-year schools. Enrolling at a new school now uses it. ${juco}` : `${rule.note.replace("No move seen on a roster", "No earlier move between four-year schools")} ${juco}` };
   const clock = clockFact(a.elig_left, a.cls, c.law), cf = { ...clock, note: clock.note.replace(`(${a.cls})`, `(${(CLASS_NAME[a.cls] ?? a.cls).toLowerCase()})`) };
   const name = `${a.first} ${a.last}`;
@@ -112,7 +112,7 @@ export async function SamplePlayer({ id, c }: { id: string; c: Ctx }) {
                 {link.agencyDay != null ? <Confirmations claim={link} today={c.day} /> : null}
               </>
             ) : <p>{isHero ? "He has not named anybody." : "No agent on file."}</p>}
-            <p className="mt-4 border-t border-line pt-3">{inPortal ? <Link className="btn2" href={`/coach/messages?player=${id}`}>Send a message</Link> : <span className="muted">{moved ? "He has committed, so there is nothing to send." : `He is not in the portal, so you may not contact him. The next window is ${WINDOWS[sport].text}.`}</span>}</p>
+            <p className="mt-4 border-t border-line pt-3">{inPortal ? <Link className="btn2" href={`/coach/messages?player=${id}`}>Send a message</Link> : <span className="muted">{moved ? "He has committed, so there is nothing to send." : `He is not in the portal, so you may not contact him. The window is ${WINDOWS[sport].text}.`}</span>}</p>
           </Card>
           {inPortal || got("classes") ? (
             <Card title="Health and classes" aside="shared by him">

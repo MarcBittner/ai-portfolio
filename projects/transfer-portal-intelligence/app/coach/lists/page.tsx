@@ -8,7 +8,7 @@ import { REPORTED } from "@/lib/law";
 import { ctx } from "@/lib/ui";
 
 const CHANGED = [
-  ["Transfers", "The first move after signing is free. Moves made before do not count, by the NCAA's reading, so \"Moved twice\" stays and his free transfer reads \"Not used\"."],
+  ["Transfers", "One move is free, and a move made in 2026-27 uses it. Earlier moves do not count, by the NCAA's reading, so \"Moved twice\" stays and his free transfer reads \"Not used\"."],
   ["Years left", "Five calendar years from his first season on a roster, no longer his class. The clock starts earlier if he turned 19 before the year he enrolled."],
 ] as const;
 

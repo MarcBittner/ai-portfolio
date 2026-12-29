@@ -2,7 +2,7 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { read } from "@/lib/store";
 import { CYCLE, feet, moveups, realPlayer, stat, type FactSrc } from "@/lib/real";
-import { clockFact, LAW, quietSeasons, RULE_TEXT, REPORTED, REPORTED_BEFORE_WINDOW, transferFact, WINDOWS } from "@/lib/law";
+import { clockFact, LAW, quietSeasons, RULE_TEXT, REPORTED, REPORTED_BEFORE_WINDOW, startedIn2022, transferFact, WINDOWS } from "@/lib/law";
 import { teamHref, type Ctx } from "@/lib/ui";
 import { Fact, Legend, Mark, SRC, day } from "../kit/fact";
 import { Badge, Card, Pos } from "../kit/ui";
@@ -24,6 +24,7 @@ export async function RealPlayer({ id, c }: { id: string; c: Ctx }) {
   const tf = transferFact(p.moves, c.law, p.cls), cf = clockFact(p.clock_left, p.cls, c.law, p.sport, quietSeasons(p.sport, seasons));
   const now = portal.find((x) => x.cycle === CYCLE[p.sport]) ?? null;
   const signed = c.law === "signed", early = REPORTED_BEFORE_WINDOW(p.sport, p.status_date);
+  const own2022 = startedIn2022(seasons.map((s) => s.label));
   const place = Number(String(p.stat_of ?? "").split(" of ")[0]), of = Number(String(p.stat_of ?? "").split(" of ")[1]);
   const oln = p.pos === "OL" ? "The source says offensive line. It doesn't say left or right tackle: check that on film." : undefined;
   const newest = seasons[0], started = seasons.find((s) => s.gs != null && s.gs > 0);
@@ -51,7 +52,7 @@ export async function RealPlayer({ id, c }: { id: string; c: Ctx }) {
         </div>
         {p.status !== "rostered" ? <StatusTrack steps={[
           { q: "Reported", a: p.status_date ? day(p.status_date) : "Not in our sources", by: p.status_date ? "school" : "unknown", who: p.status_date ? SRC[p.status_src ?? "cfbd"]?.label : undefined },
-          { q: "His school filed it", a: early ? `Not before ${day(WINDOWS.football.open)}` : "Nobody has said", by: "unknown", who: early ? "The window is not open yet" : "The NCAA file is not public" },
+          { q: "His school filed it", a: early && !own2022 ? `Not before ${day(WINDOWS.football.open)}` : "Nobody has said", by: "unknown", who: early && !own2022 ? "The window is not open yet" : "The NCAA file is not public" },
           { q: "He picked a school", a: p.dest_name ?? (p.status === "moved" ? team?.name : null) ?? "None recorded", by: p.dest_name || p.status === "moved" ? "school" : "unknown", who: p.dest_name || p.status === "moved" ? undefined : `Last looked ${day(now?.as_of ?? team?.as_of)}` },
           { q: "He enrolled", a: p.status === "moved" && !early ? `On the ${seasons[0]?.label ?? ""} roster` : "Nobody has said", by: p.status === "moved" && !early ? "school" : "unknown" },
         ]} /> : null}
@@ -112,10 +113,10 @@ export async function RealPlayer({ id, c }: { id: string; c: Ctx }) {
                 );
               })}
             </ol>
-            {p.status === "portal" && now ? <p className="mt-3 rounded-md bg-flagsoft px-3 py-2 text-[14px]">Reported {day(now.entered)} by {SRC[now.src]?.label ?? now.src}. {early ? "The window opens January 4, so this says that he will enter, not that his school has filed it. " : ""}&quot;No new school recorded&quot; is not the same as &quot;no school&quot;.</p> : null}
+            {p.status === "portal" && now ? <p className="mt-3 rounded-md bg-flagsoft px-3 py-2 text-[14px]">Reported {day(now.entered)} by {SRC[now.src]?.label ?? now.src}. {early && !own2022 ? "The window opens January 4, so this says that he will enter, not that his school has filed it. " : ""}&quot;No new school recorded&quot; is not the same as &quot;no school&quot;.</p> : null}
           </Card>
           {up ? <Card title={`From ${up.from_level} to ${up.to_level}`} aside={<Badge kind="calc">Worked out</Badge>}><p className="text-[15px]">{up.plain}</p><p className="mt-1.5 text-[13.5px] text-muted">Players at {POS_NAME[up.pos]?.toLowerCase() ?? up.pos}, {up.years}. A group, not a forecast for him. <Link href="/coach/moving-up">See all groups</Link></p></Card> : null}
-          <Card title="Contact"><p className="text-[15px]">{early ? "The window opens January 4. Nobody calls before his school has filed the entry." : p.status === "portal" ? "He is reported in the portal. Check the NCAA file before anyone calls." : `He is not in the portal. The next window is ${WINDOWS[p.sport].text}.`}</p><p className="mt-1.5 text-[13.5px] text-muted">We show the facts and the time we looked. The school decides whether to call.</p></Card>
+          <Card title="Contact"><p className="text-[15px]">{early ? "The window opens January 4. Nobody calls before his school has filed the entry." : p.status === "portal" ? "He is reported in the portal. Check the NCAA file before anyone calls." : `He is not in the portal.${own2022 ? "" : ` The next window is ${WINDOWS[p.sport].text}.`}`}</p><p className="mt-1.5 text-[13.5px] text-muted">We show the facts and the time we looked. The school decides whether to call.</p></Card>
         </div>
       </div>
     </div>

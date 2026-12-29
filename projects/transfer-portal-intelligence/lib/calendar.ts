@@ -3,7 +3,7 @@ import * as React from "react";
 /** The invented season starts inside the window of the sport, so nobody is written to before he may be. */
 const DAY1 = { football: Date.UTC(2027, 0, 5), basketball: Date.UTC(2027, 3, 7) };
 export type CalendarSport = keyof typeof DAY1;
-/** Names can still be posted two business days after the window closes; there the invented season ends. */
+/** The invented season is eleven days long, all of them inside the window. */
 export const LAST_DAY = 11;
 
 // One request shows one sport. ctx() says which, so a date does not have to carry it through every screen.

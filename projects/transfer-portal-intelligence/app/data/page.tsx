@@ -3,7 +3,7 @@ import { day } from "@/components/kit/fact";
 import { Badge, Card, Head } from "@/components/kit/ui";
 import { sb } from "@/lib/db";
 import { REAL_AS_OF } from "@/lib/facts";
-import { REPORTED } from "@/lib/law";
+import { REPORTED, WINDOWS } from "@/lib/law";
 import { FEED_LABEL } from "@/lib/pipeline";
 import { feedSummary, rejectReasons } from "@/lib/pipelineq";
 import { ctx } from "@/lib/ui";
@@ -47,6 +47,7 @@ export default async function Page() {
           ))}
         </ul>
         <p className="muted mt-2 !max-w-none">Years left, team needs and move-up figures are worked out by us from these. {REPORTED.note}</p>
+        <p className="muted !max-w-none">The football window, {WINDOWS.football.text}: <a href={WINDOWS.football.url} rel="noreferrer">{WINDOWS.football.source}</a>.</p>
       </Card>
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <Card title="Five rules about facts">

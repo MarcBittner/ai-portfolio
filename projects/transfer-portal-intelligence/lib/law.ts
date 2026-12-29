@@ -8,12 +8,12 @@ export const LAW = {
   rules: [
     { key: "transfer", signed: "One free transfer between four-year schools. The next one costs a year of games, except when the sport is dropped, the head coach leaves, the player was harassed or assaulted, or he moves for a graduate degree.", unsigned: "Any number of transfers. A player who is in good standing can play at once.", source: "S. 4668, section 112", url: "https://www.congress.gov/119/bills/s4668/BILLS-119s4668enr.htm" },
     { key: "clock", signed: "Five calendar years to play. They start with the school year after his 19th birthday, or when he first enrolls full time, whichever comes first.", unsigned: "Four seasons of games within five years.", source: "S. 4668, section 113", url: "https://www.congress.gov/119/bills/s4668/BILLS-119s4668enr.htm" },
-    { key: "old", signed: "Moves made before signing do not count. That is the NCAA's reading; the law itself does not say so.", unsigned: "", source: "NCAA notice of December 23, 2026", url: "https://collegiatewaterpolo.org/national-collegiate-athletic-association-releases-additional-clarification-information-for-protect-college-sports-act/" },
+    { key: "old", signed: "A move made in 2026-27 uses the one free transfer. Earlier moves do not count. That is the NCAA's reading; the law itself does not say so.", unsigned: "", source: "NCAA, as ESPN reported on December 28, 2026", url: "https://www.espn.com/college-football/story/_/id/50896663/transfer-portal-protect-college-sports-act-affects" },
   ],
 } as const;
 
 export const WINDOWS = {
-  football: { open: "2027-01-04", close: "2027-01-13", text: "January 4 to 13, 2027", note: "Names can still be posted through January 15." },
+  football: { open: "2027-01-04", close: "2027-02-08", text: "January 4 to February 8, 2027", source: "NCAA Division I Board of Directors, December 28, 2026", url: "https://www.ncaa.org/news/di-board-of-directors-takes-first-steps-toward-implementing-pcsa/" },
   basketball: { open: "2027-04-06", close: "2027-04-20", text: "April 6 to 20, 2027", note: "The window opens the day after the final." },
 } as const;
 
@@ -23,9 +23,10 @@ export interface RuleFact { value: string; note: string; tone: "good" | "plain" 
 export const RULE_TEXT = (law: Ui["law"]) => LAW.rules.slice(0, 2).map((r) => ({ key: r.key, text: r[law], source: r.source, url: r.url }));
 
 /** What a past of `moves` transfers means under today's rule or the new one. Never says that somebody may play. */
-export function transferFact(moves: number | null, law: Ui["law"], cls?: string | null): RuleFact {
+export function transferFact(moves: number | null, law: Ui["law"], cls?: string | null, movingNow = false): RuleFact {
   const past = moves == null ? "Earlier moves: unknown" : moves === 0 ? "No move seen on a roster" : moves === 1 ? "Moved once" : moves === 2 ? "Moved twice" : `Moved ${moves} times`;
-  if (law === "unsigned") return { value: "No limit today", note: `${past}. If the new law is signed, he starts with one free transfer.`, tone: "plain" };
+  if (law === "unsigned") return { value: "No limit today", note: `${past}. ${movingNow ? "He is changing schools in 2026-27. If the new law is signed, this move uses his one free transfer." : "If the new law is signed, he gets one free transfer, and a move made in 2026-27 uses it."}`, tone: "plain" };
+  if (movingNow) return { value: "Used by this move", note: `${past}. He is changing schools in 2026-27, and by the NCAA's word that uses his one free transfer.${cls === "GR" ? " A move for a graduate degree still costs him no year of games." : ""}`, tone: cls === "GR" ? "good" : "warn" };
   if (cls === "GR") return { value: "Not used", note: `${past}${moves ? ", before the law, and that does not count, by the NCAA's reading" : ""}. A move for a graduate degree costs him no year of games, even after the free one is used.`, tone: "good" };
   return { value: "Not used", note: `${past}${moves ? `, before the law. ${moves === 1 ? "That move does" : "Those moves do"} not count, by the NCAA's reading` : ""}. Enrolling at a new school now uses it.`, tone: "good" };
 }
@@ -45,4 +46,6 @@ export const quietSeasons = (sport: "football" | "basketball", seasons: { season
 
 /** A date before the window opens is somebody's report that he will enter. The school can file the entry only once the window is open. */
 export const REPORTED_BEFORE_WINDOW = (sport: "football" | "basketball", date: string | null | undefined) => sport === "football" && !!date && date >= "2026-08-01" && date.slice(0, 10) < WINDOWS.football.open;
-export const REPORTED = { badge: "Reported for the portal", none: "Reported for the portal, no new school recorded", note: "The football window opens January 4, 2027. Until then these are reports that a player will enter, not entries his school has filed." } as const;
+/** The class of 2022 has a portal window of its own, December 29 to January 12, for those not playing now (NCAA, December 28, 2026). */
+export const startedIn2022 = (labels: string[]) => labels.some((l) => l.startsWith("2022")) && !labels.some((l) => /^20(1\d|20|21)/.test(l));
+export const REPORTED = { badge: "Reported for the portal", none: "Reported for the portal, no new school recorded", note: "The football window opens January 4, 2027. Until then these are reports that a player will enter, not proof that his school has filed him." } as const;

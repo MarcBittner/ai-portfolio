@@ -18,8 +18,8 @@ const addr = (p: SP) => `/gm/plan?${new URLSearchParams(Object.entries(p).filter
 
 /** The rule on transfers with his own past in front of it. */
 function transferOf(man: Man, law: "unsigned" | "signed") {
-  const moved = man.past.startsWith("Moved"), t = transferFact(moved ? 1 : 0, law, man.cls);
-  if (law === "unsigned") return { ...t, note: `${man.past}. If the new law is signed, he starts with one free transfer.` };
+  const moved = man.past.startsWith("Moved"), t = transferFact(moved ? 1 : 0, law, man.cls, moved);
+  if (law === "unsigned") return moved ? t : { ...t, note: `${man.past}. If the new law is signed, he gets one free transfer, and a move made in 2026-27 uses it.` };
   return { ...t, note: moved ? t.note : `${man.past}. Enrolling with you would use it.` };
 }
 

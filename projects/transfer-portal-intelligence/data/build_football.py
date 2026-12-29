@@ -21,7 +21,7 @@ NOW, TODAY = 2026, "2026-12-28"
 POS_NEED = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S"]
 POS_WORD = {"QB": "quarterback", "RB": "running back", "WR": "wide receiver", "TE": "tight end", "OL": "offensive lineman",
             "DL": "defensive lineman", "LB": "linebacker", "CB": "cornerback", "S": "safety"}
-WINDOW = "January 4 to 13, 2027"
+WINDOW = "January 4 to February 8, 2027"
 db = duckdb.connect()
 
 

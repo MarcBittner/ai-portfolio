@@ -91,7 +91,7 @@ async function Football({ c }: { c: Ctx }) {
   const why = own.length ? "At the positions on your board and lists" : wanted.length ? `At the positions ${team?.name ?? "your team"} is likely to look for` : "Most starts first";
   return (
     <div className="stack">
-      <Band note={<>The window {windowText("football")}, {WINDOWS.football.text}.{early("football") ? " Until then a report says that a player will enter. His school has not filed it yet." : ""}</>}>{count} {count === 1 ? "player was" : "players were"} {said} on {day(last)}.</Band>
+      <Band note={<>The window {windowText("football")}, {WINDOWS.football.text}.{early("football") ? " Until then a report says that a player will enter, not that his school has filed it." : ""}</>}>{count} {count === 1 ? "player was" : "players were"} {said} on {day(last)}.</Band>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
         <div className="stack">
           <Card title="Who to look at first" aside={why}>
