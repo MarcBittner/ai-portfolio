@@ -3,8 +3,8 @@ import type { Ui } from "./ui";
 /** Every rule is a dated row with its source, so a new date is an entry and not a release. */
 export const LAW = {
   name: "Protect College Sports Act",
-  checked: "2026-12-28",
-  statusLine: "Passed by Congress on December 20. Not signed when we last looked, December 28, 7:30 AM Pacific.",
+  checked: "2026-12-29",
+  statusLine: "Passed by Congress on December 20. Not signed when we last looked, December 29, 7:23 AM Pacific.",
   rules: [
     { key: "transfer", signed: "One free transfer between four-year schools. The next one costs a year of games, except when the sport is dropped, the head coach leaves, the player was harassed or assaulted, or he moves for a graduate degree.", unsigned: "Any number of transfers. A player who is in good standing can play at once.", source: "S. 4668, section 112", url: "https://www.congress.gov/119/bills/s4668/BILLS-119s4668enr.htm" },
     { key: "clock", signed: "Five calendar years to play. They start with the school year after his 19th birthday, or when he first enrolls full time, whichever comes first.", unsigned: "Four seasons of games within five years.", source: "S. 4668, section 113", url: "https://www.congress.gov/119/bills/s4668/BILLS-119s4668enr.htm" },

@@ -34,7 +34,7 @@ export default async function Page() {
       </Card>
       <Card title="What may an agent charge me?" aside={<LawSwitch law={c.law} />}>
         <p className="font-display text-[22px] font-bold">{c.law === "signed" ? "At most 5% of an endorsement deal" : "No federal limit today"}</p>
-        <p className="mt-1">{c.law === "signed" ? "The new law caps what an agent takes from your endorsement deals." : "The new law would cap it at 5% of an endorsement deal. It was not signed when we last looked, December 28."} <a href={LAW.rules[0].url}>S. 4668, section 117</a></p>
+        <p className="mt-1">{c.law === "signed" ? "The new law caps what an agent takes from your endorsement deals." : "The new law would cap it at 5% of an endorsement deal. It was not signed when we last looked, December 29."} <a href={LAW.rules[0].url}>S. 4668, section 117</a></p>
       </Card>
     </div>
   );
