@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommender cutover desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b19;--mute:#5f5b53;--line:#dcd8cf;--ok:#1d6b43;--bad:#a02c22;--accent:#24507a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:0 0 6px}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.group{border:1px solid var(--line);border-radius:8px;padding:12px;border-top:5px solid var(--ok)}
+.group.fail{border-top-color:var(--bad)}
+button,select,input{font:inherit;min-height:42px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;max-width:100%}
+button{cursor:pointer;background:var(--accent);color:#fff;border-color:var(--accent)}
+button.plain{background:#fff;color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+label{display:flex;gap:8px;align-items:center;min-height:40px}
+label input[type=checkbox]{min-height:0;width:20px;height:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gate{margin:6px 0;font-size:.92rem}.gate b.ok{color:var(--ok)}.gate b.no{color:var(--bad)}
+ol{padding-left:22px;margin:6px 0}li{margin:4px 0}
+li.hit{background:#e3f1e8;border-radius:4px}
+.bar{height:10px;background:#e8e5dd;border-radius:5px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{text-align:left;padding:4px;border-bottom:1px solid var(--line)}
+.lit{outline:3px solid #d8931d;outline-offset:2px}
+#tour{position:sticky;bottom:0;background:#1c1b19;color:#fff;padding:12px 16px;display:none}
+#tour .row{justify-content:space-between;max-width:1100px;margin:0 auto}
+#tour p{flex:1 1 260px;margin:0}
+#err{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Recommender cutover desk</h1>
+<p>A reading app wants to replace its old recommender without breaking what readers get today. The new one runs beside the old one, and each reader group gets traffic only while its checks pass.</p>
+<p class="mute">Everything here is made up: the books, the readers, their friends and clubs. The data is built so that friends and today's reading matter, so the figures show how the desk decides, not how real readers behave.</p>
+<div class="row"><button id="start">Guided tour</button></div>
+<p id="err" role="alert"></p>
+
+<section class="card" id="s1">
+<h2>1. What the new recommender may use</h2>
+<label><input type="checkbox" id="social" checked> Friends' shelves and book clubs</label>
+<label><input type="checkbox" id="realtime" checked> What the reader opened today</label>
+<label><input type="checkbox" id="learned" checked> Learned ranking (off: every signal counts the same)</label>
+<label for="fault">Break something in serving</label>
+<select id="fault"></select>
+</section>
+
+<section class="card" id="s2">
+<h2>2. Old against new, per reader group</h2>
+<p class="mute">recall@10: of the books a reader opened next, the share that was in their ten. Scored on readers the ranker never trained on.</p>
+<div class="grid" id="groups"></div>
+</section>
+
+<section class="card" id="s3">
+<h2>3. One reader, both lists</h2>
+<div class="row"><label for="who">Reader</label><select id="who"></select></div>
+<div id="history" class="mute"></div>
+<div class="grid"><div><h3>Old recommender</h3><ol id="old"></ol></div><div><h3>New recommender</h3><ol id="new"></ol></div></div>
+<p class="mute">Green: the reader did open it next.</p>
+</section>
+
+<section class="card" id="s4">
+<h2>4. Read an A/B test</h2>
+<div class="row">
+<label>Readers per arm <input id="users" type="number" value="4000" min="100" inputmode="numeric" style="width:120px"></label>
+<label>Click rate now, % <input id="base" type="number" value="8" step="0.5" style="width:90px"></label>
+<label>Change seen, % <input id="lift" type="number" value="5" step="1" style="width:90px"></label>
+<button id="abgo">Read the test</button>
+</div>
+<p id="about"></p>
+</section>
+
+<section class="card">
+<h2>Is serving seeing what training saw?</h2>
+<table><thead><tr><th>Signal</th><th>Training mean</th><th>Serving mean</th><th>Ranking weight</th></tr></thead><tbody id="skew"></tbody></table>
+</section>
+</main>
+<div id="tour"><div class="row"><p id="tourtext"></p><button id="next">Next</button><button id="stop" class="plain">Close</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shares = {active: 0, lapsed: 0, new: 0};
+const names = {active: 'Active readers', lapsed: 'Lapsed readers', new: 'New readers'};
+const flags = () => new URLSearchParams({social: $('social').checked, realtime: $('realtime').checked, learned: $('learned').checked, fault: $('fault').value});
+const pct = x => (100 * x).toFixed(1) + '%';
+let seq = 0;
+
+async function get(url) {
+  const res = await fetch(url);
+  const body = await res.json();
+  if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : 'Check the numbers entered.');
+  return body;
+}
+const fail = e => { $('err').textContent = e.message; };
+
+async function review() {
+  const mine = ++seq, q = flags();
+  for (const k in shares) q.set(k, shares[k]);
+  const d = await get('/api/review?' + q);
+  if (mine !== seq) return;
+  $('err').textContent = '';
+  $('groups').innerHTML = d.groups.map(g => {
+    const r = d.rollout[g.segment];
+    shares[g.segment] = r.now;
+    const note = r.rolled_back ? 'Rolled back: all of this group is on the old recommender again.' : g.decision;
+    return `<div class="group ${g.pass ? '' : 'fail'}"><h3>${names[g.segment]} (${g.old.readers})</h3>
+      <p>recall@10: <b>${pct(g.old.recall)}</b> old, <b>${pct(g.new.recall)}</b> new</p>
+      ${g.gates.map(x => `<div class="gate"><b class="${x.ok ? 'ok' : 'no'}">${x.ok ? 'PASS' : 'FAIL'}</b> ${esc(x.name)}<br><span class="mute">${esc(x.seen)}</span></div>`).join('')}
+      <p><b>${esc(note)}</b></p>
+      <div class="bar"><i style="width:${r.now}%"></i></div>
+      <p>On the new recommender: <b>${r.now}%</b></p>
+      <button data-seg="${g.segment}" data-to="${r.next ?? ''}" ${r.next === null ? 'disabled' : ''}>${r.next === null ? (g.pass ? 'Fully moved' : 'Held') : 'Move to ' + r.next + '%'}</button></div>`;
+  }).join('');
+  $('skew').innerHTML = d.skew.map(s => `<tr><td>${esc(s.feature.replace('_', ' '))}${s.ok ? '' : ' <b style="color:var(--bad)">shifted</b>'}</td><td>${s.training.toFixed(3)}</td><td>${s.serving.toFixed(3)}</td><td>${d.weights[s.feature].toFixed(2)}</td></tr>`).join('');
+}
+
+async function reader() {
+  const d = await get(`/api/reader/${$('who').value}?` + flags());
+  const list = l => l.length ? l.map(b => `<li class="${b.read_next ? 'hit' : ''}">${esc(b.title)} <span class="mute">(${esc(b.genre)}; ${esc(b.why)})</span></li>`).join('') : '<li>No list: this reader has no past reading.</li>';
+  $('old').innerHTML = list(d.old);
+  $('new').innerHTML = list(d.new);
+  $('history').textContent = `Likes ${d.likes.join(' and ')}. Read before: ${d.past.length ? d.past.slice(0, 4).join(', ') + (d.past.length > 4 ? ' and ' + (d.past.length - 4) + ' more' : '') : 'nothing'}. Opened today: ${d.today.join(', ') || 'nothing'}.`;
+}
+
+async function ab() {
+  const q = new URLSearchParams({users: $('users').value || 0, base: ($('base').value || 0) / 100, lift: ($('lift').value || 0) / 100});
+  try {
+    const d = await get('/api/ab?' + q);
+    $('about').innerHTML = `<b>${esc(d.verdict)}.</b><br>Difference ${(100 * d.difference).toFixed(2)} points, 95% interval ${(100 * d.low).toFixed(2)} to ${(100 * d.high).toFixed(2)}.` + (d.needed_per_arm ? ` To see a gap of this size you need about ${d.needed_per_arm.toLocaleString()} readers per arm.` : '');
+  } catch (e) { $('about').textContent = e.message === 'Check the numbers entered.' ? e.message : 'Not readable: ' + e.message; }
+}
+
+const refresh = () => Promise.all([review(), reader()]).catch(fail);
+$('groups').addEventListener('click', e => {
+  const b = e.target.closest('button[data-seg]');
+  if (!b || !b.dataset.to) return;
+  shares[b.dataset.seg] = Number(b.dataset.to);
+  review().catch(fail);
+});
+for (const id of ['social', 'realtime', 'learned', 'fault', 'who']) $(id).addEventListener('change', refresh);
+$('abgo').addEventListener('click', ab);
+
+const steps = [
+  ['s2', 'Each group is checked on its own. New readers get nothing from the old recommender, which only knows past reading.'],
+  ['s2', 'Press "Move to 5%" on a group that passes. It can then step to 25% and 100%.'],
+  ['s1', 'Now break serving: choose a fault here. A group whose check fails goes straight back to the old recommender.'],
+  ['s3', 'Pick a reader to see both lists and why each book is there.'],
+  ['s4', 'Last, read an A/B test: a small gap on few readers is no reason to ship.'],
+];
+let at = 0;
+function show() {
+  document.querySelectorAll('.lit').forEach(el => el.classList.remove('lit'));
+  const [id, text] = steps[at];
+  $('tourtext').textContent = `${at + 1} of ${steps.length}. ${text}`;
+  $(id).classList.add('lit');
+  $(id).scrollIntoView({behavior: 'smooth', block: 'start'});
+  $('next').textContent = at === steps.length - 1 ? 'Finish' : 'Next';
+}
+const end = () => { $('tour').style.display = 'none'; document.querySelectorAll('.lit').forEach(el => el.classList.remove('lit')); };
+$('start').addEventListener('click', () => { at = 0; $('tour').style.display = 'block'; show(); });
+$('next').addEventListener('click', () => { if (++at >= steps.length) end(); else show(); });
+$('stop').addEventListener('click', end);
+
+(async () => {
+  const s = await get('/api/setup');
+  $('fault').innerHTML = Object.entries(s.faults).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  $('who').innerHTML = ['new', 'lapsed', 'active'].flatMap(g => s.examples[g].map(id => `<option value="${id}">${names[g].replace(' readers', '')} reader ${id}</option>`)).join('');
+  await refresh();
+  await ab();
+})().catch(fail);
+</script>
+</body>
+</html>
