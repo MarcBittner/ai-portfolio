@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG release gate</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>RAG release gate</h1>
+  <p>Test a change to a document question-answering setup before it ships: did the right passage come back, was the answer right, did it refuse when the documents say nothing, and what does it cost.</p>
+  <p class="note">The sample documents and questions are made up (a tool hire firm). Paste your own to use it. Nothing is stored.</p>
+  <button id="tourStart" class="ghost">Guided tour</button>
+</header>
+<main>
+  <section id="sData">
+    <h2>1. Documents and test questions</h2>
+    <details>
+      <summary>Show and edit</summary>
+      <label for="documents">Documents (each starts with a line "# Title")</label>
+      <textarea id="documents" rows="12" maxlength="30000"></textarea>
+      <label for="questions">Questions, one a line: question | words the answer must contain. Use - when it should refuse.</label>
+      <textarea id="questions" rows="10" maxlength="6000"></textarea>
+      <button id="reset" class="ghost">Restore the sample</button>
+    </details>
+  </section>
+  <section id="sConfig">
+    <h2>2. What runs today against the change</h2>
+    <div class="presets">
+      <button id="pCheap" class="ghost">Cheaper: small passages, one result</button>
+      <button id="pFix" class="ghost">Vector search, stricter refusal</button>
+    </div>
+    <div class="scroll"><table id="cfg">
+      <thead><tr><th>Setting</th><th>Today</th><th>Change</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <details>
+      <summary>Release minimums and prices</summary>
+      <div class="grid">
+        <label>Retrieval at least (%)<input id="min_retrieval" type="number" min="0" max="100"></label>
+        <label>Correct answers at least (%)<input id="min_answers" type="number" min="0" max="100"></label>
+        <label>Correct refusals at least (%)<input id="min_refusals" type="number" min="0" max="100"></label>
+        <label>Price per million input tokens ($)<input id="price_in" type="number" min="0" step="0.1"></label>
+        <label>Price per million output tokens ($)<input id="price_out" type="number" min="0" step="0.1"></label>
+      </div>
+    </details>
+    <button id="run" class="go">Run the check</button>
+    <p id="error" role="alert"></p>
+  </section>
+  <section id="sResult" hidden>
+    <h2>3. Release decision</h2>
+    <div id="verdict" role="status"></div>
+    <div class="scroll"><table id="metrics"></table></div>
+    <button id="copy" class="ghost">Copy the report</button>
+    <h2 id="qHead">Questions</h2>
+    <div class="presets" id="filters">
+      <button data-f="all" class="ghost on">All</button>
+      <button data-f="broke" class="ghost">Broken by the change</button>
+      <button data-f="failed" class="ghost">Failing with the change</button>
+    </div>
+    <ul id="rows"></ul>
+  </section>
+  <section id="sHow">
+    <h2>How it scores</h2>
+    <p>Keyword search is BM25. Vector search uses character three-letter vectors, not a neural embedding. Hybrid merges both by rank. The answer in the scored run is cut from the retrieved passage, so the run is repeatable and free. "Ask a model" sends one question and its passages to a free language model and checks every sentence of the reply: each number must be in one passage, and most of its words.</p>
+    <p>Token counts are estimated at four characters a token, with 120 output tokens an answer. A refusal floor tuned on the test questions should be checked again on questions it was not tuned on.</p>
+  </section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tourText"></p>
+  <div><button id="tourNext" class="go">Next</button> <button id="tourEnd" class="ghost">Close</button></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
