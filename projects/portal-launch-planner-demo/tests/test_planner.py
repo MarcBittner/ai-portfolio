@@ -2,6 +2,7 @@ import itertools
 
 import pytest
 from fastapi.testclient import TestClient
+
 from planner import core
 from planner.api import app
 
