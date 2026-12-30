@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI investment brief desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202b;overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 220px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .6em}h3{font-size:1rem;margin:1em 0 .4em}
+.note{color:#56616f;font-size:.9rem;margin:.3em 0}
+section{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:14px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.85rem;color:#404b59}
+input,select{width:100%;font:inherit;padding:7px;border:1px solid #b9c0ca;border-radius:6px;background:#fff}
+input[type=range]{padding:0}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1d4ed8}
+.idea{border:1px solid #dde1e7;border-left:5px solid #b9c0ca;border-radius:8px;padding:10px;margin:8px 0}
+.idea.invest{border-left-color:#15803d;background:#f3fbf5}.idea.fix{border-left-color:#b45309}.idea.no{border-left-color:#b91c1c}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{font-size:.8rem;font-weight:600;text-transform:uppercase}
+details summary{cursor:pointer;color:#1d4ed8;font-size:.9rem;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{padding:5px 4px;border-bottom:1px solid #e6e9ee;text-align:right;vertical-align:top}
+td:first-child,th:first-child{text-align:left}
+.bar{height:8px;background:#1d4ed8;border-radius:4px;margin-top:3px}
+pre{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;font-size:.85rem}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:480px;margin:0 auto;background:#111827;color:#fff;border-radius:12px;padding:14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour button{margin:8px 8px 0 0;padding:6px 12px}
+#tour .alt{background:transparent;color:#fff;border-color:#fff}
+.lit{outline:3px solid #f59e0b;outline-offset:3px}
+#error{color:#b91c1c}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>AI investment brief desk</h1>
+<p class="note">Narrow a list of AI ideas to one or two, test the business case, and take the brief to the board. The company is a made-up home-services firm; every name and figure is invented. Nothing you type is stored.</p>
+<button id="tourStart" class="alt">Guided tour</button>
+
+<section id="assume">
+<h2>1. Assumptions</h2>
+<div class="grid">
+<label>Adoption <b id="v_adoption"></b><input type="range" id="adoption" min="0" max="100" step="5"></label>
+<label>Discount rate <b id="v_discount"></b><input type="range" id="discount" min="0" max="30"></label>
+<label>Weight: value <b id="v_w_value"></b><input type="range" id="w_value" min="0" max="100" step="5"></label>
+<label>Weight: feasibility <b id="v_w_feasibility"></b><input type="range" id="w_feasibility" min="0" max="100" step="5"></label>
+<label>Weight: low risk <b id="v_w_risk"></b><input type="range" id="w_risk" min="0" max="100" step="5"></label>
+<label>Weight: data readiness <b id="v_w_data"></b><input type="range" id="w_data" min="0" max="100" step="5"></label>
+</div>
+</section>
+
+<section id="list">
+<h2>2. Ideas, ranked</h2>
+<p class="note">Data readiness under 3 of 5 is held back whatever the value. Open an idea to change its numbers.</p>
+<div id="ideas"></div>
+<p><button id="add" class="alt">Add your own idea</button> <button id="reset" class="alt">Reset</button></p>
+<p id="error" role="alert"></p>
+</section>
+
+<section id="cases">
+<h2>3. Business case for the funded ideas</h2>
+<div id="detail"></div>
+</section>
+
+<section id="board">
+<h2>4. Board brief</h2>
+<pre id="brief">Working...</pre>
+<button id="copy">Copy brief</button> <span id="copied" class="note"></span>
+</section>
+</main>
+<div id="tour" hidden><div id="tourText"></div><button id="next">Next</button><button id="close" class="alt">Close tour</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const KEYS=["adoption","discount","w_value","w_feasibility","w_risk","w_data"];
+const FIELDS=[["name","Name","text"],["track","Track","track"],["volume","Hours a month (efficiency) or new revenue a year, $ (growth)"],["unit","Cost per hour, $ (efficiency) or margin % (growth)"],["share","Share of hours automated % (efficiency)"],["build","Build cost $"],["run","Run cost a year $"],["months","Months to build"],["feasibility","Feasibility 1-5"],["risk","Risk 1-5 (5 is worst)"],["data","Data readiness 1-5"]];
+let start,ideas,open=new Set(),timer,seq=0;
+const money=v=>(v<0?"-":"")+(Math.abs(v)>=1e6?"$"+(Math.abs(v)/1e6).toFixed(2)+"M":"$"+Math.round(Math.abs(v)/1000)+"k");
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function later(){clearTimeout(timer);timer=setTimeout(run,250)}
+async function run(){
+  const a={};for(const k of KEYS){a[k]=+$(k).value;$("v_"+k).textContent=a[k]+(k==="adoption"||k==="discount"?"%":"")}
+  const n=++seq;
+  try{
+    const r=await fetch("api/assess",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({ideas,assumptions:a})});
+    const out=await r.json();if(n!==seq)return;
+    if(!r.ok){const d=out.detail&&out.detail[0];$("error").textContent=d?"Check "+d.loc.slice(-1)[0]+": "+d.msg:"Could not assess";return}
+    $("error").textContent="";show(out);
+  }catch(e){$("error").textContent="No connection. Change any value to try again."}
+}
+function table(head,rows){const t=el("table"),h=el("tr");head.forEach(x=>h.append(el("th",x)));t.append(h);rows.forEach(r=>{const tr=el("tr");r.forEach(x=>{const td=el("td");td.append(x);tr.append(td)});t.append(tr)});return t}
+function show(out){
+  const box=$("ideas"),active=document.activeElement;
+  if(!box.contains(active)||active.tagName==="SUMMARY"){
+    box.textContent="";
+    for(const r of out.rows){
+      const i=ideas.findIndex(x=>x.name===r.name);
+      const d=el("div",undefined,"idea "+(r.verdict==="invest"?"invest":r.verdict==="fix data first"?"fix":r.verdict==="does not pay"?"no":""));
+      const top=el("div",undefined,"top");top.append(el("strong",r.name),el("span",r.verdict==="invest"?"fund":r.verdict==="eligible"?"next in line":r.verdict,"tag"));d.append(top);
+      d.append(el("div",`Score ${r.score} · NPV ${money(r.case.npv)} · ${r.case.payback?"pays back month "+r.case.payback:"no payback in 36 months"} · data ${r.data}/5`,"note"));
+      if(r.why)d.append(el("div",r.why,"note"));
+      const det=el("details");det.open=open.has(i);det.ontoggle=()=>det.open?open.add(i):open.delete(i);det.append(el("summary","Change numbers"));
+      const g=el("div",undefined,"grid");
+      for(const [k,label,type] of FIELDS){
+        const l=el("label",label);let f;
+        if(type==="track"){f=el("select");for(const v of ["efficiency","growth"])f.append(new Option(v,v))}else{f=el("input");f.type=type||"number";if(!type)f.inputMode="decimal";else f.maxLength=60}
+        f.value=ideas[i][k];
+        f.onchange=()=>{let v=f.value;if(!type)v=+v;if(k==="name"){v=v.trim();if(!v||ideas.some((x,j)=>j!==i&&x.name===v)){$("error").textContent="Give each idea its own name";f.value=ideas[i].name;return}}ideas[i][k]=v;f.blur();later()};
+        l.append(f);g.append(l)
+      }
+      det.append(g);d.append(det);box.append(d)
+    }
+  }
+  const cases=$("detail");cases.textContent="";
+  for(const r of out.rows.filter(x=>x.verdict==="invest")){
+    cases.append(el("h3",r.name));
+    cases.append(el("div",`36-month ROI ${r.case.roi}% · total cost of ownership ${money(r.case.tco)} · break-even adoption ${r.break_even===null?"none":r.break_even+"%"}`));
+    cases.append(table(["Year","Benefit","Cost","Net"],r.case.years.map(y=>[""+y.year,money(y.benefit),money(y.cost),money(y.benefit-y.cost)])));
+    cases.append(el("h3","Sensitivity: NPV when one input moves 30%"));
+    const max=Math.max(1,...r.sensitivity.map(s=>s.swing));
+    cases.append(table(["Input","-30%","+30%"],r.sensitivity.map(s=>{const c=el("div",s.label),b=el("div",undefined,"bar");b.style.width=(s.swing/max*100)+"%";c.append(b);return[c,money(s.down),money(s.up)]})));
+    cases.append(el("h3","Adoption roadmap"));
+    cases.append(table(["When","What"],r.plan.map(p=>[p.when,p.what])));
+  }
+  if(!cases.children.length)cases.append(el("p","Nothing is funded under these assumptions.","note"));
+  $("brief").textContent=out.brief;$("copied").textContent="";
+}
+function reset(){ideas=structuredClone(start.ideas);open.clear();for(const k of KEYS)$(k).value=start.assumptions[k];document.activeElement.blur();run()}
+const STEPS=[["assume","Set what the client finance team will argue about: how many people really use it, the discount rate, and what counts in the ranking."],["list","Seven ideas, ranked. Weak data holds an idea back even when its value is high. Open 'Change numbers' to test your own."],["cases","For the one or two to fund: cost of ownership, ROI, break-even adoption, what moves the answer most, and when to scale or stop."],["board","The brief rewrites itself from the numbers above. Move adoption down and watch the recommendation change."]];
+let step=0;
+function tour(n){document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"));if(n>=STEPS.length||n<0){$("tour").hidden=true;return}step=n;const [id,text]=STEPS[n];$("tour").hidden=false;$("tourText").textContent=`${n+1} of ${STEPS.length}. ${text}`;$("next").textContent=n===STEPS.length-1?"Done":"Next";$(id).classList.add("lit");$(id).scrollIntoView({behavior:"smooth",block:"start"})}
+$("tourStart").onclick=()=>tour(0);$("next").onclick=()=>tour(step+1);$("close").onclick=()=>tour(-1);
+$("add").onclick=()=>{if(ideas.length>=20)return;let n=1;while(ideas.some(x=>x.name==="My idea "+n))n++;ideas.push({name:"My idea "+n,track:"efficiency",volume:500,unit:40,share:50,build:80000,run:20000,months:3,feasibility:3,risk:3,data:3,users:"a first user group"});open.add(ideas.length-1);run()};
+$("reset").onclick=reset;
+for(const k of KEYS)$(k).oninput=later;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("brief").textContent);$("copied").textContent="Copied"}catch(e){$("copied").textContent="Select the text to copy it"}};
+fetch("api/start").then(r=>r.json()).then(s=>{start=s;reset()}).catch(()=>{$("error").textContent="Could not load. Reload the page."});
+</script>
+</body>
+</html>
