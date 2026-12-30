@@ -26,7 +26,7 @@ def test_band_is_honest_on_untested_brackets():
 
 
 def test_each_rule_picks_what_its_name_says():
-    mean, sd, done = [1.0, 5.0, 2.0, 4.0], [0.1, 0.1, 3.0, 1.5], {0}
+    mean, sd, done = [1.0, 5.0, 2.0, 4.0], [0.1, 0.1, 3.0, 2.0], {0}
     assert engine.pick("best", mean, sd, done) == 1
     assert engine.pick("unsure", mean, sd, done) == 2
     assert engine.pick("balanced", mean, sd, done) == 3
