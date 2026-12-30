@@ -11,12 +11,12 @@
 <header>
   <h1>AI for DevOps lab bench</h1>
   <p>One short lesson, its hands-on lab, and a test that the lab cannot be passed by a wrong answer. Everything here is made up: the service, the commands and the passwords.</p>
-  <button id="tour-start" class="primary">Take the 1-minute tour</button>
+  <button disabled id="tour-start" class="primary">Take the 1-minute tour</button>
 </header>
 <nav>
-  <button data-tab="lesson" aria-pressed="true">1. Lesson</button>
-  <button data-tab="lab" aria-pressed="false">2. Lab</button>
-  <button data-tab="test" aria-pressed="false">3. Test the lab</button>
+  <button disabled data-tab="lesson" aria-pressed="true">1. Lesson</button>
+  <button disabled data-tab="lab" aria-pressed="false">2. Lab</button>
+  <button disabled data-tab="test" aria-pressed="false">3. Test the lab</button>
 </nav>
 <div id="pick" hidden>
   <label for="lab-pick">Lab</label>
@@ -27,7 +27,7 @@
     <h2>Six-minute lesson script</h2>
     <p>Edit it. The timer counts 140 spoken words a minute.</p>
     <textarea id="script" rows="16" maxlength="20000" aria-label="Lesson script"></textarea>
-    <button id="review" class="primary">Time the script</button>
+    <button disabled id="review" class="primary">Time the script</button>
     <div id="review-out" aria-live="polite"></div>
   </section>
   <section id="lab" hidden>
@@ -36,9 +36,9 @@
     <ul id="commands"></ul>
     <textarea id="answer" rows="18" maxlength="6000" spellcheck="false" aria-label="Your answer"></textarea>
     <p class="row">
-      <button id="grade" class="primary">Check my answer</button>
-      <button id="show">Show the reference answer</button>
-      <button id="reset">Start again</button>
+      <button disabled id="grade" class="primary">Check my answer</button>
+      <button disabled id="show">Show the reference answer</button>
+      <button disabled id="reset">Start again</button>
     </p>
     <div id="grade-out" aria-live="polite"></div>
   </section>
@@ -46,8 +46,8 @@
     <h2>Does the lab catch wrong answers?</h2>
     <p>The reference answer must pass and every wrong answer must fail. Run the first-draft checks, then the tightened ones.</p>
     <p class="row">
-      <button id="test-draft">Run first-draft checks</button>
-      <button id="test-strict" class="primary">Run tightened checks</button>
+      <button disabled id="test-draft">Run first-draft checks</button>
+      <button disabled id="test-strict" class="primary">Run tightened checks</button>
     </p>
     <div id="test-out" aria-live="polite"></div>
     <p><a id="spec" href="#">Open the lab spec for the labs team (Markdown)</a></p>

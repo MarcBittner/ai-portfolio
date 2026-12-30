@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from labbench import labs
+from labbench import labs, script
 from labbench.api import app
 
 client = TestClient(app)
@@ -22,6 +22,11 @@ def test_first_draft_checks_let_a_wrong_answer_through(lab):
 def test_a_wide_allow_above_the_secret_rule_leaks_the_secret():
     g = labs.grade("agent", "block *.env*\nallow kubectl get *\nblock *secret*\n")
     assert "db-creds" in next(r for r in g["results"] if r["key"] == "secrets")["detail"]
+
+
+def test_sample_script_is_a_six_minute_lesson():
+    r = script.review(script.SAMPLE)
+    assert 5 <= r["minutes"] <= 6.5 and r["long"] == [] and r["notes"] == []
 
 
 def test_grade_over_http_and_bad_input():
