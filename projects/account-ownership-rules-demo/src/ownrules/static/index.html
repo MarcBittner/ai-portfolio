@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account ownership rules</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f5f7;color:#17212b}
+header{background:#123047;color:#fff;padding:14px 16px}
+h1{font-size:20px;margin:0}header p{margin:4px 0 8px;opacity:.85}
+h2{font-size:16px;margin:0 0 8px}
+main{max-width:1180px;margin:0 auto;padding:12px;display:grid;gap:12px;grid-template-columns:340px minmax(0,1fr);align-items:start}
+.card{background:#fff;border:1px solid #dbe2e8;border-radius:8px;padding:12px;min-width:0}
+.col{display:grid;gap:12px;min-width:0}
+label{display:block;margin:8px 0 2px;font-weight:600;font-size:13px}
+label.check{font-weight:400}
+select,button,textarea{font:inherit;border-radius:6px;border:1px solid #b6c2cd;background:#fff;color:inherit}
+select{width:100%;padding:6px}button{padding:6px 12px;cursor:pointer}
+button.on,button.go{background:#123047;color:#fff;border-color:#123047}
+header button{border-color:#fff}
+ol{margin:4px 0;padding-left:20px}ol li{margin:4px 0}ol button{padding:1px 8px;margin-left:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpis div{background:#fff;border:1px solid #dbe2e8;border-radius:8px;padding:8px 10px}
+.kpis b{display:block;font-size:20px}
+small{color:#566473}
+.acct{border-top:1px solid #e8ecf0;padding:8px 0}
+.acct summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:12px;border-radius:10px;padding:1px 8px;background:#edf0f3}
+.move{background:#dcecfb;color:#0d4a80}.clash{background:#fdeccd;color:#7a4b00}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid #edf0f3;white-space:nowrap}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:10px;border-radius:6px;max-height:280px;overflow:auto;font-size:12px}
+textarea{width:100%;height:110px;padding:6px;font:12px ui-monospace,monospace}
+#err{color:#a8201a;margin:6px 0 0}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:#fff;border:2px solid #123047;border-radius:10px;padding:10px 12px;box-shadow:0 6px 24px #0004;z-index:5}
+#tour p{margin:4px 0 8px}#tour[hidden]{display:none}
+.lit{outline:3px solid #e08a00;outline-offset:2px}
+body.touring{padding-bottom:200px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Account ownership rules</h1>
+  <p>Who owns each account, and why. Try territory rules on a book of accounts before the field feels them. All companies, reps and figures are invented.</p>
+  <button class="go" id="start">Guided tour</button>
+</header>
+<main>
+  <div class="col">
+    <section class="card" id="rulescard">
+      <h2>Rules of engagement</h2>
+      <label for="parent_scope">Parent owns subsidiaries</label>
+      <select id="parent_scope"><option value="off">Off</option><option value="same_region">Same region only</option><option value="global">Across all regions</option></select>
+      <label for="inactivity_days">Reassign after inactivity of</label>
+      <select id="inactivity_days"><option value="0">Never</option><option value="60">60 days</option><option value="90">90 days</option><option value="120">120 days</option><option value="180">180 days</option></select>
+      <label class="check"><input type="checkbox" id="protect_customers" checked> Never reassign customers</label>
+      <label for="protect_pipeline">Open pipeline that protects an account</label>
+      <select id="protect_pipeline"><option value="0">None</option><option value="25000">$25,000 or more</option><option value="50000">$50,000 or more</option><option value="100000">$100,000 or more</option></select>
+      <label for="partner_days">Partner deal registration protects for</label>
+      <select id="partner_days"><option value="0">Off</option><option value="60">60 days</option><option value="90">90 days</option><option value="180">180 days</option></select>
+      <label>When rules disagree, the higher one wins</label>
+      <ol id="order"></ol>
+      <p><button id="suggest">Try a starting set</button> <button id="reset">Reset</button></p>
+    </section>
+    <section class="card">
+      <h2>Your own accounts</h2>
+      <small>CSV with the sample's columns. It is used for this page only and not stored.</small>
+      <p><a href="/api/sample.csv" download="sample-accounts.csv">Download the sample CSV</a></p>
+      <input type="file" id="file" accept=".csv,text/csv" aria-label="CSV file">
+      <textarea id="csv" placeholder="Or paste CSV here" aria-label="CSV text"></textarea>
+      <p><button id="load">Use these accounts</button> <button id="sample">Back to sample</button></p>
+      <p id="err" role="alert"></p>
+    </section>
+  </div>
+  <div class="col">
+    <section class="kpis" id="kpis" aria-live="polite"></section>
+    <section class="card" id="accounts">
+      <h2>Accounts</h2>
+      <p id="filters"><button data-f="all">All</button> <button data-f="moved">Changing owner</button> <button data-f="clash">Rules in conflict</button></p>
+      <div id="list"></div>
+    </section>
+    <section class="card" id="bookscard"><h2>Rep books, before and after</h2><div class="scroll"><table id="books"></table></div></section>
+    <section class="card" id="recordcard"><h2>Decision record</h2><small>What was decided and what it does, ready to review each quarter.</small><pre id="record"></pre><button id="download">Download .md</button></section>
+  </div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><small id="stepno"></small><p id="steptext"></p><button class="go" id="next">Next</button> <button id="close">End tour</button></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = (n) => "$" + Number(n).toLocaleString("en-US");
+const TITLES = {partner: "Registered partner deal", parent: "Parent owns subsidiaries", inactivity: "Inactivity reassignment"};
+const SELECTS = ["parent_scope", "inactivity_days", "protect_pipeline", "partner_days"];
+let order, filter = "all", csv = "", state, seq = 0, step = -1;
+const open = new Set();
+
+function values() {
+  return {order, parent_scope: $("parent_scope").value, inactivity_days: +$("inactivity_days").value,
+    protect_customers: $("protect_customers").checked, protect_pipeline: +$("protect_pipeline").value,
+    partner_days: +$("partner_days").value};
+}
+
+function set(v) {
+  for (const k of SELECTS) if (k in v) $(k).value = v[k];
+  if ("protect_customers" in v) $("protect_customers").checked = v.protect_customers;
+  if (v.order) order = [...v.order];
+}
+
+const OFF = {order: ["partner", "parent", "inactivity"], parent_scope: "off", inactivity_days: 0,
+  protect_customers: true, protect_pipeline: 0, partner_days: 0};
+
+async function apply(text = csv) {
+  const mine = ++seq;
+  drawOrder();
+  let r, body;
+  try {
+    r = await fetch("/api/apply", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({rules: values(), csv: text})});
+    body = await r.json();
+  } catch (e) { $("err").textContent = "The server did not answer. Try again in a moment."; return; }
+  if (mine !== seq) return;
+  if (!r.ok) { $("err").textContent = typeof body.detail === "string" ? body.detail : "That input was not accepted."; return; }
+  csv = text; state = body; $("err").textContent = ""; draw();
+}
+
+function drawOrder() {
+  $("order").innerHTML = order.map((k, i) => `<li>${TITLES[k]}${i ? `<button data-up="${i}" aria-label="Move ${TITLES[k]} up">↑</button>` : ""}</li>`).join("");
+}
+
+function draw() {
+  const s = state.summary;
+  $("kpis").innerHTML = [["Accounts changing owner", `${s.moved} of ${s.accounts}`], ["Pipeline changing hands", money(s.pipeline_moved)],
+    ["Rules in conflict", s.conflicts], ["Families with split ownership", `${s.split_families_before} → ${s.split_families_after}`]]
+    .map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join("");
+  const rows = state.rows.filter((r) => filter === "all" || (filter === "moved" ? r.moved : r.conflicts.length));
+  $("list").innerHTML = rows.map((r) => `<details class="acct" data-id="${esc(r.id)}" ${open.has(r.id) ? "open" : ""}>
+    <summary><b>${esc(r.name)}</b><small>${esc(r.region)} · ${esc(r.segment)}</small>
+    ${r.moved ? `<span class="tag move">${esc(r.owner || "unowned")} → ${esc(r.new_owner || "unowned")}</span>` : `<span class="tag">${esc(r.owner || "unowned")}</span>`}
+    ${r.conflicts.length ? '<span class="tag clash">Conflict</span>' : ""}</summary>
+    <p><b>${esc(r.rule_title)}.</b> ${esc(r.reason)}</p>
+    ${r.conflicts.map((c) => `<p>Overruled: ${esc(c)}</p>`).join("")}${r.notes.map((n) => `<p><small>${esc(n)}</small></p>`).join("")}
+    <p><small>Idle ${r.idle_days} days · open pipeline ${money(r.pipeline)}${r.customer ? " · customer" : ""}${r.partner ? " · partner " + esc(r.partner) : ""}</small></p></details>`).join("")
+    || "<p>No account matches this view under these rules.</p>";
+  for (const b of $("filters").children) b.classList.toggle("on", b.dataset.f === filter);
+  $("books").innerHTML = "<tr><th>Rep</th><th>Patch</th><th>Accounts</th><th>Open pipeline</th></tr>" + s.books.map((b) =>
+    `<tr><td>${esc(b.rep)}</td><td>${esc(b.region)} ${esc(b.segment)}</td><td>${b.accounts_before} → ${b.accounts_after}</td><td>${money(b.pipeline_before)} → ${money(b.pipeline_after)}</td></tr>`).join("");
+  $("record").textContent = state.record;
+}
+
+const START = {...OFF, parent_scope: "same_region", inactivity_days: 90, protect_pipeline: 50000, partner_days: 90};
+const STEPS = [
+  ["kpis", "Today nothing is enforced, and several company families are worked by more than one rep. These four numbers change with every rule.", () => { set(OFF); filter = "all"; open.clear(); }],
+  ["rulescard", "A starting set is now on: parents own same-region subsidiaries, 90 days of silence releases an account, and partner registrations last 90 days.", () => set(START)],
+  ["accounts", "Each account says which rule decided and why. The open one is a subsidiary whose partner registration overrules its parent's owner.", () => { set({parent_scope: "global"}); filter = "clash"; open.clear(); open.add("A07"); }],
+  ["rulescard", "Precedence is a decision too. The parent rule is now above the partner rule, and the same account changes owner.", () => set({order: ["parent", "partner", "inactivity"]})],
+  ["bookscard", "Check who gains and who loses before anyone hears about it.", () => { filter = "moved"; }],
+  ["recordcard", "The choice and its effect are written as a decision record. Then load your own accounts, or reset and try another set.", () => {}],
+];
+
+function light(id) {
+  document.querySelectorAll(".lit").forEach((e) => e.classList.remove("lit"));
+  if (id) $(id).classList.add("lit");
+}
+
+async function show(n) {
+  step = n;
+  if (n >= STEPS.length) return end();
+  const [id, text, act] = STEPS[n];
+  act();
+  $("tour").hidden = false; document.body.classList.add("touring");
+  $("stepno").textContent = `Step ${n + 1} of ${STEPS.length}`;
+  $("steptext").textContent = text;
+  $("next").textContent = n === STEPS.length - 1 ? "Finish" : "Next";
+  await apply();
+  light(id);
+  $(id).scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+function end() { $("tour").hidden = true; document.body.classList.remove("touring"); light(); }
+
+$("start").onclick = () => { csv = ""; show(0); };
+$("next").onclick = () => show(step + 1);
+$("close").onclick = end;
+for (const k of [...SELECTS, "protect_customers"]) $(k).onchange = () => apply();
+$("order").onclick = (e) => {
+  const i = +e.target.dataset.up;
+  if (i) { [order[i - 1], order[i]] = [order[i], order[i - 1]]; apply(); }
+};
+$("suggest").onclick = () => { set(START); apply(); };
+$("reset").onclick = () => { set(OFF); filter = "all"; open.clear(); apply(); };
+$("filters").onclick = (e) => { if (e.target.dataset.f) { filter = e.target.dataset.f; draw(); } };
+$("list").addEventListener("toggle", (e) => { const d = e.target; d.open ? open.add(d.dataset.id) : open.delete(d.dataset.id); }, true);
+$("file").onchange = async (e) => { const f = e.target.files[0]; if (f) $("csv").value = await f.slice(0, 100000).text(); };
+$("load").onclick = () => { if ($("csv").value.trim()) { open.clear(); apply($("csv").value); } else $("err").textContent = "Choose a file or paste CSV first."; };
+$("sample").onclick = () => { $("csv").value = ""; $("file").value = ""; open.clear(); apply(""); };
+$("download").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([state.record], {type: "text/markdown"}));
+  a.download = "account-ownership-decision.md"; a.click(); URL.revokeObjectURL(a.href);
+};
+set(OFF);
+apply();
+</script>
+</body>
+</html>
