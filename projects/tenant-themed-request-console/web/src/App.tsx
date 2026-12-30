@@ -8,7 +8,7 @@ import { buildTheme } from "./theme";
 import { STEPS, Tour } from "./Tour";
 import { Workspace } from "./Workspace";
 
-const FALLBACK: ThemeTokens = {
+const DEFAULT_THEME: ThemeTokens = {
   primary: "#0b5c8a", secondary: "#7a3e00", background: "#f4f8fb", radius: 4, font: "sans", density: "comfortable",
 };
 
@@ -26,7 +26,7 @@ export function App() {
     api<Directory>("tenants").then(setDirectory, (e: Error) => setFailed(e.message));
   }, []);
 
-  const tokens = brands[tenant] ?? directory?.tenants[tenant]?.theme ?? FALLBACK;
+  const tokens = brands[tenant] ?? directory?.tenants[tenant]?.theme ?? DEFAULT_THEME;
   const theme = useMemo(() => buildTheme(tokens), [tokens]);
 
   function go(n: number) {
@@ -53,8 +53,8 @@ export function App() {
       <Container component="main" id="main" maxWidth="md" sx={{ py: 2 }}>
         <Stack spacing={2}>
           <Typography variant="body2">
-            A demo: one front end for three made-up organisations and three audiences. All names, medicines
-            and prices are invented, and switching the role stands in for signing in. Do not type real personal data.
+            A demo: one front end for three made-up organisations and three audiences. The data is synthetic: all names,
+            medicines and prices are invented, and switching the role stands in for signing in. Do not type real personal data.
           </Typography>
           {failed && <Alert severity="error">{failed} Reload the page.</Alert>}
           {directory && (

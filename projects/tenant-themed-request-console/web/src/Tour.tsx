@@ -18,7 +18,7 @@ export const STEPS: Step[] = [
   { tenant: "harbor", role: "member", view: "work",
     text: "Back as the member: the same request shows the decision and its history." },
   { tenant: "juniper", role: "partner", view: "work",
-    text: "Another organisation, a partner pharmacy: new brand, same code. It sees initials only, and none of the other plan’s requests." },
+    text: "Another organisation, a partner pharmacy: new brand, same code. Press “Send for review”: it sees initials only, and none of the other plan’s requests." },
   { tenant: "copper", role: "staff", view: "brand",
     text: "Brands are checked. Press “Try a pale yellow”: the contrast checks fail and it cannot be applied." },
 ];

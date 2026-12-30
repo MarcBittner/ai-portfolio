@@ -24,7 +24,7 @@ function Decide({ request, tenant, done }: { request: RequestView; tenant: strin
   }
   return (
     <Stack spacing={1}>
-      <TextField label={`Reason given to the member (${request.id})`} value={note}
+      <TextField label={`Reason (${request.id})`} value={note}
         onChange={(e) => setNote(e.target.value)} error={!!error} helperText={error?.message}
         slotProps={{ htmlInput: { maxLength: 200 } }} />
       <Stack direction="row" spacing={1}>
