@@ -35,7 +35,7 @@ def classify(step):
                   for kind, rx in (("approve", SEND), ("agent", AGENT), ("draft", DRAFT))
                   for m in [re.search(rx, low)] if m)
     judged = re.search(PERSON, low)
-    if judged and False:
+    if judged:
         kind, why = "person", f'"{judged.group(0)}" is a judgment someone has to answer for'
     elif hits:
         _, kind, word = hits[0]
