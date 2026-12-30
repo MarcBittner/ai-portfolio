@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model release gate for self-driving perception</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16202e;--mute:#556074;--line:#d8dee9;--blue:#1d4ed8;--ok:#0b6b39;--bad:#a81f18;--open:#8a5300}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f6fa;overflow-wrap:anywhere}
+main{max-width:1080px;margin:0 auto;padding:14px}
+h1{font-size:23px;margin:4px 0}h2{font-size:18px;margin:0 0 8px}p{margin:4px 0 8px}.mute{color:var(--mute)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+label{display:block;font-size:13px;color:var(--mute)}
+select,input,textarea,button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px 10px;max-width:100%}
+select,input,textarea{width:100%}input[type=checkbox]{width:auto}
+textarea{font:13px/1.5 ui-monospace,monospace}
+button{cursor:pointer}button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.site{border:2px solid;border-radius:10px;padding:12px}.site h3{margin:0 0 4px;font-size:15px}.site b{font-size:22px}
+.ship{border-color:var(--ok)}.ship b{color:var(--ok)}.hold{border-color:var(--bad)}.hold b{color:var(--bad)}
+.slice{display:grid;grid-template-columns:2.2fr 1.2fr 1.6fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pass{color:var(--ok)}.worse{color:var(--bad);font-weight:700}.unproven,.few{color:var(--open);font-weight:600}
+@media (max-width:640px){.slice{grid-template-columns:1fr 1fr}.slice span:first-child{grid-column:1/-1;font-weight:600}}
+pre{background:#111827;color:#e5e7eb;border-radius:8px;padding:12px;white-space:pre-wrap;font-size:12.5px}
+.error{color:var(--bad);font-weight:600}
+#tour{position:sticky;bottom:8px;z-index:2;border:2px solid var(--blue);box-shadow:0 6px 24px #0003}
+.lit{outline:3px solid var(--blue)}
+</style>
+</head>
+<body>
+<main>
+<h1>Model release gate for self-driving perception</h1>
+<p>Should a new detection model go onto the vehicles, and on which sites? It is compared with the shipped model slice by slice, so a good average cannot hide a bad night. <span class="mute">All sites, vehicles and results are made up.</span></p>
+<div class="row" style="margin-bottom:12px"><button class="main" id="start-tour">Take the tour</button></div>
+
+<section class="card" id="choose">
+  <h2>1. What is being released</h2>
+  <div class="fields">
+    <label>Candidate model<select id="candidate"></select></label>
+    <label>Vehicle computer<select id="computer"></select></label>
+    <label>Number format on the vehicle<select id="precision"></select></label>
+    <label>Latency budget, ms<input id="budget_ms" type="number" min="1" max="1000" value="60"></label>
+    <label>Largest recall drop allowed, points<input id="max_drop_points" type="number" min="0" max="20" step="0.5" value="1"></label>
+    <label>Fewest events to judge a slice<input id="min_events" type="number" min="1" value="100"></label>
+    <label>Rise in false detections allowed, %<input id="phantom_limit_percent" type="number" min="0" max="500" value="10"></label>
+  </div>
+  <p class="error" id="run-error" role="alert"></p>
+</section>
+
+<section class="card" id="decide">
+  <h2>2. Ship or hold, by site</h2>
+  <p class="mute" id="latency"></p>
+  <div class="sites" id="sites"></div>
+</section>
+
+<section class="card" id="slicecard">
+  <h2>3. Recall by slice</h2>
+  <p class="mute">Recall is the share of labeled objects the model found. The bracket is the 95 percent interval of the change, in points.</p>
+  <label><input type="checkbox" id="open-only" checked> Only slices that did not pass</label>
+  <div id="slices"></div>
+</section>
+
+<section class="card" id="release">
+  <h2>4. Release note to send</h2>
+  <p class="mute">Includes how many more labeled events each open slice needs.</p>
+  <pre id="brief"></pre>
+  <div class="row"><button id="copy">Copy the note</button><span id="copied" class="mute"></span></div>
+</section>
+
+<section class="card" id="own">
+  <h2>5. Check your own results</h2>
+  <p class="mute">One line per slice. The drop allowed and fewest events above apply. Nothing is stored.</p>
+  <textarea id="csv" rows="6" aria-label="Your results as CSV">slice,events,shipped_found,candidate_found
+day pedestrians,12000,11520,11590
+night cyclists,400,348,352
+rain vehicles,9000,8840,8650</textarea>
+  <div class="row"><button class="main" id="check">Check these results</button></div>
+  <p class="error" id="check-error" role="alert"></p>
+  <div id="checked"></div>
+</section>
+
+<section class="card" id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row"><button class="main" id="tour-next">Next</button><button id="tour-end">Close tour</button></div>
+</section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const WORDS = { pass: "pass", worse: "worse", unproven: "not proven", few: "too few events" };
+let last;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  const data = await r.json().catch(() => ({ detail: "The server did not answer. Try again." }));
+  if (!r.ok) throw new Error(data.detail);
+  return data;
+}
+const num = (id) => ($("#" + id).value.trim() === "" ? null : Number($("#" + id).value));
+const pct = (v) => (v * 100).toFixed(1) + "%";
+const pts = (v) => (v > 0 ? "+" : "") + (v * 100).toFixed(1);
+const line = (r) => `<div class="slice"><span>${esc(r.slice)}<br><small class="mute">${r.events.toLocaleString()} events</small></span>
+  <span>${pct(r.shipped_recall)} → ${pct(r.candidate_recall)}</span><span>${pts(r.change)} [${pts(r.low)}, ${pts(r.high)}]</span>
+  <span class="${r.verdict}">${WORDS[r.verdict]}</span></div>`;
+
+function drawSlices() {
+  if (!last) return;
+  const rows = last.slices.filter((r) => !$("#open-only").checked || r.verdict !== "pass");
+  $("#slices").innerHTML = `<p>${rows.length} of ${last.slices.length} slices shown.</p>` + rows.map(line).join("");
+}
+
+let asked = 0;
+async function run() {
+  const mine = ++asked;
+  const body = { candidate: $("#candidate").value, computer: $("#computer").value, precision: $("#precision").value };
+  for (const id of ["budget_ms", "max_drop_points", "min_events", "phantom_limit_percent"]) body[id] = num(id);
+  try {
+    const data = await api("api/run", body);
+    if (mine !== asked) return;
+    last = data;
+    $("#run-error").textContent = "";
+    $("#latency").textContent = `Latency on this computer: ${data.latency_ms} ms of a ${data.budget_ms} ms budget.`;
+    $("#sites").innerHTML = data.sites.map((s) => `<div class="site ${s.decision}"><h3>${esc(s.name)}</h3><b>${s.decision.toUpperCase()}</b>
+      ${s.reasons.map((x) => `<p>${esc(x)}</p>`).join("")}<p class="mute">False detections: ${s.false_alarms.shipped} shipped, ${s.false_alarms.candidate} candidate, over ${s.kilometers.toLocaleString()} km.</p></div>`).join("");
+    $("#brief").textContent = data.brief;
+    $("#copied").textContent = "";
+    drawSlices();
+  } catch (e) {
+    if (mine !== asked) return;
+    last = null;
+    $("#run-error").textContent = e.message;
+    for (const id of ["sites", "slices", "brief", "latency"]) $("#" + id).textContent = "";
+  }
+}
+
+$("#check").onclick = async () => {
+  $("#check-error").textContent = "";
+  $("#checked").innerHTML = "";
+  try {
+    const data = await api("api/check", { csv: $("#csv").value, max_drop_points: num("max_drop_points"), min_events: num("min_events") });
+    $("#checked").innerHTML = data.slices.map((r) => line(r) + (r.events_needed ? `<p class="mute">About ${r.events_needed.toLocaleString()} events needed to decide.</p>` : "")).join("");
+  } catch (e) {
+    $("#check-error").textContent = e.message;
+  }
+};
+$("#copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("#brief").textContent);
+    $("#copied").textContent = "Copied.";
+  } catch {
+    $("#copied").textContent = "Copying is blocked here; select the text above.";
+  }
+};
+$("#open-only").onchange = drawSlices;
+
+const STEPS = [
+  ["choose", "Pick a candidate model, the computer it will run on and the number format. Every change reruns the check."],
+  ["decide", "Each site gets its own answer. The station route is held because one slice with cyclists in rain cannot yet be judged."],
+  ["slicecard", "A slice passes only when the data rules out a drop larger than you allow. 'Not proven' means more labeled events are needed."],
+  ["release", "The note lists the decision, the reasons and what to collect next."],
+  ["own", "Paste your own counts to judge them by the same rule. Try candidate C or 8-bit integer above to see holds."],
+];
+let step = -1;
+function show(i) {
+  step = i;
+  document.querySelectorAll(".lit").forEach((el) => el.classList.remove("lit"));
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [id, text] = STEPS[i];
+  $("#" + id).classList.add("lit");
+  $("#" + id).scrollIntoView({ block: "start" });
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+
+(async () => {
+  try {
+    const choices = await api("api/choices");
+    for (const [id, key] of [["candidate", "candidates"], ["computer", "computers"], ["precision", "precisions"]])
+      $("#" + id).innerHTML = Object.entries(choices[key]).map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join("");
+    $("#precision").value = "fp16";
+    for (const el of document.querySelectorAll("#choose select, #choose input")) el.onchange = run;
+    run();
+  } catch (e) {
+    $("#run-error").textContent = e.message;
+  }
+})();
+</script>
+</body>
+</html>
