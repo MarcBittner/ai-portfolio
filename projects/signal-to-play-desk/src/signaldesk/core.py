@@ -90,7 +90,9 @@ def template(account: dict, signals: list[dict]) -> str:
 
 PROMISES = re.compile(r"guarantee|discount|free of charge|\d+\s*%\s*off|we promise|risk[- ]free", re.I)
 PRIVATE_HINTS = re.compile(r"pricing page|your visit|you (visited|viewed|read|browsed)|saw you|on our (site|website)", re.I)
-SMALL_TALK = re.compile(r"^(hi|hello|dear|would|could|can|shall|happy to|are you|do you|is this|best|thanks|regards)\b", re.I)
+# a whole greeting, a question that cites nothing, or a sign-off: nothing else may go without a record
+SMALL_TALK = re.compile(r"^((hi|hello|dear)\b[^,.!?]{0,40}|(would|could|can|shall|are you|do you|is this)\b[^,.!]*\?|(best|thanks|regards)\b[^.!?]{0,30})$", re.I)
+CITED_AT_END = re.compile(r"\[s\d+\][.!?]?$")
 
 
 def check(draft: str, signals: list[dict]) -> list[str]:
@@ -101,12 +103,14 @@ def check(draft: str, signals: list[dict]) -> list[str]:
         problems.append("Makes a promise or a price offer that nobody approved.")
     if PRIVATE_HINTS.search(draft):
         problems.append("Tells them we watched them. Web visits are for ranking, never for the message.")
-    for line in re.split(r"\n+|(?<=[.!?])\s+(?!\[)", draft):
+    for line in re.split(r"\n+|(?<=[.!?])\s+(?!\[)|(?<=\])\s+|(?<=team,)\s+", draft):
         line = line.strip()
         if not line:
             continue
         cites = re.findall(r"\[(s\d+)\]", line)
         words = re.sub(r"\[s\d+\]", "", line).strip(" .,")
+        if cites and not CITED_AT_END.search(line):
+            problems.append(f"The record must be cited at the end of its sentence: “{words}”.")
         if not words:
             continue
         unknown = [c for c in cites if c not in by_id]
