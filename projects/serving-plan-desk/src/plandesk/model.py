@@ -4,11 +4,11 @@ import re
 import statistics
 
 MODELS = {
-    "dense-70": {"label": "Dense, 70B parameters", "params": 70, "active": 70, "layers": 80, "kv_heads": 8,
+    "dense-70": {"label": "Dense, 70B", "params": 70, "active": 70, "layers": 80, "kv_heads": 8,
                  "head_dim": 128, "hidden": 8192, "experts": 0, "experts_used": 0},
-    "moe-230": {"label": "Mixture of experts, 230B total, 24B active", "params": 230, "active": 24, "layers": 60,
+    "moe-230": {"label": "MoE, 230B, 24B active", "params": 230, "active": 24, "layers": 60,
                 "kv_heads": 8, "head_dim": 128, "hidden": 4096, "experts": 128, "experts_used": 8},
-    "moe-670": {"label": "Mixture of experts, 670B total, 40B active", "params": 670, "active": 40, "layers": 62,
+    "moe-670": {"label": "MoE, 670B, 40B active", "params": 670, "active": 40, "layers": 62,
                 "kv_heads": 16, "head_dim": 128, "hidden": 7168, "experts": 256, "experts_used": 8},
 }
 # Generic accelerator classes with round, made-up figures: memory GiB, memory GB/s, dense FP8 TFLOP/s, $ per hour.
