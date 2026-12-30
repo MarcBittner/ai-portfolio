@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNC correction loop</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16202e;--mute:#556074;--line:#d8dee9;--blue:#1d4ed8;--ok:#0b6b39;--bad:#a81f18}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f6fa;overflow-wrap:anywhere}
+main{max-width:1080px;margin:0 auto;padding:14px}
+h1{font-size:23px;margin:4px 0}h2{font-size:18px;margin:0 0 8px}p{margin:4px 0 8px}.mute{color:var(--mute)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute)}
+select,input,textarea,button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px 10px;max-width:100%}
+select,input,textarea{width:100%}
+textarea{font:13px/1.5 ui-monospace,monospace}
+button{cursor:pointer}button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.box{border:2px solid var(--line);border-radius:10px;padding:11px}.box h3{margin:0 0 4px;font-size:15px}.box b{font-size:21px}
+.ok{border-color:var(--ok)}.ok b,.good{color:var(--ok)}.out{border-color:var(--bad)}.out b,.badtext{color:var(--bad)}
+.hold{background:#fff6e5;border:2px solid #8a5300;border-radius:10px;padding:11px;margin:10px 0}
+.list{padding:7px 0;border-bottom:1px solid var(--line)}
+.error{color:var(--bad);font-weight:600}
+#tour{position:sticky;bottom:8px;z-index:2;border:2px solid var(--blue);box-shadow:0 6px 24px #0003}
+.lit{outline:3px solid var(--blue)}
+</style>
+</head>
+<body>
+<main>
+<h1>CNC correction loop</h1>
+<p>A machine drifts: the cutter wears, the frame warms up, a fixture gets knocked. This reads what a program means to make, proposes an offset correction after each probed part, and waits for a person to decide. <span class="mute">The part, the machine and every reading are made up and simulated. No real machine is connected.</span></p>
+<div class="row" style="margin-bottom:12px"><button class="main" id="start-tour">Take the tour</button></div>
+
+<section class="card" id="intent">
+  <h2>1. What the program means to make</h2>
+  <label>Sample program<select id="style"><option value="absolute">Absolute, with cutter compensation</option><option value="incremental">Same part, incremental, tool centre path</option></select></label>
+  <label style="margin-top:8px">G-code (edit it or paste your own)<textarea id="program" rows="8" spellcheck="false"></textarea></label>
+  <div class="row"><button class="main" id="read">Read the intent</button></div>
+  <p class="error" id="read-error" role="alert"></p>
+  <div id="features" aria-live="polite"></div>
+  <p class="mute">Reads drill cycles G81 and G83 and full-circle bores (G02, G03), absolute or incremental. Anything else is refused with its line number. The simulation below always makes the sample part.</p>
+</section>
+
+<section class="card" id="run">
+  <h2>2. Probe a part, decide on the correction</h2>
+  <label>What is going wrong on the machine<select id="scenario"></select></label>
+  <p id="part" aria-live="polite" style="margin-top:10px"></p>
+  <div class="grid" id="readings"></div>
+  <div id="held"></div>
+  <label style="margin-top:8px">Reason or observation, saved with the decision<input id="note" maxlength="200" placeholder="e.g. checked the fixture, it moved"></label>
+  <div class="row">
+    <button class="main" id="approve">Approve the correction</button>
+    <button id="keep">Keep offsets, learn the reading</button>
+    <button id="discard">Discard a bad reading</button>
+  </div>
+  <div class="row"><button id="five">Approve up to 5 parts, stop at a hold</button><button id="reset">Start again</button></div>
+  <p class="error" id="run-error" role="alert"></p>
+</section>
+
+<section class="card" id="memory">
+  <h2>3. What each correction taught</h2>
+  <p class="mute">Every decision is kept with the machine, material, readings, offsets and the reason. It lives in this browser tab only.</p>
+  <div id="log"></div>
+  <div class="row"><button id="download">Download the records as JSON</button></div>
+</section>
+
+<section class="card" id="prove">
+  <h2>4. Test a method before it touches a machine</h2>
+  <p>Each method machines 40 simulated parts in every scenario. Held readings are probed a second time, and a reading that does not repeat is discarded. Scored on the simulator's true error, not on the probe.</p>
+  <div class="row"><button class="main" id="compare">Run the comparison</button></div>
+  <p class="error" id="compare-error" role="alert"></p>
+  <div id="results" aria-live="polite"></div>
+</section>
+
+<section class="card" id="how">
+  <h2>How the proposal is worked out</h2>
+  <p>Physics first: wear from the cutting length in the program, growth from a warm-up curve. Then a smoothed level and trend of what physics missed, learned from the readings. A reading more than 0.030 mm from what was expected is held for a person. No language model is used; every number is calculated.</p>
+</section>
+
+<section class="card" id="tour" hidden>
+  <p id="tour-text" aria-live="polite"></p>
+  <div class="row"><button class="main" id="tour-next">Next</button><button id="tour-end">Close the tour</button></div>
+</section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const mm = (v) => (v > 0 ? "+" : "") + v.toFixed(3) + " mm";
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || `The server answered ${r.status}. Try again.`);
+  return data;
+}
+let programs = {}, history = [], view = null, busy = false;
+
+async function readProgram() {
+  $("#read-error").textContent = "";
+  try {
+    const out = await api("api/read", { text: $("#program").value });
+    $("#features").innerHTML = out.features.map((f) => `<div class="list"><b>${esc(f.kind)}</b> Ø${f.diameter_mm} mm, ${f.depth_mm} mm deep at X${f.x_mm} Y${f.y_mm} <span class="mute">${esc(f.tool)}</span></div>`).join("");
+  } catch (e) {
+    $("#features").innerHTML = "";
+    $("#read-error").textContent = e.message;
+  }
+}
+
+async function load(next) {
+  if (busy) return false;
+  busy = true;
+  $("#run-error").textContent = "";
+  try {
+    view = await api("api/cycle", { scenario: $("#scenario").value, history: next });
+    history = next;
+    draw();
+    return true;
+  } catch (e) {
+    $("#run-error").textContent = e.message;
+    return false;
+  } finally {
+    busy = false;
+  }
+}
+
+function draw() {
+  const good = view.log.filter((l) => l.good_part).length;
+  $("#part").innerHTML = `<b>Part ${view.part}</b> has been probed. ${view.log.length ? `${good} of ${view.log.length} earlier parts were in tolerance.` : "No correction has been made yet."}`;
+  $("#readings").innerHTML = view.readings.map((r) => `<div class="box ${r.in_tolerance ? "ok" : "out"}">
+    <h3>${esc(r.name)}</h3><b>${mm(r.error_mm)}</b> <span>${r.in_tolerance ? "in" : "OUT OF"} tolerance ±${r.tolerance_mm.toFixed(3)}</span>
+    <div class="mute">${esc(r.offset)}: propose a change of ${mm(r.change_mm)}</div>
+    <div class="mute">Next part: physics expects ${mm(r.physics_next_mm)}, learned adds ${mm(r.learned_next_mm)}</div></div>`).join("");
+  const reasons = view.readings.filter((r) => r.hold_reason);
+  $("#held").innerHTML = view.held ? `<div class="hold"><b>Held for a person.</b> ${reasons.map((r) => esc(r.hold_reason) + ` Second reading ${mm(r.second_reading_mm)}.`).join(" ")} Suggested: ${view.suggested === "discard" ? "discard the reading" : "approve, with a reason"}.</div>` : "";
+  const full = view.log.length >= 40;
+  for (const id of ["approve", "keep", "discard", "five"]) $("#" + id).disabled = full;
+  if (full) $("#run-error").textContent = "40 parts done. Start again to run more.";
+  const words = { approve: "approved", keep: "offsets kept", discard: "reading discarded" };
+  $("#log").innerHTML = view.log.length ? view.log.slice().reverse().map((l) => `<div class="list"><b>Part ${l.part}</b> ${words[l.action]}${l.held ? " after a hold" : ""} · ${l.good_part ? '<span class="good">good part</span>' : '<span class="badtext">out of tolerance</span>'} · bore ${mm(l.errors_mm.size)}, depth ${mm(l.errors_mm.depth)}${l.note ? ` · “${esc(l.note)}”` : ""}</div>`).join("") : '<p class="mute">Nothing decided yet.</p>';
+}
+
+async function decide(action) {
+  if (await load([...history, { action, note: $("#note").value }])) $("#note").value = "";
+}
+$("#approve").onclick = () => decide("approve");
+$("#keep").onclick = () => decide("keep");
+$("#discard").onclick = () => decide("discard");
+$("#five").onclick = async () => {
+  for (let i = 0; i < 5 && !view.held && history.length < 40; i++)
+    if (!(await load([...history, { action: "approve", note: "" }]))) break;
+  if (view.held) $("#run-error").textContent = "Stopped: this part is held. Decide on it above.";
+};
+$("#reset").onclick = () => load([]);
+$("#scenario").onchange = () => load([]);
+$("#style").onchange = () => { $("#program").value = programs[$("#style").value]; readProgram(); };
+$("#read").onclick = readProgram;
+$("#download").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(view.log, null, 2)], { type: "application/json" }));
+  a.download = "correction-records.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("#compare").onclick = async () => {
+  $("#compare-error").textContent = "";
+  try {
+    const out = await api("api/compare", { parts: 40 });
+    $("#results").innerHTML = out.rows.map((row) => `<h3 style="font-size:15px;margin:12px 0 4px">${esc(row.scenario)}</h3><div class="grid">${Object.entries(row.results).map(([k, r]) => `<div class="box ${r.bad_parts > 1 ? "out" : "ok"}"><h3>${esc(out.methods[k])}</h3><b>${r.bad_parts}</b> of ${out.parts} parts bad<div class="mute">average error ${r.average_error_percent_of_tolerance} % of tolerance</div></div>`).join("")}</div>`).join("");
+  } catch (e) {
+    $("#compare-error").textContent = e.message;
+  }
+};
+
+const STEPS = [
+  ["intent", "The program says what the part should be. Try the second sample: written another way, it reads as the same five features."],
+  ["run", "A probed part: each error, the offset change proposed, and what physics and past parts each contribute. Nothing changes until you decide."],
+  ["run", "Here the probe tip has a chip. Part 6 is held because the bore reading jumped and a second reading disagrees. Discard it."],
+  ["memory", "Each decision is kept with its readings and reason: the record a later model would learn from."],
+  ["prove", "Before trusting a method, run it on simulated parts against doing nothing and against cancelling the last error."],
+];
+let step = -1;
+async function show(i) {
+  step = i;
+  document.querySelectorAll(".lit").forEach((el) => el.classList.remove("lit"));
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [id, text] = STEPS[i];
+  if (i === 2) {
+    $("#scenario").value = "chip";
+    await load(Array(5).fill({ action: "approve", note: "" }));
+  }
+  if (i === 4) $("#compare").click();
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $("#" + id).classList.add("lit");
+  $("#" + id).scrollIntoView({ block: "start" });
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+
+(async () => {
+  try {
+    const choices = await api("api/choices");
+    programs = choices.programs;
+    $("#scenario").innerHTML = Object.entries(choices.scenarios).map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join("");
+    $("#program").value = programs.absolute;
+    readProgram();
+    load([]);
+  } catch (e) {
+    $("#run-error").textContent = e.message;
+  }
+})();
+</script>
+</body>
+</html>
