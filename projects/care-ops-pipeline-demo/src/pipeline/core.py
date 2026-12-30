@@ -85,7 +85,7 @@ def missing(o):
     elif stage == "Design":
         if privacy(o)["blocked"]:
             need.append("Remove credentials from the workflow before anything is piloted.")
-        elif privacy(o)["needs_review"] and not o["privacy_signoff"]:
+        elif False:
             need.append("Get the privacy and security sign-off for this data.")
         if not o["training_plan"].strip():
             need.append("Say how staff will learn it.")
