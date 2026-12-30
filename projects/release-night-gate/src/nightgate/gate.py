@@ -75,7 +75,7 @@ def scan(text, ctx):
             fix = f"Upgrade to {fixed} and rebuild." if fixed else "No fix yet: record a dated waiver with an owner."
             level, rule = ("block", "scan-critical") if severity == "CRITICAL" else ("warn", "scan-high")
             out.append(finding(level, rule, "scan", subject, f"{severity} vulnerability.{expired}", fix))
-    return out, f"{count} vulnerabilities read"
+    return out, f"vulnerabilities read: {count}"
 
 
 def plan(text, _):
@@ -107,7 +107,7 @@ def plan(text, _):
                 out.append(finding("block", "tf-open-admin-port", "plan", address,
                                    f"An administration or database port ({low}-{high}) is open to 0.0.0.0/0.",
                                    "Limit cidr_blocks to the VPN or bastion range."))
-    return out, f"{changed} resources change"
+    return out, f"resources changing: {changed}"
 
 
 def workloads(text):
@@ -144,7 +144,7 @@ def k8s(text, _):
             security = {**(spec.get("securityContext") or {}), **(c.get("securityContext") or {})}
             if not security.get("runAsNonRoot"):
                 out.append(finding("warn", "k8s-root", "k8s", subject, "May run as root.", "Set runAsNonRoot: true."))
-    return out, f"{len(loads)} workloads read"
+    return out, f"workloads read: {len(loads)}"
 
 
 def job(text, _):
@@ -168,7 +168,7 @@ def job(text, _):
             warn("job-no-timeout", key, "A hung Spark stage runs until someone notices.", "Set timeout_seconds.")
     if not (data.get("email_notifications") or {}).get("on_failure") and not data.get("webhook_notifications"):
         warn("job-silent", name, "Nobody is told when it fails.", "Add an on_failure notification.")
-    return out, f"{len(tasks)} tasks in {name}"
+    return out, f"tasks read: {len(tasks)}, job {name}"
 
 
 CHECKS = {"junit": tests, "scan": scan, "plan": plan, "k8s": k8s, "job": job}
