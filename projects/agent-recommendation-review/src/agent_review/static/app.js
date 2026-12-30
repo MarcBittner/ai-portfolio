@@ -22,7 +22,8 @@ async function refresh() {
 }
 
 function drawQueue() {
-  $("#queue").innerHTML = S.recs.map((r) => {
+  const rank = { high: 0, medium: 1, low: 2 };
+  $("#queue").innerHTML = [...S.recs].sort((a, b) => rank[a.severity] - rank[b.severity]).map((r) => {
     const d = decided(r.id);
     return `<li><button type="button" data-rec="${r.id}" aria-current="${r.id === current}">
       ${badge(r.severity)} <strong>${esc(r.asset)}</strong><br>${esc(r.title)}<br>
@@ -104,7 +105,7 @@ function drawSystem() {
     <h3>Buttons</h3><div class="card row"><button type="button" class="primary">Main action</button><button type="button">Other action</button><button type="button" aria-pressed="true">Selected</button><button type="button" disabled>Not available</button></div>
     <h3>Field with an error</h3><div class="card"><label>Why, if you reject it<select aria-invalid="true"><option>Choose a reason</option></select></label><p class="error">Pick why you reject it.</p></div>
     <h3>States</h3><div class="card"><p>Loading…</p><p>No decisions yet. Decide one on the Review screen.</p><p class="error">Could not reach the server. Try again.</p></div>
-    <h3>Rules</h3><div class="card"><ul><li>Show the action first, then why, then what weakens it.</li><li>Every claim in an answer points to a piece of evidence or says the record lacks it.</li><li>A low-confidence item cannot be accepted unread.</li><li>Every decision can be reopened.</li><li>Touch targets for actions are at least 44 pixels high.</li></ul></div>`;
+    <h3>Rules</h3><div class="card"><ul><li>Show the action first, then why, then what weakens it.</li><li>An answer about the readings cites them. A question the record cannot answer is declined.</li><li>A low-confidence item cannot be accepted unread.</li><li>Every decision can be reopened.</li><li>Touch targets for actions are at least 44 pixels high.</li></ul></div>`;
 }
 
 function show(view) {
@@ -130,7 +131,7 @@ const TOUR = [
   ["review", "#queue", "1 of 6. Four recommendations from an agent. Tap one to open it."],
   ["review", "#why", "2 of 6. Why the agent says it. Open E1 to see the readings against their normal band."],
   ["review", "#decision", "3 of 6. Accept, change or reject. A rejection needs a reason, so the agent's makers learn why."],
-  ["review", "#ask", "4 of 6. Ask a question. Answers cite evidence, and say so when the record cannot answer."],
+  ["review", "#ask", "4 of 6. Ask a question. Answers about the readings cite them, and say so when the record cannot answer."],
   ["dash", "#dash", "5 of 6. The dashboard shows what was decided, and whether anyone read the evidence first."],
   ["system", "#system", "6 of 6. The design system every screen here is built from. The tour ends here."],
 ];
