@@ -125,7 +125,10 @@ def verify(job, report):
     if not order["ok"]:
         raise BadJob("job: it is blocked, so there is no work order to close")
     t = order["target"]
-    norm = lambda v: str(v or "").strip().upper()
+
+    def norm(v):
+        return str(v or "").strip().upper()
+
     lines = []
 
     def line(name, expected, got):
