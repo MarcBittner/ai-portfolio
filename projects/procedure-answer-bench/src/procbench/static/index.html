@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Procedure answer bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Procedure answer bench</h1>
+  <p>Ask a site manual a question, get the steps with the section they come from, then check how often that is right.</p>
+  <p class="note">Invented cold-storage site: the manuals and questions are made up. No language model is called; every step is quoted from a manual. Nothing you type is stored.</p>
+  <button id="tour-start" class="secondary">Guided tour</button>
+</header>
+<main>
+  <section id="ask-card" class="card">
+    <h2>1. Ask</h2>
+    <form id="ask-form">
+      <label for="q">Question</label>
+      <input id="q" maxlength="300" autocomplete="off" required>
+      <button id="ask">Get the steps</button>
+    </form>
+    <div id="examples" class="chips"></div>
+    <div id="answer" aria-live="polite"></div>
+  </section>
+  <section id="settings-card" class="card">
+    <h2>2. Retrieval settings</h2>
+    <div class="row">
+      <button id="use-release" class="secondary">Release settings</button>
+      <button id="use-baseline" class="secondary">First prototype</button>
+    </div>
+    <label class="check"><input type="checkbox" id="hybrid"> Hybrid search (BM25 words + character vectors)</label>
+    <label class="check"><input type="checkbox" id="current_only"> Current revisions only</label>
+    <label class="check"><input type="checkbox" id="rerank"> Rerank by how much of the question a section covers</label>
+    <label class="check"><input type="checkbox" id="guard"> Drop instructions planted in documents</label>
+    <label for="threshold">Say "not in the manuals" below match <output id="threshold-out"></output></label>
+    <input type="range" id="threshold" min="0" max="0.8" step="0.05">
+  </section>
+  <section id="ranked-card" class="card">
+    <h2>3. Why that section</h2>
+    <div id="ranked"><p class="muted">Ask a question to see the ranking.</p></div>
+  </section>
+  <section id="bench-card" class="card">
+    <h2>4. Score it before shipping</h2>
+    <p>18 hand-written questions, each with the section that should answer it. Retrieval, grounding and answer are counted separately.</p>
+    <button id="run-bench">Run the bench with these settings</button>
+    <div id="bench" aria-live="polite"></div>
+  </section>
+  <section class="card">
+    <details><summary>The manuals</summary><div id="manuals"></div></details>
+  </section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <div class="row"><button id="tour-next">Next</button><button id="tour-end" class="secondary">Close tour</button><span id="tour-count" class="muted"></span></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
