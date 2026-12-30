@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release night gate</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#566170;--line:#d5dae1;--bg:#f4f5f7;--stop:#a3161a;--warn:#7a4d00;--ok:#14632d;--act:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 200px}
+h1{font-size:26px;margin:4px 0}h2{font-size:19px;margin:22px 0 8px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--act);background:#fff;color:var(--act);cursor:pointer}
+button.main{background:var(--act);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.grid .card{margin:0}
+details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}
+summary{cursor:pointer;font-weight:600}
+textarea,input{font:13px/1.4 ui-monospace,Menlo,monospace;width:100%;border:1px solid var(--line);border-radius:6px;padding:8px}
+textarea{min-height:150px}input{max-width:180px;font-size:16px}
+.tag{display:inline-block;font-weight:700;font-size:13px}
+.block .tag,.block.gate{color:var(--stop)}.warn .tag,.warn.gate{color:var(--warn)}.pass.gate{color:var(--ok)}
+#verdict{font-size:30px;font-weight:800;margin:0}
+pre{background:#111827;color:#e5e7eb;padding:12px;border-radius:10px;overflow:auto;font-size:13px;max-height:420px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:auto;background:#111827;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0006}
+#tour button{padding:6px 12px}
+.lit{outline:3px solid #f59e0b;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Release night gate</h1>
+<p>Before an after-hours release window: read the five files of the release, say go or no-go with the reasons, and write the script for the night.</p>
+<p class="mute">All data here is synthetic: an invented parcel tracking service. Nothing is deployed and nothing you paste is stored.</p>
+<div class="row"><button id="start">Start the tour</button></div>
+
+<h2>1. The release</h2>
+<div class="row" id="load">
+  <button id="blocked">Load a blocked release</button>
+  <button id="repaired">Load the repaired release</button>
+</div>
+<div class="row"><label for="date">Release date</label><input id="date" type="date"></div>
+<div id="inputs"></div>
+<div class="row"><button class="main" id="check">Check the release</button></div>
+<div id="error" class="card block" role="alert" hidden></div>
+
+<section id="out" hidden aria-live="polite">
+  <h2>2. Decision</h2>
+  <div class="card"><p id="verdict"></p><p id="count" class="mute"></p></div>
+  <div class="grid" id="gates"></div>
+  <div id="findings"></div>
+  <h2>3. Runbook for the window</h2>
+  <div class="row"><button id="copy">Copy the script</button><button id="save">Download release.sh</button></div>
+  <pre id="runbook" tabindex="0"></pre>
+</section>
+</main>
+
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+  <p id="step"></p>
+  <div class="row"><button id="next" class="main">Next</button><button id="close">Close tour</button></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = [["junit","Test results (JUnit XML)"],["scan","Image scan (trivy image --format json)"],
+  ["plan","Terraform plan (terraform show -json)"],["k8s","Kubernetes manifests (YAML)"],
+  ["job","Databricks job settings (Jobs API 2.1 JSON)"],["waivers","Scan waivers, one per line: CVE-ID last-day"]];
+let samples;
+for (const [id, label] of FIELDS) {
+  const d = document.createElement("details"), s = document.createElement("summary"), t = document.createElement("textarea");
+  d.id = "d-" + id; s.textContent = label; t.id = id; t.spellcheck = false; t.setAttribute("aria-label", label);
+  t.addEventListener("input", stale); d.append(s, t); $("inputs").append(d);
+}
+$("date").addEventListener("input", stale);
+function stale() { $("out").hidden = true; $("error").hidden = true; }
+
+async function load(name) {
+  try {
+    samples = samples || await (await fetch("api/samples")).json();
+  } catch { return fail("The samples did not load. Check the connection and press the button again."); }
+  for (const [k, v] of Object.entries(samples[name])) $(k).value = v;
+  stale();
+}
+function fail(message) { $("error").textContent = message; $("error").hidden = false; $("out").hidden = true; }
+
+function add(parent, tag, text, cls) {
+  const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; parent.append(e); return e;
+}
+async function check() {
+  $("check").disabled = true; $("check").textContent = "Checking…"; $("error").hidden = true;
+  const body = Object.fromEntries([...FIELDS.map(f => f[0]), "date"].map(k => [k, $(k).value]));
+  try {
+    const r = await fetch("api/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+    const data = await r.json();
+    if (!r.ok) {
+      const d = data.field && $("d-" + data.field); if (d) d.open = true;
+      return fail(data.error || "One input is too long or has the wrong form.");
+    }
+    show(data);
+  } catch { fail("The check did not answer. Try again."); }
+  finally { $("check").disabled = false; $("check").textContent = "Check the release"; }
+}
+function show(data) {
+  const blocks = data.findings.filter(f => f.level === "block").length;
+  $("verdict").textContent = data.verdict;
+  $("verdict").style.color = blocks ? "var(--stop)" : data.findings.length ? "var(--warn)" : "var(--ok)";
+  $("count").textContent = `${blocks} blocker(s), ${data.findings.length - blocks} warning(s), release date ${data.date}`;
+  $("gates").replaceChildren(); $("findings").replaceChildren();
+  for (const g of data.gates) {
+    const c = add($("gates"), "div", "", `card gate ${g.state}`);
+    add(c, "strong", g.name);
+    add(c, "p", {block: "✕ blocks", warn: "! warning", pass: "✓ pass"}[g.state]);
+    add(c, "p", g.read, "mute");
+  }
+  for (const f of data.findings) {
+    const c = add($("findings"), "div", "", `card ${f.level}`);
+    add(c, "span", f.level === "block" ? "BLOCKER" : "WARNING", "tag");
+    add(c, "p", `${f.subject}: ${f.problem}`);
+    add(c, "p", "Do: " + f.fix, "mute");
+  }
+  $("runbook").textContent = data.runbook; $("out").hidden = false;
+}
+$("blocked").onclick = () => load("blocked");
+$("repaired").onclick = () => load("repaired");
+$("check").onclick = check;
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("runbook").textContent); $("copy").textContent = "Copied"; }
+  catch { $("copy").textContent = "Select the text and copy it"; }
+};
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("runbook").textContent], {type: "text/x-shellscript"}));
+  a.download = "release.sh"; a.click(); URL.revokeObjectURL(a.href);
+};
+
+const STEPS = [
+  ["A release is due tonight. Next loads one with problems in it.", "load", () => load("blocked")],
+  ["The five files are filled in below; open any to read or edit it. Next checks them.", "check", check],
+  ["NO-GO. Each blocker names the file, the item and what to do.", "verdict", () => {}],
+  ["The night script of a no-go only prints the reasons and stops. Next loads the repaired release and checks it.", "runbook", async () => { await load("repaired"); await check(); }],
+  ["GO. Now the script applies the saved Terraform plan, rolls out the workloads and undoes them if a step fails.", "runbook", () => {}],
+  ["Your turn: change a line, for example the image tag to latest, and check again. An empty file is never a go.", "inputs", () => {}]];
+let at = -1;
+function step(n) {
+  document.querySelector(".lit")?.classList.remove("lit");
+  at = n; $("tour").hidden = n < 0; if (n < 0) return;
+  const [text, target] = STEPS[n];
+  $("step").textContent = `${n + 1}/${STEPS.length}. ${text}`;
+  $("next").textContent = n === STEPS.length - 1 ? "Done" : "Next";
+  $(target).classList.add("lit"); $(target).scrollIntoView({block: target === "runbook" || target === "inputs" ? "start" : "center"});
+}
+$("start").onclick = () => step(0);
+$("close").onclick = () => step(-1);
+$("next").onclick = async () => {
+  if (at === STEPS.length - 1) return step(-1);
+  $("next").disabled = true;
+  await STEPS[at][2]();
+  $("next").disabled = false; step(at + 1);
+};
+const d = new Date(); d.setDate(d.getDate() + 7); $("date").value = d.toISOString().slice(0, 10);
+</script>
+</body>
+</html>
