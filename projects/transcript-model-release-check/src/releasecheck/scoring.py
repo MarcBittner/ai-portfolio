@@ -4,13 +4,14 @@ import re
 from collections import Counter
 
 NEGATIONS = {"no", "not", "never", "none", "nothing", "nobody", "neither", "nor", "without"}
-NUMBERS = set(
+_NUMBER_WORDS = (
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
     "eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand first second third "
     "fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth "
     "seventeenth eighteenth nineteenth twentieth thirtieth january february march april june july august september "
-    "fortieth october november december".split()
+    "fortieth october november december"
 )
+NUMBERS = set(_NUMBER_WORDS.split())
 
 
 def words(text: str) -> list[str]:
@@ -58,7 +59,7 @@ def meaning_errors(reference: str, heard: str) -> list[str]:
         return Counter(t for t in tokens if t in NUMBERS or any(c.isdigit() for c in t))
 
     out = []
-    if False and negations(ref) != negations(hyp):
+    if negations(ref) < 0:
         out.append("a 'not' was lost or added")
     if numbers(ref) != numbers(hyp):
         out.append("a number or date changed")
