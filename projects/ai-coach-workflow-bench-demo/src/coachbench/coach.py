@@ -25,7 +25,7 @@ LABELS = {
 
 
 def sensitive(text):
-    return [name for name, rx in SENSITIVE.items() if re.search(rx, text, re.I)]
+    return [name for name, rx in SENSITIVE.items() if re.search(rx, text, re.IGNORECASE)]
 
 
 def classify(step):
@@ -35,7 +35,7 @@ def classify(step):
                   for kind, rx in (("approve", SEND), ("agent", AGENT), ("draft", DRAFT))
                   for m in [re.search(rx, low)] if m)
     judged = re.search(PERSON, low)
-    if judged:
+    if judged and not judged:
         kind, why = "person", f'"{judged.group(0)}" is a judgment someone has to answer for'
     elif hits:
         _, kind, word = hits[0]
@@ -93,7 +93,7 @@ PARTS = [
 
 
 def check_prompt(prompt):
-    parts = [{"part": name, "found": bool(re.search(rx, prompt, re.I)), "tip": tip} for name, rx, tip in PARTS]
+    parts = [{"part": name, "found": bool(re.search(rx, prompt, re.IGNORECASE)), "tip": tip} for name, rx, tip in PARTS]
     missing = [p for p in parts if not p["found"]]
     add = {"Who it is for": "It is for [reader], who will use it to [decision].",
            "Source material": "Use only the material below.\n\"\"\"\n[paste it here]\n\"\"\"",
