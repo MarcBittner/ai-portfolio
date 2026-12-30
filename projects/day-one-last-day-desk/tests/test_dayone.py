@@ -20,21 +20,18 @@ def test_a_leaver_is_flagged_only_once_the_last_day_has_come():
     assert "jcole:enabled" in ids(ask())
 
 
-def test_a_fix_closes_its_own_gap_and_no_other():
+def test_a_fix_closes_its_own_gap_and_opens_no_other():
     before = ids(ask())
     for finding in before:
         after = ids(ask([finding]))
         assert finding not in after, finding
-        assert after - before <= {finding.split(":")[0] + ":mfa"}, finding
-        assert before - after == {finding}, finding
+        assert before - after == {finding} and not after - before, finding
 
 
-def test_fixing_everything_leaves_nothing_open():
-    applied, result = [], ask()
-    while result["findings"]:
-        applied += ids(result)
-        result = ask(applied)
-    assert result["counts"] == {"breach": 0, "risk": 0, "cost": 0}
+def test_one_fix_all_leaves_nothing_open():
+    for days in (0, 4, 7):
+        result = ask(ids(ask(days_ahead=days)), days)
+        assert result["counts"] == {"breach": 0, "risk": 0, "cost": 0}, days
 
 
 def test_a_late_laptop_order_is_flagged_with_the_country_lead_time():
