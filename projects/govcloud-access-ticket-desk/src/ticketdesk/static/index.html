@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can this access ticket be closed?</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Can this access ticket be closed?</h1>
+  <p>A desk for second-tier platform support in a controlled AWS environment: approval gates before any grant, the layer that denies an AWS call, and findings in patch order. All tickets, people, accounts and findings are made up. Nothing is connected to a real system.</p>
+  <button id="start">Guided tour</button>
+  <nav>
+    <button data-tab="tickets" class="on">Tickets</button>
+    <button data-tab="access">Why denied?</button>
+    <button data-tab="findings">Findings</button>
+  </nav>
+</header>
+<main>
+  <section id="tickets">
+    <div class="cols">
+      <div>
+        <h2>Queue</h2>
+        <div id="queue" class="list"></div>
+        <label class="f">Or start a new ticket<select id="kind"></select></label>
+      </div>
+      <div class="card">
+        <h3 id="title"></h3>
+        <p>What you have checked so far:</p>
+        <form id="facts"></form>
+      </div>
+      <div id="answer" class="card" aria-live="polite"></div>
+    </div>
+  </section>
+  <section id="access" hidden>
+    <h2>Which layer stops this call?</h2>
+    <p>Change the policies or paste your own with example identifiers. It reads Effect, Action, NotAction, Resource and region conditions. Session and resource policies are not read.</p>
+    <form id="call" class="cols">
+      <div>
+        <label class="f">Action<input name="action"></label>
+        <label class="f">Resource ARN<input name="resource"></label>
+        <label class="f">Region<input name="region"></label>
+        <button type="submit" id="trace">Trace the call</button>
+        <div id="verdict" class="card" aria-live="polite"></div>
+      </div>
+      <div>
+        <label class="f">Service control policy<textarea name="scp"></textarea></label>
+        <label class="f">Permission set<textarea name="permission_set"></textarea></label>
+        <label class="f">Permissions boundary (may be empty)<textarea name="boundary"></textarea></label>
+      </div>
+    </form>
+  </section>
+  <section id="findings" hidden>
+    <h2>Patch order</h2>
+    <p>Critical first, then what faces the internet, then what is closest to its due date. The due days (critical 15, high 30, medium 90, low 180) are this demo's assumption, not a standard.</p>
+    <label class="f">Findings as CSV<textarea id="csv"></textarea></label>
+    <button id="sort">Order the queue</button>
+    <div id="ordered" aria-live="polite"></div>
+  </section>
+</main>
+<div id="tour" hidden><p id="tourtext"></p><button id="next">Next</button><button id="stop">Close</button></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

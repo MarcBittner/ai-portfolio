@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f4f5f2;color:#1c2321}
+header,main{max-width:760px;margin:0 auto;padding:12px 14px}
+h1{margin:.2em 0;font-size:1.6rem}h2{margin:0 0 .5em;font-size:1.15rem}h3{font-size:1rem;margin:.8em 0 .3em}
+.card{background:#fff;border:1px solid #d5dad6;border-radius:8px;padding:14px;margin-bottom:12px}
+.note,.muted{color:#56605c;font-size:.9rem}
+input:not([type=checkbox]){width:100%;font:inherit;padding:9px;border:1px solid #8a948f;border-radius:6px;margin-bottom:8px}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #14532d;background:#14532d;color:#fff;cursor:pointer}
+button.secondary,.chips button{background:#fff;color:#14532d}
+.chips,.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+.chips button{font-size:.88rem;padding:5px 10px}
+label.check{display:block;margin:6px 0}
+.box{border-left:4px solid #14532d;padding:2px 12px;margin-top:10px}
+.box.warn{border-color:#b45309;background:#fff7ed}
+.box.bad{border-color:#b91c1c;background:#fef2f2}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{border-bottom:1px solid #d5dad6;padding:5px 4px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.lit{outline:3px solid #d97706;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:#1c2321;color:#fff;border-radius:8px;padding:10px 14px;box-shadow:0 4px 20px #0006;z-index:5}
+#tour p{margin:.2em 0}#tour .muted{color:#cbd5d1}#tour button.secondary{background:#1c2321;color:#fff;border-color:#fff}
+body.touring{padding-bottom:45vh}
+select{width:100%;font:inherit;padding:8px;border:1px solid #8a948f;border-radius:6px;margin:2px 0 8px;background:#fff;color:inherit}
+.pick,.order{border:1px solid #d5dad6;border-radius:8px;padding:10px;margin-bottom:8px}
+.pick p,.order p{margin:.2em 0}
+button:disabled{opacity:.45;cursor:default}
+#log{padding-left:1.6em;font-size:.9rem}
+#log li{margin-bottom:4px;overflow-wrap:anywhere}
+#log pre{white-space:pre-wrap;background:#f4f5f2;padding:6px;font-size:.78rem}
+.tag{font-weight:600;margin-right:4px}
+.tag.refused,.tag.lost{color:#b91c1c}.tag.ignored,.tag.held{color:#92400e}.tag.applied{color:#14532d}
