@@ -94,7 +94,7 @@ def check(flow_id: str, record: dict, seen: set) -> list[str]:
         else:
             if record["vendor"] != record["po_vendor"]:
                 why.append(f"The purchase order is for {record['po_vendor']}")
-            if False:
+            if record["amount"] != record["po_amount"]:
                 why.append(f"Invoice ${record['amount']} but purchase order ${record['po_amount']}")
         key = (record["vendor"], record["po"], record["amount"])
         twice = "Same vendor, order and amount as an earlier invoice"
