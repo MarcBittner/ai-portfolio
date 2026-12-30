@@ -78,7 +78,8 @@ LABELS = {"question": "Business question", "target": "Prediction target", "sourc
 
 
 def check_brief(case_id: str, brief: dict, share: float, leaky: bool) -> dict:
-    case, result = CASES[case_id], backtest(case_id, share, leaky)
+    case = CASES[case_id]
+    result = None if case["labels"] == "none" else backtest(case_id, share, leaky)
     text = {k: str(brief.get(k, "")).strip() for k in LABELS}
     problems = [f"{LABELS[k]}: empty." for k, v in text.items() if not v]
     if text["target"] and not WINDOW.search(text["target"]):
@@ -91,7 +92,7 @@ def check_brief(case_id: str, brief: dict, share: float, leaky: bool) -> dict:
         problems.append("Data: no past outcomes are recorded, so there is nothing to learn from.")
     if leaky:
         problems.append("Backtest: it uses a column written after the decision. Turn it off.")
-    if result["lift_year"] <= 0:
+    if result and result["lift_year"] <= 0:
         problems.append("Value: the model is not worth more than the current rule here.")
     signed = not problems
     page = None

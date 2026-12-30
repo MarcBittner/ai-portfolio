@@ -1,11 +1,12 @@
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from . import engine
+from .cases import CASES
 
 STATIC = Path(__file__).parent / "static"
 CaseId = Literal["late", "spoil", "churn", "hold", "claim", "breakdown"]
@@ -30,6 +31,11 @@ class After(BaseModel):
     held: float = Field(ge=0, le=1)
 
 
+def recorded(case_id: str) -> None:
+    if CASES[case_id]["labels"] == "none":
+        raise HTTPException(409, "No past outcomes are recorded, so there is no backtest.")
+
+
 @app.get("/")
 def page():
     return FileResponse(STATIC / "index.html")
@@ -49,6 +55,7 @@ def cases():
 
 @app.post("/api/backtest")
 def backtest(run: Run):
+    recorded(run.case)
     return engine.backtest(run.case, run.share, run.leaky)
 
 
@@ -60,4 +67,5 @@ def brief(body: Brief):
 
 @app.post("/api/after")
 def after(body: After):
+    recorded(body.case)
     return engine.after_launch(body.case, body.share, body.used, body.held)

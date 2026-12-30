@@ -105,6 +105,13 @@ async function run() {
   const mine = ++latest;
   $("signed").replaceChildren(); $("result").replaceChildren();
   $("shareOut").textContent = $("share").value + "%";
+  const none = data.ranked.find(c => c.id === picked).labels === "none";
+  for (const id of ["share", "leaky", "used", "held", "measure"]) $(id).disabled = none;
+  if (none) {
+    $("sides").replaceChildren();
+    $("lift").replaceChildren(el("span", "No past outcomes are recorded for this decision, so there is no backtest and nothing to measure. Start recording them first.", "no"));
+    return;
+  }
   const r = await post("/api/backtest", {case:picked, share:share(), leaky:$("leaky").checked});
   if (mine !== latest) return;
   $("sides").replaceChildren(...[["Today's rule", r.rule], ["Model", r.model]].map(([name, s]) => {
