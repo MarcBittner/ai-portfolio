@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sensor model release gate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sensor model release gate</h1>
+    <p>A data scientist trained a new leak-test model in Python. It runs in C# at customer sites. Should it ship?</p>
+    <p class="note">All parts, sites and readings here are made up.</p>
+    <button id="tour-start" class="quiet">Take the tour</button>
+  </header>
+
+  <section id="pick">
+    <h2>1. Candidate</h2>
+    <label>Model <select id="model"></select></label>
+    <p id="inputs" class="note"></p>
+    <label>Reject a part when its leak score is above <output id="cut-out">0.50</output>
+      <input id="cut" type="range" min="0.05" max="0.99" step="0.01" value="0.5"></label>
+    <label>Most good parts we may reject at any site (%)
+      <input id="limit" type="number" inputmode="decimal" min="0" max="50" step="0.5" value="2"></label>
+    <button id="run">Run the release checks</button>
+    <p id="error" role="alert"></p>
+  </section>
+
+  <section id="result" hidden>
+    <h2>2. Checks</h2>
+    <p id="verdict" aria-live="polite"></p>
+    <ul id="checks"></ul>
+    <h3>Site by site, today's rule against the candidate</h3>
+    <div id="sites"></div>
+    <details><summary>The SQL behind these numbers</summary><pre id="sql"></pre></details>
+    <button id="release">Release to all sites</button>
+  </section>
+
+  <section id="parts-box" hidden>
+    <h2>3. Parts where they disagree</h2>
+    <p class="note">Tap a part to see its pressure rise.</p>
+    <div id="parts"></div>
+    <div id="part"></div>
+  </section>
+
+  <section id="log-box">
+    <h2>4. What is live</h2>
+    <p>Running at the sites: <strong id="shipped">Shipped rule</strong></p>
+    <ol id="log"></ol>
+    <button id="rollback" class="quiet" hidden>Roll back the last release</button>
+  </section>
+</main>
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <button id="tour-next">Next</button>
+  <button id="tour-end" class="quiet">Close</button>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>
