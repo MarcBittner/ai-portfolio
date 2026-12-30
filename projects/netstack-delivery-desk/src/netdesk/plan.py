@@ -155,7 +155,8 @@ def _tradeoffs(by, rows, load, deferred):
                     break
         if covers:
             days, who, week = min(covers)
-            found.append({"late": key, "cover": who, "days": days, "text": f"Have someone else take {days:g} day{'' if days == 1 else 's'} a week of {who}'s production work and {key} lands in week {week}, due week {late['due']}."})
+            text = f"Have someone else take {days:g} day{'' if days == 1 else 's'} a week of {who}'s production work and {key} lands in week {week}, due week {late['due']}."
+            found.append({"late": key, "cover": who, "days": days, "text": text})
     return found
 
 
