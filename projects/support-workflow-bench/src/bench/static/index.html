@@ -110,7 +110,7 @@ function drawProcesses() {
     const steps = el('ol')
     for (const [kind, text] of p.steps) {
       const li = el('li', text + ' ')
-      li.append(el('span', kind === 'ai' ? 'AI draft' : kind, 'tag'))
+      li.append(el('span', kind, 'tag'))
       steps.append(li)
     }
     more.append(steps, el('p', 'Exception: ' + p.exception), el('p', 'Decision: ' + p.decision))

@@ -8,6 +8,8 @@ answered, tests the result on labelled tickets, and writes the process note and 
 
 **Live demo: [support-workflow-bench-demo.tanglement.dev](https://support-workflow-bench-demo.tanglement.dev)**
 
+![The bench: four support processes, each with one open question](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/support-workflow-bench/docs/main.webp)
+
 All customers, tickets and numbers are invented. No model is called and no help desk is
 connected: drafts come from templates and three help articles.
 
