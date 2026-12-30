@@ -126,5 +126,6 @@ async function start() {
   $("tour-start").onclick = () => tour(0);
   $("tour-next").onclick = () => tour(step + 1);
   $("tour-end").onclick = () => tour(-1);
+  for (const b of document.querySelectorAll("button")) b.disabled = false;
 }
 start();
