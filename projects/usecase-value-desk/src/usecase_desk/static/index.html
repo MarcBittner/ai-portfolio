@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use-case value desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16202a;--mute:#5b6773;--line:#d8dee5;--bg:#f4f6f8;--card:#fff;--go:#0b6e4f;--stop:#a52a2a;--pick:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:980px;margin:0 auto;padding:16px 16px 190px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .5em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.mute{color:var(--mute);font-size:.9rem}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--pick);background:var(--pick);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--pick)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.case{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);margin:6px 0}
+.case[aria-pressed=true]{border:2px solid var(--pick);background:#eef3ff}
+.case b{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px}
+.big{font-size:1.4rem;font-weight:700}
+label{display:block;margin:8px 0 2px;font-weight:600;font-size:.92rem}
+textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+input[type=range]{width:100%}
+label.check{font-weight:400;display:flex;gap:8px;align-items:flex-start}
+pre{white-space:pre-wrap;background:#f0f3f6;border-radius:8px;padding:10px;font-size:.82rem}
+.ok{color:var(--go);font-weight:700}.no{color:var(--stop);font-weight:700}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;z-index:5}
+#tour p{margin:.2em 0 .6em}#tour button{margin-right:6px;background:#fff;color:var(--ink);border-color:#fff;padding:6px 12px}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Use-case value desk</h1>
+<p>Which prediction is worth building, what it is worth to finance, and whether it delivered.</p>
+<p class="mute">All data is made up: an imaginary freight and grocery distributor. The "model" scores are simulated; no model is trained here.</p>
+<button id="start" type="button">Start the guided tour</button>
+
+<section id="s1" tabindex="-1">
+<h2>1. Which decision first?</h2>
+<p class="mute">Ranked by money at stake each year times how ready the data is.</p>
+<div id="cases"></div>
+<details><summary>The SQL that ranks them</summary><pre id="sql"></pre></details>
+</section>
+
+<section id="s2" tabindex="-1">
+<h2>2. Read the backtest</h2>
+<p class="mute" id="which"></p>
+<label for="share">Cases the staff can act on: <span id="shareOut"></span></label>
+<input id="share" type="range" min="1" max="50" value="10">
+<label class="check"><input id="leaky" type="checkbox"> <span>Add the column "exception code closed" (written after the outcome is known)</span></label>
+<div class="two" id="sides"></div>
+<p id="lift" role="status"></p>
+</section>
+
+<section id="s3" tabindex="-1">
+<h2>3. The brief, signed before the build</h2>
+<div id="fields"></div>
+<p><button id="sign" type="button">Check and sign the brief</button></p>
+<div id="signed" role="status"></div>
+</section>
+
+<section id="s4" tabindex="-1">
+<h2>4. After launch: was it delivered?</h2>
+<label for="used">Flagged cases the staff act on: <span id="usedOut"></span></label>
+<input id="used" type="range" min="0" max="100" value="55">
+<label for="held">Backtest advantage still seen live: <span id="heldOut"></span></label>
+<input id="held" type="range" min="0" max="100" value="90">
+<p><button id="measure" type="button">Measure delivered value</button></p>
+<div id="result" role="status"></div>
+</section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+<p id="tourText"></p>
+<button id="back" type="button">Back</button><button id="next" type="button">Next</button><button id="close" type="button">Close tour</button>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const LABELS = {question:"Business question",target:"Prediction target",sources:"Data sources",baseline:"Baseline (what they do today)",kpi:"Success KPI",owner:"Owner on the customer side"};
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const post = (path, body) => fetch(path, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+let data, picked, latest = 0;
+const share = () => Number($("share").value) / 100;
+
+function pick(id) {
+  picked = id;
+  for (const b of $("cases").children) b.setAttribute("aria-pressed", String(b.dataset.id === id));
+  $("which").textContent = data.ranked.find(r => r.id === id).decision;
+  $("fields").replaceChildren(...Object.entries(LABELS).flatMap(([k, name]) => {
+    const l = el("label", name); l.htmlFor = "f_" + k;
+    const t = el("textarea"); t.id = "f_" + k; t.rows = 2; t.maxLength = 400; t.value = data.briefs[id][k];
+    t.addEventListener("input", () => $("signed").replaceChildren());
+    return [l, t];
+  }));
+  run();
+}
+
+async function run() {
+  const mine = ++latest;
+  $("signed").replaceChildren(); $("result").replaceChildren();
+  $("shareOut").textContent = $("share").value + "%";
+  const r = await post("/api/backtest", {case:picked, share:share(), leaky:$("leaky").checked});
+  if (mine !== latest) return;
+  $("sides").replaceChildren(...[["Today's rule", r.rule], ["Model", r.model]].map(([name, s]) => {
+    const box = el("div", undefined, "box");
+    box.append(el("b", name), el("div", money(s.value_year) + " a year", "big"),
+      el("div", `${s.caught} of ${r.bad} bad cases found, ${s.false_alarms} false alarms`),
+      el("div", `${Math.round(s.precision * 100)}% of flags are right`, "mute"));
+    return box;
+  }));
+  $("lift").replaceChildren(el("b", `Model over today's rule: ${money(r.lift_year)} a year. `),
+    el("span", r.leaky ? "Not to be believed: this column does not exist when the decision is made." : `Measured on ${r.cases.toLocaleString("en-US")} held-out cases.`, r.leaky ? "no" : "mute"));
+}
+
+$("sign").addEventListener("click", async () => {
+  const brief = Object.fromEntries(Object.keys(LABELS).map(k => [k, $("f_" + k).value]));
+  const r = await post("/api/brief", {case:picked, share:share(), leaky:$("leaky").checked, brief});
+  if (r.signed) {
+    const copy = el("button", "Copy the one-pager", "quiet"); copy.type = "button";
+    copy.addEventListener("click", () => navigator.clipboard.writeText(r.page).then(() => copy.textContent = "Copied"));
+    $("signed").replaceChildren(el("p", `Signed: ${money(r.promise_year)} a year is the promise to check.`, "ok"), el("pre", r.page), copy);
+  } else {
+    const list = el("ul"); list.append(...r.problems.map(p => el("li", p)));
+    $("signed").replaceChildren(el("p", "Not signed yet. Fix these first:", "no"), list);
+  }
+});
+
+$("measure").addEventListener("click", async () => {
+  const r = await post("/api/after", {case:picked, share:share(), used:$("used").value / 100, held:$("held").value / 100});
+  const out = [el("p", r.verdict, r.verdict === "Delivered" ? "ok big" : "no big"),
+    el("p", `Delivered ${money(r.delivered_year)} of ${money(r.promise_year)} a year forecast by the backtest without the after-the-fact column.`),
+    el("p", r.todo)];
+  if (r.next) out.push(el("p", `Next on the roadmap: ${r.next.decision} (${money(r.next.at_stake)} a year at stake, owner: ${r.next.owner}).`, "mute"));
+  $("result").replaceChildren(...out);
+});
+
+for (const id of ["used", "held"]) {
+  const show = () => { $(id + "Out").textContent = $(id).value + "%"; $("result").replaceChildren(); };
+  $(id).addEventListener("input", show); show();
+}
+$("share").addEventListener("input", run);
+$("leaky").addEventListener("change", run);
+
+const STEPS = [
+  ["s1", "Start with the decision, not the model. Press any line: the biggest sum is not first if the data cannot support it."],
+  ["s2", "Move the slider to what the staff can really handle. Then tick the box and see a backtest that looks too good."],
+  ["s3", "Press Check and sign. Clear the owner or the number in the KPI and it refuses."],
+  ["s4", "Lower the share of flags acted on, then measure: a good model nobody uses delivers little."],
+];
+let step = 0;
+function show(n) {
+  step = n;
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  const [id, text] = STEPS[n];
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({block:"start"});
+  $("tourText").textContent = `${n + 1} of ${STEPS.length}. ${text}`;
+  $("back").disabled = n === 0;
+  $("next").textContent = n === STEPS.length - 1 ? "Finish" : "Next";
+  $("tour").hidden = false;
+}
+function end() { $("tour").hidden = true; document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit")); $("start").focus(); }
+$("start").addEventListener("click", () => show(0));
+$("next").addEventListener("click", () => step === STEPS.length - 1 ? end() : show(step + 1));
+$("back").addEventListener("click", () => show(step - 1));
+$("close").addEventListener("click", end);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tour").hidden) end(); });
+
+fetch("/api/cases").then(r => r.json()).then(d => {
+  data = d;
+  $("sql").textContent = d.sql;
+  $("cases").replaceChildren(...d.ranked.map((c, i) => {
+    const b = el("button", undefined, "case"); b.type = "button"; b.dataset.id = c.id;
+    b.append(el("b", `${i + 1}. ${c.decision}`), el("span", `${money(c.at_stake)} a year at stake · data readiness ${Math.round(c.feasibility * 100)}% (${c.months} months, outcomes ${c.labels === "none" ? "not recorded" : c.labels})${c.can_start ? "" : " · not ready"}`, "mute"));
+    b.addEventListener("click", () => pick(c.id));
+    return b;
+  }));
+  pick(d.ranked[0].id);
+});
+</script>
+</body>
+</html>
