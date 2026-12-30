@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extraction Release Gate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Extraction Release Gate</h1>
+  <p>Can a new extraction prompt go to the client? Code checks every figure against its quote, a labelled set finds what the checks miss, and a person settles the rest.</p>
+  <p class="note">All companies, figures and model answers are made up. No AI model is called: the answers are recorded examples you can edit.</p>
+  <button id="tour">Take the guided tour</button>
+</header>
+<aside id="tourbox" hidden aria-live="polite"><p id="tourtext"></p><button id="next">Next</button> <button id="endtour" class="plain">Close tour</button></aside>
+<main>
+  <section id="s-gate"><h2>1. Release decision</h2>
+    <label>Wrong values allowed to slip past the checks <input id="limit" type="number" min="0" max="20" value="0"></label>
+    <div id="scores" class="grid"></div>
+    <div id="verdict" role="status"></div>
+  </section>
+  <section id="s-figures"><h2>2. Every figure, checked</h2>
+    <div class="row">
+      <label>Document <select id="doc"></select></label>
+      <label>Prompt <select id="run"><option value="candidate">New prompt</option><option value="current">Current prompt</option></select></label>
+    </div>
+    <label>Document text (edit it and the checks run again)<textarea id="text" rows="8"></textarea></label>
+    <div id="cells"></div>
+    <button id="reset" class="plain">Reset everything</button>
+  </section>
+  <section id="s-queue"><h2>3. Review queue</h2>
+    <p>Held figures for the prompt chosen above. They stay out of the export until a person types the value.</p>
+    <div id="queue"></div>
+    <button id="export">Show export (CSV)</button>
+    <pre id="csv" hidden></pre>
+  </section>
+  <section><h2>Where this breaks</h2>
+    <p>The checks prove that a number is written in the quoted words. They cannot prove it is the right number: "adjusted" EBITDA passes as EBITDA. Only the labelled answers catch that, so the set has to grow with every new kind of document.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
