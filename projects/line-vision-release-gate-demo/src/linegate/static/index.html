@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line vision release gate</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#55606c;--line:#d8dde3;--go:#146c38;--stop:#a8281e;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:920px;margin:0 auto;padding:16px 14px 190px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:block;font-size:.85rem;color:var(--mute)}
+select,input,textarea{width:100%;font:inherit;padding:8px;border:1px solid #8b949e;border-radius:6px;background:#fff;color:var(--ink)}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.plain{background:#fff;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#verdict{font-size:1.9rem;font-weight:700}.HOLD{color:var(--stop)}.SHIP{color:var(--go)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+tr.worse td{background:#fdecea}
+pre{background:#101820;color:#e6edf3;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
+ul{margin:.3em 0;padding-left:1.1em}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:auto;background:#101820;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#tour button{padding:6px 12px}#tour .plain{background:transparent;color:#fff;border-color:#8b949e}
+.spot{outline:3px solid #f59e0b;outline-offset:2px}
+.err{color:var(--stop)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Line vision release gate</h1>
+<p>A new defect-detection model for a bottling line scores better on average. Should it replace the one that is running?</p>
+<p class="mute">All data is made up: 3,000 invented parts with scores and timings drawn from a seeded generator. No neural network or camera runs here. Bring your own results as CSV below.</p>
+<p><button class="plain" id="start-tour">Guided tour</button></p>
+
+<section id="settings">
+<h2>1. The candidate and the line's limits</h2>
+<div class="grid">
+<label>Candidate<select id="model"><option value="v2">v2, candidate</option><option value="v3">v3, retrained with glare frames</option></select></label>
+<label>Number format on the edge device<select id="precision"><option value="fp32">fp32</option><option value="fp16" selected>fp16</option><option value="int8">int8</option></select></label>
+<label>Flag a part at score<input id="threshold" type="number" min="0.05" max="0.95" step="0.01" value="0.5"></label>
+<label>Time budget per part, ms<input id="budget_ms" type="number" min="1" max="1000" value="25"></label>
+<label>Allowed drop in any slice, points<input id="max_drop" type="number" min="0" max="50" value="5"></label>
+<label>Cost of a missed defect, $<input id="escape_cost" type="number" min="0" value="40"></label>
+<label>Cost of a false reject, $<input id="reject_cost" type="number" min="0" value="2"></label>
+</div>
+<div class="row"><button id="run">Check this release</button></div>
+<p id="error" class="err" role="alert"></p>
+</section>
+
+<div id="out" hidden aria-live="polite">
+<section id="result">
+<div id="verdict"></div>
+<p id="source" class="mute"></p>
+<ul id="reasons"></ul>
+<table><thead><tr><th>All parts</th><th>On the line</th><th>Candidate</th></tr></thead><tbody id="totals"></tbody></table>
+<p id="best" class="mute"></p>
+</section>
+<section id="slices-box">
+<h2>2. Where it got worse: defects found, by defect and condition</h2>
+<table><thead><tr><th>Defect</th><th>Condition</th><th>Parts</th><th>Now</th><th>Cand.</th></tr></thead><tbody id="slices"></tbody></table>
+</section>
+<section id="lost-box">
+<h2>3. Parts the current model catches and the candidate misses</h2>
+<p id="lost-count" class="mute"></p>
+<table><thead><tr><th>Part</th><th>Defect</th><th>Condition</th><th>Score now</th><th>Cand.</th></tr></thead><tbody id="lost"></tbody></table>
+</section>
+<section id="action-box">
+<h2>4. What happens next</h2>
+<p>Signal the line controller would get for the first flagged part (shown only, nothing is sent):</p>
+<pre id="signal"></pre>
+<p>Frames to label next: parts the candidate scores within 0.10 of the flag line.</p>
+<ul id="queue"></ul>
+</section>
+</div>
+
+<section id="own">
+<h2>Use your own results</h2>
+<p class="mute">One row per part per model. Columns: part, condition, truth (good or a defect name), model (current or candidate), label (the defect the model names), score (0 to 1), latency_ms. Up to 10,000 rows. The limits above apply. Nothing is stored.</p>
+<div class="row"><button class="plain" id="load-sample">Load a sample</button><input type="file" id="file" accept=".csv,text/csv" aria-label="CSV file"></div>
+<label>CSV<textarea id="csv" rows="6" spellcheck="false" placeholder="part,condition,truth,model,label,score,latency_ms"></textarea></label>
+<div class="row"><button id="run-csv">Check my results</button></div>
+<p id="csv-error" class="err" role="alert"></p>
+</section>
+</main>
+
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+<p id="tour-text"></p>
+<div class="row"><button id="tour-next">Next</button><button class="plain" id="tour-close">Close tour</button></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const pct = v => v === null ? "n/a" : Math.round(v * 100) + "%";
+function cells(tbody, rows, mark) {
+  $(tbody).replaceChildren(...rows.map((r, i) => {
+    const tr = document.createElement("tr");
+    if (mark && mark[i]) tr.className = "worse";
+    r.forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.append(td); });
+    return tr;
+  }));
+}
+function items(id, list) {
+  $(id).replaceChildren(...list.map(t => { const li = document.createElement("li"); li.textContent = t; return li; }));
+}
+function settings() {
+  const n = id => $(id).value === "" ? null : Number($(id).value);
+  return {threshold: n("threshold"), budget_ms: n("budget_ms"), max_drop: n("max_drop") === null ? null : n("max_drop") / 100,
+    escape_cost: n("escape_cost"), reject_cost: n("reject_cost")};
+}
+async function send(path, body, errorId, source) {
+  $(errorId).textContent = "";
+  $("out").hidden = true;
+  let res, data;
+  try {
+    res = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    data = await res.json();
+  } catch { $(errorId).textContent = "The server did not answer. Try again."; return; }
+  if (!res.ok) {
+    $(errorId).textContent = Array.isArray(data.detail)
+      ? data.detail.map(d => d.loc[d.loc.length - 1] + ": " + d.msg).join("; ") : data.detail;
+    return;
+  }
+  show(data, source);
+}
+function show(d, source) {
+  $("out").hidden = false;
+  $("verdict").textContent = d.verdict === "SHIP" ? "SHIP it" : "HOLD it";
+  $("verdict").className = d.verdict;
+  $("source").textContent = source;
+  items("reasons", d.reasons.length ? d.reasons : ["No slice fell by more than allowed, it is inside the time budget, and its mistakes cost no more."]);
+  const a = d.current, b = d.candidate, money = v => "$" + Math.round(v).toLocaleString("en-US");
+  cells("totals", [["Defects flagged", pct(a.recall), pct(b.recall)], ["Flagged and named right", pct(a.class_recall), pct(b.class_recall)],
+    ["Missed defects", a.escaped, b.escaped], ["False rejects", a.false_rejects, b.false_rejects],
+    ["Cost of mistakes per 10,000", money(a.cost_per_10k), money(b.cost_per_10k)], ["95th percentile time, ms", a.p95_ms, b.p95_ms]]);
+  $("best").textContent = "Cheapest flag score for the candidate on these parts: " + d.cheapest_threshold + ". Cost alone does not pass a release: every slice must hold.";
+  const rows = [...d.slices].sort((x, y) => (x.candidate - x.current) - (y.candidate - y.current));
+  cells("slices", rows.map(r => [r.defect, r.condition, r.count + (r.judged ? "" : " (too few to judge)"), pct(r.current), pct(r.candidate)]), rows.map(r => r.worse));
+  $("lost-count").textContent = d.lost_total ? d.lost_total + " parts" + (d.lost_total > d.lost.length ? ", lowest " + d.lost.length + " scores shown." : ".") : "None.";
+  cells("lost", d.lost.map(r => [r.part, r.truth, r.condition, r.current_score, r.candidate_score]));
+  $("signal").textContent = d.signal ? JSON.stringify(d.signal, null, 2) : "No part is flagged at this score.";
+  const q = Object.entries(d.label_queue).map(([k, v]) => k + ": " + v + " parts");
+  items("queue", q.length ? q : ["None."]);
+}
+const runBuilt = () => send("/api/run", {...settings(), model: $("model").value, precision: $("precision").value}, "error",
+  "Made-up data: " + $("model").value + " at " + $("precision").value + " against v1 on 3,000 parts.");
+$("run").onclick = runBuilt;
+$("run-csv").onclick = () => send("/api/upload", {...settings(), csv: $("csv").value}, "csv-error", "Your CSV.").then(() => {
+  if (!$("out").hidden) $("result").scrollIntoView({behavior: "smooth"});
+});
+$("load-sample").onclick = async () => { $("csv").value = await (await fetch("/api/sample.csv")).text(); };
+$("file").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (f.size > 700000) { $("csv-error").textContent = "That file is over 700 KB."; return; }
+  $("csv").value = await f.text();
+  $("csv-error").textContent = "";
+};
+
+const STEPS = [
+  ["settings", "A candidate model is up for release. It has to fit the line's time budget on the edge device. Press Next to check v2.", null],
+  ["result", "v2 finds more defects overall and its mistakes cost less. It is still held. The reason is listed here.", async () => { $("model").value = "v2"; $("precision").value = "fp16"; await runBuilt(); }],
+  ["slices-box", "Sorted worst first: scratches under glare fell from found most of the time to missed most of the time. The average hid it.", null],
+  ["lost-box", "These are the actual parts that would have left the factory. They are the next training set.", null],
+  ["result", "v3 was retrained with glare frames. Same check, and it ships.", async () => { $("model").value = "v3"; await runBuilt(); }],
+  ["settings", "Now try int8 to run faster: it fits the budget with room to spare and loses small scratches. Change anything and check again.", null],
+];
+let step = -1, spot;
+async function go(i) {
+  spot?.classList.remove("spot");
+  if (i >= STEPS.length || i < 0) { $("tour").hidden = true; step = -1; return; }
+  step = i;
+  const [id, text, act] = STEPS[i];
+  $("tour").hidden = false;
+  $("tour-next").disabled = true;
+  if (act) await act();
+  $("tour-text").textContent = (i + 1) + " of " + STEPS.length + ". " + text;
+  $("tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $("tour-next").disabled = false;
+  spot = $(id);
+  spot.classList.add("spot");
+  spot.scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("start-tour").onclick = () => go(0);
+$("tour-next").onclick = () => go(step + 1);
+$("tour-close").onclick = () => go(-1);
+</script>
+</body>
+</html>
