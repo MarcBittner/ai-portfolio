@@ -116,7 +116,7 @@ async function run() {
   if (!photos.length) return say("Add photos or pick a made-up set first.");
   const d = await api("/api/check", {consent: $("#consent").checked, adult: $("#adult").checked, today: today(), bonus: $("#bonus").checked,
     photos: photos.map(({thumb, ...p}) => p)});
-  $("#out").innerHTML = `<p class="big">${d.ready ? "Ready to submit" : "Not ready yet"}</p><p>${d.accepted} photos usable, ${d.rejected} turned down. ${d.ready
+  $("#out").innerHTML = `<p class="big">${d.ready ? "Ready to submit" : "Not ready yet"}</p><p>Usable: ${d.accepted}. Turned down: ${d.rejected}. ${d.ready
       ? `Example payment if accepted: <b>${money(d.pay_cents)}</b>.` : `Nothing is paid until the set is complete (${money(d.pay_if_complete_cents)} counted so far).`}</p>`
     + (d.todo.length ? `<ul>${d.todo.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "")
     + d.photos.map(p => `<div class="item"><span class="tag ${p.accepted ? "ok" : "no"}">${p.accepted ? "Usable" : "Retake"}</span><b>${esc(p.name)}</b><span>${esc(p.why.join(" "))}</span></div>`).join("");

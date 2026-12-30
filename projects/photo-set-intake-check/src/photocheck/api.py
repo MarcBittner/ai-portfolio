@@ -79,6 +79,6 @@ def batch():
         r = rules.check(s["photos"], today)
         rows.append({"who": s["who"], "note": s["note"], "ready": r["ready"], "accepted": r["accepted"], "rejected": r["rejected"],
                      "pay_cents": r["pay_cents"], "todo": r["todo"]})
-        reasons.update(w.split(":")[0].split(".")[0] if not w.startswith("Looks the same") else "Duplicate photo"
+        reasons.update("Duplicate photo" if w.startswith("Looks the same") else "Same head turn twice" if w.startswith("There is already") else w.split(":")[0].split(".")[0]
                        for p in r["photos"] for w in p["why"])
     return {"rows": rows, "reasons": reasons.most_common(), "payable_cents": sum(r["pay_cents"] for r in rows)}
