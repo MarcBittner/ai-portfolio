@@ -56,7 +56,7 @@ def build(control_id: str, mrn: str, order_no: str, clinician: str, code: str, v
         [
             f"MSH|^~\\&|LAB|LAKESIDE|INBOX|HUB|202611020800||ORU^R01|{control_id}|P|2.5.1",
             f"PID|1||{mrn}^^^LAKESIDE^MR",
-            f"OBR|1||{order_no}|PANEL|||||||||||||{clinician}",
+            f"OBR|1||{order_no}|PANEL||||||||||||{clinician}",
             f"OBX|1|NM|{code}||{value}|{unit}||{flag}|||{status}",
         ]
     )

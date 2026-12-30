@@ -4,6 +4,10 @@ from golivecheck import engine, sample
 from golivecheck.hl7 import BadMessage, parse
 
 
+def test_the_clinician_field_is_obr_16():
+    assert parse(sample.EXAMPLE)["clinician"] == "D101"
+
+
 def test_as_installed_three_urgent_results_are_missed_or_held():
     report = engine.replay([])
     urgent = [r for r, want in zip(report["rows"], sample.EXPECTED, strict=True) if want == "urgent"]
