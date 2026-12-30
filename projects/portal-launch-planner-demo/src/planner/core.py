@@ -62,5 +62,5 @@ def best(order, engineers, reserve):
     """Every mix of one-off and shared: most partners on time, then fewest weeks late, then least upkeep."""
     mixes = (list(m) for n in range(len(CAPS) + 1) for m in itertools.combinations(CAPS, n))
     scored = ((m, plan(order, m, engineers, reserve)) for m in mixes)
-    mix, result = min(scored, key=lambda s: (s[1]["on_time"], s[1]["weeks_late"], s[1]["upkeep"], s[1]["done"]))
+    mix, result = min(scored, key=lambda s: (-s[1]["on_time"], s[1]["weeks_late"], s[1]["upkeep"], s[1]["done"]))
     return mix, result
