@@ -51,7 +51,7 @@ def ask(note: str, visitor: str) -> tuple[str, str]:
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with urllib.request.urlopen(req, timeout=75) as r:
             return str(json.loads(r.read())["choices"][0]["message"]["content"]), ""
     except urllib.error.HTTPError as e:
         why = "the rate limit was reached" if e.code == 429 else f"the model service answered {e.code}"

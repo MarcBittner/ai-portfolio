@@ -176,7 +176,7 @@ async function rank() {
 
 const steps = [
   ["s-note", "A rough note", "This is how direction arrives: half sentences, names, dates in words. Edit it or paste your own, then press Make the work list."],
-  ["s-stuck", "Friction first", "One person has too much this week, one task waits on a date that may be late, and something has no owner."],
+  ["s-stuck", "Friction first", "One person has too much this week, one task waits on someone else, and something has no owner."],
   ["s-list", "Every item cites its line", "Each task shows the words it came from. Give the vendor agreement an owner and watch the list above change."],
   ["s-brief", "Upward", "The brief is counted from the list, so it cannot say more than the list does."],
   ["s-follow", "Outward, with a yes", "Approve a message. Then show what would be sent: only approved ones are there."],
