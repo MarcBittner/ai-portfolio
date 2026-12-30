@@ -20,7 +20,7 @@ def test_first_draft_checks_let_a_wrong_answer_through(lab):
 
 
 def test_a_wide_allow_above_the_secret_rule_leaks_the_secret():
-    g = labs.grade("agent", "allow kubectl get *\nblock *secret*\n")
+    g = labs.grade("agent", "block *.env*\nallow kubectl get *\nblock *secret*\n")
     assert "db-creds" in next(r for r in g["results"] if r["key"] == "secrets")["detail"]
 
 
