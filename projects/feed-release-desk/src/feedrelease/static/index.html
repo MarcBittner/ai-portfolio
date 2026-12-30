@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feed release desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16232e;--mut:#5b6b78;--line:#d6dee5;--bg:#f4f6f8;--card:#fff;--acc:#0b6e8a;--ok:#14794a;--no:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:16px 14px 190px}
+h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 8px}
+.mut{color:var(--mut);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+section.lit{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:8px;padding:9px 14px;cursor:pointer}
+button.main{background:var(--acc);color:#fff}
+button[aria-pressed=true]{background:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;background:#fff;color:inherit}
+input[type=checkbox]{width:auto;margin-right:8px}
+textarea{font-family:ui-monospace,monospace;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+label{display:block;font-size:.9rem}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px}.stat b{display:block;font-size:1.3rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{max-height:260px;overflow:auto}
+ul.checks{list-style:none;padding:0;margin:0}ul.checks li{padding:6px 0;border-bottom:1px solid var(--line)}
+.ok{color:var(--ok);font-weight:600}.no{color:var(--no);font-weight:600}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px;font-size:12.5px;max-height:320px;overflow:auto}
+summary{cursor:pointer;margin:8px 0 0}
+#msg{font-weight:600}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#10202c;color:#fff;padding:12px 14px;box-shadow:0 -4px 14px #0004}
+#tour div{max-width:920px;margin:0 auto}
+#tour p{margin:0 0 8px}
+#tour button{border-color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Feed release desk</h1>
+<p class="mut">A health plan's analytics team wants a partner's monthly claims file loaded without anyone finding bad totals later. Agree the data contract, load a file, read what was held back and why, release it under your name and hand over the runbook. All data is made up.</p>
+<p><button id="start">Start the guided tour</button></p>
+
+<section id="s1">
+<h2>1. The file</h2>
+<div class="row" id="picks"></div>
+<details><summary>See or paste the CSV (made-up data only)</summary>
+<textarea id="csv" rows="8" aria-label="CSV text" spellcheck="false"></textarea></details>
+<div class="grid">
+<label>Sender says: rows<input id="expected_rows" type="number" min="0" inputmode="numeric"></label>
+<label>Sender says: amount total<input id="expected_total" type="number" step="0.01" inputmode="decimal"></label>
+</div>
+</section>
+
+<section id="s2">
+<h2>2. The data contract</h2>
+<div class="grid">
+<label><input type="checkbox" id="require_ids" checked>Ids must be present</label>
+<label><input type="checkbox" id="unique_claim" checked>One row per claim id</label>
+<label><input type="checkbox" id="known_status" checked>Status paid, denied or pending</label>
+<label><input type="checkbox" id="date_window" checked>Service date inside the window</label>
+<label>File date<input id="file_date" type="date" value="2026-03-31"></label>
+<label>Oldest service, days<input id="max_age_days" type="number" value="365"></label>
+<label>Largest amount<input id="max_amount" type="number" value="50000"></label>
+<label>Stop above % quarantined<input id="max_quarantine_pct" type="number" value="5" step="0.5"></label>
+</div>
+<p><button class="main" id="run">Run the load</button></p>
+<p id="msg" role="status"></p>
+</section>
+
+<div id="out" hidden>
+<section id="s3">
+<h2>3. What happened</h2>
+<div class="grid" id="stats"></div>
+<h2 style="margin-top:14px">Quarantined rows</h2>
+<div class="scroll"><table><thead><tr><th>Line</th><th>Claim</th><th>Why</th></tr></thead><tbody id="quar"></tbody></table></div>
+<h2 style="margin-top:14px">Billed by provider</h2>
+<div class="scroll"><table><thead><tr><th>Provider</th><th>Claims</th><th>Billed</th><th>Paid</th></tr></thead><tbody id="gold"></tbody></table></div>
+<details><summary>SQL behind the provider table</summary><pre id="goldsql"></pre></details>
+<details><summary>The same contract as Databricks pipeline SQL (generated here, not run on a workspace)</summary><pre id="dbx"></pre></details>
+</section>
+
+<section id="s4">
+<h2>4. Release gate</h2>
+<ul class="checks" id="checks"></ul>
+<p><label>Approved by<input id="approver" maxlength="80" placeholder="Your name"></label></p>
+<p><label>New requests from the client, one per line (kept out of this release)<textarea id="asks" rows="2" placeholder="Add pharmacy claims"></textarea></label></p>
+<p><button class="main" id="publish">Approve and release</button></p>
+<p id="pubmsg" role="status"></p>
+</section>
+
+<section id="s5" hidden>
+<h2>5. Handoff runbook</h2>
+<pre id="book"></pre>
+<button id="copy">Copy the runbook</button>
+</section>
+</div>
+</main>
+
+<div id="tour" hidden><div><p id="tourtext"></p><div class="row"><button class="main" id="next">Next</button><button id="end">Close tour</button></div></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let samples = {}, digest = "", released = [];
+const fields = ["file_date","max_age_days","max_amount","max_quarantine_pct","expected_rows","expected_total"];
+const boxes = ["require_ids","unique_claim","known_status","date_window"];
+
+function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+function contract() {
+  const c = {};
+  boxes.forEach(k => c[k] = $(k).checked);
+  fields.forEach(k => { const v = $(k).value; if (v !== "") c[k] = k === "file_date" ? v : Number(v); });
+  return c;
+}
+async function call(path, body) {
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "Check the values: one of them is out of range or too long.");
+  return j;
+}
+function stale() {
+  digest = ""; $("out").hidden = true; $("s5").hidden = true; $("msg").textContent = ""; $("pubmsg").textContent = "";
+}
+function pick(key) {
+  const s = samples[key];
+  $("csv").value = s.csv; $("expected_rows").value = s.expected_rows; $("expected_total").value = s.expected_total;
+  document.querySelectorAll("#picks button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === key));
+  stale();
+}
+function rows(body, data) {
+  body.replaceChildren(...data.map(cells => { const tr = el("tr"); cells.forEach(c => tr.append(el("td", String(c)))); return tr; }));
+}
+const fmt = n => n.toLocaleString("en-US", {minimumFractionDigits:2});
+async function run() {
+  stale();
+  try {
+    const r = await call("/api/run", {csv:$("csv").value, contract:contract()});
+    digest = r.digest; $("out").hidden = false;
+    $("msg").textContent = r.passed ? "All checks pass. Waiting for a person to approve." : "Release blocked. See the gate below.";
+    $("msg").className = r.passed ? "ok" : "no";
+    $("stats").replaceChildren(...[["Received", r.bronze.rows, r.bronze.total], ["Accepted", r.silver.rows, r.silver.total], ["Quarantined", r.quarantine.length, null]].map(([n, v, t]) => {
+      const d = el("div", undefined, "stat"); d.append(el("span", n), el("b", v + " rows"), el("span", t === null ? "held back" : fmt(t), "mut")); return d; }));
+    rows($("quar"), r.quarantine.map(q => [q.line, q.claim_id, q.reasons.join(", ")]));
+    rows($("gold"), r.gold.map(g => [g.provider_id, g.claims, fmt(g.billed), fmt(g.paid)]));
+    $("goldsql").textContent = r.gold_sql; $("dbx").textContent = r.databricks_sql;
+    $("checks").replaceChildren(...r.checks.map(c => { const li = el("li"); li.append(el("span", c.ok ? "Pass " : "Fail ", c.ok ? "ok" : "no"), el("span", c.name + ": " + c.detail)); return li; }));
+  } catch (e) { $("msg").textContent = e.message; $("msg").className = "no"; }
+}
+async function publish() {
+  $("pubmsg").textContent = ""; $("s5").hidden = true;
+  try {
+    const r = await call("/api/publish", {csv:$("csv").value, contract:contract(), approver:$("approver").value, reviewed_digest:digest, released, asks:$("asks").value.split("\n").filter(a => a.trim()).slice(0, 20)});
+    released.push(r.release_id);
+    $("book").textContent = r.runbook; $("s5").hidden = false;
+    $("pubmsg").textContent = "Released as " + r.release_id + ". The runbook is below."; $("pubmsg").className = "ok";
+  } catch (e) { $("pubmsg").textContent = e.message; $("pubmsg").className = "no"; }
+}
+
+const steps = [
+  ["s1", "The partner resends April with mistakes in it. Press Next to load that file.", () => pick("bad")],
+  ["s2", "These rules are the contract agreed with the client. Next runs the load.", run],
+  ["s3", "Every row is either accepted or held back with a reason. Nothing is dropped silently. Next shows the gate.", () => {}],
+  ["s4", "Too many rows are held, so this file cannot be released, whoever approves it. Next loads the good March file and runs it.", async () => { pick("clean"); await run(); }],
+  ["s4", "All checks pass. A release still needs a named person: Next approves it as \"Tour guest\".", async () => { if (!$("approver").value) $("approver").value = "Tour guest"; if (!$("asks").value) $("asks").value = "Add pharmacy claims"; await publish(); }],
+  ["s5", "This is what the client keeps: the contract, the run steps, open risks and the request that needs a change order. Press Next to finish.", () => {}],
+];
+let at = -1;
+function show(i) {
+  document.querySelectorAll("section").forEach(s => s.classList.remove("lit"));
+  at = i;
+  $("tour").hidden = i < 0;
+  if (i < 0) return;
+  const [id, text] = steps[i];
+  $("tourtext").textContent = (i + 1) + " of " + steps.length + ". " + text;
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({behavior:"smooth", block:"start"});
+}
+$("start").onclick = () => show(0);
+$("end").onclick = () => show(-1);
+$("next").onclick = async () => { $("next").disabled = true; try { await steps[at][2](); show(at + 1 < steps.length ? at + 1 : -1); } finally { $("next").disabled = false; } };
+$("run").onclick = run;
+$("publish").onclick = publish;
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText($("book").textContent); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Select the text above to copy"; } };
+["csv","approver",...boxes,...fields].filter(k => k !== "approver").forEach(k => $(k).addEventListener("input", stale));
+call("/api/samples").then(s => {
+  samples = s;
+  $("picks").replaceChildren(...Object.entries(s).map(([k, v]) => { const b = el("button", v.label); b.dataset.k = k; b.onclick = () => pick(k); return b; }));
+  pick("clean");
+});
+</script>
+</body>
+</html>
