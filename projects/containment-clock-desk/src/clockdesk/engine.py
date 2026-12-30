@@ -71,7 +71,7 @@ def run_rule(rule, s, ack):
             continue
         start = events[0]["t"]
         stop = None if fired is None else fired + delay
-        reached = [e for e in events if stop is None or e["t"] < stop]
+        reached = events
         attacks.append({
             "name": ATTACKS[who], "who": who, "rule": rule, "started_at": start,
             "detected_after": None if fired is None else fired - start,
