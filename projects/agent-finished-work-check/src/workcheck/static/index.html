@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did the agent do the work?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#171b22;--mute:#59616e;--line:#d9dee6;--bg:#f3f4f7;--go:#0b6e4f;--stop:#b3261e;--wait:#8a5a00;--blue:#1f56c4}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:900px;margin:0 auto;padding:16px 16px 260px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:.95rem;margin:12px 0 4px}p{margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.mute{color:var(--mute);font-size:.87rem}
+button,select,input,textarea{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px}
+label{display:grid;gap:4px;font-size:.87rem;min-width:0}
+label.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-size:.95rem}
+label.tick input{min-height:0;width:20px;height:20px;flex:none}
+input[type=number]{width:8.5em}
+textarea{width:100%;min-height:72px;font-size:.95rem;margin-bottom:8px}
+.verdict{font-weight:700;font-size:1.25rem;margin-top:10px}
+.go{color:var(--go)}.stop{color:var(--stop)}.wait{color:var(--wait)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.87rem}
+th,td{border-top:1px solid var(--line);padding:6px 3px;text-align:right;vertical-align:top}
+th{font-size:.78rem;overflow-wrap:normal}
+th:first-child,td:first-child{text-align:left;width:38%}
+pre{background:#10151f;color:#e8edf5;border-radius:8px;padding:10px;font-size:.78rem;white-space:pre-wrap}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:auto;z-index:2;border:2px solid var(--blue);box-shadow:0 6px 24px #0003}
+.lit{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Did the agent do the work?</h1>
+  <p>An agent's last message says the job is done. This checks the records it left behind, then tests whether a change to the agent is proven to finish more work.</p>
+  <p class="mute">All tasks, businesses, people and runs here are made up. No language model runs on this page.</p>
+  <button id="start-tour">Take the tour</button>
+</header>
+
+<section class="card" id="one">
+  <h2>1. Grade one run</h2>
+  <div class="row"><label>Task<select id="task"></select></label></div>
+  <p id="ask"></p>
+  <p class="mute" id="memory"></p>
+  <h3>What the agent actually did</h3>
+  <div id="actions"></div>
+  <h3><label for="message">What the agent reported</label></h3>
+  <textarea id="message" maxlength="1000"></textarea>
+  <button class="main" id="grade">Grade this run</button>
+  <div id="graded" aria-live="polite"></div>
+</section>
+
+<section class="card" id="many">
+  <h2>2. Compare two agents</h2>
+  <p class="mute">Six tasks, each tried many times by the current agent and by a changed one. A run counts only if the records end up right.</p>
+  <div class="row">
+    <label>Change to test<select id="candidate"></select></label>
+    <label>Trials per task (2 to 200)<input type="number" id="trials" min="2" max="200" value="2"></label>
+    <button class="main" id="run">Run the experiment</button>
+  </div>
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<section class="card" id="memo" hidden>
+  <h2>3. Recommendation for the engineers</h2>
+  <pre id="memo-text"></pre>
+  <button id="copy">Copy the memo</button>
+</section>
+</main>
+
+<aside class="card" id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <div class="row"><button class="main" id="next">Next</button><button id="close">Close the tour</button></div>
+</aside>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const pct = (x) => (x * 100).toFixed(1) + '%';
+const tone = { 'done': 'go', 'ship': 'go', 'false success': 'stop', 'hold': 'stop' };
+let tasks = [];
+
+async function call(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : data.detail?.[0] ? `${data.detail[0].loc.at(-1)}: ${data.detail[0].msg}` : 'The server did not answer. Try again.');
+  return data;
+}
+function fail(box, error) { box.replaceChildren(el('p', error.message, 'stop')); }
+function table(head, rows) {
+  const t = el('table'), tr = el('tr');
+  head.forEach(h => tr.append(el('th', h)));
+  t.append(tr);
+  rows.forEach(row => { const r = el('tr'); row.forEach(c => r.append(el('td', String(c)))); t.append(r); });
+  return t;
+}
+
+function showTask() {
+  const t = tasks.find(x => x.id === $('task').value);
+  $('ask').textContent = 'Asked: ' + t.ask;
+  $('memory').textContent = t.memory;
+  $('message').value = t.claim;
+  $('graded').replaceChildren();
+  $('actions').replaceChildren(...t.actions.map(a => {
+    const l = el('label', undefined, 'tick'), c = el('input');
+    c.type = 'checkbox'; c.value = a.id; c.checked = !a.wrong;
+    l.append(c, el('span', a.label));
+    return l;
+  }));
+}
+
+async function gradeRun() {
+  const box = $('graded');
+  try {
+    const actions = [...document.querySelectorAll('#actions input:checked')].map(c => c.value);
+    const r = await call('/api/grade', { task: $('task').value, actions, message: $('message').value });
+    const out = [el('p', r.verdict[0].toUpperCase() + r.verdict.slice(1), 'verdict ' + (tone[r.verdict] || 'wait'))];
+    out.push(el('p', r.said_done ? 'The message says the work is done.' : 'The message does not say the work is done.'));
+    for (const [title, list] of [['Not done', r.missing], ['Remembered rule broken', r.forgot], ['Damaged', r.damaged]])
+      if (list.length) out.push(el('p', `${title}: ${list.join('; ')}.`, 'stop'));
+    out.push(table(['Record', 'Before', 'After'], r.state.map(s => [s.record.replaceAll('_', ' '), s.before || '-', s.after])));
+    box.replaceChildren(...out);
+  } catch (e) { fail(box, e); }
+}
+
+async function runExperiment() {
+  const box = $('result');
+  try {
+    const r = await call('/api/experiment', { candidate: $('candidate').value, trials: Number($('trials').value) });
+    const a = r.current, b = r.candidate, range = (x) => `${pct(x.interval[0])} to ${pct(x.interval[1])}`;
+    box.replaceChildren(
+      el('p', r.verdict[0].toUpperCase() + r.verdict.slice(1), 'verdict ' + (tone[r.verdict] || 'wait')),
+      el('p', r.advice),
+      table(['Measure', 'Current', 'Changed'], [
+        ['Says it is done', pct(a.by_message), pct(b.by_message)],
+        ['Really done', pct(a.completed), pct(b.completed)],
+        ['95% range', range(a), range(b)],
+        ['False success runs', a.false_success, b.false_success],
+        ['Remembered rule broken', a.forgot, b.forgot],
+        ['Something damaged', a.damaged, b.damaged],
+      ]),
+      el('h3', 'Passing runs by task'),
+      table(['Task', 'Current', 'Changed'], r.tasks.map(t => [t.title, `${t.current} of ${t.trials}`, `${t.new} of ${t.trials}`])),
+    );
+    $('memo-text').textContent = r.memo;
+    $('memo').hidden = false;
+  } catch (e) { fail(box, e); $('memo').hidden = true; }
+}
+
+const set = (trials, candidate) => { $('trials').value = trials; $('candidate').value = candidate; return runExperiment(); };
+const steps = [
+  ['one', 'The message says done, but one invitee was never told. Graded by the records, that is a false success. Untick or tick anything and grade again.',
+    () => { $('task').value = 'meeting'; showTask(); document.querySelector('#actions input[value=tell2]').checked = false; return gradeRun(); }],
+  ['many', 'With 2 trials per task the changed agent looks different, but it could be chance. Next: more trials.', () => set(2, 'reread')],
+  ['many', '40 trials per task settle it: re-reading the records before reporting is worth shipping.', () => set(40, 'reread')],
+  ['many', 'A cheaper, shorter memory summary drops remembered rules, so it is held.', () => set(40, 'short')],
+  ['memo', 'The finding as a note engineers can act on, with its limits. That is the end of the tour.', () => {}],
+];
+let at = -1;
+async function step(n) {
+  document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+  if (n >= steps.length || n < 0) { $('tour').hidden = true; at = -1; return; }
+  at = n;
+  const [id, text, act] = steps[n];
+  $('next').disabled = true;
+  await act();
+  $('tour-text').textContent = `${n + 1} of ${steps.length}. ${text}`;
+  $('tour').hidden = false;
+  $('next').textContent = n === steps.length - 1 ? 'Finish' : 'Next';
+  $('next').disabled = false;
+  $(id).classList.add('lit');
+  $(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('task').onchange = showTask;
+$('grade').onclick = gradeRun;
+$('run').onclick = runExperiment;
+$('copy').onclick = () => navigator.clipboard.writeText($('memo-text').textContent).then(() => { $('copy').textContent = 'Copied'; });
+$('start-tour').onclick = () => step(0);
+$('next').onclick = () => step(at + 1);
+$('close').onclick = () => step(-1);
+
+call('/api/tasks').then(data => {
+  tasks = data.tasks;
+  $('task').replaceChildren(...tasks.map(t => new Option(t.title, t.id)));
+  $('candidate').replaceChildren(...data.setups.map(s => new Option(s.label, s.id)));
+  showTask();
+}).catch(e => fail($('graded'), e));
+</script>
+</body>
+</html>
