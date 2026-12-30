@@ -85,7 +85,7 @@ def read_model(note: str, visitor: str) -> tuple[dict, str]:
     req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"content-type": "application/json", "x-visitor-id": visitor}, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=40) as resp:
+        with urllib.request.urlopen(req, timeout=90) as resp:
             data = json.loads(resp.read().decode())
         if data.get("x_tier") == "offline":
             raise ModelUnavailable("The model service is offline right now.")

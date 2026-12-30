@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit fit with gradients</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1118;--card:#141b25;--line:#283344;--ink:#e6edf5;--dim:#93a2b6;--ok:#4ccf8d;--bad:#ff7a6b;--acc:#6cb2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.4rem 0}h2{font-size:1.1rem;margin:0 0 .3rem}
+p{margin:.35rem 0}.dim{color:var(--dim)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+section.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}
+label{display:flex;flex-direction:column;font-size:.8rem;color:var(--dim);gap:3px}
+select,button{font:inherit;color:var(--ink);background:#1d2735;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px}
+button{cursor:pointer}button.go{background:#1f5fa8;border-color:#2f79cc}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td:not(:first-child){white-space:nowrap}
+@media (max-width:480px){main{padding:10px}section{padding:10px}table{font-size:.74rem}th,td{padding:4px 2px}}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--dim);font-weight:500}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+svg{width:100%;height:auto;display:block;margin-top:8px}
+svg text{fill:var(--dim);font-size:11px}
+#tour{position:sticky;bottom:0;background:#1b2737;border:1px solid var(--acc);border-radius:12px;padding:12px;display:none}
+#tour.show{display:block}
+</style>
+<main>
+<h1>Fit an orbit through a differentiable simulator</h1>
+<p>A simulator is run with its derivatives, then used backwards: from noisy position fixes it recovers an object's drag, sunlight push and start error, with an uncertainty on each. Two further panels show where such gradients stop being right.</p>
+<p class="dim">Everything here is made up: the object, the observations and the values. The model is flat (two dimensions) with gravity, air drag and sunlight pressure.</p>
+<button class="go" id="start">Start the tour</button>
+
+<section id="s1">
+<h2>1. Recover the hidden values</h2>
+<p class="dim">The fit does not see the true values; they are shown after it for comparison.</p>
+<div class="row">
+<label>Orbits observed<select id="orbits"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+<label>Noise on each fix<select id="noise"><option value="10">10 m</option><option value="100" selected>100 m</option><option value="500">500 m</option><option value="2000">2 km</option></select></label>
+<label>Noise draw<select id="seed"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<button class="go" id="fitbtn">Fit the orbit</button>
+</div>
+<div id="fitout" aria-live="polite"></div>
+</section>
+
+<section id="s2">
+<h2>2. Check the gradients before trusting them</h2>
+<p class="dim">The derivative of the final position, computed automatically and again by nudging each value up and down.</p>
+<div class="row"><button class="go" id="gradbtn">Check gradients</button></div>
+<div id="gradout" aria-live="polite"></div>
+</section>
+
+<section id="s3">
+<h2>3. Where a gradient breaks: Earth's shadow</h2>
+<p class="dim">Question: how does the sunlit share of an orbit change as the orbit gets higher? Geometry gives the exact answer, so the computed slope can be judged.</p>
+<div class="row">
+<label>Width of the soft edge<select id="width"><option value="5">5 km</option><option value="50" selected>50 km</option><option value="200">200 km</option></select></label>
+<label>Points on the orbit<select id="samples"><option>90</option><option selected>360</option><option>1000</option></select></label>
+<button class="go" id="shadowbtn">Compare the shadows</button>
+</div>
+<div id="shadowout" aria-live="polite"></div>
+</section>
+
+<section id="s4">
+<h2>4. Which integrator and step size will hold</h2>
+<p class="dim">Three orbits against a reference run with 5 s steps. A setting passes under 0.1 km position error and 1% gradient error.</p>
+<div class="row"><button class="go" id="stepbtn">Measure all settings</button></div>
+<div id="stepout" aria-live="polite"></div>
+</section>
+
+<div id="tour" role="dialog" aria-label="Guided tour">
+<p id="tourtext"></p>
+<div class="row"><button class="go" id="next">Next</button><button id="end">End tour</button></div>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const num = (v, n = 3) => v === 0 ? "0" : Math.abs(v) >= 1e3 && Math.abs(v) < 1e6 ? Math.round(v).toLocaleString("en-US") : (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(1) : v.toPrecision(n);
+const pct = v => v < 1e-4 ? (v * 100).toExponential(1) + "%" : v >= 0.1 ? Math.round(v * 100) + "%" : (v * 100).toPrecision(2) + "%";
+const verdict = (ok, yes, no) => `<span class="${ok ? "ok" : "bad"}">${ok ? yes : no}</span>`;
+const table = (head, rows) => `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+async function load(out, button, url, render) {
+  $(button).disabled = true;
+  $(out).innerHTML = '<p class="dim">Running the simulator…</p>';
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("The server answered " + r.status);
+    $(out).innerHTML = render(await r.json());
+  } catch (e) {
+    $(out).innerHTML = `<p class="bad">Could not finish: ${e.message}. Press the button again.</p>`;
+  }
+  $(button).disabled = false;
+}
+
+function chart(res, noiseKm) {
+  const w = Math.max(280, $("fitout").clientWidth), h = 170, top = Math.max(...res.map(r => r.km), noiseKm * 3) * 1.1, end = res[res.length - 1].hours;
+  const x = t => 46 + t / end * (w - 56), y = v => h - 24 - v / top * (h - 40);
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Distance between each fix and the fitted orbit">
+  <line x1="46" x2="${w - 10}" y1="${y(0)}" y2="${y(0)}" stroke="#283344"/>
+  <line x1="46" x2="${w - 10}" y1="${y(noiseKm * 1.41)}" y2="${y(noiseKm * 1.41)}" stroke="#6cb2ff" stroke-dasharray="4 4"/>
+  ${res.map(r => `<circle cx="${x(r.hours)}" cy="${y(r.km)}" r="4" fill="#4ccf8d"/>`).join("")}
+  <text x="2" y="${y(top * .9)}">${num(top * .9, 2)} km</text><text x="2" y="${y(0)}">0</text>
+  <text x="46" y="${h - 6}">start</text><text x="${w - 70}" y="${h - 6}">${end.toFixed(1)} hours</text></svg>`;
+}
+
+const fitRun = () => load("fitout", "fitbtn", `api/fit?orbits=${$("orbits").value}&noise_m=${$("noise").value}&seed=${$("seed").value}`, d => {
+  const rows = d.parameters.map(p => {
+    const weak = p.sigma > 0.25 * Math.abs(p.truth);
+    return [`${p.name}<br><span class="dim">${p.unit}</span>`, `${num(p.found)}<br><span class="dim">± ${num(p.sigma, 2)}</span>`, num(p.truth), verdict(!weak, "pinned down", "poorly known")];
+  });
+  const h = d.history, last = h[h.length - 1];
+  return `<p><b>Fit finished</b> after ${h.length - 1} accepted steps on ${d.observations} fixes. Misfit fell from ${num(h[0].misfit)} to ${num(last.misfit)} (about 1 means the orbit explains the fixes to within the noise).</p>`
+    + table(["Value", "Found ±1σ", "True", "Verdict"], rows)
+    + chart(d.residuals, Number($("noise").value) / 1000)
+    + `<p class="dim">Dots: distance from each fix to the fitted orbit. Dashed line: the size expected from noise alone. Gaps are the stretches no station sees.</p>`;
+});
+
+const gradRun = () => load("gradout", "gradbtn", "api/gradients", d =>
+  table(["Value", "Automatic", "Nudged", "Difference"], d.rows.map(r => [r.name, num(r.automatic, 5), num(r.differences, 5), verdict(r.passes, pct(r.relative_error), pct(r.relative_error))]))
+  + `<p><b>${d.rows.every(r => r.passes) ? "All four gradients agree" : "A gradient disagrees"}</b> (limit ${pct(d.tolerance)}). Figures are the size of the change in final position, km per unit.</p>`);
+
+const shadowRun = () => load("shadowout", "shadowbtn", `api/shadow?width_km=${$("width").value}&samples=${$("samples").value}`, d =>
+  table(["Shadow model", "Sunlit share", "Slope per km", "Slope error"], [["Exact geometry", pct(d.exact_share), num(d.exact_gradient), "—"],
+    ...d.rows.map(r => [r.model, pct(r.share), num(r.gradient), verdict(r.usable, pct(r.error), pct(r.error))])])
+  + `<p>The <b>if statement</b> gets the share about right and returns a slope of exactly zero, so an optimiser would never move. With the <b>soft edge</b> the slope is ${d.rows[1].usable ? '<span class="ok">usable</span>' : '<span class="bad">not usable</span>'} here (limit 10%). Points are ${Math.round(d.spacing_km)} km apart and the edge is ${d.width_km} km wide: an edge much narrower than the spacing falls between the points, and a wide one changes the answer itself.</p>`);
+
+const stepRun = () => load("stepout", "stepbtn", "api/steps", d =>
+  table(["Method, step", "Force calls", "Position error", "Gradient error", "Result"], d.rows.map(r => [`${r.method}, ${r.dt} s`, r.force_calls, num(r.position_error_km, 2) + " km", pct(r.gradient_error), verdict(r.usable, "holds", "fails")]))
+  + (() => { const best = d.rows.filter(r => r.usable).sort((a, b) => a.force_calls - b.force_calls)[0];
+      return best ? `<p><b>Cheapest setting that holds: ${best.method} at ${best.dt} s</b>, ${best.force_calls} force calls.</p>` : ""; })());
+
+$("fitbtn").onclick = fitRun;
+$("gradbtn").onclick = gradRun;
+$("shadowbtn").onclick = shadowRun;
+$("stepbtn").onclick = stepRun;
+
+const STEPS = [
+  ["s1", "Step 1 of 4. The simulator is fitting the orbit to noisy fixes. Watch which values come out pinned down and which stay poorly known: sunlight push barely moves this orbit.", fitRun],
+  ["s2", "Step 2 of 4. Each automatic gradient is checked against a slow, independent estimate. A fit is only as good as these.", gradRun],
+  ["s3", "Step 3 of 4. A shadow written as an if statement gives a slope of zero. A soft edge gives a usable one. Try a 5 km edge with 90 points to break it.", shadowRun],
+  ["s4", "Step 4 of 4. The step size that is fast enough may not be accurate enough. This table measures both.", stepRun],
+];
+let at = 0;
+function show(i) {
+  at = i;
+  document.querySelectorAll("section").forEach(s => s.classList.remove("on"));
+  const [id, text, run] = STEPS[i];
+  $(id).classList.add("on");
+  $("tourtext").textContent = text;
+  $("next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $("tour").classList.add("show");
+  run();
+  $(id).scrollIntoView({behavior: "smooth", block: "start"});
+}
+function stop() {
+  $("tour").classList.remove("show");
+  document.querySelectorAll("section").forEach(s => s.classList.remove("on"));
+}
+$("start").onclick = () => show(0);
+$("next").onclick = () => at === STEPS.length - 1 ? stop() : show(at + 1);
+$("end").onclick = stop;
+</script>
+</html>
