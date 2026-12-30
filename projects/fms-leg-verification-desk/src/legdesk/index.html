@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LNAV leg verification desk</title>
+<style>
+:root{--bg:#0d1420;--card:#152033;--line:#2a3a55;--ink:#e8eef8;--mute:#9fb0c8;--acc:#5ec8ff;--ok:#5fd68a;--bad:#ff7a7a;--warn:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 6px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+button,select,input{font:inherit;color:var(--ink);background:#0f1a2b;border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-height:38px}
+button{cursor:pointer}button.go{background:var(--acc);border-color:var(--acc);color:#04121d;font-weight:600}
+label{display:inline-flex;flex-direction:column;font-size:12px;color:var(--mute);margin:4px 8px 4px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.PASS,.VERIFIED,.yes{color:var(--ok)}.FAIL,.FAILED,.no{color:var(--bad)}.BENCH,.NOT,.warn{color:var(--warn)}
+#wp input{width:100%;min-width:64px}#wp td{padding:3px}
+svg{width:100%;height:220px;background:#0a101b;border-radius:8px;margin-top:8px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:#1d2c47;border:2px solid var(--acc);border-radius:10px;padding:12px;display:none;z-index:9}
+.lit{outline:3px solid var(--acc);outline-offset:2px}
+body.touring main{padding-bottom:200px}
+</style>
+</head>
+<body>
+<main>
+<h1>LNAV leg verification desk</h1>
+<p>Lateral navigation for a flight management system: compute a route's legs and turns, run requirement-based tests on a simulated lab bench, and see which decision conditions the tests really cover.</p>
+<p class="mute">All waypoints, requirements and builds are invented. Not for navigation, and not certification evidence.</p>
+<button id="start">Take the tour</button>
+
+<section id="s1"><h2>1. Route and turns</h2>
+<div class="scroll"><table id="wp"><thead><tr><th>Waypoint</th><th>Latitude</th><th>Longitude</th><th>Type</th></tr></thead><tbody></tbody></table></div>
+<label>Ground speed, kt<input id="gs" type="number" value="250" min="60" max="600"></label>
+<label>Bank angle, deg<input id="bank" type="number" value="25" min="5" max="45"></label>
+<label>Software build<select id="build"><option value="1.4">1.4 (released)</option><option value="1.5">1.5 (candidate)</option></select></label>
+<button class="go" id="compute">Compute legs</button>
+<div id="planOut" aria-live="polite"></div></section>
+
+<section id="s2"><h2>2. Requirement tests on the lab bench</h2>
+<p class="mute">Uses the software build chosen above.</p>
+<label>Lab bench<select id="bench"><option value="clean">Healthy</option><option value="stale">Position source frozen</option></select></label>
+<button class="go" id="run">Run tests</button>
+<div id="runOut" aria-live="polite"></div></section>
+
+<section id="s3"><h2>3. Decision coverage (MC/DC)</h2>
+<p class="mute">DO-178C Level A asks that each condition in a decision is shown to change the outcome by itself. This is checked for the waypoint sequencing decision.</p>
+<button class="go" id="cover">Check coverage</button> <button id="add" hidden>Add the missing test case</button>
+<div id="covOut" aria-live="polite"></div></section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><p id="tourText"></p><button id="tourNext" class="go">Next</button> <button id="tourEnd">Close tour</button></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let added=false;
+const ROUTE=[["KILO1",47.0,-135.0,"fly-by"],["LIMA2",47.6,-135.2,"fly-by"],["MIKE3",48.3,-134.9,"fly-by"],["NOVA4",48.4,-133.9,"fly-over"],["OSCA5",48.0,-133.2,"fly-by"]];
+$('#wp tbody').innerHTML=ROUTE.map(r=>`<tr><td><input aria-label="Waypoint name" maxlength="8" value="${r[0]}"></td><td><input aria-label="Latitude" type="number" step="0.1" value="${r[1]}"></td><td><input aria-label="Longitude" type="number" step="0.1" value="${r[2]}"></td><td><select aria-label="Type"><option${r[3]=='fly-by'?' selected':''}>fly-by</option><option${r[3]=='fly-over'?' selected':''}>fly-over</option></select></td></tr>`).join('');
+async function call(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error(r.status==422?'A value is out of range. Check speed (60 to 600), bank (5 to 45) and coordinates.':'The server did not answer. Try again.');return r.json()}
+const table=(head,rows)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.join('')}</tr>`).join('')}</tbody></table></div>`;
+const td=(v,c='')=>`<td class="${c}">${esc(v??'')}</td>`;
+function sketch(w){const k=Math.cos(w[0].lat*Math.PI/180),xs=w.map(p=>p.lon*k),ys=w.map(p=>p.lat);
+const x0=Math.min(...xs),y0=Math.min(...ys),s=Math.min(520/((Math.max(...xs)-x0)||1),170/((Math.max(...ys)-y0)||1));
+const P=w.map((p,i)=>[40+(xs[i]-x0)*s,195-(ys[i]-y0)*s]);
+return `<svg viewBox="0 0 620 220" role="img" aria-label="Route sketch"><polyline fill="none" stroke="#5ec8ff" stroke-width="2" points="${P.join(' ')}"/>${P.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${w[i].type=='fly-over'?'#ffc857':'#e8eef8'}"/><text x="${p[0]+8}" y="${p[1]-6}" fill="#9fb0c8" font-size="12">${esc(w[i].name)}</text>`).join('')}</svg>`}
+async function compute(){const waypoints=[...document.querySelectorAll('#wp tbody tr')].map(tr=>{const f=tr.querySelectorAll('input,select');return{name:f[0].value,lat:+f[1].value,lon:+f[2].value,type:f[3].value}});
+try{const d=await call('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({waypoints,ground_speed_kt:+$('#gs').value,bank_deg:+$('#bank').value,build:$('#build').value})});
+$('#planOut').innerHTML=sketch(waypoints)+`<p>Turn radius <b>${d.radius_nm} NM</b> at ${d.bank_used_deg} degrees of bank.</p>`+table(['Leg','NM','Course °T','Turn at end °','Start turn, NM before',''],d.legs.map(l=>[td(l.from+' → '+l.to),td(l.distance_nm),td(l.course_deg),td(l.turn_deg),td(l.start_turn_nm),td(l.warning,'warn')]))}
+catch(e){$('#planOut').innerHTML=`<p class="no">${esc(e.message)}</p>`}}
+async function run(){const q=`build=${$('#build').value}&bench=${$('#bench').value}&added=${added}`;
+try{const d=await call('/api/run?'+q);const c=d.count;
+$('#runOut').innerHTML=`<p><b>${esc(d.build)}: ${c.PASS} passed, ${c.FAIL} failed, ${c.BENCH} bench faults.</b> ${d.verified} of ${d.requirements} requirements verified.</p>`
++table(['Test','Requirement','Case','Expected','Got','Result','Cause'],d.results.map(r=>[td(r.id),td(r.req),td(r.title+' ('+r.kind+')'),td(r.expected),td(r.got),td(r.result,r.result),td(r.cause)]))
++'<h2 style="margin-top:12px">Traceability</h2>'+table(['Requirement','Text','Tests','Status'],d.trace.map(t=>[td(t.req),td(t.text),td(t.tests.join(', ')),td(t.status,t.status.split(' ')[0])]))
++`<p><a style="color:var(--acc)" href="/api/trace.csv?${q}">Download the trace as CSV</a></p>`}
+catch(e){$('#runOut').innerHTML=`<p class="no">${esc(e.message)}</p>`}}
+async function cover(){try{const d=await call('/api/mcdc?added='+added);
+$('#covOut').innerHTML=`<p>Decision: <code>${esc(d.decision)}</code></p><p><b>${d.covered} of ${d.total} conditions shown independently.</b></p>`
++table(['Condition','Shown','Pair of tests'],d.conditions.map(c=>[td(c.condition),td(c.covered?'yes':'no',c.covered?'yes':'no'),td(c.pair.join(' and '))]))
++(d.suggestion?`<p class="warn">Missing: a case with ${esc(Object.entries(d.suggestion.inputs).map(([k,v])=>k+': '+(v?'yes':'no')).join(', '))}. Expected result: ${d.suggestion.expected}.</p>`:'<p class="yes">Every condition is covered. Run the tests again to see the trace update.</p>');
+$('#add').hidden=!d.suggestion}
+catch(e){$('#covOut').innerHTML=`<p class="no">${esc(e.message)}</p>`}}
+$('#compute').onclick=compute;$('#run').onclick=run;$('#cover').onclick=cover;
+$('#add').onclick=async()=>{added=true;await cover();if($('#runOut').innerHTML)await run()};
+const STEPS=[['#s1','A five-point route over open ocean. Press Compute legs for distances, courses and where each turn starts. Yellow is a fly-over point.',()=>compute()],
+['#s2','Press Run tests. The released build passes, but one requirement still has no test.',()=>{$('#build').value='1.4';$('#bench').value='clean';return run()}],
+['#s2','Now the candidate build: the turn tests across north fail, and the cause says software.',()=>{$('#build').value='1.5';return run()}],
+['#s2','Same build as released, but the bench position source is frozen. Those results are marked bench fault, not code fault.',()=>{$('#build').value='1.4';$('#bench').value='stale';return run()}],
+['#s3','Coverage check: one condition is never shown to matter. Press Add the missing test case afterwards to close it.',()=>{$('#bench').value='clean';return cover()}]];
+let step=0;
+function end(){$('#tour').style.display='none';document.body.classList.remove('touring');document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'))}
+async function show(){const[sel,text,act]=STEPS[step];end();$('#tour').style.display='block';document.body.classList.add('touring');$(sel).classList.add('lit');
+$('#tourText').textContent=`${step+1} of ${STEPS.length}. ${text}`;$('#tourNext').textContent=step==STEPS.length-1?'Finish':'Next';await act();$(sel).scrollIntoView({behavior:'smooth'})}
+$('#start').onclick=()=>{step=0;show()};$('#tourEnd').onclick=end;
+$('#tourNext').onclick=()=>{if(++step<STEPS.length)show();else end()};
+</script>
+</body>
+</html>
