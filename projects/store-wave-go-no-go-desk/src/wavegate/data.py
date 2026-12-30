@@ -9,7 +9,7 @@ PILOT_PROMISE = 66  # working day the pilot go-live was promised for
 # id, stream, name, owner, start-no-earlier-than, working days, waits on, vendor
 MILESTONES = [
     ("design", "Architecture", "Integration design signed off", "Enterprise architecture", 0, 15, (), False),
-    ("feed", "Data platform", "Sales and stock events in the data platform", "Data engineering", 0, 24, ("design",), False),
+    ("feed", "Data platform", "Sales and stock events in data platform", "Data engineering", 0, 24, ("design",), False),
     ("api", "Integration", "Inventory API", "Integration team", 0, 22, ("design",), False),
     ("pos", "Point of sale", "Checkout software update", "Register vendor", 0, 30, ("design",), True),
     ("forecast", "AI", "Demand forecast model in shadow mode", "Data science", 0, 12, ("feed",), False),
@@ -59,6 +59,7 @@ DEFECTS = [
 
 UAT_TOTAL, UAT_PASSED = 120, 103
 UAT_NEEDED = 95  # percent
+CASES_BLOCKED = {"critical": 6, "major": 3, "minor": 1}  # test cases each open defect is failing
 
 SIGNOFFS = [
     ("operations", "Store operations accepts the new closing steps"),

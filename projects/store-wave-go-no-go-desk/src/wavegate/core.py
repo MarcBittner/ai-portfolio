@@ -64,16 +64,16 @@ def assess(slips: dict | None = None, applied: list | None = None, closed: list 
     open_defects = [d for d in data.DEFECTS if d[0] not in closed]
     critical_open = [d for d in open_defects if d[1] == "critical"]
     major_open = [d for d in open_defects if d[1] == "major"]
-    # Each closed defect unblocks the test cases it was failing.
-    passed = data.UAT_PASSED + sum({"critical": 6, "major": 3, "minor": 1}[d[1]] for d in data.DEFECTS if d[0] in closed)
-    rate = round(100 * min(passed, data.UAT_TOTAL) / data.UAT_TOTAL, 1)
+    unblocked = sum(data.CASES_BLOCKED[d[1]] for d in data.DEFECTS if d[0] in closed)
+    passed = min(data.UAT_PASSED + unblocked, data.UAT_TOTAL)
+    rate = round(100 * passed / data.UAT_TOTAL, 1)
     missing = [s for s in data.SIGNOFFS if s[0] not in signed]
 
+    blocking = ": " + ", ".join(d[0] for d in critical_open) if critical_open else ""
     gates = [
-        {"name": "No open critical defect", "ok": not critical_open,
-         "detail": f"{len(critical_open)} open" + (": " + ", ".join(d[0] for d in critical_open) if critical_open else "")},
+        {"name": "No open critical defect", "ok": not critical_open, "detail": f"{len(critical_open)} open{blocking}"},
         {"name": f"At least {data.UAT_NEEDED}% of acceptance tests pass", "ok": rate >= data.UAT_NEEDED,
-         "detail": f"{min(passed, data.UAT_TOTAL)} of {data.UAT_TOTAL} ({rate}%)"},
+         "detail": f"{passed} of {data.UAT_TOTAL} ({rate}%)"},
         {"name": "All business sign-offs", "ok": not missing,
          "detail": "all in" if not missing else "waiting: " + ", ".join(s[0] for s in missing)},
         {"name": f"Pilot date holds ({date_of(data.PILOT_PROMISE)})", "ok": late <= 0,
@@ -102,7 +102,8 @@ def assess(slips: dict | None = None, applied: list | None = None, closed: list 
         "today": date_of(data.TODAY), "promise": date_of(data.PILOT_PROMISE - 1), "go_date": date_of(go_day - 1),
         "late": late, "verdict": verdict, "colour": colour, "gates": gates,
         "milestones": list(plan.values()), "path": path, "options": options, "vendors": vendors, "waves": waves,
-        "defects": [{"id": i, "severity": s, "area": a, "text": t, "closed": i in closed} for i, s, a, t in data.DEFECTS],
+        "defects": [{"id": i, "severity": s, "area": a, "text": t, "closed": i in closed}
+                    for i, s, a, t in data.DEFECTS],
         "signoffs": [{"id": i, "text": t, "signed": i in signed} for i, t in data.SIGNOFFS],
     }
     result["gates"][3]["name"] = f"Pilot date holds ({result['promise']})"
