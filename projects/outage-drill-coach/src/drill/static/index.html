@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outage drill coach</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Outage drill coach</h1>
+  <p>Practise an incident from the alert to the write-up, then get feedback on how you worked, not only on whether you guessed the cause.</p>
+  <p class="made">All services, numbers and incidents here are made up.</p>
+  <button id="tour-start" type="button">Guided tour</button>
+  <button id="reset" type="button" class="quiet">Reset</button>
+</header>
+<main>
+<section id="pick">
+  <h2>1. Take the page</h2>
+  <div id="scenarios" class="row" role="group" aria-label="Incidents"></div>
+  <p id="alert">Pick an incident to start.</p>
+  <p id="budget" class="clocks"></p>
+</section>
+<section id="look">
+  <h2>2. Investigate</h2>
+  <p>Each check costs minutes. The order you pick them in counts.</p>
+  <div id="checks" class="row checks" role="group" aria-label="Checks"></div>
+  <div id="seen" aria-live="polite"></div>
+</section>
+<section id="decide">
+  <h2>3. Decide and write it up</h2>
+  <label for="cause">Most likely cause</label>
+  <select id="cause"></select>
+  <label for="action">First action</label>
+  <select id="action"></select>
+  <label for="known">How we know</label>
+  <textarea id="known" rows="2" maxlength="1000"></textarea>
+  <label for="change">What changes so it does not recur</label>
+  <textarea id="change" rows="2" maxlength="1000"></textarea>
+  <div class="row"><button id="send" type="button">Get coach feedback</button></div>
+  <div id="feedback" aria-live="polite"></div>
+</section>
+<section id="notes">
+  <h2>4. Session notes</h2>
+  <p>After one or more drills: what is strong, and what to work on in the next coaching session.</p>
+  <button id="make" type="button">Write session notes</button>
+  <div id="plan" aria-live="polite"></div>
+</section>
+</main>
+<aside id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" type="button">Next</button>
+  <button id="tour-close" type="button" class="quiet">Close</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
