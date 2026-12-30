@@ -29,7 +29,7 @@ export function mapEntry(raw: Record<string, string> | undefined): Entry {
     const extra = Object.keys(raw).filter((k) => !KNOWN.includes(k));
     return { status: "unknown", why: `the field "st" is missing (unmapped fields: ${extra.join(", ") || "none"})`, owner };
   }
-  const status = CODES[raw.st] ?? "in force";
+  const status = CODES[raw.st] ?? "unknown";
   return {
     status,
     why: status === "unknown" ? `code "${raw.st}" is not mapped yet` : status === "lapsed" ? "unpaid fee" : "fees recorded",
