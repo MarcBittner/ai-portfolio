@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order intake rollout desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#182230;--mute:#596579;--line:#d8dee8;--bg:#f4f6fa;--acc:#1d4ed8;--ok:#166534;--bad:#b42318;--warn:#8a5300}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main,header{max-width:1100px;margin:auto;padding:14px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .3em}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.mute{color:var(--mute)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+button,select,input,textarea{font:inherit;min-height:42px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;max-width:100%}
+button{cursor:pointer;font-weight:600}button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+textarea{width:100%}
+label{display:flex;gap:8px;align-items:flex-start;margin:.5em 0}label input{min-height:0;margin-top:5px}
+label.f{display:block;font-size:.9rem}label.f select,label.f input{width:100%;margin-top:0}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.85rem;font-weight:700;border:1px solid currentColor}
+.auto,.ok{color:var(--ok)}.held{color:var(--warn)}.wrong,.no{color:var(--bad)}.duplicate{color:var(--mute)}
+.big{font-size:1.7rem;font-weight:700;display:block}
+pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;margin:.5em 0}
+details{margin-top:8px}summary{cursor:pointer;min-height:32px}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;background:#10182b;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour p{margin:.2em 0 .7em}#tour[hidden]{display:none}
+.spot{outline:3px solid var(--acc);outline-offset:3px}
+body.touring{padding-bottom:240px}
+</style>
+</head>
+<body>
+<header>
+<h1>Order intake rollout desk</h1>
+<p class="mute">A field tool for taking one client workflow from “how we do it today” to a go or no-go. The client, Harbor Fittings, and every order here are made up.</p>
+<button class="go" id="tourStart">Guided tour</button>
+</header>
+<main>
+<section id="s1"><h2>1. How they work today</h2>
+<p class="mute">Change an answer and see whether the step needs a model, a plain integration or a person.</p>
+<div class="grid" id="steps"></div><p id="hours"></p></section>
+
+<section id="s2"><h2>2. Run the first version on real-shaped orders</h2>
+<p class="mute">18 incoming orders, each labelled by hand with the right answer. Portal orders are mapped field by field; emails and phone notes are read.</p>
+<label id="llmRow"><input type="checkbox" id="useLlm"><span>Read the messages with a free hosted model (slower; the same checks apply)</span></label>
+<button class="go" id="run">Run the orders</button>
+<div id="score" role="status"></div></section>
+
+<section id="s3"><h2>3. What the order desk said after trying it</h2>
+<p class="mute">Turn each complaint into a rule, and the run repeats.</p>
+<div id="rules"></div></section>
+
+<section id="s4"><h2>4. Held for a person</h2><div class="grid" id="queue"><p class="mute">Run the orders first.</p></div>
+<button id="labels">Fill all from the hand labels</button></section>
+
+<section id="s5"><h2>5. Roll out into their system</h2>
+<p class="mute">The whole batch is sent twice, as a nervous client would. The ERP here is a mock.</p>
+<label class="f">How the ERP behaves<select id="mode"></select></label>
+<p><button class="go" id="send">Send to ERP and decide</button></p>
+<div id="verdict" role="status"></div></section>
+
+<section><h2>Try your own message</h2>
+<textarea id="own" rows="3" maxlength="400" aria-label="Your order message">Need 3 cases of ball valve by Jan 12</textarea>
+<p><button id="read">Read it</button></p><div id="ownOut" role="status"></div></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><button class="go" id="tourNext">Next</button> <button id="tourEnd">End tour</button></div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null)); return e; };
+let start, last = null, decisions = {};
+const rules = () => [...document.querySelectorAll("#rules input:checked")].map(i => i.value);
+
+async function call(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : (j.detail || []).map(d => d.loc.slice(-1)[0] + ": " + d.msg).join("; ") || "request failed (" + r.status + ")");
+  return j;
+}
+const guard = (out, fn) => async () => { try { await fn(); } catch (e) { $(out).replaceChildren(el("p", {className: "no", textContent: e.message})); } };
+const pick = (options, value) => { const s = el("select"); for (const [v, t] of options) s.append(el("option", {value: v, textContent: t})); s.value = value; return s; };
+const field = (name, input) => el("label", {className: "f"}, name, input);
+const show = o => (o.sku || "no item") + " · " + (o.qty ?? "no quantity") + " · " + (o.date || "no date");
+
+async function triage() {
+  const j = await call("/api/triage", {steps: start.steps});
+  $("#steps").replaceChildren(...j.steps.map((s, i) => {
+    const input = pick([["structured", "Fields in a system"], ["free_text", "Free text"], ["judgement", "A judgement call"]], s.input);
+    const cost = pick([["low", "Cheap to fix"], ["high", "Costs money"]], s.mistake);
+    input.onchange = () => { start.steps[i].input = input.value; triage(); };
+    cost.onchange = () => { start.steps[i].mistake = cost.value; triage(); };
+    return el("div", {className: "card"}, el("b", {textContent: s.name}), el("div", {className: "mute", textContent: s.per_week + " a week · " + s.hours + " hours"}),
+      field("What comes in", input), field("A mistake", cost), el("p", {}, el("span", {className: "tag", textContent: s.way})), el("div", {textContent: s.why}));
+  }));
+  const hrs = j.steps.filter(s => s.way !== "A person decides").reduce((a, s) => a + s.hours, 0);
+  $("#hours").textContent = "Hours a week in steps that software can take on: " + hrs.toFixed(1);
+}
+
+async function run() {
+  $("#score").textContent = "Running…";
+  last = await call("/api/run", {rules: rules(), use_llm: $("#useLlm").checked});
+  decisions = {};
+  $("#verdict").replaceChildren();
+  const c = last.count;
+  const stat = (n, t, k) => el("div", {className: "card " + k}, el("span", {className: "big", textContent: n}), t);
+  const list = el("details", {}, el("summary", {textContent: "Every order and what was read"}), el("div", {className: "grid"}, ...last.rows.map(r => {
+    const bad = r.state !== "held" && !r.right;
+    return el("div", {className: "card"}, el("b", {textContent: r.po + " · " + r.customer}), " ", el("span", {className: "tag " + (bad ? "wrong" : r.state), textContent: bad ? "wrong, sent" : r.state}),
+      el("div", {className: "mute", textContent: r.channel + " · " + r.how}), el("pre", {textContent: r.body || JSON.stringify(r.payload)}), el("div", {textContent: "Read: " + show(r.got)}),
+      r.right ? null : el("div", {className: "no", textContent: "Right answer: " + show(r.truth)}));
+  })));
+  $("#score").replaceChildren(el("div", {className: "grid"}, stat(c.wrong_auto, "wrong orders that would go straight in", c.wrong_auto ? "wrong" : "ok"),
+    stat(c.auto, "go straight in", "auto"), stat(c.held, "held for a person", "held"), stat(c.duplicate, "repeat of an order already in", "duplicate")),
+    el("p", {className: "mute", textContent: "Messages read by: " + last.source + ". The pattern reader is written for this kind of message and is not a model."}), list);
+  queue();
+}
+
+function queue() {
+  const held = last.rows.filter(r => r.state === "held");
+  $("#queue").replaceChildren(...held.map(r => {
+    const d = decisions[r.id], got = d || r.got;
+    const sku = pick([["", "choose an item"], ...Object.entries(start.catalogue).map(([k, v]) => [k, k + " " + v.name])], got.sku || "");
+    const qty = el("input", {type: "number", min: 1, value: got.qty ?? ""}), date = el("input", {type: "date", value: got.date || ""});
+    const state = el("div", {textContent: d ? (d.action === "reject" ? "Rejected: ask the customer." : "Approved: " + show(d)) : "Waiting"});
+    const ok = el("button", {textContent: "Approve"}), no = el("button", {textContent: "Reject"});
+    ok.onclick = () => {
+      if (!sku.value || !Number.isInteger(+qty.value) || +qty.value < 1 || +qty.value > 10000 || !date.value) { state.textContent = "Give an item, a quantity from 1 to 10000 and a date."; state.className = "no"; return; }
+      decisions[r.id] = {action: "approve", sku: sku.value, qty: +qty.value, date: date.value}; queue();
+    };
+    no.onclick = () => { decisions[r.id] = {action: "reject"}; queue(); };
+    return el("div", {className: "card"}, el("b", {textContent: r.po + " · " + r.customer}), el("pre", {textContent: r.body || JSON.stringify(r.payload)}),
+      el("div", {className: "held", textContent: r.why.join("; ")}), field("Item", sku), field("Units", qty), field("Ship by", date), el("p", {}, ok, " ", no), state);
+  }));
+}
+
+function fillLabels() {
+  if (!last) return;
+  for (const r of last.rows.filter(r => r.state === "held")) decisions[r.id] = r.truth.sku ? {action: "approve", ...r.truth} : {action: "reject"};
+  queue();
+}
+
+async function send() {
+  if (!last) await run();
+  const j = await call("/api/rollout", {rules: rules(), decisions, erp_mode: $("#mode").value});
+  $("#verdict").replaceChildren(el("p", {className: j.ready ? "ok big" : "no big", textContent: j.ready ? "GO" : "NOT YET"}),
+    el("pre", {textContent: j.note}),
+    el("details", {}, el("summary", {textContent: j.erp.length + " records in the ERP, " + j.attempts.length + " attempts"}),
+      el("pre", {textContent: j.attempts.map(a => a.key + " · try " + a.try + " · " + a.result).join("\n")})));
+}
+
+const TOUR = [
+  ["#s1", "Start with the client's day. Typed portal orders need only an integration; emails need reading; credit stays with a person."],
+  ["#s2", "The first version has just run on 18 labelled orders. The number that matters is how many wrong orders would go straight in.", () => run()],
+  ["#s3", "The order desk tried it and complained three times. Each complaint is now a rule, and the run has repeated: no wrong order goes in.", async () => { document.querySelectorAll("#rules input").forEach(i => i.checked = true); await run(); }],
+  ["#s4", "Doubtful messages wait for a person. For the tour they are filled from the hand labels.", () => fillLabels()],
+  ["#s5", "The ERP loses its replies and the batch is sent twice, yet each order is in once. The note says go or not yet, and how to back out.", () => send()],
+];
+let step = 0;
+async function tour(i) {
+  document.querySelectorAll(".spot").forEach(e => e.classList.remove("spot"));
+  if (i >= TOUR.length || i < 0) { $("#tour").hidden = true; document.body.classList.remove("touring"); return; }
+  step = i;
+  const [sel, text, act] = TOUR[i];
+  $("#tour").hidden = false; document.body.classList.add("touring");
+  $("#tourText").textContent = (i + 1) + " of " + TOUR.length + ". " + text;
+  $("#tourNext").textContent = i === TOUR.length - 1 ? "Finish" : "Next";
+  $("#tourNext").disabled = true;
+  try { if (act) await act(); } catch (e) { $("#tourText").textContent = e.message; }
+  $("#tourNext").disabled = false;
+  $(sel).classList.add("spot"); $(sel).scrollIntoView({block: "start"});
+}
+
+(async () => {
+  start = await call("/api/start");
+  $("#llmRow").hidden = !start.llm;
+  for (const [k, t] of Object.entries(start.rules)) {
+    const box = el("input", {type: "checkbox", value: k});
+    box.onchange = guard("#score", run);
+    $("#rules").append(el("label", {}, box, el("span", {textContent: t})));
+  }
+  $("#mode").append(...Object.entries(start.erp_modes).map(([v, t]) => el("option", {value: v, textContent: t})));
+  $("#mode").value = "lost_reply";
+  $("#run").onclick = guard("#score", run);
+  $("#labels").onclick = fillLabels;
+  $("#send").onclick = guard("#verdict", send);
+  $("#read").onclick = guard("#ownOut", async () => {
+    const j = await call("/api/read", {text: $("#own").value, rules: rules(), use_llm: $("#useLlm").checked});
+    $("#ownOut").replaceChildren(el("p", {textContent: "Read: " + show(j.got)}), el("p", {className: j.why.length ? "held" : "ok", textContent: j.why.length ? "Held: " + j.why.join("; ") : "Would go straight in."}), el("p", {className: "mute", textContent: "Read by: " + j.source}));
+  });
+  $("#tourStart").onclick = () => tour(0);
+  $("#tourNext").onclick = () => tour(step + 1);
+  $("#tourEnd").onclick = () => tour(-1);
+  await triage();
+})();
+</script>
+</body>
+</html>
