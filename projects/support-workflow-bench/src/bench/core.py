@@ -39,7 +39,7 @@ def classify(text):
     if not ranked:
         return "other", [], False
     top = ranked[0][1]
-    mixed = len(ranked) > 1 and (ranked[1][0] == ranked[0][0] or bool(hits["deletion"]))
+    mixed = len(ranked) > 1 and (ranked[1][0] == ranked[0][0])
     return top, hits[top], mixed
 
 
