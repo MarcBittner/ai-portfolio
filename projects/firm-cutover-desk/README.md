@@ -1,5 +1,6 @@
 # Firm cutover desk
 
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://firm-cutover-desk.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -8,6 +9,8 @@
 A newly acquired accounting firm has to move onto the shared systems without disrupting client
 work. The person running the integration needs to know whether it can move on a given weekend,
 what is still open, who owns each item, and what to tell leadership.
+
+**Live demo: [firm-cutover-desk.demo.tanglement.ai](https://firm-cutover-desk.demo.tanglement.ai)**
 
 The firm, its people, files and dates are invented. Nothing connects to a real system.
 
