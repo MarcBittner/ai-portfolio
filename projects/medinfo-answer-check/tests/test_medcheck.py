@@ -39,3 +39,7 @@ def test_release_gate_holds_the_worse_version():
 
 def test_page_loads():
     assert "Guided tour" in TestClient(app).get("/").text
+
+
+def test_flag_quotes_the_whole_word():
+    assert core.screen("She was hospitalised while pregnant.")[0]["matched"] == "hospitalised"

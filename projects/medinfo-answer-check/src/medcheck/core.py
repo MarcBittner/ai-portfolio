@@ -13,10 +13,10 @@ MATCH = 0.6
 QUALIFIERS = {"severe", "mild", "moderate", "adult", "children", "child", "infant", "elderly", "pregnancy", "pregnant", "hepatic", "renal"}
 
 SCREEN = {
-    "adverse_event": ("Possible adverse event", r"hospitali[sz]|jaundice|rash|fainted|seizure|died|death|overdose|reaction|side effects? (?:after|since)|"
+    "adverse_event": ("Possible adverse event", r"hospitali[sz]\w*|jaundice|rash|fainted|seizure|died|death|overdose|reaction|side effects? (?:after|since)|"
                       r"(?:developed|experienced|got|had) (?:a |an )?(?:\w+ )?(?:pain|bleeding|swelling|headache|nausea|dizziness)|became pregnant"),
-    "quality_complaint": ("Possible product quality complaint", r"discolou?red|broken|cracked|damaged|leaking|contaminat|counterfeit|wrong (?:colou?r|label)|smells?\b|missing tablets?"),
-    "off_label": ("Question outside the approved label", r"\bchild|children|\binfant|\b(?:[0-9]|1[0-7])[ -]year|pregnan|breast.?feed|cancer|migraine|weight loss"),
+    "quality_complaint": ("Possible product quality complaint", r"discolou?red|broken|cracked|damaged|leaking|contaminat\w*|counterfeit|wrong (?:colou?r|label)|smells?\b|missing tablets?"),
+    "off_label": ("Question outside the approved label", r"\bchild|children|\binfant|\b(?:[0-9]|1[0-7])[ -]year|pregnan\w*|breast.?feed\w*|cancer|migraine|weight loss"),
 }
 ROUTE = {"adverse_event": "Send to drug safety within 24 hours", "quality_complaint": "Send to product quality within 24 hours",
          "off_label": "Answer only with approved wording and record it as unsolicited"}
