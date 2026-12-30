@@ -21,6 +21,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #d97706;outline-off
 .pick.model{border:3px solid #1d4ed8}
 table{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:10px}
 td,th{border-bottom:1px solid #e2e6ea;text-align:left;padding:5px 4px;vertical-align:top}
+td:not(:first-child){white-space:nowrap}
 .up{color:#166534}.down{color:#b91c1c;font-weight:600}
 .verdict{font-size:1.4rem;font-weight:700;margin:12px 0 0}
 .SHIP{color:#166534}.HOLD{color:#b91c1c}
