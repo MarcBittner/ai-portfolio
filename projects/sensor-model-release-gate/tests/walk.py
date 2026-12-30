@@ -12,6 +12,7 @@ with sync_playwright() as p:
         errors = []
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("requestfailed", lambda r: errors.append(f"request {r.url} {r.failure}"))
         page.goto(url)
         expect(page.locator("#tour")).to_be_visible()
         page.screenshot(path=out.replace(".png", f"-{width}-open.png"))
