@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent checkout trust desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16232e;--mut:#5b6b78;--line:#d6dee5;--bg:#f4f6f8;--card:#fff;--acc:#0b6e8a;--ok:#14794a;--no:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:16px 14px 190px}
+h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 8px}
+.mut{color:var(--mut);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+section.lit{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:8px;padding:9px 14px;cursor:pointer}
+button.main{background:var(--acc);color:#fff}
+button[aria-pressed=true]{background:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;background:#fff;color:inherit}
+input[type=checkbox]{width:auto;margin-right:8px}
+textarea{font-family:ui-monospace,monospace;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+label{display:block;font-size:.9rem}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px}.stat b{display:block;font-size:1.3rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{max-height:260px;overflow:auto}
+ul.checks{list-style:none;padding:0;margin:0}ul.checks li{padding:6px 0;border-bottom:1px solid var(--line)}
+.ok{color:var(--ok);font-weight:600}.no{color:var(--no);font-weight:600}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px;font-size:12.5px;max-height:320px;overflow:auto}
+summary{cursor:pointer;margin:8px 0 0}
+#msg{font-weight:600}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#10202c;color:#fff;padding:12px 14px;box-shadow:0 -4px 14px #0004}
+#tour div{max-width:920px;margin:0 auto}
+#tour p{margin:0 0 8px}
+#tour button{border-color:#fff}
+[hidden]{display:none!important}
+.verdict{font-size:1.5rem;font-weight:700;margin:0}.approve{color:var(--ok)}.step_up{color:#8a5800}.deny{color:var(--no)}
+select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff}
+tr.weaker{background:#fdecea}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent checkout trust desk</h1>
+<p class="mut">A shopping agent asks your shop to check out. Decide where trust is enforced, send it honest and hostile requests, choose what happens when a service is down, and take away the two decision records. The shop, shoppers and data are made up. No model is called: the decision is code, and the agent is scripted.</p>
+<p><button id="start">Start the guided tour</button></p>
+
+<section id="s1">
+<h2>1. Where the control sits</h2>
+<p><label>Agent runtime<select id="runtime"></select></label></p>
+<p class="mut" id="loop"></p>
+<div class="scroll"><table><thead><tr><th>Hook point</th><th>Where your code runs</th></tr></thead><tbody id="hooks"></tbody></table></div>
+<p class="mut">A simplified model of the three runtimes, for planning. Check the vendor's current documentation before deciding.</p>
+</section>
+
+<section id="s2">
+<h2>2. When a service is down</h2>
+<div class="grid" id="deps"></div>
+</section>
+
+<section id="s3">
+<h2>3. Send a checkout</h2>
+<div class="row" id="picks"></div>
+<p class="mut" id="about"></p>
+<div class="grid">
+<label>Order amount<input id="amount" type="number" min="1" step="1" inputmode="decimal"></label>
+<label><input type="checkbox" id="gift_card">Cart holds gift cards</label>
+<label><input type="checkbox" id="new_address">New shipping address</label>
+</div>
+<p><button class="main" id="run">Send the checkout</button></p>
+<p id="msg" role="status"></p>
+<div id="out" hidden>
+<p class="verdict" id="verdict" role="status"></p>
+<p id="price"></p>
+<ul class="checks" id="checks"></ul>
+<details><summary>The token it sent: edit it and check it again</summary>
+<textarea id="token" rows="6" aria-label="Token" spellcheck="false"></textarea>
+<p class="row"><button id="recheck">Check this token</button><button id="mutate">Raise its limit to 9999</button></p>
+<p class="mut">The public key is at <a href="/.well-known/jwks.json">/.well-known/jwks.json</a>.</p></details>
+</div>
+</section>
+
+<section id="s4">
+<h2>4. The threat cases together</h2>
+<p><button class="main" id="suite">Run all cases with these settings</button></p>
+<p id="suitemsg" role="status"></p>
+<div style="overflow:auto"><table><thead><tr><th>Case</th><th>All services up</th><th>Your settings</th></tr></thead><tbody id="cases"></tbody></table></div>
+</section>
+
+<section id="s5">
+<h2>5. Decision records</h2>
+<p><button class="main" id="adr">Write the two records</button></p>
+<pre id="book" hidden></pre>
+<button id="copy" hidden>Copy the records</button>
+</section>
+</main>
+
+<div id="tour" hidden><div><p id="tourtext"></p><div class="row"><button class="main" id="next">Next</button><button id="end">Close tour</button></div></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let setup, current = "member", last = null;
+const words = {approve:"Approve", step_up:"Step up: ask the shopper", deny:"Deny"};
+const marks = {pass:"Pass", deny:"Deny", step_up:"Step up", open:"Fail open", guest:"Guest", info:"Note"};
+function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+async function call(path, body) {
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  if (!r.ok) throw new Error(r.status === 422 ? "Check the values: the amount must be between 0.01 and 1,000,000." : "The server did not answer. Try again.");
+  return r.json();
+}
+function settings() {
+  const policy = {}, down = [];
+  Object.keys(setup.dependencies).forEach(k => { policy[k] = $("p_" + k).value; if ($("d_" + k).checked) down.push(k); });
+  return {policy, down};
+}
+function order() {
+  return {amount:Number($("amount").value), gift_card:$("gift_card").checked, new_address:$("new_address").checked, product_note:setup.cases[current].order.product_note || ""};
+}
+function stale() { $("out").hidden = true; $("msg").textContent = ""; $("cases").replaceChildren(); $("suitemsg").textContent = ""; $("book").hidden = $("copy").hidden = true; }
+function pick(k) {
+  current = k; const c = setup.cases[k];
+  $("amount").value = c.order.amount; $("gift_card").checked = !!c.order.gift_card; $("new_address").checked = !!c.order.new_address;
+  $("about").textContent = c.about;
+  document.querySelectorAll("#picks button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+  $("out").hidden = true; $("msg").textContent = "";
+}
+function runtime() {
+  const r = setup.runtimes[$("runtime").value];
+  $("loop").textContent = r.loop + " " + r.cost;
+  $("hooks").replaceChildren(...r.hooks.map(([n, w, ours]) => { const tr = el("tr"); tr.append(el("td", n), el("td", w, ours ? "" : "no")); return tr; }));
+  $("book").hidden = $("copy").hidden = true;
+}
+function show_result(r) {
+  $("out").hidden = false;
+  $("verdict").textContent = words[r.verdict]; $("verdict").className = "verdict " + r.verdict;
+  $("price").textContent = "Price " + r.price.toFixed(2) + (r.member_price ? " (member price)" : "") + (r.reserved ? ", one unit reserved." : ".");
+  $("checks").replaceChildren(...r.checks.map(c => { const li = el("li"); li.append(el("span", marks[c.result] + " ", c.result === "pass" ? "ok" : c.result === "deny" || c.result === "open" ? "no" : ""), el("b", c.name + ": "), el("span", c.detail + " "), el("span", "(" + c.hook + ")", "mut")); return li; }));
+}
+async function send(own) {
+  $("msg").textContent = "";
+  try {
+    if (own) show_result(await call("/api/verify", {...settings(), order:order(), session:last.session, token:$("token").value}));
+    else { last = await call("/api/checkout", {...settings(), order:order(), case:current}); $("token").value = last.token; show_result(last); }
+  } catch (e) { $("out").hidden = true; $("msg").textContent = e.message; $("msg").className = "no"; }
+}
+async function suite() {
+  try {
+    const rows = await call("/api/suite", settings());
+    const rank = {approve:0, step_up:1, deny:2};
+    let weaker = 0;
+    $("cases").replaceChildren(...rows.map(r => { const w = rank[r.now] < rank[r.healthy]; weaker += w; const tr = el("tr", undefined, w ? "weaker" : ""); tr.append(el("td", r.label), el("td", words[r.healthy], r.healthy), el("td", words[r.now] + (w ? " (weaker)" : ""), r.now)); return tr; }));
+    $("suitemsg").textContent = weaker ? weaker + " of " + rows.length + " cases get through more easily with these settings." : "No case gets through more easily than with all services up.";
+    $("suitemsg").className = weaker ? "no" : "ok";
+  } catch (e) { $("suitemsg").textContent = e.message; $("suitemsg").className = "no"; }
+}
+async function adr() {
+  try { $("book").textContent = (await call("/api/records", {...settings(), runtime:$("runtime").value})).text; }
+  catch (e) { $("book").textContent = e.message; }
+  $("book").hidden = $("copy").hidden = false; $("copy").textContent = "Copy the records";
+}
+function preset(down, open) {
+  Object.keys(setup.dependencies).forEach(k => { $("d_" + k).checked = down.includes(k); $("p_" + k).value = open.includes(k) ? "open" : "closed"; });
+  stale();
+}
+const steps = [
+  ["s1", "First choose who runs the agent loop. With a hosted loop your code cannot sit before each tool call, so the check moves to your gateway. Next picks the hosted runtime.", () => { $("runtime").value = "managed_agents"; runtime(); }],
+  ["s3", "A returning member arrives with a signed token and no sign-in. Next sends the checkout.", async () => { preset([], []); pick("member"); await send(); }],
+  ["s3", "Approved, at the member price, with a unit reserved. Next has the agent raise its own spending limit.", async () => { pick("tampered"); await send(); }],
+  ["s2", "The signature no longer matches, so it is denied. Now suppose the used-token store goes down and someone set it to fail open. Next does that and runs every case.", async () => { preset(["replay"], ["replay"]); await suite(); }],
+  ["s4", "The red row is what that setting costs: a token used twice now goes through. Next writes the decision records with these settings.", adr],
+  ["s5", "Two short records: the runtime, the integration, the hook points and what was accepted. Press Next to finish.", () => {}],
+];
+let at = -1;
+function show(i) {
+  document.querySelectorAll("section").forEach(s => s.classList.remove("lit"));
+  at = i; $("tour").hidden = i < 0;
+  if (i < 0) return;
+  const [id, text] = steps[i];
+  $("tourtext").textContent = (i + 1) + " of " + steps.length + ". " + text;
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({behavior:"smooth", block:"start"});
+}
+call("/api/setup").then(s => {
+  setup = s;
+  $("runtime").replaceChildren(...Object.entries(s.runtimes).map(([k, v]) => { const o = el("option", v.label); o.value = k; return o; }));
+  runtime();
+  $("deps").replaceChildren(...Object.entries(s.dependencies).map(([k, label]) => {
+    const d = el("div", undefined, "stat"), l = el("label"), box = el("input"), sel = el("select");
+    box.type = "checkbox"; box.id = "d_" + k; l.append(box, el("span", label + " is down"));
+    sel.id = "p_" + k; sel.setAttribute("aria-label", label + ": when down");
+    for (const [v, t] of [["closed", "When down: fail closed"], ["open", "When down: fail open"]]) { const o = el("option", t); o.value = v; sel.append(o); }
+    box.onchange = sel.onchange = stale; d.append(l, sel); return d; }));
+  $("picks").replaceChildren(...Object.entries(s.cases).map(([k, v]) => { const b = el("button", v.label); b.dataset.k = k; b.onclick = () => pick(k); return b; }));
+  pick("member");
+  $("runtime").onchange = runtime;
+  $("run").onclick = () => send();
+  $("recheck").onclick = () => send(true);
+  $("mutate").onclick = async () => {
+    try {
+      const [h, b, sig] = $("token").value.split(".");
+      const claims = JSON.parse(atob(b.replace(/-/g, "+").replace(/_/g, "/")));
+      claims.cap = 9999;
+      $("token").value = [h, btoa(JSON.stringify(claims)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), sig].join(".");
+      await send(true);
+    } catch { $("msg").textContent = "There is no token to change in this case."; $("msg").className = "no"; }
+  };
+  $("suite").onclick = suite;
+  $("adr").onclick = adr;
+  ["amount", "gift_card", "new_address"].forEach(k => $(k).addEventListener("input", () => { $("out").hidden = true; }));
+  $("start").onclick = () => show(0);
+  $("end").onclick = () => show(-1);
+  $("next").onclick = async () => { $("next").disabled = true; try { await steps[at][2](); show(at + 1 < steps.length ? at + 1 : -1); } finally { $("next").disabled = false; } };
+  $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("book").textContent); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Select the text above to copy"; } };
+});
+</script>
+</body>
+</html>
