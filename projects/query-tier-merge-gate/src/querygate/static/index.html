@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Query tier merge gate</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202b;--mute:#5a6675;--line:#d9dee5;--accent:#1456c4;--bad:#b3261e;--warn:#8a5a00;--ok:#1b6e3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding-bottom:12rem}
+main{max-width:52rem;margin:auto;padding:1rem}
+h1{font-size:1.45rem;margin:.4rem 0}h2{font-size:1.05rem;margin:0 0 .5rem}
+p{margin:.4rem 0}.mute{color:var(--mute);font-size:.92rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin:.8rem 0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:.55rem .8rem;cursor:pointer;min-height:44px}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem}
+label{display:flex;flex-direction:column;font-size:.9rem;flex:1 1 9rem;min-width:0}
+input,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:.45rem;width:100%}
+textarea{font:13px/1.4 ui-monospace,monospace;height:11rem}
+.verdict{font-size:1.3rem;font-weight:700}.blocked{color:var(--bad)}.warnings{color:var(--warn)}.pass{color:var(--ok)}
+.f{border-top:1px solid var(--line);padding:.6rem 0}.tag{font-weight:700;text-transform:uppercase;font-size:.75rem}
+.tag.block{color:var(--bad)}.tag.warn{color:var(--warn)}
+code,pre{font-family:ui-monospace,monospace;font-size:.85rem;overflow-wrap:anywhere}
+pre{background:var(--bg);padding:.5rem;border-radius:6px;white-space:pre-wrap;margin:.3rem 0}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+#tour{position:fixed;left:.6rem;right:.6rem;bottom:.6rem;max-width:32rem;margin:auto;background:#17202b;color:#fff;border-radius:12px;padding:.8rem;box-shadow:0 6px 24px #0006}
+#tour button{background:#fff;color:#17202b}
+.lit{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Query tier merge gate</h1>
+<p>Before a Terraform change to a scene search service merges: is access still narrow, is the data safe, will someone be paged, and does it hold the peak?</p>
+<p class="mute">All services, numbers and plans here are made up. Nothing connects to a cloud account and nothing you paste is stored.</p>
+<div class="row"><button id="start">Take the tour</button></div>
+
+<section id="s-pick"><h2>1. Pick a change</h2><div class="row" id="samples"></div><p class="mute" id="note"></p></section>
+
+<section id="s-load"><h2>2. Expected peak</h2>
+<div class="row">
+<label>Searches a second<input id="peak" type="number" inputmode="decimal" value="60" min="1" max="5000"></label>
+<label>Seconds per search<input id="seconds" type="number" inputmode="decimal" value="1.5" min="0.05" max="60" step="0.1"></label>
+<label>Database connections<input id="db_limit" type="number" inputmode="numeric" value="400" min="10" max="10000"></label>
+</div>
+<p><button class="go" id="run">Run the gate</button></p>
+</section>
+
+<section id="s-result" aria-live="polite"><h2>3. Verdict</h2><div id="result" class="mute">Running…</div></section>
+
+<section id="s-comment"><h2>4. Note for the merge request</h2><pre id="comment"></pre><button id="copy">Copy note</button></section>
+
+<section id="s-own"><h2>5. Your own plan</h2>
+<p class="mute">Paste <code>terraform show -json tfplan</code>, or edit the sample. Plans can hold secrets: paste only test data here.</p>
+<textarea id="plan" spellcheck="false" aria-label="Terraform plan JSON"></textarea>
+<p><button id="own">Check this plan</button></p>
+<p class="mute">Read: IAM policies, S3 public access blocks, security group ingress, ECS task definitions and services, autoscaling targets, API Gateway method settings, RDS instances, CloudWatch alarms. A service and its task definition are matched by family name; <code>QUERY_CONCURRENCY</code> and <code>DB_POOL_SIZE</code> give its capacity. Other resource types are not judged.</p>
+</section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour"><p id="text"></p><div class="row"><button id="next">Next</button><button id="end">Close</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let samples={},last=0;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+
+function show(r){
+  const box=$("result");box.textContent="";box.className="";
+  const head={blocked:"Merge blocked",warnings:"Can merge, with warnings",pass:"Passed: safe to merge"}[r.verdict];
+  box.append(el("div",head,"verdict "+r.verdict),el("p",`${r.blocking} blocking, ${r.warnings} warnings, ${r.resources} resources read`,"mute"));
+  for(const c of r.capacity){
+    box.append(el("p",`${c.service}: ${c.in_flight} searches in flight need ${c.needed_tasks} tasks; it can reach ${c.max_tasks} (${c.serves_per_second} searches a second).`));
+    const bar=el("div",undefined,"bar"),i=el("i");i.style.width=Math.min(100,c.needed_tasks/Math.max(c.max_tasks,1)*100)+"%";
+    if(c.needed_tasks>c.max_tasks)i.style.background="var(--bad)";bar.append(i);box.append(bar);
+  }
+  if(r.connections)box.append(el("p",`${r.connections} of ${r.db_limit} database connections at full scale.`));
+  for(const f of r.findings){
+    const d=el("div",undefined,"f");
+    d.append(el("div",(f.level==="block"?"Blocks":"Warns")+" · "+f.area,"tag "+f.level),el("code",f.address),el("p",f.problem),el("pre",f.fix));
+    box.append(d);
+  }
+  $("comment").textContent=r.comment;$("copy").textContent="Copy note";
+}
+
+async function run(){
+  const mine=++last,q=new URLSearchParams({peak:$("peak").value,seconds:$("seconds").value,db_limit:$("db_limit").value});
+  let res,data;
+  try{res=await fetch("/api/check?"+q,{method:"POST",body:$("plan").value});data=await res.json()}catch(e){data=null}
+  if(mine!==last)return;
+  if(res&&res.ok&&data)return show(data);
+  const d=data&&data.detail;
+  $("result").className="blocked";
+  $("result").textContent="Could not check. "+(Array.isArray(d)?d.map(x=>x.loc.at(-1)+": "+x.msg).join("; "):d||"The service did not answer; try again.");
+  $("comment").textContent="";
+}
+
+function pick(key){
+  const s=samples[key];
+  for(const b of $("samples").children)b.setAttribute("aria-pressed",b.dataset.k===key);
+  $("note").textContent=s.note;$("plan").value=JSON.stringify(s.plan,null,1);run();
+}
+
+const steps=[
+  ["s-pick","rush","A rushed change: wider role, open database port, password in the task. Three made-up changes are here to try."],
+  ["s-result","rush","The gate blocks it and gives the Terraform line that repairs each finding."],
+  ["s-load","rush","Capacity comes from your peak. Raise searches a second and run again to see the task ceiling fail."],
+  ["s-result","scale","A change can look like a speed-up and still exhaust the database, or replace it."],
+  ["s-result","paved","The paved road passes: narrow access, room for the peak, alarms to on-call."],
+  ["s-comment","paved","Copy the note into the merge request. In a pipeline the same checks run as a command and exit 1 when blocked."],
+  ["s-own","paved","Then try your own plan JSON here."]
+];
+let at=-1;
+function step(n){
+  document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"));
+  at=n;$("tour").hidden=n<0;
+  if(n<0)return;
+  const [id,key,text]=steps[n];
+  if($("samples").querySelector("[aria-pressed=true]")?.dataset.k!==key)pick(key);
+  $("text").textContent=`${n+1} of ${steps.length}. ${text}`;
+  $("next").textContent=n===steps.length-1?"Finish":"Next";
+  $(id).classList.add("lit");$(id).scrollIntoView({block:"start",behavior:"smooth"});
+}
+
+$("start").onclick=()=>step(0);
+$("next").onclick=()=>step(at===steps.length-1?-1:at+1);
+$("end").onclick=()=>step(-1);
+$("run").onclick=run;
+$("own").onclick=()=>{for(const b of $("samples").children)b.setAttribute("aria-pressed",false);$("note").textContent="Your own plan.";run().then(()=>$("s-result").scrollIntoView())};
+$("copy").onclick=()=>navigator.clipboard.writeText($("comment").textContent).then(()=>$("copy").textContent="Copied",()=>$("copy").textContent="Select the text to copy");
+
+fetch("/api/samples").then(r=>r.json()).then(d=>{
+  samples=d;
+  for(const [k,s] of Object.entries(d)){const b=el("button",s.title);b.dataset.k=k;b.onclick=()=>pick(k);$("samples").append(b)}
+  pick("rush");
+}).catch(()=>{$("result").textContent="The service did not answer; reload the page."});
+</script>
+</body>
+</html>
