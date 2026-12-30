@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CFD Cluster Growth Desk</title>
+<style>
+:root{--ink:#111827;--dim:#4b5563;--line:#d1d5db;--card:#fff;--accent:#0f766e;--ok:#15803d;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f3f4f6}
+main{max-width:1000px;margin:auto;padding:14px 14px 190px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}p{margin:4px 0}.dim{color:var(--dim);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--accent)}
+input,select{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px;width:100%;min-width:0}
+input[type=checkbox]{width:auto}
+label{display:block;font-size:13px;color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;align-items:end}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:10px}
+.box{border:1px solid var(--line);border-left:6px solid var(--ok);border-radius:8px;padding:9px;min-width:0}
+.box.bad{border-left-color:var(--bad)}
+.box ul{padding:0;margin:6px 0;list-style:none}.box li{font-size:13px;padding:2px 0;border-top:1px solid #eee}
+.no{color:var(--bad);font-weight:700}.yes{color:var(--ok)}
+#verdict{font-size:19px;font-weight:700}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;overflow:auto;max-height:340px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;background:#111827;color:#fff;border-radius:12px;padding:12px;z-index:5}
+#tour[hidden]{display:none}#tour button{margin:8px 8px 0 0}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>CFD Cluster Growth Desk</h1>
+<p>Your simulation cluster runs well at 50 nodes. See what breaks on the way to 250, and the cheapest set of changes that gets it there.</p>
+<p class="dim">All numbers are made up. This is a planning model, not a measurement: put in figures from one real run before trusting a result.</p>
+<div class="row"><button id="tourBtn">Guided tour</button><button class="quiet" id="reset">Start again</button></div>
+
+<section id="s-inputs">
+<h2>1. The cluster and the job</h2>
+<form class="fields" id="form"></form>
+<div class="row"><button id="run">Check each step</button></div>
+<p class="no" id="error" role="alert"></p>
+</section>
+
+<section id="s-ladder">
+<h2>2. Each step of the growth</h2>
+<p id="verdict" aria-live="polite">Checking…</p>
+<div class="grid" id="ladder"></div>
+</section>
+
+<section id="s-fix">
+<h2>3. What to change</h2>
+<button id="fix">Find the cheapest fix</button>
+<ol id="changes"></ol>
+</section>
+
+<section id="s-files">
+<h2>4. Take it with you</h2>
+<label for="pick">File</label>
+<select id="pick"><option>cluster-config.yaml</option><option>runbook.md</option><option>alarms.yaml</option></select>
+<div class="row"><button class="quiet" id="copy">Copy</button></div>
+<pre id="out"></pre>
+</section>
+
+<section>
+<h2>How it decides</h2>
+<p class="dim">Each step is checked five ways. Addresses: nodes plus 4 service addresses must fit the subnet, which loses 5 to AWS. Quota: nodes times cores, counted as vCPUs. Efficiency: compute time over compute plus halo exchange and global sums; without a placement group, traffic that leaves a 32-node block shares a 3:1 spine. Checkpoints: all running jobs share the file system, and waiting grows as it fills. Files: fields times ranks times checkpoints a day. Storage prices are examples.</p>
+</section>
+</main>
+<div id="tour" hidden><div id="tourText"></div><button id="next">Next</button><button id="close">Close</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = [["nodes_now","Nodes today"],["nodes_target","Nodes wanted"],["cores_per_node","Cores per node"],["nic_gbit","Network per node, Gbit/s"],
+  ["node_hour_usd","Node price, $/hour"],["cells_million","Mesh cells per case, million"],["nodes_per_job","Nodes per case"],["steps_per_job","Time steps per case"],
+  ["core_us_per_cell","Core µs per cell per step"],["bytes_per_cell","Checkpoint bytes per cell"],["checkpoint_every_steps","Steps between checkpoints"],
+  ["new_files_per_day_million","File budget per day, million"],["subnet_prefix","Compute subnet /"],["vcpu_quota","vCPU quota"],["storage_gib","Shared storage, GiB"],
+  ["storage_mb_per_tib","Storage MB/s per TiB"],["placement_group","Placement group"],["collated_output","One file per field"]];
+let defaults, files = {};
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function fill(values) {
+  $("form").replaceChildren(...FIELDS.map(([key, name]) => {
+    const label = el("label", name), input = el("input");
+    input.id = key;
+    if (typeof values[key] === "boolean") { input.type = "checkbox"; input.checked = values[key]; label.append(document.createElement("br")); }
+    else { input.type = "number"; input.step = "any"; input.value = values[key]; }
+    label.append(input);
+    return label;
+  }));
+}
+function read() {
+  return Object.fromEntries(FIELDS.map(([key]) => [key, $(key).type === "checkbox" ? $(key).checked : Number($(key).value)]));
+}
+async function post(path) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(read())});
+  const j = await r.json();
+  if (!r.ok) {
+    const d = Array.isArray(j.detail) ? j.detail[0] : null;
+    throw new Error(d ? (FIELDS.find(f => f[0] === d.loc[d.loc.length - 1]) || [0, d.loc.join(".")])[1] + ": " + d.msg : j.detail);
+  }
+  return j;
+}
+function show() { $("out").textContent = files[$("pick").value] || ""; $("copy").textContent = "Copy"; }
+async function check() {
+  $("error").textContent = "";
+  let j;
+  try { j = await post("/api/ladder"); }
+  catch (e) { $("error").textContent = e.message; $("verdict").textContent = "Fix the value named above, then check again."; $("ladder").replaceChildren(); files = {}; show(); return; }
+  const stop = j.rungs.find(r => !r.go);
+  $("verdict").textContent = stop ? "STOP at " + stop.nodes + " nodes: " + stop.gates.filter(g => !g.ok).map(g => g.name.toLowerCase()).join(", ") : "GO at every step";
+  $("verdict").className = stop ? "no" : "yes";
+  $("ladder").replaceChildren(...j.rungs.map(r => {
+    const box = el("div", undefined, "box" + (r.go ? "" : " bad")), list = el("ul");
+    box.append(el("b", r.nodes + " nodes: " + (r.go ? "GO" : "STOP")));
+    list.append(...r.gates.map(g => el("li", (g.ok ? "✓ " : "✗ ") + g.name + ": " + g.value + ", limit " + g.limit, g.ok ? "" : "no")));
+    box.append(list, el("p", r.cases_per_day + " cases a day, $" + r.usd_per_case + " per case", "dim"));
+    return box;
+  }));
+  files = j.files; show();
+}
+async function findFix() {
+  let j;
+  try { j = await post("/api/fix"); } catch (e) { $("error").textContent = e.message; return; }
+  if (j.found && j.changes.length) {
+    fill(j.plan); await check();
+    $("changes").replaceChildren(...j.changes.map(t => el("li", t)));
+  } else {
+    $("changes").replaceChildren(el("li", j.found ? "Nothing to change: every step already passes." :
+      "No change in the search makes every step pass. Try fewer nodes, smaller checkpoints or more nodes per case."));
+  }
+}
+function reset() { fill(defaults); $("changes").replaceChildren(); check(); }
+
+const TOUR = [
+  ["s-inputs", "A made-up cluster: 50 nodes today, 250 wanted. Change any figure to match yours."],
+  ["s-ladder", "Each step up is checked five ways. Today passes; the first STOP names what breaks."],
+  ["s-fix", "Press Find the cheapest fix. It searches storage, subnet, quota, placement and output layout."],
+  ["s-ladder", "The same steps with the fix applied. Each one is now a gate you can measure against."],
+  ["s-files", "Copy the cluster config, the growth runbook and the alarm rules for this plan."]];
+let at = -1;
+async function tour(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  if (n < 0 || n >= TOUR.length) { $("tour").hidden = true; at = -1; return; }
+  at = n;
+  if (n === 3 && !$("changes").children.length) await findFix();
+  const target = $(TOUR[n][0]);
+  $("tourText").textContent = (n + 1) + " of " + TOUR.length + ". " + TOUR[n][1];
+  $("next").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+  $("tour").hidden = false;
+  target.classList.add("lit");
+  target.scrollIntoView({block: "start"});
+}
+$("tourBtn").onclick = () => tour(0);
+$("next").onclick = () => tour(at + 1);
+$("close").onclick = () => tour(-1);
+$("run").onclick = e => { e.preventDefault(); $("changes").replaceChildren(); check(); };
+$("form").onsubmit = e => e.preventDefault();
+$("reset").onclick = reset;
+$("fix").onclick = findFix;
+$("pick").onchange = show;
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("out").textContent); $("copy").textContent = "Copied"; }
+  catch (e) { $("copy").textContent = "Select the text below to copy"; }
+};
+fetch("/api/defaults").then(r => r.json()).then(j => { defaults = j; reset(); });
+</script>
+</body>
+</html>
