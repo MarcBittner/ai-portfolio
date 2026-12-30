@@ -39,7 +39,7 @@ def classify(text):
     if not ranked:
         return "other", [], False
     top = ranked[0][1]
-    mixed = len(ranked) > 1 and ranked[1][0] == ranked[0][0]
+    mixed = len(ranked) > 1 and (ranked[1][0] == ranked[0][0] or bool(hits["deletion"]))
     return top, hits[top], mixed
 
 
@@ -78,7 +78,7 @@ def run(text, answers, autosend=True):
         reasons.append("No mapped process matches this ticket.")
         return result("person")
     if mixed:
-        reasons.append("Two processes match equally well, so nothing is guessed.")
+        reasons.append("The ticket asks for more than one thing that must not be guessed.")
         return result("person")
     if open_gaps(process, answers):
         reasons.append(f"The {process['name'].lower()} process still has an open question, so it is not automated.")
