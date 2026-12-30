@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screening rules desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Screening rules desk</h1>
+  <p>Driver applications ranked by rules you can change. Every outcome shows its reasons.</p>
+  <p class="note">All applications are made up. A demo, not hiring or legal advice.</p>
+  <button id="tour" type="button">Take the tour</button>
+</header>
+<main>
+  <section id="rules-box" aria-labelledby="h-rules">
+    <h2 id="h-rules">Rules</h2>
+    <form id="rules"></form>
+    <div class="row">
+      <button id="apply" type="button">Apply rules</button>
+      <button id="strict" type="button">Try stricter rules</button>
+      <button id="reset" type="button" class="quiet">Reset</button>
+    </div>
+    <p id="error" role="alert"></p>
+  </section>
+  <section id="queue-box" aria-labelledby="h-queue">
+    <h2 id="h-queue">Ranked queue</h2>
+    <div id="counts" class="row"></div>
+    <p id="moved" aria-live="polite"></p>
+    <label class="check"><input type="checkbox" id="only-moved"> Show only moved</label>
+    <ol id="queue"></ol>
+  </section>
+  <section id="speed-box" aria-labelledby="h-speed">
+    <h2 id="h-speed">Query cost</h2>
+    <p>Loads the same 60 applications three ways and counts the SQL queries sent.</p>
+    <button id="measure" type="button">Measure queries</button>
+    <table id="ways" hidden><thead><tr><th>Way</th><th>Queries</th><th>ms</th></tr></thead><tbody></tbody></table>
+  </section>
+  <p class="note">Django and Django REST framework. This copy stores data in SQLite and caches in memory.</p>
+</main>
+<div id="tip" role="dialog" aria-label="Tour" hidden>
+  <p id="tip-text"></p>
+  <div class="row"><button id="next" type="button">Next</button><button id="stop" type="button" class="quiet">End tour</button></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
