@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Care operations improvement pipeline</title>
+<style>
+:root{--ink:#17202a;--mute:#5b6875;--line:#d8dee5;--bg:#f4f6f8;--go:#0b6e5f;--stop:#a3361f;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+.mute{color:var(--mute);font-size:.9rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.cols{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.cols{grid-template-columns:360px minmax(0,1fr)}}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+button.main{background:var(--go);border-color:var(--go);color:#fff}
+button:disabled{opacity:.5}
+input,select,textarea{width:100%;min-height:42px;padding:6px 10px;border:1px solid #aab4bf;border-radius:8px;background:#fff}
+input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
+label{display:block;margin:.6em 0 0;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick{display:block;width:100%;text-align:left;margin:8px 0}
+.pick[aria-current=true]{border:2px solid var(--go)}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid currentColor;font-size:.8rem}
+.bad{color:var(--stop)}.ok{color:var(--go)}.wait{color:var(--warn)}
+.stages{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0}
+.stages li{padding:2px 8px;border-radius:6px;background:var(--bg);font-size:.8rem}
+.stages li.on{background:var(--go);color:#fff}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.nums div{border:1px solid var(--line);border-radius:8px;padding:8px}.nums b{display:block;font-size:1.3rem}
+.hl{outline:3px solid #d98e04;outline-offset:3px}
+#tour{position:sticky;bottom:0;background:#17202a;color:#fff;border-radius:10px 10px 0 0;padding:12px}
+#tour p{margin:0 0 8px}
+#tour button{color:var(--ink)}
+#error{background:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Care operations improvement pipeline</h1>
+<p>Take a workflow you watched from <b>discover</b> to <b>scale</b>. It does not move until the evidence, the data rule and the pilot numbers are there.</p>
+<p class="mute">All workflows, people and numbers here are made up. Type no real resident or staff information. Nothing you type is stored.</p>
+<div class="row"><button class="main" id="startTour">Start the guided tour</button><button id="reset">Reset</button></div>
+<p id="error" class="bad" role="alert"></p>
+<div class="cols">
+<section>
+<div class="card" id="list"><h2>Portfolio, fastest payback first</h2><div id="items"></div></div>
+<details class="card" id="addBox"><summary><b>Add a workflow you watched</b></summary>
+<form id="add" novalidate>
+<label>Workflow name<input name="name" value="Family update calls"></label>
+<label>Department<input name="department" value="Care operations"></label>
+<label>Data the work touches<select name="data"></select></label>
+<label>Times a week<input name="runs" type="number" value="40"></label>
+<label>Days to build<input name="days" type="number" value="5"></label>
+<label>Steps, one per line: name, minutes, kind<textarea name="steps" rows="4">Gather the week's notes, 8, search
+Write the update, 10, draft
+Decide what to raise, 5, judgement</textarea></label>
+<p class="mute">Kinds: retype, draft, search, wait, judgement.</p>
+<button class="main">Add to the portfolio</button>
+</form></details>
+</section>
+<section id="detail" aria-live="polite"></section>
+</div>
+</main>
+<div id="tour" hidden><p id="tourText"></p><div class="row"><button id="next">Next</button><button id="end">End tour</button></div></div>
+<script>
+const $=s=>document.querySelector(s), esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cfg, items=[], rows=[], current='shift-notes', step=-1, note='';
+const LABELS={public:'Public',business:'Internal business',staff:'Staff or applicant personal data',resident_health:'Resident health information',credentials:'Passwords or keys'};
+const FIELDS={observed_with:'Role you sat with',root_cause:'Root cause',owner:'Business owner',training_plan:'How staff will learn it'};
+
+async function call(path,body){
+  let r;
+  try{r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{})}
+  catch(e){throw new Error('No connection to the server. Try again.')}
+  if(r.ok)return r.headers.get('content-type').includes('json')?r.json():r.text();
+  const d=(await r.json().catch(()=>({}))).detail;
+  if(r.status===409)throw new Error('Not moved. '+d.join(' '));
+  throw new Error(Array.isArray(d)?d.map(x=>x.loc.slice(1).filter(p=>p!=='items'&&typeof p==='string').join(' ')+': '+x.msg).join('; '):'Request failed ('+r.status+'). Try again.');
+}
+function fail(msg){$('#error').textContent=msg;$('#error').scrollIntoView({block:'center'})}
+async function load(next){
+  $('#error').textContent='';
+  try{rows=await call('/api/rank',{items:next});items=next;draw();return true}
+  catch(e){if(rows.length)draw();fail(e.message);return false}
+}
+const item=()=>items.find(i=>i.id===current);
+const edit=fn=>{const next=structuredClone(items);fn(next.find(i=>i.id===current));note='';return load(next)};
+
+function draw(){
+  $('#items').innerHTML=rows.map(r=>{const i=items.find(x=>x.id===r.id),s=r.score;
+    return `<button class="pick" data-id="${esc(r.id)}" aria-current="${r.id===current}"><b>${esc(i.name)}</b><br><span class="mute">${esc(i.stage)} · ${s.hours_saved_per_week} h/week · ${s.payback_weeks===null?'no saving':'pays back in '+s.payback_weeks+' weeks'}</span>${r.privacy.blocked?' <span class="tag bad">blocked</span>':''}</button>`}).join('');
+  const i=item(), r=rows.find(x=>x.id===current), s=r.score, p=i.pilot, v=r.pilot.verdict;
+  const field=k=>`<label>${FIELDS[k]}<input data-f="${k}" maxlength="${k==='root_cause'||k==='training_plan'?400:80}" value="${esc(i[k])}"></label>`;
+  const num=(k,t)=>`<label>${t}<input type="number" min="0" data-p="${k}" value="${p[k]}"></label>`;
+  $('#detail').innerHTML=`
+  <div class="card" id="head"><h2>${esc(i.name)}</h2><span class="mute">${esc(i.department)} · ${i.runs_per_week} times a week</span>
+   <ol class="stages">${cfg.stages.map(x=>`<li class="${x===i.stage?'on':''}">${x}</li>`).join('')}</ol>
+   ${i.stage==='Scale'?'<p class="ok">At scale. Take the playbook to the next team.</p>':r.missing.length?`<p class="wait">Before it can leave ${i.stage}:</p><ul>${r.missing.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:`<p class="ok">Everything ${i.stage} asks for is there.</p>`}
+   <div class="row"><button class="main" id="advance" ${i.stage==='Scale'?'disabled':''}>Move to the next stage</button><button id="playbook">Show the playbook</button></div>
+   <p id="note" class="ok">${esc(note)}</p><pre id="book" style="white-space:pre-wrap"></pre></div>
+  <div class="card" id="value"><h2>Work as observed</h2><ul>${i.steps.map(x=>`<li>${esc(x.name)}: ${x.minutes} min, ${x.kind}</li>`).join('')}</ul>
+   <div class="nums"><div><b>${s.hours_saved_per_week}</b>hours a week</div><div><b>$${s.value_per_year.toLocaleString()}</b>a year</div><div><b>${s.payback_weeks??'–'}</b>weeks to pay back</div></div>
+   <p class="mute">Planning estimate at $${cfg.hourly_cost} an hour. Share a tool can take: ${Object.entries(cfg.shares).map(([k,x])=>k+' '+Math.round(x*100)+'%').join(', ')}.</p></div>
+  <div class="card" id="privacy"><h2>Data rule</h2><p><span class="tag ${r.privacy.blocked?'bad':r.privacy.needs_review?'wait':'ok'}">${esc(r.privacy.label)}</span> ${esc(r.privacy.rule)}</p>
+   ${r.privacy.needs_review&&!r.privacy.blocked?`<label><input type="checkbox" id="signoff" ${i.privacy_signoff?'checked':''}> Privacy and security have signed off</label>`:''}</div>
+  <div class="card" id="evidence"><h2>Evidence</h2>${Object.keys(FIELDS).map(field).join('')}</div>
+  <div class="card" id="pilot"><h2>Pilot: <span class="${v==='scale'?'ok':v==='stop'?'bad':'wait'}">${v}</span></h2><ul>${r.pilot.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <label>Minutes per run before, separated by commas<input data-t="before" value="${p.before.join(', ')}"></label>
+   <label>Minutes per run with the tool<input data-t="after" value="${p.after.join(', ')}"></label>
+   ${num('invited','Staff invited')}${num('weekly_users','Staff using it weekly')}${num('errors_before','Errors in the sample before')}${num('errors_after','Errors in the sample after')}
+   <label>Target: percent faster<input type="number" id="target" value="${i.target_percent}"></label></div>`;
+  mark();
+}
+$('#items').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;current=b.dataset.id;note='';$('#error').textContent='';draw();if(innerWidth<820)$('#detail').scrollIntoView()};
+$('#detail').onchange=e=>{const t=e.target;
+  if(t.id==='signoff')edit(i=>i.privacy_signoff=t.checked);
+  else if(t.id==='target')edit(i=>i.target_percent=Number(t.value));
+  else if(t.dataset.f)edit(i=>i[t.dataset.f]=t.value);
+  else if(t.dataset.p)edit(i=>i.pilot[t.dataset.p]=Number(t.value));
+  else if(t.dataset.t){const n=t.value.split(',').map(x=>x.trim()).filter(Boolean).map(Number);
+    if(n.some(x=>!Number.isFinite(x))){fail(`pilot ${t.dataset.t}: numbers only, separated by commas`);return}
+    edit(i=>i.pilot[t.dataset.t]=n)}};
+$('#detail').onclick=async e=>{
+  const id=e.target.id;if(id!=='advance'&&id!=='playbook')return;
+  $('#error').textContent='';
+  try{
+    if(id==='playbook'){$('#book').textContent=await call('/api/playbook',item());return}
+    const r=await call('/api/advance',item());
+    if(await edit(i=>i.stage=r.stage)){note='Moved to '+r.stage+'.';draw()}
+  }catch(err){$('#note').textContent='';fail(err.message)}
+};
+$('#add').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
+  const steps=f.get('steps').split('\n').filter(l=>l.trim()).map(l=>{const a=l.split(','),kind=a.pop(),minutes=a.pop();return{name:a.join(',').trim(),minutes:Number(minutes),kind:(kind||'').trim().toLowerCase()}});
+  const id='new-'+items.length, prev=current;
+  current=id;note='';
+  const added={id,name:f.get('name'),department:f.get('department'),data:f.get('data'),runs_per_week:Number(f.get('runs')),build_days:Number(f.get('days')),steps,
+    stage:'Discover',observed_with:'',root_cause:'',owner:'',training_plan:'',privacy_signoff:false,target_percent:30,
+    pilot:{before:[],after:[],invited:0,weekly_users:0,errors_before:0,errors_after:0}};
+  const before=rows;rows=[];
+  if(await load([...items,added])){$('#addBox').open=false;$('#detail').scrollIntoView()}else{current=prev;rows=before;draw()}};
+
+const TOUR=[
+ ['shift-notes','#head','A handover summary is in Design. It cannot move: it uses resident health information and nobody has signed off.'],
+ ['shift-notes','#privacy','The data decides the tool. Tick the sign-off, then press "Move to the next stage".'],
+ ['applicants','#pilot','This pilot is faster, but only half of those invited use it, so the verdict is "extend". Change "Staff using it weekly" to 5.'],
+ ['invoices','#head','This one passed its pilot. Move it to Scale, then show the playbook for the next team.'],
+ ['portal','#privacy','A shared password is in the workflow. No sign-off clears that; the step has to be redesigned.'],
+ ['portal','#list','The list is ranked by payback, blocked work last. Add a workflow you watched yourself.']];
+function mark(){document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));if(step>=0)$(TOUR[step][1]).classList.add('hl')}
+function tour(n){step=n;$('#tour').hidden=n<0;if(n<0)return mark();
+  current=TOUR[n][0];note='';$('#error').textContent='';draw();
+  $('#tourText').textContent=`${n+1} of ${TOUR.length}. ${TOUR[n][2]}`;$('#next').textContent=n===TOUR.length-1?'Finish':'Next';
+  $(TOUR[n][1]).scrollIntoView({block:'start'})}
+$('#startTour').onclick=()=>items.length&&tour(0);
+$('#next').onclick=()=>tour(step===TOUR.length-1?-1:step+1);
+$('#end').onclick=()=>tour(-1);
+async function begin(){current='shift-notes';note='';rows=[];tour(-1);$('#error').textContent='';
+  $('#items').textContent='Loading…';
+  try{cfg=await call('/api/start');$('#add select').innerHTML=Object.entries(LABELS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');await load(cfg.items)}
+  catch(e){$('#items').textContent='';fail(e.message)}}
+$('#reset').onclick=begin;
+begin();
+</script>
+</body>
+</html>
