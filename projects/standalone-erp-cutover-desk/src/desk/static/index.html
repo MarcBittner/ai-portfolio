@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Standalone ERP cutover desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16202b;--soft:#52606d;--line:#dbe1e8;--bg:#f4f6f9;--card:#fff;--blue:#0b5cab;--red:#a8261b;--green:#17663a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:980px;margin:auto;padding:14px}
+h1{font-size:23px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 8px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.stat b{display:block;font-size:21px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button,select{font:inherit;max-width:100%}
+button{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:6px;padding:7px 12px;cursor:pointer}
+button.on,button.primary{background:var(--blue);color:#fff}
+select{padding:6px;border-radius:6px;border:1px solid var(--line)}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:start;border-top:1px solid var(--line);padding:9px 0}
+.item small{display:block;color:var(--soft);font-size:13px}
+.num{text-align:right;white-space:nowrap}
+.bad{color:var(--red);font-weight:600}.ok{color:var(--green);font-weight:600}
+.verdict{font-size:30px;font-weight:700}
+#tour{position:sticky;bottom:0;background:#0f2a44;color:#fff;padding:12px 14px;display:none}
+#tour p{color:#fff;max-width:952px;margin:0 auto 8px}
+#tour .row{max-width:952px;margin:auto}
+#tour button{border-color:#fff;background:transparent;color:#fff}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:12px;border-radius:8px;font:14px/1.5 system-ui,sans-serif}
+</style>
+</head>
+<body>
+<header>
+<h1>Standalone ERP cutover desk</h1>
+<p>A field services company is leaving its parent and moving to NetSuite in one weekend. Rehearse the load, the weekend, the go decision and the first month-end close. The company and every number are made up; nothing connects to NetSuite.</p>
+<button id="start">Take the guided tour</button>
+<div class="stats" id="stats" aria-live="polite"></div>
+</header>
+<main>
+<nav id="tabs"></nav>
+<div id="view">Loading…</div>
+</main>
+<aside id="tour" aria-live="polite"><p id="tourText"></p><div class="row"><button data-act="tournext" id="tourNext">Next</button><button data-act="tourend">End tour</button></div></aside>
+<script>
+const TABS = ["Trial load", "Cutover weekend", "Go or no-go", "First close"];
+const fresh = () => ({fixes: [], delays: {}, removed: false});
+let choice = fresh(), tab = TABS[0], data, step = -1, copied = "", task = "load", hours = 12;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const item = (left, right) => `<div class="item"><div>${left}</div><div class="num">${right}</div></div>`;
+
+async function load() {
+  try {
+    const res = await fetch("api/state", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(choice)});
+    if (!res.ok) throw new Error(`the server answered ${res.status}`);
+    data = await res.json();
+    draw();
+  } catch (e) { $("view").textContent = `Could not load: ${e.message}. Reload the page.`; }
+}
+function draw() {
+  const held = document.activeElement && document.activeElement.dataset.key;
+  const failed = data.gates.filter((g) => !g.ok).length;
+  $("stats").innerHTML = [[data.tie.out, "accounts that do not match"], [data.run.finish_at, "open to users"], [`${data.run.spare} h`, "spare in the window"], [data.go ? "GO" : "NO-GO", data.go ? "all gates pass" : `${failed} gates fail`]]
+    .map(([v, l]) => `<div class="stat"><b>${v}</b>${l}</div>`).join("");
+  $("tabs").innerHTML = TABS.map((t) => `<button data-tab="${t}" data-key="t${t}" class="${t === tab ? "on" : ""}">${t}</button>`).join("");
+  $("view").innerHTML = VIEWS[TABS.indexOf(tab)]();
+  if (held) document.querySelector(`[data-key="${CSS.escape(held)}"]`)?.focus();
+}
+const VIEWS = [
+  () => `<div class="card"><h2>Fix what the trial load got wrong</h2>
+    <p>Each fix reruns the load against the old books.</p>
+    <div class="row"><button class="primary" data-act="fixall" data-key="all">Apply all fixes</button><button data-act="reset" data-key="reset">Start over</button></div>
+    ${data.fixes.map((f) => item(`<b>${esc(f.title)}</b><small>${esc(f.why)}</small>`, f.done ? '<span class="ok">Applied</span>' : `<button data-fix="${f.id}" data-key="f${f.id}">Apply</button>`)).join("")}
+  </div>
+  <div class="card"><h2>Tie-out, old books against the new load</h2>
+    <p>In US dollars. Debits are positive. The load is ${data.tie.imbalance ? `<span class="bad">out of balance by ${money(data.tie.imbalance)}</span>` : '<span class="ok">in balance</span>'}.</p>
+    ${data.tie.rows.map((r) => item(`<b>${r.account} ${esc(r.name)}</b><small>Old ${money(r.old)} · New ${money(r.new)}${r.records.length ? " · From " + r.records.join(", ") : ""}</small>`,
+      r.gap || r.records.length ? `<span class="bad">${money(r.gap)}</span>` : '<span class="ok">Matches</span>')).join("")}
+  </div>`,
+  () => `<div class="card"><h2>Friday 18:00 to Monday 06:00</h2>
+    <p>Make one task run late and see whether the company still opens on Monday.</p>
+    <div class="row"><label>Task <select id="task" data-key="task">${data.run.rows.map((r) => `<option value="${r.id}" ${r.id === task ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select></label>
+      <label>Late by <select id="hours" data-key="hours">${[0, 4, 8, 12, 24].map((h) => `<option value="${h}" ${h === hours ? "selected" : ""}>${h} hours</option>`).join("")}</select></label>
+      <button class="primary" data-act="delay" data-key="delay">Add the delay</button><button data-act="ontime" data-key="ontime">All on time</button></div>
+    <p>Opens ${data.run.finish_at}. Tie-out signed ${data.run.signed_at}. Tasks marked <b>Sets the finish</b> move the opening if they slip.</p>
+    ${data.run.rows.map((r) => item(`<b>${esc(r.name)}</b><small>${esc(r.owner)} · ${r.from} to ${r.to} · ${r.hours} h${r.delay ? `, <span class="bad">${r.delay} h late</span>` : ""}</small>`, r.critical ? "<b>Sets the finish</b>" : "Has slack")).join("")}
+  </div>`,
+  () => `<div class="card"><h2>Go decision</h2>
+    <div class="verdict ${data.go ? "ok" : "bad"}">${data.go ? "GO" : "NO-GO"}</div>
+    ${data.gates.map((g) => item(`<b>${esc(g.name)}</b><small>${esc(g.owner)} · ${esc(g.seen)}</small>`, g.ok ? '<span class="ok">Pass</span>' : '<span class="bad">Fail</span>')).join("")}
+  </div>
+  <div class="card"><h2>Access left over from the former parent</h2>
+    ${data.admins.map((a) => item(`<b>${esc(a.user)}</b><small>${esc(a.role)}</small>`, a.removed ? '<span class="ok">Removed</span>' : '<span class="bad">Active</span>')).join("")}
+    <div class="row"><button class="primary" data-act="remove" data-key="remove" ${data.admins[0].removed ? "disabled" : ""}>Remove their access</button></div>
+  </div>
+  <div class="card"><h2>One-page answer for the CEO</h2><pre>${esc(data.note)}</pre>
+    <button data-act="copy" data-key="copy">Copy the note</button> <span>${copied}</span></div>`,
+  () => `<div class="card"><h2>The first month-end close on the new system</h2>
+    <p>Days are working days after the company opens. A step stays blocked while the data under it is wrong.</p>
+    ${data.close.map((c) => item(`<b>Day ${c.day}: ${esc(c.step)}</b><small>${esc(c.owner)}${c.why ? " · " + esc(c.why) : ""}</small>`, c.ready ? '<span class="ok">Ready</span>' : '<span class="bad">Blocked</span>')).join("")}
+  </div>`,
+];
+const ALL = ["map", "rate", "vendor", "sign", "parent"];
+const TOUR = [
+  [0, "1 of 5. The trial load does not match the old books. Each gap names the records behind it, and each fix at the top closes part of it.", () => { choice = fresh(); }],
+  [0, "2 of 5. All five fixes are applied. Every account now matches to the cent.", () => { choice.fixes = [...ALL]; }],
+  [1, "3 of 5. The data load now runs 12 hours late. The tie-out misses Sunday noon, the last hour to go back to the old books.", () => { choice.delays = {load: 12}; }],
+  [2, "4 of 5. Back on time and with the former parent's access removed, all four gates pass. The note below is ready for the CEO.", () => { choice.delays = {}; choice.removed = true; }],
+  [3, "5 of 5. The first close is unblocked. Press Start over on Trial load to try it yourself.", () => {}],
+];
+function tour(n) {
+  step = n;
+  $("tour").style.display = n < 0 ? "none" : "block";
+  if (n < 0) return;
+  const [t, text, act] = TOUR[n];
+  act(); tab = TABS[t];
+  $("tourText").textContent = text;
+  $("tourNext").style.display = n === TOUR.length - 1 ? "none" : "";
+  load(); window.scrollTo(0, 0);
+}
+$("start").onclick = () => tour(0);
+document.addEventListener("change", (e) => {
+  if (e.target.id === "task") task = e.target.value;
+  if (e.target.id === "hours") hours = Number(e.target.value);
+});
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; copied = ""; return draw(); }
+  if (b.dataset.fix) { choice.fixes.push(b.dataset.fix); return load(); }
+  const act = b.dataset.act;
+  if (act === "tournext") return tour(step + 1);
+  if (act === "tourend") return tour(-1);
+  if (act === "copy") {
+    try { await navigator.clipboard.writeText(data.note); copied = "Copied"; } catch { copied = "Select the text and copy it"; }
+    return draw();
+  }
+  if (act === "fixall") choice.fixes = [...ALL];
+  else if (act === "reset") { choice = fresh(); copied = ""; }
+  else if (act === "delay") { if (hours) choice.delays[task] = hours; else delete choice.delays[task]; }
+  else if (act === "ontime") choice.delays = {};
+  else if (act === "remove") choice.removed = true;
+  else return;
+  load();
+});
+load();
+</script>
+</body>
+</html>
