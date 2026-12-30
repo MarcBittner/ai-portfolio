@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headless sweep desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Headless sweep desk</h1>
+  <p>Run every variant of a parametric design with nobody at the keyboard: where it runs, how long it takes, what failed and why.</p>
+  <p class="hint">A demo with made-up data. The geometry numbers come from invented formulas and run times, interruptions and prices are simulated. The queue, retries, limits and job files are worked out from your inputs.</p>
+  <button id="tour" class="primary" type="button">Start guided tour</button>
+  <button id="reset" type="button">Reset</button>
+</header>
+<main>
+<form id="form" novalidate>
+  <h2>1. The study</h2>
+  <p class="hint">A lattice heat exchanger: every cell size with every wall thickness.</p>
+  <div class="grid">
+    <label>Where it runs<select name="place"><option value="cluster">On-prem Slurm cluster</option><option value="cloud">Cloud Kubernetes</option><option value="workstations">GPU workstations</option></select></label>
+    <label>Data class<select name="data"><option value="open">Open</option><option value="controlled">Export-controlled</option></select></label>
+    <label>Cell size from (mm)<input name="cell_min" type="number" step="any"></label>
+    <label>to (mm)<input name="cell_max" type="number" step="any"></label>
+    <label>Cell steps<input name="cell_steps" type="number"></label>
+    <label>Wall from (mm)<input name="wall_min" type="number" step="any"></label>
+    <label>to (mm)<input name="wall_max" type="number" step="any"></label>
+    <label>Wall steps<input name="wall_steps" type="number"></label>
+    <label>Minutes per run at 8 mm<input name="minutes_at_8mm" type="number" step="any"></label>
+    <label>Workers asked for<input name="workers" type="number"></label>
+    <label>Headless licence seats<input name="seats" type="number"></label>
+    <label>Memory per job (GB)<input name="memory_gb" type="number"></label>
+    <label>Retries<input name="retries" type="number"></label>
+    <label>Time limit (minutes)<input name="timeout_min" type="number" step="any"></label>
+    <label>Pressure drop limit (kPa)<input name="pressure_max_kpa" type="number" step="any"></label>
+  </div>
+  <button id="run" class="primary" type="submit">Run the sweep</button>
+  <button id="again" type="button" disabled>Run only what did not succeed</button>
+  <p id="error" class="error" role="alert"></p>
+</form>
+<p id="note" class="hint" role="status"></p>
+<section id="blocked" class="blocked" hidden><h2>Not submitted</h2><p id="blocked-text"></p><button id="to-cluster" class="primary" type="button">Move to the on-prem cluster</button></section>
+<div id="results" hidden>
+  <section id="s-run">
+    <h2>2. The run</h2>
+    <div class="stats">
+      <div><b id="n-ok"></b>succeeded</div><div><b id="n-failed"></b>failed</div><div><b id="n-time"></b>wall clock</div>
+      <div><b id="n-cost"></b>compute cost</div><div><b id="n-slots"></b>jobs at once</div><div><b id="n-retried"></b>retries</div>
+    </div>
+    <h3>Jobs running over time</h3>
+    <div id="load" class="bars" role="img"></div>
+    <p id="limit" class="hint"></p>
+  </section>
+  <section id="s-fail">
+    <h2>3. What failed</h2>
+    <ul id="failures"></ul>
+    <div class="scroll"><table><thead><tr><th>Minute</th><th>Variant</th><th>Try</th><th>What</th><th>Then</th></tr></thead><tbody id="events"></tbody></table></div>
+    <p id="more" class="hint"></p>
+  </section>
+  <section id="s-map">
+    <h2>4. Results</h2>
+    <p class="hint">Columns are cell sizes, rows are wall thickness. Tap a square.</p>
+    <div id="map" class="map"></div>
+    <p class="key"><span><i class="ok"></i>ran</span><span><i class="reused"></i>reused</span><span><i class="geometry"></i>no solid</span><span><i class="memory"></i>memory</span><span><i class="timeout"></i>time limit</span><span><i class="interrupted"></i>interrupted</span></p>
+    <p id="picked" aria-live="polite"></p>
+    <p id="best"></p>
+    <button id="csv" type="button">Download results CSV</button>
+  </section>
+  <section id="s-places">
+    <h2>5. Same study, three places</h2>
+    <div class="scroll"><table><thead><tr><th>Place</th><th>Jobs at once</th><th>Wall clock</th><th>Cost</th><th>Failed</th></tr></thead><tbody id="places"></tbody></table></div>
+  </section>
+  <section id="s-file">
+    <h2>6. Job file to hand to IT</h2>
+    <p class="hint">A starting point: <code id="file-name"></code>. Image and command names are placeholders; it has not been submitted to a real scheduler.</p>
+    <pre id="file"></pre>
+    <button type="button" id="copy">Copy</button>
+  </section>
+</div>
+</main>
+<aside id="coach" hidden>
+  <p id="coach-text"></p>
+  <button id="coach-next" class="primary" type="button">Next</button> <button id="coach-end" type="button">Close tour</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
