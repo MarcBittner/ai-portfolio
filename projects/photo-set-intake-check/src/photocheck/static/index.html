@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo Set Intake Check</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f5f6f4;color:#1c2422}
+header{background:#14463d;color:#fff;padding:14px 16px}h1{margin:0;font-size:21px}header p{margin:4px 0 0;color:#cfe3de;font-size:14px}
+button,.pick{font:inherit;border:1px solid #14463d;background:#fff;color:#14463d;border-radius:6px;padding:8px 12px;cursor:pointer;display:inline-block}
+button.on,button.go{background:#14463d;color:#fff}button:disabled{opacity:.45;cursor:default}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0;max-width:900px;margin:auto}
+main{padding:12px 16px 120px;max-width:900px;margin:auto}
+.card{background:#fff;border:1px solid #d9ddd8;border-radius:8px;padding:14px;margin:0 0 12px;min-width:0}
+h2{font-size:17px;margin:0 0 8px}label.ck{display:flex;gap:8px;margin:6px 0}label.ck input{width:20px;height:20px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.item{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #eceeea;overflow-wrap:anywhere}
+.item b{font-weight:600;min-width:130px}.item img{width:44px;height:44px;object-fit:cover;border-radius:4px}
+input[type=date],select{font:inherit;font-size:15px;padding:4px;border:1px solid #aab3ae;border-radius:6px;max-width:100%}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:14px}.ok{background:#d5ecd9}.no{background:#f6d0cb}
+.big{font-size:24px;font-weight:650}.muted{color:#56625e;font-size:14px}#msg{color:#9b2c1f;margin:0 0 6px}
+.hi{outline:3px solid #e0a100;outline-offset:2px}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#fff8e1;border-top:2px solid #e0a100;padding:10px 16px;display:none}
+#tour.open{display:block}#tour p{margin:0 0 8px;max-width:868px}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Photo Set Intake Check</h1><p>Check a face-photo set before sending it for an AI dataset. Your pictures stay on your device: only measurements are sent. The sample contributors are made up.</p></header>
+<nav><button id="t-mine" class="on">Check a set</button><button id="t-batch">Reviewer view</button><button id="t-tour">Guided tour</button></nav>
+<main><p id="msg" role="alert"></p>
+<section id="mine">
+ <div class="card" id="c-consent"><h2>1. Consent comes first</h2>
+  <p class="muted">A real study would say here who keeps the photos, what they train, for how long, and how to withdraw. This demo keeps nothing.</p>
+  <label class="ck"><input type="checkbox" id="consent"><span>I agree that measurements of my photos are checked.</span></label>
+  <label class="ck"><input type="checkbox" id="adult"><span>I am 18 or older.</span></label></div>
+ <div class="card" id="c-add"><h2>2. Add photos</h2>
+  <p class="muted">Try a made-up set:</p><div class="row" id="samples"></div>
+  <p class="muted">Or use your own. Each one is measured here in the browser.</p>
+  <div class="row"><label class="pick">+ Today's selfies<input type="file" accept="image/*" multiple hidden data-cat="recent"></label>
+   <label class="pick">+ Head turns<input type="file" accept="image/*" multiple hidden data-cat="pose"></label>
+   <label class="pick">+ Older selfies<input type="file" accept="image/*" multiple hidden data-cat="history"></label>
+   <button id="clear">Clear</button></div>
+  <div id="list"></div></div>
+ <div class="card" id="c-check"><h2>3. Check the set</h2>
+  <label class="ck"><input type="checkbox" id="bonus"><span>A 40% early bonus applies</span></label>
+  <button class="go" id="run">Check my set</button><div id="out" aria-live="polite"></div></div>
+</section>
+<section id="batch" hidden></section>
+</main>
+<div id="tour"><p id="tour-text"></p><div class="row"><button class="go" id="tour-next">Next</button><button id="tour-end">End tour</button></div></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const money = c => "$" + (c / 100).toFixed(2);
+const CAT = {recent: "Today", pose: "Head turn", history: "Older"};
+let photos = [], samples = [];
+const say = t => { $("#msg").textContent = t; if (t) $("#msg").scrollIntoView({block: "nearest"}); };
+
+async function api(path, body) {
+  say("");
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const m = typeof d.detail === "string" ? d.detail : "Some photo has a value that cannot be read. Check the dates."; say(m); throw new Error(m); }
+  return d;
+}
+
+function draw() {
+  $("#out").innerHTML = "";
+  $("#list").innerHTML = photos.map((p, i) => `<div class="item">${p.thumb ? `<img src="${p.thumb}" alt="">` : ""}<b>${esc(p.name)}</b><span class="muted">${CAT[p.category]}</span>
+    <input type="date" data-i="${i}" data-k="taken_on" value="${p.taken_on || ""}" max="${today()}" aria-label="Date taken">
+    ${p.category === "pose" ? `<select data-i="${i}" data-k="angle" aria-label="Head turned"><option value="">turned…</option>${["up", "down", "left", "right"].map(a => `<option ${p.angle === a ? "selected" : ""}>${a}</option>`).join("")}</select>` : ""}</div>`).join("");
+}
+$("#list").onchange = e => { const t = e.target; if (t.dataset.i) { photos[t.dataset.i][t.dataset.k] = t.value || null; $("#out").innerHTML = ""; } };
+$("#clear").onclick = () => { photos = []; say(""); draw(); };
+
+// The camera's own date: EXIF DateTimeOriginal in the first 128 KB of a JPEG.
+function exifDate(buf) {
+  const s = new TextDecoder("latin1").decode(buf);
+  if (!s.includes("Exif")) return null;
+  const all = [...s.matchAll(/((?:19|20)\d\d):(\d\d):(\d\d) \d\d:\d\d:\d\d/g)].map(m => `${m[1]}-${m[2]}-${m[3]}`).sort();
+  return all[0] || null;
+}
+
+async function measure(file, category) {
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 256 / Math.max(img.width, img.height));
+  const w = Math.max(3, Math.round(img.width * scale)), h = Math.max(3, Math.round(img.height * scale));
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(img, 0, 0, w, h);
+  const px = g.getImageData(0, 0, w, h).data, grey = new Float32Array(w * h);
+  for (let i = 0; i < grey.length; i++) grey[i] = .299 * px[4 * i] + .587 * px[4 * i + 1] + .114 * px[4 * i + 2];
+  let sum = 0, sq = 0, n = 0;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x, l = 4 * grey[i] - grey[i - 1] - grey[i + 1] - grey[i - w] - grey[i + w];
+    sum += l; sq += l * l; n++;
+  }
+  const thumb = c.toDataURL("image/jpeg", .7);
+  c.width = 9; c.height = 8; g.drawImage(img, 0, 0, 9, 8);
+  const small = g.getImageData(0, 0, 9, 8).data;
+  let hash = 0n;
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const v = i => small[4 * i] + small[4 * i + 1] + small[4 * i + 2], i = y * 9 + x;
+    hash = hash << 1n | (v(i) > v(i + 1) ? 1n : 0n);
+  }
+  return {name: file.name.slice(0, 120), category, thumb, width: img.width, height: img.height, angle: null,
+    brightness: grey.reduce((a, b) => a + b, 0) / grey.length, sharpness: sq / n - (sum / n) ** 2,
+    hash: hash.toString(16).padStart(16, "0"), taken_on: exifDate(await file.slice(0, 131072).arrayBuffer())};
+}
+document.querySelectorAll("input[type=file]").forEach(el => el.onchange = async () => {
+  say("");
+  for (const f of [...el.files].slice(0, 60 - photos.length)) {
+    try { photos.push(await measure(f, el.dataset.cat)); } catch { say(`${f.name} could not be opened as a picture.`); }
+  }
+  el.value = ""; draw();
+});
+
+function use(id) { photos = samples.find(s => s.id === id).photos.map(p => ({...p})); say(""); draw(); }
+async function run() {
+  if (!photos.length) return say("Add photos or pick a made-up set first.");
+  const d = await api("/api/check", {consent: $("#consent").checked, adult: $("#adult").checked, today: today(), bonus: $("#bonus").checked,
+    photos: photos.map(({thumb, ...p}) => p)});
+  $("#out").innerHTML = `<p class="big">${d.ready ? "Ready to submit" : "Not ready yet"}</p><p>${d.accepted} photos usable, ${d.rejected} turned down. ${d.ready
+      ? `Example payment if accepted: <b>${money(d.pay_cents)}</b>.` : `Nothing is paid until the set is complete (${money(d.pay_if_complete_cents)} counted so far).`}</p>`
+    + (d.todo.length ? `<ul>${d.todo.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "")
+    + d.photos.map(p => `<div class="item"><span class="tag ${p.accepted ? "ok" : "no"}">${p.accepted ? "Usable" : "Retake"}</span><b>${esc(p.name)}</b><span>${esc(p.why.join(" "))}</span></div>`).join("");
+}
+$("#run").onclick = () => run().catch(() => { $("#out").innerHTML = ""; });
+
+async function show(tab) {
+  $("#mine").hidden = tab !== "mine"; $("#batch").hidden = tab !== "batch";
+  $("#t-mine").classList.toggle("on", tab === "mine"); $("#t-batch").classList.toggle("on", tab === "batch");
+  say("");
+  if (tab !== "batch") return;
+  const d = await api("/api/batch");
+  $("#batch").innerHTML = `<div class="card" id="c-batch"><h2>Today's made-up intake</h2><p class="big">${money(d.payable_cents)} payable</p>` +
+    d.rows.map(r => `<div class="item"><span class="tag ${r.ready ? "ok" : "no"}">${r.ready ? "Accept" : "Send back"}</span><b>${esc(r.who)}</b><span>${esc(r.note)}: ${r.accepted} usable, ${r.rejected} turned down. ${esc(r.todo.join(" "))}</span></div>`).join("") +
+    `</div><div class="card"><h2>Why photos were turned down</h2>${d.reasons.map(([why, n]) => `<div class="item"><b>${esc(why)}</b><span>${n}</span></div>`).join("")}
+    <p class="muted">The commonest reason is the first thing to fix in the instructions contributors read.</p></div>`;
+}
+$("#t-mine").onclick = () => show("mine");
+$("#t-batch").onclick = () => show("batch");
+
+const STEPS = [
+  ["#c-consent", "Consent comes before any check. The tour ticks both boxes for you; without them the server refuses.", () => { $("#consent").checked = $("#adult").checked = true; }],
+  ["#c-add", "Here is a made-up contributor with problem photos: dark, blurred, undated, and two turned the same way.", () => use("poor")],
+  ["#c-check", "Each photo now has a reason and a fix, so a contributor can retake it before sending.", run],
+  ["#c-check", "A complete set: four selfies from today and four older ones spread over years. It is ready.", async () => { use("complete"); await run(); }],
+  ["#c-batch", "The reviewer sees every set judged by the same rules, what is payable, and why photos fail.", () => show("batch")],
+  ["#c-add", "Now try your own photos. They are measured on your device and never uploaded. End of tour.", async () => { await show("mine"); photos = []; draw(); }],
+];
+let step = -1;
+const unmark = () => document.querySelectorAll(".hi").forEach(e => e.classList.remove("hi"));
+function endTour() { step = -1; unmark(); $("#tour").classList.remove("open"); }
+async function go(n) {
+  if (n >= STEPS.length) return endTour();
+  const [target, text, act] = STEPS[step = n];
+  $("#tour-next").disabled = true;
+  try {
+    await act(); unmark();
+    $("#tour").classList.add("open");
+    $("#tour-text").textContent = `${n + 1} of ${STEPS.length}. ${text}`;
+    $("#tour-next").textContent = n === STEPS.length - 1 ? "Finish" : "Next";
+    const el = $(target); el.classList.add("hi"); el.scrollIntoView({block: "start"});
+  } finally { $("#tour-next").disabled = false; }
+}
+$("#t-tour").onclick = async () => { await show("mine"); go(0); };
+$("#tour-next").onclick = () => go(step + 1);
+$("#tour-end").onclick = endTour;
+
+api("/api/samples?today=" + today()).then(d => {
+  samples = d;
+  $("#samples").innerHTML = d.map(s => `<button data-s="${s.id}">${esc(s.note)}</button>`).join("");
+  $("#samples").onclick = e => { if (e.target.dataset.s) use(e.target.dataset.s); };
+});
+</script></body></html>

@@ -2346,6 +2346,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2150 | **agency-ai-use-board** | Where is AI used or planned across a made-up agency, does each use fit its technology and rules, and what should the review board decide: findings in plain words, named decisions, one page for leaders. | FastAPI · UI | [open ↗](https://agency-ai-use-board.demo.tanglement.ai) | [README](projects/agency-ai-use-board/README.md) |
 | 2151 | **cfd-cluster-growth-desk** | A simulation cluster grows from 50 to 250 nodes: see what breaks at each step and the cheapest fix. | FastAPI · UI | [open ↗](https://cfd-cluster-growth-desk.demo.tanglement.ai) | [README](projects/cfd-cluster-growth-desk/README.md) |
 | 2152 | **security-finding-router** | Four scanners, one fix list: each finding gets an owner, a level with reasons and a due date, and a release gate answers whether a service may ship. | FastAPI · UI | [open ↗](https://security-finding-router.demo.tanglement.ai) | [README](projects/security-finding-router/README.md) |
+| 2153 | **photo-set-intake-check** | People who send face photos for an AI dataset need to know a set will pass before they send it. | FastAPI · UI | [open ↗](https://photo-set-intake-check.demo.tanglement.ai) | [README](projects/photo-set-intake-check/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
