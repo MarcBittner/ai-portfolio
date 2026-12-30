@@ -4,8 +4,8 @@ WORKDIR /app
 RUN pip install --no-cache-dir "uvicorn==0.58.0"
 # Django travels inside /app so the app also runs on a shared host that has only uvicorn.
 RUN pip install --no-cache-dir --no-compile --target /app/vendor "django>=5.1,<6" "djangorestframework>=3.15,<4" \
- && cd /app/vendor/django && rm -rf contrib/admin contrib/gis contrib/flatpages contrib/redirects \
- && find . /app/vendor/rest_framework -type d -name LC_MESSAGES -prune -exec rm -rf {} +
+ && rm -rf /app/vendor/django/contrib/admin/static /app/vendor/django/contrib/gis \
+ && find /app/vendor/django /app/vendor/rest_framework -type d -name LC_MESSAGES -prune -exec rm -rf {} +
 COPY src/ /app/src/
 ENV PORT=8080 PYTHONDONTWRITEBYTECODE=1
 USER app
