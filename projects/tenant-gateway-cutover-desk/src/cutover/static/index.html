@@ -135,7 +135,7 @@ async function run() {
 }
 
 function chart(rows) {
-  const max = Math.max(1, ...rows.map(r => r.served + r.unserved + r.limited)), h = 140;
+  const max = 1.18 * Math.max(1, ...rows.map(r => r.served + r.unserved + r.limited)), h = 140;
   const d = state.drill;
   let bars = `<rect x="${d.start_min * 10}" y="0" width="${Math.max(0, d.end_min - d.start_min) * 10}" height="${h}" fill="#fde68a" opacity=".5"/>`;
   rows.forEach(r => {
