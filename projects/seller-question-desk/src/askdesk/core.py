@@ -134,7 +134,7 @@ def ask(role, account, question, model="medium", size=40, top_k=3):
     out = {"route": kind, "route_label": ROUTE_LABELS[kind], "why": WHY[kind], "steps": [], "cited": [], "tokens_in": 0, "tokens_out": 0, "cost": 0.0, "proposal": None, "refused": False}
     sql, params, row = query(role, account, "id, name")
     if row is None:
-        out.update(refused=True, answer=f"Not shown: this account is outside the segments a {data.ROLES[role]['label'].lower()} may read. Nothing was searched and nothing would be sent to a model.", steps=[{"what": "Access check in the query", "detail": f"{sql}  {params}  → 0 rows"}])
+        out.update(refused=True, answer=f"Not shown: this account is outside the segments the {data.ROLES[role]['label']} role may read. Nothing was searched and nothing would be sent to a model.", steps=[{"what": "Access check in the query", "detail": f"{sql}  {params}  → 0 rows"}])
         return out
     if kind == "none":
         out["answer"] = WHY["none"]
@@ -176,7 +176,7 @@ def ask(role, account, question, model="medium", size=40, top_k=3):
             step_in = tokens("\n".join(seen))
             spent_in += step_in
             seen.append(result)
-            out["steps"].append({"what": what, "detail": f"model chooses the step: {step_in} tokens in"})
+            out["steps"].append({"what": what, "detail": f"one model step would take {step_in} tokens in"})
         out.update(answer=f"Proposed, not written: “{task['title']}” due in {task['due_in_days']} days, from [{task['source']}]. Approve it to write it to the CRM.", proposal=task, tokens_in=spent_in, tokens_out=3 * tokens(task["title"]))
     out["cost"] = cost(model, out["tokens_in"], out["tokens_out"])
     return out

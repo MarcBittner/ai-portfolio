@@ -22,10 +22,11 @@ button{cursor:pointer}button.primary{background:var(--go);border-color:var(--go)
 .tag.ok,.ok{color:var(--ok)}.tag.ok{background:#e3f4e9}.tag.bad{background:#fbe9e7;color:var(--bad)}.bad{color:var(--bad)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f2f5;padding:10px;border-radius:8px;font-size:.82rem;margin:.4em 0}
 ol,ul{padding-left:1.2em;margin:.4em 0;overflow-wrap:anywhere}
-table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{border-top:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{border-top:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
 th{color:var(--mute);font-weight:500}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;display:none}
 #tour button{padding:5px 12px}
+@media(max-width:600px){table,tbody,tr,td{display:block}tr:first-child{display:none}tr{border-top:1px solid var(--line);padding:6px 0}td{border:0;padding:1px 0}td::before{content:attr(data-l) ": ";color:var(--mute)}}
 .lit{outline:3px solid var(--go);outline-offset:2px}
 </style>
 <main>
@@ -80,6 +81,7 @@ async function api(path,body){
   if(!r.ok){const e=await r.json().catch(()=>({}));const d=e.detail;throw new Error(Array.isArray(d)?d.map(x=>x.loc.at(-1)+': '+x.msg).join('; '):d||('error '+r.status))}
   return r.json();
 }
+function label(el){const t=el.querySelector('table'),h=[...t.querySelectorAll('th')].map(x=>x.textContent);t.querySelectorAll('tr').forEach(r=>r.querySelectorAll('td').forEach((d,i)=>d.dataset.l=h[i]))}
 const body=()=>({role:$('role').value,account:$('account').value,model:$('model').value,size:+$('size').value,top_k:+$('top_k').value,question:$('question').value.trim()});
 let last=null;
 async function ask(){
@@ -113,6 +115,7 @@ async function cost(){
     $('cost').innerHTML=`<p><span class="tag ${b.within?'ok':'bad'}">${b.within?'Within budget':'Over budget'}</span> ${money(b.routed)} a month with routing. Sending every question to the agent: <b>${money(b.all_agent)}</b>.</p>
 <table><tr><th>Route</th><th>Questions a month</th><th>Tokens in / out each</th><th>Cost</th></tr>${b.lines.map(l=>`<tr><td>${esc(l.label)}</td><td>${l.questions.toLocaleString('en-US')}</td><td>${l.tokens_in} / ${l.tokens_out}</td><td>${money(l.cost)}</td></tr>`).join('')}</table>
 <p class="mute">Route shares and token sizes come from the test questions below, asked of every account. The CRM allows 2 calls a second: ${b.agent_runs_per_day.toLocaleString('en-US')} agent runs a day need ${b.crm_minutes_per_day} minutes of that limit.</p>`;
+    label($('cost'));
   }catch(e){$('cost').innerHTML=`<p class="bad">${esc(e.message)}</p>`}
 }
 const steps=[
@@ -147,6 +150,7 @@ api('/api/setup').then(s=>{
   $('chips').onclick=e=>{if(e.target.classList.contains('chip')){$('question').value=e.target.textContent;ask()}};
   $('targets').innerHTML='<table><tr><th>Tool</th><th>Weekly users / target</th><th>Last 4 weeks</th><th>Minutes saved a use</th><th>Value a week</th><th>State</th></tr>'+s.targets.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.users_now} / ${t.target_users}</td><td>${t.weekly_users.join(', ')}</td><td>${t.minutes_saved}</td><td>$${t.value_a_week.toLocaleString('en-US')}</td><td><span class="tag ${t.verdict==='met'?'ok':'bad'}">${esc(t.verdict)}</span></td></tr>`).join('')+'</table>';
   $('eval').innerHTML=`<p><b>${s.eval.passed} of ${s.eval.total}</b> routed as a person would.</p><table><tr><th>Question</th><th>Needs</th><th>Got</th></tr>${s.eval.rows.map(r=>`<tr><td>${esc(r.question)}</td><td>${esc(r.expected)}</td><td class="${r.pass?'ok':'bad'}">${esc(r.got)}${r.pass?'':' (miss)'}</td></tr>`).join('')}</table>`;
+  label($('targets'));label($('eval'));
   cost();
 }).catch(e=>{$('result').innerHTML=`<p class="bad">${esc(e.message)}. Reload the page to try again.</p>`});
 </script>
