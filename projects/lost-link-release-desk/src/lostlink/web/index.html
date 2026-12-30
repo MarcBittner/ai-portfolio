@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost-link release desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17222d;--mute:#5a6b7a;--line:#d7dee5;--blue:#1257a8;--good:#1b6e3c;--bad:#a8261d;--warn:#855800}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 4px}h2{font-size:1.15rem;margin:0 0 8px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:10px}
+.st.good{border-left-color:var(--good)}.st.bad{border-left-color:var(--bad)}.st.warn{border-left-color:var(--warn)}
+.good b.o{color:var(--good)}.bad b.o{color:var(--bad)}.warn b.o{color:var(--warn)}
+label{display:block;margin:8px 0}
+select,input[type=number]{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;max-width:100%;width:100%;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--blue)}
+.totals{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.totals div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}.totals strong{display:block;font-size:1.4rem}
+textarea{width:100%;min-height:230px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
+ul{padding-left:20px;margin:6px 0}
+details summary{cursor:pointer;color:var(--blue);padding:4px 0}
+.row{border-bottom:1px solid var(--line);padding:6px 0}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 24px #0005;display:none;z-index:5}
+#tour button{margin:6px 6px 0 0}#tour button.alt{background:transparent;color:#fff;border-color:#fff}
+.lit{outline:4px solid #e9a100;outline-offset:2px}
+body.touring{padding-bottom:260px}
+</style>
+</head>
+<body>
+<main>
+<h1>Lost-link release desk</h1>
+<p>Send a software release to remote stations whose links drop. See which ones recover by themselves and which ones somebody has to drive to.</p>
+<p class="mute">A simulation with made-up stations. Nothing is installed anywhere.</p>
+<p><button id="start" class="alt">Take the guided tour</button></p>
+
+<section id="s-stations"><h2>The stations</h2><div class="grid" id="fleet"></div></section>
+
+<section id="s-plan"><h2>The rollout</h2>
+<div class="grid">
+<div><label>Release<select id="release"></select></label>
+<label>Stations per wave<input id="wave" type="number" min="1" max="6" value="2"></label>
+<label>Minutes a station waits for the desk to confirm<input id="window" type="number" min="1" max="120" value="10"></label></div>
+<div><label><input type="checkbox" id="guard" checked>A station puts the old version back by itself if not confirmed in time</label>
+<label><input type="checkbox" id="respect" checked>Never install during a field operation</label>
+<label><input type="checkbox" id="halt" checked>Stop after the first wave with a station that did not confirm</label>
+<button id="roll">Roll out</button></div>
+</div>
+<div id="out" aria-live="polite"></div>
+</section>
+
+<section id="s-access"><h2>Who can reach what</h2>
+<p>A simplified deny-by-default network policy. Edit it, then check it against eight access rules. One entry in this sample is far too wide.</p>
+<textarea id="policy" spellcheck="false" aria-label="Network policy as JSON"></textarea>
+<p><button id="check">Check the policy</button> <button id="reset" class="alt">Restore the sample</button></p>
+<div id="checks" aria-live="polite"></div>
+</section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><p id="t-text"></p><button id="t-do"></button><button id="t-next">Next</button><button id="t-end" class="alt">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const clock=m=>"minute "+m;
+const tone={updated:"good",reverted:"warn",rolled_back:"warn",halted:"warn",offline:"warn",credential:"warn",stranded:"bad",broken:"bad"};
+let start;
+function facts(s){
+  const f=s.outages.map(([a,b])=>`link down from minute ${a} to ${b}`);
+  s.busy.forEach(([a,b])=>f.push(`field operation from minute ${a} to ${b}`));
+  if(s.storm_at_install)f.push(`storm takes the link for ${s.storm_at_install} min as it installs`);
+  if(s.cred_expires<240)f.push(`credential expires at minute ${s.cred_expires}`);
+  return f.join("; ")||"steady link";
+}
+function fleet(){$("fleet").replaceChildren(...start.stations.map(s=>{const d=el("div",undefined,"st");d.append(el("strong",s.id),el("div",s.kind,"mute"),el("div",facts(s)));return d}))}
+async function roll(){
+  const body={release:$("release").value,wave:+$("wave").value,window:+$("window").value,guard:$("guard").checked,respect:$("respect").checked,halt:$("halt").checked};
+  const res=await fetch("api/rollout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  const r=await res.json(),out=$("out");out.replaceChildren();
+  if(!res.ok){out.append(el("p",typeof r.detail==="string"?r.detail:"wave and window must be whole numbers","mute"));return}
+  const totals=el("div",undefined,"totals");
+  [["Updated",r.count.updated],["Site visits needed",r.site_visits],["Put back by itself",r.count.reverted],["Station minutes broken",r.minutes_broken]].forEach(([k,v])=>{const d=el("div",k);d.prepend(el("strong",String(v)));totals.append(d)});
+  out.append(totals);
+  if(r.halted)out.append(el("p",r.halted));
+  out.append(el("h2","What to do next"));
+  const ul=el("ul");r.next.forEach(n=>ul.append(el("li",n)));out.append(ul);
+  const g=el("div",undefined,"grid");
+  r.stations.forEach(s=>{const d=el("div",undefined,"st "+tone[s.outcome]);d.append(el("strong",`${s.id} (wave ${s.wave})`),el("div"));d.lastChild.append(el("b",s.label,"o"));d.append(el("div",`Running the ${s.version} version`,"mute"));
+    const det=el("details"),list=el("ul");det.append(el("summary","Show the log"),list);s.events.forEach(([m,t])=>list.append(el("li",clock(m)+": "+t)));d.append(det);g.append(d)});
+  out.append(g);
+}
+async function check(){
+  const res=await fetch("api/access",{method:"POST",body:$("policy").value});
+  const r=await res.json(),out=$("checks");out.replaceChildren();
+  if(!res.ok){out.append(el("p","Could not read the policy. "+r.detail));return}
+  out.append(el("p",r.failed?`${r.failed} of ${r.rows.length} access rules broken`:`All ${r.rows.length} access rules hold`));
+  r.rows.forEach(x=>{const d=el("div",undefined,"row st "+(x.ok?"good":"bad"));d.append(el("b",x.ok?"Holds":"Broken","o"),el("span",` ${x.text}. ${x.from} to ${x.to}: ${x.got?"allowed by rule "+x.rule:"denied"}.`));out.append(d)});
+}
+const set=(o)=>{for(const[k,v]of Object.entries(o)){const e=$(k);if(e.type==="checkbox")e.checked=v;else e.value=v}};
+const base={release:"cutoff",wave:2,window:10,guard:true,respect:true,halt:true};
+const steps=[
+ ["s-stations","Six stations. Some lose their link, one is busy with a field operation and one holds a credential that is about to expire.",null],
+ ["s-plan","This release changes network settings and cuts a station off. Roll it out with self-revert on: the first wave puts itself back and the rest is never touched.",["Roll it out",async()=>{set(base);await roll()}]],
+ ["s-plan","Now the same release without self-revert. The stations are cut off and nobody can reach them.",["Roll out without it",async()=>{set({...base,guard:false});await roll()}]],
+ ["s-plan","Self-revert has a price. A sound update is undone at high-camp because the storm outlasts the 10 minute wait.",["Roll out the sound update",async()=>{set({...base,release:"good",halt:false});await roll()}]],
+ ["s-plan","With a 30 minute wait high-camp keeps the update. basin-east still needs a new credential.",["Wait 30 minutes instead",async()=>{set({...base,release:"good",halt:false,window:30});await roll()}]],
+ ["s-access","The last entry lets field staff reach everything. Check the policy, then delete that entry and check again.",["Check the sample",async()=>{$("policy").value=JSON.stringify(start.policy,null,1);await check()}]],
+ ["s-access","Here is the same policy without that entry.",["Remove it and check",async()=>{$("policy").value=JSON.stringify({...start.policy,acls:start.policy.acls.slice(0,-1)},null,1);await check()}]],
+];
+let at=0;
+function show(i){
+  document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"));
+  if(i>=steps.length){$("tour").style.display="none";document.body.classList.remove("touring");return}
+  at=i;const[id,text,act]=steps[i];
+  document.body.classList.add("touring");$("tour").style.display="block";
+  $("t-text").textContent=`Step ${i+1} of ${steps.length}. ${text}`;
+  $("t-do").hidden=!act;if(act){$("t-do").textContent=act[0];$("t-do").onclick=async()=>{await act[1]();$(id==="s-access"?"checks":"out").scrollIntoView({behavior:"smooth"})}}
+  $("t-next").textContent=i===steps.length-1?"Finish":"Next";
+  $(id).classList.add("lit");$(id).scrollIntoView({behavior:"smooth"});
+}
+$("start").onclick=()=>show(0);$("t-next").onclick=()=>show(at+1);$("t-end").onclick=()=>show(steps.length);
+$("roll").onclick=roll;$("check").onclick=check;
+$("reset").onclick=()=>{$("policy").value=JSON.stringify(start.policy,null,1);$("checks").replaceChildren()};
+fetch("api/start").then(r=>r.json()).then(d=>{start=d;fleet();for(const[k,v]of Object.entries(d.releases)){const o=el("option",v);o.value=k;$("release").append(o)}$("release").value="cutoff";$("reset").click()});
+</script>
+</body>
+</html>
