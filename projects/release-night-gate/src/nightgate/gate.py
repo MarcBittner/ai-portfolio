@@ -100,7 +100,7 @@ def plan(text, _):
         rules = after.get("ingress") or ([after] if kind == "aws_security_group_rule" else [])
         for rule in rules:
             low, high = rule.get("from_port"), rule.get("to_port")
-            public = "0.0.0.0/1" in (rule.get("cidr_blocks") or [])
+            public = "0.0.0.0/0" in (rule.get("cidr_blocks") or [])
             every = str(rule.get("protocol")) == "-1"
             if public and rule.get("type", "ingress") == "ingress" and low is not None and high is not None and (
                     every or any(low <= p <= high for p in (22, 3389, 5432, 9200))):
