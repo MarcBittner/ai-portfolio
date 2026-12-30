@@ -28,8 +28,8 @@ class Trial(BaseModel):
     audience: Literal["engineer", "executive"] = "engineer"
 
 
-@app.get("/healthz")
-def healthz():
+@app.get("/health")
+def health():
     return {"ok": True}
 
 

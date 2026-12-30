@@ -57,4 +57,4 @@ def test_plan_follows_discovery_and_bad_input_is_refused():
 
 def test_page_and_health():
     assert "Edge trial desk" in client.get("/").text
-    assert client.get("/healthz").json() == {"ok": True}
+    assert client.get("/health").json() == {"ok": True}
