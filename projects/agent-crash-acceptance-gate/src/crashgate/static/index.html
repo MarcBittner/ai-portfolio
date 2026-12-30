@@ -40,7 +40,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef1ee;border-radius
 <label>Invoice amount in dollars <input id="amount" type="number" min="1" max="100000"></label>
 <label>Text of the request <textarea id="note" rows="2" maxlength="400"></textarea></label>
 <label>Worker dies at <select id="step"></select></label>
-<label>Moment <select id="when"><option value="after">after the step acted, before its state was saved</option><option value="before">before the step acted</option></select></label>
+<label>Moment <select id="when"><option value="after">after it acted, not yet saved</option><option value="before">before it acted</option></select></label>
 <label><input type="checkbox" id="corrected"> The invoice is corrected (+$600) after approval</label>
 </section>
 <section id="guards">
@@ -157,7 +157,7 @@ fetch('/api/options').then(r=>r.json()).then(o=>{
   $('step').add(new Option('nowhere: it stays alive',''));
   for(const [k,v] of Object.entries(o.steps))$('step').add(new Option(v,k));
   for(const [k,v] of Object.entries(o.protections)){
-    const l=el('label'),i=el('input');i.type='checkbox';i.name=k;i.checked=true;l.append(i,' '+v);$('prot').append(l)}
+    const l=el('label'),i=el('input');i.type='checkbox';i.name=k;i.checked=true;l.append(i,' '+v);i.onchange=()=>{$('release').textContent='';$('criteria').replaceChildren()};$('prot').append(l)}
   $('step').value='pay';$('case').onchange=pick;pick();
 });
 </script>
