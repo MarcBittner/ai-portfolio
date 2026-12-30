@@ -10802,6 +10802,6 @@
   {
     "name": "threat-model-signoff-desk",
     "tag": "A security consulting team wants AI to speed up threat models without sending a client anything nobody has checked.",
-    "url": "https://threat-model-signoff-desk.demo.tanglement.ai"
+    "url": "https://threat-model-signoff-desk-demo.tanglement.dev"
   }
 ]

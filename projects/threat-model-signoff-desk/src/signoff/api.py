@@ -28,6 +28,7 @@ class Review(BaseModel):
 class Ask(BaseModel):
     component: str = Field(max_length=40)
     facts: dict[str, dict[str, bool]] = {}
+    use_model: bool = True
 
 
 @app.exception_handler(core.Refused)
@@ -58,4 +59,4 @@ def review(r: Review):
 
 @app.post("/api/draft")
 def draft(a: Ask, request: Request):
-    return drafter.draft(a.component, core.facts_with(a.facts), request.client.host if request.client else "")
+    return drafter.draft(a.component, core.facts_with(a.facts), request.client.host if request.client else "", a.use_model)

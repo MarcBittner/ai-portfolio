@@ -24,7 +24,7 @@ def test_only_signed_risks_reach_the_brief():
 
 
 def test_draft_that_contradicts_the_facts_cannot_be_signed():
-    drafts = drafter.draft("db", core.facts_with({}))["drafts"]
+    drafts = drafter.draft("db", core.facts_with({}), use_model=False)["drafts"]
     t = next(t for t in review(drafts=drafts)["threats"] if t["id"] == "ai:0")
     assert t["status"] == "blocked"
     after = review(drafts=drafts, decisions=sign(t))
@@ -33,7 +33,7 @@ def test_draft_that_contradicts_the_facts_cannot_be_signed():
 
 
 def test_draft_naming_a_missing_component_is_blocked():
-    drafts = drafter.draft("assistant", core.facts_with({}))["drafts"]
+    drafts = drafter.draft("assistant", core.facts_with({}), use_model=False)["drafts"]
     problems = [p for t in review(drafts=drafts)["threats"] for p in t["problems"]]
     assert any("not in the inventory: vector-store" in p for p in problems)
 
@@ -42,7 +42,7 @@ def test_a_changed_fact_voids_the_signature():
     first = review()
     t = next(t for t in first["threats"] if t["id"] == "broken-ownership:api")
     decisions = sign(t)
-    drafts = drafter.draft("api", core.facts_with({}))["drafts"]
+    drafts = drafter.draft("api", core.facts_with({}), use_model=False)["drafts"]
     ai = next(x for x in review(drafts=drafts)["threats"] if x["id"] == "ai:0")
     decisions.update(sign(ai))
     after = review(drafts=drafts, decisions=decisions, facts={"api": {"rate_limit": True}})

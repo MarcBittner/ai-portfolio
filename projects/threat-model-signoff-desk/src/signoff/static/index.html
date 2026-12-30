@@ -43,7 +43,7 @@ body.touring{padding-bottom:240px}
 
 <section id="s2"><h2>2. Ask for AI drafts</h2>
 <p class="mute">Pick a component. A draft that names something that is not there, or contradicts the facts above, cannot be signed.</p>
-<div class="row"><select id="pick" aria-label="Component to draft for"></select><button class="go" id="draft">Draft threats</button><button id="all">Draft for all</button></div>
+<div class="row"><select id="pick" aria-label="Component to draft for"></select><button class="go" id="draft">Ask the model</button><button id="all">Load sample drafts</button></div>
 <p id="note" role="status"></p></section>
 
 <section id="s3"><h2>3. Review and sign</h2>
@@ -114,11 +114,11 @@ function drawThreats() {
   }));
 }
 
-async function askFor(ids) {
+async function askFor(ids, useModel) {
   $("#note").className = ""; $("#note").textContent = "Drafting…";
   let note = "";
   for (const cid of ids) {
-    const j = await call("/api/draft", {component: cid, facts});
+    const j = await call("/api/draft", {component: cid, facts, use_model: useModel});
     for (const d of j.drafts) if (!drafts.some(x => x.title === d.title)) drafts.push(d);
     note = j.note;
   }
@@ -133,7 +133,7 @@ async function signTop() {
 
 const TOUR = [
   ["#s1", "This is the client's system as the team recorded it. Fixed rules already raise threats from these facts.", null],
-  ["#s2", "Now ask for drafts for every component. The model only proposes.", () => askFor(Object.keys(start.components))],
+  ["#s2", "Now the AI drafts. The tour loads recorded sample drafts, some wrong on purpose. Ask the model asks a live model for one component.", () => askFor(Object.keys(start.components), false)],
   ["#s3", "Each draft was checked against the facts. The blocked ones name a missing component or contradict the record, so they cannot be signed.", null],
   ["#s3", "The reviewer signs the highest risks. The tour signs three as a stand-in.", signTop],
   ["#s4", "The client brief holds only signed risks and says how many are still unread.", null],
@@ -157,8 +157,8 @@ async function tour(i) {
   start = await call("/api/start");
   $("#pick").append(...Object.entries(start.components).map(([v, c]) => el("option", {value: v, textContent: c.name})));
   $("#pick").value = "assistant";
-  $("#draft").onclick = guard(() => askFor([$("#pick").value]));
-  $("#all").onclick = guard(() => askFor(Object.keys(start.components)));
+  $("#draft").onclick = guard(() => askFor([$("#pick").value], true));
+  $("#all").onclick = guard(() => askFor(Object.keys(start.components), false));
   $("#reset").onclick = guard(async () => { facts = {}; drafts = []; decisions = {}; $("#note").textContent = ""; await review(); });
   $("#copy").onclick = guard(async () => { await navigator.clipboard.writeText($("#brief").textContent); $("#copy").textContent = "Copied"; });
   $("#tourStart").onclick = guard(() => tour(0));
