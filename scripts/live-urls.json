@@ -1932,5 +1932,6 @@
  "lab-to-core-handoff-call": "https://lab-to-core-handoff-call.demo.tanglement.ai",
  "lesson-address-planner": "https://lesson-address-planner.demo.tanglement.ai",
  "safe-handoff-desk": "https://safe-handoff-desk.demo.tanglement.ai",
- "threat-model-signoff-desk": "https://threat-model-signoff-desk-demo.tanglement.dev"
+ "threat-model-signoff-desk": "https://threat-model-signoff-desk-demo.tanglement.dev",
+  "launch-cut-room": "https://launch-cut-room-demo.tanglement.dev"
 }
