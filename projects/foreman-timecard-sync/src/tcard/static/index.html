@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foreman time card: offline queue and sync</title>
+<style>
+:root{--line:#d8d8d2;--dim:#5d5d57;--acc:#8a4b00;--bad:#a4161a;--ok:#1b6b34;--bg:#f6f5f1}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:#1c1c1a;padding-bottom:190px;overflow-wrap:anywhere}
+header,main{max-width:760px;margin:0 auto;padding:10px 12px}
+h1{font-size:21px;margin:4px 0}h2{font-size:16px;margin:0 0 6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.card.on{outline:3px solid var(--acc)}
+button{font:inherit;min-height:40px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.item{border-top:1px solid var(--line);padding:7px 0}
+.dim{color:var(--dim)}.bad{color:var(--bad)}.ok{color:var(--ok)}
+#signal{font-weight:600}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#1c1c1a;color:#fff;padding:10px 12px;max-height:185px;overflow:auto}
+#tour div{max-width:736px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+<h1>Foreman time card</h1>
+<p>Say what the crew did, check the draft, and save it with or without signal. The office never gets a card twice and nothing is overwritten without you seeing it.</p>
+<p class="dim">All people, cost codes and hours here are made up. The signal switch stands in for the jobsite, and the office copy is kept in this browser.</p>
+<div class="row"><button class="go" id="start">Show me around</button><button id="reset">Start over</button></div>
+</header>
+<main>
+<section class="card" id="s-note">
+<h2>1 · Crew note</h2>
+<div class="dim">Crew: Ana, Ben, Cruz, Dee. Codes: 2100 trenching, 3000 pipe, 3300 concrete, 4100 backfill. Type, or use the microphone key on your phone keyboard. A fixed set of rules reads the note, not an AI model.</div>
+<textarea id="note" rows="3" maxlength="600" aria-label="Crew note">Ana 8 hours trenching, Ben 6 on pipe and 2 on backfill; Cruz and Dee 7.5 concrete.</textarea>
+<div class="row"><button class="go" id="read">Read the note</button></div>
+<div id="draft" aria-live="polite"></div>
+</section>
+<section class="card" id="s-queue">
+<h2>2 · Waiting on the phone</h2>
+<div class="row"><span id="signal"></span><button id="toggle"></button></div>
+<div class="row"><button class="go" id="send">Sync now</button><label><input type="checkbox" id="lose"> lose the office's reply once</label></div>
+<div id="queue"></div>
+<div id="said" aria-live="polite"></div>
+</section>
+<section class="card" id="s-office">
+<h2>3 · Office copy</h2>
+<div class="row"><button id="edit">Office changes Ben's pipe hours</button></div>
+<div id="office"></div>
+</section>
+</main>
+<div id="tour" hidden><div><p id="step" style="margin:0 0 8px"></p><div class="row"><button class="go" id="do">Do it</button><button id="next">Next</button><button id="end">Close tour</button></div></div></div>
+<script>
+const KEY = "tcard-v1", $ = id => document.getElementById(id);
+const fresh = () => ({online: true, queue: [], office: [], seen: {}, applied: []});
+let S = fresh(), codes = {}, draft = null, busy = false;
+try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const key = x => x.worker + "|" + x.code;
+const label = x => `${x.worker} · ${x.code} ${codes[x.code] || ""} · ${x.hours} h`;
+const button = (text, fn, cls) => { const b = el("button", text, cls); b.onclick = fn; return b; };
+const say = (text, cls) => $("said").append(el("div", text, cls));
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error("The server refused the request (" + r.status + ")");
+  return r.json();
+}
+function render() {
+  $("signal").textContent = S.online ? "Signal: on" : "Signal: none";
+  $("signal").className = S.online ? "ok" : "bad";
+  $("toggle").textContent = S.online ? "Drive out of range" : "Back in range";
+  $("queue").replaceChildren(...(S.queue.length ? S.queue.map(op => {
+    const d = el("div", label(op), "item");
+    if (op.conflict !== undefined) {
+      const row = el("div", "", "row");
+      row.append(button("Keep mine", () => { op.base = op.version; delete op.conflict; save(); render(); }),
+                 button("Keep office", () => { S.queue = S.queue.filter(x => x !== op); S.seen[key(op)] = op.version; save(); render(); }));
+      d.append(el("div", `Conflict: the office has ${op.conflict} h, you have ${op.hours} h.`, "bad"), row);
+    }
+    return d;
+  }) : [el("div", "Nothing waiting.", "dim")]));
+  $("office").replaceChildren(...(S.office.length ? S.office.map(x => el("div", label(x), "item")) : [el("div", "No cards yet.", "dim")]));
+}
+async function read() {
+  $("draft").replaceChildren();
+  const text = $("note").value.trim();
+  if (!text) { $("draft").append(el("div", "Write a note first.", "bad")); return; }
+  try { draft = await post("/api/parse", {text}); }
+  catch (e) { $("draft").append(el("div", e.message + ". Your note is still here.", "bad")); return; }
+  draft.lines.forEach(x => $("draft").append(el("div", label(x), "item")));
+  draft.problems.forEach(p => $("draft").append(el("div", `Not taken: “${p.text}” (${p.why})`, "item bad")));
+  if (draft.lines.length) $("draft").append(button("Confirm and queue", confirmDraft, "go"));
+}
+function confirmDraft() {
+  if (!draft) return;
+  for (const line of draft.lines) {
+    const k = key(line), old = S.queue.find(x => key(x) === k);
+    S.queue = S.queue.filter(x => x !== old);
+    S.queue.push({...line, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+                  base: old ? old.base : (S.seen[k] || 0)});
+  }
+  draft = null; $("draft").replaceChildren(el("div", "Queued on the phone.", "ok")); save(); render();
+}
+async function send() {
+  $("said").replaceChildren();
+  if (!S.online) return say("No signal. The cards stay on the phone.", "bad");
+  if (!S.queue.length) return say("Nothing to send.", "dim");
+  if (busy) return;
+  busy = true;
+  const sent = S.queue.slice(0, 32);
+  try {
+    const out = await post("/api/sync", {office: S.office, applied: S.applied.slice(-500),
+      ops: sent.map(({id, worker, code, hours, base}) => ({id, worker, code, hours, base}))});
+    S.office = out.office; S.applied = out.applied.slice(-500);
+    if ($("lose").checked) {
+      $("lose").checked = false;
+      say("The office saved them, but the reply was lost. The phone keeps its queue. Sync again.", "bad");
+    } else {
+      for (const r of out.results) {
+        const op = sent.find(x => x.id === r.id);
+        if (r.status === "conflict") { op.conflict = r.office_hours; op.version = r.office_version; say(`${r.worker} ${r.code}: conflict, choose above.`, "bad"); continue; }
+        if (r.status === "refused") say(r.why + ". The card stays here.", "bad");
+        else {
+          S.queue = S.queue.filter(x => x !== op);
+          const now = S.office.find(x => key(x) === key(r));
+          if (now) S.seen[key(r)] = now.version;
+          say(`${r.worker} ${r.code}: ` + {saved: "saved", same: "office already had it", duplicate: "already saved, not added again"}[r.status], "ok");
+        }
+      }
+    }
+  } catch (e) { say(e.message + ". The cards stay on the phone.", "bad"); }
+  busy = false; save(); render();
+}
+function officeEdit() {
+  $("said").replaceChildren();
+  const row = S.office.find(x => x.worker === "Ben" && x.code === "3000");
+  if (!row) return say("Sync a card for Ben on 3000 pipe first.", "dim");
+  row.hours = row.hours === 5 ? 4 : 5; row.version += 1; save(); render();
+  say(`The office set Ben's pipe hours to ${row.hours}. The phone does not know yet.`, "dim");
+}
+function setOnline(v) { S.online = v; save(); render(); }
+
+const STEPS = [
+  ["s-note", "A foreman says what the crew did. Press Do it to turn the note into draft lines.", read],
+  ["s-note", "Nothing is saved until a person confirms. Press Do it to confirm.", async () => { if (!draft) await read(); confirmDraft(); }],
+  ["s-queue", "Cards wait on the phone. Do it: sync, but lose the reply on the way back.", () => { setOnline(true); $("lose").checked = true; return send(); }],
+  ["s-queue", "Sync again. The office recognises the same cards and does not add them twice.", send],
+  ["s-office", "Meanwhile the office corrects Ben's pipe hours. Press Do it.", officeEdit],
+  ["s-queue", "Out of range, you record 7 hours for Ben, then come back and sync. You choose which figure wins.",
+    async () => { setOnline(false); $("note").value = "Ben 7 on pipe"; await read(); confirmDraft(); setOnline(true); await send(); }],
+  ["s-queue", "Choose Keep mine or Keep office above. With Keep mine, press Do it to send it.", send],
+];
+let at = 0;
+function show(i) {
+  at = i;
+  document.querySelectorAll(".card").forEach(c => c.classList.toggle("on", c.id === STEPS[i][0]));
+  $("step").textContent = `Step ${i + 1} of ${STEPS.length}. ${STEPS[i][1]}`;
+  $("do").disabled = false; $("next").hidden = i === STEPS.length - 1; $("tour").hidden = false;
+  $(STEPS[i][0]).scrollIntoView({block: "start", behavior: "smooth"});
+}
+function end() { $("tour").hidden = true; document.querySelectorAll(".card").forEach(c => c.classList.remove("on")); }
+function reset() { S = fresh(); draft = null; save(); $("draft").replaceChildren(); $("said").replaceChildren(); $("lose").checked = false; render(); }
+
+$("start").onclick = () => { reset(); $("note").value = $("note").defaultValue; show(0); };
+$("reset").onclick = () => { reset(); $("note").value = $("note").defaultValue; end(); };
+$("do").onclick = async () => { $("do").disabled = true; await STEPS[at][2](); $("do").disabled = false; };
+$("next").onclick = () => show(at + 1);
+$("end").onclick = end;
+$("read").onclick = read;
+$("send").onclick = send;
+$("edit").onclick = officeEdit;
+$("toggle").onclick = () => setOnline(!S.online);
+fetch("/api/setup").then(r => r.json()).then(d => { codes = d.codes; render(); });
+render();
+</script>
+</body>
+</html>
