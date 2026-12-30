@@ -122,7 +122,9 @@ def check(text: str, group: dict, rows: list[dict]) -> list[dict]:
     """Each sentence must cite sightings of this cluster, name only indicators those sightings hold, and use only counts the code computed."""
     by_id = {r["id"]: r for r in rows if r["id"] in group["sightings"]}
     out = []
-    text = re.sub(r"([.!?])\s*((?:\[S-\d+\]\s*)+)", lambda m: f" {m.group(2).strip()}{m.group(1)} ", text.strip())
+    text = text.strip()
+    if not text.startswith("["):
+        text = re.sub(r"([.!?])\s*((?:\[S-\d+\]\s*)+)", lambda m: f" {m.group(2).strip()}{m.group(1)} ", text)
     for sentence in filter(None, (s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\[])|\n+", text))):
         cited = ID.findall(sentence)
         why = ""

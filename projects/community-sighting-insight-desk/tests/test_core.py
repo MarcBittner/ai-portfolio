@@ -61,3 +61,10 @@ def test_blank_input_names_the_field():
 def test_page_and_scripts_are_served():
     for path in ("/", "/health", "/static/app.js", "/static/react.production.min.js"):
         assert c.get(path).status_code == 200
+
+
+def test_leading_citations_stay_with_their_own_sentence():
+    b = core.board([], {})
+    g = next(x for x in b["clusters"] if x["key"] == "S-106")
+    got = core.check("[S-106] A file was dropped. [S-107] A kiosk looked up sync.cdn-files[.]example. It was odd.", g, b["observations"])
+    assert [(core.ID.findall(s["text"]), s["ok"]) for s in got] == [(["S-106"], True), (["S-107"], True), ([], False)]
