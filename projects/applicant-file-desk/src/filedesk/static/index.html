@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Applicant file desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1b2430;--mute:#5a6675;--line:#d9dee6;--bg:#f5f6f8;--ok:#17663a;--hold:#8a4b00;--go:#1f4fbf}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .6em}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.92rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 12px;min-height:44px}
+button{cursor:pointer}button.primary{background:var(--go);border-color:var(--go);color:#fff;font-weight:600}
+input,select,textarea{width:100%}textarea{font:13px/1.4 ui-monospace,monospace;min-height:190px;white-space:pre;overflow:auto}
+label{display:block;font-weight:600;font-size:.92rem;margin:.6em 0 .2em}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.verdict{font-size:1.35rem;font-weight:700}.ok{color:var(--ok)}.hold{color:var(--hold)}
+blockquote{margin:.35em 0;padding:4px 8px;border-left:3px solid var(--line);font:13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+ul{padding-left:18px;margin:.3em 0}li{margin:.35em 0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px;border-radius:8px;font:14px/1.45 system-ui,sans-serif}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;overflow-wrap:anywhere}
+.checks label{font-weight:400;display:flex;gap:8px;align-items:center;min-height:36px;margin:0}.checks input{width:20px;min-height:20px;flex:none}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px;z-index:9;box-shadow:0 6px 24px #0005}
+#tour button{background:#fff;color:var(--ink)}
+.lit{outline:3px solid var(--go);outline-offset:2px}
+body.touring{padding-bottom:45vh}
+</style>
+</head>
+<body>
+<main>
+<h1>Applicant file desk</h1>
+<p>Checks the documents in a rental application against each other. What it can confirm, it confirms with the line it came from. What it cannot, goes to a person with the question to ask. It never declines anyone.</p>
+<p class="mute">All people, employers and documents here are made up. No language model is called: the reading is done by written rules, so every figure can be traced. Nothing you type is stored.</p>
+<div class="row"><button id="tourbtn">Guided tour</button></div>
+
+<div class="cols">
+<div>
+<section class="card" id="pick">
+<h2>1. The file</h2>
+<label for="file">Made-up applicant</label><select id="file"></select>
+<label for="name">Applicant name</label><input id="name">
+<label for="rent">Monthly rent asked</label><input id="rent" type="number" min="0" inputmode="decimal">
+</section>
+<section class="card" id="docs">
+<h2>2. The documents</h2>
+<p class="mute">Change any figure and check again.</p>
+<div id="doclist"></div>
+<div class="row"><button id="add">Add a document</button></div>
+</section>
+<div class="row"><button class="primary" id="run">Check file</button></div>
+</div>
+<div>
+<section class="card" id="result" aria-live="polite"><h2>3. Result</h2><p class="mute">Press “Check file”.</p></section>
+<section class="card" id="measure">
+<h2>4. How well does it work?</h2>
+<p class="mute">42 made-up files with a known right answer: honest ones and eight kinds of fault. Switch a check off to see what it was catching.</p>
+<div class="checks" id="checks"></div>
+<div class="row"><button id="measurebtn">Measure</button></div>
+<div id="scores" aria-live="polite"></div>
+</section>
+</div>
+</div>
+</main>
+<div id="tour" hidden><p id="tourtext"></p><div class="row"><button id="next">Next</button><button id="end">End tour</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let files=[],checks={},accepted={},last=null;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+async function post(url,data){
+  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.detail||'The server did not answer. Try again.');
+  return j;
+}
+function addDoc(text){
+  const box=el('div'),n=$('doclist').children.length+1,t=el('textarea'),rm=el('button','Remove');
+  t.value=text;t.setAttribute('aria-label','Document '+n);t.spellcheck=false;
+  t.oninput=stale;rm.onclick=()=>{box.remove();stale()};
+  box.append(el('label','Document '+n),t,rm);$('doclist').append(box);
+}
+function stale(){accepted={};if(last){last=null;$('result').replaceChildren(el('h2','3. Result'),el('p','The file changed. Press “Check file”.','mute'))}}
+function load(f){
+  $('name').value=f.applicant;$('rent').value=f.rent;$('doclist').replaceChildren();f.documents.forEach(addDoc);stale();
+}
+async function run(){
+  const out=$('result');
+  $('run').disabled=true;out.replaceChildren(el('h2','3. Result'),el('p','Checking…','mute'));
+  try{
+    last=await post('/api/check',{applicant:$('name').value,rent:Number($('rent').value||0),documents:[...document.querySelectorAll('#doclist textarea')].map(t=>t.value),accepted});
+    show(last);
+  }catch(e){last=null;out.replaceChildren(el('h2','3. Result'),el('p',e.message,'hold'))}
+  $('run').disabled=false;
+}
+function show(r){
+  const out=$('result');out.replaceChildren(el('h2','3. Result'));
+  out.append(el('p',r.verdict[0].toUpperCase()+r.verdict.slice(1),'verdict '+(r.verdict==='needs a person'?'hold':'ok')));
+  out.append(el('p','Confirmed monthly income: '+money(r.monthly_income)+(r.rent_multiple!==null?' · '+r.rent_multiple+' × rent':'')));
+  if(r.sources.length){const u=el('ul');r.sources.forEach(s=>u.append(el('li',(s.confirmed?'Confirmed ':'Not confirmed ')+money(s.monthly)+' a month: '+s.how+' (document '+s.doc+')')));out.append(u)}
+  if(r.findings.length){
+    out.append(el('h2','What a person has to look at'));
+    r.findings.forEach(f=>{
+      const d=el('div',undefined,'finding');
+      d.append(el('p',(f.doc?'Document '+f.doc+': ':'')+f.problem));
+      if(f.quote)d.append(el('blockquote',f.quote));
+      if(f.accepted){d.append(el('p','Accepted by the reviewer: '+f.accepted,'ok'));const b=el('button','Undo');b.onclick=()=>{delete accepted[f.id];run()};d.append(b)}
+      else if(f.doc){
+        const i=el('input');i.placeholder='Reason to accept it anyway';i.setAttribute('aria-label','Reason to accept: '+f.problem);
+        const b=el('button','Accept with this reason');const row=el('div',undefined,'row');
+        b.onclick=()=>{if(!i.value.trim()){i.focus();i.placeholder='Write the reason first';return}accepted[f.id]=i.value.trim();run()};
+        row.append(i,b);d.append(row);
+      }
+      out.append(d);
+    });
+  }
+  if(r.message){out.append(el('h2','Message to the applicant'),el('pre',r.message));const c=el('button','Copy message');c.onclick=()=>navigator.clipboard.writeText(r.message).then(()=>c.textContent='Copied',()=>c.textContent='Select the text to copy');out.append(c)}
+  const det=el('details');det.append(el('summary','What was read, line by line'));
+  r.documents.forEach(d=>{
+    det.append(el('p','Document '+d.number+': '+d.kind));
+    Object.entries(d.fields).forEach(([k,v])=>{det.append(el('p',k.replace('_',' ')+':','mute'),el('blockquote',v.quote))});
+    d.rows.forEach(x=>det.append(el('blockquote',x.quote)));
+  });
+  const save=el('button','Download decision record');
+  save.onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));a.download='decision-record.json';a.click();URL.revokeObjectURL(a.href)};
+  const row=el('div',undefined,'row');row.append(save);out.append(det,row);
+}
+function table(head,rows){const t=el('table');[head,...rows].forEach((r,i)=>{const tr=el('tr');r.forEach(c=>tr.append(el(i?'td':'th',String(c))));t.append(tr)});return t}
+async function measure(){
+  const s=$('scores');s.replaceChildren(el('p','Measuring…','mute'));
+  try{
+    const r=await post('/api/measure',{off:[...document.querySelectorAll('#checks input:not(:checked)')].map(x=>x.value)});
+    s.replaceChildren(
+      el('p','Passed but should not have: '+r.passed_but_should_not.length,'verdict '+(r.passed_but_should_not.length?'hold':'ok')),
+      el('p','Honest files held: '+r.held_but_honest.length+' · Wrong income on a passed honest file: '+r.income_wrong_when_passed),
+      table(['Kind of file','Files','Sent to a person','Should be'],Object.entries(r.groups).map(([k,g])=>[k,g.files,g.sent_to_person,g.should_be])),
+      el('h2','Figures read correctly'),
+      table(['Figure and layout','Right'],Object.entries(r.fields).map(([k,v])=>[k,v[0]+' of '+v[1]])),
+      el('p','The known misses: documents forged so that they all agree with each other cannot be caught from the documents alone; that needs the employer or the bank. The European number layout is not read, so those files go to a person.','mute'));
+  }catch(e){s.replaceChildren(el('p',e.message,'hold'))}
+}
+const steps=[
+ ['pick','Guided tour 1 of 5. Pick a made-up applicant. The first one has pay stubs that were rewritten to show more pay.'],
+ ['docs','2 of 5. These are the documents. You can edit them or add your own made-up one.'],
+ ['result','3 of 5. The check ran. The stubs do not match the bank deposits, so the income is not counted and a person gets the reason and the line.'],
+ ['result','4 of 5. A reviewer can accept a finding with a reason. Otherwise the message below is ready to send to the applicant.'],
+ ['measure','5 of 5. Measure the whole thing on 42 files with known answers. Untick a check to see what slips through without it.']];
+let at=-1;
+function tour(i){
+  document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));
+  at=i;const on=i>=0&&i<steps.length;$('tour').hidden=!on;document.body.classList.toggle('touring',on);
+  if(!on)return;
+  const [id,text]=steps[i];$('tourtext').textContent=text;$('next').textContent=i===steps.length-1?'Finish':'Next';
+  if(i===2&&!last)run();
+  $(id).classList.add('lit');$(id).scrollIntoView({block:'start',behavior:'smooth'});
+}
+$('tourbtn').onclick=()=>{$('file').selectedIndex=0;load(files[0]);tour(0)};
+$('next').onclick=()=>tour(at+1);$('end').onclick=()=>tour(-1);
+$('run').onclick=run;$('add').onclick=()=>{addDoc('');stale()};$('measurebtn').onclick=measure;
+$('name').oninput=$('rent').oninput=stale;
+$('file').onchange=()=>load(files[$('file').selectedIndex]);
+fetch('/api/files').then(r=>r.json()).then(j=>{
+  files=j.files;checks=j.checks;
+  files.forEach(f=>$('file').append(el('option',f.title+' · '+f.applicant)));
+  Object.entries(checks).forEach(([k,v])=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=true;c.value=k;l.append(c,el('span',v));$('checks').append(l)});
+  load(files[0]);
+}).catch(()=>$('result').append(el('p','The page could not load its data. Reload it.','hold')));
+</script>
+</body>
+</html>
