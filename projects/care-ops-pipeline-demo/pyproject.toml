@@ -3,7 +3,7 @@ requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "care-ops-improvement-pipeline"
+name = "care-ops-pipeline-demo"
 version = "0.1.0"
 description = "Takes an observed workflow from discovery to scale, with a privacy gate and a measured pilot verdict"
 readme = "README.md"

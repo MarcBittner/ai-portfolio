@@ -5,7 +5,7 @@ which AI tools may touch its data, and whether the pilot earned a rollout.
 
 All workflows, people and numbers are made up. Nothing typed is stored.
 
-**Live demo: [care-ops-improvement-pipeline.demo.tanglement.ai](https://care-ops-improvement-pipeline.demo.tanglement.ai)**
+**Live demo: [care-ops-pipeline-demo.demo.tanglement.ai](https://care-ops-pipeline-demo.demo.tanglement.ai)**
 
 ## Try it
 
