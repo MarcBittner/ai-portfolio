@@ -158,7 +158,10 @@ async function ask(question, button, out) {
     if (r.problem) out.append(el("p", r.problem));
     for (const c of r.checks) {
       const p = el("p");
-      p.append(el("span", c.supported ? "supported by passage " + c.passage : "not supported: " + c.why, "tag " + (c.supported ? "ok" : "bad")), el("span", c.sentence));
+      const refused = /passages do not say/i.test(c.sentence);
+      const good = refused || c.supported;
+      const tag = refused ? "the model declined" : c.supported ? "supported by passage " + c.passage : "not supported: " + c.why;
+      p.append(el("span", tag, "tag " + (good ? "ok" : "bad")), el("span", c.sentence));
       out.append(p);
     }
   } catch (e) {

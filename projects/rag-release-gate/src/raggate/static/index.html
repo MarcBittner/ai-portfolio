@@ -64,7 +64,7 @@
   </section>
   <section id="sHow">
     <h2>How it scores</h2>
-    <p>Keyword search is BM25. Vector search uses character three-letter vectors, not a neural embedding. Hybrid merges both by rank. The answer in the scored run is cut from the retrieved passage, so the run is repeatable and free. "Ask a model" sends one question and its passages to a free language model and checks every sentence of the reply: each number must be in one passage, and most of its words.</p>
+    <p>Words are lightly normalised, with a short synonym list written for the sample. Keyword search is BM25. Vector search uses character three-letter vectors, not a neural embedding. Hybrid merges both by rank. The answer in the scored run is cut from the retrieved passage, so the run is repeatable and free. "Ask a model" sends one question and its passages to a free language model and checks every sentence of the reply: each number must be in one passage, and most of its words.</p>
     <p>Token counts are estimated at four characters a token, with 120 output tokens an answer. A refusal floor tuned on the test questions should be checked again on questions it was not tuned on.</p>
   </section>
 </main>

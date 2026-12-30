@@ -15,6 +15,7 @@ The sample documents and questions are made up. Paste your own to use it; nothin
 ## How it works
 
 - Retrieval: BM25, character three-letter vectors (not a neural embedding), or both merged by rank; optional rerank.
+- Words are lightly normalised, with a short synonym list written for the sample.
 - Answers in the scored run are cut from the retrieved passage, so a run is repeatable and calls no model.
 - "Ask a model" (optional) sends one question and its passages to a language model and checks each sentence of
   the reply: every number must be in one passage, and most of its words. This check does not prove a sentence true.
