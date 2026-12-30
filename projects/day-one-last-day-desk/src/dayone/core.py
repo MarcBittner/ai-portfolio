@@ -33,7 +33,7 @@ def _finding(p, rule, level, title, evidence, control, command, fix):
 
 def _leaver(p, asof):
     when = date.fromisoformat(p["date"])
-    if when > asof and not p:
+    if when > asof:
         return
     u, device = _upn(p), p["device"]
     if p["account"]:
