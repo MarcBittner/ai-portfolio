@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Score change check</title>
+<style>
+:root{--ink:#17202a;--mut:#566573;--line:#dde3e8;--bg:#f5f7f9;--card:#fff;--ok:#1e7e44;--no:#b03a2e;--acc:#1f4e9c}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:16px 14px 140px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.08rem;margin:0 0 .5em}
+p{margin:.4em 0}.mut{color:var(--mut);font-size:.92rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff}button:disabled{opacity:.45;cursor:default}
+label.in{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+label.in input{width:20px;height:20px;flex:none}label.in span{flex:1;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.gate{display:flex;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.tag{flex:none;width:44px;font-weight:700}.ok{color:var(--ok)}.no{color:var(--no)}
+#verdict{font-size:1.2rem;font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px;overflow-wrap:anywhere}
+.lit{outline:4px solid #e0a100;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px}
+#tour button{background:#fff;color:var(--ink);border-color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Score change check</h1>
+<p>A lender of small short-term loans scores people from their bank transactions. You want to add new inputs to the score. Nothing changes for members until the new score passes a before-and-after check.</p>
+<p class="mut">Every applicant, bank transaction and group here is made up.</p>
+<div class="row"><button class="main" id="start">Start the guided tour</button></div>
+<p class="mut" id="live">Deciding for members now: today's score.</p>
+
+<section id="s-inputs"><h2>1. Pick new inputs</h2>
+<p class="mut" id="today"></p>
+<div id="inputs">Loading…</div>
+<div class="row"><button class="main" id="run" disabled>Check this change</button></div>
+</section>
+
+<section id="s-result"><h2>2. Before and after</h2>
+<p class="mut" id="empty">Pick inputs, then press Check this change.</p>
+<div id="result" hidden>
+<p id="verdict"></p><div id="gates"></div>
+<p id="plain1"></p><p class="mut" id="plain2"></p>
+<p class="mut" id="months"></p>
+<div class="row"><button class="main" id="release" disabled>Let it decide for members</button><button id="rollback" disabled>Roll back to today's score</button></div>
+<p id="note" class="mut" role="status"></p>
+</div></section>
+
+<section id="s-person"><h2>3. One applicant, both scores</h2>
+<p class="mut">Inputs that read the future are left out here.</p>
+<div class="row" id="people"></div>
+<div id="person" hidden></div>
+</section>
+</main>
+<div id="tour" hidden><p id="tourtext"></p><div class="row"><button id="next">Next</button><button id="end">End tour</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const picked=()=>[...document.querySelectorAll('#inputs input:checked')].map(i=>i.value);
+let checked=[],who=null;
+async function api(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'The server could not do that ('+r.status+').');
+  return j;
+}
+async function load(){
+  const d=await api('/api/inputs');
+  $('today').textContent="Today's score uses: "+d.today.join(', ')+'. AUC '+d.today_auc+'.';
+  $('inputs').replaceChildren(...d.inputs.map(i=>{
+    const l=el('label',undefined,'in'),c=el('input'),s=el('span');
+    c.type='checkbox';c.value=i.id;c.onchange=()=>{$('release').disabled=true;$('note').textContent='Inputs changed: check again.';if(who!==null)show(who)};
+    s.append(el('b',i.label),el('br'),el('span','On its own: AUC '+(i.auc_gain>=0?'+':'')+i.auc_gain.toFixed(3)+', group approval ratio '+i.fair.toFixed(2),'mut'));
+    l.append(c,s);return l}));
+  $('run').disabled=false;
+  $('people').replaceChildren(...d.samples.map((id,n)=>{const b=el('button','Applicant '+(n+1));b.onclick=()=>show(id);return b}));
+}
+$('run').onclick=async()=>{
+  $('run').disabled=true;$('empty').textContent='Fitting both scores…';$('empty').hidden=false;
+  try{
+    checked=picked();const r=await api('/api/check',{inputs:checked});
+    $('verdict').textContent=r.verdict;$('verdict').className=r.passed?'ok':'no';
+    $('gates').replaceChildren(...r.gates.map(g=>{const d=el('div',undefined,'gate'),t=el('span');
+      t.append(el('b',g.name),el('br'),el('span',g.value+' (needs '+g.limit+')','mut'));
+      d.append(el('span',g.ok?'PASS':'FAIL','tag '+(g.ok?'ok':'no')),t);return d}));
+    $('plain1').textContent=r.plain[0];$('plain2').textContent=r.plain[1];
+    $('months').textContent='AUC in test months 9 to 12, new: '+r.months.join(', ')+'. Today: '+r.months_today.join(', ')+'.';
+    $('release').disabled=!r.passed;$('note').textContent='';$('result').hidden=false;$('empty').hidden=true;
+  }catch(e){$('empty').textContent=e.message}
+  $('run').disabled=false;
+};
+$('release').onclick=async()=>{
+  try{const r=await api('/api/release',{inputs:checked});
+    $('live').textContent='Deciding for members now: the new score ('+r.live.length+' inputs), in this browser only.';
+    $('note').textContent='Released. Roll back returns today’s score.';$('release').disabled=true;$('rollback').disabled=false;
+  }catch(e){$('note').textContent=e.message}
+};
+$('rollback').onclick=()=>{$('live').textContent="Deciding for members now: today's score.";$('note').textContent='Rolled back.';$('rollback').disabled=true};
+async function show(id){
+  who=id;const box=$('person');box.hidden=false;
+  try{
+    const r=await api('/api/applicant/'+id+'?inputs='+encodeURIComponent(picked().join(',')));
+    const side=(name,s)=>{const d=el('div',undefined,'box');d.append(el('b',name),el('p','Score '+s.score+' of 100'),el('p',s.approved?'Listed for lenders':'Declined',s.approved?'ok':'no'));return d};
+    const two=el('div',undefined,'two');two.append(side("Today's score",r.today),side('New score',r.new));
+    const words=el('div',undefined,'two');
+    for(const [k,t] of [['member','To the member'],['lender','To a lender'],['legal','To legal']]){const d=el('div',undefined,'box');d.append(el('b',t),el('p',r.words[k]));words.append(d)}
+    const seen=el('p',Object.entries(r.seen).map(([k,v])=>k+': '+v).join(' · '),'mut');
+    const pay=el('p','Last pay deposits: '+(r.deposits.map(x=>'$'+Math.round(x.amount)+' ('+-x.day+' days before)').join(', ')||'none'),'mut');
+    box.replaceChildren(two,el('h2','The new score, in three sets of words'),words,pay,seen);
+  }catch(e){box.textContent=e.message}
+}
+const STEPS=[
+  ['s-inputs','Tick “Overdraft days after the request” and press Check. It ranks far better, and it must not be used: it reads days after the money was asked for.'],
+  ['s-inputs','Untick it, tick the home area index and press Check. It ranks risk better and fails the check on treating both groups alike.'],
+  ['s-inputs','Untick that, tick the four bank inputs: low days, pay swing, days since pay, loans repaid. Press Check.'],
+  ['s-result','Read the five checks and the two plain sentences. If all pass, release the score, then roll it back.'],
+  ['s-person','Open an applicant to see both scores and the reason in words for the member, a lender and legal.']];
+let step=-1;
+function go(n){
+  document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));
+  step=n;$('tour').hidden=n<0;if(n<0)return;
+  const [id,text]=STEPS[n];$(id).classList.add('lit');$(id).scrollIntoView({block:'start',behavior:'smooth'});
+  $('tourtext').textContent=(n+1)+' of '+STEPS.length+'. '+text;$('next').textContent=n===STEPS.length-1?'Done':'Next';
+}
+$('start').onclick=()=>go(0);$('next').onclick=()=>go(step===STEPS.length-1?-1:step+1);$('end').onclick=()=>go(-1);
+load().catch(e=>$('inputs').textContent=e.message);
+</script>
+</body>
+</html>
