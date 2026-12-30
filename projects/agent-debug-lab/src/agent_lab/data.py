@@ -61,7 +61,7 @@ QUESTIONS = [
 LABS = {
     "lost-fact": {
         "title": "The right page, the wrong answer",
-        "brief": "Users say the assistant says it does not know things that are in the handbook.",
+        "brief": "Users say it mixes things up: ask about work phones and you get the laptop rule.",
         "fault": {"chunking": "sentence"},
         "hints": [
             "Open a failed question and read what was retrieved, not only the answer.",
