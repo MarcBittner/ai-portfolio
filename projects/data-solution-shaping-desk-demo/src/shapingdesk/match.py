@@ -91,7 +91,7 @@ def proof(rules: list[str], target: float) -> dict:
     return {
         "records": total, "matched": covered, "pairs": pairs, "wrong_pairs": pairs - right,
         "coverage": round(100 * covered / total, 1), "precision": precision, "target": target,
-        "passes": True,
+        "passes": pairs > 0 and precision >= target,
         "examples": [{"client": f"{a} {b}, {c}", "partner": f"{d} {e}, {f}"} for a, b, c, d, e, f in wrong],
         "sql": sql(rules),
     }
