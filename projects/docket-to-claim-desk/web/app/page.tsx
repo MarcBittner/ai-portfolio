@@ -124,10 +124,10 @@ export default function Page() {
                     <select
                       aria-label={`Schedule line for ${c.docket.id}`}
                       value=""
-                      onChange={(e) => change(c.docket.id, { lineId: e.target.value, unit: lineOf(e.target.value)!.unit })}
+                      onChange={(e) => change(c.docket.id, { lineId: e.target.value })}
                     >
                       <option value="" disabled>Move to a line…</option>
-                      {lines.filter((l) => c.hold === "no-line" ? l.unit === c.docket.unit : l.id !== c.docket.lineId).map((l) => (
+                      {lines.filter((l) => l.unit === c.docket.unit).map((l) => (
                         <option key={l.id} value={l.id}>{l.name} ({l.unit})</option>
                       ))}
                     </select>
