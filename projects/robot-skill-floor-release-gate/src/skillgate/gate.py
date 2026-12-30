@@ -42,10 +42,8 @@ def _measured(cid, n=20):
 
 def training_worlds(training, collected):
     rng = random.Random(7)
-    if training == "nominal":
-        worlds = [(8.0, 6.0, 10)] * 12
-    else:
-        worlds = [(round(rng.uniform(6, 10), 2), round(rng.uniform(4, 9), 2), rng.choice((10, 20, 30))) for _ in range(30)]
+    varied = [(round(rng.uniform(6, 10), 2), round(rng.uniform(4, 9), 2), rng.choice((10, 20, 30))) for _ in range(30)]
+    worlds = [(8.0, 6.0, 10)] * 12 if training == "nominal" else varied
     for cid in sorted(collected):
         worlds += []
     return tuple(worlds)
