@@ -125,8 +125,8 @@ async function load(next) {
 }
 
 function draw() {
-  const good = view.log.filter((l) => l.good_part).length;
-  $("#part").innerHTML = `<b>Part ${view.part}</b> has been probed. ${view.log.length ? `${good} of ${view.log.length} earlier parts were in tolerance.` : "No correction has been made yet."}`;
+  const judged = view.log.filter((l) => l.action !== "discard"), good = judged.filter((l) => l.good_part).length;
+  $("#part").innerHTML = `<b>Part ${view.part}</b> has been probed. ${view.log.length ? `${good} of ${judged.length} earlier parts with a trusted reading were in tolerance.` : "No correction has been made yet."}`;
   $("#readings").innerHTML = view.readings.map((r) => `<div class="box ${r.in_tolerance ? "ok" : "out"}">
     <h3>${esc(r.name)}</h3><b>${mm(r.error_mm)}</b> <span>${r.in_tolerance ? "in" : "OUT OF"} tolerance ±${r.tolerance_mm.toFixed(3)}</span>
     <div class="mute">${esc(r.offset)}: propose a change of ${mm(r.change_mm)}</div>
@@ -137,7 +137,7 @@ function draw() {
   for (const id of ["approve", "keep", "discard", "five"]) $("#" + id).disabled = full;
   if (full) $("#run-error").textContent = "40 parts done. Start again to run more.";
   const words = { approve: "approved", keep: "offsets kept", discard: "reading discarded" };
-  $("#log").innerHTML = view.log.length ? view.log.slice().reverse().map((l) => `<div class="list"><b>Part ${l.part}</b> ${words[l.action]}${l.held ? " after a hold" : ""} · ${l.good_part ? '<span class="good">good part</span>' : '<span class="badtext">out of tolerance</span>'} · bore ${mm(l.errors_mm.size)}, depth ${mm(l.errors_mm.depth)}${l.note ? ` · “${esc(l.note)}”` : ""}</div>`).join("") : '<p class="mute">Nothing decided yet.</p>';
+  $("#log").innerHTML = view.log.length ? view.log.slice().reverse().map((l) => `<div class="list"><b>Part ${l.part}</b> ${words[l.action]}${l.held ? " after a hold" : ""} · ${l.action === "discard" ? "part not judged" : l.good_part ? '<span class="good">good part</span>' : '<span class="badtext">out of tolerance</span>'} · bore ${mm(l.errors_mm.size)}, depth ${mm(l.errors_mm.depth)}${l.note ? ` · “${esc(l.note)}”` : ""}</div>`).join("") : '<p class="mute">Nothing decided yet.</p>';
 }
 
 async function decide(action) {
