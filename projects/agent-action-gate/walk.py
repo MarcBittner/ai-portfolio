@@ -11,7 +11,7 @@ for _ in range(60):
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w, h in ((1280, 900),):
-        page = b.new_page(viewport={"width": w, "height": h})
+        page = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=0.5)
         errors, seen = [], []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: m.type == "error" and errors.append(m.text))
@@ -19,7 +19,7 @@ with sync_playwright() as p:
         page.wait_for_selector("#r-installApp")
 
         def shot(name, full=False):
-            data = page.screenshot(type="jpeg", quality=30, full_page=full)
+            data = page.screenshot(type="jpeg", quality=40, full_page=full)
             print(f"SHOT {w}-{name} {base64.b64encode(data).decode()}")
 
         shot("start")
