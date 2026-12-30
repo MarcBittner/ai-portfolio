@@ -93,7 +93,8 @@ def assess(slips: dict | None = None, applied: list | None = None, closed: list 
                             "saves": go_day - schedule(slips, applied + [key])["pilot"]["end"]})
     options.sort(key=lambda o: -o["saves"])
 
-    vendors = [{"name": m["owner"], "item": m["name"], "committed": date_of(m["end"] - m["slip"] - 1),
+    agreed = schedule({}, [])
+    vendors = [{"name": m["owner"], "item": m["name"], "committed": date_of(agreed[m["id"]]["end"] - 1),
                 "forecast": m["finish"], "slip": m["slip"], "critical": m["critical"]}
                for m in plan.values() if m["vendor"]]
     waves = [{"name": n, "stores": s, "date": date_of(go_day - 1 + after)} for n, s, after in data.WAVES]
