@@ -19,7 +19,7 @@ STATIONS = [
 RELEASES = {
     "good": "A sound update",
     "crash": "Service crashes after install",
-    "cutoff": "Changes network settings and cuts the station off",
+    "cutoff": "Cuts off the station network",
 }
 
 OUTCOMES = {
