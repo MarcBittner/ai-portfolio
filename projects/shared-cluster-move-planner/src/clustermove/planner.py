@@ -140,7 +140,7 @@ def plan(text: str, settings: Settings) -> dict:
         if need_cpu > cpu or need_mem > mem:
             what = f"{need_cpu:g} vCPU" if need_cpu > cpu else f"{need_mem:g} GiB"
             free = f"{cpu:g} vCPU" if need_cpu > cpu else f"{mem:g} GiB"
-            reason = f"asks for {what} with headroom; a {settings.node} node has {free} free"
+            reason = f"asks for {what} with headroom; one {settings.node} node has {free} free"
             stays.append({"name": item["name"], "reason": reason})
             continue
         movers.append(item)

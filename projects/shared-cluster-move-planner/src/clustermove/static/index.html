@@ -71,7 +71,7 @@ body.touring{padding-bottom:220px}
 <section class="card" id="s-cost"><h2>3. What it costs</h2><div class="grid" id="cost"></div><p id="summary"></p><div id="stays"></div></section>
 <section class="card" id="s-nodes"><h2>4. Where everything lands</h2><div id="pools"></div></section>
 <section class="card" id="s-waves"><h2>5. Who moves when</h2>
-<p class="mute">Wave 1 is one small install on its own. Each wave passes these checks before the next starts: data counts match, the app answers its health check, a test pod of another tenant cannot connect. To undo: point the address back at the old machine, which is kept stopped for 7 days. Data written after the switch has to be copied back.</p>
+<p class="mute">Wave 1 is one small install on its own. Before the next wave starts, check that data counts match, the app answers its health check and a test pod of another tenant cannot connect. To undo: point the address back at the old machine, which is kept stopped for 7 days. Data written after the switch has to be copied back.</p>
 <div id="waves"></div></section>
 <section class="card" id="s-tf"><h2>6. Terraform</h2>
 <p class="mute">Starting points for review, never applied by this page. Cluster, IAM role and subnets come in as variables.</p>
@@ -128,7 +128,7 @@ async function plan(){
   $("waves").replaceChildren(...p.waves.map(w=>{
     const c=el("div",null,"card"),h=el("strong",`Wave ${w.number}${w.canary?" (first test)":""}`);
     if(w.class==="regulated")h.append(el("span","regulated","tag regulated-t"));
-    c.append(h,el("div",w.installs.join(", "),"pods"),el("div",`${w.data_gib.toLocaleString("en-US")} GiB, about ${w.copy_hours} h of copying`,"mute"));
+    c.append(h,el("div",w.installs.join(", "),"pods"),el("div",`${w.data_gib.toLocaleString("en-US")} GiB, ${w.copy_hours<0.1?"under 0.1":"about "+w.copy_hours} h of copying`,"mute"));
     if(w.precopy.length)c.append(el("p",`${w.precopy.join(", ")}: longer than the copy window. Copy ahead and sync the changes, then switch.`,"warn"));
     return c;
   }));
