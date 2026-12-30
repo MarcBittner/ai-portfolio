@@ -50,8 +50,8 @@ def db():
 def query(role, account, columns):
     """The segment filter is part of the query, so a row outside it never reaches the code above."""
     segments = data.ROLES[role]["segments"]
-    sql = f"SELECT {columns} FROM accounts WHERE id = ? AND ? IS NOT NULL"
-    params = [account, segments[0]]
+    sql = f"SELECT {columns} FROM accounts WHERE id = ? AND segment IN ({','.join('?' * len(segments))})"
+    params = [account, *segments]
     con = db()
     try:
         cur = con.execute(sql, params)
