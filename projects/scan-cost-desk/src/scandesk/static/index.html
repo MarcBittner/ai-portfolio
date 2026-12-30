@@ -21,7 +21,7 @@ textarea{width:100%;min-height:230px;padding:8px;font:13px/1.45 ui-monospace,mon
 .big{font-size:22px;font-weight:700}
 .verdict{border-radius:8px;padding:10px;font-weight:700;margin:8px 0}
 .good{background:#e3f4e8;border-left:5px solid #2e9e5b}.bad{background:#fdecea;border-left:5px solid #c0392b}
-.wrap{overflow-x:auto}table{border-collapse:collapse;font-size:13px;width:100%}td,th{border-bottom:1px solid #d9e3e4;padding:3px 6px;text-align:left}
+.wrap{overflow-x:auto}table{border-collapse:collapse;font-size:13px;width:100%}td,th{border-bottom:1px solid #d9e3e4;padding:3px 6px;text-align:left;overflow-wrap:normal}
 ul{margin:6px 0;padding-left:18px}li{margin-bottom:4px}
 .err{color:#a4261a;font-weight:600}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:#123b3a;color:#fff;border-radius:10px;padding:12px;box-shadow:0 6px 24px #0006;display:none}
@@ -55,7 +55,7 @@ let S;
 async function call(url,body){const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:r.status===422?'Runs a day must be a whole number from 1 to 10000, and a query at most 3000 characters.':'The server did not answer. Try again.');return j}
 function table(cols,rows){const t=el('table'),h=t.insertRow();cols.forEach(c=>h.append(el('th',c)));rows.forEach(r=>{const tr=t.insertRow();r.forEach(v=>tr.append(el('td',v)))});const w=el('div',undefined,'wrap');w.append(t);return w}
-function card(title,x){const d=el('div');d.append(el('h3',title),el('div',usd(x.usd_per_month)+' a month','big'),el('p',size(x.bytes)+' read each run, '+usd(x.usd_per_run)+' a run','note'));
+function card(title,x){const d=el('div');d.append(el('h3',title),el('div',usd(x.usd_per_month)+' a month','big'),el('p',size(x.bytes)+' read each run, '+(x.usd_per_run<0.01?'under 1 cent':usd(x.usd_per_run))+' a run','note'));
  const u=el('ul');x.scans.forEach(s=>u.append(el('li',`${s.table}: ${s.partitions} of ${s.of} days, ${s.columns.length} columns (${s.columns.join(', ')||'none'})`)));d.append(u);
  const f=el('ul');x.findings.forEach(t=>f.append(el('li',t)));if(x.findings.length)d.append(el('b','Found'),f);else d.append(el('p','Nothing to flag.','note'));
  if(x.ran)d.append(el('p',x.row_count>x.rows.length?`First ${x.rows.length} rows of ${x.row_count}`:`${x.row_count} rows`,'note'),table(x.columns,x.rows));else d.append(el('p','Changed query: read and costed, not run, so no rows.','note'));return d}
