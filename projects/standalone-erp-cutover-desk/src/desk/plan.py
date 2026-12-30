@@ -118,11 +118,11 @@ def note(tie: dict, run: dict, checks: list[dict]) -> str:
     failed = [c for c in checks if not c["ok"]]
     head = "GO" if not failed else "NO-GO"
     lines = [f"{head} for the NetSuite cutover weekend (rehearsal, invented data).",
-             f"Open to users: {run['finish_at']}. Tie-out signed: {run['signed_at']}."]
+             f"Open to users: {run['finish_at']}. Tie-out signature: {run['signed_at']}."]
     if failed:
         lines.append("Stopping it:")
         lines += [f"- {c['name']}: {c['seen']} ({c['owner']})" for c in failed]
-        lines.append("Next: clear each line above and rehearse the load again.")
+        lines.append("Next: clear each line above and rehearse again.")
     else:
         lines.append(f"All {len(checks)} gates pass. Go back to the old books if the tie-out is not signed by {clock(ROLLBACK_HOUR)}.")
     return "\n".join(lines)

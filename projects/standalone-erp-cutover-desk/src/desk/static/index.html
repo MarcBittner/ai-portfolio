@@ -19,7 +19,8 @@ nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 button,select{font:inherit;max-width:100%}
 button{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:6px;padding:7px 12px;cursor:pointer}
 button.on,button.primary{background:var(--blue);color:#fff}
-select{padding:6px;border-radius:6px;border:1px solid var(--line)}
+label{display:flex;flex-direction:column;min-width:0;max-width:100%}
+select{min-width:0;width:100%;padding:6px;border-radius:6px;border:1px solid var(--line)}
 :focus-visible{outline:3px solid #e0a100;outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
@@ -67,7 +68,7 @@ async function load() {
 function draw() {
   const held = document.activeElement && document.activeElement.dataset.key;
   const failed = data.gates.filter((g) => !g.ok).length;
-  $("stats").innerHTML = [[data.tie.out, "accounts that do not match"], [data.run.finish_at, "open to users"], [`${data.run.spare} h`, "spare in the window"], [data.go ? "GO" : "NO-GO", data.go ? "all gates pass" : `${failed} gates fail`]]
+  $("stats").innerHTML = [[data.tie.out, "accounts that do not match"], [data.run.finish_at, "open to users"], [`${data.run.spare} h`, "spare in the window"], [data.go ? "GO" : "NO-GO", data.go ? "all gates pass" : failed === 1 ? "1 gate fails" : `${failed} gates fail`]]
     .map(([v, l]) => `<div class="stat"><b>${v}</b>${l}</div>`).join("");
   $("tabs").innerHTML = TABS.map((t) => `<button data-tab="${t}" data-key="t${t}" class="${t === tab ? "on" : ""}">${t}</button>`).join("");
   $("view").innerHTML = VIEWS[TABS.indexOf(tab)]();
@@ -100,7 +101,7 @@ const VIEWS = [
     ${data.admins.map((a) => item(`<b>${esc(a.user)}</b><small>${esc(a.role)}</small>`, a.removed ? '<span class="ok">Removed</span>' : '<span class="bad">Active</span>')).join("")}
     <div class="row"><button class="primary" data-act="remove" data-key="remove" ${data.admins[0].removed ? "disabled" : ""}>Remove their access</button></div>
   </div>
-  <div class="card"><h2>One-page answer for the CEO</h2><pre>${esc(data.note)}</pre>
+  <div class="card"><h2>Short note for the CEO</h2><pre>${esc(data.note)}</pre>
     <button data-act="copy" data-key="copy">Copy the note</button> <span>${copied}</span></div>`,
   () => `<div class="card"><h2>The first month-end close on the new system</h2>
     <p>Days are working days after the company opens. A step stays blocked while the data under it is wrong.</p>
