@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform change review desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mut:#56606c;--line:#d8dde3;--acc:#1d4ed8;--bad:#b42318;--warn:#8a5300;--ok:#146c43}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}
+h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:.4em 0}
+.mut{color:var(--mut)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 14px;min-height:42px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+textarea{width:100%;min-height:150px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
+#verdict{font-size:1.4rem;font-weight:700;text-transform:capitalize}
+.blocked,.block{color:var(--bad)}.needs,.review{color:var(--warn)}.can,.note{color:var(--ok)}
+article{border:1px solid var(--line);border-left:5px solid currentColor;border-radius:8px;padding:10px;margin:10px 0}
+article>*{color:var(--ink)}
+.tag{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+code,pre{font:13px/1.45 ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+code{background:#eef1f5;border-radius:4px;padding:1px 4px}
+pre{background:#eef1f5;border-radius:8px;padding:10px;margin:8px 0}
+ul{padding-left:18px;margin:6px 0}
+li{overflow-wrap:anywhere}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#111827;color:#fff;border-radius:12px;padding:14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour[hidden]{display:none}
+.lit{outline:4px solid #f59e0b;outline-offset:2px}
+.err{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Platform change review desk</h1>
+<p>Give it a Terraform plan. It says whether the change can merge, what could go wrong, what it costs a month, and writes the pull request comment in plain words.</p>
+<p class="mut">The sample plans, the team and the prices are made up. Nothing you paste is stored.</p>
+<div class="row"><button class="main" id="start-tour">Guided tour</button></div>
+
+<section id="pick">
+<h2>1. Choose a change</h2>
+<div class="row" id="samples"></div>
+<p class="mut" id="story"></p>
+<details><summary>Or paste your own plan (<code>terraform show -json plan.out</code>)</summary>
+<p><label for="own">Plan JSON</label></p>
+<textarea id="own" spellcheck="false"></textarea>
+<div class="row"><button id="run-own">Review my plan</button></div>
+</details>
+<p class="err" id="error" role="alert"></p>
+</section>
+
+<div id="out" hidden>
+<section id="decision" aria-live="polite">
+<h2>2. Decision</h2>
+<div id="verdict"></div>
+<p id="summary"></p>
+<div class="row"><button id="fix-all">Apply every suggested fix</button><button id="undo">Back to the plan as written</button></div>
+</section>
+<section id="findings"><h2>3. What to look at</h2><div id="list"></div></section>
+<section id="money"><h2>4. Monthly cost</h2><p id="total"></p><ul id="costs"></ul><p class="mut">Rough made-up list prices, for comparing before with after. Not a quote.</p></section>
+<section id="share"><h2>5. Pull request comment</h2><p class="mut">The same text a pipeline step would post.</p><pre id="comment"></pre><div class="row"><button id="copy">Copy comment</button></div></section>
+</div>
+<p class="mut">The rules are fixed code, not a model. They catch a short list of mistakes; passing them does not prove a change is safe.</p>
+<div style="height:200px"></div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+<p id="tour-text"></p>
+<div class="row"><button id="tour-next">Next</button><button id="tour-end">Close tour</button></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const money = n => "$" + Math.abs(n).toLocaleString("en-US");
+let samples = [], plan = null, fixes = [], current = null;
+
+async function run() {
+  $("error").textContent = "";
+  const res = await fetch("api/review", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({plan, fixes})});
+  const data = await res.json().catch(() => ({detail: "the server did not answer with a result"}));
+  if (!res.ok) { $("error").textContent = data.detail; $("out").hidden = true; return; }
+  current = data;
+  render(data);
+}
+
+function render(d) {
+  $("out").hidden = false;
+  const v = $("verdict");
+  v.textContent = d.verdict;
+  v.className = d.verdict.split(" ")[0];
+  $("summary").textContent = `${d.changes.length} resources change. ${d.counts.block} blocking, ${d.counts.review} to review, ${d.counts.note} notes.` + (fixes.length ? ` ${fixes.length} suggested fixes applied.` : "");
+  $("fix-all").disabled = !d.findings.length;
+  $("undo").disabled = !fixes.length;
+  const list = $("list");
+  list.replaceChildren();
+  if (!d.findings.length) list.append(el("p", "No rule matched this change."));
+  for (const f of d.findings) {
+    const a = el("article", undefined, f.level);
+    const b = el("button", "Apply this fix");
+    b.onclick = () => { fixes.push(f.id); run(); };
+    a.append(el("div", `${f.level} · ${f.area}`, "tag " + f.level), el("strong", f.title), el("p", f.address, "mut"), el("p", f.plain), el("p", "Tradeoff: " + f.tradeoff, "mut"), el("pre", f.fix), b);
+    list.append(a);
+  }
+  const delta = d.cost_after - d.cost_before;
+  $("total").textContent = `Before ${money(d.cost_before)}, after ${money(d.cost_after)}: ${delta >= 0 ? "+" : "-"}${money(delta)} a month.`;
+  $("costs").replaceChildren(...d.costs.map(c => el("li", `${c.address}: ${money(c.before)} → ${money(c.after)}`)));
+  $("comment").textContent = d.comment;
+}
+
+async function choose(key) {
+  const s = samples.find(x => x.key === key);
+  plan = s.plan; fixes = [];
+  $("story").textContent = s.story;
+  $("own").value = JSON.stringify(s.plan, null, 1);
+  for (const b of $("samples").children) b.setAttribute("aria-pressed", b.dataset.key === key);
+  await run();
+}
+
+$("run-own").onclick = () => {
+  try { plan = JSON.parse($("own").value); } catch (e) { $("error").textContent = "plan: not valid JSON"; $("out").hidden = true; return; }
+  fixes = [];
+  for (const b of $("samples").children) b.setAttribute("aria-pressed", false);
+  $("story").textContent = "";
+  run();
+};
+$("fix-all").onclick = () => { fixes.push(...current.findings.map(f => f.id)); run(); };
+$("undo").onclick = () => { fixes = []; run(); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(current.comment); $("copy").textContent = "Copied"; }
+  catch (e) { $("copy").textContent = "Select the text and copy it"; }
+};
+
+const steps = [
+  ["pick", "A product team wants a new AI assistant service live this week. This loads their Terraform plan.", () => choose("assistant")],
+  ["decision", "The change is blocked. A pipeline step would stop the merge here."],
+  ["findings", "Each finding says what goes wrong in plain words, what the fix costs you, and the line to change."],
+  ["decision", "Next applies every suggested fix, as the engineer would in the code.", async () => {}],
+  ["money", "Safer is not free. A second copy of the service shows up in the monthly cost.", async () => { if (current.findings.length) { fixes.push(...current.findings.map(f => f.id)); await run(); } }],
+  ["share", "This comment goes on the pull request, so the tradeoffs are explained where the code is."],
+  ["pick", "Now try the database change, or paste a plan of your own.", () => choose("cheaper")],
+];
+let step = -1;
+async function show(i) {
+  document.querySelectorAll(".lit").forEach(n => n.classList.remove("lit"));
+  step = i;
+  if (i >= steps.length) { $("tour").hidden = true; return; }
+  const [id, text, act] = steps[i];
+  if (act) await act();
+  $("tour").hidden = false;
+  $("tour-text").textContent = `${i + 1} of ${steps.length}. ${text}`;
+  $("tour-next").textContent = i === steps.length - 1 ? "Finish" : "Next";
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({block: "start", behavior: "smooth"});
+}
+$("start-tour").onclick = () => show(0);
+$("tour-next").onclick = () => show(step + 1);
+$("tour-end").onclick = () => show(steps.length);
+
+fetch("api/samples").then(r => r.json()).then(data => {
+  samples = data;
+  for (const s of samples) {
+    const b = el("button", s.title);
+    b.dataset.key = s.key;
+    b.setAttribute("aria-pressed", false);
+    b.onclick = () => choose(s.key);
+    $("samples").append(b);
+  }
+});
+</script>
+</body>
+</html>
