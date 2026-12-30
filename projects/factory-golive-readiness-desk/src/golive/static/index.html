@@ -40,7 +40,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size
 <section class="card" id="gate">
   <p id="verdict" role="status">Running checks…</p>
   <p class="mute" id="count"></p>
-  <div class="row"><button class="main" id="all">Confirm all fixes</button><button id="reset">Start over</button></div>
+  <div class="row"><button class="main" id="all" disabled>Confirm all fixes</button><button id="reset">Start over</button></div>
 </section>
 <section><h2>Record checks</h2><div id="checks"></div></section>
 <section><h2>One set of numbers</h2>
@@ -80,6 +80,7 @@ async function render() {
   }
   if (mine !== seq) return;
   ids = r.checks.map(c => c.id);
+  $("#all").disabled = false;
   const v = $("#verdict");
   v.textContent = r.decision === "go" ? "GO: Plant 2 is ready to go live." : `NO-GO: ${r.blockers} blockers stop the go-live.`;
   v.className = r.decision;
