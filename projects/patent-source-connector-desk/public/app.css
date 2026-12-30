@@ -1,7 +1,7 @@
 :root { --ink:#1b1f2a; --muted:#5a6272; --line:#d8dce6; --bg:#f5f6f9; --accent:#2f4a9c; }
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
-body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); overflow-wrap:anywhere; }
+body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); overflow-wrap:break-word; }
 header, main { max-width:860px; margin:0 auto; padding:0 16px; }
 main { padding-bottom:200px; }
 h1 { margin:24px 0 4px; font-size:26px; } h2 { margin:0 0 10px; font-size:18px; } h3 { font-size:15px; margin:0 0 4px; }
@@ -24,7 +24,7 @@ summary { cursor:pointer; color:var(--accent); padding:4px 0; }
 .block, .contradicted, .wrong { border-left-color:#b3261e !important; } .block .tag { color:#8c1d18; }
 .clear, .supported, .right { border-left-color:#1d7a4f !important; } .clear .tag { color:#155c3b; }
 .open, .not-checked, .held-back { border-left-color:#b87900 !important; } .open .tag { color:#7a5000; }
-.src { color:var(--muted); font-size:13px; }
+.src { color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
 #checked, #rows { list-style:none; padding:0; }
 #checked li, #rows li { border-left:5px solid var(--line); padding:4px 10px; margin-bottom:6px; }
 pre { background:#141a2b; color:#e6e9f5; padding:12px; border-radius:8px; white-space:pre-wrap; font-size:12.5px; }
