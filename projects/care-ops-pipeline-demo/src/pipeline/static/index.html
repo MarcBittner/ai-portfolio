@@ -89,9 +89,11 @@ async function load(next){
   catch(e){if(rows.length)draw();fail(e.message);return false}
 }
 const item=()=>items.find(i=>i.id===current);
-const edit=fn=>{const next=structuredClone(items);fn(next.find(i=>i.id===current));note='';return load(next)};
+let queue=Promise.resolve();
+const edit=fn=>{const id=current;return queue=queue.then(()=>{const next=structuredClone(items);fn(next.find(i=>i.id===id));note='';return load(next)})};
 
 function draw(){
+  const a=document.activeElement, keep=a&&$('#detail').contains(a)&&(a.id?'#'+a.id:['f','p','t'].filter(k=>a.dataset[k]).map(k=>`[data-${k}="${a.dataset[k]}"]`)[0]);
   $('#items').innerHTML=rows.map(r=>{const i=items.find(x=>x.id===r.id),s=r.score;
     return `<button class="pick" data-id="${esc(r.id)}" aria-current="${r.id===current}"><b>${esc(i.name)}</b><br><span class="mute">${esc(i.stage)} · ${s.hours_saved_per_week} h/week · ${s.payback_weeks===null?'no saving':'pays back in '+s.payback_weeks+' weeks'}</span>${r.privacy.blocked?' <span class="tag bad">blocked</span>':''}</button>`}).join('');
   const i=item(), r=rows.find(x=>x.id===current), s=r.score, p=i.pilot, v=r.pilot.verdict;
@@ -114,6 +116,7 @@ function draw(){
    <label>Minutes per run with the tool<input data-t="after" value="${p.after.join(', ')}"></label>
    ${num('invited','Staff invited')}${num('weekly_users','Staff using it weekly')}${num('errors_before','Errors in the sample before')}${num('errors_after','Errors in the sample after')}
    <label>Target: percent faster<input type="number" id="target" value="${i.target_percent}"></label></div>`;
+  if(keep)$(keep)?.focus({preventScroll:true});
   mark();
 }
 $('#items').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;current=b.dataset.id;note='';$('#error').textContent='';draw();if(innerWidth<820)$('#detail').scrollIntoView()};
@@ -128,6 +131,7 @@ $('#detail').onchange=e=>{const t=e.target;
 $('#detail').onclick=async e=>{
   const id=e.target.id;if(id!=='advance'&&id!=='playbook')return;
   $('#error').textContent='';
+  await queue;
   try{
     if(id==='playbook'){$('#book').textContent=await call('/api/playbook',item());return}
     const r=await call('/api/advance',item());
