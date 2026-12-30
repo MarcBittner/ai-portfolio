@@ -103,11 +103,11 @@ def _station(s: dict, start: int, release: str, window: int, guard: bool, respec
             return done("rolled_back", m + REVERT, "old", m + REVERT - installed)
     if cut:
         log(installed, "Nothing on the station undoes this, and nobody can reach it")
-        return done("stranded", HORIZON, "new", HORIZON - installed)
+        return done("stranded", installed + window, "new", HORIZON - installed)
     if healthy:
         log(HORIZON, "Running the new version; the desk has not heard from it")
         return done("updated", HORIZON, "new")
-    return done("broken", HORIZON, "new", HORIZON - installed)
+    return done("broken", installed + window, "new", HORIZON - installed)
 
 
 def rollout(release: str = "cutoff", wave: int = 2, window: int = 10, guard: bool = True,
