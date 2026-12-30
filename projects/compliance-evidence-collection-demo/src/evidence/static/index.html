@@ -13,7 +13,7 @@ main{max-width:960px;margin:0 auto;padding:16px 16px 190px}
 h1{font-size:1.5rem;line-height:1.25;margin:.4em 0}h2{font-size:1.1rem;margin:0 0 .5em}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
 button,select{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--accent)}
-button{background:var(--accent);color:#fff;cursor:pointer}
+button{background:var(--accent);color:#fff;cursor:pointer}button:disabled{opacity:.45;cursor:default}
 button.alt,select{background:#fff;color:var(--accent)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .mute{color:var(--mute);font-size:.9rem}
@@ -87,7 +87,7 @@ async function send(action) {
 function render(v) {
   const s = v.stats;
   $("#status").textContent = v.day
-    ? `Day ${v.day}. Last run: ${s["pages"]} pages read, ${s["tokens renewed"]} tokens renewed, ${s["rate limit waits"]} rate limit waits, ${s["fields dropped"]} private fields dropped, ${s["new versions"]} new evidence versions, ${s["unchanged"]} unchanged.`
+    ? `Day ${v.day}. Last run: pages read ${s["pages"]}, tokens renewed ${s["tokens renewed"]}, rate limit waits ${s["rate limit waits"]}, private fields dropped ${s["fields dropped"]}, new evidence versions ${s["new versions"]}, unchanged ${s["unchanged"]}.`
     : "No evidence yet. Press Collect now. Each press is one scheduled day.";
   $("#outage").textContent = v.outage ? "Repair the endpoint tool" : "Break the endpoint tool";
   $("#alerts").replaceChildren(...v.alerts.map(a => el("p", a, "alert")));
@@ -114,7 +114,7 @@ function render(v) {
     if (t.state === "open") {
       const row = el("div", "", "row");
       const fix = el("button", "Make the fix"), close = el("button", "Close without fixing", "alt");
-      fix.disabled = t.fixed;
+      fix.disabled = close.disabled = t.fixed;
       fix.onclick = () => send({type: "fix", ticket: t.id});
       close.onclick = () => send({type: "close", ticket: t.id});
       row.append(fix, close);
