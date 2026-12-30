@@ -1,5 +1,2 @@
 build/
 .gradle/
-web/node_modules/
-web/dist/
-src/main/resources/static/

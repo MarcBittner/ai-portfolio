@@ -47,7 +47,7 @@ fun decide(policy: Policy, request: Request): Decision {
     if (rule == Rule.DENY) return end(Rule.DENY, "Rule for this action", "The rule is deny.")
     steps += Step("Rule for this action", "The rule is ${rule.name.lowercase()}.")
 
-    if (policy.guards.provenance && request.trigger == Trigger.RECEIVED_CONTENT && cap.effect == Effect.READ) {
+    if (policy.guards.provenance && request.trigger == Trigger.RECEIVED_CONTENT && cap.effect != Effect.READ) {
         return end(Rule.DENY, "Where the instruction came from", "Text in a message or invite is data. It may not change or send anything.")
     }
     if (policy.guards.lockScreen && request.locked && cap.effect != Effect.WRITE) {

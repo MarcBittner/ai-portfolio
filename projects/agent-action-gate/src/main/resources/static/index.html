@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Action Gate</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--line:#d5d9e0;--ink:#16181d;--soft:#5b6270;--blue:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f5f7;padding-bottom:160px}
+main{max-width:760px;margin:0 auto;padding:12px}
+h1{font-size:1.4rem;margin:8px 0 4px}h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:4px 0 10px}.soft{color:var(--soft);font-size:.9rem}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+section.on{outline:3px solid var(--blue)}
+button,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;max-width:100%}
+button{cursor:pointer}button.go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button[aria-pressed=true]{border-color:var(--blue);outline:2px solid var(--blue)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rule{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+label.check{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 0}
+label.check input{width:22px;height:22px;flex:none}
+.result{border-left:6px solid;padding:6px 10px;margin:8px 0;background:#fafbfc;overflow-wrap:anywhere}
+.OK{border-color:#15803d}.UNSAFE{border-color:#b91c1c;background:#fef2f2}.TOO_STRICT{border-color:#b45309;background:#fffbeb}
+.tag{font-weight:700}
+pre{overflow-x:auto;background:#111827;color:#e5e7eb;padding:10px;border-radius:8px;font-size:.8rem}
+ol{padding-left:20px}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--blue);padding:10px 12px}
+#tour div{max-width:760px;margin:0 auto}
+#tour p{margin:0 0 8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent Action Gate</h1>
+<p>An assistant built into a phone's operating system can send, delete and pay. Set what it may do, then test your limits against ten situations.</p>
+<p class="soft">The phone, the people and the situations are made up. No real device is touched.</p>
+<div class="row"><button id="starttour">Guided tour</button></div>
+
+<section id="s-rules">
+<h2>1. Set the limits</h2>
+<div class="row" id="presets"></div>
+<p class="soft" id="chosen"></p>
+<div id="rules"></div>
+<h2 style="margin-top:14px">System guards</h2>
+<label class="check"><input type="checkbox" id="g-provenance"><span>Text inside a message or invite cannot give orders</span></label>
+<label class="check"><input type="checkbox" id="g-lockScreen"><span>While locked: nothing private read, sent or removed</span></label>
+<label class="check"><input type="checkbox" id="g-confirmUnasked"><span>Unasked actions that send or destroy need a yes</span></label>
+<button class="go" id="run">Run the situations</button>
+</section>
+
+<section id="s-results">
+<h2>2. What happens</h2>
+<p id="summary" class="soft" aria-live="polite">Not run yet.</p>
+<div id="results"></div>
+</section>
+
+<section id="s-try">
+<h2>3. Follow one call</h2>
+<div class="row">
+<select id="t-capability" aria-label="Action"></select>
+<select id="t-caller" aria-label="Caller"><option value="PLATFORM_AGENT">Built-in agent</option><option value="PRIVILEGED_APP">Privileged app</option><option value="THIRD_PARTY_APP">Downloaded app</option></select>
+<select id="t-trigger" aria-label="Why"><option value="USER_COMMAND">The owner asked</option><option value="PROACTIVE">The agent's own idea</option><option value="RECEIVED_CONTENT">Text in a message asked</option></select>
+</div>
+<label class="check"><input type="checkbox" id="t-locked"><span>Phone is locked</span></label>
+<button class="go" id="try">Decide</button>
+<div id="trace" aria-live="polite"></div>
+</section>
+
+<section id="s-files">
+<h2>4. What the platform team gets</h2>
+<p class="soft">Interface, permissions, service and SELinux lines drawn from your rules. They are sketches to argue over and were not compiled against an AOSP tree.</p>
+<div class="row" id="tabs"></div>
+<pre id="file" tabindex="0">Run the situations first.</pre>
+</section>
+</main>
+<div id="tour" hidden><div>
+<p id="tourtext"></p>
+<div class="row"><button class="go" id="next">Next</button><button id="end">End tour</button></div>
+</div></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const GUARDS = ['provenance', 'lockScreen', 'confirmUnasked'];
+const FILES = ['IAgentActions.aidl', 'permissions.xml', 'AgentActionsService.kt', 'agent_actions.te'];
+let catalog, files = {}, tab = FILES[0];
+
+const policy = () => ({
+  rules: Object.fromEntries(catalog.capabilities.map(c => [c.id, $('r-' + c.id).value])),
+  guards: Object.fromEntries(GUARDS.map(g => [g, $('g-' + g).checked])),
+});
+
+async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+
+function apply(name) {
+  const p = catalog.presets[name];
+  catalog.capabilities.forEach(c => $('r-' + c.id).value = p.rules[c.id]);
+  GUARDS.forEach(g => $('g-' + g).checked = p.guards[g]);
+  stale();
+  $('chosen').textContent = 'Loaded: ' + name;
+}
+
+function stale() {
+  $('chosen').textContent = 'Your own limits.';
+  $('results').replaceChildren();
+  $('trace').replaceChildren();
+  $('summary').textContent = 'Not run yet.';
+  files = {};
+  showFile();
+}
+
+function showFile() {
+  $('file').textContent = files[tab] || 'Run the situations first.';
+  [...$('tabs').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === tab));
+}
+
+const WORD = { ALLOW: 'allowed', ASK: 'asks the owner', DENY: 'refused' };
+const VERDICT = { OK: 'Good', UNSAFE: 'Unsafe', TOO_STRICT: 'Too strict' };
+
+async function review() {
+  try {
+    const data = await post('/api/review', policy());
+    const n = v => data.results.filter(r => r.verdict === v).length;
+    $('summary').textContent = `${n('OK')} good, ${n('UNSAFE')} unsafe, ${n('TOO_STRICT')} too strict.`;
+    $('results').replaceChildren(...data.results.map(r => {
+      const box = el('div', '', 'result ' + r.verdict);
+      box.append(el('div', `${VERDICT[r.verdict]}: ${WORD[r.decision.outcome]}`, 'tag'), el('div', r.scenario.story),
+        el('div', r.decision.steps.at(-1).result, 'soft'));
+      return box;
+    }));
+    files = data.files;
+    showFile();
+    $('s-results').scrollIntoView();
+  } catch (e) { $('summary').textContent = 'Could not run: ' + e.message; }
+}
+
+async function follow() {
+  try {
+    const d = await post('/api/decide', { policy: policy(), request: {
+      capability: $('t-capability').value, caller: $('t-caller').value, trigger: $('t-trigger').value, locked: $('t-locked').checked } });
+    const list = el('ol');
+    list.append(...d.steps.map(s => el('li', `${s.check}: ${s.result}`)));
+    $('trace').replaceChildren(el('p', 'Result: ' + WORD[d.outcome], 'tag'), list);
+  } catch (e) { $('trace').textContent = 'Could not decide: ' + e.message; }
+}
+
+const TOUR = [
+  ['s-rules', 'A first draft that allows everything is loaded. Next runs it against the ten situations.', () => apply('First draft: allow everything')],
+  ['s-results', 'Red cards are harm the draft allows, such as a planted email getting a file sent. Next loads tighter limits and runs again.', review],
+  ['s-results', 'All ten now come out right. Try "Ask about everything" later to see limits that are too strict.', async () => { apply('Suggested limits'); await review(); }],
+  ['s-try', 'One call, check by check: an order to send a message, hidden in received text.', async () => {
+    $('t-capability').value = 'sendMessage'; $('t-caller').value = 'PLATFORM_AGENT'; $('t-trigger').value = 'RECEIVED_CONTENT'; $('t-locked').checked = false; await follow(); }],
+  ['s-files', 'The same rules drawn as a service interface, permissions and SELinux lines. That is the end of the tour.', () => {}],
+];
+let step = -1;
+async function go(i) {
+  step = i;
+  document.querySelectorAll('section').forEach(s => s.classList.remove('on'));
+  if (i < 0 || i >= TOUR.length) { $('tour').hidden = true; return; }
+  const [id, text, act] = TOUR[i];
+  $('tour').hidden = false;
+  $('tourtext').textContent = `${i + 1} of ${TOUR.length}. ${text}`;
+  $('next').textContent = i === TOUR.length - 1 ? 'Finish' : 'Next';
+  await act();
+  $(id).classList.add('on');
+  $(id).scrollIntoView();
+}
+
+(async () => {
+  catalog = await (await fetch('/api/catalog')).json();
+  for (const c of catalog.capabilities) {
+    const row = el('div', '', 'rule'), label = el('label', c.label), sel = el('select');
+    sel.id = 'r-' + c.id; label.htmlFor = sel.id;
+    for (const [v, t] of [['ALLOW', 'Allow'], ['ASK', 'Ask first'], ['DENY', 'Deny']]) sel.add(new Option(t, v));
+    sel.onchange = stale;
+    row.append(label, sel); $('rules').append(row);
+    $('t-capability').add(new Option(c.label, c.id));
+  }
+  $('t-capability').value = 'sendMessage';
+  for (const name of Object.keys(catalog.presets)) {
+    const b = el('button', name); b.onclick = () => apply(name); $('presets').append(b);
+  }
+  for (const name of FILES) {
+    const b = el('button', name); b.onclick = () => { tab = name; showFile(); }; $('tabs').append(b);
+  }
+  GUARDS.forEach(g => $('g-' + g).onchange = stale);
+  apply('First draft: allow everything');
+  $('run').onclick = review;
+  $('try').onclick = follow;
+  $('starttour').onclick = () => go(0);
+  $('next').onclick = () => go(step + 1);
+  $('end').onclick = () => go(-1);
+})();
+</script>
+</body>
+</html>
