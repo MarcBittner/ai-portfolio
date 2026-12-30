@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase Headroom Planner</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+<header>
+<h1>Phase Headroom Planner</h1>
+<p>You are turning an industrial building into a GPU hall in three phases. Can the planned power and cooling carry each phase after one failure, and can it be there by the date? The site and every figure are made up.</p>
+<button id="tour-start" class="plain">Take the guided tour</button>
+</header>
+<section id="tour" hidden aria-live="polite">
+<p id="tour-text"></p>
+<button id="tour-next">Next</button><button id="tour-end" class="plain">Close</button>
+</section>
+<section id="setup">
+<h2>The plan</h2>
+<div class="grid" id="phase-inputs"></div>
+<details id="equipment"><summary>Equipment, lead times and racks (change any number)</summary>
+<div id="systems"></div>
+<div class="grid" id="site"></div>
+</details>
+<button id="run">Check the phases</button>
+<button id="reset" class="plain">Restore the example</button>
+<p id="error" class="bad" role="alert"></p>
+</section>
+<div id="result" hidden>
+<section id="phases"><h2>What each phase can carry</h2><div id="cards"></div></section>
+<section id="test">
+<h2>Failure test sheet</h2>
+<label>Phase <select id="phase"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+<button id="run-test">Run the failure test</button>
+<p id="test-summary" role="status"></p>
+<div id="test-rows"></div>
+</section>
+<section id="rack"><h2>Rack feed</h2><p id="rack-out"></p></section>
+<section id="note"><h2>Note for the owner</h2><p class="note">Plain wording for people who do not read one-line diagrams.</p><pre id="memo"></pre><button id="copy" class="plain">Copy the note</button></section>
+</div>
+<footer>
+<p>A screening model, not a design: it counts equipment capacity and lead times. It does not check fault current, voltage drop, pipe flow, controls or site conditions. Cooling power is taken as 15% of liquid-cooled heat and 30% of air-cooled heat, losses and house loads as 7% of IT load, power factor 0.95, breaker continuous load 80% of rating. Each rack has an A and a B side, and either side carries the whole rack. All equipment is taken as ordered in week 0, a utility upgrade too. Nothing you type is stored.</p>
+</footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1c2430; background: #f4f5f7; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 1.6rem; }
+h2 { margin-top: 0; font-size: 1.15rem; }
+h3 { margin: 0 0 6px; font-size: 1rem; }
+section { background: #fff; border: 1px solid #d9dde3; border-radius: 10px; padding: 16px; margin: 14px 0; scroll-margin: 200px; }
+label { display: block; font-weight: 600; font-size: .9rem; min-width: 0; }
+input, select { display: block; width: 100%; font: inherit; padding: 8px; border: 1px solid #aab2bd; border-radius: 6px; background: #fff; margin-bottom: 8px; }
+fieldset { border: 0; border-top: 1px solid #e3e6ea; margin: 12px 0 0; padding: 8px 0 0; min-width: 0; }
+legend { font-weight: 700; padding: 0 4px 0 0; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; align-items: end; }
+summary { cursor: pointer; font-weight: 600; margin: 6px 0 10px; }
+button { font: inherit; padding: 10px 16px; border: 0; border-radius: 6px; background: #1f4fbf; color: #fff; cursor: pointer; margin: 4px 6px 4px 0; }
+button.plain { background: #e6e9ee; color: #1c2430; }
+.note, footer { color: #5b6573; font-size: .9rem; }
+.card { border-top: 1px solid #e3e6ea; padding: 14px 0; }
+.tag { display: inline-block; padding: 2px 10px; border-radius: 99px; font-weight: 700; margin: 0 6px 6px 0; }
+.good { background: #dcefe0; color: #14532d; }
+.short { background: #fbe0e0; color: #8a1414; }
+.sys { margin: 6px 0; }
+.sys span { display: block; font-size: .9rem; }
+.bar { height: 10px; background: #eef0f3; border-radius: 5px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: #2f8f4e; }
+.bar i.over { background: #c0392b; }
+pre { white-space: pre-wrap; font: inherit; background: #f4f5f7; padding: 12px; border-radius: 8px; }
+.bad { color: #a11d1d; }
+#tour { position: sticky; top: 6px; z-index: 2; border-color: #1f4fbf; box-shadow: 0 4px 14px #0002; }
+#tour p { margin-top: 0; }
+.focus { outline: 3px solid #1f4fbf; }
