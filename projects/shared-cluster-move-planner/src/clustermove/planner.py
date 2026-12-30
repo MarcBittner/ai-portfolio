@@ -170,7 +170,8 @@ def plan(text: str, settings: Settings) -> dict:
         "waves": waves(movers, settings),
         "cost": {"before": round(before), "after": round(after), "saved": round(before - after)},
         "tenants": [
-            {"name": i["name"], "class": i["class"], **dict(zip(("cpu", "mem"), _request(i, settings.headroom_pct), strict=True))}
+            {"name": i["name"], "class": i["class"], "cpu": cpu_ask, "mem": mem_ask}
             for i in movers
+            for cpu_ask, mem_ask in [_request(i, settings.headroom_pct)]
         ],
     }
