@@ -14,7 +14,7 @@ export const CASES = [
 ];
 
 export async function evaluate(stage: Stage, rules: Rules) {
-  const rows = [];
+  const rows: { question: string; expect: string; got: string; result: string }[] = [];
   for (const c of CASES) {
     const f = (await ask(c.question, stage, "none", rules)).findings[0];
     const owner = c.question.startsWith("Who");
