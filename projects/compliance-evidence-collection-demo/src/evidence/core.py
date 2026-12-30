@@ -164,6 +164,8 @@ class Desk:
         history = self.evidence.get((tenant, control))
         if not history:
             return "no evidence"
+        if history[-1]["last_day"] < self.day:
+            return "stale"
         return "met" if history[-1]["passes"] else "not met"
 
     def view(self):
