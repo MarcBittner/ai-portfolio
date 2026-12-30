@@ -38,7 +38,7 @@ def check_line(line: str, figures: dict[str, dict]) -> dict:
     if up or down:
         if len(known) == 2 and known[0]["unit"] == known[1]["unit"] and bool(up) != bool(down):
             first, second = known[0]["value"], known[1]["value"]
-            if False:
+            if (up and not first > second) or (down and not first < second):
                 word = (up or down).group(0)
                 faults.append(f"says '{word}', but {known[0]['shown']} against {known[1]['shown']} is not")
         else:
