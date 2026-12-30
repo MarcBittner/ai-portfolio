@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact center call fault desk</title>
+<style>
+:root{--bg:#0f1720;--card:#18232f;--line:#2b3a4a;--text:#e8eef5;--mute:#9fb0c3;--ok:#46d39a;--bad:#ff7b72;--acc:#6cb6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+p{margin:.3em 0}.mute{color:var(--mute);font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+button,select,textarea{font:inherit;color:var(--text);background:#223142;border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.main,button[aria-pressed=true]{background:var(--acc);color:#06121f;border-color:var(--acc);font-weight:600}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.tickets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+label{display:block;margin:10px 0 4px}select,textarea{width:100%}
+textarea{min-height:110px;font:12px/1.4 ui-monospace,monospace}
+.big{font-size:1.6rem;font-weight:700}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.flow span{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:3px 8px;margin:3px 0}
+.flow i{color:var(--mute);font-style:normal;margin:0 4px}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left;overflow-wrap:anywhere}
+tr.f td:first-child{color:var(--bad);font-weight:700}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;background:#101a24;padding:10px;border-radius:8px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#fff;color:#111;border-radius:10px;padding:14px;box-shadow:0 8px 30px #000a;z-index:9}
+#tour button{background:#14406b;color:#fff;margin:8px 8px 0 0}
+.lit{outline:3px solid #ffd166;outline-offset:2px}
+body.touring main{padding-bottom:220px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Contact center call fault desk</h1>
+<p>Pick a fault, read the cause from the call records, test a fix by replaying 48 calls, and copy the incident report.</p>
+<p class="mute">All calls, numbers and sites are invented and the replay is a simulation. Nothing connects to a phone system.</p>
+<button id="start-tour">Start the guided tour</button>
+<nav class="tickets" id="tickets" aria-label="Faults"></nav>
+<div class="grid">
+<div>
+<section class="card" id="s-ticket"><h2 id="title"></h2><p id="report"></p><p class="flow" id="flow"></p><p class="mute" id="failover"></p></section>
+<section class="card" id="s-cause"><h2>Cause, read from the call records</h2><div id="cause"></div></section>
+</div>
+<div>
+<section class="card" id="s-fix"><h2>Test a fix</h2><div id="settings"></div><p><button class="main" id="replay">Replay the calls</button></p><div id="result" aria-live="polite"></div></section>
+<section class="card" id="s-calls"><h2>Calls (failed ones first)</h2><div id="calls"></div></section>
+</div>
+</div>
+<section class="card" id="s-report"><h2>Incident report and change record</h2><button id="copy">Copy report</button><pre id="text"></pre></section>
+<section class="card" id="s-own"><h2>Check other call records</h2>
+<p class="mute">Paste CSV with the same columns. Use made-up or redacted records: they are sent to this server and not stored.</p>
+<button id="example">Fill in an example</button>
+<label for="csv">Call records (CSV)</label><textarea id="csv" spellcheck="false"></textarea>
+<p><button class="main" id="check">Check records</button></p><div id="checked" aria-live="polite"></div></section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour" hidden><p id="tour-text"></p><button id="tour-next">Next</button><button id="tour-end">Close</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tickets = [], current;
+async function api(url, body) {
+  const r = await fetch(url, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  const data = await r.json().catch(() => ({error: {message: "The server did not answer. Try again."}}));
+  if (!r.ok) throw new Error(data.error ? data.error.message : "Request failed.");
+  return data;
+}
+const findings = list => list.map(f => `<p><b>${esc(f.cause)}</b></p><p class="mute">Layer: ${esc(f.layer)} · Owner: ${esc(f.owner)}</p><ul>${f.evidence.map(e => `<li>${esc(e)}</li>`).join("")}</ul><p>Do: ${esc(f.action)}</p>`).join("") || "<p>No known fault pattern in these calls.</p>";
+function table(s) {
+  return `<table><tr><th>Call</th><th>Site</th><th>Length</th><th>Audio in / out</th><th>Ticket</th></tr>${s.sample.map(c => `<tr class="${s.bad_ids.includes(c.call_id) ? "f" : ""}"><td>${esc(c.call_id)}${s.bad_ids.includes(c.call_id) ? " ✕" : ""}</td><td>${esc(c.site)}</td><td>${c.answered ? c.seconds + " s" : "not answered"}</td><td>${c.packets_to_agent} / ${c.packets_from_agent}</td><td>${esc(c.ticket_requester)}</td></tr>`).join("")}</table>`;
+}
+const chosen = () => Object.fromEntries([...document.querySelectorAll("#settings select")].map(s => [s.name, s.value]));
+async function run(announce) {
+  const id = current.id;
+  try {
+    const d = await api("/api/replay", {ticket: id, settings: chosen()});
+    if (id !== current.id) return;
+    $("cause").innerHTML = findings(d.before.findings);
+    const a = d.after;
+    $("result").innerHTML = announce ? `<p class="big ${a.failed ? "bad" : "ok"}">${a.failed ? "Still failing" : "Fixed"}: ${a.failed} of ${a.total} calls failed</p><p class="mute">Before the change: ${d.before.failed} of ${d.before.total}.</p>` : `<p class="bad big">${d.before.failed} of ${d.before.total} calls fail now</p>`;
+    $("calls").innerHTML = table(a);
+    $("text").textContent = d.report;
+  } catch (e) { $("result").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+}
+function open_(id) {
+  current = tickets.find(t => t.id === id);
+  for (const b of $("tickets").children) b.setAttribute("aria-pressed", b.dataset.id === id);
+  $("title").textContent = current.title;
+  $("report").textContent = "Reported: " + current.report;
+  $("flow").innerHTML = current.path.map(p => `<span>${esc(p)}</span>`).join("<i>→</i>");
+  $("failover").textContent = "Failover: " + current.failover;
+  $("settings").innerHTML = current.settings.map(s => `<label for="${s.key}">${esc(s.label)}</label><select id="${s.key}" name="${s.key}">${s.options.map(o => `<option>${esc(o)}</option>`).join("")}</select>`).join("");
+  return run(false);
+}
+$("replay").onclick = () => run(true);
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("text").textContent); $("copy").textContent = "Copied"; }
+  catch { $("copy").textContent = "Select the text to copy"; }
+  setTimeout(() => $("copy").textContent = "Copy report", 2000);
+};
+$("example").onclick = async () => { $("csv").value = (await api("/api/example")).csv; };
+$("check").onclick = async () => {
+  try {
+    const s = await api("/api/check", {csv: $("csv").value});
+    $("checked").innerHTML = `<p class="big ${s.failed ? "bad" : "ok"}">${s.failed} of ${s.total} calls failed</p>${findings(s.findings)}`;
+  } catch (e) { $("checked").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+};
+const steps = [
+  ["s-ticket", "1 of 5. Each fault starts as a user's report, with the path the call takes and the failover."],
+  ["s-cause", "2 of 5. The cause comes from the call records alone, with the numbers behind it."],
+  ["s-fix", "3 of 5. Change a setting and press Replay the calls. The second setting is a plausible fix that does not work."],
+  ["s-report", "4 of 5. The report carries the root cause, the tested change, the rollback and who to call."],
+  ["s-own", "5 of 5. Paste other call records and the same rules read them."],
+];
+let step = -1;
+function show(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = n < steps.length ? n : -1;
+  $("tour").hidden = step < 0;
+  document.body.classList.toggle("touring", step >= 0);
+  if (step < 0) return;
+  const el = $(steps[step][0]);
+  el.classList.add("lit"); el.scrollIntoView({block: "start", behavior: "smooth"});
+  $("tour-text").textContent = steps[step][1];
+  $("tour-next").textContent = step === steps.length - 1 ? "Finish" : "Next";
+}
+$("start-tour").onclick = () => show(0);
+$("tour-next").onclick = () => show(step + 1);
+$("tour-end").onclick = () => show(steps.length);
+(async () => {
+  tickets = await api("/api/tickets");
+  $("tickets").innerHTML = tickets.map(t => `<button data-id="${t.id}">${esc(t.title)}</button>`).join("");
+  for (const b of $("tickets").children) b.onclick = () => open_(b.dataset.id);
+  await open_(tickets[0].id);
+})();
+</script>
+</body>
+</html>
