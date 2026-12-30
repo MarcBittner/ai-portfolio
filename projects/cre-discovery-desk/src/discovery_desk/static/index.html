@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discovery to rollout desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16202a;--mute:#5b6773;--line:#d8dee5;--bg:#f4f6f8;--go:#0b6e4f;--stop:#a52a2a;--pick:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:900px;margin:0 auto;padding:16px 16px 220px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .5em}h3{font-size:1rem;margin:.8em 0 .2em}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.mute{color:var(--mute);font-size:.9rem}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--pick);background:var(--pick);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--pick)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+label{display:block;margin:10px 0 2px;font-weight:600;font-size:.92rem}
+textarea,input[type=number]{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+input[type=range]{width:100%}
+label.check{font-weight:400;display:flex;gap:8px;align-items:flex-start}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+.ok{color:var(--go);font-weight:700}.no{color:var(--stop);font-weight:700}
+ul{margin:.3em 0;padding-left:1.2em}
+pre{white-space:pre-wrap;background:#f0f3f6;border-radius:8px;padding:10px;font:inherit;font-size:.92rem}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;z-index:5}
+#tour p{margin:.2em 0 .6em}#tour button{margin-right:6px;background:#fff;color:var(--ink);border-color:#fff;padding:6px 12px}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Discovery to rollout desk</h1>
+<p>From what a client says in interviews to a ranked roadmap, a brief, a go-live check and the note for the executive meeting.</p>
+<p class="mute">All data is made up: an imaginary property lender and investor. No AI model is called; plain rules read the notes, so the same words give the same answer.</p>
+<button id="start" type="button">Start the guided tour</button>
+
+<section id="s1" tabindex="-1">
+<h2>1. Stakeholder notes</h2>
+<p class="mute">Edit any note, then read them.</p>
+<div id="notes"></div>
+<p><button id="read" type="button">Read the notes</button> <button id="reset" class="quiet" type="button">Reset notes</button></p>
+<div id="statements" role="status"></div>
+</section>
+
+<section id="s2" tabindex="-1">
+<h2>2. Ranked roadmap</h2>
+<p class="mute">Score: hours a month saved (half the time on the share AI can do) times data readiness out of 5, divided by build weeks. Readiness under 3 waits for data.</p>
+<div id="roadmap">Read the notes first.</div>
+</section>
+
+<section id="s3" tabindex="-1">
+<h2>3. Technical brief</h2>
+<div id="brief">Pick a use case in the roadmap.</div>
+</section>
+
+<section id="s4" tabindex="-1">
+<h2>4. Go-live check and result</h2>
+<div id="checks"></div>
+<div id="measures" hidden>
+<label for="time_cut">Time saved per case: <span id="o_time_cut"></span>%</label>
+<input id="time_cut" type="range" min="0" max="100" value="58">
+<label for="use">New cases that go through it: <span id="o_use"></span>%</label>
+<input id="use" type="range" min="0" max="100" value="80">
+<label for="errors_hand">Errors on 20 past cases, by hand</label>
+<input id="errors_hand" type="number" min="0" max="999" value="3">
+<label for="errors_tool">Errors on the same cases, assisted</label>
+<input id="errors_tool" type="number" min="0" max="999" value="2">
+<p><button id="review" type="button">Write the executive note</button></p>
+</div>
+<div id="result" role="status"></div>
+</section>
+</main>
+
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+<p id="tourText"></p>
+<button id="next" type="button">Next</button><button id="end" type="button">End tour</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const list = items => { const u = el('ul'); items.forEach(i => u.append(el('li', i))); return u; };
+let defaults = [], chosen = null;
+const notes = () => [...document.querySelectorAll('#notes textarea')].map(t => ({who: t.dataset.who, text: t.value}));
+
+async function post(url, body) {
+  const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail?.toString() || 'HTTP ' + r.status);
+  return r.json();
+}
+const fail = (box, e) => $(box).replaceChildren(el('p', 'That did not work: ' + e.message, 'no'));
+
+function clearLater() {
+  chosen = null;
+  $('brief').textContent = 'Pick a use case in the roadmap.';
+  $('checks').replaceChildren(); $('result').replaceChildren(); $('measures').hidden = true;
+}
+function showNotes() {
+  $('notes').replaceChildren(...defaults.map((n, i) => {
+    const d = el('div'), l = el('label', n.who), t = el('textarea');
+    l.htmlFor = t.id = 'n' + i; t.dataset.who = n.who; t.rows = 3; t.maxLength = 600; t.value = n.text;
+    t.oninput = () => { $('statements').replaceChildren(); $('roadmap').textContent = 'Read the notes again.'; clearLater(); };
+    d.append(l, t); return d;
+  }));
+  $('statements').replaceChildren(); $('roadmap').textContent = 'Read the notes first.'; clearLater();
+}
+async function read() {
+  try {
+    const out = await post('/api/discover', {notes: notes()});
+    clearLater();
+    $('statements').replaceChildren(...out.statements.map(s => {
+      const d = el('div', undefined, 'item');
+      d.append(el('b', s.who), el('p', s.problem), el('span', s.testable ? 'Testable' : 'Ask next', s.testable ? 'ok' : 'no'));
+      if (s.ask.length) d.append(list(s.ask));
+      return d;
+    }));
+    $('roadmap').replaceChildren(...out.roadmap.map((r, i) => {
+      const d = el('div', undefined, 'item'), b = el('button', 'Write the brief for no. ' + (i + 1), i ? 'quiet' : '');
+      b.type = 'button'; b.onclick = () => pick(r.key);
+      d.append(el('b', (i + 1) + '. ' + r.name), el('p', r.verdict + ' · score ' + r.score + ' · ' + r.saved + ' of ' + r.hours + ' hours a month · data ' + r.readiness + '/5 · ' + r.weeks + ' weeks'), b);
+      return d;
+    }));
+    if (!out.roadmap.length) $('roadmap').textContent = 'No testable problem yet: answer the questions above in the notes.';
+  } catch (e) { fail('statements', e); }
+}
+async function pick(key) {
+  try {
+    const b = await post('/api/brief/' + key, {notes: notes()});
+    chosen = key; $('result').replaceChildren();
+    const parts = [['Problem', b.problem], ['What AI does', b.ai], ['What a person does', b.person], ['Data needed', b.data], ['Success metrics', b.metrics], ['Plan', b.plan]];
+    $('brief').replaceChildren(el('h3', b.title), ...parts.flatMap(([h, v]) => [el('h3', h), Array.isArray(v) ? list(v) : el('p', v)]));
+    $('checks').replaceChildren(el('p', 'Ready to go live?'), ...Object.entries(b.checks).map(([k, text]) => {
+      const l = el('label', undefined, 'check'), c = el('input'); c.type = 'checkbox'; c.value = k;
+      c.onchange = () => $('result').replaceChildren();
+      l.append(c, el('span', text)); return l;
+    }));
+    $('measures').hidden = false;
+    $('s3').scrollIntoView();
+  } catch (e) { fail('brief', e); }
+}
+async function review() {
+  try {
+    const out = await post('/api/review', {notes: notes(), case: chosen,
+      done: [...document.querySelectorAll('#checks input:checked')].map(c => c.value),
+      time_cut: +$('time_cut').value, use: +$('use').value,
+      errors_hand: +$('errors_hand').value, errors_tool: +$('errors_tool').value});
+    const copy = el('button', 'Copy the note', 'quiet'); copy.type = 'button';
+    copy.onclick = () => navigator.clipboard.writeText(out.readout).then(() => copy.textContent = 'Copied', () => copy.textContent = 'Select the text to copy');
+    $('result').replaceChildren(el('h3', out.decision), el('pre', out.readout), copy);
+  } catch (e) { fail('result', e); }
+}
+for (const id of ['time_cut', 'use']) { const show = () => { $('o_' + id).textContent = $(id).value; $('result').replaceChildren(); }; $(id).oninput = show; show(); }
+for (const id of ['errors_hand', 'errors_tool']) $(id).oninput = () => $('result').replaceChildren();
+$('read').onclick = read; $('review').onclick = review; $('reset').onclick = showNotes;
+
+const STEPS = [
+  ['s1', 'Four people at an imaginary lender said this in interviews. Edit any of it. "Read the notes" turns each into a testable problem, or into the question still to ask.'],
+  ['s1', 'The asset manager only says reports are painful, so the desk asks how long and how often. Add "It takes 12 hours per report and we write 9 reports a quarter." and read again.'],
+  ['s2', 'Testable problems are ranked. A task whose data is not ready waits, however much time it costs.'],
+  ['s3', 'A brief says what AI does, what a person still does, the data needed and how success is measured.'],
+  ['s4', 'Tick the go-live checks, set what was measured and write the note for the executive meeting. It says to expand, to stay, or not to go live.']
+];
+let step = 0;
+async function tour(i) {
+  document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+  if (i >= STEPS.length) { $('tour').hidden = true; return; }
+  step = i;
+  const [id, text] = STEPS[i];
+  if (i === 2 && !document.querySelector('#roadmap .item')) await read();
+  if (i === 3 && !chosen) { const b = document.querySelector('#roadmap button'); if (b) b.click(); }
+  $('tourText').textContent = (i + 1) + ' of ' + STEPS.length + '. ' + text;
+  $('next').textContent = i === STEPS.length - 1 ? 'Finish' : 'Next';
+  $('tour').hidden = false; $(id).classList.add('lit'); $(id).scrollIntoView();
+}
+$('start').onclick = () => tour(0); $('next').onclick = () => tour(step + 1); $('end').onclick = () => tour(STEPS.length);
+fetch('/api/notes').then(r => r.json()).then(d => { defaults = d.notes; showNotes(); }).catch(e => fail('statements', e));
+</script>
+</body>
+</html>
