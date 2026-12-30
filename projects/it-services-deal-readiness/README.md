@@ -4,7 +4,7 @@ For a managed services, consulting or business services company that may be sold
 
 All companies, figures and multiples are made up. It is not a valuation or advice.
 
-**Live:** https://deal-readiness-desk.demo.tanglement.ai
+**Live:** https://deal-readiness-desk-demo.tanglement.dev
 
 ## Try it
 
