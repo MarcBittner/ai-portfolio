@@ -6,6 +6,8 @@ from .pipeline import FIELDS, fingerprint, run_cases
 
 LIVE = {"model": "ranker-small", "prompt": "v3", "catalogue": "2026-11", "top_k": 3, "policy_filter": True}
 STEPS = (5, 25, 100)
+LABELS = {"model": "model", "prompt": "prompt", "catalogue": "game list", "top_k": "games shown", "policy_filter": "rules checked in code"}
+SHOWN = {True: "on", False: "off"}
 MAX_SESSIONS = 300
 
 
@@ -23,7 +25,7 @@ def evaluate(live: dict, new: dict, limits: dict) -> dict:
                for x, y in zip(a, b, strict=True) if x["shown"] != y["shown"] or y["refused"]]
     changed.sort(key=lambda c: not c["refused"])
     return {**result, "live": fingerprint(live), "new": fingerprint(new),
-            "diff": [f"{k}: {live[k]} → {new[k]}" for k in FIELDS if live[k] != new[k]],
+            "diff": [f"{LABELS[k]}: {SHOWN.get(live[k], live[k]) if k == 'policy_filter' else live[k]} → {SHOWN.get(new[k], new[k]) if k == 'policy_filter' else new[k]}" for k in FIELDS if live[k] != new[k]],
             "changed_total": len(changed), "changed": changed[:8]}
 
 

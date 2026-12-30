@@ -22,7 +22,7 @@ textarea{height:150px;font:13px ui-monospace,monospace}
 .block{color:var(--bad);border-color:var(--bad)}.review{color:var(--warn);border-color:var(--warn)}.pass{color:var(--ok);border-color:var(--ok)}
 ul{list-style:none;padding:0;margin:0}li{padding:7px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
 .mark{font-weight:700;margin-right:6px}.err{color:var(--bad);min-height:1.5em}
-#tour{border-color:var(--acc)}#tour.floating{position:sticky;bottom:0;z-index:2;box-shadow:0 -4px 14px #000a}.hidden{display:none}code{font-size:13px}
+#tour{border-color:var(--acc)}#tour.floating{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;z-index:2;box-shadow:0 0 18px #000d}body.touring{padding-bottom:230px}.hidden{display:none}code{font-size:13px}
 </style>
 </head>
 <body>
@@ -151,8 +151,8 @@ $("tournext").onclick=async()=>{
   $("tournext").disabled=true;
   if(step<0||step>=TOUR.length){step=0}else{await TOUR[step][3]();step++}
   tourShow();$("tournext").disabled=false;
-  $("tour").classList.add("floating")};
-$("tourstop").onclick=()=>$("tour").classList.add("hidden");
+  $("tour").classList.add("floating");document.body.classList.add("touring")};
+$("tourstop").onclick=()=>{$("tour").classList.add("hidden");document.body.classList.remove("touring")};
 $("run").onclick=run;$("release").onclick=release;
 $("widen").onclick=()=>act("/api/widen",{});$("rollback").onclick=()=>act("/api/rollback",{});
 $("judgecsv").onclick=async()=>{
