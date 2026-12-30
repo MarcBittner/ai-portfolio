@@ -159,7 +159,7 @@ $('run').onclick=async()=>{
 $('send').onclick=async()=>{
   const t=turn,o=await api(`/api/flows/${flow.id}/handoff`,{decisions});
   if(t!==turn)return;
-  $('outSum').textContent=`${o.records.length} records ready for the ${o.target} · ${o.messages.length} messages back · ${o.undecided.length} still waiting on you`;
+  $('outSum').textContent=`${o.records.length} records ready for the ${o.target} · ${o.messages.length} to send back · ${o.undecided.length} still waiting on you`;
   $('payload').textContent=JSON.stringify(o,null,2);$('out').hidden=false;
 };
 
