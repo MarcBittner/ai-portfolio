@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Containment clock desk</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f8;--card:#fff;--ink:#17202a;--mute:#56606c;--line:#d5dae1;--acc:#1f5fbf;--bad:#b3261e;--good:#1e7a3c}
+@media(prefers-color-scheme:dark){:root{--bg:#10141a;--card:#1a2028;--ink:#e8ecf1;--mute:#a3adba;--line:#2e3743;--acc:#7fb0ff;--bad:#ff8a80;--good:#6fd493}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.2em 0}
+h2{font-size:1.1rem;margin:1.3em 0 .5em}
+p{margin:.4em 0}
+.mute{color:var(--mute);font-size:.9rem}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.card h3{font-size:1rem;margin:0 0 6px}
+label{display:block;margin-top:8px;font-size:.9rem}
+select,input[type=number]{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+label.check{display:flex;gap:8px;align-items:flex-start}
+label.check input{margin-top:3px;width:18px;height:18px;flex:none}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--bg);cursor:pointer}
+button.plain{background:transparent;color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.row label{flex:1 1 150px}
+.big{font-size:1.7rem;font-weight:700}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--bad)}
+#tour{border-color:var(--acc)}
+ul{margin:.4em 0;padding-left:1.2em}
+details{margin-top:14px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.82rem}
+td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left;overflow-wrap:anywhere;vertical-align:top}
+</style>
+</head>
+<body>
+<main>
+<h1>Containment clock desk</h1>
+<p>Three attacks hit one day of a learning platform that many customers share. Set how each detection fires and what happens next. See how many minutes each attack runs, how many records it reaches and whose real work you stop.</p>
+<p class="mute">Every customer, person, record and event here is made up. Nothing is connected to a real system.</p>
+
+<section class="card" id="tour">
+  <h3 id="tourTitle"></h3>
+  <p id="tourText"></p>
+  <div class="row"><button id="tourGo"></button><button class="plain" id="tourSkip">Close the tour</button></div>
+</section>
+<p><button class="plain" id="tourStart" hidden>Start the tour</button></p>
+
+<h2>Response policy</h2>
+<div class="row">
+  <label>Minutes until a paged person approves<input type="number" id="ack" min="2" max="240" value="25"></label>
+  <label>Containment target, minutes<input type="number" id="target" min="1" max="1440" value="15"></label>
+</div>
+<div class="grid" id="rules" style="margin-top:12px"></div>
+<p class="row" style="margin-top:12px">
+  <button id="run">Replay the day</button>
+  <button class="plain" id="best">Find the best policy</button>
+  <button class="plain" id="reset">Back to the inherited policy</button>
+</p>
+<p id="msg" class="mute" role="status"></p>
+
+<h2>Result</h2>
+<div class="grid" id="totals"></div>
+<div class="grid" id="attacks" style="margin-top:12px"></div>
+<div class="card" id="legit" style="margin-top:12px"></div>
+<div class="card" style="margin-top:12px"><h3>Lines for the leadership update</h3><ul id="brief"></ul></div>
+
+<details><summary>The day's events</summary><table><thead><tr><th style="width:52px">Time</th><th>Who</th><th>What</th><th style="width:62px">Records</th></tr></thead><tbody id="events"></tbody></table></details>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let setup;
+
+function card(title, big, cls, ...lines) {
+  const c = el("div", undefined, "card");
+  c.append(el("h3", title), el("div", big, "big " + cls), ...lines.map(l => el("p", l)));
+  return c;
+}
+
+function drawRules(values) {
+  $("rules").replaceChildren(...Object.entries(setup.rules).map(([key, r]) => {
+    const v = values[key], c = el("div", undefined, "card");
+    const t = el("input"); Object.assign(t, {type: "number", min: 1, max: 100000, value: v.threshold, id: key + "-threshold"});
+    const m = el("select"); m.id = key + "-mode";
+    for (const [val, name] of Object.entries(setup.modes)) m.append(new Option(name, val, false, val === v.mode));
+    const o = el("input"); Object.assign(o, {type: "checkbox", checked: v.option, id: key + "-option"});
+    const lt = el("label", "Fires at this many " + r.unit), lm = el("label", "When it fires"), lo = el("label", undefined, "check");
+    lt.append(t); lm.append(m); lo.append(o, el("span", r.option));
+    c.append(el("h3", r.name), lt, lm, lo);
+    return c;
+  }));
+}
+
+const settings = () => Object.fromEntries(Object.keys(setup.rules).map(k => [k, {threshold: Number($(k + "-threshold").value), mode: $(k + "-mode").value, option: $(k + "-option").checked}]));
+
+async function post(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(Array.isArray(data.detail) ? data.detail.map(d => d.loc.slice(1).join(" ") + ": " + d.msg).join("; ") : "The server refused the request");
+  return data;
+}
+
+async function replay(note) {
+  try {
+    const d = await post("api/run", {settings: settings(), ack: Number($("ack").value), target: Number($("target").value)});
+    const t = d.totals;
+    $("totals").replaceChildren(
+      card("Contained inside the target", t.in_target + " of " + t.attacks, t.in_target === t.attacks ? "good" : "bad"),
+      card("Records reached", t.records_reached.toLocaleString("en-US"), t.records_reached > 1000 ? "bad" : "good"),
+      card("Real users or jobs cut off", String(t.legit_cut_off), t.legit_cut_off ? "bad" : "good"));
+    $("attacks").replaceChildren(...d.attacks.map(a => {
+      const c = card(a.name, a.contained_after === null ? "not caught" : a.contained_after + " min to contain", a.in_target ? "good" : "bad",
+        a.detected_after === null ? "The detection never fired." : "Detected after " + a.detected_after + " min.",
+        a.records_reached.toLocaleString("en-US") + " of " + a.records_possible.toLocaleString("en-US") + " records reached, other customers touched: " + a.other_customers + ".");
+      const bar = el("div", undefined, "bar"), fill = el("i");
+      fill.style.width = (a.records_possible ? 100 * a.records_reached / a.records_possible : 0) + "%";
+      bar.append(fill); c.append(bar);
+      return c;
+    }));
+    const list = el("ul");
+    for (const x of d.legit) list.append(el("li", x.who + (x.cut_off ? ": cut off by mistake, " + x.records_blocked + " records of real work blocked." : ": flagged, a person looks and lets it through.")));
+    $("legit").replaceChildren(el("h3", "Real work that tripped a detection"), d.legit.length ? list : el("p", "None."));
+    $("brief").replaceChildren(...d.brief.map(l => el("li", l)));
+    $("msg").textContent = note || "Day replayed.";
+  } catch (e) { $("msg").textContent = "Could not replay: " + e.message; }
+}
+
+async function findBest() {
+  try {
+    const d = await post("api/best", {ack: Number($("ack").value)});
+    drawRules(d.settings);
+    await replay("Tried " + d.tried + " combinations. Shown: no wrong cut-off first, then the fewest records reached.");
+  } catch (e) { $("msg").textContent = "Could not search: " + e.message; }
+}
+
+const set = (key, threshold, mode, option) => { $(key + "-threshold").value = threshold; $(key + "-mode").value = mode; $(key + "-option").checked = option; };
+const steps = [
+  ["1 of 4: the policy you inherit", "Tickets and high thresholds. Look at the minutes and the records reached below.", "Replay the day", () => { drawRules(setup.inherited); return replay(); }],
+  ["2 of 4: cut off fast", "Lower the cross-customer threshold and cut off at once. It is quick, and it also stops the support engineer who had approval.", "Try it", () => { set("cross", 50, "auto", false); return replay("Fast, and the approved support engineer is cut off."); }],
+  ["3 of 4: teach the detection about approval", "Trust reads that carry an approved ticket. Speed stays, the wrong cut-off goes.", "Trust tickets", () => { set("cross", 50, "auto", true); return replay("Still fast, and nobody with approval is stopped."); }],
+  ["4 of 4: all three", "Let the desk try every threshold and response for each detection, then read the leadership lines.", "Find the best policy", findBest]];
+let step = 0;
+function showTour(i) {
+  step = i;
+  $("tour").hidden = i < 0; $("tourStart").hidden = i >= 0;
+  if (i < 0) return;
+  if (i === steps.length) { $("tourTitle").textContent = "Tour done"; $("tourText").textContent = "Now change anything: the approval minutes, a threshold, a response."; $("tourGo").textContent = "Start again"; return; }
+  [$("tourTitle").textContent, $("tourText").textContent, $("tourGo").textContent] = steps[i];
+}
+$("tourGo").onclick = async () => {
+  if (step === steps.length) return showTour(0);
+  const i = step; await steps[i][3](); showTour(i + 1);
+};
+$("tourSkip").onclick = () => showTour(-1);
+$("tourStart").onclick = () => showTour(0);
+$("run").onclick = () => replay();
+$("best").onclick = findBest;
+$("reset").onclick = () => { drawRules(setup.inherited); replay("Inherited policy restored."); };
+
+fetch("api/setup").then(r => r.json()).then(d => {
+  setup = d;
+  drawRules(d.inherited);
+  const hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  $("events").replaceChildren(...d.events.map(e => { const tr = el("tr"); tr.append(el("td", hm(e.t)), el("td", e.who), el("td", e.what), el("td", String(e.records))); return tr; }));
+  showTour(0);
+  replay("Showing the inherited policy.");
+}).catch(() => { $("msg").textContent = "Could not load the desk. Reload the page."; });
+</script>
+</body>
+</html>
