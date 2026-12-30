@@ -31,7 +31,7 @@ FIXES = {
     "link": ("requirement", "Requirement linked"),
     "session": ("session", "AI session attached"),
     "tool": ("tool", "Redone with an approved tool"),
-    "test": ("test_on_old", "New test run on the old code: it failed, as it should"),
+    "test": ("test_on_old", "New test run on the old code, as it should be"),
     "reviewer": ("reviewer", "Second developer assigned as reviewer"),
 }
 

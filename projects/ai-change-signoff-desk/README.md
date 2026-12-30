@@ -15,3 +15,4 @@ A small release gate for software written with AI help in a regulated laboratory
     pytest
 
 Python 3.11 standard library and plain JavaScript. The server keeps no state: the record is rebuilt from the sealed trail the page holds.
+The demo sealing key and PIN are in the source on purpose; a real system keeps keys in a vault and checks who the signer is.
