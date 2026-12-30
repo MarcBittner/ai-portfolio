@@ -16,7 +16,8 @@ label{display:inline-flex;flex-direction:column;font-size:12px;color:var(--mute)
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
 th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .PASS,.VERIFIED,.yes{color:var(--ok)}.FAIL,.FAILED,.no{color:var(--bad)}.BENCH,.NOT,.warn{color:var(--warn)}
-#wp input{width:100%;min-width:64px}#wp td{padding:3px}
+.nw{white-space:nowrap}#wp input,#wp select{width:100%;min-width:0}#wp th,#wp td{padding:3px}
+@media(max-width:520px){main{padding:8px}section{padding:10px}th,td{padding:5px 4px}#wp input,#wp select{padding:6px 2px;font-size:13px}#wp{table-layout:fixed}}
 svg{width:100%;height:220px;background:#0a101b;border-radius:8px;margin-top:8px}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:#1d2c47;border:2px solid var(--acc);border-radius:10px;padding:12px;display:none;z-index:9}
 .lit{outline:3px solid var(--acc);outline-offset:2px}
@@ -70,8 +71,8 @@ catch(e){$('#planOut').innerHTML=`<p class="no">${esc(e.message)}</p>`}}
 async function run(){const q=`build=${$('#build').value}&bench=${$('#bench').value}&added=${added}`;
 try{const d=await call('/api/run?'+q);const c=d.count;
 $('#runOut').innerHTML=`<p><b>${esc(d.build)}: ${c.PASS} passed, ${c.FAIL} failed, ${c.BENCH} bench faults.</b> ${d.verified} of ${d.requirements} requirements verified.</p>`
-+table(['Test','Requirement','Case','Expected','Got','Result','Cause'],d.results.map(r=>[td(r.id),td(r.req),td(r.title+' ('+r.kind+')'),td(r.expected),td(r.got),td(r.result,r.result),td(r.cause)]))
-+'<h2 style="margin-top:12px">Traceability</h2>'+table(['Requirement','Text','Tests','Status'],d.trace.map(t=>[td(t.req),td(t.text),td(t.tests.join(', ')),td(t.status,t.status.split(' ')[0])]))
++table(['Test','Result','Case','Expected','Got'],d.results.map(r=>[td(r.id,'nw'),td(r.result,r.result),`<td>${esc(r.title)}<div class="mute">${esc(r.req)}, ${esc(r.kind)}</div>${r.cause?`<div class="${r.result}">${esc(r.cause)}</div>`:''}</td>`,td(r.expected),td(r.got)]))
++'<h2 style="margin-top:12px">Traceability</h2>'+table(['Requirement','Status'],d.trace.map(t=>[`<td>${esc(t.req)}<div class="mute">${esc(t.text)}</div><div class="mute">${esc(t.tests.join(', ')||'no test')}</div></td>`,td(t.status,t.status.split(' ')[0])]))
 +`<p><a style="color:var(--acc)" href="/api/trace.csv?${q}">Download the trace as CSV</a></p>`}
 catch(e){$('#runOut').innerHTML=`<p class="no">${esc(e.message)}</p>`}}
 async function cover(){try{const d=await call('/api/mcdc?added='+added);
