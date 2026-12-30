@@ -85,11 +85,13 @@ async function call(path,body){
 function fail(msg){$('#error').textContent=msg;$('#error').scrollIntoView({block:'center'})}
 async function load(next){
   $('#error').textContent='';
-  try{rows=await call('/api/rank',{items:next});items=next;draw();return true}
+  try{const got=await call('/api/rank',{items:next});await pressed;rows=got;items=next;draw();return true}
   catch(e){if(rows.length)draw();fail(e.message);return false}
 }
 const item=()=>items.find(i=>i.id===current);
-let queue=Promise.resolve();
+let queue=Promise.resolve(), pressed=null;
+// A redraw between press and release would swallow the click.
+addEventListener('pointerdown',()=>{pressed=new Promise(done=>{const up=()=>setTimeout(done);for(const n of ['pointerup','pointercancel'])addEventListener(n,up,{once:true})})},true);
 const edit=fn=>{const id=current;return queue=queue.then(()=>{const next=structuredClone(items);fn(next.find(i=>i.id===id));note='';return load(next)})};
 
 function draw(){
