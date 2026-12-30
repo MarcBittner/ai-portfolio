@@ -57,16 +57,16 @@ def search(notes: list[dict], machine: str, symptom: str) -> dict:
         if asked & head or len(matched) > 1:
             hits.append({**note, "score": round(score, 2), "matched": sorted(matched)})
     hits.sort(key=lambda h: (-h["score"], h["id"]))
-    return {"hits": hits[:0], "searched": len(mine)}
+    return {"hits": hits[:3], "searched": len(mine)}
 
 
 def structure(text: str) -> dict:
     """Sorts a dictated note into fields by each sentence's cue words; what is missing is asked."""
     cues = (
-        ("safety", r"lock ?out|loto|depressur|bleed|guard|gate key|ppe|gloves|eye protection|keep hands|power off"),
-        ("check", r"confirmed|verified|checked by|test(ed)?\b|ran \d+|passes|held|no more|good after|fixed when"),
+        ("safety", r"lock(ed)? ?out|\bloto\b|depressur|\bbleed|\bguard|gate key|\bppe\b|\bgloves\b|eye protection|keep hands|power(ed)? off"),
+        ("check", r"confirmed|verified|checked by|test(ed)?\b|ran \d+|\bpasses\b|\bheld\b|no more|good after|fixed when"),
         ("cause", r"because|caused|cause was|turned out|was worn|was broken|was loose|was clogged|was dirty|due to|found"),
-        ("fix", r"replaced?|swapp?ed|adjust|re-?tim|tighten|clean|reset|changed?|moved?|wiped?|turned? (up|down|on)|lowered|raised"),
+        ("fix", r"replaced?|\bswapp?ed|adjust|re-?tim|tighten|clean|reset|changed?|moved?|wiped?|turned? (up|down|on)|lowered|raised"),
     )
     got: dict[str, list[str]] = {f: [] for f in FIELDS}
     for i, sentence in enumerate(s.strip() for s in re.split(r"(?<=[.!?;])\s+|\n+", text.strip()) if s.strip()):
