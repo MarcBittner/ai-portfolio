@@ -44,7 +44,7 @@ def decide(change: flow.Change) -> dict:
                "Key the reward on the receipt, so a repeated message is ignored."),
         _check("Points show as fast as before", extra <= LIMITS["extra_wait_ms"], f"{extra:+d} ms at p95",
                f"at most +{LIMITS['extra_wait_ms']} ms", False, "Draw the screen first and load the video offer after it."),
-        _check("People still reach their receipt", drop <= LIMITS["details_drop"], f"{-drop:+.1f} points",
+        _check("People still reach their receipt", drop <= LIMITS["details_drop"], f"{-drop:+.1f} points" if drop else "no change",
                f"at most -{LIMITS['details_drop']} points", False, "Put the video below the points and do not make the screen wait for it."),
         _check("Start small", change.percent <= LIMITS["first_percent"], f"{change.percent}% of scans",
                f"first release at most {LIMITS['first_percent']}%", False, "Open it to 10% or less first, then widen."),

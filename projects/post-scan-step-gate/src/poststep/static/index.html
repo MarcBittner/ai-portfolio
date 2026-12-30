@@ -30,7 +30,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;background:#161
 <section id="change"><h2>1. The change</h2>
 <div class="row" style="margin-top:0"><button class="alt" id="rushed">Rushed plan</button><button class="alt" id="careful">Careful plan</button></div>
 <label for="position">Where the video card goes</label><select id="position"><option value="before_points">Before the points</option><option value="after_points">After the points</option><option value="after_details">After the receipt details</option></select>
-<label for="waits">Loading</label><select id="waits"><option value="false">Draw the screen, add the video when it arrives</option><option value="true">Wait for the video before drawing the screen</option></select>
+<label for="waits">Loading</label><select id="waits"><option value="false">Screen first, video after</option><option value="true">Screen waits for the video</option></select>
 <label for="timeout_ms">Give up on the video after <span id="tv"></span> ms</label><input type="range" id="timeout_ms" min="100" max="3000" step="100">
 <label for="old_apps">Apps too old to draw a video card</label><select id="old_apps"><option value="skip">Do not send them the card</option><option value="send">Send the card to everyone</option></select>
 <label for="once_per_receipt">A repeated "video finished" message</label><select id="once_per_receipt"><option value="true">Pays once per receipt</option><option value="false">Pays each time it arrives</option></select>
@@ -65,7 +65,7 @@ await phone()}catch(e){$('verdict').textContent='Could not replay';$('verdict').
 const STEPS=[['change','A team wants to launch a video card fast. This is the rushed plan: video first, the screen waits for it, every app version gets it, everyone at once.',()=>set(PLANS.rushed)],
 ['result','The replay says roll back, and names each thing that would break, with its repair.',run],
 ['phonebox','This is an older iPhone app under that plan: it gets a card it cannot draw.',async()=>{$('device').value='ios 9.3';await phone()}],
-['log','The same message delivered twice pays twice, unless the reward is keyed on the receipt.',()=>{}],
+['log','The same message delivered twice pays twice, unless the reward is keyed on the receipt.',async()=>{$('device').value='ios 9.6';await phone()}],
 ['change','Now the careful plan: video after the points, loaded later, old apps skipped, one reward per receipt, 5% of scans.',()=>set(PLANS.careful)],
 ['result','The same checks pass: ship to 5%. Change any setting and replay to see which check it trips.',run]];
 let at=-1;
