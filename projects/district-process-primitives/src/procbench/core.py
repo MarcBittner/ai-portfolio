@@ -50,7 +50,7 @@ def classify(reqs):
     for d, steps in data.PROCESSES.items():
         for i, s in enumerate(steps):
             n = effect(d, i, reqs)
-            kind = "required" if s["source"] else "cruft"
+            kind = "required" if s["source"] else "unwritten" if n else "cruft"
             out.append({"key": f"{d}:{s['primitive']}", "district": d, "primitive": s["primitive"], "name": s["name"], "source": s["source"], "set": s["set"], "effect": n, "kind": kind})
     return out
 
