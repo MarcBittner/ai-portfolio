@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store wave go or no-go desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#17202a;--mute:#5b6673;--line:#dde2e8;--blue:#1f5fbf;--red:#b42318;--amber:#8a5a00;--green:#1b7a43}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 12px}
+button,select{font:inherit;min-height:40px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;cursor:pointer;max-width:100%}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,select:focus-visible{outline:3px solid #f0a500}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.row>div{min-width:0}.row button{flex:none}
+.verdict{font-size:2rem;font-weight:700}
+.red{color:var(--red)}.amber{color:var(--amber)}.green{color:var(--green)}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:99px;font-size:.75rem;padding:0 7px}
+.bar{position:relative;height:8px;background:#eef0f3;border-radius:4px;margin-top:4px}
+.bar i{position:absolute;top:0;bottom:0;background:#8aa4c8;border-radius:4px}
+.bar i.crit{background:var(--red)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f2f5;border-radius:8px;padding:10px;font-size:.85rem}
+#tour{position:sticky;bottom:0;background:#14263f;color:#fff;border-radius:12px 12px 0 0;padding:12px;display:none;z-index:5}
+#tour button{margin:6px 6px 0 0}
+.hl{outline:3px solid #f0a500;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Store wave go or no-go desk</h1>
+<p>A new checkout and inventory sync is going out to 772 stores. See what a slipped date does to the pilot, choose a recovery, clear the release gates and copy the status report.</p>
+<p class="mute">All names, dates, defects and store counts are made up. Nothing is connected to a real system.</p>
+<p><button class="main" id="startTour">Start the guided tour</button> <button id="reset">Reset</button></p>
+<p id="err" class="red" role="alert"></p>
+
+<section class="card" id="call">
+  <h2>Pilot call</h2>
+  <div class="verdict" id="verdict">…</div>
+  <p id="dates"></p>
+  <div id="gates"></div>
+  <p class="mute" id="waves"></p>
+</section>
+
+<div class="grid">
+<section class="card" id="slipCard">
+  <h2>Something slips</h2>
+  <p><label>Milestone <select id="which"></select></label> <label>by <select id="howmuch">
+  <option value="0">0 days</option><option value="3">3 working days</option><option value="5" selected>5 working days</option><option value="10">10 working days</option><option value="20">20 working days</option></select></label></p>
+  <p><button class="main" id="doSlip">Set the slip</button></p>
+  <div id="vendors"></div>
+</section>
+<section class="card" id="recover">
+  <h2>Recovery options</h2>
+  <p class="mute">Days saved are worked out from the dependency plan. An option off the critical path saves nothing.</p>
+  <div id="options"></div>
+</section>
+<section class="card" id="testing">
+  <h2>Acceptance testing and defects</h2>
+  <div id="defects"></div>
+</section>
+<section class="card" id="signs">
+  <h2>Business sign-offs</h2>
+  <div id="signoffs"></div>
+  <h2 style="margin-top:14px">Decision log</h2>
+  <div id="decisions"></div>
+</section>
+</div>
+
+<section class="card" id="planCard">
+  <h2>Plan and dependencies</h2>
+  <p class="mute">Red bars are the critical path: a day lost there is a day lost on the pilot.</p>
+  <div id="plan"></div>
+  <p><button id="csv">Show the plan as CSV</button></p>
+  <pre id="csvOut" hidden></pre>
+</section>
+
+<section class="card" id="reportCard">
+  <h2>Executive status report</h2>
+  <pre id="report"></pre>
+  <p><button id="copy">Copy the report</button> <span class="mute" id="copied"></span></p>
+</section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour">
+  <div id="tourText" aria-live="polite"></div>
+  <button id="prev">Back</button><button class="main" id="next">Next</button><button id="close">Close tour</button>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const fresh = () => ({slips:{}, applied:[], closed:[], signed:[]});
+let state = fresh(), last;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const button = (text, on) => { const b = el('button', text); b.onclick = on; return b; };
+const row = (parts, action) => { const r = el('div', null, 'row'), d = el('div'); parts.forEach(p => d.append(p)); r.append(d); if (action) r.append(action); return r; };
+const toggle = (list, id) => { state[list] = state[list].includes(id) ? state[list].filter(x => x !== id) : [...state[list], id]; load(); };
+
+async function post(url) {
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(state)});
+  if (!r.ok) throw new Error((await r.json()).detail);
+  return r;
+}
+async function load() {
+  try { last = await (await post('api/assess')).json(); $('err').textContent = ''; draw(last); }
+  catch (e) { $('err').textContent = 'The desk could not work that out: ' + e.message; }
+}
+function draw(r) {
+  $('verdict').textContent = r.verdict; $('verdict').className = 'verdict ' + r.colour;
+  $('dates').textContent = `Today ${r.today}. Pilot forecast ${r.go_date}; promised ${r.promise}.`;
+  $('gates').replaceChildren(...r.gates.map(g => row([el('span', (g.ok ? '✓ ' : '✗ ') + g.name, g.ok ? 'green' : 'red'), el('div', g.detail, 'mute')])));
+  $('waves').textContent = r.waves.map(w => `${w.name}: ${w.stores} stores, ${w.date}`).join(' · ');
+  if (!$('which').options.length) r.milestones.filter(m => m.id !== 'pilot').forEach(m => $('which').add(new Option(m.name, m.id)));
+  $('vendors').replaceChildren(...r.vendors.map(v => row([el('b', v.name), el('div', `${v.item}: committed ${v.committed}, forecast ${v.forecast}`, 'mute')], el('span', v.slip ? `+${v.slip} days` : 'on date', 'tag ' + (v.slip ? 'red' : 'green')))));
+  $('options').replaceChildren(...r.options.map(o => row([el('b', o.name), el('div', `Saves ${o.saves} working days. ${o.cost}.`, 'mute')], button(o.applied ? 'Undo' : 'Apply', () => toggle('applied', o.id)))));
+  $('defects').replaceChildren(...r.defects.map(d => row([el('b', `${d.id} `), el('span', d.severity, 'tag ' + (d.closed ? 'green' : d.severity === 'critical' ? 'red' : 'amber')), el('div', d.text, 'mute')], button(d.closed ? 'Reopen' : 'Retest passed', () => toggle('closed', d.id)))));
+  $('signoffs').replaceChildren(...r.signoffs.map(s => row([el('span', (s.signed ? '✓ ' : '○ ') + s.text, s.signed ? 'green' : '')], s.id === 'security' ? null : button(s.signed ? 'Withdraw' : 'Record sign-off', () => toggle('signed', s.id)))));
+  $('decisions').replaceChildren(...(r.decisions.length ? r.decisions : ['No recovery approved yet.']).map(t => row([el('span', t)])));
+  const span = Math.max(...r.milestones.map(m => m.end));
+  const names = Object.fromEntries(r.milestones.map(m => [m.id, m.name]));
+  $('plan').replaceChildren(...r.milestones.map(m => {
+    const bar = el('div', null, 'bar'), fill = el('i', null, m.critical ? 'crit' : '');
+    fill.style.left = 100 * m.start / span + '%'; fill.style.width = Math.max(1, 100 * (m.end - m.start) / span) + '%'; bar.append(fill);
+    const x = row([el('b', m.name), el('div', `${m.stream} · ${m.owner} · finishes ${m.finish}${m.slip ? ` · slipped ${m.slip} days` : ''}${m.critical ? ' · critical path' : ''}`, 'mute'), el('div', m.waits_on.length ? 'Waits on: ' + m.waits_on.map(i => names[i]).join(', ') : 'Waits on nothing', 'mute'), bar]);
+    x.firstChild.style.flex = '1'; return x;
+  }));
+  $('report').textContent = r.report; $('copied').textContent = ''; $('csvOut').hidden = true;
+}
+$('doSlip').onclick = () => { state.slips[$('which').value] = +$('howmuch').value; load(); };
+$('reset').onclick = () => { state = fresh(); load(); };
+$('csv').onclick = async () => { $('csvOut').textContent = await (await post('api/plan.csv')).text(); $('csvOut').hidden = false; };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(last.report); $('copied').textContent = 'Copied.'; }
+  catch { $('copied').textContent = 'Select the text above to copy it.'; }
+};
+const steps = [
+  ['call', 'The call, on one screen: the pilot is NO-GO, and each failed gate says why.'],
+  ['slipCard', 'The register vendor is already late. Set a slip on any milestone and watch the pilot date: work with float absorbs it.'],
+  ['recover', 'Apply a recovery. Each one shows the days it really saves and what it costs.'],
+  ['testing', 'Press “Retest passed” on the two critical defects. The defect gate turns green and more acceptance tests pass.'],
+  ['signs', 'Record the sign-offs that are still waiting. Approved recoveries are listed below them.'],
+  ['planCard', 'The dependency plan, with the critical path in red. It also comes out as CSV.'],
+  ['reportCard', 'The status report is written from the same numbers, so it cannot disagree with the plan.'],
+];
+let at = 0;
+function show(i) {
+  document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+  if (i < 0 || i >= steps.length) { $('tour').style.display = 'none'; return; }
+  at = i; $('tour').style.display = 'block';
+  $('tourText').textContent = `${i + 1} of ${steps.length}. ${steps[i][1]}`;
+  $('next').textContent = i === steps.length - 1 ? 'Finish' : 'Next';
+  $(steps[i][0]).classList.add('hl'); $(steps[i][0]).scrollIntoView({block:'start', behavior:'smooth'});
+}
+$('startTour').onclick = () => show(0);
+$('next').onclick = () => show(at + 1);
+$('prev').onclick = () => show(Math.max(0, at - 1));
+$('close').onclick = () => show(-1);
+load();
+</script>
+</body>
+</html>
