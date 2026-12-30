@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean team IT desk</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Lean team IT desk</h1>
+  <p>One person runs IT for a small online clothing shop: offboarding, help desk, access review and the monthly report. All data is invented.</p>
+  <button id="tour" class="primary">Start guided tour</button> <button id="reset">Reset</button>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+
+  <section id="s-off">
+    <h2>Same-day offboarding</h2>
+    <p class="hint">Two people leave today. One press closes what can be closed and lists what needs your hands.</p>
+    <div id="leavers"></div>
+    <ol id="steps" aria-live="polite"></ol>
+  </section>
+
+  <section id="s-help">
+    <h2>Help desk</h2>
+    <p class="hint">Fixed rules set priority and SLA. Card numbers, email addresses and written passwords are removed before a ticket is saved or shown to an AI tool.</p>
+    <label for="text">New ticket</label>
+    <textarea id="text" rows="4" maxlength="1000"></textarea>
+    <button id="send" class="primary">Triage ticket</button> <button id="sample">Use sample</button>
+    <p class="error" id="ticket-error" role="alert"></p>
+    <div id="result" aria-live="polite"></div>
+    <ul class="cards" id="tickets"></ul>
+  </section>
+
+  <section id="s-access">
+    <h2>Access review</h2>
+    <p class="hint">Every flagged account needs a decision. Keeping one needs a reason.</p>
+    <p class="error" id="access-error" role="alert"></p>
+    <ul class="cards" id="access"></ul>
+  </section>
+
+  <section id="s-report">
+    <h2>Monthly report</h2>
+    <p class="hint">Written from the records above, so it changes as you work.</p>
+    <pre id="report"></pre>
+    <button id="copy">Copy report</button>
+    <div class="scroll"><table>
+      <thead><tr><th>App</th><th>Seats used</th><th>A month</th><th>Unused</th></tr></thead>
+      <tbody id="licenses"></tbody>
+    </table></div>
+  </section>
+</main>
+<aside id="coach" hidden>
+  <p id="coach-text"></p>
+  <button id="coach-next" class="primary">Next</button> <button id="coach-end">Close tour</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
