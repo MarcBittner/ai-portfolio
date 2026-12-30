@@ -4,14 +4,15 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
-from . import data, rules
+from . import data
+from .rules import Rules, decide, record, summary
 
 app = FastAPI(title="Account ownership rules", docs_url=None, redoc_url=None)
 PAGE = Path(__file__).parent / "static" / "index.html"
 
 
 class Ask(BaseModel):
-    rules: rules.Rules = rules.Rules()
+    rules: Rules = Rules()
     csv: str = Field("", max_length=100_000)
 
 
@@ -36,6 +37,6 @@ def apply(ask: Ask):
         accounts = data.parse(ask.csv or data.sample_csv())
     except data.BadFile as e:
         raise HTTPException(422, str(e)) from e
-    rows = rules.decide(accounts, data.REPS, ask.rules)
-    s = rules.summary(rows, data.REPS)
-    return {"rows": rows, "summary": s, "record": rules.record(ask.rules, rows, s)}
+    rows = decide(accounts, data.REPS, ask.rules)
+    s = summary(rows, data.REPS)
+    return {"rows": rows, "summary": s, "record": record(ask.rules, rows, s)}
