@@ -1,1 +1,107 @@
-<!doctype html><title>Netstack delivery desk</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netstack delivery desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f5f9;color:#182132;overflow-wrap:anywhere}
+body.touring{padding-bottom:220px}
+header{background:#14213d;color:#fff;padding:14px 16px}
+header div{max-width:1100px;margin:0 auto}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 10px;color:#c5cfe6}
+main{max-width:1100px;margin:0 auto;padding:12px}
+button,select,textarea{font:inherit;max-width:100%;border:1px solid #9aa8c0;border-radius:6px;background:#fff;color:#182132}
+button,select{padding:7px 12px;min-height:38px}
+button{cursor:pointer}button.go{background:#1d5fd1;border-color:#1d5fd1;color:#fff}button:disabled{opacity:.4;cursor:default}
+section{background:#fff;border:1px solid #dbe1ec;border-radius:10px;padding:12px;margin-bottom:12px;scroll-margin-top:8px}
+section.lit{outline:3px solid #f29f05;outline-offset:2px}
+h2{margin:0 0 8px;font-size:17px}
+.note{color:#56657f;font-size:13px;margin:0 0 8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.stat{border:1px solid #dbe1ec;border-radius:8px;padding:8px 10px}.stat b{display:block;font-size:22px}.stat span{font-size:13px;color:#56657f}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px}
+.card{border:1px solid #dbe1ec;border-left:5px solid #2e9e5b;border-radius:8px;padding:8px 10px;min-width:0}
+.card.late{border-left-color:#c0392b;background:#fff6f5}.card.tight{border-left-color:#d68910}.card.noowner,.card.blocked{border-left-color:#d68910;background:#fffaf0}.card.deferred{border-left-color:#9aa8c0;opacity:.65}
+.card h3{margin:0 0 2px;font-size:15px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;background:#e8edf7}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+pre{white-space:pre-wrap;font:13px/1.55 ui-monospace,monospace;background:#f3f5f9;border-radius:8px;padding:10px;margin:0 0 8px}
+textarea{width:100%;min-height:130px;padding:8px;font:13px ui-monospace,monospace}
+ul{margin:0;padding-left:18px}li{margin-bottom:8px}
+#err{color:#a4261a;font-weight:600}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:#14213d;color:#fff;border-radius:10px;padding:12px;box-shadow:0 6px 24px #0006;display:none}
+#tour p{margin:4px 0 8px}
+</style></head><body>
+<header><div><h1>Netstack delivery desk</h1>
+<p>What does a network software team commit to this week, what will miss, and what is the trade-off? All names, work and numbers are invented.</p>
+<button id="start">Take the guided tour</button> <button id="reset">Reset the sample</button></div></header>
+<main>
+<section id="s-status"><h2>Where the plan stands</h2><div class="stats" id="stats"></div><p class="note" style="margin-top:8px">This week:</p><ul id="week"></ul></section>
+<section id="s-plan"><h2>Plan, in priority order</h2><p class="note">Change an owner, move work up, or defer it. Every date is worked out again.</p><div class="grid" id="items"></div></section>
+<section id="s-load"><h2>Capacity</h2><p class="note">Days a week each person loses to production work and interruptions.</p><div class="grid" id="people"></div></section>
+<section id="s-trade"><h2>Trade-offs that save a date</h2><ul id="trades"></ul></section>
+<section id="s-note"><h2>Status note for leadership</h2><pre id="note"></pre><button id="copy">Copy note</button> <span id="copied" class="note" role="status"></span></section>
+<section id="s-own"><h2>Use your own plan</h2><p class="note">One item a line, in priority order. days = working days of effort, due_week = week 1 to 26, depends = ids separated by spaces, kind = roadmap, debt or production. Nothing is stored.</p>
+<textarea id="csv" aria-label="Your plan as CSV"></textarea><div class="row"><button class="go" id="run">Forecast my plan</button><span id="err" role="alert"></span></div></section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><b id="tstep"></b><p id="ttext"></p><button class="go" id="next">Next</button> <button id="end">End tour</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const EXAMPLE='id,title,owner,days,due_week,depends,kind\nA,Fix failover stall,Lee,6,1,,production\nB,Telemetry export,Lee,5,2,A,roadmap\nC,Release candidate,Sam,4,3,B,roadmap';
+let S,deferred=[],load=null,items=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip=r=>({id:r.id,title:r.title,objective:r.objective||'',owner:r.owner,days:r.days,due:r.due,depends:r.depends,kind:r.kind});
+async function call(body){
+ const r=await fetch('/api/plan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'the plan could not be read');
+ S=d;items=d.items.map(strip);load=d.load;draw();
+}
+const update=()=>call({items,load,deferred}).catch(e=>alert(e.message));
+function draw(){
+ const s=S.stats;
+ $('stats').innerHTML=[[s.on_time+' of '+s.total,'forecast on time'],[s.late,'will miss'],[s.no_date,'have no date'],[s.unplanned_pct+'%','capacity lost to interruptions'],[s.upkeep_pct+'%','of effort is debt or production']].map(([b,t])=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`).join('');
+ $('week').innerHTML=S.week.map(w=>`<li><b>${esc(w.id)}</b> ${esc(w.title)}: ${esc(w.owner)}, ${w.finishes?'finishes':'in progress'}</li>`).join('')||'<li>Nothing can start.</li>';
+ const names=S.people.map(p=>p.name);
+ $('items').innerHTML=S.items.map((r,n)=>`<div class="card ${r.status.replace(' ','')}"><h3>${esc(r.id)} ${esc(r.title)}</h3>
+ <span class="tag">${r.status}</span> ${r.finish_week?`forecast week ${r.finish_week}, `:''}due week ${r.due} · ${r.days} days · ${r.kind}
+ <div class="note" style="margin:4px 0 0">${esc(r.why)}</div>
+ <div class="row"><select data-owner="${n}" aria-label="Owner of ${esc(r.id)}"><option value="">No owner</option>${names.map(p=>`<option ${p===r.owner?'selected':''}>${esc(p)}</option>`).join('')}</select>
+ <button data-up="${n}" aria-label="Raise priority of ${esc(r.id)}" ${n?'':'disabled'}>Move up</button>
+ <button data-defer="${esc(r.id)}">${r.status==='deferred'?'Bring back':'Defer'}</button></div></div>`).join('');
+ $('people').innerHTML=S.people.map(p=>`<div class="card"><h3>${esc(p.name)}</h3><span class="note">${esc(p.role)} · ${p.days} days of planned work</span>
+ <div class="row"><button data-load="${esc(p.name)}" data-by="-0.5" aria-label="Less load for ${esc(p.name)}">−</button><b>${p.load} days a week lost</b><button data-load="${esc(p.name)}" data-by="0.5" aria-label="More load for ${esc(p.name)}">+</button></div></div>`).join('');
+ $('trades').innerHTML=S.tradeoffs.map((t,n)=>`<li>${esc(t.text)} <button data-apply="${n}">Try it</button></li>`).join('')||'<li>No single change is needed or found.</li>';
+ $('note').textContent=S.note;$('copied').textContent='';
+}
+const TOUR=[
+ ['s-status','The count of commitments that will land, what will miss, and what each person works on this week.'],
+ ['s-plan','Each item has an owner, a due week and a forecast with its reason. NET-6 has no owner: give it one and it gets a date.'],
+ ['s-load','Production work takes planned days. Press + on a person and watch dates slip.'],
+ ['s-trade','For a late item the desk looks for one change that saves the date. Press Try it.'],
+ ['s-note','The note is built from the same numbers: what will miss, why, and the decision asked for.'],
+ ['s-own','Paste your own items here. An example is filled in; press Forecast my plan.']];
+let at=-1;
+function tour(n){
+ document.querySelectorAll('section').forEach(e=>e.classList.remove('lit'));at=n;
+ const on=n>=0&&n<TOUR.length;$('tour').style.display=on?'block':'none';document.body.classList.toggle('touring',on);
+ if(!on)return;
+ const [id,text]=TOUR[n];$(id).classList.add('lit');$(id).scrollIntoView({behavior:'smooth'});
+ $('tstep').textContent=`Step ${n+1} of ${TOUR.length}`;$('ttext').textContent=text;$('next').textContent=n===TOUR.length-1?'Finish':'Next';
+}
+const reset=()=>{deferred=[];$('csv').value=EXAMPLE;$('err').textContent='';return call({})};
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(t.id==='start')return tour(0);
+ if(t.id==='next')return tour(at+1);
+ if(t.id==='end')return tour(-1);
+ if(t.id==='reset')return reset();
+ if(t.id==='copy'){try{await navigator.clipboard.writeText(S.note);$('copied').textContent='Copied.'}catch{$('copied').textContent='Select the text to copy it.'}return}
+ if(t.id==='run'){$('err').textContent='';const old=deferred;deferred=[];try{await call({csv:$('csv').value});$('s-status').scrollIntoView({behavior:'smooth'})}catch(x){deferred=old;$('err').textContent=x.message}return}
+ if(d.up){const n=+d.up;[items[n-1],items[n]]=[items[n],items[n-1]];return update()}
+ if(d.defer){deferred=deferred.includes(d.defer)?deferred.filter(x=>x!==d.defer):[...deferred,d.defer];return update()}
+ if(d.load){load={...load,[d.load]:Math.min(4,Math.max(0,S.people.find(p=>p.name===d.load).load+ +d.by))};return update()}
+ if(d.apply){const x=S.tradeoffs[+d.apply];if(x.defer)deferred=[...deferred,x.defer];else load={...load,[x.cover]:S.people.find(p=>p.name===x.cover).load-x.days};return update()}
+});
+document.addEventListener('change',e=>{const n=e.target.dataset.owner;if(n!==undefined){items[+n].owner=e.target.value;update()}});
+reset();
+</script></body></html>
