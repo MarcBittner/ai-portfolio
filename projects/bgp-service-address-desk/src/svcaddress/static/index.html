@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service address desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5b6672;--line:#d9dee4;--ok:#176b3a;--okbg:#e3f3e8;--bad:#a01b1b;--badbg:#fbe5e5;--act:#1f4fbf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+button{font:inherit;border:1px solid var(--act);background:var(--act);color:#fff;border-radius:8px;padding:9px 14px;cursor:pointer}
+button.quiet{background:#fff;color:var(--act)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#verdict{font-size:19px;font-weight:650}
+.bad{color:var(--bad)}.good{color:var(--ok)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:6px 4px;font-size:13px;text-align:center;overflow-wrap:anywhere}
+th:first-child{text-align:left;width:26%}
+td.up{background:var(--okbg);color:var(--ok)}td.down{background:var(--badbg);color:var(--bad);font-weight:650}
+td small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.finding{border-top:1px solid var(--line);padding:10px 0}
+.finding h3{font-size:15px;margin:0 0 4px}
+pre{background:#f0f2f5;border-radius:6px;padding:8px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+textarea{width:100%;height:220px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+textarea.wrong{border-color:var(--bad);border-width:2px}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#10213f;color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 24px #0005;z-index:5}
+#tour button{background:#fff;color:#10213f;border-color:#fff}
+.lit{outline:3px solid #e8a400;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Service address desk</h1>
+<p>An on-premises Kubernetes cluster publishes its services with MetalLB and BGP. This page takes each node away for an upgrade, and each router away, and shows which addresses stop answering and which line to change.</p>
+<p class="mute">All names, addresses and configs here are made up. Nothing connects to a real network.</p>
+<div class="row"><button id="tourStart">Show me around</button><button class="quiet" id="reset">Reset sample data</button></div>
+<section id="verdictBox" aria-live="polite"><div id="verdict">Checking…</div><p class="mute" id="sub"></p></section>
+<section id="tableBox"><h2>What stays reachable</h2><div id="table"></div>
+<p class="mute">Under "up": how many nodes the routers send to. A drain takes a node's speaker and pods away at once, before new pods start.</p></section>
+<section id="findBox"><h2>What is wrong</h2><div id="findings"></div></section>
+<section id="filesBox"><h2>The configs</h2>
+<p class="mute">Edit them, or paste your own made-up ones, then check again.</p>
+<details><summary>Cluster objects (Kubernetes and MetalLB YAML)</summary><textarea id="cluster" spellcheck="false" aria-label="Cluster objects"></textarea></details>
+<details><summary>Router BGP lines (FRR, as on pfSense)</summary><textarea id="routers" spellcheck="false" aria-label="Router BGP lines"></textarea></details>
+<details><summary>DNS records</summary><textarea id="dns" spellcheck="false" aria-label="DNS records"></textarea></details>
+<button id="check">Check my configs</button><p class="bad" id="error" role="alert"></p></section>
+<section><h2>What it reads, and what it does not</h2>
+<p class="mute">It reads Node, Service, Pod, IPAddressPool, BGPPeer and BGPAdvertisement objects; on routers: router bgp, neighbor remote-as, inbound prefix-list or route-map, maximum-paths, no bgp ebgp-requires-policy. It does not read BFD or timers, layer 2 mode, communities, or firewall rules, and it does not say how long a changeover takes.</p>
+<p class="mute" id="unread"></p></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><div class="row"><button id="tourNext">Next</button><button id="tourEnd">Close</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const BOXES = ["cluster","routers","dns"];
+const files = () => Object.fromEntries(BOXES.map(b => [b, $(b).value]));
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+async function post(url, body) {
+  const r = await fetch(url, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw Object.assign(new Error(data.error || (typeof data.detail === "string" ? data.detail : "the request was refused")), {box:data.box});
+  return data;
+}
+function fail(e) {
+  BOXES.forEach(b => $(b).classList.toggle("wrong", b === e.box));
+  if (e.box) $(e.box).closest("details").open = true;
+  $("error").textContent = (e.box ? e.box + ": " : "") + e.message;
+  $("verdict").textContent = "Could not check: see the message under the configs.";
+  $("verdict").className = "bad";
+  $("sub").textContent = $("error").textContent;
+  $("table").replaceChildren(); $("findings").replaceChildren();
+}
+async function check() {
+  try {
+    const r = await post("/api/check", files());
+    BOXES.forEach(b => $(b).classList.remove("wrong"));
+    $("error").textContent = "";
+    render(r);
+  } catch (e) { fail(e); }
+}
+function render(r) {
+  $("verdict").textContent = r.down ? `Not safe to upgrade: ${r.down} of ${r.cases} cases leave an address unreachable` : `All ${r.cases} cases stay reachable`;
+  $("verdict").className = r.down ? "bad" : "good";
+  $("sub").textContent = r.findings.length ? `${r.findings.length} things to change. Start with the first one below.` : "Nothing left to change.";
+  const t = el("table"), head = t.insertRow();
+  head.append(el("th", "Case"), ...r.services.map(s => el("th", s.name)));
+  r.scenarios.forEach((name, i) => {
+    const row = t.insertRow();
+    row.append(el("th", name));
+    r.services.forEach(s => {
+      const c = el("td", s.states[i], s.states[i]);
+      if (s.states[i] === "up") c.append(el("small", s.nodes[i].length + (s.nodes[i].length === 1 ? " node" : " nodes")));
+      row.append(c);
+    });
+  });
+  $("table").replaceChildren(t);
+  $("findings").replaceChildren(...r.findings.map(f => {
+    const d = el("div", undefined, "finding");
+    d.append(el("h3", f.title), el("p", f.why));
+    if (f.fix) {
+      d.append(el("pre", f.fix.change));
+      if (f.fix.effect > 0) d.append(el("p", `Brings back ${f.fix.effect} ${f.fix.effect === 1 ? "case" : "cases"}.`, "good"));
+      const b = el("button", "Apply fix");
+      b.onclick = async () => {
+        document.querySelectorAll("#findings button").forEach(x => x.disabled = true);
+        try { const next = await post("/api/fix", {...files(), fix:f.fix.id}); BOXES.forEach(x => $(x).value = next[x]); await check(); }
+        catch (e) { fail(e); }
+      };
+      d.append(b);
+    }
+    return d;
+  }));
+  if (!r.findings.length) $("findings").append(el("p", "No findings.", "good"));
+  $("unread").textContent = r.unread.length ? "Router lines not read: " + r.unread.join(" · ") : "";
+}
+async function reset() {
+  const s = await (await fetch("/api/sample")).json();
+  BOXES.forEach(b => $(b).value = s[b]);
+  await check();
+}
+const STEPS = [
+  ["verdictBox", "1 of 4. The answer first: can a node be upgraded tonight without an address going dark?"],
+  ["tableBox", "2 of 4. Each row is one thing taken away: a node drained for upgrade, or a router lost. Each column is a public service."],
+  ["findBox", "3 of 4. Each finding says why and shows the line to change. Press Apply fix and the table is worked out again. An address with two faults comes back only when both are fixed."],
+  ["filesBox", "4 of 4. These are the configs being read. Change a number, such as a remote-as, and press Check my configs."]];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(x => x.classList.remove("lit"));
+  step = i;
+  $("tour").hidden = i < 0;
+  document.body.style.paddingBottom = i < 0 ? "0" : "220px";
+  if (i < 0) return;
+  const [id, text] = STEPS[i];
+  $("tourText").textContent = text;
+  $("tourNext").textContent = i === STEPS.length - 1 ? "Done" : "Next";
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({block:"start"});
+}
+$("tourStart").onclick = () => show(0);
+$("tourNext").onclick = () => show(step === STEPS.length - 1 ? -1 : step + 1);
+$("tourEnd").onclick = () => show(-1);
+$("reset").onclick = () => reset().catch(fail);
+$("check").onclick = check;
+reset().catch(fail);
+</script>
+</body>
+</html>
