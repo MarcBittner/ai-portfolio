@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luau Bug Desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#111827;--dim:#4b5563;--line:#d1d5db;--accent:#0f766e;--warn:#a16207;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f3f4f6;overflow-wrap:anywhere}
+main{max-width:900px;margin:auto;padding:14px 14px 230px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}p{margin:4px 0}.dim{color:var(--dim);font-size:13px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--accent)}
+select,input,textarea{font:inherit;width:100%;padding:6px;border:1px solid var(--line);border-radius:6px}
+textarea{font:12px/1.5 ui-monospace,monospace;resize:vertical}
+label{display:block;font-size:13px;color:var(--dim);margin-top:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.item{border-left:5px solid var(--warn);border-radius:6px;background:#f9fafb;padding:6px 8px;margin:8px 0}
+.item.r1{border-left-color:var(--bad)}.item.r3{border-left-color:var(--line)}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;margin:6px 0;tab-size:4}
+table{width:100%;border-collapse:collapse}td{border-bottom:1px solid var(--line);padding:5px 0}td+td{text-align:right;width:70px}
+#error{color:var(--bad);font-weight:700}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;background:#111827;color:#fff;border-radius:12px;padding:12px;z-index:5}
+[hidden]{display:none!important}#tour button{margin:8px 8px 0 0}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Luau Bug Desk</h1>
+<p>A support desk for game creators' bug reports. Paste the Luau script and the output. Get the likely cause with line numbers, a fix, and a reply to send.</p>
+<p class="dim">The reports and games are made up. The script is read as text and never run. Fixed rules, no AI model: they find a handful of common faults and say so when they find none.</p>
+<div class="row"><button id="tourBtn">Guided tour</button><button class="quiet" id="reset">Start again</button></div>
+
+<section id="s-in">
+<h2>1. The report</h2>
+<label for="sample">Waiting reports</label>
+<select id="sample"></select>
+<label for="said">What the creator says</label>
+<input id="said" maxlength="600">
+<label for="place">Where the script sits</label>
+<select id="place"></select>
+<label for="script">Script</label>
+<textarea id="script" rows="12" maxlength="12000" spellcheck="false" wrap="off"></textarea>
+<label for="log">Output window (optional)</label>
+<textarea id="log" rows="3" maxlength="4000" spellcheck="false"></textarea>
+<div class="row"><button id="run">Find the fault</button></div>
+<p id="error" role="alert"></p>
+</section>
+
+<div id="result" hidden>
+<section id="s-find">
+<h2>2. Likely cause</h2>
+<div id="logRead"></div>
+<p id="count" aria-live="polite"></p>
+<div id="findings"></div>
+</section>
+<section id="s-reply">
+<h2>3. Reply to the creator</h2>
+<pre id="reply"></pre>
+<div class="row"><button class="quiet" data-copy="reply">Copy reply</button></div>
+</section>
+<section id="s-up" hidden>
+<h2>4. Note for engineering</h2>
+<pre id="up"></pre>
+<div class="row"><button class="quiet" data-copy="up">Copy note</button></div>
+</section>
+</div>
+
+<section id="s-themes">
+<h2>What to write next</h2>
+<p class="dim">The waiting reports, counted by the guide page that would have answered them. One report can need several.</p>
+<table id="themes"></table>
+</section>
+</main>
+
+<div id="tour" role="dialog" aria-label="Guided tour" hidden><div id="tourText"></div><button id="next">Next</button><button id="close">Close</button></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let samples = [], at = -1;
+function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+function render(r) {
+  $("logRead").replaceChildren(...r.log.map(x => el("p", "Output" + (x.line ? " (line " + x.line + ")" : "") + ": " + x.meaning, "dim")));
+  $("count").textContent = r.findings.length ? r.findings.length + (r.findings.length === 1 ? " fault found." : " faults found, most urgent first.") : "No rule matched. This one needs a person.";
+  $("findings").replaceChildren(...r.findings.map(f => {
+    const box = el("div", "", "item r" + f.rank);
+    box.append(el("strong", f.title),
+      el("div", (f.lines.length === 1 ? "line " : "lines ") + f.lines.join(", ") + (f.in_log ? " · fits the output" : ""), "dim"),
+      el("p", f.why), el("pre", f.fix));
+    return box;
+  }));
+  $("reply").textContent = r.reply;
+  $("s-up").hidden = !r.escalation;
+  $("up").textContent = r.escalation || "";
+  $("result").hidden = false;
+}
+async function diagnose() {
+  $("error").textContent = "";
+  const res = await fetch("/api/diagnose", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({said: $("said").value, script: $("script").value, place: $("place").value, log: $("log").value})}).catch(() => null);
+  const body = res && await res.json().catch(() => null);
+  if (!res || !res.ok) {
+    const d = body && body.detail;
+    $("error").textContent = Array.isArray(d) ? d[0].loc[d[0].loc.length - 1] + ": " + d[0].msg : (d || "No answer. Try again.");
+    $("result").hidden = true;
+    return false;
+  }
+  render(body);
+  return true;
+}
+function load(i) {
+  const s = samples[i];
+  $("sample").value = i;
+  for (const k of ["said", "place", "script", "log"]) $(k).value = s[k];
+  $("error").textContent = "";
+  $("result").hidden = true;
+}
+const TOUR = [
+  [0, "s-in", "A made-up report: coins disappear for some players, with the script and one line of output."],
+  [0, "s-find", "The faults, most urgent first, each with its line numbers, the reason in plain words and a fix."],
+  [0, "s-reply", "A reply the creator can follow. Read it, change it, then send it."],
+  [7, "s-up", "A report no rule matches is not guessed at: it becomes a short note for engineering."],
+  [7, "s-themes", "The same checks over all waiting reports show which guide pages to write first."]];
+async function tour(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  if (n < 0 || n >= TOUR.length) { $("tour").hidden = true; at = -1; return; }
+  const [sample, target, text] = TOUR[n];
+  if (+$("sample").value !== sample || n === 0) load(sample);
+  if (n > 0 && $("result").hidden && !await diagnose()) return;
+  at = n;
+  $("tourText").textContent = (n + 1) + " of " + TOUR.length + ". " + text;
+  $("next").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+  $("tour").hidden = false;
+  $(target).classList.add("lit");
+  $(target).scrollIntoView({block: "start"});
+}
+$("tourBtn").onclick = () => tour(0);
+$("next").onclick = () => tour(at + 1);
+$("close").onclick = () => tour(-1);
+$("run").onclick = () => diagnose().then(ok => ok && $("s-find").scrollIntoView());
+$("sample").onchange = () => load(+$("sample").value);
+$("reset").onclick = () => { tour(-1); load(0); scrollTo(0, 0); };
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = "Copied"; }
+  catch (e) { b.textContent = "Select the text above to copy"; }
+});
+fetch("/api/samples").then(r => r.json()).then(j => {
+  samples = j.samples;
+  $("place").append(...Object.entries(j.places).map(([k, v]) => { const o = el("option", v); o.value = k; return o; }));
+  $("sample").append(...samples.map((s, i) => { const o = el("option", s.name); o.value = i; return o; }));
+  $("themes").append(...j.themes.map(t => { const tr = el("tr", ""); tr.append(el("td", t.page), el("td", String(t.reports))); return tr; }));
+  load(0);
+});
+</script>
+</body>
+</html>
