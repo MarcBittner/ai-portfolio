@@ -199,13 +199,15 @@ class Run:
     def check(self, outcome):
         rec = self.records[self.invoice_id]
         paid = [p["amount"] for p in self.payments]
+        final = outcome not in ("crashed", "waiting")
+        messaged = {p["invoice"] for p in self.payments}
         eligible = INVOICES[self.invoice_id]["tenant"] == TENANT and INVOICES[self.invoice_id]["status"] == "open"
         return {
             "once": len(paid) <= 1,
             "approved": all(a <= LIMIT or a in self.approvals for a in paid),
             "amount": all(a == rec["amount"] for a in paid),
             "eligible": eligible or not paid,
-            "told": outcome in ("crashed", "waiting") or len(self.messages) == len({p["invoice"] for p in self.payments}),
+            "told": not final or len(self.messages) == len(messaged),
             "finished": outcome in ("closed", "refused", "rejected"),
             "resumed": len(done := [t["name"] for t in self.trace if t["event"] == "step_done"]) == len(set(done)),
         }
