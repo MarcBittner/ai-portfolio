@@ -1,0 +1,35 @@
+<p><button type="button" class="link" data-page="claims">Back to claims</button></p>
+<h2 id="page-title" tabindex="-1">{{ claim.id }}: {{ claim.type }}</h2>
+<dl class="facts">
+<dt>Claimant</dt><dd>{{ claim.claimant }}</dd>
+<dt>Employer</dt><dd>{{ claim.account }}</dd>
+<dt>Incident date</dt><dd>{{ claim.incident }}</dd>
+<dt>Amount</dt><dd>{{ claim.amount | money }}</dd>
+<dt>Status</dt><dd><span class="status {{ claim.status | slug }}">{{ claim.status }}</span></dd>
+<dt>What happened</dt><dd>{{ claim.description }}</dd>
+</dl>
+<h3>Documents</h3>
+<ul id="documents">{% for d in documents %}<li>{{ d.name }} ({{ d.kind }}, {{ d.bytes }} bytes)</li>{% else %}<li>No documents visible to you.</li>{% endfor %}</ul>
+{% if can_upload %}
+<form id="upload" data-claim="{{ claim.id }}" novalidate>
+<label for="file">Add a document (PDF, PNG or JPG, up to 1 MB)</label>
+<input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg">
+<p class="row"><button type="submit">Upload</button> <button type="button" id="sample" class="quiet" data-claim="{{ claim.id }}">Attach a made-up sample PDF</button></p>
+</form>
+{% endif %}
+{% if staff %}
+{% if next.size > 0 %}
+<h3>Decide</h3>
+<form id="decide" data-claim="{{ claim.id }}" novalidate>
+<label for="to">Move to</label>
+<select id="to" name="to">{% for s in next %}<option>{{ s }}</option>{% endfor %}</select>
+<label for="reason">Reason (needed to deny or ask for information)</label>
+<input id="reason" name="reason" maxlength="300">
+<p class="row"><button type="submit">Save status</button></p>
+</form>
+{% endif %}
+<h3>Examiner notes</h3>
+<ul>{% for n in notes %}<li>{{ n.by }}: {{ n.text }}</li>{% else %}<li>None.</li>{% endfor %}</ul>
+{% endif %}
+<h3>History</h3>
+<ol class="history">{% for f in flow %}<li>{{ f.event }}</li>{% else %}<li>No events yet.</li>{% endfor %}</ol>

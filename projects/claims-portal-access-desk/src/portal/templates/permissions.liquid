@@ -1,0 +1,14 @@
+<h2 id="page-title" tabindex="-1">Table permissions</h2>
+<p>Each cell is the scope a web role has on a table. Contact means the person's own records, Account means their employer's. Change one, then run the check.</p>
+<p class="row"><button type="button" id="break">Make a common mistake: give claimants Global read on claims</button> <button type="button" id="run-check">Run the permission check</button> <button type="button" id="restore" class="quiet">Restore the intended permissions</button></p>
+<div id="check-result" aria-live="polite">{% if check %}
+<p class="{% if check.leaks > 0 or check.missing > 0 %}bad{% else %}good{% endif %}">{{ check.tried }} attempts: {{ check.leaks }} leak(s), {{ check.missing }} lost access.</p>
+{% if check.examples.size > 0 %}<ul>{% for e in check.examples %}<li>{{ e.who }} ({{ e.role }}), {{ e.priv }}: {{ e.record }}</li>{% endfor %}</ul>{% endif %}
+{% endif %}</div>
+{% for r in grid %}
+<fieldset><legend>{{ r.role }}</legend>
+{% for t in r.tables %}<div class="perm"><span class="table-name">{{ t.label }}</span>
+{% for p in t.privs %}<label>{{ p.priv }}<select data-role="{{ r.role }}" data-table="{{ t.table }}" data-priv="{{ p.priv }}" aria-label="{{ r.role }}, {{ t.label }}, {{ p.priv }}">{% for s in scopes %}<option{% if s == p.scope %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>{% endfor %}
+</div>{% endfor %}
+</fieldset>
+{% endfor %}

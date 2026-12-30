@@ -1,0 +1,7 @@
+<h2 id="page-title" tabindex="-1">What the server did</h2>
+<h3>Record reads (your session, newest first)</h3>
+<table class="stack"><caption>Every list is filtered on the server before the template sees it</caption>
+<thead><tr><th scope="col">Who</th><th scope="col">Table</th><th scope="col">Scope</th><th scope="col">Returned</th></tr></thead>
+<tbody>{% for a in access %}<tr><td data-label="Who">{{ a.who }}</td><td data-label="Table">{{ a.table }}</td><td data-label="Scope">{{ a.scope }}</td><td data-label="Returned">{{ a.returned }} of {{ a.of }}</td></tr>{% else %}<tr><td colspan="4">Nothing read yet.</td></tr>{% endfor %}</tbody></table>
+<h3>Flow events you may see</h3>
+<ol class="history">{% for f in flow %}<li>{{ f.claim }}: {{ f.event }}</li>{% else %}<li>No events yet. File a claim or change a status.</li>{% endfor %}</ol>

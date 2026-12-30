@@ -1,0 +1,17 @@
+<p><button type="button" class="link" data-page="claims">Back to claims</button></p>
+<h2 id="page-title" tabindex="-1">File a new claim</h2>
+{% if can_create %}
+<form id="claim-form" novalidate>
+<label for="type">Claim type</label>
+<select id="type" name="type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select>
+<label for="incident">Incident date</label>
+<input id="incident" name="incident" type="date" max="{{ today }}" value="{{ week_ago }}">
+<label for="amount">Amount claimed (dollars)</label>
+<input id="amount" name="amount" type="number" inputmode="decimal" min="1" step="0.01" value="1800">
+<label for="description">What happened (at least 20 characters)</label>
+<textarea id="description" name="description" rows="4" maxlength="600">A pallet jack rolled over my foot and I missed four shifts.</textarea>
+<p class="row"><button type="submit">Submit claim</button></p>
+</form>
+{% else %}
+<p>{{ user.role }} has no create permission on claims.</p>
+{% endif %}

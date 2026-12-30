@@ -1,0 +1,18 @@
+<h2 id="page-title" tabindex="-1">{% if staff %}All claims{% else %}My claims{% endif %}</h2>
+{% if user.role == 'Anonymous' %}
+<p>This page is open to anyone. Claim records are not: sign in as one of the people above to see theirs.</p>
+<p>Claim types accepted: {% for t in types %}<span class="chip">{{ t }}</span> {% else %}none{% endfor %}</p>
+{% else %}
+<table class="stack" id="claim-list">
+<caption>{{ claims.size }} claim(s) returned for {{ user.name }} ({{ user.role }})</caption>
+<thead><tr><th scope="col">Claim</th><th scope="col">Claimant</th><th scope="col">Type</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+<tbody>
+{% for c in claims %}
+<tr><td data-label="Claim"><button type="button" class="link" data-open="{{ c.id }}">{{ c.id }}</button></td><td data-label="Claimant">{{ c.claimant }}</td><td data-label="Type">{{ c.type }}</td><td data-label="Amount">{{ c.amount | money }}</td><td data-label="Status"><span class="status {{ c.status | slug }}">{{ c.status }}</span></td></tr>
+{% else %}
+<tr><td colspan="5">No claims are visible to you.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% if can_create %}<p><button type="button" id="new-claim" data-page="new">File a new claim</button></p>{% endif %}
+{% endif %}

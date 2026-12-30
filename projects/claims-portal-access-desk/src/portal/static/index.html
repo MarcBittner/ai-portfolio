@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claims portal access desk</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page content</a>
+<header>
+<h1>Claims portal access desk</h1>
+<p>A small claims portal where web roles and table permissions decide what each person sees. All people, claims and employers are made up.</p>
+<div class="row">
+<label for="who">Signed in as</label>
+<select id="who">
+<option value="anon">Not signed in (anonymous)</option>
+<option value="dana">Dana Reyes, claimant</option>
+<option value="sam">Sam Okafor, claimant</option>
+<option value="lee">Lee Tran, employer representative</option>
+<option value="rita">Rita Alvarez, claims examiner</option>
+<option value="omar">Omar Haddad, claims supervisor</option>
+</select>
+<button type="button" id="tour-start">Guided tour</button>
+<button type="button" id="reset" class="quiet">Start over</button>
+</div>
+<nav aria-label="Portal pages">
+<button type="button" data-page="claims">Claims</button>
+<button type="button" data-page="permissions">Table permissions</button>
+<button type="button" data-page="activity">Server activity</button>
+</nav>
+</header>
+<p id="message" role="status" aria-live="polite"></p>
+<main id="main" tabindex="-1"></main>
+<details id="source"><summary>Show the Liquid template behind this page</summary><pre tabindex="0"><code id="liquid"></code></pre></details>
+<footer><p>Sign-in is simulated by the picker above; a real portal would use Microsoft Entra External ID. This demo does not connect to Dataverse or Power Pages. Uploaded files are checked and then discarded, so do not attach anything real.</p></footer>
+<aside id="tour" role="dialog" aria-labelledby="tour-title" hidden>
+<p id="tour-count"></p>
+<h2 id="tour-title"></h2>
+<p id="tour-text"></p>
+<p class="row"><button type="button" id="tour-back" class="quiet">Back</button> <button type="button" id="tour-next">Next</button> <button type="button" id="tour-end" class="quiet">End tour</button></p>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>
