@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gateway Cutover Desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--dim:#5b6776;--line:#dde2e9;--accent:#1d4ed8;--ok:#166534;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding-bottom:200px;overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:0 0 6px}
+p{margin:4px 0}.dim{color:var(--dim);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--accent)}
+input,select{font:inherit;font-size:14px;padding:5px;border:1px solid var(--line);border-radius:6px;width:100%;min-width:0}
+input[type=checkbox]{width:auto}
+label{display:block;font-size:13px;color:var(--dim)}label.check{color:var(--ink);margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.box{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:9px;min-width:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fields .wide{grid-column:1/-1}
+.ok{border-left-color:var(--ok)}.bad{border-left-color:var(--bad)}
+.ok b.tag{color:var(--ok)}.bad b.tag{color:var(--bad)}
+#verdict{font-size:20px;font-weight:700}
+svg{width:100%;height:150px;display:block;background:#fbfcfd;border:1px solid var(--line);border-radius:8px}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;overflow:auto;max-height:360px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:auto;background:#111827;color:#fff;border-radius:12px;padding:12px;z-index:5;display:none}
+#tour button{margin:8px 8px 0 0}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Gateway Cutover Desk</h1>
+<p>Several teams are about to share one AI gateway in front of your own GPU pools. Before cutover, run a bad hour: a pool loses GPUs while one team's traffic jumps. See who gets turned away, whether restricted data stays in-house, and take away the config and runbook.</p>
+<p class="dim">All teams, pools, traffic and prices are made up. The hour is simulated; no model is called.</p>
+<div class="row"><button id="tourBtn">Guided tour</button><button class="quiet" id="resetBtn">Reset sample</button></div>
+
+<section id="drillBox">
+<h2>1. The bad hour</h2>
+<div class="fields" id="drill"></div>
+<label class="check"><input type="checkbox" id="boundary"> Data boundary: the gateway never sends a restricted team to an outside pool</label>
+<div class="row"><button id="runBtn">Run the drill</button></div>
+<p id="error" style="color:var(--bad)" role="alert"></p>
+</section>
+
+<section id="resultBox">
+<h2>2. Go or no go</h2>
+<p id="verdict" aria-live="polite">Running…</p>
+<div class="grid" id="checks"></div>
+<p class="row" style="margin-top:8px"><button id="fixBtn">Find a fix</button></p>
+<p id="fix"></p>
+</section>
+
+<section id="hourBox">
+<h2>3. The hour, minute by minute</h2>
+<p class="dim">Requests a minute: <span style="color:var(--accent)">■ served</span> <span style="color:var(--bad)">■ turned away</span>. Shaded: the failure.</p>
+<div id="chart"></div>
+<p id="money"></p>
+<div class="grid" id="teams"></div>
+</section>
+
+<section id="setupBox">
+<h2>4. Pools and teams</h2>
+<p class="dim">Change any figure, then run the drill again. Teams are served in priority order, 1 first.</p>
+<div class="grid" id="pools"></div>
+<div class="grid" id="tenants" style="margin-top:10px"></div>
+</section>
+
+<section id="filesBox">
+<h2>5. What you leave with the customer</h2>
+<div class="row" id="tabs"></div>
+<pre id="file"></pre>
+<button class="quiet" id="copyBtn">Copy</button>
+</section>
+</main>
+<div id="tour"><div id="tourText"></div><button id="nextBtn">Next</button><button id="endBtn">End tour</button></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let sample, state, files = {}, open = "gateway.yaml";
+
+const POOL = [["model","Model","text"],["min_replicas","Replicas warm"],["max_replicas","Replicas most"],["tokens_per_s","Tokens/s each"],["startup_min","Minutes to start"],["usd_per_replica_hour","$ per replica hour"],["usd_per_m_tokens","$ per 1M tokens"]];
+const TEAM = [["priority","Priority"],["requests_per_min","Requests a minute"],["input_tokens","Input tokens"],["output_tokens","Output tokens"],["rpm_limit","Rate limit a minute"],["hour_token_budget","Token budget, hour"],["repeat_share","Repeat share 0–0.95"]];
+
+const field = (list, i, [key, label, type], value) =>
+  `<label>${label}<input ${type ? "" : 'type="number" step="any"'} data-list="${list}" data-i="${i}" data-key="${key}" value="${esc(value)}"></label>`;
+
+function draw() {
+  $("pools").innerHTML = state.pools.map((p, i) => `<div class="box"><h3>Pool ${esc(p.name)}${p.external ? " (outside)" : ""}</h3><div class="fields">${POOL.map(f => field("pools", i, f, p[f[0]])).join("")}</div></div>`).join("");
+  $("tenants").innerHTML = state.tenants.map((t, i) => `<div class="box"><h3>Team ${esc(t.name)}</h3><div class="fields">${TEAM.map(f => field("tenants", i, f, t[f[0]])).join("")}
+    <label class="wide">Pools, in failover order<input data-list="tenants" data-i="${i}" data-key="route" value="${esc(t.route.join(", "))}"></label></div>
+    <label class="check"><input type="checkbox" data-list="tenants" data-i="${i}" data-key="restricted" ${t.restricted ? "checked" : ""}> restricted data</label>
+    <label class="check"><input type="checkbox" data-list="tenants" data-i="${i}" data-key="cache" ${t.cache ? "checked" : ""}> cache repeats</label></div>`).join("");
+  const d = state.drill;
+  const pick = (key, label, list) => `<label>${label}<select data-drill="${key}">${list.map(x => `<option ${x.name === d[key] ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`;
+  const num = (key, label) => `<label>${label}<input type="number" step="any" data-drill="${key}" value="${d[key]}"></label>`;
+  $("drill").innerHTML = pick("pool", "Pool that fails", state.pools) + num("replicas_lost", "Replicas lost") + num("start_min", "From minute") + num("end_min", "To minute") + pick("surge_tenant", "Team that surges", state.tenants) + num("surge_factor", "Surge, times usual");
+  $("boundary").checked = state.enforce_data_boundary;
+}
+
+document.addEventListener("change", e => {
+  const el = e.target, { list, i, key, drill } = el.dataset;
+  const number = el.type === "number" ? (el.value === "" ? null : Number(el.value)) : el.value;
+  if (drill) state.drill[drill] = number;
+  else if (list) state[list][i][key] = el.type === "checkbox" ? el.checked : key === "route" ? el.value.split(",").map(s => s.trim()).filter(Boolean) : number;
+  else if (el.id === "boundary") state.enforce_data_boundary = el.checked;
+});
+
+async function post(url) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) });
+  const body = await r.json();
+  if (!r.ok) throw new Error(Array.isArray(body.detail) ? body.detail.map(d => `${d.loc.slice(1).join(" ")}: ${d.msg}`).join("; ") : "The request failed.");
+  return body;
+}
+
+async function run() {
+  $("error").textContent = "";
+  try {
+    const r = await post("/api/drill");
+    files = r.files;
+    $("verdict").textContent = r.go ? "GO: every check passes" : `NO GO: ${r.checks.filter(c => !c.ok).length} check(s) fail`;
+    $("verdict").style.color = r.go ? "var(--ok)" : "var(--bad)";
+    $("checks").innerHTML = r.checks.map(c => `<div class="box ${c.ok ? "ok" : "bad"}"><b class="tag">${c.ok ? "PASS" : "FAIL"}</b> ${esc(c.title)}<p class="dim">${esc(c.detail)}</p></div>`).join("");
+    chart(r.timeline);
+    $("money").innerHTML = `Cost of the hour: <b>$${r.cost.total_usd}</b> (own GPUs $${r.cost.own_gpus_usd}, outside pool $${r.cost.outside_usd}). Busiest minute: ${r.pools.map(p => `${esc(p.name)} ${p.peak_pct}%`).join(", ")}.`;
+    $("teams").innerHTML = r.tenants.map(t => `<div class="box ${t.served_pct >= 99 ? "ok" : "bad"}"><h3>${esc(t.name)}</h3><p><b class="tag">${t.served_pct}% served</b> of ${t.requests.toLocaleString()} requests</p>
+      <p class="dim">No free GPU ${t.no_capacity.toLocaleString()} · rate limited ${t.rate_limited.toLocaleString()} · over budget ${t.over_budget.toLocaleString()}<br>From cache ${t.cache_pct}% · failed over ${t.failover_pct}% · outside ${t.external_requests.toLocaleString()}<br>${t.tokens_m}M tokens · first token about ${t.ttft_ms} ms (rough estimate)</p></div>`).join("");
+    show();
+  } catch (e) { $("error").textContent = e.message; $("verdict").textContent = "Not run: see the message above."; }
+}
+
+function chart(rows) {
+  const max = Math.max(1, ...rows.map(r => r.served + r.unserved + r.limited)), h = 140;
+  const d = state.drill;
+  let bars = `<rect x="${d.start_min * 10}" y="0" width="${Math.max(0, d.end_min - d.start_min) * 10}" height="${h}" fill="#fde68a" opacity=".5"/>`;
+  rows.forEach(r => {
+    const a = r.served / max * h, b = (r.unserved + r.limited) / max * h;
+    bars += `<rect x="${r.minute * 10 + 1}" y="${h - a}" width="8" height="${a}" fill="#1d4ed8"/><rect x="${r.minute * 10 + 1}" y="${h - a - b}" width="8" height="${b}" fill="#b91c1c"/>`;
+  });
+  $("chart").innerHTML = `<svg viewBox="0 0 600 ${h}" preserveAspectRatio="none" role="img" aria-label="Requests served and turned away each minute">${bars}</svg>`;
+}
+
+function show() {
+  $("tabs").innerHTML = Object.keys(files).map(n => `<button class="${n === open ? "" : "quiet"}" data-file="${n}">${n}</button>`).join("");
+  $("file").textContent = files[open] || "";
+}
+$("tabs").onclick = e => { if (e.target.dataset.file) { open = e.target.dataset.file; show(); } };
+$("copyBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText(files[open]); $("copyBtn").textContent = "Copied"; }
+  catch { $("copyBtn").textContent = "Select the text to copy"; }
+  setTimeout(() => $("copyBtn").textContent = "Copy", 1500);
+};
+
+async function findFix() {
+  $("fix").textContent = "Trying changes…";
+  try {
+    const r = await post("/api/suggest");
+    state = r.scenario;
+    draw();
+    await run();
+    $("fix").innerHTML = r.changes.length
+      ? `<b>${r.passes ? "Applied and re-run" : "Best found, still short"}:</b> ${r.changes.map(esc).join("; ")}.`
+      : r.passes ? "Nothing to change." : "No single change to pools or rate limits helps. Look at budgets, routes or add a pool.";
+  } catch (e) { $("fix").textContent = e.message; }
+}
+
+async function reset() { state = structuredClone(sample); draw(); $("fix").textContent = ""; await run(); }
+$("runBtn").onclick = () => { $("fix").textContent = ""; run(); };
+$("fixBtn").onclick = findFix;
+$("resetBtn").onclick = reset;
+
+const STEPS = [
+  ["drillBox", "Three teams share two in-house pools and one outside pool. The drill takes GPUs from the large pool while the support team's traffic jumps.", reset],
+  ["resultBox", "The verdict: which teams fall under 99% served, and why. The claims team runs short because its restricted data may not overflow to the outside pool."],
+  ["hourBox", "Red is turned-away traffic. New replicas take minutes to start, so the gap opens right when the pool fails."],
+  ["resultBox", "Find a fix tries one change at a time, re-runs the hour, and keeps what rescues the most requests.", findFix],
+  ["filesBox", "The handover: gateway config, a key per team, autoscaling rules and a runbook with this drill's results."],
+  ["setupBox", "Now use your own figures. Untick the data boundary to see the leak the gateway was preventing."],
+];
+let step = 0;
+async function go(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  if (i >= STEPS.length) { $("tour").style.display = "none"; return; }
+  step = i;
+  const [id, text, action] = STEPS[i];
+  $("tour").style.display = "block";
+  $("tourText").textContent = `${i + 1}/${STEPS.length}. ${text}`;
+  $("nextBtn").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  if (action) await action();
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("tourBtn").onclick = () => go(0);
+$("nextBtn").onclick = () => go(step + 1);
+$("endBtn").onclick = () => go(STEPS.length);
+
+fetch("/api/sample").then(r => r.json()).then(s => { sample = s; reset(); });
+</script>
+</body>
+</html>
