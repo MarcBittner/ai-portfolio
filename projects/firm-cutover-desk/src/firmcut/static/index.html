@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Firm cutover desk</title>
+<style>
+:root{--ink:#17212b;--soft:#566472;--line:#dae1e8;--bg:#f3f5f8;--blue:#0b5cab;--red:#a8261b;--green:#17663a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,main{max-width:960px;margin:auto;padding:12px 14px}
+h1{font-size:23px;margin:4px 0}h2{font-size:17px;margin:0 0 6px}
+p{margin:4px 0;color:var(--soft)}
+button,input,select{font:inherit;max-width:100%;min-height:40px}
+button{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on,button.primary{background:var(--blue);color:#fff}
+input,select{border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.verdict{font-size:30px;font-weight:700}.no{color:var(--red)}.yes{color:var(--green)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:10px}
+.tag{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--soft)}
+.bar{height:8px;background:var(--line);border-radius:4px;position:relative;margin-top:6px}
+.bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--blue)}
+.bar i.crit{background:var(--red)}
+#tour{border-color:var(--blue);border-width:2px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 system-ui,sans-serif;background:var(--bg);padding:12px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>Firm cutover desk</h1>
+<p>Can a newly acquired accounting firm move onto the shared systems on a given weekend? Invented firm, invented data.</p>
+</header>
+<main>
+<div class="card" id="tour"></div>
+<div class="card" id="head" aria-live="polite">Loading…</div>
+<nav id="tabs"></nav>
+<div id="view"></div>
+</main>
+<script>
+const TABS = ["Go / no-go", "Roadmap", "Data check", "Leader report"];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const day = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"});
+let tab = TABS[0], data, choice = {cutover: null, slips: {}, fixed: []}, step = -1, copied = "";
+
+const STEPS = [
+  ["A partner asks for a date in September. That is inside the extension deadlines.", () => {tab = TABS[0]; choice = {cutover: "2027-09-10", slips: {}, fixed: []};}],
+  ["Ask for the first safe weekend instead: the desk picks the first Friday after all work ends and outside filing seasons.", () => {choice.cutover = null;}],
+  ["The trial copy lost business files and opened audit papers to too many people. Compare both sides.", () => {tab = TABS[2];}],
+  ["The managed service provider is 15 working days late on devices. Watch the longest chain and the date move.", () => {tab = TABS[1]; choice.slips = {devices: 15}; choice.cutover = null;}],
+  ["Close every open item with its owner. Only then does the answer turn to GO.", () => {tab = TABS[0]; choice.fixed = ["copy-biz", "access-audit", "mfa", "way_back"]; choice.cutover = null;}],
+  ["Send leadership one short note: verdict, date, slip, open items and the decision needed.", () => {tab = TABS[3];}],
+];
+
+async function load() {
+  const r = await fetch("api/state", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(choice)});
+  if (!r.ok) { $("head").innerHTML = `<p class="no">The desk did not answer (${r.status}). Reload the page.</p>`; return; }
+  data = await r.json(); draw();
+}
+
+function tourBox() {
+  if (step < 0) return `<h2>Guided tour</h2><p>Six short steps, about two minutes.</p><button class="primary" data-tour="0">Start the tour</button>`;
+  if (step >= STEPS.length) return `<h2>Tour finished</h2><p>Now try your own date and slips.</p><button data-tour="reset">Start over</button>`;
+  return `<span class="tag">Step ${step + 1} of ${STEPS.length}</span><p>${STEPS[step][0]}</p><div class="row"><button class="primary" data-tour="do">Do this step</button><button data-tour="skip">Skip</button></div>`;
+}
+
+const views = {
+  "Go / no-go": () => data.blockers.length ? data.blockers.map((b) => `<div class="card"><span class="tag">${esc(b.owner)}</span><h2>${esc(b.what)}</h2><p>${esc(b.action)}</p>${b.fix === "date" ? `<button data-first="1">Use the first safe Friday</button>` : `<button data-fix="${b.fix}">Mark done and check again</button>`}</div>`).join("") : `<div class="card"><h2 class="yes">Nothing is open</h2><p>Every gate passes for ${day(data.cutover)}.</p></div>`,
+  "Roadmap": () => {
+    const t0 = new Date(data.tasks[0].start), span = new Date(data.ready) - t0;
+    const pct = (d) => (100 * (new Date(d) - t0) / span).toFixed(1);
+    return `<p>Red bars are the longest chain: a day lost there moves the finish. Type the working days a task is late.</p>` + data.tasks.map((t) => `<div class="card"><span class="tag">${esc(t.stream)} · ${esc(t.owner)}${t.critical ? " · longest chain" : ""}</span><div>${esc(t.what)}</div><p>${day(t.start)} to ${day(t.end)} (${t.days} working days)</p><div class="bar"><i class="${t.critical ? "crit" : ""}" style="left:${pct(t.start)}%;width:${pct(t.end) - pct(t.start)}%"></i></div><label class="row">Days late <input type="number" inputmode="numeric" min="0" max="60" value="${t.slip}" data-slip="${t.id}" style="width:90px"></label></div>`).join("");
+  },
+  "Data check": () => data.folders.map((f) => `<div class="card"><h2>${esc(f.name)}</h2><p>At the firm: ${f.source.toLocaleString("en-US")} files · After the trial copy: ${f.target.toLocaleString("en-US")}</p><p class="${f.missing ? "no" : "yes"}">${f.missing ? f.missing.toLocaleString("en-US") + " files missing" : "Every file arrived"}</p><p>Should have access: ${f.access} people · Have it now: ${f.granted}</p><p class="${f.extra_access > 0 ? "no" : "yes"}">${f.extra_access > 0 ? f.extra_access + " people too many" : "Access matches"}</p><div class="row">${f.missing ? `<button data-fix="copy-${f.id}">Copy again</button>` : ""}${f.extra_access > 0 ? `<button data-fix="access-${f.id}">Rebuild access</button>` : ""}</div></div>`).join(""),
+  "Leader report": () => `<div class="card"><h2>Note for leadership</h2><pre>${esc(data.report)}</pre><button data-copy="1">Copy the note</button> <span>${copied}</span></div>`,
+};
+
+function draw() {
+  $("tour").innerHTML = tourBox();
+  $("head").innerHTML = `<span class="tag">${esc(data.firm)}</span><div class="verdict ${data.go ? "yes" : "no"}">${data.go ? "GO" : "NO-GO"}</div><p>${data.blockers.length} open · work ends ${day(data.ready)} · first safe Friday ${day(data.earliest)}</p><label class="row">Cutover date <input type="date" id="date" min="2027-01-01" max="2028-12-31" value="${data.cutover}"></label>`;
+  $("tabs").innerHTML = TABS.map((t) => `<button class="${t === tab ? "on" : ""}" data-tab="${t}">${t}</button>`).join("");
+  $("view").innerHTML = views[tab]();
+}
+
+document.addEventListener("click", (e) => {
+  const d = e.target.closest("button")?.dataset;
+  if (!d) return;
+  copied = "";
+  if (d.tab) { tab = d.tab; draw(); return; }
+  if (d.copy) { navigator.clipboard.writeText(data.report).then(() => {copied = "Copied."; draw();}, () => {copied = "Select the text and copy it."; draw();}); return; }
+  if (d.tour === "0") step = 0;
+  else if (d.tour === "do") { STEPS[step][1](); step += 1; }
+  else if (d.tour === "skip") step += 1;
+  else if (d.tour === "reset") { step = -1; tab = TABS[0]; choice = {cutover: null, slips: {}, fixed: []}; }
+  else if (d.fix) choice.fixed = [...new Set([...choice.fixed, d.fix])];
+  else if (d.first) choice.cutover = null;
+  load();
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.id === "date") { if (!t.value || !t.validity.valid) return; choice.cutover = t.value; load(); }
+  if (t.dataset.slip) { choice.slips[t.dataset.slip] = Math.min(60, Math.max(0, Math.round(Number(t.value) || 0))); load(); }
+});
+load();
+</script>
+</body>
+</html>
