@@ -39,5 +39,5 @@ def estimate(values):
         "first_ingest_usd": round(full, 2),
         "monthly_usd": {k: round(x, 2) for k, x in monthly.items()},
         "monthly_total_usd": round(total, 2),
-        "floor_share_percent": round(100 * monthly["OpenSearch Serverless capacity floor"] / total) if total else 0,
+        "floor_share_percent": round(100 * monthly["OpenSearch Serverless capacity floor"] / total, 1) if total else 0,
     }
