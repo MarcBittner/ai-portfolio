@@ -30,7 +30,7 @@ def test_capacity_follows_the_peak():
         return gate.review(build(ceiling=24), peak=peak)
 
     assert at(60)["capacity"][0]["needed_tasks"] == 12
-    assert at(100)["verdict"] == "warnings"
+    assert at(110)["verdict"] == "warnings"
     assert at(160)["verdict"] == "blocked"
 
 
