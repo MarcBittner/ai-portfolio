@@ -1,5 +1,10 @@
 [
   {
+  "name": "questionnaire-claim-desk",
+  "tag": "Security questionnaire answers checked against their evidence for the product being sold: stale or missing proof is never sent as Yes, and only the business owner accepts a risk.",
+  "url": "https://questionnaire-claim-desk.demo.tanglement.ai"
+ },
+  {
     "name": "payer-app-release-console",
     "tag": "A health-plan claim-audit app on a governed data layer: flagged claims need a person's decision, a missing platform field becomes a recorded gap, and a bad release halts on its SLO and rolls back.",
     "url": "https://payer-app-release-console-demo.tanglement.ai"
