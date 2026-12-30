@@ -21,7 +21,7 @@ def test_shared_fault_rolls_everything_back_and_clean_promotes():
     assert shared["total_minute"] is not None
     assert shared["whole"] and "roll the whole release back" in shared["note"]
     assert "new" not in shared["flags"].split("\n", 1)[1]
-    assert gate.replay("clean", 50, 0.02, 50)["verdict"] == "promote"
+    assert gate.replay("clean", 5, 0.02, 50)["verdict"] == "promote"
 
 
 def test_too_few_calls_holds_instead_of_passing():
