@@ -92,8 +92,8 @@ async function run(){
 }
 function suggest(){
   const t=row();
-  if(!$("source").value.trim()) $("source").value="A signed statement on the lab's press page";
-  if(t.id==="agi-claim") $("question").value="Will Aster Labs, Borealis Lab or Cinder AI state on its press page before January 1 that it has reached AGI?";
+  if(!$("source").value.trim()) $("source").value=t.id==="agi-claim"?"Ridge Math and Longhaul public results pages":"A signed statement on the lab's press page";
+  if(t.id==="agi-claim") $("question").value="Will one model score 90% or higher on both the Ridge Math set and the Longhaul tasks before January 1?";
   $("cutoff").value=CUT[picked]+" 23:59 ET";
   document.querySelectorAll("select").forEach(s=>s.value=DEFAULTS[s.dataset.f]);
   run();
