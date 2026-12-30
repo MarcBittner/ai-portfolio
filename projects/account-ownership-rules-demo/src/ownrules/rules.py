@@ -79,7 +79,7 @@ def decide(accounts, reps, rules: Rules):
                 else:
                     notes.append(f"Idle {a['idle_days']} days, but no other {a['region']} {a['segment']} rep exists.")
 
-        winner = next((r for r in RULES if r in claims), "keep")
+        winner = next((r for r in rules.order if r in claims), "keep")
         owner, reason = claims.get(winner, (a["owner"], "No rule moves it."))
         losers = [r for r in rules.order if r in claims and claims[r][0] != owner]
         if owner != a["owner"]:
