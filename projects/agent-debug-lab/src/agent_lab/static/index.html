@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent debugging lab</title>
+<style>
+:root{--ink:#17202a;--mut:#5b6673;--line:#d9dee5;--ok:#17713f;--bad:#b3261e;--bg:#f6f7f9;--acc:#2a4bd7}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1060px;margin:0 auto;padding:16px 16px 220px}
+h1{font-size:1.5rem;margin:8px 0 4px}h2{font-size:1.05rem;margin:0 0 10px}
+p{margin:6px 0}.mut{color:var(--mut)}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+button,select{font:inherit;min-height:42px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px}
+button{cursor:pointer}button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+label{display:block;font-size:.85rem;color:var(--mut)}select{width:100%}
+.score{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.score b{display:block;font-size:1.35rem}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;overflow-wrap:anywhere}
+.tag{font-size:.8rem;font-weight:700;margin-right:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:8px;border-radius:6px;font-size:.85rem}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0004}
+#tour button{background:transparent;color:#fff;border-color:#ffffff66}
+.lit{outline:3px solid #f2a900;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent debugging lab</h1>
+<p>A small agent answers staff questions from a handbook. Something in it is broken. Find the failing layer, change a setting, and run the evals again.</p>
+<p class="mut">The handbook, people and questions are made up. No AI model is called: the agent is plain code, so every run gives the same result.</p>
+<button id="tourStart">Show the tour</button>
+
+<section id="pick"><h2>1. Pick a lab</h2><div class="row" id="labs"></div><p id="brief"></p>
+<button id="hint">Give me a hint</button><ol id="hints"></ol></section>
+
+<section id="knobs"><h2>2. Change the agent</h2><div class="grid" id="settings"></div>
+<p class="row"><button class="go" id="run">Run the evals</button><button id="reset">Reset this lab</button></p></section>
+
+<section id="scores" aria-live="polite"><h2>3. Score by layer</h2><p id="verdict"></p><div class="grid" id="layers"></div></section>
+
+<section id="traces"><h2>4. Read the traces</h2><p class="mut">Failed questions come first. Open one to see what the agent did.</p><div id="rows"></div></section>
+</main>
+<div id="tour" hidden><p id="tourText"></p><div class="row"><button id="tourNext">Next</button><button id="tourClose">Close</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const NAMES={guard:"Guardrail",tool:"Tool call",retrieval:"Retrieval",answer:"Answer"};
+let data,lab,shown=0,last=null;
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+const chosen=()=>Object.fromEntries([...document.querySelectorAll("#settings select")].map(s=>[s.name,s.value]));
+function choose(l){
+  lab=l;shown=0;last=null;$("hints").replaceChildren();$("hint").disabled=false;$("brief").textContent=l.brief;
+  [...$("labs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===l.id));
+  $("settings").replaceChildren(...Object.entries(data.settings).map(([k,v])=>{
+    const box=el("div"),lb=el("label",v.label),s=el("select");s.name=k;s.id="s-"+k;lb.htmlFor=s.id;
+    Object.entries(v.options).forEach(([val,text])=>s.add(new Option(text,val)));s.value=l.start[k];box.append(lb,s);return box}));
+  run();
+}
+async function run(){
+  const r=await fetch("api/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lab:lab.id,settings:chosen()})});
+  if(!r.ok){$("verdict").textContent="The run failed: "+(await r.text());return}
+  const d=await r.json(),change=last==null?"":` (before: ${last})`;last=d.passed;
+  $("verdict").replaceChildren(el("b",d.solved?`Lab solved: all ${d.total} questions pass${change}.`:`${d.passed} of ${d.total} questions pass${change}.`,d.solved?"ok":"bad"));
+  $("layers").replaceChildren(...Object.entries(d.layers).map(([k,v])=>{
+    const c=el("div",NAMES[k],"score");c.append(el("b",`${v.passed}/${v.total}`,v.passed===v.total?"ok":"bad"));return c}));
+  $("rows").replaceChildren(...[...d.rows].sort((a,b)=>a.passed-b.passed).map(q=>{
+    const x=el("details"),s=el("summary"),t=q.trace;
+    s.append(el("span",q.passed?"PASS":"FAIL",q.passed?"tag ok":"tag bad"),q.question);
+    x.append(s,el("p","Answer: "+t.answer));
+    x.append(el("p","Checks: "+Object.entries(q.checks).map(([k,v])=>`${NAMES[k]} ${v?"ok":"failed"}`).join(", ")));
+    const lines=[t.blocked?"input guard: blocked":"input guard: passed"];
+    if(t.tool)lines.push(`tool call: ${t.tool.name}(employee_id="${t.tool.args.employee_id}")`);
+    t.passages.forEach(p=>lines.push(`retrieved [${p.doc}] score ${p.score}: ${p.text}`));
+    if(!t.blocked&&!t.tool&&!t.passages.length)lines.push("retrieved: nothing");
+    x.append(el("pre",lines.join("\n")));return x}));
+}
+const STEPS=[
+  ["pick","Pick a lab. Each one plants a different fault, described the way a user would report it."],
+  ["traces","Open a failed question. The trace shows the guard, any tool call and each passage with its score."],
+  ["knobs","Change one setting, then press Run the evals."],
+  ["scores","Check every layer, not only the total: a fix in one can break another. Hints are under the lab."]];
+let step=0;
+function tour(i){
+  document.querySelectorAll(".lit").forEach(n=>n.classList.remove("lit"));
+  if(i<0||i>=STEPS.length){$("tour").hidden=true;return}
+  step=i;const [id,text]=STEPS[i];$("tour").hidden=false;$("tourText").textContent=`${i+1} of ${STEPS.length}. ${text}`;
+  $("tourNext").textContent=i===STEPS.length-1?"Done":"Next";$(id).classList.add("lit");$(id).scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("tourStart").onclick=()=>tour(0);$("tourNext").onclick=()=>tour(step+1);$("tourClose").onclick=()=>tour(-1);
+$("run").onclick=run;$("reset").onclick=()=>choose(lab);
+$("hint").onclick=()=>{$("hints").append(el("li",lab.hints[shown++]));$("hint").disabled=shown>=lab.hints.length};
+fetch("api/labs").then(r=>r.json()).then(d=>{data=d;$("labs").replaceChildren(...d.labs.map(l=>{
+  const b=el("button",l.title);b.dataset.id=l.id;b.onclick=()=>choose(l);return b}));choose(d.labs[0])});
+</script>
+</body>
+</html>
