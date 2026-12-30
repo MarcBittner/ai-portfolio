@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU rental ledger desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<main>
+<h1>GPU rental ledger desk</h1>
+<p>A small GPU rental market: spot bids decide who runs, usage is metered by the second, and every cent lands in a ledger that balances. All hosts, renters and prices are made up. You are the renter <b>you</b>.</p>
+
+<section class="tour" aria-live="polite">
+<h2 id="tour-title"></h2>
+<p id="tour-text"></p>
+<button id="tour-do" class="primary"></button>
+<button id="reset">Start over</button>
+</section>
+
+<p id="error" class="error" role="alert" hidden></p>
+<div class="stats" id="stats"></div>
+
+<section>
+<h2>Hosts and rentals</h2>
+<div class="bar">
+<button data-min="15">+15 minutes</button>
+<button data-min="60">+1 hour</button>
+<button data-min="240">+4 hours</button>
+<button id="topup">Add $5 credit</button>
+</div>
+<div id="hosts"></div>
+</section>
+
+<section>
+<h2>Usage reports from hosts</h2>
+<div class="bar"><button id="resend">Send the last report again</button><button id="overclaim">Host claims a future hour</button></div>
+<ul id="reports"></ul>
+</section>
+
+<section>
+<h2>Ledger</h2>
+<div class="scroll"><table id="balances"></table></div>
+<ul id="entries"></ul>
+</section>
+
+<section>
+<h2>What the scheduler did</h2>
+<ul id="log"></ul>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
