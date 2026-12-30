@@ -1,0 +1,1 @@
+"""Page-change lift desk."""
