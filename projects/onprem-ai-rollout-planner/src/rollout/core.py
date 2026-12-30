@@ -101,7 +101,7 @@ def sizing(d: Discovery, risks: list[str]) -> dict | None:
         "control_plane_nodes": 3 if d.ha else 1,
         "storage_gb": storage,
         "working": [
-            f"Memory: {MODELS[d.model]}B parameters x {BYTES[d.precision]:g} bytes x {OVERHEAD} = {memory:.1f} GB, "
+            f"Memory: {MODELS[d.model]}B parameters at {d.precision} ({BYTES[d.precision]:g} GB a billion) x {OVERHEAD} = {memory:.1f} GB, "
             f"{per_replica} x {GPUS[d.gpu]} GB GPU per replica",
             f"Demand: {active:g} active x {d.requests_per_minute:g} a minute / 60 x {d.answer_tokens} tokens "
             f"= {demand:.0f} tokens a second",
