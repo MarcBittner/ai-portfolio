@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security finding router</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#5b6875;--line:#d8dee5;--bg:#f4f6f8;--go:#35508f;--stop:#a3361f;--warn:#8a5a00;--ok:#0b6e5f}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+.mute{color:var(--mute);font-size:.9rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.cols{display:grid;gap:0 12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.cols{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+button.main{background:var(--go);border-color:var(--go);color:#fff}
+select,textarea,input{width:100%;min-height:42px;padding:6px 10px;border:1px solid #aab4bf;border-radius:8px;background:#fff}
+textarea{font-family:ui-monospace,monospace;font-size:.85rem}
+label{display:block;margin:.5em 0 0;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid currentColor;font-size:.8rem}
+.critical,.bad{color:var(--stop)}.high{color:var(--warn)}.medium{color:var(--go)}.low{color:var(--mute)}.ok{color:var(--ok)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.nums div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:.85rem}.nums b{display:block;font-size:1.3rem}
+ul{padding-left:18px;margin:.3em 0}
+.hl{outline:3px solid #d98e04;outline-offset:3px}
+#tour{position:sticky;bottom:0;background:#17202a;color:#fff;border-radius:10px 10px 0 0;padding:12px;max-height:45vh;overflow:auto}
+#tour p{margin:0 0 8px}
+#tour button{color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Security finding router</h1>
+<p>Four scanners report in four shapes. This puts them on a queue, gives each problem <b>one owner, one level and one date</b>, and answers a release pipeline: may this service ship?</p>
+<p class="mute">All services, teams, people and findings here are made up. Do not paste anything real. Each browser gets its own copy, kept in memory only.</p>
+<div class="row"><button class="main" id="startTour">Start the guided tour</button><button id="work">Process the queue</button><button id="reset">Reset</button></div>
+<p id="error" class="bad" role="alert"></p>
+<div class="card" id="numbers"><div class="nums" id="nums"></div></div>
+<div class="cols">
+<section>
+<div class="card" id="list"><h2>Fix list</h2>
+<label>Team<select id="team"></select></label><div id="items"></div></div>
+<div class="card" id="parked"><h2>Parked messages</h2><div id="dead"></div></div>
+</section>
+<section>
+<div class="card" id="gateBox"><h2>Release gate</h2>
+<p class="mute">A pipeline step calls <code>GET /api/gate/&lt;service&gt;</code> and stops the release unless it passes.</p>
+<label>Service<select id="gateService"></select></label>
+<p><button id="check">May it ship?</button></p><div id="gate" aria-live="polite"></div></div>
+<div class="card" id="clock"><h2>Calendar</h2><p>Today is <b id="today"></b>. <button id="advance">Jump 11 days</button></p></div>
+<div class="card" id="send"><h2>Send a scanner message</h2>
+<label>Scanner<select id="source"></select></label>
+<label>Message<textarea id="body" rows="7"></textarea></label>
+<p><button id="publish">Put it on the queue</button></p></div>
+<div class="card" id="log"><h2>Audit trail</h2><ul id="audit" class="mute"></ul></div>
+</section>
+</div>
+</main>
+<div id="tour" hidden><p id="tourText"></p><div class="row"><button id="next">Next</button><button id="end">End tour</button></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const me=(()=>{const r=Math.random().toString(36).slice(2,12);try{return sessionStorage.id||(sessionStorage.id=r)}catch{return r}})();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null,formats={},gateShown=false;
+async function call(path,body){
+  $('#error').textContent='';
+  const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'X-Session':me,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+  const data=await r.json();
+  if(!r.ok){$('#error').textContent=data.error||'That input was not accepted.';$('#error').scrollIntoView({block:'center'});throw new Error(data.error)}
+  return data;
+}
+function options(el,values,first){const keep=el.value;el.innerHTML=(first?`<option value="">${first}</option>`:'')+values.map(v=>`<option>${esc(v)}</option>`).join('');if(values.includes(keep))el.value=keep}
+function draw(){
+  const c=S.counts;
+  $('#nums').innerHTML=[['waiting',c.queued],['received',c.received],['findings',c.new],['repeats folded',c.duplicate],['parked',c.parked]].map(([n,v])=>`<div><b>${v}</b>${n}</div>`).join('');
+  const services=Object.keys(S.services);
+  options($('#team'),[...new Set(Object.values(S.services).map(s=>s.team))],'All teams');
+  options($('#gateService'),services);
+  $('#today').textContent=S.today;
+  const rows=S.findings.filter(f=>!$('#team').value||f.team===$('#team').value);
+  $('#items').innerHTML=rows.map(f=>`<div class="item" data-id="${f.id}">
+    <div><span class="tag ${f.level}">${f.level}</span> <b>${esc(f.rule)}</b> in ${esc(f.service)}</div>
+    <div class="mute">${f.id} · ${esc(f.place)} · team ${esc(f.team)} · due ${f.due} · seen ${f.seen}× · <b>${f.state}</b></div>
+    <div class="mute">Why: ${f.reasons.map(esc).join('; ')}</div>
+    ${f.exception?`<div class="mute">Risk accepted by ${esc(f.exception.approver)} until ${f.exception.until}: ${esc(f.exception.reason)}</div>`:''}
+    ${f.state==='fixed'?'':`<div class="row"><button data-act="clean">Rescan: gone</button><button data-act="still">Rescan: still there</button>${f.state==='open'?'<button data-act="ask">Ask for an exception</button>':''}</div>`}
+    <form hidden><label>Why can this wait?<input name="reason" value="Vendor patch lands next sprint; path is rate limited"></label>
+    <label>Days<input name="days" type="number" value="10"></label>
+    <label>Approver (not you)<select name="approver">${S.approvers.map(a=>`<option>${a}</option>`).join('')}</select></label>
+    <p><button class="main">Record the exception</button></p></form></div>`).join('')||'<p class="mute">Nothing yet. Press <b>Process the queue</b>.</p>';
+  $('#dead').innerHTML=S.parked.map(p=>`<div class="item"><div><b>${esc(p.repo)}</b> from ${esc(p.source)}</div>
+    <div class="bad">${esc(p.error)} (tried ${p.tries} times)</div>
+    <label>It belongs to<select>${services.map(s=>`<option${s==='thumbnail-worker'?' selected':''}>${s}</option>`).join('')}</select></label>
+    <p><button data-repo="${esc(p.repo)}">Map it and replay</button></p></div>`).join('')||'<p class="mute">None. A message that cannot be owned waits here; it is never dropped.</p>';
+  $('#audit').innerHTML=S.audit.map(a=>`<li>${a.day} ${esc(a.who)}: ${esc(a.what)}</li>`).join('')||'<li>Empty</li>';
+  if(gateShown)showGate();
+}
+const post=async(path,body)=>{S=await call(path,body||{});draw()};
+async function showGate(){
+  const g=await call('/api/gate/'+encodeURIComponent($('#gateService').value));gateShown=true;
+  $('#gate').innerHTML=`<p class="${g.pass?'ok':'bad'}"><b>${g.pass?'PASS: '+esc(g.service)+' may ship':'BLOCKED: '+esc(g.service)+' may not ship'}</b></p>
+    <ul>${g.blocking.map(b=>`<li>${b.id} ${esc(b.why)}</li>`).join('')}${g.unprocessed?`<li>${g.unprocessed} message(s) still waiting in the queue</li>`:''}</ul>`;
+}
+function example(){const f=formats[$('#source').value];
+  const sample={repository:'chat-relay',repo:'chat-relay',project:'chat-relay',stack:'chat-relay',cve:'CVE-2026-0100',check_id:'open-redirect',detector:'api-token',control:'port-open-to-all',package:'libhttp',path:'api/login.go',file:'config/app.yaml',resource:'chat-firewall'};
+  $('#body').value=JSON.stringify(Object.fromEntries(f.fields.map((k,i)=>[k,i===3?f.levels[0]:sample[k]])),null,1)}
+$('#work').onclick=()=>post('/api/work');
+$('#reset').onclick=async()=>{tour(-1);gateShown=false;$('#gate').innerHTML='';$('#team').value='';await post('/api/reset')};
+$('#team').onchange=draw;
+$('#check').onclick=showGate;
+$('#gateService').onchange=showGate;
+$('#advance').onclick=()=>post('/api/advance',{days:11});
+$('#source').onchange=example;
+$('#publish').onclick=()=>{let b;try{b=JSON.parse($('#body').value)}catch{$('#error').textContent='The message is not valid JSON.';return}post('/api/messages',{source:$('#source').value,body:b})};
+$('#items').onclick=e=>{const b=e.target.closest('button[data-act]');if(!b)return;const item=b.closest('.item');
+  if(b.dataset.act==='ask'){item.querySelector('form').hidden=false;return}
+  post(`/api/findings/${item.dataset.id}/rescan`,{still_there:b.dataset.act==='still'})};
+$('#items').onsubmit=e=>{e.preventDefault();const f=e.target;post(`/api/findings/${f.closest('.item').dataset.id}/exception`,{who:'dev.you',approver:f.approver.value,reason:f.reason.value,days:Number(f.days.value)||0})};
+$('#dead').onclick=e=>{const b=e.target.closest('button[data-repo]');if(b)post('/api/assign',{repo:b.dataset.repo,service:b.closest('.item').querySelector('select').value,who:'dev.you'})};
+
+const openOf=s=>S.findings.find(f=>f.service===s&&f.state==='open');
+const TOUR=[
+ ['#numbers','Seven scanner messages are waiting. Press Next to run the worker over them.',()=>post('/api/work')],
+ ['#list','Each finding has a team, a level with its reasons, and a due date. The same image finding arrived twice and became one. Next shows the message with no owner.'],
+ ['#parked','One repository is in no service catalog, so it was retried and parked, not dropped. Next maps it and replays it.',()=>S.parked.length&&post('/api/assign',{repo:S.parked[0].repo,service:'thumbnail-worker',who:'dev.you'})],
+ ['#gateBox','A developer pipeline asks whether checkout-api may ship. Next asks.',async()=>{$('#gateService').value='checkout-api';await showGate()}],
+ ['#gateBox','It is blocked, and says by what. Next accepts the risk for 10 days, approved by a second person.',async()=>{const f=openOf('checkout-api');if(f)await post(`/api/findings/${f.id}/exception`,{who:'dev.you',approver:S.approvers[0],reason:'Vendor patch lands next sprint; path is rate limited',days:10})}],
+ ['#clock','The gate now passes. An exception always ends: Next jumps 11 days.',()=>post('/api/advance',{days:11})],
+ ['#gateBox','The finding is open again and the release is blocked. It closes only when a rescan stops reporting it.'],
+ ['#send','Your turn: send a scanner message, change a field to something wrong, then process the queue. Reset starts over.']];
+let step=-1;
+function tour(n){step=n;document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));$('#tour').hidden=n<0;if(n<0)return;
+  const [el,text]=TOUR[n];$(el).classList.add('hl');$('#tourText').textContent=`${n+1} of ${TOUR.length}. ${text}`;$('#next').textContent=n===TOUR.length-1?'Finish':'Next';$(el).scrollIntoView({block:'start',behavior:'smooth'})}
+$('#startTour').onclick=async()=>{gateShown=false;$('#gate').innerHTML='';$('#team').value='';await post('/api/reset');tour(0)};
+$('#next').onclick=async()=>{const n=step,act=TOUR[n][2];$('#next').disabled=true;try{if(act)await act();tour(n===TOUR.length-1?-1:n+1)}finally{$('#next').disabled=false}};
+$('#end').onclick=()=>tour(-1);
+(async()=>{formats=await call('/api/formats');options($('#source'),Object.keys(formats));example();S=await call('/api/state');draw()})();
+</script>
+</body>
+</html>
