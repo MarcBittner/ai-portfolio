@@ -62,7 +62,7 @@ def hour(seed: int = 7) -> list[Request]:
     for i in range(150):
         add("crawler", f"192.0.2.{i % 3}", "", f"/event/{i % 40}", agent="SearchBot/2.1", network="datacenter",
             script=False, verified_crawler=True)
-    for i in range(200):
+    for _ in range(200):
         add("partner", "192.0.2.50", "", "/api/stock", agent="python-requests/2.32", network="datacenter",
             script=False, api_key=True)
     for i in range(60):
