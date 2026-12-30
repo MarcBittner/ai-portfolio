@@ -47,7 +47,7 @@ def training_worlds(training, collected):
     else:
         worlds = [(round(rng.uniform(6, 10), 2), round(rng.uniform(4, 9), 2), rng.choice((10, 20, 30))) for _ in range(30)]
     for cid in sorted(collected):
-        worlds += _measured(cid)
+        worlds += []
     return tuple(worlds)
 
 
