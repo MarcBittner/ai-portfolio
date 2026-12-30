@@ -95,6 +95,7 @@ const app = Vue.createApp({
       if (sent !== JSON.stringify(this.form)) return;
       this.result = data || null;
       this.error = error || {};
+      await this.reveal();
     },
     async judge() {
       this.watchError = {};
@@ -112,6 +113,15 @@ const app = Vue.createApp({
       this.shown = body;
       this.called = data || null;
       this.watchError = error || {};
+      await this.reveal();
+    },
+    async reveal() {
+      await this.$nextTick();
+      if (innerWidth > 800) return;
+      const shown = [...document.querySelectorAll(".verdict")].find((v) => v.offsetParent);
+      if (!shown) return;
+      const tour = document.querySelector(".tour");
+      scrollTo({ top: shown.getBoundingClientRect().top + scrollY - (tour ? tour.offsetHeight + 16 : 8) });
     },
     async load(kind) {
       this.form = { ...(kind === "safe" ? SAFE : RISKY) };
