@@ -1,5 +1,6 @@
 # Merchant Watch Desk
 
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://merchant-watch-desk-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -9,6 +10,8 @@
 
 A team that watches merchants selling on instalments has to know which alerts are right, which are
 noise, and what a new limit would change before it goes live. This desk does those three things.
+
+**Live demo: [merchant-watch-desk-demo.tanglement.dev](https://merchant-watch-desk-demo.tanglement.dev)**
 
 All merchants and figures are invented.
 
