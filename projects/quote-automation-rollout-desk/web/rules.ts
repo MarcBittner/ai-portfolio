@@ -83,6 +83,6 @@ export function answerAsk(data: Dataset, current: Rules, ask: Ask): { verdict: "
   const top = score.byWrong[0];
   return {
     verdict: "no", score,
-    text: `No, not like that. Compared with ${basis}, on the ${score.lines} past lines it sends ${extraAuto} more quotes, and ${extraWrong} more of them are wrong, with $${(score.dollarsAtRisk - before.dollarsAtRisk).toLocaleString("en-US")} of quoted value behind them. Most common: ${top[0].toLowerCase()} (${top[1]}). We can get you the speed another way: fix what holds the lines back, one reason at a time.`,
+    text: `No, not like that. Compared with ${basis}, on the ${score.lines} past lines it sends ${extraAuto} more quotes, and the count of wrong quotes goes up by ${extraWrong}, with $${(score.dollarsAtRisk - before.dollarsAtRisk).toLocaleString("en-US")} of more quoted value at risk. Most common: ${top[0].toLowerCase()} (${top[1]}). We can get you the speed another way: fix what holds the lines back, one reason at a time.`,
   };
 }

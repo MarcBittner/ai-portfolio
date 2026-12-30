@@ -44,7 +44,7 @@ test("every customer ask is refused from a safe start, with its numbers", () => 
   for (const a of ASKS) {
     const r = answerAsk(data, SAFE, a);
     assert.equal(r.verdict, "no", a.id);
-    assert.match(r.text, new RegExp(`${r.score.wrong} more`));
+    assert.match(r.text, new RegExp(`goes up by ${r.score.wrong}`));
   }
 });
 
