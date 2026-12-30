@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What may the agent do with a doctor?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#5b6673;--line:#dde2e8;--bg:#f5f6f8;--card:#fff;--do:#146c43;--hand:#8a5a00;--stop:#a1262f;--acc:#3b3f99}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1080px;margin:0 auto;padding:20px 14px 180px}h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 10px}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+label{display:block;font-size:.85rem;color:var(--mute);margin-top:10px}
+select,input,textarea{width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:inherit}
+button,a.btn{font:inherit;padding:10px 14px;border-radius:7px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;margin:10px 8px 0 0}
+button.ghost,a.ghost{background:#fff;color:var(--acc)}
+.verdict{font-size:1.25rem;font-weight:700;margin:4px 0}.do{color:var(--do)}.hand{color:var(--hand)}.stop{color:var(--stop)}
+ul{list-style:none;padding:0;margin:8px 0}li{border-top:1px solid var(--line);padding:9px 0;overflow-wrap:anywhere}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:.95rem;margin:0}.check input{width:20px;height:20px;margin-top:2px;flex:none}
+.tag{font-weight:700;margin-right:6px}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:14px;display:none;z-index:5}
+#tour button{background:#fff;color:var(--ink);border-color:#fff}
+.lit{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>What may the agent do with a doctor?</h1>
+<p>A drug company wants an AI agent to help its field team: send material, book visits, order samples, answer questions. Here the rules decide each request: the agent does it, a person takes it, or it stops. Switch a rule off and see which situations go wrong.</p>
+<p class="mute">All doctors, hospitals and records are made up. Nothing is sent. Today in this demo is <span id="today"></span>.</p>
+<button id="tourBtn">Guided tour</button>
+<div class="grid" style="margin-top:14px">
+<section id="try">
+<h2>1. Try a request</h2>
+<label for="sit">Start from a situation</label><select id="sit"></select>
+<label for="hcp">Doctor</label><select id="hcp"></select>
+<p class="mute" id="facts"></p>
+<label for="territory">Territory of the rep asking</label><select id="territory"><option>North</option><option>South</option></select>
+<label for="action">The agent is asked to</label><select id="action"></select>
+<label for="material">Material (for email)</label><select id="material"></select>
+<label for="quantity">Samples (for a sample order)</label><input id="quantity" type="number" min="1" max="20" value="1">
+<label for="text">What the doctor or rep wrote</label><textarea id="text" rows="3" maxlength="500"></textarea>
+<button id="decide">Decide</button>
+<div id="answer" aria-live="polite"></div>
+<p class="mute">Side effects and off-label questions are spotted here by word lists. In a real build a model may flag them, and these rules still decide.</p>
+</section>
+<div class="grid" style="grid-template-columns:minmax(0,1fr);align-content:start">
+<section id="rulesBox">
+<h2>2. The controls</h2>
+<p class="mute">Each names how it would be built on a CRM platform.</p>
+<ul id="rules"></ul>
+<button id="run">Test the design</button><button class="ghost" id="allOn">All rules on</button>
+</section>
+<section id="resultBox">
+<h2>3. Does the design hold?</h2>
+<div id="result" aria-live="polite"><p class="mute">Press “Test the design” to run 12 situations.</p></div>
+<a class="btn ghost" id="sheet" href="api/sheet">Download the design sheet</a>
+</section>
+</div>
+</div>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><p id="tourText"></p><button id="next">Next</button><button id="close">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+let D;
+const off=()=>[...document.querySelectorAll('#rules input')].filter(i=>!i.checked).map(i=>i.value);
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error((await r.json()).detail.map(d=>d.loc.at(-1)+': '+d.msg).join('; '));return r.json()};
+function facts(){const h=D.hcps[$('hcp').value];$('facts').textContent=`${h.specialty}, ${h.org}, ${h.territory} territory. Opted in: ${h.consent.join(', ')}. License until ${h.license_until}. Samples this year: ${h.samples_this_year} of ${D.limit}.`}
+function load(){const s=D.situations.find(x=>x.id===$('sit').value);for(const[k,v]of Object.entries(s.req))$(k).value=v;facts();$('answer').replaceChildren()}
+async function decide(){const a=$('answer');try{const d=await post('api/decide',{hcp:$('hcp').value,action:$('action').value,territory:$('territory').value,material:$('material').value,quantity:+$('quantity').value,text:$('text').value,off:off()});
+a.replaceChildren(el('p',d.label+(d.verdict==='hand'?': '+d.owner:''),'verdict '+d.verdict));
+if(!d.hits.length)a.append(el('p','No rule that is switched on objects.'));
+const u=el('ul');for(const h of d.hits){const li=el('li');li.append(el('strong',h.name),el('p',h.why),el('p','Build: '+h.build,'mute'));u.append(li)}a.append(u)}catch(e){a.replaceChildren(el('p',e.message,'stop'))}}
+async function run(){const r=await post('api/run',{off:off()});const u=el('ul');
+for(const x of r.rows){const li=el('li');li.append(el('span',x.ok?'PASS':'FAIL','tag '+(x.ok?'do':'stop')),el('span',x.title));
+li.append(el('p',x.ok?`${x.got} (${x.gotOwner})`:`Required: ${x.expect} (${x.expectOwner}). Got: ${x.got} (${x.gotOwner}). ${x.harm}`,'mute'));u.append(li)}
+$('result').replaceChildren(el('p',`${r.passed} of ${r.total} situations behave as required`,'verdict '+(r.passed===r.total?'do':'stop')),u)}
+function link(){$('sheet').href='api/sheet?'+off().map(x=>'off='+x).join('&')}
+const STEPS=[['try','A routine request: a dosing guide to a doctor who opted into email. Press Next and watch the decision.',async()=>{$('sit').value='s1';load();await decide()}],
+['try','Now a doctor reports a rash. The agent does not answer: it goes to the drug safety team.',async()=>{$('sit').value='s7';load();await decide()}],
+['rulesBox','Suppose someone ships without the safety rule. It is now switched off.',async()=>{document.querySelector('#rules input[value=safety]').checked=false;link();await decide()}],
+['resultBox','The test set catches it: the rash situation fails, with what would happen.',run],
+['resultBox','Switch rules as you like, test again, then download the design sheet. Every rule is back on now.',async()=>{allOn();await run()}]];
+let step=-1;
+function lit(id){document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));if(id){$(id).classList.add('lit');$(id).scrollIntoView({block:'start'})}}
+async function show(i){step=i;if(i>=STEPS.length)return end();const[id,text,act]=STEPS[i];await act();$('tourText').textContent=`${i+1} of ${STEPS.length}. ${text}`;$('next').textContent=i===STEPS.length-1?'Finish':'Next';$('tour').style.display='block';lit(id);if(id==='try'&&i<2)$('answer').scrollIntoView({block:'center'})}
+function end(){$('tour').style.display='none';lit();step=-1}
+function allOn(){document.querySelectorAll('#rules input').forEach(i=>i.checked=true);link()}
+(async()=>{D=await(await fetch('api/data')).json();$('today').textContent=D.today;
+for(const s of D.situations)$('sit').append(new Option(s.title,s.id));
+for(const[k,h]of Object.entries(D.hcps))$('hcp').append(new Option(h.name,k));
+for(const[k,v]of Object.entries(D.actions))$('action').append(new Option(v,k));
+for(const[k,m]of Object.entries(D.materials))$('material').append(new Option(m.name,k));
+for(const r of D.rules){const li=el('li'),l=el('label',null,'check'),i=el('input'),s=el('span');i.type='checkbox';i.checked=true;i.value=r.id;i.onchange=link;s.append(el('strong',r.name),el('br'),el('span',r.build,'mute'));l.append(i,s);li.append(l);$('rules').append(li)}
+$('sit').onchange=load;$('hcp').onchange=facts;$('decide').onclick=decide;$('run').onclick=run;$('allOn').onclick=()=>{allOn();run()};
+$('tourBtn').onclick=()=>{allOn();show(0)};$('next').onclick=()=>show(step+1);$('close').onclick=end;load()})();
+</script>
+</body>
+</html>
