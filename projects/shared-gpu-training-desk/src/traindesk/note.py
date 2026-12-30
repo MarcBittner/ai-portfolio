@@ -11,7 +11,7 @@ def write(run: str, batch: int, loaders: int, swap: bool, stop_at: int, every: i
           change: str, n: int) -> str:
     fix = steps.compare_fix(run, batch, loaders, swap)
     before, after = fix["before"], fix["after"]
-    found = ", ".join(f["title"].lower() for f in before["findings"]) or "nothing"
+    found = ", ".join(f["title"][0].lower() + f["title"][1:] for f in before["findings"]) or "nothing"
     lines = ["Training runs, shared GPUs (made-up data)", "", f"1. {before['name']}. Found: {found}."]
     if "error" in after:
         lines.append(f"   Tried: {after['error']}")

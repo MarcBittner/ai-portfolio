@@ -61,6 +61,7 @@ def test_the_exact_chance_of_four_against_four_apart():
 
 def test_the_note_carries_the_numbers_on_the_page():
     text = client.get("/api/note?run=starved&loaders=8&n=5").json()["text"]
+    assert "one slow worker: GPU 4" in client.get("/api/note?run=straggler&batch=256&loaders=8").json()["text"]
     assert "waiting for data" in text and "images/s" in text and "step 7300" in text and "Real" in text
 
 

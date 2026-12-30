@@ -43,7 +43,7 @@ async function slow(newRun) {
   const out = $("fix-result");
   if (after.error) out.replaceChildren(el("strong", "Does not run"), el("p", after.error));
   else {
-    const left = after.findings.map((f) => f.title.toLowerCase());
+    const left = after.findings.map((f) => f.title[0].toLowerCase() + f.title.slice(1));
     out.replaceChildren(
       el("strong", `${Math.round(after.images_per_s)} images a second (${after.speedup.toFixed(1)}x)`),
       el("p", `Before: ${Math.round(b.images_per_s)}. GPUs computing ${Math.round(b.computing * 100)}% of the time before, ${Math.round(after.computing * 100)}% now.`),
