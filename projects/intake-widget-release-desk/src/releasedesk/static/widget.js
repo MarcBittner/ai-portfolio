@@ -37,6 +37,10 @@
       e.preventDefault();
       var body = Object.assign({}, values, { symptom_days: values.symptom_days === "" ? null : Number(values.symptom_days) });
       if (!body.pharmacy) delete body.pharmacy;
+      var missing = [["chief_complaint", "what brings you in"], ["symptom_days", "how many days"], ["allergies", "allergies"], ["consent", "your agreement"]]
+        .filter(function (f) { return f[0] === "consent" ? !values.consent : String(values[f[0]]).trim() === ""; })
+        .map(function (f) { return f[1]; });
+      if (missing.length) { error[1]("Still needed: " + missing.join(", ") + "."); return; }
       busy[1](true); error[1]("");
       api("/api/encounters", { method: "POST", body: body, headers: { "idempotency-key": key.current } })
         .then(function (enc) { sent[1](enc); if (props.onSubmitted) props.onSubmitted(enc); })

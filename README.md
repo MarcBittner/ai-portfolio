@@ -2348,6 +2348,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2152 | **security-finding-router** | Four scanners, one fix list: each finding gets an owner, a level with reasons and a due date, and a release gate answers whether a service may ship. | FastAPI · UI | [open ↗](https://security-finding-router.demo.tanglement.ai) | [README](projects/security-finding-router/README.md) |
 | 2153 | **photo-set-intake-check** | People who send face photos for an AI dataset need to know a set will pass before they send it. | FastAPI · UI | [open ↗](https://photo-set-intake-check.demo.tanglement.ai) | [README](projects/photo-set-intake-check/README.md) |
 | 2154 | **agent-debug-lab** | A classroom exercise for people learning to build agents over documents: find the planted fault from the traces, fix it, and run the evals again. | FastAPI · UI | [open ↗](https://agent-debug-lab.demo.tanglement.ai) | [README](projects/agent-debug-lab/README.md) |
+| 2155 | **intake-widget-release-desk** | An embeddable patient intake widget, the clinician queue behind it, and a check of whether a contract change can ship without breaking other teams. | FastAPI · React · UI | [open ↗](https://intake-widget-release-desk.demo.tanglement.ai) | [README](projects/intake-widget-release-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
