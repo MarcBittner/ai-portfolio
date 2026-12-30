@@ -114,7 +114,7 @@ def row(c, product, checked, days):
     if state == "proven":
         send, why = f"Yes. Evidence: {c['evidence'].lower()}, {seen}.", f"Covers {name} and is {age} days old (limit {c['limit']})."
     elif state == "stale":
-        send, why = f"Not confirmed. Last shown on {seen}; being checked again.", f"The evidence is {age} days old. The limit is {c['limit']}."
+        send, why = f"Not confirmed. Last shown on {seen}.", f"The evidence is {age} days old. The limit is {c['limit']}."
     elif state == "uncovered":
         send, why = f"Not confirmed for {name}.", f"The evidence covers {', '.join(PRODUCTS[p] for p in c['covers'])} only."
     elif state == "untested":
@@ -133,7 +133,7 @@ def brief(product, totals, gaps):
         if r["accepted_until"]:
             step = f"accepted until {r['accepted_until']}; fix: {r['fix'].lower()}"
         elif r["state"] == "failing":
-            step = f"decide: fix ({r['fix'].lower()}) or accept for at most {r['max_days']} days"
+            step = f"fix ({r['fix'].lower()}) or accept for at most {r['max_days']} days"
         else:
             step = "run the check"
         lines.append(f"Risk {r['score']} of 27: {r['question']} Next: {step}.")
