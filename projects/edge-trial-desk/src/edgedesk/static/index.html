@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge trial desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#171c26;--mute:#566074;--line:#d7dce5;--bg:#f2f4f7;--go:#0b6e4f;--stop:#b3261e;--blue:#1f4fbf}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1150px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}header,.wide{grid-column:1/-1}}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.05rem;margin:0 0 8px}h3{font-size:.95rem;margin:12px 0 2px}
+p{margin:0 0 8px}ul,ol{margin:0 0 8px;padding-left:20px}
+.col{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.mute{color:var(--mute);font-size:.87rem}
+button,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px}
+label input{width:20px;height:20px;flex:none}
+label select{flex:1;min-width:0}
+pre{background:#141a26;color:#e4e9f2;border-radius:8px;padding:10px;font-size:.78rem;overflow-x:auto;overflow-wrap:normal;margin:0}
+#readout{background:var(--bg);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
+#score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+#score div{background:var(--bg);border-radius:10px;padding:8px}#score b{display:block;font-size:1.6rem}
+.crit{list-style:none;padding:0}.ok::before{content:"✓ ";color:var(--go)}.bad::before{content:"✗ ";color:var(--stop)}
+details{border-top:1px solid var(--line);padding:6px 0}summary{cursor:pointer;min-height:32px}
+.bar{height:8px;background:#e3e7ee;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--stop)}
+.bot .bar i{background:var(--go)}
+#tour{position:sticky;bottom:8px;z-index:2;border:2px solid var(--blue);box-shadow:0 6px 24px #0003}
+.lit{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Edge trial desk</h1>
+  <p>A proof-of-value trial for a bot filter, as a sales engineer runs one: place it in the prospect's traffic path, tune it on an hour of their requests, write the readout.</p>
+  <p class="mute">The ticket shop, its traffic and every address are made up. The filter is a small rule set written for this page, not any vendor's product.</p>
+  <button id="start-tour">Take the tour</button>
+</header>
+
+<div class="col">
+  <section class="card" id="discovery">
+    <h2>1. Discovery</h2>
+    <label>Edge <select id="edge"></select></label>
+    <label><input type="checkbox" id="web" checked>Customers use a website</label>
+    <label><input type="checkbox" id="app" checked>Customers use a mobile app</label>
+    <label><input type="checkbox" id="api" checked>Partners call an API</label>
+    <div id="plan"></div>
+    <details><summary>Show the integration sketch</summary><pre id="snippet"></pre>
+      <p class="mute">A sketch to talk over, not tested against a live edge.</p></details>
+  </section>
+  <section class="card" id="policy">
+    <h2>2. Trial policy</h2>
+    <label><input type="checkbox" id="monitor" checked>Monitor mode (record, stop nothing)</label>
+    <h3>Stop a request when</h3>
+    <div id="rules"></div>
+    <label>Address limit <select id="rate_limit"><option value="30">30 an hour</option><option value="100" selected>100 an hour</option><option value="500">500 an hour</option></select></label>
+    <label><input type="checkbox" id="challenge">Challenge instead of block for the script rule</label>
+    <h3>Always let through</h3>
+    <div id="allow"></div>
+    <label><input type="checkbox" id="app_sdk">App SDK shipped</label>
+  </section>
+</div>
+
+<div class="col">
+  <section class="card" id="result">
+    <h2>3. What the hour shows</h2>
+    <p id="status" role="status" class="mute">Loading.</p>
+    <div id="score"></div>
+    <ul id="criteria" class="crit"></ul>
+    <div id="groups"></div>
+  </section>
+  <section class="card" id="report">
+    <h2>4. Readout</h2>
+    <label>For <select id="audience"><option value="engineer">The security engineer</option><option value="executive">The executive sponsor</option></select></label>
+    <pre id="readout"></pre>
+    <p style="margin-top:8px"><button id="copy">Copy readout</button></p>
+  </section>
+</div>
+
+<section class="card wide" id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <button class="main" id="tour-next">Next</button> <button id="tour-end">Close tour</button>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+function add(parent, tag, text = "", cls = "") {
+  const el = document.createElement(tag);
+  el.textContent = text; if (cls) el.className = cls;
+  parent.append(el); return el;
+}
+const picked = id => [...document.querySelectorAll(`#${id} input:checked`)].map(i => i.value);
+let latest = 0;
+
+async function run() {
+  const body = {
+    edge: $("#edge").value, on: picked("rules"), allow: picked("allow"), rate_limit: +$("#rate_limit").value,
+    audience: $("#audience").value,
+    ...Object.fromEntries(["web", "app", "api", "monitor", "challenge", "app_sdk"].map(k => [k, $("#" + k).checked])),
+  };
+  const mine = ++latest;
+  let r;
+  try {
+    const res = await fetch("/api/trial", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+    if (!res.ok) throw new Error(res.status);
+    r = await res.json();
+  } catch { $("#status").textContent = "The server did not answer. Change a setting to try again."; return; }
+  if (mine !== latest) return;
+  $("#app_sdk").disabled = !body.app;
+  $("#status").textContent = `${r.requests} requests replayed. ${body.monitor ? "Monitor mode: figures show what would be stopped." : "Blocking mode."}`;
+  const score = $("#score"); score.textContent = "";
+  for (const [n, label] of [[r.bot_pct, "of bot requests stopped"], [r.people_pct, "of people's requests stopped"]]) {
+    const d = add(score, "div"); add(d, "b", n + "%"); add(d, "span", label);
+  }
+  const crit = $("#criteria"); crit.textContent = "";
+  for (const c of r.criteria) add(crit, "li", `${c.text}: ${c.got}`, c.met ? "ok" : "bad");
+  const groups = $("#groups"), open = new Set([...groups.querySelectorAll("details[open]")].map(d => d.dataset.kind));
+  groups.textContent = "";
+  for (const g of r.groups) {
+    const d = add(groups, "details", "", g.class); d.dataset.kind = g.kind; d.open = open.has(g.kind);
+    const s = add(d, "summary", `${g.label}: ${g.stopped} of ${g.total} stopped`);
+    add(add(s, "div", "", "bar"), "i").style.width = 100 * g.stopped / g.total + "%";
+    for (const w of g.why) add(d, "p", `${w.count} by: ${w.rule}`, "mute");
+    const x = g.sample;
+    add(d, "pre", `${x.ip} ${x.network} "${x.method} ${x.path}" ${x.status}\n${x.agent}; page script ${x.ran_script ? "ran" : "never ran"}\nverdict: ${x.verdict}`);
+  }
+  const p = $("#plan"); p.textContent = "";
+  add(p, "h3", "Deployment plan");
+  const ol = add(p, "ol"); for (const t of r.plan.steps) add(ol, "li", t);
+  if (r.plan.gaps.length) {
+    add(p, "h3", "Gaps to say out loud");
+    const ul = add(p, "ul"); for (const t of r.plan.gaps) add(ul, "li", t);
+  }
+  $("#snippet").textContent = r.plan.snippet;
+  $("#readout").textContent = r.readout;
+  $("#copy").textContent = "Copy readout";
+}
+
+$("#copy").onclick = () => navigator.clipboard.writeText($("#readout").textContent)
+  .then(() => $("#copy").textContent = "Copied", () => $("#copy").textContent = "Copy failed: select the text");
+
+const STEPS = [
+  ["#discovery", "Discovery first. Pick what stands in front of the shop: the deployment plan, its gaps and the integration sketch follow."],
+  ["#result", "A first policy is already on: address limit, datacenter and page script. Open a group to see why it was stopped. The partner feed and the crawler are stopped too."],
+  ["#policy", "Tune it: tick the three 'let through' boxes and 'App SDK shipped', add the sign-in and cart rules, and turn on the challenge."],
+  ["#result", "Watch the three success criteria. Turning the datacenter rule off shows what each rule was really doing."],
+  ["#report", "The readout is written from the result. Switch between the engineer and the executive version."],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [sel, text] = STEPS[i];
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $(sel).classList.add("lit"); $(sel).scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+
+fetch("/api/options").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(o => {
+  for (const [value, label] of Object.entries(o.edges)) add($("#edge"), "option", label).value = value;
+  for (const [id, start] of [["rules", ["rate", "datacenter", "script"]], ["allow", []]]) {
+    for (const [value, label] of Object.entries(o[id])) {
+      const l = add($("#" + id), "label"), i = document.createElement("input");
+      i.type = "checkbox"; i.value = value; i.checked = start.includes(value);
+      l.append(i, label);
+    }
+  }
+  document.querySelector("main").addEventListener("change", run);
+  run();
+}).catch(() => $("#status").textContent = "The server did not answer. Reload the page.");
+</script>
+</body>
+</html>
