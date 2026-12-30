@@ -110,7 +110,7 @@ def review(plan, peak=60.0, seconds=1.5, db_limit=400):
                     raise BadPlan(f"{address}: QUERY_CONCURRENCY must be 1 or more")
                 need = math.ceil(peak * seconds / each)
                 capacity.append({"service": name, "needed_tasks": need, "max_tasks": int(top), "in_flight": math.ceil(peak * seconds), "serves_per_second": round(int(top) * each / seconds, 1)})
-                if top < 0:
+                if top < need:
                     add("block", "Capacity", address, f"At peak {need} tasks are needed and it can reach {top}: searches would queue.", f"max_capacity = {math.ceil(need * HEADROOM)}")
                 elif top < need * HEADROOM:
                     add("warn", "Capacity", address, f"At peak it needs {need} of its {top} tasks; a lost zone or a burst leaves no room.", f"max_capacity = {math.ceil(need * HEADROOM)}")
