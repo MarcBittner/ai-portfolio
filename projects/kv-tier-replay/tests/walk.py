@@ -24,6 +24,7 @@ with sync_playwright() as p:
         expect(page.locator("#headline")).to_contain_text("700 requests")
         page.screenshot(path=out.replace(".png", f"-{width}-tour.png"))
         button("Done").click()
+        expect(page.locator(".lit")).to_have_count(0)
         assert wide() <= 0, f"sideways scroll {wide()} at {width}"
         page.screenshot(path=out.replace(".png", f"-{width}-full.png"), full_page=True)
         page.fill("#nvme_gbps", "3")
