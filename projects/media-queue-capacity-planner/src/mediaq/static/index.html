@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Render queue capacity planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f5f6f8;color:#16181d}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 .5em}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;justify-content:flex-end;font-size:.82rem;color:#444b57;gap:3px}
+input,select{font:inherit;padding:7px;border:1px solid #c3c9d2;border-radius:6px;width:100%;min-width:0;background:#fff;color:inherit}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid #1f4fd8;background:#1f4fd8;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1f4fd8}button:disabled{opacity:.6}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{border:1px solid #dde1e7;border-radius:8px;padding:8px}.tile b{display:block;font-size:1.3rem}.tile span{font-size:.8rem;color:#555}
+li{margin:6px 0}ul.f{list-style:none;padding:0;margin:0}.tag{display:inline-block;min-width:58px;font-size:.75rem;font-weight:700;border-radius:4px;padding:1px 6px;margin-right:6px;text-align:center}
+.ok{background:#dcf5e3;color:#11602c}.bad{background:#fde3e1;color:#9b1c14}
+pre{background:#11141a;color:#e7ebf2;padding:12px;border-radius:8px;overflow:auto;font-size:.78rem;max-height:340px}
+svg{width:100%;height:auto;display:block}
+#tour{position:sticky;bottom:8px;background:#16181d;color:#fff;border-radius:10px;padding:12px;display:none;z-index:2}
+#tour button{padding:6px 12px}.hl{outline:3px solid #f59e0b;outline-offset:2px}
+.note{font-size:.85rem;color:#555}
+</style>
+</head>
+<body>
+<main>
+<h1>Render queue capacity planner</h1>
+<p>Image and video jobs wait in a queue; Kubernetes pods work through them. Set the queue up, run one day, and see the wait, the bill, what would page someone, and the config to match.</p>
+<p class="note">All numbers, prices and traffic are made up. Nothing here touches a real cloud account.</p>
+<div class="row"><button class="alt" id="start-tour">Take the tour</button></div>
+
+<section class="card" id="settings">
+<h2>Settings</h2>
+<form class="form" id="form">
+<label>Traffic shape<select name="profile"><option value="evening">Evening peak</option><option value="launch">Sudden launch spike</option><option value="steady">Busy all day</option></select></label>
+<label>Jobs an hour at the peak<input type="number" name="peak_jobs_per_hour" value="1800"></label>
+<label>Seconds per job<input type="number" name="job_seconds" value="90"></label>
+<label>Jobs a pod runs at once<input type="number" name="jobs_per_pod" value="2"></label>
+<label>Fewest pods<input type="number" name="min_pods" value="2"></label>
+<label>Most pods<input type="number" name="max_pods" value="40"></label>
+<label>Jobs per pod the scaler aims for<input type="number" name="target_jobs_per_pod" value="8"></label>
+<label>Seconds for a new pod to start<input type="number" name="pod_start_seconds" value="180"></label>
+<label>Spot capacity, %<input type="number" name="spot_percent" value="80"></label>
+<label>Spot pods taken back at 19:00, %<input type="number" name="reclaim_percent" value="50"></label>
+<label>Queue visibility timeout, s<input type="number" name="visibility_timeout_seconds" value="30"></label>
+<label>Wait goal, s (95 of 100 jobs)<input type="number" name="wait_goal_seconds" value="120"></label>
+<label>Monthly budget, $<input type="number" name="monthly_budget" value="12000"></label>
+</form>
+<div class="row"><button id="run">Run the day</button><button class="alt" id="cheap">Find cheaper settings</button></div>
+<p id="msg" role="status" aria-live="polite"></p>
+</section>
+
+<div id="out" hidden>
+<section class="card" id="results"><h2>The day</h2><div class="tiles" id="tiles"></div></section>
+<section class="card" id="chartcard"><h2>Jobs waiting and pods running</h2><p class="note"><span style="color:#1f4fd8">■</span> jobs waiting &nbsp; <span style="color:#d97706">■</span> pods. Each line has its own scale.</p><div id="chart"></div></section>
+<section class="card" id="checks"><h2>Checks before shipping this</h2><ul class="f" id="findings"></ul></section>
+<section class="card" id="config"><h2>KEDA ScaledObject</h2><pre id="keda"></pre><h2>Terraform</h2><pre id="tf"></pre></section>
+</div>
+
+<div id="tour" role="dialog" aria-label="Tour"><p id="tour-text" style="margin:0 0 8px"></p><button id="tour-next">Next</button> <button class="alt" id="tour-end">Close</button></div>
+<p class="note">AI-Assisted. Created by a professional software engineer with AI assistance.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id), form = $('form');
+const settings = () => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, k === 'profile' ? v : v === '' ? null : Number(v)]));
+async function post(url) {
+  const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(settings())});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(Array.isArray(d.detail) ? d.detail.map(e => e.loc.slice(-1)[0] + ': ' + e.msg).join('; ') : d.detail || 'The server did not answer.');
+  return d;
+}
+function busy(on) { $('run').disabled = $('cheap').disabled = on; }
+function line(series, key, color) {
+  const max = Math.max(1, ...series.map(p => p[key]));
+  const pts = series.map(p => (p.hour / 24 * 600).toFixed(1) + ',' + (190 - p[key] / max * 165).toFixed(1)).join(' ');
+  return `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts}"/><text x="${key === 'pods' ? 596 : 4}" y="14" font-size="13" fill="${color}" text-anchor="${key === 'pods' ? 'end' : 'start'}">max ${max.toLocaleString('en-US')}</text>`;
+}
+async function run() {
+  busy(true); $('msg').textContent = 'Running the day…';
+  try {
+    const d = await post('/api/run'), r = d.result;
+    $('out').hidden = false;
+    $('tiles').innerHTML = [[r.p95_wait_seconds + ' s', '95 of 100 jobs start within'], ['$' + r.monthly_cost.toLocaleString('en-US'), 'compute a month'], ['$' + r.cost_per_1000_jobs, 'per 1,000 jobs'], [r.jobs.toLocaleString('en-US'), 'jobs in the day'], [r.peak_backlog.toLocaleString('en-US'), 'longest queue'], [r.peak_pods, 'most pods']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+    $('chart').innerHTML = `<svg viewBox="0 0 600 210" role="img" aria-label="Queue length and pods over 24 hours">${line(r.series, 'backlog', '#1f4fd8')}${line(r.series, 'pods', '#d97706')}<line x1="0" y1="190" x2="600" y2="190" stroke="#c3c9d2"/>${[0, 6, 12, 18, 24].map(h => `<text x="${h / 24 * 600}" y="207" font-size="12" fill="#555" text-anchor="${h === 0 ? 'start' : h === 24 ? 'end' : 'middle'}">${h}:00</text>`).join('')}</svg>`;
+    $('findings').innerHTML = d.findings.map(f => `<li><span class="tag ${f.ok ? 'ok' : 'bad'}">${f.ok ? 'PASS' : 'FIX'}</span><b>${f.title}.</b> ${f.text}</li>`).join('');
+    $('keda').textContent = d.keda; $('tf').textContent = d.terraform;
+    $('msg').textContent = 'Done: ' + d.findings.filter(f => !f.ok).length + ' checks need a fix.';
+  } catch (e) { $('msg').textContent = e.message; $('out').hidden = true; }
+  busy(false);
+}
+$('run').onclick = run;
+$('cheap').onclick = async () => {
+  busy(true); $('msg').textContent = 'Trying settings…';
+  try {
+    const {found} = await post('/api/cheapest');
+    if (!found) { $('msg').textContent = 'No setting in the search meets the wait goal. Raise the most pods or the goal.'; busy(false); return; }
+    for (const [k, v] of Object.entries(found)) form.elements[k].value = v;
+    if (Number(form.elements.visibility_timeout_seconds.value) < 2 * Number(form.elements.job_seconds.value)) form.elements.visibility_timeout_seconds.value = 2 * Number(form.elements.job_seconds.value);
+    await run();
+    $('msg').textContent = `Cheapest found that meets the goal: fewest pods ${found.min_pods}, aim ${found.target_jobs_per_pod} jobs per pod, ${found.spot_percent}% spot. The visibility timeout is at least twice a job.`;
+  } catch (e) { $('msg').textContent = e.message; busy(false); }
+};
+const steps = [['settings', 'These are the queue and the autoscaler. The values loaded now have problems on purpose.'], ['run', 'Press "Run the day". The tour runs it for you on Next.'], ['checks', 'Each FIX says what would go wrong in production, in numbers.'], ['cheap', '"Find cheaper settings" searches for the lowest bill that still meets the wait goal.'], ['config', 'The KEDA and Terraform below follow your settings. Review them before any use.']];
+let at = -1;
+async function tour(i) {
+  document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+  at = i;
+  if (i < 0 || i >= steps.length) { $('tour').style.display = 'none'; return; }
+  if (i >= 2 && $('out').hidden) await run();
+  $('tour').style.display = 'block';
+  $('tour-text').textContent = `${i + 1} of ${steps.length}. ${steps[i][1]}`;
+  $('tour-next').textContent = i === steps.length - 1 ? 'Finish' : 'Next';
+  const el = $(steps[i][0]); el.classList.add('hl'); el.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+$('start-tour').onclick = () => tour(0);
+$('tour-next').onclick = () => tour(at + 1);
+$('tour-end').onclick = () => tour(-1);
+</script>
+</body>
+</html>
