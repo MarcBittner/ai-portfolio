@@ -14,7 +14,7 @@ PERSONAL = [
     ("phone number", re.compile(r"(?<!\w)\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b")),
 ]
 SECRET = re.compile(r"\b(sk-[A-Za-z0-9_-]{8,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,})\b|(?i:\bpassword\s*[:=]\s*\S+)")
-STOP = set("a an and are at be by can do for from how i in is it may me my of on or our should the to was what when which who with you".split())
+STOP = set("a an and are at be by can do for from how i in is it may me my of on or our should the to was what when which who with you".split())  # noqa: SIM905
 
 
 def rank(label: str) -> int:
