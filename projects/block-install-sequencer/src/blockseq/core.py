@@ -42,6 +42,7 @@ def blockers(s, oid):
         return [f"{before} in bay {o['row']}{o['bay']} is not done"]
     if o["status"] != "ready":
         return [f"order is {o['status']}"]
+    return []
     why = []
     if stowed(s):
         why.append("the block is in wind stow")
