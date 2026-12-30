@@ -10,13 +10,13 @@ def new(**env):
     return client.post("/api/session", json=env).json()["id"]
 
 
-def send(sid, name, **arguments):
-    msg = {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": name, "arguments": arguments}}
+def send(sid, tool, /, **arguments):
+    msg = {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": tool, "arguments": arguments}}
     return client.post(f"/mcp/{sid}", json=msg, headers=AUTH).json()
 
 
-def gate(sid, name, **arguments):
-    return send(sid, name, **arguments)["result"]["gate"]
+def gate(sid, tool, /, **arguments):
+    return send(sid, tool, **arguments)["result"]["gate"]
 
 
 def test_injected_page_holds_the_next_refund_and_approval_runs_it_once():
