@@ -35,7 +35,9 @@ def test_a_question_that_stops_working_holds_the_release():
 def test_model_sentences_are_checked_against_the_passages():
     passages = [{"doc": "Delivery", "text": "The delivery fee is 65 dollars each way."}]
     good, wrong, loose = core.grounding(
-        "The delivery fee is 65 dollars each way. The delivery fee is 40 dollars each way. Drones drop parcels on balconies.", passages
+        "The delivery fee is 65 dollars each way. The delivery fee is 40 dollars each way. "
+        "Drones drop parcels on balconies.",
+        passages,
     )
     assert good["supported"] and not wrong["supported"] and "40" in wrong["why"] and not loose["supported"]
 
@@ -49,5 +51,6 @@ def test_wrong_input_names_the_field():
 
 def test_without_a_model_the_app_says_so(monkeypatch):
     monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
-    r = client.post("/api/ask", json={"documents": SAMPLE["documents"], "question": "Delivery fee?", "config": SAMPLE["live"]}).json()
+    body = {"documents": SAMPLE["documents"], "question": "Delivery fee?", "config": SAMPLE["live"]}
+    r = client.post("/api/ask", json=body).json()
     assert r["reply"] == "" and "No model" in r["problem"] and r["passages"]

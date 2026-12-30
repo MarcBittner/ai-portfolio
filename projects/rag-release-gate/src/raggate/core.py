@@ -233,6 +233,8 @@ def grounding(reply: str, passages: list[dict]) -> list[dict]:
             if (not gone, share) > (not missing, best):
                 best, where, missing = share, n, gone
         ok = best >= 0.6 and not missing
-        why = f"number {', '.join(missing)} is not in the passage" if missing else "" if ok else "most of its words are not in any passage"
+        why = "" if ok else "most of its words are not in any passage"
+        if missing:
+            why = f"number {', '.join(missing)} is not in the passage"
         out.append({"sentence": s, "supported": ok, "passage": where if ok else 0, "why": why})
     return out
