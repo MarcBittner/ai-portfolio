@@ -79,9 +79,9 @@ def get_sample():
     return {
         "documents": sample.DOCS,
         "questions": sample.QUESTIONS,
-        "live": Config().model_dump(),
-        "candidate": Config(chunk_words=25, top_k=1).model_dump(),
-        "fix": Config(method="vector", floor=0.55).model_dump(),
+        "live": Config(method="vector", floor=0.55).model_dump(),
+        "candidate": Config(method="vector", floor=0.55, chunk_words=25, top_k=1).model_dump(),
+        "fix": Config(method="hybrid", floor=0.55, chunk_words=100).model_dump(),
         "minimum": Minimum().model_dump(),
     }
 

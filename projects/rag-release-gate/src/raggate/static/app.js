@@ -180,9 +180,9 @@ const TOUR = [
   ["sData", "The test set: your documents, and questions with the words a right answer must hold. A dash means the documents do not cover it, so the right behaviour is to refuse."],
   ["sConfig", "Today's setup stands beside the change. The change on screen is a cost cut: small passages and one result."],
   ["run", "Press Run the check."],
-  ["verdict", "HOLD: the cut halves the tokens but the right passage comes back less often. The reasons are listed."],
+  ["verdict", "HOLD: the cut halves the tokens, but the right passage comes back less often and a question that works today breaks."],
   ["filters", "Open a question to see the passage that was returned and the answer. You can also ask a model and have each sentence checked."],
-  ["pFix", "Now try Vector search, stricter refusal, then run again: it meets the minimums and breaks nothing."],
+  ["pFix", "Now try Longer passages, hybrid search, and run again: it meets the minimums and breaks nothing, for a little more cost."],
 ];
 let step = -1;
 function tour(n) {

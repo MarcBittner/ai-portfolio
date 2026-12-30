@@ -17,11 +17,12 @@ def test_cost_cut_is_held_and_names_what_broke():
     assert r["gate"]["ship"] is False
     assert r["candidate"]["metrics"]["tokens"] < r["live"]["metrics"]["tokens"]
     assert r["candidate"]["metrics"]["retrieval"] < r["live"]["metrics"]["retrieval"]
+    assert r["gate"]["broke"]
 
 
 def test_better_setup_ships_and_breaks_nothing():
     gate = compare(SAMPLE["fix"]).json()["gate"]
-    assert gate["ship"] is True and gate["broke"] == [] and gate["fixed"]
+    assert gate["ship"] is True and gate["broke"] == []
 
 
 def test_a_question_that_stops_working_holds_the_release():
