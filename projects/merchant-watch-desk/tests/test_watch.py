@@ -57,7 +57,10 @@ def test_decision_and_published_rule_belong_to_one_visitor():
     client.post("/api/monitors", json=rule(0.08), headers=who())
     mine = client.get("/api/state", headers=who()).json()
     other = client.get("/api/state", headers=who("visitor-bbbbbbbb")).json()
-    assert {a["id"]: a["status"] for a in mine["alerts"]}[first] == "false_alarm"
+    monitor, merchant, day = first.split(":")
+    [moved] = [a for a in mine["alerts"] if (a["monitor"], a["merchant"]) == (monitor, merchant)]
+    assert moved["day"] != int(day)
+    assert moved["status"] == "false_alarm"
     assert next(m for m in mine["monitors"] if m["key"] == LATE)["threshold"] == 0.08
     assert {a["status"] for a in other["alerts"]} == {"open"}
     assert next(m for m in other["monitors"] if m["key"] == LATE)["threshold"] == 0.12
