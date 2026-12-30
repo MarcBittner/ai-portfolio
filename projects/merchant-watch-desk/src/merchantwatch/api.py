@@ -58,6 +58,17 @@ def summary(source, merchants, found):
     return {"alerts": len(found)}
 
 
+def decision_for(decisions, alert):
+    """A new limit moves the day an alert fires; the decision stays with it for up to three weeks."""
+    if alert["id"] in decisions:
+        return decisions[alert["id"]]
+    for key, decision in decisions.items():
+        monitor, merchant_id, day = key.split(":")
+        if (monitor, merchant_id) == (alert["monitor"], alert["merchant"]) and abs(int(day) - alert["day"]) <= 21:
+            return decision
+    return {}
+
+
 @app.middleware("http")
 async def no_store(request, call_next):
     response = await call_next(request)
@@ -79,7 +90,7 @@ def state(who: str = Depends(visitor)):
     last = len(merchants[0]["series"]) - 1
     found = engine.alerts(merchants, rules)
     for alert in found:
-        decision = space["decisions"].get(alert["id"], {})
+        decision = decision_for(space["decisions"], alert)
         alert.update(status=decision.get("status", "open"), note=decision.get("note", ""),
                      date=(start + timedelta(days=alert["day"])).isoformat(), age=last - alert["day"],
                      label=engine.LABELS[alert["monitor"]])

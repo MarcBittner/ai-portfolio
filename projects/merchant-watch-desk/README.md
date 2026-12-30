@@ -29,6 +29,7 @@ A tour on the page leads through these steps.
 
 - **Four monitors:** missed first instalments, refunds, disputes and a jump in order volume, each over a window of days.
 - **One alert per problem:** an alert stays the same one until its monitor has been quiet for seven days.
+- **Decisions survive a new limit:** a decision stays with the alert when it now fires up to three weeks earlier or later.
 - **Replay:** the draft rule and the published rule run over the same figures, side by side.
 - **State:** each browser has its own rules, decisions and pasted figures, kept in SQLite through SQLAlchemy.
 - **Limits:** no sign-in, no live data feed and no notifications. Scores on planted problems say little about real merchants.
