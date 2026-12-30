@@ -34,8 +34,8 @@ def page() -> FileResponse:
     return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 
-@app.get("/healthz")
-def healthz() -> dict:
+@app.get("/health")
+def health() -> dict:
     return {"ok": True}
 
 

@@ -112,7 +112,7 @@ resource "aws_lb_target_group" "this" {
   target_type = "ip"
   vpc_id      = aws_vpc.this.id
   health_check {
-    path = "/healthz"
+    path = "/health"
   }
 }
 
