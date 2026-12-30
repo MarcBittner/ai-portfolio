@@ -35,3 +35,4 @@ label.f select{display:block;width:100%;padding:5px}
 .lit{outline:3px solid #fca311;outline-offset:2px}
 p,li,h3{overflow-wrap:anywhere}
 .error{color:#8c1d18;font-weight:600}
+#tour[hidden]{display:none}
