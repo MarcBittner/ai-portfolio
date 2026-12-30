@@ -1,0 +1,32 @@
+:root { --bg: #f5f4f0; --card: #fff; --ink: #1b1d21; --mute: #5b606b; --line: #dcd9d0; --go: #1d6b45; --stop: #a3321f; --accent: #234e8c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+main { max-width: 1060px; margin: 0 auto; padding: 16px 16px 220px; }
+h1 { font-size: 1.45rem; margin: 6px 0; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+p { margin: 6px 0; }
+.note { color: var(--mute); font-size: .92rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin: 12px 0; min-width: 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 14px; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+button { font: inherit; border: 1px solid var(--accent); background: var(--card); color: var(--accent); border-radius: 8px; padding: 8px 12px; min-height: 42px; cursor: pointer; }
+button.on, button.primary { background: var(--accent); color: #fff; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.stat { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.stat b { display: block; font-size: 1.5rem; }
+.bad { color: var(--stop); }
+.good { color: var(--go); }
+.gate { font-weight: 600; margin-top: 10px; }
+label.row { display: block; margin: 10px 0; }
+label.row input[type=range] { width: 100%; min-height: 32px; }
+label.check { display: flex; gap: 10px; align-items: center; min-height: 42px; }
+label.check input { width: 22px; height: 22px; flex: none; }
+.bar { height: 14px; background: var(--accent); border-radius: 4px; min-width: 2px; }
+.scroll { overflow-x: auto; max-height: 360px; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 5px 8px; vertical-align: top; }
+textarea { width: 100%; font: 13px/1.4 ui-monospace, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+pre { white-space: pre-wrap; font: 13px/1.45 ui-monospace, monospace; }
+.tour { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 560px; margin: 0 auto; background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 14px; max-height: 42vh; overflow: auto; }
+.tour button { margin: 6px 6px 0 0; }
+.loading { padding: 24px; }
