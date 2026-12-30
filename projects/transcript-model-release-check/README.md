@@ -5,7 +5,7 @@ when an average hides a loss: a dropped "not", a changed date, a wrong speaker.
 
 Every hearing, person and model output is made up. The demo scores transcripts; no speech model runs in it.
 
-**Live demo: [transcript-model-release-check-demo.tanglement.dev](https://transcript-model-release-check-demo.tanglement.dev)**
+**Live demo: [transcript-model-release-check.demo.tanglement.ai](https://transcript-model-release-check.demo.tanglement.ai)**
 
 ## Try it
 
