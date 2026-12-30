@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared cluster move planner</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5b6675;--line:#d9dee5;--acc:#1f5fd1;--bad:#b3261e;--good:#1b7f4b;--reg:#8a4fbf}
+@media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#1a2029;--ink:#e8edf3;--mute:#a3afbd;--line:#2d3643;--acc:#7aa7ff;--bad:#ff8a80;--good:#6fd39b;--reg:#c79bf0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.3em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+textarea{width:100%;height:14em;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+label{display:block;font-size:.85rem;color:var(--mute)}
+input[type=number],select{width:100%;padding:8px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+label.check{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:.95rem;min-height:40px}
+button{font:inherit;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{font-size:1.5rem;font-weight:700}
+.node{border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:2px 0 6px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.node.regulated .bar i{background:var(--reg)}
+.pods{font-size:.85rem;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:.75rem;border:1px solid currentColor;border-radius:20px;padding:0 8px;margin-left:6px}
+.regulated-t{color:var(--reg)}.warn{color:var(--bad)}.ok{color:var(--good)}
+.chip{font-size:.9rem;padding:6px 10px}
+pre{overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12.5px;max-height:24em}
+#error{color:var(--bad);font-weight:600}
+.lit{outline:3px solid var(--acc);outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:12px;box-shadow:0 6px 24px #0005;z-index:5}
+body.touring{padding-bottom:220px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Shared cluster move planner</h1>
+<p>Every customer has an app on its own virtual machine. Plan the move to one shared Kubernetes cluster: how many nodes, what it costs, who moves first, and the Terraform for each tenant.</p>
+<p class="mute">All installs and prices are made up. No cloud account is touched and nothing you type is stored.</p>
+<div class="row"><button id="start">Take the guided tour</button></div>
+
+<section class="card" id="s-input">
+<h2>1. The installs you have today</h2>
+<label for="csv">One line per install. Edit it, or paste your own with the same header.</label>
+<textarea id="csv" spellcheck="false" wrap="off"></textarea>
+<div class="row"><button id="reset">Put the sample back</button></div>
+</section>
+
+<section class="card" id="s-settings">
+<h2>2. The rules of the move</h2>
+<div class="grid">
+<label>Node type (vCPU x GiB)<select id="node"></select></label>
+<label>Headroom over p95, %<input type="number" id="headroom_pct" value="30" min="0" max="200"></label>
+<label>Installs per wave, at most<input type="number" id="wave_size" value="4" min="1" max="50"></label>
+<label>Copy window, hours<input type="number" id="window_hours" value="4" min="1" max="72"></label>
+<label>Copy speed, MB/s<input type="number" id="copy_mb_s" value="120" min="1" max="10000"></label>
+</div>
+<label class="check"><input type="checkbox" id="spare_node" checked> One spare node in each pool</label>
+<label class="check"><input type="checkbox" id="separate_regulated" checked> Regulated installs on their own nodes</label>
+<div class="row"><button class="main" id="go">Plan the move</button><span id="error" role="alert"></span></div>
+</section>
+
+<div id="out" hidden>
+<section class="card" id="s-cost"><h2>3. What it costs</h2><div class="grid" id="cost"></div><p id="summary"></p><div id="stays"></div></section>
+<section class="card" id="s-nodes"><h2>4. Where everything lands</h2><div id="pools"></div></section>
+<section class="card" id="s-waves"><h2>5. Who moves when</h2>
+<p class="mute">Wave 1 is one small install on its own. Each wave passes these checks before the next starts: data counts match, the app answers its health check, a test pod of another tenant cannot connect. To undo: point the address back at the old machine, which is kept stopped for 7 days. Data written after the switch has to be copied back.</p>
+<div id="waves"></div></section>
+<section class="card" id="s-tf"><h2>6. Terraform</h2>
+<p class="mute">Starting points for review, never applied by this page. Cluster, IAM role and subnets come in as variables.</p>
+<div class="row" id="pick"></div>
+<pre id="tf" tabindex="0"></pre>
+<div class="row"><button id="copy">Copy</button></div></section>
+</div>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+<p id="tour-text"></p>
+<div class="row"><button class="main" id="next">Next</button><button id="end">Close</button><span class="mute" id="tour-n"></span></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+let sample="",last=null;
+const body=()=>({csv:$("csv").value,settings:{node:$("node").value,spare_node:$("spare_node").checked,separate_regulated:$("separate_regulated").checked,
+  ...Object.fromEntries(["headroom_pct","wave_size","window_hours","copy_mb_s"].map(k=>[k,Number($(k).value)]))}});
+async function post(url,data){
+  const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const d=j.detail;throw new Error(Array.isArray(d)?d.map(x=>x.loc.at(-1)+": "+x.msg).join("; "):d||"The server did not answer. Try again.")}
+  return j;
+}
+const money=n=>(n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US");
+function stat(label,value,cls){const d=el("div");d.append(el("div",label,"mute"),el("div",value,"big "+(cls||"")));return d}
+async function plan(){
+  $("error").textContent="";
+  const sent=body();
+  try{last={sent,result:await post("/api/plan",sent)}}catch(e){$("error").textContent=e.message;$("out").hidden=true;return false}
+  const p=last.result;$("out").hidden=false;
+  $("cost").replaceChildren(stat("Today, per month",money(p.cost.before)),stat("After the move",money(p.cost.after)),
+    stat(p.cost.saved>=0?"Saved per month":"Costs more per month",money(Math.abs(p.cost.saved)),p.cost.saved>=0?"ok":"warn"));
+  $("summary").textContent=`${p.moving} of ${p.total} installs move onto ${p.node_count} ${p.node.type} nodes in ${p.waves.length} waves.`;
+  $("stays").replaceChildren(...p.stays.map(s=>el("p",`${s.name} stays on its own machine: ${s.reason}.`,"warn")));
+  $("pools").replaceChildren(...p.pools.map(pool=>{
+    const box=el("div");
+    box.append(el("h2",pool.pool==="regulated"?"Regulated pool":"Shared pool"),
+      el("p",pool.survives_one_node_loss?"Losing any one node: everything still has a place.":"Losing one node leaves installs with no place. Add a spare.",pool.survives_one_node_loss?"ok":"warn"));
+    const grid=el("div",null,"grid");
+    pool.nodes.forEach((n,i)=>{
+      const c=el("div",null,"node "+pool.pool);
+      for(const [label,used,free] of [["CPU",n.cpu,p.node.cpu_free],["Memory",n.mem,p.node.mem_free]]){
+        const bar=el("div",null,"bar"),fill=el("i");fill.style.width=Math.min(100,100*used/free)+"%";bar.append(fill);
+        c.append(el("div",`Node ${i+1} ${label} ${Math.round(100*used/free)}%`,"mute"),bar);
+      }
+      c.append(el("div",n.pods.join(", "),"pods"));grid.append(c);
+    });
+    if(pool.spare){const c=el("div",null,"node");c.append(el("div","Spare node, empty","mute"));grid.append(c)}
+    box.append(grid);return box;
+  }));
+  $("waves").replaceChildren(...p.waves.map(w=>{
+    const c=el("div",null,"card"),h=el("strong",`Wave ${w.number}${w.canary?" (first test)":""}`);
+    if(w.class==="regulated")h.append(el("span","regulated","tag regulated-t"));
+    c.append(h,el("div",w.installs.join(", "),"pods"),el("div",`${w.data_gib.toLocaleString("en-US")} GiB, about ${w.copy_hours} h of copying`,"mute"));
+    if(w.precopy.length)c.append(el("p",`${w.precopy.join(", ")}: longer than the copy window. Copy ahead and sync the changes, then switch.`,"warn"));
+    return c;
+  }));
+  const chips=[["Node pools",null],...p.tenants.map(t=>[t.name,t.name])].map(([label,name])=>{
+    const b=el("button",label,"chip");b.onclick=()=>show(name);b.dataset.name=name||"";return b});
+  $("pick").replaceChildren(...chips);
+  await show(null);
+  return true;
+}
+async function show(name){
+  for(const b of $("pick").children){const on=b.dataset.name===(name||"");b.classList.toggle("main",on);b.setAttribute("aria-pressed",on)}
+  try{$("tf").textContent=name?(await post("/api/tenant",{...last.sent,name})).terraform:last.result.node_terraform}
+  catch(e){$("tf").textContent=e.message}
+}
+$("go").onclick=plan;
+$("reset").onclick=()=>{$("csv").value=sample};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("tf").textContent);$("copy").textContent="Copied"}catch{$("copy").textContent="Select the text to copy it"}setTimeout(()=>$("copy").textContent="Copy",2000)};
+const steps=[
+  ["s-input","Start with what you run now: machine size, the CPU and memory really used (p95), stored data, and whether the install is regulated."],
+  ["s-settings","Set the rules. Headroom is added on top of real use. Regulated installs get their own nodes unless you switch that off."],
+  ["s-cost","Today's bill against the shared cluster. An install too big for a node is named here and stays where it is."],
+  ["s-nodes","Each box is a node, filled largest install first. The line under the pool name says whether one node can fail."],
+  ["s-waves","The smallest install goes first, regulated ones last. A copy that cannot fit the window is flagged."],
+  ["s-tf","Pick a tenant to see its namespace, quota and network policy. Now change a number in step 1 and plan again."]];
+let step=0;
+async function tour(i){
+  document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"));
+  step=i;const on=i>=0&&i<steps.length;
+  $("tour").hidden=!on;document.body.classList.toggle("touring",on);
+  if(!on)return;
+  if(i>=2&&$("out").hidden&&!await plan()){$("tour-text").textContent="Fix the line named in red, or put the sample back, then go on.";return}
+  const t=$(steps[i][0]);t.classList.add("lit");t.scrollIntoView({block:"start",behavior:"smooth"});
+  $("tour-text").textContent=steps[i][1];$("tour-n").textContent=`${i+1} of ${steps.length}`;
+  $("next").textContent=i===steps.length-1?"Finish":"Next";
+}
+$("start").onclick=()=>tour(0);$("next").onclick=()=>tour(step+1);$("end").onclick=()=>tour(-1);
+fetch("/api/sample").then(r=>r.json()).then(j=>{sample=j.csv;$("csv").value=j.csv;
+  $("node").replaceChildren(...j.nodes.map(n=>{const o=el("option",n);o.selected=n==="r-16x128";return o}))});
+</script>
+</body>
+</html>
