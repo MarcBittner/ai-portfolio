@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build incident desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Build incident desk</h1>
+  <p>A remote build failed for a customer. Find the likely cause, see what keeps coming back, and hand what is still open to the next region.</p>
+  <p class="made">All customers, tickets, logs and dates here are made up.</p>
+  <button id="tour-start" type="button">Guided tour</button>
+  <button id="reset" type="button" class="quiet">Reset</button>
+</header>
+<main>
+<section id="triage">
+  <h2>1. Read the failed log</h2>
+  <div id="samples" class="row" role="group" aria-label="Sample logs"></div>
+  <label for="log">Bazel output</label>
+  <textarea id="log" rows="8" spellcheck="false" placeholder="Paste the output of a failed build, or pick a sample above"></textarea>
+  <button id="run" type="button">Find the cause</button>
+  <div id="result" aria-live="polite"></div>
+</section>
+<section id="handover">
+  <h2>2. Hand over the shift</h2>
+  <p>The Sydney day ends at 17:00. The note is written only when each open incident says who has it, what happens next and what is still unknown.</p>
+  <label for="day">Shift date</label>
+  <input id="day" type="date" value="2026-03-10">
+  <p id="clocks" class="clocks"></p>
+  <div id="incidents"></div>
+  <button id="write" type="button">Write the handover note</button>
+  <div id="note" aria-live="polite"></div>
+</section>
+<section id="repeat">
+  <h2>3. What keeps coming back</h2>
+  <p>Two weeks of tickets grouped by cause, ordered by engineer hours lost. Three or more makes it a case for a product change.</p>
+  <div id="patterns"></div>
+</section>
+</main>
+<aside id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" type="button">Next</button>
+  <button id="tour-close" type="button" class="quiet">Close</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
