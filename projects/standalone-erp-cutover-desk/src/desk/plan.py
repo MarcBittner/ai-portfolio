@@ -39,7 +39,7 @@ def loaded(line, fixes: set[str]) -> list[tuple[str, float]]:
     amount = _usd(line, CAD_RATE if "rate" in fixes else 1.0)
     if line.account == "2300" and "sign" not in fixes:
         amount = -amount
-    copies = 1
+    copies = 1 if line.id == DUPLICATE_OF else 1
     return [(target, amount)] * copies
 
 
