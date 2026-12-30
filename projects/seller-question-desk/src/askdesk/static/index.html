@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seller question desk</title>
+<style>
+:root{--ink:#17202a;--mute:#5b6775;--line:#d8dee6;--bg:#f4f6f9;--card:#fff;--go:#0b5cab;--ok:#176b3a;--bad:#a3261b}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:960px;margin:0 auto;padding:16px 16px 140px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .6em}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;min-width:0}
+label{display:block;font-size:.85rem;color:var(--mute)}
+select,input,button{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+input,select{width:100%}
+button{cursor:pointer}button.primary{background:var(--go);border-color:var(--go);color:#fff}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:.85rem;border-radius:999px}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;background:#e6eefa;color:var(--go);font-weight:600;font-size:.85rem}
+.tag.ok,.ok{color:var(--ok)}.tag.ok{background:#e3f4e9}.tag.bad{background:#fbe9e7;color:var(--bad)}.bad{color:var(--bad)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f2f5;padding:10px;border-radius:8px;font-size:.82rem;margin:.4em 0}
+ol,ul{padding-left:1.2em;margin:.4em 0;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{border-top:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--mute);font-weight:500}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;display:none}
+#tour button{padding:5px 12px}
+.lit{outline:3px solid var(--go);outline-offset:2px}
+</style>
+<main>
+<h1>Seller question desk</h1>
+<p>A seller asks about an account. The desk decides whether that needs a database query, a search of the notes, or an agent, reads only what that seller may read, and prices the choice.</p>
+<p class="mute">Everything here is made up: the accounts, the notes, the prices and the usage history. No AI model is called. The routing, the SQL, the search and the arithmetic run for real; answers are put together from the retrieved lines, and tokens are estimated at 4 characters each.</p>
+<div class="row"><button class="primary" id="start">Guided tour</button></div>
+
+<section id="s-ask">
+<h2>Ask</h2>
+<div class="grid">
+<label>I am<select id="role"></select></label>
+<label>Account<select id="account"></select></label>
+<label>Model<select id="model"></select></label>
+<label>Words per piece of a note<input id="size" type="number" min="10" max="80" value="40"></label>
+<label>Pieces kept<input id="top_k" type="number" min="1" max="4" value="3"></label>
+</div>
+<form id="form" class="row"><input id="question" aria-label="Your question" maxlength="200" placeholder="Ask about this account"><button class="primary" id="go">Ask</button></form>
+<div class="row" id="chips"></div>
+<div id="result" aria-live="polite"><p class="mute">No question asked yet.</p></div>
+<div id="written"></div>
+</section>
+
+<section id="s-cost">
+<h2>What it costs at full size</h2>
+<div class="grid">
+<label>Sellers<input id="users" type="number" value="2500" min="1" max="100000"></label>
+<label>Questions each a day<input id="per_day" type="number" value="4" min="0.1" max="100" step="0.5"></label>
+<label>Model budget a month, $<input id="envelope" type="number" value="75" min="1"></label>
+</div>
+<div id="cost" aria-live="polite"></div>
+</section>
+
+<section id="s-use">
+<h2>Is each tool used, and is it worth it?</h2>
+<p class="mute">Invented weekly history. Value assumes $60 an hour and the minutes shown per use.</p>
+<div id="targets"></div>
+</section>
+
+<section id="s-eval">
+<h2>Does the routing get it right?</h2>
+<div id="eval"></div>
+</section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><p id="t-text"></p><button id="t-next">Next</button> <button id="t-end">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n<1?6:2});
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  if(!r.ok){const e=await r.json().catch(()=>({}));const d=e.detail;throw new Error(Array.isArray(d)?d.map(x=>x.loc.at(-1)+': '+x.msg).join('; '):d||('error '+r.status))}
+  return r.json();
+}
+const body=()=>({role:$('role').value,account:$('account').value,model:$('model').value,size:+$('size').value,top_k:+$('top_k').value,question:$('question').value.trim()});
+let last=null;
+async function ask(){
+  if($('question').value.trim().length<3){$('result').innerHTML='<p class="bad">question: type at least 3 characters.</p>';return}
+  $('result').innerHTML='<p class="mute">Working…</p>';
+  const sent=body();
+  try{
+    const r=await api('/api/ask',sent);last={sent,r};
+    let h=`<p><span class="tag ${r.refused?'bad':''}">${esc(r.refused?'Refused':r.route_label)}</span></p><p>${esc(r.answer)}</p><p class="mute">${esc(r.why)}</p>`;
+    if(r.route!=='none'&&!r.refused)h+=`<p><b>${r.tokens_in}</b> tokens in, <b>${r.tokens_out}</b> out, ${money(r.cost)} for this question.</p>`;
+    if(r.proposal)h+='<div class="row"><button class="primary" id="approve">Approve and write to CRM</button></div>';
+    if(r.cited.length)h+='<p><b>Lines used</b></p><ul>'+r.cited.map(c=>`<li><b>${esc(c.id)}</b> (${esc(c.kind)}, ${c.days_ago} days ago) ${esc(c.text)}</li>`).join('')+'</ul>';
+    if(r.steps.length)h+='<p><b>Steps</b></p><ol>'+r.steps.map(s=>`<li>${esc(s.what)}<pre>${esc(s.detail)}</pre></li>`).join('')+'</ol>';
+    if(r.prompt)h+=`<details><summary>The text a model would be sent</summary><pre>${esc(r.prompt)}</pre></details>`;
+    $('result').innerHTML=h;
+    if(r.proposal)$('approve').onclick=approve;
+  }catch(e){$('result').innerHTML=`<p class="bad">${esc(e.message)}</p>`}
+}
+async function approve(){
+  const b=$('approve');b.disabled=true;
+  try{
+    const t=await api('/api/approve',{...last.sent,proposal_id:last.r.proposal.id});
+    $('written').insertAdjacentHTML('beforeend',`<p class="ok">Written to this page's copy of the CRM: ${esc(t.title)} (from ${esc(t.source)})</p>`);
+    b.textContent='Written';
+  }catch(e){b.disabled=false;b.insertAdjacentHTML('afterend',`<span class="bad">${esc(e.message)}</span>`)}
+}
+async function cost(){
+  const q=new URLSearchParams({users:$('users').value,per_day:$('per_day').value,envelope:$('envelope').value,model:$('model').value,size:$('size').value,top_k:$('top_k').value});
+  try{
+    const b=await api('/api/budget?'+q);
+    $('cost').innerHTML=`<p><span class="tag ${b.within?'ok':'bad'}">${b.within?'Within budget':'Over budget'}</span> ${money(b.routed)} a month with routing. Sending every question to the agent: <b>${money(b.all_agent)}</b>.</p>
+<table><tr><th>Route</th><th>Questions a month</th><th>Tokens in / out each</th><th>Cost</th></tr>${b.lines.map(l=>`<tr><td>${esc(l.label)}</td><td>${l.questions.toLocaleString('en-US')}</td><td>${l.tokens_in} / ${l.tokens_out}</td><td>${money(l.cost)}</td></tr>`).join('')}</table>
+<p class="mute">Route shares and token sizes come from the test questions below, asked of every account. The CRM allows 2 calls a second: ${b.agent_runs_per_day.toLocaleString('en-US')} agent runs a day need ${b.crm_minutes_per_day} minutes of that limit.</p>`;
+  }catch(e){$('cost').innerHTML=`<p class="bad">${esc(e.message)}</p>`}
+}
+const steps=[
+ ['s-ask','A renewal date is one stored field, so it is answered by a query. No tokens are spent.',()=>pick('smb','fernway','When does this account renew?')],
+ ['s-ask','A concern is spread over call notes, so the notes are searched and every line is cited.',()=>pick('smb','fernway','What concerns did they raise?')],
+ ['s-ask','The same seller asks about a strategic account. The query returns no row, so nothing is searched.',()=>pick('smb','vantor','What concerns did they raise?')],
+ ['s-ask','Logging a task changes a record. An agent proposes it, and nothing is written until you press Approve.',()=>pick('strategic','vantor','Log a follow-up task on their main concern')],
+ ['s-cost','Priced for every seller. Try the Large model in the Ask box to see the budget break.',cost],
+ ['s-use','Each tool has a user target. One is met, one is short, one is falling.'],
+ ['s-eval','The routing rules are scored on labelled questions, and the misses are shown.'],
+];
+let at=-1;
+function pick(role,account,question){$('role').value=role;$('account').value=account;$('question').value=question;return ask()}
+function unlight(){document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'))}
+async function step(){
+  unlight();at++;
+  if(at>=steps.length)return end();
+  const [id,text,run]=steps[at];
+  $('tour').style.display='block';$('t-text').textContent=`${at+1} of ${steps.length}. ${text}`;$('t-next').textContent=at===steps.length-1?'Finish':'Next';
+  if(run)await run();
+  $(id).classList.add('lit');$(id).scrollIntoView({block:'start',behavior:'smooth'});
+}
+function end(){unlight();at=-1;$('tour').style.display='none'}
+$('start').onclick=()=>{at=-1;step()};$('t-next').onclick=step;$('t-end').onclick=end;
+$('form').onsubmit=e=>{e.preventDefault();ask()};
+for(const id of ['users','per_day','envelope','model','size','top_k'])$(id).onchange=cost;
+api('/api/setup').then(s=>{
+  $('role').innerHTML=Object.entries(s.roles).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  $('account').innerHTML=s.accounts.map(a=>`<option value="${a.id}">${esc(a.name)} (${esc(a.segment)})</option>`).join('');
+  $('model').innerHTML=Object.entries(s.models).map(([k,v])=>`<option value="${k}" ${k==='medium'?'selected':''}>${esc(v.label)} ($${v.in} in / $${v.out} out per million)</option>`).join('');
+  $('chips').innerHTML=s.questions.map(q=>`<button type="button" class="chip">${esc(q)}</button>`).join('');
+  $('chips').onclick=e=>{if(e.target.classList.contains('chip')){$('question').value=e.target.textContent;ask()}};
+  $('targets').innerHTML='<table><tr><th>Tool</th><th>Weekly users / target</th><th>Last 4 weeks</th><th>Minutes saved a use</th><th>Value a week</th><th>State</th></tr>'+s.targets.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.users_now} / ${t.target_users}</td><td>${t.weekly_users.join(', ')}</td><td>${t.minutes_saved}</td><td>$${t.value_a_week.toLocaleString('en-US')}</td><td><span class="tag ${t.verdict==='met'?'ok':'bad'}">${esc(t.verdict)}</span></td></tr>`).join('')+'</table>';
+  $('eval').innerHTML=`<p><b>${s.eval.passed} of ${s.eval.total}</b> routed as a person would.</p><table><tr><th>Question</th><th>Needs</th><th>Got</th></tr>${s.eval.rows.map(r=>`<tr><td>${esc(r.question)}</td><td>${esc(r.expected)}</td><td class="${r.pass?'ok':'bad'}">${esc(r.got)}${r.pass?'':' (miss)'}</td></tr>`).join('')}</table>`;
+  cost();
+}).catch(e=>{$('result').innerHTML=`<p class="bad">${esc(e.message)}. Reload the page to try again.</p>`});
+</script>
+</html>
