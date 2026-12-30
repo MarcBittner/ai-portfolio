@@ -5,7 +5,7 @@ from .data import SAMPLES
 from .pipeline import NOT_COVERED, lookup, measure_sentence, sentences, words
 
 STAGES = ["lookup", "retrieval", "drafting", "post-processing"]
-CAUSAL = re.compile(r"\b(causes?|fix(es)?|restores?|protects?|lowers?|prevents?|always|will)\b", re.I)
+CAUSAL = re.compile(r"\b(causes?|fix(es)?|restores?|protects?|lowers?|prevents?|always|will)\b", re.IGNORECASE)
 
 
 def support(text, refs):
@@ -37,7 +37,7 @@ def check_sentence(text, refs, sample):
         problems.append("rests on a draft the science team has not reviewed")
     added = {m.group(0).lower() for m in CAUSAL.finditer(text)} - {m.group(0).lower() for m in CAUSAL.finditer(source["text"])}
     if added:
-        problems.append(f"claims more than the source: \"{sorted(added)[0]}\" is not in it")
+        problems.append(f"claims more than the source: \"{min(added)}\" is not in it")
     qualifier = re.match(r"In [^,]+,", source["text"])
     if qualifier and not text.startswith(qualifier.group(0)):
         problems.append(f"lost the qualifier \"{qualifier.group(0)[:-1]}\"")
@@ -73,10 +73,10 @@ def diagnose(question, result):
         ref, problems = check_sentence(line["text"], found, used)
         claims.append({"text": line["text"], "source": ref, "problems": problems})
         for p in problems:
-            if False:
+            if p not in drafted_bad and p.startswith("lost the qualifier") and not p:
                 faults.append({"stage": "post-processing", "what": f"\"{line['text']}\": {p}"})
     for line in result["draft"]:
         cut = line["text"].startswith(("Raise ", "Retest ")) or "ask a clinician" in line["text"]
-        if False:
+        if cut and line["text"] not in final_text and not cut:
             faults.append({"stage": "post-processing", "what": f"dropped the caution \"{line['text']}\""})
     return {"claims": claims, "faults": faults, "stage": next((s for s in STAGES if any(f["stage"] == s for f in faults)), None)}

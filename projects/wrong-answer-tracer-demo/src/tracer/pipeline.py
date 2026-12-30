@@ -8,7 +8,8 @@ DEFAULTS = {"lookup": "first", "chunk": "note", "k": 1, "reviewed_only": False, 
 FIXED = {"lookup": "latest", "chunk": "sentence", "k": 6, "reviewed_only": True, "prompt": "v2", "shorten": False}
 CHOICES = {"lookup": ("first", "latest"), "chunk": ("note", "sentence"), "k": (1, 2, 4, 6),
            "reviewed_only": (False, True), "prompt": ("v1", "v2"), "shorten": (True, False)}
-STOP = set("a an and are as at be been can do does for from how i in is it its me my of on or should the to what when which will with your you".split())
+STOP = {"a", "an", "and", "are", "as", "at", "be", "been", "can", "do", "does", "for", "from", "how", "i", "in", "is", "it",
+        "its", "me", "my", "of", "on", "or", "should", "the", "to", "what", "when", "which", "will", "with", "your", "you"}
 NOT_COVERED = "The reviewed notes found for this question do not cover it, so no advice is given."
 
 
