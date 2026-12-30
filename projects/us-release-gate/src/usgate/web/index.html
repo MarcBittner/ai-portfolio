@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US release gate</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17222d;--mute:#526272;--line:#d7dee5;--blue:#1257a8;--good:#1b6e3c;--bad:#a8261d;--warn:#855800}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 4px}h2{font-size:1.15rem;margin:0 0 8px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:10px}
+.st.good{border-left-color:var(--good)}.st.bad{border-left-color:var(--bad)}.st.warn{border-left-color:var(--warn)}
+#verdict{font-size:1.6rem;font-weight:700}#verdict.good{color:var(--good)}#verdict.bad{color:var(--bad)}#verdict.warn{color:var(--warn)}
+select,input{font:inherit;padding:8px;min-height:44px;border:1px solid var(--line);border-radius:6px;width:100%;background:#fff;color:var(--ink)}
+label{display:block;margin:6px 0}
+button{font:inherit;min-height:44px;padding:8px 16px;margin:6px 6px 0 0;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--blue)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e9a100;outline-offset:2px}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+ul{padding-left:20px;margin:6px 0}
+#msg{color:var(--bad);font-weight:600}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;max-height:45vh;overflow:auto;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 24px #0005;display:none;z-index:5}
+#tour button.alt{background:transparent;color:#fff;border-color:#fff}
+.lit{outline:4px solid #e9a100;outline-offset:2px}
+body.touring{padding-bottom:48vh}
+</style>
+</head>
+<body>
+<main>
+<h1>US release gate</h1>
+<p>One product platform, shared worldwide. Can this US deployment ship? Check what data leaves, which versions are on the boats, what is proven and which risks are open.</p>
+<p class="mute">A demonstration. The boats, sites, people, documents and risks are made up. It is not an ITAR or cybersecurity determination.</p>
+<button id="begin">Take the guided tour</button><button id="reset" class="alt">Start over</button>
+
+<section id="pick"><h2>Deployment</h2>
+<label>Site <select id="site"></select></label>
+<div id="verdict" role="status">Loading</div>
+<p id="counts"></p><p id="msg" role="alert"></p>
+</section>
+
+<section id="stops"><h2>What stops the release</h2><div class="grid" id="blocks"></div></section>
+<section id="conds"><h2>Conditions</h2><div class="grid" id="warns"></div></section>
+
+<section id="global"><h2>A new version arrives from Global Engineering</h2>
+<p class="mute">Taking it puts every boat behind and makes older test records stale.</p>
+<div id="takes"></div></section>
+
+<section id="state"><h2>What is at the site</h2>
+<h3>Units</h3><div class="grid" id="units"></div>
+<h3>Data flows</h3><div class="grid" id="flows"></div>
+<h3>US additions to the shared platform</h3><div class="grid" id="mods"></div></section>
+
+<section id="ask"><h2>Take back to Global Engineering</h2><ul id="asks"></ul></section>
+
+<section id="rec"><h2>Release record</h2><pre id="record"></pre><button id="copy" class="alt">Copy the record</button> <span id="copied" class="mute" role="status"></span></section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><p id="tourtext"></p><button id="next">Next</button><button id="end" class="alt">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);
+let changes=[],parts={},step=0,seq=0;
+const DATA={"us-technical":"US technical data","scrubbed":"Counts with US data removed","software":"Software"};
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function card(cls,...lines){const d=el("div",null,"st "+cls);for(const l of lines)d.append(typeof l==="string"?el("p",l):l);return d}
+async function run(extra){
+  const mine=++seq,next=extra?[...changes,extra]:changes;
+  try{
+    const r=await fetch("/api/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({site:$("site").value,changes:next})});
+    const j=await r.json();
+    if(mine!==seq)return;
+    if(!r.ok){$("msg").textContent=typeof j.detail==="string"?j.detail:"Too many changes. Press Start over.";return}
+    changes=next;$("msg").textContent="";show(j);
+  }catch(e){$("msg").textContent="No answer from the server. Try again."}
+}
+function finding(f,cls){
+  const d=card(cls,el("strong",f.area),f.text,el("p",f.why,"mute"));
+  let owner,due;
+  if(f.fix.op==="plan_risk"){
+    owner=el("input");owner.maxLength=40;owner.placeholder="Who fixes it";
+    due=el("input");due.type="date";
+    const t=new Date(Date.now()+14*864e5);due.value=t.toISOString().slice(0,10);
+    const a=el("label","Owner ");a.append(owner);const b=el("label","Fix by ");b.append(due);d.append(a,b);
+  }
+  const btn=el("button",f.button);
+  btn.onclick=()=>{
+    const c={...f.fix};
+    if(owner){c.owner=owner.value;c.due=due.value}
+    run(c).then(()=>{if(owner&&$("msg").textContent){d.append(el("p",$("msg").textContent,"mute"));owner.focus()}});
+  };
+  d.append(btn);return d;
+}
+function show(j){
+  const v=$("verdict");v.textContent=j.verdict;v.className={"Ready":"good","Ready with conditions":"warn","Not ready":"bad"}[j.verdict];
+  $("counts").textContent=`Blockers: ${j.blocks.length}. Conditions: ${j.warnings.length}. US additions that stay on the shared platform: ${j.shared.ok} of ${j.shared.of}.`;
+  $("blocks").replaceChildren(...(j.blocks.length?j.blocks.map(f=>finding(f,"bad")):[card("good","Nothing stops the release.")]));
+  $("warns").replaceChildren(...j.warnings.map(f=>finding(f,"warn")),...j.site.risks.filter(r=>r.owner).map(r=>card("warn",`${r.id} stays open: ${r.text}. ${r.owner} fixes it by ${r.due}.`)));
+  if(!$("warns").children.length)$("warns").append(card("good","No conditions."));
+  $("takes").replaceChildren(...Object.entries(j.next).map(([p,ver])=>{const b=el("button",`Take ${parts[p]} ${ver}`,"alt");b.disabled=j.site.release[p]===ver;b.onclick=()=>run({op:"take_release",id:p});return b}));
+  $("units").replaceChildren(...j.site.units.map(u=>{const ok=Object.entries(j.site.release).every(([p,x])=>u[p]===x);return card(ok?"good":"bad",el("strong",u.id),...Object.keys(j.site.release).map(p=>`${parts[p]} ${u[p]}`))}));
+  $("flows").replaceChildren(...j.site.flows.map(f=>{const bad=(f.data==="us-technical"&&f.to!=="us")||(f.data==="software"&&!f.signed);return card(bad?"bad":"good",el("strong",f.name),`${f.from} to ${f.to==="us"?"US systems":"the global platform"}`,`${DATA[f.data]}, ${f.signed?"signed":"not signed"}`)}));
+  $("mods").replaceChildren(...j.site.modules.map(m=>card(m.how==="copy"?"warn":"good",el("strong",m.name),`Built as a ${m.how==="copy"?"separate copy":m.how}. Needed for: ${m.needs.toLowerCase()}.`)));
+  $("asks").replaceChildren(...(j.for_global.length?j.for_global:["Nothing from this site."]).map(t=>el("li",t)));
+  $("record").textContent=j.record;$("copied").textContent="";
+}
+function reset(){changes=[];run()}
+const TOUR=[
+  ["pick","Start here. Pick a deployment. The word below is the decision for it today."],
+  ["stops","Each card is one reason it cannot ship, with the fix. Press a fix and the decision is worked out again."],
+  ["global","Take a new version from Global Engineering and watch the boats and the test records fall behind."],
+  ["state","The facts the decision rests on: boats, data flows and what the US added to the shared platform."],
+  ["ask","What the shared platform would need so the US does not keep its own copy."],
+  ["rec","The written record of the decision, ready to copy."]];
+function tour(i){
+  step=i;document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"));
+  const on=i<TOUR.length;$("tour").style.display=on?"block":"none";document.body.classList.toggle("touring",on);
+  if(!on)return;
+  const s=$(TOUR[i][0]);s.classList.add("lit");s.scrollIntoView({block:"start",behavior:"smooth"});
+  $("tourtext").textContent=`${i+1} of ${TOUR.length}. ${TOUR[i][1]}`;$("next").textContent=i===TOUR.length-1?"Finish":"Next";
+}
+$("begin").onclick=()=>tour(0);$("next").onclick=()=>tour(step+1);$("end").onclick=()=>tour(TOUR.length);
+$("reset").onclick=reset;$("site").onchange=reset;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("record").textContent);$("copied").textContent="Copied."}catch(e){$("copied").textContent="Select the text above and copy it."}};
+fetch("/api/start").then(r=>r.json()).then(s=>{parts=s.parts;for(const[k,v]of Object.entries(s.sites)){const o=el("option",v);o.value=k;$("site").append(o)}run()});
+</script>
+</body>
+</html>
