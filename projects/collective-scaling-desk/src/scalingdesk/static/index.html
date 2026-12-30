@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collective scaling desk</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0f1419;color:#e6edf3}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+.muted{color:#9aa7b4}
+section{background:#171e26;border:1px solid #2b3540;border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+label{display:block;font-size:.85rem;color:#9aa7b4}
+input,select,textarea{width:100%;background:#0f1419;color:#e6edf3;border:1px solid #3a4754;border-radius:6px;padding:8px;font:inherit}
+textarea{font:12px/1.4 ui-monospace,monospace;height:190px}
+button{background:#2f81f7;color:#fff;border:0;border-radius:6px;padding:10px 14px;font:inherit;cursor:pointer}
+button.alt{background:#2b3540}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:right;padding:5px 6px;border-bottom:1px solid #2b3540}
+th:first-child,td:first-child{text-align:left}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
+#error{color:#ff7b72;overflow-wrap:anywhere}
+.win{color:#3fb950;font-weight:600}
+svg{width:100%;height:auto;background:#0f1419;border-radius:6px}
+.hl{outline:3px solid #f0b429;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#22303d;border:1px solid #f0b429;border-radius:10px;padding:12px;z-index:5}
+[hidden]{display:none!important}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Collective scaling desk</h1>
+<p class="muted">Paste two allreduce benchmark runs. See which message sizes are unexplained, and whether the faster network matters for training or serving. All sample data is made up; nothing here was measured on real hardware, and nothing you paste is stored.</p>
+<div class="bar"><button id="tourBtn" class="alt">Guided tour</button></div>
+
+<section id="s-data">
+<h2>1. Benchmark runs</h2>
+<div class="two">
+<div><label for="a">Fabric A results (bytes, microseconds)</label><textarea id="a" spellcheck="false"></textarea><label for="link_a_gbit">Link rate, Gbit/s</label><input id="link_a_gbit" type="number"></div>
+<div><label for="b">Fabric B results (bytes, microseconds)</label><textarea id="b" spellcheck="false"></textarea><label for="link_b_gbit">Link rate, Gbit/s</label><input id="link_b_gbit" type="number"></div>
+</div>
+<label for="ranks">Ranks in both runs (one per GPU)</label><input id="ranks" type="number">
+<div class="bar"><button id="reset" class="alt">Load sample data</button></div>
+</section>
+
+<section id="s-work">
+<h2>2. Workload</h2>
+<label for="kind">What runs on it</label>
+<select id="kind"><option value="training">Training: data parallel, gradients averaged each step</option><option value="serving">Serving: one model split across GPUs (tensor parallel)</option></select>
+<div id="f-training" class="fields">
+<label>Parameters, billions<input id="t-params_billion" type="number"></label>
+<label>Bytes per gradient value<input id="t-bytes_per_value" type="number"></label>
+<label>Message bucket, MiB<input id="t-bucket_mb" type="number"></label>
+<label>Compute per step, ms<input id="t-compute_ms" type="number"></label>
+<label>Share of compute that can hide traffic (0 to 1)<input id="t-overlap" type="number" step="0.1"></label>
+</div>
+<div id="f-serving" class="fields" hidden>
+<label>Batch size<input id="s-batch" type="number"></label>
+<label>Hidden size<input id="s-hidden" type="number"></label>
+<label>Layers<input id="s-layers" type="number"></label>
+<label>Bytes per value<input id="s-bytes_per_value" type="number"></label>
+<label>Compute per token on one GPU, ms<input id="s-token_compute_ms" type="number"></label>
+</div>
+<div class="bar"><button id="run">Compare fabrics</button></div>
+<div id="error" role="alert"></div>
+</section>
+
+<div id="results" hidden>
+<section id="s-fit">
+<h2>3. What the runs say</h2>
+<svg id="chart" viewBox="0 0 640 320" role="img" aria-label="Measured time against fitted model, by message size"></svg>
+<p class="muted">Dots are measured, lines are the model; blue is A, orange is B. A red ring marks a size more than 30% slower than the model.</p>
+<div class="two" id="fits"></div>
+</section>
+<section id="s-scale">
+<h2>4. Scaling, modelled</h2>
+<div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">Efficiency is the share of each step spent computing. No winner is called when the gap is inside the fit error.</p>
+</section>
+<section id="s-brief">
+<h2>5. Customer brief</h2>
+<pre id="brief"></pre>
+<div class="bar"><button id="copy" class="alt">Copy brief</button></div>
+</section>
+</div>
+</main>
+<div id="tour" hidden><p id="tourText"></p><div class="bar"><button id="next">Next</button><button id="close" class="alt">Close tour</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = {a: "#58a6ff", b: "#f0883e"};
+let data;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+function fill() {
+  for (const k of ["a", "b", "ranks", "link_a_gbit", "link_b_gbit"]) $(k).value = data[k];
+  for (const [p, o] of [["t", data.training], ["s", data.serving]])
+    for (const [k, v] of Object.entries(o)) $(p + "-" + k).value = v;
+}
+
+function group(prefix, keys) {
+  return Object.fromEntries(keys.map(k => [k, Number($(prefix + "-" + k).value)]));
+}
+
+async function compare() {
+  $("error").textContent = "";
+  const body = {a: $("a").value, b: $("b").value, ranks: Number($("ranks").value),
+    link_a_gbit: Number($("link_a_gbit").value), link_b_gbit: Number($("link_b_gbit").value), kind: $("kind").value,
+    training: group("t", Object.keys(data.training)), serving: group("s", Object.keys(data.serving))};
+  let r, j;
+  try {
+    r = await fetch("/api/compare", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    j = await r.json();
+  } catch (e) { $("error").textContent = "The server did not answer. Try again."; $("results").hidden = true; return; }
+  if (!r.ok) {
+    $("error").textContent = Array.isArray(j.detail) ? j.detail.map(d => d.loc.slice(1).join(" ") + ": " + d.msg).join("; ") : j.detail;
+    $("results").hidden = true;
+    return;
+  }
+  show(j, body.kind);
+}
+
+function svg(tag, attrs, text) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text) e.textContent = text;
+  return e;
+}
+
+function chart(j) {
+  const c = $("chart"); c.replaceChildren();
+  const pts = [...j.a.points, ...j.b.points];
+  const lx = pts.map(p => Math.log10(p.size)), ly = pts.flatMap(p => [Math.log10(p.measured), Math.log10(p.model)]);
+  const x0 = Math.min(...lx), x1 = Math.max(...lx), y0 = Math.min(...ly), y1 = Math.max(...ly);
+  const X = v => 50 + (Math.log10(v) - x0) / ((x1 - x0) || 1) * 570;
+  const Y = v => 280 - (Math.log10(v) - y0) / ((y1 - y0) || 1) * 260;
+  for (const k of ["a", "b"]) {
+    c.append(svg("polyline", {points: j[k].points.map(p => X(p.size) + "," + Y(p.model)).join(" "), fill: "none", stroke: COLORS[k], "stroke-width": 2}));
+    for (const p of j[k].points) {
+      c.append(svg("circle", {cx: X(p.size), cy: Y(p.measured), r: 4, fill: COLORS[k]}));
+      if (p.slow) c.append(svg("circle", {cx: X(p.size), cy: Y(p.measured), r: 9, fill: "none", stroke: "#ff7b72", "stroke-width": 2}));
+    }
+  }
+  const t = {fill: "#9aa7b4", "font-size": 15};
+  c.append(svg("text", {...t, x: 250, y: 310}, "message size (log scale)"));
+  c.append(svg("text", {...t, x: 8, y: 16}, "time, microseconds (log)"));
+}
+
+const size = n => n >= 1048576 ? (n / 1048576).toFixed(0) + " MiB" : n >= 1024 ? (n / 1024).toFixed(0) + " KiB" : n + " B";
+
+function show(j, kind) {
+  $("results").hidden = false;
+  chart(j);
+  $("fits").replaceChildren(...["a", "b"].map(k => {
+    const f = j[k], d = el("div"), ul = el("ul");
+    d.append(el("h2", "Fabric " + k.toUpperCase()));
+    d.append(el("div", f.alpha_us.toFixed(2) + " µs per message · " + f.gbytes_s.toFixed(1) + " GB/s · typical model error " + (f.error * 100).toFixed(1) + "%"));
+    const slow = f.points.filter(p => p.slow).map(p => size(p.size) + " (" + p.ratio.toFixed(1) + "x)");
+    d.append(el("p", slow.length ? "Slow sizes: " + slow.join(", ") : "No unexplained message sizes."));
+    for (const c of f.checks) ul.append(el("li", c));
+    d.append(ul);
+    return d;
+  }));
+  const serving = kind === "serving";
+  const hr = el("tr");
+  for (const h of ["GPUs", serving ? "A tokens/s" : "A step ms", serving ? "B tokens/s" : "B step ms", "A eff.", "B eff.", "Faster"]) hr.append(el("th", h));
+  $("head").replaceChildren(hr);
+  $("rows").replaceChildren(...j.rows.map(r => {
+    const tr = el("tr");
+    const val = s => serving ? s.tokens_s.toFixed(0) : s.step_ms.toFixed(1);
+    for (const v of [r.gpus, val(r.a), val(r.b), (r.a.efficiency * 100).toFixed(0) + "%", (r.b.efficiency * 100).toFixed(0) + "%"]) tr.append(el("td", v));
+    tr.append(el("td", r.faster === "too close" ? "too close" : "Fabric " + r.faster, r.faster === "too close" ? "muted" : "win"));
+    return tr;
+  }));
+  $("brief").textContent = j.brief;
+}
+
+const TOUR = [
+  ["s-data", "Two made-up benchmark runs: message size and time, the format allreduce benchmarks print. Paste your own over them."],
+  ["s-work", "Say what runs on the network. Training sends big messages, split-model serving sends many tiny ones."],
+  ["s-fit", "The model finds latency and bandwidth for each run. Red rings are sizes it cannot explain: start hunting there."],
+  ["s-scale", "The same fit applied from a few GPUs to many. Switch the workload to serving and compare again: the faster fabric can change."],
+  ["s-brief", "A short brief that separates what was measured, what was modelled and what not to claim yet."]];
+let step = -1;
+async function tour(n) {
+  document.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
+  if (n < 0 || n >= TOUR.length) { $("tour").hidden = true; step = -1; return; }
+  step = n;
+  if (n >= 2 && $("results").hidden) await compare();
+  const target = $(TOUR[n][0]);
+  $("tour").hidden = false;
+  $("tourText").textContent = (n + 1) + " of " + TOUR.length + ". " + TOUR[n][1];
+  $("next").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+  target.classList.add("hl");
+  target.scrollIntoView({block: "start"});
+}
+
+$("tourBtn").onclick = () => tour(0);
+$("next").onclick = () => tour(step + 1);
+$("close").onclick = () => tour(-1);
+$("run").onclick = compare;
+$("reset").onclick = () => { fill(); compare(); };
+$("kind").onchange = () => {
+  $("f-training").hidden = $("kind").value !== "training";
+  $("f-serving").hidden = $("kind").value !== "serving";
+  compare();
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("brief").textContent); $("copy").textContent = "Copied"; }
+  catch (e) { $("copy").textContent = "Select the text above to copy"; }
+};
+fetch("/api/sample").then(r => r.json()).then(j => { data = j; fill(); });
+</script>
+</body>
+</html>
