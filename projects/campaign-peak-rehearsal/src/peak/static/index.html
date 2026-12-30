@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign peak rehearsal</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Campaign peak rehearsal</h1>
+  <p>Before the big send: will the store take the orders, what gives first, and which work is worth doing?</p>
+  <p class="fine">A demonstration. The store, its capacities, costs and effort figures are made up. Change any of them.</p>
+  <button id="tour-start" type="button">Guided tour</button>
+</header>
+<main>
+  <section id="s-traffic">
+    <h2>1. The campaign</h2>
+    <form id="traffic" class="grid">
+      <label>Normal visits a minute<input name="visits" type="number" inputmode="numeric" min="1" max="1000000"></label>
+      <label>Surge after the send (times normal)<input name="surge" type="number" inputmode="decimal" min="1" max="100" step="0.5"></label>
+      <label>Minutes at the peak<input name="peak_minutes" type="number" inputmode="numeric" min="1" max="240"></label>
+      <label>Visits that order (%)<input name="conversion" type="number" inputmode="decimal" min="0.1" max="30" step="0.1"></label>
+      <label>Average order ($)<input name="order_value" type="number" inputmode="decimal" min="1" max="100000"></label>
+      <label>Weeks before the send<input name="weeks" type="number" inputmode="numeric" min="0" max="52"></label>
+    </form>
+    <details id="caps"><summary>Capacity of each part (requests a minute, from your load test)</summary><div class="grid" id="capacities"></div></details>
+  </section>
+
+  <section id="s-result" aria-live="polite">
+    <h2>2. What happens</h2>
+    <p id="error" role="alert"></p>
+    <div id="verdict"></div>
+    <svg id="chart" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="Orders a minute offered and taken"></svg>
+    <p class="fine">Orders a minute: <span class="k-offered">wanted</span> and <span class="k-taken">taken</span>.</p>
+    <ul id="parts"></ul>
+  </section>
+
+  <section id="s-fixes">
+    <h2>3. The work</h2>
+    <button id="find" type="button">Find the cheapest plan that holds</button>
+    <p id="plan" aria-live="polite"></p>
+    <div id="fixes"></div>
+  </section>
+
+  <section id="s-note">
+    <h2>4. Note for leadership</h2>
+    <pre id="note"></pre>
+    <button id="copy" type="button">Copy note</button>
+  </section>
+  <details class="fine"><summary>How it counts</summary>
+    <p>Traffic ramps for 5 minutes, holds at the peak, then stays at 35% of it for an hour. Each minute, the most overloaded part that checkout waits on sets the share of orders taken. Turned-away orders are not assumed to come back. A part behind a queue turns nobody away; its backlog drains at normal traffic, and more than 4 hours counts as not ready. "Holds" means at most 0.5% of orders turned away. The plan search tries every combination of the work that fits the weeks, one item after another.</p>
+  </details>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" type="button">Next</button>
+  <button id="tour-end" type="button">End tour</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
