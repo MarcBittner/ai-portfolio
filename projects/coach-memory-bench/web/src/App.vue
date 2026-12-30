@@ -25,6 +25,7 @@ const draftError = ref("");
 const tour = ref(0);
 
 const nameOf = (id: string) => MEMBERS.find((x) => x.id === id)?.name ?? id;
+const ago = (days: number) => (days === 0 ? "today" : days === 1 ? "1 day ago" : `${days} days ago`);
 const sides = computed(() => (answer.value ? [{ name: "Live", r: answer.value.live }, { name: "New", r: answer.value.next }] : []));
 const cost = (tokens: number) => `$${costPerThousand(tokens, Math.max(0, Number(price.value) || 0)).toFixed(2)}`;
 
@@ -180,7 +181,7 @@ async function step(n: number) {
             <ul>
               <li v-for="x in side.r.used" :key="x.id" :class="{ bad: x.outdated || x.blocked }">
                 {{ x.text }}
-                <small>{{ x.kind }}, {{ x.age }} days ago<template v-if="x.outdated">, outdated</template><template v-if="x.blocked">, asked not to raise</template></small>
+                <small>{{ x.kind }}, {{ ago(x.age) }}<template v-if="x.outdated">, outdated</template><template v-if="x.blocked">, asked not to raise</template></small>
               </li>
             </ul>
           </div>
@@ -255,7 +256,7 @@ async function step(n: number) {
       </form>
       <ul class="list">
         <li v-for="x in memories" :key="x.id" class="card">
-          {{ x.text }} <small>{{ x.kind }}, {{ x.age }} days ago</small>
+          {{ x.text }} <small>{{ x.kind }}, {{ ago(x.age) }}</small>
           <div class="row">
             <button class="ghost" :aria-pressed="x.outdated" @click="toggle(x, 'outdated')">{{ x.outdated ? "Outdated ✓" : "Mark outdated" }}</button>
             <button class="ghost" :aria-pressed="x.blocked" @click="toggle(x, 'blocked')">{{ x.blocked ? "Not raised ✓" : "Do not raise" }}</button>
