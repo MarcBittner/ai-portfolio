@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questionnaire claim desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f8;--card:#fff;--ink:#17202a;--mute:#56606c;--line:#d5dae1;--acc:#1f5fbf;--bad:#b3261e;--good:#1e7a3c;--warn:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--bg:#10141a;--card:#1a2028;--ink:#e8ecf1;--mute:#a3adba;--line:#2e3743;--acc:#7fb0ff;--bad:#ff8a80;--good:#6fd493;--warn:#f0c060}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.2em 0}
+h2{font-size:1.1rem;margin:1.3em 0 .5em}
+p{margin:.4em 0}
+.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;min-width:0;overflow-wrap:anywhere}
+.card h3{font-size:1rem;margin:0 0 4px}
+label{display:block;font-size:.9rem}
+select,input,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--bg);cursor:pointer}
+button.plain{background:transparent;color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
+.row label{flex:1 1 160px;min-width:0}
+.counts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.counts .card{margin:0}
+.big{font-size:1.7rem;font-weight:700}
+.bad{color:var(--bad)}.good{color:var(--good)}.warn{color:var(--warn)}
+.tag{font-size:.82rem;font-weight:700;text-transform:uppercase}
+#tour,.mark{border-color:var(--acc)}
+.mark{outline:2px solid var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Questionnaire claim desk</h1>
+<p>A college asks a software vendor whether its product is secure. Last year's answer sheet says Yes to everything. This desk checks each answer against its evidence for the product being sold, and writes what can honestly be sent today.</p>
+<p class="mute">The vendor, products, checks, findings and dates are made up. Nothing is connected to a real system. The questions are our own wording in the style of higher-education security questionnaires.</p>
+
+<section class="card" id="tour">
+  <h3 id="tourTitle"></h3>
+  <p id="tourText"></p>
+  <div class="row"><button id="tourGo"></button><button class="plain" id="tourSkip">End the tour</button></div>
+</section>
+<div class="row"><button class="plain" id="tourStart">Start the tour</button><button class="plain" id="reset">Start over</button></div>
+
+<div class="row"><label>Product the college is buying<select id="product"></select></label></div>
+<h2>Where the answer sheet stands</h2>
+<div class="counts" id="counts"></div>
+
+<h2>Leadership brief</h2>
+<div class="card" id="brief"></div>
+
+<h2>Answers, biggest risk first</h2>
+<div class="row"><label>Show<select id="show"><option value="gaps">Only answers that are not proven</option><option value="all">All 12 answers</option></select></label>
+<button class="plain" id="export">Make the answer sheet</button></div>
+<textarea id="sheet" rows="12" readonly hidden aria-label="Answer sheet to send"></textarea>
+<div id="rows"></div>
+<p class="mute">Risk score: ease of attack × exposure × sensitivity of the data, each 1 to 3. A score of 12 or more may be accepted for at most 90 days, a lower one for at most 180.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let actions = [], roles = {}, data = null;
+const LABEL = {proven:["proven","good"],stale:["evidence too old","warn"],uncovered:["not shown for this product","warn"],untested:["never tested","warn"],failing:["confirmed gap","bad"]};
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const select = (label, options, value) => { const l = el("label", label), s = el("select"); for (const [v, t] of options) s.add(new Option(t, v)); if (value) s.value = value; l.append(s); return [l, s]; };
+
+async function load() {
+  const r = await fetch("/api/review", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({product:$("product").value, actions})});
+  if (!r.ok) { $("brief").textContent = "The server did not answer. Press Start over."; return; }
+  data = await r.json();
+  render();
+}
+
+async function act(a) {
+  actions = actions.concat(a).slice(-100);
+  await load();
+  const card = $("row-" + a.control);
+  if (card) card.scrollIntoView({block:"center"});
+}
+
+function render() {
+  const t = data.totals;
+  $("counts").replaceChildren(...[[t.proven + " of " + t.questions, "can be sent as Yes", "good"], [t.unchecked, "need a check", "warn"], [t.undecided, "gaps without a decision", "bad"], [t.accepted, "accepted by the owner", ""]].map(([n, label, cls]) => {
+    const c = el("div", null, "card"); c.append(el("div", n, "big " + cls), el("div", label, "mute")); return c; }));
+  $("brief").replaceChildren(...data.brief.map(line => el("p", line)));
+  const list = data.rows.filter(r => $("show").value === "all" || r.state !== "proven" || actions.some(a => a.control === r.id)).sort((a, b) => b.score - a.score);
+  $("rows").replaceChildren(...list.map(card));
+  $("sheet").value = ["Security answers for " + data.product + " (" + data.today + ")", ""].concat(data.rows.map((r, i) => (i + 1) + ". " + r.question + "\n   " + r.send)).join("\n");
+}
+
+function card(r) {
+  const c = el("article", null, "card"); c.id = "row-" + r.id;
+  const [word, cls] = LABEL[r.state];
+  c.append(el("div", word + " · risk " + r.score + " of 27", "tag " + cls), el("h3", r.question), el("p", "Last year's sheet: Yes", "mute"), el("p", "Send: " + r.send), el("p", r.why, "mute"));
+  if (["stale", "uncovered", "untested"].includes(r.state)) {
+    const b = el("button", "Run the check now"); b.id = "check-" + r.id; b.onclick = () => act({control:r.id, kind:"check"}); c.append(b);
+  }
+  if (r.state === "failing" && !r.accepted_until) {
+    const box = el("div", null, "row");
+    const [rl, role] = select("Who accepts the risk until it is fixed", Object.entries(roles), "security"); role.id = "role-" + r.id;
+    const [dl, days] = select("For how long", [[30,"30 days"],[90,"90 days"],[180,"180 days"]]); days.id = "days-" + r.id;
+    const b = el("button", "Record acceptance"); b.id = "accept-" + r.id;
+    b.onclick = () => act({control:r.id, kind:"accept", role:role.value, days:Number(days.value)});
+    box.append(rl, dl, b); c.append(box);
+    if (data.refusal && data.refusal.control === r.id) { const p = el("p", "Refused: " + data.refusal.why, "bad"); p.setAttribute("role", "alert"); c.append(p); role.value = actions[actions.length - 1].role; }
+  }
+  return c;
+}
+
+const STEPS = [
+  ["1 of 4: The sheet says Yes to all 12", "For Alumni giving, several of those answers cannot be shown. Press the button to see which.", "Show me Alumni giving",
+    async () => { actions = []; $("product").value = "giving"; $("show").value = "gaps"; await load(); return "rows"; }],
+  ["2 of 4: Old or missing evidence", "Administrator sign-in was only shown for the other two products. Run the check for this one.", "Run the sign-in check",
+    async () => { await act({control:"mfa", kind:"check"}); return "row-mfa"; }],
+  ["3 of 4: Who may accept a risk", "The check found a gap. First try to accept it as the security director.", "Accept as security director",
+    async () => { await act({control:"mfa", kind:"accept", role:"security", days:30}); return "row-mfa"; }],
+  ["4 of 4: The owner decides", "Security advises. Now the business owner accepts it for 30 days. The answer to the college stays No.", "Accept as business owner",
+    async () => { await act({control:"mfa", kind:"accept", role:"owner", days:30}); return "row-mfa"; }],
+  ["Tour done", "Now try another product, run more checks, and make the answer sheet.", "Start over", async () => { await start(); return "counts"; }],
+];
+let step = 0;
+function showTour(i) {
+  step = i; $("tour").hidden = i < 0; document.querySelectorAll(".mark").forEach(e => e.classList.remove("mark"));
+  if (i >= 0) [$("tourTitle").textContent, $("tourText").textContent, $("tourGo").textContent] = STEPS[i];
+}
+$("tourGo").onclick = async () => {
+  if (step === STEPS.length - 1) { await start(); showTour(-1); return; }
+  const target = await STEPS[step][3]();
+  showTour(step + 1);
+  const e = $(target); if (e) { e.classList.add("mark"); e.scrollIntoView({block:"start"}); }
+};
+$("tourSkip").onclick = () => showTour(-1);
+$("tourStart").onclick = () => { showTour(0); $("tour").scrollIntoView(); };
+async function start() { actions = []; $("sheet").hidden = true; $("show").value = "gaps"; $("product").value = "giving"; await load(); }
+$("reset").onclick = start;
+$("product").onchange = () => { actions = []; load(); };
+$("show").onchange = render;
+$("export").onclick = () => { $("sheet").hidden = false; $("sheet").focus(); $("sheet").select(); };
+fetch("/api/setup").then(r => r.json()).then(async s => {
+  roles = s.roles;
+  for (const [v, t] of Object.entries(s.products)) $("product").add(new Option(t, v));
+  await start(); showTour(0);
+});
+</script>
+</body>
+</html>
