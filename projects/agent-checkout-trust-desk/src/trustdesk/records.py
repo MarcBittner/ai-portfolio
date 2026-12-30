@@ -23,7 +23,7 @@ RUNTIMES = {
         "label": "Managed Agents, hosted loop",
         "loop": "The loop runs on the vendor's side.",
         "hooks": [("Session start", "Your gateway, on the first call of the session", True),
-                  ("Before each tool call", "Not your code: rely only on what your gateway sees", False),
+                  ("Before each tool call", "Only where the platform calls you; do not rely on it for trust", False),
                   ("Checkout decision", "A verifier at your gateway, then your checkout service", True)],
         "cost": "Least to run; every control has to sit where calls reach you.",
     },
@@ -34,7 +34,7 @@ def records(runtime: str, policy: dict) -> str:
     r = RUNTIMES[runtime]
     hosted = runtime == "managed_agents"
     others = [v["label"] for k, v in RUNTIMES.items() if k != runtime]
-    inventory = "\n".join(f"- {name}: {where}{'' if ours else ' (no control)'}" for name, where, ours in r["hooks"])
+    inventory = "\n".join(f"- {name}: {where}{'' if ours else ' (partial)'}" for name, where, ours in r["hooks"])
     failing = "\n".join(f"- {label}: fail {policy.get(dep, 'closed')}" for dep, label in DEPENDENCIES.items())
     opened = [label.lower() for dep, label in DEPENDENCIES.items() if policy.get(dep) == "open"]
     where = "the decision lives in the checkout service; the loop only calls it"

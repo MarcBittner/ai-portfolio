@@ -167,7 +167,7 @@ function preset(down, open) {
   stale();
 }
 const steps = [
-  ["s1", "First choose who runs the agent loop. With a hosted loop your code cannot sit before each tool call, so the check moves to your gateway. Next picks the hosted runtime.", () => { $("runtime").value = "managed_agents"; runtime(); }],
+  ["s1", "First choose who runs the agent loop. With a hosted loop your code is not inside the loop, so the control that counts moves to your gateway. Next picks the hosted runtime.", () => { $("runtime").value = "managed_agents"; runtime(); }],
   ["s3", "A returning member arrives with a signed token and no sign-in. Next sends the checkout.", async () => { preset([], []); pick("member"); await send(); }],
   ["s3", "Approved, at the member price, with a unit reserved. Next has the agent raise its own spending limit.", async () => { pick("tampered"); await send(); }],
   ["s2", "The signature no longer matches, so it is denied. Now suppose the used-token store goes down and someone set it to fail open. Next does that and runs every case.", async () => { preset(["replay"], ["replay"]); await suite(); }],
@@ -192,7 +192,7 @@ call("/api/setup").then(s => {
     const d = el("div", undefined, "stat"), l = el("label"), box = el("input"), sel = el("select");
     box.type = "checkbox"; box.id = "d_" + k; l.append(box, el("span", label + " is down"));
     sel.id = "p_" + k; sel.setAttribute("aria-label", label + ": when down");
-    for (const [v, t] of [["closed", "When down: fail closed"], ["open", "When down: fail open"]]) { const o = el("option", t); o.value = v; sel.append(o); }
+    for (const [v, t] of [["closed", "Then: fail closed"], ["open", "Then: fail open"]]) { const o = el("option", t); o.value = v; sel.append(o); }
     box.onchange = sel.onchange = stale; d.append(l, sel); return d; }));
   $("picks").replaceChildren(...Object.entries(s.cases).map(([k, v]) => { const b = el("button", v.label); b.dataset.k = k; b.onclick = () => pick(k); return b; }));
   pick("member");
