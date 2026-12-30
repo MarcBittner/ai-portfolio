@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compliance evidence collector</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5a6673;--line:#d9dee5;--go:#146c43;--bad:#b02a37;--warn:#8a5300;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:960px;margin:0 auto;padding:16px 16px 190px}
+h1{font-size:1.5rem;line-height:1.25;margin:.4em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+button,select{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--accent)}
+button{background:var(--accent);color:#fff;cursor:pointer}
+button.alt,select{background:#fff;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mute{color:var(--mute);font-size:.9rem}
+.control{border-top:1px solid var(--line);padding:10px 0}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin-top:6px}
+.cell{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px;padding:6px 8px;font-size:.85rem;overflow-wrap:anywhere}
+.met{border-left-color:var(--go)}.notmet{border-left-color:var(--bad)}.stale{border-left-color:var(--warn)}
+.ticket{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+.alert{color:var(--bad);font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f2f5;border-radius:8px;padding:10px;font-size:.8rem;max-height:320px;overflow:auto}
+ul{padding-left:1.2em;margin:.3em 0}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px}
+#tour[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Compliance evidence collector</h1>
+<p>Pull security settings from three customers' systems, see which NIST SP 800-171 controls are met, and let tickets follow the evidence.</p>
+<p class="mute">All customers, users and devices are made up. The three systems are simulated: nothing here connects to Microsoft, a security vendor or any real tenant. The control checks are simplified examples, not an assessment.</p>
+<div class="row">
+<button id="collect">Collect now</button>
+<button id="outage" class="alt">Break the endpoint tool</button>
+<button id="start-tour" class="alt">Guided tour</button>
+<button id="reset" class="alt">Start over</button>
+</div>
+<p id="status" class="mute" aria-live="polite">No evidence yet. Press Collect now. Each press is one scheduled day.</p>
+<div id="alerts" aria-live="assertive"></div>
+
+<section id="controls"><h2>Controls by customer</h2><div id="matrix" class="mute">Nothing collected yet.</div></section>
+<section id="tickets"><h2>Service desk tickets</h2><div id="ticket-list" class="mute">None yet.</div></section>
+<section id="pack">
+<h2>Evidence for an assessor</h2>
+<div class="row"><select id="tenant" aria-label="Customer"><option value="aster">Aster Machining</option><option value="birch">Birch Avionics</option><option value="cedar">Cedar Optics</option></select>
+<button id="show-pack" class="alt">Show evidence pack</button></div>
+<pre id="pack-out" hidden></pre>
+</section>
+<section id="history"><h2>Audit log</h2><ul id="log" class="mute"></ul></section>
+</main>
+
+<div id="tour" hidden>
+<p id="tour-text"></p>
+<div class="row"><button id="tour-next">Next</button><button id="tour-end" class="alt">End tour</button></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const post = (url, body) => fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)}).then(r => {
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+});
+let actions = [], busy = false;
+
+async function send(action) {
+  if (busy) return;
+  if (action && actions.length >= 60) { $("#status").textContent = "This demo stops at 60 steps. Press Start over."; return; }
+  busy = true;
+  const next = action ? [...actions, action] : actions;
+  try {
+    render(await post("/api/state", {actions: next}));
+    actions = next;
+    $("#pack-out").hidden = true;
+  } catch (e) {
+    $("#status").textContent = "The server did not answer. Press the button again.";
+  }
+  busy = false;
+}
+
+function render(v) {
+  const s = v.stats;
+  $("#status").textContent = v.day
+    ? `Day ${v.day}. Last run: ${s["pages"]} pages read, ${s["tokens renewed"]} tokens renewed, ${s["rate limit waits"]} rate limit waits, ${s["fields dropped"]} private fields dropped, ${s["new versions"]} new evidence versions, ${s["unchanged"]} unchanged.`
+    : "No evidence yet. Press Collect now. Each press is one scheduled day.";
+  $("#outage").textContent = v.outage ? "Repair the endpoint tool" : "Break the endpoint tool";
+  $("#alerts").replaceChildren(...v.alerts.map(a => el("p", a, "alert")));
+  $("#matrix").className = "";
+  $("#matrix").replaceChildren(...v.matrix.map(row => {
+    const box = el("div", "", "control");
+    box.append(el("strong", `${row.control} ${row.title}`), el("div", `${row.source}. Looks for ${row.what}.`, "mute"));
+    const cells = el("div", "", "cells");
+    for (const [id, name] of Object.entries(v.tenants)) {
+      const c = row.cells[id], cell = el("div", "", "cell " + c.status.replace(" ", ""));
+      cell.append(el("strong", `${name}: ${c.status}`));
+      if (c.findings.length) cell.append(el("div", c.findings.join(", ")));
+      if (c.day) cell.append(el("div", `seen day ${c.day}, version ${c.version}, ${c.digest}`, "mute"));
+      cells.append(cell);
+    }
+    box.append(cells);
+    return box;
+  }));
+  $("#ticket-list").className = v.tickets.length ? "" : "mute";
+  $("#ticket-list").replaceChildren(...(v.tickets.length ? v.tickets.map(t => {
+    const box = el("div", "", "ticket");
+    box.append(el("div", `${t.id} ${v.tenants[t.tenant]}, control ${t.control}: ${t.state}${t.fixed && t.state === "open" ? " (fix made, waiting for evidence)" : ""}`));
+    if (t.findings.length) box.append(el("div", t.findings.join(", "), "mute"));
+    if (t.state === "open") {
+      const row = el("div", "", "row");
+      const fix = el("button", "Make the fix"), close = el("button", "Close without fixing", "alt");
+      fix.disabled = t.fixed;
+      fix.onclick = () => send({type: "fix", ticket: t.id});
+      close.onclick = () => send({type: "close", ticket: t.id});
+      row.append(fix, close);
+      box.append(row);
+    }
+    return box;
+  }) : ["None yet."]));
+  $("#log").replaceChildren(...v.log.map(l => el("li", l)));
+}
+
+$("#collect").onclick = () => send({type: "collect"});
+$("#outage").onclick = () => send({type: "outage"});
+$("#reset").onclick = () => { actions = []; location.reload(); };
+$("#show-pack").onclick = async () => {
+  const out = $("#pack-out");
+  out.hidden = false;
+  try { out.textContent = JSON.stringify(await post("/api/pack", {actions, tenant: $("#tenant").value}), null, 1); }
+  catch (e) { out.textContent = "The server did not answer. Press the button again."; }
+};
+
+const STEPS = [
+  ["#collect", "Press Collect now. The collector pages through three systems for three customers, renewing tokens and waiting out rate limits."],
+  ["#controls", "Each control shows met or not met per customer, what was found, and the day the evidence was last seen."],
+  ["#tickets", "A failing control opens one ticket. Press Make the fix, then Collect now: the ticket closes only when the evidence shows the fix. Close without fixing and it reopens."],
+  ["#outage", "Break the endpoint tool, then collect. Its controls turn stale instead of staying green."],
+  ["#pack", "The evidence pack lists every version with its fingerprint. Mail text, file names and typed commands are never kept."],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [sel, text] = STEPS[i];
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $(sel).classList.add("lit");
+  $(sel).scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+</script>
+</body>
+</html>
