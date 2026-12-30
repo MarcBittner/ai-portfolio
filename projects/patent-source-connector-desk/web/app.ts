@@ -36,14 +36,15 @@ async function setStage(n: number) {
   stage = n;
   for (const b of Array.from($("stages").children)) b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.stage === String(n)));
   clear();
-  const out = await api<{ tools: { name: string; description: string }[]; skill: string }>("/api/tools", { stage });
+  const out = await api<{ tools: { name: string; description: string }[]; skill: string }>("/api/tools", { stage: n });
+  if (n !== stage) return;
   $("tools").replaceChildren(...out.tools.map((t) => {
     const li = el("li");
     li.append(el("code", t.name), ` ${t.description}`);
     return li;
   }));
   $("skill").textContent = out.skill;
-  $("mcp").textContent = `claude mcp add --transport http patent-desk "${location.origin}/mcp?stage=${stage}"`;
+  $("mcp").textContent = `claude mcp add --transport http patent-desk "${location.origin}/mcp?stage=${n}"`;
 }
 
 for (const b of Array.from($("stages").children)) b.addEventListener("click", () => void setStage(Number((b as HTMLElement).dataset.stage)));
@@ -138,6 +139,8 @@ $("tourBack").addEventListener("click", () => show(step - 1));
 $("tourNext").addEventListener("click", () => show(step + 1));
 $("tourClose").addEventListener("click", () => show(-1));
 
+// First, before any await: a late reset would undo a stage the visitor has already picked.
+void setStage(1);
 const src = await api<{ records: number; fields: { name: string; present: number; mapped: boolean }[]; unmappedCodes: string[]; uncertainDates: string[]; sample: unknown }>("/api/source");
 $("fields").replaceChildren(...src.fields.map((f) => {
   const tr = el("tr");
@@ -150,5 +153,4 @@ $("gaps").replaceChildren(
   el("li", "Patents with no register entry are reported as unknown."),
 );
 $("sample").textContent = JSON.stringify(src.sample, null, 2);
-await setStage(1);
 export {};
