@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f6f5f1;color:#1d2321}
+header,main{max-width:860px;margin:0 auto;padding:16px}
+header{padding-bottom:0}
+h1{margin:0 0 4px;font-size:1.6rem}
+h2{font-size:1.15rem;margin:0 0 8px}
+section{background:#fff;border:1px solid #d9d6cc;border-radius:10px;padding:14px;margin:0 0 14px}
+textarea,input,select{font:inherit;padding:8px;border:1px solid #8d918b;border-radius:6px;max-width:100%}
+textarea{width:100%;display:block;margin:4px 0 8px}
+button{font:inherit;min-height:42px;padding:6px 14px;border:1px solid #1f5c4d;border-radius:6px;background:#fff;color:#1f5c4d;cursor:pointer}
+button.primary,button[aria-selected=true],button[aria-pressed=true]{background:#1f5c4d;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.summary{font-weight:600;font-size:1.1rem}
+.hint{margin-top:0;color:#565c58}
+.task{border-top:1px solid #e5e2d8;padding:10px 0;overflow-wrap:anywhere}
+.task.in{border-left:4px solid #1f5c4d;padding-left:10px}
+.task .pick{display:flex;gap:10px;align-items:flex-start}
+.task input[type=checkbox]{width:22px;height:22px;flex:none}
+.task .fields{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:.9rem}
+.task .fields input{width:7.5em}
+.gap input{border-color:#a4531a;background:#fff4e8}
+#error{color:#9b1c1c;margin:6px 0 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0efe9;padding:12px;border-radius:6px}
+li{overflow-wrap:anywhere}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:#1d2321;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0006}
+#tour button{border-color:#fff}
+.lit{outline:3px solid #d97b29;outline-offset:2px}
+body.touring{padding-bottom:240px}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discovery to scope: from call notes to a first build</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Discovery to scope</h1>
+  <p>Turn notes from a first client call into a small first build: what to automate, what to ask next, how long it takes and a scope of work a person approves. All clients here are made up. The sorting is done by fixed rules, not by an AI model.</p>
+  <button id="tourStart" type="button">Start the guided tour</button>
+</header>
+<main>
+  <section id="s-notes">
+    <h2>1. Call notes</h2>
+    <div class="row" id="samples"></div>
+    <label for="notes">One line for each thing someone does, with how often and how long</label>
+    <textarea id="notes" rows="10" maxlength="6000"></textarea>
+    <button id="read" type="button" class="primary">Read the notes</button>
+    <p id="error" role="alert"></p>
+  </section>
+  <div id="out" hidden>
+    <p id="summary" class="summary" aria-live="polite"></p>
+    <section id="s-tasks">
+      <h2>2. The work, line by line</h2>
+      <p class="hint">Tick what goes in the first build. The two that save most are ticked for you. Fill a gap or move a task and the figures follow.</p>
+      <div id="tasks"></div>
+    </section>
+    <section id="s-ask">
+      <h2>3. Ask the client next</h2>
+      <ul id="questions"></ul>
+    </section>
+    <section id="s-plan">
+      <h2>4. The plan</h2>
+      <label>Engineers <select id="people"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <div class="row" role="tablist">
+        <button type="button" role="tab" id="tabClient" aria-selected="true">For the client</button>
+        <button type="button" role="tab" id="tabBuild" aria-selected="false">For engineers</button>
+      </div>
+      <div id="viewClient"></div>
+      <div id="viewBuild" hidden></div>
+    </section>
+    <section id="s-approve">
+      <h2>5. Approve the scope of work</h2>
+      <label for="approver">Your name</label>
+      <input id="approver" maxlength="60" autocomplete="off">
+      <div class="row">
+        <button id="approve" type="button" class="primary">Approve scope</button>
+        <button id="copy" type="button" disabled>Copy the text</button>
+      </div>
+      <p id="approval" aria-live="polite">Not approved. No scope of work exists yet.</p>
+      <pre id="sow" hidden tabindex="0"></pre>
+    </section>
+  </div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tourText"></p>
+  <div class="row"><button id="tourBack" type="button">Back</button><button id="tourNext" type="button" class="primary">Next</button><button id="tourEnd" type="button">Close</button></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
