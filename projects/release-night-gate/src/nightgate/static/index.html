@@ -80,9 +80,11 @@ $("date").addEventListener("input", stale);
 function stale() { $("out").hidden = true; $("error").hidden = true; }
 
 async function load(name) {
+  $("check").disabled = true;
   try {
     samples = samples || await (await fetch("api/samples")).json();
   } catch { return fail("The samples did not load. Check the connection and press the button again."); }
+  finally { $("check").disabled = false; }
   for (const [k, v] of Object.entries(samples[name])) $(k).value = v;
   stale();
 }
