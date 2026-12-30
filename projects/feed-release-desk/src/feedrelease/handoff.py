@@ -7,7 +7,8 @@ def expectations(c: Contract) -> str:
     amount = "try_cast(amount AS DECIMAL(14,2))"
     rules = [("amount_in_range", f"{amount} IS NOT NULL AND {amount} BETWEEN 0 AND {c.max_amount:.2f}")]
     if c.require_ids:
-        rules.append(("ids_present", "nullif(trim(claim_id), '') IS NOT NULL AND nullif(trim(member_id), '') IS NOT NULL AND nullif(trim(provider_id), '') IS NOT NULL"))
+        ids = ("claim_id", "member_id", "provider_id")
+        rules.append(("ids_present", " AND ".join(f"nullif(trim({k}), '') IS NOT NULL" for k in ids)))
     if c.known_status:
         rules.append(("known_status", "coalesce(lower(status) IN (" + ", ".join(f"'{s}'" for s in STATUSES) + "), false)"))
     if c.date_window:
@@ -48,7 +49,8 @@ def runbook(r: dict, c: Contract, approver: str, asks: list[str], release_id: st
         rules.append(f"- Status is one of {', '.join(STATUSES)}")
     if c.date_window:
         rules.append(f"- Service date within {c.max_age_days} days before {c.file_date}")
-    off = [n for n, on in [("ids", c.require_ids), ("unique claim", c.unique_claim), ("status", c.known_status), ("date window", c.date_window)] if not on]
+    switches = [("ids", c.require_ids), ("unique claim", c.unique_claim), ("status", c.known_status), ("date window", c.date_window)]
+    off = [n for n, on in switches if not on]
     risks = [f"- {n} row(s) quarantined: {why}. Owner: sender. Ask for a corrected file." for why, n in r["reason_counts"].items()]
     if off:
         risks.append(f"- Rules switched off for this release: {', '.join(off)}. Owner: us.")

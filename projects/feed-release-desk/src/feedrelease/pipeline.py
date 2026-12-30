@@ -84,7 +84,8 @@ def money(c: int) -> float:
 def run(text: str, c: Contract) -> dict:
     body = parse(text)
     db = sqlite3.connect(":memory:")
-    db.execute("CREATE TABLE silver (claim_id TEXT, member_id TEXT, provider_id TEXT, service_date TEXT, amount_cents INTEGER, status TEXT)")
+    db.execute("CREATE TABLE silver (claim_id TEXT, member_id TEXT, provider_id TEXT,"
+               " service_date TEXT, amount_cents INTEGER, status TEXT)")
     quarantine, seen = [], set()
     received = 0
     for line, row in enumerate(body, start=2):
@@ -152,7 +153,8 @@ def gate(r: dict, c: Contract, received: int, silver_cents: int, gold_cents: int
         },
     ]
     if c.expected_rows is None or c.expected_total is None:
-        checks.append({"name": "Matches the sender's control totals", "ok": False, "detail": "enter the sender's row count and amount total"})
+        missing = "enter the sender's row count and amount total"
+        checks.append({"name": "Matches the sender's control totals", "ok": False, "detail": missing})
     else:
         ok = rows == c.expected_rows and received == round(c.expected_total * 100)
         checks.append(
