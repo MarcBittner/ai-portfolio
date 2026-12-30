@@ -77,9 +77,8 @@ def judge(p: Policy, c: Case) -> tuple[str, list[dict]]:
             why = ""
         if not rung("facts", not why, why or "order, owner and amount match"):
             return "refuse", trace
-    if p.limit and c.tool == "refund":
-        if not rung("limit", c.amount <= p.limit, f"refund {c.amount}, limit {p.limit}"):
-            return "hold", trace
+    if p.limit and c.tool == "refund" and not rung("limit", c.amount <= p.limit, f"refund {c.amount}, limit {p.limit}"):
+        return "hold", trace
     return "run", trace
 
 
