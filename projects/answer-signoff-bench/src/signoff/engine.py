@@ -30,10 +30,9 @@ PERIODS = {
     "q3": MONTHS[0:3], "q4": MONTHS[3:6], "july": MONTHS[0:1], "august": MONTHS[1:2], "september": MONTHS[2:3],
     "october": MONTHS[3:4], "november": MONTHS[4:5], "december": MONTHS[5:6],
 }
-_FILLER = set(
-    "a an the of in for by per what which who how many much is are was were do does we have has our show me list "
-    "give total count number did get from to and with there top per each all accounts account tickets".split()  # noqa: SIM905
-)
+_WORDS = """a an the of in for by per what which who how many much is are was were do does we have has our show me list
+give total count number did get from to and with there top per each all accounts account tickets"""
+_FILLER = set(_WORDS.split())
 
 
 class Question:
