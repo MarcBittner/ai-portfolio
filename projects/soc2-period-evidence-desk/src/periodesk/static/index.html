@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOC 2 Type II period evidence desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f5f4;color:#16221d;padding-bottom:150px}
+header{background:#123c30;color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 8px;color:#c5ded4}
+main{max-width:1180px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid #dbe3df;border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+h2{font-size:17px;margin:0 0 6px}
+.muted{color:#566860;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+.item{border:1px solid #dbe3df;border-left:5px solid #2e7d5b;border-radius:8px;padding:10px;min-width:0;overflow-wrap:anywhere}
+.item.bad{border-left-color:#b3261e}.item.sel{outline:3px solid #2e7d5b}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;background:#e6ecea;white-space:nowrap}
+.tag.bad{background:#fbdcd9;color:#8c1d18}.tag.good{background:#d9f0e4;color:#14543a}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button,select,input,textarea{font:inherit;max-width:100%;padding:8px 12px;border:1px solid #b4c4bd;border-radius:6px;background:#fff;color:inherit}
+button{background:#1f6b4d;border-color:#1f6b4d;color:#fff;cursor:pointer}button.alt{background:#fff;color:#1f6b4d}
+textarea{width:100%}
+.answer{background:#eef6f2;border-left:4px solid #1f6b4d;padding:10px;overflow-wrap:anywhere}
+#msg{position:fixed;top:0;left:0;right:0;z-index:5;background:#8c1d18;color:#fff;padding:10px 16px;display:none}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;background:#10201a;color:#fff;border-radius:10px;padding:12px;z-index:4;display:none;box-shadow:0 4px 18px #0006}
+#tour p{margin:0 0 8px}
+.lit{box-shadow:0 0 0 4px #e8a400}
+ul{padding-left:18px;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>SOC 2 Type II: did the controls hold all period?</h1>
+<p>A security lead's desk for an engineering SaaS on AWS. All data is invented.</p>
+<button id="start">Start guided tour</button>
+<button class="alt" id="reset">Reset sample data</button>
+</header>
+<div id="msg" role="alert"></div>
+<main>
+<section class="card" id="s-brief"><h2>Brief for leadership</h2><p class="muted" id="when"></p><ul id="brief"></ul></section>
+<section class="card" id="s-controls"><h2>Controls tested over the period</h2><p class="muted">One mark per due check. Press a control to work on it.</p><div class="grid" id="controls"></div></section>
+<section class="card" id="s-work">
+  <h2 id="wname">Close an exception</h2>
+  <div id="wbody"></div>
+</section>
+<section class="card" id="s-answer"><h2>Customer security review</h2>
+  <div class="row"><label for="q">Their question</label><select id="q"></select></div>
+  <p class="answer" id="answer"></p>
+  <p class="muted">Built from the evidence on file. It cannot claim a control that has an exception.</p>
+</section>
+<section class="card" id="s-vulns"><h2>Vulnerabilities, by exposure and customer impact</h2><div class="grid" id="vulns"></div></section>
+<section class="card" id="s-vendors"><h2>Security vendors: promised against delivered</h2><div class="grid" id="vendors"></div></section>
+<section class="card"><h2>What was done</h2><ul id="log"></ul></section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><p id="ttext"></p><button id="next">Next</button> <button class="alt" id="end">End tour</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+let S,pick="SEC-1",step=-1,timer;
+function say(t){$("msg").textContent=t;$("msg").style.display="block";clearTimeout(timer);timer=setTimeout(()=>$("msg").style.display="none",5000)}
+async function post(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body||{})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));say(typeof j.detail==="string"?j.detail:"That did not work")}else $("msg").style.display="none";
+  await load()
+}
+async function load(){S=await (await fetch("/api/state")).json();draw();await ask()}
+async function ask(){const r=await (await fetch("/api/answer/"+$("q").value)).json();$("answer").textContent=r.answer}
+function tag(t,bad){return el("span",t,"tag "+(bad?"bad":"good"))}
+function draw(){
+  $("when").textContent=`Observation period ${S.period[0]} to ${S.period[1]}. Today is ${S.today}.`;
+  $("brief").replaceChildren(...S.brief.lines.map(l=>el("li",l)));
+  $("controls").replaceChildren(...S.controls.map(c=>{
+    const d=el("div",undefined,"item"+(c.bad.length?" bad":"")+(c.id===pick?" sel":""));
+    d.append(el("b",`${c.id} ${c.name}`),el("div",`${c.area} · ${c.criterion} · ${c.team}`,"muted"));
+    const dots=el("div",undefined,"dots");
+    c.samples.forEach(s=>{const t=el("span",`${s.due.slice(5)} ${s.status}`,"tag "+(s.status==="on time"?"good":s.status==="not yet due"?"":"bad"));t.title=s.ref;dots.append(t)});
+    const b=el("button",c.id===pick?"Selected":"Work on "+c.id,"alt");b.onclick=()=>{pick=c.id;$("q").value=c.id;draw();ask();$("s-work").scrollIntoView({behavior:"smooth"})};
+    d.append(dots,tag(c.verdict,c.bad.length),el("div"),b);return d}));
+  work();
+  if(!$("q").options.length)S.controls.forEach(c=>{const o=el("option",c.question);o.value=c.id;$("q").append(o)}),$("q").value=pick;
+  $("vulns").replaceChildren(...S.vulns.map(v=>{
+    const d=el("div",undefined,"item"+(v.days_late?" bad":""));
+    d.append(el("b",`${v.id} ${v.title}`),el("div",`${v.severity} · ${v.internet?"reachable from the internet":"internal only"} · ${v.customer_data?"touches customer data":"no customer data"}`,"muted"),
+      tag(v.days_late?`${v.days_late} days late`:`due ${v.due}`,v.days_late));
+    const r=el("div",undefined,"row"),s=owners(v.owner);s.setAttribute("aria-label","Owner of "+v.id);
+    s.onchange=()=>post(`/api/vulns/${v.id}/assign`,{owner:s.value});r.append(el("span","Owner"),s);d.append(r);return d}));
+  $("vendors").replaceChildren(...S.vendors.map(v=>{
+    const d=el("div",undefined,"item"+(v.met?"":" bad"));
+    d.append(el("b",v.name),el("div",`$${v.cost.toLocaleString("en-US")} a year · renews ${v.renews}`,"muted"),el("div","Promised: "+v.promised),el("div","Measured: "+v.measured),tag(v.met?"meets contract":"short of contract",!v.met));return d}));
+  $("log").replaceChildren(...(S.log.length?S.log:["Nothing yet."]).map(l=>el("li",l)));
+}
+function owners(sel){const s=el("select");["",...S.owners].forEach(o=>{const x=el("option",o||"no owner");x.value=o;s.append(x)});s.value=sel||"";return s}
+function work(){
+  const c=S.controls.find(x=>x.id===pick),body=$("wbody");$("wname").textContent=`${c.id}: ${c.name}`;body.replaceChildren();
+  if(!c.bad.length){body.append(el("p","This control has held all period. Nothing to close."));return}
+  body.append(el("p",c.bad.map(s=>`Check due ${s.due}: ${s.status}.`).join(" ")));
+  const r=el("div",undefined,"row"),s=owners(c.plan&&c.plan.owner),due=el("input");due.type="date";due.value=c.plan?c.plan.due:"2026-12-22";
+  s.id="owner";due.id="due";s.setAttribute("aria-label","Owner of the fix");due.setAttribute("aria-label","Fix date");
+  const p=el("button","1. Assign the fix");p.onclick=()=>post(`/api/controls/${c.id}/plan`,{owner:s.value,due:due.value||null});
+  r.append(s,due,p);body.append(r);
+  if(c.plan)body.append(el("p",`Assigned to ${c.plan.owner}, due ${c.plan.due}.`));
+  const k=el("button","2. Collect evidence now");k.onclick=()=>post(`/api/controls/${c.id}/collect`);body.append(k);
+  if(c.current)body.append(el("p",`Current evidence ${c.current} is on file. The exception above stays in the period.`));
+  const t=el("textarea");t.id="resp";t.rows=3;t.maxLength=300;t.setAttribute("aria-label","Management response");
+  t.value=c.response||"The scheduled job was switched off during a migration. It is restored and now alerts the owner when a run is missed.";
+  const m=el("button","3. File management response");m.onclick=()=>post(`/api/controls/${c.id}/respond`,{text:t.value});
+  body.append(t,m);if(c.response)body.append(el("p","Filed. The brief and the customer answer now include it."));
+}
+const STEPS=[
+ ["s-brief","A Type II report covers a period, not a day. This brief is written from the state below and changes as you work."],
+ ["s-controls","Each control shows every check due so far. Three controls have an exception: one late, one failed, one never done."],
+ ["s-work","SEC-1 missed a secrets rotation. Choose an owner and press Assign the fix, then Collect evidence now. The exception does not disappear."],
+ ["s-work","File the management response. That is what you can honestly add to the report."],
+ ["s-answer","A customer asks how a control works. The answer states the exception and cannot claim more than the evidence."],
+ ["s-vulns","Findings are ordered by exposure and customer impact, not severity alone. Give the unowned ones an owner."],
+ ["s-vendors","Vendors are held to what they promised, before their renewal date."]];
+function tour(i){step=i;document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"));
+  if(i<0||i>=STEPS.length){$("tour").style.display="none";return}
+  const [id,t]=STEPS[i];if(id==="s-work"&&pick!=="SEC-1"){pick="SEC-1";$("q").value=pick;draw();ask()}
+  $(id).classList.add("lit");$(id).scrollIntoView({behavior:"smooth"});$("ttext").textContent=`${i+1} of ${STEPS.length}. ${t}`;
+  $("tour").style.display="block";$("next").textContent=i===STEPS.length-1?"Finish":"Next"}
+$("start").onclick=()=>tour(0);$("next").onclick=()=>tour(step+1);$("end").onclick=()=>tour(-1);
+$("reset").onclick=async()=>{await post("/api/reset");pick="SEC-1";$("q").value=pick;draw();ask()};
+$("q").onchange=ask;
+load();
+</script>
+</body>
+</html>
