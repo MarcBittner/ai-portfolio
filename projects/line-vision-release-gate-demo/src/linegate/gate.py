@@ -91,7 +91,7 @@ def compare(
                 "current": round(was, 3),
                 "candidate": round(now, 3),
                 "judged": total >= MIN_SLICE,
-                "worse": False,
+                "worse": total >= MIN_SLICE and was - now > max_drop + 1e-9,
             }
         )
 
