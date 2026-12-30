@@ -77,7 +77,7 @@ def _side(names, a):
     )
     approved = p < measure(names)["cut"]
     reasons = [LABEL[n][1] for push, n in pushes if push > 0.05][:3]
-    return {"score": round((1 - p) * 100), "approved": approved, "reasons": reasons, "top": [n for _, n in pushes[:3]]}
+    return {"score": round((1 - p) * 100), "approved": approved, "needs": round((1 - measure(names)["cut"]) * 100), "reasons": reasons, "top": [n for _, n in pushes[:3]]}
 
 
 def sample_ids():
