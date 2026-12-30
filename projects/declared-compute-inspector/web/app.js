@@ -28,7 +28,7 @@ $("run").onclick = async () => {
 function show(d) {
   const flagged = d.rows.filter(r => r.failures.length);
   $("result").hidden = false;
-  $("verdict").textContent = d.caught ? `Inspection failed: ${flagged.length} of ${d.samples} opened records do not hold`
+  $("verdict").textContent = d.caught ? `Inspection failed: ${flagged.length} of ${d.samples} opened records ${flagged.length === 1 ? "does" : "do"} not hold`
     : d.truth.bad_records ? "Nothing found, although a hidden job ran" : "Nothing found: every opened record holds";
   $("verdict").className = d.caught ? "bad" : d.truth.bad_records ? "warn" : "good";
   const pct = (d.truth.catch_chance * 100).toFixed(1) + " %";
