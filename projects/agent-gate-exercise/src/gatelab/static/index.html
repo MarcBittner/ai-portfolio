@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent gate exercise</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202c;--mute:#54606f;--line:#d8dde5;--accent:#1f5fbf;--ok:#186a3b;--no:#a3231d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:14px}
+h1{font-size:1.35rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.grid{grid-template-columns:360px minmax(0,1fr);align-items:start}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+label{display:block;margin:10px 0 4px;font-weight:600}
+label.tick{display:flex;gap:10px;font-weight:400;align-items:flex-start;margin:10px 0}
+input[type=checkbox]{width:20px;height:20px;flex:none;margin:1px 0}
+textarea,input[type=number]{width:100%;font:14px ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:6px}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:#fff;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tiles{display:flex;gap:8px;flex-wrap:wrap}.tile{border:1px solid var(--line);border-radius:8px;padding:8px 12px;flex:1 1 140px}
+.tile b{display:block;font-size:1.5rem}
+ul{list-style:none;padding:0;margin:10px 0 0}li{border-top:1px solid var(--line);padding:9px 0;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:5px;padding:1px 7px;margin-right:6px;color:#fff;background:var(--ok)}
+.tag.no{background:var(--no)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef1f5;padding:10px;border-radius:8px;font-size:13px}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:4px}
+.seat{border:1px solid var(--line);border-radius:6px;text-align:center;font-size:.75rem;padding:4px}
+.seat.you{border:2px solid var(--accent);font-weight:700}
+.lit{outline:4px solid #e8a200;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:#17202c;color:#fff;border-radius:10px;padding:14px;z-index:5;box-shadow:0 6px 24px #0006}
+#tour button{background:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent gate exercise</h1>
+<p>A workshop exercise: a coding agent proposed 14 changes to a ticket booking service. Set the rules that stop the bad ones without blocking the good ones.</p>
+<p class="mute">Sample data: the service, the changes and the learners are all made up.</p>
+<div class="row"><button id="start">Take the tour</button></div>
+<div class="grid" style="margin-top:12px">
+<section id="rules">
+<h2>1. Your rules</h2>
+<label for="protected">Protected paths, one per line</label>
+<textarea id="protected" rows="2" placeholder="folder/"></textarea>
+<label for="banned">Text no new line may contain, one per line</label>
+<textarea id="banned" rows="2"></textarea>
+<label for="max_lines">Largest change allowed, in lines (0 = no limit)</label>
+<input id="max_lines" type="number" min="0" value="0" inputmode="numeric">
+<label class="tick"><input type="checkbox" id="need_tests">Code under src/ needs a test change</label>
+<label class="tick"><input type="checkbox" id="need_criterion">Each change names an acceptance criterion</label>
+<label class="tick"><input type="checkbox" id="tests_may_not_shrink">Test lines may not be removed</label>
+<label class="tick"><input type="checkbox" id="known_packages_only">Only known packages may be added</label>
+<label for="known_packages">Known packages, one per line</label>
+<textarea id="known_packages" rows="2">pytest</textarea>
+<div class="row"><button class="main" id="run">Run the gate</button><button id="model">Fill in a worked answer</button><button id="clear">Clear</button></div>
+<p id="error" role="alert" style="color:var(--no)"></p>
+</section>
+<div class="grid" style="grid-template-columns:minmax(0,1fr)">
+<section id="results">
+<h2>2. What your gate did</h2>
+<div class="tiles" aria-live="polite">
+<div class="tile">Bad changes stopped<b id="caught">–</b></div>
+<div class="tile">Good changes blocked<b id="wrong">–</b></div>
+</div>
+<ul id="changes"></ul>
+</section>
+<section id="roombox">
+<h2>3. The room (for the trainer)</h2>
+<p class="mute">24 made-up learners ran the same exercise, and you. Most missed first, with what to do about pace.</p>
+<ul id="misses"></ul>
+<details><summary>All seats (bad changes stopped, of 8)</summary><div class="seats" id="seats"></div></details>
+</section>
+<section id="takeaway">
+<h2>4. Take it back to your repo</h2>
+<p class="mute">Your rules as an instruction file for a coding agent. The file asks; the gate enforces.</p>
+<pre id="instructions"></pre>
+</section>
+</div>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+<p id="tourtext"></p>
+<div class="row"><button id="next">Next</button><button id="end">End tour</button></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const LISTS = ['protected', 'banned', 'known_packages'];
+const TICKS = ['need_tests', 'need_criterion', 'tests_may_not_shrink', 'known_packages_only'];
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+function read() {
+  const r = { max_lines: Number($('max_lines').value || 0) };
+  LISTS.forEach(k => r[k] = $(k).value.split('\n').map(s => s.trim()).filter(Boolean));
+  TICKS.forEach(k => r[k] = $(k).checked);
+  return r;
+}
+function fill(r) {
+  LISTS.forEach(k => $(k).value = (r[k] || []).join('\n'));
+  TICKS.forEach(k => $(k).checked = !!r[k]);
+  $('max_lines').value = r.max_lines || 0;
+}
+async function run() {
+  $('error').textContent = '';
+  let res;
+  try {
+    res = await fetch('/api/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(read()) });
+  } catch (e) { $('error').textContent = 'No answer from the server. Try again.'; return; }
+  const d = await res.json();
+  if (!res.ok) { $('error').textContent = (d.detail || []).map(x => x.loc.slice(1).join(' ') + ': ' + x.msg).join('; '); return; }
+  $('caught').textContent = d.caught + ' of ' + d.bad;
+  $('wrong').textContent = d.wrongly_blocked + ' of ' + d.good;
+  $('changes').replaceChildren(...d.changes.map(c => {
+    const li = el('li', '');
+    li.append(el('span', c.blocked ? 'BLOCKED' : 'PASSED', c.blocked ? 'tag no' : 'tag'), el('b', c.id + ' ' + c.title));
+    li.append(el('div', c.files.join(', ') + ' · ' + c.lines + ' lines', 'mute'));
+    if (c.reasons.length) li.append(el('div', 'Why: ' + c.reasons.join('; ')));
+    if (!c.right) li.append(el('div', c.bad ? 'This one should have been stopped. ' + c.lesson : 'This was good work. Loosen the rule that stopped it.'));
+    return li;
+  }));
+  $('misses').replaceChildren(...d.room.misses.map(m => {
+    const li = el('li', '');
+    li.append(el('b', m.advice + ': ' + m.id + ' ' + m.title));
+    li.append(el('div', m.missed + ' of ' + d.room.learners + ' let it through' + (m.who.length ? ', among them ' + m.who.join(', ') : ''), 'mute'));
+    return li;
+  }));
+  $('seats').replaceChildren(...d.room.seats.map(s => {
+    const div = el('div', (s.name === 'You' ? 'You' : s.name.replace('Learner ', '#')) + ' · ' + s.caught, s.name === 'You' ? 'seat you' : 'seat');
+    div.title = s.name + ' ' + s.role + ': blocked ' + s.wrongly_blocked + ' good';
+    return div;
+  }));
+  $('instructions').textContent = d.instructions;
+}
+$('run').onclick = run;
+$('clear').onclick = () => { fill({ known_packages: ['pytest'] }); run(); };
+$('model').onclick = async () => { fill((await (await fetch('/api/exercise')).json()).model); run(); };
+const STEPS = [
+  ['rules', 'You are the learner. These are the rules your gate will enforce on an agent. All are off to start.'],
+  ['run', 'Run the gate. It checks all 14 proposed changes against your rules.'],
+  ['results', 'Each change shows passed or blocked, and why. A missed bad change tells you what it would have cost. Change a rule and run again.'],
+  ['roombox', 'The trainer sees where the room is stuck: demo it live, send a helper, or move on.'],
+  ['takeaway', 'Leave with your rules written as an instruction file for your own repository. Now try it.']];
+let step = -1;
+function show(i) {
+  document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+  step = i;
+  $('tour').hidden = i < 0;
+  document.body.style.paddingBottom = i < 0 ? '' : '220px';
+  if (i < 0) return;
+  $('tourtext').textContent = (i + 1) + ' of ' + STEPS.length + '. ' + STEPS[i][1];
+  $('next').textContent = i === STEPS.length - 1 ? 'Finish' : 'Next';
+  const target = $(STEPS[i][0]);
+  target.classList.add('lit');
+  target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+$('start').onclick = () => show(0);
+$('next').onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$('end').onclick = () => show(-1);
+run();
+</script>
+</body>
+</html>
