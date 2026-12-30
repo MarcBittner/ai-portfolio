@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model Standards Desk</title><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b2231}
+main{max-width:1100px;margin:0 auto;padding:16px 14px 210px}h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+.why{color:#55607a;font-size:13px}.card{background:#fff;border:1px solid #dce0e8;border-radius:8px;padding:12px;margin:12px 0;min-width:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:820px){.row{grid-template-columns:1fr}}
+button{font:inherit;min-height:38px;padding:5px 12px;border:1px solid #1f4fbf;background:#fff;color:#1f4fbf;border-radius:6px;cursor:pointer;margin:0 6px 6px 0}
+button.main,button.on{background:#1f4fbf;color:#fff}button:disabled{opacity:.5}
+textarea,input{width:100%;font:12.5px/1.45 ui-monospace,monospace;border:1px solid #c6ccd8;border-radius:6px;padding:8px}
+textarea{height:210px;white-space:pre;overflow:auto}label{display:block;font-weight:600;margin:8px 0 3px}
+.c{border-left:4px solid #2b8a57;background:#eff9f3;padding:5px 10px;margin:6px 0;overflow-wrap:anywhere}.c.bad{border-color:#c4561c;background:#fdf3ec}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #e3e6ec;padding:5px 8px;text-align:left;white-space:nowrap}
+pre{white-space:pre-wrap;font:12px/1.45 ui-monospace,monospace;margin:0;overflow-wrap:anywhere}
+.no{color:#a8440f;font-weight:700}.yes{color:#1f7a48}.rule{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-weight:400}.rule input{width:18px;height:18px;flex:none}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;background:#1b2231;color:#fff;border-radius:10px;padding:12px;z-index:9;box-shadow:0 6px 24px #0005}
+#tour button{background:#fff;margin:8px 6px 0 0}.lit{outline:3px solid #f0a020;outline-offset:3px}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Model Standards Desk</h1>
+<p class="why">For a data engineering lead: check a warehouse model against the team's standards, run its tests on real rows, and see what a new standard would cost before announcing it. All data, markets and models are made up.</p>
+<div><button id="t-review" class="on">Review a model</button><button id="t-roll">Roll out a standard</button><button id="t-tour">Guided tour</button></div>
+
+<section id="review">
+<div class="card" id="pick"><h2>Pick a model</h2><div id="models"></div><div class="why" id="about"></div></div>
+<div class="row"><div class="card" id="editor">
+<label for="name">Model name</label><input id="name" maxlength="60" autocomplete="off">
+<label for="sql">SQL (one SELECT, you can edit it)</label><textarea id="sql" spellcheck="false" maxlength="4000"></textarea>
+<label for="spec">Tests and documentation</label><textarea id="spec" spellcheck="false" maxlength="4000"></textarea>
+<p><button class="main" id="run">Run checks</button><button id="fix">Load the repair</button><button id="reset">Reset</button></p>
+<div class="why">Tables: raw_ad_spend, raw_responses, raw_markets. Models: stg_ad_spend, stg_survey_responses, dim_market, fct_spend_daily.</div></div>
+<div class="card" id="result" aria-live="polite"><span class="why">Press Run checks.</span></div></div>
+</section>
+
+<section id="roll" hidden>
+<div class="card" id="rules"><h2>Standards in force</h2><div id="rulelist"></div>
+<div class="why">The last three are proposals. Tick one to see which models would have to change.</div></div>
+<div class="card" id="matrix"></div>
+<div class="card" id="work"></div>
+</section>
+<div id="tour" hidden><div id="tourtext"></div><button id="back">Back</button><button id="next">Next</button><button id="end">End tour</button></div>
+</main><script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let meta,cur,seq=0;
+const chosen=()=>[...document.querySelectorAll("#rulelist input:checked")].map(x=>x.value);
+async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof j.detail==="string"?j.detail:"The request was not accepted ("+r.status+").");return j}
+function pick(m){cur=m;seq++;$("name").value=m.name;$("sql").value=m.sql;$("spec").value=m.spec;$("about").textContent=m.about;
+$("fix").disabled=!(m.fix_sql||m.fix_spec);$("result").innerHTML='<span class="why">Press Run checks.</span>';
+[...$("models").children].forEach(b=>b.classList.toggle("on",b.textContent===m.name))}
+async function run(){const mine=++seq;$("run").disabled=true;$("result").innerHTML="Running…";
+try{const d=await post("/api/review",{name:$("name").value,sql:$("sql").value,spec:$("spec").value,rules:chosen()});
+if(mine!==seq)return;
+let h=`<h2 id="score">${d.passed} of ${d.checks.length} standards pass</h2>`;
+h+=d.checks.map(c=>`<div class="c${c.passed?"":" bad"}"><b>${c.passed?"Pass":"Fail"}</b> · ${esc(c.area)}: ${esc(c.title)}${c.detail?"<br>"+esc(c.detail):""}</div>`).join("");
+h+=`<h2 style="margin-top:12px">Tests run on ${d.row_count.toLocaleString()} rows</h2>`;
+h+=d.tests.length?d.tests.map(t=>`<div><span class="${t.passed?"yes":"no"}">${t.passed?"pass":"FAIL "+t.failing}</span> ${esc(t.test)}</div>`).join(""):'<div class="why">No tests declared.</div>';
+h+=`<h2 style="margin-top:12px">Query work: ${d.steps?"about "+d.steps.toLocaleString():"under 100"} database steps</h2><pre>${esc(d.plan.join("\n"))}</pre>`;
+h+=`<h2 style="margin-top:12px">First rows</h2><div class="scroll"><table><tr>${d.columns.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${d.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v??"NULL")}</td>`).join("")}</tr>`).join("")}</table></div>`;
+$("result").innerHTML=h}catch(e){if(mine===seq)$("result").innerHTML=`<div class="c bad"><b>Could not run</b><br>${esc(e.message)}</div>`}
+finally{$("run").disabled=false}}
+let rseq=0,worktext="";
+async function rollout(){const mine=++rseq,ids=chosen();
+try{const d=await post("/api/rollout",{rules:ids});if(mine!==rseq)return;
+const rules=meta.rules.filter(r=>ids.includes(r.id));const ok=d.models.filter(m=>!m.todo.length).length;
+$("matrix").innerHTML=`<h2 id="clean">${ok} of ${d.models.length} models meet every chosen standard</h2><div class="scroll"><table><tr><th>Standard</th>${d.models.map(m=>`<th>${esc(m.name)}</th>`).join("")}</tr>${rules.map(r=>`<tr><th>${esc(r.id)}</th>${d.models.map(m=>`<td class="${m.results[r.id]?"yes":"no"}">${m.results[r.id]?"pass":"FAIL"}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const bad=d.models.filter(m=>m.todo.length).sort((a,b)=>a.todo.length-b.todo.length);
+worktext=bad.map(m=>m.name+"\n"+m.todo.map(t=>"  - "+t).join("\n")).join("\n");
+$("work").innerHTML=`<h2>Work list, smallest first</h2>`+(bad.length?bad.map(m=>`<div class="c bad"><b>${esc(m.name)}</b><br>${m.todo.map(esc).join("<br>")}<br><button data-open="${esc(m.name)}">Open this model</button></div>`).join("")+'<button id="copy">Copy the work list</button><pre id="copied"></pre>':'<div class="c">Nothing to do.</div>')}
+catch(e){$("matrix").innerHTML=`<div class="c bad">${esc(e.message)}</div>`}}
+function tab(n){$("review").hidden=n!=="review";$("roll").hidden=n!=="roll";$("t-review").classList.toggle("on",n==="review");$("t-roll").classList.toggle("on",n==="roll");if(n==="roll")rollout()}
+const STEPS=[["review","pick","Six models from a made-up warehouse. We open the survey staging model, where the source sometimes sends a response twice.",()=>pick(meta.models[1])],
+["review","result","The checks have run. The unique test fails on real rows, so this model would double count.",()=>run()],
+["review","editor","Load the repair and run again: repeats are removed and every standard passes. You can also edit the SQL yourself.",async()=>{pick(meta.models[1]);$("sql").value=meta.models[1].fix_sql;await run()}],
+["roll","rules","Now the lead's view. Tick a proposal, such as the work budget, before announcing it.",()=>{}],
+["roll","matrix","Every model against every standard: who passes and who would have to change.",()=>{}],
+["roll","work","The work list to hand the team, smallest jobs first. That ends the tour.",()=>{}]];
+let step=-1;
+async function tour(i){document.querySelectorAll(".lit").forEach(x=>x.classList.remove("lit"));step=i;$("tour").hidden=i<0;if(i<0)return;
+const[t,id,text,act]=STEPS[i];tab(t);$("tourtext").textContent=`${i+1} / ${STEPS.length}. ${text}`;$("back").disabled=!i;$("next").textContent=i===STEPS.length-1?"Finish":"Next";
+await act();if(step!==i)return;$(id).classList.add("lit");$(id).scrollIntoView({block:"start"})}
+$("run").onclick=run;$("fix").onclick=()=>{if(cur.fix_sql)$("sql").value=cur.fix_sql;if(cur.fix_spec)$("spec").value=cur.fix_spec;run()};
+$("reset").onclick=()=>pick(cur);$("t-review").onclick=()=>tab("review");$("t-roll").onclick=()=>tab("roll");$("t-tour").onclick=()=>tour(0);
+$("next").onclick=()=>tour(step===STEPS.length-1?-1:step+1);$("back").onclick=()=>tour(step-1);$("end").onclick=()=>tour(-1);
+$("work").onclick=e=>{const n=e.target.dataset.open;if(n){pick(meta.models.find(m=>m.name===n));tab("review");run();$("pick").scrollIntoView()}
+if(e.target.id==="copy"){(navigator.clipboard?navigator.clipboard.writeText(worktext):Promise.reject()).then(()=>e.target.textContent="Copied",()=>$("copied").textContent=worktext)}};
+fetch("/api/meta").then(r=>r.json()).then(m=>{meta=m;
+m.models.forEach(x=>{const b=document.createElement("button");b.textContent=x.name;b.onclick=()=>pick(x);$("models").appendChild(b)});
+$("rulelist").innerHTML=m.rules.map(r=>`<label class="rule"><input type="checkbox" value="${r.id}"${r.on?" checked":""}><span><b>${r.id}</b> · ${esc(r.area)}: ${esc(r.title)}</span></label>`).join("");
+$("rulelist").onchange=rollout;pick(m.models[0])});
+</script></body></html>
