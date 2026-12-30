@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f4f6f7; color: #1b2327; }
+main { max-width: 46rem; margin: 0 auto; padding: 1rem; overflow-wrap: anywhere; }
+main.touring { padding-bottom: 15rem; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: .3rem 0; }
+h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+.card { background: #fff; border: 1px solid #d8dee2; border-radius: 10px; padding: 1rem; margin: 1rem 0; scroll-margin-top: .5rem; }
+.lit { outline: 3px solid #d97706; }
+.verdict.go { border-top: 6px solid #15803d; }
+.verdict.stop { border-top: 6px solid #b91c1c; }
+.busy .verdict, .busy .rows { opacity: .55; }
+.tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem; }
+.tiles li { border: 1px solid #d8dee2; border-radius: 8px; padding: .5rem; }
+.tiles b { display: block; font-size: 1.4rem; }
+.tiles .bad b { color: #b91c1c; }
+.reasons { padding-left: 1.2rem; margin: .5rem 0 0; }
+.small { font-size: .85rem; color: #566369; }
+.error { color: #b91c1c; }
+label { display: block; margin: .6rem 0; }
+select, input[type=range] { display: block; width: 100%; font: inherit; padding: .4rem; margin-top: .2rem; }
+button { font: inherit; padding: .5rem .9rem; min-height: 44px; border-radius: 8px; border: 1px solid #234e52; background: #234e52; color: #fff; cursor: pointer; }
+button.second { background: #fff; color: #234e52; }
+button:disabled { opacity: .5; cursor: default; }
+.rows { list-style: none; padding: 0; margin: 0; }
+.rows li { padding: .7rem 0; border-top: 1px solid #e5e9ec; }
+.bar { position: relative; height: 10px; background: #e5e9ec; border-radius: 5px; margin: .35rem 0; }
+.bar i { display: block; height: 100%; border-radius: 5px; background: #b91c1c; }
+.pass .bar i { background: #15803d; }
+.bar em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #1b2327; }
+.facts { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+svg { width: 100%; height: auto; border: 1px solid #d8dee2; border-radius: 6px; }
+polyline { fill: none; stroke: #234e52; stroke-width: 2; }
+.target { stroke: #d97706; stroke-dasharray: 5 4; }
+pre { white-space: pre-wrap; background: #f4f6f7; padding: .7rem; border-radius: 6px; font-size: .85rem; }
+.tour { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 46rem; background: #1b2327; color: #fff; padding: .8rem 1rem; border-radius: 12px 12px 0 0; }
+.tour p { margin: .3rem 0 .6rem; font-size: .95rem; }
+.tour div { display: flex; gap: .5rem; justify-content: flex-end; }
