@@ -146,8 +146,10 @@ async function rank() {
     $("#ranked").innerHTML = `<table><tr><th>Action</th><th>Gain in ${r.horizon_weeks} weeks</th><th>Back per $1</th></tr>` + r.rows.map((a, i) => `<tr><td>${i + 1}. ${esc(a.name)}</td><td>${a.status === "ok" ? `${money(a.value)}<br><span class="mute">${money(a.value_low)} to ${money(a.value_high)} · ${sign(a.gain_pct)} from ${a.from} releases</span>` : esc(a.reason)}</td><td>${a.status === "ok" ? "$" + a.return : "no number"}</td></tr>`).join("") + "</table>";
   } catch (e) { $("#ranked").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
 }
-async function sample() { $("#csv").value = (await (await fetch("/api/sample")).text()); }
+let loading;
+function sample() { return loading = fetch("/api/sample").then(r => r.text()).then(t => { $("#csv").value = t; }); }
 async function own() {
+  await loading;
   if (!$("#csv").value.trim()) { $("#ownResult").innerHTML = '<p class="bad">csv: paste your table or load the sample first</p>'; return; }
   try { show($("#ownResult"), await api("/api/own", {csv: $("#csv").value, change_week: Number($("#week").value || -1)})); } catch (e) { $("#ownResult").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
 }
