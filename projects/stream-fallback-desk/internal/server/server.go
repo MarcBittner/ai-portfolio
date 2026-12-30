@@ -28,7 +28,9 @@ func New(base string) http.Handler {
 	mux := http.NewServeMux()
 	files, _ := fs.Sub(static, "static")
 	mux.Handle("GET /", http.FileServer(http.FS(files)))
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, 200, map[string]bool{"ok": true}) })
+	health := func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, 200, map[string]bool{"ok": true}) }
+	mux.HandleFunc("GET /healthz", health)
+	mux.HandleFunc("GET /health", health)
 	mux.HandleFunc("GET /api/catalog", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, 200, map[string]any{"providers": gateway.Providers, "faults": gateway.Faults, "prompt": gateway.Prompt})
 	})

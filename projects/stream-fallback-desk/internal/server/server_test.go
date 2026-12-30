@@ -25,6 +25,9 @@ func TestAPI(t *testing.T) {
 		b, _ := io.ReadAll(r.Body)
 		return r.StatusCode, string(b)
 	}
+	if c, _ := get("GET", "/health", ""); c != 200 {
+		t.Fatalf("health %d", c)
+	}
 	if c, b := get("GET", "/", ""); c != 200 || !strings.Contains(b, "Stream Fallback Desk") {
 		t.Fatalf("page %d", c)
 	}
