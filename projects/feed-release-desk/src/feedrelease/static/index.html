@@ -144,7 +144,7 @@ async function run() {
     $("msg").textContent = r.passed ? "All checks pass. Waiting for a person to approve." : "Release blocked. See the gate below.";
     $("msg").className = r.passed ? "ok" : "no";
     $("stats").replaceChildren(...[["Received", r.bronze.rows, r.bronze.total], ["Accepted", r.silver.rows, r.silver.total], ["Quarantined", r.quarantine.length, null]].map(([n, v, t]) => {
-      const d = el("div", undefined, "stat"); d.append(el("span", n), el("b", v + " rows"), el("span", t === null ? "held back" : fmt(t), "mut")); return d; }));
+      const d = el("div", undefined, "stat"); d.append(el("span", n), el("b", v + (v === 1 ? " row" : " rows")), el("span", t === null ? "held back" : fmt(t), "mut")); return d; }));
     rows($("quar"), r.quarantine.map(q => [q.line, q.claim_id, q.reasons.join(", ")]));
     rows($("gold"), r.gold.map(g => [g.provider_id, g.claims, fmt(g.billed), fmt(g.paid)]));
     $("goldsql").textContent = r.gold_sql; $("dbx").textContent = r.databricks_sql;
@@ -156,6 +156,7 @@ async function publish() {
   try {
     const r = await call("/api/publish", {csv:$("csv").value, contract:contract(), approver:$("approver").value, reviewed_digest:digest, released, asks:$("asks").value.split("\n").filter(a => a.trim()).slice(0, 20)});
     released.push(r.release_id);
+    $("msg").textContent = "Approved and released.";
     $("book").textContent = r.runbook; $("s5").hidden = false;
     $("pubmsg").textContent = "Released as " + r.release_id + ". The runbook is below."; $("pubmsg").className = "ok";
   } catch (e) { $("pubmsg").textContent = e.message; $("pubmsg").className = "no"; }
