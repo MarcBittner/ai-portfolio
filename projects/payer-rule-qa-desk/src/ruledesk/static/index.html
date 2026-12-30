@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payer rule QA desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16202a;--mute:#5b6773;--line:#d8dee5;--bg:#f4f6f8;--card:#fff;--go:#0b6e4f;--stop:#a52a2a;--pick:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:980px;margin:0 auto;padding:16px 16px 210px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .5em}h3{font-size:1rem;margin:.8em 0 .3em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.mute{color:var(--mute);font-size:.9rem}
+button,select,input{font:inherit}
+button{padding:8px 14px;border-radius:8px;border:1px solid var(--pick);background:var(--pick);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--pick)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+[aria-pressed=true]{background:var(--ink)!important;border-color:var(--ink)!important;color:#fff!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+ol.chart{margin:0;padding-left:22px}ol.chart li{margin:4px 0;padding:2px 4px}
+ol.chart li.cite{background:#fff3c4}
+.row{border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.row>div:first-child{min-width:0}.row b{display:block}
+.marks{display:flex;gap:4px;flex:none}.marks button{padding:6px 10px}
+.tag{display:inline-block;border-radius:6px;padding:0 8px;font-size:.85rem;font-weight:600;background:#eef1f4}
+.good{color:var(--go)}.bad{color:var(--stop)}
+.verdict{border-left:4px solid var(--line);padding:6px 10px;margin:8px 0;background:#fafbfc}
+pre{white-space:pre-wrap;font-size:.8rem;background:#f4f6f8;padding:10px;border-radius:8px}
+.stats{display:flex;flex-wrap:wrap;gap:18px}.stats b{display:block;font-size:1.4rem}
+label{display:block;margin:6px 0}
+input[type=number]{width:90px}input[type=text]{width:100%;padding:6px}
+select,input[type=number]{padding:5px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;z-index:5}
+#tour p{margin:0 0 8px}#tour button{margin-right:6px}#tour .quiet{background:transparent;color:#fff;border-color:#fff}
+.lit{outline:4px solid #f59e0b;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>Payer rule QA desk</h1>
+<p>An AI read six patient charts to prepare prior authorizations for a lumbar MRI. Check its work against the chart and the plan's rules before anything goes out.</p>
+<p class="mute">Every plan, policy, patient and AI answer here is made up.</p>
+<button type="button" id="start">Start the guided tour</button>
+
+<section id="audit">
+  <h2>1. Audit the AI's work</h2>
+  <div class="tabs" id="cases" role="group" aria-label="Patient"></div>
+  <div class="two">
+    <div><h3 id="who"></h3><ol class="chart" id="chart"></ol></div>
+    <div><h3>What the AI says</h3><div id="fields"></div></div>
+  </div>
+  <p><button type="button" id="check">Check my audit</button> <span class="mute">Mark what is wrong. Unmarked counts as correct.</span></p>
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<section id="treebox">
+  <h2>2. The workflow for this patient</h2>
+  <p class="mute">The plan's decision tree, walked with the facts in the chart.</p>
+  <div id="tree"></div>
+</section>
+
+<section id="changebox">
+  <h2>3. A plan changes a rule</h2>
+  <p class="mute">Preview which open cases change before the workflow is updated. A change with no written source sends its cases to a person.</p>
+  <label>Plan <select id="payer"></select></label>
+  <div class="two">
+    <div>
+      <label><input type="checkbox" id="pa_required"> Authorization required</label>
+      <label><input type="checkbox" id="neuro_required"> Nerve exam finding required</label>
+      <label>Weeks of therapy <input type="number" id="min_weeks" min="0" max="26"></label>
+    </div>
+    <div>
+      <label>Oldest visit note, days <input type="number" id="max_note_age" min="1" max="365"></label>
+      <label>Submit by <select id="channel"><option value="portal">portal</option><option value="fax">fax</option><option value="phone">phone</option></select></label>
+      <label>Written source <input type="text" id="source" maxlength="200" placeholder="for example: plan bulletin, January 2027"></label>
+    </div>
+  </div>
+  <p><button type="button" id="preview">Preview the change</button></p>
+  <div id="changed" aria-live="polite"></div>
+</section>
+
+<section id="quality">
+  <h2>4. How good is the AI on these six?</h2>
+  <div class="stats" id="stats"></div>
+  <details><summary>The SQL behind these numbers</summary><pre id="sql"></pre></details>
+</section>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tourtext"></p>
+  <button type="button" id="back" class="quiet">Back</button><button type="button" id="next">Next</button><button type="button" id="close" class="quiet">Close</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}).then(r => { if (!r.ok) throw new Error("The server refused these values (" + r.status + ")."); return r.json(); });
+let data, current, marks = {};
+
+function pick(id) {
+  current = data.cases.find(c => c.id === id); marks = {};
+  document.querySelectorAll("#cases button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+  $("who").textContent = `${current.patient} · ${current.payer} · today is ${data.today}`;
+  $("chart").replaceChildren(...current.chart.map(t => el("li", t)));
+  const rows = data.fields.map(([k, label]) => [k, label, current.ai[k] || "(nothing)"]);
+  rows.push(["action", "Submission method", current.ai_action]);
+  $("fields").replaceChildren(...rows.map(([k, label, value]) => {
+    const row = el("div", undefined, "row"), left = el("div"), group = el("div", undefined, "marks");
+    left.append(el("span", label, "mute"), el("b", value));
+    group.setAttribute("role", "group"); group.setAttribute("aria-label", label);
+    for (const [mark, text] of [["ok", "OK"], ["wrong", "Wrong"]]) {
+      const b = el("button", text, "quiet"); b.type = "button"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", `${label}: ${text}`);
+      b.addEventListener("click", () => { marks[k] = mark; group.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("result").replaceChildren(); });
+      group.append(b);
+    }
+    row.append(left, group); return row;
+  }));
+  $("result").replaceChildren();
+  fetch(`/api/tree/${id}`).then(r => r.json()).then(t => {
+    const list = el("ol");
+    t.steps.forEach(s => { const li = el("li", s.question + " "); li.append(el("span", s.answer, "tag " + (s.ok ? "good" : "bad"))); list.append(li); });
+    const plan = data.cases.find(c => c.id === id).payer;
+    const g = Object.values(data.payers).find(p => p.name === plan);
+    const more = el("details"); more.append(el("summary", "Process guide for " + plan)); g.guide.forEach(line => more.append(el("p", line)));
+    $("tree").replaceChildren(list, el("div", t.label, "verdict"), more);
+  });
+}
+
+$("check").addEventListener("click", () => post("/api/audit", {case: current.id, marks}).then(r => {
+  const head = el("h3", `You caught ${r.caught} of ${r.errors} error${r.errors === 1 ? "" : "s"}, with ${r.false_alarms} false alarm${r.false_alarms === 1 ? "" : "s"}.`);
+  const box = [head];
+  document.querySelectorAll("#chart li").forEach(li => li.classList.remove("cite"));
+  r.rows.filter(x => x.result !== "correct").forEach(x => {
+    const v = el("div", undefined, "verdict");
+    v.append(el("span", x.result, "tag " + (x.result === "caught" ? "good" : "bad")), el("b", ` ${x.label}`));
+    v.append(el("div", x.result === "false alarm" ? `The AI was right: ${x.ai || "(nothing)"}` : `AI: ${x.ai || "(nothing)"} · record: ${x.right || "(none)"}`), el("div", x.evidence, "mute"));
+    if (x.line !== null) $("chart").children[x.line].classList.add("cite");
+    box.push(v);
+  });
+  box.push(el("p", `If the AI's answers go through unchecked: ${r.on_ai}`), el("p", `From the chart itself: ${r.on_record}`));
+  box.push(el("p", r.needs_person ? "Route: a person reviews this one." : "Route: can go on without a person."));
+  $("result").replaceChildren(...box);
+}));
+
+function loadPayer() {
+  const p = data.payers[$("payer").value];
+  $("pa_required").checked = p.pa_required; $("neuro_required").checked = p.neuro_required;
+  $("min_weeks").value = p.min_weeks; $("max_note_age").value = p.max_note_age; $("channel").value = p.channel;
+  $("source").value = ""; $("changed").replaceChildren();
+}
+$("payer").addEventListener("change", loadPayer);
+$("preview").addEventListener("click", () => post("/api/change", {
+  payer: $("payer").value, pa_required: $("pa_required").checked, neuro_required: $("neuro_required").checked,
+  min_weeks: Number($("min_weeks").value), max_note_age: Number($("max_note_age").value), channel: $("channel").value, source: $("source").value
+}).then(r => {
+  const box = [el("h3", `${r.changed} of ${r.cases.length} open case${r.cases.length === 1 ? "" : "s"} change${r.changed === 1 ? "s" : ""}.`)];
+  r.cases.forEach(c => { const v = el("div", undefined, "verdict"); v.append(el("b", c.patient), el("div", c.changed ? `Before: ${c.before}` : "Same outcome", "mute"), el("div", c.changed ? `After: ${c.after}` : c.after)); box.push(v); });
+  const g = el("details"); g.open = true; g.append(el("summary", r.verified ? "New process guide" : "Draft guide, not verified")); r.guide.forEach(line => g.append(el("p", line)));
+  $("changed").replaceChildren(...box, g);
+}).catch(e => $("changed").replaceChildren(el("p", e.message, "bad"))));
+
+const STEPS = [
+  ["audit", "Pick a patient. Read the chart on the left, then mark each AI answer OK or Wrong."],
+  ["check", "Press Check my audit. You see what you caught, the chart line that proves it and what would have gone out."],
+  ["treebox", "The same patient walked through the plan's decision tree, with the written process guide under it."],
+  ["changebox", "Change a rule, say raise Northfield to 10 weeks of therapy, and preview which cases flip. Leave the source empty and they go to a person."],
+  ["quality", "Field accuracy and completeness across the six charts, with the query that counts them."],
+];
+let step = 0;
+function show(n) {
+  step = n; const [id, text] = STEPS[n];
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  $(id).classList.add("lit"); $(id).scrollIntoView({block: "start"});
+  $("tourtext").textContent = `${n + 1} of ${STEPS.length}. ${text}`;
+  $("back").disabled = n === 0;
+  $("next").textContent = n === STEPS.length - 1 ? "Finish" : "Next";
+  $("tour").hidden = false;
+}
+function end() { $("tour").hidden = true; document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit")); $("start").focus(); }
+$("start").addEventListener("click", () => show(0));
+$("next").addEventListener("click", () => step === STEPS.length - 1 ? end() : show(step + 1));
+$("back").addEventListener("click", () => show(step - 1));
+$("close").addEventListener("click", end);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tour").hidden) end(); });
+
+fetch("/api/start").then(r => r.json()).then(d => {
+  data = d;
+  $("cases").replaceChildren(...d.cases.map(c => { const b = el("button", c.patient, "quiet"); b.type = "button"; b.dataset.id = c.id; b.addEventListener("click", () => pick(c.id)); return b; }));
+  $("payer").replaceChildren(...Object.entries(d.payers).map(([k, p]) => { const o = el("option", p.name); o.value = k; return o; }));
+  loadPayer(); pick(d.cases[0].id);
+  const m = d.metrics;
+  $("stats").replaceChildren(...[[m.accuracy + "%", "fields correct"], [m.completeness + "%", "facts in the chart it filled"], [`${m.cases_with_errors} of ${m.cases}`, "charts with a wrong field"]].map(([n, t]) => { const x = el("div"); x.append(el("b", n), el("span", t, "mute")); return x; }));
+  $("sql").textContent = m.sql;
+});
+</script>
+</body>
+</html>
