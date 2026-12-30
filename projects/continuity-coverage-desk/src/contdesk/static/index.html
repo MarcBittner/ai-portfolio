@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continuity and coverage desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1a1f26;--mute:#5b6572;--line:#d9dee5;--bg:#f2f4f7;--go:#0b6e4f;--stop:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:0 0 6px}p{margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.mute{color:var(--mute);font-size:.87rem}
+button{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;cursor:pointer;max-width:100%}
+button.main{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600}
+button:focus-visible,summary:focus-visible{outline:3px solid #2b6cdf;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#verdict{font-weight:700;font-size:1.3rem}.go{color:var(--go)}.no-go{color:var(--stop)}
+#gaps{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){#findings{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 7px;border:1px solid currentColor}
+.blocker{color:var(--stop)}.warning{color:var(--warn)}.clear{color:var(--go)}
+table{border-collapse:collapse;width:100%;font-size:.82rem;margin:0 0 8px}th,td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+pre{white-space:pre-wrap;background:#f6f8fa;border-radius:8px;padding:8px;font-size:.78rem;margin:6px 0}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.87rem}
+.num{font-size:1.6rem;font-weight:700}
+#tour{position:sticky;bottom:8px;z-index:2;border:2px solid #1d4ed8;box-shadow:0 6px 24px #0003}
+.lit{outline:3px solid #1d4ed8;outline-offset:3px}
+.now{color:var(--stop)}.soon{color:var(--warn)}.later{color:var(--mute)}.planned{color:var(--go)}
+select{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;max-width:100%}
+#matrix th,#matrix td{text-align:center;padding:5px 3px}#matrix td:first-child,#matrix th:first-child{text-align:left;width:40%}#matrix table{table-layout:fixed;font-size:.78rem}td.owns{background:#dbe7ff;font-weight:700}td.can{background:#dcf2e8}td.untrained{background:#fdf0d5}#stranded{font-weight:700}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Continuity and coverage desk</h1>
+  <p>Which critical systems hang on one person, what stops when that person is out, and what is overdue: recovery tests, access reviews, vendor agreements and penetration test fixes.</p>
+  <p class="mute">All data is made up, including every person and vendor. Nothing is connected to a real system.</p>
+  <button id="start-tour">Take the tour</button>
+</header>
+<section class="card" id="gate">
+  <p id="verdict" role="status">Loading…</p>
+  <p class="mute" id="count"></p>
+  <div class="row"><button class="main" id="all" disabled>Plan all urgent gaps</button><button id="reset">Start over</button></div>
+</section>
+<section class="card" id="absence">
+  <h2>Who is out?</h2>
+  <p class="mute">Pick one or more people to see what nobody left can run.</p>
+  <div class="row" id="people"></div>
+  <p id="stranded" role="status"></p>
+</section>
+<section class="card" id="matrix">
+  <h2>Who can run what</h2>
+  <p class="mute">Owns: primary owner. Can: trained backup. Untrained: named as backup, never trained.</p>
+  <table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
+</section>
+<section id="list"><h2>Gaps, most urgent first</h2><div id="gaps"></div></section>
+<section class="card" id="brief">
+  <h2>Report for leadership</h2>
+  <p class="mute">Plain language, with what is planned and what is not.</p>
+  <button id="write">Write the report</button> <button id="save" hidden>Download it</button>
+  <pre id="report" hidden></pre>
+</section>
+<section class="card" id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row"><button class="main" id="tour-next">Next</button><button id="tour-end">Close tour</button></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const add = (parent, tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  parent.appendChild(e);
+  return e;
+};
+let planned = new Set(), out = new Set(), gaps = [], seq = 0;
+const post = data => ({method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
+
+async function render() {
+  const mine = ++seq;
+  let r;
+  try {
+    const res = await fetch("/api/assess", post({planned: [...planned], out: [...out]}));
+    if (!res.ok) throw new Error(res.status);
+    r = await res.json();
+  } catch {
+    $("#verdict").textContent = "The server did not answer. Press Start over to try again.";
+    return;
+  }
+  if (mine !== seq) return;
+  $("#report").hidden = $("#save").hidden = true;
+  gaps = r.gaps;
+  $("#all").disabled = !r.urgent;
+  const v = $("#verdict");
+  v.textContent = r.urgent ? `${r.urgent} urgent gap${r.urgent === 1 ? "" : "s"} with no plan` : "Every urgent gap has a plan";
+  v.className = r.urgent ? "no-go" : "go";
+  $("#count").textContent = `As of ${r.asof}: ${r.open} gaps with no plan, ${r.planned} planned. A plan is not a fix.`;
+
+  const people = $("#people");
+  people.textContent = "";
+  for (const [id, name] of Object.entries(r.people)) {
+    const b = add(people, "button", name, out.has(id) ? "main" : "");
+    b.setAttribute("aria-pressed", out.has(id));
+    b.dataset.id = id;
+    b.onclick = async () => {
+      out.has(id) ? out.delete(id) : out.add(id);
+      await render();
+      $(`#people [data-id="${id}"]`).focus();
+    };
+  }
+  const s = $("#stranded");
+  s.textContent = !out.size ? "Nobody is marked out." : r.stranded.length
+    ? `Nobody left can run ${r.stranded.length}: ${r.stranded.join("; ")}.` : "Every system still has someone who can run it.";
+  s.className = r.stranded.length ? "no-go" : "go";
+
+  const head = $("#head");
+  head.textContent = "";
+  add(head, "th", "System");
+  for (const name of Object.values(r.people)) add(head, "th", name.split(" ")[0]);
+  const rows = $("#rows");
+  rows.textContent = "";
+  for (const m of r.matrix) {
+    const tr = add(rows, "tr");
+    add(tr, "td", m.system);
+    for (const id of Object.keys(r.people)) {
+      const c = m.cells[id];
+      add(tr, "td", out.has(id) && c ? "out" : c, out.has(id) ? "" : c);
+    }
+  }
+
+  const list = $("#gaps");
+  list.textContent = "";
+  for (const g of r.gaps) {
+    const card = add(list, "article", undefined, "card");
+    add(card, "span", g.planned ? "PLANNED" : {now: "URGENT", soon: "SOON", later: "LATER"}[g.level], "tag " + (g.planned ? "planned" : g.level));
+    add(card, "span", " " + g.area, "mute");
+    add(card, "h3", g.title);
+    add(card, "p", g.why, "mute");
+    if (g.planned) add(card, "p", `${g.fix}: ${g.owner}, by ${g.due}.`);
+    const b = add(card, "button", g.planned ? "Remove from plan" : g.fix);
+    b.dataset.id = g.id;
+    b.onclick = async () => {
+      planned.has(g.id) ? planned.delete(g.id) : planned.add(g.id);
+      await render();
+      $(`#gaps [data-id="${g.id}"]`).focus({preventScroll: true});
+    };
+  }
+}
+
+$("#all").onclick = () => { gaps.filter(g => g.level === "now").forEach(g => planned.add(g.id)); render(); };
+$("#reset").onclick = () => { planned.clear(); out.clear(); render(); };
+$("#write").onclick = async () => {
+  const pre = $("#report");
+  try {
+    const res = await fetch("/api/report", post({planned: [...planned]}));
+    if (!res.ok) throw new Error(res.status);
+    pre.textContent = await res.text();
+    $("#save").hidden = false;
+  } catch { pre.textContent = "The report did not load. Try again."; }
+  pre.hidden = false;
+};
+$("#save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("#report").textContent], {type: "text/plain"}));
+  a.download = "technology-risk-summary.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+const STEPS = [
+  ["#gate", "The urgent gaps nobody has a plan for yet."],
+  ["#absence", "Press a name to mark that person out. You see at once which systems nobody left can run."],
+  ["#matrix", "The skills matrix: one row for each critical system. A row with no trained second person is a gap."],
+  ["#list", "Each gap has one button that gives it an owner and a date. It stays visible: planned is not fixed."],
+  ["#brief", "One press writes the summary for leadership: what depends on one person, what is planned, what is not."],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [sel, text] = STEPS[i];
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $(sel).classList.add("lit");
+  $(sel).scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+
+render();
+</script>
+</body>
+</html>
