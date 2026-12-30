@@ -38,7 +38,7 @@ class Desk:
         samples = [{"due": s["due"].isoformat(), "collected": s["collected"].isoformat() if s["collected"] else "",
                     "status": sample_status(s, data.TODAY), "ref": s["ref"]} for s in c["samples"]]
         bad = [s for s in samples if s["status"] in ("late", "missing", "failed")]
-        verdict = "holds" if not bad or cid in self.current else ("exception, response written" if cid in self.responses else "exception")
+        verdict = "holds" if not bad else ("exception, response written" if cid in self.responses else "exception")
         return {**{k: c[k] for k in ("id", "name", "area", "criterion", "question", "team")}, "samples": samples,
                 "verdict": verdict, "bad": bad, "plan": self.plans.get(cid), "response": self.responses.get(cid, ""),
                 "current": self.current.get(cid, "")}

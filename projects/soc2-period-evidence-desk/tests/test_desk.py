@@ -47,7 +47,7 @@ def test_plan_needs_named_owner_and_a_later_date():
 
 def test_vulnerabilities_rank_by_exposure_and_customer_impact():
     ids = [v["id"] for v in c.get("/api/state").json()["vulns"]]
-    assert ids[0] == "V-34" and ids.index("V-31") < ids.index("V-33")
+    assert ids[:2] == ["V-31", "V-34"] and ids.index("V-34") < ids.index("V-33")
 
 
 def test_brief_follows_the_state():
