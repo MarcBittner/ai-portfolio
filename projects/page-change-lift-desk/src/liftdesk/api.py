@@ -13,7 +13,6 @@ from . import checks, estimator, method, own
 from .data import TYPES, world
 
 
-
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     results()
