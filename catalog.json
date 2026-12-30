@@ -10813,5 +10813,10 @@
     "name": "soc2-period-evidence-desk",
     "tag": "A SOC 2 Type II auditor asks whether each control worked for the whole period, and enterprise customers ask the same in their security reviews.",
     "url": "https://soc2-period-evidence-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "security-finding-router",
+    "tag": "Four scanners, one fix list: each finding gets an owner, a level with reasons and a due date, and a release gate answers whether a service may ship.",
+    "url": "https://security-finding-router.demo.tanglement.ai"
   }
 ]
