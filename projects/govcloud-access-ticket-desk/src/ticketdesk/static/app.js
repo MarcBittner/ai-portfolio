@@ -28,6 +28,7 @@ function open(kind, ticket) {
   const form = $("#facts");
   form.replaceChildren();
   form.dataset.kind = kind;
+  if (ticket) $("#kind").value = "";
   catalog.kinds[kind].questions.forEach((question) => {
     const label = make("label", question.label, "f");
     const select = make("select");
