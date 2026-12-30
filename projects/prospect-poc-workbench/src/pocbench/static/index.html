@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prospect POC Workbench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Prospect POC Workbench</h1>
+  <p>Show a buyer that one platform can answer a question across HR, payroll, devices and apps, then act on it. All people and figures are made up.</p>
+  <button id="start-tour" type="button">Guided tour</button>
+</header>
+<nav aria-label="Sections">
+  <button type="button" data-tab="ask" aria-current="true">1. Ask</button>
+  <button type="button" data-tab="flow">2. Automate</button>
+  <button type="button" data-tab="call">3. Call the API</button>
+  <button type="button" data-tab="scope">4. POC sheet</button>
+</nav>
+<main>
+  <section id="ask">
+    <h2>Ask across four systems</h2>
+    <p>The prospect keeps these records in four places. Write one filter.</p>
+    <div class="chips">
+      <button type="button" data-q='department = "Sales" and device = "none" and status = "active"'>Sales staff with no computer</button>
+      <button type="button" data-q='status = "active" and payroll = "no"'>Active but not on payroll</button>
+      <button type="button" data-q='status = "terminated" and email = "yes"'>Left but still has email</button>
+    </div>
+    <label for="filter">Filter</label>
+    <textarea id="filter" rows="3" maxlength="300" spellcheck="false">status = "terminated" and email = "yes"</textarea>
+    <p class="hint">Fields: <span id="fields"></span>. Join with and / or.</p>
+    <button type="button" class="primary" id="run">Run query</button>
+    <div id="ask-out" role="status"></div>
+  </section>
+  <section id="flow" hidden>
+    <h2>Turn the answer into a workflow</h2>
+    <label for="trigger">When</label>
+    <select id="trigger"></select>
+    <label for="rule-filter">Only if (same filter language, empty means everyone)</label>
+    <textarea id="rule-filter" rows="2" maxlength="300" spellcheck="false">department = "Sales"</textarea>
+    <fieldset><legend>Then</legend><div id="actions"></div></fieldset>
+    <button type="button" class="primary" id="preview">Show who it covers</button>
+    <div id="flow-out" role="status"></div>
+  </section>
+  <section id="call" hidden>
+    <h2>Send an event to the API</h2>
+    <p>Your workflow from step 2 is inside the request. Change anything and send it again.</p>
+    <label for="body">POST /api/events</label>
+    <textarea id="body" rows="14" spellcheck="false"></textarea>
+    <div class="row">
+      <button type="button" class="primary" id="send">Send request</button>
+      <button type="button" id="rebuild">Rebuild from workflow</button>
+    </div>
+    <div id="call-out" role="status"></div>
+    <h3>The same call from a terminal</h3>
+    <pre id="curl"></pre>
+  </section>
+  <section id="scope" hidden>
+    <h2>Proof-of-concept sheet</h2>
+    <p>What the prospect asked to see, checked against what you just built.</p>
+    <ul id="checks"></ul>
+    <h3>How each action is delivered</h3>
+    <div id="delivery"></div>
+    <button type="button" class="primary" id="copy">Copy the sheet</button>
+    <span id="copied" role="status"></span>
+  </section>
+</main>
+<aside id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <div class="row">
+    <span id="tour-step"></span>
+    <button type="button" id="tour-close">Close</button>
+    <button type="button" class="primary" id="tour-next">Next</button>
+  </div>
+</aside>
+<footer>A sample tool with invented data. No sign-in, nothing is saved on the server. It is not a product of any company.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

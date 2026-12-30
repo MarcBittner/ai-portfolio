@@ -1,0 +1,29 @@
+:root { --ink:#182230; --mute:#546275; --line:#d5dce6; --bg:#f4f6f9; --accent:#1b5e8c; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); overflow-wrap:anywhere; }
+header, nav, main, footer { max-width:900px; margin:0 auto; padding:0 14px; }
+h1 { font-size:1.5rem; margin:18px 0 4px; }
+h2 { font-size:1.2rem; margin-top:0; }
+nav { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+button { font:inherit; min-height:44px; padding:8px 14px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer; }
+button.primary, nav button[aria-current="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+:focus-visible { outline:3px solid #e58a00; outline-offset:2px; }
+section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin:12px 0; }
+label, legend { display:block; font-weight:600; margin:12px 0 4px; }
+textarea, select { width:100%; font:15px/1.4 ui-monospace, monospace; padding:9px; border:1px solid #9aa7b8; border-radius:8px; background:#fff; color:var(--ink); }
+fieldset { border:0; padding:0; margin:0; }
+#actions label { font-weight:400; display:flex; gap:10px; align-items:center; min-height:36px; margin:0; }
+#actions input { width:20px; height:20px; }
+.chips, .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+.hint, footer { color:var(--mute); font-size:.9rem; }
+pre { background:#101826; color:#e8eef7; padding:12px; border-radius:8px; white-space:pre-wrap; font-size:13px; }
+.error { color:#a11212; font-weight:600; }
+.count { font-weight:700; }
+.card { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:6px 0; }
+.card small { display:block; color:var(--mute); }
+#checks li { margin:6px 0; }
+footer { padding:14px 14px 220px; }
+#tour { position:fixed; left:8px; right:8px; bottom:8px; max-width:520px; margin:0 auto; background:#fff; border:2px solid var(--accent); border-radius:12px; padding:10px 14px; box-shadow:0 8px 24px #0003; }
+#tour p { margin:0; }
+#tour-step { margin-right:auto; color:var(--mute); }
+[hidden] { display:none !important; }
