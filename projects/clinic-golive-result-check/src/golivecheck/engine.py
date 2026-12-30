@@ -113,6 +113,9 @@ def route_all(messages: list[str], fixes: set[str]) -> list[dict]:
     return rows
 
 
+PROBLEMS = {"missed": "Urgent result not flagged", "held": "Stuck, nobody sees it", "twice": "Shown twice", "stale": "Old value still shown", "wrong": "Wrong queue"}
+
+
 def _problem(row: dict, expected: str) -> str:
     got = row["queue"]
     if got == expected:
@@ -161,7 +164,7 @@ def note(fixes: set[str], rows: list[dict], open_items: list[dict], ready: bool)
         *([f"- {label}. {why}" for fid, label, why in FIXES if fid in fixes] or ["- none"]),
         "",
         "## Still wrong",
-        *([f"- {r['control_id']} {r['test']} {r['shown']}: in {r['queue']}. {r['reason']}." for r in bad] or ["- none"]),
+        *([f"- {r['control_id']} {r['test']} {r['shown']}: {PROBLEMS[r['problem']]}. In {r['queue']}: {r['reason']}." for r in bad] or ["- none"]),
         "",
         "## Open items with an owner",
         *([f"- {r['control_id']} patient {r['patient']}: {r['reason']}. Owner: {r['owner']}." for r in open_items] or ["- none"]),

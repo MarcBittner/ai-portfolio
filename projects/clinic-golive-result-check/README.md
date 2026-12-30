@@ -11,6 +11,8 @@ visitor types.
 
 **Live demo: [clinic-golive-result-check-demo.tanglement.dev](https://clinic-golive-result-check-demo.tanglement.dev)**
 
+![The verdict and the setup changes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/clinic-golive-result-check/docs/screenshot.png)
+
 The clinic, clinicians, patients and results are invented. The ranges are examples, not
 medical advice. No model is used and nothing a visitor types is stored.
 
