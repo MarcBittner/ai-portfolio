@@ -27,7 +27,7 @@ test("wrong input names the field", async () => {
   for (const [data, field] of [[{ question: " ", stage: 1 }, /question/], [{ question: "DM-1001", stage: 9 }, /stage/]] as const) {
     const r = await post("/api/ask", data);
     assert.equal(r.status, 400);
-    assert.match((await r.json()).error, field);
+    assert.match(((await r.json()) as { error: string }).error, field);
   }
 });
 
