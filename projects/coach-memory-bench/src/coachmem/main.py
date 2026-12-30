@@ -19,10 +19,14 @@ async def cache_assets(request: Request, call_next):
     return response
 
 
+def web_files(directory: Path) -> StaticFiles:
+    return StaticFiles(directory=directory, html=True)
+
+
 @app.get("/health")
 def health() -> dict[str, bool]:
     return {"ok": True}
 
 
 if DIST.is_dir():
-    app.mount("/", StaticFiles(directory=DIST, html=True), name="web")
+    app.mount("/", web_files(DIST), name="web")
