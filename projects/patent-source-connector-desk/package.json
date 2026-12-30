@@ -1,0 +1,21 @@
+{
+  "name": "patent-source-connector-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Wire a new legal-status source into a patent agent in stages: thin TypeScript connector, MCP tools, cited answers, a draft checker and a scored question set. Invented data.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.web.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Patent source connector desk</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Patent source connector desk</h1>
+  <p>A patent agent needs a new source, a legal status register, before every field is understood. Add it in stages and see what each stage lets the agent answer. Every patent, company and record here is invented. Not legal advice.</p>
+  <button id="tourStart">Guided tour</button>
+</header>
+<main>
+  <section class="card" id="sStage">
+    <h2>1. Ship in stages</h2>
+    <div class="row" id="stages">
+      <button data-stage="1" aria-pressed="true">Search only</button>
+      <button data-stage="2" aria-pressed="false">Add legal status</button>
+      <button data-stage="3" aria-pressed="false">Add current owner</button>
+    </div>
+    <p class="hint">Tools the agent has now, listed over MCP:</p>
+    <ul id="tools"></ul>
+    <details><summary>Answering rules sent to the agent</summary><pre id="skill" tabindex="0"></pre></details>
+    <details><summary>Use these tools from your own MCP client</summary><pre id="mcp" tabindex="0"></pre></details>
+  </section>
+
+  <section class="card" id="sAsk">
+    <h2>2. Ask the agent</h2>
+    <form id="askForm">
+      <label>Question <input id="question" maxlength="200" value="Which pump seal patents could still block us?"></label>
+      <div class="row">
+        <button type="button" class="example">Which pump seal patents could still block us?</button>
+        <button type="button" class="example">Who owns DM-1002?</button>
+        <button type="button" class="example">Which battery cooling patents could still block us?</button>
+      </div>
+      <label>Make the new source misbehave
+        <select id="fault">
+          <option value="none">It works</option>
+          <option value="rate_limit">It limits the rate</option>
+          <option value="renamed_field">It renames a field</option>
+          <option value="down">It is down</option>
+        </select>
+      </label>
+      <button class="primary">Ask</button>
+    </form>
+    <p id="summary" class="outcome" aria-live="polite"></p>
+    <div id="findings"></div>
+    <details id="callsBox" hidden><summary>Tool calls</summary><ol id="calls"></ol></details>
+    <p class="hint">No language model runs here. A small rule planner picks the tools, so each step repeats exactly.</p>
+  </section>
+
+  <section class="card" id="sSource">
+    <h2>3. What the new source really holds</h2>
+    <p class="hint">Profiled from the sample, so the gaps are known before users meet them.</p>
+    <table><thead><tr><th>Field</th><th>Filled</th><th>Connector reads it</th></tr></thead><tbody id="fields"></tbody></table>
+    <ul id="gaps"></ul>
+    <details><summary>One raw record</summary><pre id="sample" tabindex="0"></pre></details>
+  </section>
+
+  <section class="card" id="sCheck">
+    <h2>4. Check a draft answer</h2>
+    <form id="checkForm">
+      <label>Draft <textarea id="draft" rows="5" maxlength="1000">DM-1001 is in force until 2036.
+DM-1002 is owned by Heron Seal Holdings.
+DM-1005 is in force.</textarea></label>
+      <button class="primary">Check draft</button>
+    </form>
+    <ul id="checked" aria-live="polite"></ul>
+  </section>
+
+  <section class="card" id="sScore">
+    <h2>5. Score the rules on labelled questions</h2>
+    <p class="hint">Rules v1 answered with whatever it had. Rules v2 says what it did not check.</p>
+    <button id="score">Run 8 questions</button>
+    <p id="totals" class="outcome" aria-live="polite"></p>
+    <ul id="rows"></ul>
+  </section>
+</main>
+<p id="error" role="alert"></p>
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+  <p id="tourText" aria-live="polite"></p>
+  <div class="row"><button id="tourBack">Back</button><button id="tourNext" class="primary">Next</button><button id="tourClose">Close tour</button></div>
+</div>
+<script type="module" src="build/app.js"></script>
+</body>
+</html>
