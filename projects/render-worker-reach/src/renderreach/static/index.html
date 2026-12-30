@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Render worker reach</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--tx:#e6ebf2;--mut:#9aa8bc;--ok:#3fb68b;--warn:#e5a93d;--bad:#e5645b;--acc:#6aa7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+p{margin:6px 0}.mut{color:var(--mut)}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px}@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+button{font:inherit;background:#10161d;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#04101f;font-weight:600}
+button.on{border-color:var(--acc)}button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.wide{width:100%;text-align:left;margin-bottom:8px}
+textarea{width:100%;height:150px;background:#10161d;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font:13px ui-monospace,monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0f14;border-radius:8px;padding:10px;font-size:13px}
+.verdict{font-size:26px;font-weight:700}.block{color:var(--bad)}.incomplete,.fix{color:var(--warn)}.pass{color:var(--ok)}
+.sev{display:inline-block;font-size:12px;text-transform:uppercase;border:1px solid;border-radius:5px;padding:0 7px}
+.critical{color:var(--bad)}.high{color:var(--warn)}.medium{color:var(--acc)}
+.finding{overflow-wrap:anywhere}.err{color:var(--bad)}
+#tour{position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:auto;background:#1e2733;border:2px solid var(--acc);border-radius:12px;padding:14px;display:none;z-index:5;max-height:45vh;overflow:auto}
+.lit{outline:2px solid var(--acc);outline-offset:4px;border-radius:10px}
+body.touring{padding-bottom:48vh}
+</style></head><body>
+<header>
+<h1>Render worker reach</h1>
+<p>A screenshot service opens pages that customers, and now their agents, write. If one escapes the browser, what can it touch? Paste a Terraform plan and see each path and the change that closes it.</p>
+<p class="mut">Made-up data: the service, account number, names and token in the sample do not belong to anyone. Nothing you paste is stored.</p>
+<div class="row"><button id="start" class="pri">Take the tour</button></div>
+</header>
+<main>
+<div>
+ <section class="card" id="plans"><h2>1. A plan</h2>
+  <button class="wide on" id="s1">Sample: the render grid as first written</button>
+  <button class="wide" id="s2">Sample: a policy only known after apply</button>
+  <details><summary>Paste your own plan</summary>
+   <p class="mut">Output of <code>terraform show -json plan.out</code>. It reads ECS tasks and services, role policies written in the plan, security groups, launch templates, CloudTrail and flow logs. Nothing else.</p>
+   <label for="paste" class="mut">Plan JSON</label><textarea id="paste" spellcheck="false"></textarea>
+   <div class="row"><button id="load">Show the sample JSON</button><button id="runp" class="pri">Review my plan</button></div>
+  </details>
+  <p class="err" id="err" role="alert"></p>
+ </section>
+ <section class="card"><h2>What it cannot see</h2><p class="mut">A clean result means these checks found no path. It is not proof of isolation: permission boundaries, organisation policies, network ACLs and anything built outside the plan are not read.</p></section>
+</div>
+<div>
+ <section class="card" id="result" aria-live="polite"><h2>2. Verdict</h2><div id="verdict" class="verdict">Reading the sample…</div><p id="count" class="mut"></p>
+  <div class="row"><button id="all">Apply every fix</button><button id="reset">Undo fixes</button></div></section>
+ <div id="findings"></div>
+</div>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><p id="ttext"></p><div class="row"><button id="next" class="pri">Next</button><button id="end">Close tour</button></div></div>
+<script>
+const $=s=>document.querySelector(s);let plan,fixes=[],ids=[],seq=0;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+async function api(url,body){const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);const j=await r.json();if(!r.ok)throw Error(j.detail);return j}
+async function run(){const mine=++seq;$('#err').textContent='';
+ try{const r=await api('/api/review',{plan,fixes});if(mine!==seq)return;render(r)}catch(e){if(mine!==seq)return;$('#err').textContent=e.message;$('#verdict').textContent='Not reviewed';$('#verdict').className='verdict';$('#count').textContent='';$('#findings').replaceChildren()}}
+function render(r){$('#verdict').textContent=r.label;$('#verdict').className='verdict '+r.verdict;
+ ids=r.findings.map(f=>f.id);
+ $('#count').textContent=`${r.findings.length} of ${r.checks} paths open`+(r.applied.length?`, ${r.applied.length} fixes applied to a copy of the plan`:'')+'.';
+ const box=$('#findings');box.replaceChildren();
+ for(const g of r.gaps){const c=el('div','card finding');c.append(el('span','sev high','not verified'),el('p','',g));box.append(c)}
+ for(const f of r.findings){const c=el('article','card finding');c.append(el('span','sev '+f.severity,f.severity),el('p','',f.title));
+  for(const e of f.evidence)c.append(el('p','mut',e));
+  const d=el('details');d.append(el('summary','','Terraform change'),el('p','',f.fix),el('pre','',f.terraform));
+  const b=el('button','','Apply this fix');b.onclick=()=>{fixes.push(f.id);run()};c.append(d,b);box.append(c)}}
+async function sample(unknown){fixes=[];$('#s1').classList.toggle('on',!unknown);$('#s2').classList.toggle('on',unknown);
+ try{plan=await api('/api/sample?unknown_policy='+unknown)}catch(e){$('#err').textContent='Could not load the sample. Reload the page.';return}await run()}
+$('#s1').onclick=()=>sample(false);$('#s2').onclick=()=>sample(true);
+$('#load').onclick=async()=>{$('#paste').value=JSON.stringify(await api('/api/sample'),null,1)};
+$('#runp').onclick=()=>{fixes=[];try{plan=JSON.parse($('#paste').value)}catch(e){seq++;$('#err').textContent='plan: that is not valid JSON';return}$('#s1').classList.remove('on');$('#s2').classList.remove('on');run()};
+$('#all').onclick=()=>{fixes=fixes.concat(ids);run()};$('#reset').onclick=()=>{fixes=[];run()};
+const steps=[['#plans','Start with a plan. This sample is a render grid written the quick way. Your own plan goes in the box below the samples.',()=>sample(false)],
+ ['#result','The verdict answers one question: if a page takes over a worker, does it reach something it should not? Critical paths block.'],
+ ['#findings','Each card names the resource that opens the path. “Terraform change” shows the repair, and “Apply this fix” reruns the review on a copy.'],
+ ['#result','Now every fix is applied. The count falls to zero.',()=>{fixes=fixes.concat(ids);return run()}],
+ ['#plans','Last: a policy that is only known after apply. The review lists what it could not verify, and it never says pass.',()=>sample(true)]];
+let at=-1;
+async function step(i){document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));
+ if(i<0||i>=steps.length){at=-1;$('#tour').style.display='none';document.body.classList.remove('touring');return}
+ at=i;const [target,text,act]=steps[i];document.body.classList.add('touring');$('#tour').style.display='block';$('#ttext').textContent=`${i+1}/${steps.length}. ${text}`;
+ $('#next').textContent=i===steps.length-1?'Finish':'Next';if(act)await act();if(at!==i)return;$(target).classList.add('lit');$(target).scrollIntoView({behavior:'smooth',block:'start'})}
+$('#start').onclick=()=>step(0);$('#next').onclick=()=>step(at+1);$('#end').onclick=()=>step(-1);
+sample(false);
+</script></body></html>
