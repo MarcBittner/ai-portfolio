@@ -37,7 +37,7 @@ def test_tradeoff_names_a_deferral_that_brings_the_late_item_on_time():
     out = plan.forecast(items)
     t = out["tradeoffs"][0]
     assert (t["late"], t["defer"]) == ("B", "A")
-    assert rows(items, deferred=["A"])["B"]["status"] == "on time"
+    assert rows(items)["B"]["status"] == "late" and rows(items, deferred=["A"])["B"]["status"] == "tight"
 
 
 def test_cycle_and_unknown_dependency_are_refused():
