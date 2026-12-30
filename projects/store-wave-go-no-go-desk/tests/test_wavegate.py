@@ -23,6 +23,12 @@ def test_recovery_saves_exactly_what_it_says_and_nothing_off_the_path():
     assert next(o for o in base["options"] if o["id"] == "extra_data")["saves"] == 0
 
 
+def test_a_vendor_commitment_does_not_move_with_the_plan():
+    committed = [v["committed"] for v in ask()["vendors"]]
+    changed = ask(slips={"design": 10}, applied=["split_pos"])["vendors"]
+    assert [v["committed"] for v in changed] == committed
+
+
 def test_go_needs_every_gate():
     done = dict(applied=["overlap_training", "second_shift", "split_pos"], closed=["D-101", "D-107"],
                 signed=["operations", "finance", "support"])
