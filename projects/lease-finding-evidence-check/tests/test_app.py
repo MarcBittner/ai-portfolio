@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from leasecheck import data, evals
+from leasecheck import data, evals, gateway
 from leasecheck.api import app
 
 c = TestClient(app)
@@ -49,3 +49,11 @@ def test_evaluation_reports_the_misses_by_kind():
 def test_live_answer_without_a_gateway_says_so():
     r = c.post("/api/ask", json={"question": "How many days notice?"})
     assert r.status_code == 503 and "No live answer" in r.json()["detail"]
+
+
+def test_live_answer_that_does_not_state_its_number_is_asked_again(monkeypatch):
+    quote = '"value": "60", "doc": "lease", "quote": "on sixty (60) days written notice"}'
+    replies = iter(['{"claim": "This lease is dated 2025.", ' + quote, '{"claim": "60 days notice.", ' + quote])
+    monkeypatch.setattr(gateway, "chat", lambda *a: {"text": next(replies), "model": "m", "tier": "t", "ms": 1})
+    r = c.post("/api/ask", json={"question": "How many days notice ends the lease?"}).json()
+    assert (r["verdict"], r["attempts"], r["claim"]) == ("supported", 2, "60 days notice.")

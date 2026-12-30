@@ -45,15 +45,29 @@ SYSTEM = ("You answer one question about project documents. Reply with JSON only
           "quote is copied word for word from one line. value is the number you state, as written in the quote.")
 
 
-def ask_model(question: str, docs: dict, visitor: str = "") -> dict:
-    text = "\n".join(f"[{key}] {line[1]}" for key, d in docs.items() for line in d["lines"])
-    reply = gateway.chat(SYSTEM, f"{text}\n\nQuestion: {question}", visitor)
-    m = re.search(r"\{.*\}", reply["text"], re.DOTALL)
+def _draft(text: str) -> dict:
+    m = re.search(r"\{.*\}", text, re.DOTALL)
     try:
         a = json.loads(m.group(0))
-        draft = {"claim": str(a["claim"])[:300], "value": str(a["value"])[:60], "rule": "quoted",
-                 "cites": [{"doc": str(a["doc"]), "quote": str(a["quote"])[:300]}]}
+        return {"claim": str(a["claim"])[:300], "value": str(a["value"])[:60], "rule": "quoted",
+                "cites": [{"doc": str(a["doc"]), "quote": str(a["quote"])[:300]}]}
     except (AttributeError, ValueError, KeyError, TypeError) as e:
         raise RuntimeError("the model did not return the asked form") from e
+
+
+def ask_model(question: str, docs: dict, visitor: str = "") -> dict:
+    lines = retrieve(question, docs) or [{"doc": k, "text": t} for k, d in docs.items() for _, t, _ in d["lines"]]
+    prompt = "\n".join(f"[{x['doc']}] {x['text']}" for x in lines) + f"\n\nQuestion: {question}"
+    for attempt in (1, 2):
+        reply = gateway.chat(SYSTEM, prompt, visitor)
+        draft = _draft(reply["text"])
+        result = check.verify(draft, docs)
+        stated = set(check.numbers(draft["value"]))
+        if result["verdict"] != check.REJECTED and not stated <= set(check.numbers(draft["claim"])):
+            result = {**result, "verdict": check.REJECTED,
+                      "reasons": [f"The answer's sentence does not state {draft['value']}."]}
+        if result["verdict"] != check.REJECTED:
+            break
+        prompt += f"\nYour last answer was refused: {result['reasons'][0]} Answer again."
     return {"claim": draft["claim"], "model": reply["model"] or reply["tier"], "ms": reply["ms"],
-            **check.verify(draft, docs)}
+            "attempts": attempt, **result}
