@@ -123,7 +123,7 @@ def money(n):
 
 def report(p, businesses):
     names = " and ".join(BUSINESSES[b] for b in BUSINESSES if b in businesses) or "no acquired business"
-    lines = [f"Technology fold-in: {names}. As of {p['as_of']}.", ""]
+    lines = [f"Technology fold-in as of {p['as_of']}: {names}", ""]
     for kind, label in (("opex", "Operating spend"), ("capex", "Capital spend")):
         b = p["budget"][kind]
         lines.append(f"{label}: forecast {money(b['forecast'])} against {money(b['budget'])}, "
