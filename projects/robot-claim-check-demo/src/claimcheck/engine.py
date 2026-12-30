@@ -59,7 +59,7 @@ def pct(x: float) -> str:
 
 def success(c: dict) -> dict:
     target, k, n, left_out = c["claimed_pct"] / 100, c["successes"], c["trials"], c["left_out"]
-    total = n
+    total = n + left_out
     low, high = wilson(k, total)
     verdict = judge_rate(k, total, target)
     facts = [f"Reported: {k} of {n} picks, {pct(k / n)}."]
