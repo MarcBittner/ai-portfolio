@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Failure domain check for a new service</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202b;--mute:#566372;--line:#d9dee5;--blue:#1d4ed8;--red:#b42318;--amber:#8a5300;--green:#146c43}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:16px 16px 180px}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 10px}
+.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;align-items:start}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:.85rem;font-weight:600;margin-top:10px}
+input,select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+button{font:inherit;cursor:pointer;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:7px;padding:8px 12px}
+button.main{background:var(--blue);color:#fff}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.err{color:var(--red);font-size:.85rem}
+.verdict{font-size:1.2rem;font-weight:700}.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+.finding{border-left:4px solid var(--red);padding:6px 0 6px 10px;margin-top:12px}.finding.caution{border-color:var(--amber)}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.zone{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.85rem}
+.zone.lost{background:#fdecea;border-color:var(--red)}
+.pod{display:inline-block;width:18px;height:18px;border-radius:4px;background:var(--green);margin:2px}
+.lost .pod,.lost .db{background:var(--red);text-decoration:line-through}
+.db{display:block;margin-top:4px;padding:2px 4px;border-radius:4px;background:#e7ecf3;font-size:.75rem}
+.lost .db{color:#fff}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+pre{background:#101826;color:#e6edf5;border-radius:8px;padding:12px;overflow:auto;max-height:340px;font-size:.78rem;margin:10px 0 0}
+#tour{position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px;z-index:5;box-shadow:0 6px 24px #0005}
+#tour button{background:#fff;border-color:#fff;color:var(--ink)}
+.lit{outline:3px solid #f59e0b;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Failure domain check for a new service</h1>
+<p>A product team asks the platform for a service. See what one lost zone or one bad release does to it, fix that, then take the Terraform and Kubernetes files.</p>
+<p class="mute">A demo with made-up data: the service, traffic and failure rates are invented. Nothing is deployed to any cloud.</p>
+<div class="row"><button id="tourStart">Guided tour</button><button id="reset">Reset sample</button></div>
+
+<div class="cols">
+<form class="card" id="form" novalidate>
+<h2>Service request</h2>
+<label for="name">Service name</label><input id="name" name="name" autocomplete="off">
+<div class="two">
+<div><label for="cloud">Cloud</label><select id="cloud" name="cloud"><option value="aws">AWS</option><option value="gcp">GCP</option></select></div>
+<div><label for="slo">Availability target</label><select id="slo" name="slo"><option value="99">99%</option><option value="99.5">99.5%</option><option value="99.9">99.9%</option><option value="99.95">99.95%</option><option value="99.99">99.99%</option></select></div>
+<div><label for="replicas">Replicas</label><input id="replicas" name="replicas" type="number" min="1" max="30" inputmode="numeric"></div>
+<div><label for="zones">Zones</label><select id="zones" name="zones"><option>1</option><option>2</option><option>3</option></select></div>
+<div><label for="peak">Peak requests a second</label><input id="peak" name="peak" type="number" min="1" inputmode="numeric"></div>
+<div><label for="per_replica">One replica serves</label><input id="per_replica" name="per_replica" type="number" min="1" inputmode="numeric"></div>
+</div>
+<label for="database">Database</label><select id="database" name="database"><option value="none">None</option><option value="single">One copy in one zone</option><option value="multi">Standby in a second zone</option></select>
+<label for="rollout">Release</label><select id="rollout" name="rollout"><option value="all">All at once</option><option value="canary">Canary: 5%, 50%, all</option></select>
+<label for="access">Cloud permissions</label><input id="access" name="access" autocomplete="off">
+<div id="errors" class="err" role="alert"></div>
+<div class="row"><button class="main" id="check">Check request</button></div>
+</form>
+
+<div style="min-width:0">
+<section class="card" id="result" aria-live="polite">
+<div id="verdict" class="verdict">Loading</div>
+<div id="summary" class="mute"></div>
+<div id="findings"></div>
+<div class="row"><button id="fixAll" hidden>Apply every fix</button><button id="copy">Copy review note</button></div>
+<div id="copied" class="mute" role="status"></div>
+</section>
+
+<section class="card" id="drill">
+<h2>Outage drill</h2>
+<div class="row" id="zoneButtons" style="margin-top:0"></div>
+<div class="zones" id="zoneMap"></div>
+<p id="drillText" role="status"></p>
+</section>
+
+<section class="card" id="budget">
+<h2>Error budget, 30 days</h2>
+<div id="budgetLine"></div>
+<table><thead><tr><th>Cause</th><th>A month</th><th>Minutes each</th><th>Minutes</th></tr></thead><tbody id="causes"></tbody></table>
+</section>
+</div>
+</div>
+
+<section class="card" id="files">
+<h2>Files for the pull request</h2>
+<p class="mute">A starting draft made from the form. Read them before use; they have not been run against an account.</p>
+<div class="row" id="tabs"></div>
+<pre id="code" tabindex="0"></pre>
+</section>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+<div id="tourText"></div>
+<div class="row"><button id="tourNext">Next</button><button id="tourEnd">End tour</button></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const numbers=["replicas","zones","peak","per_replica","slo"];
+let sample,last,file=0,lost=null,step=0;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+function fill(s){for(const[k,v]of Object.entries(s))$(k).value=v}
+function spec(){const s={};for(const e of $("form").elements)if(e.name)s[e.name]=numbers.includes(e.name)?Number(e.value):e.value;return s}
+async function check(){
+  $("errors").textContent="";
+  for(const e of $("form").elements)e.removeAttribute("aria-invalid");
+  let res,data;
+  try{res=await fetch("api/review",{method:"POST",body:JSON.stringify(spec())});data=await res.json()}
+  catch{$("errors").textContent="The server did not answer. Press Check request again.";return}
+  if(!res.ok){
+    for(const[k,v]of Object.entries(data.errors)){
+      const label=document.querySelector(`label[for=${k}]`);
+      $("errors").append(el("div",(label?label.textContent:"Request")+": "+v));
+      if($(k))$(k).setAttribute("aria-invalid","true");
+    }
+    $("verdict").textContent="Fix the form to check it";$("verdict").className="verdict warn";return;
+  }
+  last=data;lost=null;render();
+}
+function apply(patch){for(const[k,v]of Object.entries(patch))$(k).value=v;check()}
+function render(){
+  const r=last,blocks=r.findings.filter(f=>f.level==="block").length;
+  $("verdict").textContent=r.ready?"Ready to merge":`Held: ${blocks} to fix`;
+  $("verdict").className="verdict "+(r.ready?"ok":"bad");
+  $("summary").textContent=`About ${r.expected} minutes of downtime expected in 30 days; ${r.budget} allowed.`;
+  $("findings").replaceChildren(...r.findings.map(f=>{
+    const d=el("div",undefined,"finding "+f.level);
+    d.append(el("strong",(f.level==="block"?"Must fix: ":"Caution: ")+f.title),el("div",f.why));
+    if(f.patch){const b=el("button",f.fix);b.onclick=()=>apply(f.patch);d.append(b)}
+    return d}));
+  $("fixAll").hidden=!r.findings.some(f=>f.patch);
+  $("zoneButtons").replaceChildren(...r.zones.map(z=>{const b=el("button","Lose zone "+z.zone);b.type="button";b.setAttribute("aria-pressed",lost===z.zone);b.onclick=()=>{lost=lost===z.zone?null:z.zone;render();$("zoneButtons").querySelector("[aria-pressed=true]")?.focus()};return b}));
+  $("zoneMap").replaceChildren(...r.zones.map((z,i)=>{
+    const d=el("div",undefined,"zone"+(lost===z.zone?" lost":""));
+    d.append(el("strong","Zone "+z.zone+(lost===z.zone?" (out)":"")),el("br"));
+    for(let n=0;n<z.pods;n++){const p=el("span",undefined,"pod");p.title="replica";d.append(p)}
+    d.append(el("div",z.pods+(z.pods===1?" replica":" replicas")));
+    if($("database").value!=="none"&&(i===0||(i===1&&$("database").value==="multi")))d.append(el("span",i===0?"database":"standby","db"));
+    return d}));
+  const z=r.zones.find(z=>z.zone===lost);
+  const words={up:"The service stays up.",degraded:"The service is degraded: some requests fail.",down:"The service is down."};
+  $("drillText").className=z?(z.state==="up"?"ok":"bad"):"mute";
+  $("drillText").textContent=z?`${words[z.state]} ${z.left} of ${z.need} needed replicas left. Database: ${z.database}.`:`Peak needs ${r.need} replicas. Press a zone to take it out.`;
+  $("budgetLine").textContent=`${r.expected} of ${r.budget} minutes`;
+  $("budgetLine").className="verdict "+(r.expected>r.budget?"bad":"ok");
+  $("causes").replaceChildren(...r.causes.map(c=>{const tr=el("tr");for(const v of[c.cause,c.per_month,c.minutes,c.expected])tr.append(el("td",v));return tr}));
+  $("tabs").replaceChildren(...r.files.map((f,i)=>{const b=el("button",f.path.split("/").slice(-1)[0]==="main.tf"?"Terraform":["","Kubernetes","Alerts","Argo CD","GitHub Actions"][i]);b.type="button";b.setAttribute("aria-pressed",i===file);b.onclick=()=>{file=i;render();$("tabs").children[i].focus()};return b}));
+  $("code").textContent="# "+r.files[file].path+"\n"+r.files[file].body;
+  $("copied").textContent="";
+}
+$("form").onsubmit=e=>{e.preventDefault();check()};
+$("fixAll").onclick=()=>apply(Object.assign({},...last.findings.map(f=>f.patch||{})));
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(last.note);$("copied").textContent="Review note copied."}catch{$("copied").textContent=last.note}};
+$("reset").onclick=()=>{fill(sample);file=0;check()};
+const tour=[
+  ["form","A product team fills in what it wants. This sample has the usual first-draft mistakes."],
+  ["result","The check lists what would break the target. Each fix has its own button."],
+  ["drill","Press a zone to take it out and see whether the service stays up."],
+  ["budget","The target allows a number of minutes a month. This table shows where they would go."],
+  ["result","Now press Apply every fix, here or after the tour, and run the drill again."],
+  ["files","The same form writes the Terraform, Kubernetes, alert, Argo CD and pipeline files."]];
+function show(){
+  document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"));
+  $("tour").hidden=step<0;
+  if(step<0)return;
+  const[id,text]=tour[step];
+  $("tourText").textContent=`${step+1} of ${tour.length}. ${text}`;
+  $(id).classList.add("lit");$(id).scrollIntoView({block:"start",behavior:"smooth"});
+  $("tourNext").textContent=step===tour.length-1?"Done":"Next";
+}
+$("tourStart").onclick=()=>{step=0;show()};
+$("tourNext").onclick=()=>{step=step===tour.length-1?-1:step+1;show()};
+$("tourEnd").onclick=()=>{step=-1;show()};
+fetch("api/sample").then(r=>r.json()).then(s=>{sample=s;fill(s);check()});
+</script>
+</body>
+</html>
