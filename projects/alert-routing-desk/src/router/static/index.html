@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alert routing desk</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f4f5f7;color:#182230}
+main{max-width:1060px;margin:0 auto;padding:16px 16px 200px}
+h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:12px 0 4px}
+p{margin:.3rem 0 .7rem}.muted{color:#5b6677;font-size:.9rem}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.grid{display:grid;gap:0 14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #b9c0cc;background:#fff;color:inherit;cursor:pointer;min-height:42px}
+button.main{background:#1f4fd8;border-color:#1f4fd8;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+textarea,input[type=text]{width:100%;font:13px/1.5 ui-monospace,monospace;padding:8px;border:1px solid #b9c0cc;border-radius:8px}
+input[type=text]{font:inherit;max-width:240px}
+input[type=range]{width:100%}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.85rem;font-weight:600}
+.route{background:#dcf2e3;color:#11602c}.ask{background:#fdeccc;color:#7a4b00}
+.msg{border-left:4px solid #6b4fbb;background:#f7f5fd;padding:8px 10px;border-radius:0 8px 8px 0;overflow-wrap:anywhere}
+ul{margin:4px 0;padding-left:18px}li{overflow-wrap:anywhere}
+.cite{font:12px ui-monospace,monospace;background:#eef0f4;border-radius:4px;padding:0 4px}
+.err{color:#a3160f;font-weight:600}
+table{border-collapse:collapse;width:100%}td{border-top:1px solid #e3e6ec;padding:6px 4px}td:last-child{text-align:right;font-weight:600;white-space:nowrap}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:0 auto;background:#101828;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006}
+#tour button{background:#fff;color:#101828}
+.lit{outline:3px solid #f5a524;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Alert routing desk</h1>
+<p>A burst of alerts becomes one incident with a proposed owning team and the evidence for it. When the evidence is thin it asks a person, and no fix runs without a named approval.</p>
+<p class="muted">Every service, team, runbook and incident here is made up. Scoring is plain code, so each point can be traced to an alert, runbook, change or past incident.</p>
+<button id="start-tour">Guided tour</button>
+<div class="grid">
+<section>
+<div class="card" id="input">
+<h2>1. Alerts</h2>
+<div class="row" id="samples"></div>
+<p class="muted">Or write your own, one per line, as <span class="cite">service: what is wrong</span></p>
+<label for="alerts" hidden>Alerts</label>
+<textarea id="alerts" rows="7" spellcheck="false" aria-label="Alerts"></textarea>
+<p class="muted" id="known"></p>
+<label for="bar">Route without asking only at confidence <b id="barv">0.60</b> or more</label>
+<input type="range" id="bar" min="0" max="1" step="0.05" value="0.6">
+<button class="main" id="go">Route these alerts</button>
+<p class="err" id="error" role="alert"></p>
+</div>
+<div class="card" id="scorecard">
+<h2>3. Can it be trusted?</h2>
+<p class="muted">200 made-up outages with a fault injected into one service; in some the source stays silent. The answer key is where the fault was injected. Move the slider and compare.</p>
+<button id="score">Score at this bar</button>
+<div id="scores" aria-live="polite"></div>
+</div>
+</section>
+<section>
+<div class="card" id="result"><h2>2. Incidents</h2><div id="incidents" aria-live="polite"><p class="muted">Pick a sample or press Route.</p></div></div>
+<div class="card"><h2>Approval log</h2><ul id="log"><li class="muted">Nothing has run.</li></ul></div>
+</section>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tour-text"></p><div class="row"><button id="tour-next">Next</button><button id="tour-end">Close tour</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+let samples={},shown={};
+async function call(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json();
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'the input was not accepted');
+  return d;
+}
+function card(inc){
+  const box=el('article');
+  const head=el('div',null,'row');
+  head.append(el('span',inc.decision==='route'?'Route to '+inc.team:'Ask a person',"tag "+inc.decision),el('span','confidence '+inc.confidence.toFixed(2)));
+  box.append(head,el('p',inc.alerts.length+' alert(s) grouped. The team of the first alert would have been: '+inc.first_alert_team+'.','muted'));
+  box.append(el('h3','Message to the channel'),el('p',inc.message,'msg'));
+  box.append(el('h3','Alerts in this incident'));
+  const al=el('ul');inc.alerts.forEach(a=>al.append(el('li',a.id+' '+a.service+': '+a.message)));box.append(al);
+  box.append(el('h3','Suspects and evidence'));
+  inc.suspects.forEach((s,i)=>{
+    const d=el('details');d.open=i===0;d.append(el('summary',s.service+' ('+s.team+'): '+s.score+' points'));
+    const u=el('ul');s.evidence.forEach(e=>{const li=el('li',(e.points>0?'+':'')+e.points+' '+e.says+' ');e.cites.forEach(c=>li.append(el('span',c,'cite'),' '));u.append(li)});
+    d.append(u);box.append(d);
+  });
+  if(inc.fix){
+    box.append(el('h3','Proposed step from '+inc.fix.runbook),el('p',inc.fix.step+' ('+inc.fix.title+')'));
+    const row=el('div',null,'row'),name=el('input'),ok=el('button','Approve and run','main'),out=el('p',null,'err');
+    name.type='text';name.placeholder='Your name';name.setAttribute('aria-label','Your name');
+    ok.onclick=async()=>{
+      out.textContent='';
+      try{
+        const d=await call('/api/run',{...shown,fingerprint:inc.fingerprint,approved_by:name.value});
+        const log=$('log');log.querySelector('.muted')?.remove();
+        log.prepend(el('li',d.approved_by+' approved "'+d.ran+'" on '+d.service+' ('+d.runbook+'), simulated run'));
+        ok.disabled=true;ok.textContent='Approved';
+      }catch(e){out.textContent=e.message}
+    };
+    row.append(name,ok);box.append(row,out);
+  }
+  return box;
+}
+async function go(){
+  $('error').textContent='';
+  const body={alerts:$('alerts').value,threshold:+$('bar').value};
+  $('incidents').replaceChildren(el('p','Routing…','muted'));
+  try{
+    const d=await call('/api/route',body);shown=body;
+    $('incidents').replaceChildren(...d.incidents.map(card));
+  }catch(e){$('incidents').replaceChildren(el('p','Nothing routed.','muted'));$('error').textContent=e.message}
+}
+async function score(){
+  try{
+    const d=await call('/api/score?threshold='+$('bar').value);
+    const t=el('table');
+    [['First guess right: team of the first alert',d.first_alert_right+' of '+d.incidents],
+     ['First guess right: this desk',d.desk_first_guess_right+' of '+d.incidents],
+     ['Routed without asking',String(d.routed_alone)],
+     ['Of those, right team',d.routed_alone_right+' of '+d.routed_alone],
+     ['Handed to a person',String(d.sent_to_a_person)]].forEach(([k,v])=>{const r=t.insertRow();r.insertCell().textContent=k;r.insertCell().textContent=v});
+    $('scores').replaceChildren(el('p','Bar '+(+$('bar').value).toFixed(2),'muted'),t);
+  }catch(e){$('scores').textContent=e.message}
+}
+function pick(key){$('alerts').value=samples[key].alerts;return go()}
+$('go').onclick=go;$('score').onclick=score;
+$('bar').oninput=()=>$('barv').textContent=(+$('bar').value).toFixed(2);
+$('bar').onchange=()=>{if($('alerts').value.trim())go()};
+const steps=[
+  ['Five monitors fire at once. Checkout is the loudest, but the desk traces the chain down to the storage volume.','result',()=>pick('storage')],
+  ['Each suspect lists its points and what they cite. A service loses points when something it depends on is alerting too.','result'],
+  ['The proposed step waits. Type a name and press Approve and run; without a name it is refused.','result'],
+  ['One vague alert: the desk does not guess. It asks a person and offers no step.','result',()=>pick('unclear')],
+  ['Trust is measured, not claimed. This scores 200 made-up outages at your confidence bar. Raise the bar and score again.','scorecard',score],
+  ['Now try your own lines in the alert box.','input']];
+let at=-1;
+function step(i){
+  document.querySelectorAll('.lit').forEach(n=>n.classList.remove('lit'));
+  at=i;
+  if(i<0||i>=steps.length){$('tour').hidden=true;return}
+  const [text,target,act]=steps[i];
+  $('tour').hidden=false;$('tour-text').textContent=(i+1)+' of '+steps.length+'. '+text;
+  $('tour-next').textContent=i===steps.length-1?'Finish':'Next';
+  Promise.resolve(act?.()).then(()=>{const n=$(target);n.classList.add('lit');n.scrollIntoView({block:'start',behavior:'smooth'})});
+}
+$('start-tour').onclick=()=>step(0);$('tour-next').onclick=()=>step(at+1);$('tour-end').onclick=()=>step(-1);
+call('/api/world').then(d=>{
+  samples=d.scenarios;
+  for(const [k,v] of Object.entries(samples)){const b=el('button',v.label);b.onclick=()=>pick(k);$('samples').append(b)}
+  $('known').textContent='Services: '+Object.keys(d.services).join(', ');
+});
+</script>
+</body>
+</html>
