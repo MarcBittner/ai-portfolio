@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI change sign-off desk</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#14222b;--mut:#5b6b75;--line:#d6dee3;--ok:#12703f;--bad:#a8321f;--blue:#1c5d8c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f6f8;overflow-wrap:anywhere}
+main{max-width:860px;margin:0 auto;padding:12px 12px 190px}h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:14px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0}
+button,select,input{font:inherit;min-height:42px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;max-width:100%}
+button{cursor:pointer;border-color:var(--blue);color:var(--blue)}button.main{background:var(--blue);color:#fff}
+button[aria-pressed=true]{background:var(--blue);color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ul{list-style:none;padding:0;margin:0}li{border-top:1px solid var(--line);padding:8px 0}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+#verdict{font-size:18px;padding:10px;border-radius:6px;border:2px solid}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-top:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#14222b;color:#fff;border-radius:10px;padding:12px;font-size:14px}
+#tour button{background:#fff}.spot{outline:4px solid #e8a100;outline-offset:2px}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>AI change sign-off desk</h1>
+<p>A release gate for software written with AI help in a regulated laboratory product: what was asked, which tool wrote it, what proves it, who signed, and whether the speed gain is real.</p>
+<p class="mut">All data, people and figures are made up. It shows how such a control could work; it is not a validated system and no claim of 21 CFR Part 11 compliance.</p>
+<p><button id="starttour">Show me around</button></p>
+<section id="pick"><h2>1. Choose a change</h2><div class="row" id="changes"></div></section>
+<section id="record"><h2 id="title"></h2><p class="mut" id="facts"></p><p id="verdict" role="status"></p><ul id="gates"></ul></section>
+<section id="sign"><h2>2. Sign</h2>
+<div class="row"><select id="who" aria-label="Signer"></select><input id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN" size="6"><button class="main" id="dosign">Sign</button></div>
+<p class="mut">Signing asks for the PIN again (demo PIN <b id="pinhint"></b>). A signature holds only for the exact version signed.</p>
+<p class="bad" id="msg" role="alert"></p></section>
+<section id="audit"><h2>3. Audit trail</h2><ul id="trail"></ul>
+<div class="row"><button id="tamper">Alter an entry behind its back</button><button id="reset">Start this record again</button></div></section>
+<section id="impact"><h2>4. Is AI making delivery better?</h2><div id="lines"></div></section>
+</main>
+<div id="tour" hidden><p id="tourtext"></p><div class="row"><button id="next">Next</button><button id="end">Close tour</button></div></div>
+<script>
+const $=i=>document.getElementById(i);
+let data,cur,states={},trails={};
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+async function post(url,body){const r=await fetch(url,{method:'POST',body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+async function run(url,extra){$('msg').textContent='';const id=cur;
+ try{states[id]=await post(url,{id,trail:trails[id],...extra});trails[id]=states[id].trail}catch(e){$('msg').textContent=e.message}draw()}
+function draw(){const s=states[cur],r=s.record;
+ $('changes').replaceChildren(...data.changes.map(c=>{const b=el('button',c.id);b.setAttribute('aria-pressed',c.id===cur);b.onclick=()=>{cur=c.id;$('msg').textContent='';draw()};return b}));
+ $('title').textContent=s.id+': '+r.title;
+ $('facts').textContent=`${r.product} · ${r.ai_lines} of ${r.lines} lines from AI · written by ${r.author} · ${r.gxp?'affects laboratory results':'does not affect results'} · version ${s.hash}`;
+ const left=s.gates.filter(g=>!g.ok).length;
+ $('verdict').textContent=s.broken_at?`Blocked: audit entry ${s.broken_at} was altered`:s.releasable?'Ready to release':`Blocked: ${left} gate${left>1?'s':''} open`;
+ $('verdict').className=s.releasable?'ok':'bad';
+ $('gates').replaceChildren(...s.gates.map(g=>{const li=el('li');li.append(el('span',(g.ok?'✓ ':'✗ ')+g.name,g.ok?'ok':'bad'),el('div',g.why,'mut'));
+  if(g.fix&&!s.broken_at){const row=el('div',undefined,'row');let inp;
+   if(g.fix==='link'){inp=el('input');inp.value='URS-12';inp.setAttribute('aria-label','Requirement id');inp.maxLength=40;row.append(inp)}
+   const label={link:'Link requirement',tool:'Redo with approved tool',session:'Attach AI session',test:'Run new test on old code',reviewer:'Assign another reviewer'}[g.fix];
+   const b=el('button',label);b.onclick=()=>run('/api/act',{action:{kind:'fix',fix:g.fix,value:inp&&inp.value}});row.append(b);li.append(row)}return li}));
+ $('trail').replaceChildren(...(s.trail.length?s.trail.map(e=>{const li=el('li',`${e.n}. ${e.text}`,s.broken_at===e.n?'bad':'');li.append(el('div',`${e.at} · seal ${String(e.mac).slice(0,10)}`,'mut'));return li}):[el('li','Nothing recorded yet.','mut')]));
+ $('tamper').disabled=!s.trail.length}
+$('dosign').onclick=()=>run('/api/act',{action:{kind:'sign',who:$('who').value,pin:$('pin').value}});
+$('tamper').onclick=()=>{const t=structuredClone(trails[cur]);t[0].text+=' (backdated)';trails[cur]=t;run('/api/check')};
+$('reset').onclick=()=>{trails[cur]=[];run('/api/check')};
+const STEPS=[['pick','Three changes wait for release. CHG-101 touches how a result is rounded before a limit check.'],
+['record','Each open gate says why. Press the buttons to close them: link the requirement, attach the AI session, prove the test, change the reviewer.'],
+['sign','Then sign as Dev B, and again as QA Lead, with the PIN. The author cannot sign their own work, and fixes made later void a signature.'],
+['audit','Every step is sealed to the one before it. Alter an entry and the record blocks itself.'],
+['impact','A faster team is only a gain if defects and coverage hold, and only once developers use the tools.']];
+let step=0;
+function tour(n){document.querySelectorAll('.spot').forEach(e=>e.classList.remove('spot'));step=n;$('tour').hidden=n>=STEPS.length;if(n>=STEPS.length)return;
+ const [id,t]=STEPS[n];$('tourtext').textContent=`${n+1} of ${STEPS.length}. ${t}`;$(id).classList.add('spot');$(id).scrollIntoView({behavior:'smooth',block:'start'});$('next').textContent=n===STEPS.length-1?'Finish':'Next'}
+$('starttour').onclick=()=>tour(0);$('next').onclick=()=>tour(step+1);$('end').onclick=()=>tour(STEPS.length);
+(async()=>{data=await(await fetch('/api/start')).json();for(const c of data.changes){states[c.id]=c;trails[c.id]=[]}cur=data.changes[0].id;
+ $('who').append(...Object.entries(data.people).map(([n,r])=>{const o=el('option',`${n} (${r})`);o.value=n;return o}));$('who').value='Dev B';$('pinhint').textContent=data.pin;
+ $('lines').replaceChildren(...data.impact.map(l=>{const d=el('div'),t=el('table');d.append(el('p',l.line),el('p',l.verdict,l.verdict.startsWith('Faster with')?'ok':'bad'));
+  const h=el('tr');['Measure','Before','After',''].forEach(x=>h.append(el('th',x)));t.append(h);
+  l.rows.forEach(x=>{const tr=el('tr');tr.append(el('td',x.measure),el('td',x.before),el('td',x.after),el('td',x.change,x.change==='better'?'ok':x.change==='worse'?'bad':'mut'));t.append(tr)});d.append(t);return d}));
+ draw()})();
+</script></body></html>
