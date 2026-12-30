@@ -186,7 +186,8 @@ class Pipeline:
             raise Problem("service", f"Pick one of: {', '.join(CATALOG)}.")
         today = self.today.isoformat()
         blocking = [
-            {"id": f["id"], "why": f"{f['level']} {f['rule']}" + (f", overdue since {f['due']}" if f["due"] < today else "")}
+            {"id": f["id"],
+             "why": f"{f['level']} {f['rule']}" + (f", overdue since {f['due']}" if f["due"] < today else "")}
             for f in self.findings.values()
             if f["service"] == service and f["state"] == "open" and (f["level"] == "critical" or f["due"] < today)
         ]
@@ -194,7 +195,8 @@ class Pipeline:
         return {"service": service, "pass": not blocking and not waiting, "blocking": blocking, "unprocessed": waiting}
 
     def state(self) -> dict:
-        order = sorted(self.findings.values(), key=lambda f: (f["state"] != "open", -LEVELS.index(f["level"]), f["due"]))
+        order = sorted(self.findings.values(),
+                       key=lambda f: (f["state"] != "open", -LEVELS.index(f["level"]), f["due"]))
         return {
             "today": self.today.isoformat(),
             "counts": self.counts | {"queued": len(self.queue), "parked": len(self.dead)},
