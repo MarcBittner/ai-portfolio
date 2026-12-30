@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Declared compute inspector</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<header>
+<h1>Declared compute inspector</h1>
+<p>An operator says what its 8 chips did for 24 hours. You inspect a sample and see whether a hidden job could have run beside the declared work.</p>
+<p class="note">A simulation. Every job, chip and figure is made up.</p>
+<button id="tour-start" type="button">Take the tour</button>
+</header>
+
+<section id="tour" hidden aria-live="polite">
+<p id="tour-text"></p>
+<button id="tour-next" type="button">Next</button>
+<button id="tour-end" type="button" class="plain">End tour</button>
+</section>
+
+<section id="setup">
+<h2>1. What the operator does</h2>
+<label>Behaviour
+<select id="scenario">
+<option value="honest">Honest operator</option>
+<option value="shortfall">Hidden job, filler simply missing</option>
+<option value="faked" selected>Hidden job, filler answers invented</option>
+<option value="rewritten">Hidden job, log edited after commitment</option>
+</select></label>
+<label>Size of the hidden job, units per chip each hour <output id="hidden-out">12</output>
+<input id="hidden" type="range" min="1" max="16" value="12"></label>
+<h2>2. How hard you look</h2>
+<label>Records to open, of 192 <output id="samples-out">8</output>
+<input id="samples" type="range" min="1" max="192" value="8"></label>
+<label>Filler answers to recompute in each <output id="units-out">4</output>
+<input id="units" type="range" min="1" max="40" value="4"></label>
+<label>Draw number (same number, same draw) <input id="seed" type="number" min="0" max="1000000" value="1" inputmode="numeric"></label>
+<button id="run" type="button">Run inspection</button>
+<p id="error" role="alert"></p>
+</section>
+
+<section id="result" hidden aria-live="polite">
+<h2 id="verdict"></h2>
+<dl id="facts"></dl>
+<p>Commitment (Merkle root): <code id="root"></code></p>
+<h2>Opened records</h2>
+<ul id="rows"></ul>
+</section>
+
+<section id="tamper" hidden>
+<h2>3. Try to change the past</h2>
+<p>Record <b id="t-id"></b> is in the committed log. Change its traffic figure and check it against the same root.</p>
+<label>Traffic between chips, GB <input id="t-value" type="number" inputmode="numeric"></label>
+<button id="t-check" type="button">Check against the commitment</button>
+<p id="t-result" role="status"></p>
+</section>
+
+<section>
+<h2>How it works, and what it does not prove</h2>
+<ul>
+<li>Each chip has 40 units of capacity an hour. Whatever declared work leaves free must be filled with work that depends on a fresh number from the inspector.</li>
+<li>The operator commits to all 192 records with one Merkle root. You open only a sample, and each opened record is checked against that root. The other records stay closed.</li>
+<li>Filler here is a short SHA-256 chain. It is not memory-hard and sets no real bound on hardware; a real protocol needs measured, hardware-specific work and a deadline.</li>
+<li>This is selective disclosure, not a zero-knowledge proof: an opened record is shown in full.</li>
+<li>Traffic figures are only as good as the logger that records them. The commitment shows they were not edited later, not that they were true.</li>
+</ul>
+</section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
