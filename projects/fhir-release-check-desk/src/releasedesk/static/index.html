@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FHIR release check desk</title>
+<style>
+:root{--ink:#17222e;--soft:#5b6b7b;--line:#d8e0e8;--bg:#f4f6f9;--card:#fff;--go:#146c43;--stop:#b3261e;--warn:#8a5a00;--act:#1457b8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:16px 14px 190px}
+h1{font-size:1.45rem;margin:.2rem 0}h2{font-size:1.1rem;margin:0 0 .5rem}
+p{margin:.4rem 0}.soft{color:var(--soft);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+label{display:block;font-weight:600;font-size:.9rem;margin:.5rem 0 .2rem}
+select,input{width:100%;font:inherit;padding:.55rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit}
+button,a.btn{font:inherit;font-weight:600;padding:.6rem .9rem;border-radius:8px;border:1px solid var(--act);background:var(--act);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button.plain,a.plain{background:#fff;color:var(--act)}button:disabled{opacity:.55}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.toggles label{display:flex;gap:8px;font-weight:400;align-items:flex-start;margin:.3rem 0}.toggles input{width:auto;margin-top:.25rem}
+details{border-top:1px solid var(--line);padding:.45rem 0}summary{cursor:pointer;overflow-wrap:anywhere}
+pre{background:#101820;color:#e6eef6;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;max-height:320px;overflow:auto}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:0 .4rem;margin-right:.35rem;border:1px solid currentColor}
+.pass{color:var(--go)}.fail{color:var(--stop)}.warn{color:var(--warn)}
+.verdict{font-size:2rem;font-weight:800;margin:0}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:600px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0005;z-index:5}
+#tour button{padding:.4rem .7rem;background:#fff;color:var(--ink);border-color:#fff}
+.lit{outline:3px solid #f4a300;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>FHIR release check desk</h1>
+<p>Can this build of a patient-data API ship? Run the checks, get a go or no-go, and take a written defect to the developer.</p>
+<p class="soft">All patients, results and builds here are made up. The server under test is a small FHIR R4 simulator built for this page; it is not a certified FHIR server and holds no real data.</p>
+<div class="row"><button class="plain" id="tourStart">Guided tour</button></div>
+
+<section id="pick">
+<h2>1. Build under test</h2>
+<label for="build">Build</label><select id="build"></select>
+<details id="plant"><summary>Plant or remove defects yourself</summary><div class="toggles" id="toggles"></div></details>
+<div class="row"><button id="run">Run release checks</button></div>
+</section>
+
+<section id="result" aria-live="polite"><h2>2. Result</h2><p class="soft">No run yet. Pick a build and run the checks.</p></section>
+
+<section id="proof">
+<h2>3. Would the checks notice?</h2>
+<p class="soft">A test suite that never fails proves nothing. This plants each defect alone and lists which checks turn red.</p>
+<div class="row"><button class="plain" id="prove">Test the tests</button></div>
+<div id="proveOut" aria-live="polite"></div>
+</section>
+
+<section id="own">
+<h2>4. Write your own check</h2>
+<p class="soft">Runs against the build and defects chosen above.</p>
+<label for="path">Request (GET)</label><input id="path" value="Patient/p1" autocapitalize="off" autocomplete="off">
+<label for="field">Field in the answer</label><input id="field" value="birthDate" autocapitalize="off" autocomplete="off">
+<label for="equals">Must equal</label><input id="equals" value="1962-03-14" autocapitalize="off" autocomplete="off">
+<div class="row"><button class="plain" id="ownRun">Run my check</button></div>
+<div id="ownOut" aria-live="polite"></div>
+</section>
+
+<section id="ci">
+<h2>5. Put it in the pipeline</h2>
+<p class="soft">The same checks as one Python file with no packages to install. It calls a server over HTTP, writes JUnit XML and exits 1 on a no-go. Its time budget includes the network: 1000 ms per search unless you set --budget-ms. On this page the budget is 250 ms and the checks call the simulator inside the same process.</p>
+<div class="row"><a class="btn plain" href="/download/release_checks.py">Download release_checks.py</a></div>
+<pre id="ciText"></pre>
+</section>
+</main>
+
+<div id="tour" hidden>
+<p id="tourText"></p>
+<div class="row"><button id="tourNext">Next</button><button id="tourEnd">Close</button></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let info, last = null;
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "request failed (" + r.status + ")");
+  return data;
+}
+const target = () => ({build: $("build").value, defects: [...document.querySelectorAll("#toggles input:checked")].map(i => i.value)});
+function ticks() {
+  const on = info.builds[$("build").value].defects;
+  document.querySelectorAll("#toggles input").forEach(i => i.checked = on.includes(i.value));
+}
+async function busy(button, out, work) {
+  button.disabled = true;
+  out.replaceChildren(el("p", "Running…", "soft"));
+  try { await work(); } catch (e) { out.replaceChildren(el("p", "Could not run: " + e.message + ". Try again.", "fail")); }
+  button.disabled = false;
+}
+
+function copy(text, button) {
+  navigator.clipboard.writeText(text).then(() => button.textContent = "Copied", () => button.textContent = "Select the text above to copy");
+}
+
+function show(data, box) {
+  const failed = data.results.filter(r => !r.passed);
+  const head = el("p", data.verdict, "verdict " + (data.verdict === "NO-GO" ? "fail" : data.verdict === "GO" ? "pass" : "warn"));
+  const count = el("p", `${data.results.length - failed.length} of ${data.results.length} checks passed on ${info.builds[data.build].label}. A critical or major failure means no-go.`);
+  box.replaceChildren(el("h2", "2. Result"), head, count);
+  if (last) {
+    const was = new Set(last.results.filter(r => !r.passed).map(r => r.id));
+    const now = new Set(failed.map(r => r.id));
+    const fixed = [...was].filter(i => !now.has(i)), broke = [...now].filter(i => !was.has(i));
+    box.append(el("p", `Since the previous run: fixed ${fixed.join(", ") || "nothing"}; newly broken ${broke.join(", ") || "nothing"}.`, "soft"));
+  }
+  [...failed, ...data.results.filter(r => r.passed)].forEach(r => {
+    const d = el("details"), s = el("summary");
+    s.append(el("span", r.passed ? "PASS" : "FAIL", "tag " + (r.passed ? "pass" : "fail")), r.title);
+    d.append(s, el("p", `${r.type}, ${r.severity}, ${r.ms < 1 ? "under 1" : Math.round(r.ms)} ms`, "soft"));
+    if (!r.passed) {
+      const b = el("button", "Copy defect report", "plain");
+      b.onclick = () => copy(r.report, b);
+      d.append(el("p", r.detail, "fail"), el("pre", r.report), b);
+    } else {
+      d.append(el("pre", r.exchanges.map(x => `${x.method} /${x.path}${x.auth ? "" : "  (no token)"}\n-> ${x.status} ${x.answer}`).join("\n\n")));
+    }
+    box.append(d);
+  });
+  const x = el("button", "Download JUnit XML", "plain");
+  x.onclick = () => { const a = el("a"); a.href = URL.createObjectURL(new Blob([data.junit], {type: "application/xml"})); a.download = "results.xml"; a.click(); };
+  box.append(el("div", undefined, "row"));
+  box.lastChild.append(x);
+  last = data;
+}
+
+$("run").onclick = () => busy($("run"), $("result"), async () => {
+  show(await post("/api/run", target()), $("result"));
+  $("result").scrollIntoView({behavior: "smooth"});
+});
+$("prove").onclick = () => busy($("prove"), $("proveOut"), async () => {
+  const data = await post("/api/prove");
+  const caught = data.rows.filter(r => r.caught_by.length).length;
+  $("proveOut").replaceChildren(el("p", `${caught} of ${data.rows.length} defects caught; ${data.clean_failures.length} false alarms on the clean build.`, caught === data.rows.length && !data.clean_failures.length ? "pass" : "fail"));
+  data.rows.forEach(r => {
+    const p = el("p");
+    p.append(el("span", r.caught_by.length ? "CAUGHT" : "MISSED", "tag " + (r.caught_by.length ? "pass" : "fail")), `${r.title}: ${r.caught_by.join(", ")}`);
+    $("proveOut").append(p);
+  });
+});
+$("ownRun").onclick = () => busy($("ownRun"), $("ownOut"), async () => {
+  const data = await post("/api/check", {...target(), path: $("path").value, field: $("field").value, equals: $("equals").value});
+  const got = data.found ? `the field is ${data.actual}` : "the field is not in the answer";
+  $("ownOut").replaceChildren(el("p", `${data.passed ? "PASS" : "FAIL"}: status ${data.status}, ${got}.`, data.passed ? "pass" : "fail"), el("pre", data.answer));
+});
+
+const steps = [
+  ["pick", "Candidate 1 is selected. Press “Run release checks”."],
+  ["result", "Read the verdict. Open a red line to see the failure and the defect report with its curl steps."],
+  ["pick", "Now pick “4.2 candidate 2” and run again: the old faults are fixed and a worse one appeared."],
+  ["proof", "Press “Test the tests” to see that every planted defect turns at least one check red."],
+  ["own", "Change the expected value and press “Run my check” to write one of your own."],
+  ["ci", "Download the file and run it in a pipeline against any of the builds served here."]
+];
+let step = 0;
+function tour(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  $("tour").hidden = n === null;
+  if (n === null) return;
+  step = n;
+  $("tourText").textContent = `${n + 1} of ${steps.length}. ${steps[n][1]}`;
+  $("tourNext").textContent = n === steps.length - 1 ? "Done" : "Next";
+  $(steps[n][0]).classList.add("lit");
+  $(steps[n][0]).scrollIntoView({behavior: "smooth"});
+}
+$("tourStart").onclick = () => tour(0);
+$("tourNext").onclick = () => tour(step === steps.length - 1 ? null : step + 1);
+$("tourEnd").onclick = () => tour(null);
+
+fetch("/api/info").then(r => r.json()).then(data => {
+  info = data;
+  for (const [id, b] of Object.entries(info.builds)) $("build").append(new Option(b.label, id));
+  $("build").value = "4.2-rc1";
+  for (const [id, title] of Object.entries(info.defects)) {
+    const l = el("label"), i = el("input");
+    i.type = "checkbox"; i.value = id;
+    l.append(i, title);
+    $("toggles").append(l);
+  }
+  ticks();
+  $("build").onchange = ticks;
+  $("ciText").textContent = `python release_checks.py ${location.origin}/fhir/4.2-rc1 --junit results.xml\n\n# GitHub Actions step\n- name: Release checks\n  run: python release_checks.py "$FHIR_BASE" --token "$FHIR_TOKEN" --junit results.xml`;
+});
+</script>
+</body>
+</html>
