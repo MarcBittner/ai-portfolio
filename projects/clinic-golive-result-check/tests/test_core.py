@@ -13,6 +13,7 @@ def test_as_installed_three_urgent_results_are_missed_or_held():
     urgent = [r for r, want in zip(report["rows"], sample.EXPECTED, strict=True) if want == "urgent"]
     assert [r["queue"] for r in urgent] == ["held", "routine", "held", "held"]
     assert not report["ready"]
+    assert "7.9 mIU/L: Shown twice." in report["note"]
     assert report["counts"] == {"missed": 1, "held": 6, "twice": 1, "stale": 1, "wrong": 0}
 
 
