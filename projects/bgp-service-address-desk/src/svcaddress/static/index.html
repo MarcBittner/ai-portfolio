@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5b6672;--line:#d9dee4;--ok:#176b3a;--okbg:#e3f3e8;--bad:#a01b1b;--badbg:#fbe5e5;--act:#1f4fbf}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
 main{max-width:960px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
 p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
@@ -92,7 +92,7 @@ function render(r) {
   head.append(el("th", "Case"), ...r.services.map(s => el("th", s.name)));
   r.scenarios.forEach((name, i) => {
     const row = t.insertRow();
-    row.append(el("th", name));
+    row.append(el("th", name.replaceAll("-", "\u2011")));
     r.services.forEach(s => {
       const c = el("td", s.states[i], s.states[i]);
       if (s.states[i] === "up") c.append(el("small", s.nodes[i].length + (s.nodes[i].length === 1 ? " node" : " nodes")));
