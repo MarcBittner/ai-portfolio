@@ -26,7 +26,9 @@ def test_paved_road_passes():
 
 
 def test_capacity_follows_the_peak():
-    at = lambda peak: gate.review(build(ceiling=24), peak=peak)
+    def at(peak):
+        return gate.review(build(ceiling=24), peak=peak)
+
     assert at(60)["capacity"][0]["needed_tasks"] == 12
     assert at(100)["verdict"] == "warnings"
     assert at(160)["verdict"] == "blocked"

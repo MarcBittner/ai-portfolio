@@ -70,10 +70,9 @@ def review(plan, peak=60.0, seconds=1.5, db_limit=400):
                 if off:
                     add("block", "Exposure", address, f"The bucket can be made public: {', '.join(off)} not on.", "\n".join(f"{k} = true" for k in off))
             elif kind in ("aws_vpc_security_group_ingress_rule", "aws_security_group_rule", "aws_security_group"):
+                rules = [after] if after.get("type", "ingress") == "ingress" else []
                 if kind == "aws_security_group":
                     rules = after.get("ingress") or []
-                else:
-                    rules = [after] if after.get("type", "ingress") == "ingress" else []
                 for r in rules:
                     cidrs = [r.get("cidr_ipv4"), r.get("cidr_ipv6"), *(r.get("cidr_blocks") or []), *(r.get("ipv6_cidr_blocks") or [])]
                     if ("0.0.0.0/0" in cidrs or "::/0" in cidrs) and not (r.get("from_port") == r.get("to_port") == 443):
