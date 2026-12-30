@@ -105,6 +105,19 @@ jobs:
         working-directory: p
         env: { PROJECTS: "${{ matrix.projects }}" }
         run: scripts/ci/run-project.sh $PROJECTS
+      - name: Walk
+        working-directory: p/projects/merchant-watch-desk
+        run: |
+          docker build -q -t mwd-walk . && docker run -d --name mwd-walk-$GITHUB_RUN_ID -p 127.0.0.1::8080 mwd-walk
+          port=$(docker port mwd-walk-$GITHUB_RUN_ID 8080 | sed 's/.*://')
+          python3 -m venv "$RUNNER_TEMP/w" && . "$RUNNER_TEMP/w/bin/activate" && pip install -q playwright && playwright install chromium >/dev/null
+          mkdir -p "$RUNNER_TEMP/shots"; sleep 4
+          python3 tmpwalk/walk.py http://127.0.0.1:$port "$RUNNER_TEMP/shots"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: "${{ runner.temp }}/shots", retention-days: 2 }
+      - if: always()
+        run: docker rm -f mwd-walk-$GITHUB_RUN_ID; docker rmi mwd-walk; rm -rf "$RUNNER_TEMP/w" "$RUNNER_TEMP/shots"
       - name: Clean up
         if: always()
         run: |
