@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI market launch desk</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:16px 16px 190px;color:#171c2b;background:#f5f6fa;overflow-wrap:anywhere}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #dfe2ec;border-radius:10px;padding:14px;margin-bottom:14px}
+.lit{outline:3px solid #f0a020}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid #2d4fd0;background:#2d4fd0;color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+button.row{display:block;width:100%;text-align:left;background:#fff;color:inherit;border-color:#dfe2ec;margin-bottom:6px}
+button.row[aria-pressed=true]{border-color:#2d4fd0;background:#eef1fd}
+button:disabled{opacity:.45;cursor:default}
+label{display:block;margin:8px 0 0;font-weight:600}
+input,select,textarea{display:block;width:100%;border:1px solid #c5c9d8;border-radius:8px;padding:7px;background:#fff;font-weight:400}
+input[type=range]{padding:0;border:0}
+.muted{color:#5b6275;font-size:13px}
+.tag{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;background:#e8eaf2;margin-right:4px}
+.ok{color:#0f6b3a;font-weight:600}.bad{color:#a3261c}
+.ans{float:right;font-weight:700;margin-left:8px}
+li{margin-bottom:4px}
+pre{white-space:pre-wrap;background:#f1f2f8;border-radius:8px;padding:10px;font:13px/1.4 ui-monospace,monospace}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:auto;background:#171c2b;color:#fff;border-radius:12px;padding:10px 14px}
+#tour p{margin:0 0 8px}#tour button{margin-right:6px}
+</style></head><body>
+<h1>AI market launch desk</h1>
+<p>Turn what AI watchers argue about into yes-or-no markets that are hard to dispute, then plan how traders hear about them.</p>
+<p class="muted">All made up: the labs, models, benchmarks, mention counts, prices and trader numbers. Nothing is listed, posted or bought.</p>
+<p><button id="start">Guided tour</button></p>
+<div class="cols">
+<div>
+  <div class="card" id="board"><h2>1. What people argue about</h2><div id="topics"></div></div>
+  <div class="card" id="weighting"><h2>Ranking weights</h2><div id="weights"></div></div>
+</div>
+<div>
+  <div class="card" id="rules"><h2>2. Resolution rules</h2>
+    <label>Question<textarea id="question" rows="3" maxlength="300"></textarea></label>
+    <label>Source of record (the one page that decides)<input id="source" maxlength="120"></label>
+    <label>Cutoff (date, time, zone)<input id="cutoff" maxlength="60" placeholder="2027-03-31 23:59 ET"></label>
+    <div id="choices"></div>
+    <p><button id="suggest">Fill in a suggested rule set</button></p>
+    <div id="findings" role="status"></div>
+  </div>
+  <div class="card" id="cases"><h2>3. Awkward cases</h2><p class="muted">What your rules say if this happens. UNDECIDED means traders would argue.</p><ul id="caselist"></ul></div>
+  <div class="card" id="launch"><h2>4. Launch</h2>
+    <label>Paid budget: <span id="money"></span><input type="range" id="budget" min="0" max="7000" step="100" value="2000"></label>
+    <div id="plan"></div>
+  </div>
+</div>
+</div>
+<div id="tour" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NAMES={volume:"Talk volume",growth:"Rising fast",clear:"Has a source",near:"Resolves soon"};
+const CUT={"open-code":"2027-03-31","aster-5":"2027-02-28","cinder-weights":"2027-03-31","math-olymp":"2027-06-30","borealis-ceo":"2027-06-29","agi-claim":"2027-12-31","aster-price":"2027-04-30","video-60":"2027-04-30","borealis-3":"2027-02-14","agent-bench":"2027-08-31"};
+const DEFAULTS={counts:"public",tie:"no",rescore:"frozen",offline:"archive"};
+let weights={volume:1,growth:1,clear:1,near:1},board=null,picked="open-code",timer=0,seq=0;
+async function post(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+const fail=()=>{$("findings").innerHTML='<p class="bad">The server did not answer. Change any field to try again.</p>';};
+const row=()=>board.topics.find(t=>t.id===picked);
+function drawTopics(){
+  $("topics").innerHTML=board.topics.map(t=>`<button class="row" data-id="${t.id}" aria-pressed="${t.id===picked}"><b>${t.listed?"Listed":t.score}</b> ${esc(t.question)}<br><span class="muted"><span class="tag">${t.kind}</span>${t.mentions.toLocaleString("en-US")} mentions, ${t.change>=0?"+":""}${t.change}% in a week, ${t.days} days left, ${esc(t.where)}</span></button>`).join("");
+  document.querySelectorAll(".row").forEach(b=>b.onclick=()=>pick(b.dataset.id));
+}
+function pick(id){
+  picked=id; const t=row();
+  $("question").value=t.question; $("source").value=t.source; $("cutoff").value="";
+  $("choices").innerHTML=board.fields[t.kind].map(f=>`<label>${esc(board.choices[f].label)}<select data-f="${f}"><option value="">Not decided</option>${Object.entries(board.choices[f].options).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select></label>`).join("");
+  document.querySelectorAll("select").forEach(s=>s.onchange=run);
+  drawTopics(); run();
+}
+async function run(){
+  const mine=++seq;
+  $("money").textContent="$"+Number($("budget").value).toLocaleString("en-US");
+  const choices=Object.fromEntries([...document.querySelectorAll("select")].map(s=>[s.dataset.f,s.value]));
+  let r;
+  try{r=await post("/api/check",{topic:picked,question:$("question").value,source:$("source").value,cutoff:$("cutoff").value,choices,budget:Number($("budget").value)});}catch(e){return fail();}
+  if(mine!==seq) return;
+  $("findings").innerHTML=r.ready?'<p class="ok">Ready to list: no findings.</p>':`<p class="bad"><b>${r.findings.length} to fix before listing</b></p><ul class="bad">${r.findings.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`;
+  $("caselist").innerHTML=r.cases.map(c=>`<li><span class="ans ${c.answer==="UNDECIDED"?"bad":""}">${c.answer}</span>${esc(c.case)}<br><span class="muted">decided by: ${esc(c.rule)}</span></li>`).join("");
+  if(!r.ready){$("plan").innerHTML='<p class="muted">Locked until the rules have no findings.</p>';return;}
+  const p=r.plan;
+  $("plan").innerHTML=`<p><b>${p.traders} new traders</b> for $${p.spend.toLocaleString("en-US")}${p.spend?` ($${p.per_trader} each)`:""}. Audience starts in: ${esc(r.where)}.</p><ul>${p.channels.map(c=>`<li><span class="tag">${c.kind}</span>${esc(c.name)}: $${c.cost.toLocaleString("en-US")}, ${c.traders} traders</li>`).join("")}</ul><p><b>Community post</b></p><pre>${esc(r.posts.forum)}</pre><p><b>Short post</b></p><pre>${esc(r.posts.social)}</pre>`;
+}
+function suggest(){
+  const t=row();
+  if(!$("source").value.trim()) $("source").value="A signed statement on the lab's press page";
+  if(t.id==="agi-claim") $("question").value="Will Aster Labs, Borealis Lab or Cinder AI state on its press page before January 1 that it has reached AGI?";
+  $("cutoff").value=CUT[picked]+" 23:59 ET";
+  document.querySelectorAll("select").forEach(s=>s.value=DEFAULTS[s.dataset.f]);
+  run();
+}
+async function load(){
+  try{board=await post("/api/board",weights);}catch(e){return fail();}
+  drawTopics();
+}
+$("weights").innerHTML=Object.entries(NAMES).map(([k,v])=>`<label>${v}<input type="range" min="0" max="3" step="0.5" value="1" data-w="${k}"></label>`).join("");
+document.querySelectorAll("[data-w]").forEach(i=>i.oninput=()=>{weights[i.dataset.w]=Number(i.value);load();});
+["question","source","cutoff","budget"].forEach(id=>$(id).oninput=()=>{clearTimeout(timer);timer=setTimeout(run,250);});
+$("suggest").onclick=suggest;
+const STEPS=[
+ ["board","Ten live arguments, ranked by talk, growth, how soon they resolve and whether one page can decide them."],
+ ["rules","The top question is picked. It has no cutoff and nothing is decided, so it cannot be listed yet."],
+ ["cases","Each awkward case reads UNDECIDED until a rule covers it."],
+ ["rules","Press Fill in a suggested rule set. The findings clear. Then change the tie rule and watch the case answer change."],
+ ["launch","With clean rules you get a channel plan and draft posts. Move the budget."],
+ ["weighting","Change what matters and the order of the board moves."]];
+let step=0;
+function tour(i){
+  document.querySelectorAll(".lit").forEach(x=>x.classList.remove("lit"));
+  if(i<0||i>=STEPS.length){$("tour").hidden=true;return;}
+  step=i; const [id,text]=STEPS[i];
+  $("tour").hidden=false;
+  $("tour").innerHTML=`<p><b>Step ${i+1} of ${STEPS.length}.</b> ${text}</p><button onclick="tour(${i-1})" ${i?"":"disabled"}>Back</button><button onclick="tour(${i+1})">${i+1<STEPS.length?"Next":"Finish"}</button><button onclick="tour(-1)">Close</button>`;
+  $(id).classList.add("lit"); $(id).scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("start").onclick=()=>tour(0);
+load().then(()=>board&&pick(picked));
+</script>
+</body></html>
