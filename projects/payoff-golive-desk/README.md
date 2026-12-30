@@ -5,7 +5,7 @@ its own code mishandles retries and webhooks. Switch on per-customer options, fi
 go-live check that replays launch week: a lost response, a repeated webhook, a late one and a returned payment. Then
 write the integration guide, with a TypeScript client.
 
-Live: https://payoff-golive-desk.demo.tanglement.ai
+Live: https://payoff-golive-desk-demo.tanglement.dev
 
 The customer, API, debts and money are made up. No bank or payment network is connected. The sandbox endpoint
 checks and prices a request and stores nothing.
