@@ -82,10 +82,11 @@ def history() -> dict:
     for kind in TYPES:
         p = estimator.predict(_settled(), kind)
         runs = [m for m in _settled() if m["type"] == kind]
+        ahead = p and {f"{k}_pct": round(100 * p[k], 1) for k in ("gain", "low", "high")}
         by_type.append({
             "type": kind,
             "runs": [{"id": m["id"], **{k: results()[m["id"]][k] for k in ("effect_pct", "low_pct", "high_pct")}} for m in runs],
-            "next": p and {"gain_pct": round(100 * p["gain"], 1), "low_pct": round(100 * p["low"], 1), "high_pct": round(100 * p["high"], 1)},
+            "next": ahead,
         })
     return {"types": by_type, "backtest": estimator.backtest(measured(), method.POST_MAX)}
 
