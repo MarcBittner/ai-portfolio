@@ -46,7 +46,7 @@ def active(swaps, t):
 
 
 def has_plan(item, plans_added):
-    return True
+    return ITEMS[item]["selling_plan"] or item in plans_added
 
 
 def preview(plan, at):
@@ -94,7 +94,7 @@ def check(plan):
             add(f'promise:{banner["id"]}:{box["id"] if box else "none"}', "promise",
                 "The banner promises a price the product page does not give",
                 f'Banner says {banner["pct"]}% off; the buy box gives {box["pct"] if box else 0}% off.',
-                "Give the shown product the banner's discount for the banner's whole run", t, nxt)
+                "Start the discount with the banner" if not box else "Put the banner's discount on the shown product", t, nxt)
         if box and not has_plan(box["item"], plan["plans_added"]):
             add(f'plan:{box["item"]}', "plan", "Subscribe and save disappears",
                 f'{ITEMS[box["item"]]["name"]} has no selling plan, so the theme has no subscription option to show.',
@@ -124,14 +124,18 @@ def fix(plan, finding_id):
         plan["plans_added"].append(rest[0])
     else:
         banner, box = by_id[rest[0]], by_id.get(rest[1])
-        if box is None:
-            box = {"id": f'price-{banner["id"]}', "slot": "buy_box", "label": "Sale price", "item": "melts-30",
-                   "start": banner["start"], "end": banner["end"], "pct": banner["pct"]}
-            plan["swaps"].append(box)
-        box["pct"] = banner["pct"]
-        box["start"] = min(box["start"], banner["start"])
-        if box["end"] and (not banner["end"] or box["end"] < banner["end"]):
-            box["end"] = banner["end"]
+        if box:
+            box["pct"] = banner["pct"]
+            return plan
+        later = [s for s in plan["swaps"] if s["slot"] == "buy_box" and s["pct"] == banner["pct"]
+                 and banner["start"] < s["start"] and (not banner["end"] or s["start"] < banner["end"])]
+        if later:
+            min(later, key=lambda s: s["start"])["start"] = banner["start"]
+        else:
+            open_from = next(f["from"] for f in check(plan) if f["id"] == finding_id)
+            open_to = next(f["until"] for f in check(plan) if f["id"] == finding_id)
+            plan["swaps"].append({"id": f"price-{len(plan['swaps'])}", "slot": "buy_box", "label": "Sale price",
+                                  "item": "melts-30", "start": open_from, "end": open_to, "pct": banner["pct"]})
     return plan
 
 
