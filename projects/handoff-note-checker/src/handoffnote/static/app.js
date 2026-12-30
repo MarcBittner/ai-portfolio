@@ -12,7 +12,7 @@ function table(head, rows) {
   const t = el("table"), h = t.createTHead().insertRow();
   head.forEach(x => h.append(el("th", x)));
   const b = t.createTBody();
-  rows.forEach(r => { const tr = b.insertRow(); r.forEach(x => { const td = tr.insertCell(); td.append(x); }); });
+  rows.forEach(r => { const tr = b.insertRow(); r.forEach(x => { const td = tr.insertCell(); td.append(x); if (head[tr.cells.length - 1].endsWith("words")) td.className = "words"; }); });
   return t;
 }
 
