@@ -138,7 +138,8 @@ def fix(plan, finding_id):
 LIQUID = """{% comment %} Scheduled swap. Times are US Eastern. Preview on an unpublished theme first. {% endcomment %}
 <scheduled-swap>
   {%- for block in section.blocks -%}
-    <div data-start="{{ block.settings.start }}" data-end="{{ block.settings.end }}" {{ block.shopify_attributes }} hidden>
+    <div data-start="{{ block.settings.start }}" data-end="{{ block.settings.end }}" {{ block.shopify_attributes }}
+      hidden>
       {{ block.settings.text }}
     </div>
   {%- endfor -%}
@@ -148,7 +149,8 @@ LIQUID = """{% comment %} Scheduled swap. Times are US Eastern. Preview on an un
     connectedCallback() {
       const parts = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York',
         dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T');
-      const live = [...this.children].filter((c) => c.dataset.start <= parts && (!c.dataset.end || parts < c.dataset.end));
+      const live = [...this.children]
+        .filter((c) => c.dataset.start <= parts && (!c.dataset.end || parts < c.dataset.end));
       if (live.length) live.sort((a, b) => a.dataset.start.localeCompare(b.dataset.start)).at(-1).hidden = false;
     }
   });
