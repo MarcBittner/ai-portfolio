@@ -17,7 +17,7 @@ def numbers(s: str) -> list[float]:
 
 
 def number_before(text: str, unit: str) -> float | None:
-    m = re.search(rf"(\d[\d,]*(?:\.\d+)?)\)?\s*{unit}", text, re.I)
+    m = re.search(rf"(\d[\d,]*(?:\.\d+)?)\)?\s*{unit}", text, re.IGNORECASE)
     return float(m.group(1).replace(",", "")) if m else None
 
 
@@ -94,9 +94,9 @@ def other_amounts(topic: str, value: str, ev: list[dict], docs: dict) -> list[di
     for key, d in docs.items():
         for i, (page, text, conf) in enumerate(d["lines"]):
             money = [float(x.replace(",", "")) for x in re.findall(r"\$(\d[\d,]*)", text)]
-            if topic in text.lower() and money and not set(numbers(value)) & set(money):
-                if not any(e["doc"] == key and e["line"] == i for e in ev):
-                    out.append({"doc": key, "line": i, "page": page, "text": text, "ocr": conf})
+            cited = any(e["doc"] == key and e["line"] == i for e in ev)
+            if topic in text.lower() and money and not cited and not set(numbers(value)) & set(money):
+                out.append({"doc": key, "line": i, "page": page, "text": text, "ocr": conf})
     return out
 
 

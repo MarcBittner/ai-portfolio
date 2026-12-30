@@ -20,7 +20,7 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 400) -> 
         headers={"content-type": "application/json", "x-visitor-id": visitor}, method="POST")
     t0 = time.perf_counter()
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # noqa: S310 - operator-set URL
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
             d = json.loads(r.read())
     except urllib.error.HTTPError as e:
         raise RuntimeError("gateway rate limit reached, try later" if e.code == 429

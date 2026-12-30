@@ -4,7 +4,8 @@ import re
 
 from . import check, data, gateway
 
-STOP = set("the a an is are does do by of what when how much much in on to and or there any during".split())
+STOP = {"the", "a", "an", "is", "are", "does", "do", "by", "of", "what", "when", "how", "much", "in", "on", "to", "and", "or",
+        "there", "any", "during"}
 
 
 def retrieve(question: str, docs: dict, k: int = 3) -> list[dict]:
@@ -47,7 +48,7 @@ SYSTEM = ("You answer one question about project documents. Reply with JSON only
 def ask_model(question: str, docs: dict, visitor: str = "") -> dict:
     text = "\n".join(f"[{key}] {line[1]}" for key, d in docs.items() for line in d["lines"])
     reply = gateway.chat(SYSTEM, f"{text}\n\nQuestion: {question}", visitor)
-    m = re.search(r"\{.*\}", reply["text"], re.S)
+    m = re.search(r"\{.*\}", reply["text"], re.DOTALL)
     try:
         a = json.loads(m.group(0))
         draft = {"claim": str(a["claim"])[:300], "value": str(a["value"])[:60], "rule": "quoted",
