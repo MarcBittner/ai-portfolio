@@ -88,7 +88,7 @@ class Session:
         champ = self.serving
         base = model.evaluate(champ["weights"], data.HOLDOUT, champ["bits"])
         live = model.evaluate(champ["weights"], rows, champ["bits"])
-        unseen = [w for r in rows for w in r["words"] if not any(f.startswith(f"pair:{w}|") or f.startswith(f"cue:{w}|") for f in champ["weights"])]
+        unseen = [w for r in rows for w in r["words"] if not any(f.startswith((f"pair:{w}|", f"cue:{w}|")) for f in champ["weights"])]
         rate = round(len(unseen) / sum(len(r["words"]) for r in rows), 3)
         alarm = live["accuracy"] < base["accuracy"] - 0.10
         week = {"week": len(self.weeks) + 1, "wording": wording, "version": champ["version"], "accuracy": live["accuracy"],
@@ -111,8 +111,11 @@ class Session:
         qw = data.words(text)
         champ = self.serving
         newest = self.versions[-1]
-        show = lambda v: {"version": v["version"], "top": [{"score": round(s, 2), "source": data.DOCS[i]["source"], "text": data.DOCS[i]["text"]}
-                                                          for s, i in model.rank(v["weights"], qw)[:3]]}
+
+        def show(v: dict) -> dict:
+            top = model.rank(v["weights"], qw)[:3]
+            return {"version": v["version"], "top": [{"score": round(s, 2), "source": data.DOCS[i]["source"], "text": data.DOCS[i]["text"]} for s, i in top]}
+
         return {"serving": show(champ), "newest": show(newest) if newest is not champ else None}
 
     def state(self) -> dict:
