@@ -65,7 +65,7 @@ async function runSuite(): Promise<void> {
     const missed = changes.filter((c) => !causes[c]);
     if (changes.length) {
       const list = el("ul", "", "causes");
-      for (const c of changes) list.append(el("li", causes[c] ? `Caught: ${CHANGES[c]![0]} (${causes[c]} cases)` : `Not caught: ${CHANGES[c]![0]}`, causes[c] ? "caught" : "missed"));
+      for (const c of changes) list.append(el("li", causes[c] ? `Caught: ${CHANGES[c]![0]} (${causes[c]} ${causes[c] === 1 ? "case" : "cases"})` : `Not caught: ${CHANGES[c]![0]}`, causes[c] ? "caught" : "missed"));
       out.append(el("h3", `${changes.length - missed.length} of ${changes.length} changes caught`), list);
       if (missed.length) out.append(el("p", "No case in this suite exercises what was missed. A green run says nothing about it.", "note"));
     }
