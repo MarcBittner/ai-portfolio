@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team agent harness desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><rect width='8' height='8' rx='2' fill='%230f766e'/></svg>">
+<style>
+:root{--ink:#14211f;--dim:#52615e;--line:#d8e0de;--bg:#f4f7f6;--card:#fff;--accent:#0f766e;--bad:#a3261b;--good:#166534}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:.3rem 0}.dim{color:var(--dim);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+button{font:inherit;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:8px;padding:7px 12px;cursor:pointer}
+button.main,button[aria-pressed=true]{background:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
+input[type=text],input[type=number]{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.row input[type=text]{flex:1 1 220px;width:auto}
+.item{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+.ok{color:var(--good)}.no{color:var(--bad)}
+.refused{border-left:4px solid var(--bad);padding:8px 10px;background:#fdf2f1}
+pre{background:#0f1b19;color:#d7efe9;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;max-height:260px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{text-align:left;padding:4px;border-top:1px solid var(--line)}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#14211f;color:#fff;border-radius:12px;padding:14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour button{background:#fff}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+body.touring{padding-bottom:230px}
+</style>
+</head>
+<body>
+<main>
+<h1>Team agent harness desk</h1>
+<p>One agent harness for three business teams. Code computes every figure, a failed data check stops the answer, and only a person can approve an action.</p>
+<p class="dim">All companies, people and payments here are made up. A demo built by Marc Bittner. <span id="day"></span></p>
+<div class="row"><button id="start" type="button">Start the guided tour</button></div>
+
+<section class="card" id="ask-card">
+<h2>1. Choose your team and ask</h2>
+<div class="row" id="teams" role="group" aria-label="Team"></div>
+<div class="row"><input id="q" type="text" maxlength="300" aria-label="Question"><button class="main" id="ask" type="button">Ask the agent</button></div>
+<div class="row" id="examples"></div>
+<label class="row dim" id="modelrow"><input type="checkbox" id="model"> Let a free hosted model pick the tool (it never sees or computes figures)</label>
+<div id="answer" aria-live="polite"></div>
+</section>
+
+<div class="grid">
+<section class="card" id="data-card"><h2>Source data checks</h2><div id="checks"></div>
+<div class="row"><button id="break" type="button">Make the bank file old</button></div></section>
+<section class="card" id="rule-card"><h2>Your team's own rule</h2><div id="rule"></div></section>
+<section class="card" id="log-card"><h2>Audit log</h2><div id="audit"></div></section>
+<section class="card" id="usage-card"><h2>Usage by team</h2><div id="usage"></div></section>
+</div>
+
+<section class="card" id="mcp-card"><h2>The same tools over MCP</h2>
+<p class="dim">An AI client connects to <code id="mcpurl"></code> and gets only its team's tools. There is no approve tool.</p>
+<div class="row"><button id="mcplist" type="button">List this team's tools</button><button id="mcpother" type="button">Try another team's tool</button></div>
+<pre id="mcpout">No call yet.</pre></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourtext"></p><div class="row"><button id="next" type="button">Next</button><button id="stop" type="button">End tour</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const sid=crypto.randomUUID?crypto.randomUUID():"s-"+Math.random().toString(36).slice(2)+Date.now();
+const NAMES={finance:"Finance",compliance:"Compliance",partnerships:"Partnerships"};
+const EXAMPLES={finance:["Which payments did not settle at the bank?","What partner fees do we owe?"],
+ compliance:["What is held for review today?","What is our headcount plan?"],
+ partnerships:["Draft the partner fee statements","Show the watch list hits"]};
+let team="finance",last=null;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+async function api(path,body){
+  const r=await fetch(path,{method:body?"POST":"GET",headers:{"content-type":"application/json","x-session":sid},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({refused:"The server did not answer. Try again."}));
+  if(!r.ok&&!j.refused)j.refused="Request failed ("+r.status+").";
+  return j}
+function table(rows){const t=el("table");for(const r of rows){const tr=el("tr");for(const c of r)tr.append(el("td",String(c)));t.append(tr)}return t}
+function draw(s){
+  if(!s)return;
+  $("checks").replaceChildren(...s.checks.map(c=>el("p",(c.ok?"✓ ":"✗ ")+c.name+" ("+c.detail+")",c.ok?"ok":"no")));
+  $("break").textContent=s.broken?"Restore the bank file":"Make the bank file old";$("break").dataset.broken=s.broken;
+  const box=$("rule");box.replaceChildren();
+  if(s.rule){const l=el("label",s.rule.label),i=el("input"),b=el("button","Save and rerun");i.type="number";i.id="rulevalue";i.value=s.rule.value;i.min=s.rule.min;i.max=s.rule.max;b.type="button";
+    b.onclick=async()=>{const j=await api("/api/rule",{team,value:Math.round(+i.value)});if(j.refused){show(j);return}draw(j.state);run(team==="finance"?"Match the bank settlement":"What is held for review?")};
+    l.append(i);box.append(l,b)}
+  else box.append(el("p","Partner fees follow the signed contract, so this team has no setting to change here."));
+  $("audit").replaceChildren(table(s.audit.map(a=>[a.n,NAMES[a.team],a.actor,a.what])));
+  if(!s.audit.length)$("audit").replaceChildren(el("p","Nothing yet.","dim"));
+  $("usage").replaceChildren(table([["Team","Tools","Rows","Model","Refused"],...Object.entries(s.usage).map(([t,u])=>[t,u.tool_calls,u.rows_read,u.model_calls,u.refusals])]));
+  for(const p of s.proposals){const d=document.querySelector('[data-p="'+p.id+'"]');if(d&&p.state!=="waiting")d.replaceChildren(el("strong",(p.state==="approved"?"Approved: ":"Rejected: ")+p.action,p.state==="approved"?"ok":"no"))}
+}
+function show(j){
+  const a=$("answer");a.replaceChildren();
+  if(j.refused){a.append(el("p",j.refused,"refused"));if(j.chosen_by)a.append(el("p","Tool chosen by: "+j.chosen_by,"dim"));return}
+  a.append(el("p",j.headline));
+  a.append(el("p","Tool "+j.tool+" · chosen by "+j.chosen_by+" · read "+j.sources.join(", ")+" · "+j.rule,"dim"));
+  for(const r of j.rows){
+    const it=el("div",undefined,"item");
+    it.append(el("p",r.payment?r.payment+(r.sender?" · "+r.sender:"")+" · "+r.finding+" · "+r.amount:r.partner+" · "+r.payments+" payments, "+r.volume+" at "+r.contract+" = "+r.amount));
+    const d=el("div",undefined,"row");d.dataset.p=r.proposal;
+    for(const [label,ok] of [[r.action,true],["Reject",false]]){const b=el("button",label);b.type="button";if(ok)b.className="main";
+      b.onclick=async()=>{const x=await api("/api/decide",{team,proposal:r.proposal,approve:ok});if(x.refused){d.append(el("span",x.refused,"no"));return}draw(x.state)};d.append(b)}
+    it.append(d);a.append(it)}
+}
+async function run(q){$("q").value=q;$("ask").disabled=true;
+  const j=await api("/api/ask",{team,question:q,use_model:$("model").checked});$("ask").disabled=false;show(j);draw(j.state);last=j}
+async function pick(t){team=t;
+  for(const b of $("teams").children)b.setAttribute("aria-pressed",b.dataset.t===t);
+  $("examples").replaceChildren(...EXAMPLES[t].map(q=>{const b=el("button",q);b.type="button";b.onclick=()=>run(q);return b}));
+  $("q").value=EXAMPLES[t][0];$("answer").replaceChildren();$("mcpurl").textContent=location.origin+"/mcp/"+t;$("mcpout").textContent="No call yet.";
+  draw(await api("/api/state?team="+t))}
+async function mcp(method,params){
+  const r=await fetch("/mcp/"+team,{method:"POST",headers:{"content-type":"application/json","x-session":sid},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+  $("mcpout").textContent=method+" "+JSON.stringify(params||{})+"\n"+JSON.stringify(await r.json(),null,1);draw(await api("/api/state?team="+team))}
+for(const [t,n] of Object.entries(NAMES)){const b=el("button",n);b.type="button";b.dataset.t=t;b.onclick=()=>pick(t);$("teams").append(b)}
+$("ask").onclick=()=>run($("q").value.trim()||EXAMPLES[team][0]);
+$("q").onkeydown=e=>{if(e.key==="Enter")$("ask").click()};
+$("break").onclick=async()=>{const j=await api("/api/data?team="+team,{broken:$("break").dataset.broken!=="true"});$("answer").replaceChildren();draw(j.state)};
+$("mcplist").onclick=()=>mcp("tools/list");
+$("mcpother").onclick=()=>mcp("tools/call",{name:team==="finance"?"review_queue":"match_settlement",arguments:{}});
+const TOUR=[
+ ["ask-card","Finance matches yesterday's payments to the bank file by hand. Ask the agent instead.",async()=>{await pick("finance");await run(EXAMPLES.finance[0])}],
+ ["answer","Each exception has a proposed action. Nothing happens until a person presses it. Try one.",null],
+ ["data-card","Now the bank file is four days old. The agent gives no answer rather than a wrong one.",async()=>{const j=await api("/api/data?team=finance",{broken:true});draw(j.state);await run(EXAMPLES.finance[0])}],
+ ["rule-card","The file is back. The team owns its tolerance: change it and save, and the match reruns.",async()=>{const j=await api("/api/data?team=finance",{broken:false});draw(j.state);await run(EXAMPLES.finance[0])}],
+ ["ask-card","Finance asks about partner fees. That tool belongs to another team, so it is refused.",async()=>{await run(EXAMPLES.finance[1])}],
+ ["mcp-card","An AI client gets the same tools over MCP, with the same scopes, checks and log.",async()=>{await mcp("tools/list")}],
+ ["usage-card","Tool calls, rows read, model calls and refusals are counted for each team. That ends the tour.",null]];
+let step=-1;
+function end(){step=-1;$("tour").hidden=true;document.body.classList.remove("touring");document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"))}
+async function go(){
+  step++;if(step>=TOUR.length){end();return}
+  const [id,text,fn]=TOUR[step];$("tour").hidden=false;document.body.classList.add("touring");
+  $("tourtext").textContent=(step+1)+" of "+TOUR.length+". "+text;$("next").textContent=step===TOUR.length-1?"Finish":"Next";$("next").disabled=true;
+  if(fn)await fn();
+  document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"));$(id).classList.add("lit");$(id).scrollIntoView({block:"start",behavior:"smooth"});$("next").disabled=false}
+$("start").onclick=()=>{end();go()};$("next").onclick=go;$("stop").onclick=end;
+fetch("/api/meta").then(r=>r.json()).then(m=>{$("day").textContent="Data day: "+m.day+".";if(!m.model_available)$("modelrow").hidden=true});
+pick("finance");
+</script>
+</body>
+</html>
