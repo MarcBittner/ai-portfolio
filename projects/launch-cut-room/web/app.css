@@ -3,10 +3,11 @@
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, sans-serif; }
 body.touring { padding-bottom: 240px; }
 header, main, .made { max-width: 1080px; margin: 0 auto; padding: 12px 14px; }
+.made { color: var(--dim); font-size: .9rem; padding-top: 0; padding-bottom: 0; }
 header { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 header button { flex: none; }
 h1 { margin: 0; font-size: 1.5rem; }
-header p, .hint, .made { margin: 4px 0; color: var(--dim); font-size: .9rem; }
+header p, .hint { margin: 4px 0; color: var(--dim); font-size: .9rem; }
 h2 { font-size: 1.05rem; margin: 0 0 10px; }
 main { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; scroll-margin: 10px; }

@@ -106,7 +106,7 @@ export function checks(board) {
     row("hook", "Hook lands fast", first && words(first.caption) > 0 && words(first.caption) <= 7 && first.seconds <= 2.5 ? [] : [1], "Seven words or fewer, gone within 2.5 seconds.", "The opening needs 1 to 7 words and 2.5 seconds at most."),
     row("reading", "Captions can be read", list((s) => words(s.caption) / WORDS_PER_SECOND > s.seconds + 0.001), "Every caption stays long enough.", "Caption is gone before it can be read."),
     row("drag", "Nothing drags", list((s) => s.seconds > MAX_SHOT + 0.001), `No shot runs past ${MAX_SHOT} seconds.`, `Longer than ${MAX_SHOT} seconds.`),
-    row("beat", "Cuts on the beat", off, `Every cut falls on a beat at ${brief.bpm} BPM.`, "Cut falls between beats after"),
+    row("beat", "Cuts on the beat", off, `Every cut falls on a beat at ${brief.bpm} BPM.`, "A cut falls between beats at the end of these."),
     { id: "length", label: "Runs to length", ok: !long, note: long ? `${total(board).toFixed(1)}s, the brief asks for ${brief.seconds}s.` : `${brief.seconds} seconds, as asked.` },
     row("cta", "Ends with one ask", shots.length && shots.at(-1).role === "cta" && words(shots.at(-1).caption) ? [] : [shots.length], "The last shot tells the viewer what to do.", "The last shot should be the call to act."),
   ];

@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 const FILES = { "/": "index.html", "/app.mjs": "app.mjs", "/cut.mjs": "cut.mjs", "/app.css": "app.css" };
 const TYPES = { html: "text/html", mjs: "text/javascript", css: "text/css" };
 const HEADERS = {
-  "Content-Security-Policy": "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; frame-ancestors 'none'",
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
   "Cache-Control": "no-cache",
