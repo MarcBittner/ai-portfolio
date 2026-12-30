@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post-scan step gate</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#16181d}
+main{max-width:1040px;margin:0 auto;padding:16px;padding-bottom:190px}h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:.4em 0}.muted{color:#5a6170;font-size:.9rem}.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{background:#fff;border:1px solid #dde0e6;border-radius:12px;padding:14px}
+label{display:block;margin:10px 0 2px;font-weight:600;font-size:.92rem}
+select,input[type=range]{width:100%;font:inherit;padding:8px}select{border:1px solid #b9bfca;border-radius:8px;background:#fff}
+button{font:inherit;font-weight:600;border:1px solid #2b50d8;background:#2b50d8;color:#fff;border-radius:8px;padding:10px 14px;cursor:pointer}
+button.alt{background:#fff;color:#2b50d8}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#verdict{font-size:1.6rem;font-weight:800;padding:10px;border-radius:10px;text-align:center;background:#eceef2}
+#verdict.SHIP{background:#d9f2df;color:#10602a}#verdict.HOLD{background:#fdefc8;color:#7a5300}#verdict.back{background:#fbdcdc;color:#96161b}
+ul{list-style:none;margin:8px 0;padding:0}li{border-top:1px solid #e6e8ec;padding:8px 0}li b{display:block}.bad b{color:#96161b}.ok b{color:#10602a}
+.phone{border:8px solid #16181d;border-radius:28px;padding:10px;max-width:260px;margin:10px auto;min-height:260px;background:#fafbfc}
+.card{border:1px solid #cfd4dd;border-radius:10px;padding:10px;margin:8px 0;background:#fff;font-size:.92rem}.card.video{background:#ede6ff;border-color:#8a6be0}
+.blank{text-align:center;color:#96161b;margin-top:90px;font-weight:700}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;background:#16181d;color:#e7e9ee;border-radius:8px;padding:10px;margin:8px 0 0}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:#16181d;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0006}
+#tour[hidden]{display:none}#tour .row{margin-top:8px}#tour button{padding:6px 12px}#tour button.alt{background:transparent;color:#fff;border-color:#fff}
+.hl{outline:3px solid #f5a300;outline-offset:3px}
+</style></head><body><main>
+<h1>Post-scan step gate</h1>
+<p>A shopping app wants to add a video step to the screen people see after scanning a receipt. Set up the change, replay it on made-up scans, and read whether it is safe to ship.</p>
+<p class="muted">Everything here is made up: the app, its versions, the scans and how people react. It shows a way of deciding, not figures about any real product.</p>
+<div class="row"><button class="alt" id="startTour">Start the tour</button></div>
+<div class="grid" style="margin-top:12px">
+<section id="change"><h2>1. The change</h2>
+<div class="row" style="margin-top:0"><button class="alt" id="rushed">Rushed plan</button><button class="alt" id="careful">Careful plan</button></div>
+<label for="position">Where the video card goes</label><select id="position"><option value="before_points">Before the points</option><option value="after_points">After the points</option><option value="after_details">After the receipt details</option></select>
+<label for="waits">Loading</label><select id="waits"><option value="false">Draw the screen, add the video when it arrives</option><option value="true">Wait for the video before drawing the screen</option></select>
+<label for="timeout_ms">Give up on the video after <span id="tv"></span> ms</label><input type="range" id="timeout_ms" min="100" max="3000" step="100">
+<label for="old_apps">Apps too old to draw a video card</label><select id="old_apps"><option value="skip">Do not send them the card</option><option value="send">Send the card to everyone</option></select>
+<label for="once_per_receipt">A repeated "video finished" message</label><select id="once_per_receipt"><option value="true">Pays once per receipt</option><option value="false">Pays each time it arrives</option></select>
+<label for="percent">Open to <span id="pv"></span>% of scans</label><input type="range" id="percent" min="1" max="100">
+<div class="row"><button id="run">Replay the scans</button></div></section>
+<section id="result"><h2>2. The decision</h2><div id="verdict">Not replayed yet</div><p class="muted" id="count"></p><ul id="checks"></ul></section>
+<section id="phonebox"><h2>3. One person's screen</h2>
+<label for="device">Their phone</label><select id="device"><option value="ios 9.6">iPhone, app 9.6</option><option value="ios 9.3">iPhone, app 9.3 (old)</option><option value="android 9.5">Android, app 9.5</option><option value="android 9.0">Android, app 9.0 (old)</option></select>
+<div class="phone" id="phone" aria-live="polite"></div></section>
+<section id="log"><h2>4. What happened behind it</h2><p class="muted">One scan whose "video finished" message arrives twice.</p><pre id="events"></pre></section>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><div id="tourText"></div><div class="row"><button id="next">Next</button><button class="alt" id="close">Close</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const PLANS={rushed:{position:'before_points',waits:'true',timeout_ms:2000,old_apps:'send',once_per_receipt:'false',percent:100},
+careful:{position:'after_points',waits:'false',timeout_ms:800,old_apps:'skip',once_per_receipt:'true',percent:5}};
+const TITLES={points:'+25 points for this receipt',details:'Receipt details: 6 items, $31.40',offers:'2 offers you are close to earning',video:'▶ Watch a short video, +5 points'};
+function labels(){$('tv').textContent=$('timeout_ms').value;$('pv').textContent=$('percent').value}
+function set(p){for(const[k,v]of Object.entries(p))$(k).value=v;labels()}
+function body(){return{position:$('position').value,waits:$('waits').value==='true',timeout_ms:+$('timeout_ms').value,old_apps:$('old_apps').value,once_per_receipt:$('once_per_receipt').value==='true',percent:+$('percent').value}}
+async function post(url,data){const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error('The server answered '+r.status);return r.json()}
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+async function phone(){const[platform,version]=$('device').value.split(' ');const d=await post('/api/screen',{...body(),platform,version});
+$('phone').replaceChildren(...(d.blank?[el('div','Blank screen. The app cannot draw this card.','blank')]:d.cards.map(c=>el('div',TITLES[c],'card '+c))));
+$('events').textContent=d.events.join('\n')}
+async function run(){try{const d=await post('/api/replay',body()),m=d.metrics;
+$('verdict').textContent=d.verdict;$('verdict').className=d.verdict==='ROLL BACK'?'back':d.verdict;
+$('count').textContent=`${m.scans} scans got the change. Points show in ${m.wait_after_ms} ms at p95 (was ${m.wait_before_ms}). ${m.details_after}% reach their receipt (was ${m.details_before}%). ${m.watched} videos watched.`;
+$('checks').replaceChildren(...d.checks.map(c=>{const li=el('li','',c.ok?'ok':'bad');li.append(el('b',(c.ok?'✓ ':'✗ ')+c.name),el('span',`${c.got} (limit: ${c.limit})${c.fix?'. '+c.fix:''}`));return li}));
+await phone()}catch(e){$('verdict').textContent='Could not replay';$('verdict').className='back';$('count').textContent=e.message}}
+const STEPS=[['change','A team wants to launch a video card fast. This is the rushed plan: video first, the screen waits for it, every app version gets it, everyone at once.',()=>set(PLANS.rushed)],
+['result','The replay says roll back, and names each thing that would break, with its repair.',run],
+['phonebox','This is an older iPhone app under that plan: it gets a card it cannot draw.',async()=>{$('device').value='ios 9.3';await phone()}],
+['log','The same message delivered twice pays twice, unless the reward is keyed on the receipt.',()=>{}],
+['change','Now the careful plan: video after the points, loaded later, old apps skipped, one reward per receipt, 5% of scans.',()=>set(PLANS.careful)],
+['result','The same checks pass: ship to 5%. Change any setting and replay to see which check it trips.',run]];
+let at=-1;
+function clear(){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'))}
+async function step(i){at=i;clear();if(i>=STEPS.length){$('tour').hidden=true;return}const[id,text,act]=STEPS[i];$('tour').hidden=false;
+$('next').disabled=true;await act();$('tourText').textContent=`${i+1} of ${STEPS.length}. ${text}`;$(id).classList.add('hl');$(id).scrollIntoView({block:'start',behavior:'smooth'});
+$('next').textContent=i===STEPS.length-1?'Finish':'Next';$('next').disabled=false}
+$('startTour').onclick=()=>step(0);$('next').onclick=()=>step(at+1);$('close').onclick=()=>{$('tour').hidden=true;clear()};
+$('rushed').onclick=()=>{set(PLANS.rushed);run()};$('careful').onclick=()=>{set(PLANS.careful);run()};$('run').onclick=run;
+$('device').onchange=phone;$('timeout_ms').oninput=$('percent').oninput=labels;
+set(PLANS.rushed);phone();
+</script></body></html>
