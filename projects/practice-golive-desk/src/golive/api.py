@@ -55,8 +55,9 @@ def plan(body: Plan):
 
 
 @app.get("/api/warehouse/{key}.csv", response_class=PlainTextResponse)
-def warehouse(key: str, fixes: Annotated[list[str], Query(max_length=20)] = []):
+def warehouse(key: str, fixes: Annotated[list[str] | None, Query(max_length=20)] = None):
     if key not in core.PRACTICES:
         raise HTTPException(404, "unknown practice")
+    fixes = fixes or []
     known("fixes", fixes, core.CHECKS)
     return PlainTextResponse(core.csv_export(key, set(fixes)), headers={"Content-Disposition": f'attachment; filename="{key}-charges.csv"'})
