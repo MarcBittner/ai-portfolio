@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roadmap tradeoff desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#152128;--line:#c9d4da;--accent:#0b5d7a}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f7f8;overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px 12px 240px}
+h1{margin:.2em 0;font-size:1.6rem}h2{font-size:1.15rem;margin:.2em 0 .6em}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+button{font:inherit;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+button.quiet{background:#fff;color:var(--accent)}button:disabled{opacity:.35;cursor:default}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.item{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.item.off{background:#eef1f3;color:#4b5a63}
+.head{display:flex;gap:8px;align-items:center}.head label{flex:1;font-weight:600;display:flex;gap:8px;align-items:center;min-width:0}
+.head input{width:22px;height:22px;flex:none}.head button{padding:4px 12px}
+small{color:#4b5a63}
+.pill{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.85rem;background:#e3eef3}
+.ok{background:#dcf1e2;color:#155b2c}.bad{background:#fbdcd8;color:#8c1c10}
+input[type=range]{width:100%;min-height:36px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:.9rem}
+.track{background:#e6ecef;border-radius:3px;height:10px}.track i{display:block;height:10px;background:var(--accent);border-radius:3px}
+.bar em{font-style:normal;text-align:right}
+.big{font-size:1.5rem;font-weight:700}
+pre{background:#f3f6f7;padding:10px;border-radius:6px;white-space:pre-wrap;font-size:.85rem}
+.hl{outline:3px solid #e08a00;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:600px;margin:0 auto;background:#fff;border:2px solid #e08a00;border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px #0003}
+#tour p{margin:.2em 0 .6em}#tour button{margin-right:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Roadmap tradeoff desk</h1>
+<p>A made-up online business selling membership savings plans has more technology work than its team can do. Choose what to fund and in what order, see what slips and what that costs, and take the note to leadership.</p>
+<p><small>Every initiative, team size, price and dollar figure here is made up. An independent demo by Marc Bittner, not any company's product. Nothing you press is stored.</small></p>
+<p><button id="start">Take the guided tour</button> <button id="fix" class="quiet">Load a safer order</button> <button id="reset" class="quiet">Start over</button></p>
+<p id="error" class="pill bad" role="alert" hidden></p>
+<div class="grid">
+<div>
+<section id="backlog"><h2>Initiatives, first served first</h2><div id="items">Loading…</div></section>
+<section id="levers"><h2>Capacity</h2>
+<label for="reserve">In-house time kept for incidents: <b id="reserveOut"></b></label><input type="range" id="reserve" min="0" max="40" step="5">
+<label for="extra">Extra outsourced developer weeks per quarter: <b id="extraOut"></b></label><input type="range" id="extra" min="0" max="40" step="5">
+</section>
+</div>
+<div>
+<section id="result" aria-live="polite"><h2>What this buys</h2><div>Worth in the first 12 months, weighted by how sure we are</div><div class="big" id="worth">…</div><div id="cost"></div><div id="load"></div></section>
+<section id="risks"><h2>Risks</h2><ul id="riskList"></ul></section>
+<section id="notebox"><h2>Note for leadership</h2><button id="copy">Copy note</button> <span id="copied" role="status"></span><pre id="note"></pre></section>
+</div>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><button id="next">Next</button><button id="end" class="quiet">End tour</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const usd = n => "$" + n.toLocaleString("en-US");
+const SAFE = ["gates","site","billing","search","checkout","aitests","data","aichat"];
+let cat, list, on, last, seq = 0;
+
+function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function reset() {
+  list = [...cat.order]; on = new Set(list); $("reserve").value = 20; $("extra").value = 0; run();
+}
+
+async function run() {
+  const mine = ++seq;
+  $("reserveOut").textContent = $("reserve").value + "%";
+  $("extraOut").textContent = $("extra").value;
+  try {
+    const r = await fetch("/api/plan", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({order: list.filter(k => on.has(k)), reserve: +$("reserve").value, extra_partner: +$("extra").value})});
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    if (mine !== seq) return;
+    last = data; $("error").hidden = true; draw();
+  } catch (e) {
+    $("error").textContent = "Could not reach the planner. Change anything to try again."; $("error").hidden = false;
+  }
+}
+
+function move(i, d) { [list[i], list[i + d]] = [list[i + d], list[i]]; run(); }
+
+function draw() {
+  const focus = document.activeElement && document.activeElement.id;
+  const rows = Object.fromEntries(last.rows.map(r => [r.id, r]));
+  $("items").replaceChildren(...list.map((key, i) => {
+    const it = cat.initiatives.find(x => x.id === key), row = rows[key];
+    const box = el("div", "", "item" + (on.has(key) ? "" : " off")), head = el("div", "", "head"), label = el("label");
+    const check = el("input"); check.type = "checkbox"; check.id = "f-" + key; check.checked = on.has(key);
+    check.onchange = () => { check.checked ? on.add(key) : on.delete(key); run(); };
+    label.append(check, el("span", it.name)); head.append(label);
+    for (const [d, sign, word, id] of [[-1, "↑", "up", "u-"], [1, "↓", "down", "d-"]]) {
+      const b = el("button", sign, "quiet"); b.id = id + key; b.setAttribute("aria-label", "Move " + it.name + " " + word);
+      b.disabled = !list[i + d]; b.onclick = () => move(i, d); head.append(b);
+    }
+    const w = it.work;
+    box.append(head, el("small", it.why), el("br"),
+      el("small", `${w.inhouse} in-house, ${w.partner} outsourced, ${w.qa} QA person-weeks. ${usd(it.sales + it.losses)} a month, ${it.evidence_text}` + (it.counted < 1 ? ` (counted at ${it.counted * 100}%)` : "") + "."), el("br"));
+    if (!row) box.append(el("span", "Not funded", "pill"));
+    else if (row.done) box.append(el("span", `Work in ${row.quarters.join(", ")}; live end of ${row.done}`, "pill ok"));
+    else box.append(el("span", row.note, "pill bad"));
+    return box;
+  }));
+  if (focus && $(focus)) $(focus).focus({preventScroll: true});
+  $("worth").textContent = usd(last.worth);
+  $("cost").textContent = "Extra outsourced spend: " + usd(last.extra_cost);
+  $("load").replaceChildren(...last.load.flatMap(q => [el("p", q.quarter + " load"), ...q.teams.map(t => {
+    const bar = el("div", "", "bar"), track = el("div", "", "track"), fill = el("i");
+    fill.style.width = (t.capacity ? 100 * t.used / t.capacity : 0) + "%"; track.append(fill);
+    bar.append(el("span", t.team), track, el("em", `${t.used}/${t.capacity}`)); return bar;
+  })]));
+  $("riskList").replaceChildren(...(last.risks.length ? last.risks : ["None flagged by these rules."]).map(x => el("li", x)));
+  $("note").textContent = last.note; $("copied").textContent = "";
+}
+
+const TOUR = [
+  ["backlog", "The backlog as the loudest voices want it: new checkout and AI support first. Each card says what slips and why. Tick to fund, use the arrows to reorder."],
+  ["levers", "Keep time back for incidents, or buy outsourced weeks, and watch the plan move."],
+  ["result", "Value counts only from the quarter after something is live, and a vendor claim counts far less than a measured result."],
+  ["risks", "Risks come from the order: a checkout or billing change without rollback, or work that needs other work first."],
+  ["fix", "Press Load a safer order to put release controls first, then compare."],
+  ["notebox", "The note says what ships, what waits, what waiting costs and which risks leadership is accepting."],
+];
+let step = -1;
+function tour(n) {
+  if (step >= 0) $(TOUR[step][0]).classList.remove("hl");
+  step = n < TOUR.length ? n : -1; $("tour").hidden = step < 0;
+  if (step < 0) return;
+  const [id, text] = TOUR[step];
+  $(id).classList.add("hl"); $(id).scrollIntoView({block: "start"});
+  $("tourText").textContent = `${step + 1} of ${TOUR.length}. ${text}`;
+  $("next").textContent = step === TOUR.length - 1 ? "Finish" : "Next";
+}
+$("start").onclick = () => tour(0);
+$("next").onclick = () => tour(step + 1);
+$("end").onclick = () => tour(TOUR.length);
+$("fix").onclick = () => { list = [...SAFE]; on = new Set(list); run(); };
+$("reset").onclick = reset;
+$("reserve").oninput = $("extra").oninput = run;
+$("copy").onclick = () => navigator.clipboard.writeText(last.note).then(() => $("copied").textContent = "Copied", () => $("copied").textContent = "Copy failed; select the text");
+fetch("/api/catalogue").then(r => r.json()).then(c => { cat = c; reset(); }).catch(() => { $("items").textContent = "Could not load. Reload the page."; });
+</script>
+</body>
+</html>
