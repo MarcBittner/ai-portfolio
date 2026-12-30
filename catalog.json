@@ -10778,5 +10778,25 @@
     "name": "prefill-decode-split-planner",
     "tag": "A team that serves large language models must decide whether reading prompts and writing tokens belong on separate servers.",
     "url": "https://prefill-decode-split-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-edit-behavior-review",
+    "tag": "A coding agent delivers a change to clinic software and its own tests are green. The engineer who signs it off must still find what nobody asked for.",
+    "url": "https://agent-edit-behavior-review.demo.tanglement.ai"
+  },
+  {
+    "name": "lab-to-core-handoff-call",
+    "tag": "For whoever leads R&D engineering. The team builds prototypes for virtual desktops, partly with coding agents.",
+    "url": "https://lab-to-core-handoff-call.demo.tanglement.ai"
+  },
+  {
+    "name": "lesson-address-planner",
+    "tag": "A learning site shows the same lesson in many courses and languages. Search engines and AI answers see copies, and may pick the wrong one or none.",
+    "url": "https://lesson-address-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "safe-handoff-desk",
+    "tag": "For staff who refer young people and families to partner agencies. An AI prototype turns a request into an email and a text, and tells both too much.",
+    "url": "https://safe-handoff-desk.demo.tanglement.ai"
   }
 ]

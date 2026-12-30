@@ -177,7 +177,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2149 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2153 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2335,6 +2335,10 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2139 | **injury-records-agent-bench** | An agent works an injury case for weeks. It asks doctors for records, drafts the letter that asks the insurer for money, and sends it once the attorney agrees. | FastAPI · UI · LLM | [open ↗](https://injury-records-agent-bench.demo.tanglement.ai) | [README](projects/injury-records-agent-bench/README.md) |
 | 2140 | **pilot-to-contract-desk** | A consultancy runs an AI pilot, gets a good score and puts it in the contract. Then the client's real cases turn out harder than the test cases. | FastAPI · UI · LLM | [open ↗](https://pilot-to-contract-desk.demo.tanglement.ai) | [README](projects/pilot-to-contract-desk/README.md) |
 | 2141 | **prefill-decode-split-planner** | A team that serves large language models must decide whether reading prompts and writing tokens belong on separate servers. | FastAPI · UI | [open ↗](https://prefill-decode-split-planner.demo.tanglement.ai) | [README](projects/prefill-decode-split-planner/README.md) |
+| 2142 | **agent-edit-behavior-review** | A coding agent delivers a change to clinic software and its own tests are green. The engineer who signs it off must still find what nobody asked for. | Python | [open ↗](https://agent-edit-behavior-review.demo.tanglement.ai) | [README](projects/agent-edit-behavior-review/README.md) |
+| 2143 | **lab-to-core-handoff-call** | For whoever leads R&D engineering. The team builds prototypes for virtual desktops, partly with coding agents. | Python · UI | [open ↗](https://lab-to-core-handoff-call.demo.tanglement.ai) | [README](projects/lab-to-core-handoff-call/README.md) |
+| 2144 | **lesson-address-planner** | A learning site shows the same lesson in many courses and languages. Search engines and AI answers see copies, and may pick the wrong one or none. | Go · UI | [open ↗](https://lesson-address-planner.demo.tanglement.ai) | [README](projects/lesson-address-planner/README.md) |
+| 2145 | **safe-handoff-desk** | For staff who refer young people and families to partner agencies. An AI prototype turns a request into an email and a text, and tells both too much. | Python · UI | [open ↗](https://safe-handoff-desk.demo.tanglement.ai) | [README](projects/safe-handoff-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

@@ -1927,5 +1927,9 @@
  "image-model-regression-gate": "https://image-model-regression-gate.demo.tanglement.ai",
  "injury-records-agent-bench": "https://injury-records-agent-bench.demo.tanglement.ai",
  "pilot-to-contract-desk": "https://pilot-to-contract-desk.demo.tanglement.ai",
- "prefill-decode-split-planner": "https://prefill-decode-split-planner.demo.tanglement.ai"
+ "prefill-decode-split-planner": "https://prefill-decode-split-planner.demo.tanglement.ai",
+ "agent-edit-behavior-review": "https://agent-edit-behavior-review.demo.tanglement.ai",
+ "lab-to-core-handoff-call": "https://lab-to-core-handoff-call.demo.tanglement.ai",
+ "lesson-address-planner": "https://lesson-address-planner.demo.tanglement.ai",
+ "safe-handoff-desk": "https://safe-handoff-desk.demo.tanglement.ai"
 }
