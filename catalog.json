@@ -10803,5 +10803,10 @@
     "name": "threat-model-signoff-desk",
     "tag": "A security consulting team wants AI to speed up threat models without sending a client anything nobody has checked.",
     "url": "https://threat-model-signoff-desk-demo.tanglement.dev"
+  },
+  {
+    "name": "launch-cut-room",
+    "tag": "A small content team has a launch message and needs a short social video. This turns it into a hook, a timed storyboard, shot prompts and a preview cut to the beat.",
+    "url": "https://launch-cut-room-demo.tanglement.dev"
   }
 ]

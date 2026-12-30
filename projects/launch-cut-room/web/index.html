@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launch cut room</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Launch cut room</h1>
+    <p>From one product message to a timed cut: hook, storyboard, shot prompts, preview.</p>
+  </div>
+  <button id="tourStart" type="button">Take the tour</button>
+</header>
+<p class="made">The products and samples here are made up. No AI model is called: the prompts are written by fixed rules, for you to paste into your own image and video tools.</p>
+<main>
+  <div class="work">
+    <section id="briefBox">
+      <h2>1. The launch message</h2>
+      <div class="row" id="samples"></div>
+      <form id="brief">
+        <label class="wide">What is new<input name="message" maxlength="90" required></label>
+        <label>Product<input name="product" maxlength="30" required></label>
+        <label>Who it is for<input name="audience" maxlength="50" required></label>
+        <label class="wide">What we watch change<input name="subject" maxlength="80" required></label>
+        <label class="wide">Look<input name="look" maxlength="100" required></label>
+        <label>Call to act<input name="cta" maxlength="40" required></label>
+        <label>Length<select name="seconds"><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option></select></label>
+        <label>Shape<select name="shape"><option>9:16</option><option>1:1</option><option>16:9</option></select></label>
+        <label>Music tempo<select name="bpm"><option value="96">96 BPM</option><option value="120">120 BPM</option><option value="144">144 BPM</option></select></label>
+        <button class="primary wide" data-tour="build">Write the storyboard</button>
+      </form>
+    </section>
+    <section id="hookBox">
+      <h2>2. Pick the hook</h2>
+      <div id="hooks"></div>
+    </section>
+    <section id="boardBox">
+      <h2>3. Storyboard</h2>
+      <p class="hint">Change a caption or a length. Attach a clip or picture you generated to see it in the cut; it stays on this device.</p>
+      <ol id="shots"></ol>
+    </section>
+  </div>
+  <aside class="screen">
+    <section id="previewBox">
+      <h2>4. Watch the cut</h2>
+      <canvas id="view" width="360" height="640" role="img" aria-label="Preview of the cut"></canvas>
+      <input id="scrub" type="range" min="0" step="0.01" value="0" aria-label="Position in the video">
+      <div class="row">
+        <button id="play" class="primary" type="button" data-tour="play">Play</button>
+        <label class="check"><input id="sound" type="checkbox" checked> Beat sound</label>
+        <span id="clock"></span>
+      </div>
+      <div class="row">
+        <button id="record" type="button">Save as video</button>
+        <span id="recordNote" role="status"></span>
+      </div>
+    </section>
+    <section id="checkBox">
+      <h2>5. Before it goes out</h2>
+      <ul id="checks"></ul>
+      <div class="row">
+        <button id="rush" type="button" data-tour="rush">Try a rushed edit</button>
+        <button id="fix" type="button" data-tour="fix">Fix timing</button>
+      </div>
+    </section>
+    <section id="handBox">
+      <h2>6. Hand it to the motion designer</h2>
+      <div class="row">
+        <button id="copy" type="button" data-tour="sheet">Show the shot sheet</button>
+        <button id="download" type="button">Download it</button>
+      </div>
+      <pre id="sheet" hidden></pre>
+    </section>
+  </aside>
+</main>
+<div id="tour" hidden aria-live="polite">
+  <small id="tourCount"></small>
+  <h3 id="tourTitle"></h3>
+  <p id="tourText"></p>
+  <div class="row">
+    <button id="tourBack" type="button">Back</button>
+    <button id="tourNext" type="button" class="primary">Next</button>
+    <button id="tourEnd" type="button">Leave the tour</button>
+  </div>
+</div>
+<script type="module" src="/app.mjs"></script>
+</body>
+</html>
