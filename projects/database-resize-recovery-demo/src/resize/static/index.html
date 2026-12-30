@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database resize recovery drill</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5a6673;--line:#d9dee5;--go:#146c43;--bad:#b02a37;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:960px;margin:0 auto;padding:16px 16px 190px}
+h1{font-size:1.5rem;line-height:1.25;margin:.4em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+label{display:block;margin:.35em 0}
+select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.mute{color:var(--mute);font-size:.9rem}
+.verdict{font-size:1.3rem;font-weight:700}.ok{color:var(--go)}.no{color:var(--bad)}
+ol{padding-left:1.4em;margin:.4em 0}li.bad{color:var(--bad)}li.undo{color:#8a5300}
+pre{white-space:pre-wrap;background:#f0f2f5;border-radius:8px;padding:10px;font-size:.85rem}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.case{border:1px solid var(--line);border-left:5px solid var(--go);border-radius:6px;padding:6px 8px;font-size:.85rem;text-align:left;background:#fff;color:var(--ink)}
+.case.no{border-left-color:var(--bad)}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px}
+#tour[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Database resize recovery drill</h1>
+<p>Move a customer's database to a larger one while their app keeps writing. Break any step and see what is left behind.</p>
+<p class="mute">The tenant, databases and rows are made up. The cloud is simulated: nothing here talks to AWS or any real system.</p>
+<button id="start-tour" class="alt">Guided tour</button>
+
+<div class="grid">
+<section id="break">
+<h2>1. Break a step</h2>
+<label>Step <select id="step"></select></label>
+<label>What goes wrong <select id="failure"></select></label>
+</section>
+<section id="guards">
+<h2>2. Safeguards</h2>
+<div id="guard-list"></div>
+</section>
+</div>
+<div class="row">
+<button id="run">Run the resize</button>
+<button id="drill" class="alt">Try every failure</button>
+</div>
+
+<section id="result" hidden>
+<h2>3. What happened</h2>
+<div id="verdict" class="verdict"></div>
+<ul id="problems"></ul>
+<div id="state" class="mute"></div>
+<ol id="log"></ol>
+<h2>Incident note</h2>
+<pre id="note"></pre>
+</section>
+
+<section id="drill-out" hidden>
+<h2>Every step, every failure</h2>
+<div id="score" class="verdict"></div>
+<p class="mute">Press a case to replay it above.</p>
+<div id="cases" class="cases"></div>
+</section>
+</main>
+
+<div id="tour" hidden>
+<p id="tour-text"></p>
+<div class="row"><button id="tour-next">Next</button><button id="tour-end" class="alt">End tour</button></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const post = (url, body) => fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)}).then(r => {
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+});
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const guards = () => Object.fromEntries([...document.querySelectorAll("#guard-list input")].map(i => [i.value, i.checked]));
+const failed = id => { $("#result").hidden = false; $("#verdict").textContent = "The drill did not answer. Press the button again."; };
+
+async function runIt() {
+  const r = await post("/api/run", {fail_step: $("#step").value || null, failure: $("#failure").value, guards: guards()}).catch(failed);
+  if (!r) return;
+  $("#result").hidden = false;
+  $("#verdict").textContent = r.safe ? "Customer safe" : "Customer hurt: page on-call";
+  $("#verdict").className = "verdict " + (r.safe ? "ok" : "no");
+  $("#problems").replaceChildren(...r.problems.map(p => el("li", p, "bad")));
+  $("#state").textContent = `Ended: ${r.state}. App reads ${r.endpoint} with ${r.serving} of ${r.accepted} rows written. Running: ${r.databases.map(d => d.name).join(", ")}.`;
+  $("#log").replaceChildren(...r.log.map(l => el("li", l.text, l.kind)));
+  $("#note").textContent = r.note;
+}
+
+async function drillIt() {
+  const r = await post("/api/drill", guards()).catch(failed);
+  if (!r) return;
+  $("#drill-out").hidden = false;
+  $("#score").textContent = `${r.safe} of ${r.total} failures leave the customer safe; ${r.finished} still finish the resize`;
+  $("#score").className = "verdict " + (r.safe === r.total ? "ok" : "no");
+  const names = {lost_reply: "lost reply", worker_killed: "worker killed", disk_full: "keeps failing"};
+  $("#cases").replaceChildren(...r.cases.map(c => {
+    const b = el("button", `${c.step}, ${names[c.failure]}: ${c.safe ? "safe" : "hurt"}`, "case" + (c.safe ? "" : " no"));
+    b.onclick = () => { $("#step").value = c.step; $("#failure").value = c.failure; runIt().then(() => $("#result").scrollIntoView({behavior: "smooth"})); };
+    return b;
+  }));
+}
+
+fetch("/api/options").then(r => r.json()).then(o => {
+  $("#step").append(new Option("No failure", ""), ...o.steps.map(([id, label]) => new Option(label, id)));
+  $("#failure").append(...Object.entries(o.failures).map(([id, label]) => new Option(label, id)));
+  $("#step").value = "provision";
+  $("#guard-list").append(...Object.entries(o.safeguards).map(([id, label]) => {
+    const l = document.createElement("label"), i = document.createElement("input");
+    i.type = "checkbox"; i.checked = true; i.value = id;
+    l.append(i, " " + label);
+    return l;
+  }));
+});
+$("#run").onclick = runIt;
+$("#drill").onclick = drillIt;
+
+const STEPS = [
+  ["#break", "Pick the step that fails and how. It starts on a lost reply while creating the new database."],
+  ["#guards", "Four safeguards. Switch off the idempotency key, then run: a retry creates a second database."],
+  ["#run", "Run the resize. The verdict says whether the customer is hurt, then every call and undo."],
+  ["#drill", "Try every failure runs all six steps against all three failures with your safeguards."],
+  ["#start-tour", "End of tour. Switch off one safeguard at a time and compare the score."],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [sel, text] = STEPS[i];
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $(sel).classList.add("lit");
+  $(sel).scrollIntoView({behavior: "smooth", block: "center"});
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+</script>
+</body>
+</html>
