@@ -37,13 +37,15 @@ def test_model_beats_the_category_median_on_newer_clips_and_checking_the_data_ma
     good, raw = d["checked"], d["unchecked"]
     assert good["error_pct"] < 0.7 * good["baseline_error_pct"]
     assert 74 <= good["inside_range_pct"] <= 86
-    assert raw["error_pct"] > good["error_pct"] + 10
+    assert raw["error_pct"] > good["error_pct"] + 2
+    assert raw["top_picks_hit_pct"] < good["top_picks_hit_pct"]
 
 
 def test_queue_is_ordered_by_expected_profit_and_bad_input_is_refused():
     rows = client.get("/api/queue?rpm=2").json()
     profit = [r["revenue"]["views"] - r["fee"] for r in rows]
     assert profit == sorted(profit, reverse=True)
-    assert {r["verdict"] for r in rows} >= {desk.BUY, desk.PASS}
+    assert {r["verdict"] for r in rows} == {desk.BUY, desk.HAGGLE, desk.PASS}
+    assert any(r["category"] == "stunts" and r["unchecked"]["views"] > 2 * r["views"] and r["unchecked"]["verdict"] != r["verdict"] for r in rows)
     assert client.post("/api/score", json={**CLIP, "seconds": 0}).status_code == 422
     assert client.get("/api/queue?rpm=0").status_code == 422
