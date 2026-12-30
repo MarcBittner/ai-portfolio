@@ -77,7 +77,8 @@ def _joiner(p, asof):
             JOINER_CONTROL, f"New-MgUser -UserPrincipalName {u} -DisplayName '{p['name']}' `\n"
             f"  -MailNickname {p['id']} -AccountEnabled `\n"
             "  -PasswordProfile $temporary\n"
-            f"New-MgUserAuthenticationTemporaryAccessPassMethod -UserId {u} -IsUsableOnce", "Create account and one-time pass")
+            f"New-MgUserAuthenticationTemporaryAccessPassMethod -UserId {u} -IsUsableOnce",
+            "Create account and one-time pass")
     elif not p["mfa"]:
         yield "mfa", _finding(
             p, "mfa", level, "No multi-factor sign-in set up", f"No method registered; {starts}", JOINER_CONTROL,
