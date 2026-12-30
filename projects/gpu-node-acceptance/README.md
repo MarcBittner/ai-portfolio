@@ -1,5 +1,7 @@
 # gpu-node-acceptance
 
+Live demo: https://gpu-node-acceptance.demo.tanglement.ai
+
 Acceptance check for newly installed GPU nodes. Enter what was measured on each node; the service compares it with a test plan and returns pass or hold per node, the first thing to do about each fault, the command that shows it, and a handover report in Markdown.
 
 A demo: the sample results are made up and the targets are examples. A real test plan takes its targets from the vendor reference and the site design. Nothing entered is stored.
