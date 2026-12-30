@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Answer model release gate</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f6f5f1;color:#1c1d1f}
+main{max-width:860px;margin:0 auto;padding:16px 14px 220px}
+h1{font-size:1.5rem;margin:.3em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+p{margin:.4em 0}.dim{color:#5d5f66;font-size:.9rem}
+section{background:#fff;border:1px solid #dedbd2;border-radius:10px;padding:14px;margin-top:14px}
+button,select,input{font:inherit;min-height:44px;border-radius:8px;border:1px solid #8a8d96;background:#fff;color:inherit;padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.main{background:#1f4fbf;border-color:#1f4fbf;color:#fff}
+button:disabled{opacity:.55}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row select,.row input[type=text]{flex:1 1 220px;min-width:0}
+label.check{display:flex;gap:8px;align-items:center;min-height:44px}
+label.check input{min-height:0;width:20px;height:20px}
+ul{list-style:none;margin:.5em 0;padding:0}li{padding:6px 0;border-top:1px solid #eee;overflow-wrap:anywhere}
+.ok,.bad{display:inline-block;min-width:3.6em;font-weight:700}.ok{color:#14713d}.bad{color:#b3261e}
+.verdict{font-weight:700;font-size:1.05rem;border-left:5px solid #14713d;padding-left:10px}
+.verdict.held{border-color:#b3261e}
+.tag{font-size:.8rem;border:1px solid #c9c6bc;border-radius:99px;padding:0 8px;margin-left:4px}
+.glow{outline:3px solid #e8930c;outline-offset:3px}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#1c1d1f;color:#fff;padding:12px 14px;max-height:40vh;overflow:auto}
+#tour div.in{max-width:860px;margin:0 auto}
+#tour button{background:#fff;color:#1c1d1f}
+#tour[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Answer model release gate</h1>
+<p>An assistant answers questions from a person's own records. This page fine-tunes the model that picks the record, lets fixed checks decide whether the new version may serve, then watches it.</p>
+<p class="dim">All records and questions are invented. The model is a small ranker trained while you wait, standing in for a transformer, so every number here is computed on the spot.</p>
+<div class="row"><button id="start">Start the guided tour</button><button id="reset">Start over</button></div>
+<p id="status" class="dim" role="status"></p>
+
+<section id="s-release">
+<h2>1. Fine-tune and release</h2>
+<div class="row"><select id="batch" aria-label="Training batch"></select>
+<label class="check"><input type="checkbox" id="compress"> Shrink to 8 bits</label>
+<button class="main" id="release">Fine-tune and test</button></div>
+<div id="result" aria-live="polite"></div>
+</section>
+
+<section id="s-watch">
+<h2>2. Watch it in use</h2>
+<div class="row"><button id="usual">A usual week</button><button id="later">A week with new wording</button><button id="rollback">Roll back</button></div>
+<div id="weeks" aria-live="polite"></div>
+</section>
+
+<section id="s-ask">
+<h2>3. Ask it yourself</h2>
+<form id="askform" class="row"><input type="text" id="q" maxlength="120" value="how much did i pay for the sedan" aria-label="Question"><button>Ask</button></form>
+<div id="answers" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Versions</h2>
+<ul id="versions"></ul>
+</section>
+</main>
+<div id="tour" hidden><div class="in"><p id="tourtext"></p><div class="row"><button id="next"></button><button id="close">Close tour</button></div></div></div>
+<script>
+const $ = id => document.getElementById(id);
+let sid = sessionStorage.getItem("sid");
+if (!sid) { sid = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem("sid", sid); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = x => Math.round(x * 100) + "%";
+const mark = ok => ok ? '<span class="ok">pass</span>' : '<span class="bad">fail</span>';
+const LABELS = {feedback_week:"Good week of feedback", message_clicks:"Biased click logs", bad_labels:"Bad labels", test_leak:"Leaked test questions", tiny:"Too few examples", later_wording:"Feedback on new wording"};
+
+async function call(path, body) {
+  const r = await fetch(path, {method: body === undefined ? "GET" : "POST", headers: {"x-session": sid, "content-type": "application/json"}, body: body === undefined ? undefined : JSON.stringify(body)});
+  if (!r.ok) throw new Error("request failed (" + r.status + ")");
+  return r.json();
+}
+
+async function refresh() {
+  const s = await call("/api/state");
+  if (!$("batch").options.length) for (const [k, v] of Object.entries(s.batches)) $("batch").add(new Option(LABELS[k] + ": " + v, k));
+  $("versions").innerHTML = s.versions.slice().reverse().map(v => `<li><b>v${v.version}</b> from ${esc(LABELS[v.batch] || v.batch)} <span class="tag">${v.status}</span></li>`).join("");
+  $("weeks").innerHTML = s.weeks.length ? "<ul>" + s.weeks.slice().reverse().map(w =>
+    `<li><b>Week ${w.week}</b>, v${w.version}: right answer first ${pct(w.accuracy)} (at release ${pct(w.expected)}), unknown words ${pct(w.unseen)}, p95 ${w.p95_ms} ms
+     ${w.alarm ? '<br><span class="bad">ALARM</span> quality fell. Label these misses, then fine-tune on "Feedback on new wording".' + w.misses.slice(0, 2).map(m => `<br><span class="dim">asked: ${esc(m.q)} · got: ${esc(m.got)}</span>`).join("") : '<br><span class="ok">fine</span>'}</li>`).join("") + "</ul>"
+    : '<p class="dim">No traffic yet.</p>';
+}
+
+function showRelease(r) {
+  let h = `<p class="verdict ${r.promoted ? "" : "held"}">${esc(r.verdict)}</p><p><b>Data checks</b> (${r.rows} rows)</p><ul>` + r.contract.map(c => `<li>${mark(c.ok)} ${esc(c.name)}: ${esc(c.detail)}</li>`).join("") + "</ul>";
+  if (r.trained) {
+    h += `<p><b>Release checks</b> on ${r.test_questions} test questions, old to new</p><ul>` + r.gate.map(c => `<li>${mark(c.ok)} ${esc(c.name)}: ${esc(c.detail)}</li>`).join("") + "</ul>";
+    h += "<p class='dim'>Right answer first, by source: " + Object.keys(r.new.slices).map(k => `${k} ${pct(r.old.slices[k])} → ${pct(r.new.slices[k])}`).join(", ") + `. Training loss by pass: ${r.losses.join(", ")}.` + (r.compressed ? ` Shrunk from ${r.compressed.from_kb} KB to ${r.compressed.to_kb} KB.` : "") + "</p>";
+  }
+  $("result").innerHTML = h;
+}
+
+async function busy(label, fn) {
+  const buttons = [...document.querySelectorAll("button")];
+  buttons.forEach(b => b.disabled = true);
+  $("status").textContent = label;
+  try { await fn(); await refresh(); $("status").textContent = ""; }
+  catch (e) { $("status").textContent = "That did not work: " + e.message + ". Try again."; }
+  finally { buttons.forEach(b => b.disabled = false); }
+}
+const release = () => busy("Training and testing…", async () => showRelease(await call("/api/release", {batch: $("batch").value, compress: $("compress").checked})));
+const week = wording => busy("Running a week of questions…", () => call("/api/week", {wording}));
+const rollback = () => busy("Rolling back…", async () => { const r = await call("/api/rollback", {}); $("status").textContent = r.message; $("result").innerHTML = `<p class="verdict">${esc(r.message)}</p>`; });
+const reset = () => busy("Resetting…", async () => { await call("/api/reset", {}); $("result").innerHTML = ""; $("answers").innerHTML = ""; });
+const ask = () => busy("Ranking records…", async () => {
+  const q = $("q").value.trim();
+  if (!q) { $("answers").innerHTML = '<p class="bad">Type a question first.</p>'; return; }
+  const r = await call("/api/ask", {question: q});
+  const list = (m, name) => m ? `<p><b>${name} (v${m.version})</b></p><ul>` + m.top.map((t, i) => `<li>${i + 1}. ${esc(t.text)} <span class="tag">${t.source}</span></li>`).join("") + "</ul>" : "";
+  $("answers").innerHTML = list(r.serving, "Serving now") + list(r.newest, "Newest, not serving");
+});
+
+$("release").onclick = release;
+$("usual").onclick = () => week("usual");
+$("later").onclick = () => week("later");
+$("rollback").onclick = rollback;
+$("reset").onclick = reset;
+$("askform").onsubmit = e => { e.preventDefault(); ask(); };
+
+const pick = (batch, compress) => { $("batch").value = batch; $("compress").checked = !!compress; return release(); };
+const TOUR = [
+  ["s-release", "A good week of feedback. The new version must rank better, answer more questions right, hurt no source, and stay fast and small.", "Fine-tune it", () => pick("feedback_week", true)],
+  ["s-release", "It passed and now serves. Next, click logs where people mostly tapped messages. Ranking looks better, so does it ship?", "Try the biased logs", () => pick("message_clicks")],
+  ["s-release", "Held: other sources got much worse. Now an export that copied the test questions.", "Try the leak", () => pick("test_leak")],
+  ["s-watch", "Rejected before any training. Now a week where people ask in words the model has not seen.", "Send that week", () => week("later")],
+  ["s-watch", "The alarm fired. Fine-tune on confirmed answers to the new wording. Those questions also join the test set.", "Retrain", () => pick("later_wording")],
+  ["s-watch", "Send the same kind of week again and compare.", "Send it", () => week("later")],
+  ["s-ask", "Last, ask a question and read the top three records.", "Ask", () => ask()],
+  ["s-release", "That is the whole loop: data checks, fine-tune, release checks, monitoring, retraining and rollback. Try the other batches yourself.", "Finish", null],
+];
+let step = 0;
+function showStep() {
+  document.querySelectorAll(".glow").forEach(e => e.classList.remove("glow"));
+  const [id, text, label] = TOUR[step];
+  $("tour").hidden = false;
+  $("tourtext").textContent = `Step ${step + 1} of ${TOUR.length}. ${text}`;
+  $("next").textContent = label;
+  $(id).classList.add("glow");
+  $(id).scrollIntoView({behavior: "smooth", block: "start"});
+}
+function endTour() { $("tour").hidden = true; document.querySelectorAll(".glow").forEach(e => e.classList.remove("glow")); }
+$("start").onclick = () => busy("Starting…", async () => { await call("/api/reset", {}); $("result").innerHTML = ""; }).then(() => { step = 0; showStep(); });
+$("next").onclick = async () => {
+  const act = TOUR[step][3];
+  if (!act) return endTour();
+  await act();
+  const target = $(TOUR[step][0]);
+  target.scrollIntoView({behavior: "smooth", block: "start"});
+  step++;
+  const [, text, label] = TOUR[step];
+  document.querySelectorAll(".glow").forEach(e => e.classList.remove("glow"));
+  target.classList.add("glow");
+  $("tourtext").textContent = `Step ${step + 1} of ${TOUR.length}. ${text}`;
+  $("next").textContent = label;
+};
+$("close").onclick = endTour;
+busy("Training the first version…", async () => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "answer-model-release-gate"
+version = "0.1.0"
+description = "Fine-tune a small answer ranker, gate it against the serving version on ranking, accuracy, latency and size, then monitor, retrain and roll back"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/amgate"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
