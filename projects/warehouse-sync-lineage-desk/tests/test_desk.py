@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+
 from sync_desk.api import app
 
 client = TestClient(app)
