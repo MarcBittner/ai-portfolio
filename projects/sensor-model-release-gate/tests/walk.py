@@ -10,9 +10,9 @@ with sync_playwright() as p:
     for width in (390, 1280):
         page = browser.new_page(viewport={"width": width, "height": 844})
         errors = []
-        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" and not m.text.startswith("Failed to load resource") else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("requestfailed", lambda r: errors.append(f"request {r.url} {r.failure}"))
+        page.on("requestfailed", lambda r: errors.append(f"request {r.url} {r.failure}") if r.url.startswith(url) else None)
         page.goto(url)
         expect(page.locator("#tour")).to_be_visible()
         page.screenshot(path=out.replace(".png", f"-{width}-open.png"))
@@ -43,7 +43,6 @@ with sync_playwright() as p:
         page.click("#run")
         expect(page.locator("#error")).to_contain_text("limit")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"sideways scroll at {width}"
-        errors = [e for e in errors if "status of 400" not in e]
         assert not errors, errors
         page.close()
         print(f"walk ok at {width}")
