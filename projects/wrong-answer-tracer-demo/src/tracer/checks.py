@@ -73,10 +73,10 @@ def diagnose(question, result):
         ref, problems = check_sentence(line["text"], found, used)
         claims.append({"text": line["text"], "source": ref, "problems": problems})
         for p in problems:
-            if p not in drafted_bad and p.startswith("lost the qualifier") and not p:
+            if p not in drafted_bad and p.startswith("lost the qualifier"):
                 faults.append({"stage": "post-processing", "what": f"\"{line['text']}\": {p}"})
     for line in result["draft"]:
         cut = line["text"].startswith(("Raise ", "Retest ")) or "ask a clinician" in line["text"]
-        if cut and line["text"] not in final_text and not cut:
+        if cut and line["text"] not in final_text:
             faults.append({"stage": "post-processing", "what": f"dropped the caution \"{line['text']}\""})
     return {"claims": claims, "faults": faults, "stage": next((s for s in STAGES if any(f["stage"] == s for f in faults)), None)}
