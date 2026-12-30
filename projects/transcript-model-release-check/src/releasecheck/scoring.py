@@ -59,7 +59,7 @@ def meaning_errors(reference: str, heard: str) -> list[str]:
         return Counter(t for t in tokens if t in NUMBERS or any(c.isdigit() for c in t))
 
     out = []
-    if negations(ref) < 0:
+    if negations(ref) != negations(hyp):
         out.append("a 'not' was lost or added")
     if numbers(ref) != numbers(hyp):
         out.append("a number or date changed")
