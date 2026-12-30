@@ -53,3 +53,11 @@ def test_wrong_input_names_the_field(bad, field):
     with pytest.raises(PlanError) as e:
         review(bad)
     assert field in str(e.value)
+
+
+@pytest.mark.parametrize("drop", ["aws_ecs_service.worker", "aws_iam_role_policy.worker", "aws_security_group.worker"])
+def test_missing_part_is_never_a_pass(drop):
+    plan = sample.plan()
+    plan["resource_changes"] = [r for r in plan["resource_changes"] if r["address"] != drop]
+    r = review(plan, list(FIXES))
+    assert r["verdict"] == "incomplete" and r["gaps"]
