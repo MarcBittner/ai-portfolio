@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -11,7 +12,15 @@ from pydantic import BaseModel, Field
 from . import checks, estimator, method, own
 from .data import TYPES, world
 
-app = FastAPI(title="page-change-lift-desk", version="0.1.0")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    results()
+    yield
+
+
+app = FastAPI(title="page-change-lift-desk", version="0.1.0", lifespan=lifespan)
 STATIC = Path(__file__).parent / "static"
 Kind = Literal["title_rewrite", "internal_links", "faq_block", "page_speed", "translation_refresh"]
 
