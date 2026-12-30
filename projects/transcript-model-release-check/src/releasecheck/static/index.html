@@ -23,7 +23,8 @@ textarea{width:100%;min-height:96px;font-size:.9rem}
 .ship{color:var(--go)}.hold{color:var(--stop)}
 table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.87rem}
 th,td{border-top:1px solid var(--line);padding:6px 3px;text-align:right;vertical-align:top}
-th:first-child,td:first-child{text-align:left;width:37%}
+th{font-size:.78rem;overflow-wrap:normal}
+th:first-child,td:first-child{text-align:left;width:34%}
 td.worse{color:var(--stop);font-weight:700}
 .seg{border-top:1px solid var(--line);padding:8px 0}
 .seg b{font-size:.87rem}
@@ -113,7 +114,7 @@ function show(box, data, grouped) {
   for (const r of data.reasons) box.append(el('p', r));
   const t = el('table');
   const head = el('tr');
-  for (const h of ['Audio', 'Word errors: now → new', 'Wrong speaker: now → new', 'Meaning errors: now → new']) head.append(el('th', h));
+  for (const h of ['Audio', 'Word errors', 'Wrong speaker', 'Meaning errors']) head.append(el('th', h));
   t.append(head);
   const rows = grouped ? [...data.groups, {name: 'All', ...data.overall}] : [{name: 'All', ...data.overall}];
   for (const g of rows) {
@@ -123,14 +124,14 @@ function show(box, data, grouped) {
     }
     t.append(tr);
   }
-  box.append(t);
+  box.append(el('p', 'Each cell: model in use → new model.', 'mute'), t);
   const bad = data.segments.filter(s => s.new.errors || s.new.wrong_speaker_words)
     .sort((a, b) => b.new_meaning_error - a.new_meaning_error);
   box.append(el('h3', bad.length ? 'Segments the new model got wrong' : 'The new model got every segment right'));
   for (const s of bad) {
     const d = el('div', undefined, 'seg');
     d.append(el('b', `${s.condition} · ${s.speaker}` + (s.new.meaning.length ? ' · ' + s.new.meaning.join(', ') : '') + (s.new.wrong_speaker_words ? ' · wrong speaker' : '')));
-    d.append(el('div', 'Said: ' + s.text, 'mute'), heard(s.new.diff));
+    d.append(el('div', 'Said: ' + s.text, 'mute'), el('div', 'Heard, ignoring capitals and punctuation:', 'mute'), heard(s.new.diff));
     box.append(d);
   }
 }
