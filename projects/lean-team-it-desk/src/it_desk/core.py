@@ -160,7 +160,7 @@ class Desk:
             f"Admins with no approval: {sum('Admin with no approval' in self.flags(a) for a in active)}",
             f"Devices: {enrolled} of {total} in MDM, {patched} of {total} patched",
             f"Software spend: ${spend:,} a month, ${s['unused_dollars']:,} of it on unused seats",
-            f"AI: Claude {used} of {paid} seats in use; {sum(bool(t['removed']) for t in self.tickets)} tickets had private data taken out",
+            f"AI: Claude {used} of {paid} seats in use; tickets with private data taken out: {sum(bool(t['removed']) for t in self.tickets)}",
             "",
             "Recommendation: " + (
                 "finish offboarding today." if s["leaver_accounts"] else

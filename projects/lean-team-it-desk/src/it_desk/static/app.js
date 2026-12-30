@@ -72,7 +72,9 @@ function render() {
     const left = data.accounts.filter((a) => a.person === p.id && a.active).length;
     return [el("button", { class: left ? "primary" : "", onclick: () => offboard(p.id) }, `Offboard ${p.name} (${left} on)`), " "];
   }));
-  $("access").replaceChildren(...data.accounts.filter((a) => a.flags.length || a.decision).map(accountCard));
+  // open accounts of people who stay come first, so the tour's Keep lands where a reason is enough
+  const rank = (a) => (!a.active || a.decision ? 2 : a.flags.includes("Leaver") ? 1 : 0);
+  $("access").replaceChildren(...data.accounts.filter((a) => a.flags.length || a.decision).sort((x, y) => rank(x) - rank(y)).map(accountCard));
   $("tickets").replaceChildren(...data.tickets.map(ticketCard));
   $("report").textContent = data.report;
   $("copy").textContent = "Copy report";
