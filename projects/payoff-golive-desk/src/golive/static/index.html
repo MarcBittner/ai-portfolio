@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payoff go-live desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#161b26;--mute:#566074;--line:#d7dce6;--bg:#f2f4f8;--go:#1b49c4;--good:#0b6e4f;--stop:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}header,.wide{grid-column:1/-1}}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.05rem;margin:0 0 8px}p{margin:0 0 8px}
+.col{display:grid;gap:14px;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.mute{color:var(--mute);font-size:.87rem}
+button,select,input[type=text]{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.main{background:var(--go);border-color:var(--go);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;min-height:44px}
+label.opt input{width:22px;height:22px;flex:none}
+ul{list-style:none;margin:0;padding:0}li{padding:5px 0;border-top:1px solid var(--line)}
+li.bad{color:var(--stop)}li.pass b{color:var(--good)}li.fail b{color:var(--stop)}
+#log{max-height:340px;overflow-y:auto;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.87rem}td,th{border-top:1px solid var(--line);padding:5px 2px;text-align:right}
+td:first-child,th:first-child{text-align:left}tr.off td{color:var(--stop);font-weight:600}
+pre{background:#10162a;color:#e6ebf7;border-radius:8px;padding:10px;overflow:auto;max-height:360px;font-size:.8rem;white-space:pre-wrap}
+#verdict{font-weight:700}
+#tour{position:sticky;bottom:8px;border:2px solid var(--go);box-shadow:0 6px 24px #0003}
+.field{display:grid;gap:4px;min-width:0;flex:1 1 140px}.field>*{width:100%}
+.hi{outline:3px solid #e08a00;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Payoff go-live desk</h1>
+  <p>A budgeting app wants to pay its users' debts straight to the lender through an API. Close the gaps between what the API offers and what the app needs, fix how the app handles trouble, and get it through the go-live check.</p>
+  <p class="mute">The app (Larkspur Budget), the API, the debts and the money are all made up. Nothing is paid and no bank is connected.</p>
+  <button id="start-tour">Take the tour</button>
+</header>
+
+<div class="col">
+  <section class="card" id="needs">
+    <h2>1. Configure the API for this customer</h2>
+    <p class="mute">Each option is off for everyone else, so older requests keep working.</p>
+    <div id="options"></div>
+  </section>
+  <section class="card" id="side">
+    <h2>2. The customer's code</h2>
+    <div id="handling"></div>
+  </section>
+</div>
+
+<div class="col">
+  <section class="card" id="gate">
+    <h2>3. Go-live check</h2>
+    <div class="row"><button class="main" id="run">Run launch week</button><button id="all">Switch everything on</button><button id="none">Start over</button></div>
+    <p id="verdict" role="status" style="margin-top:8px">Not run yet.</p>
+    <ul id="results"></ul>
+  </section>
+  <section class="card" id="books">
+    <h2>What each side believes is still owed</h2>
+    <table><thead><tr><th>Debt</th><th>App</th><th>Lender</th><th>Off by</th></tr></thead><tbody id="ledger"></tbody></table>
+  </section>
+</div>
+
+<section class="card wide" id="events">
+  <h2>Launch week, event by event</h2>
+  <ul id="log" tabindex="0"><li class="mute">Run launch week to see it.</li></ul>
+</section>
+
+<section class="card" id="try">
+  <h2>4. Send one request yourself</h2>
+  <form id="send">
+    <div class="row">
+      <label class="field">Debt<select id="debt"></select></label>
+      <label class="field">Amount in dollars<input type="text" id="amount" inputmode="decimal" value="250"></label>
+    </div>
+    <p style="margin-top:8px"><button class="main">Send payoff</button></p>
+  </form>
+  <pre id="answer" aria-live="polite">The answer shows here.</pre>
+  <p class="mute">Full request and response shapes: <a href="/docs">API reference</a> · <a href="/openapi.json">OpenAPI spec</a></p>
+</section>
+
+<section class="card" id="guide-card">
+  <h2>5. Integration guide for this customer</h2>
+  <p class="mute">Written from the options above, with a TypeScript client.</p>
+  <div class="row"><button class="main" id="write">Write the guide</button><button id="save" hidden>Download .md</button></div>
+  <pre id="guide" tabindex="0" hidden></pre>
+</section>
+
+<section class="card wide" id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row"><button class="main" id="tour-next">Next</button><button id="tour-end">Close tour</button></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
+let ran = false, seq = 0;
+
+const picks = id => Object.fromEntries([...document.querySelectorAll(`#${id} input`)].map(i => [i.name, i.checked]));
+const setup = () => ({ config: picks("options"), handling: picks("handling") });
+async function post(path, body, headers) {
+  const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
+  if (!res.ok && res.status !== 422) throw new Error("the server answered " + res.status);
+  return res;
+}
+
+function toggles(id, items, needs) {
+  for (const [key, text] of Object.entries(items)) {
+    const label = el("label", "", "opt"), box = document.createElement("input"), words = document.createElement("span");
+    box.type = "checkbox"; box.name = key;
+    words.append(el("span", text));
+    if (needs) words.append(el("span", " Needed: " + needs[key], "mute"));
+    label.append(box, words); $("#" + id).append(label);
+    box.addEventListener("change", changed);
+  }
+}
+function changed() { $("#guide").hidden = true; $("#save").hidden = true; if (ran) run(); }
+
+async function run() {
+  const mine = ++seq;
+  try {
+    const out = await (await post("/api/run", setup())).json();
+    if (mine !== seq) return;
+    ran = true;
+    const failed = out.check.results.filter(r => !r.ok).length;
+    $("#verdict").textContent = out.check.ready ? "Ready to go live: all checks pass." : `Blocked: ${failed} of ${out.check.results.length} checks fail.`;
+    $("#verdict").style.color = out.check.ready ? "var(--good)" : "var(--stop)";
+    $("#results").replaceChildren(...out.check.results.map(r => {
+      const li = el("li", "", r.ok ? "pass" : "fail");
+      li.append(el("b", r.ok ? "Pass " : "Fail "), r.name + (r.why ? ". " + r.why : ""));
+      return li;
+    }));
+    $("#log").replaceChildren(...out.log.map(e => el("li", e.text, e.bad ? "bad" : "")));
+    $("#ledger").replaceChildren(...out.ledger.map(r => {
+      const tr = el("tr", "", r.ok ? "" : "off");
+      tr.append(...[r.debt, r.app, r.creditor, r.ok ? "nothing" : r.diff].map(v => el("td", v)));
+      return tr;
+    }));
+  } catch (err) { $("#verdict").textContent = "Could not run: " + err.message; }
+}
+const setAll = on => { document.querySelectorAll("#options input,#handling input").forEach(i => i.checked = on); changed(); };
+$("#run").onclick = run;
+$("#all").onclick = () => { setAll(true); if (!ran) run(); };
+$("#none").onclick = () => { setAll(false); run(); };
+
+$("#send").onsubmit = async e => {
+  e.preventDefault();
+  const raw = $("#amount").value.trim().replace(/[$,]/g, "");
+  if (raw && !/^\d{1,9}(\.\d{1,2})?$/.test(raw)) { $("#answer").textContent = "amount: type dollars, like 250 or 250.50"; return; }
+  const payoff = { debt_id: $("#debt").value, amount: raw ? Math.round(Number(raw) * 100) : null };
+  try {
+    const res = await post("/api/v1/payoffs", { config: picks("options"), payoff }, { "Idempotency-Key": "try-1" });
+    $("#answer").textContent = "HTTP " + res.status + "\n" + JSON.stringify(await res.json(), null, 2);
+  } catch (err) { $("#answer").textContent = "Could not send: " + err.message; }
+};
+$("#write").onclick = async () => {
+  try {
+    $("#guide").textContent = await (await post("/api/guide", setup())).text();
+    $("#guide").hidden = false; $("#save").hidden = false;
+  } catch (err) { $("#guide").textContent = "Could not write it: " + err.message; $("#guide").hidden = false; }
+};
+$("#save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("#guide").textContent], { type: "text/markdown" }));
+  a.download = "integration-guide.md"; a.click(); URL.revokeObjectURL(a.href);
+};
+
+const TOUR = [
+  ["#gate", "First press Run launch week with nothing switched on. It is blocked, and each failed line says why."],
+  ["#events", "Here is the week itself: a lost answer and a retry, a repeated webhook, a late one and a returned payment."],
+  ["#needs", "Turn on the options this customer needs. The check runs again after every change."],
+  ["#side", "Now fix the customer's own code, one line at a time, and watch which check each line clears."],
+  ["#try", "Send a request yourself. A refused one names the field that is wrong."],
+  ["#guide-card", "When it passes, write the guide you would hand to the customer's engineers."],
+];
+let step = 0;
+function show(i) {
+  document.querySelectorAll(".hi").forEach(n => n.classList.remove("hi"));
+  $("#tour").hidden = i < 0 || i >= TOUR.length;
+  if ($("#tour").hidden) return;
+  step = i;
+  const [sel, text] = TOUR[i];
+  $("#tour-text").textContent = `${i + 1} of ${TOUR.length}: ${text}`;
+  $(sel).classList.add("hi");
+  $(sel).scrollIntoView({ block: "start", behavior: "smooth" });
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1);
+$("#tour-end").onclick = () => show(-1);
+
+(async () => {
+  try {
+    const s = await (await fetch("/api/start")).json();
+    toggles("options", s.options, s.needs);
+    toggles("handling", s.handling);
+    for (const d of s.debts) $("#debt").append(new Option(`${d.label} ($${(d.balance / 100).toLocaleString("en-US")})`, d.id));
+    $("#debt").value = "debt_auto";
+  } catch { $("#verdict").textContent = "Could not load the demo. Reload the page."; }
+})();
+</script>
+</body>
+</html>
