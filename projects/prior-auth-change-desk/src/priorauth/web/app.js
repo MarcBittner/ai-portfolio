@@ -148,7 +148,7 @@ function App() {
           h('button', {key: label, className: 'alt', onClick: () => edit(text)}, label))),
       h('textarea', {'aria-label': 'Clinic note', value: note, maxLength: 4000, onChange: e => edit(e.target.value)}),
       h('label', {className: 'row'}, h('input', {type: 'checkbox', checked: useModel, onChange: e => setUseModel(e.target.checked)}),
-        'Ask a language model (values not found in the note are thrown out)'),
+        'Ask a language model (up to 90 s; values not found in the note are thrown out)'),
       h('button', {onClick: readNote, disabled: busy || !me || !note.trim()}, busy ? 'Working…' : 'Read the note'),
       !note.trim() && h('p', {className: 'note'}, 'Paste or choose a note first.'),
       msg('read'),
