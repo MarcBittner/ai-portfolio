@@ -23,7 +23,7 @@ button{cursor:pointer}button.main{background:var(--acc);border-color:var(--acc);
 .claim.bad{border-color:var(--bad)}.claim small{display:block;color:var(--mut)}.claim.bad small{color:var(--bad)}
 .verdict{font-weight:700;font-size:1.1rem}.bad-t{color:var(--bad)}.ok-t{color:var(--acc)}.warn-t{color:var(--warn)}
 ul{padding-left:20px;margin:.3em 0}
-table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}th,td+td{overflow-wrap:normal}
 summary{cursor:pointer;min-height:32px}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:auto;background:#10241d;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0005}
 #tour[hidden]{display:none}#tour p{margin:0 0 8px}
@@ -117,8 +117,8 @@ async function compare() {
   const out = $("cmpOut");
   out.replaceChildren(el("p", "Decision: " + r.decision + " (" + r.better + " better, " + r.worse + " worse)", "verdict " + (r.decision === "ship" ? "ok-t" : r.decision === "do not ship" ? "bad-t" : "warn-t")));
   const table = (head, rows) => { const t = el("table"); [head, ...rows].forEach((cells, i) => { const tr = el("tr"); cells.forEach(c => tr.append(el(i ? "td" : "th", c))); t.append(tr); }); return t; };
-  out.append(table(["Question", "Faults before", "after", "Result"], r.rows.map(x => [x.q, x.before, x.after, x.verdict + (x.new_in.length ? " (new in " + x.new_in.map(s => NAMES[s].toLowerCase()).join(", ") + ")" : "")])));
-  out.append(el("h3", "Faults by step"), table(["Step", "before", "after"], Object.entries(r.totals).map(([s, [a, b]]) => [NAMES[s], a, b])));
+  out.append(table(["Question", "Before", "After", "Result"], r.rows.map(x => [x.q, x.before, x.after, x.verdict + (x.new_in.length ? " (new in " + x.new_in.map(s => NAMES[s].toLowerCase()).join(", ") + ")" : "")])));
+  out.append(el("h3", "Faults by step"), table(["Step", "Before", "After"], Object.entries(r.totals).map(([s, [a, b]]) => [NAMES[s], a, b])));
 }
 
 async function check() {
