@@ -78,7 +78,7 @@ def evaluate(training, model, collected, bar):
         ok, fast = trials(gains, cid, chip["latency_ms"], chip["noise_m"])
         low = wilson_low(ok, TRIALS)
         rows.append({"id": cid, "name": c["name"], "note": c["note"], "ok": ok, "trials": TRIALS, "too_fast": fast,
-                     "rate": round(100 * ok / TRIALS), "low": math.floor(100 * low), "passed": low * 100 >= bar and not fast,
+                     "rate": round(100 * ok / TRIALS), "low": max(0, math.floor(100 * low)), "passed": low * 100 >= bar and not fast,
                      "collected": cid in collected})
     reasons = [f"{r['name']}: {r['ok']} of {r['trials']} placed, proven rate {r['low']}% is under {bar}%" for r in rows if r["low"] < bar]
     reasons += [f"{r['name']}: the arm moved over {sim.SPEED_LIMIT} m/s in {r['too_fast']} trials" for r in rows if r["too_fast"]]
