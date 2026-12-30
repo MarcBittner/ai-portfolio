@@ -42,3 +42,10 @@ def test_lookalike_domain_waits_for_a_person_and_then_counts():
 def test_weights_move_the_ranking():
     order = [a["key"] for a in client.post("/api/rank", json={"weights": {"product": 0}}).json()["accounts"]]
     assert order != [a["key"] for a in client.post("/api/rank", json={}).json()["accounts"]]
+
+
+def test_a_greeting_or_a_citation_up_front_does_not_cover_the_rest_of_the_line():
+    sigs = core.resolve([])[0]["harbor"]
+    assert core.check("Hi team, we cut overtime in half.", sigs)
+    assert core.check("Hi Harbor Foods team, [s01] 39 of 40 seats are taken, and our lead is asking about a warehouse, would you expand?", sigs)
+    assert core.check("Hi Harbor Foods team,\nHarbor Foods is using 39 of 40 seats. [s01]\nWould a short call help?\nThanks", sigs) == []
