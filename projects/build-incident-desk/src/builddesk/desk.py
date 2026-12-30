@@ -65,7 +65,7 @@ def handover(incidents: list[dict], day: date) -> dict:
     blocks = [
         f"{i['id']} [{i['severity']}, {i['status']}] {i['title']} ({i['customer']})\n"
         f"Known: {i['known'] or '-'}\nNot known yet: {i['unknown']}\n"
-        f"Next: {i['next_step']} Owner: {i['owner']}." + (f" Customer update by {i['update_by']} (owner's local time)." if i["update_by"] else "")
+        f"Next: {i['next_step'].rstrip('. ')}. Owner: {i['owner']}." + (f" Customer update by {i['update_by']} (owner's local time)." if i["update_by"] else "")
         for i in live
     ]
     note = "\n\n".join([head, *(blocks or ["Nothing open."])])
