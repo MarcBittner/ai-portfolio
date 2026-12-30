@@ -47,6 +47,12 @@ def test_note_names_what_waits_and_its_cost():
     assert "Replace the homegrown renewal job: $11,200" in note
 
 
+def test_bought_weeks_that_move_nothing_are_called_out():
+    safe = ["gates", "site", "billing", "search", "checkout", "aitests", "data", "aichat"]
+    assert any("move nothing" in x for x in post(order=safe, extra_partner=40).json()["risks"])
+    assert not any("move nothing" in x for x in post(order=core.DEFAULT_ORDER, extra_partner=40).json()["risks"])
+
+
 def test_bad_input_names_the_field():
     for body, field in (({"order": ["nope"]}, "order"), ({"order": [], "reserve": 90}, "reserve")):
         r = post(**body)
