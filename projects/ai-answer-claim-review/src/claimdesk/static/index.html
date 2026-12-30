@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answer claim review desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 4px}h2{font-size:1.15rem;margin:0 0 8px}
+p{margin:6px 0}
+.note{color:#4a5563;font-size:.9rem}
+.card{background:#fff;border:1px solid #d5d9e0;border-radius:10px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+pre{background:#101828;color:#e6edf3;padding:12px;border-radius:8px;overflow-x:auto;font-size:.82rem;white-space:pre}
+button,select,textarea{font:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid #1d4ed8;border-radius:8px;background:#fff;color:#1d4ed8;cursor:pointer}
+button.primary,button[aria-pressed=true]{background:#1d4ed8;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+select,textarea{width:100%;min-height:44px;padding:8px;border:1px solid #9aa3b2;border-radius:8px;background:#fff}
+label{display:block;font-size:.9rem;margin-top:8px}
+.error{color:#b42318;font-weight:600}
+.match{border-left:6px solid #15803d}.missed,.false-alarm{border-left:6px solid #b42318}.other-label{border-left:6px solid #b45309}
+#tour{position:sticky;top:0;z-index:2;background:#fff7d6;border:1px solid #d6a800;border-radius:10px;padding:10px 14px}
+.lit{outline:3px solid #d6a800;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Answer claim review desk</h1>
+<p>Check an AI answer to a software question one claim at a time, run the code, and send back structured feedback.</p>
+<p class="note">A demo. The questions, answers and code are made up, and the faults are put there on purpose. Nothing you type is stored.</p>
+<div class="row"><button id="start-tour">Take the tour</button></div>
+<div id="tour" hidden role="status"><p id="tour-text"></p><div class="row"><button id="tour-next" class="primary">Next</button><button id="tour-end">End tour</button></div></div>
+<section class="card" id="pick"><h2>1. Pick an answer</h2><div class="row" id="answers"></div></section>
+<section class="card" id="answer"><h2>2. Read it</h2><p id="question"></p><pre id="code" tabindex="0"></pre></section>
+<section id="claims"></section>
+<section class="card" id="send"><h2>4. Send the review</h2><p id="error" class="error" role="alert"></p>
+<div class="row"><button class="primary" id="submit">Compare with the reference review</button></div></section>
+<section id="report" aria-live="polite"></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, kids = []) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+let answers = [], current, marks = {};
+
+async function call(url, body) {
+  const r = await fetch(url, {method: body === undefined ? "GET" : "POST", headers: {"Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
+  const data = await r.json();
+  if (!r.ok) throw data.error || {field: "", message: "the server could not answer"};
+  return data;
+}
+
+function choose(label, options, key, onchange) {
+  const s = el("select", {onchange: e => { onchange(e.target.value); }});
+  s.setAttribute("aria-label", key);
+  s.append(el("option", {value: "", textContent: label}), ...options.map(o => el("option", {value: o, textContent: o})));
+  return s;
+}
+
+function claimCard(c, n) {
+  const m = marks[c.id] = {label: "", severity: "", note: ""};
+  const detail = el("div", {hidden: true}, [
+    el("label", {textContent: "How serious"}), choose("choose", ["minor", "major", "critical"], `Severity of claim ${n}`, v => m.severity = v),
+    el("label", {textContent: "What is wrong or missing"}),
+    el("textarea", {maxLength: 600, ariaLabel: `Note on claim ${n}`, oninput: e => m.note = e.target.value}),
+  ]);
+  const buttons = ["accurate", "wrong", "unsupported"].map(label => {
+    const b = el("button", {textContent: label[0].toUpperCase() + label.slice(1), onclick: () => {
+      m.label = label; detail.hidden = label === "accurate";
+      buttons.forEach(x => x.setAttribute("aria-pressed", x === b));
+    }});
+    b.setAttribute("aria-pressed", "false");
+    return b;
+  });
+  const card = el("div", {className: "card", id: "claim-" + c.id}, [el("h2", {textContent: `3. Claim ${n}`}), el("p", {textContent: c.text})]);
+  if (c.has_check) {
+    const out = el("pre", {hidden: true, tabIndex: 0});
+    card.append(el("div", {className: "row"}, [el("button", {textContent: "Run the check", onclick: async () => {
+      try { out.textContent = (await call("/api/checks/" + c.id, null)).lines.join("\n"); }
+      catch (e) { out.textContent = e.message || "the check could not run"; }
+      out.hidden = false;
+    }})]), out);
+  }
+  card.append(el("div", {className: "row"}, buttons), detail);
+  return card;
+}
+
+function show(a) {
+  current = a; marks = {};
+  [...$("answers").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.id === a.id));
+  $("question").textContent = a.question;
+  $("code").textContent = a.code; $("code").hidden = !a.code;
+  $("claims").replaceChildren(...a.claims.map((c, i) => claimCard(c, i + 1)));
+  $("error").textContent = ""; $("report").replaceChildren();
+}
+
+function feedback(r) {
+  const lines = [`Verdict: ${r.verdict}`, `Question: ${r.question}`];
+  for (const x of r.rows) lines.push("", `- ${x.claim}`, `  ${x.your_label}, severity ${x.your_severity}${x.your_note ? ": " + x.your_note : ""}`);
+  return lines.join("\n");
+}
+
+function report(r) {
+  const text = el("pre", {textContent: feedback(r), tabIndex: 0, id: "feedback"});
+  const copy = el("button", {textContent: "Copy feedback", onclick: async () => {
+    try { await navigator.clipboard.writeText(text.textContent); copy.textContent = "Copied"; }
+    catch { copy.textContent = "Select the text above to copy it"; }
+  }});
+  const json = el("a", {textContent: "Download as JSON", download: `review-${r.answer_id}.json`,
+    href: URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], {type: "application/json"}))});
+  $("report").replaceChildren(
+    el("div", {className: "card"}, [el("h2", {textContent: `Verdict: ${r.verdict}`}),
+      el("p", {textContent: `You matched the reference on ${r.matched} of ${r.claims} claims. Faults found: ${r.faults_found} of ${r.faults}. False alarms: ${r.false_alarms}.`})]),
+    ...r.rows.map(x => {
+      const card = el("div", {className: "card " + x.outcome.replace(" ", "-")}, [
+        el("p", {}, [el("strong", {textContent: x.outcome.toUpperCase()}), ` · ${x.claim}`]),
+        el("p", {textContent: `Reference: ${x.reference_label}${x.reference_severity === "none" ? "" : ", " + x.reference_severity}. ${x.reason}`})]);
+      if (x.source) card.append(el("a", {href: x.source, textContent: "Source", target: "_blank", rel: "noopener"}));
+      return card;
+    }),
+    el("div", {className: "card"}, [el("h2", {textContent: "Feedback to send back"}), text, el("div", {className: "row"}, [copy]), json]));
+  $("report").scrollIntoView({behavior: "smooth"});
+}
+
+$("submit").onclick = async () => {
+  $("error").textContent = "";
+  try { report(await call("/api/reviews", {answer_id: current.id, marks})); }
+  catch (e) {
+    const n = current.claims.findIndex(c => c.id === e.field);
+    $("error").textContent = (n < 0 ? "" : `Claim ${n + 1}: `) + (e.message || "the server could not be reached");
+    $("report").replaceChildren();
+  }
+};
+
+const STEPS = [
+  ["pick", "Four made-up AI answers to developer questions. The first one is already open."],
+  ["answer", "Read the question and the code the answer gave."],
+  ["claims", "Each claim has its own card. Where there is a check, run it and see what the code really does. Then mark the claim. A fault needs a severity and a note."],
+  ["send", "Send the review. It is compared with the reference review: faults you found, missed, and false alarms, with sources."],
+];
+let step = -1;
+function tour(i) {
+  document.querySelectorAll(".lit").forEach(n => n.classList.remove("lit"));
+  step = i;
+  $("tour").hidden = i < 0;
+  if (i < 0) return;
+  const target = $(STEPS[i][0]);
+  target.classList.add("lit");
+  $("tour-text").textContent = `Step ${i + 1} of ${STEPS.length}: ${STEPS[i][1]}`;
+  $("tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  target.style.scrollMarginTop = $("tour").offsetHeight + 8 + "px";
+  target.scrollIntoView({block: "start"});
+}
+$("start-tour").onclick = () => tour(0);
+$("tour-next").onclick = () => tour(step + 1 < STEPS.length ? step + 1 : -1);
+$("tour-end").onclick = () => tour(-1);
+
+call("/api/answers").then(list => {
+  answers = list;
+  $("answers").replaceChildren(...answers.map(a => { const b = el("button", {textContent: a.title, onclick: () => show(a)}); b.dataset.id = a.id; return b; }));
+  show(answers[0]);
+}).catch(() => { $("error").textContent = "The answers could not be loaded. Reload the page."; });
+</script>
+</body>
+</html>
