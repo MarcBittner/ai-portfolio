@@ -1,1 +1,161 @@
-<h1>stub</h1>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU node acceptance</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#17202b;--dim:#5b6675;--line:#d9dee6;--blue:#1f5fbf;--ok:#1d7a46;--hold:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 14px 180px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:.4em 0}.dim{color:var(--dim);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+label{display:block;flex:1 1 160px;font-size:.85rem;color:var(--dim);min-width:0}
+select,input,textarea{display:block;width:100%;margin-top:3px;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px}
+textarea{font:13px/1.6 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto}
+button{font:inherit;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:7px;padding:9px 14px;cursor:pointer}
+button.alt{background:#fff;color:var(--blue)}
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+.error{color:var(--hold);font-weight:600}
+.verdict{font-size:1.3rem;font-weight:700}
+.PASS,.ACCEPT{color:var(--ok)}.HOLD{color:var(--hold)}
+details{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:8px 10px}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+.finding{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+code{display:block;background:#eef1f5;border-radius:5px;padding:5px 7px;font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;max-height:320px;overflow:auto;background:#eef1f5;padding:10px;border-radius:7px}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:0 auto;background:#17202b;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0005}
+#tour[hidden]{display:none}
+#tour button{margin:8px 8px 0 0;padding:6px 12px}
+.lit{outline:3px solid #f0a020;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>GPU node acceptance</h1>
+<p>New GPU nodes are racked. Enter what you measured on each one and get pass or hold per node, what to check next, and a handover report.</p>
+<p class="dim">A demo. The sample numbers are made up, the targets are examples, and nothing you enter is stored.</p>
+<p><button class="alt" id="start">Take the tour</button></p>
+
+<section id="s-plan">
+<h2>1. Test plan</h2>
+<div class="row">
+<label>Platform<select id="platform"></select></label>
+<label>Fabric<select id="fabric"><option value="infiniband">InfiniBand</option><option value="roce">Ethernet with RoCEv2</option></select></label>
+<label>NCCL floor, GB/s<input id="nccl" type="number" min="1" inputmode="decimal"></label>
+<label>Storage read floor, GB/s<input id="read" type="number" min="1" inputmode="decimal"></label>
+</div>
+<p class="dim">The NCCL floor starts at 90 % of the total speed of eight fabric ports per node.</p>
+</section>
+
+<section id="s-data">
+<h2>2. Measured results</h2>
+<label for="results">One node per line, as name=value. Fields: node gpus nvlink pcie driver cuda nccl nic symerr ecc temp read dcgm, and for RoCE also mtu pfc.</label>
+<textarea id="results" rows="8" spellcheck="false"></textarea>
+<p class="row"><button id="check">Check the nodes</button><button class="alt" id="sample">Load the sample again</button></p>
+<p class="error" id="error" role="alert"></p>
+</section>
+
+<section id="s-out" aria-live="polite">
+<h2>3. Verdict</h2>
+<div id="out"><p class="dim">Press “Check the nodes”.</p></div>
+</section>
+
+<section id="s-report">
+<h2>4. Handover report</h2>
+<p class="row"><button class="alt" id="copy" disabled>Copy report</button><button class="alt" id="save" disabled>Download .md</button></p>
+<p class="dim" id="said"></p>
+<pre id="report" tabindex="0">The test plan, each node's result and a sign-off line appear here after a check.</pre>
+</section>
+</main>
+<div id="tour" hidden><div id="step"></div><button id="next">Next</button><button class="alt" id="close">Close</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+let setup, report = "";
+
+const floor = () => { $("nccl").value = 0.9 * 8 * setup.platforms[$("platform").value].nic / 8; };
+
+function stale() {
+  report = ""; $("copy").disabled = $("save").disabled = true; $("said").textContent = "";
+  $("report").textContent = "Check the nodes again to build the report.";
+  $("out").replaceChildren(el("p", "Press “Check the nodes”.", "dim"));
+}
+
+async function check() {
+  $("error").textContent = ""; stale();
+  let r, d;
+  try {
+    r = await fetch("/api/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({
+      platform: $("platform").value, fabric: $("fabric").value, results: $("results").value,
+      nccl_floor: $("nccl").value || null, read_floor: $("read").value || null})});
+    d = await r.json();
+  } catch { $("error").textContent = "The check did not answer. Try again in a moment."; return; }
+  if (!r.ok) {
+    $("error").textContent = typeof d.detail === "string" ? d.detail
+      : d.detail.map(x => x.loc.slice(-1)[0] + ": " + x.msg).join("; ");
+    return;
+  }
+  const out = $("out");
+  out.replaceChildren(el("p", `${d.verdict}: ${d.passed} of ${d.nodes.length} nodes passed ${d.checks} checks each`, "verdict " + d.verdict));
+  let opened = false;
+  for (const n of d.nodes) {
+    const state = n.findings.length ? "HOLD" : "PASS";
+    const box = el("details");
+    box.append(el("summary", `${n.node}: ${state}${n.findings.length ? " (" + n.findings.length + " to fix)" : ""}`, state));
+    for (const f of n.findings) {
+      const item = el("div", "", "finding");
+      item.append(el("strong", f.title), el("p", `Found ${f.found}. Target ${f.target}.`), el("p", f.action), el("code", f.command));
+      box.append(item);
+    }
+    if (n.findings.length && !opened) { box.open = true; opened = true; }
+    out.append(box);
+  }
+  report = d.report; $("report").textContent = report; $("copy").disabled = $("save").disabled = false;
+}
+
+$("check").onclick = check;
+$("sample").onclick = () => { $("results").value = setup.sample; $("error").textContent = ""; stale(); };
+$("platform").onchange = () => { floor(); stale(); };
+for (const id of ["fabric", "nccl", "read", "results"]) $(id).addEventListener("input", stale);
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(report); $("said").textContent = "Copied."; }
+  catch { $("said").textContent = "Copying is blocked here; select the text below."; }
+};
+$("save").onclick = () => {
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([report], {type: "text/markdown"}));
+  a.download = "gpu-acceptance.md"; a.click(); URL.revokeObjectURL(a.href);
+};
+
+const steps = [
+  ["s-plan", "Pick the platform and the fabric. They set the targets every node must meet."],
+  ["s-data", "The sample has four nodes with faults hidden in them. Edit a line, or paste your own, then press “Check the nodes”."],
+  ["s-out", "Each held node lists what was found, the target, the first thing to do and the command that shows it."],
+  ["s-report", "Copy or download the report: test plan, results, open items and a sign-off line."]];
+let at = -1;
+function show(i) {
+  document.querySelector(".lit")?.classList.remove("lit");
+  at = i; const t = steps[i];
+  $("tour").hidden = !t;
+  if (!t) return;
+  $("step").textContent = `${i + 1} of ${steps.length}. ${t[1]}`;
+  $("next").textContent = i + 1 < steps.length ? "Next" : "Done";
+  $(t[0]).classList.add("lit"); $(t[0]).scrollIntoView({block: "start", behavior: "smooth"});
+  if (t[0] === "s-out" && !report) check();
+}
+$("start").onclick = () => show(0);
+$("next").onclick = () => show(at + 1);
+$("close").onclick = () => show(steps.length);
+
+fetch("/api/setup").then(r => r.json()).then(d => {
+  setup = d;
+  for (const [key, p] of Object.entries(d.platforms)) $("platform").add(new Option(p.label, key));
+  $("platform").value = "b200"; floor();
+  $("read").value = d.read_floor; $("results").value = d.sample;
+}).catch(() => { $("error").textContent = "The page could not load its sample. Reload it."; });
+</script>
+</body>
+</html>
