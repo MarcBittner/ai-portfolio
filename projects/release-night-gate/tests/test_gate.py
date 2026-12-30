@@ -23,8 +23,8 @@ def test_the_blocked_release_is_a_no_go_for_each_planted_reason():
     assert rules(body) == {"test-failed", "scan-critical", "tf-destroy-data", "tf-open-admin-port", "k8s-image-tag"}
 
 
-def test_the_repaired_release_is_a_go_and_the_expired_waiver_does_not_count():
-    assert check(SAMPLES["repaired"]).json()["verdict"] == "GO"
+def test_the_repaired_release_may_go_and_the_expired_waiver_does_not_count():
+    assert check(SAMPLES["repaired"]).json()["verdict"] == "GO WITH WARNINGS"
     late = dict(SAMPLES["repaired"], date="2027-06-01")
     assert rules(check(late).json()) == {"scan-critical"}
 

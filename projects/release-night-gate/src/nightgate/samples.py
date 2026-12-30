@@ -12,7 +12,7 @@ def junit(failed):
 
 
 def scan(fixed):
-    found = [{"VulnerabilityID": "CVE-2026-0002", "PkgName": "libexample-xml", "Severity": "HIGH"}]
+    found = [{"VulnerabilityID": "CVE-2026-0002", "PkgName": "libexample-xml", "Severity": "CRITICAL"}]
     if not fixed:
         found.insert(0, {"VulnerabilityID": "CVE-2026-0001", "PkgName": "libexample-ssl", "Severity": "CRITICAL",
                          "FixedVersion": "3.2.1"})

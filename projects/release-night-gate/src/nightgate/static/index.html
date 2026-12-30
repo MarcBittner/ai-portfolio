@@ -143,7 +143,7 @@ const STEPS = [
   ["The five files are filled in below; open any to read or edit it. Next checks them.", "check", check],
   ["NO-GO. Each blocker names the file, the item and what to do.", "verdict", () => {}],
   ["The night script of a no-go only prints the reasons and stops. Next loads the repaired release and checks it.", "runbook", async () => { await load("repaired"); await check(); }],
-  ["GO. Now the script applies the saved Terraform plan, rolls out the workloads and undoes them if a step fails.", "runbook", () => {}],
+  ["GO WITH WARNINGS: one critical finding has no fix yet and carries a dated waiver. The script now applies the saved Terraform plan, rolls out the workloads and undoes them if a step fails.", "runbook", () => {}],
   ["Your turn: change a line, for example the image tag to latest, and check again. An empty file is never a go.", "inputs", () => {}]];
 let at = -1;
 function step(n) {
