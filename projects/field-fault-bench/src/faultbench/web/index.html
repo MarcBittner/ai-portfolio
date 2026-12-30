@@ -16,7 +16,7 @@ button,select{font:inherit;min-height:42px;border:1px solid #8d978f;border-radiu
 </style></head><body><main>
 <h1>Field fault bench</h1>
 <p class="note">A vehicle is grounded at a remote site. Read the meter and the logs, repair it safely, prove it, hand it back. A simulation: the vehicle, readings and command output are made up, and nothing is run on any machine.</p>
-<div class="row"><button id="tourStart" class="on">Start the tour</button></div>
+<div class="row"><button id="tourStart" class="on" disabled>Start the tour</button></div>
 <div class="card"><h2>Job</h2><div class="row" id="cases"></div><p id="report"></p></div>
 <div class="cols">
 <div class="card">
@@ -33,16 +33,16 @@ button,select{font:inherit;min-height:42px;border:1px solid #8d978f;border-radiu
 </div></main>
 <div id="tour" hidden><p id="tourText"></p><div class="row"><button id="tourDo">Do this step</button><button id="tourEnd">End tour</button></div></div>
 <script>
-const $=id=>document.getElementById(id);let data,caseId="reboot",actions=[],state,busy=false,step=-1;
+const $=id=>document.getElementById(id);let data,caseId="reboot",actions=[],state,queue=Promise.resolve(),step=-1;
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
-async function send(next,id=caseId){
-  if(busy)return false;busy=true;
-  try{const r=await fetch("api/replay",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({case:id,actions:next})});
+const send=(change,id)=>queue=queue.then(async()=>{
+  const next=change(actions),use=id||caseId;
+  try{const r=await fetch("api/replay",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({case:use,actions:next})});
     const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"request refused");
-    state=j;actions=next;caseId=id;render();return true}
-  catch(e){$("log").prepend(el("div",e.message,"e fail"));return false}finally{busy=false}
-}
-const act=a=>send([...actions,a]);
+    state=j;actions=next;caseId=use;render();return true}
+  catch(e){$("log").prepend(el("div",e.message,"e fail"));return false}
+});
+const act=a=>send(x=>[...x,a]),fresh=id=>send(()=>[],id);
 function render(){
   for(const b of $("cases").children)b.className=b.dataset.case===caseId?"on":"";
   $("report").textContent=data.cases[caseId].report;
@@ -72,16 +72,16 @@ function showStep(){
 function leaveTour(){step=-1;showStep()}
 (async()=>{
   data=await (await fetch("api/start")).json();
-  for(const [id,c] of Object.entries(data.cases)){const b=el("button",c.title);b.dataset.case=id;b.onclick=()=>{leaveTour();send([],id)};$("cases").append(b)}
+  for(const [id,c] of Object.entries(data.cases)){const b=el("button",c.title);b.dataset.case=id;b.onclick=()=>{leaveTour();fresh(id)};$("cases").append(b)}
   for(const [id,[name,unit]] of Object.entries(data.points)){const b=el("button",name);b.id=unit+"-"+id;b.onclick=()=>act({type:"measure",id,load:$("load").checked});$(unit).append(b)}
   for(const [id,cmd] of Object.entries(data.commands)){const b=el("button",cmd);b.onclick=()=>act({type:"run",id});$("cmds").append(b)}
   for(const [id,name] of Object.entries(data.repairs)){const o=el("option",name);o.value=id;$("repair").append(o)}
   $("power").onclick=()=>act({type:"power"});$("doRepair").onclick=()=>act({type:"repair",id:$("repair").value});
   $("preflight").onclick=()=>act({type:"preflight"});$("close").onclick=()=>act({type:"close"});
-  $("reset").onclick=()=>{leaveTour();$("load").checked=false;send([])};
-  $("tourStart").onclick=async()=>{$("load").checked=false;if(await send([],"reboot")){step=0;showStep()}};
-  $("tourDo").onclick=async()=>{if(await STEPS[step][2]()){step++;showStep()}};
+  $("reset").onclick=()=>{leaveTour();$("load").checked=false;fresh()};
+  $("tourStart").onclick=async()=>{$("load").checked=false;if(await fresh("reboot")){step=0;showStep()}};
+  $("tourDo").onclick=async()=>{const b=$("tourDo");b.disabled=true;const at=step;if(await STEPS[at][2]()&&step===at){step++;showStep()}b.disabled=false};
   $("tourEnd").onclick=leaveTour;
-  send([]);
+  await fresh();$("tourStart").disabled=false;
 })();
 </script></body></html>
