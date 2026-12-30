@@ -106,11 +106,11 @@ async function experiment(): Promise<void> {
   const r = await evaluate({ runs: Number(input("runs").value), garbled: Number(input("garbled").value) / 100, slow: Number(input("slow").value) / 100, attempts: Number(input("attempts").value), seed: 7 });
   $("scores").replaceChildren(
     el("h2", "Three ways to accept a finding"),
-    table(["Policy", "False alarms", "Real missed", "Precision"],
+    table(["Policy", "False alarms", "Missed", "Right"],
       r.scores.map((s) => [s.name, String(s.wrong), String(s.missed), s.precisionRange ? `${percent(s.precision)} (${percent(s.precisionRange[0])} to ${percent(s.precisionRange[1])})` : "none"])),
-    el("p", `${r.runs} runs. ${r.retried} needed another try and then answered; ${r.unusable} never gave a usable report. The range is a 95 % interval.`),
+    el("p", `"Right" is the share of accepted findings that are real. ${r.runs} runs. ${r.retried} needed another try and then answered; ${r.unusable} never gave a usable report. The range is a 95 % interval.`),
     el("h2", "Accepted, by endpoint"),
-    table(["Endpoint", "Runs", "Every", "Looks right", "Proof"],
+    table(["Endpoint", "Runs", "All", "Looks", "Proof"],
       r.perEndpoint.map((p) => [`${p.id} (${p.real ? "weak" : "safe"})`, String(p.runs), String(p.all), String(p.convincing), String(p.proof)])),
   );
   button.disabled = false;

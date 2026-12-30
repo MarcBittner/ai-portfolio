@@ -46,7 +46,7 @@ test("a write request is never sent and a bad report names its field", async () 
 test("the experiment counts false alarms per policy", async () => {
   const { scores, unusable } = await evaluate({ runs: 80, garbled: 0, slow: 0, attempts: 1, seed: 7 });
   assert.deepEqual([scores[0].wrong, scores[0].missed], [40, 0]);
-  assert.ok(scores[1].wrong > 0);
+  assert.ok(scores[1].wrong > 0 && scores[1].wrong < 40);
   assert.deepEqual([scores[2].wrong, scores[2].missed], [0, 0]);
   assert.equal(unusable, 0);
   const noisy = { runs: 200, garbled: 0.5, slow: 0, seed: 7 };

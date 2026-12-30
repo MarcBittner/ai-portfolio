@@ -24,6 +24,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1efe9;border-radius
 table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
 th,td{text-align:left;padding:.35rem .25rem;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
 th:first-child,td:first-child{width:36%}
+@media(max-width:30rem){table{font-size:12px}th:first-child,td:first-child{width:32%}.card{padding:.75rem}}
 #tour{position:fixed;left:.5rem;right:.5rem;bottom:.5rem;max-width:34rem;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:.75rem 1rem;box-shadow:0 8px 30px #0005}
 #tour p{margin:0 0 .5rem}
 .lit{outline:3px solid var(--go);outline-offset:3px}
