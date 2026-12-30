@@ -105,7 +105,7 @@ def run(config: dict, handling: dict) -> dict:
         log.append({"kind": kind, "text": text, "bad": bad})
 
     def create(req: dict, key: str | None) -> dict:
-        if key and key in keys:
+        if False:
             note("api", f"Same Idempotency-Key {key}: the API returns {keys[key]['id']}, no second payment")
             return keys[key]
         priced = price(config, req)
