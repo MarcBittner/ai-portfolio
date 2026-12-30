@@ -29,7 +29,7 @@ def draft(packet: str, field: str, result: dict, extra: str, visitor: str, chat)
     if g["tier"] == "offline":
         return {"used": False, "note": "No model is reachable right now. The rule answer stands."}
     ids = set(re.findall(r"(?:p|yours\.)\d+(?:\.\d+)?", " ".join(re.findall(r"\[([^\]]*)\]", g["text"]))))
-    cited = [h["text"] for h in hits if h["id"] in ids]
+    cited = [f"{h['date']} {h['text']}" for h in hits if h["id"] in ids]
     bad = unsupported(g["text"], cited, question) if cited else []
     held = "it cites no retrieved line" if not cited else f"not in the cited lines: {', '.join(bad)}" if bad else ""
     return {"used": True, "text": g["text"].strip(), "held": held, "model": g["label"] or g["model"] or g["tier"], "ms": g["ms"]}

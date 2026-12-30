@@ -57,5 +57,7 @@ def test_model_sentence_with_a_drug_the_line_lacks_is_held():
     good = draft.draft("a", "thinner", r, "", "v", _model("The patient is on apixaban 5 mg twice daily [p3.2]."))
     bad = draft.draft("a", "thinner", r, "", "v", _model("The patient is on rivaroxaban 20 mg daily [p3.2]."))
     assert good["held"] == ""
+    dated = draft.draft("a", "thinner", r, "", "v", _model("(2026-11-10) Start apixaban 5 mg twice daily [p3.2]."))
+    assert dated["held"] == ""
     assert "rivaroxaban" in bad["held"] and "20" in bad["held"]
     assert draft.draft("a", "thinner", r, "", "v", _model("Apixaban."))["held"] == "it cites no retrieved line"
