@@ -1,0 +1,23 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f5f6f8;color:#16202c;overflow-wrap:anywhere}
+header,main{max-width:900px;margin:0 auto;padding:12px 16px}
+h1{margin:8px 0;font-size:1.6rem}
+h2{margin:0 0 8px;font-size:1.15rem}
+section{background:#fff;border:1px solid #d9dee5;border-radius:8px;padding:14px;margin-bottom:14px}
+button,input,select{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid #9aa6b5;background:#fff;color:inherit;max-width:100%}
+button{background:#1d4ed8;border-color:#1d4ed8;color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:#1d4ed8}
+input{width:100%;margin:4px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.note{color:#4d5a6a;font-size:.9rem}
+.claim{border-left:4px solid #15803d;padding:4px 10px;margin:12px 0}
+.claim.none{border-color:#b45309}
+.doc{background:#f5f6f8;padding:8px;border-radius:6px;font-size:.92rem}
+mark{background:#fde68a}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+th,td{border-bottom:1px solid #d9dee5;padding:6px 4px;text-align:left;vertical-align:top}
+code{font-size:.85rem}
+.alarm{background:#fee2e2;border:1px solid #b91c1c;border-radius:6px;padding:8px}
+.calm{background:#dcfce7;border:1px solid #15803d;border-radius:6px;padding:8px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#fff;border:2px solid #1d4ed8;border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px #0003}
+.spot{outline:3px solid #1d4ed8}

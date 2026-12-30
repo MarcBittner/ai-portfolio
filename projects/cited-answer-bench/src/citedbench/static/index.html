@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cited answer bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Cited answer bench</h1>
+  <p>Ask about some crypto tokens. A small search agent plans, searches, and answers only with sentences it can point to. Then test whether the search still finds the right source after the documents change.</p>
+  <p class="note">All tokens, documents and prices are made up. No language model is used: answers are quoted sentences. Nothing is saved.</p>
+  <button id="tour-start">Take the tour</button>
+</header>
+<main>
+  <section id="s-ask">
+    <h2>1. Ask</h2>
+    <div id="examples" class="row"></div>
+    <form id="form">
+      <label for="q">Your question</label>
+      <input id="q" maxlength="300" value="What is the fee for sending LMN, and what is the price of HRB?" autocomplete="off">
+      <button>Ask</button>
+    </form>
+    <div id="answer" aria-live="polite"></div>
+  </section>
+  <section id="s-setup">
+    <h2>2. What is in the index</h2>
+    <div class="row">
+      <label>Documents <select id="version"><option value="1">first batch</option><option value="2">after the second batch</option></select></label>
+      <label>Sentences per chunk <select id="size"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+    </div>
+    <p class="note">The second batch rewrites two pages and adds a promo page full of questions. Both settings apply to Ask and Evaluate.</p>
+  </section>
+  <section id="s-eval">
+    <h2>3. Evaluate the search</h2>
+    <p>Each of 16 facts is asked twice: in the document's wording and in a user's own words. A search scores when the chunk holding the fact comes first, or in the first three.</p>
+    <button id="run">Run 32 test questions</button>
+    <div id="eval" aria-live="polite"></div>
+  </section>
+  <section id="s-drift">
+    <h2>4. Detect drift</h2>
+    <p>Compares the two batches at the chunk size above. The alarm rings when two or more questions stop finding their source first, or the rate falls by more than 5 points.</p>
+    <button id="drift">Compare before and after</button>
+    <div id="driftout" aria-live="polite"></div>
+  </section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row"><button id="tour-next">Next</button><button id="tour-close" class="quiet">Close tour</button></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
