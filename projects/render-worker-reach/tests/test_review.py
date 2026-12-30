@@ -48,7 +48,7 @@ def test_explicit_deny_closes_the_secret_read():
 
 @pytest.mark.parametrize("bad,field", [({}, "resource_changes"), ({"resource_changes": [1]}, "resource_changes[0]"),
                                        ({"resource_changes": []}, "aws_ecs_task_definition"),
-                                       ({"resource_changes": [{"address": "a.b", "type": "aws_security_group", "change": {"after": {"egress": "x"}}}]}, "a.b")])
+                                       ({"resource_changes": [{"address": "a.b", "type": "aws_ecs_task_definition", "change": {"after": {"container_definitions": "x"}}}]}, "a.b")])
 def test_wrong_input_names_the_field(bad, field):
     with pytest.raises(PlanError) as e:
         review(bad)
