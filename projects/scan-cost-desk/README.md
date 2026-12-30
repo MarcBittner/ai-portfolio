@@ -24,19 +24,17 @@ All data is made up.
 - The daily tables are written as Parquet, one folder for each day. Bytes are the compressed sizes of
   the columns a query names, in the days its `dt` filter keeps.
 - Price: $5 per TB read, at least 10 MB a query. Each made-up row stands for 20,000 rows.
-- The queries run in DuckDB, not in Athena. There is no Glue catalog and no Iceberg table here.
+- The ready-made queries run in DuckDB, not in Athena. There is no Glue catalog and no Iceberg table here.
 
-## What a visitor's SQL can do
+## A visitor's SQL
 
-It is parsed, must be one SELECT over the three tables with functions from a short list, and the
-checked tree is what runs, in an in-memory database with file and network access switched off, a
-memory limit and a time limit. `tests/escape_check.py` tries to get out.
+It is parsed and costed, never run. The answers shown belong to the ready-made queries, which the app
+runs once when it starts.
 
 ## Run it
 
 ```bash
 pip install -e '.[dev]'
 pytest -q
-python tests/escape_check.py
 uvicorn scandesk.api:app
 ```

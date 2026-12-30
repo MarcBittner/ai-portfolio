@@ -34,7 +34,7 @@ ul{margin:6px 0;padding-left:18px}li{margin-bottom:4px}
 <section id="s-pick"><h2>Pick an analyst question</h2>
 <div class="row"><select id="preset" aria-label="Question"></select><label>Runs a day <input id="runs" type="number" min="1" max="10000" value="24"></label><button class="go" id="run">Run both</button></div>
 <p class="note" id="about"></p></section>
-<section id="s-sql"><h2>The queries</h2><p class="note">Edit either one. One SELECT over the three tables runs. Leave the second empty to look at one query alone.</p>
+<section id="s-sql"><h2>The queries</h2><p class="note">Edit either one, or paste your own SELECT over these tables. Your own text is read, not run: you see what it would read and cost. The ready-made queries were run, so their answers are shown. Leave the second empty to look at one query alone.</p>
 <div class="two"><div><h3><label for="before">As the analyst wrote it</label></h3><textarea id="before" spellcheck="false"></textarea></div>
 <div><h3><label for="after">Rewrite</label></h3><textarea id="after" spellcheck="false"></textarea></div></div></section>
 <section id="s-cost"><h2>What they read, and the answer</h2><p class="err" id="err" role="alert"></p><div id="verdict"></div><div class="two" id="results"><p class="note">Press Run both.</p></div></section>
@@ -43,7 +43,7 @@ ul{margin:6px 0;padding-left:18px}li{margin-bottom:4px}
 <section><h2>How the numbers are worked out</h2><ul>
 <li>The two daily tables are written as Parquet files, one folder for each day (dt). Bytes are the compressed sizes of the columns a query names, in the days its dt filter keeps.</li>
 <li>Each made-up row stands for <span id="scale"></span> rows, to show a cost at working size. Price: $5 per TB read, at least 10 MB a query, the list price of Athena in most regions. The small campaigns table is not counted.</li>
-<li>The queries run in DuckDB, not in Athena. A filter on dt is counted when it names dt itself, also when it can be pushed down from an outer SELECT.</li></ul></section>
+<li>The ready-made queries were run in DuckDB, not in Athena. A filter on dt is counted when it compares dt itself with written dates, also when it can be pushed down from an outer SELECT.</li></ul></section>
 </main>
 <div id="tour" role="dialog" aria-label="Guided tour"><b id="tstep"></b><p id="ttext"></p><button id="next">Next</button> <button id="end">Close</button></div>
 <script>
@@ -58,14 +58,14 @@ function table(cols,rows){const t=el('table'),h=t.insertRow();cols.forEach(c=>h.
 function card(title,x){const d=el('div');d.append(el('h3',title),el('div',usd(x.usd_per_month)+' a month','big'),el('p',size(x.bytes)+' read each run, '+usd(x.usd_per_run)+' a run','note'));
  const u=el('ul');x.scans.forEach(s=>u.append(el('li',`${s.table}: ${s.partitions} of ${s.of} days, ${s.columns.length} columns (${s.columns.join(', ')||'none'})`)));d.append(u);
  const f=el('ul');x.findings.forEach(t=>f.append(el('li',t)));if(x.findings.length)d.append(el('b','Found'),f);else d.append(el('p','Nothing to flag.','note'));
- d.append(el('p',x.row_count>x.rows.length?`First ${x.rows.length} rows of ${x.row_count>5000?'over 5000':x.row_count}`:`${x.row_count} rows`,'note'),table(x.columns,x.rows));return d}
+ if(x.ran)d.append(el('p',x.row_count>x.rows.length?`First ${x.rows.length} rows of ${x.row_count}`:`${x.row_count} rows`,'note'),table(x.columns,x.rows));else d.append(el('p','Changed query: read and costed, not run, so no rows.','note'));return d}
 function clear(){$('err').textContent='';$('verdict').replaceChildren();$('results').replaceChildren(el('p','Press Run both.','note'))}
 function pick(){const p=S.presets.find(p=>p.id===$('preset').value);$('before').value=p.before;$('after').value=p.after;clear()}
-async function run(){$('run').disabled=true;clear();$('results').replaceChildren(el('p','Running…','note'));
+async function run(){$('run').disabled=true;clear();$('results').replaceChildren(el('p','Working…','note'));
  try{const j=await call('/api/compare',{before:$('before').value,after:$('after').value,runs_per_day:Number($('runs').value)});
   const cards=[card('As written',j.before)];if(j.after){cards.push(card('Rewrite',j.after));
    const same=j.same_answer,saved=j.before.usd_per_month-j.after.usd_per_month;
-   $('verdict').replaceChildren(el('div',same===null?'Too many rows to compare the answers.':same?`Same answer. The rewrite ${saved>=0?'saves':'adds'} ${usd(Math.abs(saved))} a month.`:'The answers differ. Read what was found before you replace one with the other.','verdict '+(same?'good':'bad')))}
+   $('verdict').replaceChildren(el('div',same===null?`The rewrite ${saved>=0?'saves':'adds'} ${usd(Math.abs(saved))} a month. A changed query is not run, so the answers are not compared.`:same?`Same answer. The rewrite ${saved>=0?'saves':'adds'} ${usd(Math.abs(saved))} a month.`:'The answers differ. Read what was found before you replace one with the other.','verdict '+(same===false?'bad':'good')))}
   $('results').replaceChildren(...cards)}
  catch(e){$('results').replaceChildren();$('err').textContent=e.message}$('run').disabled=false}
 async function loadDay(){$('load').disabled=true;const box=$('loaded');
@@ -74,7 +74,7 @@ async function loadDay(){$('load').disabled=true;const box=$('loaded');
   box.replaceChildren(el('div',j.published?`Published ${j.day}.`:`Held. ${j.day} is not published; the table keeps the last good day.`,'verdict '+(j.published?'good':'bad')),u,table(j.columns,j.mart))}
  catch(e){box.replaceChildren(el('p',e.message,'err'))}$('load').disabled=false}
 const TOUR=[['s-pick','Choose a question an analyst asked. Three are ready. Press Next to run the first one.'],
- ['s-cost','Both queries ran. See the days read, the bytes, the monthly cost and whether the answer stayed the same.'],
+ ['s-cost','See the days read, the bytes, the monthly cost and whether the answer stayed the same.'],
  ['s-sql','These are the two queries. Change a date or remove the dt filter, then press Run both again.'],
  ['s-load','Choose what arrived today, for example a file delivered twice, and load it. A day that fails a check is held.']];
 let at=-1;

@@ -25,12 +25,30 @@ def _cell(v):
     return f"{v:.2f}" if isinstance(v, float) else str(v)
 
 
-def _one(sql: str) -> tuple[dict, list]:
+def _key(sql: str) -> str:
+    return guard.parse(sql, set(warehouse.schema)).sql(dialect="duckdb", comments=False)
+
+
+def _answers() -> dict[str, tuple[list, list]]:
+    out = {}
+    for preset in PRESETS:
+        for side in ("before", "after"):
+            columns, rows = warehouse.run(preset[side])
+            out[_key(preset[side])] = (columns, [[_cell(v) for v in r] for r in rows])
+    return out
+
+
+ANSWERS = _answers()
+
+
+def _one(sql: str) -> tuple[dict, list | None]:
     tree = guard.parse(sql, set(warehouse.schema))
     report = analyse(warehouse, tree)
-    columns, rows = warehouse.run(guard.canonical(tree))
-    cells = [[_cell(v) for v in r] for r in rows]
-    return report | {"columns": columns, "rows": cells[:SHOWN], "row_count": len(rows)}, cells
+    answer = ANSWERS.get(tree.sql(dialect="duckdb", comments=False))
+    if answer is None:
+        return report | {"ran": False, "columns": [], "rows": [], "row_count": 0}, None
+    columns, cells = answer
+    return report | {"ran": True, "columns": columns, "rows": cells[:SHOWN], "row_count": len(cells)}, cells
 
 
 @app.get("/health")
@@ -68,8 +86,8 @@ def compare(req: Compare):
             raise HTTPException(422, f"{'First' if side == 'before' else 'Second'} query: {e}") from None
         out[side]["usd_per_month"] = out[side]["usd_per_run"] * req.runs_per_day * 30
     if "after" in out:
-        too_big = max(len(c) for c in cells.values()) > 5000
-        out["same_answer"] = None if too_big else sorted(cells["before"]) == sorted(cells["after"])
+        unknown = None in cells.values()
+        out["same_answer"] = None if unknown else sorted(cells["before"]) == sorted(cells["after"])
     return out
 
 

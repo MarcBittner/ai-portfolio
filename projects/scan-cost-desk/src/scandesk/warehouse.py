@@ -65,16 +65,8 @@ class Warehouse:
             by_day[day] = by_day.get(day, 0) + int(size)
         return sizes
 
-    def run(self, sql: str, params: list | None = None, limit: int = 5001, seconds: float = 4.0):
+    def run(self, sql: str):
+        """Only the app's own SQL comes here."""
         with self.lock:
-            timer = threading.Timer(seconds, self.con.interrupt)
-            timer.start()
-            try:
-                cur = self.con.execute(sql, params or [])
-                return [d[0] for d in cur.description], cur.fetchmany(limit)
-            except duckdb.InterruptException:
-                raise ValueError(f"Stopped after {seconds:.0f} seconds. Narrow the query.") from None
-            except duckdb.Error as e:
-                raise ValueError(str(e).split("\n")[0][:300]) from None
-            finally:
-                timer.cancel()
+            cur = self.con.execute(sql)
+            return [d[0] for d in cur.description], cur.fetchall()
