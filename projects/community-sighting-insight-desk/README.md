@@ -5,7 +5,7 @@ sightings that share one, and writes an insight whose every sentence cites its s
 approves it before its indicators reach the block list. All data is synthetic. An independent
 portfolio demo.
 
-Live: not yet
+Live: https://community-sighting-insight-desk.demo.tanglement.ai
 
 ## What you can do
 
