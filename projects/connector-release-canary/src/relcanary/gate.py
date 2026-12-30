@@ -12,14 +12,14 @@ MAX_CALLS = 10_000_000
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,59}")
 
 TRAFFIC = {"chat-post": 900, "ticket-create": 600, "file-search": 500, "crm-sync": 420, "calendar-read": 380,
-           "email-send": 300, "doc-export": 90, "payroll-export": 40, "expense-post": 60, "badge-provision": 4}
+           "email-send": 300, "doc-export": 90, "payroll-export": 40, "expense-post": 60, "badge-provision": 40}
 BASE = 0.01
 
 RELEASES = {
     "quiet": {"title": "One small connector breaks", "note": "Ten connectors ship together. The payroll export starts failing one call in three. It is about 1 % of all traffic.", "bad": {"payroll-export": 0.35}},
     "shared": {"title": "Shared code breaks", "note": "A change to the request signing every connector uses. All of them start to fail.", "bad": dict.fromkeys(TRAFFIC, 0.09)},
     "clean": {"title": "A clean release", "note": "Nothing is wrong. The gate should let it through.", "bad": {}},
-    "rare": {"title": "A rarely used one breaks", "note": "The badge connector fails every second call, but it is called four times a minute.", "bad": {"badge-provision": 0.5}},
+    "rare": {"title": "A rarely used one breaks", "note": "The badge connector fails every second call, but it is called four times a minute.", "bad": {"badge-provision": 0.5}, "traffic": {"badge-provision": 4}},
 }
 
 
@@ -71,9 +71,9 @@ def judge(rows: list[tuple], margin: float, min_calls: int) -> dict:
     }
 
 
-def counts(bad: dict, share: float, minute: int) -> list[tuple]:
-    rows = []
-    for name, per_minute in TRAFFIC.items():
+def counts(release: dict, share: float, minute: int) -> list[tuple]:
+    rows, bad = [], release["bad"]
+    for name, per_minute in (TRAFFIC | release.get("traffic", {})).items():
         nc = int(per_minute * share * minute)
         bc = int(per_minute * (1 - share) * minute)
         rows.append((name, nc, int(nc * bad.get(name, BASE) + 0.5), bc, int(bc * BASE + 0.5)))
@@ -86,7 +86,7 @@ def replay(key: str, share: int, margin: float, min_calls: int) -> dict:
     fraction = share / 100
     total_at = each_at = None
     for minute in range(1, WINDOW + 1):
-        result = judge(counts(release["bad"], fraction, minute), margin, min_calls)
+        result = judge(counts(release, fraction, minute), margin, min_calls)
         if total_at is None and result["total"]["trips"]:
             total_at = minute
         if each_at is None and result["broken"]:
@@ -94,9 +94,9 @@ def replay(key: str, share: int, margin: float, min_calls: int) -> dict:
         if each_at:
             break
     if total_at is None:
-        total_at = next((m for m in range(1, WINDOW + 1) if judge(counts(release["bad"], fraction, m), margin, min_calls)["total"]["trips"]), None)
-    result = judge(counts(release["bad"], fraction, each_at or WINDOW), margin, min_calls)
-    extra = {n: int(TRAFFIC[n] * 60 * (rate - BASE) + 0.5) for n, rate in release["bad"].items()}
+        total_at = next((m for m in range(1, WINDOW + 1) if judge(counts(release, fraction, m), margin, min_calls)["total"]["trips"]), None)
+    result = judge(counts(release, fraction, each_at or WINDOW), margin, min_calls)
+    extra = {n: int((TRAFFIC | release.get("traffic", {}))[n] * 60 * (rate - BASE) + 0.5) for n, rate in release["bad"].items()}
     return {
         **result,
         "minute": each_at or WINDOW,
