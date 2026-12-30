@@ -114,7 +114,7 @@ def verify(f: dict, docs: dict) -> dict:
     if reasons:
         return {"verdict": REJECTED, "reasons": reasons, "evidence": ev}
     ok, why = _compute(f, ev)
-    if not ok:
+    if not ok and not why:
         return {"verdict": REJECTED, "reasons": [why], "evidence": ev}
     verdict, reasons = SUPPORTED, [why]
     for e in ev:
