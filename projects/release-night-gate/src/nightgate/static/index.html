@@ -141,7 +141,7 @@ $("save").onclick = () => {
 };
 
 const STEPS = [
-  ["A release is due tonight. Next loads one with problems in it.", "load", () => load("blocked")],
+  ["A release is due tonight. Next loads an example with problems in it.", "load", () => load("blocked")],
   ["The five files are filled in below; open any to read or edit it. Next checks them.", "check", check],
   ["NO-GO. Each blocker names the file, the item and what to do.", "verdict", () => {}],
   ["The night script of a no-go only prints the reasons and stops. Next loads the repaired release and checks it.", "runbook", async () => { await load("repaired"); await check(); }],
@@ -165,6 +165,7 @@ $("next").onclick = async () => {
   $("next").disabled = false; step(at + 1);
 };
 const d = new Date(); d.setDate(d.getDate() + 7); $("date").value = d.toISOString().slice(0, 10);
+load("blocked");
 </script>
 </body>
 </html>

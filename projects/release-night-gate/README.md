@@ -9,7 +9,7 @@ The service and its files are synthetic. Nothing is deployed and nothing you pas
 
 ## Try it
 
-Press **Start the tour**, or load a release and press **Check the release**.
+The page opens with a blocked release filled in: press **Check the release**, or **Start the tour**.
 
 ## What it checks
 
