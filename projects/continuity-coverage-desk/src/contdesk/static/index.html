@@ -54,7 +54,7 @@ select{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--lin
 </section>
 <section class="card" id="matrix">
   <h2>Who can run what</h2>
-  <p class="mute">Owns: primary owner. Can: trained backup. Untrained: named as backup, never trained.</p>
+  <p class="mute">Owns: primary owner. Can: trained backup. Gap: named as backup, never trained.</p>
   <table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
 </section>
 <section id="list"><h2>Gaps, most urgent first</h2><div id="gaps"></div></section>
@@ -129,7 +129,7 @@ async function render() {
     add(tr, "td", m.system);
     for (const id of Object.keys(r.people)) {
       const c = m.cells[id];
-      add(tr, "td", out.has(id) && c ? "out" : c, out.has(id) ? "" : c);
+      add(tr, "td", out.has(id) && c ? "out" : c === "untrained" ? "gap" : c, out.has(id) ? "" : c);
     }
   }
 
@@ -141,7 +141,7 @@ async function render() {
     add(card, "span", " " + g.area, "mute");
     add(card, "h3", g.title);
     add(card, "p", g.why, "mute");
-    if (g.planned) add(card, "p", `${g.fix}: ${g.owner}, by ${g.due}.`);
+    if (g.planned) add(card, "p", `${g.fix}. Owner: ${g.owner}. Due ${g.due}.`);
     const b = add(card, "button", g.planned ? "Remove from plan" : g.fix);
     b.dataset.id = g.id;
     b.onclick = async () => {

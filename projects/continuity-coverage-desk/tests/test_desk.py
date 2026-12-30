@@ -47,3 +47,8 @@ def test_an_unknown_person_or_gap_names_the_field():
     for field, body in (("out", {"out": ["zed"]}), ("planned", {"planned": ["x"]})):
         res = client.post("/api/assess", json=body)
         assert res.status_code == 422 and res.json()["detail"][0]["loc"][-1] == field
+
+
+def test_cross_training_is_spread_over_the_team():
+    fixes = [g["fix"] for g in core.gaps() if g["id"].endswith(":cover")]
+    assert max(fixes.count(f) for f in fixes) <= 2

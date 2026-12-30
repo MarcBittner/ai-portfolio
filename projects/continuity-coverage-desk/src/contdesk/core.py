@@ -20,11 +20,11 @@ def _able(system):
     return {primary, *others}
 
 
-def _trainee(system):
+def _trainee(system, extra):
     primary, backup = system[2], system[3]
     if backup:
         return backup
-    load = {p: sum(p in _able(s) for s in SYSTEMS) for p in PEOPLE if p != primary}
+    load = {p: sum(p in _able(s) for s in SYSTEMS) + extra.count(p) for p in PEOPLE if p != primary}
     return min(load, key=lambda p: (load[p], p))
 
 
@@ -34,12 +34,13 @@ def _gap(gid, area, level, title, why, fix, owner, days):
 
 
 def gaps():
-    found = []
+    found, training = [], []
     names = {s[0]: s[1] for s in SYSTEMS}
     for system in SYSTEMS:
         sid, name, primary, backup, others, every, last, runbook = system
         if len(_able(system)) < 2:
-            who = _trainee(system)
+            who = _trainee(system, training)
+            training.append(who)
             why = (f"{_short(backup)} is named as backup but has not been trained." if backup
                    else "No backup owner is named.")
             found.append(_gap(f"{sid}:cover", "Coverage", "now", f"Only {_short(primary)} can run {name}", why,
@@ -70,7 +71,7 @@ def gaps():
     for rid, what, _sid, every, last in REVIEWS:
         if _months_later(last, every) < TODAY:
             found.append(_gap(rid, "Access", "now" if rid == "rev-priv" else "soon", f"Review overdue: {what}",
-                              f"Last done {last}; the schedule is every {every} month(s).",
+                              f"Last done {last}; the schedule is every {every} month{'s' if every > 1 else ''}.",
                               "Run the review", "ana", 10))
     return sorted(found, key=lambda g: (ORDER[g["level"]], g["area"], g["id"]))
 
