@@ -185,7 +185,9 @@ def metrics() -> list[dict]:
     db = load([])
     out = []
     for m in METRICS:
-        values = {f"{side}_value": round(db.execute(m[f"{side}_sql"]).fetchone()[0], 1) for side in ("factory", "common")}
+        values = {}
+        for side in ("factory", "common"):
+            values[f"{side}_value"] = round(db.execute(m[f"{side}_sql"]).fetchone()[0], 1)
         out.append({**m, **values})
     db.close()
     return out
