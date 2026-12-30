@@ -56,10 +56,8 @@ def episode(policy, mass, friction, delay_ms, noise_m, seed=0, trace=None):
                 break
         if x > far:
             far = x
-        if -0.02 < x - TARGET < 0.02 and -0.05 < v < 0.05:
-            settled = i if settled is None else settled
-        else:
-            settled = None
+        still = -0.02 < x - TARGET < 0.02 and -0.05 < v < 0.05
+        settled = None if not still else i if settled is None else settled
     placed = settled is not None and settled * DT <= 2.8 and far - TARGET < 0.03
     return placed, peak > SPEED_LIMIT, (settled if settled is not None else STEPS) * DT
 
