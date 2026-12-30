@@ -91,8 +91,8 @@ def plan(order: list[str], reserve: int = 20, extra_partner: int = 0) -> dict:
     load = [{"quarter": QUARTERS[q], "teams": [{"team": TEAMS[t], "used": round(total[q][t] - free[q][t]), "capacity": round(total[q][t])} for t in TEAMS]} for q in range(len(QUARTERS))]
     cost = extra_partner * len(QUARTERS) * PARTNER_WEEK_COST
     result = {"rows": rows, "load": load, "risks": risks, "waiting": waiting, "worth": round(worth), "extra_cost": cost}
-    if extra_partner and plan(order, reserve)["rows"] == rows:
-        risks.append(f"The extra outsourced weeks cost {_money(cost)} and move nothing: they are not the limit here.")
+    if extra_partner and [x["done"] for x in plan(order, reserve)["rows"]] == [x["done"] for x in rows]:
+        risks.append(f"The extra outsourced weeks cost {_money(cost)} and nothing goes live sooner: they are not the limit here.")
     result["note"] = _note(result)
     return result
 

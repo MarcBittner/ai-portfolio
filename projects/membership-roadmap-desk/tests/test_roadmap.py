@@ -49,8 +49,8 @@ def test_note_names_what_waits_and_its_cost():
 
 def test_bought_weeks_that_move_nothing_are_called_out():
     safe = ["gates", "site", "billing", "search", "checkout", "aitests", "data", "aichat"]
-    assert any("move nothing" in x for x in post(order=safe, extra_partner=40).json()["risks"])
-    assert not any("move nothing" in x for x in post(order=core.DEFAULT_ORDER, extra_partner=40).json()["risks"])
+    assert any("nothing goes live sooner" in x for x in post(order=safe, extra_partner=40).json()["risks"])
+    assert not any("nothing goes live sooner" in x for x in post(order=core.DEFAULT_ORDER, extra_partner=40).json()["risks"])
 
 
 def test_bad_input_names_the_field():
