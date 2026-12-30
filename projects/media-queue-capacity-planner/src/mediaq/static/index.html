@@ -47,9 +47,9 @@ svg{width:100%;height:auto;display:block}
 <label>Spot pods taken back at 19:00, %<input type="number" name="reclaim_percent" value="50"></label>
 <label>Queue visibility timeout, s<input type="number" name="visibility_timeout_seconds" value="30"></label>
 <label>Wait goal, s (95 of 100 jobs)<input type="number" name="wait_goal_seconds" value="120"></label>
-<label>Monthly budget, $<input type="number" name="monthly_budget" value="12000"></label>
+<label>Monthly budget, $<input type="number" name="monthly_budget" value="4000"></label>
 </form>
-<div class="row"><button id="run">Run the day</button><button class="alt" id="cheap">Find cheaper settings</button></div>
+<div class="row"><button id="run">Run the day</button><button class="alt" id="cheap">Find the cheapest fix</button></div>
 <p id="msg" role="status" aria-live="polite"></p>
 </section>
 
@@ -103,7 +103,7 @@ $('cheap').onclick = async () => {
     $('msg').textContent = `Cheapest found that meets the goal: fewest pods ${found.min_pods}, aim ${found.target_jobs_per_pod} jobs per pod, ${found.spot_percent}% spot. The visibility timeout is at least twice a job.`;
   } catch (e) { $('msg').textContent = e.message; busy(false); }
 };
-const steps = [['settings', 'These are the queue and the autoscaler. The values loaded now have problems on purpose.'], ['run', 'Press "Run the day". The tour runs it for you on Next.'], ['checks', 'Each FIX says what would go wrong in production, in numbers.'], ['cheap', '"Find cheaper settings" searches for the lowest bill that still meets the wait goal.'], ['config', 'The KEDA and Terraform below follow your settings. Review them before any use.']];
+const steps = [['settings', 'These are the queue and the autoscaler. The values loaded now have problems on purpose.'], ['run', 'Press "Run the day". The tour runs it for you on Next.'], ['checks', 'Each FIX says what would go wrong in production, in numbers.'], ['cheap', '"Find the cheapest fix" searches for the lowest bill that still meets the wait goal.'], ['config', 'The KEDA and Terraform below follow your settings. Review them before any use.']];
 let at = -1;
 async function tour(i) {
   document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));

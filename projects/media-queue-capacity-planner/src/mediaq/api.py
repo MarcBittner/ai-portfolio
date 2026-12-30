@@ -26,7 +26,7 @@ class Settings(BaseModel):
     reclaim_percent: int = Field(50, ge=0, le=100)
     visibility_timeout_seconds: int = Field(30, ge=10, le=43200)
     wait_goal_seconds: int = Field(120, ge=10, le=3600)
-    monthly_budget: int = Field(12000, ge=0, le=10_000_000)
+    monthly_budget: int = Field(4000, ge=0, le=10_000_000)
 
 
 def run(s: dict) -> dict:

@@ -14,7 +14,7 @@ Traffic and prices are made up.
 
 ## Try it
 
-Press **Take the tour**, or **Run the day** and then **Find cheaper settings**.
+Press **Take the tour**, or **Run the day** and then **Find the cheapest fix**.
 
 ## Run it
 
