@@ -25,17 +25,15 @@ def triage(step: dict) -> dict:
     return {**step, "way": way, "why": why, "hours": hours}
 
 
-def run(rules: set[str], use_llm: bool = False, visitor: str = "") -> dict:
-    texts = {o["id"]: o["body"] for o in ORDERS if o["channel"] != "portal"}
-    got, source = reader.model_read(texts, visitor) if use_llm else ({}, "pattern reader")
+def run(rules: set[str]) -> dict:
     rows, seen = [], {}
     for o in ORDERS:
         if o["channel"] == "portal":
             p = o["payload"]
             out, why, how = {"sku": p["item_code"], "qty": int(p["units"]), "date": p["ship_by"]}, [], "API mapping"
         else:
-            out, why = reader.check(o["body"], got.get(o["id"]) or reader.pattern_read(o["body"]), rules)
-            how = "model" if o["id"] in got else "pattern reader"
+            out, why = reader.check(o["body"], reader.pattern_read(o["body"]), rules)
+            how = "pattern reader"
         key = f"{o['customer']}|{o['po']}"
         if not why and key in seen:
             state = "duplicate"
@@ -51,7 +49,7 @@ def run(rules: set[str], use_llm: bool = False, visitor: str = "") -> dict:
     count = {s: sum(r["state"] == s for r in rows) for s in ("auto", "held", "duplicate")}
     count["wrong_auto"] = sum(r["state"] != "held" and not r["right"] for r in rows)
     count["total"] = len(rows)
-    return {"rows": rows, "count": count, "source": source}
+    return {"rows": rows, "count": count}
 
 
 def valid_order(sku: object, qty: object, date: object) -> dict:

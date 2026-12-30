@@ -44,7 +44,6 @@ body.touring{padding-bottom:240px}
 
 <section id="s2"><h2>2. Run the first version on real-shaped orders</h2>
 <p class="mute">18 incoming orders, each labelled by hand with the right answer. Portal orders are mapped field by field; emails and phone notes are read.</p>
-<label id="llmRow"><input type="checkbox" id="useLlm"><span>Read the messages with a free hosted model (slower; the same checks apply)</span></label>
 <button class="go" id="run">Run the orders</button>
 <div id="score" role="status"></div></section>
 
@@ -63,6 +62,7 @@ body.touring{padding-bottom:240px}
 
 <section><h2>Try your own message</h2>
 <textarea id="own" rows="3" maxlength="400" aria-label="Your order message">Need 3 cases of ball valve by Jan 12</textarea>
+<label id="llmRow"><input type="checkbox" id="useLlm"><span>Read it with a free model instead of the pattern reader (slower; the same checks apply)</span></label>
 <p><button id="read">Read it</button></p><div id="ownOut" role="status"></div></section>
 </main>
 <div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><button class="go" id="tourNext">Next</button> <button id="tourEnd">End tour</button></div>
@@ -100,7 +100,7 @@ async function triage() {
 
 async function run() {
   $("#score").textContent = "Running…";
-  last = await call("/api/run", {rules: rules(), use_llm: $("#useLlm").checked});
+  last = await call("/api/run", {rules: rules()});
   decisions = {};
   $("#verdict").replaceChildren();
   const c = last.count;
@@ -113,7 +113,7 @@ async function run() {
   })));
   $("#score").replaceChildren(el("div", {className: "grid"}, stat(c.wrong_auto, "wrong orders that would go straight in", c.wrong_auto ? "wrong" : "ok"),
     stat(c.auto, "go straight in", "auto"), stat(c.held, "held for a person", "held"), stat(c.duplicate, "repeat of an order already in", "duplicate")),
-    el("p", {className: "mute", textContent: "Messages read by: " + last.source + ". The pattern reader is written for this kind of message and is not a model."}), list);
+    el("p", {className: "mute", textContent: "Messages are read by a pattern reader written for this kind of message, not a model."}), list);
   queue();
 }
 
@@ -186,6 +186,7 @@ async function tour(i) {
   $("#labels").onclick = fillLabels;
   $("#send").onclick = guard("#verdict", send);
   $("#read").onclick = guard("#ownOut", async () => {
+    $("#ownOut").textContent = "Reading…";
     const j = await call("/api/read", {text: $("#own").value, rules: rules(), use_llm: $("#useLlm").checked});
     $("#ownOut").replaceChildren(el("p", {textContent: "Read: " + show(j.got)}), el("p", {className: j.why.length ? "held" : "ok", textContent: j.why.length ? "Held: " + j.why.join("; ") : "Would go straight in."}), el("p", {className: "mute", textContent: "Read by: " + j.source}));
   });

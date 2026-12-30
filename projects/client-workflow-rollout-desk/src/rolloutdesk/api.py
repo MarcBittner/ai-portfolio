@@ -35,10 +35,10 @@ class TriageReq(BaseModel):
 
 class RunReq(BaseModel):
     rules: list[Rule] = []
-    use_llm: bool = False
 
 
 class ReadReq(RunReq):
+    use_llm: bool = False
     text: str = Field(min_length=1, max_length=400)
 
 
@@ -72,14 +72,14 @@ def triage(req: TriageReq) -> dict[str, Any]:
 
 
 @app.post("/api/run")
-def run(req: RunReq, request: Request) -> dict[str, Any]:
-    return rollout.run(set(req.rules), req.use_llm, _visitor(request))
+def run(req: RunReq) -> dict[str, Any]:
+    return rollout.run(set(req.rules))
 
 
 @app.post("/api/read")
 def read(req: ReadReq, request: Request) -> dict[str, Any]:
-    got, source = reader.model_read({"you": req.text}, _visitor(request)) if req.use_llm else ({}, "pattern reader")
-    out, why = reader.check(req.text, got.get("you") or reader.pattern_read(req.text), set(req.rules))
+    got, source = reader.model_read(req.text, _visitor(request)) if req.use_llm else (None, "pattern reader")
+    out, why = reader.check(req.text, got or reader.pattern_read(req.text), set(req.rules))
     return {"got": out, "why": why, "source": source}
 
 

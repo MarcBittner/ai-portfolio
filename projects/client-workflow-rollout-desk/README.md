@@ -23,8 +23,8 @@ Press **Guided tour**, or:
 
 ## How it reads messages
 
-By default a small pattern reader written for these messages, not a model. Where a model gateway is
-configured, a tick box sends the messages to a free hosted model. Either way the same checks apply:
-item in the catalogue, quantity and date written in the message.
+The labelled test run uses a small pattern reader written for these messages, not a model. Under
+**Try your own message** a tick box sends your text to a free model instead, where one is configured.
+Either way the same checks apply: item in the catalogue, quantity and date written in the message.
 
 `./run.sh setup && ./run.sh serve`

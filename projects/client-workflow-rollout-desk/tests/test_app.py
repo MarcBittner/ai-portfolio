@@ -44,10 +44,10 @@ def test_a_persons_wrong_entry_blocks_go_and_bad_input_names_the_field():
 
 
 def test_a_model_answer_is_held_to_the_message():
-    got = reader.parse_model('x {"a": {"sku": "HF-100", "qty": 999, "date": "2027-01-08"}, "b": {}} y', ["a"])
-    _, why = reader.check("12 brass elbow by 2027-01-08", got["a"], set())
+    got = reader.parse_model('x {"sku": "HF-100", "qty": 999, "date": "2027-01-08"} y')
+    _, why = reader.check("12 brass elbow by 2027-01-08", got, set())
     assert why == ["quantity 999 is not written in the message"]
-    assert reader.parse_model("not json", ["a"]) == {}
+    assert reader.parse_model("not json") is None and reader.parse_model('{"2027": {}}') is None
 
 
 def test_triage_and_page():
