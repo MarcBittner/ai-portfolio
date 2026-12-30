@@ -16,7 +16,7 @@ public static class Desk
     public static async Task<(Verdict, DeliveryResult?)> Send(ReplyRequest req)
     {
         var verdict = Checks.Run(Checks.Sentences(req.Text!));
-        // check removed
+        if (!verdict.Ok) return (verdict, null);
         var message = new ReplyApproved(Delivery.IdFor(req.CaseId!, req.Text!), req.CaseId!, req.Text!);
         return (verdict, await Delivery.Run(message, req.Failures));
     }
