@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On-prem AI rollout planner</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>On-prem AI rollout planner</h1>
+  <p>Turn the answers from a customer discovery call into a starting GPU size, the questions still open, Kubernetes manifests and proof-of-concept checks. The sample customer and all planning figures are made up.</p>
+  <button id="tour" class="primary" type="button">Start guided tour</button> <button id="blank" type="button">Clear answers</button> <button id="reset" type="button">Sample customer</button>
+</header>
+<main>
+  <form id="s-form" novalidate>
+    <h2>Discovery answers</h2>
+    <p class="hint">Leave a number empty if the customer has not said. It becomes a question.</p>
+    <div class="grid">
+      <label>Customer<input name="customer" maxlength="60"></label>
+      <label>Outside network<select name="network"><option value="air-gapped">None (air-gapped)</option><option value="restricted">Restricted</option><option value="connected">Connected</option><option value="unknown">Not known yet</option></select></label>
+      <label>Sign-in today<select name="identity"><option value="oidc">OIDC</option><option value="saml">SAML</option><option value="ldap">Directory (LDAP)</option><option value="none">None</option><option value="unknown">Not known yet</option></select></label>
+      <label>People with access<input name="users" type="number" inputmode="numeric"></label>
+      <label>Active in busiest hour, %<input name="peak_percent" type="number" inputmode="decimal"></label>
+      <label>Questions a minute each<input name="requests_per_minute" type="number" inputmode="decimal"></label>
+      <label>Tokens per answer<input name="answer_tokens" type="number" inputmode="numeric"></label>
+      <label>Documents, GB<input name="documents_gb" type="number" inputmode="numeric"></label>
+      <label>Model size<select name="model"><option value="8b">8B</option><option value="14b">14B</option><option value="32b">32B</option><option value="70b">70B</option></select></label>
+      <label>Precision<select name="precision"><option>fp16</option><option>int8</option><option>int4</option></select></label>
+      <label>GPU<select name="gpu"><option value="l40s-48">L40S 48 GB</option><option value="a100-80">A100 80 GB</option><option value="h100-80">H100 80 GB</option></select></label>
+      <label>GPUs per node<input name="gpus_per_node" type="number" inputmode="numeric"></label>
+      <label>Tokens a second per GPU (assumed)<input name="tokens_per_gpu" type="number" inputmode="numeric"></label>
+      <label class="check"><input name="ha" type="checkbox"> Must survive a node failure</label>
+    </div>
+    <button class="primary" id="go">Build the plan</button>
+    <p class="error" id="error" role="alert"></p>
+  </form>
+
+  <div id="out" hidden>
+    <section id="s-size"><h2>Starting size</h2><div class="stats" id="stats"></div><ul id="working"></ul></section>
+    <section id="s-ask"><h2>Still open</h2><h3>Ask the customer</h3><ul id="questions"></ul><h3>Risks</h3><ul id="risks"></ul></section>
+    <section id="s-yaml"><h2>Kubernetes manifests</h2><p class="hint">A starting point: traffic stays inside the cluster, images come from a local registry. Image names are placeholders, and the access rule for your sign-in broker is not included.</p><pre id="manifests" tabindex="0"></pre><button type="button" data-copy="manifests">Copy YAML</button></section>
+    <section id="s-poc"><h2>Proof-of-concept checks</h2><ol id="checks"></ol></section>
+    <section id="s-sum"><h2>Note for the customer</h2><pre id="summary" tabindex="0"></pre><button type="button" data-copy="summary">Copy note</button></section>
+  </div>
+</main>
+<aside id="coach" hidden>
+  <p id="coach-text"></p>
+  <button id="coach-next" class="primary" type="button">Next</button> <button id="coach-end" type="button">Close tour</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
