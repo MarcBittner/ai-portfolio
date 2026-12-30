@@ -28,7 +28,7 @@ VENDORS = [
 # id, what was found, system, severity, fix due, fixer
 FINDINGS = [
     ("pt-1", "Old sign-in method still allows login without a second factor", "idp", "high", date(2026, 2, 13), "ana"),
-    ("pt-2", "Office guest Wi-Fi can reach a printer on the staff network", "network", "medium", date(2026, 3, 20), "dev"),
+    ("pt-2", "Guest Wi-Fi can reach a printer on the staff network", "network", "medium", date(2026, 3, 20), "dev"),
     ("pt-3", "Backup account has more rights than it needs", "azure", "high", date(2026, 2, 27), "ben"),
 ]
 
