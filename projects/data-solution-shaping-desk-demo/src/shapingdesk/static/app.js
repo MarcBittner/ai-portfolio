@@ -34,7 +34,7 @@ async function runProof() {
   const p = await post("/api/proof", payload(false), out);
   if (!p) return;
   const wrong = p.examples.length
-    ? `<h3>Links that are wrong</h3><table>${p.examples.map((e) => `<tr><td>${esc(e.client)}</td><td>${esc(e.partner)}</td></tr>`).join("")}</table>`
+    ? `<h3>Links that are wrong</h3><p class="note">Each row links two different people. The made-up data knows who is who; relatives share phones, names and addresses.</p><table><tr><th>Client record</th><th>Partner record</th></tr>${p.examples.map((e) => `<tr><td>${esc(e.client)}</td><td>${esc(e.partner)}</td></tr>`).join("")}</table>`
     : "<p>No wrong links with these rules.</p>";
   out.innerHTML = `<div class="figs">${fig("Match coverage", p.coverage + " %")}${fig("Precision", p.precision + " %", p.passes ? "ok" : "bad")}${fig("Wrong links", p.wrong_pairs, p.wrong_pairs ? "bad" : "ok")}</div>
     <p class="${p.passes ? "ok" : "bad"}">${p.passes ? "Passes" : "Fails"} the ${esc(p.target)} % precision target.</p>${wrong}
@@ -53,8 +53,8 @@ async function runPlan(event) {
     <div class="figs">${fig("Build it as", r.shape)}${fig("Engineer weeks", r.effort_weeks)}${fig("Calendar weeks", r.weeks)}${fig("Snowflake a month", "$" + r.monthly_usd.toLocaleString("en-US"))}</div>
     ${list(r.why)}
     <h3>Architecture</h3><table>${r.architecture.map(([a, b]) => `<tr><td><strong>${esc(a)}</strong></td><td>${esc(b)}</td></tr>`).join("")}</table>
-    <h3>Cost assumptions</h3><p>Warehouse ${esc(c.warehouse)}, ${esc(c.runs)} runs a month, ${esc(c.hours)} compute hours, ${esc(c.credits)} credits = $${esc(c.compute_usd)}. Storage ${esc(c.storage_tb)} TB kept a year = $${esc(c.storage_usd)}.</p>
-    <p class="note">Rules of thumb for a first estimate (1.5 million rows per credit-minute, $23 a TB), not a quote.</p>
+    <h3>Cost assumptions</h3><p>Warehouse ${esc(c.warehouse)}, ${esc(c.runs)} runs a month, ${esc(c.hours)} compute hours, ${esc(c.credits)} credits = $${esc(c.compute_usd)}. Dashboard queries are counted as 60 credits a month when chosen. Storage ${esc(c.storage_tb)} TB kept a year = $${esc(c.storage_usd)}.</p>
+    <p class="note">Rules of thumb for a first estimate (4 minutes a source each run, 0.15 million rows per credit-minute, $23 a TB), not a quote.</p>
     <h3>Risks</h3>${r.risks.length ? list(r.risks) : "<p>None found by these rules.</p>"}
     <h3>What to tell the client</h3><p id="summary">${esc(r.summary)}</p>
     <h3>Ask them next</h3>${list(r.questions)}`;

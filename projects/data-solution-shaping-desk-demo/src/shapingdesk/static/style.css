@@ -19,6 +19,7 @@ button.primary{background:#1d4f91;color:#fff}
 .ok{color:#176b33}.bad{color:#a3231a}
 .badge{display:inline-block;font-weight:600;padding:4px 10px;border-radius:20px;border:2px solid currentColor}
 pre{background:#0f1720;color:#e5edf5;padding:10px;border-radius:8px;overflow:auto;font-size:12.5px;max-width:100%}
+th{text-align:left;font-size:.85rem;color:#56616d}td strong{white-space:nowrap}
 table{border-collapse:collapse;width:100%}td{border-top:1px solid #d8dde3;padding:6px;vertical-align:top}
 #error{color:#a3231a;margin:.4em 0}
 .lit{outline:3px solid #e08a00;outline-offset:2px}
