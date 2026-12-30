@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visit note evidence check</title>
+<style>
+:root{--ink:#16232e;--mut:#566573;--line:#d5dde4;--bg:#f3f6f8;--card:#fff;--blue:#14508c;--bad:#a4231b;--badbg:#fdeceb;--good:#17663a;--goodbg:#e8f5ee;--warn:#7a5200;--warnbg:#fff4d9}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:1.4rem;margin:6px 0}h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 12px}
+button{font:inherit;min-height:42px;padding:8px 12px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--blue)}button[aria-pressed=true]{background:var(--blue);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.line{border:1px solid var(--line);border-left:6px solid var(--good);border-radius:8px;padding:8px;margin:8px 0;overflow-wrap:anywhere}
+.line.flag{border-left-color:var(--bad);background:var(--badbg)}.line.unchecked,.line.kept{border-left-color:#c08a00;background:var(--warnbg)}
+.tag{font-weight:600;font-size:.85rem}.say{font-size:.92rem;margin:4px 0}
+.line.flag .say{color:var(--bad)}
+blockquote{margin:6px 0;padding:4px 10px;border-left:3px solid var(--blue);background:#fff;font-size:.92rem}
+.turn{padding:6px 8px;border-radius:6px}.turn.hit{background:#dcecfb;outline:2px solid var(--blue)}
+#status{font-weight:600;padding:10px 12px;border-radius:8px;margin:0 0 12px;background:var(--warnbg);color:var(--warn)}
+#status.ready{background:var(--goodbg);color:var(--good)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;background:var(--bg);padding:8px;border-radius:8px}
+.spot{outline:4px solid #e08a00;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#10202e;color:#fff;border-radius:12px;padding:12px;box-shadow:0 8px 30px #0006;z-index:9}
+#tour button{border-color:#fff}#tour button.quiet{background:transparent;color:#fff}
+body.touring{padding-bottom:240px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Does the visit support this note?</h1>
+<p>A drafted note is only safe to sign if each line can be traced to what was said. This checks every line against the visit, flags what does not match, lists what was left out, and lets you fix and sign.</p>
+<p class="mut">All people and visits are invented. The sample faults were planted on purpose. Not medical advice; do not enter real patient details.</p>
+<div class="row" style="margin:10px 0"><button id="start">Take the tour</button></div>
+<div class="row" id="pick" role="group" aria-label="Choose a visit" style="margin-bottom:12px"></div>
+
+<section class="card" id="own" hidden>
+<h2>Check your own made-up visit</h2>
+<label for="ownT">Visit, one turn per line, starting "Clinician:" or "Patient:"</label>
+<textarea id="ownT" rows="5">Clinician: Any headaches?
+Patient: Yes, most mornings.
+Patient: I take five milligrams of amlodipine once a day.</textarea>
+<label for="ownN">Note, one line each, starting S:, O:, A: or P:</label>
+<textarea id="ownN" rows="4">S: Denies headache.
+S: Amlodipine 10 mg once a day.</textarea>
+<p class="mut">It knows a short list of common symptoms, medicines and exams, plus numbers. A line outside that list is marked for you to read.</p>
+<div class="row"><button id="ownGo">Check my text</button><span class="say" id="ownErr" role="alert"></span></div>
+</section>
+
+<div id="status" role="status" aria-live="polite">Loading</div>
+<div class="cols">
+<div>
+<section class="card" id="noteCard">
+<h2>Drafted note</h2>
+<div id="note"></div>
+<div class="row"><button class="quiet" id="ai">Draft a new note with AI</button><button class="quiet" id="reset">Start again</button></div>
+<p class="mut" id="aiSay" role="status"></p>
+</section>
+<section class="card" id="missing"><h2>Said in the visit, not in the note</h2><div id="left"></div></section>
+<section class="card" id="signCard">
+<h2>Billing codes and signature</h2>
+<div id="codes"></div>
+<label for="signer">Your name</label>
+<input id="signer" maxlength="60" autocomplete="off" placeholder="Dr. Sample">
+<div class="row" style="margin-top:8px"><button id="sign">Sign the note</button></div>
+<div id="signed" role="status"></div>
+</section>
+</div>
+<div>
+<section class="card" id="visit"><h2>The visit (speech to text)</h2><div id="turns"></div></section>
+<section class="card">
+<h2>How it checks</h2>
+<p class="mut">Code, not a model, does the checking: known terms, yes or no (including the answer to a question), and numbers with their units. A model is only used if you ask it to draft, and its draft goes through the same checks.</p>
+<p class="mut">It is a narrow check, not an understanding of medicine. A green line means its terms and numbers match, not that the sentence is right.</p>
+</section>
+</div>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+<p id="tourText"></p>
+<div class="row"><button id="tourNext">Next</button><button class="quiet" id="tourEnd">Close</button><span class="mut" id="tourAt" style="color:#cfe"></span></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const el=(tag,attrs={},kids=[])=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k.startsWith('on'))e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}e.append(...[].concat(kids).filter(x=>x!=null&&x!==false));return e};
+const names={S:'Subjective',O:'Objective',A:'Assessment',P:'Plan'};
+let visits=[],cur=null,turns=[],lines=[],dismissed=[],result=null,open=new Set(),seq=0;
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const x=d.detail;throw new Error(Array.isArray(x)?x.map(e=>`${e.loc.slice(1).join(' ')}: ${e.msg}`).join('; '):x||`error ${r.status}`)}
+  return d;
+}
+const payload=()=>({turns,lines,dismissed});
+async function check(){
+  const n=++seq;$('#signed').replaceChildren();
+  if(!lines.length){result={lines:[],left_out:[],codes:[],can_sign:false};draw();return}
+  try{const r=await api('/api/check',payload());if(n!==seq)return;result=r;draw()}
+  catch(e){$('#status').className='';$('#status').textContent='Could not check: '+e.message}
+}
+function draw(){
+  const bad=result.lines.filter(l=>l.status!=='ok'&&!l.reason.trim()).length,miss=result.left_out.length;
+  const st=$('#status');st.className=result.can_sign?'ready':'';
+  st.textContent=result.can_sign?'Every line is resolved. Ready to sign.':!lines.length?'The note is empty.':`${bad} line${bad===1?'':'s'} to resolve, ${miss} thing${miss===1?'':'s'} left out. Signing is blocked.`;
+  $('#note').replaceChildren(...result.lines.map((l,i)=>{
+    const box=el('textarea',{rows:2,maxlength:300,'aria-label':`${names[l.section]} line ${i+1}`});box.value=l.text;
+    box.onchange=()=>{const t=box.value.trim();if(t){lines[i].text=t;lines[i].reason=''}else{lines.splice(i,1);open.clear()}check()};
+    const flagged=l.status!=='ok',kept=flagged&&l.reason.trim();
+    const why=el('input',{maxlength:200,placeholder:'Reason to keep it as written','aria-label':`Reason to keep line ${i+1}`});why.value=l.reason;
+    why.onchange=()=>{lines[i].reason=why.value;check()};
+    return el('div',{class:'line '+(kept?'kept':l.status)},[
+      el('div',{class:'tag'},`${names[l.section]} · ${kept?'kept by you':l.status==='ok'?'matches the visit':l.status==='flag'?'does not match':'not checked'}`),
+      box,
+      ...l.problems.map(p=>el('div',{class:'say'},p.text)),
+      open.has(i)&&(l.turns.length?el('div',{},l.turns.map(n=>el('blockquote',{},`${turns[n-1].who}: ${turns[n-1].text}`))):el('div',{class:'say'},'Nothing in the visit to show.')),
+      el('div',{class:'row'},[
+        el('button',{class:'quiet','data-testid':`show-${i}`,onclick:()=>{open.has(i)?open.delete(i):open.add(i);draw();document.querySelectorAll('.turn').forEach((t,k)=>t.classList.toggle('hit',open.has(i)&&l.turns.includes(k+1)))}},open.has(i)?'Hide the visit lines':'Show in the visit'),
+        el('button',{class:'quiet','data-testid':`remove-${i}`,onclick:()=>{lines.splice(i,1);open.clear();check()}},'Remove line')]),
+      flagged&&why]);
+  }));
+  $('#left').replaceChildren(...(result.left_out.length?result.left_out.map(m=>el('div',{class:'line flag'},[
+    el('div',{class:'say'},`${m.term}: turn ${m.turn}`),el('blockquote',{},`${turns[m.turn-1].who}: ${turns[m.turn-1].text}`),
+    el('div',{class:'row'},[
+      el('button',{'data-testid':'add',onclick:()=>{const t=m.kind==='medicine'?`Also taking ${m.term}.`:m.kind==='allergy'?'Penicillin allergy.':`Reports ${m.term}.`;lines.push({section:'S',text:t,reason:''});check()}},'Add to the note'),
+      el('button',{class:'quiet',onclick:()=>{dismissed.push(m.term);check()}},'Not needed')])])):[el('p',{class:'mut'},'Nothing found.')]));
+  $('#codes').replaceChildren(...(result.codes.length?result.codes.map(c=>el('p',{},`${c.code} ${c.term}: ${c.ready?'supported':'held until its note line is resolved'}`)):[el('p',{class:'mut'},'No code: the Assessment names no condition with a code here.')]));
+}
+function load(v){
+  turns=v.turns;lines=v.note.map(l=>({section:l.section,text:l.text,reason:''}));dismissed=[];open.clear();
+  $('#turns').replaceChildren(...turns.map((t,i)=>el('div',{class:'turn'},[el('span',{class:'tag'},`${i+1}. ${t.who}: `),t.text])));
+  $('#aiSay').textContent='';check();
+}
+function pick(id){
+  cur=visits.find(v=>v.id===id)||null;
+  document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  $('#own').hidden=id!=='own';
+  if(cur)load(cur);else own();
+}
+function own(){
+  const err=$('#ownErr');err.textContent='';
+  const parse=(text,re,make,what)=>text.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(re);if(!m)throw new Error(`${what}: this line has no label: "${s.slice(0,40)}"`);return make(m)});
+  try{
+    const t=parse($('#ownT').value,/^(clinician|patient)\s*:\s*(.+)$/i,m=>({who:m[1][0].toUpperCase()+m[1].slice(1).toLowerCase(),text:m[2]}),'Visit');
+    const n=parse($('#ownN').value,/^([soap])\s*:\s*(.+)$/i,m=>({section:m[1].toUpperCase(),text:m[2]}),'Note');
+    if(!t.length)throw new Error('Visit: add at least one turn');
+    if(!n.length)throw new Error('Note: add at least one line');
+    load({turns:t,note:n});
+  }catch(e){err.textContent=e.message}
+}
+$('#ownGo').onclick=own;
+$('#reset').onclick=()=>{$('#signer').value='';cur?load(cur):own()};
+$('#sign').onclick=async()=>{
+  const out=$('#signed');
+  if(!$('#signer').value.trim()){out.replaceChildren(el('p',{class:'say'},'signer: type your name'));return}
+  try{
+    const r=await api('/api/sign',{...payload(),signer:$('#signer').value});
+    const url=URL.createObjectURL(new Blob([JSON.stringify(r.fhir,null,2)],{type:'application/fhir+json'}));
+    out.replaceChildren(el('p',{},`Signed by ${r.signed_by} at ${r.at}. Record ${r.digest}.`),el('pre',{},r.text),
+      el('p',{},'Codes to bill: '+(r.codes.map(c=>c.code).join(', ')||'none')),
+      el('p',{},el('a',{href:url,download:'note.fhir.json'},'Download as a FHIR DocumentReference')));
+  }catch(e){out.replaceChildren(el('p',{class:'say'},'Not signed: '+e.message))}
+};
+$('#ai').onclick=async()=>{
+  const b=$('#ai'),say=$('#aiSay'),visit=turns;b.disabled=true;say.textContent='Asking a small shared model. This can take a minute or two.';
+  try{
+    const{job}=await api('/api/draft',{turns:visit});let j={state:'running'};
+    for(let i=0;i<90&&j.state==='running';i++){await new Promise(r=>setTimeout(r,2000));j=await api('/api/draft/'+job)}
+    if(visit!==turns)return;
+    if(j.state!=='done')throw new Error(j.error||'it took too long');
+    lines=j.lines.map(l=>({...l,reason:''}));dismissed=[];open.clear();await check();
+    say.textContent=`Drafted by ${j.model||'the model'} and checked the same way. "Start again" brings the sample back.`;
+  }catch(e){say.textContent=`No AI draft: ${e.message}. The note above is unchanged.`}
+  finally{b.disabled=false}
+};
+const steps=[
+  ['#visit','This is the visit as speech recognition would write it. The patient is invented.'],
+  ['#noteCard','A drafted note. Red lines do not match the visit: a wrong dose, a flipped yes or no, an exam nobody did.'],
+  ['#note .line.flag','Press "Show in the visit" on a red line to read what was said. Then edit the line, remove it, or keep it with a reason.'],
+  ['#missing','Things said in the visit that the note leaves out. Add them or mark them not needed.'],
+  ['#signCard','A billing code is held until its line is resolved. You can sign only when nothing is left, then download the note.']];
+let at=-1;
+function tour(i){
+  document.querySelectorAll('.spot').forEach(e=>e.classList.remove('spot'));
+  at=i;const on=i>=0&&i<steps.length;$('#tour').hidden=!on;document.body.classList.toggle('touring',on);
+  if(!on)return;
+  const t=$(steps[i][0])||$('#noteCard');t.classList.add('spot');t.scrollIntoView({behavior:'smooth',block:'start'});
+  $('#tourText').textContent=steps[i][1];$('#tourAt').textContent=`Step ${i+1} of ${steps.length}`;
+  $('#tourNext').textContent=i===steps.length-1?'Finish':'Next';
+}
+$('#start').onclick=()=>tour(0);$('#tourNext').onclick=()=>tour(at+1);$('#tourEnd').onclick=()=>tour(-1);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tour(-1)});
+(async()=>{
+  visits=await api('/api/visits');
+  $('#pick').replaceChildren(...[...visits,{id:'own',title:'Your own text'}].map(v=>el('button',{class:'quiet','data-id':v.id,'aria-pressed':'false',onclick:()=>pick(v.id)},v.title)));
+  pick(visits[0].id);
+})().catch(e=>{$('#status').textContent='Could not load: '+e.message});
+</script>
+</body>
+</html>
