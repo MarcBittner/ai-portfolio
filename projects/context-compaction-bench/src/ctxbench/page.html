@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Context compaction bench</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f6f7f9;color:#17202a}
+main{max-width:900px;margin:0 auto;padding:16px}h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .4em}
+section{background:#fff;border:1px solid #d9dee5;border-radius:10px;padding:14px;margin:14px 0}
+label{display:block;font-weight:600;margin:10px 0 4px}textarea,select,input{width:100%;font:inherit;padding:8px;border:1px solid #aab3bf;border-radius:6px;background:#fff;color:inherit}
+textarea{font:13px/1.45 ui-monospace,monospace}button{font:inherit;padding:10px 14px;border-radius:6px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;cursor:pointer;margin:10px 8px 0 0}
+button.alt{background:#fff;color:#1d4ed8}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid #d9dee5;border-left:6px solid #15803d;border-radius:8px;padding:10px;margin:10px 0;overflow-wrap:anywhere}.card.bad{border-left-color:#b91c1c}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;background:#f1f3f6;padding:8px;border-radius:6px;font-size:12px}
+.note{color:#4b5563;font-size:.9rem}#err{color:#b91c1c;font-weight:600}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#111827;color:#fff;padding:14px;z-index:5}#tour button{background:#fff;color:#111827;border-color:#fff}
+.hi{outline:3px solid #f59e0b;outline-offset:2px}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Which context cut keeps what the agent needs?</h1>
+<p>A coding agent's history outgrows its budget. Four ways of shrinking it run on the same session, and each is checked for the facts the next step depends on. The sessions are made up. No model is called.</p>
+<button id="start" class="alt">Guided tour</button>
+
+<section id="s1"><h2>1. A session</h2>
+<label for="case">Example</label><select id="case"></select>
+<p class="note" id="next"></p>
+<label for="session">History (each turn starts with system:, user:, assistant: or tool:). Edit it or paste your own.</label>
+<textarea id="session" rows="9"></textarea>
+<label for="facts">Facts the next step needs, one per line, copied from the history</label>
+<textarea id="facts" rows="3"></textarea>
+<div class="row"><div><label for="budget">Token budget</label><input id="budget" type="number" value="600" min="100" max="20000" step="50"></div>
+<div><label for="price">Your price, $ per million input tokens</label><input id="price" type="number" value="3" min="0" step="0.1"></div></div>
+<button id="run">Compare the four</button><p id="err" role="alert"></p></section>
+
+<section id="s2"><h2>2. What survived</h2><div id="out" class="note">Press Compare the four.</div></section>
+
+<section id="s3"><h2>3. The whole example set</h2>
+<p class="note">All five examples at the budget above. "Needs" is the smallest budget, in steps of 50, from which that case passes at every larger step.</p>
+<button id="suite">Run the evaluation</button><div id="table"></div></section>
+<p class="note">A fact counts as kept when its words are still in the context. That shows the model could see it, not that it would use it. Tokens are estimated as characters divided by four.</p>
+<div style="height:140px"></div></main>
+<div id="tour" hidden><p id="tt"></p><button id="tn">Next</button><button id="tx">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);let cases=[];
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+async function api(path,body){const r=await fetch(path,body&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
+if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:j.detail.map(d=>d.loc.at(-1)+': '+d.msg).join('; '));return j}
+function pick(){const c=cases.find(c=>c.id===$('case').value);$('session').value=c.session;$('facts').value=c.facts.join('\n');$('next').textContent='Next step: '+c.next;$('out').textContent='Press Compare the four.';$('table').textContent=''}
+const settings=()=>({budget:Number($('budget').value),price:Number($('price').value)});
+async function run(){$('err').textContent='';try{const d=await api('api/run',{session:$('session').value,facts:$('facts').value.split('\n').filter(x=>x.trim()),...settings()});
+const o=$('out');o.className='';o.textContent='';o.append(el('p',`Full history: ${d.turns} turns, about ${d.full_tokens} tokens.`));
+for(const r of d.results){const c=el('div',null,'card'+(r.passed?'':' bad'));c.append(el('strong',`${r.name}: ${r.kept} of ${r.total} facts kept`),el('div',`${r.tokens} tokens · $${r.usd_per_1000_steps} of input per 1,000 steps`));
+if(r.lost.length)c.append(el('div','Lost: '+r.lost.join(' · ')));const x=el('details');x.append(el('summary','See the context the model would get'),el('pre',r.context||'(nothing fits)'));c.append(x);o.append(c)}}
+catch(e){$('err').textContent=e.message;$('out').textContent=''}}
+async function suite(){$('err').textContent='';const t=$('table');t.textContent='Running…';try{const d=await api('api/suite',settings());t.textContent='';
+for(const r of d){const c=el('div',null,'card'+(r.passed===r.cases?'':' bad'));c.append(el('strong',`${r.name}: ${r.passed} of ${r.cases} cases pass`),el('div',`${r.kept} of ${r.total} facts kept · ${r.tokens} tokens on average`));
+const x=el('details');x.append(el('summary','Failures and needed budget'));const u=el('ul');for(const k of r.detail)u.append(el('li',`${k.title}: ${k.lost.length?'lost '+k.lost.join(' · '):'passes'}; needs ${k.needs??'more than the full history'}`));x.append(u);c.append(x);t.append(c)}}
+catch(e){t.textContent=e.message}}
+const steps=[['s1','An example session: an agent working on a small app. The facts below it are what the next step depends on.'],['run','Press Compare the four. Each method shrinks the history to the budget.'],['s2','Red means a needed fact was cut. Open a card to read exactly what the model would get.'],['suite','Run the evaluation to score all four on all five examples, not on one lucky case.'],['session','Now change the budget or the history, or paste a session of your own.']];
+let at=0;function show(){document.querySelectorAll('.hi').forEach(e=>e.classList.remove('hi'));const[i,t]=steps[at];$(i).classList.add('hi');$(i).scrollIntoView({block:'start',behavior:'smooth'});$('tt').textContent=`${at+1} of ${steps.length}. ${t}`;$('tn').textContent=at===steps.length-1?'Done':'Next';$('tour').hidden=false}
+function close(){$('tour').hidden=true;document.querySelectorAll('.hi').forEach(e=>e.classList.remove('hi'))}
+$('start').onclick=()=>{at=0;show()};$('tn').onclick=()=>{if(++at<steps.length)show();else close()};$('tx').onclick=close;
+$('case').onchange=pick;$('run').onclick=run;$('suite').onclick=suite;
+api('api/cases').then(d=>{cases=d;for(const c of d){const o=el('option',c.title);o.value=c.id;$('case').append(o)}pick()});
+</script></body></html>
