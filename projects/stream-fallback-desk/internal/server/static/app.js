@@ -82,12 +82,13 @@ async function burst() {
     const b = await res.json();
     if (!res.ok) throw new Error(b.error);
     const t = el("table");
+    const ms = (v, x) => x.answered ? v + " ms" : "none";
     const rows = [["Forty requests", "No breaker", "Breaker"]];
     for (const [label, key, f] of [
       ["Answered in full", "answered"], ["Failed", "failed"], ["Calls to the broken provider", "calls_to_primary"],
-      ["Skipped by the breaker", "skipped"], ["First word, median", "p50_first_token_ms", (v) => v + " ms"],
-      ["First word, 95th percentile", "p95_first_token_ms", (v) => v + " ms"], ["Billed", "cost_usd", usd], ["Paid for nothing", "wasted_usd", usd]])
-      rows.push([label, ...[b.without_breaker, b.with_breaker].map((x) => (f || String)(x[key]))]);
+      ["Skipped by the breaker", "skipped"], ["First word, median", "p50_first_token_ms", ms],
+      ["First word, 95th percentile", "p95_first_token_ms", ms], ["Billed", "cost_usd", usd], ["Paid for nothing", "wasted_usd", usd]])
+      rows.push([label, ...[b.without_breaker, b.with_breaker].map((x) => (f || String)(x[key], x))]);
     rows.forEach((r, i) => {
       const tr = el("tr");
       r.forEach((c) => tr.append(el(i ? "td" : "th", c)));
