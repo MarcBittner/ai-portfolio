@@ -32,7 +32,7 @@ CUTS = [
     _cut("db-standby", "db", "Turn off the database standby", 3900,
          "not applicable", replicas=1, zones=1),
     _cut("db-commit", "db", "Buy a one-year committed discount for the database", 2300,
-         "cannot be taken back: review the size before buying", reversible=False),
+         "it cannot be taken back, so review the database size first", reversible=False),
     _cut("analytics-nodes", "analytics", "Shrink the analytics store from 3 nodes to 2", 4200,
          "query time doubles: add the third node", capacity=2 / 3, replicas=2, zones=2),
     _cut("log-retention", "logs", "Keep audit logs 30 days instead of 400", 5100,
@@ -83,7 +83,7 @@ def check(cut, service, others, growth, limit, agent_limit):
     if cut["saving"] > agent_limit:
         ask.append(f"${cut['saving']:,} a month is above the ${agent_limit:,} an agent may change alone.")
     verdict = "blocked" if stop else "owner" if ask else "agent"
-    after = f"peak {peak}%, {replicas} copies, {zones} zones"
+    after = f"peak {peak}%, {replicas} {'copy' if replicas == 1 else 'copies'}, {zones} zone{'' if zones == 1 else 's'}"
     stamp = hashlib.sha256("|".join([cut["id"], after, *stop, *ask]).encode()).hexdigest()[:12]
     return dict(verdict=verdict, reasons=stop or ask, after=after, stamp=stamp)
 
@@ -142,7 +142,7 @@ def update(svc, cuts, total, saved, growth, limit):
         out.append("\nGoing ahead:")
         for c in planned:
             who = f"approved by {c['by']}" if c["by"] else "agent applies it"
-            out.append(line(c, f", {who}. Undo when: {c['watch']}."))
+            out.append(line(c, f", {who}. {'Undo when' if BY_ID[c['id']]['reversible'] else 'Before applying'}: {c['watch']}."))
     else:
         out.append("\nNothing is in the plan yet.")
     waiting = [c for c in cuts if c["status"] == "waiting"]
