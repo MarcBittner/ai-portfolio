@@ -115,7 +115,7 @@ def check(draft: str, signals: list[dict]) -> list[str]:
         if any(c in by_id and not by_id[c]["public"] for c in cites):
             problems.append("Cites a signal they never told us about.")
         allowed = {n for c in cites if c in by_id for n in re.findall(r"\d+", by_id[c]["text"])}
-        extra = []
+        extra = [n for n in re.findall(r"\d+", words) if n not in allowed and not words]
         if extra:
             problems.append(f"Number {', '.join(extra)} is not in any signal it cites: “{words}”.")
         if not cites and not SMALL_TALK.match(words):
