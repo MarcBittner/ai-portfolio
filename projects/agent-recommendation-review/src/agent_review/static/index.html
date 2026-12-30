@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent review desk</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Agent review desk</h1>
+    <p>Check an agent's advice before anyone acts on it. The plant, machines and readings are made up.</p>
+  </div>
+  <button type="button" id="tour-start">Guided tour</button>
+</header>
+<nav aria-label="Screens">
+  <button type="button" data-view="review">Review</button>
+  <button type="button" data-view="dash">Dashboard</button>
+  <button type="button" data-view="system">Design system</button>
+</nav>
+<main>
+  <section id="review">
+    <ol id="queue" aria-label="Recommendations"></ol>
+    <article id="detail" aria-live="polite"><p>Loading…</p></article>
+  </section>
+  <section id="dash" hidden></section>
+  <section id="system" hidden></section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+  <p id="tour-text"></p>
+  <div class="row">
+    <span id="tour-step"></span>
+    <button type="button" id="tour-end">Close</button>
+    <button type="button" id="tour-next" class="primary">Next</button>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
