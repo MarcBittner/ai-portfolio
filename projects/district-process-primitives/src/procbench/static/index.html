@@ -51,7 +51,7 @@ function draw(){$('procs').innerHTML=Object.entries(S.districts).map(([d,n])=>`<
 async function replay(){const me=++seq;try{const r=await(await fetch('/api/replay',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dropped:[...off]})})).json();if(me!==seq)return;const x=r.result;
 $('result').innerHTML=`<p>${r.steps_before} steps today, <b>${r.steps_after}</b> in the template. ${x.requests.toLocaleString('en-US')} requests replayed.</p>`+
 (x.changed===0?`<p class="big ok">Nobody's pay, status or required signature changes.</p><p class="mut">This holds for these requests only. A case that is not among them is not proven.</p>`:
-`<p class="big bad">${x.changed} requests end differently.</p><p>${x.not_paid} people who were paid get nothing · ${money(x.short)} underpaid · ${money(x.over)} paid that should not be · ${x.signature} missing a required signature.</p>`+
+`<p class="big bad">${x.changed} requests end differently.</p><p>${x.not_paid} people who were paid get nothing · ${money(x.short)} underpaid · ${money(x.over)} paid that should not be · ${x.signature} with a different set of required signatures.</p>`+
 x.examples.map(e=>`<div class="row">${esc(e.district)} ${e.id}, ${e.group}, ${e.hours} h: <span>${esc(e.before)}</span> → <b class="bad">${esc(e.after)}</b></div>`).join(''));
 $('template').innerHTML=r.template.map((t,i)=>`<div class="row"><b>${i+1}. ${esc(t.label)}</b><span class="pill">${{same:'same everywhere',setting:'one step, a setting per district',local:'only '+t.districts.length+' of 5'}[t.shape]}</span><div class="mut">${t.districts.map(d=>esc(d.name)+(Object.keys(d.set).length?' ('+esc(setting(d.set))+')':'')).join(' · ')}</div></div>`).join('')}catch(e){$('result').textContent='The replay could not be loaded. Reload the page.'}}
 async function decide(){const q=['min_use','min_paying','max_upkeep'].map(k=>k+'='+$(k).value).join('&');$('v_use').textContent=$('min_use').value;$('v_pay').textContent=$('min_paying').value;$('v_up').textContent=$('max_upkeep').value;
@@ -61,7 +61,7 @@ $('dropCruft').onclick=()=>{off=new Set(S.cruft);draw();replay()};$('reset').onc
 ['min_use','min_paying','max_upkeep'].forEach(k=>$(k).oninput=decide);
 const TOUR=[['s1','Each column is one district\'s version of the same extra-hours pay request, in its own words.',()=>{off.clear()}],
 ['s2','First the cruft goes: steps with no citation that change no outcome. The replay shows nobody is affected.',()=>{off=new Set(S.cruft)}],
-['s2','Now also remove "Office manager looks it over". It cites nothing, yet it was the only thing stopping repeat payments.',()=>{off=new Set([...S.cruft,'brook:duplicate'])}],
+['s2','Now also remove "Office manager looks it over". It cites nothing, yet it was the only thing in Brookmere stopping repeat payments.',()=>{off=new Set([...S.cruft,'brook:duplicate'])}],
 ['s2','Remove one district\'s rate step instead: its staff stop being paid.',()=>{off=new Set([...S.cruft,'cedar:rate'])}],
 ['s3','What is left becomes one template. Differences in days, rates and limits are settings, not separate code.',()=>{off=new Set(S.cruft)}],
 ['s4','Last, what graduates: move the bar and watch each prototype graduate, stay sandboxed or get sunset.',()=>{}]];
