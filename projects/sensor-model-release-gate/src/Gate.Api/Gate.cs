@@ -132,8 +132,8 @@ public sealed class Release
 
         var differ = Parts.Select((p, i) => (p, i))
             .Where(x => RuleFlags(x.p) != flags[x.i])
-            .OrderByDescending(x => x.p.Leak)
-            .Take(12).Select(x => x.p.Id).ToArray();
+            .GroupBy(x => (x.p.Site, x.p.Leak))
+            .SelectMany(g => g.Take(4)).Select(x => x.p.Id).ToArray();
 
         return new(m.Key, m.Name, cut, limit, checks.All(c => c.Pass), checks, rows, differ);
     }

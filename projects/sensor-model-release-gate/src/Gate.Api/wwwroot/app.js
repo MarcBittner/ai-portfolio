@@ -116,7 +116,7 @@ const steps = [
 ];
 let step = 0;
 
-function tour(n) {
+function tour(n, scroll = true) {
   document.querySelectorAll(".lit").forEach((x) => x.classList.remove("lit"));
   if (n >= steps.length || n < 0) { $("tour").hidden = true; localStorage.setItem("toured", "1"); return; }
   step = n;
@@ -124,7 +124,7 @@ function tour(n) {
   $("tour").hidden = false;
   $("tour-text").textContent = `${n + 1} of ${steps.length}. ${text}`;
   $("tour-next").textContent = n === steps.length - 1 ? "Done" : "Next";
-  if (!$(id).hidden) { $(id).classList.add("lit"); $(id).scrollIntoView({ block: "start", behavior: "smooth" }); }
+  if (!$(id).hidden) { $(id).classList.add("lit"); if (scroll) $(id).scrollIntoView({ block: "start", behavior: "smooth" }); }
 }
 
 $("tour-start").onclick = () => tour(0);
@@ -152,5 +152,5 @@ guard($("run"), async () => {
   $("sql").textContent = state.sql.trim();
   stale();
   showLog(state.log);
-  if (!localStorage.getItem("toured")) tour(0);
+  if (!localStorage.getItem("toured")) tour(0, false);
 });
