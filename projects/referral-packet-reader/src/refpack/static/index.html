@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referral packet reader</title>
+<style>
+:root{--ink:#17202a;--mut:#56646f;--line:#d9e0e7;--bg:#f5f7f9;--ok:#146c43;--bad:#a3261f;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:1100px;margin:0 auto;padding:12px 14px}
+h1{margin:0;font-size:20px}h2{font-size:15px;margin:0 0 8px}p{margin:6px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+button,select,textarea{font:inherit}button{background:#eef1f5;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
+button.main,button.on{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.55}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}label{font-size:13px;color:var(--mut)}select{padding:5px}textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px}
+.pg{border-top:1px solid var(--line);padding:6px 0}.pg b{font-size:13px}.ln{font:13px/1.4 ui-monospace,monospace;padding:2px 4px;border-radius:4px}.ln.hit{background:#fff1a8}.id{color:var(--mut);margin-right:6px}
+.val{font-size:22px;font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut);font-size:13px}
+details{border-top:1px solid var(--line);padding:5px 0}summary{cursor:pointer}pre{font-size:12px;white-space:pre-wrap;margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}th,td{text-align:left;padding:4px 3px;border-bottom:1px solid var(--line);vertical-align:top}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:460px;margin:0 auto;background:#10233f;color:#fff;border-radius:10px;padding:12px;box-shadow:0 8px 24px #0005;z-index:5}
+#tour[hidden]{display:none}.lit{outline:3px solid #f2a900;outline-offset:2px}body.touring{padding-bottom:230px}
+</style></head><body>
+<header><div class="wrap"><h1>Referral packet reader</h1>
+<p>Ask a faxed referral packet a question. Every answer points to its line, every step is traced, and doubtful answers go to a clinician.</p>
+<p class="mut">Both patients and every value are made up. Do not enter real patient information.</p>
+<div class="row"><button class="main" id="start">Take the tour</button><span class="row" id="patients"></span></div></div></header>
+<main class="wrap"><div class="cols">
+<div>
+ <section class="card" id="ask"><h2>1. Ask</h2><div class="row" id="questions"></div></section>
+ <section class="card" id="settings"><h2>Pipeline settings</h2><div class="row">
+  <label>Search <select id="mode"><option value="hybrid">words + character trigrams</option><option value="words">words only (BM25)</option><option value="trigram">trigrams only</option></select></label>
+  <label>Lines kept <select id="k"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
+  <label><input type="checkbox" id="ocr" checked> repair OCR errors</label>
+  <label><input type="checkbox" id="dated" checked> newest page wins</label></div></section>
+ <section class="card" id="answer" aria-live="polite"><h2>2. Answer</h2><p class="mut">Pick a question.</p></section>
+ <section class="card" id="trace"><h2>3. Trace</h2><p class="mut">The steps of the last question appear here.</p></section>
+</div>
+<div>
+ <section class="card" id="eval"><h2>4. Check all 16 labelled questions</h2>
+  <p class="mut">Runs both packets with the settings on the left and says where each wrong answer was lost.</p>
+  <button class="main" id="runeval">Run the check</button><div id="evalout" aria-live="polite"></div></section>
+ <section class="card" id="packet"><h2>The packet as received</h2><div id="pages"></div>
+  <p class="mut">Add a page of your own, one sentence a line. Try: Tobacco: current smoker.</p>
+  <textarea id="extra" rows="3" maxlength="3000" aria-label="Your own page"></textarea></section>
+</div></div></main>
+<div id="tour" role="dialog" aria-label="Guided tour" hidden><div id="tourtext"></div><div class="row" style="margin-top:8px"><button id="next">Next</button><button id="end">End tour</button><span id="tourn"></span></div></div>
+<script>
+const $=s=>document.querySelector(s);let data,who='a',field=null,last=null;
+function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else e.setAttribute(n,v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const api=async(p,b)=>{const r=await fetch(p,b&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error('the server answered '+r.status);return r.json()};
+const cfg=()=>({mode:$('#mode').value,k:+$('#k').value,ocr:$('#ocr').checked,dated:$('#dated').checked});
+const body=()=>({packet:who,field,extra:$('#extra').value,...cfg()});
+function pages(){const by={};for(const l of data.packets[who].lines)(by[l.id.split('.')[0]]??=[]).push(l);
+ $('#pages').replaceChildren(...Object.entries(by).map(([p,ls])=>el('div',{class:'pg'},el('b',{},`${p} · ${ls[0].date} · ${ls[0].kind}`),ls.map(l=>el('div',{class:'ln',id:'L'+l.id.replace('.','_')},el('span',{class:'id'},l.id),l.text)))))}
+function mark(id){document.querySelectorAll('.ln').forEach(x=>x.classList.remove('hit'));const x=$('#L'+id.replace('.','_'));if(x)x.classList.add('hit');return x}
+function chips(){$('#patients').replaceChildren(...Object.entries(data.packets).map(([k,p])=>el('button',{class:k===who?'on':'','data-testid':'patient-'+k,onclick:()=>{who=k;field=null;chips();pages();$('#answer').replaceChildren(el('h2',{},'2. Answer'),el('p',{class:'mut'},'Pick a question.'));$('#trace').replaceChildren(el('h2',{},'3. Trace'))}},p.name)));
+ $('#questions').replaceChildren(...Object.entries(data.questions).map(([k,q])=>el('button',{class:k===field?'on':'','data-testid':'q-'+k,onclick:()=>ask(k)},q)))}
+async function ask(k){field=k;chips();const a=$('#answer');a.replaceChildren(el('h2',{},'2. Answer'),el('p',{class:'mut'},'Reading…'));
+ let r;try{r=await api('/api/ask',body())}catch(e){a.replaceChildren(el('h2',{},'2. Answer'),el('p',{class:'bad'},'Could not ask: '+e.message));return}
+ last=r;const line=r.spans.flatMap(s=>s.hits||[]).find(h=>h.id===r.cite);const out=el('div',{id:'model'});
+ const draft=el('button',{'data-testid':'draft',onclick:async()=>{draft.disabled=true;out.replaceChildren(el('p',{class:'mut'},'Asking a small shared model; it can take up to a minute…'));
+  try{const d=await api('/api/draft',body());out.replaceChildren(...(d.used?[el('p',{},'Model says: '+d.text),el('p',{class:d.held?'bad':'ok'},d.held?'Held back: '+d.held:'Every word is in the cited lines.'),el('p',{class:'mut'},`${d.model}, ${(d.ms/1000).toFixed(1)} s`)]:[el('p',{},d.note)]))}
+  catch(e){out.replaceChildren(el('p',{},'Model not available. The rule answer stands.'))}draft.disabled=false}},'Let a model phrase it');
+ a.replaceChildren(el('h2',{},'2. Answer'),el('p',{},data.questions[k]),el('p',{class:'val','data-testid':'value'},r.value??'Not answered'),
+  r.cite?el('p',{},el('button',{'data-testid':'cite',onclick:()=>{const x=mark(r.cite);if(x)x.scrollIntoView({block:'center'})}},'Show line '+r.cite),' ',line?el('span',{class:'mut'},line.text):null):null,
+  el('p',{class:r.review?'bad':'ok','data-testid':'gate'},r.review?'Send to a clinician: '+r.reasons.join('; '):'Supported by its line, no conflict found.'),draft,out);
+ if(r.cite)mark(r.cite);
+ $('#trace').replaceChildren(el('h2',{},`3. Trace (${r.ms} ms)`),...r.spans.map(s=>{const{step,ms,hits,...rest}=s;const note={index:`${s.lines} lines, ${s.repaired} repaired`,retrieve:`${hits?.length} lines, ${s.mode}${s.attempt>1?', widened':''}`,extract:`${s.candidates?.length} candidate(s)`,verify:s.passed?'passed':'failed',gate:s.to_clinician?'to a clinician':'released'}[step];
+  return el('details',{'data-testid':'span-'+step},el('summary',{},`${step} · ${note} · ${ms} ms`),hits?hits.map(h=>el('pre',{},`${h.id}  ${h.score}  ${h.text}`)):el('pre',{},JSON.stringify(rest,null,1)))}))}
+async function runEval(){const o=$('#evalout');o.replaceChildren(el('p',{class:'mut'},'Running…'));
+ try{const r=await api('/api/eval',cfg());const wrong=r.rows.filter(x=>x.lost_at);
+  o.replaceChildren(el('p',{class:'val '+(wrong.length?'bad':'ok'),'data-testid':'score'},`${r.correct} of ${r.total} right`),
+   el('p',{},wrong.length?`${wrong.length} wrong, ${r.wrong_unflagged} of them without a warning to the clinician.`:'No wrong answers with these settings.'),
+   wrong.length?el('table',{},el('tr',{},['Question','Should be','Got','Lost at'].map(h=>el('th',{},h))),wrong.map(x=>el('tr',{},[`${x.packet.toUpperCase()}: ${x.field}`,x.want,x.got??'nothing',x.lost_at].map(v=>el('td',{},v))))):null)}
+ catch(e){o.replaceChildren(el('p',{class:'bad'},'Could not run: '+e.message))}}
+$('#runeval').onclick=runEval;
+for(const i of['#mode','#k','#ocr','#dated'])$(i).onchange=()=>{if(field)ask(field)};
+const set=(mode,ocr,dated)=>{$('#mode').value=mode;$('#k').value='4';$('#ocr').checked=ocr;$('#dated').checked=dated};
+const TOUR=[
+ ['#packet','A referral arrives as scanned and faxed pages, with OCR errors and an old medication list that is no longer true.',()=>{who='a';set('hybrid',true,true);chips();pages()}],
+ ['#answer','Which blood thinner now? The answer comes from the discharge summary and cites its line. The older page disagrees, so it goes to a clinician.',()=>ask('thinner')],
+ ['#trace','Each step is a span: index, retrieve, extract, verify, gate. Open one to see what it was given and what it kept.',()=>{}],
+ ['#answer','Now "newest page wins" is off. The same question returns the stopped drug: a real kind of pipeline bug, visible in the trace.',()=>{set('hybrid',true,false);return ask('thinner')}],
+ ['#eval','The check runs 16 labelled questions with OCR repair and dating off, and says whether each miss was retrieval or extraction.',()=>{set('words',false,false);return runEval()}],
+ ['#eval','With the defaults back, the same check runs again. Change any setting and compare. This ends the tour.',()=>{set('hybrid',true,true);return runEval()}]];
+let at=-1;
+function lit(x){document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));if(x)x.classList.add('lit')}
+async function step(n){at=n;if(n>=TOUR.length)return stop();const[s,t,act]=TOUR[n];$('#tour').hidden=false;document.body.classList.add('touring');$('#tourtext').textContent=t;$('#tourn').textContent=`${n+1} of ${TOUR.length}`;$('#next').textContent=n===TOUR.length-1?'Finish':'Next';$('#next').disabled=true;
+ await act();lit($(s));$(s).scrollIntoView({block:'start',behavior:'smooth'});$('#next').disabled=false}
+function stop(){$('#tour').hidden=true;document.body.classList.remove('touring');lit(null)}
+$('#start').onclick=()=>step(0);$('#next').onclick=()=>step(at+1);$('#end').onclick=stop;
+api('/api/packets').then(d=>{data=d;chips();pages()}).catch(e=>{$('#answer').textContent='Could not load: '+e.message});
+</script></body></html>
