@@ -31,7 +31,7 @@ def test_bad_draft_cannot_be_published():
 def test_every_fix_leads_to_a_page_that_publishes():
     for advisor in ADVISORS:
         d = fixed(advisor, DRAFTS["A"][advisor])
-        assert checks.review(advisor, d) == []
+        assert checks.review(advisor, d) == [] and d["headline"] and d["about"]
         r = post("/api/publish", advisor=advisor, draft=d, approver="Sam", reviewed=checks.fingerprint(advisor, d))
         assert r.status_code == 200 and r.json()["published"]
 
@@ -68,3 +68,14 @@ def test_model_output_is_judged_and_failure_is_labelled():
 def test_wrong_input_names_the_field():
     r = post("/api/check", advisor="rowan", draft={"about": "x" * 1501})
     assert r.status_code == 422 and r.json()["error"].startswith("draft.about")
+
+
+def test_lists_from_a_model_become_readable_text():
+    odd = '{"headline":"x","about":"y","trips":[{"trip":"A","price":"A from $10 per person"}],"reviews":["\\"q\\""],"footer":""}'
+    d, _, _ = writer.live("dele", chat=lambda *_: (odd, "a model"))
+    assert d["trips"] == "A from $10 per person" and d["reviews"] == '"q"'
+
+
+def test_blank_page_is_blocked():
+    d = {**DRAFTS["B"]["rowan"], "headline": "", "about": " "}
+    assert [f["rule"] for f in checks.review("rowan", d)] == ["empty", "empty"]

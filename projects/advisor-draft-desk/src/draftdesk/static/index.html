@@ -115,7 +115,7 @@ function show(state) {
   for (const f of list) {
     const d = el("div", null, "f " + f.level);
     d.append(el("div", `${f.level === "block" ? "Blocks publishing" : "Warning"} · ${info.sections[f.section]}`, "tag"), el("strong", f.title));
-    if (f.quote) { const p = el("p"); p.append(el("q", f.quote)); d.append(p); }
+    if (f.quote) { const p = el("p"); p.append(el("q", f.quote.replace(/^"|"$/g, ""))); d.append(p); }
     d.append(el("p", f.why));
     if (f.fix) {
       const b = el("button", f.fix.replace ? "Use: " + f.fix.replace : "Remove this sentence");

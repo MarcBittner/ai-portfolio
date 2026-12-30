@@ -15,6 +15,7 @@ RULES = {
     "review": ("block", "Client review not on file"),
     "private": ("block", "Names a client"),
     "unfinished": ("block", "Draft left unfinished"),
+    "empty": ("block", "Section left empty"),
     "disclosure": ("block", "Seller of travel number missing"),
     "wording": ("warn", "Price without 'from' and 'per person'"),
     "alt": ("warn", "Photo has no description"),
@@ -82,6 +83,12 @@ def review(advisor: str, draft: dict) -> list[dict]:
         if name.strip() and not alt.strip():
             add("alt", "photos", line.strip(), "Screen readers have nothing to say for this photo.",
                 f"{name.strip()} | Photo from a trip {a['name']} plans")
+    topics = " and ".join(a["specialties"])
+    plain = {"headline": f"{topics[0].upper()}{topics[1:]}, planned with {a['name']}",
+             "about": f"I plan trips for people interested in {topics}."}
+    for section, text in plain.items():
+        if not draft.get(section, "").strip():
+            add("empty", section, "", "A visitor would see a blank space. The repair uses only the record.", text)
     footer = draft.get("footer", "")
     if a["registration"] not in footer:
         add("disclosure", "footer", footer.strip(), "The footer must carry the registration number.",

@@ -19,7 +19,7 @@ All advisors, trips, prices and reviews are made up.
 
 ## What it does
 
-- Eleven checks run in code: credentials, expertise, prices, expired offers, promises, reviews, client names, unfinished text, the seller of travel number, price wording and photo descriptions.
+- Twelve checks run in code: empty sections, credentials, expertise, prices, expired offers, promises, reviews, client names, unfinished text, the seller of travel number, price wording and photo descriptions.
 - Each finding quotes the sentence, says why and offers a repair.
 - Publishing is refused while a blocking finding is open, a warning has no reason, or the text changed after it was checked.
 - The scorecard runs the same checks over each writer prompt's drafts and holds a prompt above the blocked share you set.
