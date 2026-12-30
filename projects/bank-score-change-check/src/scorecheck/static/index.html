@@ -106,7 +106,7 @@ async function show(id){
   who=id;const box=$('person');box.hidden=false;
   try{
     const r=await api('/api/applicant/'+id+'?inputs='+encodeURIComponent(picked().join(',')));
-    const side=(name,s)=>{const d=el('div',undefined,'box');d.append(el('b',name),el('p','Score '+s.score+' of 100'),el('p',s.approved?'Listed for lenders':'Declined',s.approved?'ok':'no'));return d};
+    const side=(name,s)=>{const d=el('div',undefined,'box');d.append(el('b',name),el('p','Score '+s.score+' of 100'),el('p','This score lists above about '+s.needs,'mut'),el('p',s.approved?'Listed for lenders':'Declined',s.approved?'ok':'no'));return d};
     const two=el('div',undefined,'two');two.append(side("Today's score",r.today),side('New score',r.new));
     const words=el('div',undefined,'two');
     for(const [k,t] of [['member','To the member'],['lender','To a lender'],['legal','To legal']]){const d=el('div',undefined,'box');d.append(el('b',t),el('p',r.words[k]));words.append(d)}
