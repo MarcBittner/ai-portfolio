@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f5f6f8; color: #17202a; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+main.touring { padding-bottom: 220px; }
+h1 { font-size: 1.6rem; margin: 8px 0; }
+h2 { font-size: 1.2rem; margin: 4px 0; }
+h3 { font-size: 1rem; margin: 6px 0; }
+h1, h2, h3, p, strong { overflow-wrap: anywhere; }
+section { background: #fff; border: 1px solid #d8dde3; border-radius: 10px; padding: 14px; margin: 14px 0; scroll-margin-top: 8px; }
+section.lit { outline: 3px solid #2457c5; }
+label { display: block; margin-bottom: 12px; }
+textarea { display: block; width: 100%; font: 13px/1.45 ui-monospace, monospace; padding: 8px; border: 1px solid #8a94a0; border-radius: 6px; }
+textarea[aria-invalid="true"] { border: 2px solid #b3261e; }
+button { font: inherit; padding: 10px 16px; border-radius: 8px; border: 1px solid #2457c5; background: #2457c5; color: #fff; cursor: pointer; }
+button.quiet { background: #fff; color: #2457c5; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.duty { display: flex; gap: 10px; align-items: flex-start; }
+.duty input { width: 20px; height: 20px; flex: none; }
+.verdict { padding: 10px 14px; border-radius: 8px; font-size: 1.5rem; }
+.bad { background: #fbe3e1; color: #8c1d18; }
+.wait { background: #fdf0cf; color: #6b4a00; }
+.good { background: #dcf2e1; color: #14532d; }
+.error { color: #8c1d18; font-weight: 600; }
+article { border-left: 5px solid #8a94a0; padding: 4px 0 4px 12px; margin: 14px 0; }
+article.blocker { border-color: #b3261e; }
+article.high { border-color: #d9730d; }
+article.medium { border-color: #c9a200; }
+.tag { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: #55606c; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f1f3f5; padding: 10px; border-radius: 6px; font-size: 13px; }
+footer { font-size: 0.85rem; color: #55606c; padding: 8px 0 24px; }
+aside { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 728px; margin: 0 auto; background: #17202a; color: #fff; border-radius: 12px; padding: 12px 16px; max-height: 45vh; overflow: auto; }
+aside button.quiet { background: transparent; color: #fff; border-color: #fff; }
