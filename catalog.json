@@ -10823,5 +10823,10 @@
     "name": "security-finding-router",
     "tag": "Four scanners, one fix list: each finding gets an owner, a level with reasons and a due date, and a release gate answers whether a service may ship.",
     "url": "https://security-finding-router.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-coach-workflow-bench-demo",
+    "tag": "A team has Copilot, ChatGPT, Claude or Gemini and does not know which parts of its work to give it.",
+    "url": "https://ai-coach-workflow-bench.demo.tanglement.ai"
   }
 ]

@@ -1935,5 +1935,6 @@
  "safe-handoff-desk": "https://safe-handoff-desk.demo.tanglement.ai",
  "threat-model-signoff-desk": "https://threat-model-signoff-desk-demo.tanglement.dev",
  "launch-cut-room": "https://launch-cut-room-demo.tanglement.dev",
- "soc2-period-evidence-desk": "https://soc2-period-evidence-desk.demo.tanglement.ai"
+ "soc2-period-evidence-desk": "https://soc2-period-evidence-desk.demo.tanglement.ai",
+ "ai-coach-workflow-bench-demo": "https://ai-coach-workflow-bench.demo.tanglement.ai"
 }
