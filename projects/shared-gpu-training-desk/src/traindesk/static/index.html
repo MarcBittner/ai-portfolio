@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared GPU training desk</title>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header>
+  <h1>Shared GPU training desk</h1>
+  <p>Training runs of a small classifier that sorts clothing photos into 10 kinds. All runs, timings and scores are made up; nothing is trained here.</p>
+  <button id="tour-start" class="primary">Start the guided tour</button>
+</header>
+<main>
+  <section id="slow">
+    <h2>1. Why is this run slow?</h2>
+    <label>Run
+      <select id="run">
+        <option value="starved">Run A: first try</option>
+        <option value="tiny">Run B: small batches</option>
+        <option value="straggler">Run C: four GPUs</option>
+      </select>
+    </label>
+    <div id="slow-findings" aria-live="polite"></div>
+    <div id="bars"></div>
+    <p class="key"><span class="k data"></span>waiting for data <span class="k compute"></span>computing <span class="k others"></span>waiting for other GPUs <span class="k exchange"></span>exchanging results</p>
+    <h3>Try a fix</h3>
+    <div class="row">
+      <label>Batch size <select id="batch"></select></label>
+      <label>Loader processes per GPU <select id="loaders"></select></label>
+    </div>
+    <label class="check"><input type="checkbox" id="swap"> Swap the slowest machine</label>
+    <div id="fix-result" class="result" aria-live="polite"></div>
+  </section>
+
+  <section id="stop">
+    <h2>2. A machine stops in the middle of a run</h2>
+    <p>The run has 12,000 steps of half a second: 100 minutes when nothing goes wrong. A new machine takes 3 minutes.</p>
+    <label>The machine stops at step <output id="stop-at-out"></output>
+      <input type="range" id="stop_at" min="100" max="11900" step="100" value="7300"></label>
+    <div class="row">
+      <label>Save a checkpoint
+        <select id="every">
+          <option value="0">never</option><option value="250">every 250 steps</option><option value="500">every 500 steps</option>
+          <option value="1000" selected>every 1,000 steps</option><option value="2000">every 2,000 steps</option><option value="4000">every 4,000 steps</option>
+        </select></label>
+      <label>One save takes
+        <select id="save_s"><option value="5">5 seconds</option><option value="30" selected>30 seconds</option><option value="120">2 minutes</option></select></label>
+    </div>
+    <label>Stops on these shared machines
+      <select id="stops_per_day"><option value="0.5">one every 2 days</option><option value="2" selected>2 a day</option><option value="8">8 a day</option></select></label>
+    <div id="stop-result" class="result" aria-live="polite"></div>
+    <div class="scroll"><table id="stop-table"></table></div>
+    <p id="rule" class="hint"></p>
+  </section>
+
+  <section id="seeds">
+    <h2>3. Real difference, or noise?</h2>
+    <p>The same setup trained twice gives two scores. Compare a change with the current setup over several seeds.</p>
+    <div class="row">
+      <label>Change
+        <select id="change"><option value="flips">Also flip and shift the pictures</option><option value="warmup">Longer warm-up</option><option value="smooth">Label smoothing</option></select></label>
+      <label>Seeds each
+        <select id="n"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+    </div>
+    <div id="dots"></div>
+    <div id="seed-result" class="result" aria-live="polite"></div>
+    <details><summary>How it is decided</summary><p>Every way of splitting all the scores into two groups of this size is tried. The number shown is the share of splits with a gap at least as large as the one seen. Under 5 in 100 it is called real.</p></details>
+  </section>
+
+  <section id="note">
+    <h2>4. A note for the team</h2>
+    <p>Built from what is chosen above.</p>
+    <pre id="note-text"></pre>
+    <button id="copy" class="primary">Copy the note</button>
+    <span id="copied" role="status"></span>
+  </section>
+  <p id="error" role="alert" hidden></p>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <div><button id="tour-end">Close</button> <button id="tour-next" class="primary">Next</button></div>
+</div>
+<script src="static/app.js"></script>
+</body>
+</html>
