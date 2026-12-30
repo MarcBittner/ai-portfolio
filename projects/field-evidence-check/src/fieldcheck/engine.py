@@ -70,7 +70,7 @@ def judge(r, records):
     good, rejected = [], []
     for x in newest:
         age = (AS_OF - date.fromisoformat(x["captured"])).days
-        if False:
+        if x.get("seal") != seal(x):
             rejected.append(("altered", "A record was changed after capture: its seal no longer matches."))
         elif x["method"] not in r["methods"]:
             rejected.append(("weak", f"{METHODS[x['method']]} does not count for this fact."))
