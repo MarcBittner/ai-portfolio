@@ -64,7 +64,7 @@ def test_ranking_orders_by_return_and_refuses_an_unknown_kind():
 
 
 def test_own_csv_is_measured_and_a_bad_line_is_named():
-    text = client.get("/api/sample.csv").text
+    text = client.get("/api/sample").text
     week = next(c["week"] for c in world()["changes"] if c["id"] == "r06")
     out = client.post("/api/own", json={"csv": text, "change_week": week}).json()
     assert out["effect_pct"] == one("r06")["effect_pct"]

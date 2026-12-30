@@ -31,7 +31,7 @@ def index():
     return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 
-@app.get("/api/health")
+@app.get("/health")
 def health():
     return {"ok": True}
 

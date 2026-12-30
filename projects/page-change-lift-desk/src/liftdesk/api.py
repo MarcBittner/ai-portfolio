@@ -116,8 +116,8 @@ def own_data(req: OwnReq) -> dict:
     return method.measure(series, changed, req.change_week - own.first_week(req.csv), pool)
 
 
-@app.get("/api/sample.csv", response_class=PlainTextResponse)
-def sample() -> str:
+@app.get("/api/sample", response_class=PlainTextResponse)
+def sample() -> PlainTextResponse:
     w = world()
     change = next(c for c in w["changes"] if c["id"] == "r06")
     lines = ["page,week,clicks,changed"]
@@ -126,7 +126,7 @@ def sample() -> str:
         span = range(change["week"] - 16, change["week"] + 12)
         clicks = w["series"][page]
         lines += [f"{page},{n},{clicks[n]},{flag}" for n in span if clicks[n] is not None]
-    return "\n".join(lines) + "\n"
+    return PlainTextResponse("\n".join(lines) + "\n", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/")

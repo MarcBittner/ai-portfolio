@@ -10808,5 +10808,10 @@
     "name": "launch-cut-room",
     "tag": "A small content team has a launch message and needs a short social video. This turns it into a hook, a timed storyboard, shot prompts and a preview cut to the beat.",
     "url": "https://launch-cut-room-demo.tanglement.dev"
+  },
+  {
+    "name": "soc2-period-evidence-desk",
+    "tag": "A SOC 2 Type II auditor asks whether each control worked for the whole period, and enterprise customers ask the same in their security reviews.",
+    "url": "https://soc2-period-evidence-desk.demo.tanglement.ai"
   }
 ]

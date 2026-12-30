@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 2249](https://img.shields.io/badge/projects-2249-blueviolet)](#live-demos)
+[![Projects: 2267](https://img.shields.io/badge/projects-2267-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -177,7 +177,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2153 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2156 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2341,6 +2341,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2145 | **safe-handoff-desk** | For staff who refer young people and families to partner agencies. An AI prototype turns a request into an email and a text, and tells both too much. | Python · UI | [open ↗](https://safe-handoff-desk.demo.tanglement.ai) | [README](projects/safe-handoff-desk/README.md) |
 | 2146 | **threat-model-signoff-desk** | A security consulting team wants AI to speed up threat models without sending a client anything nobody has checked. | FastAPI · UI · LLM | [open ↗](https://threat-model-signoff-desk-demo.tanglement.dev) | [README](projects/threat-model-signoff-desk/README.md) |
 | 2147 | **launch-cut-room** | A small content team has a launch message and needs a short social video. This turns it into a hook, a timed storyboard, shot prompts and a preview cut to the beat. | JavaScript · UI | [open ↗](https://launch-cut-room-demo.tanglement.dev) | [README](projects/launch-cut-room/README.md) |
+| 2148 | **soc2-period-evidence-desk** | A SOC 2 Type II auditor asks whether each control worked for the whole period, and enterprise customers ask the same in their security reviews. | FastAPI · UI | [open ↗](https://soc2-period-evidence-desk.demo.tanglement.ai) | [README](projects/soc2-period-evidence-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
