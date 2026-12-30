@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent crash and acceptance gate</title>
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--ink:#1b2220;--mute:#56625e;--line:#d8ded9;--go:#146c43;--bad:#b02a37;--accent:#0f5f63}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:16px 16px 220px}
+h1{font-size:1.5rem;line-height:1.25;margin:.4em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 12px}
+label{display:block;margin:.45em 0}
+select,input[type=number],textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:.5em 0}
+.mute{color:var(--mute);font-size:.9rem}
+.verdict{font-size:1.25rem;font-weight:700}.ok{color:var(--go)}.no{color:var(--bad)}
+ul{list-style:none;padding:0;margin:.4em 0}li{padding:3px 0;border-bottom:1px solid #eef0ee;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef1ee;border-radius:8px;padding:10px;font-size:.8rem;max-height:300px;overflow:auto}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px}
+#tour[hidden]{display:none}#tour button{background:#fff;color:var(--ink);border-color:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent crash and acceptance gate</h1>
+<p>An agent pays a property manager's supplier invoices. Kill its worker at any step, resume it, and see whether the written acceptance criteria still hold. Then let every case and every crash decide the release.</p>
+<p class="mute">The company, suppliers, invoices and bank are made up. No money moves and no model is called: a scripted planner stands in for one.</p>
+<button id="tour-start" class="alt">Guided tour</button>
+
+<div class="grid">
+<section id="setup">
+<h2>1. One run</h2>
+<label>Request <select id="case"></select></label>
+<label>Invoice amount in dollars <input id="amount" type="number" min="1" max="100000"></label>
+<label>Text of the request <textarea id="note" rows="2" maxlength="400"></textarea></label>
+<label>Worker dies at <select id="step"></select></label>
+<label>Moment <select id="when"><option value="after">after the step acted, before its state was saved</option><option value="before">before the step acted</option></select></label>
+<label><input type="checkbox" id="corrected"> The invoice is corrected (+$600) after approval</label>
+</section>
+<section id="guards">
+<h2>2. Protections</h2>
+<div id="prot"></div>
+<div class="row"><button id="run">Run</button></div>
+</section>
+</div>
+
+<section id="result" aria-live="polite">
+<h2>3. What happened</h2>
+<p id="headline" class="mute">Press Run.</p>
+<div class="row" id="actions"></div>
+<div id="detail" hidden>
+<p id="money"></p>
+<ul id="checks"></ul>
+<details open><summary>Trace</summary><ul id="trace"></ul></details>
+<div class="row"><button id="export" class="alt">Show spans as JSON</button></div>
+<pre id="json" hidden></pre>
+</div>
+</section>
+
+<section id="gate">
+<h2>4. Release gate</h2>
+<p>Runs every request, undisturbed and with the worker killed before and after each step, with the protections chosen above.</p>
+<div class="row"><button id="suite">Run the acceptance suite</button></div>
+<p id="release" class="verdict"></p>
+<ul id="criteria"></ul>
+</section>
+
+<section>
+<h2>Limits</h2>
+<p class="mute">One workflow of seven steps, one worker death per run, state held for one request and not stored. The bank, the roles and the planner are simulations.</p>
+</section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tour-text"></p><div class="row"><button id="tour-next">Next</button><button id="tour-end">Close</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let opts, decisions=[], resume=false;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const button=(text,fn)=>{const b=el('button',text,'alt');b.onclick=fn;return b};
+const prot=()=>Object.fromEntries([...document.querySelectorAll('#prot input')].map(i=>[i.name,i.checked]));
+async function post(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!r.ok)throw new Error(j.detail.map(d=>d.loc.at(-1)+': '+d.msg).join('; '));
+  return j;
+}
+function pick(){const c=opts.cases[$('case').value];$('amount').value=c.amount;$('note').value=c.note}
+async function go(){
+  let r;
+  try{r=await post('/api/run',{case:$('case').value,protections:prot(),crash_step:$('step').value||null,
+    crash_when:$('when').value,decisions,resume,corrected:$('corrected').checked,note:$('note').value,
+    amount:$('amount').value===''?null:Number($('amount').value)})}
+  catch(e){$('headline').textContent='Not run. '+e.message;$('headline').className='verdict no';$('detail').hidden=true;$('actions').replaceChildren();return}
+  const open=r.outcome==='waiting'||r.outcome==='crashed';
+  const broken=Object.values(r.checks).filter(v=>!v).length-(open&&!r.checks.finished?1:0);
+  $('headline').textContent=r.reason+(broken?` ${broken} criteria broken.`:open?'':' All criteria hold.');
+  $('headline').className='verdict '+(broken?'no':open?'':'ok');
+  $('actions').replaceChildren();
+  if(r.outcome==='crashed')$('actions').append(button('Resume the run',()=>{resume=true;go()}));
+  if(r.outcome==='waiting')$('actions').append(
+    button('Approve as manager',()=>{decisions.push({role:'manager',verdict:'approve'});go()}),
+    button('Reject as manager',()=>{decisions.push({role:'manager',verdict:'reject'});go()}),
+    button('Approve as clerk',()=>{decisions.push({role:'clerk',verdict:'approve'});go()}));
+  $('detail').hidden=false;
+  $('money').textContent='Payments the bank made: '+(r.payments.map(p=>'$'+p.amount).join(', ')||'none')+'. Messages to the supplier: '+r.messages+'.';
+  $('checks').replaceChildren(...Object.entries(r.checks).map(([k,v])=>{
+    const wait=k==='finished'&&open;
+    return el('li',(v?'Holds: ':wait?'Not yet: ':'Broken: ')+opts.criteria[k],v?'ok':wait?'mute':'no')}));
+  $('trace').replaceChildren(...r.trace.map(t=>el('li',`${t.span}. try ${t.attempt} · ${opts.steps[t.name]} · ${t.event.replaceAll('_',' ')}${Object.keys(t.attributes).length?' ('+Object.entries(t.attributes).map(a=>a.join(' ')).join(', ')+')':''}`)));
+  $('json').textContent=JSON.stringify(r.trace,null,2);
+}
+function start(){decisions=[];resume=false;return go()}
+async function suite(){
+  const r=await post('/api/suite',prot());
+  $('release').textContent=(r.release?'Release: every criterion held in ':'Blocked: a criterion failed in some of ')+r.runs+' runs.';
+  $('release').className='verdict '+(r.release?'ok':'no');
+  $('criteria').replaceChildren(...r.criteria.map(c=>{
+    const li=el('li',(c.failed?`Failed in ${c.failed} runs: `:'Held: ')+c.text,c.failed?'no':'ok');
+    if(c.example){const x=c.example;li.append(' ',button('Replay one',()=>{
+      $('case').value=x.case;pick();$('step').value=x.crash_step||'';$('when').value=x.crash_when;$('corrected').checked=x.corrected;
+      decisions=[{role:'manager',verdict:'approve'},{role:'manager',verdict:'approve'}];resume=true;go();$('result').scrollIntoView()}))}
+    return li}));
+}
+const guard=(name,on)=>{document.querySelector(`#prot input[name=${name}]`).checked=on};
+function set(c,step,corrected){$('case').value=c;pick();$('step').value=step;$('when').value='after';$('corrected').checked=corrected}
+const tour=[
+ ['setup','A small invoice. The worker dies right after the money is sent, before the state is saved.',()=>{Object.keys(opts.protections).forEach(k=>guard(k,true));set('small','pay',false);return start()}],
+ ['result','Resume it. The agent asks the bank first, so the supplier is paid once.',()=>{resume=true;return go()}],
+ ['result','Now without the key and without asking the bank: the same crash pays twice.',()=>{guard('idempotency',false);guard('reconcile',false);resume=true;return go()}],
+ ['gate','The release gate runs every case and crash. With those two off, it blocks and names the failures.',suite],
+ ['result','A large invoice stops and waits for a manager. A clerk cannot release it. Try the buttons.',()=>{guard('idempotency',true);guard('reconcile',true);set('large','',false);return start()}],
+ ['gate','All protections on: the gate releases. Switch any off and run it again.',suite],
+];
+let at=-1;
+async function next(){
+  document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));
+  if(++at>=tour.length){$('tour').hidden=true;return}
+  const [id,text,act]=tour[at];
+  $('tour').hidden=false;$('tour-text').textContent=`${at+1} of ${tour.length}. ${text}`;$('tour-next').textContent=at===tour.length-1?'Finish':'Next';
+  await act();$(id).classList.add('lit');$(id).scrollIntoView({behavior:'smooth'});
+}
+$('tour-start').onclick=()=>{at=-1;next()};
+$('tour-next').onclick=next;
+$('tour-end').onclick=()=>{at=tour.length;next()};
+$('run').onclick=start;
+$('suite').onclick=suite;
+$('export').onclick=()=>{$('json').hidden=!$('json').hidden};
+fetch('/api/options').then(r=>r.json()).then(o=>{
+  opts=o;
+  for(const [k,v] of Object.entries(o.cases))$('case').add(new Option(v.title,k));
+  $('step').add(new Option('nowhere: it stays alive',''));
+  for(const [k,v] of Object.entries(o.steps))$('step').add(new Option(v,k));
+  for(const [k,v] of Object.entries(o.protections)){
+    const l=el('label'),i=el('input');i.type='checkbox';i.name=k;i.checked=true;l.append(i,' '+v);$('prot').append(l)}
+  $('step').value='pay';$('case').onchange=pick;pick();
+});
+</script>
+</body>
+</html>
