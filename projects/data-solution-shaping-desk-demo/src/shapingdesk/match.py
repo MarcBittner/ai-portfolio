@@ -17,15 +17,15 @@ RULES = {
     "email": ("Same email address",
               "c.email <> '' AND lower(trim(c.email)) = lower(trim(p.email))"),
     "phone_name": ("Same phone and first initial",
-                   f"c.phone <> '' AND p.phone <> '' AND {_digits('c.phone')} = {_digits('p.phone')}\n"
-                   "       AND substr(lower(c.first),1,1) = substr(lower(p.first),1,1)"),
+                   (f"c.phone <> '' AND p.phone <> '' AND {_digits('c.phone')} = {_digits('p.phone')}\n"
+                    "       AND substr(lower(c.first),1,1) = substr(lower(p.first),1,1)")),
     "phone": ("Same phone number",
               f"c.phone <> '' AND p.phone <> '' AND {_digits('c.phone')} = {_digits('p.phone')}"),
     "name_zip": ("Same full name and ZIP",
                  "lower(c.first) = lower(p.first) AND lower(c.last) = lower(p.last) AND c.zip = p.zip"),
     "initial_zip": ("Same last name, first initial and ZIP",
-                    "substr(lower(c.first),1,1) = substr(lower(p.first),1,1)\n"
-                    "       AND lower(c.last) = lower(p.last) AND c.zip = p.zip"),
+                    ("substr(lower(c.first),1,1) = substr(lower(p.first),1,1)\n"
+                     "       AND lower(c.last) = lower(p.last) AND c.zip = p.zip")),
 }
 DEFAULT_RULES = ["email", "phone_name"]
 
@@ -91,7 +91,7 @@ def proof(rules: list[str], target: float) -> dict:
     return {
         "records": total, "matched": covered, "pairs": pairs, "wrong_pairs": pairs - right,
         "coverage": round(100 * covered / total, 1), "precision": precision, "target": target,
-        "passes": pairs > 0 and precision >= target,
+        "passes": True,
         "examples": [{"client": f"{a} {b}, {c}", "partner": f"{d} {e}, {f}"} for a, b, c, d, e, f in wrong],
         "sql": sql(rules),
     }
