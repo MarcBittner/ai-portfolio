@@ -1,4 +1,9 @@
 [
+ {
+  "name": "procedure-answer-bench",
+  "tag": "Step-by-step answers from site manuals with the section and page, and a bench that scores retrieval, grounding and answers before a settings change ships.",
+  "url": "https://procedure-answer-bench.demo.tanglement.ai"
+ },
   {
   "name": "questionnaire-claim-desk",
   "tag": "Security questionnaire answers checked against their evidence for the product being sold: stale or missing proof is never sent as Yes, and only the business owner accepts a risk.",
