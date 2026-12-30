@@ -1,4 +1,9 @@
 [
+  {
+    "name": "data-solution-shaping-desk",
+    "tag": "Test whether a client's customer records can be matched, then get the delivery choice (custom or reusable), effort against the date, a Snowflake estimate and a plain-language proposal.",
+    "url": "https://data-solution-shaping-desk.demo.tanglement.ai"
+  },
  {
   "name": "procedure-answer-bench",
   "tag": "Step-by-step answers from site manuals with the section and page, and a bench that scores retrieval, grounding and answers before a settings change ships.",

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data solution shaping desk</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Data solution shaping desk</h1>
+  <p>From a client's ask to a proposal you can defend: test the identity match, size the Snowflake bill, choose custom or reusable.</p>
+  <p class="note">All records, clients and rates are made up. Nothing you enter is stored.</p>
+  <button id="tour" type="button">Take the tour</button>
+</header>
+<main>
+<form id="brief" novalidate>
+  <section id="s-brief"><h2>1. The client's ask</h2>
+    <p>A retailer wants to reach known customers in paid media and measure store sales.</p>
+    <fieldset><legend>Data they have</legend>
+      <label><input type="checkbox" name="sources" value="crm" checked> CRM customer file</label>
+      <label><input type="checkbox" name="sources" value="web" checked> Web and app events</label>
+      <label><input type="checkbox" name="sources" value="pos"> Store sales</label>
+      <label><input type="checkbox" name="sources" value="adlogs"> Ad platform logs</label></fieldset>
+    <fieldset><legend>Where results go</legend>
+      <label><input type="checkbox" name="destinations" value="platforms" checked> Ad platform audiences</label>
+      <label><input type="checkbox" name="destinations" value="cleanroom"> Clean room</label>
+      <label><input type="checkbox" name="destinations" value="crm"> Their CRM</label>
+      <label><input type="checkbox" name="destinations" value="dashboard" checked> Measurement dashboard</label></fieldset>
+    <div class="grid">
+      <label>Records a month (millions)<input name="records_m" type="number" value="60" min="0.1" step="any"></label>
+      <label>Refresh<select name="freshness"><option value="monthly">monthly</option><option value="daily" selected>daily</option><option value="hourly">hourly</option><option value="streaming">streaming</option></select></label>
+      <label>Sensitivity<select name="sensitivity"><option value="hashed">hashed identifiers only</option><option value="clear" selected>names, emails, phones</option><option value="health">health or special category</option></select></label>
+      <label>Other clients asking for this<input name="similar" type="number" value="2" min="0"></label>
+      <label>Engineers free for it<input name="engineers" type="number" value="2" min="1"></label>
+      <label>Client's date (weeks)<input name="deadline_weeks" type="number" value="10" min="1"></label>
+      <label>Price per Snowflake credit (USD)<input name="credit_price" type="number" value="3" min="0.5" step="any"></label>
+    </div>
+  </section>
+  <section id="s-proof"><h2>2. Proof test: can we match them?</h2>
+    <p>500 invented client records against an invented partner file. Loose rules link more people and also more wrong ones.</p>
+    <fieldset id="rules"><legend>Match rules</legend></fieldset>
+    <label class="narrow">Precision we promise (%)<input name="target" type="number" value="95" min="50" max="100" step="any"></label>
+    <button id="run-proof" type="button">Run the proof test</button>
+    <div id="proof" aria-live="polite"></div>
+  </section>
+  <section id="s-plan"><h2>3. Recommendation</h2>
+    <button id="run-plan" type="submit" class="primary">Shape the solution</button>
+    <p id="error" role="alert"></p>
+    <div id="plan" aria-live="polite"></div>
+  </section>
+</form>
+</main>
+<div id="tourbox" role="dialog" aria-label="Guided tour" hidden><p id="tourtext"></p><button id="tournext" type="button">Next</button> <button id="tourend" type="button">Close</button></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
