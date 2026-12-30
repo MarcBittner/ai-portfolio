@@ -1,0 +1,25 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#16191d;padding-bottom:11rem}
+header,main{max-width:60rem;margin:auto;padding:0 1rem}
+section{background:#fff;border:1px solid #d8dce2;border-radius:8px;padding:0 1rem 1rem;margin:1rem 0;min-width:0;scroll-margin-top:.5rem}
+section.lit{outline:3px solid #c9781a}
+h1{margin-bottom:.2rem}h2{font-size:1.1rem}h3{font-size:1rem;margin:.2rem 0}
+button{font:inherit;padding:.55rem .9rem;border-radius:6px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;margin:0 .4rem .4rem 0;cursor:pointer}
+button.quiet{background:#fff;color:#1d4ed8}
+button:disabled{opacity:.5}
+fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.5rem;align-items:end;border:1px solid #d8dce2;border-radius:6px;margin:0 0 .5rem;min-width:0}
+fieldset button{margin:0}
+input,select{font:inherit;width:100%;min-width:0;padding:.45rem;border:1px solid #9aa2ad;border-radius:6px;background:#fff;color:inherit}
+label{display:block}
+#error,.bad{color:#a8201a}.good{color:#14653a}.muted{color:#565e69}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.tile{background:#eef1f6;border-radius:6px;padding:.5rem}.tile b{display:block;font-size:1.5rem}
+article{border:1px solid #d8dce2;border-left:6px solid #c9781a;border-radius:6px;padding:.5rem .75rem;margin-bottom:.6rem}
+article.critical{border-left-color:#a8201a}article.resolved{border-left-color:#14653a}
+article label{margin-bottom:.4rem}
+figure{margin:.75rem 0}svg{width:100%;height:100px;background:#fafbfc;border:1px solid #d8dce2}
+svg path{fill:none;stroke:#1d4ed8;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.mark{fill:#f3b4b0}
+pre{overflow-x:auto;background:#eef1f6;padding:.75rem;border-radius:6px;font-size:.85rem}
+#tour{position:fixed;left:.5rem;right:.5rem;bottom:.5rem;max-width:40rem;margin:auto;background:#16191d;color:#fff;border-radius:10px;padding:.5rem 1rem;z-index:2}
+#tour .quiet{background:transparent;color:#fff;border-color:#fff}

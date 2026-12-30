@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telemetry limit desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Telemetry limit desk</h1>
+  <p>Set alert rules, replay ten minutes of telemetry from three units, and work what fires to a resolution. <strong>All data is made up.</strong></p>
+  <button id="tourStart">Start the guided tour</button>
+</header>
+<aside id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tourText"></p>
+  <button id="tourNext">Next</button>
+  <button id="tourEnd" class="quiet">Close tour</button>
+</aside>
+<main>
+  <section id="rulesBox">
+    <h2>1. Alert rules</h2>
+    <div id="rules"></div>
+    <p class="row"><button id="add" class="quiet">Add a rule</button><button id="tuned" class="quiet">Load a tuned set</button><button id="reset" class="quiet">Start over</button></p>
+    <p class="row"><button id="run">Replay the pass</button></p>
+    <p id="error" role="alert"></p>
+  </section>
+  <section id="resultBox">
+    <h2>2. What the rules did</h2>
+    <div id="score" aria-live="polite">Press <b>Replay the pass</b>.</div>
+  </section>
+  <section id="issuesBox">
+    <h2>3. Issues</h2>
+    <div id="issues"><p class="muted">Alerts on one unit close together become one issue.</p></div>
+  </section>
+  <section id="chartsBox">
+    <h2>4. Telemetry</h2>
+    <label>Unit <select id="unit"></select></label>
+    <div id="charts"></div>
+  </section>
+  <section id="exportBox">
+    <h2>5. The same rules for Prometheus</h2>
+    <pre id="prom">Replay first.</pre>
+    <p class="muted">A starting point: it assumes each channel is scraped as a metric of the same name.</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
