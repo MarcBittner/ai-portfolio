@@ -37,7 +37,7 @@ export class AppComponent {
   readonly source = signal<{ legacy: string; ported: string } | null>(null);
 
   readonly tour = [
-    { at: 'parity', text: 'An old VB.NET order service was rewritten as a C# query handler. 120 made-up recorded orders run through both. Press "Run parity check".' },
+    { at: 'parity', text: 'An old VB.NET order service was rewritten as a C# query handler. 120 made-up recorded orders run through both. Start with the blue button in step 1.' },
     { at: 'fixes', text: 'Each difference comes from one porting mistake. Tick the three fixes and watch the count fall to zero.' },
     { at: 'single', text: 'Try one order of your own. The legacy and the ported answer stand side by side.' },
     { at: 'release', text: 'Releasing is a command behind a JWT. Sign in as the developer and approve: the API answers 403. Then sign in as the release manager.' },

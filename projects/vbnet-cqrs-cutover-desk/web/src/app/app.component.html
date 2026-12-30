@@ -12,7 +12,7 @@
         <label class="fix">
           <input type="checkbox" [(ngModel)]="fixes[r.key]" (change)="toggle()">
           <span><strong>Fix: {{ r.title }}</strong>
-            @if (report(); as p) { <span [class.bad]="p.byRule[r.key]" [class.good]="!p.byRule[r.key]">({{ p.byRule[r.key] }} orders differ)</span> }
+            @if (report(); as p) { &ngsp;<span [class.bad]="p.byRule[r.key]" [class.good]="!p.byRule[r.key]">({{ p.byRule[r.key] }} orders differ)</span> }
             <br><span class="note">{{ r.why }}</span></span>
         </label>
       }
