@@ -27,7 +27,7 @@ th:first-child,td:first-child{text-align:left}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
 #error{color:#ff7b72;overflow-wrap:anywhere}
 .win{color:#3fb950;font-weight:600}
-svg{width:100%;height:auto;background:#0f1419;border-radius:6px}
+svg{display:block;width:100%;max-width:760px;margin:0 auto;height:auto;background:#0f1419;border-radius:6px}
 .hl{outline:3px solid #f0b429;outline-offset:2px}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#22303d;border:1px solid #f0b429;border-radius:10px;padding:12px;z-index:5}
 [hidden]{display:none!important}
@@ -146,14 +146,14 @@ function chart(j) {
   const x0 = Math.min(...lx), x1 = Math.max(...lx), y0 = Math.min(...ly), y1 = Math.max(...ly);
   const X = v => 50 + (Math.log10(v) - x0) / ((x1 - x0) || 1) * 570;
   const Y = v => 280 - (Math.log10(v) - y0) / ((y1 - y0) || 1) * 260;
-  for (const k of ["a", "b"]) {
+  for (const k of ["b", "a"]) {
     c.append(svg("polyline", {points: j[k].points.map(p => X(p.size) + "," + Y(p.model)).join(" "), fill: "none", stroke: COLORS[k], "stroke-width": 2}));
     for (const p of j[k].points) {
       c.append(svg("circle", {cx: X(p.size), cy: Y(p.measured), r: 4, fill: COLORS[k]}));
       if (p.slow) c.append(svg("circle", {cx: X(p.size), cy: Y(p.measured), r: 9, fill: "none", stroke: "#ff7b72", "stroke-width": 2}));
     }
   }
-  const t = {fill: "#9aa7b4", "font-size": 15};
+  const t = {fill: "#9aa7b4", "font-size": 18};
   c.append(svg("text", {...t, x: 250, y: 310}, "message size (log scale)"));
   c.append(svg("text", {...t, x: 8, y: 16}, "time, microseconds (log)"));
 }
