@@ -84,7 +84,7 @@ def _station(s: dict, start: int, release: str, window: int, guard: bool, respec
     def reachable(m: int) -> bool:
         return up(m) and not cut
 
-    if False:
+    if guard:
         deadline = installed + window
         if healthy:
             for m in range(installed, deadline + 1):
