@@ -18,7 +18,9 @@ select,button{font:inherit;color:var(--ink);background:#1d2735;border:1px solid 
 button{cursor:pointer}button.go{background:#1f5fa8;border-color:#2f79cc}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 table{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
-th,td{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th,td{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td:not(:first-child){white-space:nowrap}
+@media (max-width:480px){main{padding:10px}section{padding:10px}table{font-size:.74rem}th,td{padding:4px 2px}}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--dim);font-weight:500}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
@@ -77,8 +79,8 @@ svg text{fill:var(--dim);font-size:11px}
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const num = (v, n = 3) => v === 0 ? "0" : (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(1) : v.toPrecision(n);
-const pct = v => v < 1e-4 ? (v * 100).toExponential(1) + "%" : (v * 100).toPrecision(2) + "%";
+const num = (v, n = 3) => v === 0 ? "0" : Math.abs(v) >= 1e3 && Math.abs(v) < 1e6 ? Math.round(v).toLocaleString("en-US") : (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3) ? v.toExponential(1) : v.toPrecision(n);
+const pct = v => v < 1e-4 ? (v * 100).toExponential(1) + "%" : v >= 0.1 ? Math.round(v * 100) + "%" : (v * 100).toPrecision(2) + "%";
 const verdict = (ok, yes, no) => `<span class="${ok ? "ok" : "bad"}">${ok ? yes : no}</span>`;
 const table = (head, rows) => `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 
@@ -96,7 +98,7 @@ async function load(out, button, url, render) {
 }
 
 function chart(res, noiseKm) {
-  const w = 600, h = 170, top = Math.max(...res.map(r => r.km), noiseKm * 3) * 1.1, end = res[res.length - 1].hours;
+  const w = Math.max(280, $("fitout").clientWidth), h = 170, top = Math.max(...res.map(r => r.km), noiseKm * 3) * 1.1, end = res[res.length - 1].hours;
   const x = t => 46 + t / end * (w - 56), y = v => h - 24 - v / top * (h - 40);
   return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Distance between each fix and the fitted orbit">
   <line x1="46" x2="${w - 10}" y1="${y(0)}" y2="${y(0)}" stroke="#283344"/>
