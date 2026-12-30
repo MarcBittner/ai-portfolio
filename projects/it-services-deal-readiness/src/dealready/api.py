@@ -41,7 +41,7 @@ def index():
     return FileResponse(STATIC / "index.html")
 
 
-@app.get("/healthz")
+@app.get("/health")
 def healthz():
     return {"ok": True}
 
