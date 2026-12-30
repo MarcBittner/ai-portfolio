@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcript model release check</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#171b22;--mute:#59616e;--line:#d9dee6;--bg:#f3f4f7;--go:#0b6e4f;--stop:#b3261e;--blue:#1f56c4}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:900px;margin:0 auto;padding:16px 16px 240px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:.95rem;margin:12px 0 4px}p{margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.mute{color:var(--mute);font-size:.87rem}
+button,select,input,textarea{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+label{display:grid;gap:4px;font-size:.87rem;min-width:0}
+input[type=number]{width:8.5em}
+textarea{width:100%;min-height:96px;font-size:.9rem}
+#verdict{font-weight:700;font-size:1.25rem;margin-top:10px}
+.ship{color:var(--go)}.hold{color:var(--stop)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.87rem}
+th,td{border-top:1px solid var(--line);padding:6px 3px;text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left;width:37%}
+td.worse{color:var(--stop);font-weight:700}
+.seg{border-top:1px solid var(--line);padding:8px 0}
+.seg b{font-size:.87rem}
+mark{background:#ffe0dc;border-radius:4px;padding:0 2px}mark.drop{text-decoration:line-through}mark.add{background:#fff0bf}
+pre{background:#10151f;color:#e8edf5;border-radius:8px;padding:10px;font-size:.75rem;max-height:220px;overflow:auto;white-space:pre-wrap}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:auto;z-index:2;border:2px solid var(--blue);box-shadow:0 6px 24px #0003}
+.lit{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Transcript model release check</h1>
+  <p>A fine-tuned speech model can score better on average and still lose the word "not" on a phone line. This compares it with the model in use, by kind of audio, before it ships.</p>
+  <p class="mute">All hearings, people and model outputs here are made up. The page scores transcripts; no speech model runs on it.</p>
+  <button id="start-tour">Take the tour</button>
+</header>
+
+<section class="card" id="release">
+  <h2>1. Release check</h2>
+  <div class="row">
+    <label>New model to judge
+      <select id="candidate"><option value="candidate1">Candidate 1: first fine-tune</option><option value="candidate2">Candidate 2: more telephone audio</option></select></label>
+    <label>Allowed rise in word errors (points)<input type="number" id="rise" min="0" max="100" step="0.5" value="1"></label>
+    <label>Allowed new meaning errors<input type="number" id="fresh" min="0" max="1000" step="1" value="0"></label>
+    <button class="main" id="run">Run release check</button>
+  </div>
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<section class="card" id="data">
+  <h2>2. Training data check</h2>
+  <p class="mute">Reviewed rows are screened before a fine-tune: empty, inaudible, too long, odd pace, duplicated or copied from the test set rows are left out; ID and phone numbers are masked; the split is by hearing.</p>
+  <button class="main" id="prep">Screen the sample rows</button>
+  <div id="prepared" aria-live="polite"></div>
+</section>
+
+<section class="card" id="mine">
+  <h2>3. Score your own lines</h2>
+  <p class="mute">One segment per line as "Speaker: words", same number of lines in all three boxes, up to 40. The limits above apply. Text is scored and not stored.</p>
+  <form id="own">
+    <label>What was really said<textarea id="reference" maxlength="12000">Judge: You may not leave the state.
+Witness: I arrived on May second.</textarea></label>
+    <label>Model in use<textarea id="current" maxlength="12000">Judge: You may not leave the estate.
+Witness: I arrived on May second.</textarea></label>
+    <label>New model<textarea id="new" maxlength="12000">Judge: You may leave the state.
+Witness: I arrived on May second.</textarea></label>
+    <button class="main">Score my lines</button>
+  </form>
+  <div id="yours" aria-live="polite"></div>
+</section>
+
+<section class="card" id="tour" hidden>
+  <p id="tour-text"></p>
+  <div class="row"><button class="main" id="next">Next</button><button id="close">Close tour</button></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const limits = () => ({max_wer_rise: Number($('rise').value), max_new_meaning: Number($('fresh').value)});
+
+async function call(url, body) {
+  const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : undefined);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : data.detail?.map(d => d.loc.at(-1) + ': ' + d.msg).join('; ') || 'The request failed. Try again.');
+  return data;
+}
+
+function heard(diff) {
+  const p = el('div');
+  for (const d of diff) {
+    if (d.kind === 'same') p.append(d.heard);
+    else p.append(el('mark', d.kind === 'drop' ? d.ref : d.heard, d.kind));
+    p.append(' ');
+  }
+  return p;
+}
+
+function show(box, data, grouped) {
+  box.replaceChildren();
+  const hold = data.verdict === 'hold';
+  const v = el('p', hold ? 'Hold: do not ship this model' : 'Ship: it passes these limits', hold ? 'hold' : 'ship');
+  v.id = box.id === 'result' ? 'verdict' : 'own-verdict';
+  box.append(v);
+  for (const r of data.reasons) box.append(el('p', r));
+  const t = el('table');
+  const head = el('tr');
+  for (const h of ['Audio', 'Word errors: now → new', 'Wrong speaker: now → new', 'Meaning errors: now → new']) head.append(el('th', h));
+  t.append(head);
+  const rows = grouped ? [...data.groups, {name: 'All', ...data.overall}] : [{name: 'All', ...data.overall}];
+  for (const g of rows) {
+    const tr = el('tr'); tr.append(el('td', g.name));
+    for (const [key, unit] of [['wer', '%'], ['speaker_error', '%'], ['meaning', '']]) {
+      tr.append(el('td', `${g.current[key]}${unit} → ${g.new[key]}${unit}`, g.new[key] > g.current[key] ? 'worse' : ''));
+    }
+    t.append(tr);
+  }
+  box.append(t);
+  const bad = data.segments.filter(s => s.new.errors || s.new.wrong_speaker_words)
+    .sort((a, b) => b.new_meaning_error - a.new_meaning_error);
+  box.append(el('h3', bad.length ? 'Segments the new model got wrong' : 'The new model got every segment right'));
+  for (const s of bad) {
+    const d = el('div', undefined, 'seg');
+    d.append(el('b', `${s.condition} · ${s.speaker}` + (s.new.meaning.length ? ' · ' + s.new.meaning.join(', ') : '') + (s.new.wrong_speaker_words ? ' · wrong speaker' : '')));
+    d.append(el('div', 'Said: ' + s.text, 'mute'), heard(s.new.diff));
+    box.append(d);
+  }
+}
+
+async function run(box, url, body, grouped) {
+  box.replaceChildren(el('p', 'Scoring…', 'mute'));
+  try { show(box, await call(url, body), grouped); }
+  catch (e) { box.replaceChildren(el('p', e.message, 'hold')); }
+}
+const runCheck = () => run($('result'), '/api/check', {candidate: $('candidate').value, ...limits()}, true);
+
+async function prepare() {
+  const box = $('prepared');
+  try {
+    const d = await call('/api/training');
+    box.replaceChildren(el('p', `${d.kept} rows kept (${d.train} train, ${d.validation} validation), ${d.dropped} left out, ${d.redacted} numbers masked.`));
+    for (const r of d.rows.filter(r => r.dropped || r.redacted)) {
+      const row = el('div', undefined, 'seg');
+      row.append(el('b', `${r.audio} · ` + (r.dropped ? 'left out: ' + r.dropped : 'kept, number masked')));
+      row.append(el('div', r.text || '(empty)', 'mute'));
+      box.append(row);
+    }
+    box.append(el('h3', 'Training file (JSONL)'), el('pre', d.jsonl));
+  } catch (e) { box.replaceChildren(el('p', e.message, 'hold')); }
+}
+
+$('run').onclick = runCheck;
+$('prep').onclick = prepare;
+$('own').onsubmit = e => {
+  e.preventDefault();
+  run($('yours'), '/api/own', {reference: $('reference').value, current: $('current').value, new: $('new').value, ...limits()}, false);
+};
+
+const steps = [
+  ['release', 'Candidate 1 has fewer word errors overall than the model in use. Press Next to run the check.', () => { $('candidate').value = 'candidate1'; $('rise').value = 1; $('fresh').value = 0; }],
+  ['release', 'It is held: on telephone audio it loses "not" and "never" and changes a date. The average hid that. Press Next to try candidate 2.', runCheck],
+  ['release', 'Candidate 2 passes. Its marked words are still listed, so a person can read what it gets wrong. Next: the training data.', () => { $('candidate').value = 'candidate2'; return runCheck(); }],
+  ['data', 'Bad rows are left out with the reason, numbers are masked, and whole hearings go to train or validation. Next: your own text.', prepare],
+  ['mine', 'Edit the three boxes and press "Score my lines". This example drops a "not". That is the end of the tour.', () => $('own').requestSubmit()],
+];
+let at = -1;
+async function step(n) {
+  document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+  if (n >= steps.length || n < 0) { $('tour').hidden = true; at = -1; return; }
+  at = n;
+  const [id, text, act] = steps[n];
+  $('next').disabled = true;
+  await act();
+  $('tour-text').textContent = `${n + 1} of ${steps.length}. ${text}`;
+  $('tour').hidden = false;
+  $('next').textContent = n === steps.length - 1 ? 'Finish' : 'Next';
+  $('next').disabled = false;
+  $(id).classList.add('lit');
+  $(id).scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+$('start-tour').onclick = () => step(0);
+$('next').onclick = () => step(at + 1);
+$('close').onclick = () => step(-1);
+</script>
+</body>
+</html>
