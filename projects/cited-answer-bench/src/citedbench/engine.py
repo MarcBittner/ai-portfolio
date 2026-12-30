@@ -7,7 +7,7 @@ from collections import Counter
 from .corpus import DOCS, FACTS, MARKET, UPDATE
 
 MODES = ("keyword", "vector", "hybrid")
-STOP = set("a an the is are do does did of on in to for my i it its what when how which who and or be can may with by from that this at am any there will ever much many long often".split())
+STOP = set("a an the is are do does did of on in to for my i it its what when how which who and or be can may with by from that this at am any there will ever much many long often".split())  # noqa: SIM905
 # Query rewriting for the second search, used only when the first one finds too little.
 REWRITE = {"fee": "charge cost", "sending": "transfer", "payment": "transfer", "irreversible": "final", "stake": "lock validators", "coins": "supply units",
            "borrow": "loan exceed", "maximum": "exceed", "lose": "liquidated", "earn": "bonus liquidator", "protected": "insured", "pieces": "shards split", "kick": "removed operator",
