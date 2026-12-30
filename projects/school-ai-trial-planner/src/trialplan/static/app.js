@@ -19,7 +19,7 @@ function lines(row, s) {
 function show(out) {
   const best = out.rows.find((r) => r.design === out.fewest_schools);
   $("verdict").textContent = best
-    ? `Fewest schools: "${best.label}", ${schools(best.schools_needed)} schools. Weigh that against its risk that comparison students get the tool.`
+    ? `Fewest schools: "${best.label}", ${schools(best.schools_needed)} schools. The count assumes the comparison groups get the tool no more often than you entered above.`
     : "No design reaches the target with up to 5,000 schools.";
   $("cards").replaceChildren(...out.rows.map((row) => {
     const card = document.createElement("article");
