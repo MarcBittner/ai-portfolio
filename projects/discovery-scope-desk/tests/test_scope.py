@@ -13,7 +13,7 @@ def test_hours_come_from_the_note_and_the_lane_from_the_word():
     typing = r["tasks"][0]
     assert (typing["line"], typing["hours"], typing["lane"]) == (2, 84.0, "auto")
     lanes = {t["line"]: t["lane"] for t in r["tasks"]}
-    assert lanes[5] == "approve" and lanes[6] == "person"
+    assert lanes[5] == "approve" and lanes[6] == "person" and lanes[7] == "approve"
     assert r["chosen"] == sorted(r["suggested"])
 
 

@@ -14,9 +14,9 @@ BUILD_DAYS_A_WEEK = 4
 PER_MONTH = {"day": 21.0, "week": 52 / 12, "month": 1.0}
 
 PERSON = r"decides?|negotiates?|complaints?|disputes?|hires?|fires?|diagnos\w*|argues?"
-APPROVE = r"pays?|refunds?|sends?|emails? (?:the|a|each)|approves?|quotes?|orders?|cancels?|submits?|bills?|calls?|invoices? (?:the|a|each)"
+APPROVE = r"pays?|refunds?|sends?|emails? (?:the|a|each)|approves?|quotes?|orders?|cancels?|submits?|bills?|calls?|chases?|invoices? (?:the|a|each)"
 ACTION = (r"types?|enters?|copies|copy|checks?|reads?|answers?|matches|match|reconciles?|builds?|schedules?|files?|"
-          r"reviews?|chases?|writes?|prepares?|updates?|looks? up|assigns?|" + APPROVE + "|" + PERSON)
+          r"reviews?|writes?|prepares?|updates?|looks? up|assigns?|" + APPROVE + "|" + PERSON)
 SYSTEMS = {"email": r"e-?mails?|inbox", "spreadsheet": r"spreadsheet|excel|sheet", "accounting package": r"accounting|quickbooks|ledger",
            "job system": r"job system|ticket(?:ing)? system|work orders?", "warehouse system": r"warehouse system|\bwms\b|stock system",
            "insurer portals": r"portals?", "patient records": r"patient record|practice software", "phone": r"\bphone\b|voicemail"}

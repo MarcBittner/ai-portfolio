@@ -17,7 +17,7 @@ All clients are invented. There is no AI model in it: the notes are sorted by fi
 | Part | Rule |
 |---|---|
 | Task | a note line with a verb such as "types", "checks" or "sends" and an amount of work |
-| Who does it | words of judgement stay with a person; sending, paying, quoting and calling need a person's approval |
+| Who does it | words of judgement stay with a person; sending, paying, quoting, calling and chasing need a person's approval |
 | Hours | times a month × minutes each, or the hours in the note; a missing number is asked, never guessed |
 | Savings and days | planning assumptions in `engine.py`, shown on the page |
 | Approval | the server signs the scope; the text is only served for exactly that scope |
