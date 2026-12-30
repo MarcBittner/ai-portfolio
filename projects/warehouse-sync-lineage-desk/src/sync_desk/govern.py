@@ -11,7 +11,7 @@ LINEAGE = {
     "dim_matter.matter_id": (["practice.matter.matter_id"], "copied", "internal", ["Open matters", "Revenue by client"]),
     "dim_matter.title": (["practice.matter.title"], "copied", "confidential", ["Open matters"]),
     "dim_matter.lead": (["practice.matter.lead"], "copied", "internal", ["Open matters"]),
-    "fct_time.hours": (["billing.time_entry.hours"], "summed per matter and day", "internal", ["Revenue by client", "Utilisation"]),
+    "fct_time.hours": (["billing.time_entry.hours"], "summed per matter", "internal", ["Revenue by client", "Utilisation"]),
     "fct_time.amount": (["billing.time_entry.hours", "billing.time_entry.rate"], "hours × rate", "confidential", ["Revenue by client"]),
 }
 
