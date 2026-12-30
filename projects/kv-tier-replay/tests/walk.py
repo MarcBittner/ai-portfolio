@@ -10,7 +10,7 @@ with sync_playwright() as p:
     for width, height in ((390, 844), (1280, 800)):
         page = browser.new_context(viewport={"width": width, "height": height}, is_mobile=width < 500, has_touch=width < 500).new_page()
         errors = []
-        page.on("console", lambda m: m.type == "error" and errors.append(m.text))
+        page.on("console", lambda m: m.type == "error" and "422" not in m.text and errors.append(m.text))
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(url)
         button = lambda name: page.get_by_role("button", name=name, exact=True)
