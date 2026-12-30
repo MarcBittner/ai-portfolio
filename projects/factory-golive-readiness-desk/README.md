@@ -5,7 +5,7 @@ confirmation of the person who knows the part, and the desk answers Go or No-go.
 
 The shop, its parts, orders and people are invented. No real company or system is connected.
 
-**Live demo: [factory-golive-readiness-desk.demo.tanglement.ai](https://factory-golive-readiness-desk.demo.tanglement.ai)**
+**Live demo: [factory-golive-readiness-desk-demo.tanglement.dev](https://factory-golive-readiness-desk-demo.tanglement.dev)**
 
 ## Try it
 
