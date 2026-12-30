@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green status check</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16202a;--mute:#5b6773;--line:#d8dee5;--bg:#f4f6f8;--go:#0b6e4f;--stop:#a52a2a;--pick:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:900px;margin:0 auto;padding:16px 16px 220px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .5em}h3{font-size:1rem;margin:.8em 0 .2em}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.mute{color:var(--mute);font-size:.9rem}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--pick);background:var(--pick);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--pick)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+label{display:block;margin:10px 0 2px;font-weight:600;font-size:.92rem}
+input[type=text],input[type=date],input[type=number],select{width:100%;background:#fff;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+input[type=range]{width:100%}
+label.check{font-weight:400;display:flex;gap:8px;align-items:flex-start}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+.ok{color:var(--go);font-weight:700}.no{color:var(--stop);font-weight:700}
+ul{margin:.3em 0;padding-left:1.2em}
+pre{white-space:pre-wrap;background:#f0f3f6;border-radius:8px;padding:10px;font:inherit;font-size:.92rem}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;z-index:5}
+#tour p{margin:.2em 0 .6em}#tour button{margin-right:6px;background:#fff;color:var(--ink);border-color:#fff;padding:6px 12px}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+[hidden]{display:none!important}
+summary{cursor:pointer;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.tag{display:inline-block;border-radius:6px;padding:0 8px;font-weight:700;font-size:.85rem;border:1px solid}
+.green{color:var(--go)}.amber{color:#8a5300}.red{color:var(--stop)}
+</style>
+</head>
+<body>
+<main>
+<h1>Green status check</h1>
+<p>Every milestone says green. This tests each one against dates, hours, tests, sign-off and the statement of work, then drafts the weekly client sync.</p>
+<p class="mute">All data is made up: an imaginary freight broker buying an AI quoting system. No AI model is called; plain rules do the checking. Nothing is stored.</p>
+<button id="start" type="button">Start the guided tour</button>
+
+<section id="s1" tabindex="-1">
+<h2>1. What the team reports</h2>
+<label for="today">Status date</label><input id="today" type="date">
+<p class="mute">Open a milestone to change what is known about it.</p>
+<div id="ms"></div>
+<details><summary>Statement of work</summary><ul id="sow"></ul></details>
+<p><button id="check" type="button">Check the green statuses</button> <button id="add" class="quiet" type="button">Add a milestone</button> <button id="reset" class="quiet" type="button">Reset</button></p>
+<div id="error" role="alert"></div>
+</section>
+
+<section id="s2" tabindex="-1">
+<h2>2. What the records support</h2>
+<div id="verdict" role="status">Press "Check the green statuses".</div>
+</section>
+
+<section id="s3" tabindex="-1">
+<h2>3. Weekly client sync, drafted</h2>
+<div id="note">Check the statuses first.</div>
+</section>
+
+<section id="s4" tabindex="-1">
+<h2>4. Ready to hand over to ongoing work?</h2>
+<p class="mute">The end of the build is the risky step. Tick what is in place; the rest comes from the milestones.</p>
+<div id="extra"></div>
+<div id="exit" role="status">Check the statuses first.</div>
+</section>
+</main>
+
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+<p id="tourText"></p>
+<button id="next" type="button">Next</button><button id="end" type="button">End tour</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let sample = null, ms = [], checked = false, version = 0;
+
+const FIELDS = [['name', 'Name', 'text'], ['owner', 'Owner', 'text'], ['due', 'Agreed due date', 'date'], ['forecast', 'Forecast date', 'date'],
+  ['says', 'Team says', ['green', 'amber', 'red']], ['done', 'Percent done', 'number'], ['used', 'Hours used', 'number'], ['est', 'Hours estimated', 'number'],
+  ['tests', 'Test run', ['none', 'pass', 'fail']], ['sow', 'Deliverable in the statement of work', 'sow'], ['after', 'Waits for milestone', 'after']];
+
+function stale() {
+  version++;
+  if (!checked) return;
+  checked = false;
+  $('verdict').textContent = 'Something changed. Check the statuses again.';
+  $('note').textContent = 'Check the statuses again.'; $('exit').textContent = 'Check the statuses again.';
+}
+function control(m, i, [key, label, type]) {
+  const box = el('div'), l = el('label', label);
+  let c;
+  if (type === 'sow' || type === 'after' || Array.isArray(type)) {
+    c = el('select');
+    const opts = type === 'sow' ? [['', 'none'], ...Object.keys(sample.sow).map(k => [k, k + ' ' + sample.sow[k]])]
+      : type === 'after' ? [['', 'none'], ...ms.filter(o => o !== m).map(o => [o.id, o.id + ' ' + o.name])]
+      : type.map(v => [v, v]);
+    c.append(...opts.map(([v, t]) => { const o = el('option', t); o.value = v; return o; }));
+  } else { c = el('input'); c.type = type; if (type === 'number') { c.min = 0; c.inputMode = 'numeric'; } if (type === 'text') c.maxLength = key === 'name' ? 80 : 40; }
+  l.htmlFor = c.id = key + i; c.value = m[key];
+  c.oninput = () => { m[key] = type === 'number' ? (c.value === '' ? null : +c.value) : c.value; stale(); };
+  box.append(l, c); return box;
+}
+function showMilestones(open) {
+  $('ms').replaceChildren(...ms.map((m, i) => {
+    const d = el('details', undefined, 'item'), g = el('div', undefined, 'grid'), sum = el('summary');
+    const title = () => sum.textContent = m.id + ' ' + (m.name || '(no name)') + ' · says ' + m.says + ' · ' + (m.done ?? '?') + '% done';
+    title(); d.open = i === open;
+    g.append(...FIELDS.map(f => control(m, i, f)));
+    g.addEventListener('input', title);
+    const l = el('label', undefined, 'check'), c = el('input'); c.type = 'checkbox'; c.checked = m.signoff;
+    c.onchange = () => { m.signoff = c.checked; stale(); };
+    l.append(c, el('span', 'Client has signed it off'));
+    const rm = el('button', 'Remove ' + m.id, 'quiet'); rm.type = 'button';
+    rm.onclick = () => { ms.splice(i, 1); ms.forEach(o => { if (o.after === m.id) o.after = ''; }); stale(); showMilestones(); };
+    d.append(sum, g, l, rm); return d;
+  }));
+}
+function reset() {
+  ms = structuredClone(sample.milestones);
+  $('today').value = sample.today;
+  document.querySelectorAll('#extra input').forEach(c => c.checked = false);
+  stale(); $('error').replaceChildren(); showMilestones();
+}
+function add() {
+  if (ms.length >= 30) return;
+  const n = 1 + Math.max(0, ...ms.map(m => +m.id.slice(1) || 0));
+  ms.push({id: 'M' + n, name: 'New milestone', owner: '', due: $('today').value, forecast: $('today').value, says: 'green', done: 0, tests: 'none', signoff: false, used: 0, est: 8, sow: '', after: ''});
+  stale(); showMilestones(ms.length - 1);
+}
+async function check() {
+  const sent = ++version;
+  try {
+    const r = await fetch('/api/review', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({today: $('today').value, sow: sample.sow, milestones: ms,
+      extra: [...document.querySelectorAll('#extra input:checked')].map(c => c.value)})});
+    const out = await r.json();
+    if (sent !== version) return;
+    if (!r.ok) { $('error').replaceChildren(el('p', 'Not checked. ' + out.detail, 'no')); return; }
+    $('error').replaceChildren(); checked = true; show(out);
+  } catch (e) { if (sent === version) $('error').replaceChildren(el('p', 'That did not work: ' + e.message, 'no')); }
+}
+function show(out) {
+  const s = out.summary, head = el('p');
+  head.append(el('span', s.overall.toUpperCase(), 'tag ' + s.overall), el('b', ' ' + s.disputed + ' of ' + s.claimed_green + ' green statuses are not supported.'));
+  $('verdict').replaceChildren(head, el('p', 'Validated milestones due by today: ' + s.hit + ' of ' + s.due + '. Largest forecast slip: ' + s.slip + ' days.'),
+    ...out.rows.map(row => {
+      const d = el('div', undefined, 'item');
+      d.append(el('b', row.id + ' ' + row.name + ' '), el('p', 'Says ' + row.says + ', records say ' + row.evidence), el('span', row.evidence.toUpperCase(), 'tag ' + row.evidence));
+      row.findings.forEach(f => d.append(el('h3', f.what), el('p', 'Ask: ' + f.ask), el('p', 'Then: ' + f.fix, 'mute')));
+      return d;
+    }),
+    ...out.gaps.map(g => el('p', 'In the statement of work with no milestone: ' + g, 'no')));
+  const copy = el('button', 'Copy the draft', 'quiet'); copy.type = 'button';
+  copy.onclick = () => navigator.clipboard.writeText(out.note).then(() => copy.textContent = 'Copied', () => copy.textContent = 'Select the text to copy');
+  $('note').replaceChildren(el('pre', out.note), copy);
+  $('exit').replaceChildren(el('p', out.ready ? 'Ready to hand over.' : 'Not ready to hand over.', out.ready ? 'ok' : 'no'),
+    ...out.exit.map(x => el('p', (x.ok ? '✓ ' : '✗ ') + x.text, x.ok ? 'ok' : 'no')));
+}
+const STEPS = [
+  ['s1', 'Five milestones of a made-up engagement, all reported green. Open one to see and change what is known about it.'],
+  ['s2', 'Each green is tested against the records. Every finding comes with the question to ask the technical lead and the next step.'],
+  ['s3', 'The same findings become the weekly note to the client. Read it, edit it where you send it.'],
+  ['s4', 'Before the build becomes ongoing work, the exit list shows what is still missing.'],
+  ['s1', 'Now change something: give M5 an owner, or mark M2 tested and signed off, and check again.']
+];
+let step = 0;
+async function tour(i) {
+  document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+  if (i >= STEPS.length) { $('tour').hidden = true; return; }
+  step = i;
+  const [id, text] = STEPS[i];
+  if (i > 0 && i < 4 && !checked) await check();
+  $('tourText').textContent = (i + 1) + ' of ' + STEPS.length + '. ' + text;
+  $('next').textContent = i === STEPS.length - 1 ? 'Finish' : 'Next';
+  $('tour').hidden = false; $(id).classList.add('lit'); $(id).scrollIntoView();
+}
+$('start').onclick = () => tour(0); $('next').onclick = () => tour(step + 1); $('end').onclick = () => tour(STEPS.length);
+$('check').onclick = check; $('add').onclick = add; $('reset').onclick = reset; $('today').oninput = stale;
+fetch('/api/sample').then(r => r.json()).then(d => {
+  sample = d;
+  $('sow').replaceChildren(...Object.entries(d.sow).map(([k, v]) => el('li', k + ' ' + v)));
+  $('extra').replaceChildren(...Object.entries(d.extra_checks).map(([k, v]) => {
+    const l = el('label', undefined, 'check'), c = el('input'); c.type = 'checkbox'; c.value = k;
+    c.onchange = () => { if (checked) check(); };
+    l.append(c, el('span', v)); return l;
+  }));
+  reset();
+}).catch(e => $('error').replaceChildren(el('p', 'The sample did not load: ' + e.message, 'no')));
+</script>
+</body>
+</html>
