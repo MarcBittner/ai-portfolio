@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workflow retooling desk</title>
+<style>
+:root{--ink:#17222e;--mute:#5b6b7a;--line:#d8dfe6;--acc:#0b5fa5;--bg:#f4f6f8}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:900px;margin:auto;padding:14px 14px 190px}h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.1rem;margin:.1em 0 .5em}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.mute{color:var(--mute);font-size:.9rem}button{font:inherit;padding:8px 14px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}input{font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;max-width:100%}
+.row{border-top:1px solid var(--line);padding:9px 0}.tag{display:inline-block;border-radius:6px;padding:1px 7px;background:#e7eef5;font-size:.82rem}
+.hold{background:#fdf0d5}.ok{background:#dcf2e1}.bar{height:7px;background:var(--acc);border-radius:4px;margin-top:4px}
+.fields{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px}
+#tour p{margin:0 0 8px}#tour button{background:#fff;color:var(--ink);border-color:#fff;padding:5px 12px;margin-right:6px}
+.lit{outline:3px solid #e8a317;outline-offset:2px}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Workflow retooling desk</h1>
+<p class="mute">For an IT services firm that serves schools and public agencies. Every customer, quote, price and volume here is made up. Nothing is sent to a real CRM or ERP.</p>
+<button class="alt" id="start">Take the tour</button>
+
+<section id="s1"><h2>1. Which workflow to retool first</h2>
+<div class="fields"><label>Staff cost per hour <input id="rate" type="number" value="60" min="10" max="500" style="width:6em"></label>
+<label>Cost per build week <input id="week" type="number" value="4000" min="500" max="50000" style="width:7em"></label></div>
+<div id="rank"></div></section>
+
+<section id="s2"><h2>2. Won quotes into ERP orders</h2>
+<p class="mute">Rules check each won CRM quote. Clean ones are posted to a stand-in ERP. Anything else waits for a person. Running twice never creates a second order.</p>
+<button id="run">Run the won quotes</button> <span id="summary" class="tag"></span>
+<div id="held"></div><h2 style="margin-top:12px">ERP orders</h2><div id="orders"></div>
+<details><summary>Audit log</summary><div id="log" class="mute"></div></details></section>
+
+<section id="s3"><h2>3. Ask the procedures</h2>
+<p class="mute">Answers come only from the six written procedures and name the one used. No match, no answer.</p>
+<div class="fields"><input id="q" size="34" maxlength="200" value="Does a funded school order need a funding reference?"><button id="ask">Ask</button></div>
+<div id="answer"></div></section>
+
+<section id="s4"><h2>4. What may reach a model</h2><div id="gov"></div></section>
+</main>
+<div id="tour" hidden><p id="text"></p><button id="next">Next</button><button id="end">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Check the fields.');return d}
+async function rank(){try{const d=await api(`/api/rank?rate=${+$('rate').value}&week=${+$('week').value}`);
+ const top=Math.max(...d.workflows.map(w=>w.monthly_value));
+ $('rank').innerHTML=d.workflows.map((w,i)=>`<div class="row"><b>${i+1}. ${esc(w.name)}</b> <span class="tag ${w.verdict==='Build'?'ok':'hold'}">${w.verdict}</span><br>
+ <span class="mute">${w.system} · ${w.hours_saved} hours and ${money(w.monthly_value)} saved a month · ${w.build_weeks} build weeks · pays back in ${w.payback_months} months</span>
+ <div class="bar" style="width:${100*w.monthly_value/top}%"></div></div>`).join('');
+ $('gov').innerHTML=d.governance.map(g=>`<div class="row"><b>${g[0]} data</b><br>${g[1]}. <span class="mute">${g[2]}.</span></div>`).join('')}
+ catch(e){$('rank').textContent=e.message}}
+function draw(s){
+ $('held').innerHTML=s.held.map(h=>`<div class="row"><b>${h.quote}</b> ${esc(h.customer)} · ${money(h.total)} <span class="tag hold">${h.rejected?'Sent back':'Waiting for a person'}</span>
+ <ul>${h.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>${h.rejected?'':`<div class="fields" data-q="${h.quote}"><input placeholder="Your name" class="who" maxlength="60" size="12"><input placeholder="Reason" class="note" maxlength="200">
+ <button data-a="1">Approve</button><button data-a="" class="alt">Send back</button><span class="mute err"></span></div>`}</div>`).join('');
+ $('orders').innerHTML=s.orders.map(o=>`<div class="row"><span class="tag ok">${o.order}</span> ${o.quote} ${esc(o.customer)} · ${money(o.total)}<br><span class="mute">${esc(o.by)}</span></div>`).join('')||'<p class="mute">None yet.</p>';
+ $('log').innerHTML=s.log.map(l=>`<div>${esc(l)}</div>`).join('')}
+$('held').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const f=b.parentElement;
+ try{draw(await api('/api/decide',{quote:f.dataset.q,approve:!!b.dataset.a,who:f.querySelector('.who').value,note:f.querySelector('.note').value}))}
+ catch(x){f.querySelector('.err').textContent=x.message}};
+$('run').onclick=async()=>{const d=await api('/api/run',{});$('summary').textContent=`${d.posted} posted, ${d.waiting} held, ${d.skipped} already handled`;draw(d)};
+$('ask').onclick=async()=>{try{const d=await api('/api/ask',{question:$('q').value});
+ $('answer').innerHTML=`<p>${esc(d.answer)}</p>`+(d.source?`<p class="mute">Source: ${d.source.id} ${esc(d.source.title)}. Wording: ${esc(d.how)}.</p>`:'')}
+ catch(e){$('answer').textContent=e.message}};
+$('rate').onchange=$('week').onchange=rank;
+const STEPS=[['s1','The list ranks six internal workflows by how fast automating each pays back. Change the hourly cost and watch the figures move. Weak data goes to the bottom.'],
+['run','Press "Run the won quotes". Four quotes go straight to ERP orders and four are held, each with its reason.'],
+['held','For a held quote, give your name and a reason, then approve it or send it back. The audit log records who did it.'],
+['s3','Ask a question about the procedures. The answer names its source. Ask about something else and it declines.'],
+['s4','Each data class has a rule for what a model may see and who signs off. These are example rules.']];
+let at=0;
+function step(){document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));const [id,t]=STEPS[at];$('tour').hidden=false;
+ $('text').textContent=`${at+1} of ${STEPS.length}. ${t}`;$(id).classList.add('lit');$(id).scrollIntoView({block:'start',behavior:'smooth'});$('next').hidden=at===STEPS.length-1}
+function close_(){$('tour').hidden=true;document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'))}
+$('start').onclick=()=>{at=0;step()};$('next').onclick=()=>{at++;step()};$('end').onclick=close_;
+api('/api/state').then(draw);rank();
+</script></body></html>
