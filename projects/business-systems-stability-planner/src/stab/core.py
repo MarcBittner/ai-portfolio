@@ -3,6 +3,7 @@
 from itertools import combinations
 
 SEV2_WEIGHT, FAILED_CHANGE_WEIGHT, QUARTERS = 0.25, 0.1, 4
+STOPPED_SHARE = 0.1
 
 # id: name, people affected, severe incidents, lesser incidents, failed changes (all a quarter), hours to restore
 SYSTEMS = {
@@ -44,7 +45,7 @@ def hours_lost(system, work=()):
         sev1, sev2 = sev1 * (1 - less_incidents), sev2 * (1 - less_incidents)
         restore *= 1 - less_time
         failed *= 1 - less_failed
-    return people * restore * (sev1 + SEV2_WEIGHT * sev2 + FAILED_CHANGE_WEIGHT * failed)
+    return STOPPED_SHARE * people * restore * (sev1 + SEV2_WEIGHT * sev2 + FAILED_CHANGE_WEIGHT * failed)
 
 
 def schedule(chosen, teams):
@@ -116,6 +117,10 @@ def plan(systems, chosen, budget, teams, hour_cost):
     }
 
 
+def pieces(n):
+    return f"{n} piece{'' if n == 1 else 's'}"
+
+
 def note(p, budget, teams):
     top = p["systems"][:3]
     lines = [
@@ -126,7 +131,7 @@ def note(p, budget, teams):
         return "\n".join([*lines, "The work ticked cannot be done as it stands: " + "; ".join(p["problems"]) + "."])
     if not p["chosen"]:
         return "\n".join([*lines, "No work is chosen."])
-    lines.append(f"Proposed: {len(p['chosen'])} pieces of work, ${p['cost']:,} of ${budget:,}, {teams} teams.")
+    lines.append(f"Proposed: {pieces(len(p['chosen']))} of work, ${p['cost']:,} of ${budget:,}, {teams} teams.")
     for s in p["schedule"]:
         when = f"Q{s['from']}" if s["from"] == s["to"] else f"Q{s['from']}-Q{s['to']}"
         lines.append(f"- {when}: {s['label']}")

@@ -32,7 +32,7 @@ function draw(p) {
   }));
   const v = $("#verdict");
   v.className = p.problems.length ? "bad" : "good";
-  v.replaceChildren(el("strong", p.problems.length ? "This plan cannot be done" : `${p.chosen.length} pieces of work, ${money(p.cost)}`));
+  v.replaceChildren(el("strong", p.problems.length ? "This plan cannot be done" : !p.chosen.length ? "No work chosen yet" : `Plan: ${p.chosen.length} ${p.chosen.length === 1 ? "piece" : "pieces"} of work, ${money(p.cost)}`));
   if (p.problems.length) v.append(...p.problems.map((t) => el("div", t)));
   else v.append(el("div", `Lost hours a quarter: ${num(p.lost_now)} → ${num(p.lost_after)}`), el("div", `Time returned: ${money(p.value_a_year)} a year, ${money(p.value_2027)} of it in 2027`));
   $("#quarters").replaceChildren(...(p.schedule.length ? [1, 2, 3, 4] : []).map((q) => {
