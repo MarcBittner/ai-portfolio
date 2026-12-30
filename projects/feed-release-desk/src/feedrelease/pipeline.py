@@ -96,7 +96,7 @@ def run(text: str, c: Contract) -> dict:
         amount = cents(rec["amount"])
         received += amount or 0
         why = reasons(rec, c)
-        if False:
+        if not why and c.unique_claim and rec["claim_id"] in seen:
             why = ["duplicate claim id"]
         if why:
             quarantine.append({"line": line, "claim_id": rec["claim_id"], "reasons": why})
