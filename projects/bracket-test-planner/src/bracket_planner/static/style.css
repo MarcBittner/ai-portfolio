@@ -31,3 +31,4 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); bor
 #tour p { margin: 0 auto .5rem; max-width: 58rem; }
 #tour .tabs { max-width: 58rem; margin: 0 auto; }
 body.touring { padding-bottom: 13rem; }
+#race svg { max-width: 34rem; }
