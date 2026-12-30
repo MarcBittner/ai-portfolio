@@ -1937,5 +1937,6 @@
  "launch-cut-room": "https://launch-cut-room-demo.tanglement.dev",
  "soc2-period-evidence-desk": "https://soc2-period-evidence-desk.demo.tanglement.ai",
  "ai-coach-workflow-bench-demo": "https://ai-coach-workflow-bench.demo.tanglement.ai",
- "block-install-sequencer": "https://block-install-sequencer.demo.tanglement.ai"
+ "block-install-sequencer": "https://block-install-sequencer.demo.tanglement.ai",
+  "governed-ops-layer": "https://governed-ops-layer.demo.tanglement.ai"
 }
