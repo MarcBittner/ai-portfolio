@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remote hands work order desk</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f4f5f7;color:#182230}
+main{max-width:1060px;margin:0 auto;padding:16px 16px 220px}
+h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:12px 0 4px}
+p{margin:.3rem 0 .7rem}.muted{color:#5b6677;font-size:.9rem}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.grid{display:grid;gap:0 14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+button,select,input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #b9c0cc;background:#fff;color:inherit;min-height:42px;max-width:100%}
+button{cursor:pointer}
+button.main{background:#1f4fd8;border-color:#1f4fd8;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.fields label{display:block;font-size:.85rem;color:#5b6677;min-width:0}
+.fields select,.fields input{width:100%;color:#182230}
+ul,ol{margin:4px 0;padding-left:20px}li{overflow-wrap:anywhere;margin:4px 0}
+.ok{color:#11602c;font-weight:600}.no{color:#a3160f;font-weight:600}
+.msg{border-left:4px solid #1f4fd8;background:#eef2fd;padding:8px 10px;border-radius:0 8px 8px 0;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-top:1px solid #e3e6ec;padding:6px 4px;text-align:left}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:0 auto;background:#101828;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006}
+#tour button{color:#101828}
+.lit{outline:3px solid #f5a524;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Remote hands work order desk</h1>
+<p>Plan a job in a data hall you are not standing in. It is checked against space, power, spares and trading hours, turned into exact steps for the technician on site, and closed only when their report matches.</p>
+<p class="muted">The sites, providers, servers, serial numbers and tickets here are all made up.</p>
+<button id="start-tour">Guided tour</button>
+<div class="grid">
+<section>
+<div class="card" id="job">
+<h2>1. The job</h2>
+<div class="row" id="samples">
+<button data-s="psu">Failed power supply</button>
+<button data-s="gpu">Add a GPU node</button>
+<button data-s="nic">Swap a network card at noon</button>
+<button data-s="old">Retire an old server</button>
+</div>
+<div class="fields">
+<label>Job<select id="kind"><option value="replace">Replace a failed part</option><option value="install">Rack a new server</option><option value="remove">Decommission a server</option></select></label>
+<label>Start, local time<input id="start" value="18:00"></label>
+<label data-for="replace remove">Server<select id="asset"></select></label>
+<label data-for="replace">Part<select id="part"><option>PSU</option><option>NIC</option><option>SSD</option></select></label>
+<label data-for="install">New server<select id="model"></select></label>
+<label data-for="install">Rack<select id="rack"></select></label>
+<label data-for="install">Lowest unit<input id="u" type="number" min="1" max="42" value="20"></label>
+</div>
+<button class="main" id="go">Check and write the work order</button>
+<p class="no" id="error" role="alert"></p>
+</div>
+<div class="card" id="racks"><h2>Racks now</h2><p class="muted">Current on one feed if the other is lost.</p><div class="scroll"><table id="racktable"></table></div></div>
+</section>
+<section>
+<div class="card" id="order"><h2>2. Work order</h2><div id="orderbody" aria-live="polite"><p class="muted">Pick a sample or press the blue button.</p></div></div>
+<div class="card" id="report"><h2>3. Their report</h2>
+<p class="muted">Type what came back from site, or load an example.</p>
+<div class="row"><button id="bad">Load a report with a wrong serial</button><button id="good">Load a matching report</button></div>
+<div class="fields">
+<label>Rack<input id="r-rack"></label><label>Lowest unit<input id="r-u" type="number"></label>
+<label>Serial removed<input id="r-out"></label><label>Serial fitted<input id="r-in"></label>
+<label>Status light<select id="r-light"><option value="">not stated</option><option>green</option><option>amber</option></select></label><label>Photos sent<input id="r-photos" type="number" min="0" value="0"></label>
+</div>
+<button class="main" id="close">Check the report</button>
+<div id="closebody" aria-live="polite"></div>
+</div>
+</section>
+</div>
+<div class="card" id="providers"><h2>4. Provider scorecard</h2>
+<div class="row"><label for="sla">First response agreed within</label><select id="sla"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">60 minutes</option></select></div>
+<div class="scroll"><table id="scores"></table></div>
+<p class="muted">Escalate when fewer than 9 in 10 tickets meet the agreed time.</p>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tour-text"></p><div class="row"><button id="tour-next">Next</button><button id="tour-end">Close tour</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+const SAMPLES={psu:{kind:'replace',asset:'gw-01',part:'PSU',start:'18:00'},gpu:{kind:'install',model:'gpu-4u',rack:'H-R14',u:20,start:'18:00'},nic:{kind:'replace',asset:'gw-11',part:'NIC',start:'12:00'},old:{kind:'remove',asset:'old-07',start:'18:00'}};
+let order=null,job=null;
+async function call(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'the input was not accepted');
+  return d;
+}
+function show(){document.querySelectorAll('[data-for]').forEach(n=>n.hidden=!n.dataset.for.split(' ').includes($('kind').value))}
+function read(){
+  const k=$('kind').value,j={kind:k,start:$('start').value.trim()};
+  if(k==='install')Object.assign(j,{model:$('model').value,rack:$('rack').value,u:Number($('u').value)||null});
+  else{j.asset=$('asset').value;if(k==='replace')j.part=$('part').value}
+  return j;
+}
+function clearReport(){for(const i of ['r-rack','r-u','r-out','r-in','r-light'])$(i).value='';$('r-photos').value=0;$('closebody').replaceChildren()}
+async function run(){
+  $('error').textContent='';clearReport();order=null;
+  job=read();
+  const box=$('orderbody');
+  try{order=await call('/api/plan',job)}catch(e){box.replaceChildren(el('p','No work order.','muted'));$('error').textContent=e.message;return}
+  box.replaceChildren(el('h3',order.what),el('p',order.site+' · '+order.provider+' · about '+order.hours+' h','muted'),el('p',order.ok?'Ready to send':'Blocked: fix this before anything goes to site',order.ok?'ok':'no'));
+  const ul=el('ul');
+  for(const c of order.checks){const li=el('li');li.append(el('span',(c.ok?'✓ ':'✗ ')+c.name+': ',c.ok?'ok':'no'),c.detail+(c.fix?'. To do: '+c.fix+'.':''));ul.append(li)}
+  box.append(ul);
+  if(order.ok){const ol=el('ol');for(const s of order.steps){const li=el('li',s.do+' ');li.append(el('span','Send back: '+s.send_back+'.','muted'));ol.append(li)}box.append(el('h3','Steps for the technician'),ol)}
+}
+function fill(wrong){
+  if(!order||!order.ok){$('closebody').replaceChildren(el('p','Write a work order that is ready to send first.','no'));return}
+  const t=order.target,swap=s=>s?s.slice(0,-1)+(s.endsWith('X')?'Y':'X'):'';
+  $('r-rack').value=t.rack;$('r-u').value=t.u;
+  $('r-out').value=(wrong&&!t.serial_in)?swap(t.serial_out):(t.serial_out||'');
+  $('r-in').value=wrong?swap(t.serial_in):(t.serial_in||'');
+  $('r-light').value=job.kind==='remove'?'':'green';$('r-photos').value=order.steps.length;$('closebody').replaceChildren();
+}
+async function check(){
+  const box=$('closebody');
+  if(!order||!order.ok){box.replaceChildren(el('p','Write a work order that is ready to send first.','no'));return}
+  try{
+    const d=await call('/api/close',{job,report:{rack:$('r-rack').value,u:Number($('r-u').value)||null,serial_out:$('r-out').value,serial_in:$('r-in').value,light:$('r-light').value,photos:Number($('r-photos').value)||0}});
+    const ul=el('ul');
+    for(const x of d.lines)ul.append(el('li',(x.ok?'✓ ':'✗ ')+x.name+': expected '+x.expected+', got '+x.got,x.ok?'ok':'no'));
+    box.replaceChildren(el('p',d.closed?'Work order closed':'Kept open',d.closed?'ok':'no'),ul,el('p',d.reply,'msg'));
+  }catch(e){box.replaceChildren(el('p',e.message,'no'))}
+}
+function pick(k){const s=SAMPLES[k];for(const [f,v] of Object.entries(s))$(f).value=v;show();return run()}
+function table(id,head,rows){const t=$(id);t.replaceChildren();const h=el('tr');head.forEach(x=>h.append(el('th',x)));t.append(h);for(const r of rows){const tr=el('tr');r.forEach(x=>{const td=el('td');td.append(x);tr.append(td)});t.append(tr)}}
+async function scores(){
+  const d=await call('/api/providers?sla='+$('sla').value);
+  table('scores',['Provider','Met','Late','Worst, min','Redone','Action'],d.providers.map(p=>[p.provider,p.met_percent+' %',p.late+' of '+p.tickets,p.worst_minutes,p.redone,el('span',p.escalate?'Escalate':'None',p.escalate?'no':'ok')]));
+}
+const steps=[
+  ['A power supply has failed in an order gateway. This checks the spare, the live role and the clock, then writes the steps.','order',()=>pick('psu')],
+  ['The technician reports a serial that is not the spare you named. Press "Check the report": the order stays open and the reply is written.','report',async()=>{await pick('psu');fill(true);await check()}],
+  ['With the right serial, light and photos, it closes.','report',async()=>{fill(false);await check()}],
+  ['A GPU node would overload the rack if one power feed failed, so no work order is written.','order',()=>pick('gpu')],
+  ['Change the agreed response time and see which provider to escalate.','providers'],
+  ['Now try your own job.','job']];
+let at=-1;
+function step(i){
+  document.querySelectorAll('.lit').forEach(n=>n.classList.remove('lit'));
+  at=i;
+  if(i<0||i>=steps.length){$('tour').hidden=true;return}
+  const [text,target,act]=steps[i];
+  $('tour').hidden=false;$('tour-text').textContent=(i+1)+' of '+steps.length+'. '+text;
+  $('tour-next').textContent=i===steps.length-1?'Finish':'Next';
+  Promise.resolve(act?.()).then(()=>{const n=$(target);n.classList.add('lit');n.scrollIntoView({block:'start',behavior:'smooth'})});
+}
+$('start-tour').onclick=()=>step(0);$('tour-next').onclick=()=>step(at+1);$('tour-end').onclick=()=>step(-1);
+$('kind').onchange=show;$('go').onclick=run;$('close').onclick=check;$('bad').onclick=()=>fill(true);$('good').onclick=()=>fill(false);$('sla').onchange=scores;
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pick(b.dataset.s));
+call('/api/world').then(d=>{
+  for(const s of d.servers)$('asset').add(new Option(s.asset+' · '+s.role,s.asset));
+  for(const [k,m] of Object.entries(d.models))$('model').add(new Option(m.label,k));
+  for(const r of Object.keys(d.racks))$('rack').add(new Option(r,r));
+  table('racktable',['Rack','Now','Limit'],Object.entries(d.racks).map(([r,v])=>[r,v.amps_now+' A',v.limit+' A']));
+  show();
+});
+scores();
+</script>
+</body>
+</html>
