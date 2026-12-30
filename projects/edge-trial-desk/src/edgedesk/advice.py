@@ -67,7 +67,7 @@ def plan(edge: str, web: bool, app: bool, api: bool) -> dict:
     name, where, snippet = EDGES[edge]
     steps, gaps = [f"{where} Start in monitor mode: record the verdict, stop nothing."], []
     if web:
-        steps.append("Website: add the page script, so a browser can be told apart from a script that only fetches pages.")
+        steps.append("Website: add the page script, to tell a browser from a script that only fetches pages.")
     if app:
         steps.append("Mobile app: ship the app SDK. The page script never runs there, so a script rule would stop "
                      "every app user.")
