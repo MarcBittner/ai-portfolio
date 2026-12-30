@@ -71,6 +71,8 @@ def max_days(score):
 def accept(c, state, role, days):
     if state != "failing":
         raise Refused("Only a confirmed gap can be accepted. Run the check first." if state != "proven" else "There is no gap to accept here.")
+    if role != "owner":
+        raise Refused(f"{ROLES[role]} cannot accept this risk. Security advises; the business owner of the product accepts.")
     score = c["harm"][0] * c["harm"][1] * c["harm"][2]
     if days > max_days(score):
         raise Refused(f"A risk scored {score} may be accepted for at most {max_days(score)} days. Asked for {days}.")
