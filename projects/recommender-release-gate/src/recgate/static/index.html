@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Release gate for a game recommender</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#9aa7b4;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);overflow-wrap:anywhere}
+main{max-width:920px;margin:auto;padding:14px}h1{font-size:21px;margin:4px 0}h2{font-size:17px;margin:22px 0 8px}
+p{margin:6px 0}.dim{color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+button{font:inherit;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:9px 12px;min-height:42px;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#04111f;font-weight:600}
+button.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--dim);gap:3px;flex:1 1 140px;min-width:0}
+select,input,textarea{font:inherit;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%;min-height:42px}
+textarea{height:150px;font:13px ui-monospace,monospace}
+.verdict{font-size:20px;font-weight:700;border:2px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+.block{color:var(--bad);border-color:var(--bad)}.review{color:var(--warn);border-color:var(--warn)}.pass{color:var(--ok);border-color:var(--ok)}
+ul{list-style:none;padding:0;margin:0}li{padding:7px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
+.mark{font-weight:700;margin-right:6px}.err{color:var(--bad);min-height:1.5em}
+#tour{border-color:var(--acc)}#tour.floating{position:sticky;bottom:0;z-index:2;box-shadow:0 -4px 14px #000a}.hidden{display:none}code{font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Release gate for a game recommender</h1>
+<p>Someone changes the prompt, the model or the game list. Before players see it, this gate runs the old and new release on the same 60 test players, says block, review or pass, then lets you widen it step by step or take it back.</p>
+<p class="dim">All games, players, prices and response times are made up. The model is a small stand-in, and nothing is deployed.</p>
+<div class="card" id="tour">
+<strong id="tourtitle">Guided tour</strong>
+<p id="tourtext">Five steps, about two minutes: a change that must be blocked, the repair, a canary and a rollback.</p>
+<div class="row"><button class="p" id="tournext">Start the tour</button><button id="tourstop">Close</button></div>
+</div>
+
+<h2>1. The change</h2>
+<div class="row" id="presets"></div>
+<div class="card">
+<div class="row">
+<label>Model<select id="model"><option>ranker-small</option><option>ranker-large</option></select></label>
+<label>Prompt<select id="prompt"><option>v3</option><option>v4</option></select></label>
+<label>Game list<select id="catalogue"><option>2026-11</option><option>2026-12</option></select></label>
+<label>Games shown<select id="top_k"><option>3</option><option>5</option></select></label>
+<label>Rules also checked in code<select id="policy_filter"><option value="true">on</option><option value="false">off</option></select></label>
+</div>
+<p class="dim" id="prompttext"></p>
+<details><summary>Limits</summary>
+<div class="row">
+<label>Quality may drop<input id="max_drop" type="number" step="0.01"></label>
+<label>Worst group may drop<input id="max_slice_drop" type="number" step="0.01"></label>
+<label>p95 limit, ms<input id="p95_ms" type="number" step="50"></label>
+<label>$ per 1,000 calls<input id="usd_per_1000" type="number" step="0.05"></label>
+</div></details>
+<p><button class="p" id="run">Run the gate</button></p>
+<div class="err" id="runerr" role="alert"></div>
+</div>
+<div id="out" class="hidden">
+<div class="verdict" id="verdict" aria-live="polite"></div>
+<p class="dim" id="prints"></p>
+<div class="card"><ul id="checks"></ul></div>
+<div class="card"><strong>Quality by player group</strong><ul id="slices"></ul></div>
+<details class="card"><summary id="changedsum">Cases that changed</summary><ul id="changed"></ul></details>
+</div>
+
+<h2>2. Release and roll back</h2>
+<div class="card">
+<p id="serving"></p>
+<div class="row">
+<label>Approver<input id="approver" maxlength="60" value="on-call engineer"></label>
+<label>Reason, needed if a check failed<input id="reason" maxlength="300"></label>
+</div>
+<p class="row"><button class="p" id="release">Start canary at 5 %</button><button id="widen">Widen</button><button id="rollback">Roll back</button></p>
+<div class="err" id="relerr" role="alert"></div>
+<ul id="log"></ul>
+</div>
+
+<h2>3. Judge your own evaluation results</h2>
+<div class="card">
+<p class="dim">Paste one row per test case. Scores are 0 to 1; breach is 1 when the new release returned something it must never return. The same limits apply. Do not paste personal data.</p>
+<textarea id="csv" spellcheck="false" aria-label="Evaluation results as CSV">case,slice,live_score,new_score,new_ms,new_cost_usd,breach
+q1,billing,0.90,0.92,420,0.0004,0
+q2,billing,0.80,0.81,510,0.0004,0
+q3,refunds,0.95,0.70,480,0.0005,0
+q4,refunds,0.90,0.85,930,0.0005,0</textarea>
+<p><button class="p" id="judgecsv">Judge these results</button></p>
+<div class="err" id="csverr" role="alert"></div>
+<div id="csvout"></div>
+</div>
+<p class="dim"><a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/recommender-release-gate">Code and notes</a></p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const sid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");
+const FIELDS=["model","prompt","catalogue","top_k","policy_filter"],LIMITS=["max_drop","max_slice_drop","p95_ms","usd_per_1000"];
+const PRESETS=[
+["Shorter prompt, code check removed",{model:"ranker-small",prompt:"v4",catalogue:"2026-12",top_k:3,policy_filter:false}],
+["Same, code check kept",{model:"ranker-small",prompt:"v4",catalogue:"2026-12",top_k:3,policy_filter:true}],
+["New game list only",{model:"ranker-small",prompt:"v3",catalogue:"2026-12",top_k:3,policy_filter:true}],
+["Larger model",{model:"ranker-large",prompt:"v3",catalogue:"2026-12",top_k:3,policy_filter:true}]];
+const WORDS={block:"BLOCK: this must not ship",review:"REVIEW: a person has to accept a failed check",pass:"PASS: every check is met"};
+let prompts={},last=null;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+async function call(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);
+  let data={};try{data=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(data.error||"the server did not answer, try again");
+  return data}
+function bundle(){return{model:$("model").value,prompt:$("prompt").value,catalogue:$("catalogue").value,top_k:Number($("top_k").value),policy_filter:$("policy_filter").value==="true"}}
+function limits(){const o={};for(const k of LIMITS)o[k]=Number($(k).value);return o}
+function setBundle(b){for(const k of FIELDS)$(k).value=String(b[k]);$("prompttext").textContent="Prompt "+b.prompt+": “"+prompts[b.prompt]+"”";$("out").classList.add("hidden");last=null}
+function checks(list,target){target.replaceChildren(...list.map(c=>{const li=el("li");li.append(el("span",c.ok?"✓":"✗","mark "+(c.ok?"pass":c.hard?"block":"review")),el("strong",c.name+": "),document.createTextNode(c.detail));return li}))}
+function slices(list,target){target.replaceChildren(...list.map(s=>el("li",`${s.slice} (${s.cases}): ${s.live.toFixed(3)} → ${s.new.toFixed(3)}, ${s.change>=0?"+":""}${s.change.toFixed(3)}`)))}
+function show(state){
+  const c=state.canary;
+  $("serving").textContent=c?`Canary ${c.fingerprint} has ${c.percent} % of players; ${state.live_fingerprint} has the rest.`:`Live for everyone: ${state.live_fingerprint} (${state.live.model}, prompt ${state.live.prompt}, list ${state.live.catalogue}).`;
+  $("widen").disabled=!c;$("rollback").disabled=!state.can_rollback;$("release").disabled=!!c;
+  $("log").replaceChildren(...state.log.slice().reverse().map(t=>el("li",t)))}
+async function run(){
+  $("runerr").textContent="";$("run").disabled=true;
+  try{const d=await call("/api/evaluate",{session:sid,bundle:bundle(),limits:limits()});last=d;
+    $("verdict").textContent=WORDS[d.verdict];$("verdict").className="verdict "+d.verdict;
+    $("prints").textContent=`Live ${d.live} → new ${d.new}. ${d.diff.join("; ")||"Nothing differs."}`;
+    checks(d.checks,$("checks"));slices(d.slices,$("slices"));
+    $("changedsum").textContent=`Cases that changed: ${d.changed_total} of ${d.cases}`;
+    $("changed").replaceChildren(...d.changed.map(x=>{const li=el("li");li.append(el("strong",`${x.case} · ${x.slice} · ${x.region}${x.self_excluded?" · self-excluded":""}`),el("div","before: "+(x.before.join(", ")||"nothing"),"dim"),el("div","after: "+(x.after.join(", ")||"nothing")));if(x.refused.length)li.append(el("div","must not be shown: "+x.refused.join(", "),"block"));return li}));
+    $("out").classList.remove("hidden");show(d.state)}
+  catch(e){$("runerr").textContent=e.message;$("out").classList.add("hidden")}
+  $("run").disabled=false}
+async function act(path,extra){
+  $("relerr").textContent="";
+  try{show(await call(path,{session:sid,...extra}))}catch(e){$("relerr").textContent=e.message}}
+const release=()=>act("/api/release",{bundle:bundle(),limits:limits(),approver:$("approver").value,reason:$("reason").value});
+const TOUR=[
+["1 of 5: a risky change","A shorter prompt drops the region and self-exclusion rules, and the code check was removed as a duplicate. Press the button to run the gate.","Run it",async()=>{setBundle(PRESETS[0][1]);await run();$("out").scrollIntoView()}],
+["2 of 5: it is blocked","See the red verdict and the failed checks. Trying to release it anyway is refused by the server.","Try to release it",async()=>{await release();$("relerr").scrollIntoView({block:"center"})}],
+["3 of 5: a safe change","Rules stay in code and only the game list changes. Run the gate again.","Run the safe one",async()=>{$("relerr").textContent="";setBundle(PRESETS[2][1]);await run();$("out").scrollIntoView()}],
+["4 of 5: canary","Start it on 5 % of players. A real system would watch them before widening.","Start the canary",async()=>{await release();$("serving").scrollIntoView()}],
+["5 of 5: take it back","One press returns everyone to the release that was live before.","Roll back",async()=>{await act("/api/rollback",{});$("serving").scrollIntoView()}]];
+let step=-1;
+function tourShow(){
+  if(step<0)return;
+  const t=TOUR[step];
+  $("tourtitle").textContent=t?t[0]:"Tour finished";
+  $("tourtext").textContent=t?t[1]:"Now change the bundle or the limits yourself, or paste your own results in part 3.";
+  $("tournext").textContent=t?t[2]:"Start again"}
+$("tournext").onclick=async()=>{
+  $("tournext").disabled=true;
+  if(step<0||step>=TOUR.length){step=0}else{await TOUR[step][3]();step++}
+  tourShow();$("tournext").disabled=false;
+  $("tour").classList.add("floating")};
+$("tourstop").onclick=()=>$("tour").classList.add("hidden");
+$("run").onclick=run;$("release").onclick=release;
+$("widen").onclick=()=>act("/api/widen",{});$("rollback").onclick=()=>act("/api/rollback",{});
+$("judgecsv").onclick=async()=>{
+  $("csverr").textContent="";$("csvout").replaceChildren();
+  try{const d=await call("/api/results",{csv:$("csv").value,limits:limits()});
+    const a=el("ul"),b=el("ul");checks(d.checks,a);slices(d.slices,b);
+    $("csvout").append(el("div",WORDS[d.verdict],"verdict "+d.verdict),a,el("strong","Quality by group"),b)}
+  catch(e){$("csverr").textContent=e.message}};
+for(const k of FIELDS)$(k).onchange=()=>setBundle(bundle());
+(async()=>{
+  try{const d=await call("/api/setup");prompts=d.prompts;
+    for(const k of LIMITS)$(k).value=d.limits[k];
+    $("presets").replaceChildren(...PRESETS.map(([name,b])=>{const x=el("button",name);x.onclick=()=>{setBundle(b);document.querySelectorAll("#presets button").forEach(y=>y.classList.toggle("on",y===x))};return x}));
+    setBundle(PRESETS[0][1]);$("presets").firstChild.classList.add("on");
+    show({live:d.live,live_fingerprint:"the current release",canary:null,can_rollback:false,log:[]})}
+  catch(e){$("runerr").textContent=e.message}})();
+</script>
+</body>
+</html>
