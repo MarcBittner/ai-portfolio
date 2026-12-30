@@ -46,6 +46,7 @@ def test_queue_is_ordered_by_expected_profit_and_bad_input_is_refused():
     profit = [r["revenue"]["views"] - r["fee"] for r in rows]
     assert profit == sorted(profit, reverse=True)
     assert {r["verdict"] for r in rows} == {desk.BUY, desk.HAGGLE, desk.PASS}
-    assert any(r["category"] == "stunts" and r["unchecked"]["views"] > 2 * r["views"] and r["unchecked"]["verdict"] != r["verdict"] for r in rows)
+    flipped = [r for r in rows if r["unchecked"]["verdict"] != r["verdict"]]
+    assert any(r["category"] == "stunts" and r["unchecked"]["views"] > 2 * r["views"] for r in flipped)
     assert client.post("/api/score", json={**CLIP, "seconds": 0}).status_code == 422
     assert client.get("/api/queue?rpm=0").status_code == 422
