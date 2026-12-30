@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automation run desk</title>
+<style>
+:root{--ink:#17212b;--mut:#5b6773;--line:#d9dee4;--bg:#f4f5f7;--card:#fff;--blue:#1d5fd1;--ok:#17703a;--warn:#8a5a00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1180px;margin:auto;padding:16px}
+h1{margin:4px 0;font-size:1.55rem}h2{font-size:1.1rem;margin:0 0 10px}
+.mut{color:var(--mut);font-size:.9rem}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+label{display:block;font-weight:600;font-size:.9rem;margin:8px 0 3px}
+input,textarea,select{width:100%;font:inherit;padding:8px;border:1px solid #aeb6c0;border-radius:7px;background:#fff;color:var(--ink)}
+button,.btn{font:inherit;padding:9px 14px;border-radius:7px;border:1px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;text-decoration:none;display:inline-block}
+button.main{background:var(--blue);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.chip{padding:5px 10px;border-color:var(--line);color:var(--ink);font-size:.9rem}
+.stats{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+@media(min-width:700px){.stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px;text-align:center}
+.stat b{display:block;font-size:1.35rem}.stat span{font-size:.78rem;color:var(--mut)}
+.run{border:1px solid var(--line);border-radius:9px;padding:10px;margin-bottom:10px;overflow-wrap:anywhere}
+.tag{display:inline-block;border-radius:20px;padding:1px 10px;font-size:.8rem;font-weight:700;border:1px solid currentColor}
+.completed{color:var(--ok)}.waiting,.needs_person{color:var(--warn)}.failed{color:var(--bad)}
+ol.log{margin:8px 0 0;padding:0;list-style:none;font-size:.9rem}
+.log li{display:grid;grid-template-columns:82px minmax(0,1fr);gap:8px;padding:3px 0;border-top:1px dashed var(--line)}
+.log .fail{color:var(--bad)}.log .retry,.log .hold,.log .skip{color:var(--warn)}
+.reply{background:#eef3fc;border-radius:7px;padding:8px;margin-top:8px}
+.task{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding:10px 0}
+.task .name{grid-column:1/-1}.task label{margin:0;font-weight:400;font-size:.78rem}
+@media(min-width:900px){.task{grid-template-columns:3fr 1fr 1fr 1fr 1fr}.task .name{grid-column:auto}}
+.err{color:var(--bad);font-weight:600;min-height:1.2em}
+.lit{box-shadow:0 0 0 4px #f2a900}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;margin:auto;max-width:560px;background:var(--ink);color:#fff;border-radius:10px;padding:12px;z-index:5}
+#tour button{background:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>Automation run desk</h1>
+<p>A small shop's inbox workflow: web message to CRM to reply. Send a message, break something on purpose, and see what the automation does about it.</p>
+<p class="mut">The shop, the people and the CRM are made up. Nothing is really sent. Sorting uses fixed word rules, not an AI model.</p>
+<div class="row"><button id="startTour">Take the tour</button><a class="btn" href="/runbook.txt" target="_blank" rel="noopener">Runbook</a><button id="reset">Start over</button></div>
+
+<div class="stats" id="stats" aria-live="polite"></div>
+
+<div class="grid two">
+<section id="compose">
+  <h2>1. Send a message</h2>
+  <div class="row" id="samples"></div>
+  <form id="form">
+    <label for="name">Name</label><input id="name" maxlength="60" required>
+    <label for="email">Email</label><input id="email" type="email" maxlength="100" required>
+    <label for="message">Message</label><textarea id="message" rows="3" maxlength="600" required></textarea>
+    <label for="fault">Break something</label><select id="fault"></select>
+    <div class="row"><button class="main" id="go">Run the workflow</button></div>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+</section>
+<section id="log">
+  <h2>2. Run log</h2>
+  <div id="runs"><p class="mut">No runs yet. Pick a message and press Run the workflow.</p></div>
+</section>
+</div>
+
+<section id="finder" style="margin-top:14px">
+  <h2>3. What should we automate next?</h2>
+  <p class="mut">Change the numbers for your own repeated tasks, then rank. "Rule share" is the part that follows a fixed rule. The hours are an estimate from your numbers.</p>
+  <div id="tasks"></div>
+  <div class="row"><button class="main" id="rank">Rank the tasks</button></div>
+  <p class="err" id="rankErr" role="alert"></p>
+  <ol id="ranked"></ol>
+</section>
+<div style="height:170px"></div>
+</main>
+<div id="tour" hidden><div id="tourText"></div><div class="row"><button id="tourNext">Next</button><button id="tourEnd">Close</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+let session = "", setup = null;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const STATUS = {completed: "Sent", waiting: "Waiting for approval", needs_person: "With a person", failed: "Failed", running: "Running"};
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const d = data.detail;
+    throw new Error(Array.isArray(d) ? d.map(x => x.loc[x.loc.length - 1] + ": " + x.msg).join("; ") : d || "The server did not answer. Try again.");
+  }
+  return data;
+}
+
+function stats(t) {
+  const items = [["runs", "runs"], ["sent", "replies sent"], ["waiting", "waiting"], ["failed", "failed"], ["retries", "retries"], ["duplicates", "duplicates blocked"]];
+  $("stats").replaceChildren(...items.map(([k, label]) => { const d = el("div", undefined, "stat"); d.append(el("b", t[k] || 0), el("span", label)); return d; }));
+}
+
+function button(text, fn, main) { const b = el("button", text, main ? "main" : ""); b.type = "button"; b.onclick = () => fn(b); return b; }
+
+async function act(path, body) {
+  $("err").textContent = "";
+  try { show(await api(path, {session, ...body})); } catch (e) { $("err").textContent = e.message; $("err").scrollIntoView({block: "center"}); }
+}
+
+function show(out) {
+  session = out.session;
+  stats(out.totals);
+  $("runs").replaceChildren(...out.runs.map(r => {
+    const box = el("div", undefined, "run");
+    const head = el("div");
+    head.append(el("span", STATUS[r.status], "tag " + r.status), el("strong", " " + r.id + " · " + r.label));
+    const log = el("ol", undefined, "log");
+    r.log.forEach(line => { const li = el("li", undefined, line.state); li.append(el("strong", line.step), el("span", line.text)); log.append(li); });
+    box.append(head, log);
+    if (r.reply) box.append(el("div", "Reply: " + r.reply, "reply"));
+    const row = el("div", undefined, "row");
+    if (r.status === "waiting") row.append(button("Approve and send", () => act("/api/decide", {run: r.id, approve: true}), true), button("Do not send", () => act("/api/decide", {run: r.id, approve: false})));
+    if (r.status === "failed" && r.fixable) row.append(button("Fix the mapping and replay", () => act("/api/replay", {run: r.id, fix_mapping: true}), true));
+    else if (r.status === "failed") row.append(button("Replay", () => act("/api/replay", {run: r.id}), true));
+    box.append(row);
+    return box;
+  }));
+}
+
+function pick(s) { $("name").value = s.name; $("email").value = s.email; $("message").value = s.message; }
+
+function taskRow(t) {
+  const d = el("div", undefined, "task");
+  const field = (label, key, type, cls) => {
+    const wrap = el("label", label, cls), i = el(type === "risk" ? "select" : "input");
+    if (type === "risk") ["low", "high"].forEach(v => i.append(new Option(v, v)));
+    else i.type = type;
+    i.value = t[key]; i.dataset.key = key; wrap.append(i); d.append(wrap);
+  };
+  field("Task", "name", "text", "name"); field("Times a week", "per_week", "number"); field("Minutes each", "minutes", "number");
+  field("Rule share %", "rule_share", "number"); field("Harm if wrong", "risk", "risk");
+  return d;
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  $("go").disabled = true;
+  await act("/api/submit", {name: $("name").value, email: $("email").value, message: $("message").value, fault: $("fault").value});
+  $("go").disabled = false;
+  if (!$("err").textContent) $("log").scrollIntoView({behavior: "smooth"});
+};
+
+$("rank").onclick = async () => {
+  $("rankErr").textContent = "";
+  const tasks = [...document.querySelectorAll(".task")].map(d => Object.fromEntries([...d.querySelectorAll("[data-key]")].map(i => [i.dataset.key, i.type === "number" ? Number(i.value) : i.value])));
+  try {
+    const out = await api("/api/rank", {tasks});
+    $("ranked").replaceChildren(...out.tasks.map(t => { const li = el("li"); li.append(el("strong", t.name), el("span", ": " + t.advice + ". About " + t.saved + " of " + t.hours + " hours a week saved.")); return li; }));
+  } catch (e) { $("rankErr").textContent = e.message; }
+};
+
+const STEPS = [
+  ["compose", "Pick a ready message or type your own, then press Run the workflow. 'Where is my order' goes through on its own."],
+  ["log", "Every step is written down. A refund stops here until you approve the reply."],
+  ["fault", "Now break something: duplicate delivery, a busy or dead CRM, or a renamed form field. Run again and read the log."],
+  ["stats", "These counters show what to watch: failures, retries, duplicates and replies waiting."],
+  ["finder", "Put in your own repeated tasks to see which to automate first and which to leave with a person."]
+];
+let at = -1;
+function step(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  at = i; $("tour").hidden = i < 0 || i >= STEPS.length;
+  if ($("tour").hidden) return;
+  const [id, text] = STEPS[i];
+  $(id).classList.add("lit"); $(id).scrollIntoView({block: "start", behavior: "smooth"});
+  $("tourText").textContent = (i + 1) + " of " + STEPS.length + ". " + text;
+  $("tourNext").textContent = i === STEPS.length - 1 ? "Done" : "Next";
+}
+$("startTour").onclick = () => step(0);
+$("tourNext").onclick = () => step(at + 1);
+$("tourEnd").onclick = () => step(-1);
+$("reset").onclick = () => location.reload();
+
+(async () => {
+  stats({});
+  try { setup = await api("/api/setup"); } catch (e) { $("err").textContent = e.message; return; }
+  $("samples").append(...setup.samples.map(s => button(s.label, () => pick(s))));
+  $("samples").querySelectorAll("button").forEach(b => b.classList.add("chip"));
+  Object.entries(setup.faults).forEach(([v, t]) => $("fault").append(new Option(t, v)));
+  pick(setup.samples[0]);
+  $("tasks").append(...setup.tasks.map(taskRow));
+})();
+</script>
+</body>
+</html>
