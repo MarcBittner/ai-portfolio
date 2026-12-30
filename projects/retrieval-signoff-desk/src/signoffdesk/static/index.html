@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrieval sign-off desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Retrieval sign-off desk</h1>
+  <p>What a client's IT and security reviewers ask about a retrieval platform for contact-center agents, in four screens you can run: who sees what, what it costs, whether the design still fits the content, and whether each role is tight.</p>
+  <p class="note">All content, people and volumes are made up. It runs a local index and calls no AWS service; the API has the shape of an API Gateway and Lambda service.</p>
+  <button id="tour-start" type="button">Take the tour</button>
+</header>
+<nav aria-label="Screens">
+  <button type="button" data-tab="ask" aria-pressed="true">Retrieval API</button>
+  <button type="button" data-tab="cost" aria-pressed="false">Cost model</button>
+  <button type="button" data-tab="base" aria-pressed="false">Re-baseline</button>
+  <button type="button" data-tab="iam" aria-pressed="false">IAM review</button>
+</nav>
+<main>
+<section id="ask">
+  <label for="q">Question from the agent's screen</label>
+  <input id="q" maxlength="500" value="Can the customer get a refund on a service plan?">
+  <div class="row">
+    <div><label for="who">Signed-in caller</label><select id="who"></select></div>
+    <div><label for="mode">Search</label><select id="mode"><option>hybrid</option><option>keyword</option><option>vector</option></select></div>
+  </div>
+  <label class="check"><input type="checkbox" id="old"> Include replaced documents</label>
+  <button id="send" class="main" type="button">Retrieve</button>
+  <p id="ask-summary" class="summary" role="status"></p>
+  <ol id="results"></ol>
+  <h2>Try what the other side gets wrong</h2>
+  <div class="row">
+    <button type="button" data-break="key">No API key</button>
+    <button type="button" data-break="groups">Send own groups</button>
+    <button type="button" data-break="version">Ask for v2</button>
+    <button type="button" data-break="json">Broken JSON</button>
+  </div>
+  <details id="wire" open><summary>Request and response</summary><pre id="req"></pre><pre id="res"></pre></details>
+</section>
+<section id="cost" hidden>
+  <p>Change any figure. The rates are examples: enter the ones from your price sheet.</p>
+  <form id="cost-form" class="grid"></form>
+  <button id="price" class="main" type="button">Price the design</button>
+  <p id="cost-summary" class="summary" role="status"></p>
+  <div class="scroll"><table id="cost-table"></table></div>
+</section>
+<section id="base" hidden>
+  <p>End of Phase 1: enter what the content inventory found. More than 15% away from the design, or a document nobody is allowed to read, goes to change control.</p>
+  <div id="inventory"></div>
+  <button id="rebase" class="main" type="button">Check against design</button>
+  <p id="base-summary" class="summary" role="status"></p>
+  <ul id="base-out"></ul>
+</section>
+<section id="iam" hidden>
+  <p>Paste a policy, or load one. The rules are a first pass, not a security approval.</p>
+  <div class="row">
+    <button type="button" id="load-loose">Load a loose policy</button>
+    <select id="component" aria-label="Component"></select>
+    <button type="button" id="load-tight">Load least privilege</button>
+  </div>
+  <label for="policy">IAM policy (JSON)</label>
+  <textarea id="policy" rows="14" maxlength="20000" spellcheck="false"></textarea>
+  <button id="review" class="main" type="button">Review the policy</button>
+  <p id="iam-summary" class="summary" role="status"></p>
+  <ul id="iam-out"></ul>
+</section>
+</main>
+<div id="tour" role="dialog" aria-labelledby="tour-text" hidden>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+  <button type="button" id="tour-end">End tour</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
