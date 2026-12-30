@@ -14,6 +14,8 @@ all of them or none.
 
 The poster and the model replies are made up. No AI model runs here.
 
+![Two actions committed and the headline changed on the poster](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/native-action-gate/docs/main.webp)
+
 ## Try it
 
 1. Press **Take the tour**, or pick a request under **1. Pick a request**.
@@ -33,6 +35,8 @@ The poster and the model replies are made up. No AI model runs here.
 | precondition | a missing or locked layer, or the wrong kind of layer |
 | result | a layer off the page, text that does not fit, text too faint to read |
 | approval | nothing: deleting and exporting wait for a person |
+
+![A reply refused as a whole because one action touches a locked layer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/native-action-gate/docs/after.webp)
 
 ## Why it is built this way
 
