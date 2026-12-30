@@ -50,3 +50,8 @@ def test_api_names_the_bad_field():
     assert r.status_code == 422 and r.json()["detail"].startswith("choices:")
     assert client.post("/api/plan", json={"businesses": ["nobody"]}).json()["detail"].startswith("businesses:")
     assert client.post("/api/plan", json={"businesses": []}).status_code == 200
+
+
+def test_report_heading_adds_no_period_after_a_name_that_has_one():
+    for chosen in (["redwood"], list(core.BUSINESSES)):
+        assert ".." not in core.plan(chosen, {})["report"]
