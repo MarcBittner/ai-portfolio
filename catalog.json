@@ -10798,5 +10798,10 @@
     "name": "safe-handoff-desk",
     "tag": "For staff who refer young people and families to partner agencies. An AI prototype turns a request into an email and a text, and tells both too much.",
     "url": "https://safe-handoff-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "threat-model-signoff-desk",
+    "tag": "A security consulting team wants AI to speed up threat models without sending a client anything nobody has checked.",
+    "url": "https://threat-model-signoff-desk.demo.tanglement.ai"
   }
 ]

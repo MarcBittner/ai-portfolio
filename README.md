@@ -2339,6 +2339,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2143 | **lab-to-core-handoff-call** | For whoever leads R&D engineering. The team builds prototypes for virtual desktops, partly with coding agents. | Python · UI | [open ↗](https://lab-to-core-handoff-call.demo.tanglement.ai) | [README](projects/lab-to-core-handoff-call/README.md) |
 | 2144 | **lesson-address-planner** | A learning site shows the same lesson in many courses and languages. Search engines and AI answers see copies, and may pick the wrong one or none. | Go · UI | [open ↗](https://lesson-address-planner.demo.tanglement.ai) | [README](projects/lesson-address-planner/README.md) |
 | 2145 | **safe-handoff-desk** | For staff who refer young people and families to partner agencies. An AI prototype turns a request into an email and a text, and tells both too much. | Python · UI | [open ↗](https://safe-handoff-desk.demo.tanglement.ai) | [README](projects/safe-handoff-desk/README.md) |
+| 2146 | **threat-model-signoff-desk** | A security consulting team wants AI to speed up threat models without sending a client anything nobody has checked. | FastAPI · UI · LLM | [open ↗](https://threat-model-signoff-desk.demo.tanglement.ai) | [README](projects/threat-model-signoff-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

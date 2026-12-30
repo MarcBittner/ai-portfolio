@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Threat model sign-off desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#182230;--mute:#596579;--line:#d8dee8;--bg:#f4f6fa;--acc:#1d4ed8;--ok:#166534;--bad:#b42318;--warn:#8a5300}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main,header{max-width:1100px;margin:auto;padding:14px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .3em}h3{font-size:1rem;margin:.2em 0}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.mute{color:var(--mute)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+button,select,input{font:inherit;min-height:42px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;max-width:100%}
+button{cursor:pointer;font-weight:600}button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+label{display:flex;gap:8px;align-items:flex-start;margin:.35em 0}label input{min-height:0;margin-top:5px}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.85rem;font-weight:700;border:1px solid currentColor}
+.approved{color:var(--ok)}.waiting{color:var(--warn)}.blocked{color:var(--bad)}.rejected{color:var(--mute)}
+.bad{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;margin:.5em 0;font:15px/1.5 system-ui,sans-serif}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;background:#10182b;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour p{margin:.2em 0 .7em}#tour[hidden]{display:none}
+.spot{outline:3px solid var(--acc);outline-offset:3px}
+body.touring{padding-bottom:240px}
+</style>
+</head>
+<body>
+<header>
+<h1>Threat model sign-off desk</h1>
+<p class="mute">AI drafts threats, code checks each draft against the client's system, a consultant signs, and only signed risks reach the client. The client, Larkspur Freight, and its system are made up.</p>
+<button class="go" id="tourStart">Guided tour</button>
+</header>
+<main>
+<section id="s1"><h2>1. The client's system</h2>
+<p class="mute">Change a fact and the threats follow. A signature given on the old facts no longer counts.</p>
+<div class="grid" id="parts"></div></section>
+
+<section id="s2"><h2>2. Ask for AI drafts</h2>
+<p class="mute">Pick a component. A draft that names something that is not there, or contradicts the facts above, cannot be signed.</p>
+<div class="row"><select id="pick" aria-label="Component to draft for"></select><button class="go" id="draft">Draft threats</button><button id="all">Draft for all</button></div>
+<p id="note" role="status"></p></section>
+
+<section id="s3"><h2>3. Review and sign</h2>
+<div class="row"><label for="who">Reviewer</label><input id="who" placeholder="Your name" maxlength="60"></div>
+<p id="count" role="status"></p>
+<div class="grid" id="threats"></div></section>
+
+<section id="s4"><h2>4. Brief for the client's executives</h2>
+<pre id="brief"></pre>
+<div class="row"><button id="copy">Copy brief</button><button id="reset">Start over</button></div></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><button class="go" id="tourNext">Next</button> <button id="tourEnd">End tour</button></div>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+let start, state, facts = {}, drafts = [], decisions = {};
+
+async function call(url, body) {
+  const r = await fetch(url, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  const j = await r.json();
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "The request was not accepted.");
+  return j;
+}
+const guard = fn => async () => { try { await fn(); } catch (e) { $("#note").textContent = e.message; $("#note").className = "bad"; } };
+
+async function review() {
+  state = await call("/api/review", {facts, drafts, decisions});
+  drawParts(); drawThreats();
+  $("#brief").textContent = state.brief;
+}
+
+function drawParts() {
+  $("#parts").replaceChildren(...Object.entries(start.components).map(([cid, c]) => {
+    const boxes = Object.entries(state.facts[cid]).map(([flag, value]) => {
+      const box = el("input", {type: "checkbox", checked: value});
+      box.onchange = guard(async () => { (facts[cid] ||= {})[flag] = box.checked; await review(); });
+      return el("label", {}, box, el("span", {textContent: start.flags[flag]}));
+    });
+    return el("div", {className: "card"}, el("h3", {textContent: c.name}), el("p", {className: "mute", textContent: "Holds " + c.data + "."}), ...boxes);
+  }));
+}
+
+async function sign(t, verdict) {
+  const by = $("#who").value.trim();
+  if (verdict === "approve" && !by) { $("#count").textContent = "Type your name before you sign."; $("#who").focus(); return; }
+  decisions[t.id] = {verdict, by, stamp: t.stamp};
+  await review();
+}
+
+function drawThreats() {
+  const n = s => state.threats.filter(t => t.status === s).length;
+  $("#count").textContent = n("approved") + " signed, " + n("waiting") + " waiting, " + n("blocked") + " blocked by checks, " + n("rejected") + " rejected." +
+    (state.voided.length ? " " + state.voided.length + " earlier signature(s) no longer count because the facts changed." : "");
+  $("#threats").replaceChildren(...state.threats.map(t => {
+    const yes = el("button", {className: "go", textContent: "Sign", disabled: t.status === "blocked" || t.status === "approved"});
+    yes.onclick = guard(() => sign(t, "approve"));
+    const no = el("button", {textContent: "Reject", disabled: t.status === "rejected"});
+    no.onclick = guard(() => sign(t, "reject"));
+    return el("div", {className: "card"},
+      el("span", {className: "tag " + t.status, textContent: t.status + (t.by ? " by " + t.by : "")}),
+      el("h3", {textContent: t.title}),
+      el("p", {className: "mute", textContent: t.component_name + " · score " + t.score + " of 25 (likelihood " + t.likelihood + " × impact " + t.impact + ") · " + (t.source === "rule" ? "from a fixed rule" : t.source)}),
+      el("p", {textContent: t.effect}),
+      el("p", {textContent: "Fix: " + t.fix}),
+      el("p", {className: "mute", textContent: t.path.length ? "Way in: internet → " + t.path.join(" → ") : "No way in from the internet found."}),
+      ...t.problems.map(p => el("p", {className: "bad", textContent: p})),
+      el("div", {className: "row"}, yes, no));
+  }));
+}
+
+async function askFor(ids) {
+  $("#note").className = ""; $("#note").textContent = "Drafting…";
+  let note = "";
+  for (const cid of ids) {
+    const j = await call("/api/draft", {component: cid, facts});
+    for (const d of j.drafts) if (!drafts.some(x => x.title === d.title)) drafts.push(d);
+    note = j.note;
+  }
+  $("#note").textContent = note;
+  await review();
+}
+
+async function signTop() {
+  if (!$("#who").value.trim()) $("#who").value = "Tour reviewer";
+  for (const t of state.threats.filter(t => t.status === "waiting").slice(0, 3)) await sign(t, "approve");
+}
+
+const TOUR = [
+  ["#s1", "This is the client's system as the team recorded it. Fixed rules already raise threats from these facts.", null],
+  ["#s2", "Now ask for drafts for every component. The model only proposes.", () => askFor(Object.keys(start.components))],
+  ["#s3", "Each draft was checked against the facts. The blocked ones name a missing component or contradict the record, so they cannot be signed.", null],
+  ["#s3", "The reviewer signs the highest risks. The tour signs three as a stand-in.", signTop],
+  ["#s4", "The client brief holds only signed risks and says how many are still unread.", null],
+];
+let step = 0;
+async function tour(i) {
+  document.querySelectorAll(".spot").forEach(e => e.classList.remove("spot"));
+  if (i >= TOUR.length || i < 0) { $("#tour").hidden = true; document.body.classList.remove("touring"); return; }
+  step = i;
+  const [sel, text, act] = TOUR[i];
+  $("#tour").hidden = false; document.body.classList.add("touring");
+  $("#tourText").textContent = (i + 1) + " of " + TOUR.length + ". " + text;
+  $("#tourNext").textContent = i === TOUR.length - 1 ? "Finish" : "Next";
+  $("#tourNext").disabled = true;
+  try { if (act) await act(); } catch (e) { $("#tourText").textContent = e.message; }
+  $("#tourNext").disabled = false;
+  $(sel).classList.add("spot"); $(sel).scrollIntoView({block: "start"});
+}
+
+(async () => {
+  start = await call("/api/start");
+  $("#pick").append(...Object.entries(start.components).map(([v, c]) => el("option", {value: v, textContent: c.name})));
+  $("#pick").value = "assistant";
+  $("#draft").onclick = guard(() => askFor([$("#pick").value]));
+  $("#all").onclick = guard(() => askFor(Object.keys(start.components)));
+  $("#reset").onclick = guard(async () => { facts = {}; drafts = []; decisions = {}; $("#note").textContent = ""; await review(); });
+  $("#copy").onclick = guard(async () => { await navigator.clipboard.writeText($("#brief").textContent); $("#copy").textContent = "Copied"; });
+  $("#tourStart").onclick = guard(() => tour(0));
+  $("#tourNext").onclick = guard(() => tour(step + 1));
+  $("#tourEnd").onclick = () => tour(-1);
+  await review();
+})();
+</script>
+</body>
+</html>
