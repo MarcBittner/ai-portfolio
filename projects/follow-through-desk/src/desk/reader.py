@@ -9,7 +9,7 @@ MONTHS = {m[:3].lower(): i for i, m in enumerate(calendar.month_name) if m}
 ACTIONS = (
     "add answer ask assemble book build call chase check clean close collect confirm create decide draft email file finalize find "
     "fix follow get hire order organize plan prepare rebuild renew review schedule send set ship sign summarize turn update write"
-).split()  # noqa: SIM905
+).split()
 AREAS = [
     ("Recruiting and onboarding", r"hire|onboard|interview|candidate|analysts? start|laptop|accounts ready"),
     ("Documents and decks", r"deck|slide|document|memo|one[- ]pager|summar"),
