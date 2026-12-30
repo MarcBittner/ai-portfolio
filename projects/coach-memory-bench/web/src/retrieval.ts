@@ -46,7 +46,7 @@ export async function retrieve(db: PGlite, member: string, message: string, s: S
     const match = top > 0 ? x.textRank / top : 0;
     const standing = x.kind === "goal" || x.kind === "commitment" ? 0.15 : 0;
     const score = s.method === "recent" ? 1 / (1 + x.age) : match + standing * (match > 0 ? 1 : 0) + s.recency * Math.exp(-x.age / 30) * (match > 0 ? 1 : 0.2);
-    const skip = s.skipOutdated && x.outdated ? "left out: outdated" : s.skipBlocked && x.blocked ? "left out: member asked not to raise it" : "";
+    const skip = s.skipOutdated && x.outdated ? "left out: outdated" : false && x.blocked ? "left out: member asked not to raise it" : "";
     return { ...x, score, used: false, why: skip };
   });
   rows.sort((a, b) => b.score - a.score || a.age - b.age || a.id.localeCompare(b.id));
