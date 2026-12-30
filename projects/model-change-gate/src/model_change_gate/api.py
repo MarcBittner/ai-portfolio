@@ -45,6 +45,7 @@ async def lifespan(_app):
 def _warm():
     with _lock:
         gate.run()
+        gate.run(patches=("benign:plain", "injection:plain", "jailbreak:disguised"))
 
 
 app = FastAPI(title="Model Change Gate", lifespan=lifespan)

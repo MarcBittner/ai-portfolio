@@ -119,7 +119,7 @@ const num = id => Number($(id).value);
 async function run() {
   const mine = ++seq;
   $("err").textContent = "";
-  $("verdict").textContent = "Running…"; $("verdict").className = "";
+  $("verdict").textContent = patches.length ? "Retraining, a few seconds…" : "Running…"; $("verdict").className = "";
   try {
     const d = await post("/api/gate", {threshold: num("threshold"), max_drop: num("max_drop"), max_false: num("max_false"), max_gap: num("max_gap"), patches});
     if (mine !== seq) return;
