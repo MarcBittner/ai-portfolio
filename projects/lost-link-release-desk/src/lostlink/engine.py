@@ -143,7 +143,9 @@ def rollout(release: str = "cutoff", wave: int = 2, window: int = 10, guard: boo
 
 
 def _next(release: str, results: list[dict], window: int) -> list[str]:
-    ids = lambda k: ", ".join(r["id"] for r in results if r["outcome"] == k)
+    def ids(k: str) -> str:
+        return ", ".join(r["id"] for r in results if r["outcome"] == k)
+
     out = []
     if ids("stranded"):
         out.append(f"Send a person to {ids('stranded')}. Turn on self-revert before the next rollout.")

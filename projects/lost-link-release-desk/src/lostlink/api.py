@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -48,8 +49,6 @@ async def check_access(request: Request):
     if len(body) > 8000:
         return JSONResponse({"detail": "policy: at most 8000 characters"}, 413)
     try:
-        import json
-
         return access.check(json.loads(body))
     except (ValueError, RecursionError) as e:
         return JSONResponse({"detail": str(e)}, 422)
