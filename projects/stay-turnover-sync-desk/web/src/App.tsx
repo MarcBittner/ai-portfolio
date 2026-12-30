@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { call } from "./api";
 import { lanes, type Desk, type Home } from "./view";
 
-const DAYS = 30;
 const TOUR = [
   { at: "verdict", title: "The morning question", text: "Bookings for five homes came in from three channels. Can every guest be let in?" },
   { at: "queue", title: "Decide each fix", text: "Each problem has one proposed fix and what it costs. Nothing runs until you approve it." },
@@ -12,7 +11,7 @@ const TOUR = [
 ];
 const START = { home: "cedar", channel: "Direct", arrive: "3", depart: "5", guests: "2", arrive_time: "16:00" };
 
-function Calendar({ home }: { home: Home }) {
+function Calendar({ home, days }: { home: Home; days: number }) {
   const rows = lanes(home.bookings);
   const height = Math.max(1, ...rows.map((r) => r.lane + 1));
   return (
@@ -21,7 +20,7 @@ function Calendar({ home }: { home: Home }) {
       <div className="strip" style={{ height: height * 26 + 4 }}>
         {rows.map(({ booking: b, lane, clash }) => (
           <span key={b.ref} className={clash ? "stay clash" : "stay"} title={`${b.ref} (${b.channel}), days ${b.arrive} to ${b.depart}, ${b.guests} guests`}
-            style={{ left: `${((b.arrive - 1) / (DAYS - 1)) * 100}%`, width: `${((b.depart - b.arrive) / (DAYS - 1)) * 100}%`, top: lane * 26 + 2 }}>
+            style={{ left: `${((b.arrive - 1) / (days - 1)) * 100}%`, width: `${((b.depart - b.arrive) / (days - 1)) * 100}%`, top: lane * 26 + 2 }}>
             {b.ref}
           </span>
         ))}
@@ -72,6 +71,7 @@ export function App() {
       .catch((e) => { setSent(""); setFormError(e.message); });
   };
   const field = (k: keyof typeof START) => ({ value: form[k], onChange: (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value }) });
+  const days = Math.max(15, ...(desk?.homes.flatMap((h) => h.bookings.map((b) => b.depart)) ?? []));
   const mark = (id: string) => (step !== null && TOUR[step].at === id ? "card lit" : "card");
 
   return (
@@ -106,8 +106,8 @@ export function App() {
           </section>
 
           <section id="calendar" className={mark("calendar")}>
-            <h2>Calendar, days 1 to {DAYS}</h2>
-            {desk.homes.map((h) => <Calendar key={h.id} home={h} />)}
+            <h2>Calendar, days 1 to {days}</h2>
+            {desk.homes.map((h) => <Calendar key={h.id} home={h} days={days} />)}
           </section>
 
           <section id="own" className={mark("own")}>
