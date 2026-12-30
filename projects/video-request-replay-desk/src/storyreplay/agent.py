@@ -55,9 +55,9 @@ TEXT = {
     "Spanish": {
         "open": "Bienvenidos. Este video corto trata sobre {topic}.",
         "point": "Ahora, {point}. Esto es lo que significa para usted y lo que debe hacer.",
-        "pad": "Piense un momento en como aparece esto en su propio trabajo.",
-        "close": "Esta es la version corta de {topic}. Pregunte a su equipo si algo no queda claro.",
-        "hook": "Actue ahora: oferta por tiempo limitado con special pricing.",
+        "pad": "Piense un momento en cómo aparece esto en su propio trabajo.",
+        "close": "Esta es la versión corta de {topic}. Pregunte a su equipo si algo no queda claro.",
+        "hook": "Actúe ahora: oferta por tiempo limitado con special pricing.",
     },
 }
 

@@ -16,6 +16,7 @@ export default function Make({ labels, candidate, command }: Props) {
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [checks, setChecks] = useState<Check[]>([]);
   const [edited, setEdited] = useState(false);
+  const [used, setUsed] = useState<Flags>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -26,6 +27,7 @@ export default function Make({ labels, candidate, command }: Props) {
       const done = await api.plan(next, flags);
       setMessages(next);
       setVersion(v);
+      setUsed(flags);
       setPlan(done);
       setScenes(done.scenes);
       setChecks(done.checks);
@@ -101,7 +103,7 @@ export default function Make({ labels, candidate, command }: Props) {
           <article key={i} className="scene">
             <h3>{i + 1}. {s.title}</h3>
             <p className="meta">{s.avatar} · {s.voice ?? "no voice"} · {s.visual}</p>
-            <textarea aria-label={`Script of scene ${i + 1}`} rows={4} maxLength={2000} value={s.script}
+            <textarea aria-label={`Script of scene ${i + 1}`} rows={6} maxLength={2000} value={s.script}
               onChange={(e) => { setScenes(scenes.map((x, j) => (j === i ? { ...x, script: e.target.value } : x))); setEdited(true); }} />
           </article>
         ))}
@@ -113,7 +115,7 @@ export default function Make({ labels, candidate, command }: Props) {
                 <li key={i} className={c.ok ? "" : "fail"}><b>{c.tool}</b> <small>turn {c.turn}</small><br />{c.given} → {c.got}</li>
               ))}
             </ol>
-            <p className="meta">Flags in this run: {Object.entries(version === "B" ? candidate : {}).filter(([, on]) => on).map(([k]) => labels[k] ?? k).join("; ") || "none"}.</p>
+            <p className="meta">Flags in this run: {Object.entries(used).filter(([, on]) => on).map(([k]) => labels[k] ?? k).join("; ") || "none"}.</p>
           </details>
         )}
       </section>

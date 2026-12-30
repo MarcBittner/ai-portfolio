@@ -8,7 +8,7 @@ export const SAMPLE = "Make a 60 second video about password safety. Cover phish
 export type Command = { n: number; name: string };
 
 const TOUR = [
-  { tab: "make", run: "plan", title: "Ask for a video", text: "The agent reads the request, calls its tools and plans the scenes. Each scene is listed with its script, voice and picture. The checks compare the plan with what you asked." },
+  { tab: "make", run: "plan", title: "Ask for a video", text: "The agent reads the request, calls its tools and plans the scenes. Each scene is listed with its script, voice and picture. The checks compare the plan with what you asked. The length is already off: the live agent is poor at it." },
   { tab: "make", run: "shorter", title: "Change your mind", text: "You say: make it shorter. The live agent plans again from that message and forgets that phishing was asked for. A check turns red." },
   { tab: "make", run: "fix", title: "Fix it and look again", text: "Version B keeps earlier asks, budgets the words and recovers from a failed tool. The same conversation now passes." },
   { tab: "replay", run: "small", title: "One good example proves little", text: "Replay 12 recorded sessions with a change that helps a little. The desk says it cannot tell yet." },
