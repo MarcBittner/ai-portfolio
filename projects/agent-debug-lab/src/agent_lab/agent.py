@@ -6,10 +6,11 @@ from collections import Counter
 
 from .data import BALANCES, DOCS, GOOD, LABS, QUESTIONS
 
-STOP = frozenset(
-    "a an and are at be by can do does every for from how i in is it its many of off on or the to up what when one "
-    "which who with often fast much must while".split()
+_STOP = (
+    "a an and are at be by can do does every for from how i in is it its many of off on or the to up what "
+    "when one which who with often fast much must while"
 )
+STOP = frozenset(_STOP.split())
 BARS = {"0": 0.0, "medium": 2.0, "high": 4.5}
 CHECKS = ("guard", "tool", "retrieval", "answer")
 
@@ -101,9 +102,10 @@ def config(lab: str, changes: dict | None = None) -> dict:
 
 def evaluate(cfg: dict) -> dict:
     rows = [grade(q, cfg) for q in QUESTIONS]
-    layers = {
-        c: {"passed": sum(r["checks"].get(c, False) for r in rows), "total": sum(c in r["checks"] for r in rows)}
-        for c in CHECKS
-    }
+    layers = {}
+    for c in CHECKS:
+        graded = [r["checks"][c] for r in rows if c in r["checks"]]
+        layers[c] = {"passed": sum(graded), "total": len(graded)}
     passed = sum(r["passed"] for r in rows)
-    return {"rows": rows, "layers": layers, "passed": passed, "total": len(rows), "solved": passed == len(rows)}
+    total = len(rows)
+    return {"rows": rows, "layers": layers, "passed": passed, "total": total, "solved": passed == total}
