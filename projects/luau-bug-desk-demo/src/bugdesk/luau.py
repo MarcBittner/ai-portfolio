@@ -3,7 +3,7 @@ import re
 SKIP = re.compile(
     r"--\[(=*)\[.*?(?:\]\1\]|\Z)|--[^\n]*|\[(=*)\[.*?(?:\]\2\]|\Z)"
     r"|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`",
-    re.S,
+    re.DOTALL,
 )
 WORD = re.compile(r"(?<![\w.:])(function|if|do|repeat|end|until)(?!\w)")
 EXPRESSION = re.compile(r"(?:[=(,{+\-*/<>]|\b(?:return|and|or|not))\s*$")

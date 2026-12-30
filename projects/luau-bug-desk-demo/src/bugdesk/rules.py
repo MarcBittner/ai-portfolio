@@ -165,7 +165,7 @@ def read_log(log: str) -> list[dict]:
     out = []
     for text in log.splitlines():
         for pattern, meaning, rules in LOG:
-            if re.search(pattern, text, re.I):
+            if re.search(pattern, text, re.IGNORECASE):
                 at = re.search(r"(?::|\bLine )(\d+)\b", text)
                 out.append({"text": text.strip()[:240], "meaning": meaning, "rules": sorted(rules),
                             "line": int(at.group(1)) if at else None})
