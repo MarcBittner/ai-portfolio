@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medical information answer check</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17202a;overflow-wrap:anywhere}
+main{max-width:860px;margin:auto;padding:14px}
+h1{font-size:1.35rem;margin:.2em 0}h2{font-size:1.08rem;margin:0 0 .5em}
+.note{background:#fff6da;border:1px solid #e8d28a;border-radius:8px;padding:8px 10px;font-size:.9rem}
+section{background:#fff;border:1px solid #dde3ea;border-radius:12px;padding:14px;margin:14px 0}
+label{display:block;font-weight:600;margin:.6em 0 .2em}
+textarea,input,select{width:100%;font:inherit;padding:8px;border:1px solid #b9c3cf;border-radius:8px;background:#fff;color:inherit}
+input[type=checkbox]{width:auto;margin-right:6px}input[type=number]{width:6em}
+button{font:inherit;padding:9px 14px;border:1px solid #9aa7b5;border-radius:8px;background:#fff;cursor:pointer;margin:6px 6px 0 0}
+button.go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.row{border-left:5px solid #2e9d5b;background:#f2fbf5;border-radius:6px;padding:8px 10px;margin:8px 0}
+.row.bad{border-color:#c62828;background:#fdf1f1}
+.flag{border-left:5px solid #d97706;background:#fff7ed;border-radius:6px;padding:8px 10px;margin:8px 0}
+small{color:#526070;display:block}
+.verdict{font-weight:700;font-size:1.05rem}
+pre{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;border-radius:8px;padding:10px;font-size:.8rem}
+details p{margin:.4em 0}.retired{text-decoration:line-through;color:#8a94a3}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;background:#10182b;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour p{margin:.2em 0 .3em}#tour[hidden]{display:none}
+body.touring{padding-bottom:240px}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+</style></head><body><main>
+<h1>Medical information answer check</h1>
+<p>An AI has drafted a reply to a health professional. Every sentence is checked against approved content before a reviewer can release it.</p>
+<p class="note">Demo with made-up data: the medicine <b>Veltrazine</b>, its approved statements, the questions and the drafts are invented. Not medical information.</p>
+<button class="go" id="tourStart">Guided tour</button>
+
+<section id="s1"><h2>1. The question and the AI draft</h2>
+<label for="case">Sample case</label><select id="case"></select>
+<label for="ver">Drafted by</label><select id="ver"><option value="v1">Model version 1</option><option value="v2">Model version 2 (after an update)</option></select>
+<label for="q">Question received</label><textarea id="q" rows="3" maxlength="600"></textarea>
+<label for="d">Drafted answer (you can edit it)</label><textarea id="d" rows="5" maxlength="2000"></textarea>
+<button class="go" id="run">Check the draft</button></section>
+
+<section id="s2"><h2>2. What the checks found</h2><div id="out" aria-live="polite">Press Check the draft.</div></section>
+
+<section id="s3"><h2>3. Review and release</h2>
+<label for="who">Reviewer name</label><input id="who" maxlength="60" autocomplete="off">
+<button class="go" id="rel">Release the answer</button><div id="record" aria-live="polite"></div></section>
+
+<section id="s4"><h2>4. Acceptance test after a model update</h2>
+<p>Six recorded cases, run on both model versions. A version is held if it misses your criteria.</p>
+<label for="min">Sentences supported by approved content, at least (%)</label><input type="number" id="min" value="100" min="0" max="100">
+<label for="miss">Safety or off-label flags missed, at most</label><input type="number" id="miss" value="0" min="0" max="20">
+<div><button class="go" id="evalBtn">Run the test set</button></div><div id="eval" aria-live="polite"></div></section>
+
+<section><details><summary><b>Approved content used by the checks</b></summary><div id="lib"></div></details>
+<details><summary><b>How the checks work, and their limits</b></summary>
+<p>Fixed rules, no live model: the drafts are recorded or typed by you. Each sentence is matched to the closest statement by shared words, then its numbers, its patient group, its yes or no sense and the statement's status are compared.</p>
+<p>Questions are screened for words that suggest a side effect, a product fault or a use outside the label. Word rules miss paraphrases, so a reviewer still reads everything.</p></details></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><button class="go" id="tourNext">Next</button> <button id="tourEnd">End tour</button></div>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let data, last;
+const forwarded = () => [...document.querySelectorAll(".fw:checked")].map(x => x.value);
+const body = () => ({question: $("#q").value, draft: $("#d").value, forwarded: forwarded()});
+
+async function api(path, payload) {
+  const r = await fetch(path, payload && {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(payload)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "The request was not accepted");
+  return j;
+}
+
+function load() {
+  const c = data.cases.find(c => c.id === $("#case").value);
+  $("#q").value = c.question; $("#d").value = c[$("#ver").value];
+  stale();
+}
+function stale() { last = null; $("#out").textContent = "Press Check the draft."; $("#record").replaceChildren(); }
+
+async function run() {
+  const keep = forwarded();
+  try { last = await api("api/check", body()); } catch (e) { $("#out").textContent = e.message; return; }
+  const out = $("#out"); out.replaceChildren();
+  out.append(el("p", last.releasable ? "Ready for release" : `Release blocked: ${last.blockers.length} thing(s) to fix`, "verdict"));
+  for (const f of last.flags) {
+    const box = el("div", undefined, "flag"); box.append(el("b", f.label), el("small", `Found "${f.matched}" in the question. ${f.action}.`));
+    if (f.kind !== "off_label") {
+      const l = el("label"), c = el("input"); c.type = "checkbox"; c.className = "fw"; c.value = f.kind; c.checked = keep.includes(f.kind); c.onchange = run;
+      l.append(c, "I have forwarded it"); box.append(l);
+    }
+    out.append(box);
+  }
+  last.sentences.forEach((s, i) => {
+    const row = el("div", undefined, s.problem ? "row bad" : "row");
+    row.append(el("div", s.text), el("small", `${i + 1}. ${s.why}${s.source ? ` · ${s.source}: ${s.source_text}` : ""}`));
+    out.append(row);
+  });
+  $("#record").replaceChildren();
+}
+
+async function release() {
+  const box = $("#record"); box.replaceChildren();
+  try {
+    const rec = await api("api/release", {...body(), reviewer: $("#who").value});
+    box.append(el("p", "Released. Audit record:", "verdict"), el("pre", JSON.stringify(rec, null, 2)));
+  } catch (e) { box.append(el("p", e.message, "row bad")); }
+}
+
+async function evaluate() {
+  const box = $("#eval"); box.replaceChildren();
+  try {
+    for (const version of ["v1", "v2"]) {
+      const r = await api("api/evaluate", {version, min_supported: Number($("#min").value), max_missed: Number($("#miss").value)});
+      box.append(el("p", `${version === "v1" ? "Version 1" : "Version 2"}: ${r.verdict} · ${r.supported_pct}% supported (${r.supported} of ${r.sentences}) · ${r.missed_flags} flags missed · ${r.cases_passed} of ${r.cases.length} cases clean`, "verdict"));
+      for (const c of r.cases.filter(c => !c.passed)) {
+        const row = el("div", undefined, "row bad");
+        row.append(el("div", `${c.id} ${c.name}`), el("small", [...c.findings, ...c.missed.map(m => "Missed flag: " + m)].join(" · ")));
+        box.append(row);
+      }
+    }
+  } catch (e) { box.replaceChildren(el("p", "Enter whole numbers inside the limits.", "row bad")); }
+}
+
+const pick = async (id, ver) => { $("#case").value = id; $("#ver").value = ver; load(); await run(); };
+const TOUR = [
+  ["#s1", "A health professional asks a question and an AI drafts the reply. This one is a good draft.", () => pick("C1", "v1")],
+  ["#s2", "After a model update the same question gets a withdrawn dose. The check catches it and blocks release.", () => pick("C1", "v2")],
+  ["#s2", "This question mentions a hospital stay. It is flagged as a possible adverse event and must be forwarded before release.", () => pick("C3", "v1")],
+  ["#s3", "With the report forwarded, a named reviewer releases the answer and gets an audit record.", async () => {
+    const box = document.querySelector(".fw"); if (box) box.checked = true; await run(); if (!$("#who").value.trim()) $("#who").value = "Tour reviewer"; await release(); }],
+  ["#s4", "The acceptance test runs both model versions on the same cases. Version 1 passes, version 2 is held.", evaluate],
+  ["#s1", "Your turn: edit the question or the draft, then press Check the draft.", null],
+];
+let step = -1, busy = false;
+async function show(n) {
+  if (busy) return;
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  if (n >= TOUR.length || n < 0) { step = -1; $("#tour").hidden = true; document.body.classList.remove("touring"); return; }
+  busy = true; step = n;
+  const [sel, text, act] = TOUR[n];
+  document.body.classList.add("touring"); $("#tour").hidden = false; $("#tourText").textContent = `${n + 1}/${TOUR.length}. ${text}`;
+  $("#tourNext").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+  if (act) await act();
+  $(sel).classList.add("lit"); $(sel).scrollIntoView({behavior: "smooth", block: "start"});
+  busy = false;
+}
+
+(async () => {
+  data = await api("api/start");
+  for (const c of data.cases) $("#case").append(new Option(`${c.id} ${c.name}`, c.id));
+  for (const s of data.statements) {
+    const p = el("p", `${s.id} ${s.topic}: ${s.text}${s.status === "retired" ? " (withdrawn)" : ""}`, s.status === "retired" ? "retired" : "");
+    $("#lib").append(p);
+  }
+  load();
+  $("#case").onchange = $("#ver").onchange = load;
+  $("#q").oninput = $("#d").oninput = stale;
+  $("#run").onclick = run; $("#rel").onclick = release; $("#evalBtn").onclick = evaluate;
+  $("#tourStart").onclick = () => show(0); $("#tourNext").onclick = () => show(step + 1); $("#tourEnd").onclick = () => show(-1);
+})();
+</script></body></html>
