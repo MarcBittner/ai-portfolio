@@ -86,7 +86,7 @@ def check(env: Environment) -> dict:
     if env.identity == "local":
         add("warn", "Identity", "identity", "Users would be local accounts.",
             "Connect SAML or LDAP, map groups to security roles and keep one break-glass account.")
-    if env.backup_hours >= env.rpo_hours:
+    if env.backup_hours > env.rpo_hours:
         add("block", "Recovery", "rpo",
             f"Backups every {env.backup_hours} h cannot meet a recovery point of {env.rpo_hours} h.",
             f"Back up or ship database logs at least every {env.rpo_hours} h.")
