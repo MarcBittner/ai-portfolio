@@ -1,6 +1,6 @@
 # Lost-link release desk
 
-[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://lost-link-release-desk.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
