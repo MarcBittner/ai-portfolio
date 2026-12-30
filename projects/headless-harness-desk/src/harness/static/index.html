@@ -136,7 +136,7 @@ function draw(s) {
   $("#rules").textContent = `This customer refers a driver with ${s.rules.refer_at} or more claims, or a vehicle worth over ${s.rules.max_value}.`;
   $("#library").replaceChildren(...s.library.map(t => Object.assign(document.createElement("li"), {textContent: t})));
   drawUnknown(s);
-  $("#cost").textContent = `Model calls: ${s.cost.model_calls} (${s.cost.tokens} tokens). Steps run from an accepted match, with no model call: ${s.cost.reused}.`;
+  $("#cost").textContent = `Model calls: ${s.cost.model_calls} (about ${s.cost.tokens} tokens). Steps run from an accepted match, with no model call: ${s.cost.reused}.`;
   $("#run").disabled = !!(s.unknown.length || s.error);
   $("#crash").disabled = !s.runs.some(r => r.status === "running");
 

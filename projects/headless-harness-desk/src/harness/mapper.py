@@ -50,7 +50,9 @@ def _ask_model(text: str, visitor: str) -> tuple[str, int]:
         reply = json.loads(response.read())
     if reply.get("x_tier") == "offline":
         raise ValueError("offline tier")
-    tokens = int((reply.get("usage") or {}).get("total_tokens") or 0)
+    # about four characters a token when the gateway reports no usage
+    sent = sum(len(m["content"]) for m in body["messages"])
+    tokens = int((reply.get("usage") or {}).get("total_tokens") or sent // 4 + 1)
     return reply["choices"][0]["message"]["content"].strip().lower().strip(".`'\""), tokens
 
 
