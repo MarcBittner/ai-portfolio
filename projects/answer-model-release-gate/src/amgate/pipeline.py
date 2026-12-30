@@ -58,7 +58,7 @@ class Session:
         out = {"batch": batch, "rows": len(rows), "contract": checks, "trained": False, "promoted": False, "gate": []}
         if not all(c["ok"] for c in checks):
             self.log.append(f"{batch}: rejected before training")
-            return out | {"verdict": "Rejected before training. v%d keeps serving." % self.serving["version"]}
+            return out | {"verdict": f"Rejected before training. v{self.serving['version']} keeps serving."}
         champ = self.serving
         weights, losses = model.train(champ["weights"], rows)
         bits = 8 if small else 64
