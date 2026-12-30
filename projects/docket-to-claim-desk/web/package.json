@@ -1,0 +1,8 @@
+{
+  "name": "docket-to-claim-desk",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "next dev", "typecheck": "tsc --noEmit", "build": "next build && rm -rf ../src/claimdesk/site.new && cp -r out ../src/claimdesk/site.new && rm -rf ../src/claimdesk/site && mv ../src/claimdesk/site.new ../src/claimdesk/site", "test": "vitest run" },
+  "dependencies": { "next": "^16.0.0", "react": "^19.0.0", "react-dom": "^19.0.0" },
+  "devDependencies": { "@types/node": "^22.0.0", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", "typescript": "^5.6.0", "vitest": "^3.0.0" }
+}
