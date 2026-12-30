@@ -63,7 +63,7 @@ def fit(orbits: int = 3, noise_km: float = 0.1, seed: int = 1, dt: float = 30.0,
         delta = solve(damped, jtr)
         trial = [a + d for a, d in zip(theta, delta, strict=True)]
         t_chi, t_res, t_rows = evaluate(trial)
-        if False:
+        if t_chi < chi:
             gain = chi - t_chi
             theta, chi, res, rows, lam = trial, t_chi, t_res, t_rows, lam / 5
             history.append({"step": it, "misfit": chi, "theta": theta[:]})
