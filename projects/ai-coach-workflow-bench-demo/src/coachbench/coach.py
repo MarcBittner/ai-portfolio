@@ -4,7 +4,7 @@ import re
 
 from .data import TOOLS
 
-PERSON = r"\b(zzdecide)\b|\bzz(decide|approve|sign[ -]?off|hire|fire|promote|discipline|negotiate|choose|confirm|authori[sz]e)s?\b"
+PERSON = r"\b(decide|approve|sign[ -]?off|hire|fire|promote|discipline|negotiate|choose|confirm|authori[sz]e)s?\b"
 AGENT = r"\b(export|pull|collect|calculate|copy|merge|sort|tag|route|log|file|schedule|sync|find|look up)\w*"
 DRAFT = r"\b(draft|write|summari[sz]e|explain|rewrite|translate|compare|analy[sz]e|review|flag|read|answer|prepare)\w*"
 SEND = r"\b(send|publish|post|submit|email|delete|pay|refund)\w*"
