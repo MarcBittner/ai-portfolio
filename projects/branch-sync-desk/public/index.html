@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branch sync desk</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Branch sync desk</h1>
+  <p>Plan backports and forward-ports before a bot opens them: what merges, what will not build, what needs a person.</p>
+  <p class="made-up">The repository, its changes and its branches are made up. Nothing is pushed anywhere.</p>
+  <button id="start-tour">Take the tour</button>
+  <button id="reset">Start over</button>
+</header>
+<main>
+  <div id="pickers">
+    <fieldset><legend>Changes to port</legend><div id="changes"></div></fieldset>
+    <fieldset><legend>Into branches</legend><div id="targets"></div></fieldset>
+  </div>
+  <p id="summary" role="status"></p>
+  <div id="results"></div>
+</main>
+<div id="tour" hidden><p id="tour-text"></p><button id="next">Next</button> <button id="close">Close</button></div>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
