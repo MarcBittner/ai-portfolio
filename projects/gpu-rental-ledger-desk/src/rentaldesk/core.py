@@ -163,7 +163,7 @@ class Market:
             self.short[i["who"]] = self.short.get(i["who"], 0) + owed - take
         if self.balance(account) <= 0:
             for other in [o for o in self.instances.values() if o["who"] == i["who"] and o["state"] != "stopped"]:
-                self.log.append(f"{i['who']} is out of credit")
+                self.log.append(f"{i['who']} ran out of credit")
                 self.stop(other["id"])
         return take
 
