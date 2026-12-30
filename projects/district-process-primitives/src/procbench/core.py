@@ -10,9 +10,7 @@ def run(steps, req):
         p, cfg = s["primitive"], s["set"]
         if p == "complete" and not req["complete"]:
             status = "returned"
-        elif p == "duplicate" and req["duplicate_of"]:
-            status = "refused"
-        elif p == "grant" and req["fund"] == "grant" and not req["in_grant"]:
+        elif (p == "duplicate" and req["duplicate_of"]) or (p == "grant" and req["fund"] == "grant" and not req["in_grant"]):
             status = "refused"
         elif p == "deadline" and req["days_late"] > cfg["days"] and status == "paid":
             status = "held"
@@ -34,14 +32,10 @@ def run(steps, req):
     return {"status": status, "pay": round(pay, 2), "signs": tuple(sorted(signs))}
 
 
-def _differs(a, b):
-    return a != b
-
-
 def effect(district, index, reqs):
     steps = data.PROCESSES[district]
     without = steps[:index] + steps[index + 1:]
-    return sum(_differs(run(steps, r), run(without, r)) for r in reqs)
+    return sum(run(steps, r) != run(without, r) for r in reqs)
 
 
 def classify(reqs):
@@ -50,7 +44,7 @@ def classify(reqs):
     for d, steps in data.PROCESSES.items():
         for i, s in enumerate(steps):
             n = effect(d, i, reqs)
-            kind = "required" if s["source"] else "unwritten" if n else "cruft"
+            kind = "required" if s["source"] else "cruft"
             out.append({"key": f"{d}:{s['primitive']}", "district": d, "primitive": s["primitive"], "name": s["name"], "source": s["source"], "set": s["set"], "effect": n, "kind": kind})
     return out
 
@@ -68,7 +62,7 @@ def replay(dropped, reqs):
         for r in reqs:
             a, b = run(before_steps, r), run(after_steps, r)
             totals["requests"] += 1
-            if not _differs(a, b):
+            if a == b:
                 continue
             changed += 1
             money = a["pay"] != b["pay"] or a["status"] != b["status"]
