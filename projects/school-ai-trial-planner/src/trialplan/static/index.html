@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School AI trial planner</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+  <h1>School AI trial planner</h1>
+  <p>You want to test an AI learning tool in K-12 classrooms. See how small an effect each study design can find, how many schools it takes, and what a mid-year tool update costs you.</p>
+  <p class="note">Every starting value is made up for the demo. It is not data from any study, school or product.</p>
+  <button type="button" id="tour-start">Take the 4-step tour</button>
+</header>
+<main>
+<form id="form" novalidate>
+  <fieldset id="group-size">
+    <legend>1. Size of the study</legend>
+    <label>Schools <input name="schools" type="number" inputmode="numeric" step="1"></label>
+    <label>Classrooms per school <input name="classrooms" type="number" inputmode="numeric" step="1"></label>
+    <label>Students per classroom <input name="students" type="number" inputmode="numeric" step="1"></label>
+    <label>Share of students lost before the test <input name="attrition" type="number" inputmode="decimal" step="0.01"></label>
+    <label>Smallest effect on a user worth finding (SD) <input name="target" type="number" inputmode="decimal" step="0.01"></label>
+  </fieldset>
+  <fieldset id="group-use">
+    <legend>2. Who really uses the tool</legend>
+    <label>Share of the tool group that uses it <input name="takeup" type="number" inputmode="decimal" step="0.01"></label>
+    <label>Comparison students who get it anyway, schools assigned <input name="spill_schools" type="number" inputmode="decimal" step="0.01"></label>
+    <label>Same, classrooms assigned <input name="spill_classrooms" type="number" inputmode="decimal" step="0.01"></label>
+    <label>Same, students assigned <input name="spill_students" type="number" inputmode="decimal" step="0.01"></label>
+    <label>Subgroup to report, as a share of students <input name="subgroup" type="number" inputmode="decimal" step="0.01"></label>
+    <label>Tool versions to judge separately <input name="versions" type="number" inputmode="numeric" step="1"></label>
+  </fieldset>
+  <details>
+    <summary>Clustering and pre-test assumptions</summary>
+    <label>Share of score variance between schools <input name="icc_school" type="number" inputmode="decimal" step="0.01"></label>
+    <label>Share between classrooms <input name="icc_class" type="number" inputmode="decimal" step="0.01"></label>
+    <label>School variance explained by pre-tests <input name="r2_school" type="number" inputmode="decimal" step="0.05"></label>
+    <label>Classroom variance explained <input name="r2_class" type="number" inputmode="decimal" step="0.05"></label>
+    <label>Student variance explained <input name="r2_student" type="number" inputmode="decimal" step="0.05"></label>
+    <label>How much the effect differs by school (ratio to school variance) <input name="effect_spread" type="number" inputmode="decimal" step="0.05"></label>
+  </details>
+  <p id="error" role="alert" hidden></p>
+  <div class="actions"><button type="submit" id="compare">Compare designs</button> <button type="button" id="reset">Reset</button></div>
+</form>
+<section id="results" aria-live="polite" hidden>
+  <h2>3. What each design can find</h2>
+  <p id="verdict"></p>
+  <div id="cards"></div>
+  <p class="note">Effects are in student standard deviations, with 80% power in a two-sided 5% test, half of the units assigned to the tool. "Effect needed on a user" divides by the gap in real use, which assumes the tool works only on students who use it. Assumed values drive every number: replace them with pilot or district data before proposing anything.</p>
+  <button type="button" id="memo">Download design memo</button>
+</section>
+</main>
+<div id="tour" role="dialog" aria-labelledby="tour-text" hidden>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button> <button type="button" id="tour-end">Close</button>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
