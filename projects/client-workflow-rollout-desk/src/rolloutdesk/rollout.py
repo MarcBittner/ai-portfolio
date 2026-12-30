@@ -18,7 +18,7 @@ def triage(step: dict) -> dict:
     elif kind == "structured":
         way, why = "Plain API integration", "The fields already exist. A model would add cost and a new way to be wrong."
     elif high:
-        way, why = "LLM, checked, with a person on doubts", "Free text needs reading, and a wrong value costs money, so doubtful cases wait."
+        way, why = "LLM, checked, with a person on doubts", "It needs reading, and a wrong value costs money, so doubtful cases wait."
     else:
         way, why = "LLM, checked", "Free text needs reading; a wrong value is cheap to put right."
     hours = round(step["per_week"] * step["minutes"] / 60, 1)
@@ -124,5 +124,5 @@ def rollout(rules: set[str], decisions: dict[str, dict], mode: str) -> dict:
     ready = all(c["ok"] for c in checks)
     lines = [f"{'GO' if ready else 'NOT YET'}: first week of order intake with one order desk."]
     lines += [f"{'Passed' if c['ok'] else 'Open'}: {c['name']} ({c['detail']})." for c in checks]
-    lines.append("Back out: turn the intake off and retype as before; records carry the customer and PO, so they can be listed and removed.")
+    lines.append("Back out: turn the intake off and retype as before. Records carry customer and PO, so they can be listed and removed.")
     return {"ready": ready, "checks": checks, "note": "\n".join(lines), **sent}
