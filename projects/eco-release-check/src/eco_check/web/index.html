@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change release check</title>
+<style>
+:root{--ink:#16202a;--mute:#5b6875;--line:#d8dee4;--bad:#a4262c;--good:#1d6b3a;--blue:#1f4e89}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:#f5f7f9}
+main{max-width:1000px;margin:0 auto;padding:16px 14px 200px}
+h1{font-size:1.45rem;margin:.2rem 0}h2{font-size:1.1rem;margin:0 0 .5rem}
+p{margin:.3rem 0 .7rem}.mute{color:var(--mute);font-size:.92rem}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+button,select{font:inherit;min-height:42px;border-radius:8px;border:1px solid var(--blue);padding:6px 14px}
+button{background:var(--blue);color:#fff;cursor:pointer}button.quiet{background:#fff;color:var(--blue)}
+select{background:#fff;max-width:100%}
+textarea{width:100%;font:13px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre;overflow:auto}
+label{display:block;font-weight:600;font-size:.92rem;margin-bottom:2px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.row{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.row>div{flex:1 1 280px;min-width:0;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;color:var(--bad)}
+.nums{display:flex;gap:18px;flex-wrap:wrap}.nums b{display:block;font-size:1.5rem}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+pre{white-space:pre-wrap;background:#eef6f0;border-radius:8px;padding:10px}
+.lit{outline:3px solid #e8a317;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:auto;background:#16202a;color:#fff;border-radius:12px;padding:12px 14px}
+#tour button.quiet{background:transparent;color:#fff;border-color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Change release check</h1>
+<p>An engineering change is released. Does the ERP system now build and buy the same thing?</p>
+<p class="mute">All parts, suppliers, orders and numbers here are made up. Nothing you type is stored.</p>
+<div class="bar"><button id="start">Take the tour</button><button id="reset" class="quiet">Reset sample</button></div>
+
+<section id="summary">
+<h2 id="title">Loading</h2>
+<div class="nums">
+<div><b id="pct">-</b>lines that match</div>
+<div><b id="nfind">-</b>differences</div>
+<div><b id="nopen">-</b>orders to decide</div>
+</div>
+<p id="state" role="status"></p>
+<p id="error" class="bad" role="alert"></p>
+<pre id="record" hidden></pre>
+</section>
+
+<section id="diffs"><h2>Differences</h2><div id="findings"></div></section>
+
+<section id="orderbox"><h2>Open orders on the old revision</h2>
+<p class="mute">Each one needs a decision from the change board before release.</p><div id="orders"></div></section>
+
+<section id="data"><h2>The two records</h2>
+<p class="mute">Edit any line or paste your own. Bill: part, revision, quantity, manufacturer. Routing: operation, name, instruction revision.</p>
+<div class="bar"><button id="run">Check again</button></div>
+<div class="pair">
+<div><label for="plm_bom">Engineering bill (released)</label><textarea id="plm_bom" rows="6" spellcheck="false"></textarea></div>
+<div><label for="erp_bom">ERP bill</label><textarea id="erp_bom" rows="6" spellcheck="false"></textarea></div>
+<div><label for="plm_routing">Engineering routing (released)</label><textarea id="plm_routing" rows="5" spellcheck="false"></textarea></div>
+<div><label for="erp_routing">ERP routing</label><textarea id="erp_routing" rows="5" spellcheck="false"></textarea></div>
+</div>
+<p class="mute" id="aml"></p>
+</section>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Tour"><p id="tourtext"></p>
+<div class="bar"><button id="next">Next</button><button id="end" class="quiet">Close tour</button></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = ["plm_bom", "erp_bom", "plm_routing", "erp_routing"];
+let decisions = {}, sample = null, last = 0;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+async function run() {
+  const body = {decisions};
+  FIELDS.forEach(f => body[f] = $(f).value);
+  const mine = ++last;
+  let res, out;
+  try {
+    res = await fetch("/api/check", {method: "POST", body: JSON.stringify(body)});
+    out = await res.json();
+  } catch (e) {
+    out = {error: "The server did not answer. Press Check again."};
+  }
+  if (mine !== last) return;
+  $("error").textContent = out.error || "";
+  if (out.error) {
+    ["pct", "nfind", "nopen"].forEach(i => $(i).textContent = "-");
+    ["findings", "orders"].forEach(i => $(i).replaceChildren(el("p", "Fix the input first.", "mute")));
+    $("state").textContent = "Not checked.";
+    $("state").className = "bad";
+    $("record").hidden = true;
+    return;
+  }
+  render(out);
+}
+
+function apply(fix) {
+  const lines = $(fix.target).value.split("\n").filter(l => l.trim());
+  const at = lines.findIndex(l => l.split(",")[0].trim() === fix.key);
+  if (at < 0) lines.push(fix.line);
+  else if (fix.line === null) lines.splice(at, 1);
+  else lines[at] = fix.line;
+  if (fix.target === "erp_routing") lines.sort((a, b) => parseInt(a) - parseInt(b));
+  $(fix.target).value = lines.join("\n");
+  run();
+}
+
+function render(out) {
+  $("pct").textContent = out.match_percent + "%";
+  $("nfind").textContent = out.findings.length;
+  $("nopen").textContent = out.undecided;
+  $("state").textContent = out.ready ? "Ready to release." :
+    "Release held: ERP must match engineering and every open order needs a decision.";
+  $("state").className = out.ready ? "good" : "bad";
+  $("record").hidden = !out.ready;
+  $("record").textContent = out.record;
+
+  const rows = out.findings.map(f => {
+    const row = el("div", undefined, "row"), text = el("div");
+    text.append(el("span", f.kind, "tag"), el("div", f.text));
+    const b = el("button", f.fix.line === null ? "Remove from ERP" : "Update ERP", "quiet fix");
+    b.onclick = () => apply(f.fix);
+    row.append(text, b);
+    return row;
+  });
+  if (rows.length > 1) {
+    const all = el("button", "Update all from engineering");
+    all.id = "all";
+    all.onclick = () => {
+      $("erp_bom").value = $("plm_bom").value;
+      $("erp_routing").value = $("plm_routing").value;
+      run();
+    };
+    rows.unshift(all);
+  }
+  $("findings").replaceChildren(...(rows.length ? rows : [el("p", "None. ERP matches the release.", "good")]));
+
+  const orders = out.orders.map(o => {
+    const row = el("div", undefined, "row"), sel = el("select");
+    sel.setAttribute("aria-label", "Decision for " + o.id);
+    sel.append(new Option("Choose a decision", ""), ...o.choices.map(c => new Option(c, c)));
+    sel.value = o.decision;
+    sel.onchange = () => { decisions[o.id] = sel.value; run(); };
+    row.append(el("div", `${o.id}: ${o.kind} order, ${o.qty} of ${o.part} rev ${o.rev}, ${o.status}`), sel);
+    return row;
+  });
+  $("orders").replaceChildren(...(orders.length ? orders : [el("p", "No open order uses an old revision.", "good")]));
+}
+
+async function load() {
+  decisions = {};
+  try {
+    sample = await (await fetch("/api/sample")).json();
+  } catch (e) {
+    $("error").textContent = "The server did not answer. Reload the page.";
+    return;
+  }
+  const c = sample.change;
+  $("title").textContent = `${c.id}: ${c.title}, ${c.assembly} rev ${c.from_rev} to ${c.to_rev}`;
+  FIELDS.forEach(f => $(f).value = sample[f]);
+  $("aml").textContent = "Approved manufacturers: " +
+    Object.entries(sample.approved).map(([p, m]) => `${p}: ${m.join(" or ")}`).join("; ") + ".";
+  await run();
+}
+
+const STEPS = [
+  ["summary", "Engineering released a change. The check compares the released bill and routing with what ERP holds, and holds the release while they differ."],
+  ["diffs", "Each difference says what would go wrong on the floor or in purchasing. Fix one with its button, or all at once."],
+  ["orderbox", "Work and purchase orders already open on the old revision each need a decision."],
+  ["data", "These are the two records. Change a quantity or paste your own lines, then press Check again."],
+  ["summary", "When nothing differs and every order is decided, a release record appears here."],
+];
+let step = -1;
+function show(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = n;
+  if (n < 0 || n >= STEPS.length) { $("tour").hidden = true; return; }
+  const [id, text] = STEPS[n];
+  $("tour").hidden = false;
+  $("tourtext").textContent = `${n + 1} of ${STEPS.length}. ${text}`;
+  $("next").textContent = n === STEPS.length - 1 ? "Done" : "Next";
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({block: "start", behavior: "smooth"});
+}
+$("start").onclick = () => show(0);
+$("next").onclick = () => show(step + 1);
+$("end").onclick = () => show(-1);
+$("reset").onclick = load;
+$("run").onclick = () => { run(); $("summary").scrollIntoView({behavior: "smooth"}); };
+load();
+</script>
+</body>
+</html>
