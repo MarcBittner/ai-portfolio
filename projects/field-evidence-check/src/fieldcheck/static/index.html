@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field evidence check</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#17211d;--mute:#56645e;--line:#d5dcd8;--go:#1c6b46;--no:#a4341f;--gap:#8a5b00;--acc:#1f4f8f}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+main{max-width:980px;margin:0 auto;padding:16px 16px 260px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:1.4em 0 .5em}h3{font-size:1rem;margin:0}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 10px;max-width:100%}
+button{cursor:pointer}button.main,.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stats .card{margin:0}.stats b{display:block;font-size:1.4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}.grid .card{margin:0}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:.8rem;font-weight:700;color:#fff;background:var(--gap)}
+.tag.support,.tag.met{background:var(--go)}.tag.decline,.tag.fails,.tag.altered{background:var(--no)}
+ul{list-style:none;padding:0;margin:8px 0}li{padding:6px 0;border-top:1px solid var(--line)}
+label{display:block;font-size:.85rem;color:var(--mute)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.form>*>*{width:100%}
+textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,monospace}
+table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{border-top:1px solid var(--line);padding:5px 3px;text-align:left;vertical-align:top}
+td input{width:5.5em;padding:4px}
+#msg{color:var(--no);min-height:1.4em}
+.hl{outline:3px solid #e8a400;outline-offset:3px;border-radius:10px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;margin:0 auto;max-width:560px;background:#17211d;color:#fff;border-radius:12px;padding:12px 14px;z-index:9}
+#tour button{color:#17211d;margin-right:6px}
+@media(max-width:520px){.hide-s{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Is this evidence good enough to decide on?</h1>
+<p>A lender, insurer or grant office has to say yes or no about a physical asset. This checks each field capture for age, method, location, agreement and tampering, then says what to capture next.</p>
+<p class="mute">All assets, captures, amounts, visit costs and thresholds are made up for this demo. They are not engineering standards. Today in the demo is <span id="asof">2026-12-01</span>.</p>
+<button id="startTour" class="main">Start guided tour</button> <button id="reset">Reset data</button>
+<div class="tabs" id="tabs"></div>
+<h2 id="question"></h2>
+<div class="stats" id="stats"></div>
+<p id="order" class="mute"></p>
+<div class="grid" id="assets"></div>
+
+<h2>Add a field capture</h2>
+<div class="card" id="add">
+<div class="form">
+<div><label for="fa">Asset</label><select id="fa"></select></div>
+<div><label for="ff">Fact</label><select id="ff"></select></div>
+<div><label for="fm">Method</label><select id="fm"></select></div>
+<div><label for="fv">Value</label><input id="fv" inputmode="decimal"></div>
+<div><label for="fc">Captured on</label><input id="fc" type="date"></div>
+<div><label for="fd">Metres from asset</label><input id="fd" inputmode="decimal" value="3"></div>
+</div>
+<p><button id="addBtn" class="main">Add capture</button></p>
+<details><summary>Or paste CSV with your own readings</summary>
+<textarea id="csv" aria-label="CSV captures"></textarea>
+<p><button id="importBtn">Import CSV</button></p></details>
+<div id="msg" role="status"></div>
+</div>
+
+<h2>Captures on file</h2>
+<div class="card" id="ledger"><p class="mute">Change a value here to see what an after-the-fact edit does: the record keeps its old seal.</p>
+<table><thead><tr><th>Asset</th><th>Fact</th><th>Value</th><th class="hide-s">Method</th><th>Date</th><th class="hide-s">Seal</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="mute">The seal is a SHA-256 of the record, made when it is added. The certificate on a decided asset chains the seals of the captures used. A real product would sign at the capture device and keep seals where the sender cannot rewrite them; this demo does not.</p>
+</main>
+<div id="tour" hidden><p id="tourText"></p><button id="next">Next</button><button id="end">End tour</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const VERDICT = {support: "EVIDENCE SUPPORTS YES", decline: "EVIDENCE SUPPORTS NO", not_ready: "CANNOT DECIDE YET"};
+const STATUS = {met: "ok", fails: "below bar", missing: "missing", stale: "too old", weak: "weak method", off_site: "off site", conflict: "disagrees", altered: "altered"};
+let S, theme = "pole", records = {}, result;
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "request refused");
+  return data;
+}
+function fill(select, pairs) { select.replaceChildren(...pairs.map(([v, t]) => { const o = el("option", t); o.value = v; return o; })); }
+async function refresh() {
+  try { result = await post("/api/evaluate", {theme, records: records[theme]}); } catch (e) { $("msg").textContent = e.message; return; }
+  render();
+}
+function render() {
+  const t = S.themes[theme], s = result.summary;
+  [...$("tabs").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.t === theme));
+  $("question").textContent = t.question;
+  $("stats").replaceChildren(...[[s.ready + " of " + s.total, "assets you can decide on"], [money(s.blocked_value), "waiting on evidence"], [money(s.plan_cost), "of field visits to close it"]]
+    .map(([b, c]) => { const d = el("div", undefined, "card"); d.append(el("b", b), el("span", c, "mute")); return d; }));
+  $("order").textContent = result.visit_order.length ? "Visit first, by value unblocked per dollar: " + result.visit_order.join(", ") + "." : "Every asset here has enough evidence.";
+  $("assets").replaceChildren(...result.assets.map(a => {
+    const d = el("section", undefined, "card"); d.id = "a-" + a.id;
+    d.append(el("h3", a.id + " · " + a.name), el("p", money(a.at_stake) + " at stake", "mute"), el("span", VERDICT[a.verdict], "tag " + a.verdict));
+    const ul = el("ul");
+    a.checks.forEach(c => { const li = el("li"); li.append(el("span", STATUS[c.status], "tag " + c.status), el("strong", " " + c.label), el("div", c.why, "mute")); ul.append(li); });
+    d.append(ul);
+    if (a.plan.length) d.append(el("p", "Capture next (" + money(a.plan_cost) + "): " + a.plan.map(p => p.label.toLowerCase() + " by " + p.method.toLowerCase()).join("; ") + "."));
+    else d.append(el("p", "Certificate " + a.certificate.slice(0, 16), "mute"));
+    return d;
+  }));
+  const label = Object.fromEntries(t.rules.map(r => [r.fact, r.label]));
+  $("rows").replaceChildren(...records[theme].map((r, i) => {
+    const tr = el("tr"), v = el("input"); v.value = r.value; v.inputMode = "decimal"; v.setAttribute("aria-label", "Value for " + r.asset + " " + label[r.fact]);
+    v.onchange = () => { const n = Number(v.value); if (v.value.trim() === "" || !(n >= 0 && n <= 1e6)) { $("msg").textContent = "value: must be a number from 0 to 1000000"; v.value = r.value; return; } r.value = n; $("msg").textContent = ""; refresh(); };
+    const cell = x => el("td", x); const vc = el("td"); vc.append(v);
+    tr.append(cell(r.asset), cell(label[r.fact]), vc, el("td", S.methods[r.method], "hide-s"), cell(r.captured), el("td", r.seal.slice(0, 8), "hide-s"));
+    return tr;
+  }));
+}
+function setTheme(t) {
+  theme = t; $("msg").textContent = "";
+  fill($("fa"), S.assets[t].map(a => [a.id, a.id])); fill($("ff"), S.themes[t].rules.map(r => [r.fact, r.label]));
+  $("fc").value = S.as_of; $("fc").max = S.as_of; $("fv").value = "";
+  $("csv").value = "asset,fact,value,method,captured,distance_m\n" + S.assets[t][1].id + "," + S.themes[t].rules[0].fact + "," + S.themes[t].rules[0].limit + ",instrument,2026-11-28,3";
+  refresh();
+}
+async function load(rows) {
+  try { const d = await post("/api/import", {theme, text: rows}); records[theme] = records[theme].concat(d.records); $("msg").textContent = ""; await refresh(); }
+  catch (e) { $("msg").textContent = e.message; }
+}
+$("addBtn").onclick = () => {
+  const q = v => '"' + String(v).replaceAll('"', '""') + '"';
+  load("asset,fact,value,method,captured,distance_m\n" + ["fa", "ff", "fv", "fm", "fc", "fd"].map(i => q($(i).value)).join(","));
+};
+$("importBtn").onclick = () => load($("csv").value);
+$("reset").onclick = () => { records = structuredClone(S.records); setTheme(theme); };
+
+const STEPS = [
+  ["stats", "pole", "The top line is the business question: how many assets can be decided, how much money waits, and what it costs to close."],
+  ["a-P-117", "pole", "Pole 117 has captures, yet cannot be decided: the groundline reading is too old and the clearance comes from a desk record."],
+  ["a-P-130", "pole", "Two good captures disagree on clearance, and lean was never measured. Neither is averaged away."],
+  ["order", "pole", "Field visits are ranked by money unblocked per dollar of visit."],
+  ["ledger", "pole", "Change pole 104's first value after this tour: its seal stops matching and the decision is withdrawn."],
+  ["add", "pole", "Add a new capture, or paste your own readings. Bad input names the field."],
+  ["tabs", "bridge", "The same test runs on bridges and fiber builds, to compare which buyer has the larger blocked value."],
+];
+let step = 0;
+function show() {
+  document.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
+  const [id, t, text] = STEPS[step];
+  const go = () => { const e = $(id); e.classList.add("hl"); e.scrollIntoView({block: "start", behavior: "smooth"}); };
+  $("tourText").textContent = (step + 1) + " of " + STEPS.length + ". " + text;
+  $("next").textContent = step === STEPS.length - 1 ? "Finish" : "Next";
+  if (t !== theme) { theme = t; setTheme(t); setTimeout(go, 500); } else go();
+}
+function end() { $("tour").hidden = true; document.querySelectorAll(".hl").forEach(e => e.classList.remove("hl")); }
+$("startTour").onclick = () => { step = 0; $("tour").hidden = false; show(); };
+$("next").onclick = () => { if (++step >= STEPS.length) end(); else show(); };
+$("end").onclick = end;
+
+fetch("/api/start").then(r => r.json()).then(d => {
+  S = d; records = structuredClone(d.records); $("asof").textContent = d.as_of;
+  $("tabs").replaceChildren(...Object.entries(d.themes).map(([k, t]) => { const b = el("button", t.name); b.dataset.t = k; b.onclick = () => setTheme(k); return b; }));
+  fill($("fm"), Object.entries(d.methods)); setTheme(theme);
+}).catch(() => { $("msg").textContent = "Could not load the demo. Reload the page."; });
+</script>
+</body>
+</html>
