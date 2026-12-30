@@ -110,3 +110,11 @@ def test_model_answer_outside_the_library_is_not_used(monkeypatch):
     monkeypatch.setattr(mapper, "_ask_model", lambda *a: ("delete_everything", 12))
     p = mapper.propose(UNKNOWN, "v")
     assert p["step"] == "claims" and p["source"].startswith("word rules") and p["tokens"] == 12
+
+
+def test_a_model_call_that_finds_nothing_is_still_counted(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://unused.invalid")
+    monkeypatch.setattr(mapper, "_ask_model", lambda *a: ("none", 9))
+    state("7")
+    post("/api/propose", "7", text=UNKNOWN)
+    assert state("7")["cost"] == {"model_calls": 1, "tokens": 9, "reused": 0}
