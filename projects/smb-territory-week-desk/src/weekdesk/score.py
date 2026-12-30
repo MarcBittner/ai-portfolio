@@ -51,7 +51,7 @@ def take(ranked: list[dict], hours: int) -> list[dict]:
 
 def plan(rows: list[dict], hours: int) -> dict:
     scored = [score(a) for a in rows]
-    best = take(sorted(scored, key=lambda a: (-a["value"], a["account"])), hours)
+    best = take(sorted(scored, key=lambda a: (-a["per_hour"], a["account"])), hours)
     biggest = take(sorted(scored, key=lambda a: (-a["value"], a["account"])), hours)
 
     def total(chosen: list[dict]) -> dict:
