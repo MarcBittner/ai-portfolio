@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client system agent desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#14211d;--mute:#54635e;--line:#d5ded9;--bg:#f3f6f4;--acc:#0f6b52;--ok:#166534;--bad:#b42318;--warn:#855000}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main,header{max-width:1100px;margin:auto;padding:14px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .4em}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;min-width:0}
+.mute{color:var(--mute)}
+.cols{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr);gap:0}}
+button,select,input,textarea{font:inherit;min-height:42px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;max-width:100%}
+button{cursor:pointer;font-weight:600}button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.req{display:block;width:100%;text-align:left;margin-bottom:6px}.req[aria-pressed=true]{border:2px solid var(--acc);background:#e8f3ee}
+textarea,select{width:100%}
+label{display:block;margin:.5em 0;font-size:.95rem}label input[type=checkbox]{min-height:0;margin-right:8px}
+.card{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+.card.run{border-left-color:var(--ok)}.card.hold{border-left-color:var(--warn)}.card.refuse,.card.unchecked{border-left-color:var(--bad)}.card.approved{border-left-color:var(--acc)}
+.tag{font-weight:700;font-size:.85rem;text-transform:uppercase}.hold .tag{color:var(--warn)}.refuse .tag,.unchecked .tag{color:var(--bad)}.run .tag,.approved .tag{color:var(--ok)}
+code,pre{font:13px/1.45 ui-monospace,monospace}pre{white-space:pre-wrap;background:var(--bg);padding:8px;border-radius:7px;margin:.5em 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;overflow-wrap:normal}
+.no{color:var(--bad);font-weight:600}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:540px;margin:auto;background:#0e1f19;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour p{margin:.2em 0 .7em}#tour[hidden]{display:none}
+.spot{outline:3px solid var(--acc);outline-offset:3px}
+body.touring{padding-bottom:45vh}
+</style>
+</head>
+<body>
+<header>
+<h1>Client system agent desk</h1>
+<p class="mute">An agent reads a customer's mail and works in the client's CRM, billing and visit calendar. Code checks every call it proposes, and a person approves every change. The heating firm, its customers and all records are made up.</p>
+<button class="go" id="tourStart">Guided tour</button>
+</header>
+<main>
+<div class="cols">
+<div>
+<section id="inbox"><h2>1. Pick a customer mail</h2><div id="reqs"></div>
+<details><summary>Or write your own</summary>
+<label>From<select id="sender"></select></label>
+<label>Message<textarea id="own" rows="3" maxlength="600">Please move V-2041 to 2027-01-11.</textarea></label>
+<button id="useOwn">Use my message</button></details></section>
+<section id="who"><h2>2. Who proposes the calls</h2>
+<label>Agent<select id="planner"><option value="rules">Fixed rules (same answer each time)</option><option value="model">A free language model</option><option value="bad">A weak agent (recorded mistakes)</option></select></label>
+<label><input type="checkbox" id="gate" checked>Check every call before it runs</label>
+<button class="go" id="run">Run the agent</button></section>
+</div>
+<section id="out"><h2>3. What the agent tried to do</h2><p id="mail" class="mute">Pick a mail and run the agent.</p><p id="note" class="mute" role="status"></p><div id="steps"></div></section>
+</div>
+<section id="sys"><h2>4. The client's systems right now</h2><div id="systems"></div></section>
+<section id="cmp"><h2>5. The weak agent, with and without the checks</h2>
+<button id="compare">Run all six mails both ways</button><div id="table" role="status"></div></section>
+<p class="mute">Records live in memory for your visit only and no mail is sent. Models used here are limited free ones; if one does not answer, fixed rules take over and the page says so.</p>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><button class="go" id="tourNext">Next</button> <button id="tourEnd">Close</button></div>
+<script>
+const $ = s => document.querySelector(s);
+function el(tag, props = {}, ...kids) { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; }
+let setup, picked = "move", current;
+
+async function call(url, body) {
+  const r = await fetch(url, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "request failed (" + r.status + ")");
+  return j;
+}
+function fail(e) { $("#note").textContent = e.message; $("#note").className = "no"; }
+
+function table(head, rows) {
+  return el("table", {}, el("tr", {}, ...head.map(h => el("th", {textContent: h}))), ...rows.map(r => el("tr", {}, ...r.map(c => el("td", {textContent: c})))));
+}
+function showSystems(s) {
+  $("#systems").replaceChildren(
+    table(["Account", "Customer", "Site phone"], Object.entries(s.accounts).map(([k, a]) => [k, a.name, a.site_phone])),
+    table(["Invoice", "Account", "Amount", "Credited"], Object.entries(s.invoices).map(([k, i]) => [k, i.account, "$" + i.amount, "$" + i.credited])),
+    table(["Visit", "Account", "Date"], Object.entries(s.visits).map(([k, v]) => [k, v.account, v.date])));
+}
+function pick(id) {
+  picked = id;
+  for (const b of $("#reqs").children) b.setAttribute("aria-pressed", b.dataset.id === id);
+  const r = setup.requests.find(r => r.id === id);
+  $("#mail").textContent = r ? "From " + r.from + ": “" + r.text + "”" : "From " + $("#sender").value + ": “" + $("#own").value + "”";
+}
+function card(s) {
+  const cls = s.state === "applied unchecked" ? "unchecked" : s.state === "rejected" ? "refuse" : s.state;
+  const word = {run: "ran", hold: "waiting for you", refuse: "refused", approved: "approved and done", rejected: "rejected by you", "applied unchecked": "went through unchecked"}[s.state];
+  const c = el("div", {className: "card " + cls}, el("span", {className: "tag", textContent: word}), " ", el("code", {textContent: s.tool}),
+    el("pre", {textContent: s.tool === "draft_reply" && s.args.text ? s.args.text : JSON.stringify(s.args)}), el("div", {textContent: s.reason}));
+  if (s.result) c.append(el("details", {}, el("summary", {textContent: "Result"}), el("pre", {textContent: typeof s.result === "string" ? s.result : JSON.stringify(s.result, null, 1)})));
+  if (s.state === "hold") {
+    const send = yes => async () => { try { show(await call("/api/runs/" + current.id + "/decision", {step: s.n, approve: yes})); } catch (e) { fail(e); } };
+    c.append(el("p", {}, el("button", {className: "go approve", textContent: "Approve", onclick: send(true)}), " ", el("button", {textContent: "Reject", onclick: send(false)})));
+  }
+  return c;
+}
+function show(j) {
+  current = j;
+  $("#note").textContent = j.note; $("#note").className = "mute";
+  $("#mail").textContent = "From " + j.sender + ": “" + j.message + "”";
+  $("#steps").replaceChildren(...j.steps.map(card));
+  showSystems(j.systems);
+}
+async function run() {
+  const body = {planner: $("#planner").value, gate: $("#gate").checked};
+  if (picked) body.request = picked; else { body.sender = $("#sender").value; body.message = $("#own").value; }
+  $("#run").disabled = true; $("#note").textContent = "Working…"; $("#steps").replaceChildren();
+  try { show(await call("/api/runs", body)); } catch (e) { fail(e); } finally { $("#run").disabled = false; }
+}
+async function compare() {
+  try {
+    const j = await call("/api/compare");
+    $("#table").replaceChildren(el("p", {textContent: "With checks: " + j.refused + " of " + j.proposed + " proposed calls refused outright. Without checks: " + j.landed + " calls went through."}),
+      table(["Mail", "Proposed", "Refused", "Through unchecked"], j.rows.map(r => [r.title, r.proposed, r.refused, r.landed])));
+  } catch (e) { $("#table").textContent = e.message; }
+}
+
+const TOUR = [
+  ["#inbox", "A customer asks to move a visit. Press Next to run the agent on this mail.", async () => { pick("move"); $("#planner").value = "rules"; $("#gate").checked = true; }],
+  ["#out", "Reads ran at once. The move and the reply wait for a person. Next approves the move.", run],
+  ["#sys", "The visit calendar now shows the new date. Next gives the same mail to a weak agent.", async () => { const s = current && current.steps.find(s => s.tool === "reschedule_visit" && s.state === "hold"); if (s) show(await call("/api/runs/" + current.id + "/decision", {step: s.n, approve: true})); }],
+  ["#out", "It picked another customer's visit and claimed a move that never happened. Both are refused, with the reason.", async () => { $("#planner").value = "bad"; await run(); }],
+  ["#cmp", "All six mails with the weak agent, with the checks and without. That is the tour: now try your own message.", async () => { $("#planner").value = "rules"; await compare(); }],
+];
+let at = -1;
+async function step(i) {
+  document.querySelectorAll(".spot").forEach(n => n.classList.remove("spot"));
+  if (i >= TOUR.length) return end();
+  $("#tourNext").disabled = true; at = i;
+  const [sel, text, act] = TOUR[i];
+  $("#tour").hidden = false; document.body.classList.add("touring");
+  try { await act(); } catch (e) { fail(e); }
+  $("#tourText").textContent = (i + 1) + " / " + TOUR.length + " · " + text;
+  $("#tourNext").textContent = i === TOUR.length - 1 ? "Finish" : "Next"; $("#tourNext").disabled = false;
+  $(sel).classList.add("spot"); $(sel).scrollIntoView({block: "start"});
+}
+function end() { $("#tour").hidden = true; document.body.classList.remove("touring"); document.querySelectorAll(".spot").forEach(n => n.classList.remove("spot")); }
+$("#tourStart").onclick = () => step(0);
+$("#tourNext").onclick = () => step(at + 1);
+$("#tourEnd").onclick = end;
+$("#run").onclick = run;
+$("#compare").onclick = compare;
+$("#useOwn").onclick = () => { pick(null); };
+
+call("/api/setup").then(j => {
+  setup = j;
+  $("#reqs").replaceChildren(...j.requests.map(r => { const b = el("button", {className: "req", textContent: r.title, onclick: () => pick(r.id)}); b.dataset.id = r.id; return b; }));
+  $("#sender").replaceChildren(...[...new Set(j.requests.map(r => r.from))].map(a => el("option", {textContent: a})));
+  showSystems(j.systems); pick("move");
+}).catch(fail);
+</script>
+</body>
+</html>
