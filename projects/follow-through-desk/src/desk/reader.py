@@ -1,4 +1,4 @@
-"""Turns a rough note into work items by rule. Every item keeps the line it came from; lines that are not work are listed, not dropped."""
+"""Turns a rough note into work items by rule. Each item keeps its line; lines that are not work are listed, not dropped."""
 
 import calendar
 import re
@@ -7,7 +7,8 @@ from datetime import date, timedelta
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 MONTHS = {m[:3].lower(): i for i, m in enumerate(calendar.month_name) if m}
 ACTIONS = (
-    "add answer ask assemble book build call chase check clean close collect confirm create decide draft email file finalize find "
+    "add answer ask assemble book build call chase check clean close collect confirm create decide draft email file "
+    "finalize find "
     "fix follow get hire order organize plan prepare rebuild renew review schedule send set ship sign summarize turn update write"
 ).split()
 AREAS = [
