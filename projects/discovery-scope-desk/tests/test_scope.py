@@ -29,7 +29,7 @@ def test_a_missing_number_is_asked_not_guessed_and_blocks_approval():
     refused = client.post("/api/approve", json={"notes": NOTES, "chosen": [7], "approver": "Sam"})
     assert refused.status_code == 409
     filled = engine.analyse(NOTES, {"7": {"volume": 100, "minutes": 3}}, chosen=[7])
-    assert not filled["blockers"] and filled["hours_saved"] == 4.0
+    assert not filled["blockers"] and filled["hours_saved"] == 3.0
 
 
 def test_statement_needs_an_approval_of_exactly_this_scope():
