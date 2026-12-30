@@ -15,8 +15,8 @@ RULES = {
 }
 
 WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10, "twelve": 12, "twenty": 20, "fifty": 50}
-MONTHS = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
-DAYS = "monday tuesday wednesday thursday friday saturday sunday".split()
+MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\b", re.I)
 _REL = re.compile(r"\b(next )?(" + "|".join(DAYS) + r")\b", re.I)
 _QTY = re.compile(r"\b(\d{1,5}|" + "|".join(WORDS) + r")\b", re.I)
@@ -79,7 +79,7 @@ def check(text: str, got: dict, rules: set[str]) -> tuple[dict, list[str]]:
         why.append("no ship date found")
     elif out["date"] != find_date(text)[0]:
         why.append(f"ship date {out['date']} does not match the message")
-    if "cases" in rules and out["sku"] and out["qty"] and re.search(rf"\b{out['qty']}\b[\w ]*?\bcases?\b|\bcases?\b", text, re.I):
+    if "cases" in rules and out["sku"] and out["qty"] and re.search(r"\bcases?\b", text, re.I):
         out["qty"] *= CATALOGUE[out["sku"]]["case"]
     if "two_numbers" in rules and len(qtys) > 1:
         why.append("two quantities in one message: " + " and ".join(map(str, qtys)))
