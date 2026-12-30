@@ -10853,5 +10853,10 @@
     "name": "governed-ops-layer",
     "tag": "Joins CRM, accounting and service desk into one customer record; proposed fixes wait for the right approver, and every step is logged.",
     "url": "https://governed-ops-layer.demo.tanglement.ai"
+  },
+  {
+    "name": "advisor-draft-desk",
+    "tag": "A travel host agency lets AI draft advisor websites. Code checks each claim against the advisor record, and a person approves what goes live.",
+    "url": "https://advisor-draft-desk.demo.tanglement.ai"
   }
 ]
