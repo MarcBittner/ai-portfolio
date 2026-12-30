@@ -17,7 +17,7 @@ def _short(person):
 
 def _able(system):
     _, _, primary, _, others, *_ = system
-    return {primary, *others, system[3]} - {None}
+    return {primary, *others}
 
 
 def _trainee(system):
