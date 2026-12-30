@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coaching workbench: from a team's task to a working AI assistant</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Coaching workbench</h1>
+  <p>Take one team's weekly task and leave the session with a map, a set-up assistant, better prompts and a plan.</p>
+  <p class="note">Teams and tasks are made up. Answers come from fixed word rules; no AI model is called and nothing you type is stored.</p>
+  <button id="tour-start" class="ghost">Take the tour</button>
+</header>
+<nav aria-label="Steps">
+  <button data-tab="map" aria-current="page">1. Map</button>
+  <button data-tab="setup">2. Assistant</button>
+  <button data-tab="check">3. Prompt</button>
+  <button data-tab="plan">4. Session</button>
+</nav>
+<main>
+  <div class="bar" id="work-bar">
+    <label>Team <select id="team"></select></label>
+    <label>Tool <select id="tool"></select></label>
+  </div>
+
+  <section id="map">
+    <label for="steps">The task, one step per line (edit it or paste your own)</label>
+    <textarea id="steps" rows="7" maxlength="4000"></textarea>
+    <button id="do-map" class="primary">Map the work</button>
+    <p id="map-sum" class="sum" aria-live="polite"></p>
+    <ol id="map-out"></ol>
+  </section>
+
+  <section id="setup" hidden>
+    <button id="do-setup" class="primary">Write the assistant</button>
+    <div id="setup-out" hidden>
+      <p id="setup-where" class="sum"></p>
+      <pre id="instructions"></pre>
+      <button class="ghost" data-copy="instructions">Copy instructions</button>
+      <h2>Test it before anyone relies on it</h2>
+      <ul id="setup-checks"></ul>
+    </div>
+  </section>
+
+  <section id="check" hidden>
+    <label for="prompt">A learner's prompt</label>
+    <textarea id="prompt" rows="4" maxlength="2000">help with the report</textarea>
+    <button id="do-check" class="primary">Check the prompt</button>
+    <div id="check-out" hidden>
+      <p id="score" class="sum"></p>
+      <p id="warn" class="warn" hidden></p>
+      <ul id="parts"></ul>
+      <h2>A fuller version to fill in</h2>
+      <pre id="rewrite"></pre>
+      <button class="ghost" data-copy="rewrite">Copy prompt</button>
+    </div>
+  </section>
+
+  <section id="plan" hidden>
+    <button id="do-plan" class="primary">Plan the session</button>
+    <p id="plan-sum" class="sum" aria-live="polite"></p>
+    <ol id="plan-out"></ol>
+  </section>
+  <p id="error" class="warn" role="alert" hidden></p>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" class="primary">Next</button>
+  <button id="tour-end" class="ghost">Close</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
