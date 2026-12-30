@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>District process primitives</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mut:#5b6673;--line:#d9dee5;--bg:#f5f6f8;--acc:#0b5cad;--bad:#a4231b;--ok:#176b3a;--warn:#8a5300}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1060px;margin:0 auto;padding:16px}h1{font-size:1.45rem;margin:.2rem 0}h2{font-size:1.1rem;margin:0 0 .4rem}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.mut{color:var(--mut);font-size:.9rem}button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer;margin:4px 6px 4px 0}
+button.go{background:var(--acc);color:#fff}button:focus-visible,input:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.col h3{font-size:.95rem;margin:.2rem 0}
+label.step{display:block;border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:6px;padding:6px 8px;margin:6px 0;font-size:.88rem;cursor:pointer}
+label.step.unwritten{border-left-color:var(--warn);background:#fff8ec}label.step.cruft{border-left-color:#9aa3ad}label.step.off{opacity:.55;text-decoration:line-through}
+.tag{display:block;font-size:.78rem;color:var(--mut)}
+.big{font-size:1.3rem;font-weight:700}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.row{border-top:1px solid var(--line);padding:8px 0}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:.78rem;margin-left:6px}
+input[type=range]{width:100%}.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;display:none;z-index:9;box-shadow:0 6px 24px #0005}
+#tour button{background:#fff}.lit{outline:3px solid #f0a500;outline-offset:2px}body.touring{padding-bottom:230px}
+</style></head><body><main>
+<h1>One pay request, five district versions</h1>
+<p>Which steps are really the same, which are a setting, and which can go without anyone being paid wrongly?</p>
+<p class="mut">All districts, forms, rules and requests here are made up. No AI model is called: every number is computed by replaying the requests.</p>
+<button class="go" id="tourBtn">Guided tour</button>
+
+<section id="s1"><h2>1. The five processes as they run today</h2>
+<p class="mut">Untick a step to remove it. <b>Required</b> steps cite a rule. <b>Unwritten rule</b>: no citation, but removing it changes an outcome. <b>Cruft candidate</b>: no citation and no outcome changes.</p>
+<button class="go" id="dropCruft">Drop the cruft and replay</button><button id="reset">Put every step back</button>
+<div class="grid" id="procs"></div></section>
+
+<section id="s2" aria-live="polite"><h2>2. Replay: does anyone's pay change?</h2><div id="result">Loading…</div></section>
+<section id="s3"><h2>3. The shared template</h2><div id="template"></div></section>
+
+<section id="s4"><h2>4. Which prototypes graduate?</h2>
+<p class="mut">Four made-up prototypes built beside partner districts. Set the bar before looking at the answers.</p>
+<div class="knobs">
+<label>Weekly use at least <b id="v_use"></b>%<input type="range" id="min_use" min="10" max="100" step="5" value="60"></label>
+<label>Paying districts at least <b id="v_pay"></b><input type="range" id="min_paying" min="0" max="5" value="2"></label>
+<label>Upkeep at most <b id="v_up"></b> h a week<input type="range" id="max_upkeep" min="0" max="10" step="0.5" value="2"></label>
+</div><div id="protos"></div></section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><div id="tourText"></div><button id="next">Next</button><button id="end">End tour</button></div>
+<script>
+const $=id=>document.getElementById(id);let S,off=new Set(),seq=0;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KIND={required:'Required',unwritten:'Unwritten rule',cruft:'Cruft candidate'};
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const setting=s=>Object.entries(s).map(([k,v])=>({days:'within '+v+' days',teacher:'teacher $'+v,classified:'classified $'+v,after:'after '+v+' h',over:'over $'+v,who:v}[k])).join(', ');
+function draw(){$('procs').innerHTML=Object.entries(S.districts).map(([d,n])=>`<div class="col"><h3>${esc(n)}</h3>`+S.steps.filter(s=>s.district===d).map(s=>`<label class="step ${s.kind} ${off.has(s.key)?'off':''}"><input type="checkbox" data-k="${s.key}" ${off.has(s.key)?'':'checked'}> ${esc(s.name)}<span class="tag">${KIND[s.kind]}${s.source?' · '+esc(s.source):''} · changes ${s.effect} of ${S.requests}</span></label>`).join('')+'</div>').join('')}
+async function replay(){const me=++seq;try{const r=await(await fetch('/api/replay',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dropped:[...off]})})).json();if(me!==seq)return;const x=r.result;
+$('result').innerHTML=`<p>${r.steps_before} steps today, <b>${r.steps_after}</b> in the template. ${x.requests.toLocaleString('en-US')} requests replayed.</p>`+
+(x.changed===0?`<p class="big ok">Nobody's pay, status or required signature changes.</p><p class="mut">This holds for these requests only. A case that is not among them is not proven.</p>`:
+`<p class="big bad">${x.changed} requests end differently.</p><p>${x.not_paid} people who were paid get nothing · ${money(x.short)} underpaid · ${money(x.over)} paid that should not be · ${x.signature} missing a required signature.</p>`+
+x.examples.map(e=>`<div class="row">${esc(e.district)} ${e.id}, ${e.group}, ${e.hours} h: <span>${esc(e.before)}</span> → <b class="bad">${esc(e.after)}</b></div>`).join(''));
+$('template').innerHTML=r.template.map((t,i)=>`<div class="row"><b>${i+1}. ${esc(t.label)}</b><span class="pill">${{same:'same everywhere',setting:'one step, a setting per district',local:'only '+t.districts.length+' of 5'}[t.shape]}</span><div class="mut">${t.districts.map(d=>esc(d.name)+(Object.keys(d.set).length?' ('+esc(setting(d.set))+')':'')).join(' · ')}</div></div>`).join('')}catch(e){$('result').textContent='The replay could not be loaded. Reload the page.'}}
+async function decide(){const q=['min_use','min_paying','max_upkeep'].map(k=>k+'='+$(k).value).join('&');$('v_use').textContent=$('min_use').value;$('v_pay').textContent=$('min_paying').value;$('v_up').textContent=$('max_upkeep').value;
+const r=await(await fetch('/api/decide?'+q)).json();$('protos').innerHTML=r.map(p=>`<div class="row"><b>${esc(p.name)}</b><span class="pill ${p.verdict==='Graduate'?'ok':p.verdict==='Sunset'?'bad':''}">${p.verdict}</span><div class="mut">${esc(p.why)}</div></div>`).join('')}
+$('procs').onchange=e=>{const k=e.target.dataset.k;e.target.checked?off.delete(k):off.add(k);draw();document.querySelector(`[data-k="${k}"]`).focus({preventScroll:true});replay()};
+$('dropCruft').onclick=()=>{off=new Set(S.cruft);draw();replay()};$('reset').onclick=()=>{off.clear();draw();replay()};
+['min_use','min_paying','max_upkeep'].forEach(k=>$(k).oninput=decide);
+const TOUR=[['s1','Each column is one district\'s version of the same extra-hours pay request, in its own words.',()=>{off.clear()}],
+['s2','First the cruft goes: steps with no citation that change no outcome. The replay shows nobody is affected.',()=>{off=new Set(S.cruft)}],
+['s2','Now also remove "Office manager looks it over". It cites nothing, yet it was the only thing stopping repeat payments.',()=>{off=new Set([...S.cruft,'brook:duplicate'])}],
+['s2','Remove one district\'s rate step instead: its staff stop being paid.',()=>{off=new Set([...S.cruft,'cedar:rate'])}],
+['s3','What is left becomes one template. Differences in days, rates and limits are settings, not separate code.',()=>{off=new Set(S.cruft)}],
+['s4','Last, what graduates: move the bar and watch each prototype graduate, stay sandboxed or get sunset.',()=>{}]];
+let at=-1;function step(n){at=n;document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));if(n<0||n>=TOUR.length){$('tour').style.display='none';document.body.classList.remove('touring');return}
+const[id,text,act]=TOUR[n];act();draw();replay().then(()=>$(id).scrollIntoView({block:'start'}));$(id).classList.add('lit');document.body.classList.add('touring');$('tour').style.display='block';$('tourText').textContent=`${n+1} of ${TOUR.length}. ${text}`;$('next').textContent=n===TOUR.length-1?'Finish':'Next'}
+$('tourBtn').onclick=()=>step(0);$('next').onclick=()=>step(at+1);$('end').onclick=()=>step(-1);
+(async()=>{S=await(await fetch('/api/setup')).json();draw();replay();decide()})();
+</script></body></html>
