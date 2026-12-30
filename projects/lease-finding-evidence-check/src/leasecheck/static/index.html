@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lease and permit finding check</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f5f7;color:#1c2430;padding-bottom:190px}
+header,main{max-width:860px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #e1e5ec;border-radius:8px;padding:14px;margin-bottom:14px}
+button,select,input{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid #c8ced8;max-width:100%}
+button{background:#14532d;color:#fff;border-color:#14532d;cursor:pointer}
+button.alt{background:#fff;color:#14532d}
+input,select{background:#fff;color:inherit;width:100%}
+textarea{width:100%;font:13px/1.45 ui-monospace,monospace;border:1px solid #d5dae3;border-radius:6px;padding:6px;resize:vertical;margin-bottom:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tag{font-size:13px;color:#566072}
+.f{border-left:5px solid #2e8b57;background:#f2f9f5;border-radius:4px;padding:10px;margin:10px 0;overflow-wrap:anywhere}
+.f.review{border-color:#b7791f;background:#fdf7ec}.f.rejected{border-color:#c0392b;background:#fdf1ef}
+.badge{font-size:12px;font-weight:700;text-transform:uppercase}
+.ev{font:13px ui-monospace,monospace;background:#fff;border:1px solid #e1e5ec;border-radius:4px;padding:6px;margin:6px 0}
+summary{cursor:pointer;color:#14532d}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e6e9ef;padding:5px;text-align:left;vertical-align:top}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:600px;margin:auto;background:#14241b;color:#fff;border-radius:10px;padding:12px 14px;display:none;z-index:5;box-shadow:0 4px 18px #0006}
+#tour button{background:#fff;color:#14241b;border-color:#fff}
+.lit{outline:3px solid #e0a100;outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+<h1>Lease and permit finding check</h1>
+<p>A model drafts findings about a solar project. Code decides which ones its documents support, shows the evidence, and sends the rest to a person.</p>
+<p class="tag">Everything here is made up: the project, the county, the owner, the documents and the drafts (some drafts are wrong on purpose).</p>
+<button class="alt" id="start">Guided tour</button>
+</header>
+<main>
+<section id="s-docs">
+<h2>1. The documents</h2>
+<p class="tag">Text as read from scans. Change a figure (try the 120 feet on the site plan) and run the review again.</p>
+<div id="docs"></div>
+</section>
+<section id="s-review">
+<h2>2. Review the findings</h2>
+<div class="row"><button id="run">Run the review</button><button class="alt" id="reset">Restore the documents</button></div>
+<div id="summary" role="status"></div>
+<div id="findings"></div>
+</section>
+<section id="s-own">
+<h2>3. Check a finding of your own</h2>
+<div class="row"><select id="odoc" aria-label="Document"></select></div>
+<div class="row"><input id="oquote" aria-label="Quoted words" value="Nameplate capacity shall not exceed 80 MWac"></div>
+<div class="row"><input id="ovalue" aria-label="Number you state" value="90"></div>
+<div class="row"><button id="own">Check my finding</button></div>
+<div id="ownout"></div>
+</section>
+<section id="s-ask">
+<h2>4. Ask a live model</h2>
+<p class="tag">A free shared model answers; the same code checks its quote and number. It can be slow or busy.</p>
+<div class="row"><input id="q" aria-label="Question" value="How many days notice ends the lease during development?"></div>
+<div class="row"><button id="ask">Ask and check</button></div>
+<div id="askout"></div>
+</section>
+<section id="s-eval">
+<h2>5. Where does the checker fail?</h2>
+<p class="tag">Hand-labelled cases, counted by kind of fault.</p>
+<button id="eval">Run the evaluation</button>
+<div id="evalout"></div>
+</section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><div id="ttext"></div><div class="row"><button id="next">Next</button><button id="stop">Close</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NAMES = {supported: "Supported", review: "Needs a person", rejected: "Rejected"};
+let docs = {};
+const edits = () => Object.fromEntries(Object.keys(docs).map(k => [k, [...document.querySelectorAll(`textarea[data-doc="${k}"]`)].map(t => t.value)]));
+async function call(url, body) {
+  const r = await fetch(url, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "Request failed (" + r.status + ")");
+  return j;
+}
+const evidence = list => list.map(e => `<div class="ev">${esc(docs[e.doc].title)}, page ${e.page}<br>${esc(e.text)}</div>`).join("");
+const card = (f, title) => `<div class="f ${f.verdict}"><span class="badge">${NAMES[f.verdict]}</span><br>${title}<ul>${f.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+<details><summary>Show the evidence${f.steps ? " and the steps" : ""}</summary>${evidence(f.evidence) || "<p>No line in any document matches.</p>"}${f.steps ? "<ol>" + f.steps.map(s => `<li>${esc(s)}</li>`).join("") + "</ol>" : ""}</details></div>`;
+async function busy(button, out, work) {
+  button.disabled = true; $(out).textContent = "Working\u2026";
+  try { await work(); } catch (e) { $(out).textContent = e.message; }
+  button.disabled = false;
+}
+function drawDocs() {
+  $("docs").innerHTML = Object.entries(docs).map(([k, d], i) => `<details ${i === 2 ? "open" : ""}><summary>${esc(d.title)}</summary>${d.lines.map(([p, t, c]) =>
+    `<div class="tag">Page ${p}, read confidence ${Math.round(c * 100)}%</div><textarea rows="3" maxlength="300" data-doc="${k}" aria-label="${esc(d.title)} page ${p}">${esc(t)}</textarea>`).join("")}</details>`).join("");
+  $("odoc").innerHTML = Object.entries(docs).map(([k, d]) => `<option value="${k}" ${k === "permit" ? "selected" : ""}>${esc(d.title)}</option>`).join("");
+}
+$("run").onclick = () => busy($("run"), "summary", async () => {
+  const r = await call("/api/review", {edits: edits()});
+  $("summary").innerHTML = `<b>${r.counts.supported} supported, ${r.counts.review} need a person, ${r.counts.rejected} rejected</b>`;
+  $("findings").innerHTML = r.findings.map(f => card(f, `<b>${esc(f.question)}</b><br>${esc(f.claim)}`)).join("");
+});
+$("reset").onclick = () => { drawDocs(); $("findings").innerHTML = ""; $("summary").textContent = "Documents restored."; };
+$("own").onclick = () => busy($("own"), "ownout", async () => {
+  const r = await call("/api/check", {edits: edits(), doc: $("odoc").value, quote: $("oquote").value, value: $("ovalue").value});
+  $("ownout").innerHTML = card(r, "Your finding");
+});
+$("ask").onclick = () => busy($("ask"), "askout", async () => {
+  const r = await call("/api/ask", {edits: edits(), question: $("q").value});
+  $("askout").innerHTML = card(r, `${esc(r.claim)}<br><span class="tag">${esc(r.model)}, ${r.ms} ms. Code checked the quote and number, not the wording.</span>`);
+});
+$("eval").onclick = () => busy($("eval"), "evalout", async () => {
+  const r = await call("/api/evals");
+  $("evalout").innerHTML = `<table><tr><th>Kind of case</th><th>Right verdict</th></tr>${r.classes.map(c => `<tr><td>${esc(c.fault)}</td><td>${c.right} of ${c.cases}</td></tr>`).join("")}</table>` +
+    (r.misses.length ? `<p><b>Missed</b></p><table><tr><th>Claim</th><th>Should be</th><th>Checker said</th></tr>${r.misses.map(m => `<tr><td>${esc(m.claim)}</td><td>${NAMES[m.expected]}</td><td>${NAMES[m.got]}</td></tr>`).join("")}</table>` : "");
+});
+const TOUR = [
+  ["s-docs", "Three made-up scans: a ground lease, a county permit and a site plan. Every line carries how well it was read."],
+  ["s-review", "Press Run the review. Green is supported, amber needs a person, red is rejected. Open any card for the quoted line and the steps."],
+  ["s-docs", "Change 120 feet on the site plan to 160 and run the review again: the setback finding changes with the document."],
+  ["s-own", "Quote a line and state a number. The one filled in claims 90 where the permit says 80."],
+  ["s-ask", "A live model answers a question. Its quote and number are checked the same way."],
+  ["s-eval", "Run the evaluation to see which kinds of fault are caught and which get through."]];
+let step = 0;
+function show(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  if (n >= TOUR.length || n < 0) { $("tour").style.display = "none"; return; }
+  step = n; const [id, text] = TOUR[n];
+  $("tour").style.display = "block"; $("ttext").textContent = `${n + 1} of ${TOUR.length}. ${text}`;
+  $("next").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+  $(id).classList.add("lit"); $(id).scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("start").onclick = () => show(0); $("next").onclick = () => show(step + 1); $("stop").onclick = () => show(-1);
+call("/api/docs").then(d => { docs = d; drawDocs(); }).catch(e => { $("docs").textContent = e.message; });
+</script>
+</body>
+</html>
