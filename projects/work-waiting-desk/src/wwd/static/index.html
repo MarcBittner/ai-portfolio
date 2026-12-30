@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work waiting desk</title>
+<style>
+:root{--ink:#17202a;--mute:#5b6773;--line:#d9dee4;--bg:#f5f6f8;--card:#fff;--go:#0b6e4f;--warn:#9a4d00;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg);padding:0 0 180px}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:8px 0}h2{font-size:1.15rem;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.card.lit{outline:3px solid var(--accent)}
+.note{color:var(--mute);font-size:.9rem}
+button{font:inherit;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.step{margin:10px 0}
+.step .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bar{height:10px;background:#e8ebef;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:#8c99a6}
+.step.slow .bar i{background:var(--warn)}
+.step.slow b{color:var(--warn)}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.why{color:var(--warn)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.big div{border:1px solid var(--line);border-radius:8px;padding:10px}
+.big strong{display:block;font-size:1.4rem;color:var(--go)}
+pre{background:#10161d;color:#e6edf3;border-radius:8px;padding:12px;overflow:auto;font-size:.8rem;max-height:320px;white-space:pre-wrap;word-break:break-word}
+textarea{width:100%;min-height:140px;font:13px ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:8px}
+input[type=number]{font:inherit;width:80px;padding:7px;border:1px solid var(--line);border-radius:8px}
+.err{color:#a11;font-weight:600}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0005}
+#tour p{margin:0 0 8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Work waiting desk</h1>
+<p>Find the step where internal work waits, check the open items at that step by rule, and leave the exceptions to a person.</p>
+<p class="note">All processes, people, companies and figures here are made up. Nothing is sent or stored, and no AI model is called: the rules are plain code.</p>
+<button id="tourStart">Take the guided tour</button>
+
+<section class="card" id="s1">
+<h2>1. Pick a process</h2>
+<div class="row" id="flows"></div>
+<p id="guess"></p>
+<button class="main" id="measure">Measure where it waits</button>
+</section>
+
+<section class="card" id="s2">
+<h2>2. Where the hours go</h2>
+<p id="m0" class="note">Press “Measure where it waits”.</p>
+<div id="m" hidden>
+<p id="verdict"></p>
+<div id="bars"></div>
+<details><summary>The SQL behind these figures</summary><pre id="sql"></pre></details>
+</div>
+</section>
+
+<section class="card" id="s3">
+<h2>3. Check the open items</h2>
+<p id="fixwhat"></p>
+<button class="main" id="run">Run the check</button>
+<div id="queue" hidden>
+<p id="counts"></p>
+<div id="held"></div>
+<details><summary id="clearedSum"></summary><div id="cleared"></div></details>
+<div class="row"><button class="main" id="send">Build the handoff</button><span class="note">Items you have not decided stay behind.</span></div>
+<div id="out" hidden><p id="outSum"></p><pre id="payload"></pre></div>
+</div>
+</section>
+
+<section class="card" id="s4">
+<h2>4. What it could change</h2>
+<p class="note">A projection from the four weeks of history, not a measured result. It assumes a cleared item no longer waits at this step and a held item waits as long as before.</p>
+<div class="row"><label for="mins">Minutes a person spends on one held item</label><input id="mins" type="number" min="1" max="120" value="6"><button id="effect">Work it out</button></div>
+<p id="effErr" class="err"></p>
+<div class="big" id="eff"></div>
+</section>
+
+<section class="card" id="s5">
+<h2>5. Try your own log</h2>
+<p class="note">One line per item and step. Columns: item, step, ready, started, done, and optionally returned (0 or 1). Do not paste personal data.</p>
+<textarea id="log" aria-label="Your log as CSV"></textarea>
+<div class="row"><button class="main" id="analyze">Find the slow step</button></div>
+<p id="logOut" role="status"></p>
+<div id="logBars"></div>
+</section>
+</main>
+
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+<p id="tourText"></p>
+<div class="row"><button id="tourNext">Next</button><button id="tourEnd">Close the tour</button></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+let flows=[],flow,decisions={},turn=0;
+
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error?.message||'The request failed ('+r.status+').');
+  return data;
+}
+
+function bars(into,data){
+  into.replaceChildren(...data.steps.map(s=>{
+    const d=el('div',null,'step'+(s.step===data.slowest?' slow':'')),top=el('div',null,'top');
+    top.append(el('b',s.step),el('span',`${s.avg_wait_hours} h average wait · ${Math.round(s.share*100)}% of all waiting · ${s.sent_back} sent back`));
+    const bar=el('div',null,'bar'),i=el('i');i.style.width=(s.share*100)+'%';bar.append(i);
+    d.append(top,bar);return d;
+  }));
+}
+
+function pick(f){
+  flow=f;decisions={};turn++;
+  [...$('flows').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===f.id));
+  $('guess').textContent=`People in ${f.team} say: “${f.guess}.” Check that against the log.`;
+  $('fixwhat').textContent=`At “${f.slow}”, each open ${f.item} from the ${f.source} is checked by rule before it goes to the ${f.target}.`;
+  $('m').hidden=$('queue').hidden=$('out').hidden=true;$('m0').hidden=false;$('eff').replaceChildren();$('effErr').textContent='';
+}
+
+$('measure').onclick=async()=>{
+  const t=turn,d=await api(`/api/flows/${flow.id}/measure`);
+  if(t!==turn)return;
+  const top=d.steps[0];
+  $('verdict').textContent=`Slowest step: ${d.slowest}. It holds ${Math.round(top.share*100)}% of all waiting time across ${d.items} ${flow.item}s.`;
+  bars($('bars'),d);$('sql').textContent=d.sql;$('m0').hidden=true;$('m').hidden=false;
+};
+
+function heldRow(r){
+  const d=el('div',null,'item'),row=el('div',null,'row');
+  d.append(el('b',r.id+(r.vendor?' · '+r.vendor:r.person?' · '+r.person:r.patient?' · '+r.patient:'')),el('div',r.why.join('; '),'why'));
+  for(const [choice,label] of [['approve','Approve anyway'],['return','Send back']]){
+    const b=el('button',label);b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{decisions[r.id]=choice;[...row.children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('out').hidden=true};
+    row.append(b);
+  }
+  d.append(row);return d;
+}
+
+$('run').onclick=async()=>{
+  const t=turn,q=await api(`/api/flows/${flow.id}/run`);
+  if(t!==turn)return;
+  decisions={};$('out').hidden=true;
+  $('counts').textContent=`${q.cleared.length} clear to go · ${q.held.length} held for a person`;
+  $('held').replaceChildren(...q.held.map(heldRow));
+  $('clearedSum').textContent=`Show the ${q.cleared.length} cleared items`;
+  $('cleared').replaceChildren(...q.cleared.map(r=>el('div',r.id+(r.vendor?` · ${r.vendor} · $${r.amount}`:' · '+(r.person||r.patient)),'item')));
+  $('queue').hidden=false;
+};
+
+$('send').onclick=async()=>{
+  const t=turn,o=await api(`/api/flows/${flow.id}/handoff`,{decisions});
+  if(t!==turn)return;
+  $('outSum').textContent=`${o.records.length} records ready for the ${o.target} · ${o.messages.length} messages back · ${o.undecided.length} still waiting on you`;
+  $('payload').textContent=JSON.stringify(o,null,2);$('out').hidden=false;
+};
+
+$('effect').onclick=async()=>{
+  $('effErr').textContent='';$('eff').replaceChildren();
+  const t=turn;
+  try{
+    const e=await api(`/api/flows/${flow.id}/impact?minutes=${encodeURIComponent($('mins').value)}`);
+    if(t!==turn)return;
+    const box=(label,value,was)=>{const d=el('div');d.append(el('span',label),el('strong',value),el('span',was,'note'));return d};
+    $('eff').replaceChildren(
+      box('Average wait at '+e.step,e.wait_after+' h',`was ${e.wait_before} h`),
+      box('Hands-on hours a week',e.hands_on_after+' h',`was ${e.hands_on_before} h for ${e.items_per_week} items`));
+  }catch(x){$('effErr').textContent='Minutes must be a number from 1 to 120.'}
+};
+
+$('log').value=`item,step,ready,started,done
+T-1,Triage,2026-11-02 09:00,2026-11-02 09:30,2026-11-02 09:45
+T-1,Sign off,2026-11-02 09:45,2026-11-03 15:00,2026-11-03 15:10
+T-2,Triage,2026-11-02 10:00,2026-11-02 12:00,2026-11-02 12:20
+T-2,Sign off,2026-11-02 12:20,2026-11-04 09:00,2026-11-04 09:05`;
+
+$('analyze').onclick=async()=>{
+  $('logBars').replaceChildren();
+  try{
+    const d=await api('/api/analyze',{csv:$('log').value});
+    $('logOut').className='';
+    $('logOut').textContent=d.slowest?`Slowest step in your log: ${d.slowest}.`:'Nothing waits in this log.';
+    bars($('logBars'),d);
+  }catch(x){$('logOut').className='err';$('logOut').textContent=x.message}
+};
+
+const tour=[
+  ['s1','Pick one of three processes. Each one comes with what people believe is slow.'],
+  ['s2','“Measure where it waits” reads four weeks of step times with one SQL query and names the slow step.'],
+  ['s3','“Run the check” clears the items that pass and holds the rest with a reason. You approve or send back each one, then build the handoff.'],
+  ['s4','See what the change could do, with the assumption written out.'],
+  ['s5','Paste your own step log to find its slow step. A bad line is named by row and column.']];
+let at=0;
+function show(){
+  document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));
+  const [id,text]=tour[at];$(id).classList.add('lit');$(id).scrollIntoView({behavior:'smooth',block:'start'});
+  $('tourText').textContent=`${at+1} of ${tour.length}. ${text}`;$('tourNext').textContent=at===tour.length-1?'Done':'Next';$('tour').hidden=false;
+}
+function end(){$('tour').hidden=true;document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'))}
+$('tourStart').onclick=()=>{at=0;show()};
+$('tourNext').onclick=()=>{if(++at<tour.length)show();else end()};
+$('tourEnd').onclick=end;
+
+api('/api/flows').then(list=>{
+  flows=list;
+  $('flows').replaceChildren(...list.map(f=>{const b=el('button',`${f.team}: ${f.name}`);b.dataset.id=f.id;b.onclick=()=>pick(f);return b}));
+  pick(list[0]);
+});
+</script>
+</body>
+</html>
