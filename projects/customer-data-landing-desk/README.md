@@ -1,7 +1,5 @@
 # Customer data landing desk
 
-Live: https://customer-data-landing-desk.demo.tanglement.ai (the guided tour takes five steps)
-
 A new enterprise customer sends HR, cost centre, travel booking, card and expense files. The desk takes them to a weekly spend report: it maps the columns, asks a person about the ones that could be two things, builds SQL models in dependency order, and builds nothing downstream of a failed check. The customer and all figures are made up.
 
 - Column mapping: proposed from column names with a confidence; below 85% a person decides.
