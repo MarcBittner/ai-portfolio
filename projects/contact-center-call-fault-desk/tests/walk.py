@@ -11,7 +11,7 @@ with sync_playwright() as p:
     for width in (390, 1280):
         page = browser.new_page(viewport={"width": width, "height": 800})
         errors = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("pageerror", lambda e, log=errors: log.append(str(e)))
         page.goto(url)
         expect(page.locator("#result")).to_contain_text("calls fail now")
         page.screenshot(path=out.replace(".png", f"-{width}.png"), full_page=True)
@@ -23,7 +23,7 @@ with sync_playwright() as p:
         for n, (key, value) in enumerate(FIXES):
             page.locator("#tickets button").nth(n).click()
             expect(page.locator(f"#{key}")).to_be_visible()
-            expect(page.locator("#text")).to_contain_text("No change tested yet")
+            expect(page.locator("#result")).to_contain_text("calls fail now")
             page.click("#replay")
             expect(page.locator("#result")).to_contain_text("Still failing")
             page.select_option(f"#{key}", value)

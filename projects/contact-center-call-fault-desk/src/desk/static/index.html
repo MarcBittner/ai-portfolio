@@ -62,7 +62,7 @@ body.touring main{padding-bottom:220px}
 <script>
 const $ = id => document.getElementById(id);
 const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let tickets = [], current;
+let tickets = [], current, latest = 0;
 async function api(url, body) {
   const r = await fetch(url, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : undefined);
   const data = await r.json().catch(() => ({error: {message: "The server did not answer. Try again."}}));
@@ -75,10 +75,10 @@ function table(s) {
 }
 const chosen = () => Object.fromEntries([...document.querySelectorAll("#settings select")].map(s => [s.name, s.value]));
 async function run(announce) {
-  const id = current.id;
+  const id = current.id, mine = ++latest;
   try {
     const d = await api("/api/replay", {ticket: id, settings: chosen()});
-    if (id !== current.id) return;
+    if (mine !== latest) return;
     $("cause").innerHTML = findings(d.before.findings);
     const a = d.after;
     $("result").innerHTML = announce ? `<p class="big ${a.failed ? "bad" : "ok"}">${a.failed ? "Still failing" : "Fixed"}: ${a.failed} of ${a.total} calls failed</p><p class="mute">Before the change: ${d.before.failed} of ${d.before.total}.</p>` : `<p class="bad big">${d.before.failed} of ${d.before.total} calls fail now</p>`;
@@ -94,6 +94,7 @@ function open_(id) {
   $("flow").innerHTML = current.path.map(p => `<span>${esc(p)}</span>`).join("<i>→</i>");
   $("failover").textContent = "Failover: " + current.failover;
   $("settings").innerHTML = current.settings.map(s => `<label for="${s.key}">${esc(s.label)}</label><select id="${s.key}" name="${s.key}">${s.options.map(o => `<option>${esc(o)}</option>`).join("")}</select>`).join("");
+  $("result").innerHTML = $("text").textContent = "";
   return run(false);
 }
 $("replay").onclick = () => run(true);
