@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak Release Check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="app" v-cloak>
+  <header>
+    <h1>Peak Release Check</h1>
+    <p>For a booking site on Django, Celery and PostgreSQL: is this release safe to ship, when, and should it stay? All code and figures here are made up.</p>
+    <button class="ghost" @click="tourGo(0)">Guided tour</button>
+  </header>
+
+  <aside v-if="step !== null" class="tour" role="status">
+    <strong>Step {{ step + 1 }} of {{ tour.length }}</strong>
+    <p>{{ tour[step].text }}</p>
+    <button v-if="step < tour.length - 1" @click="tourGo(step + 1)">Next step</button>
+    <button class="ghost" @click="step = null">Close tour</button>
+  </aside>
+
+  <nav>
+    <button :class="{on: tab === 'before'}" @click="tab = 'before'">Before release</button>
+    <button :class="{on: tab === 'after'}" @click="tab = 'after'">After release</button>
+  </nav>
+
+  <main v-show="tab === 'before'">
+    <section>
+      <div class="row">
+        <button class="ghost" @click="load('risky')">Load a risky release</button>
+        <button class="ghost" @click="load('safe')">Load a safe release</button>
+      </div>
+      <label>Django migration<textarea v-model="form.migration" rows="10" spellcheck="false" :class="{bad: error.field === 'migration'}"></textarea></label>
+      <label>Celery tasks in production now<textarea v-model="form.tasks_before" rows="4" spellcheck="false" :class="{bad: error.field === 'tasks_before'}"></textarea></label>
+      <label>The same tasks in this release<textarea v-model="form.tasks_after" rows="4" spellcheck="false" :class="{bad: error.field === 'tasks_after'}"></textarea></label>
+      <label>Planned release time<input type="datetime-local" v-model="form.when" :class="{bad: error.field === 'when'}"></label>
+      <button class="main" :disabled="busy" @click="check">Check this release</button>
+      <p v-if="error.text" class="error" role="alert">{{ error.text }}</p>
+    </section>
+
+    <section aria-live="polite">
+      <p v-if="!result" class="empty">The verdict appears here.</p>
+      <template v-else>
+        <div class="verdict" :class="result.verdict">
+          <h2>{{ verdicts[result.verdict][0] }}</h2>
+          <p>{{ verdicts[result.verdict][1] }}</p>
+        </div>
+        <article v-for="f in result.findings" :key="f.rule + f.source + f.line">
+          <h3>{{ f.title }}</h3>
+          <small>{{ f.source === 'tasks' ? 'Tasks' : 'Migration' }}, line {{ f.line }}</small>
+          <p>{{ f.why }}</p>
+          <p><b>Fix:</b> {{ f.fix }}</p>
+        </article>
+        <article>
+          <h3>Release time</h3>
+          <p v-if="result.timing.ok">The planned time is fine.</p>
+          <template v-else>
+            <p v-for="p in result.timing.problems">{{ p }}</p>
+            <p><b>Next good time:</b> {{ pretty(result.timing.suggested) }}</p>
+            <button @click="useSuggested">Use that time</button>
+          </template>
+        </article>
+      </template>
+    </section>
+  </main>
+
+  <main v-show="tab === 'after'">
+    <section>
+      <div class="row">
+        <button class="ghost" @click="traffic('healthy')">Healthy release</button>
+        <button class="ghost" @click="traffic('broken')">Broken checkout</button>
+      </div>
+      <label>Usual bookings, each 10 minutes<input v-model="watch.expected" inputmode="numeric" :class="{bad: watchError.field === 'expected'}"></label>
+      <label>Bookings since the release<input v-model="watch.actual" inputmode="numeric" :class="{bad: watchError.field === 'actual'}"></label>
+      <button class="main" :disabled="busy" @click="judge">Keep or roll back?</button>
+      <p v-if="watchError.text" class="error" role="alert">{{ watchError.text }}</p>
+    </section>
+    <section aria-live="polite">
+      <p v-if="!called" class="empty">The call appears here.</p>
+      <template v-else>
+        <div class="verdict" :class="called.decision">
+          <h2>{{ calls[called.decision] }}</h2>
+          <p>{{ called.reason }}</p>
+          <p v-if="called.first_roll_back_minute">The roll back line was first crossed at minute {{ called.first_roll_back_minute }}.</p>
+        </div>
+        <div class="chart">
+          <div v-for="b in bars" :key="b.minute" class="col">
+            <div class="pair"><i :style="{height: b.usual + '%'}" :title="'usual ' + b.e"></i><i class="now" :style="{height: b.now + '%'}" :title="'now ' + b.a"></i></div>
+            <small>{{ b.minute }}</small>
+          </div>
+        </div>
+        <p class="key">Grey: usual. Green: since the release. Minutes across the bottom.</p>
+      </template>
+    </section>
+  </main>
+
+  <footer>A demo by Marc Bittner. Rules only, no model. Nothing you paste is stored, and your code is read, never run. The peak dates are invented.</footer>
+</div>
+<script src="/static/vue.global.prod.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
