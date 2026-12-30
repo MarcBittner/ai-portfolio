@@ -25,6 +25,7 @@ details summary{cursor:pointer;color:#1d4ed8;font-size:.9rem;margin-top:6px}
 table{width:100%;border-collapse:collapse;font-size:.9rem}
 td,th{padding:5px 4px;border-bottom:1px solid #e6e9ee;text-align:right;vertical-align:top}
 td:first-child,th:first-child{text-align:left}
+.text td,.text th{text-align:left}
 .bar{height:8px;background:#1d4ed8;border-radius:4px;margin-top:3px}
 pre{white-space:pre-wrap;background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;font-size:.85rem}
 #tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:480px;margin:0 auto;background:#111827;color:#fff;border-radius:12px;padding:14px;box-shadow:0 8px 30px #0006;z-index:5}
@@ -121,9 +122,10 @@ function show(out){
     cases.append(table(["Year","Benefit","Cost","Net"],r.case.years.map(y=>[""+y.year,money(y.benefit),money(y.cost),money(y.benefit-y.cost)])));
     cases.append(el("h3","Sensitivity: NPV when one input moves 30%"));
     const max=Math.max(1,...r.sensitivity.map(s=>s.swing));
-    cases.append(table(["Input","-30%","+30%"],r.sensitivity.map(s=>{const c=el("div",s.label),b=el("div",undefined,"bar");b.style.width=(s.swing/max*100)+"%";c.append(b);return[c,money(s.down),money(s.up)]})));
+    const rows=[];for(const s of r.sensitivity){const same=rows.find(x=>x.down===s.down&&x.up===s.up);if(same)same.label+=" or "+s.label.toLowerCase();else rows.push({...s})}
+    cases.append(table(["Input","-30%","+30%"],rows.map(s=>{const c=el("div",s.label),b=el("div",undefined,"bar");b.style.width=(s.swing/max*100)+"%";c.append(b);return[c,money(s.down),money(s.up)]})));
     cases.append(el("h3","Adoption roadmap"));
-    cases.append(table(["When","What"],r.plan.map(p=>[p.when,p.what])));
+    const road=table(["When","What"],r.plan.map(p=>[p.when,p.what]));road.className="text";cases.append(road);
   }
   if(!cases.children.length)cases.append(el("p","Nothing is funded under these assumptions.","note"));
   $("brief").textContent=out.brief;$("copied").textContent="";
