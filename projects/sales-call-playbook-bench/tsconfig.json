@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "esnext", "moduleResolution": "bundler", "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx", "strict": true, "noEmit": true, "allowImportingTsExtensions": true, "skipLibCheck": true,
+    "esModuleInterop": true, "isolatedModules": true, "incremental": false, "allowJs": true, "resolveJsonModule": true,
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["app", "lib", "test", "next-env.d.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}

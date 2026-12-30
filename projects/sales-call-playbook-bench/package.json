@@ -1,0 +1,13 @@
+{
+  "name": "sales-call-playbook-bench",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "next build",
+    "test": "node --experimental-strip-types --test test/agent.test.ts"
+  },
+  "dependencies": { "next": "^16.3.0", "react": "^19.2.0", "react-dom": "^19.2.0" },
+  "devDependencies": { "@types/node": "^22.10.0", "@types/react": "^19.2.0", "@types/react-dom": "^19.2.0", "typescript": "~5.9.3" }
+}
