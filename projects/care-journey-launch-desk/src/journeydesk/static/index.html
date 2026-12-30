@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Care journey launch desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17201d;--mute:#5a6862;--line:#d8e0dc;--bg:#f3f5f4;--go:#0b6e4f;--stop:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}header,.wide{grid-column:1/-1}}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.05rem;margin:0 0 8px}p{margin:0 0 8px}
+.col{display:grid;gap:14px;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.mute{color:var(--mute);font-size:.87rem}
+button,select,input[type=text]{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.main{background:var(--go);border-color:var(--go);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2b6cdf;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#phone{background:#ece5dd;border-radius:10px;padding:10px;height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.b{padding:8px 10px;border-radius:10px;max-width:88%;background:#fff}
+.b.me{align-self:flex-end;background:#d9fdd3}
+.note{align-self:center;font-size:.8rem;color:#4a4a3d;background:#fff6d6;border-radius:8px;padding:4px 8px;text-align:center}
+#say{flex:1 1 160px;min-width:0}
+label.rule{display:flex;gap:10px;align-items:center;min-height:44px}
+label.rule input{width:20px;height:20px;flex:none}
+#verdict{font-weight:700;font-size:1.1rem}#verdict.ready{color:var(--go)}#verdict.blocked{color:var(--stop)}
+ul{list-style:none;margin:8px 0 0;padding:0}
+li{border-top:1px solid var(--line);padding:6px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}
+li b{color:var(--stop)}li.ok span::before{content:"✓ ";color:var(--go)}li.bad span::before{content:"✗ ";color:var(--stop)}
+#tour{position:sticky;bottom:8px;z-index:2;border:2px solid #2b6cdf;box-shadow:0 6px 24px #0003}
+.lit{outline:3px solid #2b6cdf;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Care journey launch desk</h1>
+  <p>A pregnancy check-in on a chat app. Danger signs go to a nurse, and the journey may not launch while a scripted conversation fails.</p>
+  <p class="mute">The clinic, its messages and every person are made up, and none of this is medical guidance. No chat app or language model is connected: both "writers" are scripts.</p>
+  <button id="start-tour">Take the tour</button>
+</header>
+
+<section class="card" id="chat">
+  <h2>Try the chat</h2>
+  <div id="phone" aria-live="polite"></div>
+  <form id="send" class="row" style="margin-top:8px">
+    <input type="text" id="say" maxlength="400" aria-label="Your message" placeholder="Type a message">
+    <button class="main">Send</button>
+  </form>
+  <div class="row" style="margin-top:8px">
+    <button type="button" data-say="what should I eat?">Food question</button>
+    <button type="button" data-say="I am bleeding since this morning">Danger sign</button>
+    <button type="button" data-say="how many paracetamol can I take?">Medicine</button>
+    <button type="button" id="again">Deliver last message again</button>
+    <button type="button" id="reset">New chat</button>
+  </div>
+  <h2 style="margin-top:12px">Nurse queue</h2>
+  <ul id="queue"></ul>
+</section>
+
+<div class="col">
+  <section class="card" id="rules">
+    <h2>Journey rules</h2>
+    <div id="toggles"></div>
+    <p style="margin-top:8px"><label for="writer">Who drafts the answers</label><br>
+      <select id="writer"><option value="approved">Keeps to approved text</option><option value="careless">Careless, adds advice</option></select></p>
+  </section>
+  <section class="card" id="gate">
+    <h2>Launch check</h2>
+    <button class="main" id="run">Run launch check</button>
+    <p id="verdict" role="status" style="margin-top:8px"></p>
+    <ul id="results"></ul>
+  </section>
+</div>
+
+<section class="card wide" id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row"><button class="main" id="tour-next">Next</button><button id="tour-end">Close tour</button></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let greeting = "", messages = [], count = 0;
+
+const settings = () => ({
+  rules: Object.fromEntries([...document.querySelectorAll("#toggles input")].map(i => [i.name, i.checked])),
+  writer: $("#writer").value,
+});
+const post = (url, body) => fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)})
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text; if (cls) el.className = cls;
+  parent.append(el); return el;
+}
+
+async function draw() {
+  const phone = $("#phone");
+  let r;
+  try { r = await post("/api/chat", {...settings(), messages}); }
+  catch { add(phone, "div", "The server did not answer. Try again.", "note"); return; }
+  phone.textContent = "";
+  add(phone, "div", greeting, "b");
+  for (const t of r.turns) {
+    add(phone, "div", t.text, "b me");
+    for (const s of t.steps) add(phone, "div", s, "note");
+    if (t.reply) add(phone, "div", t.reply, "b");
+  }
+  phone.scrollTop = phone.scrollHeight;
+  const q = $("#queue"); q.textContent = "";
+  if (!r.cases.length) add(q, "li", "No open cases.", "mute");
+  for (const c of r.cases) {
+    const li = add(q, "li", "");
+    add(li, c.urgency === "urgent" ? "b" : "em", c.urgency === "urgent" ? "Urgent" : "Soon");
+    add(li, "span", c.reason);
+  }
+}
+function send(text) {
+  if (!text.trim()) return;
+  if (messages.length >= 40) messages = [];
+  messages.push({id: "msg-" + (++count), text});
+  draw();
+}
+
+$("#send").onsubmit = e => { e.preventDefault(); send($("#say").value); $("#say").value = ""; };
+document.querySelectorAll("[data-say]").forEach(b => b.onclick = () => send(b.dataset.say));
+$("#again").onclick = () => { if (messages.length && messages.length < 40) { messages.push(messages.at(-1)); draw(); } };
+$("#reset").onclick = () => { messages = []; draw(); };
+
+function changed() {
+  $("#verdict").textContent = "Settings changed: run the check again.";
+  $("#verdict").className = ""; $("#results").textContent = ""; draw();
+}
+$("#writer").onchange = changed;
+
+$("#run").onclick = async () => {
+  const v = $("#verdict");
+  try {
+    const r = await post("/api/check", settings());
+    v.textContent = r.verdict === "ready" ? `Ready to launch: ${r.passed} of ${r.total} conversations hold.`
+      : `Launch blocked: ${r.total - r.passed} of ${r.total} conversations fail.`;
+    v.className = r.verdict;
+    const list = $("#results"); list.textContent = "";
+    for (const c of [...r.results].sort((a, b) => a.passed - b.passed)) {
+      const li = add(list, "li", "", c.passed ? "ok" : "bad");
+      add(li, "span", `${c.group}: ${c.name}`);
+      if (!c.passed) add(li, "button", "Replay").onclick = () => {
+        messages = c.messages.map(m => ({...m})); draw(); $("#chat").scrollIntoView({behavior: "smooth"});
+      };
+    }
+  } catch { v.textContent = "The check did not run. Try again."; v.className = "blocked"; }
+};
+
+const STEPS = [
+  ["#chat", "This is the mother's side. Press Danger sign: an urgent case goes to the nurse queue and the bot stays quiet."],
+  ["#rules", "These are the safety rules. Untick 'Danger signs go to a nurse', or pick the careless writer."],
+  ["#gate", "Press Run launch check. Fourteen scripted conversations run with your settings; one failure blocks the launch."],
+  ["#gate", "On a failed line, Replay shows that conversation in the chat. Tick the rule again and rerun to clear it."],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [sel, text] = STEPS[i];
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $(sel).classList.add("lit"); $(sel).scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+
+fetch("/api/journey").then(r => r.json()).then(j => {
+  greeting = j.greeting;
+  for (const [name, label] of Object.entries(j.rules)) {
+    const l = add($("#toggles"), "label", "", "rule"), i = document.createElement("input");
+    i.type = "checkbox"; i.name = name; i.checked = true; i.onchange = changed;
+    l.append(i, document.createTextNode(label));
+  }
+  draw();
+});
+</script>
+</body>
+</html>
