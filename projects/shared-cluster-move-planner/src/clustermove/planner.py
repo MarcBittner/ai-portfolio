@@ -73,7 +73,7 @@ def pack(pods: list[dict], cpu: float, mem: float, limit: int | None = None) -> 
     nodes: list[dict] = []
     for pod in sorted(pods, key=lambda p: (-max(p["cpu"] / cpu, p["mem"] / mem), p["name"])):
         for node in nodes:
-            if node["cpu"] + pod["cpu"] <= cpu + 1e-9:
+            if node["cpu"] + pod["cpu"] <= cpu + 1e-9 and node["mem"] + pod["mem"] <= mem + 1e-9:
                 break
         else:
             if limit is not None and len(nodes) >= limit:
