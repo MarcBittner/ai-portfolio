@@ -7,8 +7,8 @@
 
 ## Run
 
-Tests under AddressSanitizer and UndefinedBehaviorSanitizer and the static build ran in Docker on debian bookworm.
-They failed with the locked-layer check removed. The host commands under Run it and a macOS build were not run.
+Tests under AddressSanitizer and UndefinedBehaviorSanitizer, the static build and the commands under Run it ran in Docker on debian bookworm.
+They failed with the locked-layer check removed.
 
 ## Pictures
 

@@ -48,7 +48,7 @@ The poster and the model replies are made up. No AI model runs here.
 
 ## Run it
 
-Needs a C++20 compiler, CMake 3.25 and nlohmann-json 3.11. Linux or macOS. Run from this folder.
+Needs a C++20 compiler, CMake 3.25 and nlohmann-json 3.11. Linux. Run from this folder.
 
 ```bash
 cmake -B build && cmake --build build && ctest --test-dir build
@@ -62,4 +62,4 @@ cmake -B build && cmake --build build && ctest --test-dir build
 - **Server:** POSIX sockets with a fixed pool of `std::jthread` workers, a bounded queue, a five second limit on reading a request and a clean stop on SIGTERM.
 - **Tests:** built with AddressSanitizer and UndefinedBehaviorSanitizer. They cover the checks, the request errors and 20,000 damaged replies.
 - **Text fit:** estimated from the number of characters and the font size, not measured with a font.
-- **Not included:** a real model, a real editor, sign-in, TLS inside the service and Windows support.
+- **Not included:** a real model, a real editor, sign-in and TLS inside the service.
