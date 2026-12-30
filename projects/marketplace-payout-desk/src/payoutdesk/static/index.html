@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketplace payout desk</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Marketplace payout desk</h1>
+  <p>A marketplace takes a client's money and owes most of it to someone else. Book work, make the payment gateway misbehave, and see whether the books still agree with the money.</p>
+  <p class="note">All people, jobs and amounts are made up. The two gateways are simulated here: no real card or account is touched.</p>
+  <div class="row"><button id="tourbtn">Guided tour</button><button id="reset" class="secondary">Start over</button></div>
+</header>
+<main>
+  <section class="card" id="bookcard">
+    <h2>1. Match and book</h2>
+    <label for="job">Job a client posted</label>
+    <select id="job"></select>
+    <p class="muted" id="jobneed"></p>
+    <div id="matches"></div>
+    <label for="gateway">Pay through</label>
+    <select id="gateway"><option value="card">Card gateway</option><option value="wallet">Wallet gateway</option></select>
+  </section>
+
+  <section class="card" id="gatecard">
+    <h2>2. Payment, webhooks, payout</h2>
+    <label class="check"><input type="checkbox" id="safe" checked> Safe webhook handling <span class="muted">(clear it to run the handler as it is often first written: no signature check, no repeat or order check, payout on request)</span></label>
+    <p><button id="trouble">Run a bad day</button> <span class="muted">a repeated webhook, a double payout click, a forged message and a lost one</span></p>
+    <div id="orders"><p class="muted">No orders yet. Book one above, or run a bad day.</p></div>
+  </section>
+
+  <section class="card" id="checkcard">
+    <h2>3. Do the books match the money?</h2>
+    <div id="check" class="box"><p>Nothing to check yet.</p></div>
+    <button id="reconcile" class="secondary">Reconcile with the gateways</button>
+    <h3>Ledger balances</h3>
+    <div class="scroll" id="accounts"></div>
+  </section>
+
+  <section class="card" id="logcard">
+    <h2>4. What arrived and what was done</h2>
+    <p class="muted">Tap a line to see the message as that gateway sends it.</p>
+    <ol id="log" reversed></ol>
+  </section>
+</main>
+<div id="tour" hidden>
+  <p id="tourtext"></p>
+  <div class="row"><button id="tournext">Next</button><button id="tourend" class="secondary">Close</button><span class="muted" id="tourstep"></span></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

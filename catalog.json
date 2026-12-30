@@ -1,4 +1,9 @@
 [
+ {
+  "name": "marketplace-payout-desk",
+  "tag": "Marketplace payments through two gateways: repeated, forged, lost and out-of-order webhooks, a ledger, safe payouts and a reconciliation.",
+  "url": "https://marketplace-payout-desk.demo.tanglement.ai"
+ },
   {
     "name": "data-solution-shaping-desk",
     "tag": "Test whether a client's customer records can be matched, then get the delivery choice (custom or reusable), effort against the date, a Snowflake estimate and a plain-language proposal.",
