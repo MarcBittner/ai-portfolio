@@ -4,16 +4,16 @@
     "tag": "Test whether a client's customer records can be matched, then get the delivery choice (custom or reusable), effort against the date, a Snowflake estimate and a plain-language proposal.",
     "url": "https://data-solution-shaping-desk.demo.tanglement.ai"
   },
- {
-  "name": "procedure-answer-bench",
-  "tag": "Step-by-step answers from site manuals with the section and page, and a bench that scores retrieval, grounding and answers before a settings change ships.",
-  "url": "https://procedure-answer-bench.demo.tanglement.ai"
- },
   {
-  "name": "questionnaire-claim-desk",
-  "tag": "Security questionnaire answers checked against their evidence for the product being sold: stale or missing proof is never sent as Yes, and only the business owner accepts a risk.",
-  "url": "https://questionnaire-claim-desk.demo.tanglement.ai"
- },
+    "name": "procedure-answer-bench",
+    "tag": "Step-by-step answers from site manuals with the section and page, and a bench that scores retrieval, grounding and answers before a settings change ships.",
+    "url": "https://procedure-answer-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "questionnaire-claim-desk",
+    "tag": "Security questionnaire answers checked against their evidence for the product being sold: stale or missing proof is never sent as Yes, and only the business owner accepts a risk.",
+    "url": "https://questionnaire-claim-desk.demo.tanglement.ai"
+  },
   {
     "name": "payer-app-release-console",
     "tag": "A health-plan claim-audit app on a governed data layer: flagged claims need a person's decision, a missing platform field becomes a recorded gap, and a bad release halts on its SLO and rolls back.",
@@ -10863,5 +10863,500 @@
     "name": "notice-field-retrainer",
     "tag": "A model that reads capital calls and K-1s learns from reviewer corrections; a release gate decides whether the new version ships.",
     "url": "https://notice-field-retrainer.demo.tanglement.ai"
+  },
+  {
+    "name": "agency-ai-use-board",
+    "tag": "An agency wants to use AI in many offices at once. Someone has to know where it is used or planned, whether each use fits the agency's technology, and what the review board should decide.",
+    "url": "https://agency-ai-use-board.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-debug-lab",
+    "tag": "A hands-on exercise for people learning to build agents over documents. A small agent answers staff questions from a handbook.",
+    "url": "https://agent-debug-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-finished-work-check",
+    "tag": "An agent's last message says the job is done. This grades the run by the records it leaves behind, then says whether a change to the agent is proven to finish more work.",
+    "url": "https://agent-finished-work-check.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-handover-desk",
+    "tag": "Picks the first back-office task a management company should hand an AI agent, trials it on drafts a person approves or corrects, and lets the agent act only when that record allows it.",
+    "url": "https://agent-handover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-ladder-workshop",
+    "tag": "A tool-using help desk agent with refund powers, and the hands-on exercise for making it safe to ship:",
+    "url": "https://agent-ladder-workshop.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-pentest-rules-desk",
+    "tag": "An agent that probes an application needs limits that hold when a page tells the model to ignore them.",
+    "url": "https://agent-pentest-rules-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-recommendation-review",
+    "tag": "An engineer gets advice from an agent about a machine. Before anyone acts on it, they need to see why, what weakens it, and a way to say no.",
+    "url": "https://agent-recommendation-review.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-devops-lab-bench",
+    "tag": "A hands-on lab is only useful if its automatic checks fail a wrong answer. This bench holds a six-minute lesson on letting an AI agent work on infrastructure, two labs for it, and a test of the labs themselves.",
+    "url": "https://ai-devops-lab-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-intake-register-desk",
+    "tag": "A utility's teams ask to use AI. The desk sorts each request into a risk level and a review lane, names the reviewers and the evidence they need, refuses an approval while evidence is open, and writes a register summary for a regulatory report.",
+    "url": "https://ai-intake-register-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-market-launch-desk",
+    "tag": "A prediction market is only as good as its rules. This desk ranks what people who follow AI are arguing about, checks a draft question and its resolution rules for wording traders could dispute, runs the awkward cases against the rules, and only then plans the launch.",
+    "url": "https://ai-market-launch-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "alert-routing-desk",
+    "tag": "A burst of alerts becomes one incident with a proposed owning team and the evidence for it.",
+    "url": "https://alert-routing-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "answer-model-release-gate",
+    "tag": "A tool for one question: may this newly fine-tuned model replace the one in use?",
+    "url": "https://answer-model-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "answer-signoff-bench",
+    "tag": "A data assistant can be fluent and still report the wrong number, because \"revenue\" or \"active customer\" means something else to the people reading it.",
+    "url": "https://answer-signoff-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "applicant-file-desk",
+    "tag": "Reads the documents in a rental application (pay stubs, bank statement, benefits letter, gig payout statement, offer letter), checks them against each other, and sends what it cannot confirm to a person with the question to ask.",
+    "url": "https://applicant-file-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "automation-run-desk",
+    "tag": "A small shop's inbox workflow: a web message is mapped, sorted, written to a CRM, routed and answered.",
+    "url": "https://automation-run-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "bank-score-change-check",
+    "tag": "A lender of small short-term loans scores people from their bank transactions. This page runs the before-and-after check for a change to that score, before the change decides anything.",
+    "url": "https://bank-score-change-check.demo.tanglement.ai"
+  },
+  {
+    "name": "bracket-test-planner",
+    "tag": "A team prints small metal brackets and breaks them on a test bench. Each test costs money.",
+    "url": "https://bracket-test-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "build-incident-desk",
+    "tag": "A remote build failed for a customer. This reads the Bazel output, names the likely cause and whose side it is on, writes the handover note for the next region, and shows which problems keep coming back.",
+    "url": "https://build-incident-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "buyer-answer-visibility-desk",
+    "tag": "Buyers ask AI assistants which vendor to use. This app scores what the answers say about one brand, shows which sources shaped them, and writes down what to change.",
+    "url": "https://buyer-answer-visibility-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "care-ops-pipeline-demo",
+    "tag": "Takes a workflow someone watched in a care organisation from discovery to scale: what it could save, which AI tools may touch its data, and whether the pilot earned a rollout.",
+    "url": "https://care-ops-pipeline-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "cfd-cluster-growth-desk",
+    "tag": "A simulation cluster that runs well at 50 nodes can fail on the way to 250. This desk checks each step for subnet addresses, cloud quota, parallel efficiency, checkpoint stalls and file counts, searches for the cheapest set of changes, and writes a cluster config, alarm rules and a runbook.",
+    "url": "https://cfd-cluster-growth-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cited-answer-bench",
+    "tag": "A small search agent answers questions about invented crypto tokens with sentences it can point to, and a test bench shows whether the search still finds the right source after the documents change.",
+    "url": "https://cited-answer-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "cited-reply-approval-desk",
+    "tag": "An AI drafts a support reply. Code checks every sentence against the help pages, a person approves it, and only then is it queued to send.",
+    "url": "https://cited-reply-approval-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "claims-portal-access-desk",
+    "tag": "A claims portal has to let claimants, employers and staff work from the same records while each sees only what they should.",
+    "url": "https://claims-portal-access-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "client-system-agent-desk",
+    "tag": "A client wants an agent to answer customer mail and act in its CRM, billing and visit calendar.",
+    "url": "https://client-system-agent-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-cut-review-desk",
+    "tag": "A cloud bill has to come down without the service getting worse. This app takes the cuts a cost agent proposes and checks each one against reliability rules before it counts: an agent may apply it, an owner must approve it, or it is blocked.",
+    "url": "https://cloud-cut-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "community-sighting-insight-desk",
+    "tag": "Members of a made-up cyber-defence community report what they saw. Code extracts indicators, groups sightings that share one, and writes an insight whose every sentence cites its sightings.",
+    "url": "https://community-sighting-insight-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "compliance-evidence-collection-demo",
+    "tag": "Security settings are pulled from three customers' systems, mapped to NIST SP 800-171 controls and kept current, and service desk tickets follow the evidence.",
+    "url": "https://compliance-evidence-collection-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "connector-release-canary",
+    "tag": "Many connectors ship in one release. One total error rate hides a small connector that broke.",
+    "url": "https://connector-release-canary.demo.tanglement.ai"
+  },
+  {
+    "name": "containment-clock-desk",
+    "tag": "A security leader has to contain attacks in minutes without stopping people who are doing real work.",
+    "url": "https://containment-clock-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "context-compaction-bench",
+    "tag": "A coding agent's history outgrows its token budget. This app shrinks one session four ways and checks whether the facts the next step depends on are still in the context.",
+    "url": "https://context-compaction-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "continuity-coverage-desk",
+    "tag": "An IT team of four runs eight critical systems. This app shows which of them hang on one person, what stops when that person is out, and what is overdue: recovery tests, access reviews, business associate agreements, contract renewals and penetration test fixes.",
+    "url": "https://continuity-coverage-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cre-discovery-desk",
+    "tag": "A small tool for running an AI engagement with a property lender or investor: stakeholder notes become testable problems (or the question still to ask), the problems are ranked, the first gets a technical brief, and go-live checks plus measured results produce the note for the executive meeting.",
+    "url": "https://cre-discovery-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cutscene-release-check",
+    "tag": "AI-generated takes can look finished and still drop a character's coat, run long, or carry a line nobody can read in time.",
+    "url": "https://cutscene-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "database-resize-recovery-demo",
+    "tag": "A customer's database moves to a larger one while their app keeps writing. Break any of the six steps and see what retries, idempotency keys, a write pause and rollback leave behind.",
+    "url": "https://database-resize-recovery-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "declared-compute-inspector",
+    "tag": "How would an inspector know that a cluster ran only what its operator declared? This simulation lets you try one approach.",
+    "url": "https://declared-compute-inspector.demo.tanglement.ai"
+  },
+  {
+    "name": "district-process-primitives",
+    "tag": "Five school districts run the same extra-hours pay request five different ways. This bench merges them into shared steps with per-district settings, then replays requests through both to show whether anyone's pay, status or required signature changes.",
+    "url": "https://district-process-primitives.demo.tanglement.ai"
+  },
+  {
+    "name": "drill-rep-film",
+    "tag": "A student athlete films a drill set and the coach cannot watch every film. This phone web app marks the reps from movement in the video, has the athlete or a partner score each one against the coach's checkpoints, and sends the coach the numbers and the one thing to work on.",
+    "url": "https://drill-rep-film.demo.tanglement.ai"
+  },
+  {
+    "name": "edge-trial-desk",
+    "tag": "A proof-of-value trial for a bot filter, the way a sales engineer runs one: find what stands in the prospect's traffic path, place the filter, tune it on an hour of requests, and write the readout.",
+    "url": "https://edge-trial-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "engagement-green-check",
+    "tag": "For the person who owns a client's AI build: every milestone says green. This tests each one against its dates, hours, test run, client sign-off, dependencies and the statement of work, gives the question to ask and the next step, drafts the weekly client sync and lists what is missing before the build is handed over to ongoing work.",
+    "url": "https://engagement-green-check.demo.tanglement.ai"
+  },
+  {
+    "name": "extraction-release-gate",
+    "tag": "A model reads figures out of monthly reports. Before a new prompt goes to a client, someone has to know which figures are wrong and which of those nothing would catch.",
+    "url": "https://extraction-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "feed-release-desk",
+    "tag": "A data workstream for a health plan, small enough to read in one sitting: a claims file is held to a written contract, bad rows are quarantined with a reason, a release gate blocks what does not add up, a named person approves, and the client gets a runbook.",
+    "url": "https://feed-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "fhir-release-check-desk",
+    "tag": "Before a new build of a patient-data API ships, somebody has to say yes or no. This app runs 13 checks against a build (functional, regression, integration, performance and security), gives a go or no-go, and writes each failure up as a defect with the requests that show it.",
+    "url": "https://fhir-release-check-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "field-evidence-check",
+    "tag": "A lender, insurer or grant office has to decide something about a physical asset. This tool says whether the field evidence on file is good enough to do it, and if not, what to capture next.",
+    "url": "https://field-evidence-check.demo.tanglement.ai"
+  },
+  {
+    "name": "finding-proof-gate",
+    "tag": "A language model testing a web application will report weaknesses that are not there. This tool files a finding only after code has replayed it and seen the effect.",
+    "url": "https://finding-proof-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "fms-leg-verification-desk",
+    "tag": "When a test fails on a lab bench, the team has to know whether the software or the bench is at fault, and whether the tests that pass prove enough.",
+    "url": "https://fms-leg-verification-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "follow-through-desk",
+    "tag": "Turns a rough leadership note into a work list, shows what is stuck, writes the brief and the follow-ups, and ranks repeated chores by how fast automating them pays back.",
+    "url": "https://follow-through-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "fund-content-release-desk",
+    "tag": "A marketing draft about an investment fund goes out only after code has checked every figure against the approved fact sheet and a named person has approved that exact text.",
+    "url": "https://fund-content-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-node-acceptance",
+    "tag": "Acceptance check for newly installed GPU nodes. Enter what was measured on each node; the service compares it with a test plan and returns pass or hold per node, the first thing to do about each fault, the command that shows it, and a handover report in Markdown.",
+    "url": "https://gpu-node-acceptance.demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-rental-ledger-desk",
+    "tag": "A small GPU rental market with interruptible (spot) rentals. Bids decide who runs, hosts report usage, and each report turns into money in a double-entry ledger.",
+    "url": "https://gpu-rental-ledger-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "grid-to-slurm-move-desk",
+    "tag": "A lab that moves from Grid Engine to Slurm has to carry every researcher's job script across.",
+    "url": "https://grid-to-slurm-move-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "hcp-agent-action-desk",
+    "tag": "A drug company wants an AI agent to help its field team. Before the agent sends material, books a visit, orders samples or answers a doctor, rules decide: the agent does it, a person takes it, or it stops.",
+    "url": "https://hcp-agent-action-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "headless-harness-desk",
+    "tag": "A test harness that lives inside an editor runs when one person presses a button. This one runs a Gherkin spec from a queue, separately for two customers, survives the loss of its worker, scores how stable each scenario is and says whether the spec may be promoted.",
+    "url": "https://headless-harness-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "headless-sweep-desk",
+    "tag": "Runs every variant of a parametric design with nobody at the keyboard and shows where it can run, how long it takes, what it costs and what failed.",
+    "url": "https://headless-sweep-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "imc-graph-compiler",
+    "tag": "Takes a small neural network written as a graph, rewrites it, checks that the rewrite did not change its output, and cuts its weights into tiles for arrays that multiply inside memory.",
+    "url": "https://imc-graph-compiler.demo.tanglement.ai"
+  },
+  {
+    "name": "intake-widget-release-desk",
+    "tag": "An embeddable patient intake widget, the clinician queue behind it, and a check that says whether a change to their shared contract can ship without breaking the teams that depend on it.",
+    "url": "https://intake-widget-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "kv-tier-replay",
+    "tag": "Replays LLM requests against a block-level KV prefix cache held in GPU memory, host memory and NVMe, and reports what each added tier does to time to first token.",
+    "url": "https://kv-tier-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "lean-team-it-desk",
+    "tag": "When one person runs IT, a leaver's accounts, a phishing click and the monthly report all land on the same desk.",
+    "url": "https://lean-team-it-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "lease-finding-evidence-check",
+    "tag": "A finding about a solar project's lease or permit is only useful when the documents support it.",
+    "url": "https://lease-finding-evidence-check.demo.tanglement.ai"
+  },
+  {
+    "name": "loan-process-release-desk",
+    "tag": "Change a lending process without stranding applications that are half way through it. All people and figures are made up.",
+    "url": "https://loan-process-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "machining-correction-loop",
+    "tag": "A machine drifts: the cutter wears, the frame warms up, a fixture gets knocked. This reads what a CNC program means to make, proposes an offset correction after each probed part, and waits for a person to decide.",
+    "url": "https://machining-correction-loop.demo.tanglement.ai"
+  },
+  {
+    "name": "model-change-gate",
+    "tag": "Is one combined guardrail model safe to swap in for several older ones?",
+    "url": "https://model-change-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "native-action-gate",
+    "tag": "An AI model that can act inside a design tool can also wreck a file. This C++ service stands between the model and the document.",
+    "url": "https://native-action-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "netstack-delivery-desk",
+    "tag": "A weekly delivery planner for a team that builds network software: what is committed, what will miss and why, which single change would save a date, and the status note that goes to leadership.",
+    "url": "https://netstack-delivery-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "outage-drill-coach",
+    "tag": "A practice incident for someone learning reliability work: take the page, choose what to check, pick a cause and a first action, write it up, and get feedback on how you worked.",
+    "url": "https://outage-drill-coach.demo.tanglement.ai"
+  },
+  {
+    "name": "photo-set-intake-check",
+    "tag": "People who send face photos for an AI dataset lose time and pay when a set is turned down after they send it.",
+    "url": "https://photo-set-intake-check.demo.tanglement.ai"
+  },
+  {
+    "name": "planning-release-replay",
+    "tag": "Replays customer planning models against a new engine release and holds it when any figure moves by a cent.",
+    "url": "https://planning-release-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "plant-fix-knowhow-desk",
+    "tag": "A phone-first tool for a factory floor. A technician names the machine and the symptom and gets the past fixes, safety step first.",
+    "url": "https://plant-fix-knowhow-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "platform-deal-desk",
+    "tag": "A working sheet for partnerships between a game and social platforms: what each deal is worth, what the platform will not allow, which deal needs attention today, and whether the last one delivered.",
+    "url": "https://platform-deal-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "platform-gate-tuning-demo",
+    "tag": "A shared pipeline runs the same checks on every product. A check that blocks too much gets switched off; one that only warns proves little to an auditor.",
+    "url": "https://platform-gate-tuning-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "post-scan-step-gate",
+    "tag": "A team wants to add a video step to the screen a shopping app shows after a receipt scan, without breaking the flow people rely on.",
+    "url": "https://post-scan-step-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "practice-golive-desk",
+    "tag": "Can each cardiology practice that is joining go live on its date?",
+    "url": "https://practice-golive-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "prior-auth-change-desk",
+    "tag": "A small tool for one question a healthcare team faces: which step of a prior authorization workflow should change, and how to ship that change so that people can check it.",
+    "url": "https://prior-auth-change-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "promo-swap-preflight",
+    "tag": "A store sale changes the announcement banner, the product price and the cart offer at set times.",
+    "url": "https://promo-swap-preflight.demo.tanglement.ai"
+  },
+  {
+    "name": "provider-setup-desk",
+    "tag": "A tenant fills in one form; electric, gas, water and internet are each ordered from a different provider, and those providers fail in different ways.",
+    "url": "https://provider-setup-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "quote-automation-rollout-desk",
+    "tag": "Someone rolling out quote automation at a parts distributor has to show which quotes are safe to send with no buyer, and answer an executive who wants to skip a check.",
+    "url": "https://quote-automation-rollout-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "quote-to-order-retool-desk",
+    "tag": "A small tool for an IT services firm that serves schools and public agencies. All customers, quotes, prices and volumes are invented; nothing is sent to a real CRM or ERP.",
+    "url": "https://quote-to-order-retool-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "rag-release-gate",
+    "tag": "A change to a document question-answering system (passage size, search method, result count, refusal floor) can cut cost and quietly break answers.",
+    "url": "https://rag-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "rate-gap-lab",
+    "tag": "Agents did the same tasks in two settings and did something risky more often in one. This tool checks whether the gap holds: each rate with its interval, an exact test adjusted for the number of outcomes, a check that redraws whole tasks, a correction for a grader that makes mistakes, and the number of runs the next study needs.",
+    "url": "https://rate-gap-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "recommender-release-gate",
+    "tag": "A change to a prompt, a model or a game list can quietly show a player a game they must never see.",
+    "url": "https://recommender-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "referral-packet-reader",
+    "tag": "Questions about a faxed referral packet, each answered with the line it came from, traced step by step, and checked against labelled questions.",
+    "url": "https://referral-packet-reader.demo.tanglement.ai"
+  },
+  {
+    "name": "release-night-gate",
+    "tag": "Releases that run after hours often depend on someone reading several files by hand. This app reads the five files of one scheduled release, says go or no-go with the reasons, and writes the Bash script for the release window.",
+    "url": "https://release-night-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "remote-hands-desk",
+    "tag": "A job in a data hall nobody of yours is standing in: checked first, written out exactly, closed only when the report from site matches.",
+    "url": "https://remote-hands-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "render-worker-reach",
+    "tag": "A screenshot service runs a browser on pages its customers write. This tool reads a Terraform plan and answers: if a page escapes that browser, what can it reach?",
+    "url": "https://render-worker-reach.demo.tanglement.ai"
+  },
+  {
+    "name": "sales-call-playbook-bench",
+    "tag": "A sales team wants a voice agent to take inbound calls, and needs to know what it may say before it talks to a buyer.",
+    "url": "https://sales-call-playbook-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "security-answer-grading-desk",
+    "tag": "A team training AI models needs experts to grade answers to security questions the same way every time.",
+    "url": "https://security-answer-grading-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "serving-plan-desk",
+    "tag": "An open-weight model, some GPUs and a latency promise: how should it be served, and what may you promise?",
+    "url": "https://serving-plan-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "shared-gpu-training-desk",
+    "tag": "A research team shares a few GPUs, and a slow or broken training run costs everyone a day.",
+    "url": "https://shared-gpu-training-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "smb-territory-week-desk",
+    "tag": "A salesperson with many small-business accounts has to choose where the week's hours go. This app ranks accounts by expected money per hour of work, says which security product to lead with and what to ask, and shows the quarter's forecast with and without stale deals.",
+    "url": "https://smb-territory-week-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "speech-data-intake",
+    "tag": "Before a pipeline pulls thousands of hours from a new audio source, check a sample: which clips are usable for training, why the rest are not, and what a usable hour costs.",
+    "url": "https://speech-data-intake.demo.tanglement.ai"
+  },
+  {
+    "name": "stalled-pilot-review",
+    "tag": "For an AI pilot that worked in a demo and never went live: what blocks production, what to build, what it is worth each month, and a one-page note for the sponsor.",
+    "url": "https://stalled-pilot-review.demo.tanglement.ai"
+  },
+  {
+    "name": "standalone-erp-cutover-desk",
+    "tag": "A company leaving its parent has one weekend to move to NetSuite and then has to close its first month.",
+    "url": "https://standalone-erp-cutover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "store-wave-go-no-go-desk",
+    "tag": "A program lead taking new checkout and inventory software out to many stores has to say whether the pilot goes, what a slipped date costs, and what leadership must decide.",
+    "url": "https://store-wave-go-no-go-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "stream-fallback-desk",
+    "tag": "A streaming model gateway in Go: what the caller gets when a provider fails before, or in the middle of, an answer.",
+    "url": "https://stream-fallback-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "team-agent-harness-desk",
+    "tag": "Finance, Compliance and Partnerships teams often do the same checks by hand every day. This app gives them one agent harness: each team has its own tools, code computes every figure, a failed data check stops the answer and a person approves every action.",
+    "url": "https://team-agent-harness-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "three-way-match-desk",
+    "tag": "A hardware maker should pay a supplier only when the purchase order, the goods receipt and the invoice agree.",
+    "url": "https://three-way-match-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "transcript-model-release-check",
+    "tag": "Compares a fine-tuned speech-to-text model with the one in use, by kind of audio, and holds the release when an average hides a loss: a dropped \"not\", a changed date, a wrong speaker.",
+    "url": "https://transcript-model-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "video-request-replay-desk",
+    "tag": "For the people who build an agent that turns a request into a video: did it do what was asked, also after a follow-up message, and is a new version of the agent really better or only luckier on one example?",
+    "url": "https://video-request-replay-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "visit-note-evidence-check",
+    "tag": "A drafted visit note is safe to sign only if each line can be traced to what was said. This app checks every line against the visit transcript, lists what the note leaves out, and lets a person fix and sign.",
+    "url": "https://visit-note-evidence-check.demo.tanglement.ai"
   }
 ]
