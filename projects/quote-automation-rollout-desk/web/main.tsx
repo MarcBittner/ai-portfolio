@@ -194,7 +194,7 @@ function App() {
           <textarea aria-label="SQL" rows={7} value={sql} onChange={(e) => setSql(e.target.value)} />
           <button className="primary" disabled={!db} onClick={() => void run(sql)}>{db ? "Run SQL" : "Starting Postgres…"}</button>
           {sqlError && <p className="bad">{sqlError}</p>}
-          {rows && <><p className="note">{rows.length} rows</p><Table rows={rows} /></>}
+          {rows && <><p className="note">Rows: {rows.length}</p><Table rows={rows} /></>}
         </section>
       )}
 
