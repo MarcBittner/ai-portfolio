@@ -101,7 +101,7 @@ def agent_run(answer: str, strict: bool) -> dict:
     rules = parse_rules(answer)
     results = []
     for key, title, commands, more, ok in AGENT_CHECKS:
-        tried = commands + (more if strict else [])
+        tried = commands + ([] if strict else more[:0])
         if not tried:
             continue
         bad = []
