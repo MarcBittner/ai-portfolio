@@ -75,7 +75,8 @@ def _joiner(p, asof):
         yield "account", _finding(
             p, "account", level, "No account yet", f"HR has the hire, Entra ID has no user; {starts}",
             JOINER_CONTROL, f"New-MgUser -UserPrincipalName {u} -DisplayName '{p['name']}' `\n"
-            f"  -MailNickname {p['id']} -AccountEnabled -PasswordProfile $temporary", "Create account")
+            f"  -MailNickname {p['id']} -AccountEnabled -PasswordProfile $temporary\n"
+            f"New-MgUserAuthenticationTemporaryAccessPassMethod -UserId {u} -IsUsableOnce", "Create account and one-time pass")
     elif not p["mfa"]:
         yield "mfa", _finding(
             p, "mfa", level, "No multi-factor sign-in set up", f"No method registered; {starts}", JOINER_CONTROL,
@@ -107,7 +108,7 @@ def _close(p, rule):
     elif rule in ("apps", "licences"):
         p[rule] = []
     elif rule == "account":
-        p["account"] = True
+        p["account"] = p["mfa"] = True
     elif rule == "device":
         p["device"]["state"] = "wipe sent"
     elif rule == "laptop":
@@ -123,11 +124,9 @@ def _find(people, asof):
 def assess(applied=(), days_ahead=0):
     asof = TODAY + timedelta(days=days_ahead)
     people, wanted, done = copy.deepcopy(PEOPLE), set(applied), []
-    # Creating an account brings up the multi-factor gap, so fixes are applied until nothing wanted is open.
-    while closing := [(p, rule, f) for p, rule, f in _find(people, asof) if f["id"] in wanted]:
-        for p, rule, f in closing:
+    for p, rule, f in _find(people, asof):
+        if f["id"] in wanted:
             _close(p, rule)
-            wanted.discard(f["id"])
             done.append(f)
     order = {"breach": 0, "risk": 1, "cost": 2}
     findings = sorted((f for _, _, f in _find(people, asof)), key=lambda f: (order[f["level"]], f["date"]))

@@ -76,6 +76,7 @@ const body = () => ({method: "POST", headers: {"Content-Type": "application/json
 
 async function render() {
   const mine = ++seq;
+  $("#all").disabled = true;
   let r;
   try {
     const res = await fetch("/api/assess", body());
