@@ -93,7 +93,7 @@ export default function Page() {
           <p className="state">
             Team size: <b>{call.facts.seats ?? "not known"}</b> · Start: <b>{call.facts.start ?? "not known"}</b> · Call: <b>{call.outcome}</b>
           </p>
-          {call.turns.length > 0 && <p className="next"><b>What happens next.</b> {followUp(call)}</p>}
+          {call.turns.length > 0 && <p className="next"><b>{call.outcome === "open" ? "If the call ended here." : "What happens next."}</b> {followUp(call)}</p>}
           {call.outcome !== "open" ? <p>The call has ended.</p> : (
             <>
               <div className="row">
