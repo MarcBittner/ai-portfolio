@@ -203,6 +203,7 @@
  "k8s-gitops-incident-copilot": "https://k8s-gitops-incident-copilot.demo.tanglement.ai",
  "endpoint-fleet-migration-planner": "https://endpoint-fleet-migration-planner.demo.tanglement.ai",
  "perf-test-self-service-kit": "https://perf-test-self-service-kit.demo.tanglement.ai",
+ "security-finding-router": "https://security-finding-router.demo.tanglement.ai",
  "security-issues-triage-desk": "https://security-issues-triage-desk.demo.tanglement.ai",
  "guided-api-integration-sandbox": "https://guided-api-integration-sandbox.demo.tanglement.ai",
  "chaos-experiment-postmortem-lab": "https://chaos-experiment-postmortem-lab.demo.tanglement.ai",

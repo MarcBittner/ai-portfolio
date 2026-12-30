@@ -338,6 +338,7 @@
  "sealed-model-installer": "B",
  "secops-alert-enrichment-desk": "A",
  "secure-delivery-policy-desk": "B",
+ "security-finding-router": "A",
  "security-issues-triage-desk": "A",
  "security-program-assessment-assistant": "A",
  "security-questionnaire-agent": "B",

@@ -89,7 +89,7 @@ function draw(){
     <div><span class="tag ${f.level}">${f.level}</span> <b>${esc(f.rule)}</b> in ${esc(f.service)}</div>
     <div class="mute">${f.id} · ${esc(f.place)} · team ${esc(f.team)} · due ${f.due} · seen ${f.seen}× · <b>${f.state}</b></div>
     <div class="mute">Why: ${f.reasons.map(esc).join('; ')}</div>
-    ${f.exception?`<div class="mute">Risk accepted by ${esc(f.exception.approver)} until ${f.exception.until}: ${esc(f.exception.reason)}</div>`:''}
+    ${f.exception?`<div class="mute">${f.exception.until<S.today?`Exception approved by ${esc(f.exception.approver)} ran out on ${f.exception.until}`:`Risk accepted by ${esc(f.exception.approver)} until ${f.exception.until}: ${esc(f.exception.reason)}`}</div>`:''}
     ${f.state==='fixed'?'':`<div class="row"><button data-act="clean">Rescan: gone</button><button data-act="still">Rescan: still there</button>${f.state==='open'?'<button data-act="ask">Ask for an exception</button>':''}</div>`}
     <form hidden><label>Why can this wait?<input name="reason" value="Vendor patch lands next sprint; path is rate limited"></label>
     <label>Days<input name="days" type="number" value="10"></label>
