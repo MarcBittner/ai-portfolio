@@ -1,0 +1,23 @@
+:root { --ink:#14202b; --mute:#566573; --line:#d5dde5; --bg:#f3f6f8; --card:#fff; --accent:#0b5cab; --bad:#a8261f; --warn:#8a5a00; --ok:#1d6b35 }
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.45 system-ui,sans-serif; color:var(--ink); background:var(--bg) }
+main { max-width:1080px; margin:0 auto; padding:14px }
+h1 { font-size:1.4rem; margin:.2rem 0 } h2 { font-size:1.1rem; margin:0 0 .5rem }
+.note { color:var(--mute); font-size:.9rem; margin:.3rem 0 }
+section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-top:12px }
+section.lit { outline:3px solid var(--accent) }
+button, select, input, textarea { font:inherit; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); min-height:42px; max-width:100% }
+button { cursor:pointer } button.primary, button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#fff }
+button:disabled { opacity:.5; cursor:default }
+.bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:.4rem 0 }
+ul.cards { list-style:none; margin:0; padding:0; display:grid; gap:8px; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)) }
+ul.cards li { border:1px solid var(--line); border-radius:8px; padding:10px; overflow-wrap:anywhere }
+.hidden-field { color:var(--mute); font-style:italic }
+.STRANDED { border-left:6px solid var(--bad)!important } .MISSES_NEW_CHECK { border-left:6px solid var(--warn)!important }
+.PATH_CHANGES, .MOVED { border-left:6px solid var(--accent)!important } .SAME { border-left:6px solid var(--ok)!important }
+.verdict { font-weight:700; margin:.6rem 0 } .verdict.bad { color:var(--bad) } .verdict.good { color:var(--ok) }
+.msg { color:var(--bad); font-weight:600 }
+textarea, pre { width:100%; font:13px/1.4 ui-monospace,monospace }
+pre { background:var(--bg); border-radius:8px; padding:10px; max-height:320px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere }
+.tour { position:sticky; bottom:0; background:var(--ink); color:#fff; border-radius:10px; padding:12px; margin-top:12px }
+a { color:var(--accent) }

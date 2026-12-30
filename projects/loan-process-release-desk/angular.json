@@ -1,0 +1,5 @@
+{ "version": 1, "cli": { "analytics": false }, "projects": { "web": { "projectType": "application", "root": "web", "architect": { "build": {
+  "builder": "@angular/build:application",
+  "options": { "outputPath": { "base": "public", "browser": "" }, "index": "web/src/index.html", "browser": "web/src/main.ts", "tsConfig": "web/tsconfig.json", "styles": ["web/src/styles.css"] },
+  "configurations": { "production": { "outputHashing": "none", "optimization": { "styles": { "inlineCritical": false }, "scripts": true, "fonts": false } } }
+} } } } }

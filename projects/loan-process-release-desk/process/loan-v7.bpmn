@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" targetNamespace="http://example.test/lending">
+  <bpmn:process id="loanOrigination" name="Loan origination" isExecutable="true" camunda:versionTag="7">
+    <bpmn:startEvent id="start" name="Application received" />
+    <bpmn:userTask id="collectDocuments" name="Upload documents" camunda:candidateGroups="applicant" />
+    <bpmn:serviceTask id="creditCheck" name="Credit check" />
+    <bpmn:exclusiveGateway id="scoreGate" name="Score high enough?" default="toVerify" />
+    <bpmn:userTask id="manualVerify" name="Verify income by hand" camunda:candidateGroups="officer" />
+    <bpmn:userTask id="underwrite" name="Underwriting decision" camunda:candidateGroups="underwriter" />
+    <bpmn:exclusiveGateway id="amountGate" name="Large loan?" default="toFund" />
+    <bpmn:userTask id="secondApproval" name="Second approval" camunda:candidateGroups="underwriter" />
+    <bpmn:serviceTask id="fund" name="Fund the loan" />
+    <bpmn:endEvent id="funded" name="Funded" />
+    <bpmn:endEvent id="declined" name="Declined" />
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="collectDocuments" />
+    <bpmn:sequenceFlow id="f2" sourceRef="collectDocuments" targetRef="creditCheck" />
+    <bpmn:sequenceFlow id="f3" sourceRef="creditCheck" targetRef="scoreGate" />
+    <bpmn:sequenceFlow id="toDecline" sourceRef="scoreGate" targetRef="declined">
+      <bpmn:conditionExpression>${creditScore &lt; 620}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="toVerify" sourceRef="scoreGate" targetRef="manualVerify" />
+    <bpmn:sequenceFlow id="f4" sourceRef="manualVerify" targetRef="underwrite" />
+    <bpmn:sequenceFlow id="f5" sourceRef="underwrite" targetRef="amountGate" />
+    <bpmn:sequenceFlow id="toSecond" sourceRef="amountGate" targetRef="secondApproval">
+      <bpmn:conditionExpression>${amount &gt; 400000}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="toFund" sourceRef="amountGate" targetRef="fund" />
+    <bpmn:sequenceFlow id="f6" sourceRef="secondApproval" targetRef="fund" />
+    <bpmn:sequenceFlow id="f7" sourceRef="fund" targetRef="funded" />
+  </bpmn:process>
+</bpmn:definitions>
