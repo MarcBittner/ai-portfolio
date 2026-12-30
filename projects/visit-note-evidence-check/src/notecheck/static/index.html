@@ -178,7 +178,7 @@ $('#ai').onclick=async()=>{
     if(visit!==turns)return;
     if(j.state!=='done')throw new Error(j.error||'it took too long');
     lines=j.lines.map(l=>({...l,reason:''}));dismissed=[];open.clear();await check();
-    say.textContent=`Drafted by ${j.model||'the model'} and checked the same way. "Start again" brings the sample back.`;
+    say.textContent=`Drafted by ${(j.model||'a model').split(' - ')[0]} and checked the same way. A small model makes mistakes; that is what the check is for. "Start again" brings the sample back.`;
   }catch(e){say.textContent=`No AI draft: ${e.message}. The note above is unchanged.`}
   finally{b.disabled=false}
 };

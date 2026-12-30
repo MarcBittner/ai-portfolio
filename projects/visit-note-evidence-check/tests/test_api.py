@@ -41,6 +41,12 @@ def test_draft_lines_are_parsed():
         {"section": "S", "text": "Cough."}, {"section": "A", "text": "Bronchitis."}]
 
 
+def test_a_draft_on_one_line_is_split_so_each_claim_is_checked():
+    got = parse_draft("S: Cough for ten days. No fever. A: Bronchitis.")
+    assert [(x["section"], x["text"]) for x in got] == [
+        ("S", "Cough for ten days."), ("S", "No fever."), ("A", "Bronchitis.")]
+
+
 def test_page_and_health():
     assert c.get("/health").json() == {"ok": True}
     assert "invented" in c.get("/").text

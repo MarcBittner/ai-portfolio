@@ -97,8 +97,11 @@ SYSTEM = ("You write a clinical visit note from a transcript. Use only what was 
 
 
 def parse_draft(text: str) -> list[dict]:
-    found = re.findall(r"^\W*([SOAP])\s*[:\-]\s*(.+)$", text, re.M)
-    return [{"section": s, "text": t.strip()[:300]} for s, t in found][:20]
+    """One note line per sentence: a small model often puts every section on one line."""
+    parts = re.split(r"(?<![A-Za-z])([SOAP]):\s*", text)
+    return [{"section": section, "text": sentence.strip(" -*\n")[:300]}
+            for section, chunk in zip(parts[1::2], parts[2::2], strict=True)
+            for sentence in re.split(r"(?<=[.?!])\s+|\n", chunk) if re.search(r"[A-Za-z]", sentence)][:20]
 
 
 def _draft(job: str, prompt: str):
