@@ -11,6 +11,6 @@ resin-plant,16,128,5.5,48,1300,standard
 tablet-press,16,64,2.4,20,520,regulated
 vaccine-suite,16,128,4.1,37,900,regulated
 sterile-fill,8,64,1.9,19,380,regulated
-grid-turbines,32,256,11.0,96,2600,standard
+grid-turbines,32,256,11.0,90,2600,standard
 refinery-east,48,384,19.0,210,5200,standard
 """
