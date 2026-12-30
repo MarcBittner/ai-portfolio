@@ -42,7 +42,7 @@ def decide(traffic: list[Request], on: set[str], allow: set[str], rate_limit: in
             "rate": per_ip[r.ip] > rate_limit,
             "tool": any(t in r.agent for t in ("Headless", "python-requests", "curl")),
             "login": r.path == "/login" and tries[r.ip] >= 3 and fails[r.ip] >= 0.6 * tries[r.ip],
-            "hoard": holds[r.session] >= 60 and r.session not in paid,
+            "hoard": holds[r.session] >= 6 and r.session not in paid,
             "datacenter": r.network == "datacenter",
             "script": not r.ran_script and not r.path.startswith("/api/")
             and not (app_sdk and r.path.startswith("/app/")),
