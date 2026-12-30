@@ -78,6 +78,8 @@ def hour(seed: int = 7) -> list[Request]:
     for i in range(200):
         for n in range(3):
             login("stuffing", f"198.18.{200 + i // 100}.{i % 100}", "", i % 50 == 0 and n == 0, script=i % 3 == 0)
+    for i in range(80):  # one guess per address: nothing to count
+        login("stuffing", f"198.51.100.{100 + i}", "", False)
     for i in range(10):
         for _ in range(20):
             add("hoarder", f"198.51.100.{200 + i}", f"h{i}", "/cart/hold", method="POST")

@@ -13,7 +13,7 @@ for this demo, not any vendor's product.
 1. The first policy (address limit, datacenter, page script) stops the partner feed, the search crawler
    and every mobile app user.
 2. Tick the three "let through" boxes and **App SDK shipped**, add the tool-name, sign-in and cart
-   rules, set the address limit to 500 and turn on the challenge: all three criteria are met.
+   rules, set the address limit to 500 and turn on the challenge: all three criteria are met. The one-guess-per-address sign-ins still get through.
 3. Switch the readout between the security engineer and the executive sponsor.
 
 ## How it works

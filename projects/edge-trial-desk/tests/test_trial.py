@@ -29,6 +29,7 @@ def test_tuned_policy_meets_every_criterion():
     r = trial(**TUNED)
     assert [c["met"] for c in r["criteria"]] == [True, True, True]
     assert "3 of 3 success criteria met" in r["readout"]
+    assert "Password stuffing: 80 of 680 get through" in r["readout"]
 
 
 def test_each_bot_needs_its_own_rule():
