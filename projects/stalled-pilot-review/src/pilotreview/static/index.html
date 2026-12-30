@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stalled pilot review</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--ink:#18211d;--dim:#56635c;--line:#d9dfda;--accent:#0f6b55;--bad:#a3231d;--good:#1d6b36;--warn:#855600}
+@media(prefers-color-scheme:dark){:root{--bg:#111513;--card:#1a201d;--ink:#e6ede9;--dim:#9baba3;--line:#2c3531;--accent:#5fd0b0;--bad:#ff8a80;--good:#7fd69a;--warn:#f0c060}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+main{max-width:1160px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:14px 0 6px}
+p{margin:6px 0}ul{margin:4px 0;padding-left:20px}.dim{color:var(--dim);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0;margin-top:12px}
+.cols{display:grid;gap:12px}
+@media(min-width:900px){.cols{grid-template-columns:400px minmax(0,1fr);align-items:start}}
+button,select,input[type=number]{font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 12px;min-height:42px;max-width:100%}
+button{cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+.pilots{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:12px}
+.pilots button{text-align:left}.pilots button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pilots b,.pilots span{display:block}
+.nums{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:block;font-size:.85rem;color:var(--dim)}input[type=number]{width:100%}
+.check{display:flex;gap:10px;align-items:center;min-height:36px;color:var(--ink);font-size:.95rem}
+.check input{width:20px;height:20px;flex:none}
+.verdict{font-size:1.25rem;font-weight:700}.ship{color:var(--good)}.fix{color:var(--warn)}.stop{color:var(--bad)}
+.gate{border-top:1px solid var(--line);padding:6px 0}.gate b{display:block}
+.bar{position:relative;height:8px;background:var(--line);border-radius:4px}.bar i{position:absolute;top:0;bottom:0;background:var(--accent);border-radius:4px}
+pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:12px;box-shadow:0 8px 30px #0005;z-index:5}
+#tour[hidden]{display:none}body.touring{padding-bottom:240px}.lit{outline:3px solid var(--accent);outline-offset:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Stalled pilot review</h1>
+<p>An AI pilot that worked in a demo and never went live. See what blocks it, what to build, what it is worth and what to tell the sponsor.</p>
+<p class="dim">All pilots, companies and numbers here are made up. No language model is called: the rules are fixed and shown.</p>
+<div class="row"><button class="primary" id="start">Start the guided tour</button></div>
+<div class="pilots" id="pilots"></div>
+<p id="stuck"></p>
+<div class="cols">
+<section class="card" id="facts"><h2>What is known</h2><p class="dim">Change anything. The review follows.</p><div class="nums" id="nums"></div><h3>In place today</h3><div id="checks"></div></section>
+<div>
+<section class="card" id="result" aria-live="polite"><p class="verdict" id="line"></p><p id="money"></p><p class="dim" id="assume"></p></section>
+<section class="card" id="gates"><h2>Production gates</h2><div id="gatelist"></div></section>
+<section class="card" id="arch"><h2>What to build</h2><label>Client's cloud <select id="cloud"></select></label><div id="archbody"></div></section>
+<section class="card" id="plan"><h2>Plan to production</h2><p class="dim" id="planhead"></p><div id="planlist"></div></section>
+<section class="card" id="note"><h2>Note for the sponsor</h2><div class="row"><button class="primary" id="write">Write the note</button><button id="copy" hidden>Copy</button></div><pre id="text" hidden></pre></section>
+</div>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><b id="tt"></b><p id="tb"></p><div class="row"><button id="back">Back</button><button class="primary" id="next">Next</button><button id="end">End tour</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NUMS = {volume:'Items a month',minutes:'Minutes each by hand',rate:'Cost per hour, $',review_minutes:'Minutes to check each',test_cases:'Test cases run',test_correct:'Test cases correct',target_pct:'Quality target, %',run_cost:'Running cost a month, $',tokens_in:'Tokens in per item',tokens_out:'Tokens out per item'};
+const CHECKS = {owner:'A named business owner',baseline:'Baseline measured',data_approved:'Data access approved',personal_data:'It handles personal data',redaction:'Personal data removed before the model',human_review:'A person approves the output',rollback:'Off switch and manual fallback',monitoring:'Monitoring in place',spend_cap:'Spend limit set',needs_documents:'Answers depend on company documents',takes_actions:'It changes records in another system',fixed_format:'Inputs have a fixed format'};
+let data, current, facts, seq = 0;
+
+async function call(url, body){
+  const r = await fetch(url, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : undefined);
+  const j = await r.json();
+  if(!r.ok) throw new Error(Array.isArray(j.detail) ? j.detail.map(d => (d.loc.slice(2).join('.') || 'input') + ': ' + d.msg).join('; ') : j.detail);
+  return j;
+}
+const ask = () => ({facts, cloud:$('cloud').value});
+
+function pick(id){
+  current = id; facts = {...data.pilots[id].facts};
+  for(const b of $('pilots').children) b.setAttribute('aria-pressed', b.dataset.id === id);
+  $('stuck').textContent = data.pilots[id].stuck;
+  for(const k in NUMS) $('n-'+k).value = facts[k];
+  for(const k in CHECKS) $('c-'+k).checked = facts[k];
+  refresh();
+}
+
+async function refresh(){
+  const mine = ++seq;
+  $('text').hidden = $('copy').hidden = true;
+  let r;
+  try { r = await call('/api/review', ask()); }
+  catch(e){ if(mine === seq){ $('line').className = 'verdict stop'; $('line').textContent = 'Check the input: ' + e.message; for(const i of ['money','gatelist','archbody','planlist','planhead']) $(i).textContent = ''; } return; }
+  if(mine !== seq) return;
+  const m = r.money, n = x => '$' + x.toLocaleString('en-US');
+  $('line').className = 'verdict ' + r.verdict; $('line').textContent = r.line;
+  $('money').textContent = `Each month: ${n(m.saved)} of time saved − ${n(m.model)} model − ${n(m.run)} running = ${n(m.net)}.` + (r.fix_cost ? ` Repairs about ${n(r.fix_cost)}${r.payback_months === null ? '' : ', back in ' + r.payback_months + ' months'}.` : '');
+  $('gatelist').innerHTML = [...r.gates].sort((a,b) => a.ok - b.ok).map(g => `<div class="gate"><b class="${g.ok?'ship':'stop'}">${g.ok?'✓ Passes':'✗ Blocks'} · ${esc(g.title)}</b><span>${esc(g.why)}</span></div>`).join('');
+  const a = r.architecture;
+  $('archbody').innerHTML = `<h3>${esc(a.name)}</h3><p>${esc(a.why)}</p><ul>${a.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul><h3>Leave out for now</h3><ul>${a.not_now.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`;
+  $('planhead').textContent = r.verdict === 'stop' ? 'Shown for completeness: the advice is to stop.' : `First team using it in week ${r.weeks}.` + (r.over_plan ? ' Longer than 12 weeks.' : '');
+  $('planlist').innerHTML = r.plan.map(p => `<div class="gate"><b>${p.start === p.end ? 'Week ' + p.start : 'Weeks ' + p.start + '–' + p.end}</b><span>${esc(p.title)}</span><span class="dim"> · ${esc(p.who)}</span><div class="bar"><i style="left:${(p.start-1)/r.weeks*100}%;width:${(p.end-p.start+1)/r.weeks*100}%"></i></div></div>`).join('');
+}
+
+const STEPS = [
+  ['pilots','Three stalled pilots','Each got as far as a demo. We start with the first: work order summaries.', () => pick('work-orders')],
+  ['result','The verdict','Ship, fix first or stop, with the monthly value behind it.'],
+  ['gates','What blocks it','37 of 40 looks like 92 %. On that few cases it could be far lower, so quality is not proven yet.'],
+  ['arch','What to build','The design follows from the facts. Choose the client\'s cloud to rename the parts.'],
+  ['plan','The order of work','Repairs that depend on others start after them.'],
+  ['note','Tell the sponsor','Press "Write the note" for one page a decision maker can act on.'],
+  ['pilots','Try the others','One is ready to release. One should be stopped. Then change the facts yourself.']];
+let step = 0;
+function show(){
+  document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+  const [id, title, body, act] = STEPS[step]; if(act) act();
+  $(id).classList.add('lit'); $(id).scrollIntoView({block:'start', behavior:'smooth'});
+  $('tt').textContent = `${step+1} of ${STEPS.length} · ${title}`; $('tb').textContent = body;
+  $('back').disabled = !step; $('next').textContent = step === STEPS.length-1 ? 'Finish' : 'Next';
+}
+function end(){ $('tour').hidden = true; document.body.classList.remove('touring'); document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')); }
+$('start').onclick = () => { step = 0; $('tour').hidden = false; document.body.classList.add('touring'); show(); };
+$('next').onclick = () => { if(step === STEPS.length-1) return end(); step++; show(); };
+$('back').onclick = () => { step--; show(); };
+$('end').onclick = end;
+$('write').onclick = async () => {
+  try { $('text').textContent = (await call(`/api/pilots/${current}/note`, ask())).text; $('copy').hidden = false; }
+  catch(e){ $('text').textContent = 'Check the input: ' + e.message; }
+  $('text').hidden = false;
+};
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('text').textContent); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Select the text to copy'; } };
+
+call('/api/pilots').then(d => {
+  data = d;
+  $('pilots').innerHTML = Object.entries(d.pilots).map(([id,p]) => `<button data-id="${id}"><b>${esc(p.name)}</b><span class="dim">${esc(p.company)}</span></button>`).join('');
+  for(const b of $('pilots').children) b.onclick = () => pick(b.dataset.id);
+  $('cloud').innerHTML = Object.entries(d.clouds).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  $('cloud').onchange = refresh;
+  $('nums').innerHTML = Object.entries(NUMS).map(([k,v]) => `<label>${v}<input type="number" min="0" step="any" id="n-${k}"></label>`).join('');
+  $('checks').innerHTML = Object.entries(CHECKS).map(([k,v]) => `<label class="check"><input type="checkbox" id="c-${k}">${v}</label>`).join('');
+  for(const k in NUMS) $('n-'+k).onchange = e => { facts[k] = e.target.value === '' ? null : Number(e.target.value); refresh(); };
+  for(const k in CHECKS) $('c-'+k).onchange = e => { facts[k] = e.target.checked; refresh(); };
+  $('assume').textContent = `Assumed: model at $${d.price.in} and $${d.price.out} per million tokens in and out; repair work at $6,000 a week.`;
+  pick('work-orders');
+});
+</script>
+</body>
+</html>
