@@ -102,7 +102,7 @@ function show(j){
   $("takes").replaceChildren(...Object.entries(j.next).map(([p,ver])=>{const b=el("button",`Take ${parts[p]} ${ver}`,"alt");b.disabled=j.site.release[p]===ver;b.onclick=()=>run({op:"take_release",id:p});return b}));
   $("units").replaceChildren(...j.site.units.map(u=>{const ok=Object.entries(j.site.release).every(([p,x])=>u[p]===x);return card(ok?"good":"bad",el("strong",u.id),...Object.keys(j.site.release).map(p=>`${parts[p]} ${u[p]}`))}));
   $("flows").replaceChildren(...j.site.flows.map(f=>{const bad=(f.data==="us-technical"&&f.to!=="us")||(f.data==="software"&&!f.signed);return card(bad?"bad":"good",el("strong",f.name),`${f.from} to ${f.to==="us"?"US systems":"the global platform"}`,`${DATA[f.data]}, ${f.signed?"signed":"not signed"}`)}));
-  $("mods").replaceChildren(...j.site.modules.map(m=>card(m.how==="copy"?"warn":"good",el("strong",m.name),`Built as a ${m.how==="copy"?"separate copy":m.how}. Needed for: ${m.needs.toLowerCase()}.`)));
+  $("mods").replaceChildren(...j.site.modules.map(m=>card(m.how==="copy"?"warn":"good",el("strong",m.name),`Built as a ${m.how==="copy"?"separate copy":m.how}. Needed for: ${m.needs}.`)));
   $("asks").replaceChildren(...(j.for_global.length?j.for_global:["Nothing from this site."]).map(t=>el("li",t)));
   $("record").textContent=j.record;$("copied").textContent="";
 }
