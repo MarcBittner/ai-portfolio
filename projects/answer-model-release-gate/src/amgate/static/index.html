@@ -128,7 +128,7 @@ $("askform").onsubmit = e => { e.preventDefault(); ask(); };
 const pick = (batch, compress) => { $("batch").value = batch; $("compress").checked = !!compress; return release(); };
 const TOUR = [
   ["s-release", "A good week of feedback. The new version must rank better, answer more questions right, hurt no source, and stay fast and small.", "Fine-tune it", () => pick("feedback_week", true)],
-  ["s-release", "It passed and now serves. Next, click logs where people mostly tapped messages. Ranking looks better, so does it ship?", "Try the biased logs", () => pick("message_clicks")],
+  ["s-release", "It passed and now serves. Next, click logs where people mostly tapped messages. Would a model trained on them ship?", "Try the biased logs", () => pick("message_clicks")],
   ["s-release", "Held: other sources got much worse. Now an export that copied the test questions.", "Try the leak", () => pick("test_leak")],
   ["s-watch", "Rejected before any training. Now a week where people ask in words the model has not seen.", "Send that week", () => week("later")],
   ["s-watch", "The alarm fired. Fine-tune on confirmed answers to the new wording. Those questions also join the test set.", "Retrain", () => pick("later_wording")],

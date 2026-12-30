@@ -30,7 +30,7 @@ def gate(new: dict, old: dict) -> list[dict]:
         {"name": "ranking (NDCG@5)", "ok": new["ndcg5"] >= old["ndcg5"], "detail": f"{old['ndcg5']} -> {new['ndcg5']}"},
         {"name": "right answer first", "ok": new["accuracy"] >= old["accuracy"], "detail": f"{old['accuracy']:.0%} -> {new['accuracy']:.0%}"},
         {"name": "no source gets worse", "ok": not drops,
-         "detail": "worse: " + ", ".join(f"{s} {old['slices'][s]:.0%} -> {new['slices'][s]:.0%}" for s in drops) if drops else f"no source down more than {SLICE_DROP:.0%}"},
+         "detail": ", ".join(f"{s} {old['slices'][s]:.0%} -> {new['slices'][s]:.0%}" for s in drops) if drops else f"no source down more than {SLICE_DROP:.0%}"},
         {"name": "latency (p95)", "ok": new["p95_ms"] <= P95_BUDGET_MS, "detail": f"{new['p95_ms']} ms, budget {P95_BUDGET_MS:.0f} ms"},
         {"name": "size", "ok": new["size_kb"] <= SIZE_BUDGET_KB, "detail": f"{new['size_kb']} KB, budget {SIZE_BUDGET_KB:.0f} KB"},
     ]
