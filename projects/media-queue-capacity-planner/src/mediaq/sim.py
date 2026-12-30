@@ -28,7 +28,7 @@ def simulate(s: dict) -> dict:
     ready, pending, busy, carry = low, deque(), 0, 0.0
     waits: dict = {}
     pod_seconds, backlog_total, surplus_since = 0, 0, None
-    reclaimed_pods = redone = duplicates = 0
+    jobs = reclaimed_pods = redone = duplicates = 0
     over_age = over_backlog = age_pages = backlog_pages = 0
     peak_backlog = peak_pods = capped_steps = 0
     series = []
@@ -38,6 +38,7 @@ def simulate(s: dict) -> dict:
         if arrived:
             queue.append([t, arrived])
             backlog_total += arrived
+            jobs += arrived
         while pending and pending[0][0] <= t:
             ready += pending.popleft()[1]
         while running and running[0][0] <= t:
@@ -102,18 +103,18 @@ def simulate(s: dict) -> dict:
     for born, n in queue:
         w = (STEPS - born) * STEP
         waits[w] = waits.get(w, 0) + n
-    jobs = sum(waits.values())
+    starts = sum(waits.values())
     seen, p95 = 0, 0
     for w in sorted(waits):
         seen += waits[w]
         p95 = w
-        if seen >= 0.95 * jobs:
+        if seen >= 0.95 * starts:
             break
     spot = s["spot_percent"] / 100
     hourly = ON_DEMAND * (1 - spot + spot * SPOT_FACTOR)
     month = pod_seconds / 3600 * hourly * 30
     return {
-        "jobs": jobs, "p95_wait_seconds": p95, "monthly_cost": round(month), "cost_per_1000_jobs": round(month / 30 / max(1, jobs) * 1000, 2),
+        "jobs": jobs, "starts": starts, "p95_wait_seconds": p95, "monthly_cost": round(month), "cost_per_1000_jobs": round(month / 30 / max(1, jobs) * 1000, 2),
         "peak_backlog": peak_backlog, "peak_pods": peak_pods, "capped_minutes": capped_steps * STEP // 60,
         "reclaimed_pods": reclaimed_pods, "jobs_redone": redone, "duplicate_deliveries": duplicates,
         "pages_backlog_alert": backlog_pages, "pages_age_alert": age_pages, "series": series,

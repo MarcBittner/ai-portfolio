@@ -23,7 +23,7 @@ def test_more_pods_never_make_jobs_wait_longer():
 def test_no_job_is_lost_when_spot_pods_are_taken_back():
     calm = simulate({**BASE, "reclaim_percent": 0})
     hit = simulate({**BASE, "reclaim_percent": 100})
-    assert hit["jobs_redone"] > 0 and hit["jobs"] == calm["jobs"]
+    assert hit["jobs_redone"] > 0 and hit["jobs"] == calm["jobs"] and hit["starts"] == hit["jobs"] + hit["jobs_redone"]
 
 
 def test_cheapest_meets_the_goal_and_beats_the_start():
