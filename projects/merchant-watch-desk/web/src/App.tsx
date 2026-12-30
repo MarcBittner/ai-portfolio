@@ -181,7 +181,7 @@ function Editor({ monitor, state, run }: { monitor: Monitor; state: State; run: 
       <CardContent>
         <Typography fontWeight={700}>{monitor.label}{monitor.changed && " (your rule)"}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-          {health.alerts} alerts, {health.reviewed} reviewed, {health.false_alarms} marked false.
+          Alerts: {health.alerts}. Reviewed: {health.reviewed}. Marked false: {health.false_alarms}.
         </Typography>
         <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
           <TextField size="small" type="number" label={jump ? "Limit (times usual)" : "Limit (%)"} value={limit} onChange={edit(setLimit)} />

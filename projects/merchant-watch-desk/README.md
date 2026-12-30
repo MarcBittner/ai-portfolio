@@ -1,6 +1,5 @@
 # Merchant Watch Desk
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://merchant-watch-desk.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -11,8 +10,6 @@
 A team that watches merchants selling on instalments has to know which alerts are right, which are
 noise, and what a new limit would change before it goes live. This desk does those three things.
 
-**Live demo: [merchant-watch-desk.demo.tanglement.ai](https://merchant-watch-desk.demo.tanglement.ai)**
-
 All merchants and figures are invented.
 
 ## Try it
@@ -21,7 +18,7 @@ A tour on the page leads through these steps.
 
 1. Open an alert in **Queue**. The chart shows the figure day by day against its limit. Mark it **Real problem** or **False alarm**.
 2. Open Glowhaus Beauty. Its orders jumped because of a sale, so **False alarm** is the right answer.
-3. Under **Monitors**, set **Missed first instalments** to 9 and press **Replay**, then try 8. At 8 the problems are found sooner and false alarms appear.
+3. Under **Monitors**, set **Missed first instalments** to 9 and press **Replay**, then try 8. At 8 the problems are found sooner and there are more false alarms.
 4. Press **Publish**. The queue is rebuilt from your rule.
 5. Under **Your data**, paste your own daily figures as CSV and the same monitors run on them.
 
