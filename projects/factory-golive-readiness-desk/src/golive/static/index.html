@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory go-live readiness desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1a1f26;--mute:#5b6572;--line:#d9dee5;--bg:#f2f4f7;--go:#0b6e4f;--stop:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:0 0 6px}p{margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.mute{color:var(--mute);font-size:.87rem}
+button{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;cursor:pointer;max-width:100%}
+button.main{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600}
+button:focus-visible,summary:focus-visible{outline:3px solid #2b6cdf;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#verdict{font-weight:700;font-size:1.3rem}.go{color:var(--go)}.no-go{color:var(--stop)}
+#checks,#metrics{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){#checks{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 7px;border:1px solid currentColor}
+.blocker{color:var(--stop)}.warning{color:var(--warn)}.clear{color:var(--go)}
+table{border-collapse:collapse;width:100%;font-size:.82rem;margin:0 0 8px}th,td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;background:#f6f8fa;border-radius:8px;padding:8px;font-size:.78rem;margin:6px 0}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.87rem}
+.num{font-size:1.6rem;font-weight:700}
+#tour{position:sticky;bottom:8px;z-index:2;border:2px solid #1d4ed8;box-shadow:0 6px 24px #0003}
+.lit{outline:3px solid #1d4ed8;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Factory go-live readiness desk</h1>
+  <p>A factory moves onto one platform. Its parts, BOMs, routings, orders and stock are checked in SQL, the people who know the parts confirm each fix, and the desk says Go or No-go.</p>
+  <p class="mute">All data is made up: an imaginary machine shop, "Plant 2". No real company, person or part.</p>
+  <button id="start-tour">Take the tour</button>
+</header>
+<section class="card" id="gate">
+  <p id="verdict" role="status">Running checks…</p>
+  <p class="mute" id="count"></p>
+  <div class="row"><button class="main" id="all">Confirm all fixes</button><button id="reset">Start over</button></div>
+</section>
+<section><h2>Record checks</h2><div id="checks"></div></section>
+<section><h2>One set of numbers</h2>
+  <p class="mute">The same records, counted the factory's way and the common way every site would use.</p>
+  <div id="metrics"></div>
+</section>
+<section class="card" id="handover"><h2>Go-live note</h2>
+  <p class="mute">What is done, what is open, and what goes to the software team with its workaround.</p>
+  <pre id="note"></pre><button id="copy">Copy note</button> <span class="mute" id="copied" role="status"></span>
+</section>
+<section class="card" id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row"><button class="main" id="tour-next">Next</button><button id="tour-end">Close tour</button></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const add = (parent, tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  parent.appendChild(e);
+  return e;
+};
+let applied = [], open = new Set(), ids = [], seq = 0;
+
+async function render() {
+  const mine = ++seq;
+  let r;
+  try {
+    const res = await fetch("/api/assess", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({applied})});
+    if (!res.ok) throw new Error(res.status);
+    r = await res.json();
+  } catch {
+    $("#verdict").textContent = "The server did not answer. Press Start over to try again.";
+    return;
+  }
+  if (mine !== seq) return;
+  ids = r.checks.map(c => c.id);
+  const v = $("#verdict");
+  v.textContent = r.decision === "go" ? "GO: Plant 2 is ready to go live." : `NO-GO: ${r.blockers} blockers stop the go-live.`;
+  v.className = r.decision;
+  $("#count").textContent = `${r.checks.filter(c => !c.rows.length).length} of ${r.checks.length} checks clear, ${r.warnings} warning(s), ${r.issues.length} issue(s) for the software team.`;
+  const list = $("#checks");
+  list.textContent = "";
+  for (const c of r.checks) {
+    const card = add(list, "article", undefined, "card");
+    const bad = c.rows.length > 0;
+    add(card, "span", bad ? c.severity.toUpperCase() : "CLEAR", "tag " + (bad ? c.severity : "clear"));
+    add(card, "h3", c.title);
+    if (bad) {
+      const t = add(card, "table"), head = add(t, "tr"), cols = Object.keys(c.rows[0]);
+      cols.forEach(k => add(head, "th", k.replaceAll("_", " ")));
+      c.rows.forEach(row => { const tr = add(t, "tr"); cols.forEach(k => add(tr, "td", String(row[k]))); });
+      add(card, "p", c.fix.why, "mute");
+      const b = add(card, "button", `${c.fix.who} confirms: ${c.fix.label}`);
+      b.onclick = () => { applied.push(c.id); render(); };
+    } else {
+      add(card, "p", c.confirmed ? `Fixed: ${c.fix.label}. Confirmed by ${c.fix.who}.` : "No rows.", "mute");
+    }
+    const d = add(card, "details");
+    d.open = open.has(c.id);
+    d.ontoggle = () => d.open ? open.add(c.id) : open.delete(c.id);
+    add(d, "summary", "Show the SQL");
+    add(d, "pre", c.sql);
+  }
+  $("#note").textContent = r.note;
+}
+
+async function numbers() {
+  const list = $("#metrics");
+  try {
+    for (const m of await (await fetch("/api/metrics")).json()) {
+      const card = add(list, "article", undefined, "card");
+      add(card, "h3", m.name);
+      for (const side of ["factory", "common"]) {
+        add(card, "div", `${m[side + "_value"]}${m.unit}`, "num");
+        add(card, "p", `${side === "factory" ? "Factory's way" : "Common way"}: ${m[side + "_rule"]}`, "mute");
+      }
+      const d = add(card, "details");
+      add(d, "summary", "Show the SQL");
+      add(d, "pre", `${m.factory_sql};\n\n${m.common_sql};`);
+    }
+  } catch { add(list, "p", "The numbers did not load. Reload the page."); }
+}
+
+$("#all").onclick = () => { applied = [...ids]; render(); };
+$("#reset").onclick = () => { applied = []; $("#copied").textContent = ""; render(); };
+$("#copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("#note").textContent); $("#copied").textContent = "Copied."; }
+  catch { $("#copied").textContent = "Select the text above to copy it."; }
+};
+
+const STEPS = [
+  ["#gate", "This is the go-live decision. It stays No-go while any blocker is open."],
+  ["#checks", "Each card is one SQL check on the factory's records. Press a confirm button to record the fix the person on the floor agreed to."],
+  ["#metrics", "Metrics change when everyone uses one definition. Open the SQL to see the difference."],
+  ["#handover", "The note writes itself from your decisions, including workarounds sent to the software team."],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [sel, text] = STEPS[i];
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $(sel).classList.add("lit");
+  $(sel).scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+
+render();
+numbers();
+</script>
+</body>
+</html>
