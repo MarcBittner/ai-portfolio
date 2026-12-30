@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: #1c1d22; background: #f6f5f2; overflow-wrap: anywhere; }
+header, main { max-width: 900px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 1.6rem; }
+h2 { margin: 0 0 4px; font-size: 1.2rem; }
+section { background: #fff; border: 1px solid #ddd8ce; border-radius: 10px; padding: 16px; margin-top: 16px; scroll-margin-top: 8px; }
+section.lit { outline: 3px solid #b4532a; }
+.hint { color: #5b5c66; margin: 0 0 12px; }
+button { font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid #9c968a; background: #fff; color: inherit; cursor: pointer; margin: 4px 0; }
+button.primary { background: #25315a; border-color: #25315a; color: #fff; }
+input, textarea { font: inherit; width: 100%; padding: 10px; border: 1px solid #9c968a; border-radius: 8px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.stat { background: #fff; border: 1px solid #ddd8ce; border-radius: 10px; padding: 10px; }
+.stat b { display: block; font-size: 1.6rem; }
+.stat.bad b { color: #a4321c; }
+.stat.good b { color: #1d6b3a; }
+.cards { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.cards li { border: 1px solid #ddd8ce; border-radius: 8px; padding: 10px; }
+.tag { display: inline-block; background: #fbe9e3; color: #8f2c14; border-radius: 6px; padding: 0 6px; margin: 2px 4px 2px 0; font-size: .85rem; }
+.error { color: #a4321c; margin: 6px 0 0; }
+.todo { color: #8f2c14; }
+.removed { opacity: .6; }
+pre { white-space: pre-wrap; background: #f6f5f2; border-radius: 8px; padding: 12px; font-size: .9rem; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .9rem; overflow-wrap: normal; }
+th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #ddd8ce; }
+#coach { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 560px; margin: 0 auto; background: #fff; border: 2px solid #b4532a; border-radius: 10px; padding: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.25); }
+#coach p { margin: 0 0 6px; }
+body.touring { padding-bottom: 220px; }
