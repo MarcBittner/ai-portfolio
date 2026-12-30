@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Record sync and lineage desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17212b;--soft:#5b6773;--line:#d8dee4;--bg:#f5f7f8;--card:#fff;--go:#0b5cad;--bad:#a3261b;--ok:#176b35}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+p{margin:.4em 0}.soft{color:var(--soft);font-size:.9rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 13px;cursor:pointer;min-height:44px}
+button.go,nav button[aria-selected=true]{background:var(--go);border-color:var(--go);color:#fff}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;margin:6px 0}
+.guard{display:flex;gap:10px;align-items:flex-start;min-height:44px;align-items:center}
+.guard input{width:22px;height:22px;flex:none}
+select,input[type=text],textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;background:#fff}
+textarea{min-height:130px;font:13px/1.4 ui-monospace,monospace;white-space:pre;overflow-wrap:normal}
+.verdict{font-weight:700;margin:12px 0 6px}.bad{color:var(--bad)}.ok{color:var(--ok)}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+pre{background:#10202f;color:#e8eef4;padding:10px;border-radius:8px;font-size:12px;white-space:pre-wrap}
+#tour{position:sticky;bottom:0;background:#fff7e0;border:2px solid #c9930a;border-radius:10px;padding:12px;margin:0 auto;max-width:980px}
+#tour div{display:flex;gap:8px;flex-wrap:wrap}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Record sync and lineage desk</h1>
+<p>Move clients, matters and time entries into a warehouse without losing or doubling a record, see where each column came from, and who may read it.</p>
+<p class="soft">All records are made up. SQLite plays the warehouse; no Snowflake or MuleSoft account is connected. Nothing you paste is stored. <a href="/docs">API</a> · <a href="/openapi.json">OpenAPI file</a></p>
+<button id="start" class="go">Start the tour</button>
+<nav role="tablist">
+<button role="tab" data-tab="move" aria-selected="true">Move records</button>
+<button role="tab" data-tab="trace" aria-selected="false">Trace a field</button>
+<button role="tab" data-tab="access" aria-selected="false">Who sees what</button>
+<button role="tab" data-tab="check" aria-selected="false">Check your files</button>
+</nav>
+
+<div id="move">
+<section>
+<h2>Guards on the integration</h2>
+<label class="guard"><input type="checkbox" id="upsert"> Upsert on the record id (instead of append)</label>
+<label class="guard"><input type="checkbox" id="version_check"> Ignore a change older than the one stored</label>
+<label class="guard"><input type="checkbox" id="retry"> Retry until confirmed</label>
+<label class="guard"><input type="checkbox" id="dead_letter"> Park a bad record with its reason</label>
+<button id="run" class="go">Send the records</button>
+</section>
+<section id="result" aria-live="polite" hidden></section>
+</div>
+
+<div id="trace" hidden>
+<section><h2>What depends on a source field?</h2>
+<label>Source field<select id="field"></select></label>
+<div id="impact" aria-live="polite"></div></section>
+</div>
+
+<div id="access" hidden>
+<section><h2>The same tables, read by one role</h2>
+<label>Role<select id="role"></select></label>
+<div id="tables" aria-live="polite"></div></section>
+<section><h2>Snowflake statements for these rules</h2>
+<p class="soft">Generated from the rules above; not run against a Snowflake account here.</p>
+<pre id="sql"></pre></section>
+</div>
+
+<div id="check" hidden>
+<section><h2>Did everything arrive?</h2>
+<p class="soft">Paste an export from the sending system and one from the receiving system, or choose files. Comma, semicolon, tab or bar separated, header row first, up to 5,000 rows each.</p>
+<label>Key column<input type="text" id="key" value="matter_id"></label>
+<label>From the source<input type="file" data-into="source" accept=".csv,.tsv,.txt"></label>
+<textarea id="source" aria-label="Source CSV"></textarea>
+<label>From the target<input type="file" data-into="target" accept=".csv,.tsv,.txt"></label>
+<textarea id="target" aria-label="Target CSV"></textarea>
+<button id="compare" class="go">Compare</button>
+<div id="diff" aria-live="polite"></div></section>
+</div>
+</main>
+<div id="tour" hidden><p id="tourText"></p><div><button id="next" class="go">Next</button><button id="close">End tour</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const table = (head, rows) => `<div class="wide"><table><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+async function call(url, body) {
+  try {
+    const r = await fetch(url, body && {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+    return await r.json();
+  } catch { return {error: {field: "network", message: "no answer; try again"}}; }
+}
+const problem = e => `<p class="verdict bad">${esc(e.field)}: ${esc(e.message)}</p>`;
+const guards = ["upsert", "version_check", "retry", "dead_letter"];
+
+function tab(name) {
+  for (const b of document.querySelectorAll("[role=tab]")) {
+    b.setAttribute("aria-selected", b.dataset.tab === name);
+    $(b.dataset.tab).hidden = b.dataset.tab !== name;
+  }
+}
+document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
+
+async function run() {
+  const d = await call("/api/run", Object.fromEntries(guards.map(g => [g, $(g).checked])));
+  const out = $("result");
+  out.hidden = false;
+  if (d.error) return out.innerHTML = problem(d.error);
+  const list = a => a.length ? a.join(", ") : "none";
+  out.innerHTML = `<p class="verdict ${d.clean ? "ok" : "bad"}">${d.clean ? "Reconciled: nothing lost, doubled or out of date." : `Not reconciled: ${d.lost.length} lost, ${d.duplicated.length} doubled, ${d.stale.length} out of date.`}</p>
+<p>Lost: ${esc(list(d.lost))} · Doubled: ${esc(list(d.duplicated))} · Out of date: ${esc(list(d.stale))} · Parked: ${esc(list(d.parked.map(p => `${p.key} (${p.reason})`)))}</p>
+<p>Billed value: ${d.billed_in_warehouse.toLocaleString("en-US")} in the warehouse, ${d.billed_in_source.toLocaleString("en-US")} at the source.</p>
+${table(["Table", "Rows at source", "Rows in warehouse"], d.counts.map(c => [c.table, c.source, c.warehouse]))}
+<h2>What went wrong on the way</h2>${table(["Record", "Fault", "What the flow did"], d.log.map(l => [l.key, l.fault, l.result]))}
+<p class="soft">Statement used for matters:</p><pre>${esc(d.sql)}</pre>`;
+}
+$("run").onclick = run;
+
+async function trace() {
+  const d = await call("/api/lineage?field=" + encodeURIComponent($("field").value || "billing.time_entry.hours"));
+  if (d.error) return $("impact").innerHTML = problem(d.error);
+  if (!$("field").options.length) {
+    $("field").innerHTML = d.fields.map(f => `<option>${esc(f)}</option>`).join("");
+    $("field").value = d.field;
+  }
+  $("impact").innerHTML = `<p class="verdict">A change here reaches ${d.columns.length} warehouse column(s) and ${d.reports.length} report(s).</p>
+${table(["Warehouse column", "How it is made", "Class", "Reports"], d.columns.map(c => [c.column, c.how, c.class, c.reports.join(", ") || "none"]))}`;
+}
+$("field").onchange = trace;
+
+async function see() {
+  const d = await call("/api/access?role=" + encodeURIComponent($("role").value || "ANALYST"));
+  if (d.error) return $("tables").innerHTML = problem(d.error);
+  if (!$("role").options.length) $("role").innerHTML = d.roles.map(r => `<option>${esc(r)}</option>`).join("");
+  $("tables").innerHTML = Object.entries(d.tables).map(([name, rows]) => `<h2>${esc(name)} (${rows.length} rows)</h2>${table(Object.keys(rows[0] || {}), rows.map(Object.values))}`).join("");
+  $("sql").textContent = d.sql;
+}
+$("role").onchange = see;
+
+$("source").value = "matter_id,status,lead\nM-2001,open,R. Okafor\nM-2002,open,D. Lind\nM-2003,closed,R. Okafor\nM-2004,open,S. Varga";
+$("target").value = "matter_id,status,lead\nM-2001,open,R. Okafor\nM-2001,open,R. Okafor\nM-2002,intake,D. Lind\nM-2004,open,S. Varga";
+$("compare").onclick = async () => {
+  const d = await call("/api/compare", {source: $("source").value, target: $("target").value, key: $("key").value});
+  if (d.error) return $("diff").innerHTML = problem(d.error);
+  const t = d.totals;
+  $("diff").innerHTML = `<p class="verdict ${d.clean ? "ok" : "bad"}">${d.clean ? "The two files agree." : `${t.missing} missing, ${t.duplicated_in_target} doubled, ${t.changed} changed, ${t.extra} extra.`}</p>
+<p>${d.source_rows} source rows, ${d.target_rows} target rows.</p>
+<p>Missing: ${esc(d.missing.join(", ") || "none")}<br>Doubled in target: ${esc(d.duplicated_in_target.join(", ") || "none")}<br>Doubled in source: ${esc(d.duplicated_in_source.join(", ") || "none")}<br>Extra: ${esc(d.extra.join(", ") || "none")}<br>Columns not in target: ${esc(d.columns_missing_in_target.join(", ") || "none")}</p>
+${d.changed.length ? table(["Key", "Column", "Source", "Target"], d.changed.map(c => [c.key, c.column, c.source, c.target])) : ""}
+<p class="soft">Lists show the first 50.</p>`;
+};
+document.querySelectorAll("input[type=file]").forEach(f => f.onchange = async () => {
+  if (f.files[0]) $(f.dataset.into).value = await f.files[0].text();
+});
+
+const set = on => guards.forEach(g => $(g).checked = on);
+const steps = [
+  ["1 of 5. All guards are off. The records are sent: look at what was lost, doubled and left out of date.", () => { tab("move"); set(false); run(); }],
+  ["2 of 5. The same faults with all four guards on: the totals agree and the one bad record waits with its reason.", () => { tab("move"); set(true); run(); }],
+  ["3 of 5. Before a source field is changed, see which warehouse columns and reports read it.", () => { tab("trace"); trace(); }],
+  ["4 of 5. A matter team sees only its own matters, with tax ids masked.", () => { tab("access"); $("role").value = "MATTER_TEAM"; see(); }],
+  ["5 of 5. Now use your own two exports, or compare the sample pair.", () => { tab("check"); $("compare").click(); }],
+];
+let at = 0;
+function step(i) {
+  at = i;
+  $("tour").hidden = false;
+  $("tourText").textContent = steps[i][0];
+  $("next").textContent = i === steps.length - 1 ? "Finish" : "Next";
+  steps[i][1]();
+  window.scrollTo(0, 0);
+}
+$("start").onclick = () => step(0);
+$("next").onclick = () => at === steps.length - 1 ? $("tour").hidden = true : step(at + 1);
+$("close").onclick = () => $("tour").hidden = true;
+trace(); see();
+</script>
+</body>
+</html>
