@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stream Fallback Desk</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Stream Fallback Desk</h1>
+  <p>Break a model provider in the middle of an answer and see what your caller gets. A small Go gateway in front of three made-up providers that stream in three different formats. Providers, prices and the answer are invented; no model is called.</p>
+  <button id="tour-start" class="ghost">Guided tour</button>
+</header>
+<main>
+  <section id="setup" class="card">
+    <h2>1. Break something</h2>
+    <label>First provider<select id="primary"></select></label>
+    <label>What goes wrong<select id="fault"></select></label>
+    <label>What the gateway does
+      <select id="strategy">
+        <option value="continue">Keep the text, ask the next provider to continue</option>
+        <option value="restart">Throw the text away, restart on the next provider</option>
+        <option value="fail">Give the caller the error</option>
+      </select>
+    </label>
+    <p class="muted">Prompt: <span id="prompt"></span></p>
+    <button id="send">Send request</button>
+  </section>
+  <section id="reply" class="card">
+    <h2>2. What the caller sees</h2>
+    <p id="answer" aria-live="polite" class="answer"></p>
+    <p id="verdict" class="verdict">Nothing sent yet.</p>
+  </section>
+  <section id="trace" class="card">
+    <h2>3. Every attempt, timed and priced</h2>
+    <div id="attempts"><p class="muted">Send a request to see the trace.</p></div>
+    <p id="totals"></p>
+  </section>
+  <section id="load" class="card">
+    <h2>4. Forty requests at once</h2>
+    <p class="muted">Same provider, fault and choice as above, eight at a time, without and then with a circuit breaker that opens after five failures in a row.</p>
+    <button id="burst">Run the burst</button>
+    <div id="burst-out" aria-live="polite"></div>
+  </section>
+  <section id="paste" class="card">
+    <h2>5. Check a stream of your own</h2>
+    <p class="muted">Paste the raw <code>data:</code> lines of an OpenAI, Anthropic or Google streaming response. Do not paste keys or private text. Nothing is stored.</p>
+    <textarea id="raw" rows="8" spellcheck="false" aria-label="Raw stream"></textarea>
+    <p><button id="sample" class="ghost">Load a cut-off sample</button> <button id="inspect">Check it</button></p>
+    <div id="inspect-out" aria-live="polite"></div>
+  </section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <button id="tour-next">Next</button>
+  <button id="tour-end" class="ghost">Close</button>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
