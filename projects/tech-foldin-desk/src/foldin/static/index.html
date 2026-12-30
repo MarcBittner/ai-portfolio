@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tech fold-in desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1b2430;--mute:#5a6678;--line:#d6dde6;--bg:#f3f5f8;--acc:#0f5c73;--ok:#166534;--bad:#b42318;--warn:#8a5300}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main,header{max-width:1100px;margin:auto;padding:14px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .3em}h3{font-size:1rem;margin:0 0 .2em}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+p{margin:.3em 0 .6em}.mute{color:var(--mute)}.bad{color:var(--bad)}.warn{color:var(--warn)}.ok{color:var(--ok)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.big{font-size:1.5rem;font-weight:700}
+button,select,input{font:inherit;min-height:44px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;max-width:100%}
+button{cursor:pointer;font-weight:600}button.go,button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;margin:.5em 0;font:15px/1.5 system-ui,sans-serif}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;background:#10232b;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour[hidden]{display:none}#tour p{margin:.2em 0 .7em}
+.spot{outline:3px solid var(--acc);outline-offset:3px}
+body.touring{padding-bottom:240px}
+</style>
+</head>
+<body>
+<header>
+<h1>Tech fold-in desk</h1>
+<p class="mute">Your company bought two smaller field service businesses. Decide which of their technology contracts to move onto yours, see notice dates, budget effect and change risks, then copy the report for finance. Every company, vendor, price and date here is made up.</p>
+<button class="go" id="tourStart">Guided tour</button>
+</header>
+<main>
+<section id="s1"><h2>1. Which business are you bringing in?</h2>
+<div class="row" id="biz"></div></section>
+<section id="s2" aria-live="polite"><h2>2. This year's budget</h2>
+<div class="grid" id="budget"></div></section>
+<section id="s3"><h2>3. Contracts, soonest notice date first</h2>
+<p class="mute">Today in this example is <span id="asof"></span>. Miss a notice date and the contract renews for another year.</p>
+<div class="row"><button id="all">Move every contract</button><button id="reset">Start over</button></div>
+<div class="grid" id="rows" style="margin-top:10px"></div></section>
+<section id="s4"><h2>4. Report for finance and leadership</h2>
+<p id="err" class="bad" role="alert"></p>
+<pre id="report"></pre>
+<button id="copy">Copy report</button></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><button class="go" id="tourNext">Next</button> <button id="tourEnd">End tour</button></div>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const NAMES = {redwood: "Redwood Alarm Co.", summit: "Summit Sprinkler Works"};
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
+let chosen = ["redwood"], choices = {}, last, seq = 0;
+
+async function refresh() {
+  const mine = ++seq;
+  let data;
+  try {
+    const r = await fetch("/api/plan", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({businesses: chosen, choices})});
+    data = await r.json();
+    if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That input was not accepted.");
+  } catch (e) { if (mine === seq) $("#err").textContent = "Could not update: " + e.message; return; }
+  if (mine !== seq) return;
+  last = data; $("#err").textContent = ""; draw();
+}
+
+function setAction(id, action) { choices[id] = {...choices[id], action}; return refresh(); }
+
+function draw() {
+  $("#asof").textContent = last.as_of;
+  $("#biz").replaceChildren(...Object.entries(NAMES).map(([k, name]) => {
+    const b = el("button", {textContent: name, onclick: () => {
+      chosen = chosen.includes(k) ? chosen.filter(x => x !== k) : [...chosen, k];
+      for (const id of Object.keys(choices)) if (!chosen.includes(id[0] === "r" ? "redwood" : "summit")) delete choices[id];
+      refresh(); }});
+    b.setAttribute("aria-pressed", chosen.includes(k)); return b;
+  }));
+  const card = (title, b) => el("div", {className: "card"}, el("h3", {textContent: title}),
+    el("div", {className: "big " + (b.left < 0 ? "bad" : "ok"), textContent: money(Math.abs(b.left)) + (b.left < 0 ? " over" : " under")}),
+    el("div", {className: "mute", textContent: "Forecast " + money(b.forecast) + " of " + money(b.budget)}));
+  $("#budget").replaceChildren(card("Operating (opex)", last.budget.opex), card("Capital (capex)", last.budget.capex),
+    el("div", {className: "card"}, el("h3", {textContent: "Full-year saving"}), el("div", {className: "big", textContent: money(last.run_rate_saving)}),
+      el("div", {className: "mute", textContent: "From the moves chosen"})));
+  const rows = last.rows.map(r => {
+    const pick = (action, label) => { const b = el("button", {textContent: label, onclick: () => setAction(r.id, action)}); b.setAttribute("aria-pressed", r.action === action); return b; };
+    const c = el("div", {className: "card", id: r.id},
+      el("h3", {textContent: r.service + ": " + r.vendor}),
+      el("div", {className: "mute", textContent: r.business + " · " + money(r.cost) + " a year · " + r.kind}),
+      el("div", {textContent: "Ours: " + r.ours}),
+      el("div", {className: r.missed || r.days_left <= 30 ? "warn" : "", textContent: (r.missed ? "This year's notice date passed. Next: " : "Give notice by ") + r.deadline + " (" + r.days_left + " days)"}),
+      el("div", {className: "row"}, pick("retire", "Move to ours"), pick("keep", "Keep theirs")));
+    if (r.action === "retire") {
+      const d = el("input", {type: "date", value: r.move, onchange: () => { choices[r.id] = {action: "retire", move: d.value || null}; refresh(); }});
+      c.append(el("div", {className: "row"}, el("label", {textContent: "Move date "}, d)));
+      c.append(r.problem ? el("p", {className: "bad", textContent: "Blocked: " + r.problem})
+        : el("p", {textContent: "This year: opex " + money(r.opex_change) + ", capex " + money(r.capex_change)}));
+    }
+    return c;
+  });
+  $("#rows").replaceChildren(...(rows.length ? rows : [el("p", {className: "mute", textContent: "No business chosen. Pick one in step 1."})]));
+  $("#report").textContent = last.report;
+  if (step >= 0) spot();
+}
+
+const STEPS = [
+  ["#s1", "Start with the business you are bringing in. Choose one or both; the contracts and budget follow."],
+  ["#s2", "Opex and capex against this year's budget, counting their contracts on top of yours."],
+  ["#s3", "Each overlap, with the last day to give notice. Press Move to ours and the forecast updates."],
+  ["#rows .card", "A move date after the old contract ends, or inside a freeze window, is blocked with the reason."],
+  ["#s4", "The same numbers as a short report: decisions due, moves planned and risks. Copy it and send it."]];
+let step = -1;
+function spot() { document.querySelectorAll(".spot").forEach(n => n.classList.remove("spot")); $(STEPS[step][0])?.classList.add("spot"); }
+function tour(i) {
+  step = i < STEPS.length ? i : -1;
+  $("#tour").hidden = step < 0; document.body.classList.toggle("touring", step >= 0);
+  if (step < 0) { document.querySelectorAll(".spot").forEach(n => n.classList.remove("spot")); return; }
+  $("#tourText").textContent = (step + 1) + " of " + STEPS.length + ". " + STEPS[step][1];
+  $("#tourNext").textContent = step === STEPS.length - 1 ? "Finish" : "Next";
+  spot(); $(STEPS[step][0])?.scrollIntoView({block: "start", behavior: "smooth"});
+}
+$("#tourStart").onclick = () => tour(0);
+$("#tourNext").onclick = () => tour(step + 1);
+$("#tourEnd").onclick = () => tour(-1);
+$("#all").onclick = () => { for (const r of last?.rows ?? []) choices[r.id] = {action: "retire"}; refresh(); };
+$("#reset").onclick = () => { chosen = ["redwood"]; choices = {}; refresh(); };
+$("#copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("#report").textContent); $("#copy").textContent = "Copied"; }
+  catch { $("#copy").textContent = "Select the text above to copy it"; }
+};
+refresh();
+</script>
+</body>
+</html>
