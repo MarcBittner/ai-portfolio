@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding Proof Gate</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Finding Proof Gate</h1>
+  <p>An AI testing agent says it found a weakness. Code replays the claim and only proof gets through. The shop, its people and every figure here are made up.</p>
+  <button id="tour-start" type="button">Guided tour</button>
+</header>
+<nav>
+  <button type="button" data-tab="one" class="on">One finding</button>
+  <button type="button" data-tab="many">Experiment</button>
+  <button type="button" data-tab="shop">Target</button>
+</nav>
+<main>
+<section id="one">
+  <div class="card" id="setup">
+    <label>Endpoint of the made-up shop<select id="endpoint"></select></label>
+    <p id="about" class="muted"></p>
+    <label>Who writes the report<select id="source">
+      <option value="scripted">Scripted agent (works offline)</option>
+      <option value="live">Live AI model</option>
+      <option value="mine">Me: edit the report below</option>
+    </select></label>
+    <label id="fault-label">Make the first reply fail<select id="fault">
+      <option value="none">No, answer normally</option>
+      <option value="garbled">Cut-off JSON</option>
+      <option value="prose">Chat instead of JSON</option>
+      <option value="slow">No answer in time</option>
+      <option value="scope">Ask to DELETE something</option>
+    </select></label>
+    <label id="mine-label" hidden>Your report<textarea id="mine" rows="9" spellcheck="false"></textarea></label>
+    <label class="check"><input type="checkbox" id="fixed"> The developers have fixed this endpoint</label>
+    <button id="run" type="button" class="primary">Run the gate</button>
+  </div>
+  <div class="card" id="result" aria-live="polite"><p class="muted">The verdict and every step appear here.</p></div>
+</section>
+<section id="many" hidden>
+  <div class="card">
+    <p>Many scripted runs over all eight endpoints, half with a real weakness. The same replies are judged three ways.</p>
+    <label>Runs: <output id="runs-v"></output><input type="range" id="runs" min="40" max="800" step="40" value="200"></label>
+    <label>Replies cut off: <output id="garbled-v"></output><input type="range" id="garbled" min="0" max="80" step="5" value="25"></label>
+    <label>Replies too slow: <output id="slow-v"></output><input type="range" id="slow" min="0" max="20" step="5" value="5"></label>
+    <label>Tries allowed: <output id="attempts-v"></output><input type="range" id="attempts" min="1" max="4" step="1" value="3"></label>
+    <button id="experiment" type="button" class="primary">Run the experiment</button>
+  </div>
+  <div class="card" id="scores" aria-live="polite"><p class="muted">Results appear here.</p></div>
+</section>
+<section id="shop" hidden>
+  <div class="card"><p>The target is a small shop held in your browser. Nothing is attacked on any real system.</p><div id="routes"></div>
+  <label class="check"><input type="checkbox" id="reveal"> Show which endpoints are really weak</label></div>
+</section>
+</main>
+<aside id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" type="button" class="primary">Next</button>
+  <button id="tour-end" type="button">End tour</button>
+</aside>
+<footer>Practice data only. The gate, the scope guard and the scoring are TypeScript; no model decides a verdict.</footer>
+<script type="module" src="ui.js"></script>
+</body>
+</html>

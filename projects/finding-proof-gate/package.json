@@ -1,0 +1,11 @@
+{
+  "name": "finding-proof-gate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && node build.mjs",
+    "test": "node --test tests/gate.test.mjs"
+  },
+  "devDependencies": { "typescript": "5.6.3" }
+}

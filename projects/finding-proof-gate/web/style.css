@@ -1,0 +1,30 @@
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1d1f;--muted:#5d6169;--line:#d9d6cd;--go:#1d4ed8;--yes:#146c3a;--no:#a32121}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding-bottom:11rem}
+header,nav,main,footer{max-width:66rem;margin:0 auto;padding:0 1rem}
+h1{margin:1rem 0 .25rem;font-size:1.6rem}
+button,select,textarea,input[type=range]{font:inherit;width:100%;min-height:44px}
+button{width:auto;padding:.4rem 1rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button.primary,nav button.on{background:var(--go);border-color:var(--go);color:#fff}
+nav{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+select,textarea{padding:.5rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{font:13px/1.4 ui-monospace,monospace}
+label{display:block;margin:.75rem 0;font-weight:600}
+label.check{font-weight:400;display:flex;gap:.6rem;align-items:center;min-height:44px}
+label.check input{width:20px;height:20px}
+[hidden]{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:1rem 0;min-width:0}
+#one:not([hidden]){display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:60rem){#one:not([hidden]){grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}}
+.muted{color:var(--muted)}
+.verdict{font-size:1.5rem;font-weight:700;margin:0}
+.yes{color:var(--yes)}.no{color:var(--no)}
+ol.steps{padding-left:1.2rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1efe9;border-radius:8px;padding:.5rem;font-size:13px;margin:.25rem 0 .75rem}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+th,td{text-align:left;padding:.35rem .25rem;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
+th:first-child,td:first-child{width:36%}
+#tour{position:fixed;left:.5rem;right:.5rem;bottom:.5rem;max-width:34rem;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:.75rem 1rem;box-shadow:0 8px 30px #0005}
+#tour p{margin:0 0 .5rem}
+.lit{outline:3px solid var(--go);outline-offset:3px}
+footer{color:var(--muted);font-size:14px;margin-top:1rem}
