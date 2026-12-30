@@ -82,7 +82,7 @@ def _route(r: dict, look: sqlite3.Row, fixes: set[str]) -> dict:
         queue, reason = "review", f"Lab flag {flag}"
     elif "ranges" not in fixes:
         queue, reason = "routine", "The lab sent no flag"
-    elif value > look["urgent_high"] * 10:
+    elif value < look["urgent_low"] or value > look["urgent_high"]:
         queue, reason = "urgent", "Outside the urgent range"
     elif value < look["low"] or value > look["high"]:
         queue, reason = "review", "Outside the normal range"
