@@ -94,7 +94,8 @@ def check(plan):
             add(f'promise:{banner["id"]}:{box["id"] if box else "none"}', "promise",
                 "The banner promises a price the product page does not give",
                 f'Banner says {banner["pct"]}% off; the buy box gives {box["pct"] if box else 0}% off.',
-                "Start the discount with the banner" if not box else "Put the banner's discount on the shown product", t, nxt)
+                "Put the banner's discount on the shown product" if box else "Start the discount with the banner",
+                t, nxt)
         if box and not has_plan(box["item"], plan["plans_added"]):
             add(f'plan:{box["item"]}', "plan", "Subscribe and save disappears",
                 f'{ITEMS[box["item"]]["name"]} has no selling plan, so the theme has no subscription option to show.',
