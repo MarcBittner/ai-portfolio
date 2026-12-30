@@ -112,7 +112,7 @@ def autonomy(c: dict) -> dict:
     limit, hours, k = c["claimed_per_hour"], c["hours"], c["interventions"]
     low, high = (x / hours for x in poisson(k))
     verdict = SUPPORTED if high <= limit else CONTRADICTED if low > limit else NOT_SHOWN
-    facts = [f"{k} human interventions in {hours:g} hours: {k / hours:.3f} per hour.",
+    facts = [f"Human interventions: {k} in {hours:g} hours, {k / hours:.3f} per hour.",
              f"95% range: {low:.3f} to {high:.3f} per hour. Claim: at most {limit:g}."]
     ask = None
     if verdict != SUPPORTED:
