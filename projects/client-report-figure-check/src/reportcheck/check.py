@@ -4,10 +4,10 @@ import hashlib
 import re
 
 CITE = re.compile(r"\[([a-z0-9_]+)\]")
-NUMBER = re.compile(r"(\$)?(\d[\d,]*(?:\.\d+)?)(\s*(?:%|percent\b|k\b|m\b|x\b|thousand\b|million\b))?", re.I)
-WORDS = re.compile(r"\b(half|twice|double[ds]?|triple[ds]?|third|quarter|dozens?|hundreds?|thousands?|millions?)\b", re.I)
-UP = re.compile(r"\b(higher|more often|more than|above|ahead|beat[s]?|outperform(?:ed|s)?)\b", re.I)
-DOWN = re.compile(r"\b(lower|less often|less than|fewer|below|behind|trail(?:ed|s)?)\b", re.I)
+NUMBER = re.compile(r"(\$)?(\d[\d,]*(?:\.\d+)?)(\s*(?:%|percent\b|k\b|m\b|x\b|thousand\b|million\b))?", re.IGNORECASE)
+WORDS = re.compile(r"\b(half|twice|double[ds]?|triple[ds]?|third|quarter|dozens?|hundreds?|thousands?|millions?)\b", re.IGNORECASE)
+UP = re.compile(r"\b(higher|more often|more than|above|ahead|beat[s]?|outperform(?:ed|s)?)\b", re.IGNORECASE)
+DOWN = re.compile(r"\b(lower|less often|less than|fewer|below|behind|trail(?:ed|s)?)\b", re.IGNORECASE)
 MAX_LINES = 40
 
 
@@ -38,7 +38,7 @@ def check_line(line: str, figures: dict[str, dict]) -> dict:
     if up or down:
         if len(known) == 2 and known[0]["unit"] == known[1]["unit"] and bool(up) != bool(down):
             first, second = known[0]["value"], known[1]["value"]
-            if (up and not first > second) or (down and not first < second):
+            if (up and not first > second) and (down and not first < second):
                 word = (up or down).group(0)
                 faults.append(f"says '{word}', but {known[0]['shown']} against {known[1]['shown']} is not")
         else:

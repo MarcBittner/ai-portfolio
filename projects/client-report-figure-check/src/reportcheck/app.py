@@ -15,7 +15,7 @@ SAMPLE = data.sample_csv()
 def _text(body: dict, key: str, default: str = "") -> str:
     value = body.get(key, default)
     if not isinstance(value, str):
-        raise ValueError(f"{key}: must be text")
+        raise ValueError(f"{key}: must be text")  # noqa: TRY004
     return value
 
 
