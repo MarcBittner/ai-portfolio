@@ -1,0 +1,36 @@
+:root { font: 16px/1.45 system-ui, sans-serif; color: #16212e; background: #f4f6f9; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+main.touring { padding-bottom: 260px; }
+h1 { font-size: 1.5rem; line-height: 1.2; margin: 8px 0; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.card { background: #fff; border: 1px solid #d6dce4; border-radius: 10px; padding: 14px; margin: 14px 0; }
+.lit { outline: 3px solid #1d4e89; }
+.verdict.go { border-left: 8px solid #1b7f4b; }
+.verdict.stop { border-left: 8px solid #b3261e; }
+.tiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.tiles li { border: 1px solid #d6dce4; border-radius: 8px; padding: 8px; }
+.tiles b { display: block; font-size: 1.5rem; }
+.tiles li.bad { background: #fdecea; border-color: #b3261e; }
+button { font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid #1d4e89; background: #1d4e89; color: #fff; cursor: pointer; }
+button.plain { background: #fff; color: #1d4e89; }
+button:disabled { opacity: 0.4; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.fix { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid #e6eaf0; cursor: pointer; }
+.fix input { width: 22px; height: 22px; flex: none; }
+.fix small { display: block; color: #51606f; }
+.results { list-style: none; padding: 0; }
+.results li { border: 1px solid #d6dce4; border-radius: 8px; padding: 10px; margin: 8px 0; overflow-wrap: anywhere; }
+.results li.bad { border-color: #b3261e; }
+.why, .error { color: #b3261e; font-weight: 600; }
+.queue { display: inline-block; border-radius: 6px; padding: 0 8px; background: #e6eaf0; font-weight: 600; }
+.queue.urgent { background: #b3261e; color: #fff; }
+.queue.review { background: #ffe1a8; }
+.queue.held { background: #16212e; color: #fff; }
+summary { min-height: 32px; cursor: pointer; color: #1d4e89; }
+pre { background: #f4f6f9; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; }
+pre.note { white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea { width: 100%; font: 0.8rem/1.5 ui-monospace, monospace; padding: 8px; margin-bottom: 8px; }
+.tour { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 520px; margin: 0 auto; background: #fff; border: 2px solid #1d4e89; border-radius: 12px; padding: 12px; box-shadow: 0 6px 24px #0003; }
+.tour p { margin: 6px 0; }
