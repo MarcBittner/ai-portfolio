@@ -82,7 +82,7 @@ def deliver(orders: list[tuple[str, dict]], mode: str) -> dict:
                     attempts.append({"key": key, "try": n, "result": "ERP unavailable, retrying"})
                     continue
                 known = key in erp
-                erp.setdefault(key, order)
+                erp[f"{key}#{len(attempts)}"] = order
                 if mode == "lost_reply" and first:
                     attempts.append({"key": key, "try": n, "result": "saved, reply lost, retrying"})
                     continue
