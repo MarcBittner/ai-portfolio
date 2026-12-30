@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Promo swap preflight</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f5f6f8;color:#14181f}
+main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.05rem;margin:0 0 8px}p{margin:4px 0}
+.card{background:#fff;border:1px solid #d5d9e0;border-radius:10px;padding:14px;min-width:0}
+button{font:inherit;padding:8px 14px;border:1px solid #8a93a3;border-radius:8px;background:#fff;cursor:pointer}
+button.main{background:#14532d;border-color:#14532d;color:#fff}
+input{font:inherit;max-width:100%;width:100%;padding:6px;border:1px solid #8a93a3;border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.swap{border-top:1px solid #e3e6eb;padding:8px 0}.times{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
+label{font-size:.85rem;color:#4b5363}
+.shop{border:2px solid #14181f;border-radius:14px;overflow:hidden}.banner{background:#14532d;color:#fff;text-align:center;padding:8px}
+.pad{padding:12px}.price{font-size:1.5rem;font-weight:700}s{color:#667}
+.opt{border:1px solid #8a93a3;border-radius:8px;padding:8px;margin-top:6px}
+.finding{border-left:5px solid #b91c1c;background:#fef2f2;padding:8px 10px;margin-top:8px;border-radius:4px}
+.ok{border-left:5px solid #15803d;background:#f0fdf4;padding:10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f3f6;padding:10px;border-radius:8px;font-size:.8rem;max-height:340px;overflow:auto}
+#tour{position:sticky;bottom:8px;z-index:2;border:2px solid #1d4ed8;box-shadow:0 6px 24px #0003}
+.hot{outline:3px solid #1d4ed8;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header class="wide">
+  <h1>Promo swap preflight</h1>
+  <p>A sale changes the banner, the price and the cart at set times. This checks the schedule before it goes live,
+  shows the store at any moment, and writes the Liquid section and release notes. The store, products and dates are
+  made up; nothing is connected to Shopify. Times are US Eastern.</p>
+  <div class="row"><button id="start-tour">Take the tour</button><button id="reset">Reset sample</button></div>
+</header>
+<section class="card" id="sched"><h2>Schedule</h2><div id="swaps"></div><p id="err" role="alert"></p></section>
+<section class="card" id="view"><h2>Store preview</h2>
+  <label for="at">Show the store at</label><input id="at" type="datetime-local" value="2027-01-08T09:30">
+  <div class="shop" style="margin-top:8px"><div class="banner" id="p-banner"></div><div class="pad">
+    <p id="p-name"></p><p><span class="price" id="p-price"></span> <s id="p-was"></s></p>
+    <div class="opt">One-time purchase</div><div class="opt" id="p-sub">Subscribe and save</div>
+    <p id="p-cart"></p></div></div>
+</section>
+<section class="card wide" id="checks"><h2>Launch check</h2>
+  <div class="row"><button class="main" id="run">Run launch check</button></div><div id="findings" aria-live="polite"></div></section>
+<section class="card wide" id="out"><h2>Hand-off</h2>
+  <div class="row"><button id="make">Write release notes and Liquid</button></div>
+  <pre id="notes" hidden></pre><pre id="liquid" hidden></pre></section>
+<section class="card wide" id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row"><button class="main" id="tour-next">Next</button><button id="tour-end">Close tour</button></div>
+</section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+let plan, checked = false;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+
+async function call(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  const data = await r.json();
+  if (!r.ok) throw new Error(Array.isArray(data.detail) ? data.detail[0].msg.replace("Value error, ", "") : data.detail);
+  return data;
+}
+
+function drawSwaps() {
+  $("#swaps").replaceChildren(...plan.swaps.map((s) => {
+    const box = el("div", "", "swap"), times = el("div", "", "times");
+    box.append(el("strong", s.label));
+    for (const [key, name] of [["start", "Starts"], ["end", "Ends"]]) {
+      const l = el("label", name), i = el("input");
+      i.type = "datetime-local"; i.value = s[key] || "";
+      i.onchange = () => { s[key] = i.value || (key === "end" ? null : s[key]); refresh(); };
+      l.append(i); times.append(l);
+    }
+    box.append(times); return box;
+  }));
+}
+
+async function drawPreview() {
+  if (!$("#at").value) return;
+  const p = await call("/api/preview", { plan, at: $("#at").value });
+  $("#p-banner").textContent = p.banner;
+  $("#p-name").textContent = `${p.product} · ${p.at}`;
+  $("#p-price").textContent = `$${p.price.toFixed(2)}`;
+  $("#p-was").textContent = p.price < p.was ? `$${p.was.toFixed(2)}` : "";
+  $("#p-sub").hidden = !p.subscribe;
+  $("#p-cart").textContent = p.cart ? `In the cart drawer: ${p.cart}` : "Cart drawer: no offer";
+}
+
+async function drawFindings() {
+  const found = await call("/api/check", plan);
+  if (!found.length) return $("#findings").replaceChildren(el("p", "No faults found in this schedule. Test it on the preview theme before launch.", "ok"));
+  $("#findings").replaceChildren(el("p", `${found.length} to fix before launch`), ...found.map((f) => {
+    const box = el("div", "", "finding"), row = el("div", "", "row");
+    box.append(el("strong", f.title), el("p", f.why), el("p", f.window));
+    const see = el("button", "Show in preview"), fix = el("button", "Fix: " + f.fix);
+    see.onclick = () => { $("#at").value = f.from; drawPreview(); $("#view").scrollIntoView({ behavior: "smooth" }); };
+    fix.onclick = async () => { plan = await call("/api/fix", { plan, finding_id: f.id }); drawSwaps(); refresh(); };
+    row.append(see, fix); box.append(row); return box;
+  }));
+}
+
+async function refresh() {
+  try {
+    $("#err").textContent = "";
+    $("#notes").hidden = $("#liquid").hidden = true;
+    await drawPreview();
+    if (checked) await drawFindings();
+  } catch (e) { $("#err").textContent = e.message; $("#findings").replaceChildren(); }
+}
+
+async function load() {
+  plan = await call("/api/default"); checked = false;
+  $("#at").value = "2027-01-08T09:30"; $("#findings").replaceChildren();
+  drawSwaps(); refresh();
+}
+
+$("#at").onchange = refresh;
+$("#reset").onclick = load;
+$("#run").onclick = () => { checked = true; refresh(); };
+$("#make").onclick = async () => {
+  try {
+    const r = await call("/api/release", plan);
+    $("#notes").textContent = r.notes; $("#liquid").textContent = r.liquid;
+    $("#notes").hidden = $("#liquid").hidden = false;
+  } catch (e) { $("#err").textContent = e.message; }
+};
+
+const STEPS = [
+  ["#sched", "A sample winter sale: four swaps with their start and end times. You can change any of them."],
+  ["#view", "The store as a shopper sees it at one moment. At 9:30 the banner says 20% off but the price has not changed."],
+  ["#checks", "Press Run launch check. Each fault shows its time window, can be shown in the preview, and has a one-press fix."],
+  ["#out", "When the check is clean, write the release notes, test list, rollback step and the Liquid section."],
+];
+let step = -1;
+function show(i) {
+  step = i;
+  document.querySelectorAll(".hot").forEach((e) => e.classList.remove("hot"));
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [sel, text] = STEPS[i];
+  $(sel).classList.add("hot"); $(sel).scrollIntoView({ block: "start", behavior: "smooth" });
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+load();
+</script>
+</body>
+</html>
