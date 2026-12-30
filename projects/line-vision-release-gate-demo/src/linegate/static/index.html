@@ -19,8 +19,10 @@ button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--a
 button.plain{background:#fff;color:var(--accent)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #verdict{font-size:1.9rem;font-weight:700}.HOLD{color:var(--stop)}.SHIP{color:var(--go)}
-table{width:100%;border-collapse:collapse;font-size:.88rem}
-th,td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
+#slices td:nth-child(-n+2),#lost td:nth-child(-n+3),#reasons,#queue{overflow-wrap:anywhere}
+#slices td:nth-child(n+4),#totals td:nth-child(n+2){white-space:nowrap}
 tr.worse td{background:#fdecea}
 pre{background:#101820;color:#e6edf3;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
 ul{margin:.3em 0;padding-left:1.1em}
@@ -63,7 +65,7 @@ ul{margin:.3em 0;padding-left:1.1em}
 </section>
 <section id="slices-box">
 <h2>2. Where it got worse: defects found, by defect and condition</h2>
-<table><thead><tr><th>Defect</th><th>Condition</th><th>Parts</th><th>Now</th><th>Cand.</th></tr></thead><tbody id="slices"></tbody></table>
+<table><thead><tr><th>Defect</th><th>Condition</th><th>n</th><th>Now</th><th>Cand.</th></tr></thead><tbody id="slices"></tbody></table>
 </section>
 <section id="lost-box">
 <h2>3. Parts the current model catches and the candidate misses</h2>
@@ -85,6 +87,7 @@ ul{margin:.3em 0;padding-left:1.1em}
 <div class="row"><button class="plain" id="load-sample">Load a sample</button><input type="file" id="file" accept=".csv,text/csv" aria-label="CSV file"></div>
 <label>CSV<textarea id="csv" rows="6" spellcheck="false" placeholder="part,condition,truth,model,label,score,latency_ms"></textarea></label>
 <div class="row"><button id="run-csv">Check my results</button></div>
+<p id="csv-note" class="mute" role="status"></p>
 <p id="csv-error" class="err" role="alert"></p>
 </section>
 </main>
@@ -153,7 +156,10 @@ $("run").onclick = runBuilt;
 $("run-csv").onclick = () => send("/api/upload", {...settings(), csv: $("csv").value}, "csv-error", "Your CSV.").then(() => {
   if (!$("out").hidden) $("result").scrollIntoView({behavior: "smooth"});
 });
-$("load-sample").onclick = async () => { $("csv").value = await (await fetch("/api/sample.csv")).text(); };
+$("load-sample").onclick = async () => {
+  $("csv").value = await (await fetch("/api/sample.csv")).text();
+  $("csv-note").textContent = "Sample loaded: " + ($("csv").value.trim().split("\n").length - 1).toLocaleString("en-US") + " rows. Press Check my results.";
+};
 $("file").onchange = async e => {
   const f = e.target.files[0];
   if (!f) return;
