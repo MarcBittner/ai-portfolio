@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid Engine to Slurm Move Desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#111827;--dim:#4b5563;--line:#d1d5db;--accent:#1d4ed8;--ok:#15803d;--warn:#a16207;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f3f4f6;overflow-wrap:anywhere}
+main{max-width:900px;margin:auto;padding:14px 14px 210px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}p{margin:4px 0}.dim{color:var(--dim);font-size:13px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--accent)}
+select,textarea{font:inherit;width:100%;padding:6px;border:1px solid var(--line);border-radius:6px}
+textarea{font:12px/1.5 ui-monospace,monospace;resize:vertical}
+label{display:block;font-size:13px;color:var(--dim);margin-top:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.item{border-left:5px solid var(--ok);border-radius:6px;background:#f9fafb;padding:6px 8px;margin:6px 0}
+.item.check{border-left-color:var(--warn)}.item.hand{border-left-color:var(--bad)}
+code{font:12px/1.5 ui-monospace,monospace}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{font-size:28px;font-weight:700}
+#error{color:var(--bad);font-weight:700}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;background:#111827;color:#fff;border-radius:12px;padding:12px;z-index:5}
+#tour[hidden],#result[hidden]{display:none}#tour button{margin:8px 8px 0 0}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Grid Engine to Slurm Move Desk</h1>
+<p>Paste a researcher's <code>qsub</code> script. Get the <code>sbatch</code> script, the lines that need a person, request sizes from past runs, and what would stop the run from repeating.</p>
+<p class="dim">The examples and their run histories are made up. The script is read as text and never run. Test a translated script on your own cluster before relying on it.</p>
+<div class="row"><button id="tourBtn">Guided tour</button><button class="quiet" id="reset">Start again</button></div>
+
+<section id="s-in">
+<h2>1. The job script</h2>
+<label for="sample">Example</label>
+<select id="sample"></select>
+<label for="script">Grid Engine script</label>
+<textarea id="script" rows="12" maxlength="20000" spellcheck="false"></textarea>
+<label for="history">Past runs of this job (one line per run; max_rss_gb is per rank for MPI)</label>
+<textarea id="history" rows="5" maxlength="30000" spellcheck="false"></textarea>
+<div class="row"><button id="run">Move to Slurm</button></div>
+<p id="error" role="alert"></p>
+</section>
+
+<div id="result" hidden>
+<section id="s-size">
+<h2>2. Size it from past runs</h2>
+<div class="two" id="fit"></div>
+<p class="dim" id="sizeNote"></p>
+<p class="dim" id="gpuNote"></p>
+<div class="row"><button id="measured">Use measured sizes</button></div>
+</section>
+
+<section id="s-out">
+<h2>3. The Slurm script</h2>
+<pre id="out"></pre>
+<div class="row"><button class="quiet" data-copy="out">Copy script</button></div>
+</section>
+
+<section id="s-rows">
+<h2>4. Line by line</h2>
+<p id="count" aria-live="polite"></p>
+<div id="rows"></div>
+</section>
+
+<section id="s-repro">
+<h2>5. Will it repeat?</h2>
+<div id="checks"></div>
+<h2>Apptainer definition</h2>
+<pre id="def"></pre>
+<div class="row"><button class="quiet" data-copy="def">Copy definition</button></div>
+</section>
+</div>
+
+<section>
+<h2>How it sizes</h2>
+<p class="dim">With at least 5 runs: cores and peak memory at the 95th percentile, memory plus 20%, time plus 50% rounded up to half an hour. MPI rank counts are never changed. The node used for the count is made up: 64 cores, 512 GB, 4 GPUs.</p>
+</section>
+</main>
+<div id="tour" hidden><div id="tourText"></div><button id="next">Next</button><button class="quiet" id="close">Close</button></div>
+<script>
+const $ = id => document.getElementById(id);
+let samples = [], measured = false;
+function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+function hours(s) { return s === null ? "not set" : (s / 3600).toFixed(1).replace(/\.0$/, "") + " h"; }
+function card(title, f) {
+  const box = el("div", "", "item");
+  box.append(el("div", title, "dim"),
+    el("div", f.per_node ? String(f.per_node) : String(f.nodes), "big"),
+    el("div", f.per_node ? "jobs on one node" : "nodes for one job"),
+    el("div", f.cpus + " cores, " + (f.mem_gb === null ? "memory not set" : f.mem_gb + " GB") + ", " + hours(f.seconds), "dim"),
+    el("div", "limit: " + f.limited_by, "dim"));
+  return box;
+}
+function render(r) {
+  $("out").textContent = r.script;
+  $("def").textContent = r.apptainer;
+  const hand = r.rows.filter(x => x.status === "by hand").length;
+  $("count").textContent = r.rows.length + " items read, " + hand + " left for a person.";
+  $("rows").replaceChildren(...r.rows.map(x => {
+    const box = el("div", "", "item " + (x.status === "by hand" ? "hand" : x.status === "check" ? "check" : ""));
+    box.append(el("code", x.from + (x.to ? "  →  " + x.to : "") + (x.status === "moved" ? "" : "  (" + x.status + ")")));
+    if (x.note) box.append(el("div", x.note, "dim"));
+    return box;
+  }));
+  $("checks").replaceChildren(...r.checks.map(c => {
+    const box = el("div", "", "item check");
+    box.append(el("div", c.what), el("div", c.fix, "dim"));
+    return box;
+  }));
+  if (!r.checks.length) $("checks").append(el("p", "Nothing found by these checks."));
+  const s = r.sizing;
+  $("fit").replaceChildren(card("As the script asks", s.before), ...(s.after ? [card("From " + s.runs + " past runs", s.after)] : []));
+  $("sizeNote").textContent = !s.after ? s.runs + " past runs given; " + s.needed + " are needed to suggest sizes."
+    : (s.before.mem_gb !== null && s.after.mem_gb > s.before.mem_gb ? "Past peaks plus 20% need more memory than the script asks for. " : "")
+      + (r.measured ? "The script below now uses the measured sizes." : "The script below still asks what you asked.");
+  $("gpuNote").textContent = s.gpu;
+  $("measured").hidden = !s.after;
+  $("measured").textContent = r.measured ? "Back to the script's own sizes" : "Use measured sizes";
+  $("result").hidden = false;
+}
+async function move(use) {
+  $("error").textContent = "";
+  const res = await fetch("/api/move", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({script: $("script").value, history: $("history").value, use_measured: use})}).catch(() => null);
+  const body = res && await res.json().catch(() => null);
+  if (!res || !res.ok) {
+    const d = body && body.detail;
+    $("error").textContent = Array.isArray(d) ? d[0].loc[d[0].loc.length - 1] + ": " + d[0].msg : (d || "No answer. Try again.");
+    $("result").hidden = true;
+    return false;
+  }
+  measured = use;
+  render(body);
+  return true;
+}
+function load(i) {
+  $("sample").value = i;
+  $("script").value = samples[i].script;
+  $("history").value = samples[i].history;
+  $("error").textContent = "";
+  $("result").hidden = true;
+  measured = false;
+}
+const TOUR = [
+  ["s-in", "A made-up GPU training job, as a researcher wrote it for Grid Engine, with seven past runs."],
+  ["s-size", "What the script asks for against what the runs used: how many such jobs fit on one node."],
+  ["s-out", "The sbatch script. Grid Engine counts memory per slot, so it stays --mem-per-cpu."],
+  ["s-rows", "Every #$ option is listed. What has no safe match is marked for a person, never dropped."],
+  ["s-repro", "Unpinned modules, packages and images, and an Apptainer file to pin them in."]];
+let at = -1;
+async function tour(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  if (n < 0 || n >= TOUR.length) { $("tour").hidden = true; at = -1; return; }
+  if (n === 0) load(0);
+  else if ($("result").hidden && !await move(false)) return;
+  at = n;
+  $("tourText").textContent = (n + 1) + " of " + TOUR.length + ". " + TOUR[n][1];
+  $("next").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+  $("tour").hidden = false;
+  $(TOUR[n][0]).classList.add("lit");
+  $(TOUR[n][0]).scrollIntoView({block: "start"});
+}
+$("tourBtn").onclick = () => tour(0);
+$("next").onclick = () => tour(at + 1);
+$("close").onclick = () => tour(-1);
+$("run").onclick = () => move(false).then(ok => ok && $("s-size").scrollIntoView());
+$("measured").onclick = () => move(!measured);
+$("sample").onchange = () => load(+$("sample").value);
+$("reset").onclick = () => { tour(-1); load(0); scrollTo(0, 0); };
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = "Copied"; }
+  catch (e) { b.textContent = "Select the text above to copy"; }
+});
+fetch("/api/samples").then(r => r.json()).then(j => {
+  samples = j;
+  $("sample").append(...j.map((s, i) => { const o = el("option", s.name); o.value = i; return o; }));
+  load(0);
+});
+</script>
+</body>
+</html>
