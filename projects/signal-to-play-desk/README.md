@@ -9,9 +9,11 @@ A seller has signals about an account in four places, under slightly different n
 joins them, scores each account, picks the next step and drafts a message. A draft cannot be
 approved until every fact in it points at a record.
 
-**Live demo: [signal-to-play-desk.demo.tanglement.ai](https://signal-to-play-desk.demo.tanglement.ai)**
+**Live demo: [signal-to-play-desk-demo.tanglement.dev](https://signal-to-play-desk-demo.tanglement.dev)**
 
 The seller, its product and all the accounts are invented. Nothing is emailed.
+
+![Ranked accounts beside one account's records and its draft message](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/signal-to-play-desk/docs/main.webp)
 
 ## Try it
 
