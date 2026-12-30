@@ -26,6 +26,7 @@ def test_blocked_until_every_fix_is_made(site):
     assert check(site, today=TODAY)["verdict"] == "Not ready"
     out, _ = fix_all(site)
     assert out["verdict"] == "Ready with conditions"
+    assert out["planned"] and f"Conditions: {len(out['planned'])}" in out["record"]
 
 
 def test_us_technical_data_leaving_blocks_the_release():

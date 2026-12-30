@@ -78,7 +78,8 @@ def check(site_id, changes=(), today=None):
             add(warnings, "Shared platform", f"{m['name']} is a separate copy of shared code.", "Every global fix then has to be made twice.", "make_plugin", m["id"], "Turn it into a plugin")
 
     shared = sum(m["how"] != "copy" for m in site["modules"])
-    verdict = "Not ready" if blocks else "Ready with conditions" if warnings or any(r.get("owner") for r in site["risks"]) else "Ready"
+    planned = [f"{r['id']} stays open: {r['text']}. {r['owner']} fixes it by {r['due']}." for r in site["risks"] if r.get("owner")]
+    verdict = "Not ready" if blocks else "Ready with conditions" if warnings or planned else "Ready"
     start = SITES[site_id]
     ask = [f"{m['name']}: offer a plugin point for '{m['needs']}' in the shared platform." for m in start["modules"] if m["how"] == "copy"]
     ask += [f"{f['name']}: make it work without sending US technical data out." for f in start["flows"] if f["data"] == "us-technical"]
@@ -86,19 +87,20 @@ def check(site_id, changes=(), today=None):
         "verdict": verdict,
         "blocks": blocks,
         "warnings": warnings,
+        "planned": planned,
         "shared": {"ok": shared, "of": len(site["modules"])},
         "site": site,
         "next": NEXT,
         "for_global": ask,
-        "record": record(site, verdict, blocks, warnings, today),
+        "record": record(site, verdict, blocks, [w["text"] for w in warnings] + planned, today),
     }
 
 
-def record(site, verdict, blocks, warnings, today):
+def record(site, verdict, blocks, conditions, today):
     lines = [f"Release record, {today.isoformat()}", site["name"], f"Decision: {verdict}", ""]
     lines.append("Release: " + ", ".join(f"{UNIT_PARTS[p]} {v}" for p, v in site["release"].items()))
-    for title, rows in (("Open blockers", blocks), ("Conditions", warnings)):
-        lines += ["", f"{title}: {len(rows)}"] + [f"- {r['text']}" for r in rows]
+    for title, rows in (("Open blockers", [b["text"] for b in blocks]), ("Conditions", conditions)):
+        lines += ["", f"{title}: {len(rows)}"] + [f"- {t}" for t in rows]
     lines += ["", "Requirements and proof:"] + [f"- {r['id']} {r['text']}: {r['proof']} on {r['tested_on']}" for r in site["requirements"]]
     lines += ["", "Risks:"] + [f"- {r['id']} {r['level']}: {r['text']}" + (f" (owner {r['owner']}, due {r['due']})" if r.get("owner") else " (no plan)") for r in site["risks"]]
     return "\n".join(lines)

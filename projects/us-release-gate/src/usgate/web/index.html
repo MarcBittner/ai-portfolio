@@ -95,9 +95,9 @@ function finding(f,cls){
 }
 function show(j){
   const v=$("verdict");v.textContent=j.verdict;v.className={"Ready":"good","Ready with conditions":"warn","Not ready":"bad"}[j.verdict];
-  $("counts").textContent=`Blockers: ${j.blocks.length}. Conditions: ${j.warnings.length}. US additions that stay on the shared platform: ${j.shared.ok} of ${j.shared.of}.`;
+  $("counts").textContent=`Blockers: ${j.blocks.length}. Conditions: ${j.warnings.length+j.planned.length}. US additions that stay on the shared platform: ${j.shared.ok} of ${j.shared.of}.`;
   $("blocks").replaceChildren(...(j.blocks.length?j.blocks.map(f=>finding(f,"bad")):[card("good","Nothing stops the release.")]));
-  $("warns").replaceChildren(...j.warnings.map(f=>finding(f,"warn")),...j.site.risks.filter(r=>r.owner).map(r=>card("warn",`${r.id} stays open: ${r.text}. ${r.owner} fixes it by ${r.due}.`)));
+  $("warns").replaceChildren(...j.warnings.map(f=>finding(f,"warn")),...j.planned.map(t=>card("warn",t)));
   if(!$("warns").children.length)$("warns").append(card("good","No conditions."));
   $("takes").replaceChildren(...Object.entries(j.next).map(([p,ver])=>{const b=el("button",`Take ${parts[p]} ${ver}`,"alt");b.disabled=j.site.release[p]===ver;b.onclick=()=>run({op:"take_release",id:p});return b}));
   $("units").replaceChildren(...j.site.units.map(u=>{const ok=Object.entries(j.site.release).every(([p,x])=>u[p]===x);return card(ok?"good":"bad",el("strong",u.id),...Object.keys(j.site.release).map(p=>`${parts[p]} ${u[p]}`))}));
