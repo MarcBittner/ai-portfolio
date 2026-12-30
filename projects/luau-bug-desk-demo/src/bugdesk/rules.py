@@ -114,7 +114,7 @@ def check(source: str, place: str) -> list[dict]:
                     hit("client-datastore", at)
         for at in _each(store_call, code):
             by_name = re.search(r"pcall\s*\(\s*[\w.]+\s*$", code[max(0, at - 80):at])
-            if not by_name:
+            if not by_name and not any(s <= at < e for s, e in guarded):
                 hit("datastore-no-pcall", at)
         if place == "server" and "PlayerRemoving" in code and "BindToClose" not in code:
             hit("no-bind-to-close", code.find("PlayerRemoving"))
