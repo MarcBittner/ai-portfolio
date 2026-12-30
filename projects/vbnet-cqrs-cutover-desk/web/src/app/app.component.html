@@ -1,0 +1,107 @@
+<main>
+  <h1>VB.NET to .NET 8 cutover desk</h1>
+  <p>Before an old order service is switched off, show that the new code charges the same.</p>
+  <p class="note">All orders, people and prices are made up. Sign-in is a stand-in that issues real signed JWTs; it is not an OAuth or OpenID Connect provider.</p>
+  <div class="row"><button type="button" (click)="go(0)">Start the tour again</button></div>
+
+  <section id="parity">
+    <h2>1. Parity: legacy VB.NET against the C# port</h2>
+    <button type="button" class="primary" (click)="run()">Run parity check</button>
+    <div id="fixes">
+      @for (r of rules; track r.key) {
+        <label class="fix">
+          <input type="checkbox" [(ngModel)]="fixes[r.key]" (change)="toggle()">
+          <span><strong>Fix: {{ r.title }}</strong>
+            @if (report(); as p) { <span [class.bad]="p.byRule[r.key]" [class.good]="!p.byRule[r.key]">({{ p.byRule[r.key] }} orders differ)</span> }
+            <br><span class="note">{{ r.why }}</span></span>
+        </label>
+      }
+    </div>
+    <p role="alert" class="bad">{{ failure() }}</p>
+    <div aria-live="polite">
+      @if (report(); as p) {
+        <p class="big" [class.bad]="p.differing" [class.good]="!p.differing">
+          {{ p.differing ? p.differing + ' of ' + p.orders + ' orders differ' : 'All ' + p.orders + ' orders match' }}</p>
+        @if (p.differing) {
+          <p>Summed over these orders, the port's total minus the legacy total is {{ p.delta | number: '1.2-2' }}.</p>
+          <table>
+            <thead><tr><th>Order</th><th>Input</th><th>Legacy</th><th>Port</th><th>Rule</th></tr></thead>
+            <tbody>
+              @for (row of p.rows.slice(0, shown()); track row.id) {
+                <tr><td>{{ row.id }}</td><td>{{ row.order.quantity }} × {{ row.order.unitPrice | number: '1.2-2' }}, {{ row.order.weightKg }} kg, {{ row.order.customerCode }}</td>
+                  <td>{{ row.legacy.total | number: '1.2-2' }}</td><td class="bad">{{ row.ported.total | number: '1.2-2' }}</td><td>{{ row.rules.join(', ') }}</td></tr>
+              }
+            </tbody>
+          </table>
+          @if (p.rows.length > shown()) { <button type="button" (click)="shown.set(p.rows.length)">Show all {{ p.rows.length }}</button> }
+        }
+      }
+    </div>
+  </section>
+
+  <section id="single">
+    <h2>2. One order of your own</h2>
+    <form class="row" (ngSubmit)="price()">
+      <label class="field">Quantity<input name="quantity" inputmode="numeric" [(ngModel)]="order.quantity"></label>
+      <label class="field">Unit price<input name="unitPrice" inputmode="decimal" [(ngModel)]="order.unitPrice"></label>
+      <label class="field">Weight (kg)<input name="weightKg" inputmode="decimal" [(ngModel)]="order.weightKg"></label>
+      <label class="field">Customer code<input name="customerCode" [(ngModel)]="order.customerCode"></label>
+      <button type="submit" class="primary">Price both ways</button>
+    </form>
+    <div aria-live="polite">
+      @for (e of fieldErrors(); track e) { <p class="bad">{{ e }}</p> }
+      @if (single(); as s) {
+        <table>
+          <thead><tr><th></th><th>Net</th><th>Tax</th><th>Shipping</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><th>Legacy VB.NET</th><td>{{ s.legacy.net | number: '1.2-2' }}</td><td>{{ s.legacy.tax | number: '1.2-2' }}</td><td>{{ s.legacy.shipping | number: '1.2-2' }}</td><td>{{ s.legacy.total | number: '1.2-2' }}</td></tr>
+            <tr><th>C# port</th><td>{{ s.ported.net | number: '1.2-2' }}</td><td>{{ s.ported.tax | number: '1.2-2' }}</td><td>{{ s.ported.shipping | number: '1.2-2' }}</td><td>{{ s.ported.total | number: '1.2-2' }}</td></tr>
+          </tbody>
+        </table>
+        <p [class.bad]="s.rules.length" [class.good]="!s.rules.length">{{ s.rules.length ? 'Differs on: ' + s.rules.join(', ') : 'Both give the same price.' }}</p>
+      }
+    </div>
+  </section>
+
+  <section id="release">
+    <h2>3. Release, guarded by a JWT scope</h2>
+    <p class="note">UAT opens with differences so testers can see them. Pre-production and production need zero.</p>
+    <div class="row">
+      <button type="button" (click)="signIn('developer')">Sign in as developer</button>
+      <button type="button" (click)="signIn('release-manager')">Sign in as release manager</button>
+    </div>
+    @if (session(); as s) {
+      <p>Signed in as <strong>{{ s.name }}</strong>. Scope: <code>{{ s.scope }}</code></p>
+      <details><summary>Token claims</summary><pre>{{ claims(s.token) }}</pre></details>
+    }
+    <div class="row">
+      <label>Stage <select [(ngModel)]="stage" (change)="answer.set(null)">@for (s of stages; track s) { <option>{{ s }}</option> }</select></label>
+      <button type="button" class="primary" (click)="approve()">Approve release</button>
+      @if (session()) { <button type="button" (click)="approve(true)">Send a tampered token</button> }
+    </div>
+    <div aria-live="polite">
+      @if (answer(); as a) { <p [class.good]="a.status === 200" [class.bad]="a.status !== 200"><strong>HTTP {{ a.status }}</strong> {{ a.text }}</p> }
+    </div>
+  </section>
+
+  <section id="code">
+    <h2>4. The code that just ran</h2>
+    <button type="button" (click)="read()">Show both sources</button>
+    @if (source(); as s) {
+      <h3>Legacy: OrderService.vb</h3><pre tabindex="0">{{ s.legacy }}</pre>
+      <h3>Port: PriceOrder.cs (the fixes are the switches above)</h3><pre tabindex="0">{{ s.ported }}</pre>
+    }
+  </section>
+</main>
+
+@if (step() >= 0) {
+  <aside class="tour" aria-label="Guided tour">
+    <strong>Tour {{ step() + 1 }} of {{ tour.length }}</strong>
+    <p>{{ tour[step()].text }}</p>
+    <div class="row">
+      @if (step() > 0) { <button type="button" (click)="go(step() - 1)">Back</button> }
+      @if (step() < tour.length - 1) { <button type="button" class="primary" (click)="go(step() + 1)">Next</button> }
+      <button type="button" (click)="go(-1)">Close tour</button>
+    </div>
+  </aside>
+}
