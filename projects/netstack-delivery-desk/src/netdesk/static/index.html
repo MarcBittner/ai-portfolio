@@ -46,7 +46,7 @@ ul{margin:0;padding-left:18px}li{margin-bottom:8px}
 <div id="tour" role="dialog" aria-label="Guided tour"><b id="tstep"></b><p id="ttext"></p><button class="go" id="next">Next</button> <button id="end">End tour</button></div>
 <script>
 const $=id=>document.getElementById(id);
-const EXAMPLE='id,title,owner,days,due_week,depends,kind\nA,Fix failover stall,Lee,6,1,,production\nB,Telemetry export,Lee,5,2,A,roadmap\nC,Release candidate,Sam,4,3,B,roadmap';
+const EXAMPLE='id,title,owner,days,due_week,depends,kind\nA,Fix failover stall,Lee,4,1,,production\nB,Telemetry export,Lee,5,3,A,roadmap\nC,Release candidate,Sam,4,3,B,roadmap';
 let S,deferred=[],load=null,items=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const strip=r=>({id:r.id,title:r.title,objective:r.objective||'',owner:r.owner,days:r.days,due:r.due,depends:r.depends,kind:r.kind});
@@ -69,7 +69,7 @@ function draw(){
  <button data-up="${n}" aria-label="Raise priority of ${esc(r.id)}" ${n?'':'disabled'}>Move up</button>
  <button data-defer="${esc(r.id)}">${r.status==='deferred'?'Bring back':'Defer'}</button></div></div>`).join('');
  $('people').innerHTML=S.people.map(p=>`<div class="card"><h3>${esc(p.name)}</h3><span class="note">${esc(p.role)} · ${p.days} days of planned work</span>
- <div class="row"><button data-load="${esc(p.name)}" data-by="-0.5" aria-label="Less load for ${esc(p.name)}">−</button><b>${p.load} days a week lost</b><button data-load="${esc(p.name)}" data-by="0.5" aria-label="More load for ${esc(p.name)}">+</button></div></div>`).join('');
+ <div class="row"><button data-load="${esc(p.name)}" data-by="-0.5" aria-label="Less load for ${esc(p.name)}">−</button><b>${p.load} ${p.load===1?'day':'days'} a week lost</b><button data-load="${esc(p.name)}" data-by="0.5" aria-label="More load for ${esc(p.name)}">+</button></div></div>`).join('');
  $('trades').innerHTML=S.tradeoffs.map((t,n)=>`<li>${esc(t.text)} <button data-apply="${n}">Try it</button></li>`).join('')||'<li>No single change is needed or found.</li>';
  $('note').textContent=S.note;$('copied').textContent='';
 }
