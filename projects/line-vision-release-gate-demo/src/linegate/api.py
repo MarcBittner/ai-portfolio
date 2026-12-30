@@ -61,7 +61,7 @@ def upload(req: Upload) -> dict:
 def sample() -> str:
     lines = [",".join(gate.COLUMNS)]
     for name, model in (("current", "v1"), ("candidate", "v2")):
-        for r in data.results(model, "fp16")[:600]:
+        for r in data.results(model, "fp16")[:1500]:
             row = {**r, "model": name}
             lines.append(",".join(str(row[c]) for c in gate.COLUMNS))
     return "\n".join(lines) + "\n"

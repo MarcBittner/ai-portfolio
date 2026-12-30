@@ -21,5 +21,5 @@ def test_sample_goes_back_in():
     text = client.get("/api/sample.csv").text
     out = client.post("/api/upload", json={"csv": text})
     assert out.status_code == 200 and out.json()["verdict"] == "HOLD"
-    assert out.json()["current"]["parts"] == 600
+    assert out.json()["current"]["parts"] == 1500
     assert client.post("/api/upload", json={"csv": "nope"}).status_code == 422
