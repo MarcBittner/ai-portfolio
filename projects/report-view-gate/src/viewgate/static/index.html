@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report view gate</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f5f6f9;color:#1b2231}
+main{max-width:1100px;margin:auto;padding:14px 14px 240px}h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+.why{margin:4px 0 12px;color:#444d61}section{background:#fff;border:1px solid #dfe2ea;border-radius:10px;padding:12px;margin:12px 0;scroll-margin-top:8px}
+button{font:inherit;padding:8px 12px;border:1px solid #b9c0d0;border-radius:8px;background:#fff;color:inherit;cursor:pointer;margin:0 6px 6px 0}
+button.on,button.go{background:#24439c;border-color:#24439c;color:#fff}button:disabled{opacity:.45;cursor:default}
+textarea{width:100%;height:250px;font:12.5px/1.45 ui-monospace,monospace;border:1px solid #c6ccd8;border-radius:8px;padding:8px;white-space:pre;overflow:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.card{border:1px solid #dfe2ea;border-radius:8px;padding:10px}.card b.big{font-size:20px;display:block}
+.bars{display:flex;align-items:flex-end;gap:2px;height:44px;margin-top:6px}.bars i{flex:1;background:#6f88d6;min-height:1px}
+.c{border-left:4px solid #2b8a57;background:#eff9f3;padding:5px 10px;margin:6px 0;overflow-wrap:anywhere}.c.bad{border-color:#c4561c;background:#fdf3ec}
+.verdict{font-weight:700;font-size:18px;margin:8px 0}.no{color:#a8440f}.yes{color:#1f7a48}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #e3e6ec;padding:5px 8px;text-align:left;white-space:nowrap}
+.small{font-size:13px;color:#565f73}label{display:flex;gap:8px;align-items:center;margin:4px 0 8px}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:540px;margin:auto;background:#1b2231;color:#fff;border-radius:10px;padding:12px;z-index:9;box-shadow:0 6px 24px #0005}
+#tour button{margin:8px 6px 0 0;background:#fff;color:#1b2231}.lit{outline:3px solid #f0a020;outline-offset:3px}[v-cloak]{display:none}
+</style></head><body><main id="app" v-cloak>
+<h1>Report view gate</h1>
+<p class="why">An AI agent proposes a change to the SQL view behind a client dashboard. This runs it on the data, compares it with the source rows, and lets a person publish it only when the figures still hold. You can roll it back. The clients and figures are made up, and the agent's proposals are written in advance: no model is called.</p>
+<button @click="tour(0)">Guided tour</button>
+
+<section id="dash" :class="{lit:lit==='dash'}">
+<h2>Client dashboard: what is live now</h2>
+<p class="small">14 days to {{days[days.length-1]}}. Version: {{live.title}}.
+<button :disabled="!history.length" @click="rollback">Roll back to the previous version</button></p>
+<div class="cards"><div class="card" v-for="c in live.clients" :key="c.client">
+<span>{{c.client}}</span><b class="big">{{money(c.spend_cents)}}</b>
+<span class="small">{{c.conversions}} conversions · {{c.conversions?money(c.spend_cents/c.conversions):'n/a'}} each</span>
+<div class="bars" role="img" :aria-label="'Daily spend, '+c.client"><i v-for="(d,i) in c.days" :key="i" :title="days[i]+' '+money(d)" :style="{height:bar(d,c)+'%'}"></i></div>
+</div></div></section>
+
+<section id="pick" :class="{lit:lit==='pick'}">
+<h2>1. Choose a proposed change</h2>
+<button v-for="p in proposals" :key="p.id" :class="{on:current&&current.id===p.id}" @click="pick(p)">{{p.title}}</button>
+<template v-if="current"><p>{{current.ask}}<br><span class="small">Agent's note: {{current.note}}</span></p></template>
+<p class="small">The view, as proposed. You can edit it: one read-only SELECT, on your own copy of the data (SQLite here).</p>
+<textarea id="sql" v-model="sql" spellcheck="false" aria-label="Proposed view SQL"></textarea>
+<label><input type="checkbox" v-model="feedLate"> Simulate: yesterday's social feed did not arrive</label>
+<button class="go" id="run" :disabled="busy||!sql.trim()" @click="run">{{busy?'Checking…':'Check the change'}}</button>
+<button v-if="current&&current.fix_sql" id="fix" @click="fix">Use the corrected SQL</button>
+</section>
+
+<section id="result" :class="{lit:lit==='result'}">
+<h2>2. Checks against the source rows</h2>
+<p v-if="error" class="c bad">{{error}}</p>
+<p v-else-if="!result" class="small">Nothing checked yet.</p>
+<template v-if="result">
+<p class="verdict" :class="result.passed?'yes':'no'">{{result.passed?'Ready to publish':'Held: do not publish'}}</p>
+<div v-for="c in result.checks" :key="c.id" class="c" :class="{bad:!c.passed}"><b>{{c.passed?'Pass':'Fail'}}: {{c.title}}</b><br>{{c.detail}}</div>
+<div class="scroll"><table><tr><th>Client</th><th>Spend live</th><th>Spend proposed</th><th>Conv. live</th><th>Conv. proposed</th></tr>
+<tr v-for="(c,i) in result.clients" :key="c.client"><td>{{c.client}}</td><td>{{money(live.clients[i].spend_cents)}}</td><td :class="{no:c.spend_cents!==live.clients[i].spend_cents}">{{money(c.spend_cents)}}</td><td>{{live.clients[i].conversions}}</td><td :class="{no:c.conversions!==live.clients[i].conversions}">{{c.conversions}}</td></tr></table></div>
+<p class="small">{{result.row_count}} rows; the first {{result.rows.length}}:</p>
+<div class="scroll"><table><tr><th v-for="k in result.columns" :key="k">{{k}}</th></tr>
+<tr v-for="(r,i) in result.rows" :key="i"><td v-for="k in result.columns" :key="k">{{r[k]===null?'(empty)':r[k]}}</td></tr></table></div>
+</template></section>
+
+<section id="ship" :class="{lit:lit==='ship'}">
+<h2>3. A person publishes</h2>
+<p class="small">The button opens only after every check passed on the SQL exactly as it stands above.</p>
+<button class="go" id="publish" :disabled="!publishable" @click="publish">Publish to the dashboard</button>
+<p v-if="note" class="yes">{{note}}</p>
+<div v-if="log.length"><p class="small">Log</p><div class="small" v-for="(l,i) in log" :key="i">{{l}}</div></div>
+<button @click="reset">Start over</button>
+</section>
+
+<div id="tour" v-if="step>=0" role="dialog" aria-label="Guided tour">
+<div>{{step+1}} / {{steps.length}}. {{steps[step].text}}</div>
+<button :disabled="!step||busy" @click="tour(step-1)">Back</button>
+<button :disabled="busy" @click="tour(step===steps.length-1?-1:step+1)">{{step===steps.length-1?'Finish':'Next'}}</button>
+<button @click="tour(-1)">End tour</button></div>
+</main>
+<script src="/vue.js"></script>
+<script>
+const {createApp,nextTick}=Vue;
+createApp({
+data:()=>({proposals:[],days:[],first:null,live:{title:'original',sql:'',clients:[]},history:[],log:[],current:null,sql:'',feedLate:false,result:null,checked:null,error:'',note:'',busy:false,step:-1,lit:'',steps:[]}),
+computed:{publishable(){return !!(this.result&&this.result.passed&&this.checked===this.key()&&this.sql!==this.live.sql&&!this.busy)}},
+async mounted(){
+  const m=await (await fetch('/api/meta')).json();
+  this.proposals=m.proposals;this.days=m.days;this.first={title:'original',sql:m.live_sql,clients:m.live};
+  let s=null;try{s=JSON.parse(localStorage.getItem('viewgate'))}catch(e){}
+  this.live=s&&s.live?s.live:this.first;this.history=s&&s.history?s.history:[];this.log=s&&s.log?s.log:[];
+  this.sql=this.live.sql;
+  const p=id=>this.proposals.find(x=>x.id===id);
+  this.steps=[
+    {at:'dash',text:'This is the dashboard a client sees, built from one SQL view.',do:()=>{}},
+    {at:'pick',text:'An agent was asked to speed it up. It changed LEFT JOIN to JOIN, which looks harmless.',do:()=>this.pick(p('faster'))},
+    {at:'result',text:'The check: days with no conversion vanished, so their spend did too. The change is held.',do:async()=>{this.pick(p('faster'));await this.run()}},
+    {at:'result',text:'A different proposal adds one column. Every figure still equals the source.',do:async()=>{this.pick(p('cost'));await this.run()}},
+    {at:'ship',text:'Now a person can publish it. Press Publish, then use Roll back at the top to undo. Try "Show campaign labels" next.',do:async()=>{if(!this.publishable){this.pick(p('cost'));await this.run()}}}];
+},
+methods:{
+  money:v=>'$'+(v/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),
+  bar(d,c){return Math.round(100*d/Math.max(1,...c.days))},
+  key(){return JSON.stringify([this.sql,this.feedLate])},
+  pick(p){this.current=p;this.sql=p.sql;this.feedLate=false;this.result=null;this.error='';this.note=''},
+  fix(){this.sql=this.current.fix_sql;this.run()},
+  async run(){
+    const key=this.key();this.busy=true;this.error='';this.note='';
+    try{
+      const r=await fetch('/api/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sql:this.sql,feed_late:this.feedLate})});
+      const b=await r.json().catch(()=>({}));
+      if(r.ok){this.result=b;this.checked=key}else{this.result=null;this.error='Held: '+(typeof b.detail==='string'?b.detail:'the SQL is empty or longer than 4,000 characters.')}
+    }catch(e){this.result=null;this.error='Could not reach the server. Try again.'}
+    this.busy=false},
+  save(){try{localStorage.setItem('viewgate',JSON.stringify({live:this.live,history:this.history,log:this.log}))}catch(e){}},
+  publish(){
+    const title=this.current?this.current.title:'your edit';
+    this.history.push(this.live);this.live={title,sql:this.sql,clients:this.result.clients};
+    this.log.unshift('Published: '+title);this.note='Published. The dashboard above now runs this view.';this.save()},
+  rollback(){const from=this.live.title;this.live=this.history.pop();this.log.unshift('Rolled back: '+from);this.note='';this.save()},
+  reset(){try{localStorage.removeItem('viewgate')}catch(e){}this.live=this.first;this.history=[];this.log=[];this.current=null;this.sql=this.first.sql;this.result=null;this.error='';this.note='';this.feedLate=false},
+  async tour(i){
+    this.step=i;this.lit='';if(i<0)return;
+    const s=this.steps[i];await s.do();if(this.step!==i)return;
+    this.lit=s.at;await nextTick();document.getElementById(s.at).scrollIntoView({block:'start'})}
+}}).mount('#app');
+</script></body></html>
