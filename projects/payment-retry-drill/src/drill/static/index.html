@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment retry drill</title>
+<style>
+:root{--ink:#17212b;--soft:#5b6773;--line:#d5dce3;--bg:#f4f6f8;--card:#fff;--good:#146c43;--bad:#a4262c;--accent:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:16px}h1{font-size:1.5rem;margin:.4em 0}h2{font-size:1.05rem;margin:0 0 8px}
+.note{color:var(--soft);font-size:.9rem}section,article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}label:first-of-type{border-top:0}
+input[type=checkbox]{width:22px;height:22px;flex:none;margin:1px 0 0}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:#fff;font-weight:600}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pass{border-left:6px solid var(--good)}.fail{border-left:6px solid var(--bad)}.tag{font-weight:700}.pass .tag{color:var(--good)}.fail .tag{color:var(--bad)}
+#verdict{font-size:1.25rem;font-weight:700}ol{padding-left:20px;margin:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:8px;border-radius:6px;font-size:.82rem}
+summary{cursor:pointer;min-height:32px;color:var(--accent)}textarea{width:100%;font:inherit;font-size:.9rem;min-height:140px}
+#tour{position:sticky;bottom:0;background:#17212b;color:#fff;border-radius:10px 10px 0 0;padding:12px 14px;margin:0 -2px}
+#tour button{background:#fff}.lit{outline:3px solid #e8a200;outline-offset:3px}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Payment retry drill</h1>
+<p>Before a change to the sale path merges, replay the ways a sale goes wrong. Tick what the change does, run the drill, and get the verdict with the review comments to leave.</p>
+<p class="note">Everything here is made up: a stand-in card processor, a public test card number, a ledger in memory. No money moves and nothing you do is stored.</p>
+<div class="row"><button id="start">Take the guided tour</button></div>
+<section id="change"><h2>The change under review</h2><div id="boxes"></div>
+<div class="row"><button class="main" id="go">Run the drill</button><button id="none">Clear all</button><button id="all">Tick all</button></div></section>
+<div id="out" aria-live="polite"></div>
+<div id="tour" hidden><div id="say"></div><div class="row"><button id="next">Next</button><button id="stop">Close tour</button></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const usd=c=>'$'+(c/100).toFixed(2), list=a=>a.length?a.map(usd).join(', '):'none';
+function tick(ids){document.querySelectorAll('#boxes input').forEach(i=>i.checked=ids===true||ids.includes(i.value));$('#out').replaceChildren()}
+async function load(){
+  const s=await (await fetch('api/safeguards')).json();
+  for(const g of s){const l=el('label'),i=el('input');i.type='checkbox';i.value=g.id;i.checked=g.id==='pass_key';l.append(i,el('span','',g.label));$('#boxes').append(l);i.onchange=()=>$('#out').replaceChildren()}
+}
+async function go(){
+  const out=$('#out');out.replaceChildren(el('p','note','Running…'));
+  try{
+    const res=await fetch('api/drill',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({safeguards:[...document.querySelectorAll('#boxes input:checked')].map(i=>i.value)})});
+    if(!res.ok)throw new Error(res.status);
+    render(await res.json());
+  }catch(e){out.replaceChildren(el('p','note','The drill could not run ('+e.message+'). Try again.'))}
+}
+function render(d){
+  const out=$('#out');out.replaceChildren();
+  const top=el('section',d.failed?'fail':'pass');top.id='top';
+  const v=el('div','tag',d.verdict);v.id='verdict';top.append(v,el('div','',(d.total-d.failed)+' of '+d.total+' drills held'));out.append(top);
+  for(const r of d.results){
+    const a=el('article',r.passed?'pass':'fail');a.id=r.id;
+    a.append(el('h2','',r.title),el('div','tag',r.passed?'Passed':'Failed'),el('div','',r.found),el('div','note','Processor charged: '+list(r.charges)+' · Ledger: '+list(r.ledger)));
+    if(r.comment)a.append(el('p','','Review comment: '+r.comment));
+    const det=el('details'),ol=el('ol');for(const t of r.trace)ol.append(el('li','',t));
+    det.append(el('summary','','What happened, step by step'),ol,el('pre','',r.log.join('\n')));a.append(det);out.append(a);
+  }
+  if(d.failed){
+    const s=el('section');s.id='review';const t=el('textarea');t.readOnly=true;t.setAttribute('aria-label','Review to leave on the change');
+    t.value=d.verdict+'\n\n'+d.results.filter(r=>!r.passed).map(r=>'- '+r.title+': '+r.found+'\n  '+r.comment).join('\n');
+    const b=el('button','','Copy review');b.onclick=async()=>{try{await navigator.clipboard.writeText(t.value);b.textContent='Copied'}catch{t.select();b.textContent='Selected: copy it'}};
+    s.append(el('h2','','Review to leave on the change'),t,b);out.append(s);
+  }
+}
+const STEPS=[
+ ['This change sends the retry key to the processor and does nothing else, a common first attempt. Each box is one safeguard.','#change',()=>tick(['pass_key'])],
+ ['The drill replays five failures against it. It is blocked: read what each red card found.','#top',go],
+ ['Open a card to follow the calls one by one. The second tap arrives while the first is still waiting on the processor.','#double_tap',()=>{const d=$('#double_tap details');if(d)d.open=true}],
+ ['The review is written for you to leave on the change, with the reason for each point.','#review',()=>{}],
+ ['Now the change carries all five safeguards. Every drill holds and it can merge. Untick any one to see what it was holding back.','#top',async()=>{tick(true);await go()}]];
+let at=0;
+async function step(n){
+  at=n;const [text,sel,act]=STEPS[n];await act();
+  document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));
+  $('#tour').hidden=false;$('#say').textContent=(n+1)+' of '+STEPS.length+'. '+text;$('#next').textContent=n===STEPS.length-1?'Finish':'Next';
+  const t=$(sel);if(t){t.classList.add('lit');t.scrollIntoView({block:'start',behavior:'smooth'})}
+}
+function end(){$('#tour').hidden=true;document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'))}
+$('#start').onclick=async()=>{if($('#out').childElementCount)tick(['pass_key']);step(0)};
+$('#next').onclick=()=>at===STEPS.length-1?end():step(at+1);
+$('#stop').onclick=end;$('#go').onclick=go;$('#none').onclick=()=>tick([]);$('#all').onclick=()=>tick(true);
+load();
+</script></body></html>
