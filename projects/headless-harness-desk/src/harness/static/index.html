@@ -235,6 +235,7 @@ function show(i) {
   document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
   step = i;
   $("#tour").hidden = i < 0;
+  document.body.style.paddingBottom = i < 0 ? "" : "60vh";
   if (i < 0) return;
   const [sel, text] = STEPS[i];
   $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
