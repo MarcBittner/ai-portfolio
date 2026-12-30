@@ -93,7 +93,9 @@ def latency(c: dict) -> dict:
     budget, ms = c["budget_ms"], sorted(c["samples_ms"])
     n = len(ms)
     within = sum(x <= budget for x in ms)
-    rank = lambda q: ms[max(0, math.ceil(q * n) - 1)]
+    def rank(q: float) -> float:
+        return ms[max(0, math.ceil(q * n) - 1)]
+
     verdict = judge_rate(within, n, 0.99)
     facts = [f"{n:,} cycles measured: median {rank(0.5):g} ms, 99th percentile {rank(0.99):g} ms, worst {ms[-1]:g} ms.",
              f"{pct(within / n)} finished within {budget:g} ms; the test here asks for 99% of cycles."]
