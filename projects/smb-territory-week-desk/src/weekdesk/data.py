@@ -36,7 +36,8 @@ def accounts(seed: int = 7) -> tuple[dict, ...]:
             "mail": r.choice(["Microsoft 365", "Google Workspace"]), "owned": owned, "signal": signal,
             "partner": r.choice(PARTNERS) if r.random() < 0.4 else "", "stage": stage,
             "amount": round(seats * PRODUCTS[lead] * r.uniform(0.8, 1.15), -1) if open_deal else 0,
-            "last_touch_days": r.randint(1, 40), "next_step": r.choice(["Demo booked", "Quote sent", "Call back", "Trial running"] * 2 + [""]),
+            "last_touch_days": r.randint(1, 40),
+            "next_step": r.choice(["Demo booked", "Quote sent", "Call back", "Trial running"] * 2 + [""]),
             "close_in_days": r.randint(-8, 110) if open_deal else None,
         })
     return tuple(out)
