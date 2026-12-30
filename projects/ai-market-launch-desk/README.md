@@ -17,7 +17,7 @@ listed, posted or bought.
 ## Try it
 
 1. Press **Guided tour**, or go on by hand.
-2. With the top question picked, read the findings and the UNDECIDED cases.
+2. With the benchmark question picked, read the findings and the UNDECIDED cases.
 3. Press **Fill in a suggested rule set**. The findings clear and a launch plan appears.
 4. Change the tie rule, and watch the answer to the tie case change.
 5. Pick the AGI question and see what a word nobody can check does.
