@@ -56,7 +56,7 @@ function App() {
   const [active, setActive] = useState('v1');
   const [report, setReport] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [tour, setTour] = useState(0);
+  const [tour, setTour] = useState(-1);
 
   useEffect(() => {
     const n = Number(volume);
