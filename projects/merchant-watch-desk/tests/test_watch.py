@@ -58,9 +58,9 @@ def test_decision_and_published_rule_belong_to_one_visitor():
     mine = client.get("/api/state", headers=who()).json()
     other = client.get("/api/state", headers=who("visitor-bbbbbbbb")).json()
     assert {a["id"]: a["status"] for a in mine["alerts"]}[first] == "false_alarm"
-    assert [m for m in mine["monitors"] if m["key"] == LATE][0]["threshold"] == 0.08
+    assert next(m for m in mine["monitors"] if m["key"] == LATE)["threshold"] == 0.08
     assert {a["status"] for a in other["alerts"]} == {"open"}
-    assert [m for m in other["monitors"] if m["key"] == LATE][0]["threshold"] == 0.12
+    assert next(m for m in other["monitors"] if m["key"] == LATE)["threshold"] == 0.12
 
 
 def test_own_csv_replaces_the_sample():
