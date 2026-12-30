@@ -1,0 +1,40 @@
+:root { --ink: #17201d; --mute: #5a6661; --line: #d9ded8; --accent: #1f5b4a; --bad: #a63d1e; --bg: #f4f2ec; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+header { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 16px; max-width: 1180px; margin: 0 auto; }
+h1 { margin: 0; font-size: 1.4rem; }
+header p { margin: 4px 0 0; color: var(--mute); }
+h2 { font-size: 1.05rem; margin: 0 0 10px; }
+h3 { margin: 14px 0 0; font-size: 1rem; }
+main { display: grid; gap: 12px; padding: 0 12px 220px; max-width: 1180px; margin: 0 auto; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) {
+  main { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  #drills-card { grid-column: 1 / -1; }
+  #film-card { grid-row: span 2; }
+}
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; scroll-margin-top: 8px; }
+.toured { outline: 3px solid #f2a93b; outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
+.stack { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+button, .btn { font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.btn { display: inline-flex; align-items: center; position: relative; }
+.btn input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.btn:focus-within, button:focus-visible { outline: 2px solid var(--accent); }
+button.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.on { border-color: var(--accent); background: #e3efe9; font-weight: 600; }
+button.bad { border-color: var(--bad); background: #fbe9e3; }
+button.bad::before { content: "✕ "; }
+button:disabled { opacity: .45; cursor: default; }
+.chips button.scored { border-left: 5px solid var(--accent); }
+canvas { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; display: block; }
+.transport input { flex: 1; min-width: 0; }
+.note { color: var(--mute); font-size: .9rem; margin: 8px 0 4px; }
+.field input { font: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 8px; max-width: 100%; }
+.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.focus { border-left: 4px solid #f2a93b; padding-left: 10px; }
+#sessions { list-style: none; padding: 0; margin: 0; }
+#sessions li { display: grid; border-top: 1px solid var(--line); padding: 8px 0; }
+#sessions span { color: var(--mute); font-size: .9rem; }
+#tour-card { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 520px; margin: 0 auto; background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 14px; }
+#tour-card p { margin: 6px 0; }

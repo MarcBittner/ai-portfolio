@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drill Rep Film</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <div><h1>Drill Rep Film</h1><p>Film a set, score each rep, send the coach the numbers. Demo: every athlete and score here is made up.</p></div>
+  <button id="tour" type="button">Guided tour</button>
+</header>
+<main>
+  <section class="card" id="drills-card">
+    <h2>1. Drill</h2>
+    <div id="drills" class="row"></div>
+    <details><summary>Checkpoints for this drill</summary><ul id="checklist"></ul></details>
+  </section>
+
+  <section class="card" id="film-card">
+    <h2>2. Film and reps</h2>
+    <div class="row">
+      <label class="btn">Record a set<input id="record" type="file" accept="video/*" capture="environment"></label>
+      <label class="btn">Choose a video<input id="choose" type="file" accept="video/*"></label>
+      <button id="sample" type="button" class="main">Load sample film</button>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="review" hidden>
+      <p class="note" id="film-label"></p>
+      <canvas id="screen" width="640" height="360" aria-label="The film"></canvas>
+      <div class="row transport">
+        <button id="play" type="button">Play</button>
+        <input id="scrub" type="range" min="0" step="0.1" value="0" aria-label="Position in the film">
+        <span id="clock">0.0 s</span>
+      </div>
+      <div class="row">
+        <button id="mark" type="button">Mark rep here</button>
+        <button id="fill" type="button" hidden>Fill sample scores</button>
+      </div>
+      <div id="reps" class="row chips"></div>
+      <div id="score" hidden>
+        <h3 id="rep-title"></h3>
+        <p class="note">Outcome</p>
+        <div id="outcomes" class="stack"></div>
+        <p class="note">Tap what was missed</p>
+        <div id="missed" class="stack"></div>
+        <div class="row"><button id="next" type="button">Next rep</button><button id="remove" type="button">Not a rep</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="finish-card">
+    <h2>3. Finish the set</h2>
+    <label class="field">Athlete <input id="athlete" maxlength="30" value="Me" autocomplete="off"></label>
+    <label class="check"><input id="offline" type="checkbox"> No signal (try it)</label>
+    <p id="left">Mark a rep first.</p>
+    <button id="finish" type="button" class="main" disabled>Finish set</button>
+    <p id="queue" role="status"></p>
+    <button id="retry" type="button" hidden>Send now</button>
+    <div id="result" hidden aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="coach-card">
+    <h2>Coach view</h2>
+    <ul id="sessions"></ul>
+  </section>
+</main>
+<aside id="tour-card" hidden>
+  <strong id="tour-step"></strong>
+  <p id="tour-text"></p>
+  <div class="row"><button id="tour-back" type="button">Back</button><button id="tour-next" type="button" class="main">Next</button><button id="tour-end" type="button">Close</button></div>
+</aside>
+<script type="module" src="/static/app.mjs"></script>
+</body>
+</html>
