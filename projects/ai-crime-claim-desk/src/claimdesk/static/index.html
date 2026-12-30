@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI crime claim desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#182230;--mute:#596579;--line:#d8dee8;--bg:#f4f6fa;--acc:#1d4ed8;--ok:#166534;--bad:#b42318;--warn:#8a5300}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main,header{max-width:1100px;margin:auto;padding:14px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .3em}h3{font-size:1rem;margin:.2em 0}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.mute{color:var(--mute)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+button,select,input{font:inherit;min-height:42px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;max-width:100%}
+button{cursor:pointer;font-weight:600}button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+label{display:flex;gap:8px;align-items:flex-start;margin:.35em 0}label input{min-height:0;margin-top:5px}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.85rem;font-weight:700;border:1px solid currentColor}
+.approved{color:var(--ok)}.waiting{color:var(--warn)}.blocked{color:var(--bad)}.rejected{color:var(--mute)}
+.bad{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;margin:.5em 0;font:15px/1.5 system-ui,sans-serif}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;background:#10182b;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour p{margin:.2em 0 .7em}#tour[hidden]{display:none}
+.spot{outline:3px solid var(--acc);outline-offset:3px}
+body.touring{padding-bottom:240px}
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:.4em 0}.ladder i{height:12px;border-radius:3px;background:var(--line)}.ladder i.on{background:var(--acc)}.ladder i.claim{outline:2px dashed var(--bad);outline-offset:-2px}
+textarea{font:inherit;width:100%;border-radius:7px;border:1px solid var(--line);padding:8px}
+.scroll{overflow-x:auto}.who{font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<h1>AI crime claim desk</h1>
+<p class="mute">Sellers say their AI does everything. This desk grades each post by what the evidence supports, then writes the answer and the briefing with a citation on every line. All posts, actors and accounts are made up. Fixed rules, no language model.</p>
+<button class="go" id="tourStart">Guided tour</button>
+</header>
+<main>
+<section id="s1"><h2>1. Claims against evidence</h2>
+<p class="mute">The bar shows the supported level in blue and the claimed level with a red dashed edge. Tick or untick evidence and watch it move.</p>
+<div class="grid" id="posts"></div>
+<h3 style="margin-top:14px">Grade your own post</h3>
+<textarea id="paste" rows="3" maxlength="2000" aria-label="Post text" placeholder="Paste or type a made-up post, for example: my AI agent does it all on its own"></textarea>
+<div class="row"><button class="go" id="gradeIt">Grade this post</button></div></section>
+
+<section id="s2"><h2>2. Answer a customer question</h2>
+<div class="row"><select id="q" aria-label="Customer question"></select></div>
+<pre id="answer" role="status"></pre></section>
+
+<section id="s3"><h2>3. Whose logins matter now</h2>
+<p class="mute">Entries from made-up stealer logs for the made-up Example Co, worst first. When agents are shown running steps, urgent items move to today.</p>
+<div class="grid" id="exposure"></div></section>
+
+<section id="s4"><h2>4. Briefing</h2>
+<div class="row"><select id="aud" aria-label="Audience"><option value="ciso">For the CISO</option><option value="board">For the board</option><option value="isac">For an ISAC (no identities)</option></select><button id="copy">Copy</button></div>
+<pre id="brief"></pre></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><div class="row" style="margin:0"><button class="go" id="next">Next</button><button id="end">Close</button></div></div>
+<script>
+const $=s=>document.getElementById(s),el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+let evidence={},pasted="",last=null,seq=0;
+async function load(){
+  const n=++seq;
+  let d;
+  try{const r=await fetch("api/assess",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({evidence,pasted,audience:$("aud").value,question:$("q").value||"autonomous"})});if(!r.ok)throw 0;d=await r.json()}
+  catch{$("answer").textContent="Could not reach the desk. Try again.";return}
+  if(n!==seq)return;
+  last=d;draw(d);
+}
+function draw(d){
+  if(!$("q").options.length)for(const[k,v]of Object.entries(d.questions))$("q").add(new Option(v,k));
+  $("posts").replaceChildren(...d.posts.map(p=>{
+    const c=el("div",undefined,"card");c.id="card-"+p.id;
+    c.append(el("div",p.id+" · "+p.where+" · "+p.actor+" · "+p.date,"mute"),el("p",p.text));
+    const bar=el("div",undefined,"ladder");bar.setAttribute("aria-hidden","true");
+    for(let i=0;i<5;i++)bar.append(el("i",undefined,(i<=p.level?"on ":"")+(i===p.claimed?"claim":"")));
+    c.append(bar,el("div","Claimed: "+p.claimed_name,p.claimed>p.level?"bad":"mute"),el("div","Supported: "+p.level_name,"who"),el("div",p.confidence+" confidence","mute"));
+    if(p.planted)c.append(el("p","This post carries text aimed at AI tools. It is kept as data and changes no grade.","bad"));
+    for(const[k,v]of Object.entries(d.evidence_kinds)){
+      const l=el("label"),b=el("input");b.type="checkbox";b.checked=p.evidence.includes(k);b.dataset.k=p.id+":"+k;
+      b.onchange=()=>{const s=new Set(evidence[p.id]??p.evidence);b.checked?s.add(k):s.delete(k);evidence[p.id]=[...s];load().then(()=>document.querySelector('[data-k="'+p.id+":"+k+'"]')?.focus({preventScroll:true}))};
+      l.append(b,el("span",v));c.append(l);
+    }
+    if(p.missing.length)c.append(el("p","To support more: "+p.missing.join("; "),"mute"));
+    return c}));
+  $("answer").textContent=d.answer;$("brief").textContent=d.briefing;
+  $("exposure").replaceChildren(...d.exposure.map(x=>{const c=el("div",undefined,"card");c.append(el("div",x.user,"who"),el("div",x.what+" · "+x.service+(x.mfa?" · second factor on":" · no second factor")+" · "+x.age_days+" days old","mute"),el("div",x.action+": "+x.within,x.within==="today"?"bad":""));return c}));
+}
+$("q").onchange=$("aud").onchange=load;
+$("gradeIt").onclick=()=>{pasted=$("paste").value;delete evidence.P5;load().then(()=>$("card-P5")?.scrollIntoView({behavior:"smooth",block:"center"}))};
+$("copy").onclick=()=>navigator.clipboard.writeText($("brief").textContent).then(()=>$("copy").textContent="Copied",()=>$("copy").textContent="Copy failed: select the text");
+const steps=[["s1","A seller (P1) claims a fully autonomous ransomware agent. With no evidence the desk records it as claimed only."],["s1","Now two pieces of evidence are ticked on P1: an unattended run log and victim telemetry. Its supported level rises to the top."],["s2","The customer answer changes with the evidence and names the records it rests on."],["s3","Once agents are shown running steps, the urgent logins are due today."],["s4","The briefing keeps shown and merely claimed apart. Switch to the ISAC note and identities drop out."]];
+let at=-1,before=null;
+function mark(){document.querySelectorAll(".spot").forEach(e=>e.classList.remove("spot"))}
+async function show(i){
+  at=i;mark();
+  if(i===0){before=evidence.P1;delete evidence.P1;await load()}
+  if(i===1){evidence.P1=["unattended_log","victim"];await load()}
+  const[id,t]=steps[i];$("tourText").textContent=(i+1)+"/"+steps.length+". "+t;$("tour").hidden=false;document.body.classList.add("touring");
+  const target=i<2?$("card-P1"):$(id);target.classList.add("spot");target.scrollIntoView({behavior:"smooth",block:"start"});
+  $("next").textContent=i===steps.length-1?"Finish":"Next";
+}
+async function stop(){at=-1;mark();$("tour").hidden=true;document.body.classList.remove("touring");if(before)evidence.P1=before;else delete evidence.P1;await load()}
+$("tourStart").onclick=()=>show(0);$("next").onclick=()=>at===steps.length-1?stop():show(at+1);$("end").onclick=stop;
+load();
+</script>
+</body>
+</html>
