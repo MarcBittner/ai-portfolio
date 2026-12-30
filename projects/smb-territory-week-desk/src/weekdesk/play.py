@@ -3,10 +3,18 @@
 from __future__ import annotations
 
 PITCH = {
-    "Email": ("phishing and account takeover in the mail your staff already use", "Who handles a suspicious message today, and how long does it take?"),
-    "Endpoint": ("ransomware and malware on laptops and servers", "How many devices are there, and which of them has nobody patched lately?"),
-    "Mobile": ("risky apps, links and networks on the phones people work from", "Which work data can be opened on a personal phone?"),
-    "Browser": ("data leaving and fake sign-in pages inside the browser", "Which web apps hold customer data, and can staff paste it anywhere?"),
+    "Email": (
+        "phishing and account takeover in the mail your staff already use",
+        "Who handles a suspicious message today, and how long does it take?"),
+    "Endpoint": (
+        "ransomware and malware on laptops and servers",
+        "How many devices are there, and which of them has nobody patched lately?"),
+    "Mobile": (
+        "risky apps, links and networks on the phones people work from",
+        "Which work data can be opened on a personal phone?"),
+    "Browser": (
+        "data leaving and fake sign-in pages inside the browser",
+        "Which web apps hold customer data, and can staff paste it anywhere?"),
 }
 OBJECTIONS = [
     ("“Our mail suite already filters.”", "Keep it. Ask for two weeks in watch-only mode and compare what each one caught."),

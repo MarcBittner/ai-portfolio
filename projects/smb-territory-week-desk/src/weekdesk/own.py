@@ -57,7 +57,8 @@ def read(text: str) -> list[dict]:
         close = _number(row, "close_in_days", line, -3650, 3650, None)
         out.append({
             "id": f"u{i}", "account": name, "seats": int(_number(row, "seats", line, 1, 100_000, None)), "stage": stage,
-            "amount": _number(row, "amount", line, 0, 10_000_000, 0.0), "last_touch_days": int(_number(row, "last_touch_days", line, 0, 3650, 0.0)),
+            "amount": _number(row, "amount", line, 0, 10_000_000, 0.0),
+            "last_touch_days": int(_number(row, "last_touch_days", line, 0, 3650, 0.0)),
             "next_step": (row.get("next_step") or "").strip()[:60], "close_in_days": None if close is None else int(close),
             "partner": (row.get("partner") or "").strip()[:60], "signal": "", "owned": [],
         })
