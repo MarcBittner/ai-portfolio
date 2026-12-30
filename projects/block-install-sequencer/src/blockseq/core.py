@@ -180,11 +180,11 @@ def _stow_change(s, was):
         hit = [o for o in s["orders"].values() if o["status"] in ACTIVE]
         for o in hit:
             o["status"] = "held"
-        return f": wind stow, {len(hit)} orders held"
+        return f": wind stow, orders held: {len(hit)}"
     hit = [o for o in s["orders"].values() if o["status"] == "held"]
     for o in hit:
         o["status"] = "ready"
-    return f": stow released, {len(hit)} held orders ready to send again"
+    return f": stow released, orders ready to send again: {len(hit)}"
 
 
 def replay(log):
