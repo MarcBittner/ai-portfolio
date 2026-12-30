@@ -19,7 +19,7 @@ createServer(async (req, res) => {
   res.writeHead(200, {
     "content-type": `${type}; charset=utf-8`,
     "cache-control": "private, no-store",
-    "content-security-policy": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com",
+    "content-security-policy": "default-src 'self'; img-src data:; script-src 'self' https://static.cloudflareinsights.com",
     "x-content-type-options": "nosniff",
   });
   res.end(await readFile(new URL(file, root)));
