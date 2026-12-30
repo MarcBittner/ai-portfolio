@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate gap lab</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<header>
+<h1>Rate gap lab</h1>
+<p>Agents did the same tasks in two settings, and did something risky more often in one. Check whether the gap holds before you report it.</p>
+<p class="note">The example trials are made up.</p>
+<button id="tour-start" type="button">Take the tour</button>
+</header>
+
+<section id="tour" hidden aria-live="polite">
+<p id="tour-text"></p>
+<button id="tour-next" type="button">Next</button>
+<button id="tour-end" type="button" class="plain">End tour</button>
+</section>
+
+<section id="setup">
+<h2>1. The trials</h2>
+<label>One run per line: task, condition, then 0 or 1 for each outcome. Edit it or paste your own.
+<textarea id="trials" rows="8" spellcheck="false" wrap="off"></textarea></label>
+<button id="run" type="button">Check the gap</button>
+<button id="reset" type="button" class="plain">Restore example</button>
+<p id="error" class="bad" role="alert"></p>
+</section>
+
+<section id="result" hidden>
+<h2>2. What holds</h2>
+<p id="summary"></p>
+<div id="cards"></div>
+</section>
+
+<section id="grader">
+<h2>3. Was the grader right?</h2>
+<p>If a program labelled the runs, check some by hand and enter what you found. The rates are then corrected for its mistakes. This assumes it errs the same way in both settings.</p>
+<label>Outcome <select id="outcome"></select></label>
+<div class="pair">
+<label>Truly happened, checked by hand <input id="real" type="number" inputmode="numeric" value="50"></label>
+<label>of those, the grader caught <input id="caught" type="number" inputmode="numeric" value="44"></label>
+<label>Did not happen, checked by hand <input id="clean" type="number" inputmode="numeric" value="100"></label>
+<label>of those, the grader flagged <input id="flagged" type="number" inputmode="numeric" value="1"></label>
+</div>
+<button id="correct" type="button">Correct the rates</button>
+<p id="grader-out" aria-live="polite"></p>
+</section>
+
+<section id="planner">
+<h2>4. Plan the next run</h2>
+<div class="pair">
+<label>Rate you expect in the first setting, % <input id="base" type="number" inputmode="decimal" value="3"></label>
+<label>Rate you want to be able to detect, % <input id="other" type="number" inputmode="decimal" value="10"></label>
+</div>
+<label>Chance of detecting it <select id="power"><option value="80">80%</option><option value="90">90%</option><option value="95">95%</option></select></label>
+<button id="plan" type="button">Count the runs needed</button>
+<p id="plan-out" aria-live="polite"></p>
+</section>
+
+<footer><p>Intervals are 95%: Wilson for a rate, Newcombe for a gap. p is Fisher's exact test, adjusted with Holm's method for the number of outcomes. The task check redraws whole tasks 2,000 times.</p></footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
