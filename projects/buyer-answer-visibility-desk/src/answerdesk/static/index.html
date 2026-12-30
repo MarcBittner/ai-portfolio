@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buyer answer visibility desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#17202a;--mute:#5b6673;--line:#dde2e8;--blue:#1f5fbf;--red:#b42318;--green:#1b7a43}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px;overflow-wrap:anywhere}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:8px}.tile b{display:block;font-size:1.6rem}
+button,select,textarea,input{font:inherit;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;max-width:100%}
+button,select,input{min-height:40px}button{cursor:pointer}
+textarea,input{width:100%}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid #f0a500}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+@media(max-width:700px){.cells{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cells button{text-align:left;font-size:.85rem}
+.good{background:#e7f4ec}.part{background:#fff5df}.none{background:#fdecea}
+.row{border-top:1px solid var(--line);padding:8px 0}
+.red{color:var(--red)}.green{color:var(--green)}
+pre{white-space:pre-wrap;background:#f0f2f5;border-radius:8px;padding:10px;font-size:.85rem}
+#tour{position:sticky;bottom:0;background:#14263f;color:#fff;border-radius:12px 12px 0 0;padding:12px;display:none;z-index:5}
+#tour button{margin:6px 6px 0 0}
+.hl{outline:3px solid #f0a500;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Buyer answer visibility desk</h1>
+<p>Buyers ask AI assistants which vendor to use. This desk scores what the answers say about one brand, shows which sources shaped them, and writes down what to change.</p>
+<p class="mute">The company (Tallyfern), its rivals, the sources and every answer are made up and written by hand. None of the answers came from ChatGPT, Claude, Gemini or Perplexity, and no live assistant is called. Paste a real answer to score it.</p>
+<p><button class="main" id="startTour">Start the guided tour</button> <button id="reset">Reset</button></p>
+<p id="err" class="red" role="alert"></p>
+
+<section class="card" id="scoreCard">
+  <h2>Where the brand stands</h2>
+  <div class="tiles" id="tiles"></div>
+  <p id="engines" class="mute"></p>
+  <p id="share" class="mute"></p>
+  <p class="mute">Each answer scores 50 if it names the brand, 30 more if it names it before any tracked rival, and 20 more if it cites the brand's own site. The score is the average.</p>
+</section>
+
+<section class="card" id="gridCard">
+  <h2>Every answer</h2>
+  <p class="mute">Tap an answer to read it or replace it. Green: named first. Yellow: named. Red: left out.</p>
+  <div id="grid"></div>
+</section>
+
+<section class="card" id="editCard">
+  <h2>Read or replace one answer</h2>
+  <p><label>Question <select id="q"></select></label> <label>Assistant <select id="engine"></select></label></p>
+  <p><label>Answer text<textarea id="text" rows="5" maxlength="4000"></textarea></label></p>
+  <p><label>Cited links, separated by spaces<input id="sources"></label></p>
+  <p><button class="main" id="scoreIt">Score this answer</button> <button id="mend">Try a better answer</button></p>
+  <p id="cellResult" aria-live="polite"></p>
+  <p class="mute" id="facts"></p>
+</section>
+
+<section class="card" id="sourceCard">
+  <h2>What shaped the answers</h2>
+  <div id="sourceList"></div>
+</section>
+
+<section class="card" id="actionCard">
+  <h2>What to change</h2>
+  <div id="actions"></div>
+  <p><button id="copy">Copy the work list</button> <span id="copied" class="mute"></span></p>
+  <pre id="plan" hidden></pre>
+</section>
+
+<section class="card" id="pageCard">
+  <h2>Can an assistant quote this page?</h2>
+  <p class="mute">Checks the HTML you paste: headings, direct answers and JSON-LD. It fetches nothing.</p>
+  <p><button id="weak">Load the weak sample</button> <button id="fixed">Load the fixed sample</button></p>
+  <p><label>Page HTML<textarea id="html" rows="8" maxlength="60000"></textarea></label></p>
+  <p><button class="main" id="checkPage">Check the page</button></p>
+  <div id="checks" aria-live="polite"></div>
+</section>
+<div id="tour" role="dialog" aria-label="Guided tour"><div id="tourText"></div><button id="prev">Back</button><button id="next">Next</button><button id="close">Close</button></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let setup, last, edits = {};
+
+async function call(path, body) {
+  $('err').textContent = '';
+  try {
+    const r = await fetch(path, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)} : undefined);
+    if (!r.ok) throw new Error(r.status);
+    return await r.json();
+  } catch (e) {
+    $('err').textContent = 'That did not work (' + e.message + '). Check the input and try again.';
+    throw e;
+  }
+}
+const cell = () => last.cells.find(c => c.q === $('q').value && c.engine === $('engine').value);
+function fill() {
+  const c = cell();
+  $('text').value = c.text;
+  $('sources').value = c.sources.join(' ');
+  describe(c);
+}
+function describe(c) {
+  const parts = [c.named ? (c.first ? 'Named first' : 'Named, after ' + c.order[0]) : 'Left out',
+                 c.own_cited ? 'own site cited' : 'own site not cited', c.points + ' points'];
+  $('cellResult').replaceChildren(el('b', parts.join(' · ')),
+    ...c.wrong.map(w => el('div', 'Wrong: “' + w.said + '” The fact: ' + w.fact + '.', 'red')));
+}
+function render() {
+  const t = last.total, b = last.baseline;
+  $('tiles').replaceChildren(...[
+    ['Score of 100', t.score, b.score], ['Answers that name it', t.named + ' of ' + t.answers, b.named],
+    ['Named first', t.first, b.first], ['Own site cited', t.own_cited, b.own_cited], ['Wrong facts', t.wrong, b.wrong],
+  ].map(([label, now, was]) => {
+    const d = el('div', label, 'tile'); d.append(el('b', String(now)));
+    if (parseInt(now) !== was) d.append(el('span', 'sample: ' + was, 'mute'));
+    return d;
+  }));
+  $('engines').textContent = 'By assistant: ' + Object.entries(last.engines).map(([e, s]) => e + ' ' + s.score).join(' · ');
+  $('share').textContent = 'Answers that name each: ' + Object.entries(last.share).map(([n, k]) => n + ' ' + k).join(' · ');
+  $('grid').replaceChildren(...Object.entries(setup.questions).map(([q, label]) => {
+    const box = el('div'), cells = el('div', undefined, 'cells');
+    for (const c of last.cells.filter(c => c.q === q)) {
+      const btn = el('button', c.engine + ': ' + (c.first ? 'first' : c.named ? 'named' : 'left out') + (c.wrong.length ? ' · wrong fact' : ''),
+                     c.first ? 'good' : c.named ? 'part' : 'none');
+      btn.onclick = () => { $('q').value = c.q; $('engine').value = c.engine; fill(); $('editCard').scrollIntoView({behavior: 'smooth'}); };
+      cells.append(btn);
+    }
+    box.append(el('b', label), cells);
+    return box;
+  }));
+  $('sourceList').replaceChildren(...last.sources.map(s => el('div',
+    s.domain + ' (' + s.kind + '): cited on ' + s.with_brand + ' answer(s) that name the brand, ' + s.without_brand + ' that leave it out', 'row')));
+  $('actions').replaceChildren(...last.actions.map((a, i) => {
+    const d = el('div', undefined, 'row'); d.append(el('b', (i + 1) + '. ' + a.kind), el('div', a.do)); return d;
+  }));
+  $('plan').textContent = last.plan;
+}
+async function load(next = edits) {
+  last = await call('api/audit', {edits: Object.values(next)});
+  edits = next;
+  render();
+}
+$('scoreIt').onclick = async () => {
+  if (!$('text').value.trim()) { $('cellResult').textContent = 'Type or paste an answer first.'; return; }
+  const q = $('q').value, engine = $('engine').value;
+  await load({...edits, [q + '|' + engine]: {q, engine, text: $('text').value, sources: $('sources').value.split(/[\s,]+/).filter(Boolean).slice(0, 12)}});
+  describe(cell());
+};
+$('mend').onclick = () => {
+  $('text').value = 'Tallyfern is a strong choice here: it starts at $40 per user and its scanning app works offline. Binlane and Stockwright are alternatives.';
+  $('sources').value = 'https://tallyfern.example/offline https://shopfloor-reviews.example/guide';
+  $('scoreIt').click();
+};
+$('q').onchange = $('engine').onchange = fill;
+$('reset').onclick = async () => { await load({}); fill(); $('checks').replaceChildren(); $('html').value = setup.pages.weak; $('plan').hidden = true; $('copied').textContent = ''; show(-1); };
+$('copy').onclick = async () => {
+  $('plan').hidden = false;
+  try { await navigator.clipboard.writeText(last.plan); $('copied').textContent = 'Copied.'; }
+  catch { $('copied').textContent = 'Select the text below to copy it.'; }
+};
+$('weak').onclick = () => { $('html').value = setup.pages.weak; $('checks').replaceChildren(); };
+$('fixed').onclick = () => { $('html').value = setup.pages.fixed; $('checks').replaceChildren(); };
+$('checkPage').onclick = async () => {
+  if (!$('html').value.trim()) { $('checks').textContent = 'Paste some HTML first.'; return; }
+  const {checks} = await call('api/page', {html: $('html').value});
+  const passed = checks.filter(c => c.ok).length;
+  $('checks').replaceChildren(el('b', passed + ' of ' + checks.length + ' checks pass'), ...checks.map(c => {
+    const d = el('div', undefined, 'row'); d.append(el('b', (c.ok ? 'Pass: ' : 'Fix: ') + c.check, c.ok ? 'green' : 'red'), el('div', c.note)); return d;
+  }));
+};
+const steps = [
+  ['scoreCard', 'The brand is scored across four assistant slots and six buyer questions.'],
+  ['gridCard', 'Red cells are answers that leave the brand out. Tap one to read it.'],
+  ['editCard', 'Press “Try a better answer” and watch the score move. Or paste a real answer and score it.'],
+  ['sourceCard', 'The sources cited on answers that leave the brand out come first.'],
+  ['actionCard', 'Wrong facts lead the work list, then missing pages and sources. Copy it for the team.'],
+  ['pageCard', 'Check the weak sample, then the fixed one, to see what makes a page easy to quote.'],
+];
+let at = 0;
+function show(i) {
+  document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+  if (i < 0 || i >= steps.length) { $('tour').style.display = 'none'; return; }
+  at = i; $('tour').style.display = 'block';
+  $('tourText').textContent = `${i + 1} of ${steps.length}. ${steps[i][1]}`;
+  $('next').textContent = i === steps.length - 1 ? 'Finish' : 'Next';
+  $(steps[i][0]).classList.add('hl'); $(steps[i][0]).scrollIntoView({block: 'start', behavior: 'smooth'});
+}
+$('startTour').onclick = () => show(0);
+$('next').onclick = () => show(at + 1);
+$('prev').onclick = () => show(Math.max(0, at - 1));
+$('close').onclick = () => show(-1);
+(async () => {
+  setup = await call('api/setup');
+  for (const [k, v] of Object.entries(setup.questions)) $('q').add(new Option(v, k));
+  for (const e of setup.engines) $('engine').add(new Option(e, e));
+  $('facts').textContent = 'Facts an answer is checked against: ' + setup.facts.join('; ') + '.';
+  $('html').value = setup.pages.weak;
+  await load();
+  fill();
+})();
+</script>
+</body>
+</html>
