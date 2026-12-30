@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three-way match desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17212b;--soft:#5b6875;--line:#d9dee3;--bg:#f4f5f7;--card:#fff;--ok:#1e7a46;--bad:#a8341f;--warn:#8a5a00;--accent:#1d4f91}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding-bottom:200px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{margin:8px 0 4px;font-size:1.6rem}h2{font-size:1.15rem;margin:0 0 8px}
+p{margin:6px 0}.soft{color:var(--soft);font-size:.92rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;min-width:0}
+button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:9px 16px;cursor:pointer;min-height:42px}
+button.plain{background:#fff;color:var(--accent)}
+label{display:flex;gap:8px;align-items:center;margin:8px 0}
+input[type=checkbox]{width:22px;height:22px;flex:none}
+input[type=number]{font:inherit;width:84px;padding:6px}
+textarea{width:100%;min-height:140px;font:14px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:8px;padding:10px;min-width:0;overflow-wrap:anywhere}
+.card.matched,.check.pass{border-left-color:var(--ok)}
+.check{border-left:5px solid var(--bad);padding:4px 10px;margin:8px 0;overflow-wrap:anywhere}
+.check.warnfail{border-left-color:var(--warn)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0;text-align:center}
+.three div{background:var(--bg);border-radius:6px;padding:5px;font-size:.85rem}
+.three b{display:block;font-size:1.05rem}
+.tag{font-weight:600;color:var(--bad)}.matched .tag{color:var(--ok)}
+pre{overflow-x:auto;background:var(--bg);padding:10px;border-radius:8px;font-size:12.5px}
+summary{cursor:pointer;padding:6px 0}
+.error{color:var(--bad);font-weight:600}
+#tour{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:12px 16px;z-index:5}
+#tour .inner{max-width:1100px;margin:0 auto}
+#tour button{background:#fff;color:var(--ink);border-color:#fff;padding:6px 14px}
+#tour button.plain{background:transparent;color:#fff}
+.lit{outline:3px solid #e8a400;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Three-way match desk</h1>
+<p>Pay a supplier only when the purchase order, the goods receipt and the invoice agree. Orders and receipts come from a manufacturing system, invoices from a payments platform.</p>
+<p class="soft"><b>Made-up data.</b> All suppliers, orders and invoices are invented. Nothing is sent anywhere and nothing you type is stored.</p>
+<button class="plain" id="startTour">Guided tour</button>
+
+<section id="settings">
+<h2>1. Run the pipeline</h2>
+<p class="soft">The raw feed has two faults that real connectors bring. Run it as it is, then switch the fixes on.</p>
+<label><input type="checkbox" id="dedupe"> Drop receipt rows that a retried sync sent twice</label>
+<label><input type="checkbox" id="normalise"> Read PO numbers however the supplier typed them</label>
+<label>Price tolerance <input type="number" id="tolerance" min="0" max="10" step="0.1" value="1"> %</label>
+<button id="run">Run pipeline</button>
+<p id="summary" role="status"></p>
+</section>
+
+<section id="checksBox"><h2>2. Data checks</h2><p class="soft">A failed blocking check stops the send to payments.</p><div id="checks"></div></section>
+
+<section id="linesBox"><h2>3. Invoice lines</h2>
+<label><input type="checkbox" id="heldOnly"> Show held lines only</label>
+<div id="lines" class="cards"></div></section>
+
+<section id="sendBox"><h2>4. Send approved invoices to payments</h2>
+<p class="soft">Each invoice carries a key made from its own content, so sending twice pays once.</p>
+<div class="row"><button id="send">Send to payments</button><button class="plain" id="forget">Forget what was sent</button></div>
+<div id="sent" role="status"></div></section>
+
+<section id="ownBox"><h2>5. Try your own invoices</h2>
+<p class="soft">They are matched against the orders and receipts above. Order numbers run PO-2001 to PO-2009.</p>
+<textarea id="csv" aria-label="Invoice lines as CSV"></textarea>
+<div class="row"><button id="match">Match these lines</button><button class="plain" id="sample">Back to the sample invoices</button></div>
+<p id="pasteNote" role="status"></p></section>
+
+<section id="sqlBox"><h2>6. The SQL behind it</h2>
+<p class="soft">Four models written the way dbt writes them (ref, source, var). Here a small runner executes them on SQLite; dbt itself and a cloud warehouse are not part of this demo.</p>
+<div id="sql"></div></section>
+</main>
+
+<div id="tour" hidden><div class="inner"><p id="tourText"></p><div class="row"><button id="next">Next</button><button class="plain" id="close">Close</button><span id="tourCount"></span></div></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const SAMPLE = "invoice_no,vendor,po_number,line,qty,unit_price\nX-100,Harbor Alloys,po 2001,1,40,312.50\nX-101,Orchard Machining,2006,1,90,49.50\n";
+const NAMES = {matched:"Matched",no_po:"No purchase order",wrong_vendor:"Wrong supplier",billed_over_order:"Billed over order",not_received:"Not received",billed_over_received:"Billed over receipt",price_over:"Price too high"};
+let own = null, sentKeys = new Set(), last = null;
+
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const money = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: 2});
+const settings = () => ({dedupe: $("dedupe").checked, normalise: $("normalise").checked, tolerance_pct: Number($("tolerance").value), csv: own});
+
+async function post(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const out = await r.json();
+  if (!r.ok) throw new Error(out.error || "The price tolerance must be a number from 0 to 10.");
+  return out;
+}
+
+async function run() {
+  $("sent").replaceChildren();
+  try { last = await post("api/run", settings()); }
+  catch (e) { $("summary").textContent = e.message; $("summary").className = "error"; return false; }
+  const held = last.lines.filter(l => l.status !== "matched").length;
+  $("summary").className = "";
+  $("summary").textContent = `${last.lines.length} invoice lines: ${last.lines.length - held} matched, ${held} held. ` +
+    (last.blocked ? "Sending is blocked by a data check." : "All blocking checks pass.");
+  $("checks").replaceChildren(...last.checks.map(c => {
+    const d = el("div", null, "check " + (c.passed ? "pass" : c.severity === "warn" ? "warnfail" : "fail"));
+    d.append(el("b", `${c.passed ? "Pass" : "Fail"}: ${c.meaning}`), el("div", `${c.name} · ${c.severity === "block" ? "blocking" : "warning only"}`, "soft"));
+    if (!c.passed) d.append(el("div", c.rows.join(", "), "soft"));
+    return d;
+  }));
+  draw();
+  return true;
+}
+
+function draw() {
+  if (!last) return;
+  const rows = last.lines.filter(l => !$("heldOnly").checked || l.status !== "matched");
+  $("lines").replaceChildren(...rows.map(l => {
+    const card = el("article", null, "card " + l.status);
+    const three = el("div", null, "three");
+    for (const [label, qty, price] of [["Ordered", l.qty_ordered, l.po_price_cents], ["Accepted", l.qty_ordered == null ? null : l.qty_accepted, null], ["Billed", l.qty_billed, l.billed_price_cents]]) {
+      const box = el("div", label);
+      box.append(el("b", qty == null ? "–" : qty), el("span", price == null ? "units" : "at " + money(price)));
+      three.append(box);
+    }
+    const typed = l.po_ref === l.po_number ? l.po_number : `${l.po_number} (typed "${l.po_ref}")`;
+    card.append(el("div", `${l.invoice_no} · ${l.vendor}`, "soft"), el("b", l.part || "Unknown part"), el("div", `${typed} line ${l.line}`, "soft"),
+      three, el("div", NAMES[l.status], "tag"), el("div", l.reason + (l.qty_rejected ? ` ${l.qty_rejected} failed inspection.` : ""), "soft"));
+    return card;
+  }));
+}
+
+$("run").onclick = run;
+$("heldOnly").onchange = draw;
+for (const id of ["dedupe", "normalise", "tolerance"]) $(id).onchange = run;
+
+$("send").onclick = async () => {
+  try {
+    const out = await post("api/send", {...settings(), already_sent: [...sentKeys]});
+    if (out.refused) return $("sent").replaceChildren(el("p", out.refused, "error"));
+    out.sent.forEach(s => sentKeys.add(s.idempotency_key));
+    const list = el("ul");
+    out.sent.forEach(s => list.append(el("li", `${s.invoice_no}, ${s.vendor}, ${money(s.amount_cents)}, key ${s.idempotency_key}`)));
+    $("sent").replaceChildren(el("p", `${out.sent.length} sent, ${out.skipped} skipped as already sent.`), list);
+  } catch (e) { $("sent").replaceChildren(el("p", e.message, "error")); }
+};
+$("forget").onclick = () => { sentKeys = new Set(); $("sent").replaceChildren(el("p", "Forgotten. The next send starts fresh.")); };
+
+$("match").onclick = async () => {
+  const before = own;
+  own = $("csv").value;
+  if (await run()) { $("pasteNote").textContent = "Showing your lines in sections 2 to 4."; $("pasteNote").className = ""; }
+  else { own = before; $("pasteNote").textContent = $("summary").textContent; $("pasteNote").className = "error"; }
+};
+$("sample").onclick = () => { own = null; $("csv").value = SAMPLE; $("pasteNote").textContent = "Showing the sample invoices."; $("pasteNote").className = ""; run(); };
+
+const STEPS = [
+  ["settings", "The feed is run as it arrives: both fixes are off. Press Next.", () => { own = null; $("dedupe").checked = $("normalise").checked = false; }],
+  ["checksBox", "Three blocking checks fail: repeated receipts, unreadable PO numbers, and more received than ordered. Nothing can be sent.", null],
+  ["settings", "Now both fixes are on. The checks pass.", () => { $("dedupe").checked = $("normalise").checked = true; }],
+  ["linesBox", "Each card puts order, accepted receipt and invoice side by side, with the reason a line is held. MI-341 looked fully received while its receipt was counted twice.", null],
+  ["sendBox", "Press Send to payments, then press it again: the second time nothing new goes out.", null],
+  ["ownBox", "Last, change the lines in this box and press Match these lines.", null],
+];
+let step = 0;
+async function show() {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  const [id, text, act] = STEPS[step];
+  if (act) { act(); await run(); }
+  $(id).classList.add("lit");
+  $("tourText").textContent = text;
+  $("tourCount").textContent = `Step ${step + 1} of ${STEPS.length}`;
+  $("next").textContent = step === STEPS.length - 1 ? "Finish" : "Next";
+  $(id).scrollIntoView({behavior: "smooth", block: "start"});
+}
+const end = () => { $("tour").hidden = true; document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit")); };
+$("startTour").onclick = () => { step = 0; $("tour").hidden = false; show(); };
+$("next").onclick = () => { if (++step === STEPS.length) return end(); show(); };
+$("close").onclick = end;
+
+$("csv").value = SAMPLE;
+fetch("api/source").then(r => r.json()).then(s => $("sql").replaceChildren(...Object.entries(s.models).map(([name, sql]) => {
+  const d = el("details"); d.append(el("summary", name + ".sql"), el("pre", sql)); return d;
+})));
+run();
+</script>
+</body>
+</html>
