@@ -86,7 +86,7 @@ ul,ol{margin:4px 0;padding-left:20px}li{overflow-wrap:anywhere;margin:4px 0}
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
 const SAMPLES={psu:{kind:'replace',asset:'gw-01',part:'PSU',start:'18:00'},gpu:{kind:'install',model:'gpu-4u',rack:'H-R14',u:20,start:'18:00'},nic:{kind:'replace',asset:'gw-11',part:'NIC',start:'12:00'},old:{kind:'remove',asset:'old-07',start:'18:00'}};
-let order=null,job=null;
+let order=null,job=null,pending=Promise.resolve();
 async function call(url,body){
   const r=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
   const d=await r.json().catch(()=>({}));
@@ -112,7 +112,8 @@ async function run(){
   box.append(ul);
   if(order.ok){const ol=el('ol');for(const s of order.steps){const li=el('li',s.do+' ');li.append(el('span','Send back: '+s.send_back+'.','muted'));ol.append(li)}box.append(el('h3','Steps for the technician'),ol)}
 }
-function fill(wrong){
+async function fill(wrong){
+  await pending;
   if(!order||!order.ok){$('closebody').replaceChildren(el('p','Write a work order that is ready to send first.','no'));return}
   const t=order.target,swap=s=>s?s.slice(0,-1)+(s.endsWith('X')?'Y':'X'):'';
   $('r-rack').value=t.rack;$('r-u').value=t.u;
@@ -121,6 +122,7 @@ function fill(wrong){
   $('r-light').value=job.kind==='remove'?'':'green';$('r-photos').value=order.steps.length;$('closebody').replaceChildren();
 }
 async function check(){
+  await pending;
   const box=$('closebody');
   if(!order||!order.ok){box.replaceChildren(el('p','Write a work order that is ready to send first.','no'));return}
   try{
@@ -130,7 +132,7 @@ async function check(){
     box.replaceChildren(el('p',d.closed?'Work order closed':'Kept open',d.closed?'ok':'no'),ul,el('p',d.reply,'msg'));
   }catch(e){box.replaceChildren(el('p',e.message,'no'))}
 }
-function pick(k){const s=SAMPLES[k];for(const [f,v] of Object.entries(s))$(f).value=v;show();return run()}
+function pick(k){const s=SAMPLES[k];for(const [f,v] of Object.entries(s))$(f).value=v;show();return pending=run()}
 function table(id,head,rows){const t=$(id);t.replaceChildren();const h=el('tr');head.forEach(x=>h.append(el('th',x)));t.append(h);for(const r of rows){const tr=el('tr');r.forEach(x=>{const td=el('td');td.append(x);tr.append(td)});t.append(tr)}}
 async function scores(){
   const d=await call('/api/providers?sla='+$('sla').value);
@@ -154,7 +156,7 @@ function step(i){
   Promise.resolve(act?.()).then(()=>{const n=$(target);n.classList.add('lit');n.scrollIntoView({block:'start',behavior:'smooth'})});
 }
 $('start-tour').onclick=()=>step(0);$('tour-next').onclick=()=>step(at+1);$('tour-end').onclick=()=>step(-1);
-$('kind').onchange=show;$('go').onclick=run;$('close').onclick=check;$('bad').onclick=()=>fill(true);$('good').onclick=()=>fill(false);$('sla').onchange=scores;
+$('kind').onchange=show;$('go').onclick=()=>pending=run();$('close').onclick=check;$('bad').onclick=()=>fill(true);$('good').onclick=()=>fill(false);$('sla').onchange=scores;
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pick(b.dataset.s));
 call('/api/world').then(d=>{
   for(const s of d.servers)$('asset').add(new Option(s.asset+' · '+s.role,s.asset));
