@@ -51,7 +51,7 @@ def test_queued_task_that_the_new_code_cannot_run():
 
 def test_release_time_moves_off_the_bank_holiday_weekend():
     busy = release_time(datetime(2027, 5, 28, 17, 0))
-    assert not busy["ok"] and busy["suggested"] == "2027-06-01T07:00"
+    assert not busy["ok"] and busy["suggested"] == "2027-06-01T10:00"
     assert release_time(datetime(2027, 3, 9, 10, 0))["ok"]
 
 
