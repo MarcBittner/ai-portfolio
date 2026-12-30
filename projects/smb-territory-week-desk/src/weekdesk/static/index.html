@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Territory week desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1b2430;--mute:#596579;--line:#d8dee8;--bg:#f5f6f9;--acc:#0f5f8c;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main,header{max-width:1000px;margin:auto;padding:14px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .3em}h3{font-size:1rem;margin:.9em 0 .2em}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.mute{color:var(--mute)}.bad{color:var(--bad)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+button,input,textarea{font:inherit;min-height:42px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;max-width:100%}
+button{cursor:pointer;font-weight:600}button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+textarea{width:100%}
+.big{font-size:1.8rem;font-weight:700;display:block}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;background:#10182b;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour p{margin:.2em 0 .7em}#tour[hidden]{display:none}
+.spot{outline:3px solid var(--acc);outline-offset:3px}
+body.touring{padding-bottom:260px}
+</style>
+</head>
+<body>
+<header>
+<h1>Territory week desk</h1>
+<p class="mute">You have 120 small-business accounts and a few selling hours. See which to work this week, which product to lead with, and what the quarter looks like once stale deals are taken out. Every company, price and figure here is made up.</p>
+<button class="go" id="tourStart">Guided tour</button>
+</header>
+<main>
+<section id="s1"><h2>1. Plan this week</h2>
+<label>Selling hours <input id="hours" type="number" min="1" max="60" value="20"></label>
+<button class="go" id="planBtn">Plan my week</button>
+<div id="summary" role="status"></div>
+<div class="grid" id="picked"></div></section>
+
+<section id="s2" tabindex="-1"><h2>2. Work one account</h2>
+<div id="account" role="status"><p class="mute">Press “Open” on an account above.</p></div></section>
+
+<section id="s3"><h2>3. The quarter</h2>
+<label><input type="checkbox" id="clean" style="min-height:0"> Leave flagged deals out of the forecast</label>
+<div id="forecast" role="status"></div></section>
+
+<section id="s4"><h2>4. Partners and clean-up</h2>
+<div class="grid" id="partners"></div>
+<h3>Deals to fix first</h3>
+<div class="grid" id="flagged"></div></section>
+
+<section id="s5"><h2>5. Your own list</h2>
+<p class="mute">Paste accounts as CSV. Stage is Prospect, Qualified, Discovery done, Proposal or Negotiation. Nothing is stored.</p>
+<p><button id="sample">Load a sample</button></p>
+<textarea id="csv" rows="6" aria-label="Your account list" placeholder="account,seats,stage,amount,last_touch_days,next_step,close_in_days,partner"></textarea>
+<p><button class="go" id="own">Rank my list</button></p>
+<div id="ownResult" role="status"></div></section>
+
+<section id="s6"><h2>6. How the ranking works</h2>
+<p>Chance of closing starts from the stage (Prospect 5%, Qualified 15%, Discovery done 30%, Proposal 50%, Negotiation 70%) and moves with what is known about the account; each move is listed on the account. Value is the open deal, or seats times the price of the lead product. Accounts are taken in order of value × chance per hour of work, with 15% extra for an existing customer and 10% for a partner deal, until the hours are used.</p>
+<p class="mute">These weights are assumptions to be replaced by a territory's own win rates, not measured facts.</p></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><button id="tourNext">Next</button> <button id="tourEnd">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+async function get(url,opt){const r=await fetch(url,opt),t=r.headers.get('content-type')||'';const b=t.includes('json')?await r.json():await r.text();
+ if(!r.ok)throw new Error(typeof b.detail==='string'?b.detail:'the request was not accepted (hours must be a whole number from 1 to 60)');return b}
+const fail=(el,e)=>{el.innerHTML=`<p class="bad">${esc(e.message)}</p>`};
+const card=(a,open)=>`<div class="card"><b>${esc(a.account)}</b><br><span class="mute">${esc(a.stage)} · ${a.seats} seats${a.partner?' · '+esc(a.partner):''}</span><br>
+Lead with <b>${esc(a.product)}</b><br>${usd(a.value)} × ${Math.round(a.chance*100)}% in ${a.hours} h = <b>${usd(a.expected)}</b>
+${open?`<br><button data-id="${esc(a.id)}">Open</button>`:''}</div>`;
+const headline=o=>`<p><span class="big">${usd(o.total.expected)}</span> expected from ${o.total.accounts} accounts in ${o.total.hours} hours. Working the biggest deals first gives ${usd(o.biggest_first.expected)} from ${o.biggest_first.accounts}.</p>`;
+async function doPlan(){try{const o=await get('/api/plan?hours='+encodeURIComponent($('hours').value));
+ $('summary').innerHTML=headline(o);$('picked').innerHTML=o.picked.map(a=>card(a,true)).join('')}catch(e){$('picked').innerHTML='';fail($('summary'),e)}}
+async function openAccount(id){try{const a=await get('/api/account/'+id);const p=a.play;
+ $('account').innerHTML=`<h3>${esc(a.account)} · ${esc(a.industry)}</h3><p>${esc(a.mail)}, ${a.seats} seats. Signal: ${esc(a.signal||'none')}. Lead with <b>${esc(a.product)}</b>.</p>
+ <p><b>${esc(p.channel)}</b></p><h3>Why ${Math.round(a.chance*100)}%</h3><ul>${a.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+ <h3>Ask on the first call</h3><ol>${p.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>
+ <h3>Likely pushback</h3><ul>${p.objections.map(o=>`<li><b>${esc(o.they_say)}</b> ${esc(o.answer)}</li>`).join('')}</ul>
+ <h3>First email, edit before use</h3><textarea rows="11" aria-label="First email">${esc(p.email)}</textarea>`;
+ $('s2').scrollIntoView()}catch(e){fail($('account'),e)}}
+async function doForecast(){try{const f=await get('/api/forecast?clean_only='+$('clean').checked);
+ $('forecast').innerHTML=`<div class="grid"><div class="card">Target left<span class="big">${usd(f.gap)}</span>${usd(f.closed)} of ${usd(f.quota)} closed, ${f.days_left} days to go</div>
+ <div class="card">Pipeline closing this quarter<span class="big">${usd(f.pipeline)}</span>${f.deals_in_quarter} deals, ${f.coverage===null?'target met':f.coverage+'× what is left'}</div>
+ <div class="card">Weighted by chance<span class="big">${usd(f.weighted)}</span>Commit ${usd(f.commit)} · best case ${usd(f.best_case)}</div>
+ <div class="card">Deals with a problem<span class="big">${f.flagged_count} of ${f.open_count}</span>past close date, no next step, or 30+ days silent</div></div>`;
+ $('partners').innerHTML=f.partners.map(p=>`<div class="card"><b>${esc(p.partner)}</b><br>${p.deals} deals, ${usd(p.open)} open, ${p.flagged} flagged</div>`).join('');
+ $('flagged').innerHTML=f.flagged.slice(0,8).map(a=>`<div class="card"><b>${esc(a.account)}</b> ${usd(a.amount)}<br><span class="bad">${a.flags.map(esc).join('; ')}</span></div>`).join('')}catch(e){fail($('forecast'),e)}}
+$('planBtn').onclick=doPlan;$('clean').onchange=doForecast;
+$('picked').onclick=e=>{const id=e.target.dataset.id;if(id)openAccount(id)};
+$('sample').onclick=async()=>{$('csv').value=await get('/api/sample')};
+$('own').onclick=async()=>{try{const o=await get('/api/own',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({csv:$('csv').value,hours:Number($('hours').value)})});
+ $('ownResult').innerHTML=headline(o)+`<div class="grid">${o.picked.map(a=>card(a,false)).join('')}</div>`+(o.flagged.length?`<h3>Fix these records</h3><ul>${o.flagged.map(f=>`<li><b>${esc(f.account)}</b>: ${f.flags.map(esc).join('; ')}</li>`).join('')}</ul>`:'')}catch(e){fail($('ownResult'),e)}};
+const steps=[['s1','Set your selling hours and press Plan my week. The list is ordered by expected money per hour, and the line above it compares that with chasing the biggest deals.'],
+['s2','Open an account to see why it scored as it did, who to call, five discovery questions and a first email.'],
+['s3','See what is left of the target and how much pipeline covers it. Tick the box to see the figures without stale deals.'],
+['s4','Partners side by side, then the deal records to fix first.'],
+['s5','Load the sample or paste your own list, then press Rank my list.']];
+let at=0;
+function show(){document.querySelectorAll('.spot').forEach(e=>e.classList.remove('spot'));const[id,text]=steps[at];$(id).classList.add('spot');$(id).scrollIntoView();
+ $('tourText').textContent=`${at+1} of ${steps.length}. ${text}`;$('tourNext').textContent=at===steps.length-1?'Finish':'Next'}
+function end(){$('tour').hidden=true;document.body.classList.remove('touring');document.querySelectorAll('.spot').forEach(e=>e.classList.remove('spot'))}
+$('tourStart').onclick=()=>{at=0;$('tour').hidden=false;document.body.classList.add('touring');show()};
+$('tourNext').onclick=()=>{if(++at>=steps.length)end();else show()};
+$('tourEnd').onclick=end;
+doPlan();doForecast();
+</script>
+</body>
+</html>
