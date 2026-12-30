@@ -1,6 +1,6 @@
 # Video Request Replay Desk
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://video-request-replay-desk-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://video-request-replay-desk.demo.tanglement.ai)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
@@ -9,7 +9,7 @@
 For the people who build an agent that turns a request into a video: did it do what was asked, also after a
 follow-up message, and is a new version of the agent really better or only luckier on one example?
 
-**Live demo: [video-request-replay-desk-demo.tanglement.dev](https://video-request-replay-desk-demo.tanglement.dev)**
+**Live demo: [video-request-replay-desk.demo.tanglement.ai](https://video-request-replay-desk.demo.tanglement.ai)**
 
 All data is made up. The agent is plain code: no language model is called and no video is rendered.
 
