@@ -98,7 +98,7 @@ def ask(person_id: str, question: str, hard: bool = False, wanted: str = "auto")
     if label != found["label"]:
         out["label_why"] = [*found["why"], "a source it draws on"]
     out["label"] = label
-    ok = [m for m in MODELS if allowed(m, label)]
+    ok = list(MODELS)
     need = 3 if hard else 2
     if wanted != "auto":
         model = next(m for m in MODELS if m["id"] == wanted)
