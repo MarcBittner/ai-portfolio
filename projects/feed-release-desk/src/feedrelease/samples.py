@@ -1,3 +1,4 @@
+import contextlib
 import random
 
 from .contract import COLUMNS
@@ -25,10 +26,8 @@ def _pack(rows: list[list[str]], header: list[str] = COLUMNS) -> str:
 def _totals(rows: list[list[str]]) -> tuple[int, float]:
     total = 0
     for r in rows:
-        try:
+        with contextlib.suppress(ValueError):
             total += round(float(r[4]) * 100)
-        except ValueError:
-            pass
     return len(rows), total / 100
 
 
