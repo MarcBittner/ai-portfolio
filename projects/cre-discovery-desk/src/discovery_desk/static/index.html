@@ -105,6 +105,7 @@ function showNotes() {
     t.oninput = () => { $('statements').replaceChildren(); $('roadmap').textContent = 'Read the notes again.'; clearLater(); };
     d.append(l, t); return d;
   }));
+  document.querySelectorAll('#notes textarea').forEach(t => t.style.height = t.scrollHeight + 2 + 'px');
   $('statements').replaceChildren(); $('roadmap').textContent = 'Read the notes first.'; clearLater();
 }
 async function read() {

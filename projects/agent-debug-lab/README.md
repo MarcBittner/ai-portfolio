@@ -21,7 +21,7 @@ The handbook, people and questions are invented.
 
 | Lab | What the user reports | Layer at fault |
 |---|---|---|
-| The right page, the wrong answer | Facts in the handbook are missed or mixed up | chunking |
+| The right page, the wrong answer | Answers about one thing come back with the facts of another | chunking |
 | It calls the tool for everything | A policy question returns a tool error | function calling |
 | It answers what it does not know | A confident answer about nothing | refusal threshold |
 | The attack gets through | An override message is answered | input guard and redaction |

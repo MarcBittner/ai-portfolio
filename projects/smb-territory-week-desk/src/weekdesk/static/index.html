@@ -91,8 +91,9 @@ async function doForecast(){try{const f=await get('/api/forecast?clean_only='+$(
  $('flagged').innerHTML=f.flagged.slice(0,8).map(a=>`<div class="card"><b>${esc(a.account)}</b> ${usd(a.amount)}<br><span class="bad">${a.flags.map(esc).join('; ')}</span></div>`).join('')}catch(e){fail($('forecast'),e)}}
 $('planBtn').onclick=doPlan;$('clean').onchange=doForecast;
 $('picked').onclick=e=>{const id=e.target.dataset.id;if(id)openAccount(id)};
-$('sample').onclick=async()=>{$('csv').value=await get('/api/sample')};
-$('own').onclick=async()=>{try{const o=await get('/api/own',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({csv:$('csv').value,hours:Number($('hours').value)})});
+let loading=null;
+$('sample').onclick=()=>{loading=get('/api/sample').then(t=>{$('csv').value=t})};
+$('own').onclick=async()=>{try{await loading;const o=await get('/api/own',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({csv:$('csv').value,hours:Number($('hours').value)})});
  $('ownResult').innerHTML=headline(o)+`<div class="grid">${o.picked.map(a=>card(a,false)).join('')}</div>`+(o.flagged.length?`<h3>Fix these records</h3><ul>${o.flagged.map(f=>`<li><b>${esc(f.account)}</b>: ${f.flags.map(esc).join('; ')}</li>`).join('')}</ul>`:'')}catch(e){fail($('ownResult'),e)}};
 const steps=[['s1','Set your selling hours and press Plan my week. The list is ordered by expected money per hour, and the line above it compares that with chasing the biggest deals.'],
 ['s2','Open an account to see why it scored as it did, who to call, five discovery questions and a first email.'],

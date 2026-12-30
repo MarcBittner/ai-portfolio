@@ -25,7 +25,7 @@ def accounts(seed: int = 7) -> tuple[dict, ...]:
     out = []
     for i, (name, industry) in enumerate(names[:120]):
         seats = r.choice([12, 18, 25, 40, 60, 85, 120, 180, 260, 400])
-        stage = r.choices(STAGES, [55, 16, 12, 10, 7])[0]
+        stage = r.choices(STAGES, [40, 22, 16, 12, 10])[0]
         owned = r.sample(list(PRODUCTS), r.choice([0, 0, 0, 1, 1, 2]))
         signal = r.choice(SIGNALS)
         free = [p for p in PRODUCTS if p not in owned]
@@ -36,8 +36,9 @@ def accounts(seed: int = 7) -> tuple[dict, ...]:
             "mail": r.choice(["Microsoft 365", "Google Workspace"]), "owned": owned, "signal": signal,
             "partner": r.choice(PARTNERS) if r.random() < 0.4 else "", "stage": stage,
             "amount": round(seats * PRODUCTS[lead] * r.uniform(0.8, 1.15), -1) if open_deal else 0,
-            "last_touch_days": r.randint(1, 75), "next_step": r.choice(["Demo booked", "Quote sent", "Call back", "Trial running", ""]),
-            "close_in_days": r.randint(-20, 130) if open_deal else None,
+            "last_touch_days": r.randint(1, 40),
+            "next_step": r.choice(["Demo booked", "Quote sent", "Call back", "Trial running"] * 2 + [""]),
+            "close_in_days": r.randint(-8, 110) if open_deal else None,
         })
     return tuple(out)
 
