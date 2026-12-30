@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent handover desk</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17222d;--mut:#5a6673;--line:#d8dee5;--bg:#f4f6f8;--card:#fff;--acc:#0f6e63;--bad:#a8322a;--warn:#8a5a00}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 190px}h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.08rem;margin:0 0 8px}
+p{margin:.35em 0}.mut{color:var(--mut);font-size:.92rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;scroll-margin-top:10px}
+.lit{outline:3px solid var(--acc)}
+button,select{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;min-height:42px}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}button[aria-pressed=true]{border:2px solid var(--acc);font-weight:600}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid button{text-align:left}ul{list-style:none;padding:0;margin:8px 0 0}
+li{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+li>div{flex:1 1 240px}
+.tag{font-size:.8rem;font-weight:600;text-transform:uppercase}.good,.ready{color:var(--acc)}.drafts,.settling{color:var(--warn)}.write,.at,.bad{color:var(--bad)}
+pre{white-space:pre-wrap;font:inherit;background:var(--bg);border-radius:8px;padding:12px;margin:0}
+#tour{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:12px 16px}
+#tour div{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#tour p{flex:1 1 100%;margin:0}#err{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent handover desk</h1>
+<p>Decide which back-office task an AI agent takes first, and let it do more only as the team confirms its work.</p>
+<p class="mut">Every company, person and figure here is made up. No AI model is called: the drafts are written in advance, some wrong on purpose. Nothing you do is stored.</p>
+<button class="go" id="start-tour">Take the guided tour</button>
+<p id="err" role="alert"></p>
+<section id="accounts"><h2>1. Your accounts</h2><p class="mut">Pick one. The flag comes from use, training and open issues.</p><div class="grid" id="custs"></div></section>
+<section id="tasks"><h2>2. What to hand over first</h2><p class="mut">Ranked by written rule, cost of a mistake, then hours. Pick a task to trial.</p><ul id="rank"></ul></section>
+<section id="trial"><h2>3. Trial: review the agent's drafts</h2><p id="rule"></p><ul id="drafts"></ul><button id="restart">Restart the trial</button></section>
+<section id="level"><h2>4. What the agent may do now</h2><p><strong id="lvl"></strong></p><p class="mut" id="score"></p><ul id="blockers"></ul></section>
+<section id="checkin"><h2>5. Check-in note</h2><pre id="note"></pre><p><button id="copy">Copy note</button></p></section>
+</main>
+<div id="tour" hidden><div><p id="tour-text"></p><button class="go" id="tour-next">Next</button><button id="tour-end">End tour</button></div></div>
+<script>
+const $ = s => document.querySelector(s);
+const add = (p, tag, text = "", cls = "") => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; p.append(e); return e; };
+const s = {customer: "", task: "invoices", calls: [], written: {}};
+let start, seq = 0;
+
+async function refresh() {
+  const mine = ++seq;
+  try {
+    const res = await fetch("/api/state", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(s)});
+    if (!res.ok) throw new Error(res.status);
+    const r = await res.json();
+    if (mine !== seq) return;
+    $("#err").textContent = "";
+    draw(r);
+  } catch { $("#err").textContent = "The desk did not answer. Try the button again."; }
+}
+
+function draw(r) {
+  $("#custs").textContent = "";
+  for (const c of start.portfolio) {
+    const b = add($("#custs"), "button");
+    b.setAttribute("aria-pressed", c.key === s.customer);
+    add(b, "div", c.name); add(b, "div", c.flag, "tag " + c.flag.split(" ")[0]);
+    add(b, "div", `${c.use}% weekly use (${c.change > 0 ? "+" : ""}${c.change}), ${c.trained} of ${c.staff} trained, ${c.doors.toLocaleString("en-US")} doors`, "mut");
+    b.onclick = () => { s.customer = c.key; refresh(); };
+  }
+  $("#rank").textContent = "";
+  for (const t of r.ranking) {
+    const li = add($("#rank"), "li"), d = add(li, "div");
+    add(d, "div", t.name); add(d, "div", t.verdict, "tag " + t.verdict.split(" ")[0]);
+    add(d, "div", `${t.volume} a month, about ${t.hours} hours. ${t.why}`, "mut");
+    if (!t.rule || s.written[t.key]) {
+      const w = add(li, "button", s.written[t.key] ? "Remove the written rule" : "Write the rule");
+      w.onclick = () => { s.written[t.key] = !s.written[t.key]; refresh(); };
+    }
+    const b = add(li, "button", t.key === s.task ? "In trial" : "Trial this");
+    b.setAttribute("aria-pressed", t.key === s.task);
+    b.onclick = () => { s.task = t.key; s.calls = []; refresh(); };
+  }
+  const c = start.cases[s.task], name = r.ranking.find(t => t.key === s.task).name;
+  $("#rule").textContent = `${name}. Rule: ${s.written[s.task] ? "Written with the team: a friendly reminder or a first notice with days to fix; no fine and no second notice without a first." : c.rule}`;
+  $("#drafts").textContent = "";
+  c.drafts.slice(0, s.calls.length + 1).forEach((d, i) => {
+    const li = add($("#drafts"), "li"), box = add(li, "div");
+    add(box, "div", d.case, "mut"); add(box, "div", d.draft);
+    if (i < s.calls.length) {
+      const missed = r.trial.missed.includes(i);
+      add(li, "span", missed ? "approved, but it breaks the rule" : s.calls[i] ? "approved" : "corrected", missed ? "tag bad" : "tag good");
+    } else {
+      for (const [label, ok] of [["Approve", true], ["Correct it", false]])
+        add(li, "button", label).onclick = e => { e.target.disabled = true; s.calls = [...s.calls.slice(0, i), ok]; refresh(); };
+    }
+  });
+  $("#lvl").textContent = r.trial.level_name;
+  $("#lvl").className = r.trial.level ? "good" : "drafts";
+  $("#score").textContent = `${r.trial.reviewed} of ${r.trial.total} drafts reviewed, ${r.trial.fixes} corrected, ${r.trial.missed.length} wrong approved.`;
+  $("#blockers").textContent = "";
+  for (const b of r.trial.blockers) add($("#blockers"), "li", b);
+  $("#note").textContent = r.note;
+}
+
+$("#restart").onclick = () => { s.calls = []; refresh(); };
+$("#copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("#note").textContent); $("#copy").textContent = "Copied"; }
+  catch { $("#copy").textContent = "Select the text above to copy"; }
+};
+
+const STEPS = [
+  ["#accounts", "Start with the accounts. The one losing use is listed first, with what to do about it."],
+  ["#tasks", "Which task first? Violation letters wait until the rule is written. Late notices stay at drafts."],
+  ["#trial", "Approve or correct each draft against the rule above it. Some drafts are wrong."],
+  ["#level", "After six reviews with no wrong draft approved, the agent may act and a person checks a sample."],
+  ["#checkin", "The note for the customer meeting is built from what you just did."],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [sel, text] = STEPS[i];
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $(sel).classList.add("lit"); $(sel).scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+
+fetch("/api/start").then(r => r.json()).then(d => { start = d; s.customer = d.portfolio[0].key; refresh(); })
+  .catch(() => { $("#err").textContent = "The desk did not load. Reload the page."; });
+</script>
+</body>
+</html>
