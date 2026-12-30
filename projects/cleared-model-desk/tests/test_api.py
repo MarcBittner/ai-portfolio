@@ -6,6 +6,7 @@ client = TestClient(app)
 
 
 def test_page_setup_and_ask():
+    assert client.get("/health").json() == {"ok": True}
     assert "Cleared model desk" in client.get("/").text
     assert client.get("/api/setup").json()["people"]["lee"]["can_read"]
     r = client.post("/api/ask", json={"person": "dana", "question": "Which AI tools may I use?"})

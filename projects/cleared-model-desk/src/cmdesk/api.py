@@ -42,6 +42,7 @@ def page():
     return FileResponse(PAGE)
 
 
+@app.get("/health")
 @app.get("/api/health")
 def health():
     return {"ok": True}
