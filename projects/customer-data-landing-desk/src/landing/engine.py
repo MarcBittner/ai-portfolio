@@ -159,7 +159,8 @@ def _checks(db, mapping, open_, clashes):
         got_rows = count(f"SELECT count(*) FROM {asset}")
         got = count(f"SELECT round(coalesce(sum(amount), 0), 2) FROM {asset}")
         check(asset, "rows and total match the sender's", got_rows != rows or abs(got - total) > 0.005,
-              f"sender says {rows} rows, {total:,.2f}; we hold {got_rows} rows, {got:,.2f}")
+              f"sender says {rows} rows, {total:,.2f}; we hold {got_rows} rows, "
+              + (f"{got:,.2f}" if "amount" in mapping[asset[4:]] else "no amount column yet"))
         n = count(f"SELECT count(*) FROM {asset} WHERE currency NOT IN (SELECT currency FROM fx)")
         check(asset, "currency is a known code", n, f"{n} rows with an unknown code")
     n = count("SELECT count(*) FROM stg_card c WHERE c.ticket != '' AND NOT EXISTS (SELECT 1 FROM "
