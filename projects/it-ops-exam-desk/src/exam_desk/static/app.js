@@ -8,7 +8,7 @@ function el(tag, attrs = {}, ...children) {
     if (key.startsWith("on")) node[key] = value;
     else node.setAttribute(key, value);
   }
-  node.append(...children.filter((c) => c !== null && c !== false));
+  node.append(...children.filter((c) => c != null && c !== false));
   return node;
 }
 
