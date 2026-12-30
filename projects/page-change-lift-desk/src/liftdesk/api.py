@@ -115,7 +115,8 @@ def sample() -> str:
     for page in change["pages"] + w["pool"][:40]:
         flag = int(page in change["pages"])
         span = range(change["week"] - 16, change["week"] + 12)
-        lines += [f"{page},{n},{w['series'][page][n]},{flag}" for n in span if w["series"][page][n] is not None]
+        clicks = w["series"][page]
+        lines += [f"{page},{n},{clicks[n]},{flag}" for n in span if clicks[n] is not None]
     return "\n".join(lines) + "\n"
 
 
