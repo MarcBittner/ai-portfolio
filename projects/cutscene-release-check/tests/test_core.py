@@ -1,7 +1,8 @@
+from fastapi.testclient import TestClient
+
 from cutcheck import core
 from cutcheck.api import app
 from cutcheck.data import PLATFORMS, SHOTS
-from fastapi.testclient import TestClient
 
 client = TestClient(app)
 # What an editor decides by hand: the take, and one shorter line.

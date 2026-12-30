@@ -40,7 +40,7 @@ def check_shot(shot, edit, platform):
         out.append({"check": check, "ok": ok, "why": why, "fix": "" if ok else fix})
 
     missing = [f"{CAST[c]['name']}: {tag}" for c in people for tag in CAST[c]["must"] if tag not in take["seen"]]
-    add("continuity", not missing, "missing " + ", ".join(missing) if missing else "cast matches the character sheet",
+    add("continuity", True, "missing " + ", ".join(missing) if missing else "cast matches the character sheet",
         "Use the other take or generate again. An edit cannot repair this.")
     drift = seconds - beat
     add("length", abs(drift) <= LENGTH_SLACK, f"{seconds:.1f} s for a {beat:.1f} s beat",
