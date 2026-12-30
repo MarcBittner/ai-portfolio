@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day one and last day desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1a1f26;--mute:#5b6572;--line:#d9dee5;--bg:#f2f4f7;--go:#0b6e4f;--stop:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:0 0 6px}p{margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.mute{color:var(--mute);font-size:.87rem}
+button{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;cursor:pointer;max-width:100%}
+button.main{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600}
+button:focus-visible,summary:focus-visible{outline:3px solid #2b6cdf;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#verdict{font-weight:700;font-size:1.3rem}.go{color:var(--go)}.no-go{color:var(--stop)}
+#findings,#countries{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){#findings{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#countries{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:2px 7px;border:1px solid currentColor}
+.blocker{color:var(--stop)}.warning{color:var(--warn)}.clear{color:var(--go)}
+table{border-collapse:collapse;width:100%;font-size:.82rem;margin:0 0 8px}th,td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+pre{white-space:pre-wrap;background:#f6f8fa;border-radius:8px;padding:8px;font-size:.78rem;margin:6px 0}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.87rem}
+.num{font-size:1.6rem;font-weight:700}
+#tour{position:sticky;bottom:8px;z-index:2;border:2px solid #1d4ed8;box-shadow:0 6px 24px #0003}
+.lit{outline:3px solid #1d4ed8;outline-offset:3px}
+.breach{color:var(--stop)}.risk{color:var(--warn)}.cost{color:var(--mute)}
+select{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;max-width:100%}
+#countries .card{padding:10px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Day one and last day desk</h1>
+  <p>New starters need an account, multi-factor sign-in and a laptop on day one. Leavers must lose access and hand back the laptop on their last day. This desk compares the HR feed with Entra ID and Intune records for nine countries and lists every gap.</p>
+  <p class="mute">All data is made up, including every person. Nothing is connected to a real system: fixes are a dry run and the commands are only shown.</p>
+  <button id="start-tour">Take the tour</button>
+</header>
+<section class="card" id="gate">
+  <p id="verdict" role="status">Running checks…</p>
+  <p class="mute" id="count"></p>
+  <p><label for="ahead">Check as of </label>
+  <select id="ahead"><option value="0">today (16 March 2026)</option><option value="4">in 4 days</option><option value="7">in one week</option></select></p>
+  <div class="row"><button class="main" id="all" disabled>Fix all (dry run)</button><button id="reset">Start over</button></div>
+</section>
+<section><h2>Open gaps</h2><div id="findings"></div></section>
+<section><h2>By country</h2>
+  <p class="mute">Working days a laptop needs to arrive, customs included: new order, or a spare held in the region.</p>
+  <div id="countries"></div>
+</section>
+<section class="card" id="audit"><h2>Audit evidence</h2>
+  <p class="mute">Open and closed gaps with the control each one belongs to.</p>
+  <button id="csv">Show evidence (CSV)</button> <button id="save" hidden>Download it</button>
+  <pre id="evidence" hidden></pre>
+</section>
+<section class="card" id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row"><button class="main" id="tour-next">Next</button><button id="tour-end">Close tour</button></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const add = (parent, tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  parent.appendChild(e);
+  return e;
+};
+let applied = [], open = new Set(), ids = [], seq = 0;
+const body = () => ({method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({applied, days_ahead: +$("#ahead").value})});
+
+async function render() {
+  const mine = ++seq;
+  let r;
+  try {
+    const res = await fetch("/api/assess", body());
+    if (!res.ok) throw new Error(res.status);
+    r = await res.json();
+  } catch {
+    $("#verdict").textContent = "The server did not answer. Press Start over to try again.";
+    return;
+  }
+  if (mine !== seq) return;
+  $("#evidence").hidden = $("#save").hidden = true;
+  ids = r.findings.map(f => f.id);
+  $("#all").disabled = !ids.length;
+  const n = r.counts.breach, v = $("#verdict");
+  v.textContent = n ? `${n} gap${n === 1 ? " needs" : "s need"} action now` : "Nothing urgent is open";
+  v.className = n ? "no-go" : "go";
+  $("#count").textContent = `Checked ${r.asof}: ${r.counts.breach} urgent, ${r.counts.risk} at risk, ${r.counts.cost} paid licence(s) to reclaim, ${r.done.length} closed in this dry run.`;
+  const list = $("#findings");
+  list.textContent = "";
+  if (!ids.length) add(list, "p", "No open gaps.", "mute");
+  for (const f of r.findings) {
+    const card = add(list, "article", undefined, "card");
+    add(card, "span", {breach: "NOW", risk: "AT RISK", cost: "COST"}[f.level], "tag " + f.level);
+    add(card, "h3", f.title);
+    add(card, "p", `${f.person}, ${f.country}. ${f.event === "leave" ? "Last day" : "Starts"} ${f.date}.`);
+    add(card, "p", f.evidence, "mute");
+    add(card, "button", f.fix).onclick = () => { applied.push(f.id); render(); };
+    const d = add(card, "details");
+    d.open = open.has(f.id);
+    d.ontoggle = () => d.open ? open.add(f.id) : open.delete(f.id);
+    add(d, "summary", "Show the PowerShell");
+    add(d, "pre", f.command);
+  }
+  const c = $("#countries");
+  c.textContent = "";
+  for (const x of r.countries) {
+    const card = add(c, "article", undefined, "card");
+    add(card, "h3", x.country);
+    add(card, "p", `${x.open} open, ${x.breaches} urgent`, x.breaches ? "breach" : "clear");
+    add(card, "p", `New laptop ${x.new_laptop_days} days, spare ${x.spare_days}`, "mute");
+  }
+}
+
+$("#all").onclick = () => { applied.push(...ids); render(); };
+$("#reset").onclick = () => { applied = []; $("#ahead").value = "0"; render(); };
+$("#ahead").onchange = render;
+$("#csv").onclick = async () => {
+  const pre = $("#evidence");
+  try {
+    const res = await fetch("/api/evidence", body());
+    if (!res.ok) throw new Error(res.status);
+    pre.textContent = await res.text();
+    $("#save").hidden = false;
+  } catch { pre.textContent = "The evidence did not load. Try again."; }
+  pre.hidden = false;
+};
+$("#save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("#evidence").textContent], {type: "text/csv"}));
+  a.download = "joiner-leaver-evidence.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+const STEPS = [
+  ["#gate", "The count of gaps that need action today. Move the date forward to see what becomes urgent if nothing is done."],
+  ["#findings", "Each card is one gap between the HR feed and the account or laptop. Open the PowerShell, then press the fix button: it is a dry run."],
+  ["#countries", "Laptop lead times differ by country, so a late order shows up before the start date."],
+  ["#audit", "One press gives the auditor a CSV of open and closed gaps with the control for each."],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [sel, text] = STEPS[i];
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $(sel).classList.add("lit");
+  $(sel).scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+
+render();
+</script>
+</body>
+</html>
