@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Clinical record run desk</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px 16px 230px;color:#1b2430;background:#f7f9fb;overflow-wrap:anywhere}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}.sub{color:#4c5b6b}
+button{font:inherit;min-height:44px;padding:8px 14px;margin:0 6px 8px 0;border:1px solid #1f55a5;background:#1f55a5;color:#fff;border-radius:8px;cursor:pointer}
+button.alt{background:#fff;color:#1f55a5}button:focus-visible{outline:3px solid #f0a202}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{background:#fff;border:1px solid #d5dce4;border-radius:10px;padding:10px 12px}
+.tag{display:inline-block;border-radius:99px;padding:0 10px;font-size:13px;background:#e8edf3}
+.delivered{background:#d9f2e0;color:#14522a}.held,.failed{background:#fde2e0;color:#8a1c14}.stale{background:#fff0c7;color:#6b4a00}
+.small{font-size:13px;color:#4c5b6b}mark{background:#ffe58a}pre{background:#fff;border:1px solid #d5dce4;border-radius:8px;padding:10px;white-space:pre-wrap;font-size:12px;max-height:220px;overflow:auto}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:#10233f;color:#fff;border-radius:12px;padding:12px 14px;max-height:45vh;overflow:auto}
+#tour button{background:#fff;color:#10233f;border-color:#fff}#tour button.alt{background:transparent;color:#fff}
+</style></head><body>
+<h1>Clinical record run desk</h1>
+<p class="sub">Turns free-text clinical notes into checked rows, one clinic and day at a time. Every clinic, patient and note here is made up. The reader is a small set of rules, not a language model, and the scheduler is plain Python written in the style of an orchestrator such as Dagster.</p>
+<div>
+<button data-a="run_all">Run all</button>
+<button data-a="backfill">Backfill what needs it</button>
+<button class="alt" id="reader">Use reader v2</button>
+<button class="alt" data-a="late_note">A late note arrives</button>
+<button class="alt" data-a="crash">Crash the next write</button>
+<button class="alt" id="reset">Start over</button>
+</div>
+<p id="summary" role="status"></p>
+<h2>Partitions</h2><div class="grid" id="parts"></div>
+<h2>Delivered rows</h2><p class="small">Tap "Where from" to see the words a value was read from.</p>
+<button class="alt" id="csv">Download delivered rows (CSV)</button><div class="grid" id="rows"></div>
+<h2>Run log, newest first</h2><pre id="log"></pre>
+<div id="tour" aria-live="polite"></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let actions=[],S=null,open=null,step=0,busy=false;
+async function load(next){
+  if(busy)return;busy=true;
+  try{const r=await fetch('/api/state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({actions:next})});
+    if(!r.ok)throw new Error(r.status===422?'Too many actions. Press Start over.':'The server answered '+r.status+'.');
+    S=await r.json();actions=next;render();}
+  catch(e){$('summary').textContent=e.message;}
+  busy=false;
+}
+function marked(t,spans){let out='',at=0;for(const [a,b] of spans.filter(Boolean).sort((x,y)=>x[0]-y[0])){out+=esc(t.slice(at,a))+'<mark>'+esc(t.slice(a,b))+'</mark>';at=b}return out+esc(t.slice(at))}
+function render(){
+  const n=k=>S.partitions.filter(p=>p.state===k).length,stale=S.partitions.filter(p=>p.stale).length;
+  $('summary').innerHTML=`<b>${S.rows.length}</b> rows delivered · ${n('delivered')} of ${S.partitions.length} partitions delivered · ${n('held')} held · ${n('failed')} failed · ${stale} out of date · reader v${S.version} gets <b>${S.score.right} of ${S.score.total}</b> values right against hand-written answers${S.crash_armed?' · crash armed':''}`;
+  $('reader').textContent=S.version===1?'Use reader v2':'Go back to reader v1';
+  $('parts').innerHTML=S.partitions.map(p=>`<div class="card"><b>${esc(p.site)} clinic</b> · ${esc(p.day)}<br><span class="tag ${p.state}">${p.state}</span> ${p.stale?'<span class="tag stale">out of date</span>':''} <span class="small">${p.notes} notes</span>
+    ${p.checks.map(c=>`<div class="small">${c.ok?'✓':'✗'} ${esc(c.name)}${c.ok?'':': '+esc(c.detail)}</div>`).join('')}
+    <button class="alt" data-a="run:${esc(p.key)}" aria-label="Run ${esc(p.key)}">Run</button></div>`).join('');
+  $('rows').innerHTML=S.rows.map(r=>`<div class="card"><b>${r.note_id}</b> <span class="small">${r.site} · ${r.day} · ${r.subject}</span><br>HbA1c: <b>${r.hba1c===null?'none':r.hba1c+' %'}</b> · diabetes: <b>${r.diabetes?'yes':'no'}</b>
+    ${open===r.note_id?`<div>${marked(r.text,[r.hba1c_span,r.diabetes_span])}</div><div class="small">${r.run_id} · reader v${r.version} · input ${r.input_hash}</div>`:''}
+    <br><button class="alt" data-o="${r.note_id}">${open===r.note_id?'Hide':'Where from'}</button></div>`).join('')||'<p class="small">Nothing delivered yet. Press Run all.</p>';
+  $('log').textContent=S.log.join('\n')||'No runs yet.';
+  tour();
+}
+const TOUR=[
+  ['Run every clinic and day. One source times out twice, and one batch is held back by a quality check.',['run_all']],
+  ['Run it all again. Same notes and same reader, so nothing is written twice.',['run_all']],
+  ['Switch to reader v2, which converts mmol/mol and skips "no history of diabetes". Every batch is now out of date or still held.',['reader:2']],
+  ['Backfill: only what is out of date or held is run again.',['backfill']],
+  ['A note arrives late, and the next write crashes halfway. The old rows of that batch stay whole.',['late_note','crash','backfill']],
+  ['Backfill once more. The late note is delivered.',['backfill']],
+  ['Now open "Where from" on any row to see the words behind a value. That is the end of the tour.',[]]];
+function tour(){
+  if(step<0){$('tour').innerHTML='<button id="t-open">Show the guided tour</button>';return}
+  const [text,acts]=TOUR[step];
+  $('tour').innerHTML=`<div><b>Step ${step+1} of ${TOUR.length}.</b> ${esc(text)}</div><div style="margin-top:8px">${acts.length?'<button id="t-do">Do this step</button>':'<button id="t-end">Finish</button>'}<button class="alt" id="t-close">Close tour</button></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||busy)return;
+  if(b.dataset.a)return load([...actions,b.dataset.a]);
+  if(b.dataset.o){open=open===b.dataset.o?null:b.dataset.o;return render()}
+  if(b.id==='reader')return load([...actions,'reader:'+(S.version===1?2:1)]);
+  if(b.id==='reset'){step=0;open=null;return load([])}
+  if(b.id==='t-do'){const acts=TOUR[step][1],from=step===0?[]:actions;await load([...from,...acts]);step++;return tour()}
+  if(b.id==='t-close'||b.id==='t-end'){step=-1;return tour()}
+  if(b.id==='t-open'){step=0;return tour()}
+  if(b.id==='csv'){const cols=['note_id','site','day','subject','hba1c','diabetes','version','run_id','input_hash'];
+    const text=[cols.join(','),...S.rows.map(r=>cols.map(c=>r[c]??'').join(','))].join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download='delivered-rows.csv';a.click()}
+});
+load([]);
+</script></body></html>
