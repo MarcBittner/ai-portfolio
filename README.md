@@ -2350,6 +2350,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2154 | **agent-debug-lab** | A classroom exercise for people learning to build agents over documents: find the planted fault from the traces, fix it, and run the evals again. | FastAPI · UI | [open ↗](https://agent-debug-lab.demo.tanglement.ai) | [README](projects/agent-debug-lab/README.md) |
 | 2155 | **intake-widget-release-desk** | An embeddable patient intake widget, the clinician queue behind it, and a check of whether a contract change can ship without breaking other teams. | FastAPI · React · UI | [open ↗](https://intake-widget-release-desk.demo.tanglement.ai) | [README](projects/intake-widget-release-desk/README.md) |
 | 2156 | **containment-clock-desk** | Three attacks hit one made-up day of a shared learning platform. Set how each detection fires and responds, and see minutes to contain, records reached and whose real work is stopped. | Python · FastAPI · UI | [open ↗](https://containment-clock-desk.demo.tanglement.ai) | [README](projects/containment-clock-desk/README.md) |
+| 2157 | **shared-cluster-move-planner** | Plan the move from one machine per customer to a shared Kubernetes cluster: nodes, cost, move order and Terraform per tenant. | FastAPI · UI | [open ↗](https://shared-cluster-move-planner.demo.tanglement.ai) | [README](projects/shared-cluster-move-planner/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

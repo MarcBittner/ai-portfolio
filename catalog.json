@@ -3555,6 +3555,11 @@
     "url": "https://signup-billing-event-flow.demo.tanglement.ai"
   },
   {
+    "name": "shared-cluster-move-planner",
+    "tag": "Plan the move from one machine per customer to a shared Kubernetes cluster: nodes, cost, move order and Terraform per tenant.",
+    "url": "https://shared-cluster-move-planner.demo.tanglement.ai"
+  },
+  {
     "name": "tenant-onboarding-isolation-proof",
     "tag": "One pipeline run puts a new tenant on a shared Google Cloud / GKE platform, then proves it cannot reach its neighbours.",
     "url": "https://tenant-onboarding-isolation-proof.demo.tanglement.ai"
