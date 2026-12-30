@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f4f5f7;color:#17202a;overflow-wrap:anywhere}
+header,main{max-width:860px;margin:0 auto;padding:16px}
+main{padding-bottom:220px}
+h1{margin:0 0 8px;font-size:1.6rem}
+h2{font-size:1.15rem;margin:0 0 8px}
+section{background:#fff;border:1px solid #d8dde3;border-radius:10px;padding:16px;margin-bottom:16px}
+section.lit{outline:3px solid #d97706}
+.note{color:#56616c;font-size:.9rem}
+button{font:inherit;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:#1d4ed8}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{flex:1 1 200px;border:1px solid #d8dde3;border-radius:8px;padding:10px}
+.card b{display:block;font-size:1.5rem}
+.doc{background:#f8fafc;border:1px solid #d8dde3;border-radius:8px;padding:10px;font:14px/1.6 ui-monospace,monospace}
+.doc div.hit{background:#fef3c7}
+.pick{background:#fff;color:#17202a;border:1px solid #8a94a0}
+.pick.model{border:3px solid #1d4ed8}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:10px}
+td,th{border-bottom:1px solid #e2e6ea;text-align:left;padding:5px 4px;vertical-align:top}
+.up{color:#166534}.down{color:#b91c1c;font-weight:600}
+.verdict{font-size:1.4rem;font-weight:700;margin:12px 0 0}
+.SHIP{color:#166534}.HOLD{color:#b91c1c}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:#17202a;color:#fff;border-radius:10px;padding:14px}
+#tour p{margin:0}
+#tour .quiet{color:#17202a}
+[hidden]{display:none}

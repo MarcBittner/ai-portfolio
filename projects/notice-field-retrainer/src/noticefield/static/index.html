@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notice field retrainer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Notice field retrainer</h1>
+  <p>A small model reads capital calls, account statements and K-1 summaries. A new administrator sends a new layout and it starts picking the wrong numbers. You correct it, it retrains, and a release gate decides whether the new version ships.</p>
+  <p class="note">All funds, administrators and amounts are made up. Nothing is saved.</p>
+  <button id="tour-start">Take the tour</button>
+</header>
+<main>
+  <section id="s-monitor">
+    <h2>1. Monitor: the model in use</h2>
+    <p id="trained"></p>
+    <div id="admins" class="cards"></div>
+    <details><summary>Accuracy by field and misses</summary><div id="fields"></div></details>
+  </section>
+  <section id="s-review">
+    <h2>2. Review: least certain first</h2>
+    <p>Tap the right value. The model's pick is outlined.</p>
+    <div id="item"></div>
+    <div class="row">
+      <button id="bulk">Answer the next 6 correctly for me</button>
+      <button id="careless" class="quiet">Answer 6 carelessly</button>
+      <button id="reset" class="quiet">Start over</button>
+    </div>
+    <p id="count" aria-live="polite"></p>
+  </section>
+  <section id="s-gate">
+    <h2>3. Retrain and gate</h2>
+    <p>The new version ships only if it gets more test fields right and no field gets worse. The test documents are never used for training.</p>
+    <button id="retrain">Retrain and compare</button>
+    <div id="result" aria-live="polite"></div>
+  </section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row"><button id="tour-next">Next</button><button id="tour-close" class="quiet">Close tour</button></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

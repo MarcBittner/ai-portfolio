@@ -2356,6 +2356,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2159 | **block-install-sequencer** | Work orders for installing a solar block: which can go to a crew or rover now, and why the others cannot. | Python · FastAPI · UI | [open ↗](https://block-install-sequencer.demo.tanglement.ai) | [README](projects/block-install-sequencer/README.md) |
 | 2160 | **governed-ops-layer** | Joins CRM, accounting and service desk into one customer record; proposed fixes wait for the right approver, and every step is logged. | Python · FastAPI · SQL · React | [open ↗](https://governed-ops-layer.demo.tanglement.ai) | [README](projects/governed-ops-layer/README.md) |
 | 2161 | **advisor-draft-desk** | A travel host agency lets AI draft advisor websites. Code checks each claim against the advisor record, and a person approves what goes live. | FastAPI · UI · LLM | [open ↗](https://advisor-draft-desk.demo.tanglement.ai) | [README](projects/advisor-draft-desk/README.md) |
+| 2162 | **notice-field-retrainer** | A model that reads capital calls and K-1s learns from reviewer corrections; a release gate decides whether the new version ships. | Python · FastAPI · ML | [open ↗](https://notice-field-retrainer.demo.tanglement.ai) | [README](projects/notice-field-retrainer/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
