@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow-through desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Follow-through desk</h1>
+  <p>Paste a rough note from a busy week. Get the work list, what is stuck, the brief for leadership and the follow-ups. Nothing goes out until you approve it.</p>
+  <p class="made">A demonstration. The team, the note and the chore log are made up.</p>
+  <button id="tour-start" class="ghost">Take the tour</button>
+</header>
+<main>
+  <section id="s-note" aria-labelledby="h-note">
+    <h2 id="h-note">1. The rough note</h2>
+    <textarea id="note" rows="11" maxlength="4000" aria-label="The rough note"></textarea>
+    <div class="row">
+      <label>Written on <input type="date" id="note-date"></label>
+      <label>Team <input id="team" aria-label="Team names, separated by commas"></label>
+    </div>
+    <div class="row">
+      <button id="make">Make the work list</button>
+      <button id="reset" class="ghost">Put the sample back</button>
+    </div>
+    <p id="error" role="alert"></p>
+  </section>
+
+  <div id="results" hidden>
+    <section id="s-stuck" aria-labelledby="h-stuck">
+      <h2 id="h-stuck">2. What is in the way</h2>
+      <ul id="stuck"></ul>
+    </section>
+
+    <section id="s-list" aria-labelledby="h-list">
+      <h2 id="h-list">3. The work list</h2>
+      <p class="hint">Change an owner or a date, or tick an item done. Everything below recounts.</p>
+      <div id="items"></div>
+      <details><summary id="not-work-count"></summary><ul id="not-work"></ul></details>
+      <div class="row">
+        <button id="csv" class="ghost">Copy as CSV for Airtable or Notion</button>
+        <button id="ai" class="ghost">Ask a model what the rules missed</button>
+      </div>
+      <p id="copied" role="status"></p>
+      <div id="model"></div>
+    </section>
+
+    <section id="s-brief" aria-labelledby="h-brief">
+      <h2 id="h-brief">4. The brief for leadership</h2>
+      <pre id="brief"></pre>
+      <button id="copy-brief" class="ghost">Copy the brief</button>
+    </section>
+
+    <section id="s-follow" aria-labelledby="h-follow">
+      <h2 id="h-follow">5. Follow-ups, waiting for you</h2>
+      <p class="hint">If the work changes, the approval is withdrawn and you read the message again.</p>
+      <div id="messages"></div>
+      <button id="hook">Show what would be sent</button>
+      <pre id="hook-out" hidden></pre>
+      <p class="hint">This demo sends nothing. The text above is the shape an automation such as Zapier would receive.</p>
+    </section>
+  </div>
+
+  <section id="s-chores" aria-labelledby="h-chores">
+    <h2 id="h-chores">6. Which chore to remove first</h2>
+    <p class="hint">Ranked by how fast the build time is earned back. A chore that still needs a person to check it keeps 20% of its time.</p>
+    <div id="chores"></div>
+    <button id="add-chore" class="ghost">Add a chore</button>
+    <p id="first" class="verdict"></p>
+    <div id="ranking"></div>
+  </section>
+</main>
+<div id="tour" hidden role="dialog" aria-labelledby="tour-title">
+  <h3 id="tour-title"></h3>
+  <p id="tour-text"></p>
+  <div class="row"><button id="tour-next">Next</button><button id="tour-close" class="ghost">Close</button><span id="tour-count"></span></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
