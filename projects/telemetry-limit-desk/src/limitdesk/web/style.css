@@ -23,3 +23,4 @@ svg path{fill:none;stroke:#1d4ed8;stroke-width:1.2;vector-effect:non-scaling-str
 pre{overflow-x:auto;background:#eef1f6;padding:.75rem;border-radius:6px;font-size:.85rem}
 #tour{position:fixed;left:.5rem;right:.5rem;bottom:.5rem;max-width:40rem;margin:auto;background:#16191d;color:#fff;border-radius:10px;padding:.5rem 1rem;z-index:2}
 #tour .quiet{background:transparent;color:#fff;border-color:#fff}
+fieldset>select:first-of-type{grid-column:1/-1}
