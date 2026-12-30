@@ -207,7 +207,8 @@ def defect_report(result, base):
             cmd += " -H 'Authorization: Bearer $TOKEN'"
         if x["body"]:
             cmd += f" -H 'Content-Type: application/fhir+json' -d '{json.dumps(x['body'])}'"
-        lines.append(f"  {cmd}\n  -> {x['status']} in {x['ms']} ms")
+        took = f" in {x['ms']:.0f} ms" if x["ms"] >= 1 else ""
+        lines.append(f"  {cmd}\n  -> {x['status']}{took}")
     lines += [f"Expected: {result['title']}", f"Actual: {result['detail']}"]
     return "\n".join(lines)
 

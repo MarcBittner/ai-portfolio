@@ -22,7 +22,8 @@ certified FHIR server.
 
     python release_checks.py https://fhir-release-check-desk.demo.tanglement.ai/fhir/4.2-rc1 --junit results.xml
 
-It exits 1 on a no-go. The demo token is `demo-token`.
+It exits 1 on a no-go. The demo token is `demo-token`. Over the network the time budget is 1000 ms per
+search (`--budget-ms`); the page uses 250 ms.
 
 ## Files
 

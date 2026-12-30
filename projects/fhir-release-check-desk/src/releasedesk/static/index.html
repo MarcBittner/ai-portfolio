@@ -63,7 +63,7 @@ pre{background:#101820;color:#e6eef6;padding:10px;border-radius:8px;white-space:
 
 <section id="ci">
 <h2>5. Put it in the pipeline</h2>
-<p class="soft">The same checks as one Python file with no packages to install. It calls a server over HTTP, writes JUnit XML and exits 1 on a no-go. On this page the checks call the simulator inside the same process.</p>
+<p class="soft">The same checks as one Python file with no packages to install. It calls a server over HTTP, writes JUnit XML and exits 1 on a no-go. Its time budget includes the network: 1000 ms per search unless you set --budget-ms. On this page the budget is 250 ms and the checks call the simulator inside the same process.</p>
 <div class="row"><a class="btn plain" href="/download/release_checks.py">Download release_checks.py</a></div>
 <pre id="ciText"></pre>
 </section>
@@ -115,7 +115,7 @@ function show(data, box) {
   [...failed, ...data.results.filter(r => r.passed)].forEach(r => {
     const d = el("details"), s = el("summary");
     s.append(el("span", r.passed ? "PASS" : "FAIL", "tag " + (r.passed ? "pass" : "fail")), r.title);
-    d.append(s, el("p", `${r.type}, ${r.severity}, ${r.ms} ms`, "soft"));
+    d.append(s, el("p", `${r.type}, ${r.severity}, ${r.ms < 1 ? "under 1" : Math.round(r.ms)} ms`, "soft"));
     if (!r.passed) {
       const b = el("button", "Copy defect report", "plain");
       b.onclick = () => copy(r.report, b);
