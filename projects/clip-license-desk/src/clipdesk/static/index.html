@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clip license desk</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#18212b; --mute:#5c6773; --line:#dde3ea; --bg:#f5f7f9; --acc:#1d5fa8; --good:#17704a; --mid:#8a5a00; --bad:#a3312b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,sans-serif; color:var(--ink); background:var(--bg); overflow-wrap:anywhere; }
+  main { max-width:860px; margin:0 auto; padding:16px 14px 190px; }
+  h1 { font-size:24px; margin:4px 0; } h2 { font-size:18px; margin:0 0 8px; }
+  p { margin:6px 0; } .mute { color:var(--mute); font-size:13.5px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; margin-top:14px; }
+  section.on { outline:3px solid var(--acc); }
+  button { font:inherit; font-weight:600; border:1px solid var(--acc); background:var(--acc); color:#fff; border-radius:8px; padding:9px 14px; cursor:pointer; }
+  button.plain { background:#fff; color:var(--acc); }
+  label { display:flex; flex-direction:column; font-size:13px; color:var(--mute); gap:3px; }
+  input,select { font:inherit; color:var(--ink); padding:8px; border:1px solid var(--line); border-radius:8px; width:100%; min-width:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:8px 0; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .big { font-size:24px; font-weight:700; }
+  .row { display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap; border-top:1px solid var(--line); padding:9px 0; }
+  .row > div:first-child { flex:1 1 220px; min-width:0; }
+  .tag { font-weight:700; text-transform:uppercase; font-size:12.5px; }
+  .license { color:var(--good); } .offer { color:var(--mid); } .pass { color:var(--bad); }
+  details { margin-top:4px; } pre { white-space:pre-wrap; font-size:12px; background:var(--bg); padding:8px; border-radius:6px; margin:4px 0; }
+  #tourbox { position:fixed; left:10px; right:10px; bottom:10px; max-width:600px; margin:0 auto; background:var(--ink); color:#fff; border-radius:12px; padding:12px 14px; max-height:45vh; overflow:auto; z-index:9; }
+  #tourbox[hidden] { display:none; }
+  #tourbox button { margin:6px 6px 0 0; } #tourbox .plain { background:transparent; color:#fff; border-color:#fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Clip license desk</h1>
+  <p>Someone offers a video clip for a fee. Is the data behind the answer sound, how many views will the clip get, and does the fee pay back?</p>
+  <p class="mute">Every clip, creator number, fee and revenue rate here is made up. No company's data is used.</p>
+  <p><button id="tourStart">Guided tour</button></p>
+
+  <section id="s-data">
+    <h2>1. Can the history be trusted?</h2>
+    <p id="dataSum" class="mute">Loading…</p>
+    <div id="checks"></div>
+  </section>
+
+  <section id="s-model">
+    <h2>2. How good is the prediction?</h2>
+    <p class="mute">Both models learn from older clips and are marked on the same newer, checked clips.</p>
+    <div class="grid" id="scores"></div>
+    <p class="mute" id="scoreNote"></p>
+  </section>
+
+  <section id="s-score">
+    <h2>3. Score an offered clip</h2>
+    <form id="form">
+      <div class="grid">
+        <label>Category<select name="category"><option>pets</option><option>fails</option><option>stunts</option><option>home fixes</option><option>cooking</option></select></label>
+        <label>Length, seconds<input name="seconds" type="number" min="1" max="3600" value="30" required></label>
+        <label>Shape<select name="vertical"><option value="1">vertical</option><option value="0">wide</option></select></label>
+        <label>Creator's followers<input name="followers" type="number" min="0" max="500000000" value="5000" required></label>
+        <label>Shares in first 48 hours<input name="early_shares" type="number" min="0" max="10000000" value="300" required></label>
+        <label>Fee asked, $<input name="fee" type="number" min="0" max="1000000" value="100" required></label>
+        <label>Revenue per 1,000 views, $<input name="rpm" type="number" min="0.01" max="100" step="0.01" value="2" required></label>
+      </div>
+      <button type="submit">Score clip</button>
+    </form>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <section id="s-queue">
+    <h2>4. Clips waiting for an answer</h2>
+    <p class="mute">Best expected profit first, at the revenue rate above. A warning marks each clip the unchecked data would have decided differently.</p>
+    <div id="queue"></div>
+  </section>
+
+  <section>
+    <h2>Method and limits</h2>
+    <p class="mute">Ridge regression on the logarithm of views. The range is where 8 of 10 past clips fell around the estimate. The data checks are SQL, shown beside each result. The reasons compare a clip with a typical one and describe what goes with views, not what causes them. A real feed would also need checks for drift and rights clearance.</p>
+  </section>
+</main>
+<div id="tourbox" hidden role="dialog" aria-label="Guided tour">
+  <div id="tourText"></div>
+  <button id="tourNext">Next</button><button id="tourEnd" class="plain">End tour</button>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const num = n => n.toLocaleString('en-US');
+const cls = v => v === 'offer less' ? 'offer' : v;
+
+async function json(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error(r.status === 422 ? 'A value is out of range.' : 'The server did not answer. Try again.');
+  return r.json();
+}
+
+async function loadData() {
+  const d = await json('/api/data');
+  $('#dataSum').textContent = `${num(d.raw_rows)} rows came in, ${num(d.kept_rows)} passed.`;
+  for (const c of d.report) {
+    const row = el('div', undefined, 'row'), left = el('div'), more = el('details');
+    left.append(el('strong', c.rule));
+    more.append(el('summary', 'SQL'), el('pre', c.sql));
+    left.append(more);
+    row.append(left, el('div', `${c.rows} rows ${c.action}`));
+    $('#checks').append(row);
+  }
+  for (const [title, m] of [['Checked data', d.checked], ['Unchecked data', d.unchecked]]) {
+    const card = el('div', undefined, 'card');
+    card.append(el('strong', title), el('div', `${m.error_pct}%`, 'big'), el('p', 'typical miss on views'),
+      el('p', `${m.top_picks_hit_pct}% of its top tenth really were in the best quarter`, 'mute'),
+      el('p', `${m.inside_range_pct}% of clips fell inside the range (80% expected)`, 'mute'));
+    $('#scores').append(card);
+  }
+  $('#scoreNote').textContent = `Guessing each category's usual figure misses by ${d.checked.baseline_error_pct}%. Marked on ${d.checked.tested_on} newer clips.`;
+}
+
+async function loadQueue() {
+  const rows = await json('/api/queue?rpm=' + encodeURIComponent($('#form').rpm.value));
+  $('#queue').replaceChildren();
+  for (const c of rows) {
+    const row = el('div', undefined, 'row'), left = el('div'), right = el('div');
+    left.append(el('strong', `${c.id} · ${c.category}, ${c.seconds} s`), el('div', `about ${num(c.views)} views (${num(c.low)} to ${num(c.high)}), fee $${num(c.fee)}`, 'mute'));
+    if (c.unchecked.verdict !== c.verdict) left.append(el('div', `Unchecked data would say "${c.unchecked.verdict}" (${num(c.unchecked.views)} views).`, 'offer'));
+    const b = el('button', 'Open', 'plain');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Open clip ' + c.id);
+    b.onclick = () => { const f = $('#form'); for (const k of ['category', 'seconds', 'vertical', 'followers', 'early_shares', 'fee']) f[k].value = c[k]; f.requestSubmit(); $('#s-score').scrollIntoView({behavior: 'smooth'}); };
+    right.append(el('div', c.verdict, 'tag ' + cls(c.verdict)), b);
+    row.append(left, right);
+    $('#queue').append(row);
+  }
+}
+
+async function score() {
+  const body = Object.fromEntries(new FormData($('#form')));
+  body.vertical = body.vertical === '1';
+  const box = $('#result');
+  try {
+    const o = await json('/api/score', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+    const card = el('div', undefined, 'card');
+    card.style.marginTop = '10px';
+    card.append(el('div', o.verdict, 'big ' + cls(o.verdict)), el('p', o.why),
+      el('p', `Predicted views: ${num(o.views)}, range ${num(o.low)} to ${num(o.high)}`),
+      el('p', `Revenue: $${num(o.revenue.views)}, range $${num(o.revenue.low)} to $${num(o.revenue.high)}. Fee asked: $${num(o.fee)}`),
+      el('p', 'Why, compared with a typical clip:', 'mute'));
+    const list = el('ul');
+    for (const r of o.reasons) list.append(el('li', `${r.name}: × ${r.times} views`));
+    card.append(list);
+    box.replaceChildren(card);
+  } catch (e) {
+    box.replaceChildren(el('p', e.message, 'pass'));
+  }
+}
+
+$('#form').addEventListener('submit', e => { e.preventDefault(); score(); loadQueue().catch(() => {}); });
+
+const steps = [
+  ['s-data', 'Start with the data. Five checks run before any model: duplicates, missing counts, impossible lengths and a feed that reported views a thousand times too high.'],
+  ['s-model', 'The model is marked on clips newer than any it learned from. Compare the same model fed unchecked data.'],
+  ['s-score', 'An offered clip gets a view range, a revenue range, a decision and the reasons. This one has just been scored; change any field and score again.'],
+  ['s-queue', 'The waiting queue, best first. Warnings show where bad data would have changed the answer. Open any clip to look closer.'],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll('section.on').forEach(s => s.classList.remove('on'));
+  step = i;
+  $('#tourbox').hidden = i < 0;
+  if (i < 0) return;
+  const [id, text] = steps[i];
+  $('#tourText').textContent = `${i + 1} of ${steps.length}. ${text}`;
+  $('#tourNext').textContent = i === steps.length - 1 ? 'Finish' : 'Next';
+  $('#' + id).classList.add('on');
+  $('#' + id).scrollIntoView({behavior: 'smooth'});
+  if (id === 's-score') score();
+}
+$('#tourStart').onclick = () => show(0);
+$('#tourNext').onclick = () => show(step === steps.length - 1 ? -1 : step + 1);
+$('#tourEnd').onclick = () => show(-1);
+
+loadData().catch(e => { $('#dataSum').textContent = e.message; });
+loadQueue().catch(e => { $('#queue').textContent = e.message; });
+</script>
+</body>
+</html>
