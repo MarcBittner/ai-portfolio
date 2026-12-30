@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer data landing desk</title>
+<style>
+:root{--ink:#16202b;--mute:#566372;--line:#d8dee6;--bg:#f5f7f9;--ok:#146c43;--bad:#a32d2d;--warn:#8a5a00;--act:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:920px;margin:0 auto;padding:16px 16px 190px}h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 8px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+section.on{outline:3px solid var(--act)}p{margin:6px 0}.mute{color:var(--mute);font-size:.92rem}
+button,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid #8793a3;background:#fff;padding:6px 12px;max-width:100%}
+button{cursor:pointer}button.go{background:var(--act);border-color:var(--act);color:#fff}button:disabled{opacity:.5;cursor:default}
+select{width:100%}.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px}.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right}ul{padding-left:20px;margin:6px 0}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#10233f;color:#fff;padding:10px 16px;font-size:.95rem}
+#tour div{max-width:920px;margin:0 auto}#tour button{margin:6px 8px 0 0;min-height:40px}
+</style>
+</head>
+<body>
+<main>
+<h1>Customer data landing desk</h1>
+<p>A new customer sends five files. Get them to a weekly spend report that can be trusted: map the columns, settle what a machine should not guess, run the pipeline, then watch the next delivery.</p>
+<p class="mute">Everything here is made up, including the customer, <span id="cust"></span>. Nothing is stored.</p>
+
+<section id="s1"><h2>1. Columns that need a person</h2><p class="mute" id="auto"></p><div class="grid" id="review"></div>
+<details><summary>Columns mapped without asking</summary><ul id="mapped"></ul></details></section>
+<section id="s2"><h2>2. Problems in the data</h2><div class="grid" id="fixes"></div></section>
+<section id="s3"><h2>3. Run the pipeline</h2>
+<div class="row"><button id="suggest">Use the suggested answers</button><button class="go" id="run">Run pipeline</button><button id="reset">Start over</button></div>
+<p id="verdict" role="status">Not run yet.</p><div class="grid" id="assets"></div></section>
+<section id="s4"><h2>4. Weekly report and hierarchy</h2><div id="report"><p class="mute">Appears when every check passes.</p></div>
+<div class="row"><button id="doc" disabled>Download the handover document</button></div></section>
+<section id="s5"><h2>5. Monitoring the next delivery</h2><label for="delivery">Tomorrow's delivery</label><select id="delivery"></select><div id="monitor"><p class="mute">Run the pipeline first.</p></div></section>
+<p id="error" class="bad" role="alert"></p>
+</main>
+<div id="tour"><div><span id="step"></span><br><button id="back">Back</button><button id="next">Next</button><button id="close">Close tour</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let meta, answers={mapping:{},fixes:{}}, ran=false;
+async function post(url){
+  $('error').textContent='';
+  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...answers,delivery:$('delivery').value})});
+  if(!r.ok){const e=await r.json().catch(()=>({}));$('error').textContent=typeof e.detail==='string'?e.detail:'The request failed ('+r.status+')';throw new Error('failed')}
+  return r;
+}
+function select(kind,key,choices){
+  const opts=Object.entries(choices).map(([v,t])=>`<option value="${esc(v)}" ${answers[kind][key]===v?'selected':''}>${esc(t)}</option>`).join('');
+  return `<select data-kind="${kind}" data-key="${esc(key)}" aria-label="${esc(key)}"><option value="">Choose…</option>${opts}</select>`;
+}
+function draw(){
+  const review=meta.columns.filter(c=>c.review), auto=meta.columns.filter(c=>!c.review);
+  $('auto').textContent=`${auto.length} columns were mapped from their names. ${review.length} could be two things, so they wait.`;
+  $('review').innerHTML=review.map(c=>`<div class="card"><b>${esc(c.column)}</b> <span class="mute">${esc(meta.feeds[c.feed])} · confidence ${Math.round(c.confidence*100)}%</span><p class="mute">e.g. ${c.samples.map(esc).join(', ')}</p>${select('mapping',c.key,Object.fromEntries(c.choices.map(v=>[v,v==='ignore'?'Do not load':'Load as '+v.replace('_',' ')])))}</div>`).join('');
+  $('mapped').innerHTML=auto.map(c=>`<li>${esc(meta.feeds[c.feed])}: ${esc(c.column)} → ${esc(c.target)}</li>`).join('');
+  $('fixes').innerHTML=meta.fixes.map(f=>`<div class="card"><b>${esc(f.title)}</b><p class="mute">${esc(f.question)}</p>${select('fixes',f.id,f.choices)}</div>`).join('');
+}
+function changed(){
+  ran=false;$('doc').disabled=true;$('verdict').textContent='Answers changed. Run the pipeline again.';$('verdict').className='';
+  $('assets').innerHTML='';$('report').innerHTML='<p class="mute">Appears when every check passes.</p>';$('monitor').innerHTML='<p class="mute">Run the pipeline first.</p>';
+}
+async function run(){
+  $('run').disabled=true;$('verdict').textContent='Running…';
+  try{
+    const d=await(await post('/api/run')).json(); ran=true;
+    const failed=d.checks.filter(c=>!c.passed).length;
+    $('verdict').textContent=d.ready?`Ready to go live: all ${d.checks.length} checks passed.`:`Not ready: ${failed} of ${d.checks.length} checks failed. Nothing downstream of a failure is built.`;
+    $('verdict').className=d.ready?'ok':'bad';
+    $('assets').innerHTML=d.assets.map(a=>`<div class="card"><b>${a.name}</b> <span class="${a.state==='built'?'ok':a.state==='failed'?'bad':'warn'}">${a.state}</span>${a.waits_for.length?`<p class="mute">waits for ${a.waits_for.join(', ')}</p>`:''}<ul>${d.checks.filter(c=>c.asset===a.name).map(c=>`<li class="${c.passed?'ok':'bad'}">${c.passed?'✓':'✗'} ${esc(c.name)}${c.detail?': '+esc(c.detail):''}</li>`).join('')}</ul></div>`).join('');
+    $('doc').disabled=!d.ready;
+    $('report').innerHTML=!d.ready?'<p class="mute">No report: fix the failed checks first.</p>':
+      `<table><tr><th>Business unit</th><th>Category</th><th class="n">USD</th></tr>${d.report.map(r=>`<tr><td>${esc(r.unit)}</td><td>${esc(r.category)}</td><td class="n">${r.usd.toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr>`).join('')}</table>
+      <p><b>${d.paid_twice.length} claims were also paid by company card</b> (counted once above):</p><ul>${d.paid_twice.map(p=>`<li>${p.claim} and ${p.charge}, ${p.employee}, ${p.amount.toFixed(2)} ${p.currency}</li>`).join('')}</ul>
+      <p><b>Hierarchy</b></p><ul>${d.org.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`;
+    $('monitor').innerHTML=`<p class="${d.sent==='sent'?'ok':'bad'}"><b>${d.sent==='sent'?'Report sent.':'Report held, the last good one stays up.'}</b></p><div class="grid">${d.monitor.map(m=>`<div class="card"><b>${esc(m.name)}</b><p>${m.rows} rows at ${m.arrived} UTC</p><p class="mute">last 14 days: ${m.history.join(' ')}</p>${m.alerts.map(a=>`<p class="bad">${esc(a)}</p>`).join('')||'<p class="ok">✓ as expected</p>'}</div>`).join('')}</div>`;
+  }catch(e){if(!$('error').textContent)$('error').textContent='No answer from the server. Try again.';$('verdict').textContent='The run did not finish.'}
+  $('run').disabled=false;
+}
+const STEPS=[
+ ['s1','Most columns map by name. These could be two things: pick the source for each.'],
+ ['s2','Three problems a person has to settle. Each choice is written into the handover.'],
+ ['s3','Press “Use the suggested answers”, then “Run pipeline”. Or choose wrongly and see which check catches it.'],
+ ['s4','The report by business unit, the claims paid twice, the hierarchy and the handover document.'],
+ ['s5','Change tomorrow’s delivery: a short, late or renamed file holds the report.']];
+let at=0;
+function tour(scroll){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));
+  const [id,text]=STEPS[at];$(id).classList.add('on');$('step').textContent=`Step ${at+1} of ${STEPS.length}. ${text}`;
+  $('back').disabled=at===0;$('next').disabled=at===STEPS.length-1;
+  if(scroll)$(id).scrollIntoView({behavior:'smooth'});
+}
+$('next').onclick=()=>{at++;tour(true)};$('back').onclick=()=>{at--;tour(true)};
+$('close').onclick=()=>{$('tour').remove();document.querySelectorAll('section').forEach(s=>s.classList.remove('on'))};
+document.addEventListener('change',e=>{const s=e.target;
+  if(s.dataset.kind){if(s.value)answers[s.dataset.kind][s.dataset.key]=s.value;else delete answers[s.dataset.kind][s.dataset.key];changed()}
+  if(s.id==='delivery'&&ran)run();});
+$('suggest').onclick=()=>{answers={mapping:{...meta.suggested},fixes:Object.fromEntries(meta.fixes.map(f=>[f.id,f.suggested]))};draw();changed()};
+$('reset').onclick=()=>{answers={mapping:{},fixes:{}};$('delivery').value='normal';draw();changed();$('verdict').textContent='Not run yet.'};
+$('run').onclick=run;
+$('doc').onclick=async()=>{try{const t=await(await post('/api/handover')).text();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/markdown'}));a.download='data-handover.md';a.click();URL.revokeObjectURL(a.href)}catch(e){}};
+fetch('/api/meta').then(r=>r.json()).then(m=>{meta=m;$('cust').textContent=m.customer;$('delivery').innerHTML=Object.entries(m.deliveries).map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');draw();tour(false)}).catch(()=>{$('error').textContent='The demo did not load. Reload the page.'});
+</script>
+</body>
+</html>
