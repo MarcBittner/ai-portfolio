@@ -91,8 +91,9 @@ def issues(books: dict) -> list[dict]:
         for first in ordered[:i]:
             if first["home"] == later["home"] and first["ref"] not in moved and _overlap(first, later) and later["ref"] not in moved:
                 moved.add(later["ref"])
-                found.append({"id": _id("double", first, later), "kind": "Double booking", "home": HOME[later["home"]]["name"], "ref": later["ref"],
-                              "why": f"{first['ref']} ({first['channel']}, days {first['arrive']}-{first['depart']}) was there first; {later['ref']} ({later['channel']}) wants days {later['arrive']}-{later['depart']}.",
+                why = (f"{first['ref']} ({first['channel']}, days {first['arrive']}-{first['depart']}) was there first; "
+                       f"{later['ref']} ({later['channel']}) wants days {later['arrive']}-{later['depart']}.")
+                found.append({"id": _id("double", first, later), "kind": "Double booking", "home": HOME[later["home"]]["name"], "ref": later["ref"], "why": why,
                               "fix": _move(later, books)})
     for out in ordered:
         for into in ordered:
@@ -130,8 +131,10 @@ def run(events: list[dict], approved: list[str]) -> dict:
         audit.append({"id": approval, "ran": True, "text": issue["fix"]["text"], "cost": issue["fix"]["cost"]})
     open_issues = issues(books)
     blocks = sum(len(CHANNELS) - 1 for _ in books)
+    shown = ("ref", "channel", "arrive", "depart", "guests")
+    homes = [{**h, "bookings": sorted(({k: b[k] for k in shown} for b in books.values() if b["home"] == h["id"]), key=lambda b: b["arrive"])} for h in HOMES]
     return {
-        "homes": [{**h, "bookings": sorted(({k: b[k] for k in ("ref", "channel", "arrive", "depart", "guests")} for b in books.values() if b["home"] == h["id"]), key=lambda b: b["arrive"])} for h in HOMES],
+        "homes": homes,
         "issues": open_issues,
         "log": log,
         "audit": audit,
