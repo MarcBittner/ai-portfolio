@@ -2,13 +2,21 @@
 import mimetypes
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 
 mimetypes.add_type("application/wasm", ".wasm")
 DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
 
 app = FastAPI(title="Coach Memory Bench", docs_url=None, redoc_url=None)
+
+
+@app.middleware("http")
+async def cache_assets(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/assets/") and response.status_code == 200:
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return response
 
 
 @app.get("/health")
