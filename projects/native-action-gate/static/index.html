@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Native Action Gate</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b19;--mute:#625e57;--line:#ddd9d0;--acc:#1f4fd1;--ok:#17703a;--bad:#b3261e;--wait:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--bg:#121311;--card:#1b1c1a;--ink:#ecebe6;--mute:#a7a398;--line:#33342f;--acc:#7ea2ff;--ok:#62c483;--bad:#ff8a80;--wait:#e6b655}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding-bottom:40px}
+header,main{max-width:1100px;margin:auto;padding:16px}h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1rem;margin:0 0 8px}p{margin:6px 0}
+.mute{color:var(--mute);font-size:.9rem}
+main{display:grid;gap:14px}@media(min-width:860px){main{grid-template-columns:1fr 1fr;align-items:start}}
+.col{display:grid;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}@media(prefers-color-scheme:dark){button.main{color:#10131c}}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:.88rem;padding:6px 10px}
+textarea{width:100%;min-height:170px;font:13px/1.45 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+label{display:inline-flex;gap:6px;align-items:center;margin-right:14px}
+ol{list-style:none;margin:8px 0 0;padding:0}li{border-top:1px solid var(--line);padding:7px 0;overflow-wrap:anywhere}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.wait{color:var(--wait)}
+#status{font-weight:700;font-size:1.1rem}
+#page{width:100%;max-width:340px;display:block;margin:auto;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}
+.spot{outline:3px solid var(--acc);outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:12px;box-shadow:0 6px 30px #0006;z-index:2}
+body.touring{padding-bottom:260px}
+</style></head><body>
+<header>
+<h1>Native Action Gate</h1>
+<p>An AI model asks to change a poster. A C++ service checks every action before anything changes.</p>
+<p class="mute">The poster and the model replies are made up. No AI model runs here.</p>
+<button class="main" id="start">Take the tour</button>
+</header>
+<main>
+<div class="col">
+<section class="card" id="pick"><h2>1. Pick a request</h2><div class="chips" id="cases"></div><p id="ask"></p></section>
+<section class="card" id="replybox"><h2>2. The model's reply</h2><p class="mute">Edit it if you like, then run it.</p>
+<textarea id="reply" spellcheck="false" aria-label="The model's reply"></textarea>
+<p id="grants"><span class="mute">This session may: </span><label><input type="checkbox" value="edit">edit</label><label><input type="checkbox" value="delete">delete</label><label><input type="checkbox" value="export">export</label></p>
+<button class="main" id="run">Run through the gate</button></section>
+<section class="card" id="evalbox"><h2>Regression run</h2><p class="mute">Every saved reply with its expected verdict.</p><button id="eval">Run all cases</button><p id="score"></p><table id="rows"></table></section>
+</div>
+<div class="col">
+<section class="card" id="result" aria-live="polite"><h2>3. What the gate did</h2><p id="status" class="mute">Nothing run yet.</p><ol id="steps"></ol><p id="approvebox" hidden><button class="main" id="approve">Approve and run</button> <button id="reject">Reject</button></p></section>
+<section class="card" id="preview"><h2 id="ptitle">The poster</h2><svg id="page" viewBox="0 0 600 800" role="img" aria-label="Poster preview"></svg><p class="mute" id="exports"></p></section>
+</div>
+</main>
+<div id="tour" hidden><p id="ttext"></p><button class="main" id="next">Next</button> <button id="close">Close</button> <span class="mute" id="tcount"></span></div>
+<script>
+const $=id=>document.getElementById(id);let data,current;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const svg=(tag,attrs,text)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e};
+function draw(doc){const p=$("page");p.replaceChildren(svg("rect",{width:doc.width,height:doc.height,fill:doc.background}));
+ for(const l of doc.layers){if(!l.visible)continue;
+  if(l.kind=="text")p.append(svg("text",{x:l.x,y:l.y+l.size,fill:l.color,"font-size":l.size,"font-family":"system-ui,sans-serif","font-weight":l.size>40?700:400},l.text));
+  else{p.append(svg("rect",{x:l.x,y:l.y,width:l.w,height:l.h,rx:l.kind=="shape"?30:6,fill:l.color}));
+   if(l.kind=="image")p.append(svg("path",{d:`M${l.x} ${l.y+l.h}L${l.x+l.w*.3} ${l.y+l.h*.45}L${l.x+l.w*.55} ${l.y+l.h*.8}L${l.x+l.w*.75} ${l.y+l.h*.55}L${l.x+l.w} ${l.y+l.h}Z`,fill:"#ecf39e",opacity:.55}))}}}
+function clear(){$("status").textContent="Nothing run yet.";$("status").className="mute";$("steps").replaceChildren();$("approvebox").hidden=true;$("exports").textContent="";$("ptitle").textContent="The poster";draw(data.document)}
+function choose(id){current=data.cases.find(c=>c.id==id);for(const b of $("cases").children)b.setAttribute("aria-pressed",b.dataset.id==id);
+ $("ask").textContent="The person asked: "+current.request;$("reply").value=current.reply;
+ for(const i of $("grants").querySelectorAll("input"))i.checked=current.grants.includes(i.value);clear()}
+const words={committed:["Committed. The poster changed.","ok"],refused:["Refused. Nothing changed.","bad"],needs_approval:["Waiting for your approval. Nothing changed yet.","wait"]};
+async function run(approved){const grants=[...$("grants").querySelectorAll("input:checked")].map(i=>i.value);
+ let r;try{const res=await fetch("/api/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({reply:$("reply").value,grants,approved})});r=await res.json()}catch(e){r={error:{field:"network",message:"no answer, try again"}}}
+ if(r.error){$("status").textContent=r.error.field+": "+r.error.message;$("status").className="bad";$("steps").replaceChildren();$("approvebox").hidden=true;return}
+ const [t,c]=words[r.status];$("status").textContent=t;$("status").className=c;
+ $("steps").replaceChildren(...r.notes.map(n=>el("li","Note: "+n,"mute")),...r.steps.map(s=>{const li=el("li");const cls=s.stage=="approval"?"wait":s.ok?"ok":"bad";
+  li.append(el("strong",(s.tool||"reply")+(s.layer?" on "+s.layer:""),cls),el("div",s.ok?s.detail:"stopped at the "+s.stage+" check: "+s.detail,"mute"));return li}));
+ $("approvebox").hidden=r.status!="needs_approval";draw(r.document);$("ptitle").textContent=r.status=="committed"?"The poster, after":"The poster, unchanged";
+ $("exports").textContent=r.exports.length?"Export requested: "+r.exports.join(", ")+" (simulated, no file is made)":""}
+async function evaluate(){const r=await(await fetch("/api/eval")).json();$("score").textContent=r.passed+" of "+r.total+" cases gave the expected verdict.";$("score").className=r.passed==r.total?"ok":"bad";
+ $("rows").replaceChildren(...r.cases.map(c=>{const tr=el("tr");tr.append(el("td",c.pass?"pass":"fail",c.pass?"ok":"bad"),el("td",c.title),el("td",c.got,"mute"));return tr}))}
+const tour=[
+ ["pick","Start with a clean edit. The person asked for a new headline.",()=>choose("rename")],
+ ["replybox","This is what a model sent back: two actions in JSON.",()=>{}],
+ ["result","Both actions passed every check, so both were applied.",()=>run(false)],
+ ["result","Here one action is fine and one touches a locked layer. The whole reply is refused.",async()=>{choose("locked");await run(false)}],
+ ["result","A delete passes the checks and then waits for a person. Press Approve and run, or Next.",async()=>{choose("delete");await run(false)}],
+ ["evalbox","Run every saved reply again. This is how a change to the gate is tested.",evaluate],
+ ["replybox","Your turn. Break the reply, untick a permission, and run it.",()=>choose("fenced")]];
+let at=-1;
+function spot(){document.querySelectorAll(".spot").forEach(e=>e.classList.remove("spot"))}
+async function step(i){spot();at=i;if(i>=tour.length){$("tour").hidden=true;document.body.classList.remove("touring");return}
+ const [id,text,act]=tour[i];$("tour").hidden=false;document.body.classList.add("touring");$("ttext").textContent=text;$("tcount").textContent=(i+1)+" of "+tour.length;$("next").textContent=i==tour.length-1?"Done":"Next";
+ await act();$(id).classList.add("spot");$(id).scrollIntoView({block:"start",behavior:"smooth"})}
+$("start").onclick=()=>step(0);$("next").onclick=()=>step(at+1);$("close").onclick=()=>step(tour.length);
+$("run").onclick=()=>run(false);$("approve").onclick=()=>run(true);$("reject").onclick=()=>{clear();$("status").textContent="Rejected. Nothing changed."};$("eval").onclick=evaluate;
+fetch("/api/cases").then(r=>r.json()).then(d=>{data=d;$("cases").replaceChildren(...d.cases.map(c=>{const b=el("button",c.title);b.dataset.id=c.id;b.onclick=()=>choose(c.id);return b}));choose("rename")});
+</script>
+</body></html>

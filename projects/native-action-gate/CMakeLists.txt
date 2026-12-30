@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.25)
+project(native_action_gate CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+option(SANITIZE "address and undefined behaviour sanitizers" OFF)
+
+find_package(nlohmann_json 3.11 REQUIRED)
+find_package(Threads REQUIRED)
+
+add_library(gate src/document.cpp src/engine.cpp src/cases.cpp src/routes.cpp)
+target_include_directories(gate PUBLIC include)
+target_link_libraries(gate PUBLIC nlohmann_json::nlohmann_json)
+target_compile_options(gate PUBLIC -Wall -Wextra -Wpedantic -Werror)
+if(SANITIZE)
+  target_compile_options(gate PUBLIC -fsanitize=address,undefined -fno-sanitize-recover=all -g)
+  target_link_options(gate PUBLIC -fsanitize=address,undefined)
+endif()
+
+add_executable(action-gate src/main.cpp src/server.cpp)
+target_link_libraries(action-gate PRIVATE gate Threads::Threads)
+
+enable_testing()
+add_executable(test_gate tests/test_gate.cpp)
+target_link_libraries(test_gate PRIVATE gate)
+add_test(NAME gate COMMAND test_gate)
