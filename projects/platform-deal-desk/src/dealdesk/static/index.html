@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform deal desk</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--dim:#5b6675;--line:#dde1e7;--accent:#3346c4;--bad:#a3231d;--warn:#8a5a00;--good:#1d6b36}
+@media(prefers-color-scheme:dark){:root{--bg:#12151a;--card:#1b2027;--ink:#e8ecf1;--dim:#9aa5b5;--line:#2d343e;--accent:#8f9dff;--bad:#ff8a80;--warn:#f0c060;--good:#7fd69a}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.15rem;margin:0 0 8px}h3{font-size:1rem;margin:16px 0 6px}
+p{margin:6px 0}.dim{color:var(--dim);font-size:.9rem}
+.cols{display:grid;gap:16px;margin-top:14px}
+@media(min-width:900px){.cols{grid-template-columns:380px minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;min-height:42px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+.deal{display:block;width:100%;text-align:left;margin-top:8px}
+.deal[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.deal b{display:block}.flag{display:block;color:var(--bad);font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+label{display:block;font-size:.85rem;color:var(--dim)}
+input[type=number]{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.check{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:.95rem;min-height:34px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;table-layout:fixed}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right;overflow-wrap:anywhere}
+td:first-child,th:first-child{text-align:left}
+.verdict{font-size:1.1rem;font-weight:700}
+.sign{color:var(--good)}.guarantee,.counter,.condition{color:var(--warn)}.walk,.blocked,.error{color:var(--bad)}.clear{color:var(--good)}
+ul{padding-left:18px;margin:6px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.85rem}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:12px;z-index:5;box-shadow:0 8px 30px #0005}
+#tour[hidden]{display:none}
+.lit{outline:3px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>Platform deal desk</h1>
+<p>Social platform partnerships for a game launch: what each deal is worth, what the platform will not allow, and which one needs you today.</p>
+<p class="dim">All made up: the game (Tidewake), the platforms, their policies, the people and every number. <span id="today"></span></p>
+<div class="row"><button id="starttour">Take the tour</button></div>
+<div class="cols">
+<section class="card" id="board"><h2>Pipeline, worst first</h2><div id="deals"></div></section>
+<div>
+<section class="card" id="sheet">
+<h2 id="title">Deal</h2>
+<p class="dim" id="meta"></p><p id="trade"></p>
+<div id="termsbox"><h3>Terms and assumptions</h3><div class="grid" id="terms"></div></div>
+<div id="mechbox"><h3>What the activation does</h3><div id="mechs"></div></div>
+<div class="row"><button class="primary" id="evaluate">Evaluate deal</button><button id="makebrief">Write team brief</button></div>
+<p class="error" id="error" role="alert"></p>
+<div id="result" aria-live="polite"></div>
+<pre id="brief" hidden></pre>
+</section>
+<section class="card" id="after" style="margin-top:16px" hidden>
+<h2>Post-launch review</h2>
+<p class="dim">What the platform reported. Change it and compare with what was promised.</p>
+<div class="grid" id="delivered"></div>
+<div class="row"><button class="primary" id="runreview">Compare with promise</button></div>
+<div id="review" aria-live="polite"></div>
+</section>
+</div>
+</div>
+<div style="height:220px"></div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour"><p id="tourtext"></p><div class="row"><button class="primary" id="next">Next</button><button id="endtour">Close tour</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const LABELS={fee:"Platform fee ($)",rewards_cost:"In-game items cost ($)",media:"Paid media ($)",impressions:"Guaranteed impressions",ctr_pct:"Click rate (%)",install_pct:"Click to install (%)",incremental_pct:"Would not have come anyway (%)",d30_pct:"Still playing at day 30 (%)",target_cost:"Most to pay per retained player ($)"};
+const DONE={impressions:"Delivered impressions",ctr_pct:"Click rate (%)",install_pct:"Click to install (%)",d30_pct:"Still playing at day 30 (%)"};
+const WORD={sign:"Sign",guarantee:"Sign with a guarantee",counter:"Counter the fee",walk:"Walk away"};
+let data,current,delivered={};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const money=n=>n===null?"none":"$"+Number(n).toLocaleString("en-US");
+const num=n=>Number(n).toLocaleString("en-US");
+async function call(url,body){
+  const r=await fetch(url,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);
+  const j=await r.json();
+  if(!r.ok){const d=j.detail;throw new Error(Array.isArray(d)?d.map(x=>x.loc.slice(1).join(" ")+": "+x.msg).join("; "):d)}
+  return j;
+}
+function fields(box,labels,values,prefix){
+  box.replaceChildren(...Object.keys(labels).map(k=>{
+    const l=el("label",labels[k]),i=el("input");i.type="number";i.min=0;i.step="any";i.id=prefix+k;i.value=values[k];
+    i.oninput=()=>stale(prefix);l.append(i);return l}));
+}
+function stale(prefix){
+  if(prefix==="t_"){$("result").replaceChildren();$("brief").hidden=true}else $("review").replaceChildren();
+  $("error").textContent="";
+}
+function read(labels,prefix){
+  const o={};for(const k in labels){const v=$(prefix+k).value;if(v==="")throw new Error(labels[k]+": enter a number");o[k]=Number(v)}return o;
+}
+const offer=()=>({terms:read(LABELS,"t_"),mechanics:[...document.querySelectorAll("#mechs input:checked")].map(i=>i.value)});
+function drawBoard(){
+  $("deals").replaceChildren(...data.deals.map(d=>{
+    const b=el("button",undefined,"deal");b.id="d_"+d.id;b.setAttribute("aria-pressed",current&&current.id===d.id);
+    b.append(el("b",d.platform_name+": "+d.title),el("span",d.stage+" · "+d.owner+(d.due?" · due "+d.due:""),"dim"));
+    d.flags.forEach(f=>b.append(el("span",f,"flag")));
+    b.onclick=()=>{open(d.id);if(innerWidth<900)$("sheet").scrollIntoView({behavior:"smooth"})};return b}));
+}
+async function open(id){
+  current=data.deals.find(d=>d.id===id);drawBoard();stale("t_");
+  $("title").textContent=current.title;
+  $("meta").textContent=current.platform_name+" ("+current.platform_kind+") · "+current.stage+" · next: "+(current.next_step||"not set");
+  $("trade").textContent="We get: "+current.we_get+". We give: "+current.we_give+".";
+  fields($("terms"),LABELS,current.terms,"t_");
+  $("mechs").replaceChildren(...Object.entries(data.mechanics).map(([k,v])=>{
+    const l=el("label",undefined,"check"),i=el("input");i.type="checkbox";i.value=k;i.id="m_"+k;i.checked=current.mechanics.includes(k);
+    i.onchange=()=>stale("t_");l.append(i,el("span",v));return l}));
+  $("after").hidden=true;$("review").replaceChildren();
+  if(current.stage==="Review"){
+    const d=delivered[id]||(delivered[id]=await call("/api/delivered/"+id));
+    if(current.id!==id)return;
+    fields($("delivered"),DONE,d,"r_");$("after").hidden=false;
+  }
+}
+function table(head,rows){
+  const t=el("table"),h=el("tr");head.forEach(x=>h.append(el("th",x)));t.append(h);
+  rows.forEach(r=>{const tr=el("tr");r.forEach(x=>tr.append(el("td",x)));t.append(tr)});return t;
+}
+async function run(fn){$("error").textContent="";try{await fn()}catch(e){$("error").textContent=e.message}}
+$("evaluate").onclick=()=>run(async()=>{
+  const r=await call("/api/deals/"+current.id+"/evaluate",offer()),b=r.base,l=r.low,ul=el("ul");
+  r.policy.forEach(p=>{const li=el("li");li.append(el("b",p.level.toUpperCase()+" ",p.level),el("span",p.label+". "+p.text));ul.append(li)});
+  const blocked=r.policy.some(p=>p.level==="blocked");
+  $("result").replaceChildren(
+    el("p","Verdict: "+(blocked?"Change the activation first":WORD[r.verdict]),"verdict "+(blocked?"blocked":r.verdict)),
+    el("p",r.why),
+    table(["","As quoted","Half the clicks"],[
+      ["Installs",num(b.installs),num(l.installs)],["Added by this deal",num(b.added),num(l.added)],
+      ["Retained at day 30",num(b.retained),num(l.retained)],["All-in cost",money(b.cost),money(l.cost)],
+      ["Cost per retained player",money(b.cost_per_retained),money(l.cost_per_retained)],
+      ["Highest fee worth paying",money(Math.max(0,b.max_fee)),money(Math.max(0,l.max_fee))]]),
+    el("h3","Platform policy"),r.policy.length?ul:el("p","No activation selected."));
+});
+$("makebrief").onclick=()=>run(async()=>{
+  $("brief").hidden=true;
+  const r=await call("/api/deals/"+current.id+"/brief",offer());$("brief").textContent=r.text;$("brief").hidden=false;
+});
+$("runreview").onclick=()=>run(async()=>{
+  $("review").replaceChildren();
+  const r=await call("/api/deals/"+current.id+"/review",read(DONE,"r_"));
+  $("review").replaceChildren(el("p",r.call,"verdict"),
+    el("p","Make-good owed to us: "+money(r.make_good)+" for "+num(r.shortfall_impressions)+" impressions not delivered."),
+    table(["","Promised","Delivered"],[
+      ["Added installs",num(r.planned.added),num(r.actual.added)],["Retained at day 30",num(r.planned.retained),num(r.actual.retained)],
+      ["Cost after make-good",money(r.planned.cost),money(r.actual.cost)],
+      ["Cost per retained player",money(r.planned.cost_per_retained),money(r.actual.cost_per_retained)]]),
+    el("p","Target: "+money(r.target_cost)+" per retained player.","dim"));
+});
+const TOUR=[
+  ["board","The pipeline puts the deals with the most open problems first: overdue steps, nobody who can sign, plans the platform forbids.",()=>open("chat-hub")],
+  ["termsbox","Each deal has its quoted terms and your assumptions. Change any of them.",()=>open("chat-hub")],
+  ["mechbox","Tick what the activation does. Each platform has its own rules."],
+  ["result","Evaluate shows the cost per player still there at day 30, the most the fee can be, and the case with half the clicks.",async()=>{await open("loop-creators");$("evaluate").onclick()}],
+  ["brief","Once nothing is blocked, the brief tells marketing, community and product what each of them owes.",async()=>{await open("live-drops");$("makebrief").onclick()}],
+  ["after","After launch, compare what was delivered with what was promised, and see what the platform owes back.",async()=>{await open("ping-stickers");$("runreview").onclick()}]
+];
+let step=-1;
+function unlit(){document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"))}
+async function show(i){
+  if(i>=TOUR.length)return end();
+  step=i;unlit();const [id,text,act]=TOUR[i];
+  $("tour").hidden=false;$("tourtext").textContent=(i+1)+" of "+TOUR.length+". "+text;$("next").textContent=i===TOUR.length-1?"Finish":"Next";
+  $("next").disabled=true;if(act)await act();await new Promise(r=>setTimeout(r,350));$("next").disabled=false;
+  $(id).classList.add("lit");$(id).scrollIntoView({behavior:"smooth",block:"start"});
+}
+function end(){step=-1;unlit();$("tour").hidden=true}
+$("starttour").onclick=()=>show(0);$("next").onclick=()=>show(step+1);$("endtour").onclick=end;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")end()});
+(async()=>{data=await call("/api/board");$("today").textContent="Sample date: "+data.today+".";await open(data.deals[0].id)})();
+</script>
+</body>
+</html>
