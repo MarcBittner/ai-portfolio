@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headless harness desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1a1f26;--mute:#5b6572;--line:#d9dee5;--bg:#f2f4f7;--go:#0b6e4f;--stop:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}header,#tour,#problem{grid-column:1/-1}}
+.col{display:grid;gap:14px;min-width:0}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}p{margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.mute{color:var(--mute);font-size:.87rem}
+button,select,input,textarea{font:inherit;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);max-width:100%}
+button,select,input{min-height:44px;padding:8px 14px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+button.main{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600}
+:focus-visible{outline:3px solid #2b6cdf;outline-offset:2px}
+textarea{width:100%;min-height:280px;padding:8px;font:13px/1.5 ui-monospace,monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+#verdict{font-weight:700;font-size:1.3rem}.go{color:var(--go)}.no-go{color:var(--stop)}.warn{color:var(--warn)}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}.dots i{width:12px;height:12px;border-radius:3px;background:var(--go)}.dots i.f{background:var(--stop);border-radius:50%}
+.item{border-top:1px solid var(--line);padding:10px 0}
+progress{width:100%;height:10px}
+ol{margin:0;padding-left:20px;font-size:.84rem}
+code{font-size:.78rem;background:#f6f8fa;padding:2px 4px;border-radius:4px}
+#tour{position:sticky;bottom:8px;z-index:2;border:2px solid #1d4ed8;box-shadow:0 6px 24px #0003}
+.lit{outline:3px solid #1d4ed8;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Headless harness desk</h1>
+  <p>A test spec in Gherkin runs from a queue with no IDE open, separately for each customer. Only a stable result may be promoted.</p>
+  <p class="mute">Everything here is made up: both insurers, their rules and the quote service under test. Your changes are seen only in this browser.</p>
+  <div class="row"><button id="start-tour">Take the tour</button><label for="tenant">Customer</label>
+  <select id="tenant"><option value="cedar">Cedar Mutual (made up)</option><option value="lumen">Lumen Cover (made up)</option></select>
+  <button id="reset">Start over</button></div>
+</header>
+<p id="problem" class="no-go" role="alert" hidden></p>
+<div class="col">
+  <section class="card" id="spec-card">
+    <h2>1. The spec</h2>
+    <p class="mute" id="rules"></p>
+    <label for="spec" class="mute">Edit it, then press Save.</label>
+    <textarea id="spec" spellcheck="false"></textarea>
+    <div class="row"><button id="save">Save spec</button></div>
+    <details><summary class="mute">Sentences the harness knows</summary><ol id="library"></ol></details>
+  </section>
+  <section class="card" id="steps-card">
+    <h2>2. Unknown sentences</h2>
+    <div id="unknown"></div>
+    <p class="mute" id="cost"></p>
+  </section>
+</div>
+<div class="col">
+  <section class="card" id="queue-card">
+    <h2>3. Run it headless</h2>
+    <div class="row">
+      <label for="repeats">Times</label><select id="repeats"><option>5</option><option selected>20</option><option>30</option></select>
+      <label for="delay">Start</label><select id="delay"><option value="0">now</option><option value="10">in 10 s</option></select>
+    </div>
+    <div class="row"><button class="main" id="run">Queue a run</button><button id="crash" disabled>Kill the worker</button></div>
+    <div id="runs"></div>
+  </section>
+  <section class="card" id="gate-card">
+    <h2>4. Promotion gate</h2>
+    <p id="verdict" role="status">Loading…</p>
+    <div id="reasons"></div>
+    <div id="rows"></div>
+    <p class="mute">A pipeline asks the same question (200 promote, 409 stop):</p>
+    <p><code id="curl"></code></p>
+  </section>
+  <section class="card" id="log-card">
+    <h2>5. Event log</h2>
+    <ol id="events" reversed></ol>
+    <div class="row"><button id="export">Download the log</button></div>
+  </section>
+</div>
+<section class="card" id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <div class="row"><button class="main" id="tour-next">Next</button><button id="tour-end">Close tour</button></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const add = (parent, tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  parent.appendChild(e);
+  return e;
+};
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+let ws = localStorage.getItem("harness-ws");
+if (!/^[0-9a-f]{32}$/.test(ws || "")) localStorage.setItem("harness-ws", ws = newId());
+let state = null, loaded = "", proposals = {}, timer, seq = 0, drawn = "";
+const tenant = () => $("#tenant").value;
+
+async function call(path, data) {
+  const res = await fetch(path, data && {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ws, tenant: tenant(), ...data})});
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : "The server did not answer. Try again.");
+  return body;
+}
+function problem(text) { $("#problem").hidden = !text; $("#problem").textContent = text || ""; if (text) $("#problem").scrollIntoView({block: "nearest"}); }
+
+async function act(path, data) {
+  problem();
+  const mine = ++seq;
+  try {
+    const body = await call(path, data);
+    if (mine === seq) draw(body);
+    return true;
+  } catch (e) { problem(e.message); return false; }
+}
+async function refresh() {
+  clearTimeout(timer);
+  const mine = ++seq;
+  try {
+    const body = await call(`/api/state?ws=${ws}&tenant=${tenant()}`);
+    if (mine === seq) draw(body);
+  } catch (e) { problem(e.message); timer = setTimeout(refresh, 3000); }
+}
+
+function draw(s) {
+  state = s;
+  clearTimeout(timer);
+  if (s.runs.some(r => r.status !== "done")) timer = setTimeout(refresh, 500);
+  const key = tenant() + s.spec;
+  if (key !== loaded) { $("#spec").value = s.spec; loaded = key; }
+  $("#rules").textContent = `This customer refers a driver with ${s.rules.refer_at} or more claims, or a vehicle worth over ${s.rules.max_value}.`;
+  $("#library").replaceChildren(...s.library.map(t => Object.assign(document.createElement("li"), {textContent: t})));
+  drawUnknown(s);
+  $("#cost").textContent = `Model calls: ${s.cost.model_calls} (${s.cost.tokens} tokens). Steps run from an accepted match, with no model call: ${s.cost.reused}.`;
+  $("#run").disabled = !!(s.unknown.length || s.error);
+  $("#crash").disabled = !s.runs.some(r => r.status === "running");
+
+  const runs = $("#runs");
+  runs.textContent = "";
+  if (!s.runs.length) add(runs, "p", s.unknown.length ? "Match the unknown sentence first." : "No run yet.", "mute");
+  for (const r of s.runs.slice(0, 3)) {
+    const box = add(runs, "div", undefined, "item");
+    add(box, "p", `Run ${r.id}: ${r.status}, step ${r.cursor} of ${r.total}` + (r.resumed ? `, resumed ${r.resumed}×` : ""));
+    const bar = add(box, "progress");
+    bar.max = r.total; bar.value = r.cursor; bar.setAttribute("aria-label", `Run ${r.id} progress`);
+  }
+
+  const g = s.gate, v = $("#verdict");
+  v.textContent = g.promote ? "PROMOTE" : "BLOCKED";
+  v.className = g.promote ? "go" : "no-go";
+  $("#reasons").replaceChildren(...g.reasons.map(t => Object.assign(document.createElement("p"), {textContent: t})));
+  const signature = JSON.stringify(g.rows) + tenant();
+  if (signature !== drawn) { drawn = signature; drawRows(g.rows); }
+  $("#curl").textContent = `curl -f "${location.origin}/api/gate?ws=${ws}&tenant=${tenant()}"`;
+  const events = $("#events");
+  events.textContent = "";
+  for (const e of s.events.slice(0, 12)) add(events, "li", `${new Date(e.at * 1000).toLocaleTimeString()} ${e.tenant}${e.run ? " run " + e.run : ""}: ${e.text}`);
+}
+
+function drawUnknown(s) {
+  const box = $("#unknown");
+  box.textContent = "";
+  if (s.error) { add(box, "p", s.error, "no-go"); return; }
+  if (!s.unknown.length) add(box, "p", "Every sentence in the spec matches a step.", "go");
+  for (const text of s.unknown) {
+    const item = add(box, "div", undefined, "item");
+    add(item, "p", `“${text}”`, "warn");
+    const p = proposals[text];
+    if (!p) {
+      const b = add(item, "button", "Propose a match", "main");
+      b.onclick = async () => {
+        b.disabled = true; b.textContent = "Asking…"; problem();
+        try { proposals[text] = await call("/api/propose", {text}); await refresh(); }
+        catch (e) { problem(e.message); b.disabled = false; b.textContent = "Propose a match"; }
+      };
+    } else if (!p.step) {
+      add(item, "p", "No known sentence fits. Change the wording in the spec.");
+    } else {
+      add(item, "p", `Proposed: “${p.sentence}” (by ${p.source}). Nothing runs until you accept it.`);
+      add(item, "button", "Accept this match", "main").onclick = () => act("/api/accept", {text, step: p.step});
+    }
+  }
+  for (const [from, to] of Object.entries(s.maps)) add(box, "p", `Accepted: “${from}” → “${to}”`, "mute");
+}
+
+function drawRows(rows) {
+  const box = $("#rows");
+  box.textContent = "";
+  for (const r of rows) {
+    const item = add(box, "div", undefined, "item");
+    add(item, "p", r.name);
+    add(item, "p", `${r.state.toUpperCase()}${r.quarantined ? " · set aside: " + r.quarantined : ""} · stability ${r.score} % (${r.passed} of ${r.of})`,
+      r.state === "stable" ? "go" : r.state === "flaky" ? "warn" : "no-go");
+    const dots = add(item, "div", undefined, "dots");
+    dots.setAttribute("aria-hidden", "true");
+    r.results.forEach(x => add(dots, "i", undefined, x ? "" : "f"));
+    if (r.note) add(item, "p", "Last failure at " + r.note, "mute");
+    if (r.quarantined) add(item, "button", "Count it again").onclick = () => act("/api/quarantine", {name: r.name});
+    else if (r.state === "flaky") {
+      const row = add(item, "div", undefined, "row");
+      const why = add(row, "input");
+      why.placeholder = "Why set it aside?"; why.maxLength = 200; why.setAttribute("aria-label", "Why set it aside?");
+      add(row, "button", "Set aside").onclick = () => act("/api/quarantine", {name: r.name, reason: why.value});
+    }
+  }
+}
+
+$("#tenant").onchange = () => { problem(); proposals = {}; refresh(); };
+$("#save").onclick = async () => { proposals = {}; await act("/api/spec", {spec: $("#spec").value}); };
+$("#run").onclick = () => act("/api/run", {repeats: +$("#repeats").value, delay: +$("#delay").value});
+$("#crash").onclick = () => act("/api/crash", {});
+$("#reset").onclick = () => { proposals = {}; loaded = drawn = ""; act("/api/reset", {}); };
+$("#export").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state.events, null, 2)], {type: "application/json"}));
+  a.download = "harness-events.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+const STEPS = [
+  ["#spec-card", "The spec is the only source. Each customer has its own spec and rules."],
+  ["#steps-card", "One sentence is not known. Press “Propose a match”, read the proposal, then accept it. The match is kept, so it is never asked again."],
+  ["#queue-card", "Press “Queue a run”. While it runs, press “Kill the worker”: another worker picks it up at the next unfinished step."],
+  ["#gate-card", "The gate reads that run. One scenario is flaky, so it is blocked. Change 800 ms to 1200 ms in the spec, save and run again, or set it aside with a reason."],
+  ["#log-card", "Every queueing, loss, resume and human decision is here, and can be downloaded."],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [sel, text] = STEPS[i];
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $(sel).classList.add("lit");
+  $(sel).scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+
+refresh();
+</script>
+</body>
+</html>
