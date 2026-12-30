@@ -13,8 +13,13 @@ with sync_playwright() as p:
         page.on("console", lambda m, errors=errors: m.type == "error" and "422" not in m.text and errors.append(m.text))
         page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
         page.goto(url)
-        button = lambda name, page=page: page.get_by_role("button", name=name, exact=True)
-        wide = lambda page=page: page.evaluate("document.documentElement.scrollWidth - innerWidth")
+
+        def button(name, page=page):
+            return page.get_by_role("button", name=name, exact=True)
+
+        def wide(page=page):
+            return page.evaluate("document.documentElement.scrollWidth - innerWidth")
+
         expect(page.locator("#trace")).not_to_have_value("", timeout=30000)
         page.screenshot(path=out.replace(".png", f"-{width}-open.png"))
         button("Take the tour").click()
