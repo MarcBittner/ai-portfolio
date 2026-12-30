@@ -1,0 +1,99 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI intake and register desk</title><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+main{max-width:1100px;margin:auto;padding:16px 16px 180px}h1{font-size:1.5rem;margin:8px 0}h2{font-size:1.1rem;margin:0 0 8px}
+.cols{display:grid;gap:16px;grid-template-columns:1fr}@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}
+section{background:#fff;border:1px solid #d5d9e0;border-radius:10px;padding:16px;margin-bottom:16px;min-width:0}
+label{display:block;margin:10px 0 2px;font-weight:600}input,select,textarea{width:100%;font:inherit;padding:8px;border:1px solid #9aa3b2;border-radius:6px}
+input[type=checkbox]{width:auto;margin-right:8px}.chk{font-weight:400;margin:6px 0}fieldset{border:0;padding:0;margin:10px 0 0}legend{font-weight:600;padding:0}
+button{font:inherit;padding:9px 14px;border-radius:6px;border:1px solid #1f4e99;background:#1f4e99;color:#fff;cursor:pointer;margin:8px 8px 0 0}
+button.alt{background:#fff;color:#1f4e99}.badge{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:700;margin-right:6px}
+.High{background:#fbdcdc;color:#8a1111}.Medium{background:#fdeccb;color:#6e4500}.Low{background:#d9f0dc;color:#145a1f}
+.item{border-top:1px solid #e3e6eb;padding:10px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;padding:12px;border-radius:6px;font-size:.85rem}
+.err{color:#8a1111;font-weight:600}.note{color:#4d5766}.hl{outline:4px solid #e8a100;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:auto;background:#17202a;color:#fff;border-radius:10px;padding:14px;z-index:5}
+#tour button{border-color:#fff}#tour button.alt{background:transparent;color:#fff}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>AI intake and register desk</h1>
+<p>A utility's teams ask to use AI. This desk sorts each request, names who must review it, and keeps the record for the regulatory report.
+<strong>Every request, team and review rule here is made up.</strong> Nothing you type is stored on the server.</p>
+<button id="startTour">Take the tour</button><button class="alt" id="reset">Reset the examples</button>
+<div class="cols">
+<section id="s1"><h2>1. A request comes in</h2>
+<p class="note">Start from an example:</p><div id="examples"></div>
+<form id="f">
+<label for="title">Name</label><input id="title" maxlength="80">
+<label for="unit">Team</label><select id="unit"></select>
+<label for="summary">What it does</label><textarea id="summary" rows="2" maxlength="600"></textarea>
+<fieldset><legend>Data it reads</legend><div id="data"></div></fieldset>
+<label for="action">How far it goes</label><select id="action"></select>
+<label for="affects">Who a wrong output reaches</label><select id="affects"></select>
+<label class="chk"><input type="checkbox" id="vendor">Uses an outside vendor</label>
+<label for="hours">Staff hours saved a month (estimate)</label><input id="hours" type="number" min="0" max="5000">
+<label for="readiness">Is its data ready?</label><select id="readiness"><option value="1">Not yet</option><option value="2">Partly</option><option value="3">Yes</option></select>
+<button type="submit">Sort this request</button><p class="err" id="ferr" role="alert"></p></form></section>
+<div><section id="s2"><h2>2. Triage</h2><div id="out" class="note">Press "Sort this request".</div></section>
+<section id="s3" hidden><h2>3. Decide</h2><p class="note">Approval needs every item of evidence ticked.</p>
+<label for="by">Who decides</label><input id="by" maxlength="60" placeholder="Your role">
+<label for="reason">Reason</label><input id="reason" maxlength="300">
+<button id="approve">Approve</button><button class="alt" id="park">Park</button><p id="dmsg" role="status"></p></section></div>
+</div>
+<section id="s4"><h2>4. The register</h2><div id="reg"></div><button id="rep">Write the regulatory report</button>
+<div id="repbox" hidden><button class="alt" id="dl">Download</button><pre id="reptext"></pre></div></section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour" hidden><p id="ttext"></p><button id="tnext">Next</button><button class="alt" id="tend">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const ex=(title,unit,summary,data,action,affects,vendor,hours,readiness,evidence=[])=>({title,unit,summary,data,action,affects,vendor,hours,readiness,evidence,status:""});
+const EXAMPLES=[
+ex("Bill question reply drafts","Customer care","Drafts answers to billing questions for an agent to check.",["customer","internal"],"draft","customers",true,420,3),
+ex("Outage crew auto-dispatch","Grid operations","Sends crews without a dispatcher.",["grid"],"act","field",true,300,2),
+ex("Policy search for staff","HR","Finds the right page of the staff handbook.",["internal"],"suggest","staff",false,90,3)];
+let reg, cur=null, at=-1;
+const load=()=>{try{reg=JSON.parse(localStorage.reg)}catch(e){}if(!Array.isArray(reg))reg=structuredClone(EXAMPLES)};
+const save=()=>{try{localStorage.reg=JSON.stringify(reg)}catch(e){}};
+async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:j.detail.map(d=>d.loc.slice(1).join(".")+": "+d.msg).join("; "));return j}
+const read=()=>({title:$("title").value,unit:$("unit").value,summary:$("summary").value,
+ data:[...document.querySelectorAll("#data input:checked")].map(i=>i.value),action:$("action").value,affects:$("affects").value,
+ vendor:$("vendor").checked,hours:Number($("hours").value||0),readiness:Number($("readiness").value),evidence:cur?cur.evidence:[],status:""});
+function fill(r){for(const k of ["title","unit","summary","action","affects","hours","readiness"])$(k).value=r[k];$("vendor").checked=r.vendor;
+ document.querySelectorAll("#data input").forEach(i=>i.checked=r.data.includes(i.value))}
+async function show(item){const t=await post("/api/triage",item);cur=item;const o=$("out");o.className="";o.replaceChildren();
+ o.append(el("h3",item.title));const p=el("p");p.append(el("span",t.tier+" risk","badge "+t.tier),el("strong",t.lane_text));o.append(p);
+ o.append(el("p","Next: "+t.order+". "+t.hours_ready+" staff hours a month once data readiness is counted."));
+ o.append(el("strong","Why"));let u=el("ul");t.why.forEach(w=>u.append(el("li",w)));o.append(u);
+ o.append(el("strong","Who reviews"));u=el("ul");t.reviewers.forEach(r=>u.append(el("li",r.name+": "+r.why)));if(!t.reviewers.length)u.append(el("li","The business owner only"));o.append(u);
+ o.append(el("strong","Evidence needed"));t.evidence.forEach(e=>{const l=el("label",null,"chk"),c=el("input");c.type="checkbox";c.checked=e.done;
+  c.onchange=()=>{item.evidence=c.checked?[...item.evidence,e.id]:item.evidence.filter(x=>x!==e.id);item.status="";save();draw()};l.append(c,e.text);o.append(l)});
+ o.append(el("p","Training lab: "+t.lab));o.append(el("p",t.reportable?"Goes into the regulatory report.":"Not listed in the regulatory report."));
+ $("s3").hidden=false;$("dmsg").textContent=item.status}
+function draw(){const box=$("reg");box.replaceChildren();reg.forEach(r=>{const d=el("div",null,"item");d.append(el("strong",r.title),el("div",r.unit+" · "+(r.status||"Waiting"),"note"));
+ const b=el("button","Open","alt");b.setAttribute("aria-label","Open "+r.title);b.onclick=async()=>{fill(r);await show(r);$("s2").scrollIntoView()};d.append(b);box.append(d)});$("repbox").hidden=true}
+$("f").onsubmit=async e=>{e.preventDefault();$("ferr").textContent="";const had=reg.find(r=>r.title===$("title").value);const item=read();
+ item.evidence=had?had.evidence:[];
+ try{await show(item)}catch(x){$("ferr").textContent=x.message;return}
+ if(had){const same=JSON.stringify({...had,status:""})===JSON.stringify(item);if(same)item.status=had.status;reg[reg.indexOf(had)]=item}else reg=[...reg.slice(-29),item];
+ $("dmsg").textContent=item.status;save();draw();$("s2").scrollIntoView()};
+async function decide(decision){const m=$("dmsg");try{const r=await post("/api/decide",{intake:{...cur,status:""},decision,by:$("by").value,reason:$("reason").value});
+ cur.status=r.status;m.className="";m.textContent=r.status;save();draw()}catch(x){m.className="err";m.textContent="Refused. "+x.message}}
+$("approve").onclick=()=>decide("approve");$("park").onclick=()=>decide("park");
+$("rep").onclick=async()=>{const r=await post("/api/report",{items:reg});$("reptext").textContent=r.text;$("repbox").hidden=false;$("repbox").scrollIntoView()};
+$("dl").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([$("reptext").textContent],{type:"text/markdown"}));a.download="ai-register.md";a.click()};
+$("reset").onclick=()=>{try{localStorage.removeItem("reg")}catch(e){}location.reload()};
+const TOUR=[["s1","A team fills in a short request. The three example buttons fill the form for you."],
+["s2","Code sorts it: a risk level, a review lane, the reviewers and the evidence they need."],
+["s3","Try Approve before ticking the evidence: it is refused and says what is open."],
+["s4","Every request stays in the register. One button writes the summary for the regulatory report."]];
+function step(n){document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));at=n;if(n<0||n>=TOUR.length){$("tour").hidden=true;return}
+ const [id,text]=TOUR[n],s=$(id);if(id==="s3"&&s.hidden){show(reg[0]).then(()=>step(n));return}$("tour").hidden=false;$("ttext").textContent=(n+1)+" of "+TOUR.length+". "+text;
+ $("tnext").textContent=n===TOUR.length-1?"Finish":"Next";s.classList.add("hl");s.scrollIntoView({block:"start"})}
+$("startTour").onclick=()=>step(0);$("tnext").onclick=()=>step(at+1);$("tend").onclick=()=>step(-1);
+(async()=>{const o=await (await fetch("/api/options")).json();
+ o.units.forEach(u=>$("unit").add(new Option(u)));for(const[k,v]of Object.entries(o.actions))$("action").add(new Option(v,k));
+ for(const[k,v]of Object.entries(o.affects))$("affects").add(new Option(v,k));
+ for(const[k,v]of Object.entries(o.data)){const l=el("label",null,"chk"),c=el("input");c.type="checkbox";c.value=k;l.append(c,v);$("data").append(l)}
+ EXAMPLES.forEach(x=>{const b=el("button",x.title,"alt");b.type="button";b.onclick=()=>fill(x);$("examples").append(b)});
+ load();fill(EXAMPLES[0]);draw()})();
+</script></body></html>
