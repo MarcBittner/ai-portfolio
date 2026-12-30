@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In-memory graph compiler</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>In-memory graph compiler</h1>
+  <p>Compile a small neural network for an accelerator that multiplies inside its memory arrays: rewrite the graph, check the rewrite, tile the weights. The chip, its costs, the models and the weights are made up.</p>
+  <button id="tour" class="primary">Start guided tour</button>
+</header>
+<main>
+  <section id="s-model">
+    <h2>1. Model</h2>
+    <label for="sample">Sample</label>
+    <select id="sample"></select>
+    <label for="source">Graph (edit it: a mistake is reported with its line)</label>
+    <textarea id="source" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+  </section>
+
+  <section id="s-set">
+    <h2>2. Passes and chip</h2>
+    <div id="passes" class="checks"></div>
+    <label class="check"><input type="checkbox" id="replicate" checked> Copy busy layers into spare arrays</label>
+    <label class="check"><input type="checkbox" id="bug"> Plant a bug: batch-norm fold forgets the shift</label>
+    <div class="grid">
+      <label>Array rows <input type="number" id="rows" value="512" min="32" max="4096"></label>
+      <label>Array columns <input type="number" id="cols" value="512" min="32" max="4096"></label>
+      <label>Arrays on chip <input type="number" id="arrays" value="64" min="1" max="4096"></label>
+      <label>Weight bits <input type="number" id="weight_bits" value="4" min="2" max="8"></label>
+      <label>Input bits <input type="number" id="input_bits" value="8" min="1" max="16"></label>
+    </div>
+    <button id="compile" class="primary">Compile</button>
+    <p id="error" class="error" role="alert"></p>
+  </section>
+
+  <div id="results" hidden>
+    <section id="s-cost">
+      <h2>3. Cost, as written and compiled</h2>
+      <p id="verdict" class="verdict" role="status"></p>
+      <div class="stats" id="stats"></div>
+    </section>
+    <section id="s-check">
+      <h2>4. Is the rewrite still the same model?</h2>
+      <p class="hint">After each pass a reference interpreter runs a shrunk copy of the graph (same operators and wiring, at most 4 channels) and compares the output with the original.</p>
+      <ul class="cards" id="log"></ul>
+      <p id="quant"></p>
+    </section>
+    <section id="s-map">
+      <h2>5. Weights on the arrays</h2>
+      <p class="hint" id="resident"></p>
+      <ul class="cards" id="layers"></ul>
+    </section>
+    <section id="s-ir">
+      <h2>6. Intermediate representation</h2>
+      <h3>Compiled</h3>
+      <pre id="ir_after"></pre>
+      <details><summary>As written</summary><pre id="ir_before"></pre></details>
+    </section>
+  </div>
+</main>
+<div id="coach" hidden>
+  <p id="coach-text"></p>
+  <button id="coach-next" class="primary">Next</button> <button id="coach-end">End tour</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
