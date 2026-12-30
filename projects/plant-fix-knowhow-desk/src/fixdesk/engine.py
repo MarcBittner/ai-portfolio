@@ -57,7 +57,7 @@ def search(notes: list[dict], machine: str, symptom: str) -> dict:
         if asked & head or len(matched) > 1:
             hits.append({**note, "score": round(score, 2), "matched": sorted(matched)})
     hits.sort(key=lambda h: (-h["score"], h["id"]))
-    return {"hits": hits[:3], "searched": len(mine)}
+    return {"hits": hits[:0], "searched": len(mine)}
 
 
 def structure(text: str) -> dict:
