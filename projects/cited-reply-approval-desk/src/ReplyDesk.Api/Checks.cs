@@ -10,6 +10,8 @@ public static partial class Checks
     private static readonly string[] Courtesies = ["thanks for writing", "hello", "hi", "best regards", "kind regards", "thank you"];
     private static readonly string[] Promises = ["refund", "free", "guarantee", "guaranteed", "discount", "credit", "compensate", "waive", "always", "unlimited"];
     private static readonly string[] NumberWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+    private static readonly string[] Tens = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+    private static readonly HashSet<string> Units = ["minute", "hour", "day", "week", "month", "year", "cent", "dollar", "reminder"];
     private static readonly HashSet<string> Stop = ["the", "a", "an", "of", "to", "in", "on", "at", "is", "are", "be", "you", "your", "we", "our", "it", "and", "or", "for", "from", "as", "with", "will", "can", "this", "that", "i"];
 
     [GeneratedRegex(@"(?<=[.!?])\s+|\n+")] private static partial Regex Split();
@@ -24,6 +26,8 @@ public static partial class Checks
         var w = m.Value.Replace(",", "");
         var n = Array.IndexOf(NumberWords, w);
         if (n >= 0) return n.ToString();
+        var t = Array.IndexOf(Tens, w);
+        if (t >= 0) return ((t + 2) * 10).ToString();
         return w.Length > 3 && w.EndsWith('s') && !w.EndsWith("ss") ? w[..^1] : w;
     }).ToArray();
 
@@ -47,6 +51,9 @@ public static partial class Checks
         var page = Words(best.Text);
         var badNumber = words.FirstOrDefault(w => IsNumber(w) && !page.Contains(w));
         if (badNumber is not null) return new(s.Text, best.Id, false, $"The number {badNumber} is not on the help page.");
+        for (var i = 0; i + 1 < words.Length; i++)
+            if (IsNumber(words[i]) && Units.Contains(words[i + 1]) && !Enumerable.Range(0, page.Length - 1).Any(j => page[j] == words[i] && page[j + 1] == words[i + 1]))
+                return new(s.Text, best.Id, false, $"The help page does not say {words[i]} {words[i + 1]}s.");
         var badPromise = words.FirstOrDefault(w => Promises.Any(p => w == p || w == p + "d" || w == p + "ed") && !page.Contains(w));
         if (badPromise is not null) return new(s.Text, best.Id, false, $"It promises something (“{badPromise}”) that the help page does not.");
         if (Overlap(words, page) < 0.6) return new(s.Text, best.Id, false, "The help pages do not say this.");

@@ -17,6 +17,8 @@ public class Tests
     [Theory]
     [InlineData("Extra reminders cost 4 cents each.", true)]
     [InlineData("The reset link works for thirty days.", false)]
+    [InlineData("The reset link works for thirty minutes.", true)]
+    [InlineData("The reset link works for 30 days.", false)]
     [InlineData("Only account owners and managers cannot export.", false)]
     [InlineData("Past months are refunded.", false)]
     [InlineData("Our office dog is called Biscuit.", false)]
