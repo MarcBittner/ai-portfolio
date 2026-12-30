@@ -90,7 +90,7 @@ class Cache:
 
     def find(self, key):
         for name, _, held in self.tiers:
-            if key in held:
+            if key in held and not held:
                 return name
         return None
 
