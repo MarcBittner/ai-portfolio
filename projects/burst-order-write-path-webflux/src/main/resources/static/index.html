@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Burst-safe order write path</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202b;--dim:#556373;--line:#d8dee6;--go:#14508c;--ok:#1b6e3a;--bad:#a12a1f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 8px}
+p{margin:6px 0}.dim{color:var(--dim);font-size:.92rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.85rem;color:var(--dim)}
+input[type=number],input[type=text]{width:100%;padding:8px;font:inherit;border:1px solid var(--line);border-radius:6px}
+.check{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:.95rem;margin-top:8px}
+.check input{width:20px;height:20px}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--go);background:var(--go);color:#fff;cursor:pointer;margin:8px 6px 0 0}
+button.alt{background:#fff;color:var(--go)}button:disabled{opacity:.5}
+.out{margin-top:10px}.verdict{font-weight:650;padding:10px;border-radius:8px;border:2px solid}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px}.stat b{display:block;font-size:1.25rem}
+pre{background:#101820;color:#e6edf3;padding:10px;border-radius:8px;overflow:auto;max-height:320px;font-size:.8rem}
+#tour{position:sticky;bottom:0;background:#fff8e1;border:2px solid #b7860b;border-radius:10px;padding:10px 14px;z-index:2}
+#tour[hidden]{display:none}
+.mark{outline:3px solid #b7860b;outline-offset:3px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:.9rem}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+</style>
+</head>
+<body>
+<main>
+<h1>Burst-safe order write path</h1>
+<p>Orders arrive in a rush, clients retry, and the process that writes to long-term storage sometimes dies halfway. See whether every order is stored exactly once, then size the service for your own traffic.</p>
+<p class="dim">All orders here are made up. Java 21, Spring WebFlux, Project Reactor and a real Redis. The queue is a Redis stream (in place of SQS, Kafka or Kinesis). The long-term store is a table in memory that behaves like a warehouse MERGE; it is not Databricks.</p>
+<button id="start">Start the guided tour</button>
+
+<section id="one">
+<h2>1. One order, sent twice</h2>
+<div class="grid">
+<label>Idempotency key<input type="text" id="key"></label>
+<label>Amount in cents<input type="number" id="cents" value="4999"></label>
+</div>
+<button id="send">Send order</button><button id="fresh" class="alt">New key</button>
+<div class="out" id="oneOut" aria-live="polite"></div>
+</section>
+
+<section id="burst">
+<h2>2. A burst of orders</h2>
+<div class="grid">
+<label>Orders (1 to 2000)<input type="number" id="orders" value="800"></label>
+<label>Retried by the client, %<input type="number" id="retryPercent" value="25"></label>
+<label>Writer dies before confirming, % of batches<input type="number" id="crashPercent" value="15"></label>
+<label>Orders per write batch<input type="number" id="batchSize" value="50"></label>
+</div>
+<label class="check"><input type="checkbox" id="dedupe" checked>Refuse repeats at the door (Redis idempotency key)</label>
+<label class="check"><input type="checkbox" id="merge" checked>Write by order id (MERGE), not by plain append</label>
+<button id="run">Run the burst</button>
+<div class="out" id="runOut" aria-live="polite"></div>
+<div class="scroll" id="history"></div>
+</section>
+
+<section id="size">
+<h2>3. Size it for your traffic</h2>
+<p class="dim">Put in your own numbers. "Requests one pod handles" should come from a load test of your service.</p>
+<div class="grid">
+<label>Steady requests per second<input type="number" id="steadyRps" value="200"></label>
+<label>Peak requests per second<input type="number" id="peakRps" value="2000"></label>
+<label>Length of a burst, seconds<input type="number" id="burstSeconds" value="120"></label>
+<label>Requests one pod handles per second<input type="number" id="rpsPerPod" value="500"></label>
+<label>Batch writers<input type="number" id="writers" value="2"></label>
+<label>Rows per batch<input type="number" id="wbatch" value="500"></label>
+<label>One batch write takes, ms<input type="number" id="batchWriteMs" value="1000"></label>
+<label>Keep idempotency keys, hours<input type="number" id="keyHours" value="24"></label>
+</div>
+<button id="plan">Work out the plan</button>
+<div class="out" id="planOut" aria-live="polite"></div>
+</section>
+
+<div id="tour" hidden><p id="tourText"></p><button id="next">Next</button><button id="end" class="alt">End tour</button></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const num = id => $(id).value.trim() === '' ? null : Number($(id).value);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const fmt = n => n.toLocaleString('en-US');
+const money = c => '$' + (c / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const newKey = () => { $('key').value = 'key-' + Math.random().toString(36).slice(2, 10); };
+newKey();
+
+async function post(path, body, headers) {
+  const r = await fetch(path, {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, headers), body: JSON.stringify(body)});
+  return {status: r.status, data: await r.json().catch(() => ({error: 'The server answered ' + r.status + '.'}))};
+}
+async function busy(button, out, work) {
+  button.disabled = true;
+  if (!out.childElementCount) out.textContent = 'Working…';
+  try { await work(); } catch (e) { out.replaceChildren(el('p', 'Could not reach the server. Try again.', 'bad')); }
+  button.disabled = false;
+}
+const failure = d => el('p', d.error || d.message || 'Something went wrong.', 'bad');
+
+$('fresh').onclick = () => { newKey(); $('oneOut').replaceChildren(); };
+$('send').onclick = () => busy($('send'), $('oneOut'), async () => {
+  const key = $('key').value;
+  const r = await post('/api/orders', {orderId: 'ord-' + key, cents: num('cents') ?? 0}, {'Idempotency-Key': key});
+  if ($('oneOut').textContent === 'Working…') $('oneOut').replaceChildren();
+  const line = r.data.result
+    ? el('p', 'Answer ' + r.status + ': ' + r.data.message, r.data.result === 'conflict' ? 'bad' : 'ok')
+    : failure(r.data);
+  $('oneOut').prepend(line);
+});
+
+const runs = [];
+$('run').onclick = () => busy($('run'), $('runOut'), async () => {
+  const dedupe = $('dedupe').checked, merge = $('merge').checked;
+  const r = await post('/api/runs', {orders: num('orders'), retryPercent: num('retryPercent'), crashPercent: num('crashPercent'), batchSize: num('batchSize'), dedupe, merge});
+  if (r.status !== 200) { $('runOut').replaceChildren(failure(r.data)); return; }
+  const d = r.data, good = !d.extraRows && !d.lostOrders;
+  const stats = el('div', undefined, 'stats');
+  [['Requests received', fmt(d.requests)], ['Queued', fmt(d.accepted)], ['Repeats refused', fmt(d.repeatsStopped)],
+   ['Write batches', fmt(d.batches)], ['Writer deaths', fmt(d.writerCrashes)], ['Delivered again', fmt(d.messagesRedelivered)],
+   ['Rows stored', fmt(d.rows)], ['Extra rows', fmt(d.extraRows)], ['Orders lost', fmt(d.lostOrders)],
+   ['True total', money(d.trueCents)], ['Stored total', money(d.storedCents)], ['Intake / write time', d.intakeMs + ' / ' + d.drainMs + ' ms']
+  ].forEach(([k, v]) => { const s = el('div', undefined, 'stat'); s.append(el('span', k, 'dim'), el('b', v)); stats.append(s); });
+  $('runOut').replaceChildren(el('div', d.verdict, 'verdict ' + (good ? 'ok' : 'bad')), stats);
+  runs.unshift([dedupe ? 'on' : 'off', merge ? 'on' : 'off', fmt(d.orders), fmt(d.rows), fmt(d.extraRows), money(d.storedCents - d.trueCents)]);
+  const table = el('table');
+  [['Refuse repeats', 'Merge by id', 'Orders', 'Rows', 'Extra rows', 'Overstated by'], ...runs.slice(0, 6)].forEach((row, i) => {
+    const tr = el('tr'); row.forEach(c => tr.append(el(i ? 'td' : 'th', c))); table.append(tr);
+  });
+  $('history').replaceChildren(el('p', 'Your runs, newest first', 'dim'), table);
+});
+
+$('plan').onclick = () => busy($('plan'), $('planOut'), async () => {
+  const body = {};
+  ['steadyRps', 'peakRps', 'burstSeconds', 'rpsPerPod', 'writers', 'batchWriteMs', 'keyHours'].forEach(k => body[k] = num(k));
+  body.batchSize = num('wbatch');
+  const r = await post('/api/size', body);
+  if (r.status !== 200) { $('planOut').replaceChildren(failure(r.data)); return; }
+  const d = r.data, stats = el('div', undefined, 'stats');
+  [['Pods, quiet to peak', d.minPods + ' to ' + d.maxPods], ['Writers can store', fmt(d.writerRowsPerSecond) + ' rows/s'],
+   ['Queue after one burst', fmt(d.backlogAtPeak)], ['Time to empty it', d.drainSeconds === null ? 'never' : fmt(d.drainSeconds) + ' s'],
+   ['Redis for keys, about', fmt(d.idempotencyMegabytes) + ' MB']
+  ].forEach(([k, v]) => { const s = el('div', undefined, 'stat'); s.append(el('span', k, 'dim'), el('b', v)); stats.append(s); });
+  $('planOut').replaceChildren(stats, ...d.warnings.map(w => el('p', w, 'bad')));
+  [['Kubernetes deployment and autoscaler', d.kubernetes], ['K6 load test: steady, then a burst', d.k6]].forEach(([title, text]) => {
+    const copy = el('button', 'Copy', 'alt');
+    copy.onclick = () => navigator.clipboard.writeText(text).then(() => copy.textContent = 'Copied', () => copy.textContent = 'Select the text to copy');
+    const det = el('details'); det.append(el('summary', title), copy, el('pre', text)); $('planOut').append(det);
+  });
+});
+
+const steps = [
+  ['one', 'Press "Send order", then press it again. The second time nothing new is queued. Change the amount and send once more: the key is refused.'],
+  ['burst', 'Press "Run the burst". Clients retry and the writer dies now and then, yet every order is stored once.'],
+  ['burst', 'Now untick "Write by order id" and run again. The batches delivered a second time are counted twice.'],
+  ['burst', 'Untick "Refuse repeats" too and run again. Client retries now inflate the total as well. Compare the rows in the table.'],
+  ['size', 'Put in your own traffic and press "Work out the plan". Open the Kubernetes file and the K6 test and copy them.']];
+let step = 0;
+function show() {
+  document.querySelectorAll('.mark').forEach(e => e.classList.remove('mark'));
+  $('tour').hidden = step < 0;
+  if (step < 0) return;
+  const [id, text] = steps[step];
+  $('tourText').textContent = 'Step ' + (step + 1) + ' of ' + steps.length + '. ' + text;
+  $('next').textContent = step === steps.length - 1 ? 'Finish' : 'Next';
+  $(id).classList.add('mark');
+  $(id).scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+$('start').onclick = () => { step = 0; show(); };
+$('next').onclick = () => { step = step === steps.length - 1 ? -1 : step + 1; show(); };
+$('end').onclick = () => { step = -1; show(); };
+</script>
+</body>
+</html>
