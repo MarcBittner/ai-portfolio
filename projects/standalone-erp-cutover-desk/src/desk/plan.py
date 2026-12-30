@@ -1,6 +1,19 @@
 """Trial load, tie-out, critical path, go or no-go and the first close. No model decides anything."""
 
-from .data import ACCOUNTS, ADMINS, CAD_RATE, CLOSE, DUPLICATE_OF, FIXES, LINES, MAPPING, ROLLBACK_HOUR, SPARE_HOURS, TASKS, WINDOW_HOURS
+from .data import (
+    ACCOUNTS,
+    ADMINS,
+    CAD_RATE,
+    CLOSE,
+    DUPLICATE_OF,
+    FIXES,
+    LINES,
+    MAPPING,
+    ROLLBACK_HOUR,
+    SPARE_HOURS,
+    TASKS,
+    WINDOW_HOURS,
+)
 
 TARGET = {**MAPPING, "1450": "1250", "2600": "2650"}
 TASK_IDS = [t[0] for t in TASKS]
