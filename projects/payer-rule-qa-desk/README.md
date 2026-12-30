@@ -13,6 +13,8 @@ what it read, against the chart and against that plan's rules. This app is that 
 
 All plans, policies, patients and AI answers are made up. No model is called.
 
+![A caught error with the chart line that proves it](docs/screenshot.png)
+
 ## Try it
 
 1. Press **Start the guided tour**, or work down the page.
