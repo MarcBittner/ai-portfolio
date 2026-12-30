@@ -59,7 +59,7 @@ app.MapPost("/api/release", (Ask ask, HttpContext c) =>
 {
     if (Invalid(ask) is { } bad) return bad;
     var report = release.Run(release.Find(ask.Model)!, ask.Cut!.Value, ask.Limit!.Value);
-    if (!report.Pass && report.Cut > 1)
+    if (!report.Pass)
         return Results.Json(new { field = "model", error = "Not released: " + string.Join(" ", report.Checks.Where(x => !x.Pass).Select(x => x.Detail)) }, statusCode: 409);
     var visitor = Visitor(c);
     log.Add(visitor, report.Model, report.Cut, report.Limit, "released");
