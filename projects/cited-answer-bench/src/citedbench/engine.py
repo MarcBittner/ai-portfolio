@@ -107,7 +107,7 @@ def answer(question, version=1, size=2):
     steps.append({"thought": f"The question has {len(parts)} part(s). Answer each from a source, or say there is none."})
     for part in parts:
         token = next((s for s, (name, _, _) in MARKET.items() if re.search(rf"\b({s}|{name})\b", part, re.I)), None)
-        if token and re.search(r"\b(price|volume|worth|trading)\b", part, re.I):
+        if token and re.search(r"\b(price(?! feed)|volume|worth|trading)\b", part, re.I):
             name, price, volume = MARKET[token]
             steps.append({"thought": "A market number comes from the table, not from the documents.", "action": f"market_table({token})",
                           "observation": f"price ${price}, daily volume ${volume}m"})

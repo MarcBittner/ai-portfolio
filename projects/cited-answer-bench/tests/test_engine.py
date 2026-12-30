@@ -37,3 +37,8 @@ def test_drift_alarm_names_the_questions_that_broke():
 def test_bad_input_is_refused():
     assert client.get("/api/ask", params={"q": "x" * 301}).status_code == 422
     assert client.get("/api/eval", params={"size": 9}).status_code == 422
+
+
+def test_a_question_about_price_feeds_goes_to_the_documents():
+    claim = engine.answer("What happens if Harbor price feeds disagree?")["claims"][0]
+    assert claim["source"].startswith("harbor-risk")
