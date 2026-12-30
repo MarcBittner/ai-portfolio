@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rollout blueprint</title>
+<style>
+:root{--ink:#1b2330;--mut:#5a6474;--line:#dde1e8;--acc:#3346c9;--bg:#f5f6f9}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1180px;margin:auto;padding:14px}h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:22px 0 8px}p{margin:6px 0}
+.mut{color:var(--mut)}.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+button,select,input{font:inherit;min-height:40px;border-radius:8px;border:1px solid #b9c0cd;background:#fff;padding:6px 10px;max-width:100%}
+button{cursor:pointer}button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}label.row{gap:5px;min-height:32px}
+.tag{display:inline-block;border-radius:99px;padding:0 8px;font-size:12px;background:#e8ebfb;color:var(--acc)}
+.bad{background:#fdecec;color:#a11d1d}.note{border-left:4px solid var(--acc)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.hl{outline:3px solid #f0a500;outline-offset:3px}
+</style></head><body><main>
+<h1>Rollout blueprint: where should AI go first in an ad team?</h1>
+<p class="mut">Change what you know about a client's teams and the plan is rebuilt by written rules. The client, Harbor Lane Drinks, and every figure are invented.</p>
+<div class="card note" id="tour"><p><b id="tt"></b></p><p id="tx"></p><div class="row"><button class="go" id="next">Start the tour</button><button id="reset">Reset</button></div></div>
+<h2 id="h-ask">The client wants to start with</h2>
+<div class="card" id="askbox"><div class="row"><select id="ask" aria-label="The client wants to start with"></select></div><p id="push"></p><p class="mut" id="ttv"></p></div>
+<h2>The plan</h2><div class="grid" id="waves"></div>
+<h2>Sign off and write the blueprint</h2>
+<div class="card" id="sign"><p id="open"></p><div class="row"><input id="who" placeholder="Name of who signs off" aria-label="Name of who signs off" maxlength="80"><button class="go" id="write">Write the blueprint</button></div><p id="msg" role="status"></p><pre id="out" hidden></pre></div>
+<h2>Back to the product team</h2><div class="card" id="fb"></div>
+</main><script>
+let changes={},ask="film",data,step=-1
+const $=id=>document.getElementById(id)
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.detail);return j}
+function set(id,k,v){(changes[id]??={})[k]=v;return load()}
+function card(w){const c=el("div",null,"card");c.id="w-"+w.id
+ const h=el("p");h.append(el("b",w.name+" "),el("span",w.team,"tag"));if(w.stuck)h.append(" ",el("span",`stuck pilot, ${w.pilot_weeks} weeks`,"tag bad"))
+ c.append(h,el("p",`${w.hours} hours a week. ${w.reason}`),el("p",`Measure: ${w.measure}. Review: ${w.gate.toLowerCase()}.`,"mut"))
+ const r=el("div",null,"row");r.append(el("span",w.who+":"))
+ const s=el("select");s.setAttribute("aria-label",w.name+": "+w.who);for(const v of["champion","neutral","blocker"])s.add(new Option(v,v,false,v===w.stance));s.onchange=()=>set(w.id,"stance",s.value);r.append(s);c.append(r)
+ if(w.action)c.append(el("p","Next move: "+w.action))
+ const t=el("div",null,"row")
+ for(const[k,label]of[["data_ready","inputs ready"],["owner","named owner"],["metric","success number"]]){const l=el("label",null,"row"),i=el("input");i.type="checkbox";i.checked=w[k];i.style.minHeight="0";i.onchange=()=>set(w.id,k,i.checked);l.append(i,label);t.append(l)}
+ c.append(t);return c}
+function render(){const by=Object.fromEntries(data.workflows.map(w=>[w.id,w]))
+ if(!$("ask").length)for(const w of data.workflows)$("ask").add(new Option(w.name,w.id))
+ $("ask").value=ask;$("push").textContent=data.pushback;$("ttv").textContent="First proof. "+data.time_to_value
+ $("waves").replaceChildren(...data.waves.map(v=>{const col=el("div");col.style.cssText="display:grid;gap:10px;align-content:start;min-width:0"
+  col.append(el("p",`Wave ${v.wave}, ${v.weeks.toLowerCase()}. By its end: ${v.breadth} of ${data.teams} teams, ${v.depth}% of repeatable hours covered.`));col.firstChild.style.fontWeight="600"
+  col.append(...v.ids.map(i=>card(by[i])));if(!v.ids.length)col.append(el("div","Nothing in this wave.","card mut"));return col}))
+ $("open").textContent=data.open.length?"Open before this can be sent: "+data.open.join("; "):"Nothing open. It can be signed off."
+ const u=el("ul");for(const f of data.feedback.slice(0,4))u.append(el("li",`${f.gap} (${f.workflow}, ${f.hours} hours a week)`));$("fb").replaceChildren(el("p","Gaps these workflows hit, largest first."),u)}
+async function load(){data=await post("/api/plan",{changes,ask});$("out").hidden=true;$("msg").textContent="";render()}
+async function write(){$("msg").textContent="";$("out").hidden=true
+ try{const j=await post("/api/blueprint",{changes,ask,approver:$("who").value});$("out").textContent=j.markdown;$("out").hidden=false;$("msg").textContent="Blueprint written."}catch(e){$("msg").textContent=e.message}}
+const STEPS=[
+ ["1. The client's ask","The chief marketing officer wants the hero film first. The answer says why not, and what to start with.","askbox",()=>{}],
+ ["2. A resisting director","The creative director is a blocker, so concept work waits and gets a next move.","w-concepts",()=>{}],
+ ["3. Try to send it","Two pilots have run for weeks with no way to judge them. The sign-off is refused.","sign",async()=>{$("who").value||="Engagement lead";await write()}],
+ ["4. Decide the pilots","Give both pilots an owner and a success number, then write the blueprint.","sign",async()=>{for(const id of["banners","local"])changes[id]={...changes[id],owner:true,metric:true};await load();$("who").value||="Engagement lead";await write()}],
+ ["5. Your turn","Change a stance or untick an input and watch the waves move.","waves",()=>{}]]
+$("next").onclick=async()=>{step=(step+1)%STEPS.length;const[t,x,target,act]=STEPS[step];document.querySelector(".hl")?.classList.remove("hl");await act()
+ $("tt").textContent=t;$("tx").textContent=x;$("next").textContent=step===STEPS.length-1?"Start again":"Next step";const n=$(target);n.classList.add("hl");n.scrollIntoView({block:"nearest",behavior:"smooth"})}
+function reset(){changes={};ask="film";step=-1;$("who").value="";document.querySelector(".hl")?.classList.remove("hl");$("tt").textContent="A five-step tour";$("tx").textContent="About a minute.";$("next").textContent="Start the tour";return load()}
+$("reset").onclick=reset;$("ask").onchange=()=>{ask=$("ask").value;load()};$("write").onclick=write
+reset()
+</script></body></html>
