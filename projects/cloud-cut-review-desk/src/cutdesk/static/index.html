@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud cut review desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#182230;--mute:#596579;--line:#d8dee8;--bg:#f4f6fa;--acc:#1d4ed8;--ok:#166534;--bad:#b42318;--warn:#8a5300}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main,header{max-width:1100px;margin:auto;padding:14px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .3em}h3{font-size:1rem;margin:.2em 0}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.mute{color:var(--mute)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+button,select,input{font:inherit;min-height:42px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;max-width:100%}
+button{cursor:pointer;font-weight:600}button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+label{display:flex;gap:8px;align-items:flex-start;margin:.35em 0}label input{min-height:0;margin-top:5px}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.85rem;font-weight:700;border:1px solid currentColor}
+.agent{color:var(--ok)}.owner{color:var(--warn)}.blocked{color:var(--bad)}
+input[type=number]{width:6.5em}.big{font-size:1.3rem;font-weight:700}.field{display:block}.field input{display:block;margin-top:3px}
+.bad{color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;margin:.5em 0;font:15px/1.5 system-ui,sans-serif}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;background:#10182b;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour p{margin:.2em 0 .7em}#tour[hidden]{display:none}
+.spot{outline:3px solid var(--acc);outline-offset:3px}
+body.touring{padding-bottom:240px}
+</style>
+</head>
+<body>
+<header>
+<h1>Cloud cut review desk</h1>
+<p class="mute">A cost agent proposes cuts to the cloud bill. Rules check each one against reliability before it counts: what an agent may apply alone, what needs an owner, what is not done. All services and numbers here are made up.</p>
+<button class="go" id="tourStart">Guided tour</button>
+</header>
+<main>
+<section id="s1"><h2>1. The rules</h2>
+<div class="row">
+<label class="field">Extra traffic to plan for, % <input type="number" id="growth" min="0" max="200" value="0"></label>
+<label class="field">Highest peak load allowed, % <input type="number" id="limit" min="40" max="90" value="70"></label>
+<label class="field">Agent may change alone, up to $ a month <input type="number" id="agent_limit" min="0" max="100000" step="500" value="5000"></label>
+</div>
+<p id="note" role="status" class="bad"></p></section>
+
+<section id="s2"><h2>2. Services this month</h2>
+<p class="mute">Edit peak load or error budget left and every verdict follows.</p>
+<div class="grid" id="services"></div></section>
+
+<section id="s3"><h2>3. Proposed cuts</h2>
+<div class="row"><label for="who">Owner</label><input id="who" placeholder="Your name" maxlength="60"></div>
+<p id="count" role="status" class="big"></p>
+<div class="grid" id="cuts"></div></section>
+
+<section id="s4"><h2>4. This week's update for leadership</h2>
+<pre id="update"></pre>
+<div class="row"><button id="copy">Copy update</button><button id="reset">Start over</button></div></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><button class="go" id="tourNext">Next</button> <button id="tourEnd">End tour</button></div>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const money = n => "$" + n.toLocaleString("en-US");
+let state, services = {}, picked = [], approvals = {}, run = 0;
+
+async function call(body) {
+  const r = await fetch("/api/plan", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "The request was not accepted.");
+  return j;
+}
+const guard = fn => async () => { try { $("#note").textContent = ""; await fn(); } catch (e) { $("#note").textContent = e.message; $("#note").scrollIntoView({block: "center"}); } };
+const num = id => { const v = $("#" + id).value; if (v === "") throw new Error(id + ": type a number."); return Number(v); };
+
+async function refresh(redrawServices) {
+  const mine = ++run;
+  const next = await call({growth: num("growth"), limit: num("limit"), agent_limit: num("agent_limit"), services, picked, approvals});
+  if (mine !== run) return;
+  state = next;
+  if (redrawServices) drawServices();
+  drawCuts();
+  $("#update").textContent = state.update;
+}
+
+function drawServices() {
+  $("#services").replaceChildren(...Object.entries(state.services).map(([id, s]) => {
+    const field = (key, text) => {
+      const input = el("input", {type: "number", value: s[key], min: key === "peak" ? 1 : 0, max: 100, id: id + "-" + key});
+      input.onchange = guard(async () => {
+        services[id] = {peak: Number($("#" + id + "-peak").value), budget: Number($("#" + id + "-budget").value)};
+        await refresh(false);
+      });
+      return el("label", {className: "field"}, text, input);
+    };
+    return el("div", {className: "card"}, el("h3", {textContent: s.name}),
+      el("p", {className: "mute", textContent: s.cloud + " · " + money(s.cost) + " a month · " + s.replicas + " copies in " + s.zones + " zones" + (s.stateful ? " · holds data" : "")}),
+      el("div", {className: "row"}, field("peak", "Peak load, %"), field("budget", "Error budget left, %")));
+  }));
+}
+
+async function add(c) { picked.push(c.id); await refresh(false); }
+async function remove(c) { picked = picked.filter(p => p !== c.id); delete approvals[c.id]; await refresh(false); }
+async function approve(c) {
+  const by = $("#who").value.trim();
+  if (!by) { $("#count").textContent = "Type your name before you approve."; $("#who").focus(); return; }
+  approvals[c.id] = {by, stamp: c.stamp};
+  await refresh(false);
+}
+
+const LABEL = {agent: "agent may apply", owner: "owner must approve", blocked: "blocked"};
+const STATE = {planned: "In the plan", waiting: "Waiting for an owner", dropped: "Picked, but stopped by a rule"};
+
+function drawCuts() {
+  const extra = state.voided.length ? " An earlier approval no longer counts: the numbers changed." : "";
+  $("#count").textContent = "Planned saving " + money(state.saved) + " of " + money(state.total) + " a month. " + money(state.waiting) + " waiting." + extra;
+  $("#cuts").replaceChildren(...state.cuts.map(c => {
+    const buttons = [];
+    if (c.status === "open") buttons.push(el("button", {className: "go", textContent: "Add to plan", disabled: c.verdict === "blocked", onclick: guard(() => add(c))}));
+    else buttons.push(el("button", {textContent: "Take out", onclick: guard(() => remove(c))}));
+    if (c.status === "waiting") buttons.unshift(el("button", {className: "go", textContent: "Approve", onclick: guard(() => approve(c))}));
+    return el("div", {className: "card", id: "cut-" + c.id},
+      el("span", {className: "tag " + c.verdict, textContent: LABEL[c.verdict]}),
+      el("h3", {textContent: c.title}),
+      el("p", {className: "mute", textContent: state.services[c.service].name + " · saves " + money(c.saving) + " a month · after: " + c.after}),
+      ...c.reasons.map(r => el("p", {textContent: r})),
+      el("p", {className: "mute", textContent: (STATE[c.status] || "Not picked") + (c.by ? ", approved by " + c.by : "") + "."}),
+      el("div", {className: "row"}, ...buttons));
+  }));
+}
+
+async function reset() {
+  services = {}; picked = []; approvals = {};
+  $("#growth").value = 0; $("#limit").value = 70; $("#agent_limit").value = 5000;
+  await refresh(true);
+}
+
+const TOUR = [
+  ["#s1", "These rules decide every verdict: traffic to plan for, the highest peak load, and how much money an agent may change without a person.", reset],
+  ["#cut-api-size", "Smaller API machines pass every rule, so an agent may apply it. The tour adds it.", async () => { picked = ["api-size"]; await refresh(false); }],
+  ["#cut-api-replicas", "Fewer API copies also passed on its own. With smaller machines already planned, the two together are too much, so it is blocked.", null],
+  ["#cut-runners-spot", "Spot runners save the most, more than an agent may change alone. An owner approves it; the tour signs as a stand-in.", async () => {
+    picked = ["api-size", "runners-spot"]; await refresh(false);
+    approvals["runners-spot"] = {by: "Tour stand-in", stamp: state.cuts.find(c => c.id === "runners-spot").stamp}; await refresh(false); }],
+  ["#s4", "The update says what goes ahead, who approved it, when to undo it, and what is not being done and why.", null],
+];
+let step = 0;
+async function tour(i) {
+  document.querySelectorAll(".spot").forEach(e => e.classList.remove("spot"));
+  if (i >= TOUR.length || i < 0) { $("#tour").hidden = true; document.body.classList.remove("touring"); return; }
+  step = i;
+  const [sel, text, act] = TOUR[i];
+  $("#tour").hidden = false; document.body.classList.add("touring");
+  $("#tourText").textContent = (i + 1) + " of " + TOUR.length + ". " + text;
+  $("#tourNext").textContent = i === TOUR.length - 1 ? "Finish" : "Next";
+  $("#tourNext").disabled = true;
+  try { if (act) await act(); } catch (e) { $("#tourText").textContent = e.message; }
+  $("#tourNext").disabled = false;
+  $(sel).classList.add("spot"); $(sel).scrollIntoView({block: "start"});
+}
+
+["growth", "limit", "agent_limit"].forEach(id => $("#" + id).onchange = guard(() => refresh(false)));
+$("#copy").onclick = guard(async () => { await navigator.clipboard.writeText($("#update").textContent); $("#copy").textContent = "Copied"; });
+$("#reset").onclick = guard(reset);
+$("#tourStart").onclick = guard(() => tour(0));
+$("#tourNext").onclick = guard(() => tour(step + 1));
+$("#tourEnd").onclick = () => tour(-1);
+guard(() => refresh(true))();
+</script>
+</body>
+</html>
