@@ -253,7 +253,7 @@ def shape_text(i):
 
 def note(tested, leak_seen=False):
     """A research note built only from what this visitor has run."""
-    true, strong = catalogue()[1], catalogue()[2]
+    strong = catalogue()[2]
     model = fitted(tested)
     mean, sd = model.predict()
     chosen = tested[START:]
