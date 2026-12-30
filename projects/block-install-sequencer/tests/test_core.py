@@ -84,7 +84,8 @@ def test_early_report_wrong_source_and_missing_field_name_the_field():
 def test_failed_inspection_reopens_the_modules():
     s = core.new_state()
     bay_with_tube_done(s)
-    run(s, msg("mes.dispatch", order="A1-modules"), job("A1-modules", "started"), job("A1-modules", "finished"), msg("mes.dispatch", order="A1-inspect"), job("A1-inspect", "started"), msg("qc.result", order="A1-inspect", **{"pass": False}))
+    run(s, msg("mes.dispatch", order="A1-modules"), job("A1-modules", "started"), job("A1-modules", "finished"))
+    run(s, msg("mes.dispatch", order="A1-inspect"), job("A1-inspect", "started"), msg("qc.result", order="A1-inspect", **{"pass": False}))
     assert s["orders"]["A1-modules"] == {"row": "A", "bay": 1, "step": "modules", "status": "ready", "rework": 1}
     assert s["orders"]["A1-inspect"]["status"] == "waiting"
 
