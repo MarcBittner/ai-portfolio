@@ -29,7 +29,8 @@ def test_writes_made_during_an_unfenced_copy_are_reported_lost():
 
 def test_disk_full_rolls_back_to_the_old_database_and_without_rollback_stays_half_done():
     good = run(fail_step="restore", failure="disk_full")
-    assert (good["state"], good["endpoint"], [d["name"] for d in good["databases"]]) == ("rolled back", "db-old", ["db-old"])
+    assert (good["state"], good["endpoint"]) == ("rolled back", "db-old")
+    assert [d["name"] for d in good["databases"]] == ["db-old"]
     assert good["serving"] == good["accepted"]
     assert run(fail_step="restore", failure="disk_full", guards={"rollback": False})["state"] == "stuck half-way"
 
