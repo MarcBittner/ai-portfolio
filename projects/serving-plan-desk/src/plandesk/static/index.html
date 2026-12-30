@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serving plan desk</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0f1419;color:#e6edf3}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 180px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}h3{font-size:.95rem;margin:.8em 0 .3em}
+.muted{color:#9aa7b4}
+section{background:#171e26;border:1px solid #2b3540;border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+label{display:block;font-size:.85rem;color:#9aa7b4;min-width:0}
+input,select,textarea{width:100%;background:#0f1419;color:#e6edf3;border:1px solid #3a4754;border-radius:6px;padding:8px;font:inherit}
+input[type=checkbox]{width:auto}
+textarea{font:13px/1.4 ui-monospace,monospace;height:150px}
+button{background:#2f81f7;color:#fff;border:0;border-radius:6px;padding:10px 14px;font:inherit;cursor:pointer}
+button.alt{background:#2b3540}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.plan{display:block;width:100%;text-align:left;background:#0f1419;border:1px solid #2b3540;margin:6px 0;overflow-wrap:anywhere}
+.plan[aria-pressed=true]{border-color:#3fb950}
+.tag{font-weight:600;color:#3fb950}.short{color:#f0b429}
+dl{margin:0}dt{font-weight:600;margin-top:8px}dd{margin:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;background:#0f1419;padding:10px;border-radius:6px}
+ul{padding-left:1.1em;margin:.3em 0}li{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{text-align:right;padding:5px 4px;border-bottom:1px solid #2b3540}
+.bad{color:#ff7b72}
+#error,#benchError{color:#ff7b72;overflow-wrap:anywhere}
+#verdict{font-size:1.05rem;font-weight:600}
+.hl{outline:3px solid #f0b429;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#22303d;border:1px solid #f0b429;border-radius:10px;padding:12px;z-index:5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Serving plan desk</h1>
+<p class="muted">You have an open-weight model, some GPUs and a latency promise to keep. Get a serving plan with its reasons, then test the promise against benchmark numbers. All figures and sample data are made up and the estimates are simple formulas, not measurements. Nothing you enter is stored.</p>
+<div class="bar"><button id="tourBtn" class="alt">Guided tour</button></div>
+
+<section id="s-in">
+<h2>1. Model, hardware, promise</h2>
+<form id="form">
+<div class="fields">
+<label>Model shape<select id="model"></select></label>
+<label>GPU<select id="gpu"></select></label>
+<label>GPUs per node<input id="gpus_per_node" type="number" min="1" max="16"></label>
+<label>Nodes<input id="nodes" type="number" min="1" max="32"></label>
+<label>Lowest precision your quality tests passed<select id="lowest_precision"><option value="fp16">FP16/BF16</option><option value="fp8">FP8</option><option value="int4">INT4</option></select></label>
+<label>Prompt tokens<input id="prompt_tokens" type="number" min="1"></label>
+<label>Output tokens<input id="output_tokens" type="number" min="1"></label>
+<label>Requests in flight at peak<input id="concurrency" type="number" min="1"></label>
+<label>Time to first token, ms at most<input id="ttft_ms" type="number" min="10"></label>
+<label>Time per output token, ms at most<input id="tpot_ms" type="number" min="1"></label>
+<label>GPU link, GB/s<input id="gpu_link_gb" type="number" min="1"></label>
+<label>Node link, Gbit/s<input id="node_link_gbit" type="number" min="1"></label>
+</div>
+<label><input id="shared_prefix" type="checkbox"> Requests share a long prompt prefix</label>
+<div class="bar"><button id="run">Plan the deployment</button><button type="button" id="reset" class="alt">Reset example</button></div>
+</form>
+<p id="error" role="alert"></p>
+</section>
+
+<section id="s-plan">
+<h2>2. Ranked plans</h2>
+<p id="summary" class="muted"></p>
+<div id="plans"></div>
+<h3>Why the first one</h3>
+<dl id="reasons"></dl>
+<h3>Starting command</h3>
+<pre id="command"></pre>
+<p class="muted">Check the flags against the version of the runtime you run.</p>
+<details><summary id="rejSum"></summary><ul id="rejected"></ul></details>
+<div class="bar"><button id="copy" class="alt">Copy decision record</button></div>
+<pre id="record" hidden></pre>
+</section>
+
+<section id="s-bench">
+<h2>3. Check it against a benchmark</h2>
+<label for="bench">Measured on one replica of the chosen plan: concurrency, TTFT ms, TPOT ms</label>
+<textarea id="bench" spellcheck="false"></textarea>
+<div class="bar"><button id="check">Check the promise</button><button id="apply" class="alt" hidden>Re-rank with the measured factor</button></div>
+<p id="benchError" role="alert"></p>
+<p id="verdict" aria-live="polite"></p>
+<p id="drift" class="short"></p>
+<div class="scroll"><table id="rows"></table></div>
+</section>
+
+<section>
+<h2>What the estimate leaves out</h2>
+<ul class="muted">
+<li>Speculative decoding, prefill and decode disaggregation, expert parallelism, prefix cache hits and scheduler details.</li>
+<li>Memory speed is taken at 60% and compute at 50% of the card figure; 2 GiB per GPU go to the runtime.</li>
+<li>That is why the last word goes to a benchmark: the promise in step 3 comes only from measured levels.</li>
+</ul>
+</section>
+</main>
+
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+<p id="tourText"></p>
+<div class="bar"><button id="next">Next</button><button id="close" class="alt">Close</button></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const NUM = ["gpus_per_node","nodes","prompt_tokens","output_tokens","concurrency","ttft_ms","tpot_ms","gpu_link_gb","node_link_gbit"];
+const SEL = ["model","gpu","lowest_precision"];
+let options, result, chosen, factor = 1;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function values() {
+  const v = {shared_prefix: $("shared_prefix").checked};
+  NUM.forEach(k => v[k] = Number($(k).value));
+  SEL.forEach(k => v[k] = $(k).value);
+  return v;
+}
+function fill() {
+  const d = options.defaults;
+  NUM.concat(SEL).forEach(k => $(k).value = d[k]);
+  $("shared_prefix").checked = d.shared_prefix;
+  $("bench").value = options.bench;
+}
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : j.detail.map(d => d.loc.slice(1).join(".") + ": " + d.msg).join("; "));
+  return j;
+}
+function clearCheck() {
+  $("verdict").textContent = $("drift").textContent = $("benchError").textContent = "";
+  $("rows").replaceChildren();
+  $("apply").hidden = true;
+}
+async function plan(keep) {
+  $("error").textContent = "";
+  if (!keep) factor = 1;
+  try {
+    result = await post("/api/plan", {...values(), factor});
+  } catch (e) {
+    result = null;
+    $("error").textContent = e.message;
+    ["plans","reasons","rejected"].forEach(i => $(i).replaceChildren());
+    ["summary","command","record","rejSum"].forEach(i => $(i).textContent = "");
+    return;
+  }
+  chosen = result.best;
+  if (!keep) clearCheck();
+  const fit = result.plans.length;
+  $("summary").textContent = fit
+    ? result.tried + " combinations tried, " + result.rejected.length + " ruled out." + (factor !== 1 ? " Timings corrected by the measured factor " + factor + "." : "") + " Tap a plan to benchmark it."
+    : "No combination of " + result.tried + " meets the targets. Open the list below to see why, then add GPUs, allow a lower precision or relax a target.";
+  $("plans").replaceChildren(...result.plans.map((p, i) => {
+    const b = el("button", undefined, "plan");
+    b.type = "button";
+    b.setAttribute("aria-pressed", p.id === chosen);
+    b.append(el("span", (i === 0 ? "Recommended: " : i + 1 + ". ") + p.precision_label + ", TP " + p.tp + ", PP " + p.pp, i === 0 ? "tag" : ""), el("br"),
+      el("span", p.replicas + " x " + p.gpus_per_replica + " GPU, " + p.batch + " requests each, " + p.tokens_per_s.toLocaleString("en-US") + " tok/s"), el("br"),
+      el("span", "TTFT " + p.ttft_ms + " ms, TPOT " + p.tpot_ms + " ms, $" + p.usd_per_hour + "/h, $" + p.usd_per_million + " per million output tokens", "muted"));
+    if (!p.meets_demand) b.append(el("br"), el("span", "Short of the peak: " + p.concurrency + " requests", "short"));
+    b.onclick = () => {
+      chosen = p.id;
+      [...$("plans").children].forEach(c => c.setAttribute("aria-pressed", c === b));
+      clearCheck();
+    };
+    return b;
+  }));
+  $("reasons").replaceChildren(...(result.reasons || []).flatMap(([k, v]) => [el("dt", k), el("dd", v)]));
+  $("command").textContent = result.command || "";
+  $("record").textContent = result.record || "";
+  $("rejSum").textContent = "Ruled out: " + result.rejected.length;
+  $("rejected").replaceChildren(...result.rejected.map(r => el("li", r.precision_label + ", TP " + r.tp + ", PP " + r.pp + ": " + r.why)));
+}
+async function check() {
+  clearCheck();
+  if (!chosen) { $("benchError").textContent = "There is no plan to check yet."; return; }
+  let j;
+  try {
+    j = await post("/api/check", {...values(), plan_id: chosen, bench: $("bench").value});
+  } catch (e) { $("benchError").textContent = e.message; return; }
+  $("verdict").textContent = j.verdict;
+  $("drift").textContent = j.drift;
+  const head = el("tr");
+  ["Requests","TTFT ms","TPOT ms","Model TPOT","Off","Targets"].forEach(h => head.append(el("th", h)));
+  $("rows").replaceChildren(head, ...j.rows.map(r => {
+    const tr = el("tr");
+    [r.concurrency, r.ttft_ms, r.tpot_ms, r.model_tpot_ms ?? "-", r.off_percent === null ? "-" : r.off_percent + "%", r.ok ? "met" : "missed"]
+      .forEach(x => tr.append(el("td", x, x === "missed" ? "bad" : "")));
+    return tr;
+  }));
+  if (j.drift) { $("apply").hidden = false; $("apply").onclick = async () => { factor = j.factor; await plan(true); clearCheck(); $("s-plan").scrollIntoView(); }; }
+}
+
+const TOUR = [
+  ["s-in", "Describe the model shape, the GPUs and what you want to promise. The example is made up: change any field."],
+  ["s-plan", "Every precision and GPU split is tried. The first plan serves the peak at the highest precision for the least money, with a reason for each choice."],
+  ["s-bench", "Benchmark the plan, paste the numbers and press Check the promise. Only measured levels can be promised."]
+];
+let step = 0;
+function tour(n) {
+  document.querySelectorAll(".hl").forEach(e => e.classList.remove("hl"));
+  if (n < 0 || n >= TOUR.length) { $("tour").hidden = true; return; }
+  step = n;
+  const target = $(TOUR[n][0]);
+  $("tour").hidden = false;
+  $("tourText").textContent = (n + 1) + " of " + TOUR.length + ". " + TOUR[n][1];
+  $("next").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+  target.classList.add("hl");
+  target.scrollIntoView({block: "start"});
+}
+
+$("tourBtn").onclick = () => tour(0);
+$("next").onclick = () => tour(step + 1);
+$("close").onclick = () => tour(-1);
+$("form").onsubmit = e => { e.preventDefault(); plan(); };
+$("reset").onclick = () => { fill(); plan(); };
+$("check").onclick = check;
+$("copy").onclick = async () => {
+  $("record").hidden = false;
+  try { await navigator.clipboard.writeText($("record").textContent); $("copy").textContent = "Copied"; }
+  catch (e) { $("copy").textContent = "Select the text below to copy"; }
+};
+fetch("/api/options").then(r => r.json()).then(j => {
+  options = j;
+  Object.entries(j.models).forEach(([k, v]) => $("model").append(new Option(v, k)));
+  Object.entries(j.gpus).forEach(([k, v]) => $("gpu").append(new Option(v.label, k)));
+  fill();
+  plan();
+});
+</script>
+</body>
+</html>
