@@ -12,6 +12,8 @@ long it takes, what it costs and what failed.
 The data is made up. Geometry numbers come from invented formulas; run times, interruptions and prices
 are simulated. The job files use placeholder image and command names and the app submits nothing.
 
+**Live demo: [headless-sweep-desk.demo.tanglement.ai](https://headless-sweep-desk.demo.tanglement.ai)**
+
 ## Try it
 
 1. Press **Start guided tour**.
