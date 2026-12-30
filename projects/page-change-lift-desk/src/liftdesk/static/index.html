@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page-change lift desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1b2430;--mute:#596579;--line:#d8dee8;--bg:#f5f6f9;--acc:#0f5f8c;--ok:#166534;--bad:#b42318;--warn:#8a5300}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main,header{max-width:1000px;margin:auto;padding:14px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .3em}h3{font-size:1rem;margin:.9em 0 .2em}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.mute{color:var(--mute)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+button,select,input,textarea{font:inherit;min-height:42px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 10px;max-width:100%}
+button{cursor:pointer;font-weight:600}button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+textarea,label.f select,label.f input{width:100%}
+label.f{display:block;font-size:.9rem;margin:.3em 0}
+.big{font-size:1.9rem;font-weight:700;display:block}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.85rem;font-weight:700;border:1px solid currentColor}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+svg{width:100%;height:auto;display:block}
+pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;font-size:.85rem}
+summary{cursor:pointer;min-height:32px}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;background:#10182b;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour p{margin:.2em 0 .7em}#tour[hidden]{display:none}
+.spot{outline:3px solid var(--acc);outline-offset:3px}
+body.touring{padding-bottom:260px}
+</style>
+</head>
+<body>
+<header>
+<h1>Page-change lift desk</h1>
+<p class="mute">Did a website change cause the gain? Compare changed pages with similar unchanged ones, get a range or a plain “no number”, and rank what to do next. The site, its pages and every figure here are made up.</p>
+<button class="go" id="tourStart">Guided tour</button>
+</header>
+<main>
+<section id="s1"><h2>1. Measure one release</h2>
+<label class="f">Release<select id="change"></select></label>
+<p><button class="go" id="measure">Measure it</button></p>
+<div id="result" role="status"></div></section>
+
+<section id="s2"><h2>2. What each kind of change has done</h2>
+<p class="mute">Each dot is one past release with its 90% range. The dark bar is the 80% range expected for the next one, pooled across kinds so that a few releases cannot overstate it.</p>
+<div id="types"></div></section>
+
+<section id="s3"><h2>3. What to do next</h2>
+<p class="mute">Predicted gain over 26 weeks, ranked by money back per dollar of cost. Change any figure and rank again.</p>
+<label class="f">Value of one click, dollars<input id="vpc" type="number" min="0" max="1000" step="0.1" value="1.5"></label>
+<div class="grid" id="actions"></div>
+<p><button class="go" id="rank">Rank the actions</button></p>
+<div id="ranked" role="status"></div></section>
+
+<section id="s4"><h2>4. Predicted against actual</h2>
+<p class="mute">Each release predicted only from releases already measured when it went live.</p>
+<div id="backtest"></div></section>
+
+<section id="s5"><h2>5. Your own pages</h2>
+<p class="mute">Paste <code>page,week,clicks,changed</code> (changed is 1 or 0). Nothing is stored.</p>
+<p><button id="sample">Load a sample</button></p>
+<textarea id="csv" rows="6" aria-label="Your CSV" placeholder="page,week,clicks,changed"></textarea>
+<label class="f">Week number of the change<input id="week" type="number" min="0" max="260" value="38"></label>
+<p><button class="go" id="own">Measure my pages</button></p>
+<div id="ownResult" role="status"></div></section>
+
+<section id="s6"><h2>6. Method, and when it gives no number</h2>
+<h3>How the figure is made</h3>
+<p>Each changed page is matched to 5 unchanged pages whose weekly clicks moved most alike from 16 to 9 weeks before the change. The page's shift in log clicks (16 weeks before against up to 12 after) minus its matches' shift is averaged over the changed pages. The 90% range is as wide as the larger of the page-to-page error and the spread the same sum shows on unchanged pages, where the true effect is zero.</p>
+<h3>Assumptions an analyst should challenge</h3>
+<ul><li>Without the change, changed pages would have moved like their matches.</li><li>The change did not spill over to the matched pages (for example through internal links).</li><li>Nothing else was released to the changed pages in the same weeks.</li><li>A search engine update hits a page and its matches alike.</li></ul>
+<h3>No number when</h3>
+<ul><li>fewer than 16 weeks of data come before the change, or fewer than 4 after it;</li><li>fewer than 8 changed pages or 20 unchanged pages have complete weeks and at least 5 clicks a week;</li><li>the changed pages already moved more than 4% apart from their matches in the 8 weeks before, beyond chance.</li></ul>
+<p>Under 8 weeks after the change a figure is marked <b>provisional</b> and is left out of predictions.</p>
+<h3>Data checks on the sample site</h3>
+<div id="checks"></div></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><button id="tourNext" class="go">Next</button> <button id="tourEnd">End tour</button></div>
+<script>
+const $ = s => document.querySelector(s);
+let types = {}, step = 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sign = v => (v > 0 ? "+" : "") + v + "%";
+const money = v => (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US");
+async function api(path, body) {
+  const r = await fetch(path, body && {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : j.detail ? j.detail.map(d => d.loc.slice(1).join(" ") + ": " + d.msg).join("; ") : "The request failed.");
+  return j;
+}
+function chart(c) {
+  const all = c.changed.concat(c.matched), lo = Math.min(...all), hi = Math.max(...all), n = c.changed.length;
+  const x = i => 34 + i * 320 / (n - 1), y = v => 150 - (v - lo) * 132 / ((hi - lo) || 1);
+  const line = (a, col, dash) => `<polyline fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}" points="${a.map((v, i) => x(i) + "," + y(v)).join(" ")}"/>`;
+  return `<svg viewBox="0 0 360 172" role="img" aria-label="Weekly clicks, changed pages against matched pages"><line x1="${x(c.change_at - .5)}" x2="${x(c.change_at - .5)}" y1="12" y2="152" stroke="#8a5300"/>
+  <text x="${x(c.change_at - .5) + 4}" y="14" font-size="10" fill="#8a5300">change</text><text x="0" y="22" font-size="10" fill="#596579">${Math.round(hi)}</text><text x="0" y="152" font-size="10" fill="#596579">${Math.round(lo)}</text>
+  ${line(c.matched, "#7b879b", "5 3")}${line(c.changed, "#0f5f8c", "")}
+  <text x="34" y="168" font-size="10" fill="#0f5f8c">— changed pages</text><text x="140" y="168" font-size="10" fill="#596579">- - matched unchanged pages (before = 100)</text></svg>`;
+}
+function show(box, r) {
+  if (r.status !== "ok") {
+    box.innerHTML = `<div class="card"><span class="big bad">No number</span><p>${esc(r.reason)}</p></div>`;
+    return;
+  }
+  const cls = r.verdict === "gain" ? "ok" : r.verdict === "loss" ? "bad" : "warn";
+  box.innerHTML = `<div class="card"><span class="big ${cls}">${sign(r.effect_pct)} clicks</span>
+  <b>90% range ${sign(r.low_pct)} to ${sign(r.high_pct)}</b> · <span class="tag ${cls}">${esc(r.verdict)}</span>${r.provisional ? ' <span class="tag warn">provisional</span>' : ""}
+  <p>A plain before-and-after would have said <b>${sign(r.naive_pct)}</b>.${r.truth_pct === undefined ? "" : ` The effect built into this made-up release is ${sign(r.truth_pct)}.`}</p>
+  <p class="mute">${r.pages} changed pages, ${r.controls} matched pages, ${r.post_weeks} weeks after; ${r.dropped} pages left out for gaps or low traffic. Before the change they differed by ${sign(r.drift_pct)}.</p>
+  ${chart(r.chart)}</div>`;
+}
+async function measure() {
+  $("#result").innerHTML = "<p>Measuring…</p>";
+  try { show($("#result"), await api("/api/measure/" + $("#change").value)); } catch (e) { $("#result").textContent = e.message; }
+}
+function dots(t, lo, hi) {
+  const x = v => 6 + (v - lo) * 348 / (hi - lo), h = 20 + t.runs.length * 12;
+  let s = `<line x1="${x(0)}" x2="${x(0)}" y1="0" y2="${h}" stroke="#b9c1cf"/>`;
+  t.runs.forEach((r, i) => { const y = 8 + i * 12; s += `<line x1="${x(r.low_pct)}" x2="${x(r.high_pct)}" y1="${y}" y2="${y}" stroke="#7b879b"/><circle cx="${x(r.effect_pct)}" cy="${y}" r="3.5" fill="#0f5f8c"/>`; });
+  if (t.next) s += `<rect x="${x(t.next.low_pct)}" y="${h - 9}" width="${x(t.next.high_pct) - x(t.next.low_pct)}" height="6" fill="#10182b"/>`;
+  return `<svg viewBox="0 0 360 ${h}" role="img" aria-label="Past results">${s}</svg>`;
+}
+async function history() {
+  const h = await api("/api/history");
+  const vals = h.types.flatMap(t => t.runs.flatMap(r => [r.low_pct, r.high_pct])).concat(0);
+  const lo = Math.min(...vals) - 1, hi = Math.max(...vals) + 1;
+  $("#types").innerHTML = h.types.map(t => `<h3>${esc(types[t.type])}</h3><span class="mute">${t.runs.length} releases measured. ${t.next ? `Next one: ${sign(t.next.gain_pct)} (${sign(t.next.low_pct)} to ${sign(t.next.high_pct)})` : "No number: nothing measured yet."}</span>${dots(t, lo, hi)}`).join("") + `<p class="mute">Axis: ${sign(Math.round(lo))} to ${sign(Math.round(hi))}; the upright line is zero.</p>`;
+  const inside = h.backtest.filter(r => r.inside).length;
+  $("#backtest").innerHTML = `<p><b>${inside} of ${h.backtest.length}</b> actual results fell inside the predicted 80% range.</p><table><tr><th>Release</th><th>Predicted (80%)</th><th>Actual</th></tr>` +
+    h.backtest.map(r => `<tr><td>${esc(r.id)} ${esc(types[r.type])}${r.provisional ? ' <span class="tag warn">provisional</span>' : ""}</td><td>${sign(r.predicted_pct)}<br><span class="mute">${sign(r.low_pct)} to ${sign(r.high_pct)}</span></td><td class="${r.inside ? "ok" : "bad"}">${sign(r.actual_pct)}<br>${r.inside ? "inside" : "outside"}</td></tr>`).join("") + "</table>";
+}
+const ACTIONS = [["Rewrite titles on category pages", "title_rewrite", 6000, 2500], ["Redo translated product pages", "translation_refresh", 3000, 9000],
+  ["Link guides to product pages", "internal_links", 9000, 1800], ["Add question blocks to guides", "faq_block", 5000, 2200], ["Speed up the checkout pages", "page_speed", 4000, 12000]];
+function actionCards() {
+  $("#actions").innerHTML = ACTIONS.map(a => `<div class="card"><b>${esc(a[0])}</b><div class="mute">${esc(types[a[1]])}</div>
+  <label class="f">Clicks a week on those pages<input type="number" min="0" class="clicks" value="${a[2]}"></label><label class="f">Cost, dollars<input type="number" min="1" class="cost" value="${a[3]}"></label></div>`).join("");
+}
+async function rank() {
+  const cards = [...document.querySelectorAll("#actions .card")];
+  const body = {value_per_click: Number($("#vpc").value || -1), actions: cards.map((c, i) => ({name: ACTIONS[i][0], type: ACTIONS[i][1], clicks_per_week: Number(c.querySelector(".clicks").value || -1), cost: Number(c.querySelector(".cost").value || -1)}))};
+  try {
+    const r = await api("/api/rank", body);
+    $("#ranked").innerHTML = `<table><tr><th>Action</th><th>Gain in ${r.horizon_weeks} weeks</th><th>Back per $1</th></tr>` + r.rows.map((a, i) => `<tr><td>${i + 1}. ${esc(a.name)}</td><td>${a.status === "ok" ? `${money(a.value)}<br><span class="mute">${money(a.value_low)} to ${money(a.value_high)} · ${sign(a.gain_pct)} from ${a.from} releases</span>` : esc(a.reason)}</td><td>${a.status === "ok" ? "$" + a.return : "no number"}</td></tr>`).join("") + "</table>";
+  } catch (e) { $("#ranked").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+}
+async function sample() { $("#csv").value = (await (await fetch("/api/sample.csv")).text()); }
+async function own() {
+  if (!$("#csv").value.trim()) { $("#ownResult").innerHTML = '<p class="bad">csv: paste your table or load the sample first</p>'; return; }
+  try { show($("#ownResult"), await api("/api/own", {csv: $("#csv").value, change_week: Number($("#week").value || -1)})); } catch (e) { $("#ownResult").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+}
+const TOUR = [
+  ["#s1", "A release that went live around a search update. Plain before-and-after credits the update to your work; the matched comparison removes it.", async () => { $("#change").value = "r10"; await measure(); }],
+  ["#s1", "These pages were picked while they were already rising. The honest answer is no number.", async () => { $("#change").value = "r19"; await measure(); }],
+  ["#s2", "Past releases by kind, and the range to expect from the next one.", null],
+  ["#s3", "The next actions, ranked by money back per dollar, each with its range.", rank],
+  ["#s4", "Predictions checked against what then happened, with no peeking at later data.", null],
+  ["#s5", "Paste your own table. Here is a sample from the made-up site.", async () => { await sample(); await own(); }],
+  ["#s6", "The assumptions and the cases that get no number, for your analyst to check.", null],
+];
+async function tour(i) {
+  document.querySelectorAll(".spot").forEach(e => e.classList.remove("spot"));
+  if (i >= TOUR.length || i < 0) { $("#tour").hidden = true; document.body.classList.remove("touring"); return; }
+  step = i;
+  const [sel, text, act] = TOUR[i];
+  $("#tour").hidden = false; document.body.classList.add("touring");
+  $("#tourText").textContent = (i + 1) + " of " + TOUR.length + ". " + text;
+  $("#tourNext").textContent = i === TOUR.length - 1 ? "Finish" : "Next";
+  $("#tourNext").disabled = true;
+  try { if (act) await act(); } catch (e) { $("#tourText").textContent = e.message; }
+  $("#tourNext").disabled = false;
+  $(sel).classList.add("spot");
+  $(sel).scrollIntoView({block: "start"});
+}
+(async () => {
+  const s = await api("/api/start");
+  types = s.types;
+  $("#change").innerHTML = s.changes.map(c => `<option value="${c.id}">${c.id} · week ${c.week} · ${esc(types[c.type])} · ${c.pages} pages</option>`).join("");
+  $("#change").value = "r10";
+  const k = s.checks;
+  $("#checks").innerHTML = `<p>${k.pages} pages × ${k.weeks} weeks. ${k.pages_with_gaps} pages miss ${k.missing_page_weeks} weeks; ${k.thin_pages} average under 5 clicks a week. Recommend: alert when a page reports no row for a week, and keep page addresses stable across releases.</p><details><summary>The SQL</summary><pre>${esc(k.sql.join(";\n\n"))};</pre></details>`;
+  actionCards();
+  $("#measure").onclick = measure; $("#rank").onclick = rank; $("#sample").onclick = sample; $("#own").onclick = own;
+  $("#tourStart").onclick = () => tour(0); $("#tourNext").onclick = () => tour(step + 1); $("#tourEnd").onclick = () => tour(-1);
+  await history();
+})().catch(e => { $("#result").textContent = e.message; });
+</script>
+</body>
+</html>
