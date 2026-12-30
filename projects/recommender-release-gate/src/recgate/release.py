@@ -17,6 +17,10 @@ class ReleaseError(Exception):
         self.message, self.status = message, status
 
 
+def _word(field: str, value) -> str:
+    return SHOWN[value] if field == "policy_filter" else str(value)
+
+
 def evaluate(live: dict, new: dict, limits: dict) -> dict:
     a, b = run_cases(live), run_cases(new)
     result = judge(a, b, limits)
@@ -25,7 +29,7 @@ def evaluate(live: dict, new: dict, limits: dict) -> dict:
                for x, y in zip(a, b, strict=True) if x["shown"] != y["shown"] or y["refused"]]
     changed.sort(key=lambda c: not c["refused"])
     return {**result, "live": fingerprint(live), "new": fingerprint(new),
-            "diff": [f"{LABELS[k]}: {SHOWN.get(live[k], live[k]) if k == 'policy_filter' else live[k]} → {SHOWN.get(new[k], new[k]) if k == 'policy_filter' else new[k]}" for k in FIELDS if live[k] != new[k]],
+            "diff": [f"{LABELS[k]}: {_word(k, live[k])} → {_word(k, new[k])}" for k in FIELDS if live[k] != new[k]],
             "changed_total": len(changed), "changed": changed[:8]}
 
 
