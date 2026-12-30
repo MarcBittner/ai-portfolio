@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal launch planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Portal launch planner</h1>
+  <p>Five partners want their own booking portal. For each part, build it once per partner, or build it once for all of them. See who launches on time.</p>
+  <p class="note">All partners, dates and effort figures here are made up.</p>
+  <button id="tour">Take the tour</button>
+</header>
+<main>
+  <section id="team">
+    <h2>Team</h2>
+    <label>Engineers <output id="eng-v"></output><input id="eng" type="range" min="2" max="12" value="5"></label>
+    <label>Time kept for production and escalations <output id="res-v"></output><input id="res" type="range" min="0" max="60" step="5" value="30"></label>
+  </section>
+  <section id="parts">
+    <h2>One-off or shared?</h2>
+    <p class="note">A one-off copy is quicker the first time, then takes upkeep every week. A shared part costs more up front and little for each next partner.</p>
+    <div id="caps"></div>
+    <div class="buttons"><button id="best" class="primary">Find the best mix</button><button id="reset">Reset</button></div>
+  </section>
+  <section id="results">
+    <h2>Launches</h2>
+    <p id="summary" role="status"></p>
+    <p class="note">Built one at a time, top first. Move a partner when priorities change.</p>
+    <ol id="rows"></ol>
+    <p id="error" role="alert"></p>
+  </section>
+  <section id="decision">
+    <h2>Decision note</h2>
+    <pre id="note"></pre>
+    <button id="copy">Copy note</button>
+  </section>
+</main>
+<div id="coach" hidden>
+  <p id="coach-text"></p>
+  <div class="buttons"><button id="coach-next" class="primary">Next</button><button id="coach-close">Close</button></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
