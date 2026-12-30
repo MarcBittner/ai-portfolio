@@ -7,6 +7,8 @@ export type Rules = {
 
 export const EVERYTHING: Rules = { maxPriceAgeDays: 730, minMarginPct: 0, tierADiscountPct: 0, maxLineValue: 1_000_000, requireCert: false, holdExport: false, requireStock: false };
 
+export const PROPOSED: Rules = { maxPriceAgeDays: 90, minMarginPct: 18, tierADiscountPct: 4, maxLineValue: 25000, requireCert: true, holdExport: true, requireStock: true };
+
 export type Decision = { line: number; route: "auto" | "buyer"; price: number | null; reason: string; wrong: string };
 
 export function decide(line: Line, data: Dataset, rules: Rules): Decision {
@@ -69,14 +71,18 @@ export const ASKS: Ask[] = [
 ];
 
 export function answerAsk(data: Dataset, current: Rules, ask: Ask): { verdict: "no" | "yes"; text: string; score: Score } {
-  const before = replay(data, current);
-  const score = replay(data, { ...current, ...ask.change });
+  // An ask is weighed against rules that pass the gate, or nothing would look worse than "send everything".
+  const own = goLive(replay(data, current));
+  const base = own ? current : PROPOSED;
+  const basis = own ? "your current rules" : "a rule set that passes the gate (yours does not yet)";
+  const before = replay(data, base);
+  const score = replay(data, { ...base, ...ask.change });
   const extraAuto = score.auto - before.auto;
   const extraWrong = score.wrong - before.wrong;
-  if (extraWrong <= 0) return { verdict: "yes", score, text: `Yes. On the ${score.lines} past lines this sends ${extraAuto} more quotes and no more wrong ones than today's rules.` };
+  if (extraWrong <= 0) return { verdict: "yes", score, text: `Yes. On the ${score.lines} past lines this sends ${extraAuto} more quotes and no more wrong ones, compared with ${basis}.` };
   const top = score.byWrong[0];
   return {
     verdict: "no", score,
-    text: `No, not like that. On the ${score.lines} past lines it sends ${extraAuto} more quotes, and ${extraWrong} more of them are wrong, with $${(score.dollarsAtRisk - before.dollarsAtRisk).toLocaleString("en-US")} of quoted value behind them. Most common: ${top[0].toLowerCase()} (${top[1]}). We can get you the speed another way: fix what holds the lines back, one reason at a time.`,
+    text: `No, not like that. Compared with ${basis}, on the ${score.lines} past lines it sends ${extraAuto} more quotes, and ${extraWrong} more of them are wrong, with $${(score.dollarsAtRisk - before.dollarsAtRisk).toLocaleString("en-US")} of quoted value behind them. Most common: ${top[0].toLowerCase()} (${top[1]}). We can get you the speed another way: fix what holds the lines back, one reason at a time.`,
   };
 }

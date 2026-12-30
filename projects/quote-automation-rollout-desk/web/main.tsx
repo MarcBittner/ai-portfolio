@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { makeData } from "./data.ts";
 import { BREAKPOINTS, load, QUERIES, saveDecisions } from "./db.ts";
-import { answerAsk, ASKS, COVERAGE_GATE, EVERYTHING, goLive, replay, type Rules, type Score } from "./rules.ts";
+import { answerAsk, ASKS, COVERAGE_GATE, EVERYTHING, goLive, PROPOSED, replay, type Rules, type Score } from "./rules.ts";
 
 const data = makeData();
 const TABS = ["Map", "Rules", "Customer asks", "SQL", "Go-live note"] as const;
@@ -13,8 +13,8 @@ type Row = Record<string, unknown>;
 const TOUR: { tab: Tab; text: string }[] = [
   { tab: "Map", text: "A made-up parts distributor wants quoting automated. First look at where a request waits: the bars come from a SQL query over 240 past lines." },
   { tab: "Rules", text: "The rules start as the customer asked: send everything. Each past line is replayed and compared with what the buyer really did. Look at the wrong quotes." },
-  { tab: "Rules", text: "Turn the checks on and tighten the sliders until no quote is wrong. The gate opens when that holds and enough lines still go out by themselves." },
-  { tab: "Customer asks", text: "An executive asks for a shortcut. Press Test: you get a yes or a no with the numbers behind it, against your current rules." },
+  { tab: "Rules", text: "Turn the checks on and tighten the sliders until no quote is wrong. The gate opens when that holds and enough lines still go out by themselves. One button shows a set that passes." },
+  { tab: "Customer asks", text: "An executive asks for a shortcut. Press Test: you get a yes or a no with the numbers behind it." },
   { tab: "SQL", text: "The same data sits in a real Postgres running in your browser. Run a ready query or write your own." },
   { tab: "Go-live note", text: "The note for the customer and for the next engineer is written from the current rules. Copy it and you are done." },
 ];
@@ -73,7 +73,7 @@ function RuleForm({ rules, set }: { rules: Rules; set: (r: Rules) => void }) {
       {slider("minMarginPct", "Margin floor", 0, 30, 1, (n) => `${n}%`)}
       {slider("tierADiscountPct", "Discount for top-tier customers", 0, 10, 1, (n) => `${n}%`)}
       {slider("maxLineValue", "A buyer takes lines over", 5000, 100000, 5000, (n) => money(n))}
-      <button onClick={() => set(EVERYTHING)}>Back to “send everything”</button>
+      <nav><button onClick={() => set(PROPOSED)}>Show a set that passes</button><button onClick={() => set(EVERYTHING)}>Back to “send everything”</button></nav>
     </section>
   );
 }

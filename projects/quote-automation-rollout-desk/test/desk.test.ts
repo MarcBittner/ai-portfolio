@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { makeData } from "../web/data.ts";
 import { load, QUERIES, saveDecisions } from "../web/db.ts";
-import { ASKS, answerAsk, decide, EVERYTHING, goLive, replay, type Rules } from "../web/rules.ts";
+import { ASKS, answerAsk, decide, EVERYTHING, goLive, PROPOSED, replay, type Rules } from "../web/rules.ts";
 
 const data = makeData();
-const SAFE: Rules = { maxPriceAgeDays: 90, minMarginPct: 18, tierADiscountPct: 4, maxLineValue: 25000, requireCert: true, holdExport: true, requireStock: true };
+const SAFE: Rules = PROPOSED;
 
 test("sending everything is wrong often and fails the gate", () => {
   const s = replay(data, EVERYTHING);
@@ -46,6 +46,10 @@ test("every customer ask is refused from a safe start, with its numbers", () => 
     assert.equal(r.verdict, "no", a.id);
     assert.match(r.text, new RegExp(`${r.score.wrong} more`));
   }
+});
+
+test("an ask is refused while the visitor's own rules still send everything", () => {
+  for (const a of ASKS) assert.equal(answerAsk(data, EVERYTHING, a).verdict, "no", a.id);
 });
 
 test("every ready query runs in Postgres", async () => {
