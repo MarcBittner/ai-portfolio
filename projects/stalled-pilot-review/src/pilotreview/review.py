@@ -145,7 +145,7 @@ def note(pilot, r):
     lines = [f"Decision note: {pilot['name']}", pilot["company"] + " (made-up data)", "",
              r["line"], "",
              (f"Value each month: ${m['saved']:,} of time saved, less ${m['model']:,} model cost "
-             f"and ${m['run']:,} running cost = ${m['net']:,}.")]
+             f"and ${m['run']:,} running cost = {'-' if m['net'] < 0 else ''}${abs(m['net']):,}.")]
     blockers = [g for g in r["gates"] if not g["ok"]]
     if r["verdict"] == "stop":
         lines += ["", "Ask: close this pilot and put the team on a case with more volume or less to repair."]

@@ -85,7 +85,7 @@ async function refresh(){
   try { r = await call('/api/review', ask()); }
   catch(e){ if(mine === seq){ $('line').className = 'verdict stop'; $('line').textContent = 'Check the input: ' + e.message; for(const i of ['money','gatelist','archbody','planlist','planhead']) $(i).textContent = ''; } return; }
   if(mine !== seq) return;
-  const m = r.money, n = x => '$' + x.toLocaleString('en-US');
+  const m = r.money, n = x => (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US');
   $('line').className = 'verdict ' + r.verdict; $('line').textContent = r.line;
   $('money').textContent = `Each month: ${n(m.saved)} of time saved − ${n(m.model)} model − ${n(m.run)} running = ${n(m.net)}.` + (r.fix_cost ? ` Repairs about ${n(r.fix_cost)}${r.payback_months === null ? '' : ', back in ' + r.payback_months + ' months'}.` : '');
   $('gatelist').innerHTML = [...r.gates].sort((a,b) => a.ok - b.ok).map(g => `<div class="gate"><b class="${g.ok?'ship':'stop'}">${g.ok?'✓ Passes':'✗ Blocks'} · ${esc(g.title)}</b><span>${esc(g.why)}</span></div>`).join('');
