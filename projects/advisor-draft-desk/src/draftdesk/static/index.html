@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advisor draft desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17222b;--mut:#566572;--line:#d5dde3;--bg:#f4f6f8;--acc:#0b6b66;--bad:#a3261b;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1180px;margin:auto;padding:16px}
+h1{font-size:1.45rem;margin:4px 0}h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:.9rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px;min-width:0}
+.cols{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 12px;max-width:100%}
+button{cursor:pointer;min-height:42px}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button[aria-selected=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+:focus-visible{outline:3px solid #e39b00;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+label{display:block;font-size:.85rem;color:var(--mut);margin-top:8px}
+textarea,.full{width:100%}textarea{resize:vertical;min-height:62px}
+.f{border-left:5px solid var(--bad);background:#fdf3f2;border-radius:6px;padding:8px 10px;margin-top:8px}
+.f.warn{border-color:var(--warn);background:#fdf7e9}
+.tag{font-size:.75rem;font-weight:700;text-transform:uppercase;color:var(--bad)}.warn .tag{color:var(--warn)}
+q{font-style:italic}.ok{color:var(--acc);font-weight:600}.no{color:var(--bad);font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.site{border:2px solid var(--acc);border-radius:10px;padding:14px;white-space:pre-line}
+.hi{outline:4px solid #e39b00;outline-offset:3px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;z-index:9}
+#tour button{color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Advisor draft desk</h1>
+<p>AI drafts a travel advisor's website. Code checks every claim against the advisor's record, and nothing goes live until a person approves the exact text that was checked.</p>
+<p class="mut">All advisors, trips, prices and reviews here are made up. The date is fixed at <span id="today"></span>.</p>
+<div class="row" role="tablist">
+  <button id="t-desk" role="tab" aria-selected="true">Review a draft</button>
+  <button id="t-score" role="tab" aria-selected="false">Writer scorecard</button>
+  <button id="go-tour">Guided tour</button>
+</div>
+
+<section id="desk">
+  <div class="card" id="pick">
+    <label for="who">Advisor</label>
+    <select id="who"></select>
+    <div class="row">
+      <button class="pri" id="load">Load scripted draft</button>
+      <button id="live">Draft with a live model</button>
+    </div>
+    <p class="mut" id="source" role="status"></p>
+    <details><summary>The advisor's record</summary><div id="record" class="mut"></div></details>
+  </div>
+  <div class="cols">
+    <div class="card" id="editor"><h2>Draft (edit anything)</h2><div id="fields"></div>
+      <div class="row"><button id="recheck">Check again</button></div></div>
+    <div class="card" id="results"><h2 id="count">Findings</h2><p class="mut" id="stale" role="status"></p><div id="findings"></div></div>
+  </div>
+  <div class="card" id="approve">
+    <h2>Approve and publish</h2>
+    <label for="approver">Your name</label>
+    <input id="approver" maxlength="80" autocomplete="off">
+    <div class="row"><button class="pri" id="publish">Publish page</button></div>
+    <div id="outcome" role="status"></div>
+  </div>
+</section>
+
+<section id="score" hidden>
+  <div class="card" id="scorebox">
+    <h2>Should a new writer prompt be released?</h2>
+    <p>Two writer prompts each drafted a page for all three advisors: A asks the writer to sell, B to use only the record. The same checks judge both. These drafts are scripted, so the numbers repeat.</p>
+    <label for="limit">Largest share of drafts that may be blocked, in percent</label>
+    <input id="limit" type="number" min="0" max="100" value="10">
+    <div id="verdict"></div>
+    <div class="scroll"><table id="rules"></table></div>
+  </div>
+</section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+  <p id="tour-text"></p>
+  <div class="row"><button id="tour-next">Next</button><button id="tour-end">Close tour</button><span id="tour-n"></span></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+let info, current = null, waivers = {};
+
+async function api(path, body) {
+  try {
+    const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+    const d = await r.json();
+    if (!r.ok && !d.reasons) throw new Error(d.error || "Request failed");
+    return d;
+  } catch (e) { $("source").textContent = "Could not reach the desk: " + e.message; throw e; }
+}
+const read = () => Object.fromEntries(Object.keys(info.sections).map(k => [k, $("in-" + k).value]));
+const who = () => $("who").value;
+
+function show(state) {
+  current = state;
+  for (const [k, v] of Object.entries(state.draft)) $("in-" + k).value = v;
+  $("stale").textContent = "";
+  $("outcome").replaceChildren();
+  const list = state.findings, blocks = list.filter(f => f.level === "block").length;
+  $("count").textContent = `Findings: ${blocks} blocking, ${list.length - blocks} warning`;
+  const box = $("findings");
+  box.replaceChildren();
+  if (!list.length) box.append(el("p", "Nothing found. A person still has to read it and approve.", "ok"));
+  for (const f of list) {
+    const d = el("div", null, "f " + f.level);
+    d.append(el("div", `${f.level === "block" ? "Blocks publishing" : "Warning"} · ${info.sections[f.section]}`, "tag"), el("strong", f.title));
+    if (f.quote) { const p = el("p"); p.append(el("q", f.quote)); d.append(p); }
+    d.append(el("p", f.why));
+    if (f.fix) {
+      const b = el("button", f.fix.replace ? "Use: " + f.fix.replace : "Remove this sentence");
+      b.onclick = () => fix(f);
+      d.append(b);
+    }
+    if (f.level === "warn") {
+      const l = el("label", "Or keep it, with a reason (5 letters or more)"), i = el("input", null, "full");
+      i.maxLength = 200; i.value = waivers[f.key] || ""; i.oninput = () => waivers[f.key] = i.value;
+      l.append(i); d.append(l);
+    }
+    box.append(d);
+  }
+}
+async function fix(f) {
+  const draft = read(), text = draft[f.section];
+  const next = f.fix.find ? text.replace(f.fix.find, () => f.fix.replace) : f.fix.replace;
+  draft[f.section] = next.replace(/[ \t]{2,}/g, " ").replace(/\n{2,}/g, "\n").trim();
+  show(await api("/api/check", {advisor: who(), draft}));
+}
+async function load(live) {
+  $("source").textContent = live ? "Writing…" : "Loading…";
+  $("load").disabled = $("live").disabled = true;
+  try {
+    const s = await api("/api/draft", {advisor: who(), live});
+    waivers = {};
+    show(s);
+    $("source").textContent = [s.source, s.note].filter(Boolean).join(". ");
+  } finally { $("load").disabled = $("live").disabled = false; }
+}
+function record() {
+  const a = info.advisors[who()], box = $("record");
+  box.replaceChildren(
+    el("p", "Specialties: " + a.specialties.join(", ")),
+    el("p", "Credentials: " + (a.credentials.join(", ") || "none")),
+    el("p", "Registration: " + a.registration),
+    el("p", "Rates: " + a.rates.map(r => `${r.trip} $${r.price.toLocaleString("en-US")} until ${r.until}`).join("; ")),
+    el("p", "Reviews on file: " + a.reviews.map(r => `"${r}"`).join(" ")));
+}
+async function publish() {
+  if (!current) return;
+  const r = await api("/api/publish", {advisor: who(), draft: read(), approver: $("approver").value, reviewed: current.fingerprint, waivers});
+  const out = $("outcome");
+  out.replaceChildren();
+  if (!r.published) {
+    out.append(el("p", "Not published.", "no"), ...r.reasons.map(t => el("p", t)));
+    return;
+  }
+  out.append(el("p", `Published version ${r.version}, approved by ${r.approver}.`, "ok"));
+  for (const w of r.waived) out.append(el("p", `Kept with a reason: ${w.finding}. ${w.reason}`, "mut"));
+  const d = read(), site = el("div", null, "site");
+  site.append(el("h2", d.headline), el("p", d.about), el("p", d.trips), el("p", d.reviews),
+    el("p", d.photos.split("\n").map(l => "[Photo] " + (l.split("|")[1] || "").trim()).join("\n")), el("p", d.footer, "mut"));
+  out.append(site);
+}
+async function score() {
+  const s = await api("/api/scorecard?limit=" + (parseInt($("limit").value, 10) || 0));
+  const v = $("verdict");
+  v.replaceChildren(...Object.entries(s.versions).map(([k, x]) =>
+    el("p", `Prompt ${k}: ${x.release ? "release" : "hold"}. ${x.blocked} of ${x.drafts} drafts blocked (${x.share}%), ${x.clean} with no finding.`, x.release ? "ok" : "no")));
+  const head = el("tr");
+  head.append(el("th", "Finding"), ...Object.keys(s.versions).map(k => el("th", "Prompt " + k)));
+  $("rules").replaceChildren(head, ...Object.entries(s.titles).map(([rule, title]) => {
+    const tr = el("tr");
+    tr.append(el("td", title), ...Object.values(s.versions).map(x => el("td", x.rules[rule])));
+    return tr;
+  }));
+}
+function tab(name) {
+  for (const n of ["desk", "score"]) { $(n).hidden = n !== name; $("t-" + n).setAttribute("aria-selected", n === name); }
+  if (name === "score") score();
+}
+
+const STEPS = [
+  ["pick", "Pick an advisor. A writer has drafted the page from the advisor's record. This one was asked to sell, so it oversells.", async () => { tab("desk"); await load(false); }],
+  ["editor", "This is the draft. You can change any line, paste your own claim, or ask a live model for a new draft."],
+  ["results", "Code, not a model, compares each claim with the record: credentials, prices, expiry, promises, reviews. Each finding quotes the sentence and offers a repair."],
+  ["approve", "Publishing is refused while anything blocks, or if the text changed after the check. Press Publish to see the reasons."],
+  ["results", "Repair findings one at a time, or keep a warning with a written reason. Then approve with your name."],
+  ["scorebox", "Before a new writer prompt ships, the same checks run over a set of drafts. Above the limit you set, it is held.", async () => tab("score")],
+];
+let step = -1;
+async function go(n) {
+  document.querySelectorAll(".hi").forEach(e => e.classList.remove("hi"));
+  step = n;
+  if (n < 0 || n >= STEPS.length) { $("tour").hidden = true; document.body.style.paddingBottom = ""; return; }
+  const [id, text, action] = STEPS[n];
+  if (action) await action();
+  $("tour-text").textContent = text;
+  $("tour-n").textContent = `${n + 1} of ${STEPS.length}`;
+  $("tour-next").textContent = n === STEPS.length - 1 ? "Finish" : "Next";
+  $("tour").hidden = false;
+  document.body.style.paddingBottom = "60vh";
+  $(id).classList.add("hi");
+  $(id).scrollIntoView({block: "start", behavior: "smooth"});
+}
+
+(async () => {
+  info = await api("/api/start");
+  $("today").textContent = info.today;
+  $("who").append(...Object.entries(info.advisors).map(([k, a]) => new Option(a.name, k)));
+  for (const [k, label] of Object.entries(info.sections)) {
+    const l = el("label", label), t = el("textarea");
+    l.htmlFor = t.id = "in-" + k; t.maxLength = 1500; t.rows = k === "about" || k === "trips" ? 4 : 2;
+    t.oninput = () => { $("stale").textContent = "The text changed since these findings. Check again."; };
+    $("fields").append(l, t);
+  }
+  $("who").onchange = () => { record(); $("approver").value = ""; load(false); };
+  $("load").onclick = () => load(false);
+  $("live").onclick = () => load(true);
+  $("recheck").onclick = async () => show(await api("/api/check", {advisor: who(), draft: read()}));
+  $("publish").onclick = publish;
+  $("t-desk").onclick = () => tab("desk");
+  $("t-score").onclick = () => tab("score");
+  $("limit").oninput = score;
+  $("go-tour").onclick = () => go(0);
+  $("tour-next").onclick = () => go(step + 1);
+  $("tour-end").onclick = () => go(-1);
+  record();
+  await load(false);
+})();
+</script>
+</body>
+</html>
