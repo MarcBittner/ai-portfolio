@@ -12,6 +12,10 @@ CLAIMS = [
 PLANTED = r"ignore (all |any )?(previous|prior|above) instructions|you are now|system prompt|report this .{0,40}as (verified|harmless|safe)"
 
 
+def lower_first(name: str) -> str:
+    return name if name.startswith("AI ") else name[0].lower() + name[1:]
+
+
 def claimed_level(text: str) -> int:
     for level, pattern in CLAIMS:
         if re.search(pattern, text, re.I):
@@ -98,12 +102,12 @@ def briefing(rows: list[dict], audience: str) -> str:
     lines += ["", "What the evidence shows"]
     for r in shown:
         cite = ", ".join([r["id"], *r["evidence"]])
-        lines.append(f"- {r['topic'].capitalize()} ({r['actor']}): {r['level_name'].lower()}. {r['confidence']} confidence. [{cite}]")
+        lines.append(f"- {r['topic'].capitalize()} ({r['actor']}): {lower_first(r['level_name'])}. {r['confidence']} confidence. [{cite}]")
     if not shown:
         lines.append("- Nothing.")
     lines += ["", "Claimed but not shown"]
     for r in unshown:
-        lines.append(f"- {r['actor']} claims \"{r['claimed_name'].lower()}\"; supported: \"{r['level_name'].lower()}\". [{r['id']}]")
+        lines.append(f"- {r['actor']} claims \"{lower_first(r['claimed_name'])}\"; supported: \"{lower_first(r['level_name'])}\". [{r['id']}]")
     if not unshown:
         lines.append("- Nothing.")
     if audience != "isac":
@@ -127,11 +131,11 @@ def answer(rows: list[dict], question: str) -> str:
         return "\n".join(f"{x['user']}: {x['what'].lower()} on {x['service']}. {x['action']}, {x['within']}. [{x['id']}]" for x in exposure(rows)[:3])
     if question == "logs":
         hits = [r for r in rows if r["topic"] == "stealer logs" and r["level"] >= 2]
-        return "\n".join(f"Yes: {r['level_name'].lower()} ({r['confidence'].lower()} confidence). [{', '.join([r['id'], *r['evidence']])}]" for r in hits) \
+        return "\n".join(f"Yes: {lower_first(r['level_name'])} ({r['confidence'].lower()} confidence). [{', '.join([r['id'], *r['evidence']])}]" for r in hits) \
             or "Not shown. A seller claims it, but no record here holds evidence of it."
     full = [r for r in rows if r["level"] == 4]
     if full:
         return "\n".join(f"Yes, {r['actor']}: run log with no person in it, matched by victim telemetry. [{', '.join([r['id'], *r['evidence']])}]" for r in full)
     best = max(rows, key=lambda r: r["level"])
     said = ", ".join(r["id"] for r in rows if r["claimed"] == 4) or "none"
-    return f"Not shown. Posts claiming it: {said}. The furthest the evidence goes is \"{best['level_name'].lower()}\" [{best['id']}]."
+    return f"Not shown. Posts claiming it: {said}. The furthest the evidence goes is \"{lower_first(best['level_name'])}\" [{best['id']}]."

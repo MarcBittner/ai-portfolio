@@ -41,6 +41,11 @@ def test_isac_note_holds_no_identity():
     assert "@example.com" in run(audience="ciso")["briefing"]
 
 
+def test_ai_keeps_its_capitals():
+    d = run(question="logs")
+    assert "an AI tool" in d["answer"] and " ai " not in d["answer"] + d["briefing"]
+
+
 def test_pasted_post_and_bad_input():
     assert post(run(pasted="my AI agent does it all on its own"), "P5")["claimed"] == 4
     assert client.post("/api/assess", json={"pasted": "x" * 2001}).status_code == 422
