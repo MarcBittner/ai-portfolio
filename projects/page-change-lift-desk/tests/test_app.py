@@ -67,7 +67,7 @@ def test_own_csv_is_measured_and_a_bad_line_is_named():
     text = client.get("/api/sample.csv").text
     week = next(c["week"] for c in world()["changes"] if c["id"] == "r06")
     out = client.post("/api/own", json={"csv": text, "change_week": week}).json()
-    assert out["status"] == "ok" and out["pages"] >= 8
+    assert out["effect_pct"] == one("r06")["effect_pct"]
     bad = client.post("/api/own", json={"csv": "page,week,clicks,changed\n/a,1,x,1", "change_week": 20})
     assert bad.status_code == 422 and "line 2: clicks" in bad.json()["detail"]
     early = client.post("/api/own", json={"csv": text, "change_week": 0}).json()

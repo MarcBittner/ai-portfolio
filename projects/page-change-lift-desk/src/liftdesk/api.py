@@ -121,7 +121,7 @@ def sample() -> str:
     w = world()
     change = next(c for c in w["changes"] if c["id"] == "r06")
     lines = ["page,week,clicks,changed"]
-    for page in change["pages"] + w["pool"][:40]:
+    for page in change["pages"] + w["pool"]:
         flag = int(page in change["pages"])
         span = range(change["week"] - 16, change["week"] + 12)
         clicks = w["series"][page]

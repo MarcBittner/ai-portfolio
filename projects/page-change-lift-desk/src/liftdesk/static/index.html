@@ -22,7 +22,7 @@ label.f{display:block;font-size:.9rem;margin:.3em 0}
 .big{font-size:1.9rem;font-weight:700;display:block}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
 .tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.85rem;font-weight:700;border:1px solid currentColor}
-table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:normal}td:last-child{white-space:nowrap}
 svg{width:100%;height:auto;display:block}
 pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;font-size:.85rem}
 summary{cursor:pointer;min-height:32px}
@@ -98,7 +98,7 @@ function chart(c) {
   return `<svg viewBox="0 0 360 172" role="img" aria-label="Weekly clicks, changed pages against matched pages"><line x1="${x(c.change_at - .5)}" x2="${x(c.change_at - .5)}" y1="12" y2="152" stroke="#8a5300"/>
   <text x="${x(c.change_at - .5) + 4}" y="14" font-size="10" fill="#8a5300">change</text><text x="0" y="22" font-size="10" fill="#596579">${Math.round(hi)}</text><text x="0" y="152" font-size="10" fill="#596579">${Math.round(lo)}</text>
   ${line(c.matched, "#7b879b", "5 3")}${line(c.changed, "#0f5f8c", "")}
-  <text x="34" y="168" font-size="10" fill="#0f5f8c">— changed pages</text><text x="140" y="168" font-size="10" fill="#596579">- - matched unchanged pages (before = 100)</text></svg>`;
+  <text x="34" y="168" font-size="10" fill="#0f5f8c">— changed pages</text><text x="140" y="168" font-size="10" fill="#596579">- - matched pages (before = 100)</text></svg>`;
 }
 function show(box, r) {
   if (r.status !== "ok") {
