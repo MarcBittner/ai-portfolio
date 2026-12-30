@@ -160,6 +160,7 @@ Demos that show the core AI-engineering skills.
 - [single-tenant-change-control](projects/single-tenant-change-control/) — Plain-English tenant changes for a single-tenant SaaS fleet: a model reads the request, code enforces residency and isolation rules, a person approves, and a failed health gate rolls back.
 - [soc2-evidence-collector](https://soc2-evidence-collector.demo.tanglement.ai) — Provider settings become a SOC 2 pass/fail control matrix with a hashed evidence pack, and legal data requests are held until verified: code decides, a model reads and drafts, and code checks what it says.
 - [durable-agent-run-sandbox](https://durable-agent-run-sandbox.demo.tanglement.ai) — Pydantic AI agents with every model and tool call checkpointed, so a run survives a SIGKILL of its worker without repeating its side effect; untrusted code behind seccomp, Landlock and resource limits; per-run scoped credentials, fair-share scheduling, traces and an eval gate.
+- [agent-finished-work-check](https://agent-finished-work-check.demo.tanglement.ai) — Grades an agent's task runs by the records they leave behind, not its message, and says whether a change to the agent is proven to finish more work.
 
 Every live demo is in the [table below](#live-demos).
 
