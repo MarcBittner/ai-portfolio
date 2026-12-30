@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal to play desk</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:16px 16px 190px;color:#171c2b;background:#f5f6fa}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:start}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #d9dce8;border-radius:10px;padding:12px;margin:0 0 12px;overflow-wrap:anywhere}
+button,textarea{font:inherit;border-radius:7px;border:1px solid #8b90a8;background:#fff;color:inherit}
+button{padding:8px 12px;cursor:pointer;min-height:40px}
+button.primary{background:#3b37a8;border-color:#3b37a8;color:#fff}
+.acct{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;margin:4px 0}
+.acct[aria-pressed=true]{border:2px solid #3b37a8;background:#eeedfb}
+textarea{width:100%;min-height:150px;padding:8px}
+label{display:block;margin:6px 0}input[type=range]{width:100%}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.go{background:#dcf3df;color:#175c27}.stop{background:#fde2e1;color:#8c1d18}
+.muted{color:#565d75;font-size:13px}ul{padding-left:18px;margin:6px 0}
+.problem{color:#8c1d18}.lit{outline:3px solid #e8920c;outline-offset:2px}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#171c2b;color:#fff;padding:10px 16px;z-index:5;max-height:40vh;overflow:auto}
+#tour p{margin:0 0 8px}#tour button{color:#171c2b;margin-right:6px}
+</style></head><body>
+<h1>Signal to play desk</h1>
+<p>Which account should a seller write to today, and what may the message say? Records from a CRM, product logs, the website and public news are joined, scored and turned into a next step. A draft cannot be sent until every fact in it points at a record.</p>
+<p class="muted">Made-up data: the seller, its shift-scheduling product and all six accounts are invented. Nothing is emailed. <button id="start">Guided tour</button></p>
+<div class="cols">
+<div>
+  <div class="card" id="list"><h2>Accounts, best first</h2><div id="accounts">Loading…</div></div>
+  <div class="card" id="held"></div>
+  <div class="card" id="rules"><h2>Try another scoring idea</h2>
+    <label>Product use × <output id="o-product"></output><input type="range" id="w-product" min="0" max="3" step="0.5" value="1"></label>
+    <label>Buying intent × <output id="o-intent"></output><input type="range" id="w-intent" min="0" max="3" step="0.5" value="1"></label>
+    <label>Relationship × <output id="o-relationship"></output><input type="range" id="w-relationship" min="0" max="3" step="0.5" value="1"></label>
+    <label>A signal loses half its value after <output id="o-half_life"></output> days<input type="range" id="w-half_life" min="3" max="90" step="1" value="21"></label>
+    <button id="reset">Back to the default rules</button>
+  </div>
+</div>
+<div>
+  <div class="card" id="detail">Pick an account.</div>
+  <div class="card" id="outreach" hidden><h2>Message</h2>
+    <button class="primary" id="write">Write a draft</button>
+    <p class="muted" id="source"></p>
+    <textarea id="draft" aria-label="Draft message" placeholder="The draft appears here. You can edit it."></textarea>
+    <p><button id="bad">Add a made-up claim</button> <button class="primary" id="send">Approve and send</button></p>
+    <div id="result" role="status"></div>
+  </div>
+  <div class="card"><h2>Approved this visit</h2><ul id="log"><li class="muted">Nothing yet.</li></ul></div>
+</div>
+</div>
+<div id="tour" hidden></div>
+<script>
+const $=id=>document.getElementById(id), W=["product","intent","relationship","half_life"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let joined=[], picked="harbor", data=null, seq=0, log=[];
+const view=()=>({weights:Object.fromEntries(W.map(k=>[k,+$("w-"+k).value])),joined});
+async function post(path,body){
+  const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json(); if(!r.ok) throw new Error(typeof j.detail==="string"?j.detail:"That request was not accepted."); return j;
+}
+async function load(){
+  W.forEach(k=>$("o-"+k).textContent=$("w-"+k).value);
+  const mine=++seq;
+  try{const d=await post("/api/rank",view()); if(mine!==seq) return; data=d; render();}
+  catch(e){$("accounts").textContent="Could not load the accounts. Reload the page.";}
+}
+function render(){
+  $("accounts").innerHTML=data.accounts.map(a=>`<button class="acct" data-k="${a.key}" aria-pressed="${a.key===picked}"><span><b>${esc(a.name)}</b><br><span class="tag ${a.send?"go":"stop"}">${a.play}</span></span><span><b>${a.score}</b> ${a.moved>0?"▲"+a.moved:a.moved<0?"▼"+-a.moved:""}</span></button>`).join("");
+  $("held").innerHTML="<h2>Needs a person</h2>"+(data.held.length?data.held.map(h=>`<p>“${esc(h.seen_as)}” (${esc(h.domain)}) looks like an account but uses another web domain: ${esc(h.text)}.</p><button data-join="${h.id}">Same company, join it</button>`).join(""):`<p class="muted">Nothing waiting.</p>${joined.length?'<button data-unjoin="1">Undo the join</button>':""}`);
+  const a=data.accounts.find(x=>x.key===picked), pts=Object.fromEntries(a.parts.map(p=>[p.id,p.points]));
+  $("detail").innerHTML=`<h2>${esc(a.name)}: ${a.play}</h2><p>${esc(a.why)}</p><ul>${a.signals.map(s=>`<li><b>${s.id}</b> ${esc(s.text)}<br><span class="muted">${s.source} · ${s.date} · joined by ${s.joined_by} · ${pts[s.id]??0} points${s.public?"":" · ranking only, never in a message"}</span></li>`).join("")}</ul>`;
+  $("outreach").hidden=!a.send;
+}
+function clearDraft(){$("draft").value="";$("source").textContent="";$("result").textContent="";}
+const problems=(list)=>list.map(p=>`<p class="problem">${esc(p)}</p>`).join("");
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.k){picked=t.dataset.k;clearDraft();render();}
+  if(t.dataset.join){joined=[t.dataset.join];load();}
+  if(t.dataset.unjoin){joined=[];load();}
+});
+W.forEach(k=>$("w-"+k).addEventListener("input",load));
+$("reset").onclick=()=>{W.forEach(k=>$("w-"+k).value=k==="half_life"?21:1);load();};
+$("write").onclick=async()=>{
+  const k=picked; $("source").textContent="Writing…";
+  try{const d=await post("/api/draft",{...view(),account:k}); if(k!==picked) return;
+    $("draft").value=d.draft; $("source").textContent="Written by: "+d.source;
+    $("result").innerHTML=d.rejected?"<p>The model's own draft was thrown out:</p>"+problems(d.because):"";
+  }catch(e){$("source").textContent=e.message;}
+};
+$("bad").onclick=()=>{$("draft").value=($("draft").value+"\nFernbrook will cut your overtime by 30%.").trim();};
+$("send").onclick=async()=>{
+  const a=data.accounts.find(x=>x.key===picked), text=$("draft").value;
+  if(!text.trim()){$("result").innerHTML=problems(["Write a draft first."]);return;}
+  try{const r=await post("/api/send",{...view(),account:picked,draft:text});
+    if(!r.sent){$("result").innerHTML="<p><b>Blocked.</b></p>"+problems(r.problems);return;}
+    $("result").innerHTML="<p><b>Approved.</b> In a real setup it would go out now. Nothing was emailed.</p>";
+    log.unshift(`${a.name}: ${a.play}, score ${a.score}`);
+    $("log").innerHTML=log.map(l=>`<li>${esc(l)}</li>`).join("");
+  }catch(e){$("result").innerHTML=problems([e.message]);}
+};
+const STEPS=[
+ ["list","harbor","Accounts are ranked by what happened and how recently. Harbor Foods is at the top of the expand list."],
+ ["detail","harbor","Each point comes from a record you can read, and shows which system it came from."],
+ ["outreach","harbor","Press Write a draft, then Approve and send. Then add a made-up claim and send again: it is blocked."],
+ ["detail","juniper","Juniper Clinics is out of seats, but has an open ticket. The next step is to fix it, not to sell."],
+ ["held","sable","One record uses a lookalike domain. A person decides whether it is the same company."],
+ ["rules","cobalt","Change a weight and watch the order move before anyone rebuilds anything."]];
+let step=0;
+function tour(i){
+  document.querySelectorAll(".lit").forEach(x=>x.classList.remove("lit"));
+  if(i<0||i>=STEPS.length){$("tour").hidden=true;return;}
+  step=i; const [id,acct,text]=STEPS[i];
+  if(data&&picked!==acct){picked=acct;clearDraft();render();}
+  $("tour").hidden=false;
+  $("tour").innerHTML=`<p><b>Step ${i+1} of ${STEPS.length}.</b> ${text}</p><button onclick="tour(${i-1})" ${i?"":"disabled"}>Back</button><button onclick="tour(${i+1})">${i+1<STEPS.length?"Next":"Finish"}</button><button onclick="tour(-1)">Close</button>`;
+  $(id).classList.add("lit"); $(id).scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("start").onclick=()=>tour(0);
+load();
+</script>
+</body></html>
