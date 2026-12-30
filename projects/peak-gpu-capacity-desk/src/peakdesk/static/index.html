@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peak Capacity Desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--dim:#5b6776;--line:#dde2e9;--accent:#1d4ed8;--ok:#166534;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding-bottom:190px}
+main{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0}.dim{color:var(--dim);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+label{display:block;margin:6px 0}
+input[type=range]{width:100%}
+input[type=number]{width:90px;padding:6px;font:inherit}
+textarea{width:100%;min-height:130px;font:12px/1.5 ui-monospace,monospace}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.svc{border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:8px;padding:9px;min-width:0}
+.svc.short{border-left-color:var(--bad)}
+.tag{font-weight:600;color:var(--ok)}.short .tag{color:var(--bad)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e8ebf0;margin:4px 0 2px}
+.bar i{display:block}.s{background:var(--accent)}.j{background:#9aa6b8}
+pre{overflow:auto;max-height:260px;background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;font-size:12px}
+#headline{font-size:18px;font-weight:600}
+#error{color:var(--bad);font-weight:600}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:#111827;color:#fff;border-radius:12px;padding:12px;box-shadow:0 6px 24px #0006}
+#tour button{padding:5px 12px;margin:6px 6px 0 0}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Peak Capacity Desk</h1>
+<p>Will every model service hold its p99 target at peak on the GPUs you have, and what has to give if not?</p>
+<p class="dim">All services, traffic, jobs, GPU counts and prices are invented.</p>
+<button class="quiet" id="startTour">Guided tour</button>
+
+<section id="controls">
+<h2>The peak</h2>
+<label for="mult">Traffic is <b id="multText">1.3</b>× the usual peak</label>
+<input type="range" id="mult" min="0.5" max="3" step="0.1" value="1.3">
+<div id="levers">
+<label><input type="checkbox" id="pause" checked> Pause training jobs that can be paused</label>
+<label><input type="checkbox" id="fallback" checked> Use a smaller fallback model where one is allowed</label>
+</div>
+<div class="row" id="counts"></div>
+</section>
+
+<section id="result" aria-live="polite">
+<p id="headline">Working out the plan…</p>
+<p class="dim" id="sub"></p>
+<p id="error"></p>
+<div id="pools"></div>
+</section>
+
+<section id="services"><h2>Services, highest priority first</h2><div class="grid" id="list"></div></section>
+
+<section id="ray">
+<h2>Ray Serve settings for this plan</h2>
+<pre id="yaml" tabindex="0"></pre>
+<button class="quiet" id="copy">Copy</button>
+</section>
+
+<section id="own">
+<h2>Try your own services</h2>
+<p class="dim">One line per service. service_ms is the mean time of one request on an H100, slots is how many one replica runs at once, fallback_ms 0 means no fallback. Nothing is stored.</p>
+<textarea id="csv" spellcheck="false" aria-label="Services as CSV"></textarea>
+<div class="row"><button id="apply">Plan these</button><button class="quiet" id="reset">Put the sample back</button></div>
+<p id="csvError" role="alert" style="color:var(--bad)"></p>
+</section>
+
+<section><h2>How it decides</h2>
+<p>Each service goes on one GPU type, highest priority first, on the cheapest type that fits. Replicas are the fewest that keep p99 inside the target with utilisation at most 85%. If nothing fits it pauses jobs, then uses the fallback model, then states the share it can serve.</p>
+<p class="dim">The p99 comes from a queueing formula (M/M/c: random arrivals, exponential service times, one queue). Each figure is checked by replaying 20,000 requests through the same queue. Batching, cold starts and network time are not modelled, so a load test has the last word.</p>
+</section>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+<div id="tourText"></div>
+<button id="tourBack">Back</button><button id="tourNext">Next</button><button id="tourClose">Close</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const num = v => Math.round(v).toLocaleString("en-US");
+const ms = v => v >= 2000 ? (v / 1000).toFixed(1) + " s" : Math.round(v) + " ms";
+let sample, csv = null, seq = 0;
+
+async function update() {
+  const mine = ++seq;
+  const counts = {};
+  document.querySelectorAll("#counts input").forEach(i => counts[i.dataset.gpu] = Math.min(2000, Math.max(0, Math.round(+i.value || 0))));
+  const body = {multiplier: +$("mult").value, pause_jobs: $("pause").checked, use_fallback: $("fallback").checked, counts, services_csv: csv};
+  $("error").textContent = ""; $("csvError").textContent = "";
+  let res, data;
+  try {
+    res = await fetch("/api/plan", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+    data = await res.json();
+  } catch { if (mine === seq) $("error").textContent = "The server did not answer. Change a setting to try again."; return false; }
+  if (mine !== seq) return false;
+  if (!res.ok) {
+    const text = typeof data.detail === "string" ? data.detail : "That input is out of range.";
+    $("error").textContent = text; $("csvError").textContent = text; return false;
+  }
+  draw(data); return true;
+}
+
+function draw(d) {
+  const n = d.services.length;
+  $("headline").textContent = `${d.met} of ${n} services hold their p99 target at ${$("mult").value}× peak`;
+  $("sub").textContent = `Without pausing or fallback: ${d.met_without_levers} of ${n}. Serving costs $${num(d.usd_per_hour)} an hour.` +
+    (d.paused_jobs.length ? ` Paused: ${d.paused_jobs.join(", ")}.` : " No job is paused.");
+  $("pools").replaceChildren(...d.pools.map(p => {
+    const box = el("div"), bar = el("div", undefined, "bar");
+    for (const [cls, v] of [["s", p.serving], ["j", p.jobs]]) { const i = el("i", undefined, cls); i.style.width = (p.count ? 100 * v / p.count : 0) + "%"; bar.append(i); }
+    box.append(el("div", `${p.gpu}, ${p.cloud}: ${p.serving} serving (blue), ${p.jobs} training (grey), ${p.free} free of ${p.count}`, "dim"), bar);
+    return box;
+  }));
+  $("list").replaceChildren(...d.services.map(s => {
+    const card = el("div", undefined, "svc" + (s.met ? "" : " short"));
+    card.append(el("div", `${s.name} · ${s.owner} · priority ${s.priority}`));
+    card.append(el("div", s.met ? "Holds the target" : `Serves ${Math.floor(s.served_share * 100)}% of peak`, "tag"));
+    if (s.gpu) {
+      card.append(el("div", `${s.replicas} replicas, ${s.gpus} × ${s.gpu} (${s.cloud})`));
+      card.append(el("div", `p99 ${ms(s.p99_ms)} of ${ms(s.p99_target_ms)} allowed · replay ${ms(s.replay_p99_ms)}`));
+      card.append(el("div", `${num(s.peak_rps)} req/s · ${Math.round(s.utilisation * 100)}% busy · $${s.usd_per_million.toFixed(2)} per million`, "dim"));
+    }
+    for (const a of s.actions) card.append(el("div", "→ " + a));
+    return card;
+  }));
+  $("yaml").textContent = d.ray_serve_yaml;
+}
+
+let timer;
+const soon = () => { $("multText").textContent = (+$("mult").value).toFixed(1); clearTimeout(timer); timer = setTimeout(update, 250); };
+
+async function start() {
+  sample = await (await fetch("/api/sample")).json();
+  $("csv").value = sample.services_csv;
+  for (const p of sample.pools) {
+    const label = el("label", `${p.gpu} GPUs `), input = el("input");
+    input.type = "number"; input.min = 0; input.max = 2000; input.value = p.count; input.dataset.gpu = p.gpu;
+    input.addEventListener("input", soon); label.append(input); $("counts").append(label);
+  }
+  update();
+}
+
+for (const id of ["mult", "pause", "fallback"]) $(id).addEventListener("input", soon);
+$("apply").addEventListener("click", async () => { csv = $("csv").value; if (await update()) $("result").scrollIntoView(); else csv = null; });
+$("reset").addEventListener("click", () => { csv = null; $("csv").value = sample.services_csv; update(); });
+$("copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("yaml").textContent); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Select the text to copy"; } });
+
+const set = (mult, levers) => { $("mult").value = mult; $("pause").checked = $("fallback").checked = levers; soon(); };
+const steps = [
+  ["controls", "1 of 4. A peak 1.3× above usual, with no help: pausing and fallback are now off.", () => set(1.3, false)],
+  ["services", "2 of 4. The red cards cannot take the whole peak. Each says what share it can serve.", () => set(1.3, false)],
+  ["result", "3 of 4. Pausing and fallback are on again. Compare the headline and the line under it with step 1.", () => set(1.3, true)],
+  ["ray", "4 of 4. The plan as Ray Serve settings. Then change the peak, the GPU counts or the services yourself.", () => set(1.3, true)],
+];
+let at = 0;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  if (i < 0 || i >= steps.length) { $("tour").hidden = true; return; }
+  at = i; const [id, text, act] = steps[i];
+  act(); $("tour").hidden = false; $("tourText").textContent = text;
+  $("tourBack").disabled = i === 0; $("tourNext").textContent = i === steps.length - 1 ? "Done" : "Next";
+  $(id).classList.add("lit"); $(id).scrollIntoView({block: "start", behavior: "smooth"});
+}
+$("startTour").addEventListener("click", () => show(0));
+$("tourNext").addEventListener("click", () => show(at + 1));
+$("tourBack").addEventListener("click", () => show(at - 1));
+$("tourClose").addEventListener("click", () => show(-1));
+start();
+</script>
+</body>
+</html>
