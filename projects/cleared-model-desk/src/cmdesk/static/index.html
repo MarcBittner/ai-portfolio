@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleared model desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202b;--mute:#5b6876;--line:#dde2e8;--acc:#0b5cad;--bad:#a4221c;--ok:#14663a;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 180px}
+h1{font-size:1.6rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .5em}
+.mute{color:var(--mute);font-size:.9rem}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+.grid section{margin-top:0}
+label{display:block;font-weight:600;margin:.6em 0 .2em;font-size:.9rem}
+select,textarea,button{font:inherit;max-width:100%}
+select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+button{min-height:44px;padding:8px 14px;border-radius:7px;border:1px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.check{display:flex;gap:8px;align-items:center;font-weight:400;min-height:44px}
+.verdict{font-size:1.2rem;font-weight:700}.blocked{color:var(--bad)}.answered{color:var(--ok)}.nosource{color:var(--warn)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:1px 9px;margin:2px 4px 2px 0;font-size:.85rem}
+blockquote{margin:.4em 0;padding:.3em .8em;border-left:3px solid var(--acc);background:#f1f5fa}
+.warn{color:var(--warn)}
+ul{padding-left:1.2em;margin:.4em 0}
+li{margin:.25em 0}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#16202b;color:#fff;padding:10px 16px;display:none}
+#tour div{max-width:1100px;margin:0 auto}
+#tour button{background:#fff;margin:6px 6px 0 0}
+.lit{outline:3px solid #e8a100;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Cleared model desk</h1>
+<p>Which AI model may see this? Ask as three different people. The desk labels the data, searches only what that person may read, picks an approved model or blocks the request, and writes it down.</p>
+<p class="mute">Everything here is made up: people, articles, models, prices and usage. No AI model is called; answers are quoted from the articles. Do not type real controlled or personal data.</p>
+<button id="start" class="main">Take the tour</button>
+
+<div class="grid" style="margin-top:14px">
+<section id="askbox">
+<h2>Ask</h2>
+<label for="person">Who is asking</label><select id="person"></select>
+<label for="q">Question, or text you want help with</label><textarea id="q" rows="4" maxlength="4000">How hot did the Unit A battery get in the thermal test?</textarea>
+<label for="model">Model</label><select id="model"></select>
+<label class="check"><input type="checkbox" id="hard"> Hard analysis, needs a stronger model</label>
+<div class="row"><button class="main" id="go">Send through the desk</button></div>
+</section>
+<section id="out" aria-live="polite"><h2>Decision</h2><p class="mute">Nothing sent yet.</p></section>
+</div>
+
+<section id="logbox"><h2>Request log</h2><p class="mute">Kept in this browser tab only. Reloading clears it.</p><ul id="log"></ul></section>
+
+<section id="repbox"><h2>Report for leadership</h2>
+<p class="mute">A made-up month, plus the requests you sent in this tab.</p>
+<button id="rep">Build the report</button><div id="report"></div></section>
+
+<section><h2>Shared knowledge</h2><p class="mute">The marked articles are open to the person selected above.</p><ul id="kb"></ul></section>
+<section><h2>Approved models</h2><ul id="models"></ul></section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><div><span id="tourtext"></span><br><button id="next">Next</button><button id="end">End tour</button></div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const log = [];
+let setup;
+const post = async (url, body) => {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(r.status === 422 ? "Type at least 3 characters, at most 4000." : "The server did not answer. Try again.");
+  return r.json();
+};
+function knowledge() {
+  const can = setup.people[$("person").value].can_read;
+  $("kb").replaceChildren(...setup.articles.map((a) => el("li", `${can.includes(a.id) ? "✓ open" : "✕ closed"} · ${a.id} ${a.title} · ${a.label_name} · owner ${a.owner} · reviewed ${a.reviewed}${a.stale ? " (stale)" : ""}`)));
+}
+async function send() {
+  const out = $("out");
+  let d;
+  try { d = await post("/api/ask", { person: $("person").value, question: $("q").value, hard: $("hard").checked, model: $("model").value }); }
+  catch (e) { out.replaceChildren(el("h2", "Decision"), el("p", e.message, "warn")); return; }
+  const title = { blocked: "Blocked", answered: "Answered", "no source": "No source found" }[d.decision];
+  const items = [el("h2", "Decision"), el("div", title, "verdict " + d.decision.replace(" ", ""))];
+  items.push(el("span", "Data label: " + d.label_name, "chip"));
+  if (d.model) items.push(el("span", "Model: " + d.model.name, "chip"), el("span", `${d.tokens} tokens, $${d.cost_usd.toFixed(4)}`, "chip"));
+  if (d.label_why.length) items.push(el("p", "Why this label: " + d.label_why.join(", ") + ".", "mute"));
+  if (d.reason) items.push(el("p", d.reason));
+  if (d.personal.length) items.push(el("p", "Removed before sending: " + d.personal.join(", ") + "."), el("blockquote", d.sent_text || "(nothing sent)"));
+  for (const w of d.warnings) items.push(el("p", w, "warn"));
+  for (const s of d.sources) items.push(el("blockquote", s.quote), el("p", `${s.id} ${s.title} · owner ${s.owner} · reviewed ${s.reviewed}`, "mute"));
+  out.replaceChildren(...items);
+  log.push({ team: d.team, blocked: d.decision === "blocked", usd: d.cost_usd });
+  $("log").prepend(el("li", `${log.length}. ${d.person} · ${title} · ${d.label_name} · ${d.model ? d.model.name : "nothing sent"} · $${d.cost_usd.toFixed(4)}`));
+}
+async function build() {
+  const d = await post("/api/report", { rows: log.slice(-200) });
+  const list = (items) => { const u = el("ul"); u.append(...items.map((t) => el("li", t))); return u; };
+  $("report").replaceChildren(
+    el("h2", "What to do"), list(d.advice),
+    el("h2", "By team"), list(d.teams.map((t) => `${t.team}: ${t.using} of ${t.people} using AI (${t.adoption}%), ${t.requests} requests, ${t.blocked} blocked, $${t.usd.toFixed(2)}`)),
+    el("h2", "Tool calls"), list(d.tools.map((t) => `${t.call}: ${t.name}, $${t.usd} a month. ${t.why}`)));
+}
+function choose(person, question, model = "auto") { $("person").value = person; $("q").value = question; $("model").value = model; $("hard").checked = false; knowledge(); }
+const steps = [
+  ["1 of 5. A trained engineer asks about test data. The answer is CUI, so it goes to a model approved for CUI.", "askbox", async () => { choose("dana", "How hot did the Unit A battery get in the thermal test?"); await send(); }],
+  ["2 of 5. The same engineer tries the public chatbot. The desk refuses.", "out", async () => { choose("dana", "Summarise the Unit A battery thermal test", "public-chat"); await send(); }],
+  ["3 of 5. A contractor asks the first question and is refused: they may not handle CUI.", "out", async () => { choose("lee", "How hot did the Unit A battery get in the thermal test?"); await send(); }],
+  ["4 of 5. Operations pastes a supplier note with personal details. They are removed before anything is sent.", "out", async () => { choose("sam", "Draft a reply about travel expenses to jo@example.com, phone 555-201-3344"); await send(); }],
+  ["5 of 5. The report: who uses AI, what it costs, what to teach and what to retire. Now try your own question.", "repbox", build],
+];
+let at = 0;
+async function step() {
+  document.querySelectorAll(".lit").forEach((e) => e.classList.remove("lit"));
+  const [text, target, run] = steps[at];
+  $("tourtext").textContent = text;
+  $("next").textContent = at === steps.length - 1 ? "Finish" : "Next";
+  $("tour").style.display = "block";
+  await run();
+  $(target).classList.add("lit");
+  $(target).scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function stop() { $("tour").style.display = "none"; document.querySelectorAll(".lit").forEach((e) => e.classList.remove("lit")); }
+$("start").onclick = () => { at = 0; step(); };
+$("next").onclick = () => { if (++at < steps.length) step(); else stop(); };
+$("end").onclick = stop;
+$("go").onclick = async () => { await send(); if (window.innerWidth < 860) $("out").scrollIntoView({ behavior: "smooth" }); };
+$("rep").onclick = build;
+$("person").onchange = knowledge;
+fetch("/api/setup").then((r) => r.json()).then((s) => {
+  setup = s;
+  for (const [id, p] of Object.entries(s.people)) $("person").add(new Option(p.name, id));
+  $("model").add(new Option("Let the desk choose", "auto"));
+  for (const m of s.models) $("model").add(new Option(m.name, m.id));
+  $("models").replaceChildren(...s.models.map((m) => el("li", `${m.name}: approved up to ${m.max_name}, $${m.usd_per_mtok} per million tokens`)));
+  knowledge();
+});
+</script>
+</body>
+</html>
