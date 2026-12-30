@@ -46,10 +46,10 @@ def check(inputs):
         "passed": passed,
         "gates": [{"name": n, "ok": o, "value": v, "limit": lim} for n, o, v, lim in gates],
         "plain": [
-            f"Take one loan that was repaid and one that was not: this score puts the repaid one higher "
-            f"{right} times in 100, today's score {round(old['auc'] * 100)} times.",
-            f"That number leaves out how many to approve and who is turned down: {new['unfunded_share']:.0%} of "
-            "test applicants were never funded, so nothing is known about how they would have repaid.",
+            (f"Take one loan that was repaid and one that was not: this score puts the repaid one higher "
+            f"{right} times in 100, today's score {round(old['auc'] * 100)} times."),
+            (f"That number leaves out how many to approve and who is turned down: {new['unfunded_share']:.0%} of "
+            "test applicants were never funded, so nothing is known about how they would have repaid."),
         ],
         "months": new["months"],
         "months_today": old["months"],
