@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning release replay</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Planning release replay</h1>
+  <p>Before a new release of a planning engine reaches customers, replay their models against it and hold it if any figure moves by a cent.</p>
+  <p class="note">All customers, rates and figures are made up. No real product or company system is connected.</p>
+  <button id="tour-start" type="button">Guided tour</button>
+</header>
+<main>
+  <section id="tour" hidden>
+    <p id="tour-text" aria-live="polite"></p>
+    <button id="tour-next" type="button">Next step</button>
+    <button id="tour-end" type="button" class="quiet">Close tour</button>
+  </section>
+  <section id="changes">
+    <h2>1. What is in the release</h2>
+    <div id="change-list"></div>
+  </section>
+  <section>
+    <h2>2. Replay it</h2>
+    <label class="pick"><input type="radio" name="suite" value="smoke"> Smoke test: 3 cases</label>
+    <label class="pick"><input type="radio" name="suite" value="full" checked> Generated suite: 36 cases</label>
+    <button id="run" type="button" disabled>Run the replay</button>
+    <div id="result" aria-live="polite"></div>
+  </section>
+  <section>
+    <h2>3. Add a case</h2>
+    <label for="case">A case as JSON: customer (foods, parts, drinks), rule (revenue, balance, allocation, plan), month (2026-07 to 2026-09)</label>
+    <textarea id="case" rows="3" spellcheck="false" maxlength="400"></textarea>
+    <button id="add" type="button" disabled>Add case</button>
+    <button id="clear" type="button" class="quiet">Remove added cases</button>
+    <p id="case-note" aria-live="polite"></p>
+    <ul id="own"></ul>
+  </section>
+  <section>
+    <h2>How it decides</h2>
+    <p>The release under test is SQL run in SQLite on the server. The expected figures come from a separate TypeScript calculation over the same raw rows, so a fault in the SQL cannot also be in the answer key. Cases come from fixed rules, not from a language model.</p>
+    <p><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/planning-release-replay">Source code</a></p>
+  </section>
+</main>
+<script type="module" src="ui.js"></script>
+</body>
+</html>
