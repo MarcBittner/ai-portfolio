@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connector release canary</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202b;--mute:#566273;--line:#d9dee6;--accent:#1f5fbf;--bad:#a61b1b;--warn:#8a5a00;--good:#17692f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:16px 16px 190px}
+h1{font-size:1.5rem;margin:.4em 0}h2{font-size:1.05rem;margin:0 0 .5em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;scroll-margin-top:10px}
+button{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+label{display:block;flex:1 1 150px;color:var(--mute);font-size:.9rem}
+input,textarea{font:inherit;width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+textarea,pre{font:13px/1.45 ui-monospace,monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px;border-radius:8px}
+.mute{color:var(--mute)}
+.verdict{font-size:1.25rem;font-weight:700}
+.stop,.broken{color:var(--bad)}.hold,.waiting{color:var(--warn)}.promote,.ok{color:var(--good)}
+.c{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0}
+.c b{overflow-wrap:anywhere}.c span{text-align:right}
+.lit{outline:3px solid var(--accent);outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:760px;margin:auto;background:#10203a;color:#fff;border-radius:10px;padding:12px}
+#tour p{margin:0 0 8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Ten connectors ship together. Which one is broken?</h1>
+<p class="mute">A canary gate that judges every connector against the version now live, not only the total error rate. All connectors, traffic and failures here are made up.</p>
+<button class="primary" id="start">Take the 1-minute tour</button>
+
+<section id="s-pick">
+<h2>1. Pick a release</h2>
+<div class="row" id="releases"></div>
+<p id="about" class="mute"></p>
+<div class="row">
+<label>Traffic on the new version, %<input id="share" type="number" min="1" max="50" value="5"></label>
+<label>Extra error rate allowed, points<input id="margin" type="number" min="0.1" max="50" step="0.1" value="2"></label>
+<label>Calls needed before judging<input id="min" type="number" min="1" max="100000" value="50"></label>
+</div>
+<p><button class="primary" id="run">Replay 30 minutes</button></p>
+</section>
+
+<section id="s-result" aria-live="polite">
+<h2>2. What the gate decides</h2>
+<div id="result" class="mute">Loading.</div>
+</section>
+
+<section id="s-list">
+<h2>3. Connector by connector</h2>
+<div id="list"></div>
+</section>
+
+<section id="s-out">
+<h2>4. What to do</h2>
+<pre id="note"></pre>
+<pre id="flags"></pre>
+<button id="copy">Copy both</button>
+</section>
+
+<section id="s-own">
+<h2>5. Judge your own counts</h2>
+<p class="mute">One line each: connector, new calls, new failures, live calls, live failures. Nothing is stored.</p>
+<textarea id="csv" rows="6" aria-label="Your counts">crm-sync,1200,14,22800,240
+invoice-post,300,41,5700,55
+file-search,900,8,17100,160</textarea>
+<p><button id="judge">Judge these counts</button></p>
+<p class="mute">In a pipeline the same rule runs as a step and fails the job:</p>
+<pre>- name: Canary gate per connector
+  run: python -m relcanary.gate canary-counts.csv 2 50
+  # exit 0 widen, 1 stop, 2 hold or unreadable</pre>
+</section>
+</main>
+<div id="tour" hidden><p id="text"></p><button id="next">Next</button> <button id="end">End tour</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,text,cls)=>{const e=document.createElement(t);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const pct=x=>(x*100).toFixed(1)+" %";
+let releases={},current="quiet",last=0;
+const words={stop:"Stop: turn off the failing connectors",hold:"Hold: not enough calls yet",promote:"Widen the release"};
+
+function show(r,replayed){
+  const box=$("result");box.textContent="";box.className="";
+  box.append(el("div",r.whole?"Stop: roll the whole release back":words[r.verdict],"verdict "+r.verdict));
+  if(replayed){
+    box.append(el("p",r.each_minute?`Judged per connector: stopped at minute ${r.each_minute}${r.whole?", when most of the connectors it could judge were failing.":`, naming ${r.broken.join(", ")}. ${r.kept} connectors keep their new version.`}`:`Judged per connector: no connector is failing after ${r.minute} minutes${r.waiting.length?`, but ${r.waiting.join(", ")} had too few calls to tell`:""}.`));
+    box.append(el("p",r.total_minute?`One total error rate: would also stop, at minute ${r.total_minute}, without saying which connector.`:`One total error rate (${pct(r.total.new_rate)} against ${pct(r.total.live_rate)}): never stops it.`));
+    if(r.extra_failures_per_hour)box.append(el("p",`Released to everyone, this would add ${r.extra_failures_per_hour.toLocaleString("en-US")} failed calls an hour.`));
+  }else{
+    box.append(el("p",`Total error rate ${pct(r.total.new_rate)} against ${pct(r.total.live_rate)} live: the total ${r.total.trips?"is over":"stays within"} the allowed margin.`));
+    if(r.broken.length)box.append(el("p",`Failing: ${r.broken.join(", ")}.`));
+  }
+  const list=$("list");list.textContent="";
+  const label={broken:"failing",waiting:"too few calls",ok:"fine"};
+  for(const c of r.connectors){
+    const d=el("div",undefined,"c");
+    d.append(el("b",c.name),el("span",`${c.failures} of ${c.calls} failed · ${pct(c.new_rate)} (live ${pct(c.live_rate)}) · ${label[c.state]}`,c.state));
+    list.append(d);
+  }
+  $("note").textContent=r.note;$("flags").textContent=r.flags;$("copy").textContent="Copy both";
+}
+
+function fail(data){
+  const d=data&&data.detail;
+  $("result").className="stop";
+  $("result").textContent="Could not judge. "+(Array.isArray(d)?d.map(x=>x.loc.at(-1)+": "+x.msg).join("; "):d||"The service did not answer; try again.");
+  $("list").textContent=$("note").textContent=$("flags").textContent="";
+}
+
+async function ask(url,options,replayed){
+  const mine=++last;let res,data;
+  try{res=await fetch(url,options);data=await res.json()}catch(e){data=null}
+  if(mine!==last)return;
+  res&&res.ok&&data?show(data,replayed):fail(data);
+}
+
+const rules=()=>({margin:$("margin").value,min_calls:$("min").value});
+const run=()=>ask("api/replay?"+new URLSearchParams({release:current,share:$("share").value,...rules()}),undefined,true);
+const own=()=>ask("api/judge?"+new URLSearchParams(rules()),{method:"POST",body:$("csv").value},false);
+
+function pick(key){
+  current=key;
+  for(const b of $("releases").children)b.setAttribute("aria-pressed",b.dataset.k===key);
+  $("about").textContent=releases[key].note;run();
+}
+
+const steps=[
+  ["s-pick","quiet","Ten made-up connectors ship in one release. Here the payroll export breaks, and it is a small part of the traffic."],
+  ["s-result","quiet","The total error rate hardly moves, so a gate on the total lets it through. The per-connector rule stops it."],
+  ["s-list","quiet","The failing connector is named, with its counts next to the live version's."],
+  ["s-out","quiet","Only that connector goes back to the live version. The note is ready for the channel."],
+  ["s-result","shared","When shared code breaks, both rules see it and the whole release goes back."],
+  ["s-result","rare","A rarely called connector cannot be judged yet, so the gate holds instead of passing it."],
+  ["s-own","clean","Paste your own counts here and get the same decision."]
+];
+let at=-1;
+function step(n){
+  document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"));
+  at=n;$("tour").hidden=n<0;
+  if(n<0)return;
+  const [id,key,text]=steps[n];
+  if(current!==key)pick(key);
+  $("text").textContent=`${n+1} of ${steps.length}. ${text}`;
+  $("next").textContent=n===steps.length-1?"Finish":"Next";
+  $(id).classList.add("lit");$(id).scrollIntoView({block:"start",behavior:"smooth"});
+}
+
+$("start").onclick=()=>{share.value=5;margin.value=2;$("min").value=50;pick("quiet");step(0)};
+$("next").onclick=()=>step(at===steps.length-1?-1:at+1);
+$("end").onclick=()=>step(-1);
+$("run").onclick=run;
+$("judge").onclick=()=>{own().then(()=>$("s-result").scrollIntoView())};
+$("copy").onclick=()=>navigator.clipboard.writeText($("note").textContent+"\n\n"+$("flags").textContent).then(()=>$("copy").textContent="Copied",()=>$("copy").textContent="Select the text to copy");
+
+fetch("api/releases").then(r=>r.json()).then(d=>{
+  releases=d;
+  for(const [k,r] of Object.entries(d)){const b=el("button",r.title);b.dataset.k=k;b.onclick=()=>pick(k);$("releases").append(b)}
+  pick("quiet");
+}).catch(()=>{$("result").textContent="The service did not answer; reload the page."});
+</script>
+</body>
+</html>
