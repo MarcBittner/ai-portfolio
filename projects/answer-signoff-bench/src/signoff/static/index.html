@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answer sign-off bench</title>
+<style>
+:root{--ink:#14211d;--mute:#56665f;--line:#d5ded9;--bg:#f4f7f5;--card:#fff;--go:#0b6b4f;--bad:#a32b1f;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .6em}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 12px;min-height:42px;max-width:100%}
+button{cursor:pointer}button.main{background:var(--go);border-color:var(--go);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+input,select{width:100%}label{display:block;font-size:.9rem;color:var(--mute);margin:8px 0 3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.row button.ex{font-size:.9rem;text-align:left}
+#tour{border-left:5px solid var(--go);margin:12px 0 16px}
+#tour .row{margin-bottom:0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;table-layout:auto}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.big{font-size:2rem;font-weight:700}
+ol{padding-left:1.3em;margin:.4em 0}li{margin:.25em 0}
+.case{border:1px solid var(--line);border-left-width:6px;border-radius:8px;padding:8px 10px;margin:8px 0}
+.pass{border-left-color:var(--go)}.fail{border-left-color:var(--bad)}.asks{border-left-color:var(--warn)}
+.tag{font-weight:700;text-transform:uppercase;font-size:.8rem}
+.pass .tag{color:var(--go)}.fail .tag{color:var(--bad)}.asks .tag{color:var(--warn)}
+.scroll{overflow-x:auto;max-height:260px;overflow-y:auto}
+textarea{width:100%;min-height:150px;font:13px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Answer sign-off bench</h1>
+<p>Before a data assistant goes live, check that it answers the customer's own questions the way their people signed off. All companies, people and figures here are made-up data. No language model is used.</p>
+
+<section id="tour" aria-live="polite">
+<h2 id="tourtitle"></h2><p id="tourtext"></p>
+<div class="row"><button class="main" id="tourgo"></button><button id="tourback">Back</button><button id="reset">Start over</button></div>
+</section>
+
+<div class="grid">
+<section>
+<h2>1. Shared definitions</h2>
+<p class="mute">What the customer means by each word. Unset words make the assistant ask.</p>
+<div id="defs"></div>
+</section>
+
+<section>
+<h2>2. Ask a question</h2>
+<label for="role">Who is asking</label><select id="role"></select>
+<form id="askform"><label for="q">Question</label><input id="q" maxlength="200" value="What was revenue in Q4?">
+<div class="row"><button class="main" type="submit">Ask</button></div></form>
+<div class="row" id="examples"></div>
+</section>
+
+<section class="wide" id="answersec" hidden><h2>Answer and how it was made</h2><div id="answer" aria-live="polite"></div></section>
+
+<section class="wide" id="pilotsec">
+<h2>3. Pilot test: seven signed-off questions</h2>
+<p class="mute">Each has the expected answer written down by the customer before the test, including the ones that must be refused.</p>
+<div class="row"><button class="main" id="runpilot">Run pilot test</button></div>
+<div id="score" aria-live="polite"></div><div id="cases"></div>
+<div id="reportbox" hidden><label for="report">Summary for the customer</label><textarea id="report" readonly></textarea><div class="row"><button id="copy">Copy summary</button></div></div>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+let META,defs={},step=0,lastRun=false;
+const money=n=>"$"+n.toLocaleString("en-US");
+const show=(v,m)=>v===null?"no answer":v==="refuse"?"refused":typeof v==="object"?Object.entries(v).map(([k,x])=>k+" "+x).join(", "):m?money(v):String(v);
+const api=async(path,body)=>{const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:undefined);if(!r.ok)throw new Error("The server answered "+r.status);return r.json()};
+
+function drawDefs(){
+  const box=$("defs");box.textContent="";
+  for(const [term,choices] of Object.entries(META.terms)){
+    const id="def-"+term.replace(" ","-");
+    const lab=el("label",term[0].toUpperCase()+term.slice(1));lab.htmlFor=id;
+    const s=el("select");s.id=id;s.append(new Option("Not agreed yet",""));
+    for(const [k,v] of Object.entries(choices))s.append(new Option(v,k));
+    s.value=defs[term]||"";
+    s.onchange=()=>setDef(term,s.value);
+    box.append(lab,s);
+  }
+}
+async function setDef(term,value){
+  if(value)defs[term]=value;else delete defs[term];
+  drawDefs();
+  if(!$("answersec").hidden)await ask();
+  if(lastRun)await runPilot();
+}
+
+async function ask(){
+  const box=$("answer"),question=$("q").value.trim();
+  $("answersec").hidden=false;box.textContent="";
+  if(!question){box.append(el("p","Type a question first."));return}
+  let r;try{r=await api("/api/ask",{question,role:$("role").value,definitions:defs})}catch(e){box.append(el("p",e.message+". Try again."));return}
+  if(r.status!=="answered"){
+    box.append(el("p",r.status==="refused"?"Refused":"Needs a definition","tag"),el("p",r.message));
+    for(const term of r.missing||[]){
+      const row=el("div",undefined,"row");
+      for(const [k,v] of Object.entries(META.terms[term])){const b=el("button",term+": "+v);b.onclick=()=>setDef(term,k);row.append(b)}
+      box.append(row);
+    }
+  }else{
+    box.append(el("div",r.money?money(r.value):String(r.value),"big"),el("p",r.metric+(r.table.length?", split below":""),"mute"));
+    if(r.table.length){const t=el("table");for(const x of r.table){const tr=el("tr");tr.append(el("td",x.name),el("td",r.money?money(x.value):String(x.value)));t.append(tr)}box.append(t)}
+  }
+  if(r.plan.length){
+    box.append(el("p","The plan that ran:"));
+    const ol=el("ol");for(const p of r.plan)ol.append(el("li",p.source+": "+p.text+" ("+p.rows+" rows)"));box.append(ol);
+  }
+  if(r.records&&r.records.length){
+    const d=el("details");d.append(el("summary","Show the "+r.records.length+" records counted"));
+    const wrap=el("div",undefined,"scroll"),t=el("table"),keys=Object.keys(r.records[0]);
+    const h=el("tr");for(const k of keys)h.append(el("th",k));t.append(h);
+    for(const x of r.records){const tr=el("tr");for(const k of keys)tr.append(el("td",String(x[k])));t.append(tr)}
+    wrap.append(t);d.append(wrap);box.append(d);
+  }
+}
+
+async function runPilot(){
+  const box=$("cases"),score=$("score");
+  let r;try{r=await api("/api/pilot",{definitions:defs})}catch(e){score.textContent=e.message+". Try again.";return}
+  lastRun=true;box.textContent="";score.textContent="";
+  score.append(el("p",r.passed+" of "+r.total+" pass. "+(r.ready?"Ready for go-live.":"Not ready for go-live."),"big"));
+  const lines=["Pilot test: "+r.passed+" of "+r.total+" signed-off questions pass."+(r.ready?" Ready for go-live.":" Not ready for go-live.")];
+  for(const [t,c] of Object.entries(META.terms))lines.push("Definition of "+t+": "+(defs[t]?c[defs[t]]:"not agreed"));
+  for(const c of r.results){
+    const m=/revenue/i.test(c.question);
+    const d=el("div",undefined,"case "+c.verdict),word={pass:"Pass",fail:"Wrong",asks:"Asks first"}[c.verdict];
+    d.append(el("span",word,"tag"),el("p",c.question+" ("+META.roles[c.role].split(":")[0]+")"),
+      el("p","Signed off: "+show(c.expect,m)+". Got: "+show(c.got,m)+".","mute"),el("p",c.signed,"mute"));
+    if(c.verdict!=="pass"){const b=el("button","Open this question");b.onclick=async()=>{$("role").value=c.role;$("q").value=c.question;await ask();$("answersec").scrollIntoView()};d.append(b)}
+    box.append(d);
+    lines.push(word+": "+c.question+" signed off "+show(c.expect,m)+", got "+show(c.got,m));
+  }
+  $("report").value=lines.join("\n");$("reportbox").hidden=false;
+}
+
+const AGREED={revenue:"net","active customer":"billed",enterprise:"seats"};
+const TOUR=[
+ {t:"Tour 1 of 4: run the test before anyone agrees on words",x:"Press the button. Questions that hang on an undefined word are not guessed: the assistant asks first.",b:"Run the test with nothing agreed",f:async()=>{defs={};drawDefs();await runPilot();$("pilotsec").scrollIntoView()}},
+ {t:"Tour 2 of 4: a plausible definition, a wrong number",x:"Set revenue to gross, as a first draft might. The question now gets an answer, with its plan, and refunds are still in it.",b:"Set revenue to gross and ask",f:async()=>{defs={revenue:"gross"};drawDefs();$("role").value="finance";$("q").value="What was revenue in Q4?";await ask();await runPilot();$("answersec").scrollIntoView()}},
+ {t:"Tour 3 of 4: agree the words with the customer",x:"Use what finance and sales operations signed: revenue net of refunds, active means billed, enterprise means 500 seats. The test reruns.",b:"Apply the agreed definitions",f:async()=>{defs={...AGREED};drawDefs();await ask();await runPilot();$("pilotsec").scrollIntoView()}},
+ {t:"Tour 4 of 4: the same words, a different person",x:"A West sales rep asks for revenue by region. Access is cut in the plan before anything is counted. Then try your own question.",b:"Ask as the West sales rep",f:async()=>{$("role").value="west_rep";$("q").value="revenue by region";await ask();$("answersec").scrollIntoView()}},
+];
+function drawTour(){const s=TOUR[step];$("tourtitle").textContent=s.t;$("tourtext").textContent=s.x;$("tourgo").textContent=s.b;$("tourback").disabled=step===0}
+$("tourgo").onclick=async()=>{await TOUR[step].f();if(step<TOUR.length-1){step++;drawTour()}};
+$("tourback").onclick=()=>{step--;drawTour()};
+$("reset").onclick=()=>location.reload();
+$("askform").onsubmit=e=>{e.preventDefault();ask()};
+$("runpilot").onclick=runPilot;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("report").value);$("copy").textContent="Copied"}catch{$("report").select()}};
+(async()=>{
+  try{META=await api("/api/meta")}catch(e){$("tourtext").textContent=e.message+". Reload the page.";return}
+  for(const [k,v] of Object.entries(META.roles))$("role").append(new Option(v,k));
+  for(const q of ["top 3 accounts by revenue","How many active customers do we have?","Revenue from enterprise accounts in November","urgent tickets by region","What is our churn forecast?"]){
+    const b=el("button",q,"ex");b.type="button";b.onclick=()=>{$("q").value=q;ask()};$("examples").append(b)}
+  drawDefs();drawTour();
+})();
+</script>
+</body>
+</html>
