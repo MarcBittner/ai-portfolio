@@ -100,7 +100,7 @@ def rung(c: Cluster, nodes: int) -> dict:
         Gate("storage", "Time stalled on checkpoints", load < 1 and stall_share <= 0.05,
              f"{stall_share:.1%} ({demand:.2f} of {supply:.2f} GB/s)", "at most 5%"),
         Gate("files", "New files per day", files_day <= c.new_files_per_day_million,
-             f"{files_day:.1f} million", f"{c.new_files_per_day_million:g} million"),
+             f"{files_day:.1f} million" if files_day >= 0.1 else f"{files_day * 1e6:,.0f}", f"{c.new_files_per_day_million:g} million"),
     ]
     return {
         "nodes": nodes,
