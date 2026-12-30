@@ -174,7 +174,7 @@ async function step(n) {
   $('next').textContent = n === steps.length - 1 ? 'Finish' : 'Next';
   $('next').disabled = false;
   $(id).classList.add('lit');
-  $(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $(id === 'one' ? 'graded' : id).scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 $('task').onchange = showTask;
