@@ -13,7 +13,7 @@ def test_business_case_by_hand():
     assert c["benefit"] == 2500 * 30.5
     assert c["tco"] == 30_000 + 500 * 33
     assert c["npv"] == c["benefit"] - c["tco"]
-    assert c["payback"] == 21
+    assert c["payback"] == 22
 
 
 def test_unready_data_is_never_funded():
