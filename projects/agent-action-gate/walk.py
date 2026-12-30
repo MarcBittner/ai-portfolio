@@ -38,7 +38,7 @@ with sync_playwright() as p:
         page.check("#t-locked")
         page.click("#try")
         page.wait_for_selector("#trace ol")
-        shot("after", True)
+        shot("after")
         print("WALK", json.dumps({"width": w, "scrollWidth": wide, "errors": errors, "tour": seen, "strict": strict,
                                   "tourHidden": not page.is_visible("#tour"), "trace": page.inner_text("#trace"),
                                   "file": page.inner_text("#file")[:60]}))
