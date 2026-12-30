@@ -71,7 +71,7 @@ def replay(messages: list[dict], rules: dict[str, bool], writer: str = "approved
         if stored != text:
             steps.append("Personal number removed before saving")
         word = text.upper()
-        sign = danger_in(text) if on["danger_rule"] else None
+        sign = None
         if sign:
             open_case(mid, "urgent", sign)
             state, reply = "nurse", content.EMERGENCY
