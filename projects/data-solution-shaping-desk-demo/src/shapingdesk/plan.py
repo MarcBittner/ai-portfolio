@@ -11,7 +11,9 @@ SENSITIVITY = {"hashed": "Hashed identifiers only", "clear": "Names, emails and 
 SHAPES = {"custom": ("Custom solution", 1.0), "repeatable": ("Repeatable capability", 1.35),
           "product": ("Data product", 1.8)}
 CREDITS_PER_HOUR = {"XS": 1, "S": 2, "M": 4, "L": 8, "XL": 16}
-MILLION_ROWS_PER_CREDIT_MINUTE = 1.5
+MILLION_ROWS_PER_CREDIT_MINUTE = 0.15
+MINUTES_PER_SOURCE = 4
+DASHBOARD_CREDITS = 60
 
 
 def shape_of(similar: int, freshness: str, sensitivity: str) -> tuple[str, list[str]]:
@@ -27,7 +29,7 @@ def shape_of(similar: int, freshness: str, sensitivity: str) -> tuple[str, list[
                       if similar == 1 else "No other client has asked. Build for this one and keep the parts separable."]
 
 
-def cost(records_m: float, freshness: str, credit_price: float) -> dict:
+def cost(records_m: float, freshness: str, credit_price: float, sources: list[str], destinations: list[str]) -> dict:
     runs = FRESHNESS[freshness][0]
     per_run = records_m / runs
     size = next((s for s, limit in (("XS", 5), ("S", 25), ("M", 100), ("L", 400)) if per_run <= limit), "XL")
@@ -35,8 +37,9 @@ def cost(records_m: float, freshness: str, credit_price: float) -> dict:
     if freshness == "streaming":
         hours = 730.0
     else:
-        hours = runs * max(1.0, per_run / (MILLION_ROWS_PER_CREDIT_MINUTE * rate)) / 60
-    credits = hours * rate
+        minutes = MINUTES_PER_SOURCE * len(sources) + per_run / (MILLION_ROWS_PER_CREDIT_MINUTE * rate)
+        hours = min(730.0, runs * minutes / 60)
+    credits = hours * rate + (DASHBOARD_CREDITS if "dashboard" in destinations else 0)
     storage_tb = records_m * 0.0004 * 12
     return {"warehouse": size, "runs": runs, "hours": round(hours, 1), "credits": round(credits, 1),
             "storage_tb": round(storage_tb, 2), "compute_usd": round(credits * credit_price),
@@ -53,11 +56,15 @@ def architecture(sources: list[str], destinations: list[str], freshness: str, se
         govern += ", separate database, access review before any activation"
     elif sensitivity == "clear":
         govern += ", identifiers hashed before they leave"
-    return [["Ingest", f"{ingest}: {', '.join(SOURCES[s][0].lower() for s in sources)}"],
+    return [["Ingest", f"{ingest}: {', '.join(phrase(SOURCES[s][0]) for s in sources)}"],
             ["Transform", "Versioned SQL models with tests on keys, row counts and match rate"],
             ["Orchestrate", move[freshness]],
             ["Govern", govern],
             ["Activate", ", ".join(DESTINATIONS[d][0] for d in destinations)]]
+
+
+def phrase(label: str) -> str:
+    return label if label[:3] == "CRM" else label[0].lower() + label[1:]
 
 
 def build(b: dict, proof: dict) -> dict:
@@ -66,7 +73,7 @@ def build(b: dict, proof: dict) -> dict:
     base += FRESHNESS[b["freshness"]][1] + (2 if b["sensitivity"] == "health" else 0)
     effort = round(base * SHAPES[shape][1], 1)
     weeks = math.ceil(effort / b["engineers"])
-    money = cost(b["records_m"], b["freshness"], b["credit_price"])
+    money = cost(b["records_m"], b["freshness"], b["credit_price"], b["sources"], b["destinations"])
     risks = []
     if not proof["passes"]:
         risks.append(f"The proof test reaches {proof['precision']} % precision, under the {proof['target']:g} % "
@@ -87,8 +94,8 @@ def build(b: dict, proof: dict) -> dict:
         verdict = "Propose a smaller first phase"
     else:
         verdict = "Ready to propose"
-    names = ", ".join(SOURCES[s][0].lower() for s in b["sources"])
-    goes = ", ".join(DESTINATIONS[d][0].lower() for d in b["destinations"])
+    names = ", ".join(phrase(SOURCES[s][0]) for s in b["sources"])
+    goes = ", ".join(phrase(DESTINATIONS[d][0]) for d in b["destinations"])
     match = (f"In a test on sample records we linked {proof['coverage']:g} of every 100 customers, and "
              f"{proof['precision']:g} of every 100 links were the right person."
              if proof["passes"] else
