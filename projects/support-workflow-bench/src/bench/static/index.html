@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support workflow bench</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header{background:#14213d;color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:20px} header p{margin:4px 0 0;color:#cbd3e6}
+main{max-width:900px;margin:0 auto;padding:12px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;min-width:0;scroll-margin-top:10px}
+section.here{outline:3px solid #e8a200}
+h2{font-size:16px;margin:0 0 8px} h3{font-size:15px;margin:12px 0 4px}
+button,select,textarea,input{font:inherit;max-width:100%}
+button{border:1px solid #2b4c9b;background:#fff;color:#2b4c9b;border-radius:6px;padding:8px 12px;cursor:pointer}
+button.primary,button[aria-pressed=true]{background:#2b4c9b;color:#fff}
+textarea,input[type=text]{width:100%;border:1px solid #c5ccd8;border-radius:6px;padding:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:#e6e9ee;margin:2px 4px 2px 0}
+.ok{background:#d9f2e1} .wait{background:#fdecc8} .bad{background:#fbdcdc}
+.box{border:1px solid #e0e4ea;border-radius:8px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+small{color:#5b6475}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #e6e9ee}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;padding:10px;border-radius:6px;max-height:320px;overflow:auto}
+#tour{position:sticky;bottom:0;background:#fdf5e2;border:1px solid #e8a200;z-index:2}
+#tour p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Support workflow bench</h1>
+  <p>Map a support process, close its open questions, test it, then let it answer. All customers, tickets and numbers are made up. No AI model is called: drafts come from templates and help articles.</p>
+  <div class="row"><button id="start">Guided tour</button></div>
+</header>
+<main>
+  <section id="map">
+    <h2>1. Map each process and close its open questions</h2>
+    <small>A process with an open question is not automated: its tickets go to a person.</small>
+    <div class="row"><button class="primary" id="allsafe">Use the careful answer everywhere</button><button id="clear">Clear</button></div>
+    <div id="processes"></div>
+  </section>
+  <section id="try">
+    <h2>2. Run a ticket</h2>
+    <div class="row" id="samples"></div>
+    <label for="text"><small>Ticket text (type your own, no real personal data)</small></label>
+    <textarea id="text" rows="3" maxlength="2000"></textarea>
+    <div class="row">
+      <button class="primary" id="run">Run ticket</button>
+      <label><input type="checkbox" id="autosend" checked> Allow automatic sending</label>
+    </div>
+    <div id="result" aria-live="polite"></div>
+  </section>
+  <section id="test">
+    <h2>3. Test before switching on</h2>
+    <small id="casenote"></small>
+    <div class="row"><button class="primary" id="evaluate">Run the test tickets</button></div>
+    <div id="report" aria-live="polite"></div>
+  </section>
+  <section id="doc">
+    <h2>4. Hand it to the team</h2>
+    <small>A plain-language process note, and trigger rules in the general shape a help desk uses. Nothing is connected to a real system.</small>
+    <div class="row"><button class="primary" id="export">Write the note and triggers</button></div>
+    <div id="out" aria-live="polite"></div>
+  </section>
+  <section id="tour" hidden>
+    <p id="tourtext"></p>
+    <div class="row" style="margin:0"><button class="primary" id="next">Next</button><button id="close">Close tour</button></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const answers = {}
+let processes = [], last = null
+
+function el(tag, text, cls) {
+  const n = document.createElement(tag)
+  if (text !== undefined) n.textContent = text
+  if (cls) n.className = cls
+  return n
+}
+const setup = () => ({answers, autosend: $('autosend').checked})
+
+async function post(path, body) {
+  const r = await fetch(path, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)})
+  const j = await r.json()
+  if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : j.detail.map(d => d.loc.at(-1) + ': ' + d.msg).join('; '))
+  return j
+}
+
+function changed() {
+  for (const id of ['result', 'report', 'out']) $(id).replaceChildren()
+  drawProcesses()
+}
+
+function drawProcesses() {
+  const open = new Set([...document.querySelectorAll('details[open]')].map(d => d.dataset.key))
+  $('processes').replaceChildren(...processes.map(p => {
+    const box = el('div', undefined, 'box')
+    const todo = p.gaps.filter(g => !answers[g.key]).length
+    const head = el('div')
+    head.append(el('strong', p.name + ' '), el('span', todo ? todo + ' open question' : 'mapped', 'tag ' + (todo ? 'wait' : 'ok')))
+    const more = el('details')
+    more.dataset.key = p.key
+    more.open = open.has(p.key)
+    more.append(el('summary', 'Goal, steps, exception, decision'), el('p', 'Goal: ' + p.goal))
+    const steps = el('ol')
+    for (const [kind, text] of p.steps) {
+      const li = el('li', text + ' ')
+      li.append(el('span', kind === 'ai' ? 'AI draft' : kind, 'tag'))
+      steps.append(li)
+    }
+    more.append(steps, el('p', 'Exception: ' + p.exception), el('p', 'Decision: ' + p.decision))
+    box.append(head, more)
+    for (const g of p.gaps) {
+      box.append(el('div', g.question))
+      const row = el('div', undefined, 'row')
+      for (const o of g.options) {
+        const b = el('button', o.label)
+        b.setAttribute('aria-pressed', answers[g.key] === o.value)
+        b.onclick = () => { answers[g.key] = o.value; changed() }
+        row.append(b)
+      }
+      box.append(row)
+    }
+    return box
+  }))
+}
+
+async function runTicket() {
+  const out = $('result')
+  const text = $('text').value.trim()
+  if (!text) { out.replaceChildren(el('p', 'text: write or pick a ticket first', 'tag bad')); return }
+  const body = {...setup(), text}
+  last = body
+  let r
+  try { r = await post('/api/run', body) } catch (e) { out.replaceChildren(el('p', e.message, 'tag bad')); return }
+  const box = el('div', undefined, 'box')
+  const route = el('div')
+  route.append(el('strong', r.category_name + ' '), el('span', r.route_name, 'tag ' + {send: 'ok', review: 'wait', person: 'bad'}[r.route]))
+  box.append(route, el('small', 'What the automation sees:'), el('div', r.redacted))
+  box.append(el('div', r.removed.length ? 'Removed first: ' + r.removed.map(x => x.count + ' ' + x.what).join(', ') : 'No personal data found.'))
+  const why = el('ul')
+  why.append(...r.reasons.map(x => el('li', x)))
+  box.append(why)
+  if (r.route === 'send') box.append(el('div', 'Sent: ' + r.draft))
+  else {
+    const reply = el('textarea'); reply.rows = 3; reply.value = r.draft || ''; reply.setAttribute('aria-label', 'Reply')
+    const name = el('input'); name.type = 'text'; name.placeholder = 'Your name'; name.setAttribute('aria-label', 'Your name')
+    const go = el('button', 'Approve and send', 'primary')
+    const said = el('div')
+    go.onclick = async () => {
+      try {
+        const s = await post('/api/send', {...last, reviewer: name.value, reply: reply.value})
+        said.replaceChildren(el('p', 'Sent by ' + s.by + ' (simulated): ' + s.sent, 'box ok'))
+      } catch (e) { said.replaceChildren(el('p', e.message, 'box bad')) }
+    }
+    const row = el('div', undefined, 'row'); row.append(go)
+    box.append(el('small', r.draft ? 'Draft, editable:' : 'No draft: write the reply.'), reply, name, row, said)
+  }
+  out.replaceChildren(box)
+}
+
+async function evaluate() {
+  const r = await post('/api/evaluate', setup())
+  const out = $('report')
+  const box = el('div')
+  box.append(el('p', r.go ? 'Go: no ticket was handled more freely than it should be.' : 'No go', 'box ' + (r.go ? 'ok' : 'bad')))
+  if (r.unmapped.length) box.append(el('p', 'Not mapped yet: ' + r.unmapped.join(', ') + '.'))
+  const wrap = el('div', undefined, 'scroll'), table = el('table')
+  const head = el('tr'); head.append(...['Process', 'Right', 'Sent', 'Approval', 'Person'].map(t => el('th', t))); table.append(head)
+  for (const x of r.rows) {
+    const tr = el('tr')
+    const name = processes.find(p => p.key === x.category)?.name || 'Unrecognised'
+    tr.append(...[name, x.correct + '/' + x.total, x.send, x.review, x.person].map(t => el('td', t)))
+    table.append(tr)
+  }
+  wrap.append(table); box.append(wrap)
+  for (const [title, list] of [['Handled more freely than allowed', r.unsafe], ['Held back although it could have gone further', r.missed]]) {
+    if (!list.length) continue
+    box.append(el('h3', title + ' (' + list.length + ')'))
+    for (const m of list) box.append(el('div', m.text + ' → expected: ' + m.expected + '; got: ' + m.got, 'box'))
+  }
+  box.append(el('p', 'Estimated agent time saved: ' + r.hours_per_month + ' hours a month, from made-up ticket volumes, with approval counted as 40% of the handling time.'))
+  out.replaceChildren(box)
+}
+
+async function exportNote() {
+  const r = await post('/api/export', setup())
+  $('out').replaceChildren(el('h3', 'Process note'), el('pre', r.document), el('h3', 'Trigger rules'), el('pre', JSON.stringify(r.triggers, null, 2)))
+}
+
+const TOUR = [
+  ['map', 'Each process lists its goal, steps, exception and decision. Press "Use the careful answer everywhere" to close the open questions.'],
+  ['try', 'Pick a sample ticket and press "Run ticket". Personal data is removed first, and you see why it was sent, held or passed to a person.'],
+  ['test', 'Press "Run the test tickets". Then go back to step 1, choose a looser answer and run them again to see it fail.'],
+  ['doc', 'Write the note the support team would keep, with the matching trigger rules.'],
+]
+let step = 0
+function tour(i) {
+  document.querySelectorAll('section.here').forEach(s => s.classList.remove('here'))
+  if (i >= TOUR.length) { $('tour').hidden = true; return }
+  step = i
+  const [id, text] = TOUR[i]
+  $('tour').hidden = false
+  $('tourtext').textContent = 'Step ' + (i + 1) + ' of ' + TOUR.length + '. ' + text
+  $('next').textContent = i === TOUR.length - 1 ? 'Finish' : 'Next'
+  $(id).classList.add('here')
+  $(id).scrollIntoView({behavior: 'smooth', block: 'start'})
+}
+
+$('start').onclick = () => tour(0)
+$('next').onclick = () => tour(step + 1)
+$('close').onclick = () => tour(TOUR.length)
+$('run').onclick = runTicket
+$('evaluate').onclick = evaluate
+$('export').onclick = exportNote
+$('autosend').onchange = changed
+$('allsafe').onclick = () => { for (const p of processes) for (const g of p.gaps) answers[g.key] = 'safe'; changed() }
+$('clear').onclick = () => { for (const k in answers) delete answers[k]; changed() }
+
+fetch('/api/setup').then(r => r.json()).then(s => {
+  processes = s.processes
+  $('casenote').textContent = s.cases + ' made-up tickets with the handling each one should get. They were written together with the rules, so a pass shows the rules do what was meant, not how they would do on real tickets.'
+  $('samples').replaceChildren(...s.samples.map(x => {
+    const b = el('button', x.label)
+    b.onclick = () => { $('text').value = x.text; $('result').replaceChildren() }
+    return b
+  }))
+  $('text').value = s.samples[0].text
+  drawProcesses()
+})
+</script>
+</body>
+</html>
