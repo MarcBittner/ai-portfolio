@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call note checker</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Call note checker</h1>
+  <p>A phone agent takes the first part of a mortgage call. This turns what the caller said into a note for the loan officer, and code refuses any figure the caller did not say.</p>
+  <p class="note">All calls, people and limits are made up. No model is called here: fixed rules stand in for it and answer in the Claude Messages API format. Nothing is saved.</p>
+  <button id="tour-start">Take the tour</button>
+</header>
+<main>
+  <section id="s-call">
+    <h2>1. The call</h2>
+    <label>Pick a call <select id="pick"></select></label>
+    <label>Transcript, you can edit it<textarea id="text" rows="12" maxlength="4000" spellcheck="false"></textarea></label>
+    <label>Reader <select id="version"><option value="v2">Version 2: keeps the latest figure</option><option value="v1">Version 1: keeps the first figure</option></select></label>
+    <label class="check"><input type="checkbox" id="invent"> Make the model invent an income</label>
+    <label class="check"><input type="checkbox" id="timeout"> Make one tool call time out</label>
+    <button id="run">Write the note</button>
+  </section>
+  <section id="s-note">
+    <h2>2. Note for the loan officer</h2>
+    <div id="note" aria-live="polite"><p class="note">Press "Write the note".</p></div>
+  </section>
+  <section id="s-loop">
+    <h2>3. What the agent did</h2>
+    <p>Each tool call and what came back. A refused call goes back to the model as an error.</p>
+    <ol id="steps"></ol>
+    <details><summary>Messages as sent to the API</summary><pre id="raw"></pre></details>
+  </section>
+  <section id="s-eval">
+    <h2>4. Test a new version before it ships</h2>
+    <p>The quote check stops invented figures. It cannot stop a real figure the caller later corrected. Only tests on labelled calls find that.</p>
+    <button id="evals">Run both versions on all calls</button>
+    <div id="report" aria-live="polite"></div>
+  </section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <button id="tour-next">Next</button>
+  <button id="tour-end" class="quiet">Close</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
