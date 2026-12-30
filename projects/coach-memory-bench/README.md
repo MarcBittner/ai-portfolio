@@ -1,6 +1,6 @@
 # Coach Memory Bench
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://coach-memory-bench.demo.tanglement.ai)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://coach-memory-bench-demo.tanglement.dev)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 
 An AI coach is only as good as what it remembers about a member. This tool shows which past memories
