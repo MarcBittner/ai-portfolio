@@ -40,7 +40,7 @@ def ingest(events: list[dict]) -> tuple[dict, list[dict]]:
             outcome = "ignored: same message sent twice"
         elif e["ref"] in latest and latest[e["ref"]]["channel"] != e["channel"]:
             raise BadEvent("ref: already used by another channel")
-        elif False:
+        elif e["ref"] in latest and e["version"] <= latest[e["ref"]]["version"]:
             outcome = "ignored: older than what the desk already has"
         else:
             first = latest[e["ref"]]["order"] if e["ref"] in latest else order
