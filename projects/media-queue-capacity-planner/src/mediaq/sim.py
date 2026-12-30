@@ -31,7 +31,7 @@ def simulate(s: dict) -> dict:
     jobs = reclaimed_pods = redone = duplicates = 0
     over_age = over_backlog = age_pages = backlog_pages = 0
     peak_backlog = peak_pods = capped_steps = 0
-    series = []
+    series, bucket = [], 0
     for t in range(STEPS):
         carry += profile[t * STEP // 3600] * s["peak_jobs_per_hour"] * STEP / 3600
         arrived, carry = int(carry), carry - int(carry)
@@ -96,8 +96,10 @@ def simulate(s: dict) -> dict:
         total = ready + sum(n for _, n in pending)
         pod_seconds += total * STEP
         peak_backlog, peak_pods = max(peak_backlog, backlog_total), max(peak_pods, total)
-        if t % (600 // STEP) == 0:
-            series.append({"hour": round(t * STEP / 3600, 2), "backlog": backlog_total, "pods": total, "oldest": age})
+        bucket = max(bucket, backlog_total)
+        if t % (600 // STEP) == 600 // STEP - 1:
+            series.append({"hour": round(t * STEP / 3600, 2), "backlog": bucket, "pods": total, "oldest": age})
+            bucket = 0
 
     # jobs never started count as waiting until midnight
     for born, n in queue:
@@ -121,6 +123,10 @@ def simulate(s: dict) -> dict:
     }
 
 
+def times(n: int) -> str:
+    return "once" if n == 1 else f"{n} times"
+
+
 def findings(s: dict, r: dict) -> list[dict]:
     out = []
 
@@ -136,7 +142,7 @@ def findings(s: dict, r: dict) -> list[dict]:
     add(s["spot_percent"] <= 70, "Spot share", f"{s['spot_percent']}% spot. At {RECLAIM_HOUR}:00 the day takes back {r['reclaimed_pods']} pods and {r['jobs_redone']} jobs start over.")
     add(r["capped_minutes"] == 0, "Pod ceiling", "Never reached." if not r["capped_minutes"] else f"The scaler wanted more than {s['max_pods']} pods for {r['capped_minutes']} minutes.")
     add(r["pages_age_alert"] == 0, "Alerting",
-        f"Paging on 'oldest job older than the goal for 5 minutes' wakes someone {r['pages_age_alert']} times; paging on 'more than 50 jobs waiting' wakes them {r['pages_backlog_alert']} times.")
+        f"Paging on 'oldest job older than the goal for 5 minutes' wakes someone {times(r['pages_age_alert'])}; paging on 'more than 50 jobs waiting' wakes them {times(r['pages_backlog_alert'])}.")
     return out
 
 

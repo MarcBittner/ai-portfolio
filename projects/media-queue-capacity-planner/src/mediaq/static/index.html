@@ -55,7 +55,7 @@ svg{width:100%;height:auto;display:block}
 
 <div id="out" hidden>
 <section class="card" id="results"><h2>The day</h2><div class="tiles" id="tiles"></div></section>
-<section class="card" id="chartcard"><h2>Jobs waiting and pods running</h2><p class="note"><span style="color:#1f4fd8">■</span> jobs waiting &nbsp; <span style="color:#d97706">■</span> pods. Each line has its own scale.</p><div id="chart"></div></section>
+<section class="card" id="chartcard"><h2>Jobs waiting and pods running</h2><p class="note"><span style="color:#1f4fd8">■</span> jobs waiting<span id="max-backlog"></span> &nbsp; <span style="color:#d97706">■</span> pods<span id="max-pods"></span>. Each line has its own scale.</p><div id="chart"></div></section>
 <section class="card" id="checks"><h2>Checks before shipping this</h2><ul class="f" id="findings"></ul></section>
 <section class="card" id="config"><h2>KEDA ScaledObject</h2><pre id="keda"></pre><h2>Terraform</h2><pre id="tf"></pre></section>
 </div>
@@ -76,7 +76,7 @@ function busy(on) { $('run').disabled = $('cheap').disabled = on; }
 function line(series, key, color) {
   const max = Math.max(1, ...series.map(p => p[key]));
   const pts = series.map(p => (p.hour / 24 * 600).toFixed(1) + ',' + (190 - p[key] / max * 165).toFixed(1)).join(' ');
-  return `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts}"/><text x="${key === 'pods' ? 596 : 4}" y="14" font-size="13" fill="${color}" text-anchor="${key === 'pods' ? 'end' : 'start'}">max ${max.toLocaleString('en-US')}</text>`;
+  return `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts}"/>`;
 }
 async function run() {
   busy(true); $('msg').textContent = 'Running the day…';
@@ -85,6 +85,7 @@ async function run() {
     $('out').hidden = false;
     $('tiles').innerHTML = [[r.p95_wait_seconds + ' s', '95 of 100 jobs start within'], ['$' + r.monthly_cost.toLocaleString('en-US'), 'compute a month'], ['$' + r.cost_per_1000_jobs, 'per 1,000 jobs'], [r.jobs.toLocaleString('en-US'), 'jobs in the day'], [r.peak_backlog.toLocaleString('en-US'), 'longest queue'], [r.peak_pods, 'most pods']].map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
     $('chart').innerHTML = `<svg viewBox="0 0 600 210" role="img" aria-label="Queue length and pods over 24 hours">${line(r.series, 'backlog', '#1f4fd8')}${line(r.series, 'pods', '#d97706')}<line x1="0" y1="190" x2="600" y2="190" stroke="#c3c9d2"/>${[0, 6, 12, 18, 24].map(h => `<text x="${h / 24 * 600}" y="207" font-size="12" fill="#555" text-anchor="${h === 0 ? 'start' : h === 24 ? 'end' : 'middle'}">${h}:00</text>`).join('')}</svg>`;
+    for (const k of ['backlog', 'pods']) $('max-' + k).textContent = ` (most ${Math.max(...r.series.map(p => p[k])).toLocaleString('en-US')})`;
     $('findings').innerHTML = d.findings.map(f => `<li><span class="tag ${f.ok ? 'ok' : 'bad'}">${f.ok ? 'PASS' : 'FIX'}</span><b>${f.title}.</b> ${f.text}</li>`).join('');
     $('keda').textContent = d.keda; $('tf').textContent = d.terraform;
     $('msg').textContent = 'Done: ' + d.findings.filter(f => !f.ok).length + ' checks need a fix.';
