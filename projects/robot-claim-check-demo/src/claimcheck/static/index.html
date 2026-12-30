@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot claim check</title>
+<style>
+:root{--ink:#14212b;--mute:#566773;--line:#d5dee4;--bg:#f4f7f9;--accent:#0b5cad}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.grid{display:grid;gap:12px;grid-template-columns:1fr;margin:12px 0}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:.85rem;color:var(--mute);margin-top:8px}
+input,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+button.main,button[aria-pressed=true]{background:var(--accent);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.badge{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:700;text-transform:uppercase}
+.supported{background:#dcf2e1;color:#165c2b}.not-shown{background:#fff0c9;color:#6e4b00}.contradicted{background:#fbdcda;color:#8c1d18}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:8px 0}
+ul{padding-left:18px;margin:8px 0}
+#error{color:#8c1d18;font-weight:600}
+.lit{outline:3px solid #e8820c;outline-offset:3px}
+#tour{position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px;z-index:5}
+#tour button{background:#fff;color:var(--ink);border-color:#fff;padding:6px 12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Robot claim check</h1>
+<p>A robotics startup says its arm picks 99% of the time, in real time, on anything. Put in the counts from its trial log and see which claims the log can carry. Then copy the diligence memo.</p>
+<p class="mute">The two companies and all their numbers are invented. What you type is checked and not stored.</p>
+<div class="row"><button id="startTour">Take the tour</button></div>
+<section id="samples" class="row" aria-label="Example companies"></section>
+<form id="form" novalidate>
+<label for="name">Company</label><input id="name" maxlength="80">
+<div class="grid">
+<section class="card" data-kind="success"><h2>Pick success rate</h2>
+<label>Claimed success, %<input name="claimed_pct" type="number" step="any"></label>
+<label>Successful picks<input name="successes" type="number"></label>
+<label>Picks reported<input name="trials" type="number"></label>
+<label>Runs left out of the report<input name="left_out" type="number"></label></section>
+<section class="card" data-kind="unseen"><h2>Works on new objects</h2>
+<label>Claimed success on new objects, %<input name="claimed_pct" type="number" step="any"></label>
+<label>Seen in training: successes<input name="seen_successes" type="number"></label>
+<label>Seen in training: tries<input name="seen_trials" type="number"></label>
+<label>Never seen: successes<input name="new_successes" type="number"></label>
+<label>Never seen: tries<input name="new_trials" type="number"></label></section>
+<section class="card" data-kind="latency"><h2>Control loop time</h2>
+<label>Claimed time budget, ms<input name="budget_ms" type="number" step="any"></label>
+<label>Measured cycle times, ms (spaces, commas or lines)<textarea name="samples_ms" rows="5"></textarea></label></section>
+<section class="card" data-kind="autonomy"><h2>Autonomy</h2>
+<label>Claimed limit, interventions per hour<input name="claimed_per_hour" type="number" step="any"></label>
+<label>Hours of operation logged<input name="hours" type="number" step="any"></label>
+<label>Times a person stepped in<input name="interventions" type="number"></label></section>
+</div>
+<p class="mute">Leave a whole card empty to skip that claim.</p>
+<div class="row"><button class="main" id="check">Check the claims</button></div>
+<p id="error" role="alert"></p>
+</form>
+<div id="out" hidden>
+<section class="card"><h2 id="call"></h2><p id="tally" class="mute"></p></section>
+<div id="results" class="grid"></div>
+<section class="card" id="memoCard"><h2>Diligence memo</h2><div class="row"><button id="copy" type="button">Copy the memo</button></div><pre id="memo"></pre></section>
+</div>
+<p class="mute">How it decides: a claim is supported when the whole 95% range is on the good side of it, contradicted when the whole range is on the bad side, and otherwise not shown. Rates use the Wilson interval; interventions use the exact Poisson interval.</p>
+<div style="height:180px"></div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><div class="row"><button id="next">Next</button><button id="end">Close</button></div></div>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const cards = [...document.querySelectorAll('[data-kind]')];
+let samples = [];
+function load(s) {
+  $('#name').value = s.name;
+  for (const c of cards) for (const f of c.querySelectorAll('[name]')) {
+    const v = s[c.dataset.kind][f.name];
+    f.value = Array.isArray(v) ? v.join(' ') : v;
+  }
+  for (const b of $('#samples').children) b.setAttribute('aria-pressed', b.dataset.id === s.id);
+  $('#out').hidden = true; $('#error').textContent = '';
+}
+function read() {
+  const deal = { name: $('#name').value || 'Unnamed company' };
+  for (const c of cards) {
+    const fields = [...c.querySelectorAll('[name]')];
+    if (fields.every(f => !f.value.trim())) continue;
+    const o = {};
+    for (const f of fields) {
+      if (!f.value.trim()) continue;
+      o[f.name] = f.name === 'samples_ms' ? f.value.split(/[\s,;]+/).filter(Boolean).map(x => isFinite(x) ? Number(x) : x) : Number(f.value);
+    }
+    deal[c.dataset.kind] = o;
+  }
+  return deal;
+}
+function explain(detail) {
+  if (!Array.isArray(detail)) return 'The check did not run.';
+  return detail.map(d => d.loc.filter(x => x !== 'body').join(' / ') + ': ' + d.msg.replace('Value error, ', '')).slice(0, 4).join('. ');
+}
+async function check() {
+  $('#error').textContent = '';
+  let r, body;
+  try {
+    r = await fetch('api/review', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(read()) });
+    body = await r.json();
+  } catch { $('#error').textContent = 'No answer from the server. Try again.'; return false; }
+  if (!r.ok) { $('#out').hidden = true; $('#error').textContent = explain(body.detail); return false; }
+  $('#call').textContent = body.recommendation;
+  const c = body.counts;
+  $('#tally').textContent = `Supported ${c.supported} · Not shown ${c['not shown']} · Contradicted ${c.contradicted}`;
+  $('#results').replaceChildren(...body.results.map(x => {
+    const card = el('section', '', 'card');
+    card.append(el('h2', x.title), el('span', x.verdict, 'badge ' + x.verdict.replace(' ', '-')), el('p', 'Claim: ' + x.claim));
+    const ul = el('ul'); ul.append(...x.facts.map(f => el('li', f))); card.append(ul);
+    if (x.ask) card.append(el('p', 'Ask: ' + x.ask, 'mute'));
+    return card;
+  }));
+  $('#memo').textContent = body.memo; $('#copy').textContent = 'Copy the memo';
+  $('#out').hidden = false;
+  return true;
+}
+$('#form').addEventListener('submit', e => { e.preventDefault(); check().then(ok => { if (ok) $('#call').scrollIntoView({ behavior: 'smooth' }); }); });
+$('#copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#memo').textContent); $('#copy').textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('#memo')); $('#copy').textContent = 'Selected: copy it now'; }
+};
+const steps = [
+  ['#samples', 'Two invented companies. One has a polished deck, one a plain log. We start with the polished one.'],
+  ['[data-kind=success]', '198 of 200 looks like 99%. But 14 runs were left out, and the check counts them.'],
+  ['[data-kind=unseen]', 'A blended score hides the objects the robot never saw, so they are judged on their own.'],
+  ['#results', 'Each claim gets a verdict, the numbers behind it, and the question to ask the founders.'],
+  ['#memoCard', 'The memo is written from the same numbers. Copy it, then try your own counts.'],
+];
+let at = 0;
+function unlit() { document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit')); }
+async function show(i) {
+  at = i; unlit();
+  if (i === 0) load(samples[0]);
+  if (i === 3) await check();
+  const [sel, text] = steps[i];
+  $(sel).classList.add('lit');
+  $('#tourText').textContent = `${i + 1} of ${steps.length}. ${text}`;
+  $('#next').textContent = i === steps.length - 1 ? 'Done' : 'Next';
+  $('#tour').hidden = false;
+  $(sel).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function close() { unlit(); $('#tour').hidden = true; }
+$('#startTour').onclick = () => show(0);
+$('#next').onclick = () => at === steps.length - 1 ? close() : show(at + 1);
+$('#end').onclick = close;
+fetch('api/samples').then(r => r.json()).then(s => {
+  samples = s;
+  $('#samples').append(...s.map(x => { const b = el('button', x.label); b.type = 'button'; b.dataset.id = x.id; b.onclick = () => load(x); return b; }));
+  load(s[0]);
+});
+</script>
+</body>
+</html>
