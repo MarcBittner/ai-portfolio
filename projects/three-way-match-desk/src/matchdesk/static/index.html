@@ -85,7 +85,7 @@ summary{cursor:pointer;padding:6px 0}
 const $ = id => document.getElementById(id);
 const SAMPLE = "invoice_no,vendor,po_number,line,qty,unit_price\nX-100,Harbor Alloys,po 2001,1,40,312.50\nX-101,Orchard Machining,2006,1,90,49.50\n";
 const NAMES = {matched:"Matched",no_po:"No purchase order",wrong_vendor:"Wrong supplier",billed_over_order:"Billed over order",not_received:"Not received",billed_over_received:"Billed over receipt",price_over:"Price too high"};
-let own = null, sentKeys = new Set(), last = null;
+let own = null, sentKeys = new Set(), last = null, latest = 0;
 
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const money = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: 2});
@@ -100,8 +100,12 @@ async function post(path, body) {
 
 async function run() {
   $("sent").replaceChildren();
-  try { last = await post("api/run", settings()); }
-  catch (e) { $("summary").textContent = e.message; $("summary").className = "error"; return false; }
+  const mine = ++latest;
+  let out;
+  try { out = await post("api/run", settings()); }
+  catch (e) { if (mine === latest) { $("summary").textContent = e.message; $("summary").className = "error"; } return false; }
+  if (mine !== latest) return true;
+  last = out;
   const held = last.lines.filter(l => l.status !== "matched").length;
   $("summary").className = "";
   $("summary").textContent = `${last.lines.length} invoice lines: ${last.lines.length - held} matched, ${held} held. ` +
@@ -167,15 +171,17 @@ const STEPS = [
   ["ownBox", "Last, change the lines in this box and press Match these lines.", null],
 ];
 let step = 0;
-async function show() {
+function show() {
   document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
   const [id, text, act] = STEPS[step];
-  if (act) { act(); await run(); }
+  if (act) act();
   $(id).classList.add("lit");
   $("tourText").textContent = text;
   $("tourCount").textContent = `Step ${step + 1} of ${STEPS.length}`;
   $("next").textContent = step === STEPS.length - 1 ? "Finish" : "Next";
-  $(id).scrollIntoView({behavior: "smooth", block: "start"});
+  const go = () => $(id).scrollIntoView({behavior: "smooth", block: "start"});
+  go();
+  if (act) run().then(go);
 }
 const end = () => { $("tour").hidden = true; document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit")); };
 $("startTour").onclick = () => { step = 0; $("tour").hidden = false; show(); };
