@@ -100,12 +100,11 @@ def run(text, answers, autosend=True):
         reasons.append("The message is also about money.")
         if "invoice.money" not in risky:
             return result("person")
-    if category == "access":
-        if not any(name in low for name in data.LICENSED):
-            reasons.append("No licence matches the institution.")
-            if "access.no_licence" not in risky:
-                return result("person")
-            route = "send"
+    if category == "access" and not any(name in low for name in data.LICENSED):
+        reasons.append("No licence matches the institution.")
+        if "access.no_licence" not in risky:
+            return result("person")
+        route = "send"
     if category == "deletion" and "deletion.identity" in risky:
         reasons.append("Email address accepted as proof of identity.")
         route = "send"
