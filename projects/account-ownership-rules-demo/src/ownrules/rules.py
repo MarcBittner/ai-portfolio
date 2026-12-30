@@ -49,8 +49,9 @@ def decide(accounts, reps, rules: Rules):
         claims, notes = {}, []
         if rules.partner_days and a["partner"]:
             if a["partner_deal_age"] <= rules.partner_days:
-                claims["partner"] = (a["owner"], f"{a['partner']} registered a deal {a['partner_deal_age']} days ago "
-                                     f"(protected for {rules.partner_days}): the owner stays with the partner.")
+                why = (f"{a['partner']} registered a deal {a['partner_deal_age']} days ago "
+                       f"(protected for {rules.partner_days}): the owner stays with the partner.")
+                claims["partner"] = (a["owner"], why)
             else:
                 notes.append(f"The registration by {a['partner']} expired ({a['partner_deal_age']} days old).")
 
@@ -72,8 +73,9 @@ def decide(accounts, reps, rules: Rules):
                         and r["name"] != a["owner"]]
                 if pool:
                     who = min(pool, key=lambda n: (load[n], n))
-                    claims["inactivity"] = (who, f"Idle {a['idle_days']} days (limit {rules.inactivity_days}): "
-                                            f"goes to {who}, the lightest {a['region']} {a['segment']} book.")
+                    why = (f"Idle {a['idle_days']} days (limit {rules.inactivity_days}): "
+                           f"goes to {who}, the lightest {a['region']} {a['segment']} book.")
+                    claims["inactivity"] = (who, why)
                 else:
                     notes.append(f"Idle {a['idle_days']} days, but no other {a['region']} {a['segment']} rep exists.")
 
