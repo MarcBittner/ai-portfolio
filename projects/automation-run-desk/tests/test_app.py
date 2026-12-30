@@ -59,6 +59,7 @@ def test_crm_outage_then_replay():
 def test_renamed_field_needs_the_mapping_fix():
     out = send(0, "renamed_field")
     assert "email_address" in out["runs"][0]["log"][-1]["text"]
+    assert out["runs"][0]["label"] == "Not sorted"
     assert act("/api/replay", out).json()["runs"][0]["status"] == "failed"
     assert act("/api/replay", out, fix_mapping=True).json()["runs"][0]["status"] == "completed"
 

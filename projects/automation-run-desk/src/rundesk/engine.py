@@ -217,7 +217,7 @@ class Desk:
         runs = list(self.runs.values())
         done = [r for r in runs if r.status == "completed"]
         return {
-            "runs": [asdict(r) | {"label": LABELS[r.kind], "fixable": "email_address" in r.payload} for r in reversed(runs)],
+            "runs": [asdict(r) | {"label": "Not sorted" if r.kind == "unknown" and r.status == "failed" else LABELS[r.kind], "fixable": "email_address" in r.payload} for r in reversed(runs)],
             "contacts": list(self.contacts.values()),
             "totals": {
                 "runs": len(runs),
