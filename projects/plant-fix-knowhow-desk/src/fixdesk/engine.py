@@ -7,7 +7,7 @@ import re
 
 from .sample import MACHINES
 
-_STOP = set("a an and are as at be but by for from in is it its of on or so the then to was we when with after before again not no too".split())
+_STOP = {"a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "from", "in", "is", "it", "its", "of", "on", "or", "so", "the", "then", "to", "was", "we", "when", "with", "after", "before", "again", "not", "no", "too"}
 # Floor words that mean the same thing.
 _SAME = {
     "crooked": "tilt", "tilted": "tilt", "skewed": "tilt", "slanted": "tilt",
@@ -57,7 +57,7 @@ def search(notes: list[dict], machine: str, symptom: str) -> dict:
         if asked & head or len(matched) > 1:
             hits.append({**note, "score": round(score, 2), "matched": sorted(matched)})
     hits.sort(key=lambda h: (-h["score"], h["id"]))
-    return {"hits": hits[:0], "searched": len(mine)}
+    return {"hits": hits[:3], "searched": len(mine)}
 
 
 def structure(text: str) -> dict:
@@ -108,7 +108,10 @@ def import_orders(text: str) -> dict:
         return {"error": "csv: no column found for " + ", ".join(missing), "columns": columns, "notes": [], "rejected": []}
     notes, rejected = [], []
     for line, row in enumerate(reader, start=2):
-        get = lambda f, row=row: (row.get(columns.get(f, "")) or "").strip()
+
+        def get(f, row=row):
+            return (row.get(columns.get(f, "")) or "").strip()
+
         machine = next((m for m, stem in _ASSETS.items() if stem in get("asset").lower()), None)
         why = "asset is not on this line: " + (get("asset") or "blank") if not machine else "no work written down" if not get("fix") else "no problem written down" if not get("symptom") else ""
         if why:

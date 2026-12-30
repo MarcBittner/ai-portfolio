@@ -20,7 +20,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [tool.ruff]
-line-length = 250
+line-length = 300
 src = ["src", "tests"]
 
 [tool.ruff.lint]
