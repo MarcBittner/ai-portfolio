@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bracket test planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Which bracket should we break next?</h1>
+  <p>A team prints small metal brackets and breaks them on a test bench. Every test costs money. All brackets and results here are made up; all weigh about the same.</p>
+  <button id="tour-start" type="button">Take the guided tour</button>
+</header>
+<main>
+  <p id="error" role="alert" hidden></p>
+
+  <section id="s-model">
+    <h2>1. What the model thinks, and how sure it is</h2>
+    <p>The model sees four shape measures and the results so far. Pick the corner radius and hole, then read the two maps. Circles are tested brackets.</p>
+    <div class="row">
+      <label>Corner radius <output id="fillet-out">2.0</output> mm<input id="fillet" type="range" min="0.5" max="6" step="0.1" value="2"></label>
+      <label>Hole diameter <output id="hole-out">6.0</output> mm<input id="hole" type="range" min="4" max="12" step="0.1" value="6"></label>
+    </div>
+    <div class="maps">
+      <figure><figcaption>Guessed strength (darker is stronger)</figcaption><div id="map-mean"></div></figure>
+      <figure><figcaption>How unsure (darker is more of a guess)</figcaption><div id="map-sd"></div></figure>
+    </div>
+    <p id="coverage"></p>
+  </section>
+
+  <section id="s-pick">
+    <h2>2. Spend the test budget</h2>
+    <div class="row">
+      <label>Tests you can pay for
+        <select id="budget"></select></label>
+      <button id="reset" type="button" class="quiet">Start over</button>
+    </div>
+    <p id="left" class="big"></p>
+    <h3>Choose by hand</h3>
+    <div class="tabs" role="group" aria-label="Order the list by">
+      <button type="button" data-sort="best" aria-pressed="false">Highest guess</button>
+      <button type="button" data-sort="unsure" aria-pressed="false">Least sure</button>
+      <button type="button" data-sort="balanced" aria-pressed="true">Both together</button>
+    </div>
+    <ul id="candidates"></ul>
+    <h3>Or let a rule spend the rest</h3>
+    <div class="tabs">
+      <button type="button" data-rule="best">Best guess</button>
+      <button type="button" data-rule="unsure">Most uncertain</button>
+      <button type="button" data-rule="balanced">Balanced</button>
+    </div>
+    <h3>Results on the bench</h3>
+    <ol id="log"></ol>
+  </section>
+
+  <section id="s-race">
+    <h2>3. Which way finds a strong bracket sooner?</h2>
+    <p>One run can be luck. This repeats each rule many times, each time from a different first print. "Strong" means one of the five strongest of 180 shapes.</p>
+    <button id="run-race" type="button">Run the repeats</button>
+    <div id="race"></div>
+  </section>
+
+  <section id="s-leak">
+    <h2>4. Is the score too good?</h2>
+    <p>Past tests came from 30 print batches. Each batch holds six near-copies of one design, printed in one go.</p>
+    <div class="tabs">
+      <button id="leak-random" type="button">Score with a random split</button>
+      <button id="leak-batch" type="button" disabled>Split by batch instead</button>
+    </div>
+    <div id="leak"></div>
+  </section>
+
+  <section id="s-note">
+    <h2>5. Research note</h2>
+    <p>Built from what you ran here, to paste into a team chat or a notebook.</p>
+    <div class="tabs">
+      <button id="make-note" type="button">Write the note</button>
+      <button id="copy-note" type="button" disabled>Copy</button>
+    </div>
+    <pre id="note" tabindex="0" hidden></pre>
+  </section>
+</main>
+<aside id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <div class="tabs"><button id="tour-next" type="button">Next</button><button id="tour-end" type="button" class="quiet">End tour</button></div>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+:root { --ink: #16202a; --soft: #566573; --line: #d8dee4; --accent: #0b5c8c; --bg: #f4f6f8; --bad: #a3311f; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+header, main { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 1.25rem 0 .5rem; }
+h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+h3 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
+section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+section.lit { outline: 3px solid #e59500; }
+button, select { font: inherit; min-height: 44px; padding: .4rem .9rem; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+select, button.quiet, .tabs button[aria-pressed="false"] { background: #fff; color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+.tabs, .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+.row label { flex: 1 1 14rem; display: block; }
+input[type=range] { width: 100%; }
+.maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: .75rem; }
+figure { margin: 0; }
+figcaption { font-size: .9rem; color: var(--soft); }
+svg { width: 100%; height: auto; display: block; }
+svg text { font: 11px system-ui, sans-serif; fill: var(--soft); }
+.big { font-weight: 600; }
+ul, ol { padding-left: 0; list-style: none; margin: .5rem 0; }
+li { display: flex; justify-content: space-between; gap: .75rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--line); }
+li small { color: var(--soft); display: block; }
+.strong { color: #1b6b35; font-weight: 600; }
+table { border-collapse: collapse; width: 100%; margin: .75rem 0; }
+th, td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .75rem; font-size: .85rem; }
+#error { color: var(--bad); background: #fdecea; padding: .5rem .75rem; border-radius: 8px; }
+#tour { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 3px solid #e59500; padding: .75rem 1rem; box-shadow: 0 -4px 16px #0002; }
+#tour p { margin: 0 auto .5rem; max-width: 58rem; }
+#tour .tabs { max-width: 58rem; margin: 0 auto; }
+body.touring { padding-bottom: 13rem; }
