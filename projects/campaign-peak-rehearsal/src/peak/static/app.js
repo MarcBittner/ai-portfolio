@@ -118,7 +118,7 @@ $("#tour-end").addEventListener("click", () => tour(-1));
   $("#fixes").append(...s.fixes.map((f) => {
     const label = el("label", undefined, "fix"), box = el("input"), text = el("span", f.label);
     Object.assign(box, { type: "checkbox", value: f.id });
-    text.append(el("div", `${f.weeks} weeks, $${f.monthly.toLocaleString()} a month, ${f.kind}`, "fine"));
+    text.append(el("div", `${f.weeks} ${f.weeks === 1 ? "week" : "weeks"}, $${f.monthly.toLocaleString()} a month, ${f.kind}`, "fine"));
     label.append(box, text);
     return label;
   }));
