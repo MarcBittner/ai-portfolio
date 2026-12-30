@@ -6,7 +6,7 @@ prospect's traffic path, place the filter, tune it on an hour of requests, and w
 The ticket shop, its traffic and every address are invented. The filter is a small rule set written
 for this demo, not any vendor's product.
 
-**Live demo: [edge-trial-desk-demo.tanglement.dev](https://edge-trial-desk-demo.tanglement.dev)**
+**Live demo: [edge-trial-desk.demo.tanglement.ai](https://edge-trial-desk.demo.tanglement.ai)**
 
 ## Try it
 
