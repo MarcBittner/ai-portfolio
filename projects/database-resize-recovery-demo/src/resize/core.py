@@ -43,7 +43,7 @@ class Cloud:
             self.accepted += n
 
     def apply(self, step, guards):
-        if step in self.keys:
+        if guards["idempotency"] and step in self.keys:
             self.say("ok", f"{step}: key already used, nothing done twice")
             return
         if step == "snapshot":

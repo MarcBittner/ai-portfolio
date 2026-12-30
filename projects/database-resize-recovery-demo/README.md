@@ -5,6 +5,8 @@ see what retries, idempotency keys, a write pause and rollback leave behind.
 
 The tenant, databases and rows are made up. The cloud is simulated: no AWS account is connected.
 
+**Live demo: [database-resize-recovery-demo.demo.tanglement.ai](https://database-resize-recovery-demo.demo.tanglement.ai)**
+
 ## Try it
 
 1. Press **Run the resize** with all four safeguards on: the customer is safe.
