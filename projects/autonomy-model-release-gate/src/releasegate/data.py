@@ -22,7 +22,7 @@ SHIPPED_PENALTY = {
 
 CANDIDATES = {
     "night": {
-        "name": "A. Retrained with more night and rain data",
+        "name": "A. More night and rain data",
         "latency_ms": 46,
         "gain": {
             "day": {"vehicle": -0.002, "pedestrian": 0.002, "cyclist": 0.004},
@@ -44,7 +44,7 @@ CANDIDATES = {
         "phantom": {"harbor": 6, "midtown": 17, "station": 8},
     },
     "relabel": {
-        "name": "C. Trained on the new cyclist labeling rules",
+        "name": "C. New cyclist labeling rules",
         "latency_ms": 47,
         "gain": {
             "day": {"vehicle": 0.001, "pedestrian": 0.008, "cyclist": 0.015},

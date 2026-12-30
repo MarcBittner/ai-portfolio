@@ -115,7 +115,7 @@ def brief(model: str, computer: str, precision: str, max_drop: float, result: di
     lines = [
         f"Release check: {model}",
         f"Target: {computer}, {precision}. Latency {result['latency_ms']:g} ms, budget {result['budget_ms']:g} ms.",
-        f"Rule: at 95 percent confidence, recall may not drop more than {max_drop * 100:g} points on a slice.",
+        f"Rule: at 95 percent confidence, recall may not drop more than {max_drop * 100:g} point(s) on a slice.",
         "",
     ]
     for s in result["sites"]:
