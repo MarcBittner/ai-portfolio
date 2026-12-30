@@ -44,7 +44,8 @@ export function check(live: Process, cand: Process, apps: Waiting[], mapTo?: str
     }
     const before = ahead(live, a.at, a.vars);
     const after = ahead(cand, a.at, a.vars);
-    const missed = added.filter((s) => !after.includes(s) && !a.passed.includes(s) && a.passed.includes("creditCheck"));
+    const replaced = a.passed.some((s) => !node(cand, s));
+    const missed = replaced ? [] : added.filter((s) => !after.includes(s) && !a.passed.includes(s) && a.passed.includes("creditCheck"));
     if (missed.length) return { id: a.id, waitingAt, effect: "MISSES_NEW_CHECK" as const, detail: `already past the point of "${missed.map((s) => name(cand, s)).join(", ")}": it would be funded without it` };
     if (before.join() !== after.join()) {
       const gained = after.filter((s) => !before.includes(s)).map((s) => name(cand, s));

@@ -15,6 +15,7 @@ test("removing a step with work waiting on it blocks the release until that work
   assert.deepEqual(p.rows.filter((r) => r.effect === "STRANDED").map((r) => r.id), ["LN-1001", "LN-1005", "LN-1008"]);
   assert.throws(() => d.release("engineer", { kind: "AUTOMATE_INCOME" }), /BLOCKED/);
   assert.equal(d.process.version, 7);
+  assert.deepEqual(d.preview({ kind: "AUTOMATE_INCOME" }, "incomeService").rows.filter((r) => r.effect === "MISSES_NEW_CHECK"), []);
   assert.equal(d.release("engineer", { kind: "AUTOMATE_INCOME" }, "incomeService"), 8);
   assert.equal(d.apps.find((a) => a.id === "LN-1001")!.at, "underwrite");
 });
