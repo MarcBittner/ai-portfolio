@@ -7,7 +7,7 @@
 
 A grounded unmanned vehicle, one hidden fault: trace it with meter readings and Linux commands, repair it safely, prove it, and hand it back.
 
-Not hosted yet; run it locally (below).
+Live: https://field-fault-bench.demo.tanglement.ai
 
 ## What it does
 - Three jobs: a computer that restarts under load (corroded power lead), no video after a field-made cable (swapped pins), no telemetry after an update (wrong baud).
