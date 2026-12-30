@@ -63,7 +63,7 @@ class RateLimited(Exception):
 
 class Vendor:
     page_size = 2
-    token_calls = 3
+    token_calls = 2
     per_window = 4
 
     def __init__(self, world, source, clock, down=False):
