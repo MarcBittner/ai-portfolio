@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Line Fix Desk: what fixed it last time</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--soft:#5b6775;--line:#d8dee6;--bg:#f4f6f8;--card:#fff;--go:#0b63ce;--warn:#8a4b00;--warnbg:#fff3df}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main,header{max-width:780px;margin:0 auto;padding:12px 16px}
+h1{font-size:1.45rem;margin:.4rem 0}h2{font-size:1.1rem;margin:0 0 .5rem}
+p{margin:.35rem 0}.soft{color:var(--soft);font-size:.9rem}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button,select,textarea,input{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px}
+button{cursor:pointer}button.go{background:var(--go);border-color:var(--go);color:#fff;font-weight:600}
+nav button[aria-selected=true]{background:var(--ink);color:#fff}
+select,textarea,input{width:100%}textarea{min-height:120px}
+label{display:block;font-weight:600;font-size:.92rem;margin:.6rem 0 .2rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.safety{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 10px;font-weight:600}
+dt{font-weight:600;font-size:.85rem;color:var(--soft);margin-top:.4rem}dd{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:.5rem 0}
+#tour{border:2px solid var(--go)}[hidden]{display:none!important}
+.tag{display:inline-block;border-radius:99px;padding:2px 9px;font-size:.8rem;background:#e7ecf3}
+.tag.bad{background:var(--warnbg);color:var(--warn)}
+:focus-visible{outline:3px solid #f0a000;outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+<h1>Line Fix Desk</h1>
+<p>What fixed it last time, on the machine in front of you, in the words of the people who fixed it.</p>
+<p class="soft">The plant, people, notes and work orders are invented. Matching is by shared words, not an AI model. Safety lines are sample text: follow your site's own procedure. Notes you add stay in this browser.</p>
+<div class="row"><button id="tourbtn">Take the guided tour</button><button id="reset">Start over</button></div>
+<div class="card" id="tour" hidden role="status"><p id="tourtext"></p><div class="row"><button class="go" id="tournext">Next</button><button id="tourend">End tour</button></div></div>
+<nav role="tablist"><button role="tab" data-tab="fix" aria-selected="true">Fix a fault</button><button role="tab" data-tab="capture" aria-selected="false">Write it down</button><button role="tab" data-tab="rollout" aria-selected="false">Site rollout</button></nav>
+</header>
+<main>
+<section id="fix">
+<div class="card">
+<label for="m">Machine</label><select id="m"></select>
+<label for="s">What is it doing?</label><input id="s" maxlength="300" placeholder="caps going on crooked">
+<div class="row"><button class="go" id="find">Find past fixes</button></div>
+</div>
+<div id="hits" aria-live="polite"></div>
+</section>
+<section id="capture" hidden>
+<div class="card">
+<h2>Say what happened, in your own words</h2>
+<p class="soft">Type, or use the microphone on your phone's keyboard. It is sorted into fields, and what is missing gets asked.</p>
+<label for="cm">Machine</label><select id="cm"></select>
+<label for="t">The note</label><textarea id="t" maxlength="2000"></textarea>
+<div class="row"><button class="go" id="sort">Sort my note</button><button id="example">Use an example</button></div>
+</div>
+<div class="card" id="form" hidden><h2>Check it, fill the gaps, save</h2><div id="fields"></div><div class="row"><button class="go" id="save">Save note</button></div></div>
+<p id="saved" aria-live="polite"></p>
+</section>
+<section id="rollout" hidden>
+<div class="card">
+<h2>Who holds the know-how</h2>
+<div id="risk"></div>
+</div>
+<div class="card">
+<h2>Load the site's work order export</h2>
+<p class="soft">Any column names a maintenance system commonly uses. Rows that cannot be used are listed with the reason.</p>
+<label for="csv">CSV text</label><textarea id="csv" maxlength="60000"></textarea>
+<div class="row"><button class="go" id="load">Import work orders</button></div>
+<div id="imported" aria-live="polite"></div>
+</div>
+<div class="card">
+<h2>Send notes back to the maintenance system</h2>
+<p class="soft">The notes you added or imported, as CSV.</p>
+<div class="row"><button id="export">Make CSV</button></div>
+<label for="out">Export</label><textarea id="out" readonly></textarea>
+</div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const KEY = 'fixdesk.added'
+let added = [], site, hasStore = true
+try { added = JSON.parse(localStorage.getItem(KEY) || '[]') } catch { hasStore = false }
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(added)) } catch { hasStore = false } }
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e }
+async function call(path, body) {
+  let r
+  try { r = await fetch(path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) }
+  catch { throw new Error('No connection. Try again.') }
+  const data = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : (data.detail || []).map(d => d.loc.slice(1).join('.') + ': ' + d.msg).join('; ') || 'Request failed')
+  return data
+}
+const fail = (where, e) => where.replaceChildren(el('p', e.message, 'safety'))
+function tab(name) {
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name))
+  for (const s of ['fix', 'capture', 'rollout']) $(s).hidden = s !== name
+  if (name === 'rollout') showRisk()
+}
+function noteCard(h) {
+  const c = el('article', '', 'card'), dl = el('dl')
+  c.append(el('h2', h.symptom), el('p', `Note ${h.id} · ${h.who} · ${h.date || 'no date'} · matched on: ${h.matched.join(', ')}`, 'soft'))
+  if (h.safety) c.append(el('p', 'First: ' + h.safety, 'safety'))
+  for (const [k, label] of [['cause', 'What was wrong'], ['fix', 'What fixed it'], ['check', 'How they knew']]) dl.append(el('dt', label), el('dd', h[k] || 'Not written down'))
+  c.append(dl)
+  return c
+}
+async function find() {
+  const out = $('hits')
+  try {
+    const r = await call('/api/search', { machine: $('m').value, symptom: $('s').value, added })
+    out.replaceChildren(el('p', r.hits.length ? `${r.hits.length} closest of ${r.searched} notes for this machine` : `No past fix matches among ${r.searched} notes for this machine. Call maintenance, and write it down once solved.`, 'soft'), ...r.hits.map(noteCard))
+  } catch (e) { fail(out, e) }
+}
+async function sort() {
+  $('saved').textContent = ''
+  try {
+    const r = await call('/api/structure', { text: $('t').value })
+    $('fields').replaceChildren(...Object.entries(site.questions).flatMap(([f, q]) => {
+      const l = el('label', q), t = el('textarea'); t.id = 'f_' + f; l.htmlFor = t.id; t.maxLength = 600; t.value = r.fields[f]; t.style.minHeight = '64px'
+      if (!r.fields[f]) l.append(' ', el('span', 'missing', 'tag bad'))
+      return [l, t]
+    }))
+    $('form').hidden = false
+  } catch (e) { $('saved').textContent = e.message }
+}
+function save() {
+  const v = f => $('f_' + f).value.trim().slice(0, 600)
+  if (!v('symptom') || !v('fix')) { $('saved').textContent = 'Fill in what you saw and what you did, then save.'; return }
+  if (added.length >= 200) { $('saved').textContent = 'This browser holds 200 notes already. Press Start over.'; return }
+  const n = { id: 'NEW-' + (added.length + 1), date: new Date().toISOString().slice(0, 10), machine: $('cm').value, who: 'you' }
+  for (const f of Object.keys(site.questions)) n[f] = v(f)
+  added.push(n); keep(); $('form').hidden = true; $('t').value = ''
+  $('saved').textContent = `Saved as ${n.id}. The next search on the ${site.machines[n.machine].toLowerCase()} finds it.${hasStore ? '' : ' This browser blocks storage, so it lasts until you close the page.'}`
+}
+async function showRisk() {
+  try {
+    const r = await call('/api/risk', { added })
+    $('risk').replaceChildren(...r.rows.map(x => {
+      const p = el('p'); p.append(el('strong', x.name + ' '), el('span', x.level, 'tag' + (x.level === 'shared' ? '' : ' bad')))
+      p.append(el('span', x.fixes ? ` ${x.fixes} fixes, ${x.share}% from ${x.top}; ${x.no_check} with no check written` : ' no fixes on file', 'soft'))
+      return p
+    }))
+  } catch (e) { fail($('risk'), e) }
+}
+async function load() {
+  const out = $('imported')
+  try {
+    const r = await call('/api/import', { csv: $('csv').value })
+    const have = new Set(added.map(n => n.id)), fresh = r.notes.filter(n => !have.has(n.id)).slice(0, 200 - added.length)
+    added.push(...fresh); keep()
+    const list = el('ul'); list.append(...r.rejected.map(x => el('li', `Line ${x.line}: ${x.why}`)))
+    out.replaceChildren(el('p', `${fresh.length} work orders added, ${r.notes.length - fresh.length} already there, ${r.rejected.length} rows rejected.`), el('p', 'Columns read: ' + Object.entries(r.columns).map(([k, v]) => `${v} → ${k}`).join(', '), 'soft'), list)
+    showRisk()
+  } catch (e) { fail(out, e) }
+}
+function exportCsv() {
+  const cols = ['id', 'date', 'machine', 'symptom', 'cause', 'fix', 'check', 'safety', 'who']
+  // A leading = + - @ would run as a formula when the file is opened in a spreadsheet.
+  const q = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replaceAll('"', '""') + '"' }
+  $('out').value = added.length ? [cols.join(','), ...added.map(n => cols.map(c => q(n[c])).join(','))].join('\n') : 'Nothing added yet. Write a note or import work orders first.'
+}
+const STEPS = [
+  ['fix', 'A capper is putting caps on crooked. Pick the machine, say what it does, and the past fix comes up with its safety step first.', () => { $('m').value = 'capper'; $('s').value = 'lids going on skewed'; find() }],
+  ['capture', 'After a repair, the technician talks or types. Press "Sort my note" to see it become fields, with questions for what is missing.', () => { $('cm').value = 'labeler'; example(); sort() }],
+  ['rollout', 'On a new site, load the maintenance export. See which machines depend on one person, and which rows were too thin to use.', () => { $('csv').value = site.csv }],
+]
+let step = 0
+function tour(i) { step = i; const [name, text, act] = STEPS[i]; $('tour').hidden = false; $('tourtext').textContent = `Step ${i + 1} of ${STEPS.length}. ${text}`; $('tournext').textContent = i === STEPS.length - 1 ? 'Finish' : 'Next'; tab(name); act() }
+const example = () => { $('t').value = 'Labels were peeling off one side. Found the wipe-down brush was worn flat. Swapped in a new brush and reset the height.' }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab))
+$('tourbtn').onclick = () => tour(0)
+$('tournext').onclick = () => step < STEPS.length - 1 ? tour(step + 1) : ($('tour').hidden = true)
+$('tourend').onclick = () => $('tour').hidden = true
+$('reset').onclick = () => { added = []; keep(); location.reload() }
+$('find').onclick = find
+$('s').onkeydown = e => { if (e.key === 'Enter') find() }
+$('sort').onclick = sort
+$('example').onclick = example
+$('save').onclick = save
+$('load').onclick = load
+$('export').onclick = exportCsv
+call('/api/site').then(s => {
+  site = s
+  for (const id of ['m', 'cm']) $(id).replaceChildren(...Object.entries(s.machines).map(([v, n]) => new Option(n, v)))
+  $('m').value = 'capper'; $('csv').value = s.csv
+}).catch(e => fail($('hits'), e))
+</script>
+</body>
+</html>
