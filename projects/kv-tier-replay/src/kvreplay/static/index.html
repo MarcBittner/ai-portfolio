@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KV tier replay</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#17202a;--mut:#5b6773;--line:#d5dbe1;--card:#f5f7f9;--acc:#1b5fc1;--hbm:#1d8a4a;--dram:#2f80d0;--nvme:#8e5bc4;--new:#c9d0d7;--skipped:#d9822b;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#10151b;--fg:#e8edf2;--mut:#9aa7b4;--line:#2c3742;--card:#171e26;--acc:#6ea8ff;--new:#46525e;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px 16px 180px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:1.6em 0 .5em}
+p{margin:.5em 0}.mut{color:var(--mut);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.85rem;color:var(--mut)}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%}
+textarea{font:13px ui-monospace,monospace;height:130px}
+button{width:auto;cursor:pointer;background:var(--card)}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.check{display:flex;gap:8px;align-items:center;margin-top:10px}.check input{width:auto}
+.card{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:10px 12px;margin:8px 0}
+.card b.big{font-size:1.3rem}
+.head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bar{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--new);margin:6px 0}
+.hbm{background:var(--hbm)}.dram{background:var(--dram)}.nvme{background:var(--nvme)}.skipped{background:var(--skipped)}.new{background:var(--new)}
+.key span{display:inline-block;margin-right:12px;font-size:.85rem}.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px}
+.blocks{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px}.blocks i{width:9px;height:14px;border-radius:2px}
+#error{color:var(--bad);font-weight:600}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:var(--card);border:2px solid var(--acc);border-radius:10px;padding:12px;box-shadow:0 6px 24px #0006}
+.lit{outline:3px solid var(--acc);outline-offset:4px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>KV tier replay</h1>
+<p>An LLM server can keep the KV cache of earlier prompts and skip computing it again. This replays a day's requests against GPU memory, host memory and NVMe and shows what each added tier does to the time until the first token.</p>
+<p class="mut">The requests, sizes and speeds are made up. It is a model of one serving node, not a measurement of real hardware.</p>
+<div class="row"><button id="tourStart">Take the tour</button></div>
+
+<section id="setup">
+<h2>The node</h2>
+<div class="grid">
+<label>GPU memory for cache (GB)<input id="hbm_gb" type="number" value="40" min="0" max="1000"></label>
+<label>Host memory for cache (GB)<input id="dram_gb" type="number" value="128" min="0" max="10000"></label>
+<label>NVMe for cache (GB)<input id="nvme_gb" type="number" value="2000" min="0" max="20000"></label>
+<label>NVMe read speed (GB/s)<input id="nvme_gbps" type="number" value="12" min="0.1" max="200" step="0.1"></label>
+<label>Prefill speed (tokens/s)<input id="prefill_tps" type="number" value="12000" min="500" max="500000" step="500"></label>
+<label>Traffic (times the trace)<input id="speed" type="number" value="1" min="0.1" max="10" step="0.1"></label>
+<label>KV to a separate decode node<select id="link"><option value="rdma">over RDMA, 25 GB/s</option><option value="tcp">over TCP, 2.5 GB/s</option><option value="none">same node, no transfer</option></select></label>
+</div>
+<label class="check"><input id="only_if_faster" type="checkbox" checked> Load a cached block only when that is faster than computing it</label>
+</section>
+
+<section id="trace-part">
+<details><summary>The requests (paste your own)</summary>
+<p class="mut">One request per line: seconds,app,session,system_tokens,prompt_tokens. The system prompt is shared by all sessions of an app. Test data only. Nothing is stored.</p>
+<textarea id="trace" aria-label="Trace" spellcheck="false"></textarea>
+<div class="row"><button id="reset">Put the sample back</button></div>
+</details>
+</section>
+
+<div class="row"><button class="go" id="run">Replay the requests</button></div>
+<p id="error" role="alert"></p>
+
+<section id="results" hidden>
+<h2>What each tier changes</h2>
+<p id="headline"></p>
+<p class="key"><span><i class="hbm"></i>GPU memory</span><span><i class="dram"></i>host memory</span><span><i class="nvme"></i>NVMe</span><span><i class="new"></i>computed</span><span><i class="skipped"></i>cached but faster to compute</span></p>
+<div id="setups"></div>
+<div class="card" id="breakeven"></div>
+<h2>One request, block by block</h2>
+<div class="grid">
+<label>Setup<select id="pickSetup"></select></label>
+<label>Request (slowest first, then the first five)<select id="pickRequest"></select></label>
+</div>
+<div class="card" id="detail"></div>
+</section>
+
+<h2>What this leaves out</h2>
+<p class="mut">Decode time, the cost of writing blocks to NVMe, loading while computing, batching several prompts on one GPU, and more than one node. A block is 512 tokens at 320 KB of KV per token (80 layers, 8 KV heads of 128, 16 bit). A read through the CPU adds a 12 GB/s copy. Oldest blocks leave first, the tail of a prompt before its start.</p>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+<p id="tourText"></p>
+<div class="row" style="margin:6px 0 0"><button id="tourNext" class="go">Next</button><button id="tourEnd">Close</button></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const secs = v => v < 1 ? Math.round(v * 1000) + " ms" : v < 100 ? v.toFixed(1) + " s" : Math.round(v) + " s";
+const pct = v => Math.round(v * 100) + "%";
+const NAMES = {hbm: "GPU memory", dram: "host memory", nvme: "NVMe", new: "computed", skipped: "cached but faster to compute"};
+let sample = "", data = null;
+
+async function loadSample() {
+  if (!sample) sample = (await (await fetch("api/sample")).json()).trace;
+  $("trace").value = sample;
+}
+
+async function replay() {
+  $("run").disabled = true;
+  $("error").textContent = "";
+  try {
+    const body = {link: $("link").value, only_if_faster: $("only_if_faster").checked};
+    for (const id of ["hbm_gb", "dram_gb", "nvme_gb", "nvme_gbps", "prefill_tps", "speed"]) body[id] = $(id).value === "" ? null : Number($(id).value);
+    const text = $("trace").value;
+    if (text !== sample) body.trace = text;
+    const res = await fetch("api/replay", {method: "POST", body: JSON.stringify(body)});
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.detail || "The replay did not run (" + res.status + ").");
+    data = json;
+    show();
+  } catch (e) {
+    $("error").textContent = e.message;
+    $("results").hidden = true;
+  } finally {
+    $("run").disabled = false;
+  }
+}
+
+function show() {
+  const none = data.setups[0], last = data.setups[data.setups.length - 1];
+  $("headline").textContent = `${data.count} requests. 95 of 100 got their first token within ${secs(none.p95_s)} with no reuse and within ${secs(last.p95_s)} with all three tiers.`;
+  $("setups").replaceChildren(...data.setups.map(s => {
+    const card = el("div", undefined, "card"), head = el("div", undefined, "head"), bar = el("div", undefined, "bar");
+    head.append(el("strong", s.label), el("b", secs(s.p95_s), "big"));
+    for (const t of ["hbm", "dram", "nvme"]) { const seg = el("span", undefined, t); seg.style.width = s.share[t] * 100 + "%"; bar.append(seg); }
+    card.append(head, bar, el("div", `p95 to first token · middle request ${secs(s.p50_s)} · ${pct(s.hit)} of prompt tokens reused · ${Math.round(s.gpu_s)} s of GPU prefill`, "mut"));
+    return card;
+  }));
+  const need = data.break_even_gbps.toFixed(1), speed = Number($("nvme_gbps").value), cpu = 1 / (1 / speed + 1 / 12);
+  $("breakeven").textContent = `A ${Math.round(data.block_mb)} MB block is worth reading only above ${need} GB/s. Your NVMe gives ${speed} GB/s straight to the GPU (${speed > data.break_even_gbps ? "worth it" : "not worth it"}) and ${cpu.toFixed(1)} GB/s through the CPU (${cpu > data.break_even_gbps ? "worth it" : "not worth it"}).`;
+  $("pickSetup").replaceChildren(...data.setups.map(s => new Option(s.label, s.key)));
+  $("pickSetup").value = last.key;
+  requestList();
+  $("results").hidden = false;
+}
+
+function requestList() {
+  const key = $("pickSetup").value, keep = $("pickRequest").value, slow = data.slowest[key].map(String);
+  const rest = Object.keys(data.details[key]).filter(n => !slow.includes(n));
+  $("pickRequest").replaceChildren(...slow.concat(rest).map(n => new Option(`Request ${n}: ${secs(data.details[key][n].ttft_s)}`, n)));
+  if (data.details[key][keep]) $("pickRequest").value = keep;
+  detail();
+}
+
+function detail() {
+  const r = data.details[$("pickSetup").value][$("pickRequest").value];
+  const blocks = el("div", undefined, "blocks"), count = {};
+  for (const b of r.blocks) { const i = el("i", undefined, b); i.title = NAMES[b]; blocks.append(i); count[b] = (count[b] || 0) + 1; }
+  $("detail").replaceChildren(
+    el("div", `${r.app}, session ${r.session}, ${r.tokens} prompt tokens`),
+    el("div", `Waited ${secs(r.wait_s)} for the GPU, loaded ${secs(r.load_s)}, computed ${secs(r.prefill_s)}, sent to decode ${secs(r.handoff_s)}.`, "mut"),
+    blocks,
+    el("div", Object.entries(count).map(([k, v]) => `${v} ${NAMES[k]}`).join(" · "), "mut"));
+}
+
+const STEPS = [
+  ["setup", "This is one serving node: how much room the KV cache has in each tier, and how fast it reads and computes. Change any number."],
+  ["trace-part", "The sample is a made-up busy period: five apps with long system prompts and many returning sessions. Open this to paste your own."],
+  ["run", "Press Replay the requests. The same requests run five times, adding one tier at a time."],
+  ["setups", "The large number is the time to first token that 95 of 100 requests stay under. The bar shows where reused tokens came from."],
+  ["breakeven", "Reading a block only helps when the disk delivers it faster than the GPU can compute it. Set NVMe read speed to 3 and replay to see it stop paying."],
+  ["detail", "Pick a slow request to see each 512-token block: where it was found, or that it had to be computed."],
+];
+let step = -1;
+async function tour(n) {
+  document.querySelector(".lit")?.classList.remove("lit");
+  step = n;
+  if (n < 0 || n >= STEPS.length) { $("tour").hidden = true; return; }
+  if (n >= 3 && !data) await replay();
+  const [id, text] = STEPS[n], target = $(id);
+  $("tour").hidden = false;
+  $("tourText").textContent = `${n + 1} of ${STEPS.length}. ${text}`;
+  $("tourNext").textContent = n === STEPS.length - 1 ? "Done" : "Next";
+  target.classList.add("lit");
+  target.scrollIntoView({block: "start", behavior: "smooth"});
+}
+
+$("run").onclick = replay;
+$("reset").onclick = loadSample;
+$("pickSetup").onchange = requestList;
+$("pickRequest").onchange = detail;
+$("tourStart").onclick = () => tour(0);
+$("tourNext").onclick = () => tour(step + 1);
+$("tourEnd").onclick = () => tour(-1);
+loadSample();
+</script>
+</body>
+</html>
