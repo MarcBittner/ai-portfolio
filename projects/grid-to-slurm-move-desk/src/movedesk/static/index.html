@@ -95,7 +95,7 @@ function card(title, f) {
   box.append(el("div", title, "dim"),
     el("div", f.per_node ? String(f.per_node) : String(f.nodes), "big"),
     el("div", f.per_node ? "jobs on one node" : "nodes for one job"),
-    el("div", f.cpus + " cores, " + (f.mem_gb === null ? "memory not set" : f.mem_gb + " GB") + ", " + hours(f.seconds), "dim"),
+    el("div", f.cpus + (f.cpus === 1 ? " core, " : " cores, ") + (f.mem_gb === null ? "memory not set" : f.mem_gb + " GB") + ", " + hours(f.seconds), "dim"),
     el("div", "limit: " + f.limited_by, "dim"));
   return box;
 }
