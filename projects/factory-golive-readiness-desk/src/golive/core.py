@@ -128,7 +128,7 @@ METRICS = [
         "common_rule": "shipped in full by the first promise date",
         "unit": "%",
         "factory_sql": "SELECT 100.0 * sum(ship_date <= last_promise) / count(*) FROM shipments",
-        "common_sql": "SELECT 100.0 * sum(ship_date <= first_promise) / count(*) FROM shipments",
+        "common_sql": "SELECT 100.0 * sum(ship_date <= first_promise AND shipped >= ordered) / count(*) FROM shipments",
     },
     {
         "name": "Quality yield",
