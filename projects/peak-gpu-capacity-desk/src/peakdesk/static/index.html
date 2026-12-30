@@ -126,11 +126,11 @@ function draw(d) {
   $("list").replaceChildren(...d.services.map(s => {
     const card = el("div", undefined, "svc" + (s.met ? "" : " short"));
     card.append(el("div", `${s.name} · ${s.owner} · priority ${s.priority}`));
-    card.append(el("div", s.met ? "Holds the target" : `Serves ${Math.floor(s.served_share * 100)}% of peak`, "tag"));
+    card.append(el("div", s.met ? "Holds the target" : `Serves ${100 - Math.round((1 - s.served_share) * 100)}% of peak`, "tag"));
     if (s.gpu) {
       card.append(el("div", `${s.replicas} replicas, ${s.gpus} × ${s.gpu} (${s.cloud})`));
       card.append(el("div", `p99 ${ms(s.p99_ms)} of ${ms(s.p99_target_ms)} allowed · replay ${ms(s.replay_p99_ms)}`));
-      card.append(el("div", `${num(s.peak_rps)} req/s · ${Math.round(s.utilisation * 100)}% busy · $${s.usd_per_million.toFixed(2)} per million`, "dim"));
+      card.append(el("div", `${num(s.peak_rps)} req/s at peak · ${Math.round(s.utilisation * 100)}% busy · $${s.usd_per_million.toFixed(2)} per million`, "dim"));
     }
     for (const a of s.actions) card.append(el("div", "→ " + a));
     return card;
