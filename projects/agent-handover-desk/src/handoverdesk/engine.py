@@ -17,7 +17,7 @@ def rank(written: dict[str, bool] | None = None) -> list[dict]:
         elif cost == "high":
             verdict, why = "drafts only", "A mistake reaches a resident's money or legal standing."
         else:
-            verdict, why = "good first task", f"Written rule, {cost} cost of a mistake, about {hours} hours a month."
+            verdict, why = "good first task", f"Written rule, {cost} cost of a mistake."
         rows.append({"key": key, "name": name, "hours": hours, "volume": volume, "cost": cost,
                      "rule": has_rule, "verdict": verdict, "why": why})
     order = {"good first task": 0, "drafts only": 1, "write the rule first": 2}
