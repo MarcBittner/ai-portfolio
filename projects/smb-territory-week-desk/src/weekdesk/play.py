@@ -23,6 +23,15 @@ OBJECTIONS = [
 ]
 
 
+OPENERS = {
+    "phishing incident last month": "After a phishing attempt, many teams take a second look at their mail protection.",
+    "current vendor renews soon": "A renewal is a good moment to compare what you pay for with what you need.",
+    "added seats this quarter": "New people and new devices are a good moment to check what protects them.",
+    "staff moved to remote work": "With people working away from the office, more work happens on networks you do not control.",
+    "moved key work into web apps": "When key work moves into web apps, the browser becomes the place to protect.",
+}
+
+
 def play(a: dict) -> dict:
     risk, first = PITCH[a["product"]]
     if a["partner"]:
@@ -31,7 +40,7 @@ def play(a: dict) -> dict:
         channel = "Phone first, email the same day."
     else:
         channel = "Email first, phone two days later."
-    reason = f"I understand: {a['signal']}. " if a["signal"] else ""
+    opener = f"{OPENERS[a['signal']]}\n\n" if a["signal"] in OPENERS else ""
     return {
         "channel": channel,
         "questions": [
@@ -42,7 +51,7 @@ def play(a: dict) -> dict:
             "Buying: who signs, who advises, and what has to happen before then?",
         ],
         "objections": [{"they_say": q, "answer": s} for q, s in OBJECTIONS],
-        "email": f"Subject: {a['account']}: a question about {a['product'].lower()} security\n\nHello,\n\n{reason}"
+        "email": f"Subject: {a['account']}: a question about {a['product'].lower()} security\n\nHello,\n\n{opener}"
                  f"We help companies of about {a['seats']} people with {risk}.\n\n{first}\n\n"
                  "Would 20 minutes next week suit you? I can show it on your own setup.\n\nThank you",
     }
