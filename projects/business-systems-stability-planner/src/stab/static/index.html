@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systems stability planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Systems stability planner</h1>
+  <p>Business applications and data feeds keep breaking. What gets fixed in 2027, with this budget and these teams?</p>
+  <p class="fine">A demonstration. The systems, incidents, costs and effort figures are made up. Change any of them.</p>
+  <button id="tour-start" type="button">Guided tour</button>
+</header>
+<main>
+  <section id="s-systems">
+    <h2>1. What breaks today</h2>
+    <p class="fine">Person-hours lost a quarter, worst first. After the plan in green.</p>
+    <ul id="ranked"></ul>
+    <details><summary>Change the figures (a quarter)</summary><div id="figures"></div></details>
+  </section>
+
+  <section id="s-limits">
+    <h2>2. What you have</h2>
+    <form id="limits" class="grid">
+      <label>Budget for 2027 ($)<input name="budget" type="number" inputmode="numeric" min="0" max="100000000" step="10000"></label>
+      <label>Teams set aside for this<input name="teams" type="number" inputmode="numeric" min="1" max="12"></label>
+      <label>Cost of a lost person-hour ($)<input name="hour_cost" type="number" inputmode="decimal" min="1" max="1000"></label>
+    </form>
+  </section>
+
+  <section id="s-work">
+    <h2>3. The plan</h2>
+    <button id="find" type="button">Build the best plan</button>
+    <p id="error" role="alert"></p>
+    <div id="verdict" aria-live="polite"></div>
+    <ol id="quarters"></ol>
+    <div id="work"></div>
+  </section>
+
+  <section id="s-cover">
+    <h2>4. Who is awake</h2>
+    <p class="fine">Weekday shifts of four support sites, in UTC. Red hours have nobody on shift.</p>
+    <div id="shifts"></div>
+    <div id="hours" role="img" aria-label="Sites on shift for each hour"></div>
+    <p id="gap" aria-live="polite"></p>
+  </section>
+
+  <section id="s-note">
+    <h2>5. Note for the CIO and board</h2>
+    <pre id="note"></pre>
+    <button id="copy" type="button">Copy note</button>
+  </section>
+  <details class="fine"><summary>How it counts</summary>
+    <p>Lost hours for a system = people affected × hours to restore × (severe incidents + 0.25 × lesser incidents + 0.1 × failed changes). Each piece of work cuts one or more of these by a fixed made-up share. One piece takes one team for one to four quarters and starts after the work it needs is finished. Its effect counts from the quarter after it ends. The search tries every set of work that fits the budget and the teams and keeps the one that avoids the most lost hours over 2027 and a year of its full effect.</p>
+  </details>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" type="button">Next</button>
+  <button id="tour-end" type="button">End tour</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
