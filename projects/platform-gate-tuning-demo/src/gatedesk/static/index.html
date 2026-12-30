@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform gate tuning desk</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5a6673;--line:#d9dee5;--go:#146c43;--bad:#b02a37;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:960px;margin:0 auto;padding:16px 16px 200px}
+h1{font-size:1.5rem;line-height:1.25;margin:.4em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+select,textarea{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+textarea{width:100%;font-family:ui-monospace,monospace;font-size:.85rem}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.gate{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.gate .mute{grid-column:1/-1}
+.mute{color:var(--mute);font-size:.9rem}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.num{border:1px solid var(--line);border-radius:8px;padding:8px}.num b{display:block;font-size:1.5rem}
+.ok{color:var(--go)}.no{color:var(--bad)}
+ul{padding-left:1.2em;margin:.4em 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f2f5;border-radius:8px;padding:10px;font-size:.8rem}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px}
+#tour[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Which pipeline checks should block?</h1>
+<p>Replay past build results against your gates. See what each setting would have stopped, how long people waited for nothing and what an auditor could be shown.</p>
+<p class="mute">The 600 builds are made up, and so is every result in them. No pipeline or cloud account is connected.</p>
+<div class="row"><button id="start-tour" class="alt">Guided tour</button></div>
+
+<section id="gates">
+<h2>1. Set each gate</h2>
+<div id="gate-list"></div>
+<div class="row">
+<button id="suggest">Suggest a setting</button>
+<button id="all-block" class="alt">Block everything</button>
+<button id="all-warn" class="alt">Warn only</button>
+</div>
+<ul id="why"></ul>
+</section>
+
+<section id="outcome">
+<h2>2. What it would have done</h2>
+<div id="error" class="no" role="alert"></div>
+<div class="nums" id="nums"></div>
+<div id="shipped" class="mute"></div>
+</section>
+
+<section id="proof">
+<h2>3. Audit evidence</h2>
+<ul id="evidence"></ul>
+<h2>Policy to commit</h2>
+<pre id="policy"></pre>
+<button id="copy" class="alt">Copy policy</button>
+</section>
+
+<section id="own">
+<h2>4. Use your own results</h2>
+<p class="mute">One line per build and gate: build,gate,verdict. Gates: <span id="ids"></span>. Verdict: real, false or pass. Nothing is kept.</p>
+<textarea id="csv" rows="6" aria-label="Your results as CSV" placeholder="101,deps,false&#10;101,tests,pass&#10;102,secrets,real"></textarea>
+<div class="row"><button id="use">Replay my results</button><button id="sample" class="alt">Back to the sample</button></div>
+</section>
+</main>
+
+<div id="tour" hidden>
+<p id="tour-text"></p>
+<div class="row"><button id="tour-next">Next</button><button id="tour-end" class="alt">End tour</button></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let gates = [], csv = "", seq = 0;
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request was refused.");
+  return data;
+}
+const setting = () => ({
+  modes: Object.fromEntries(gates.map(g => [g.id, $("#mode-" + g.id).value])),
+  quiet: gates.filter(g => $("#quiet-" + g.id).checked).map(g => g.id),
+  csv,
+});
+
+async function show() {
+  const mine = ++seq;
+  let r;
+  try { r = await post("/api/replay", setting()); }
+  catch (e) { $("#error").textContent = e.message; return false; }
+  if (mine !== seq) return false;
+  $("#error").textContent = "";
+  $("#nums").replaceChildren(...[
+    [r.false_blocked, "good builds blocked", r.false_blocked ? "no" : "ok"],
+    [r.hours_waiting + " h", "spent waiting on them", ""],
+    [r.faults_shipped, "builds shipped with a real fault", r.faults_shipped ? "no" : "ok"],
+    [r.gate_minutes + " min", "of gates per build", ""],
+  ].map(([v, label, cls]) => { const d = el("div", undefined, "num"); d.append(el("b", String(v), cls), el("span", label)); return d; }));
+  for (const g of r.gates) $("#stat-" + g.id).textContent = `Caught ${g.caught}, missed ${g.missed}, false alarms ${g.false_alarms}, good builds it blocked ${g.false_blocks}.`;
+  $("#shipped").textContent = r.shipped_examples.length ? "Shipped with a fault, for example: " + r.shipped_examples.map(s => `${s.build} (${s.gates.join(", ")}${s.agent ? ", agent change" : ""})`).join("; ") + `. Out of ${r.builds} builds.` : `No real fault got through in ${r.builds} builds.`;
+  $("#evidence").replaceChildren(...r.evidence.map(c => { const li = el("li"); li.append(el("b", c.control + ": "), el("span", c.status, c.status === "enforced" ? "ok" : "no"), el("span", " (" + c.gates.join(", ") + ")", "mute")); return li; }));
+  $("#policy").textContent = r.policy;
+  return true;
+}
+
+function setAll(modes, quiet) {
+  for (const g of gates) { $("#mode-" + g.id).value = modes[g.id]; $("#quiet-" + g.id).checked = quiet.includes(g.id); }
+}
+const every = m => Object.fromEntries(gates.map(g => [g.id, m]));
+
+async function suggest() {
+  try {
+    const r = await post("/api/recommend", {csv});
+    setAll(r.modes, r.quiet);
+    $("#why").replaceChildren(...r.why.map(w => el("li", w)));
+    await show();
+  } catch (e) { $("#error").textContent = e.message; }
+}
+
+const steps = [
+  ["#outcome", "Every gate blocks to start with. Look at how many good builds that stopped, and the hours people waited."],
+  ["#gates", "The setting is now warn only. Nobody waits, but faults ship and the evidence below is recorded, not enforced."],
+  ["#why", "Here is a suggested setting with the reason for each gate. Change any line and the numbers follow."],
+  ["#proof", "The policy file and the state of each control come out of the same replay."],
+  ["#own", "Paste your own gate results to replay them the same way."],
+];
+let at = -1;
+async function step(i) {
+  document.querySelector(".lit")?.classList.remove("lit");
+  at = i;
+  if (i < 0 || i >= steps.length) { $("#tour").hidden = true; return; }
+  if (i === 1) { setAll(every("warn"), []); await show(); }
+  if (i === 2) await suggest();
+  $("#tour").hidden = false;
+  $("#tour-text").textContent = `${i + 1} of ${steps.length}. ${steps[i][1]}`;
+  $("#tour-next").textContent = i === steps.length - 1 ? "Finish" : "Next";
+  $(steps[i][0]).classList.add("lit");
+  $(steps[i][0]).scrollIntoView({block: "start"});
+}
+
+(async () => {
+  gates = await (await fetch("/api/gates")).json();
+  $("#ids").textContent = gates.map(g => g.id).join(", ");
+  for (const g of gates) {
+    const box = el("div", undefined, "gate");
+    const name = el("label", g.name); name.htmlFor = "mode-" + g.id;
+    const sel = el("select"); sel.id = "mode-" + g.id;
+    for (const [v, t] of [["block", "Block"], ["warn", "Warn"], ["off", "Off"]]) sel.add(new Option(t, v));
+    const q = el("label", undefined, "mute"), box2 = el("input"); box2.type = "checkbox"; box2.id = "quiet-" + g.id;
+    q.append(box2, " Silence its noisiest rule");
+    const stat = el("div", "", "mute"); stat.id = "stat-" + g.id;
+    sel.onchange = box2.onchange = show;
+    box.append(name, sel, q, stat);
+    $("#gate-list").append(box);
+  }
+  $("#suggest").onclick = suggest;
+  $("#all-block").onclick = () => { setAll(every("block"), []); $("#why").replaceChildren(); show(); };
+  $("#all-warn").onclick = () => { setAll(every("warn"), []); $("#why").replaceChildren(); show(); };
+  $("#use").onclick = async () => { csv = $("#csv").value.trim() || " "; if (!csv.trim()) { $("#error").textContent = "csv: paste at least one line first."; $("#outcome").scrollIntoView(); return; } $("#why").replaceChildren(); await show(); $("#outcome").scrollIntoView(); };
+  $("#sample").onclick = () => { csv = ""; show(); };
+  $("#copy").onclick = () => navigator.clipboard.writeText($("#policy").textContent).then(() => { $("#copy").textContent = "Copied"; });
+  $("#start-tour").onclick = async () => { setAll(every("block"), []); $("#why").replaceChildren(); await show(); step(0); };
+  $("#tour-next").onclick = () => step(at + 1);
+  $("#tour-end").onclick = () => step(-1);
+  await show();
+})();
+</script>
+</body>
+</html>
