@@ -9,9 +9,9 @@ STEPS = [
     ("retire", "Delete the old database"),
 ]
 FAILURES = {
-    "lost_reply": "The cloud did the work, but the reply timed out",
-    "worker_killed": "The worker was killed after the work, and the job is delivered again",
-    "disk_full": "The step keeps failing (disk full, quota, API error)",
+    "lost_reply": "Work done, reply timed out",
+    "worker_killed": "Worker killed, job redelivered",
+    "disk_full": "Step keeps failing (disk full)",
 }
 SAFEGUARDS = {
     "retries": "Retry a failed call",
