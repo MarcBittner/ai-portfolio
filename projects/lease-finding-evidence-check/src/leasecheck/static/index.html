@@ -107,7 +107,7 @@ $("own").onclick = () => busy($("own"), "ownout", async () => {
 });
 $("ask").onclick = () => busy($("ask"), "askout", async () => {
   const r = await call("/api/ask", {edits: edits(), question: $("q").value});
-  $("askout").innerHTML = card(r, `${esc(r.claim)}<br><span class="tag">${esc(r.model)}, ${r.ms} ms. Code checked the quote and number, not the wording.</span>`);
+  $("askout").innerHTML = card(r, `${esc(r.claim)}<br><span class="tag">${esc(r.model)}, ${r.ms} ms, try ${r.attempts}. Code checked the quote and number, not the meaning.</span>`);
 });
 $("eval").onclick = () => busy($("eval"), "evalout", async () => {
   const r = await call("/api/evals");
