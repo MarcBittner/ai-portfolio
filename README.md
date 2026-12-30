@@ -2352,6 +2352,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2156 | **containment-clock-desk** | Three attacks hit one made-up day of a shared learning platform. Set how each detection fires and responds, and see minutes to contain, records reached and whose real work is stopped. | Python · FastAPI · UI | [open ↗](https://containment-clock-desk.demo.tanglement.ai) | [README](projects/containment-clock-desk/README.md) |
 | 2157 | **shared-cluster-move-planner** | Plan the move from one machine per customer to a shared Kubernetes cluster: nodes, cost, move order and Terraform per tenant. | FastAPI · UI | [open ↗](https://shared-cluster-move-planner.demo.tanglement.ai) | [README](projects/shared-cluster-move-planner/README.md) |
 | 2158 | **ai-coach-workflow-bench-demo** | A team has Copilot, ChatGPT, Claude or Gemini and does not know which parts of its work to give it. | FastAPI · UI | [open ↗](https://ai-coach-workflow-bench.demo.tanglement.ai) | [README](projects/ai-coach-workflow-bench-demo/README.md) |
+| 2159 | **block-install-sequencer** | Work orders for installing a solar block: which can go to a crew or rover now, and why the others cannot. | Python · FastAPI · UI | [open ↗](https://block-install-sequencer.demo.tanglement.ai) | [README](projects/block-install-sequencer/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

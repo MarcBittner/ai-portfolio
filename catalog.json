@@ -10833,5 +10833,10 @@
     "name": "ai-coach-workflow-bench-demo",
     "tag": "A team has Copilot, ChatGPT, Claude or Gemini and does not know which parts of its work to give it.",
     "url": "https://ai-coach-workflow-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "block-install-sequencer",
+    "tag": "Work orders for installing a solar block: which can go to a crew or rover now, and why the others cannot.",
+    "url": "https://block-install-sequencer.demo.tanglement.ai"
   }
 ]
