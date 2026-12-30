@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block install sequencer</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f4f1;color:#18211b;padding-bottom:12rem}
+main{max-width:1100px;margin:0 auto;padding:.75rem;display:grid;gap:.75rem;grid-template-columns:minmax(0,1fr)}
+header,footer{grid-column:1/-1}
+@media(min-width:860px){main{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
+h1{font-size:1.35rem;margin:.25rem 0}h2{font-size:1rem;margin:0 0 .5rem}p{margin:.3rem 0}
+section{background:#fff;border:1px solid #d5d9d1;border-radius:10px;padding:.75rem;min-width:0}
+button{font:inherit;min-height:40px;padding:.3rem .7rem;border:1px solid #2b5c3f;background:#fff;color:#1d4530;border-radius:8px;cursor:pointer}
+button.main{background:#1f6b42;color:#fff}
+button:focus-visible,textarea:focus-visible{outline:3px solid #c98500;outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.facts{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-weight:600}
+.row{display:grid;grid-template-columns:1.2rem repeat(4,minmax(0,1fr));gap:.35rem;margin-bottom:.35rem;align-items:center}
+.bay{display:block;width:100%;padding:.25rem;text-align:left;font-size:12px;border-color:#c4cabe}
+.bay.on{outline:3px solid #1d4530}
+.chip{display:block;border-radius:4px;padding:0 .25rem;margin-top:2px;white-space:nowrap;overflow:hidden}
+.waiting{background:#eceee9;color:#4d564f}.ready{background:#dcebff;color:#123e75}.sent{background:#fff0c2;color:#634700}
+.running{background:#ffd9a8;color:#6b3200}.done{background:#c9eccf;color:#0f5122}.held,.fault{background:#ffd2d0;color:#86130c}
+.order{border-top:1px solid #e3e6df;padding:.5rem 0}
+#result{font-weight:600;padding:.5rem;border-radius:8px;background:#eef3ec;overflow-wrap:anywhere}
+#result.no{background:#ffe4e2;color:#86130c}
+textarea{width:100%;min-height:8.5rem;font:12px/1.4 ui-monospace,monospace}
+ol{margin:0;padding-left:1.4rem;max-height:14rem;overflow:auto;font-size:13px;overflow-wrap:anywhere}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#16261c;color:#fff;padding:.6rem .75rem;max-height:45vh;overflow:auto}
+#tour div{max-width:1100px;margin:0 auto}
+#tour button{border-color:#fff}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Block install sequencer</h1>
+<p>Which work can be sent to a crew or a rover on a solar block right now, and if not, why. The block, crews, rovers and wind are made up.</p>
+<div class="facts" id="facts" aria-live="polite"></div>
+<p id="result" role="status">Loading…</p>
+</header>
+<section>
+<h2>Block: 3 rows of 4 bays. Tap a bay.</h2>
+<div id="grid"></div>
+<div id="bay"></div>
+</section>
+<section>
+<h2>Site signals</h2>
+<div class="btns" id="signals"></div>
+<h2 style="margin-top:1rem">Test the interface</h2>
+<div class="btns" id="faults"></div>
+<p><label for="raw">Message as JSON</label></p>
+<textarea id="raw" spellcheck="false"></textarea>
+<div class="btns"><button id="send">Send this message</button></div>
+</section>
+<section style="grid-column:1/-1">
+<h2>Messages</h2>
+<div class="btns"><button id="replay">Rebuild state from the log</button><button id="reset">Reset</button></div>
+<ol id="history" reversed></ol>
+</section>
+<footer><p>Kept in this page only: reload and it starts again. Rules: no work without a wind reading under 15 minutes old; no new work from 25 mph; stow at 35 mph, released under 25; a rover and people never share a row; two rovers.</p></footer>
+</main>
+<div id="tour" aria-label="Guided tour"><div>
+<p><strong id="tstep"></strong> <span id="ttext"></span></p>
+<div class="btns"><button class="main" id="tdo">Do this step</button><button id="tskip">Close tour</button></div>
+</div></div>
+<script>
+const $ = id => document.getElementById(id);
+const SOURCE = {"mes.dispatch":"mes","mes.clear":"mes","clock.tick":"mes","field.job":"field","autonomy.job":"autonomy","iot.wind":"iot","controls.stow":"controls","qc.result":"qc"};
+let log = [], state = null, digest = "", picked = "A1", last = null, n = 0, busy = false;
+const make = (type, data) => ({id: `ui-${Date.now().toString(36)}-${++n}`, source: SOURCE[type], type, v: 1, data});
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const button = (label, fn, cls) => { const b = el("button", label, cls); b.onclick = fn; return b; };
+
+async function send(message, label) {
+  if (busy) return false;
+  busy = true;
+  try {
+    const r = await fetch("/api/apply", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({log, message})});
+    const out = await r.json();
+    if (!out.state) { show(false, out.reason); return false; }
+    const same = digest === out.digest;
+    log = out.log; state = out.state; digest = out.digest;
+    let text = out.result.ok ? out.result.note : out.result.reason;
+    if (label === "replay") text = `Rebuilt from ${log.length} messages: ${same ? "identical to the board" : "DIFFERENT from the board"} (${digest})`;
+    if (message) { last = message; const li = el("li", `${out.result.ok ? "✓" : "✗ refused:"} ${text}`); $("history").prepend(li); }
+    show(out.result.ok, out.result.ok ? text : "Refused. " + text);
+    draw();
+    return true;
+  } catch (e) { show(false, "The server did not answer. Try again."); return false; }
+  finally { busy = false; }
+}
+function show(ok, text) { const p = $("result"); p.textContent = text; p.className = ok ? "" : "no"; }
+
+function draw() {
+  $("facts").replaceChildren(...[`Minute ${state.clock}`, state.wind === null ? "Wind: no reading" : `Wind ${state.wind} mph (${state.wind_age} min old)`, state.stow ? "WIND STOW" : "Not stowed", `${state.done} of ${state.total} orders done`, `Rework ${state.rework}`].map(t => el("span", t)));
+  const grid = $("grid"); grid.replaceChildren();
+  for (const r of "ABC") {
+    const row = el("div", undefined, "row"); row.append(el("strong", r));
+    for (let b = 1; b <= 4; b++) {
+      const id = r + b, card = button("", () => { picked = id; draw(); }, "bay" + (id === picked ? " on" : ""));
+      card.setAttribute("aria-label", `Bay ${id}`);
+      card.append(el("strong", id));
+      for (const s of ["tube", "modules", "inspect"]) { const o = state.orders[`${id}-${s}`]; card.append(el("span", `${s.slice(0, 4)} ${o.status.slice(0, 5)}`, "chip " + o.status)); }
+      row.append(card);
+    }
+    grid.append(row);
+  }
+  const box = $("bay"); box.replaceChildren(el("h2", `Bay ${picked}`));
+  for (const s of ["tube", "modules", "inspect"]) {
+    const oid = `${picked}-${s}`, o = state.orders[oid], d = el("div", undefined, "order"), btns = el("div", undefined, "btns");
+    d.append(el("p", `${oid} · ${o.doer} · ${o.status}${o.rework ? " · rework " + o.rework : ""}`));
+    if (o.why_not.length) d.append(el("p", "Cannot be sent: " + o.why_not.join("; ")));
+    const report = (label, st) => btns.append(button(label, () => send(make(s === "modules" ? "autonomy.job" : "field.job", {order: oid, state: st}))));
+    if (o.status === "ready") btns.append(button(`Send ${s} order`, () => send(make("mes.dispatch", {order: oid})), "main"));
+    if (o.status === "sent") report(`${o.doer} reports started`, "started");
+    if (o.status === "running" && s !== "inspect") report(`${o.doer} reports finished`, "finished");
+    if (o.status === "running" && s === "inspect") for (const pass of [true, false]) btns.append(button(pass ? "Inspection passes" : "Inspection fails", () => send(make("qc.result", {order: oid, pass}))));
+    if (s === "modules" && (o.status === "sent" || o.status === "running")) report("Rover reports fault", "fault");
+    if (o.status === "fault") btns.append(button("Clear fault", () => send(make("mes.clear", {order: oid}))));
+    d.append(btns); box.append(d);
+  }
+}
+
+for (const mph of [12, 28, 40]) $("signals").append(button(`Wind ${mph} mph`, () => send(make("iot.wind", {mph}))));
+for (const on of [true, false]) $("signals").append(button(`Controls stow ${on ? "on" : "off"}`, () => send(make("controls.stow", {on}))));
+$("signals").append(button("20 minutes pass", () => send(make("clock.tick", {minutes: 20}))));
+$("faults").append(
+  button("Send the last message again", () => last ? send(last) : show(false, "Nothing sent yet.")),
+  button("Report finished too early", () => send(make("field.job", {order: "C4-tube", state: "finished"}))),
+  button("Unknown order", () => send(make("mes.dispatch", {order: "Z9-tube"}))));
+$("raw").value = JSON.stringify({id: "hand-1", source: "iot", type: "iot.wind", v: 1, data: {speed: 12}}, null, 2);
+$("send").onclick = () => { let m; try { m = JSON.parse($("raw").value); } catch (e) { return show(false, "Refused. message: not valid JSON"); } if (m === null) return show(false, "Refused. message: a message is a JSON object"); send(m); };
+$("replay").onclick = () => send(null, "replay");
+const reset = () => { log = []; last = null; digest = ""; picked = "A1"; $("history").replaceChildren(); send(null); };
+$("reset").onclick = reset;
+
+const d = (order) => () => send(make("mes.dispatch", {order}));
+const rep = (type, order, st) => send(make(type, {order, state: st}));
+const TOUR = [
+  ["Ask for work before the site has reported any wind. It is refused, and the reason is given.", d("A1-tube")],
+  ["The weather station reports 12 mph.", () => send(make("iot.wind", {mph: 12}))],
+  ["Send the torque tube order for bay A1 to the crew.", d("A1-tube")],
+  ["The crew reports it started.", () => rep("field.job", "A1-tube", "started")],
+  ["The crew reports it finished. The module order for A1 becomes ready.", () => rep("field.job", "A1-tube", "finished")],
+  ["Send a crew to bay A2, in the same row.", d("A2-tube")],
+  ["Now try to send a rover to A1. The row is locked while people are in it.", d("A1-modules")],
+  ["A gust of 40 mph. The block stows and open work is held.", () => send(make("iot.wind", {mph: 40}))],
+  ["The wind drops to 12 mph. Held work is ready again, and nothing restarts by itself.", () => send(make("iot.wind", {mph: 12}))],
+  ["The same message arrives twice. The second one changes nothing.", () => send(last)],
+  ["The row is clear now. Send the rover to A1.", d("A1-modules")],
+  ["Rebuild the whole state from the message log and compare.", () => send(null, "replay")],
+];
+let at = 0;
+function tour() {
+  const end = at >= TOUR.length;
+  $("tstep").textContent = end ? "Tour done." : `Step ${at + 1} of ${TOUR.length}.`;
+  $("ttext").textContent = end ? "Try a bay yourself, or send a broken message." : TOUR[at][0];
+  $("tdo").hidden = end;
+}
+$("tdo").onclick = async () => { if (at === 0 && log.length) { log = []; digest = ""; $("history").replaceChildren(); } picked = "A1"; if (await TOUR[at][1]()) { at++; tour(); } };
+$("tskip").onclick = () => { $("tour").hidden = true; document.body.style.paddingBottom = 0; };
+tour(); send(null);
+</script>
+</body>
+</html>
