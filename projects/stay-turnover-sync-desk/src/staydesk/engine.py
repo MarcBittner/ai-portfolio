@@ -100,7 +100,7 @@ def issues(books: dict) -> list[dict]:
             if out["home"] != into["home"] or out["depart"] != into["arrive"] or out["ref"] in moved or into["ref"] in moved:
                 continue
             gap = _hours(into["arrive_time"]) - _hours(out["depart_time"])
-            need = HOME[out["home"]]["clean_hours"]
+            need = HOME[out["home"]]["clean_hours"] / into.get("cleaners", 1)
             if gap >= need:
                 continue
             if gap >= need / 2:
