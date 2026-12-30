@@ -26,8 +26,8 @@ export function App() {
       .catch((e) => { if (id === latest.current) { setError(e.message); setBusy(false); } });
   }, [choice]);
   useEffect(() => {
-    if (step !== null) document.getElementById(TOUR[step].at)?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [step]);
+    if (step !== null && !busy) document.getElementById(TOUR[step].at)?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [step, busy]);
 
   const go = (n: number) => { setStep(n); setChoice(TOUR[n].choice); };
   const change = (part: Partial<Choice>) => setChoice((c) => ({ ...c, ...part }));

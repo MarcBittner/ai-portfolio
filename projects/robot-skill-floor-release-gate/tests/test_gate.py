@@ -14,6 +14,7 @@ def evaluate(training, model, collected, bar=85):
 def test_a_skill_perfect_in_simulation_is_held():
     r = evaluate("nominal", "full", [])
     assert r["sim_rate"] == 100 and r["floor_rate"] < 50 and not r["ship"]
+    assert all(row["low"] >= 0 for row in r["rows"])
 
 
 def test_data_on_the_two_weakest_conditions_turns_hold_into_ship():
