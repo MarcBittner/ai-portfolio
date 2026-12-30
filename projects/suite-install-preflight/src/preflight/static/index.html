@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suite install preflight</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#566170;--line:#d5dae1;--bg:#f4f5f7;--stop:#a3161a;--warn:#7a4d00;--ok:#14632d;--act:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 260px}
+h1{font-size:26px;margin:4px 0}h2{font-size:19px;margin:22px 0 8px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--act);background:#fff;color:var(--act);cursor:pointer}
+button.main{background:var(--act);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+fieldset{background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:8px 12px 12px;
+display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 12px;min-width:0}
+legend{font-weight:700;padding:0 4px}
+label{display:block;font-size:14px;min-width:0}
+input[type=number],select{display:block;width:100%;font-size:16px;padding:7px;border:1px solid var(--line);border-radius:6px;background:#fff}
+label.tick{display:flex;gap:8px;align-items:center;min-height:34px}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.grid .card{margin:0}
+.tag{font-weight:700;font-size:13px}.block .tag,.stop{color:var(--stop)}.warn .tag{color:var(--warn)}.ok{color:var(--ok)}
+#verdict{font-size:30px;font-weight:800;margin:0}
+#error{color:var(--stop);font-weight:700}
+:invalid,.bad{outline:2px solid var(--stop)}fieldset:invalid{outline:none}
+pre{background:#111827;color:#e5e7eb;padding:12px;border-radius:10px;overflow:auto;font-size:13px;max-height:360px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;background:#111827;color:#fff;border-radius:12px;padding:12px}
+#tour button{padding:7px 12px}
+.spot{outline:3px solid #f59e0b;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Suite install preflight</h1>
+<p>Describe a Maximo Application Suite 9 environment on Red Hat OpenShift and get the blockers, the worker sizing, a go-live plan with rollback and a read-only check script.</p>
+<p class="mute">All sites and figures are made up. The version lists and sizes are sample rules, not IBM's support matrix: check IBM's compatibility reports for a real project. Nothing you enter is stored.</p>
+<div class="row" id="samples"></div>
+<div class="row"><button class="main" id="run" type="button">Check readiness</button><button id="start" type="button">Start the tour</button></div>
+<p id="error" role="alert"></p>
+
+<section id="result" hidden aria-live="polite">
+<div class="card" id="head"><p id="verdict"></p><p id="counts"></p></div>
+<h2>Worker sizing</h2>
+<div class="grid" id="sizing"></div>
+<h2>Findings</h2>
+<div id="findings"></div>
+<h2>Go-live plan</h2>
+<div class="grid" id="plan"></div>
+<h2>Take it with you</h2>
+<div class="row"><button type="button" id="dl-note">Download the readiness note</button><button type="button" id="dl-script">Download the check script</button></div>
+<pre id="script" tabindex="0"></pre>
+</section>
+
+<h2>The environment</h2>
+<form id="form" novalidate>
+<fieldset id="f-cluster"><legend>Cluster</legend>
+<label>Platform<select name="platform"><option value="on-prem">On premises</option><option value="private-cloud">Private cloud</option><option value="ibm-cloud">IBM Cloud</option><option value="azure">Microsoft Azure</option><option value="aws">AWS</option></select></label>
+<label>OpenShift version<select name="ocp"><option>4.12</option><option>4.14</option><option>4.16</option><option>4.17</option><option>4.18</option></select></label>
+<label>Worker nodes<input type="number" name="workers" min="1" max="60"></label>
+<label>vCPU per worker<input type="number" name="vcpu" min="4" max="128"></label>
+<label>Memory per worker, GB<input type="number" name="ram_gb" min="16" max="1024"></label>
+<label>Zones or racks<input type="number" name="zones" min="1" max="3"></label>
+<label class="tick"><input type="checkbox" name="rwo">Block storage (RWO)</label>
+<label class="tick"><input type="checkbox" name="rwx">Shared storage (RWX)</label>
+</fieldset>
+<fieldset><legend>Applications</legend>
+<label class="tick"><input type="checkbox" name="apps" value="manage">Manage</label>
+<label class="tick"><input type="checkbox" name="apps" value="monitor">Monitor</label>
+<label class="tick"><input type="checkbox" name="apps" value="health">Health</label>
+<label class="tick"><input type="checkbox" name="apps" value="predict">Predict</label>
+<label class="tick"><input type="checkbox" name="apps" value="mobile">Mobile</label>
+<label>Concurrent users<input type="number" name="users" min="1" max="20000"></label>
+<label>Starting from<select name="source"><option value="new">New install</option><option>Maximo 7.6.1</option><option>MAS 8</option></select></label>
+<label class="tick"><input type="checkbox" name="rehearsed">Upgrade rehearsed</label>
+</fieldset>
+<fieldset><legend>Database and Kafka</legend>
+<label>Database<select name="database"><option value="db2-11.5">IBM Db2 11.5</option><option value="oracle-19c">Oracle 19c</option><option value="sqlserver-2022">SQL Server 2022</option><option value="sqlserver-2017">SQL Server 2017</option></select></label>
+<label class="tick"><input type="checkbox" name="db_utf8">UTF-8 database</label>
+<label class="tick"><input type="checkbox" name="db_tls">Database TLS</label>
+<label>Kafka brokers<input type="number" name="kafka_brokers" min="0" max="30"></label>
+<label class="tick"><input type="checkbox" name="kafka_tls">Kafka TLS</label>
+</fieldset>
+<fieldset><legend>Access and recovery</legend>
+<label>Identity<select name="identity"><option value="saml">SAML</option><option value="ldap">LDAP</option><option value="local">Local accounts</option></select></label>
+<label>Certificate days left<input type="number" name="cert_days" min="0" max="3650"></label>
+<label class="tick"><input type="checkbox" name="wildcard_dns">Wildcard DNS resolves</label>
+<label>Hours between backups<input type="number" name="backup_hours" min="1" max="720"></label>
+<label>Recovery point, hours<input type="number" name="rpo_hours" min="1" max="720"></label>
+<label>Days since restore test (empty: never)<input type="number" name="restore_test_days" min="0" max="3650"></label>
+<label class="tick"><input type="checkbox" name="monitoring">Prometheus and Grafana</label>
+</fieldset>
+</form>
+<div class="row"><button class="main" id="run2" type="button">Check readiness</button></div>
+</main>
+
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+<p id="tour-text"></p>
+<div class="row" style="margin:0"><button id="tour-next" type="button">Next</button><button id="tour-end" type="button">End tour</button></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), form = $("#form");
+let samples = {}, last = null;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function fill(env) {
+  for (const i of form.elements) {
+    if (!i.name) continue;
+    if (i.name === "apps") i.checked = env.apps.includes(i.value);
+    else if (i.type === "checkbox") i.checked = env[i.name];
+    else i.value = env[i.name] ?? "";
+  }
+}
+function read() {
+  const env = {apps: []};
+  for (const i of form.elements) {
+    if (!i.name) continue;
+    if (i.name === "apps") { if (i.checked) env.apps.push(i.value); }
+    else if (i.type === "checkbox") env[i.name] = i.checked;
+    else if (i.type === "number") env[i.name] = i.value === "" ? null : Number(i.value);
+    else env[i.name] = i.value;
+  }
+  return env;
+}
+function card(parent, title, lines, cls) {
+  const c = el("div", undefined, "card " + (cls || ""));
+  c.append(el("strong", title));
+  for (const [t, k] of lines) c.append(el("p", t, k));
+  parent.append(c);
+}
+function show(r) {
+  $("#result").hidden = false;
+  $("#verdict").textContent = r.go ? "GO" : "NO-GO";
+  $("#verdict").className = r.go ? "ok" : "stop";
+  $("#counts").textContent = `${r.blocks} blocker(s), ${r.warns} warning(s)`;
+  const c = r.capacity, s = $("#sizing");
+  s.replaceChildren();
+  card(s, "vCPU", [[`need ${c.need_vcpu}, have ${c.have_vcpu} with one worker down`]]);
+  card(s, "Memory", [[`need ${c.need_ram_gb} GB, have ${c.have_ram_gb} GB with one worker down`]]);
+  card(s, "Workers of this size", [[`${c.workers_needed} needed`]]);
+  const f = $("#findings");
+  f.replaceChildren();
+  for (const x of r.findings)
+    card(f, x.area, [[x.level === "block" ? "BLOCKER" : "WARNING", "tag"], [x.found], ["Fix: " + x.fix]], x.level);
+  if (!r.findings.length) f.append(el("p", "No findings."));
+  const p = $("#plan");
+  p.replaceChildren();
+  r.plan.forEach((x, n) => card(p, `${n + 1}. ${x.step}`, [[x.do], ["Gate: " + x.gate], ["Rollback: " + x.rollback, "mute"]]));
+  $("#script").textContent = r.script;
+}
+async function run() {
+  $("#error").textContent = "";
+  document.querySelectorAll(".bad").forEach(e => e.classList.remove("bad"));
+  try {
+    const res = await fetch("api/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(read())});
+    const body = await res.json();
+    if (!res.ok) {
+      $("#result").hidden = true;
+      const bad = form.elements[body.field];
+      const first = bad && (bad.length && !bad.tagName ? bad[0] : bad);
+      if (first) first.classList.add("bad");
+      const name = first ? (first.name === "apps" ? "Applications" : first.closest("label").textContent.split("(")[0].trim()) : body.field;
+      $("#error").textContent = `${first && first.tagName === "SELECT" ? body.field : name}: ${body.error}`;
+      $("#error").scrollIntoView({block: "center"});
+      return false;
+    }
+    last = body;
+    show(body);
+    $("#head").scrollIntoView({block: "start"});
+    return true;
+  } catch {
+    $("#error").textContent = "The check could not be reached. Try again.";
+    return false;
+  }
+}
+function save(name, text) {
+  const a = el("a");
+  a.href = URL.createObjectURL(new Blob([text], {type: "text/plain"}));
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+const steps = [
+  ["#samples", "Three made-up sites are loaded here. The water utility wants to upgrade on its own hardware."],
+  ["#f-cluster", "Every answer from the discovery workshop can be changed here and checked again."],
+  ["#head", "One verdict, with blockers counted apart from warnings."],
+  ["#sizing", "Sizing keeps one worker spare, so a node can fail or be drained."],
+  ["#findings", "Each finding says what was found and what to do about it."],
+  ["#plan", "The plan has a gate and a rollback for every step."],
+  ["#script", "The script only reads the cluster. Download it with the note for the client."],
+];
+let at = -1;
+function spot() {
+  document.querySelectorAll(".spot").forEach(e => e.classList.remove("spot"));
+  $("#tour").hidden = at < 0;
+  if (at < 0) return;
+  const [sel, text] = steps[at], target = $(sel);
+  target.classList.add("spot");
+  $("#tour-text").textContent = `${at + 1} of ${steps.length}. ${text}`;
+  $("#tour-next").textContent = at === steps.length - 1 ? "Finish" : "Next";
+  target.scrollIntoView({block: "start"});
+}
+$("#start").onclick = async () => {
+  fill(samples.water.env);
+  if (!await run()) return;
+  at = 0;
+  spot();
+};
+$("#tour-next").onclick = () => { at = at === steps.length - 1 ? -1 : at + 1; spot(); };
+$("#tour-end").onclick = () => { at = -1; spot(); };
+$("#run").onclick = $("#run2").onclick = run;
+form.onsubmit = e => { e.preventDefault(); run(); };
+$("#dl-note").onclick = () => save("readiness-note.md", last.note);
+$("#dl-script").onclick = () => save("preflight-checks.sh", last.script);
+
+fetch("api/samples").then(r => r.json()).then(s => {
+  samples = s;
+  for (const [key, v] of Object.entries(s)) {
+    const b = el("button", v.label);
+    b.type = "button";
+    b.onclick = () => { fill(v.env); run(); };
+    $("#samples").append(b);
+  }
+  fill(s.water.env);
+});
+</script>
+</body>
+</html>
