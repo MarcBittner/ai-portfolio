@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wrong answer tracer</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17231f;--mut:#56655f;--line:#d8e0dc;--bg:#f5f7f6;--card:#fff;--acc:#0b6b52;--bad:#a62b1f;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:860px;margin:0 auto;padding:16px 16px 180px}
+h1{font-size:1.6rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .5em}h3{font-size:1rem;margin:1em 0 .3em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+label{display:block;font-size:.9rem;color:var(--mut)}
+select,input,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;max-width:100%}
+select,input{width:100%}
+button{cursor:pointer}button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.mut{color:var(--mut);font-size:.9rem}
+.claim{border-left:5px solid var(--acc);padding:4px 10px;margin:8px 0;background:#f8faf9}
+.claim.bad{border-color:var(--bad)}.claim small{display:block;color:var(--mut)}.claim.bad small{color:var(--bad)}
+.verdict{font-weight:700;font-size:1.1rem}.bad-t{color:var(--bad)}.ok-t{color:var(--acc)}.warn-t{color:var(--warn)}
+ul{padding-left:20px;margin:.3em 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+summary{cursor:pointer;min-height:32px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:auto;background:#10241d;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0005}
+#tour[hidden]{display:none}#tour p{margin:0 0 8px}
+.lit{outline:3px solid #e6a100;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Why was this answer wrong?</h1>
+<p>A health app answers questions from a gut test and a library of reviewed science notes. When an answer is wrong, this traces it to the step that broke it: the sample lookup, retrieval, drafting or the clean-up after.</p>
+<p class="mut">Everything here is made up: the lab, the notes, the customer and the numbers. No model is called; a fixed stand-in writes the answers so each fault can be repeated. It is not medical advice.</p>
+<button id="tourStart">Take the tour</button>
+
+<section id="ask">
+<h2>1. A question and how the app is set up</h2>
+<label for="question">Customer question</label><select id="question"></select>
+<div class="knobs">
+<label>Which test sample<select data-k="lookup"><option value="first">first on record</option><option value="latest">latest by date</option></select></label>
+<label>Passage size<select data-k="chunk"><option value="note">whole note</option><option value="sentence">single sentence</option></select></label>
+<label>Passages retrieved<select data-k="k"><option>1</option><option>2</option><option>4</option><option>6</option></select></label>
+<label>Library<select data-k="reviewed_only"><option value="false">includes unreviewed drafts</option><option value="true">reviewed notes only</option></select></label>
+<label>Drafting instruction<select data-k="prompt"><option value="v1">"always give an answer"</option><option value="v2">"only what the passages say"</option></select></label>
+<label>"Keep it short" clean-up<select data-k="shorten"><option value="true">on</option><option value="false">off</option></select></label>
+</div>
+<div class="row"><button class="main" id="go">Trace the answer</button><button id="fixed">Use repaired settings</button><button id="reset">Back to starting settings</button></div>
+</section>
+
+<section id="out" aria-live="polite"><h2>2. The answer and where it broke</h2><p class="mut">Press "Trace the answer".</p></section>
+
+<section id="eval">
+<h2>3. Did the change make it better or worse?</h2>
+<p class="mut">Runs all six questions with the starting settings and with the settings chosen above, then compares faults question by question. One question getting worse blocks the change.</p>
+<button class="main" id="cmp">Compare with starting settings</button>
+<div id="cmpOut"></div>
+</section>
+
+<section id="own">
+<h2>4. Check a sentence of your own</h2>
+<label for="text">A sentence an assistant might tell this customer</label>
+<input id="text" maxlength="400" value="Eating more fiber causes a higher share of Bifidobacterium.">
+<div class="row"><button class="main" id="check">Check the sentence</button></div>
+<div id="checkOut"></div>
+<p class="mut">The check is a word-overlap and wording rule, so it can miss a paraphrase. In production a judge model and a reviewer's labels would sit beside it.</p>
+</section>
+
+<section><details><summary>The made-up library and samples</summary><div id="lib"></div></details></section>
+</main>
+<div id="tour" role="dialog" aria-label="Tour" hidden><p id="tourText"></p><div class="row"><button id="tourNext">Next</button><button id="tourEnd">Close tour</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = {lookup: "Sample lookup", retrieval: "Retrieval", drafting: "Drafting", "post-processing": "Clean-up after drafting"};
+let start;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const list = items => { const u = el("ul"); items.forEach(i => u.append(el("li", i))); return u; };
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  if (!r.ok) throw new Error((await r.json()).detail);
+  return r.json();
+}
+const config = () => Object.fromEntries([...document.querySelectorAll("[data-k]")].map(s => [s.dataset.k, s.dataset.k === "k" ? +s.value : ["true", "false"].includes(s.value) ? s.value === "true" : s.value]));
+const setConfig = c => document.querySelectorAll("[data-k]").forEach(s => s.value = String(c[s.dataset.k]));
+const stale = () => { $("out").replaceChildren(el("h2", "2. The answer and where it broke"), el("p", "Settings changed. Press \"Trace the answer\".", "mut")); $("cmpOut").replaceChildren(); };
+
+async function trace() {
+  const r = await api("/api/trace", {question: $("question").value, config: config()});
+  const out = $("out");
+  out.replaceChildren(el("h2", "2. The answer and where it broke"));
+  out.append(el("p", r.stage ? "First step that went wrong: " + NAMES[r.stage] : "No fault found at any step.", "verdict " + (r.stage ? "bad-t" : "ok-t")));
+  out.append(el("h3", "What the customer sees"));
+  r.claims.forEach(c => {
+    const d = el("div", c.text, "claim" + (c.problems.length ? " bad" : ""));
+    d.append(el("small", c.problems.length ? c.problems.join("; ") : c.source ? "supported by " + c.source : "says plainly it cannot answer"));
+    out.append(d);
+  });
+  for (const stage of Object.keys(NAMES)) {
+    const faults = r.faults.filter(f => f.stage === stage);
+    const d = el("details");
+    d.append(el("summary", NAMES[stage] + ": " + (faults.length ? faults.length + (faults.length > 1 ? " faults" : " fault") : "ok"), faults.length ? "bad-t" : "ok-t"));
+    if (faults.length) d.append(list(faults.map(f => f.what)));
+    if (stage === "lookup") d.append(el("p", "Used sample " + r.sample.id + " taken " + r.sample.taken + "."));
+    if (stage === "retrieval") d.append(el("p", "Needed: " + r.gold.join(", ") + ". Ranked passages (score):"), list(r.ranking.map((c, i) => (i + 1) + ". " + c.refs.join(", ") + " (" + c.score + ")" + (r.retrieved.some(x => x.chunk === c.chunk) ? " retrieved" : ""))));
+    if (stage === "drafting") d.append(el("p", "Draft before clean-up:"), list(r.draft.map(l => l.text)));
+    if (stage === "post-processing") d.append(el("p", "Final text:"), list(r.final.map(l => l.text)));
+    d.open = stage === r.stage;
+    out.append(d);
+  }
+}
+
+async function compare() {
+  const r = await api("/api/compare", {before: start.defaults, after: config()});
+  const out = $("cmpOut");
+  out.replaceChildren(el("p", "Decision: " + r.decision + " (" + r.better + " better, " + r.worse + " worse)", "verdict " + (r.decision === "ship" ? "ok-t" : r.decision === "do not ship" ? "bad-t" : "warn-t")));
+  const table = (head, rows) => { const t = el("table"); [head, ...rows].forEach((cells, i) => { const tr = el("tr"); cells.forEach(c => tr.append(el(i ? "td" : "th", c))); t.append(tr); }); return t; };
+  out.append(table(["Question", "Faults before", "after", "Result"], r.rows.map(x => [x.q, x.before, x.after, x.verdict + (x.new_in.length ? " (new in " + x.new_in.map(s => NAMES[s].toLowerCase()).join(", ") + ")" : "")])));
+  out.append(el("h3", "Faults by step"), table(["Step", "before", "after"], Object.entries(r.totals).map(([s, [a, b]]) => [NAMES[s], a, b])));
+}
+
+async function check() {
+  const out = $("checkOut");
+  try {
+    const r = await api("/api/sentence", {text: $("text").value});
+    out.replaceChildren(el("p", r.problems.length ? "Do not say this: " + r.problems.join("; ") : "Supported.", "verdict " + (r.problems.length ? "bad-t" : "ok-t")));
+    if (r.passage) out.append(el("p", "Closest reviewed passage " + r.source + ": " + r.passage, "mut"));
+  } catch (e) { out.replaceChildren(el("p", "Type a sentence of 1 to 400 characters.", "bad-t")); }
+}
+
+const TOUR = [
+  ["ask", "A customer asks what to eat. The app starts with six plausible but weak settings. Press Next to trace the answer.", () => { $("question").value = "Q1"; setConfig(start.defaults); }],
+  ["out", "The red sentences are wrong. The first broken step is named, and each step opens to show what it received and produced.", trace],
+  ["ask", "Now the repaired settings: latest sample, sentence passages, reviewed notes, a stricter instruction, no clean-up.", async () => { setConfig(start.fixed); await trace(); }],
+  ["eval", "A fix for one question can break another, so all six are compared before and after.", compare],
+  ["eval", "Try it: go back to the starting settings, raise only \"Passages retrieved\" to 4, and compare again.", () => {}],
+  ["own", "Last, test your own sentence against the reviewed notes and the latest sample.", check],
+];
+let step = -1;
+async function tour(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("tour").hidden = i < 0 || i >= TOUR.length;
+  if ($("tour").hidden) return;
+  const [id, text, act] = TOUR[i];
+  await act();
+  $("tourText").textContent = (i + 1) + " of " + TOUR.length + ". " + text;
+  $("tourNext").textContent = i === TOUR.length - 1 ? "Finish" : "Next";
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({block: "start"});
+}
+
+api("/api/start").then(s => {
+  start = s;
+  s.questions.forEach(q => { const o = el("option", q.q); o.value = q.id; $("question").append(o); });
+  setConfig(s.defaults);
+  s.notes.forEach(n => $("lib").append(el("h3", n.id + " " + n.title + (n.reviewed ? "" : " (not reviewed)")), list(n.sentences.map((t, i) => n.id + "." + (i + 1) + " " + t))));
+  $("lib").append(el("h3", "Customer samples"), list(s.samples.map(x => Object.entries(x).map(([k, v]) => k + " " + v).join(", "))));
+  $("go").onclick = trace; $("cmp").onclick = compare; $("check").onclick = check;
+  $("fixed").onclick = () => { setConfig(s.fixed); stale(); };
+  $("reset").onclick = () => { setConfig(s.defaults); stale(); };
+  document.querySelectorAll("select").forEach(e => e.onchange = stale);
+  $("tourStart").onclick = () => tour(0); $("tourNext").onclick = () => tour(step + 1); $("tourEnd").onclick = () => tour(-1);
+});
+</script>
+</body>
+</html>
