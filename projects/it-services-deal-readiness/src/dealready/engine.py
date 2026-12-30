@@ -15,7 +15,7 @@ def assess(c: dict) -> dict:
     top1 = top[0] / revenue if top else 0.0
     top5 = sum(top[:5]) / revenue
 
-    accepted = sum(a["amount"] for a in c["add_backs"])
+    accepted = sum(a["amount"] for a in c["add_backs"] if a["evidence"])
     rejected = sum(a["amount"] for a in c["add_backs"] if not a["evidence"])
     ebitda = c["reported_ebitda"] + accepted
 
