@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT operations exam desk</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>IT operations exam desk</h1>
+  <p>A small bank with two sites. An examiner asks four things about IT. A request closes only when the records below show no gap. All data is invented.</p>
+  <button id="tour" class="primary">Start guided tour</button> <button id="reset">Reset</button>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+
+  <section id="s-exam">
+    <h2>Exam requests</h2>
+    <p class="hint">Close one and the evidence is written from the records. With a gap left, it names the gap and stays open.</p>
+    <p class="error" id="exam-error" role="alert"></p>
+    <ul class="cards" id="requests"></ul>
+  </section>
+
+  <section id="s-people">
+    <h2>Joiners, movers, leavers</h2>
+    <p class="hint">A role decides the access. Anything beyond it is removed.</p>
+    <p class="error" id="people-error" role="alert"></p>
+    <ul class="cards" id="people"></ul>
+  </section>
+
+  <section id="s-systems">
+    <h2>Patching and restore tests</h2>
+    <p class="hint">Critical patches: 14 days. Restore tests: every 90 days.</p>
+    <p class="error" id="systems-error" role="alert"></p>
+    <ul class="cards" id="servers"></ul>
+    <ul class="cards" id="systems"></ul>
+  </section>
+
+  <section id="s-vendors">
+    <h2>Vendors and support</h2>
+    <p class="hint">A yearly review. A missed service level needs a note of what was agreed.</p>
+    <p class="error" id="vendors-error" role="alert"></p>
+    <ul class="cards" id="vendors"></ul>
+    <ul class="cards" id="tickets"></ul>
+  </section>
+
+  <section id="s-report">
+    <h2>Report for leadership</h2>
+    <p class="hint">Written from the records, so it changes as you work.</p>
+    <pre id="report"></pre>
+    <button id="copy">Copy report</button>
+  </section>
+</main>
+<aside id="coach" hidden>
+  <p id="coach-text"></p>
+  <button id="coach-next" class="primary">Next</button> <button id="coach-end">Close tour</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
