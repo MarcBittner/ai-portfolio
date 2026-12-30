@@ -42,7 +42,7 @@ def trial(task: str, calls: list[bool], written: dict[str, bool] | None = None) 
         blockers.append(f"{NEEDED - len(calls)} more reviews needed.")
     if fixes > ALLOWED_FIXES:
         blockers.append(f"{fixes} drafts needed correcting; at most {ALLOWED_FIXES} are allowed.")
-    if False:
+    if missed:
         blockers.append("A wrong draft was approved. Go through the rule with the team and restart the trial.")
     if not blockers:
         level = 1
