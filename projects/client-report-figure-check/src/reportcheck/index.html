@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client report check</title>
+<style>
+body{font:16px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#17202a}
+main{max-width:760px;margin:0 auto;padding:16px 14px 180px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+section{background:#fff;border:1px solid #d8dde3;border-radius:10px;padding:14px;margin:14px 0}
+section.on{outline:3px solid #1d5fd6}
+textarea,input,select{font:inherit;box-sizing:border-box;width:100%;padding:8px;border:1px solid #9aa4b0;border-radius:6px;background:#fff;color:inherit}
+textarea{font-family:ui-monospace,monospace;font-size:14px}
+button{font:inherit;padding:9px 14px;margin:6px 6px 0 0;border:1px solid #1d5fd6;border-radius:6px;background:#1d5fd6;color:#fff;cursor:pointer}
+button.b{background:#fff;color:#1d5fd6}button:disabled{opacity:.45;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:14px}td{border-top:1px solid #e3e7ec;padding:5px 4px;vertical-align:top;overflow-wrap:anywhere}
+td:last-child{text-align:right;white-space:nowrap}code{font-size:12px;color:#44515f}
+li{margin:.4em 0;list-style:none;padding:8px;border-radius:6px;border-left:5px solid #2e7d32;background:#eef7ee;overflow-wrap:anywhere}
+li.bad{border-color:#c62828;background:#fdeeee}li.ask{border-color:#b26a00;background:#fff5e2}ul{padding:0}
+li small{display:block}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef1f5;padding:10px;border-radius:6px}
+#msg,#amsg{color:#a11;min-height:1.2em}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:740px;margin:auto;background:#10233f;color:#fff;border-radius:10px;padding:12px}
+#tour button{background:#fff;color:#10233f;border-color:#fff}
+</style>
+<main>
+<h1>Client report check</h1>
+<p>An assistant drafts the report; code computes every figure; a line that does not match cannot be approved. The shop and its orders are made up. No model runs here: the drafts are written ahead, and you may paste your own.</p>
+<button id="start" class="b">Take the tour</button>
+
+<section id="s1"><h2>1. Orders</h2>
+<label>Days allowed for the second order <select id="window"><option>30</option><option>60</option><option selected>90</option><option>120</option></select></label>
+<details><summary>Use your own orders (CSV)</summary>
+<textarea id="csv" rows="6" placeholder="customer,date,amount,channel&#10;A1,2025-11-28,60,email" aria-label="Orders as CSV"></textarea>
+<button id="load">Compute the figures</button></details>
+<div id="msg" role="alert"></div>
+<table id="figs"></table></section>
+
+<section id="s2"><h2>2. Draft</h2>
+<p>One claim per line. After a claim, name its figure in [brackets].</p>
+<textarea id="draft" rows="12" aria-label="Draft report"></textarea>
+<button id="check">Check the draft</button><button id="fix" class="b">Load the corrected draft</button><button id="bad" class="b">Load the draft with mistakes</button>
+<p id="summary" role="status"></p><ul id="lines"></ul></section>
+
+<section id="s3"><h2>3. A person approves</h2>
+<label>Your name <input id="who" maxlength="60" autocomplete="off"></label>
+<button id="approve" disabled>Approve for the client</button>
+<div id="amsg" role="alert"></div><pre id="release" hidden></pre></section>
+
+<section id="s4"><h2>What the check does and does not do</h2>
+<p>It checks: each number against the figures cited on the same line; amounts written as words; and, when a line cites two figures of one kind, whether "higher" or "lower" is true of the first against the second. It does not judge causes, advice or tone: that is the approver's job.</p>
+<p>The same figures and check are tools for an assistant over MCP: <code>POST /mcp</code> (get_figures, check_draft). No tool can approve. Nothing you paste is stored.</p></section>
+</main>
+<div id="tour" hidden><div id="tt"></div><button id="next">Next</button><button id="close">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);let samples={};
+const body=extra=>JSON.stringify(Object.assign({csv:$('csv').value.trim(),window:+$('window').value},extra));
+async function post(path,extra){const r=await fetch(path,{method:'POST',body:body(extra)});const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function stale(){$('lines').replaceChildren();$('summary').textContent='';$('release').hidden=true;$('approve').disabled=true;$('amsg').textContent=''}
+async function load(){stale();$('msg').textContent='';$('figs').replaceChildren(el('caption','Computing…'));
+ try{const j=await post('/api/figures');samples=j;
+  $('figs').replaceChildren(...j.figures.map(f=>{const tr=document.createElement('tr'),td=el('td',f.label);td.append(document.createElement('br'),el('code','['+f.id+']'));tr.append(td,el('td',f.shown));return tr}));
+  $('draft').value=j.flawed}
+ catch(e){$('figs').replaceChildren();$('draft').value='';samples={};$('msg').textContent=e.message}}
+async function run(){stale();try{const j=await post('/api/check',{draft:$('draft').value});
+ $('summary').textContent=!j.lines.length?'The draft is empty.':j.failed?j.failed+(j.failed>1?' lines fail':' line fails')+'. Nothing can be approved yet.':j.ready?'Every line passes. A person can approve it.':'No line cites a figure.';
+ $('lines').replaceChildren(...j.lines.map(l=>{const li=el('li',l.line,l.faults.length?'bad':l.notes.length?'ask':'');for(const t of l.faults.concat(l.notes))li.append(el('small',t));return li}));
+ $('approve').disabled=!j.ready}catch(e){$('summary').textContent=e.message}}
+$('check').onclick=run;
+$('fix').onclick=()=>{$('draft').value=samples.corrected||'';run()};
+$('bad').onclick=()=>{$('draft').value=samples.flawed||'';run()};
+$('draft').oninput=stale;$('csv').oninput=stale;$('load').onclick=load;$('window').onchange=load;
+$('approve').onclick=async()=>{$('amsg').textContent='';$('release').hidden=true;try{const j=await post('/api/approve',{draft:$('draft').value,reviewer:$('who').value});$('release').textContent=j.release+'\nFingerprint '+j.sha256.slice(0,16);$('release').hidden=false}catch(e){$('amsg').textContent=e.message}};
+const steps=[['s1','These figures are computed from the order rows. Change the number of days and they change.'],['s2','This draft has two mistakes. Press "Check the draft" to see them.'],['s2','Fix the lines yourself, or load the corrected draft.'],['s3','When every line passes, type your name and approve. The server checks again.'],['s4','What the check cannot judge is written here.']];
+let at=0;
+function show(){document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));if(at>=steps.length||at<0){$('tour').hidden=true;return}const[id,t]=steps[at];$(id).classList.add('on');$(id).scrollIntoView({block:'start'});$('tour').hidden=false;$('tt').textContent=(at+1)+' of '+steps.length+'. '+t;$('next').textContent=at===steps.length-1?'Done':'Next'}
+$('start').onclick=()=>{at=0;show()};$('next').onclick=()=>{at++;show()};$('close').onclick=()=>{at=-1;show()};
+load();
+</script>
+</html>
