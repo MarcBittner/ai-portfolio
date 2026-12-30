@@ -1,9 +1,8 @@
 FROM python:3.11-slim
 RUN useradd --create-home --uid 1001 app
 WORKDIR /app
-COPY pyproject.toml README.md /app/
-COPY src/ /app/src/
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir "fastapi>=0.110" "uvicorn>=0.29"
+COPY src/builddesk /app/builddesk
 ENV PYTHONUNBUFFERED=1 PORT=8080
 USER app
 EXPOSE 8080
