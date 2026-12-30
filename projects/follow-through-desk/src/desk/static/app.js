@@ -4,7 +4,7 @@ const el = (tag, props = {}, ...kids) => {
   node.append(...kids.filter(Boolean));
   return node;
 };
-let sample, result, chores, edits = {}, approved = {};
+let sample, result, chores, edits = {}, approved = {}, latest = 0, pending;
 
 const body = () => ({
   note: $("note").value,
@@ -23,12 +23,17 @@ async function post(url, data) {
   return res.headers.get("content-type").includes("json") ? res.json() : res.text();
 }
 
-async function run() {
+const run = () => (pending = plan());
+
+async function plan() {
+  const mine = ++latest;
   $("error").textContent = "";
   if (!$("note").value.trim()) return fail("note: paste a note first, or put the sample back.");
   if (!$("note-date").value) return fail("note_date: pick the day the note was written.");
   try {
-    result = await post("/api/plan", body());
+    const next = await post("/api/plan", body());
+    if (mine !== latest) return;
+    result = next;
   } catch (e) {
     return fail(e.message);
   }
@@ -210,6 +215,7 @@ $("csv").onclick = async () => copy(await post("/api/export.csv", body()), "CSV"
 $("copy-brief").onclick = () => copy(result.brief, "brief");
 $("ai").onclick = askModel;
 $("hook").onclick = async () => {
+  await pending;
   const sent = await post("/api/export.json", body());
   $("hook-out").textContent = sent.messages.length ? JSON.stringify(sent, null, 2) : "Nothing: no message is approved yet.";
   $("hook-out").hidden = false;
