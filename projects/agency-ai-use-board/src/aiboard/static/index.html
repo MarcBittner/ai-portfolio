@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agency AI use board</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#18212f;--dim:#55617a;--line:#d8dde6;--accent:#1d4ed8;--bad:#b42318;--warn:#8a5300;--ok:#067647}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141c;--card:#18202b;--ink:#e8ecf3;--dim:#a3aec2;--line:#2c3748;--accent:#8ab0ff;--bad:#ff8a80;--warn:#f5c265;--ok:#5fd39a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:12px}
+h1{font-size:1.45rem;margin:8px 0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:12px 0 4px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.dim{color:var(--dim)}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;max-width:100%}
+button{cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px}.stat b{display:block;font-size:1.6rem}
+.uses{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.use{text-align:left;display:block;width:100%}.use[aria-pressed=true]{border:2px solid var(--accent)}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:0 8px;font-size:.8rem;margin-right:4px}
+.block{color:var(--bad)}.fix{color:var(--warn)}.ok{color:var(--ok)}
+.finding{border-left:4px solid currentColor;padding:4px 10px;margin:8px 0}.finding>*{color:var(--ink)}.finding strong{color:inherit}
+pre{white-space:pre-wrap;font:inherit;background:var(--bg);border-radius:8px;padding:10px;margin:8px 0}
+form.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+form.grid label{display:flex;flex-direction:column;font-size:.9rem;gap:3px}
+form.grid label.check{flex-direction:row;align-items:center;gap:8px}
+[aria-invalid=true]{border:2px solid var(--bad)}
+.lit{outline:3px solid var(--accent);outline-offset:3px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:12px;box-shadow:0 6px 30px #0006;z-index:2}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Agency AI use board</h1>
+<p>Where is AI used or planned, does it fit the agency's technology, and what should the review board decide?</p>
+<p class="dim">The agency, offices and systems are made up. No AI model is called: written rules give the same answer every time. Nothing you type is stored.</p>
+<div class="row"><button class="primary" id="startTour">Guided tour</button><button id="reset">Start over</button></div>
+
+<section id="overview"><h2>1. The landscape</h2><div class="stats" id="stats"></div><h3>Same job being built more than once</h3><ul id="shared"></ul></section>
+
+<section id="inventory"><h2>2. Inventory</h2>
+<div class="row"><label>Office <select id="fOffice"></select></label><label>Stage <select id="fStage"></select></label><label>Result <select id="fResult"></select></label></div>
+<p class="dim" id="shown" aria-live="polite"></p><div class="uses" id="uses"></div></section>
+
+<section id="review"><h2>3. Review board packet</h2><div id="packet"></div></section>
+
+<section id="leaders"><h2>4. One page for leaders</h2><p class="dim">Plain words, rebuilt from the inventory and the decisions.</p><pre id="brief"></pre><div class="row"><button id="copy">Copy</button><span id="copied" aria-live="polite"></span></div></section>
+
+<section id="add"><h2>5. Add a use a team told you about</h2>
+<form class="grid" id="addForm" novalidate></form><p id="addMsg" aria-live="polite"></p></section>
+
+<section><h2>The rules</h2><p class="dim">GOV rules are governance rules and EA rules are the technology baseline. Each is tagged with a function of the NIST AI Risk Management Framework (Govern, Map, Measure, Manage); the mapping is this demo's own, not an official one. A blocker means the use goes back to the team.</p></section>
+</main>
+<div id="tour" role="dialog" aria-labelledby="tourText" hidden><p id="tourText"></p><div class="row"><button class="primary" id="tourNext">Next</button><button id="tourEnd">Close</button><span class="dim" id="tourAt"></span></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const LABELS = {human_review:"A person reviews each output", risk_assessed:"Risk assessment done", privacy_assessed:"Privacy assessment done", monitored:"Results monitored", owner:"Named owner", sso:"Agency sign-on", central_logs:"Central audit logs", standard_api:"Standard interface"};
+let meta, uses, decisions, view, selected, reviewer = "", message = "";
+
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in e ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kids);
+  return e;
+}
+async function call(path, body) {
+  const r = await fetch(path, body ? {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)} : {});
+  const j = await r.json();
+  if (!r.ok) throw Object.assign(new Error(j.error), {field: j.field});
+  return j;
+}
+function options(select, pairs) {
+  select.replaceChildren(...pairs.map(([value, text]) => el("option", {value, textContent:text})));
+}
+async function refresh() {
+  const verdicts = Object.fromEntries(Object.entries(decisions).map(([id, d]) => [id, d.decision]));
+  view = await call("/api/assess", {uses, decisions: verdicts});
+  render();
+}
+function verdict(a) {
+  const d = decisions[a.id];
+  if (d) return el("span", {className:"tag " + (d.decision === "return" ? "block" : "ok"), textContent:"Decided: " + d.label});
+  const map = {return:["block","Blocked"], conditions:["fix","Needs conditions"], approve:["ok","Ready"]}[a.recommendation];
+  return el("span", {className:"tag " + map[0], textContent:map[1]});
+}
+function render() {
+  const c = view.counts;
+  $("stats").replaceChildren(...[[c.uses,"AI uses"],[c.offices,"offices"],[c.affects_people,"can affect a person's benefits or standing"],[c.running_with_blockers,"running or in pilot with a blocker"]]
+    .map(([n, t]) => el("div", {className:"stat"}, el("b", {textContent:n}), t)));
+  $("shared").replaceChildren(...view.shared.map(s => el("li", {textContent:`${s.capability}: ${s.uses} uses in ${s.offices.join(", ")}. Platforms: ${s.platforms.join("; ")}.`})));
+  const list = view.uses.filter(a => (!$("fOffice").value || a.office === $("fOffice").value) && (!$("fStage").value || a.stage === $("fStage").value) && (!$("fResult").value || a.recommendation === $("fResult").value));
+  $("shown").textContent = list.length ? `Showing ${list.length} of ${view.uses.length}. Pick one to review it.` : "Nothing matches these filters.";
+  $("uses").replaceChildren(...list.map(a => el("button", {className:"use", type:"button", "aria-pressed":String(a.id === selected), onclick:() => { selected = a.id; message = ""; render(); $("review").scrollIntoView({behavior:"smooth"}); }},
+    el("strong", {textContent:a.name}), el("br"), el("span", {className:"dim", textContent:`${a.office} · ${a.stage} · ${meta.data[a.data]}`}), el("br"), verdict(a))));
+  packet();
+  $("brief").textContent = view.brief;
+  $("copied").textContent = "";
+}
+function change(id, patch) {
+  uses = uses.map(u => u.id === id ? {...u, ...patch} : u);
+  delete decisions[id];
+  message = "Updated. Any earlier decision on this use was cleared.";
+  refresh();
+}
+function packet() {
+  const a = view.uses.find(x => x.id === selected), box = $("packet");
+  if (!a) return box.replaceChildren(el("p", {className:"dim", textContent:"Pick a use in the inventory."}));
+  const facts = `${a.office} · ${a.stage} · ${meta.capabilities[a.capability]} · ${meta.data[a.data]} · ${meta.platforms[a.platform]}${a.affects_people ? " · affects people" : ""}`;
+  const items = a.findings.map(f => {
+    const fixIt = el("button", {type:"button", textContent: f.control ? "Team reports this is done" : "Team moved it to the agency cloud AI service",
+      onclick:() => change(a.id, f.control ? {[f.control]:true} : {platform:"cloud-ai"})});
+    return el("div", {className:"finding " + f.severity},
+      el("strong", {textContent:`${f.severity === "block" ? "Blocker" : "Condition"} · ${f.title}`}),
+      el("div", {textContent:f.meaning}), el("div", {textContent:"To close: " + f.condition}),
+      el("div", {className:"dim", textContent:`Rule ${f.id} · NIST AI RMF: ${f.function}`}), fixIt);
+  });
+  const name = el("input", {id:"reviewer", value:reviewer, maxLength:60, autocomplete:"off", oninput:e => reviewer = e.target.value});
+  const note = el("p", {id:"decideMsg", "aria-live":"polite", textContent:message});
+  const decide = decision => call("/api/decide", {use: uses.find(u => u.id === a.id), decision, reviewer})
+    .then(d => { decisions[a.id] = d; message = `Recorded: ${d.label} by ${d.reviewer}.`; return refresh(); })
+    .catch(e => { message = e.message; note.textContent = message; note.className = "block"; name.setAttribute("aria-invalid", String(e.field === "reviewer")); });
+  const d = decisions[a.id];
+  box.replaceChildren(
+    el("h3", {textContent:a.name}), el("p", {className:"dim", textContent:facts}),
+    el("p", {}, "Rules suggest: ", el("strong", {textContent:meta.decisions[a.recommendation]})),
+    ...(items.length ? items : [el("p", {className:"ok", textContent:"No open findings."})]),
+    el("h3", {textContent:"Board decision"}),
+    el("div", {className:"row"}, el("label", {}, "Your name ", name),
+      ...Object.entries(meta.decisions).map(([k, t]) => el("button", {type:"button", textContent:t, onclick:() => decide(k)}))),
+    note,
+    ...(d && d.conditions.length ? [el("p", {textContent: d.decision === "return" ? "Sent back. To close first:" : "Conditions on record:"}), el("ul", {}, ...d.conditions.map(t => el("li", {textContent:t})))] : []));
+}
+function addForm() {
+  const form = $("addForm");
+  const field = (label, control) => el("label", {}, label, control);
+  const sel = (name, pairs) => { const s = el("select", {name}); options(s, pairs); return s; };
+  form.replaceChildren(
+    field("Name", el("input", {name:"name", maxLength:80})),
+    field("Office", sel("office", meta.offices.map(o => [o, o]))),
+    field("Stage", sel("stage", meta.stages.map(o => [o, o]))),
+    field("Job", sel("capability", Object.entries(meta.capabilities))),
+    field("Runs on", sel("platform", Object.entries(meta.platforms))),
+    field("Data", sel("data", Object.entries(meta.data))),
+    ...Object.entries({affects_people:"Can affect a person's benefits or standing", ...LABELS}).map(([k, t]) => el("label", {className:"check"}, el("input", {type:"checkbox", name:k}), t)),
+    el("button", {className:"primary", textContent:"Add and check it"}));
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const use = {id:"N" + (uses.length + 1)};
+    for (const i of form.elements) if (i.name) use[i.name] = i.type === "checkbox" ? i.checked : i.value;
+    form.elements.name.removeAttribute("aria-invalid");
+    try {
+      await call("/api/assess", {uses:[...uses, use]});
+    } catch (err) {
+      $("addMsg").textContent = err.field === "name" ? "name: enter a name (up to 80 characters)" : err.message;
+      $("addMsg").className = "block";
+      form.elements[err.field]?.setAttribute("aria-invalid", "true");
+      return;
+    }
+    uses = [...uses, use]; selected = use.id; message = "Added.";
+    $("fOffice").value = $("fStage").value = $("fResult").value = "";
+    form.reset();
+    $("addMsg").textContent = "Added. Its packet is in section 3."; $("addMsg").className = "ok";
+    await refresh();
+    $("review").scrollIntoView({behavior:"smooth"});
+  };
+}
+
+const TOUR = [
+  ["overview", "Start with the whole picture: how many AI uses there are, which affect people, and where offices build the same thing twice."],
+  ["inventory", "Every use a team reported, running or planned. Filter it, then pick one. The tour picks the appeal summaries pilot."],
+  ["review", "The board packet: each finding in plain words and what closes it. A use with a blocker cannot be approved. Try it, then mark items done."],
+  ["leaders", "The same facts as one page a non-technical leader can read and forward."],
+  ["add", "When a team brings a new idea, add it here and see at once what it would take to approve it."]];
+let step = -1;
+function tour(n) {
+  document.querySelector(".lit")?.classList.remove("lit");
+  step = n;
+  $("tour").hidden = n < 0 || n >= TOUR.length;
+  document.body.style.paddingBottom = $("tour").hidden ? "0" : "45vh";
+  if ($("tour").hidden) return;
+  const [id, text] = TOUR[n];
+  if (id === "inventory") { selected = "U01"; message = ""; render(); }
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({behavior:"smooth"});
+  $("tourText").textContent = text;
+  $("tourAt").textContent = `${n + 1} of ${TOUR.length}`;
+  $("tourNext").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+}
+$("startTour").onclick = () => { tour(0); $("tourNext").focus(); };
+$("tourNext").onclick = () => tour(step + 1);
+$("tourEnd").onclick = () => tour(-1);
+document.addEventListener("keydown", e => { if (e.key === "Escape") tour(-1); });
+$("copy").onclick = () => navigator.clipboard.writeText(view.brief).then(() => $("copied").textContent = "Copied.", () => $("copied").textContent = "Select the text above to copy it.");
+for (const id of ["fOffice", "fStage", "fResult"]) $(id).onchange = render;
+function begin() { uses = structuredClone(meta.uses); decisions = {}; selected = "U01"; message = ""; $("fOffice").value = $("fStage").value = $("fResult").value = ""; return refresh(); }
+$("reset").onclick = () => { tour(-1); $("addForm").reset(); $("addMsg").textContent = ""; begin(); };
+call("/api/start").then(m => {
+  meta = m;
+  options($("fOffice"), [["","All"], ...m.offices.map(o => [o, o])]);
+  options($("fStage"), [["","All"], ...m.stages.map(o => [o, o])]);
+  options($("fResult"), [["","All"], ["return","Blocked"], ["conditions","Needs conditions"], ["approve","Ready"]]);
+  addForm();
+  return begin();
+}).catch(() => { $("stats").textContent = "Could not load. Reload the page."; });
+</script>
+</body>
+</html>
