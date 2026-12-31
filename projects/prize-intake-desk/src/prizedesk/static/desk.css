@@ -8,6 +8,7 @@ p{margin:6px 0}
 .tour{background:#10352a;color:#fff;border-color:#10352a}
 .tour button{background:#fff;color:#10352a;border-color:#fff}
 nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{margin:12px 0}.row{margin-top:8px}
 button,select,input,textarea{font:inherit;border-radius:8px;border:1px solid #8b948d;padding:8px 12px;background:#fff;color:#1d2420;min-height:42px}
 button{cursor:pointer;font-weight:600}
 button.on,button.main{background:#1f6f54;color:#fff;border-color:#1f6f54}

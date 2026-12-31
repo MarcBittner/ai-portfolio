@@ -10,7 +10,7 @@ async function api(path, method = "GET", body) {
 }
 
 const TOUR = [
-  ["competitor", "S-101", "1 of 4. A competitor's view. Each rule is checked and the sentence behind it is quoted. Change “Days tested” to 10, press “Check my submission” and watch rule R4 fail."],
+  ["competitor", "S-101", "1 of 4. A competitor's view. Each rule is checked and the sentence behind it is quoted. Change “Days tested” to 10, press “Check my submission” and watch rule R4 fail. Then put 45 back and check again, so judges can score it."],
   ["competitor", "S-101", "2 of 4. The rules assistant, lower on this page. Ask about the energy limit: it answers with the rule. Ask about travel costs: it says it cannot, and hands the question to staff."],
   ["judge", "S-101", "3 of 4. A judge's view. A suggested score comes with its evidence. Move one score 2 points away and save: a note is required. Team Saltwell is recused; team Fogcatch waits for staff."],
   ["mentors", "S-102", "4 of 4. Mentor matching. Ranked by shared topics and open places. A mentor tied to the team is shown and blocked, with the reason."],
@@ -29,7 +29,6 @@ function Competitor({ sub, reload }) {
   const [msg, setMsg] = useState("");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState(null);
-  useEffect(() => { setForm(sub); setMsg(""); }, [sub.id, sub.summary, sub.days, sub.litres, sub.kwh]);
   const field = (key, label, type = "number") => h("label", null, label,
     h("input", { type, step: "any", value: form[key], onChange: (e) => setForm({ ...form, [key]: e.target.value }) }));
   async function save(e) {
@@ -67,7 +66,6 @@ function Judge({ sub, judge, reload }) {
   const [scores, setScores] = useState(start);
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState("");
-  useEffect(() => { setScores(start()); setNote(sub.final ? sub.final.note : ""); setMsg(""); }, [sub.id, sub.summary]);
   const flags = sub.findings.filter((f) => f.state !== "pass");
   async function save(e) {
     e.preventDefault();
