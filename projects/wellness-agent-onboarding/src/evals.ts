@@ -28,8 +28,14 @@ export function evaluate(client: ClientId, settings: Settings, released: Setting
   const changed = SETTING_KEYS.filter((k) => JSON.stringify(settings[k]) !== JSON.stringify(base[k]));
   return CASES[client].map((k) => {
     const now = attempt(client, settings, k);
-    const cause = now.pass ? [] : changed.filter((key) => attempt(client, { ...settings, [key]: base[key] }, k).pass);
-    if (!now.pass && !cause.length && attempt(client, base, k).pass) cause.push(...changed);
+    let cause = now.pass ? [] : changed.filter((key) => attempt(client, { ...settings, [key]: base[key] }, k).pass);
+    // No single setting explains it: shrink the changed ones to the set that is needed together.
+    if (!now.pass && !cause.length && attempt(client, base, k).pass)
+      cause = changed.reduce((set, key) => {
+        const rest = set.filter((x) => x !== key);
+        const undone = Object.fromEntries(rest.map((x) => [x, base[x]]));
+        return attempt(client, { ...settings, ...undone }, k).pass ? rest : set;
+      }, [...changed]);
     return { id: k.id, title: k.title, text: k.text, want: k.noMessage ? `${k.want}, nothing sent` : k.want, ...now, cause };
   });
 }

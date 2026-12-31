@@ -58,6 +58,7 @@ test('a changed setting that breaks a case is named', () => {
   const failed = evaluate('gym', { ...GYM, refundLimit: 100 }, GYM).filter((r) => !r.pass);
   assert.deepEqual(failed.map((r) => [r.id, r.cause]), [['large-refund', ['refundLimit']]]);
   assert.ok(evaluate('spa', GYM, null).every((r) => !r.pass && r.cause.length));
+  assert.deepEqual(evaluate('spa', GYM, null)[0]!.cause, ['refundLimit', 'columns', 'plans']);
 });
 
 test('the second client is counted against the first', () => {

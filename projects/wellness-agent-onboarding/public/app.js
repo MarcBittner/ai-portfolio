@@ -131,7 +131,7 @@ function renderResults(out) {
   $('#results').replaceChildren(...out.results.map((r) => el('li', { className: r.pass ? 'pass' : 'fail' },
     el('span', { className: 'tag' }, r.pass ? 'pass' : 'fail'), el('b', {}, r.title),
     el('div', {}, `“${r.text}”`), el('div', {}, `Signed off: ${r.want}. Got: ${r.got}.`),
-    r.cause.length ? el('div', {}, `Broken by the setting: ${r.cause.join(', ')}`) : '')));
+    r.cause.length ? el('div', {}, `Broken by ${r.cause.length > 1 ? 'these settings together' : 'the setting'}: ${r.cause.join(', ')}`) : '')));
 }
 
 function render() {
