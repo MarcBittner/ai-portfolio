@@ -12,7 +12,7 @@ ROLES = {"it": "IT manager of the acquired company", "director": "Director of In
 
 # id: title, CSF 2.0 function, NIST SP 800-171 r2 requirement, likelihood, impact, gates blocked, owner, system record that proves the fix
 _F = [
-    ("mfa", "Administrators sign in with a password only", "Protect", "3.5.3", 3, 3, ("tenant", "cui", "ot"), "Their IT manager", "sign-in policy export showing MFA enforced on every administrator"),
+    ("mfa", "Administrators sign in with a password only", "Protect", "3.5.3", 3, 3, ("tenant", "cui", "ot"), "Their IT manager", "sign-in policy export with MFA enforced for administrators"),
     ("remote", "One shared password opens remote maintenance on customer controllers", "Protect", "3.7.5", 3, 3, ("ot",), "Their service lead", "remote access log with named accounts and a second factor"),
     ("vpn", "The VPN appliance is two critical patches behind", "Identify", "3.14.1", 3, 3, ("tenant", "ot"), "Their IT manager", "scanner result on the appliance with both patches present"),
     ("leavers", "Four former employees still have working accounts", "Protect", "3.9.2", 2, 3, ("tenant", "ot"), "Their HR and IT", "directory export with the four accounts disabled"),
@@ -20,7 +20,7 @@ _F = [
     ("ai", "Staff paste customer drawings into a public AI assistant", "Govern", "3.1.20", 3, 2, ("cui",), "Their operations lead", "web filter rule export and the list of approved AI tools"),
     ("admin", "Every user is a local administrator", "Protect", "3.1.5", 2, 2, ("cui",), "Their IT manager", "device policy export with local administrator rights removed"),
     ("logs", "Sign-in and administrator logs are kept for seven days", "Detect", "3.3.1", 2, 2, ("cui",), "Their IT manager", "log store setting with one year of retention"),
-    ("ssp", "No system security plan covers where federal drawings are stored", "Govern", "3.12.4", 2, 2, ("cui",), "Director of Information Security", "approved system security plan with its date and owner"),
+    ("ssp", "No system security plan covers where federal drawings are stored", "Govern", "3.12.4", 2, 2, ("cui",), "Director of Information Security", "approved security plan with date and owner"),
     ("ir", "No written incident plan or call list", "Respond", "3.6.1", 2, 2, ("cui",), "Their operations lead", "approved plan and the record of one tabletop exercise"),
     ("backup", "Project file backups are unencrypted and never restored", "Recover", "3.8.9", 1, 3, (), "Their IT manager", "restore test record from an encrypted backup"),
     ("training", "No security awareness training on record", "Protect", "3.2.1", 1, 2, (), "Their HR", "training system completion report"),
