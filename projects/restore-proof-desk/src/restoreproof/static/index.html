@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restore proof desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>The backup ran every night. Would it bring the system back?</h1>
+  <p class="lead">A backup is a saved copy of a system's data. Pick a made-up system. This page
+    restores (loads back) last night's copy into an empty database and checks it. You get:
+    proven or not, why, and how long it took. <strong>Two of the five are broken on purpose.</strong></p>
+
+  <section class="ask" aria-label="Choose a system">
+    <label for="system">System</label>
+    <select id="system" disabled></select>
+    <p id="facts" class="facts">Loading the sample…</p>
+    <button id="run" class="primary" disabled>Restore it and check</button>
+    <button id="tour-start" class="link">Show me in 4 steps</button>
+  </section>
+
+  <p id="problem" class="problem" role="alert" hidden></p>
+  <section id="result" aria-live="polite" hidden></section>
+
+  <section id="month">
+    <h2>Monthly restore table</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>System</th><th>Owner</th><th>Last backup (UTC)</th><th>Last proven restore</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <h3>Evidence line</h3>
+    <p id="evidence" class="evidence"></p>
+    <p class="small">One sentence to keep as evidence, counted from your checks. A SOC 2 audit (an outside
+      review of how a company protects its systems and data) includes, where availability is in scope,
+      this test: “The entity tests recovery plan procedures supporting system recovery to meet its
+      objectives” (criterion A1.3,
+      <a href="https://linfordco.com/blog/availability-soc-2-trust-service-principle/" rel="noreferrer">quoted here</a>).
+      This page is not an audit.</p>
+    <details>
+      <summary>What was broken on purpose</summary>
+      <ul id="faults"></ul>
+    </details>
+    <p class="small">All systems, owners, records and earlier restore dates are made up. The databases
+      are real SQLite databases and the backups are real SQL dumps of them.</p>
+    <button id="reset">Reset sample data</button>
+  </section>
+</main>
+
+<aside id="tour" hidden aria-label="Tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" class="primary">Next</button>
+  <button id="tour-close">Close</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
