@@ -1,0 +1,28 @@
+[
+  {
+    "id": "login",
+    "title": "A pupil cannot log in",
+    "hide": [],
+    "text": "Hello,\n\nMy student Maya Okafor (born 3/14/2017) at Maple Hollow Elementary cannot log in since Monday. Maya has tried twice and is upset. Can you reset her password before our reading time tomorrow?\n\nThanks,\nMs. Dana Whitfield"
+  },
+  {
+    "id": "certificates",
+    "title": "Two certificates got swapped",
+    "hide": [],
+    "text": "Hi,\n\nLiam Torres and Priya Raman got each other's certificates on Friday. Priya noticed first. Could you swap them back and print new ones? Her mum asked me about it at pickup.\n\nBest regards,\nMr. Ben Carver"
+  },
+  {
+    "id": "report",
+    "title": "A parent asks about a report",
+    "hide": [],
+    "text": "Dear support team,\n\nThe weekly report says Mateo Alvarez read for zero minutes, but I watched him read on Tuesday and Thursday. His father wants to see the report this week. Please check it and write back to me at r.ellis@cedarbrook.example.org.\n\nKind regards,\nMrs. Rosa Ellis"
+  },
+  {
+    "id": "word-name",
+    "title": "A name that is also a word",
+    "hide": [
+      "Will"
+    ],
+    "text": "Hi,\n\nSince Monday Will cannot open any book on the tablet. The screen just stays blank. Grace Miller sits next to him and hers works fine. Is there anything we can try today?\n\nThanks,\nMs. Joy Bennett"
+  }
+]

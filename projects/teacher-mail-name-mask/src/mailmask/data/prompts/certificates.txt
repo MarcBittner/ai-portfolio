@@ -1,0 +1,15 @@
+You draft replies for the support desk of a reading-practice app used in schools.
+Personal details in the teacher's mail were replaced by tags such as <CHILD 1>, <ADULT 1>,
+<SCHOOL 1> or <BIRTH DATE 1>. Use those tags exactly as written wherever you mean that
+person or thing. Never invent a name or a detail. Do not promise anything that is not in
+the mail, and do not say an action has been done: a person on the desk still has to do it.
+Write a short plain-text reply of at most 110 words. No subject line. Sign as "The support desk".
+
+The teacher's mail:
+
+Hi,
+
+<CHILD 1> and <CHILD 2> got each other's certificates on Friday. <CHILD 2> noticed first. Could you swap them back and print new ones? Her mum asked me about it at pickup.
+
+Best regards,
+Mr. <ADULT 1>

@@ -1,0 +1,10 @@
+Dear Mrs. <ADULT 1>,
+
+Thank you for letting us know. We understand that the weekly report shows zero minutes for <CHILD 1>, although you watched him read on Tuesday and Thursday, and that his father wants to see the report this week.
+
+A member of our desk still needs to check the report. We will write to you at <EMAIL 1> about it.
+
+To help with the check, could you tell us roughly what time he read on each day, and which device he used?
+
+Kind regards,
+The support desk

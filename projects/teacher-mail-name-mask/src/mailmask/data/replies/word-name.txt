@@ -1,0 +1,13 @@
+Hi Ms. <ADULT 1>,
+
+Sorry <CHILD 1> can't open any books. Here are a few things you could try today:
+
+1. Close the app completely and reopen it.
+2. Restart the tablet.
+3. Check that the tablet is connected to Wi-Fi.
+4. If you can, have <CHILD 1> sign in on a tablet that works, such as a spare one. This helps show whether the problem is with the tablet or the account.
+
+If the screen is still blank, please reply and tell us what happened at each step, and whether any error message appears.
+
+Kind regards,
+The support desk
