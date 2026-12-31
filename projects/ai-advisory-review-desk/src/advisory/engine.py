@@ -161,6 +161,6 @@ def note(r: dict) -> str:
     open_live = [x for x in r["live"] if x["gaps"]]
     if open_live:
         lines.append("Live but missing controls: " + "; ".join(f"{x['name']} ({', '.join(CONTROLS[g] for g in x['gaps'])})" for x in open_live) + ".")
-    lines.append(f"Next quarter's work ({t['days_used']} of {t['days']} days): {names([x for x in r['backlog'] if x['slot'] == 'this quarter'])}.")
+    lines.append(f"Work planned this quarter ({t['days_used']} of {t['days']} days): {names([x for x in r['backlog'] if x['slot'] == 'this quarter'])}.")
     lines.append(f"Blocked until controls exist: {names([x for x in r['backlog'] if x['slot'] == 'blocked'])}.")
     return "\n".join(lines)
