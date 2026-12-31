@@ -26,6 +26,7 @@ label{display:block;margin:6px 0 2px;color:var(--soft);font-size:13px}
 table{border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed}
 td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left;vertical-align:top}
 a{color:var(--blue)}
+input[type=checkbox]{min-height:0;width:18px;height:18px;vertical-align:middle;margin-right:6px}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:#10233a;color:#fff;border-radius:10px;padding:12px;box-shadow:0 6px 30px #0006;z-index:5}
 #tour button{background:#fff;color:#10233a;border-color:#fff}
 .lit{outline:3px solid #e8a200;outline-offset:2px}
@@ -119,7 +120,7 @@ async function drawReport(){
   const two=(h,cols)=>table(['Measure',...h],names.map((n,i)=>[n,...cols.map(c=>side(c)[i])]));
   const n=Math.min(r.agents.n,r.by_hand.n);
   $('report').replaceChildren(el('h3',{},'Same items, with and without the agent'),el('p',{},r.same_items.length?'Items: '+r.same_items.join(', '):'Nothing to compare yet: ship an item with the agent and do the same one by hand.'),two(['With agent','By hand'],[r.agents,r.by_hand]),
-    el('p',{class:'soft'},n<5?'Only '+n+' changes on the smaller side: too few to say one is faster or better. The wide ranges show it.':'Counted from your visit only; a first try at an item and a second one are not independent.'),
+    el('p',{class:'soft'},n<5?'Changes on the smaller side: '+n+', too few to say one is faster or better. The wide ranges show it.':'Counted from your visit only; a first try at an item and a second one are not independent.'),
     el('h3',{},'All shipped agent runs'),two(['With agent'],[r.all_runs]),
     el('p',{},'Adoption: '+r.users.length+' of '+r.team+' made-up engineers have sent an item'+(r.users.length?' ('+r.users.join(', ')+')':'')+'.'),
     el('p',{class:'soft'},'Cycle time with the agent is this server’s compute time plus the wait for a person’s yes. Tokens are estimated as characters passed through tools divided by 4; no model runs. By hand, time runs from "Start the clock" to the passing answer, so reading time counts.'));
@@ -143,7 +144,7 @@ $('probeBtn').onclick=()=>act(async()=>{const d=await api('api/probe',{tool:$('t
 $('handBtn').onclick=()=>act(async()=>{const d=await api('api/hand/'+$('hitem').value);
   const boxes=d.choices.map(c=>el('label',{},el('input',{type:'checkbox',value:c.id}),' '+c.label));const out=el('div',{role:'status'});
   const submit=el('button',{onclick:()=>act(async()=>{const picked=boxes.map(b=>b.firstChild).filter(x=>x.checked).map(x=>x.value);const a=await api('api/hand',{item:d.item,picked,sender:$('sender').value});
-    out.replaceChildren(a.passed?el('p',{class:'ok'},'Passed in '+a.seconds+' s with '+a.rework+' rework passes.'):el('p',{class:'no'},'Review says: '+a.findings.join(' ')+' Change your ticks and submit again.'));if(a.passed)submit.disabled=true})},'Submit my change');
+    out.replaceChildren(a.passed?el('p',{class:'ok'},'Passed in '+a.seconds+' s. Rework passes: '+a.rework+'.'):el('p',{class:'no'},'Review says: '+a.findings.join(' ')+' Change your ticks and submit again.'));if(a.passed)submit.disabled=true})},'Submit my change');
   $('hand').replaceChildren(el('div',{class:'card'},el('p',{},el('b',{},d.title)),el('p',{class:'soft'},'Tick what you would do.'),...boxes,submit,out))});
 $('rate').onchange=$('price').onchange=()=>act(async()=>{});
 $('resetBtn').onclick=()=>act(async()=>{await api('api/reset',{});lastGate=lastFilter=null;for(const id of['suite','hand','probe'])$(id).replaceChildren();endTour();document.querySelectorAll('main select').forEach(s=>s.replaceChildren());document.querySelectorAll('main input').forEach(i=>i.value=i.defaultValue);scrollTo(0,0)});
