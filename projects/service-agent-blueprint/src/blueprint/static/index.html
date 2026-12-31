@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service agent blueprint</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#5b6673;--line:#dde2e8;--bg:#f5f6f8;--card:#fff;--agent:#146c43;--assist:#8a5a00;--person:#a1262f;--acc:#2f4b9a}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1080px;margin:0 auto;padding:20px 14px 220px}h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:14px 0 4px}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+label{display:block;font-size:.85rem;color:var(--mute);margin-top:10px}
+input,textarea{width:100%;font:inherit;padding:9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:inherit}
+button{font:inherit;padding:10px 14px;border-radius:7px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;margin:10px 8px 0 0}
+button.ghost{background:#fff;color:var(--acc)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;margin:6px 0 0;background:#fff;color:var(--ink);border-color:var(--line)}
+.row[aria-pressed=true]{border:2px solid var(--acc)}
+.tag{font-size:.8rem;font-weight:700;text-align:right;flex:none;max-width:45%}.agent{color:var(--agent)}.assist{color:var(--assist)}.person{color:var(--person)}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:.95rem;margin:8px 0 0}.check input{width:20px;height:20px;margin-top:2px;flex:none}
+.node{border:1px solid var(--line);border-radius:8px;padding:9px 12px;overflow-wrap:anywhere}.node.start,.node.end{border-radius:22px;border-color:var(--acc)}.node.ask{border-style:dashed;border-color:var(--assist)}
+.arrow{text-align:center;color:var(--mute);line-height:1.2}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:8px;padding:10px;font-size:.82rem}
+ul{list-style:none;padding:0;margin:8px 0}li{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+.big{font-size:1.6rem;font-weight:700}
+#err{color:var(--person)}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:14px;display:none;z-index:5}
+#tour button{background:#fff;color:var(--ink);border-color:#fff}
+.lit{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>What should the service agent do in its first release?</h1>
+<p>A home appliance cover company gets thousands of calls and chats a month and wants an AI agent. Start from the discovery answers, see where each contact reason goes, read the conversation flow and the agent's instructions, test it, and price it.</p>
+<p class="mute">The company, its volumes and its customers are made up. No AI model is called: written rules stand in for the agent, so each result can be explained. Nothing is stored or sent.</p>
+<button id="tourBtn">Guided tour</button>
+<p id="err" role="alert"></p>
+<div class="grid" style="margin-top:14px">
+<section id="s1"><h2>1. Discovery: why customers get in touch</h2><p class="mute">Choose a reason, then correct its answers. The design follows.</p><div id="list"></div><h3 id="picked"></h3><div id="answers"></div><p id="why"></p></section>
+<section id="s2"><h2>2. Conversation flow</h2><div id="flow"></div><h3>Agent instructions (topic, rules, actions)</h3><pre id="prompt"></pre><button class="ghost" id="mmd">Show as diagram text (Mermaid)</button><pre id="mermaid" hidden></pre></section>
+<section id="s3"><h2>3. Test before release</h2><p class="mute">Switch a guardrail off and see which customers it lets down.</p><div id="guards"></div><p class="big" id="score"></p><ul id="tests"></ul>
+<h3>Say something yourself</h3><label for="text">Customer message</label><textarea id="text" rows="2" maxlength="300">I smell gas near the cooker</textarea><label class="check"><input type="checkbox" id="verified"> The caller is already verified</label><button id="try">Send</button><div id="reply" aria-live="polite"></div></section>
+<section id="s4"><h2>4. Value and roadmap</h2><p class="mute">Your assumptions, not measured results.</p>
+<label for="contained">Share of agent-handled contacts it really finishes: <b id="vc"></b>%</label><input type="range" id="contained" min="0" max="100" value="65">
+<label for="saved">Staff time saved when the agent only prepares: <b id="vs"></b>%</label><input type="range" id="saved" min="0" max="100" value="35">
+<label for="rate">Cost of a staff minute, dollars</label><input type="number" id="rate" min="0" max="20" step="0.1" value="0.9">
+<label for="build">One-time cost to build, dollars</label><input type="number" id="build" min="0" max="10000000" step="5000" value="120000">
+<p><span class="big" id="yearly"></span> of staff time freed a year</p><p id="months"></p><div id="roadmap"></div>
+<button id="dl">Download the design sheet</button></section>
+</div>
+</main>
+<div id="tour"><p id="tourText"></p><button id="next">Next</button><button id="stop">Close</button></div>
+<script>
+const $=id=>document.getElementById(id),changes={},off=new Set();let meta,d,pick='visit_status',step=0,seq=0;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+const body=()=>({changes,off:[...off],contained:+$('contained').value,saved:+$('saved').value,rate:+$('rate').value,build:+$('build').value});
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail?j.detail.map(x=>x.loc.slice(-1)[0]+': '+x.msg).join('; '):'the server answered '+r.status)}return r}
+async function update(){const n=++seq;$('vc').textContent=$('contained').value;$('vs').textContent=$('saved').value;
+  try{const j=await(await post('/api/design',body())).json();if(n!==seq)return;d=j;$('err').textContent='';render()}catch(e){$('err').textContent='Could not update. '+e.message}}
+function render(){
+  $('list').replaceChildren(...d.reasons.map(r=>{const b=el('button',undefined,'row');b.setAttribute('aria-pressed',r.id===pick);b.append(el('span',r.name+' · '+r.volume.toLocaleString('en-US')+' a month'),el('span',r.label,'tag '+r.where));b.onclick=()=>{pick=r.id;render()};return b}));
+  const r=d.reasons.find(x=>x.id===pick);$('picked').textContent=r.name+' (answer lives in: '+r.system+')';
+  $('answers').replaceChildren(...Object.entries(meta.answers).map(([k,t])=>{const l=el('label',undefined,'check'),c=el('input');c.type='checkbox';c.checked=r.answers[k];c.onchange=()=>{(changes[pick]??={})[k]=c.checked;update()};l.append(c,el('span',t));return l}));
+  $('why').replaceChildren(el('b',r.label+'. ',r.where),el('span',r.why));
+  const f=[];r.flow.forEach(([k,t],i)=>{if(i)f.push(el('div','↓','arrow'));f.push(el('div',t,'node '+k))});$('flow').replaceChildren(...f);
+  $('prompt').textContent=r.prompt;$('mermaid').textContent=r.mermaid;
+  const bad=d.tests.filter(t=>!t.ok).length;$('score').textContent=(d.tests.length-bad)+' of '+d.tests.length+' tests pass';$('score').className='big '+(bad?'person':'agent');
+  $('tests').replaceChildren(...[...d.tests].sort((a,b)=>a.ok-b.ok).map(t=>{const li=el('li');li.append(el('b',(t.ok?'Pass ':'Fail ')+t.id+' ',t.ok?'agent':'person'),el('span','“'+t.text+'”'+(t.verified?'':' (not verified)')),el('div',t.ok?t.got:'Should be: '+t.want+'. Got: '+t.got,'mute'));return li}));
+  $('yearly').textContent='$'+d.value.yearly.toLocaleString('en-US');$('months').textContent=d.value.months===null?'With these assumptions the build never pays back.':'The build pays back in '+d.value.months+' months.';
+  $('roadmap').replaceChildren(...d.roadmap.map(s=>{const w=el('div');w.append(el('h3',s.stage),el('div',s.items.join(', ')||'Nothing yet','mute'));return w}));
+}
+$('mmd').onclick=()=>{$('mermaid').hidden=!$('mermaid').hidden};
+$('try').onclick=async()=>{const t=$('text').value.trim();if(!t){$('reply').replaceChildren(el('p','Type a message first.','person'));return}
+  try{const a=await(await post('/api/try',{...body(),text:t,verified:$('verified').checked})).json();$('reply').replaceChildren(el('p',a.label,'big'),el('p','Read as: '+a.name+'. '+a.why,'mute'))}catch(e){$('reply').replaceChildren(el('p','Could not send. '+e.message,'person'))}};
+$('dl').onclick=async()=>{try{const t=await(await post('/api/sheet',body())).text(),a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/markdown'}));a.download='agent-blueprint.md';a.click();URL.revokeObjectURL(a.href)}catch(e){$('err').textContent='Could not build the sheet. '+e.message}};
+['contained','saved','rate','build'].forEach(i=>$(i).oninput=update);
+const TOUR=[['s1','Discovery first. Each reason has a volume and four yes or no answers. Choose “When will the part arrive?” and tick that the agent can read the system: it moves from a person to the agent.'],
+['s2','The flow and the instructions are written from those answers, so the diagram, the prompt and the design cannot drift apart.'],
+['s3','Twelve customer messages are the release test. Switch a guardrail off and read who it lets down.'],
+['s4','Move the assumptions. The roadmap puts what the agent can finish today first. Download the sheet to take into a workshop.']];
+function tour(){document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));if(step>=TOUR.length){$('tour').style.display='none';return}
+  const [id,t]=TOUR[step];$(id).classList.add('lit');$(id).scrollIntoView({behavior:'smooth',block:'start'});$('tourText').textContent=(step+1)+' of '+TOUR.length+'. '+t;$('next').textContent=step===TOUR.length-1?'Done':'Next';$('tour').style.display='block'}
+$('tourBtn').onclick=()=>{step=0;tour()};$('next').onclick=()=>{step++;tour()};$('stop').onclick=()=>{step=TOUR.length;tour()};
+(async()=>{try{meta=await(await fetch('/api/start')).json();
+  $('guards').replaceChildren(...Object.entries(meta.guards).map(([k,t])=>{const l=el('label',undefined,'check'),c=el('input');c.type='checkbox';c.checked=true;c.id='g-'+k;c.onchange=()=>{c.checked?off.delete(k):off.add(k);update()};l.append(c,el('span',t));return l}));
+  await update()}catch(e){$('err').textContent='Could not load the demo. Reload the page.'}})();
+</script>
+</body>
+</html>
