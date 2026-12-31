@@ -86,7 +86,7 @@ const steps=[["s-input","A made-up risky setup is loaded: broad shell access, th
 let at=-1;
 async function step(i){document.querySelectorAll(".lit").forEach(n=>n.classList.remove("lit"));
  if(i>=steps.length){at=-1;$("tour").style.display="none";return}at=i;const [id,text,act]=steps[i];$("tour").style.display="block";
- $("tourtext").textContent=`Step ${i+1} of ${steps.length}. ${text}`;await act();$(id).classList.add("lit");$(id).scrollIntoView({block:"start"})}
+ $("tourtext").textContent=`Step ${i+1} of ${steps.length}. ${text}`;await act();$(id).classList.add("lit");if(id==="s-try")$("verdict").scrollIntoView({block:"center"});else $(id).scrollIntoView({block:"start"})}
 $("tourbtn").onclick=()=>step(0);$("next").onclick=()=>step(at+1);$("end").onclick=()=>step(steps.length);
 $("risky").onclick=()=>load("risky");$("fixed").onclick=()=>load("fixed");$("run").onclick=run;$("try").onclick=tryCall;
 document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const t=b.textContent;try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent="Copied"}catch{b.textContent="Select the text to copy"}setTimeout(()=>b.textContent=t,1500)});
