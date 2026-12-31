@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux fault bench</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f7;color:#191d26;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:14px 14px 190px}h1{margin:.2em 0;font-size:1.5rem}h2{font-size:1.05rem;margin:0 0 8px}h3{font-size:.85rem;margin:12px 0 6px;color:#525b6d;text-transform:uppercase}
+.note{color:#525b6d;font-size:.9rem}.card{background:#fff;border:1px solid #d5d9e2;border-radius:10px;padding:12px;margin:10px 0;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px}@media(min-width:800px){.cols{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+button{font:inherit;min-height:42px;border:1px solid #8a93a5;border-radius:8px;background:#fff;color:inherit;padding:6px 11px;cursor:pointer;max-width:100%;text-align:left}
+button:disabled{opacity:.5}.stack{display:grid;gap:8px}.stack code{font-size:.82rem;overflow-wrap:anywhere}.row{display:flex;flex-wrap:wrap;gap:8px}.on{background:#23386b;color:#fff;border-color:#23386b}
+.e{border-left:4px solid #3d7fbf;padding:6px 10px;margin:8px 0;background:#f7f9fc}.e.refused{border-color:#b7791f;background:#fff8e8}.e.fail{border-color:#b33a3a;background:#fdf0f0}
+.e.term{border-color:#191d26;background:#191d26;color:#d9e6ff;font-family:ui-monospace,monospace;font-size:.82rem}
+.e div,pre{white-space:pre-wrap;overflow-wrap:anywhere}pre{background:#191d26;color:#d9e6ff;padding:10px;border-radius:8px;font-size:.8rem}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#23386b;color:#fff;padding:10px 14px;box-shadow:0 -3px 12px #0003}#tour p{margin:0 0 8px}#tour button{color:#191d26}
+.hl{outline:4px solid #e8a317;outline-offset:2px}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Linux fault bench</h1>
+<p class="note">A deployment is broken. Run commands, read the output, fix the cause, prove it, and get the incident note. A simulation: hosts and output are made up, and nothing is run on any machine.</p>
+<div class="row"><button id="tourStart" class="on" disabled>Start the tour</button></div>
+<div class="card"><h2>Incident</h2><div class="row" id="cases"></div><p id="report"></p></div>
+<div class="cols">
+<div class="card">
+<h3>Look</h3><div class="stack" id="cmds"></div>
+<h3>Change</h3><div class="stack" id="fixes"></div>
+<h3>Prove and close</h3><div class="row"><button id="verify">Run the checks</button><button id="close">Close the incident</button><button id="reset">Restart the case</button></div>
+</div>
+<div class="card"><h2>Session log</h2><div id="note" hidden></div><div id="log" aria-live="polite"><p class="note">Newest output shows on top. Start with a command.</p></div></div>
+</div></main>
+<div id="tour" hidden><p id="tourText"></p><div class="row"><button id="tourDo">Do this step</button><button id="tourEnd">End tour</button></div></div>
+<script>
+const $=id=>document.getElementById(id);let data,caseId="disk",actions=[],state={log:[],note:null},queue=Promise.resolve(),step=-1;
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+const send=(change,id)=>queue=queue.then(async()=>{
+  const use=id||caseId,next=change(actions);
+  try{const r=await fetch("api/replay",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({case:use,actions:next})});
+    if(!r.ok)throw new Error(next.length>60?"60 steps reached: restart the case.":"The server refused the request. Restart the case.");
+    state=await r.json();actions=next;caseId=use;render();return true}
+  catch(e){$("log").prepend(el("div",e.message,"e fail"));return false}
+});
+const act=a=>send(x=>[...x,a]),fresh=id=>send(()=>[],id);
+function buttons(box,items,make){box.replaceChildren(...Object.entries(items).map(([k,v])=>make(k,v)))}
+function options(){
+  const c=data[caseId];$("report").textContent=c.report;
+  for(const b of $("cases").children)b.className=b.dataset.case===caseId?"on":"";
+  if($("cmds").dataset.case===caseId)return;$("cmds").dataset.case=caseId;
+  buttons($("cmds"),c.commands,(k,v)=>{const b=el("button");b.id="run-"+k;b.append(el("code",v));b.onclick=()=>act({type:"run",id:k});return b});
+  buttons($("fixes"),c.fixes,(k,v)=>{const b=el("button",v);b.id="fix-"+k;b.onclick=()=>act({type:"fix",id:k});return b});
+}
+function render(){
+  options();
+  const entries=state.log.slice().reverse().map(e=>{const d=el("div",null,"e "+e.kind);d.append(el("strong",e.title),el("div",e.text));return d});
+  $("log").replaceChildren(...entries);
+  if(!entries.length)$("log").append(el("p","Newest output shows on top. Start with a command.","note"));
+  const n=state.note,box=$("note");box.hidden=!n;box.replaceChildren();
+  if(n){box.append(el("h2","Incident note: "+n.title),el("h3","Cause"),el("p",n.cause),el("h3","Evidence read before the fix"),el("pre",n.evidence.join("\n\n")),
+    el("h3","Fix"),el("p",n.fix),el("p","Changes tried that did not help: "+n.dead_ends,"note"),el("h3","So it does not return"),el("p",n.prevent),el("pre",n.script));
+    const copy=el("button","Copy the note");copy.onclick=()=>navigator.clipboard.writeText(["Incident: "+n.title,"Cause: "+n.cause,"Evidence:\n"+n.evidence.join("\n\n"),"Fix: "+n.fix,n.prevent+"\n"+n.script].join("\n\n")).then(()=>copy.textContent="Copied",()=>copy.textContent="Copy failed: select the text");
+    box.append(copy)}
+}
+const TOUR=[
+  ["Jenkins says the disk is full. Start with what the build printed.","run-console",()=>act({type:"run",id:"console"})],
+  ["Ask the filesystem how full it is.","run-df",()=>act({type:"run",id:"df"})],
+  ["Now add up the files. The two numbers do not agree.","run-du",()=>act({type:"run",id:"du"})],
+  ["List files that were deleted but are still held open.","run-lsof",()=>act({type:"run",id:"lsof"})],
+  ["Try the usual quick fix first and see that it does not help.","fix-jenkins",()=>act({type:"fix",id:"jenkins"})],
+  ["Fix the cause: the process holding the file, and the rotation that left it there.","fix-shipper",()=>act({type:"fix",id:"shipper"})],
+  ["A change is not proof. Run the checks.","verify",()=>act({type:"verify"})],
+  ["Close it: you get the incident note with the evidence and a check script. Then try the other two incidents.","close",()=>act({type:"close"})]];
+function tourShow(){
+  document.querySelectorAll(".hl").forEach(n=>n.classList.remove("hl"));
+  const done=step>=TOUR.length;$("tour").hidden=step<0;if(step<0)return;
+  $("tourText").textContent=done?"Tour done. Pick another incident, or restart this one and try a different order.":`Step ${step+1} of ${TOUR.length}: ${TOUR[step][0]}`;
+  $("tourDo").hidden=done;if(!done){const t=$(TOUR[step][1]);t.classList.add("hl");t.scrollIntoView({block:"center"})}
+}
+$("tourStart").onclick=async()=>{if(await fresh("disk")){step=0;tourShow()}};
+$("tourDo").onclick=async()=>{$("tourDo").disabled=true;if(await TOUR[step][2]()){step++;tourShow();if(step>=TOUR.length)$("note").scrollIntoView()}$("tourDo").disabled=false};
+$("tourEnd").onclick=()=>{step=-1;tourShow()};
+$("verify").onclick=()=>act({type:"verify"});$("close").onclick=()=>act({type:"close"});$("reset").onclick=()=>fresh(caseId);
+fetch("api/start").then(r=>r.json()).then(j=>{data=j;
+  buttons($("cases"),data,(k,c)=>{const b=el("button",c.title);b.dataset.case=k;b.onclick=()=>{step=-1;tourShow();fresh(k)};return b});
+  options();$("tourStart").disabled=false}).catch(()=>$("report").textContent="The page could not load. Reload it.");
+</script></body></html>
