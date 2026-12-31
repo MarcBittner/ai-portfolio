@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM API access desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1b2330;overflow-wrap:anywhere}
+body.touring{padding-bottom:220px}
+header{background:#14263d;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 8px;color:#c9d6e8}
+main{max-width:1100px;margin:0 auto;padding:12px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0;scroll-margin-top:8px}
+section.lit{border-color:#1d4ed8;box-shadow:0 0 0 3px #b9cbfb}
+h2{font-size:16px;margin:0 0 8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:end}
+label{display:block;font-size:12px;color:#5b6677}
+input,select{font:inherit;width:100%;padding:6px;border:1px solid #c3cad6;border-radius:6px;background:#fff;color:#1b2330}
+button{font:inherit;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:6px;padding:8px 14px;cursor:pointer}
+button.plain{background:#fff;color:#1d4ed8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+ul.checks{list-style:none;margin:0;padding:0}
+ul.checks li{border-bottom:1px solid #eceef2;padding:8px 0}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:700;margin-right:6px}
+.bad{background:#fde2e1;color:#8f1d18}.good{background:#dcf2e3;color:#14572b}
+.bar{height:10px;background:#eceef2;border-radius:5px;overflow:hidden;margin:2px 0 8px}
+.bar i{display:block;height:100%;background:#2f855a}.bar i.over{background:#c0392b}
+table{border-collapse:collapse;width:100%}td{padding:6px 4px;border-bottom:1px solid #eceef2;vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+.big{font-size:26px;font-weight:700}
+.muted{color:#5b6677;font-size:13px}.err{color:#8f1d18;font-weight:600}
+pre{background:#0f1b2d;color:#e6edf7;padding:10px;border-radius:6px;overflow:auto;font-size:12px;max-height:340px;overflow-wrap:normal}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:#14263d;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0006}
+#tour button.plain{border-color:#fff}
+[hidden]{display:none!important}
+.checkline{display:flex;gap:6px;align-items:center}.checkline input{width:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.card{border:1px solid #dde1e8;border-radius:8px;padding:10px;min-width:0}
+</style>
+</head>
+<body>
+<header><h1>LLM API access desk</h1>
+<p>A team asks for OpenAI or Claude API access. Check it, provision it, get the starter code, then look for keys that drifted. All teams, people, keys, prices and speeds are made up; no vendor is called.</p>
+<button class="plain" id="start">Take the guided tour</button></header>
+<main>
+<section id="s-ask"><h2>1. The request</h2>
+<label for="sample">Sample request</label><select id="sample"></select>
+<form id="form"><div class="fields" id="fields" style="margin-top:8px"></div>
+<div class="row"><button type="submit">Check the request</button><span class="err" id="err" role="alert"></span></div></form></section>
+<section id="s-checks"><h2 id="verdict" aria-live="polite">2. Access rules</h2>
+<div class="row" style="margin:0 0 6px"><button id="fix" hidden>Apply the fixes</button></div>
+<ul class="checks" id="checks"></ul></section>
+<section id="s-cost"><h2>3. Cost, tokens, latency and limits</h2><div id="cost" class="cards"></div><p id="limits" class="muted"></p></section>
+<section id="s-files"><h2>4. The starter kit</h2>
+<div id="nofiles" class="muted">Nothing is provisioned while a rule fails.</div>
+<div id="files" hidden><label for="file">File</label><select id="file"></select><pre id="code" tabindex="0"></pre>
+<div class="row"><button id="copy" class="plain">Copy this file</button><span class="muted" id="copied" role="status"></span></div></div></section>
+<section id="s-lab"><h2>5. What a rate limit does to a burst</h2>
+<div class="fields"><label>Calls arriving at once<input id="burst" type="number" min="1" max="2000" value="60"></label>
+<label>Limit, calls a minute<input id="lim" type="number" min="6" max="10000" value="120"></label></div>
+<div class="row"><button id="run">Run the burst</button><span class="muted">A simulation on a virtual clock; the backoff wait is the function in starter.py.</span></div>
+<div id="lab" class="cards" style="margin-top:8px"></div></section>
+<section id="s-estate"><h2 id="found" aria-live="polite">6. Keys already issued</h2>
+<p class="muted">Each key is compared with the directory and with what was declared.</p>
+<div class="row" style="margin:0 0 6px"><button id="all">Apply every fix</button><button id="reset" class="plain">Reset</button></div>
+<ul class="checks" id="findings"></ul>
+<h2>Keys</h2><div id="keys" class="cards"></div>
+<details><summary>PowerShell fix plan (dry run)</summary><pre id="ps" tabindex="0"></pre></details></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><b id="t-title"></b> <span class="muted" id="t-n" style="color:#c9d6e8"></span><p id="t-text" style="margin:6px 0"></p>
+<div class="row" style="margin:0"><button id="t-next">Next</button><button id="t-end" class="plain">Close the tour</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let setup, fixedReq, files = {}, applied = [], findings = [], group = false, step = 0;
+const FIELDS = [["team","Team"],["provider","Vendor",["openai","claude"]],["tier","Model",["small","large"]],["env","Environment",["dev","prod"]],
+  ["data","Data",["public","internal","confidential"]],["peak_rpm","Peak calls a minute",0],["calls_per_day","Calls a day",0],["input_tokens","Tokens in per call",0],
+  ["output_tokens","Tokens out per call",0],["budget_usd","Budget, $ a month",0],["owner","Owner"],["backup","Second owner"],["store","Key is kept",["vault","env-file","code"]],["redaction","Redaction on",true]];
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || "The server did not answer.");
+  return j;
+}
+const options = (sel, values) => sel.replaceChildren(...values.map(v => { const o = el("option", v || "none"); o.value = v; return o; }));
+function people() {
+  const m = setup.directory[$("f-team").value].members;
+  for (const k of ["owner", "backup"]) { const s = $("f-" + k), was = s.value; options(s, ["", ...m]); s.value = m.includes(was) ? was : ""; }
+}
+function form() {
+  $("fields").replaceChildren(...FIELDS.map(([k, label, kind]) => {
+    const l = el("label", label, kind === true ? "checkline" : "");
+    const i = document.createElement(kind === 0 || kind === true ? "input" : "select");
+    i.id = "f-" + k;
+    if (kind === 0) { i.type = "number"; i.min = 1; i.required = true; }
+    if (kind === true) i.type = "checkbox";
+    if (Array.isArray(kind)) options(i, kind);
+    l.append(i); return l;
+  }));
+  options($("f-team"), Object.keys(setup.directory));
+  $("f-team").onchange = people;
+}
+function fill(q) {
+  $("f-team").value = q.team; people();
+  for (const [k, , kind] of FIELDS) { const i = $("f-" + k); if (kind === true) i.checked = q[k]; else i.value = q[k]; }
+}
+const read = () => Object.fromEntries(FIELDS.map(([k, , kind]) => { const i = $("f-" + k); return [k, kind === true ? i.checked : kind === 0 ? Number(i.value) : i.value]; }));
+function item(tag, ok, title, lines) {
+  const li = el("li"); li.append(el("span", tag, "tag " + (ok ? "good" : "bad")), el("b", title));
+  lines.filter(Boolean).forEach(t => li.append(el("div", t, "muted"))); return li;
+}
+function card(title, rows) { const d = el("div", undefined, "card"); d.append(el("b", title)); rows.forEach(t => d.append(el("div", t))); return d; }
+async function review() {
+  $("err").textContent = "";
+  let out;
+  try { out = await api("/api/review", {...read(), create_group: group}); } catch (e) { $("err").textContent = e.message; return; }
+  fixedReq = out.fixed; files = out.files;
+  const bad = out.checks.filter(c => !c.ok).length;
+  $("verdict").textContent = out.ready ? "2. Access rules: all passed, ready to provision" : `2. Access rules: ${bad} failed, not provisioned`;
+  $("fix").hidden = out.ready;
+  $("checks").replaceChildren(...out.checks.map(c => item(c.ok ? "PASS" : "FAIL", c.ok, c.title, [c.found, c.fix])));
+  $("cost").replaceChildren(...out.compare.map(c => card(c.tier === "small" ? "Small model" : "Large model",
+    [`$${c.usd_month.toLocaleString()} a month`, `${c.million_tokens_month.toLocaleString()} million tokens`, `about ${c.seconds_per_answer} s per answer`, c.tier === $("f-tier").value ? "asked for" : ""])));
+  const l = out.limits;
+  $("limits").textContent = `Limits to set: ${l.requests_per_min.toLocaleString()} calls and ${l.tokens_per_min.toLocaleString()} tokens a minute, cap $${l.spend_cap_usd.toLocaleString()}, alert at $${l.alert_at_usd.toLocaleString()}.`;
+  const names = Object.keys(files);
+  $("files").hidden = !names.length; $("nofiles").hidden = !!names.length;
+  if (names.length) { options($("file"), names); show(); }
+}
+function show() { $("code").textContent = files[$("file").value]; $("copied").textContent = ""; }
+async function lab() {
+  const out = await api("/api/lab", {burst: Number($("burst").value), limit_per_min: Number($("lim").value)}).catch(e => ({error: e.message}));
+  if (out.error) { $("lab").replaceChildren(el("p", out.error, "err")); return; }
+  const names = {none: "No retry", instant: "Retry at once", backoff: "Wait, back off, jitter", paced: "Queue at the limit"};
+  $("lab").replaceChildren(...out.rows.map(r => card(names[r.strategy], [`${r.succeeded} succeeded, ${r.gave_up} gave up`, `${r.refused_429} refused (429)`, `${r.requests_sent} requests sent`, `last success at ${r.seconds} s`])));
+}
+async function reconcile() {
+  const out = await api("/api/reconcile", {applied});
+  findings = out.findings;
+  $("found").textContent = `6. Keys already issued: ${findings.length} findings`;
+  $("all").disabled = !findings.length;
+  $("findings").replaceChildren(...findings.map(f => {
+    const li = item(f.severity.toUpperCase(), false, f.key, [f.found]);
+    const b = el("button", f.action, "plain"); b.onclick = () => { applied.push(f.id); reconcile(); }; li.append(b); return li;
+  }));
+  $("keys").replaceChildren(...out.keys.map(k => card(k.name, k.revoked ? ["revoked"] : [`owner: ${k.owner || "none"}`, `used by: ${k.used_by}`, `made: ${k.created}`, `$${k.spend_usd} of $${k.cap_usd}`, `${k.rpm_live}/min, ${k.model} model`])));
+  $("ps").textContent = out.script;
+}
+function open_(name) { group = false; $("sample").value = name; fill(setup.samples[name].request); return review(); }
+async function fixAll() { group = true; fill(fixedReq); await review(); }
+const STEPS = [
+  ["s-ask", "A request arrives", "A new team asks for Claude API access for dev work on client data. Every field can be changed.", () => open_("first")],
+  ["s-checks", "What holds it back", "No directory group, a key kept in code, client data without redaction, and more. Each rule says what to do."],
+  ["s-checks", "Repair it", "The fixes were applied: group created, key in the vault, redaction on, small model.", () => fixAll()],
+  ["s-cost", "What it will cost", "Cost, tokens and answer time for both model sizes, and the limits to set. The numbers are made up."],
+  ["s-files", "Time to the first call", "A provisioning plan, a Python starter, a PowerShell starter and five steps to the first successful call."],
+  ["s-lab", "Why the starter waits", "Sixty calls at once against 120 a minute. Compare the four ways to handle the refusals.", () => lab()],
+  ["s-estate", "Keys drift", "A leaver still owns a key, a limit was changed by hand, a key has no owner. Apply a fix and the list shrinks."],
+];
+async function go(i) {
+  step = i;
+  const [id, title, text, act] = STEPS[i];
+  if (act) await act();
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("lit", s.id === id));
+  $("t-title").textContent = title; $("t-text").textContent = text; $("t-n").textContent = `${i + 1} of ${STEPS.length}`;
+  $("t-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $("tour").hidden = false; document.body.classList.add("touring");
+  $(id).scrollIntoView({behavior: "smooth"});
+}
+const end = () => { $("tour").hidden = true; document.body.classList.remove("touring"); document.querySelectorAll("section").forEach(s => s.classList.remove("lit")); };
+$("start").onclick = () => go(0);
+$("t-next").onclick = () => step === STEPS.length - 1 ? end() : go(step + 1);
+$("t-end").onclick = end;
+$("form").onsubmit = e => { e.preventDefault(); review(); };
+$("fix").onclick = fixAll;
+$("sample").onchange = () => open_($("sample").value);
+$("file").onchange = show;
+$("copy").onclick = () => navigator.clipboard.writeText($("code").textContent).then(() => $("copied").textContent = "Copied", () => $("copied").textContent = "Copy failed: select the text");
+$("run").onclick = lab;
+$("all").onclick = () => { applied.push(...findings.map(f => f.id)); reconcile(); };
+$("reset").onclick = () => { applied = []; reconcile(); };
+(async () => {
+  setup = await api("/api/setup");
+  form();
+  options($("sample"), Object.keys(setup.samples));
+  [...$("sample").options].forEach(o => o.textContent = setup.samples[o.value].label);
+  await Promise.all([open_("first"), lab(), reconcile()]);
+})().catch(e => $("err").textContent = e.message);
+</script>
+</body>
+</html>
