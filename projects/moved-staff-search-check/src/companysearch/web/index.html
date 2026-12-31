@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can company search still show her old files?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <p class="kicker">For whoever runs a company's file search. All people and files are made up.</p>
+    <h1>Ana moved to Sales. Can search still show Finance files?</h1>
+    <p class="lead">A company search saves a list of who may open each file. When someone changes teams, the saved list stays old. After the test you can press one button to update it.</p>
+    <dl class="io">
+      <div><dt>Goes in</dt><dd>One change to what Ana may open, in a company of 40 files and 5 people.</dd></div>
+      <div><dt>Comes out</dt><dd>30 test questions searched as Ana: how many turn out right (she finds the answer if allowed, and does not if not), and each file shown that she may not open.</dd></div>
+    </dl>
+    <div class="ask">
+      <label for="change">The change</label>
+      <select id="change">
+        <option value="move">Ana moved from Finance to Sales</option>
+        <option value="unshare">Finance stopped sharing its pay review with Ana</option>
+      </select>
+      <button id="run" class="primary">Ask the 30 questions as Ana</button>
+    </div>
+    <p class="note">Google Cloud's company search also saves such a list. This page tests the idea with its own simple word search, not with Google's.
+      <button id="tour-start" class="link">Walk me through this test in 4 steps</button></p>
+    <p id="problem" class="problem" role="alert" hidden></p>
+
+    <section id="result" hidden>
+      <p id="verdict" class="verdict" role="status"></p>
+      <ol id="scores" class="scores"></ol>
+      <p class="note rule">Correct means the answer comes from the file that holds it. If Ana may not open that file, correct means it is not shown.</p>
+      <div id="closed"></div>
+      <div class="act">
+        <button id="update" class="primary">Bring the readers up to date</button>
+        <button id="reset">Reset sample data</button>
+        <p id="update-note" class="note"></p>
+      </div>
+      <details id="questions"><summary>The 30 questions and what Ana got</summary><ul id="rows"></ul></details>
+      <details id="cloud"><summary>The same setup on Google Cloud</summary>
+        <p>These are for a real Google Cloud project. This page has not run them there.</p>
+        <h3>1. Setup file (Terraform)</h3>
+        <pre id="terraform"></pre>
+        <h3>2. Import file: one line for each file whose readers changed</h3>
+        <p><a id="import-link" download="metadata-changes.jsonl">Download the import file</a></p>
+        <pre id="import-file"></pre>
+        <h3>3. Request that imports it</h3>
+        <pre id="request"></pre>
+      </details>
+    </section>
+
+    <details id="company"><summary>The made-up company: who may open what before the change</summary>
+      <div class="table"><table><thead><tr><th>File</th><th>Team</th><th>Readers</th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </main>
+  <aside id="tour" hidden aria-live="polite">
+    <p><strong id="tour-count"></strong> <span id="tour-text"></span></p>
+    <div><button id="tour-next" class="primary"></button> <button id="tour-end">Leave the tour</button></div>
+  </aside>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+:root { --ink: #16202b; --soft: #55636f; --line: #dbe1e7; --page: #f6f7f9; --card: #fff;
+  --blue: #1d4ed8; --bad: #b42318; --bad-bg: #fdf0ee; --good: #067647; --good-bg: #ecf8f1; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 20px 16px 140px; }
+h1 { font-size: clamp(1.6rem, 4.2vw, 2.4rem); line-height: 1.15; margin: 4px 0 10px; letter-spacing: -0.015em; }
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+h3 { font-size: .95rem; margin: 16px 0 6px; }
+.kicker { margin: 0; color: var(--soft); font-size: .85rem; }
+.lead { font-size: 1.05rem; margin: 0 0 12px; }
+.io { margin: 0 0 14px; border-left: 3px solid var(--blue); padding-left: 12px; }
+.io div { display: flex; gap: 10px; margin: 4px 0; }
+.io dt { font-weight: 700; flex: 0 0 6.2em; }
+.io dd { margin: 0; }
+.ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.ask label { font-weight: 600; width: 100%; }
+select { font: inherit; padding: 9px 8px; border: 1px solid #9aa7b3; border-radius: 8px; max-width: 100%; min-width: 0; flex: 1 1 260px; background: var(--card); color: inherit; }
+button { font: inherit; padding: 9px 16px; border: 1px solid #9aa7b3; border-radius: 8px; background: var(--card); color: inherit; cursor: pointer; }
+button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+button:disabled { background: #e6eaee; border-color: #c5ced6; color: #5d6974; cursor: not-allowed; }
+button.link { border: 0; background: none; padding: 0; color: var(--blue); text-decoration: underline; }
+.note { color: var(--soft); font-size: .88rem; margin: 10px 0 0; }
+.rule { margin: -6px 0 14px; }
+.problem { color: var(--bad); font-weight: 600; }
+.verdict { font-size: 1.25rem; font-weight: 700; margin: 24px 0 12px; scroll-margin-top: 16px; }
+.scores { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.scores li { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--good); border-radius: 10px; padding: 12px; }
+.scores li.bad { border-top-color: var(--bad); }
+.scores p { margin: 0; color: var(--soft); font-size: .9rem; }
+.scores b { display: block; font-size: 1.7rem; line-height: 1.2; color: var(--ink); }
+.scores .count { display: flex; flex-wrap: wrap; column-gap: 14px; margin-top: 6px; }
+.scores b { white-space: nowrap; }
+.scores .bad .leak b { color: var(--bad); }
+.box { border-radius: 10px; padding: 12px 14px; border: 1px solid; }
+.box.bad { background: var(--bad-bg); border-color: #efb4ad; }
+.box.good { background: var(--good-bg); border-color: #a6d9bd; }
+.box p { margin: 0; }
+.box ul { margin: 0; padding-left: 18px; columns: 16em; }
+.act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+.act .note { width: 100%; margin: 0; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+summary { cursor: pointer; font-weight: 600; }
+#rows { list-style: none; padding: 0; margin: 8px 0 0; }
+#rows li { border-top: 1px solid var(--line); padding: 8px 0; overflow-wrap: anywhere; }
+#rows p { margin: 2px 0; }
+.tag { display: inline-block; font-size: .78rem; font-weight: 700; border-radius: 4px; padding: 0 6px; margin-right: 6px; background: var(--good-bg); color: var(--good); }
+.tag.bad { background: var(--bad-bg); color: var(--bad); }
+pre { overflow: auto; max-height: 300px; max-width: 100%; background: #101820; color: #e6edf3; border-radius: 8px; padding: 10px; font-size: .76rem; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; margin-top: 8px; }
+th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); }
+#tour { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 560px; margin: 0 auto; background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 30px rgb(0 0 0 / .25); }
+#tour p { margin: 0 0 8px; }
+#tour button:not(.primary) { background: transparent; color: #fff; }
+[hidden] { display: none !important; }
