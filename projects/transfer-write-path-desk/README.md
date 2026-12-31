@@ -4,8 +4,6 @@ A money transfer service in Java 21, Spring Boot and Postgres, with a page that 
 a retried request, a crash after the commit, a relay that delivers twice, eight transfers at once and a
 request for another firm's account. Each guard can be switched off to see what it was holding back.
 
-**Live demo: [transfer-write-path-desk-demo.tanglement.dev](https://transfer-write-path-desk-demo.tanglement.dev)**
-
 All firms, households and amounts are made up, and no money moves.
 
 ## REST
