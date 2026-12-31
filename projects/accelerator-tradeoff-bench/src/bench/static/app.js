@@ -39,7 +39,7 @@ function fail(message) {
 }
 
 function card(title, r) {
-  if (!r.fits) return `<div class="find bad"><b>${title}: does not fit</b>Weights and one request need more than ${num(r.have_gb)} GB. Use at least ${r.min_chips} chips.</div>`;
+  if (!r.fits) return `<div class="find bad"><b>${title}: does not fit</b>Weights and one request need more than the ${num(r.have_gb)} GB these chips can use. Use at least ${r.min_chips} chips.</div>`;
   const tiles = [[num(r.tokens_s), "tokens/s, all users"], [num(r.user_tokens_s), "tokens/s, one user"], [num(r.ttft_s) + " s", "first token"],
     [num(r.joules_token) + " J", "energy per token"], ["$" + num(r.usd_mtok), "per million tokens"], [`${r.batch} of ${num(r.max_batch)}`, "requests at once / room"]];
   const bar = ["compute", "memory", "network"].map((k) => `<i class="${k}" style="width:${(r.share[k] * 100).toFixed(1)}%"></i>`).join("");
