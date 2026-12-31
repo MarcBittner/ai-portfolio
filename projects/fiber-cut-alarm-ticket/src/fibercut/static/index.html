@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One repair ticket from a flood of network alarms</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-first="{{FIRST}}">
+<main>
+<header>
+  <h1>{{COUNT}} network alarms. Which one thing broke?</h1>
+  <p class="lead">A fiber cable was cut and every device is complaining. This page turns the flood into <b>one repair ticket</b>.</p>
+  <dl class="io">
+    <dt>Goes in</dt><dd>{{COUNT}} alarm messages, and the records of which cable carries which customer.</dd>
+    <dt>Comes out</dt><dd>The broken cable, who is cut off, and who lost their backup route.</dd>
+  </dl>
+  <p class="actions"><button id="go" class="primary">Find what broke</button> <button id="tourbtn" class="quiet">Show me around</button></p>
+  <p class="made">The network, customers and alarms are made up.</p>
+  <p id="status" role="status"></p>
+</header>
+
+<section id="result" hidden>
+  <div id="warn" class="warn" hidden></div>
+  <div class="cols">
+    <article id="ticket" class="card"></article>
+    <div id="mapbox" class="card">
+      <h2>The network</h2>
+      <svg id="map" viewBox="0 0 1000 560" role="img" aria-label="Map of the made-up network with the broken cable marked"></svg>
+      <p class="legend"><span class="k cut"></span>broken cable <span class="k two"></span>separate fault</p>
+      <p class="hint">Tap a grey cable to cut that one instead.</p>
+    </div>
+  </div>
+
+  <section id="change" class="card">
+    <h2>Now change something</h2>
+    <label for="cut">Cut a different cable section (a stretch of cable between two places)</label>
+    <select id="cut"></select>
+    <label for="drop">Delete one router connection from the records, as if nobody had written it down</label>
+    <select id="drop"></select>
+    <p><button id="reset">Reset to the first visit</button></p>
+  </section>
+
+  <article id="second" class="card"></article>
+
+  <article id="score" class="card"></article>
+
+  <article class="card">
+    <h2>How it decides</h2>
+    <p>An alarm can only be explained by a fault the alarming thing depends on: a connection depends on the cables it runs through, a customer line on the connections it uses. The page picks the fewest faults that explain the alarms. When two answers are equally few, it prefers the one that leaves fewer connections silent that should have complained. If they still cannot be told apart, it names all of them.</p>
+    <p>Network operators work this way: find the cause on a map of what depends on what, then raise one alarm that lists who is affected. See <a href="https://www.rfc-editor.org/rfc/rfc9417" rel="noopener">IETF RFC 9417</a> (dependency graph, root cause and affected services), <a href="https://www.rfc-editor.org/rfc/rfc8632#section-3.6" rel="noopener">IETF RFC 8632 section 3.6</a> (one alarm for the underlying problem) and <a href="https://github.com/OpenNMS/alec" rel="noopener">OpenNMS ALEC</a> (correlation from the network inventory). This page is a small program of its own, not one of those products.</p>
+    <details>
+      <summary id="rawsum">The alarm messages as they arrived</summary>
+      <p class="small">Syslog lines in the <a href="https://www.rfc-editor.org/rfc/rfc5424" rel="noopener">RFC 5424</a> format, written by a simulator. The part that decides gets these lines and the records, never the answer. A few messages are lost on the way, as happens with real ones.</p>
+      <pre id="raw" tabindex="0"></pre>
+    </details>
+  </article>
+</section>
+</main>
+<div id="tour" role="dialog" aria-labelledby="tourtitle" hidden>
+  <p class="small" id="tourstep"></p>
+  <h2 id="tourtitle"></h2>
+  <p id="tourtext"></p>
+  <p><button id="tournext" class="primary"></button> <button id="tourclose">Close</button></p>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
