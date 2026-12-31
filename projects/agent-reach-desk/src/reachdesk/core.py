@@ -8,8 +8,12 @@ HELD = ("send", "delete")
 
 
 def used(p):
-    return "never used" if p["last_used"] is None else (
-        "used today" if p["last_used"] == 0 else f"last used {p['last_used']} day{'' if p['last_used'] == 1 else 's'} ago")
+    days = p["last_used"]
+    if days is None:
+        return "never used"
+    if days == 0:
+        return "used today"
+    return f"last used {days} day{'' if days == 1 else 's'} ago"
 
 
 def suggested(agent):
