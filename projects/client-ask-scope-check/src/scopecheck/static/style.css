@@ -1,0 +1,44 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2330}
+header,main,footer{max-width:1180px;margin:0 auto;padding:0 16px}
+h1{font-size:1.55rem;line-height:1.2;margin:14px 0 6px}
+h2{font-size:1.1rem;margin:0 0 8px}
+h3{font-size:1rem;margin:0 0 4px}
+.lead{margin:0 0 4px}
+.made,.small{font-size:.85rem;color:#5a6475}
+.made{margin:0 0 10px}
+main{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:900px){main{grid-template-columns:1fr 1fr;align-items:start}}
+.card,.page{background:#fff;border:1px solid #d9dde4;border-radius:10px;padding:14px;margin-bottom:12px}
+label,legend{font-weight:600}
+select{width:100%;margin:6px 0;padding:9px;font:inherit;border:1px solid #9aa3b2;border-radius:8px;background:#fff}
+blockquote{margin:0 0 10px;padding:8px 12px;border-left:4px solid #9aa3b2;background:#f4f5f7}
+button{font:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+.primary,.secondary{border-radius:8px;padding:11px 16px;border:1px solid #1f4fbf}
+.primary{width:100%;background:#1f4fbf;color:#fff;font-weight:600}
+.secondary{background:#fff;color:#1f4fbf}
+.links{display:flex;gap:18px;margin:8px 0 0}
+.link{background:none;border:0;padding:4px 0;color:#1f4fbf;text-decoration:underline}
+#verdict{font-size:1.4rem;padding:8px 12px;border-radius:8px}
+.v-in #verdict{background:#dcf3e2}
+.v-out #verdict{background:#fbdcda}
+.v-partly #verdict{background:#fdeec2}
+.quote{margin:8px 0}
+.quote q{font-weight:600}
+mark.m-in{background:#bfe8ca}
+mark.m-out{background:#ffd9a0}
+input[type=range]{width:100%}
+fieldset{border:0;padding:0;margin:10px 0 0}
+fieldset label{display:block;font-weight:400;padding:3px 0}
+pre{white-space:pre-wrap;word-wrap:break-word;font:inherit;background:#f4f5f7;border-radius:8px;padding:10px;margin:0 0 10px}
+.page p{margin:0 0 10px}
+.page table{width:100%;border-collapse:collapse;font-size:.85rem}
+.page td{border-top:1px solid #e5e8ee;padding:2px 0}
+.page td:last-child{text-align:right}
+footer{font-size:.9rem;color:#414b5c;padding-bottom:180px}
+#tour{position:fixed;left:12px;right:12px;bottom:12px;max-width:420px;margin:0 auto;background:#1c2330;color:#fff;border-radius:10px;padding:12px 16px;box-shadow:0 8px 30px #0005;z-index:5}
+#tour p{margin:0 0 8px}
+#tour .small{color:#c3cad6}
+#tour .link{color:#cfe0ff;margin-left:10px}
+.lit{outline:3px solid #f0a020;outline-offset:2px}

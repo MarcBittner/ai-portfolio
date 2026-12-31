@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is the client's new request already in the contract?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Is the client's new request already in the contract?</h1>
+  <p class="lead">For the person running a client project. <b>In:</b> the client's mail and the statement of work (the signed list of what the project includes). <b>Out:</b> in, not in, or partly, the sentence that decides it, and a reply you could send.</p>
+  <p class="made">The client, contract, mails and prices are made up.</p>
+</header>
+<main>
+  <section class="work">
+    <div class="card" id="ask">
+      <label for="mail">A mail from the client</label>
+      <select id="mail"></select>
+      <blockquote id="mailtext"></blockquote>
+      <button id="go" class="primary">Check it against the contract</button>
+      <p class="links"><button type="button" class="link" id="tourbtn">Show me around</button><button type="button" class="link" id="reset">Start again</button></p>
+    </div>
+    <div id="result" aria-live="polite" hidden>
+      <div class="card" id="verdictcard">
+        <h2 id="verdict"></h2>
+        <div id="quotes"></div>
+        <p class="small" id="checked"></p>
+      </div>
+      <div class="card" id="change" hidden>
+        <h2>If you add it</h2>
+        <label for="hours">Extra hours your team needs: <b id="hoursval"></b></label>
+        <input type="range" id="hours" min="1" step="1">
+        <div class="options">
+          <div><h3>1. Change order <span class="small">(a signed add-on to the contract)</span></h3><p id="opt1"></p></div>
+          <fieldset><legend>2. Same price and date: take something out</legend><div id="takes"></div><p id="opt2"></p></fieldset>
+        </div>
+        <p class="small" id="ratecard"></p>
+      </div>
+      <div class="card" id="replycard">
+        <h2>Draft reply</h2>
+        <pre id="draft"></pre>
+        <button id="copy" class="secondary">Copy the reply</button> <span class="small" id="copied"></span>
+        <p class="small">Nothing is sent from here. You read it and send it from your own mail.</p>
+      </div>
+    </div>
+  </section>
+  <section class="contract" id="contract" aria-label="Statement of work"></section>
+</main>
+<footer>
+  <p><b>How it decides.</b> A Claude model read each mail against this contract when the page was built; its answers are recorded and no model runs now. Code looks for the quoted sentence in the contract, word for word, and rejects an answer without one. Price and date are arithmetic.</p>
+  <p><b>Why a change order.</b> Virginia's state <a href="https://www.vita.virginia.gov/media/vitavirginiagov/it-governance/psgs/pdf/COV-ITRM-Project-Management-Guideline-CPM-110-05.pdf" rel="noopener">project management guideline</a> says any change to scope, schedule and budget goes through a change control process with an impact analysis.</p>
+</footer>
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <p class="small" id="tourstep"></p><p id="tourtext"></p>
+  <button id="tournext" class="secondary">Next</button> <button type="button" class="link" id="tourclose">Close</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
