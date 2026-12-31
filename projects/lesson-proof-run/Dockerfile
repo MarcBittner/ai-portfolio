@@ -10,8 +10,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN bun run build
 
 FROM node:22-alpine
-RUN apk add --no-cache postgresql15 libstdc++ \
- && mkdir -p /usr/lib/postgresql/15 && ln -s /usr/libexec/postgresql15 /usr/lib/postgresql/15/bin
+# The start script names PostgreSQL 15's Debian path; Alpine has 17 at another one.
+RUN apk add --no-cache bash postgresql17
+RUN mkdir -p /usr/lib/postgresql/15 && ln -s /usr/libexec/postgresql17 /usr/lib/postgresql/15/bin
 RUN adduser -D -u 1001 app
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app

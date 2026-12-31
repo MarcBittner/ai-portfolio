@@ -14,7 +14,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
 FROM manifests AS modules
-RUN npm ci --no-audit --no-fund --omit=dev -w money-flow-breaker -w gift-flow -w api
+# Prisma's command-line tool and what only it loads are used at build time, not by the running API.
+RUN npm ci --no-audit --no-fund --omit=dev -w money-flow-breaker -w gift-flow -w api \
+ && cd node_modules && rm -rf prisma typescript effect @electric-sql @types @prisma/studio-core @prisma/engines @prisma/dev
 
 # Alpine's PostgreSQL package with Node: a fraction of the size of the Debian images.
 FROM node:22-alpine AS base

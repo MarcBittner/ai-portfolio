@@ -1,6 +1,7 @@
 FROM python:3.11-alpine
-RUN apk add --no-cache postgresql15 libstdc++ \
- && mkdir -p /usr/lib/postgresql/15 && ln -s /usr/libexec/postgresql15 /usr/lib/postgresql/15/bin
+# The start script names PostgreSQL 15's Debian path; Alpine has 17 at another one.
+RUN apk add --no-cache bash postgresql17
+RUN mkdir -p /usr/lib/postgresql/15 && ln -s /usr/libexec/postgresql17 /usr/lib/postgresql/15/bin
 RUN adduser -D -u 1001 app
 WORKDIR /app
 COPY requirements.lock ./
