@@ -161,7 +161,7 @@ def note(p: dict) -> str:
         if c["weeks_late"] < 0:
             state = f"{-c['weeks_late']} weeks early"
         lines.append(f"{c['name']}: {state}. Go-live {nice(c['go_live'])} (planned {nice(c['planned_go_live'])}).")
-        lines += [f"  Cause: {t['name']} is running {t['slip']} weeks over." for t in c["tasks"] if t["slip"]]
+        lines += [f"  Cause: the step '{t['name']}' is running {t['slip']} weeks over." for t in c["tasks"] if t["slip"]]
         for o in c["options"]:
             if o["taken"]:
                 lines.append(f"  Recovery in the plan: {o['label']} (cost ${o['cost']:,}, wins {o['weeks_won']} weeks).")
