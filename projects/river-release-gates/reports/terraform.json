@@ -1,0 +1,13 @@
+{
+ "taken": "2026-12-31 13:28 UTC",
+ "trivy": {
+  "failures": 0,
+  "checks_passed": 87,
+  "command": "trivy config infra"
+ },
+ "terraform": "1.9.8 fmt -check and validate passed (provider hashicorp/aws 5.100.0)",
+ "files": {
+  "main.tf": "b14396fee5a82108916a0dce07b3075230c4cb91d65c6df4ee231352979cf566",
+  "variables.tf": "f4fa4ff5c006f3996c1222ebcb5de293c490839367a00dc9ae6f23a470c10386"
+ }
+}

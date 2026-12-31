@@ -1,0 +1,940 @@
+{
+ "tool": "trivy 0.77.0",
+ "command": "trivy image --platform linux/arm64 --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed",
+ "image": "python:3.9.7-slim-bullseye",
+ "platform": "linux/arm64",
+ "scanned": "2026-12-31 13:27 UTC",
+ "findings": [
+  {
+   "id": "CVE-2022-1664",
+   "package": "dpkg",
+   "installed": "1.20.9",
+   "fixed": "1.20.10",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-1304",
+   "package": "e2fsprogs",
+   "installed": "1.46.2-2",
+   "fixed": "1.46.2-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2025-68973",
+   "package": "gpgv",
+   "installed": "2.2.27-2",
+   "fixed": "2.2.27-2+deb11u3",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-1271",
+   "package": "gzip",
+   "installed": "1.10-4",
+   "fixed": "1.10-4+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2021-33574",
+   "package": "libc-bin",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u3",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-23218",
+   "package": "libc-bin",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u3",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-23219",
+   "package": "libc-bin",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u3",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2021-3999",
+   "package": "libc-bin",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u4",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-4911",
+   "package": "libc-bin",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u7",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-2961",
+   "package": "libc-bin",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u9",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-33599",
+   "package": "libc-bin",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u10",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2021-33574",
+   "package": "libc6",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u3",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-23218",
+   "package": "libc6",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u3",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-23219",
+   "package": "libc6",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u3",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2021-3999",
+   "package": "libc6",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u4",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-4911",
+   "package": "libc6",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u7",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-2961",
+   "package": "libc6",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u9",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-33599",
+   "package": "libc6",
+   "installed": "2.31-13+deb11u2",
+   "fixed": "2.31-13+deb11u10",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-1304",
+   "package": "libcom-err2",
+   "installed": "1.46.2-2",
+   "fixed": "1.46.2-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-22822",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u1",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-22823",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u1",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-22824",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u1",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-23852",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u1",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-25235",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u2",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-25236",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u2",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-25315",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u2",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2024-45491",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u6",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2024-45492",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u6",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2021-45960",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2021-46143",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-22825",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-22826",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-22827",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-23990",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-25314",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-40674",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u4",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-43680",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u5",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-52425",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u6",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-45490",
+   "package": "libexpat1",
+   "installed": "2.2.10-2",
+   "fixed": "2.2.10-2+deb11u6",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-1304",
+   "package": "libext2fs2",
+   "installed": "1.46.2-2",
+   "fixed": "1.46.2-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2021-43618",
+   "package": "libgmp10",
+   "installed": "2:6.2.1+dfsg-1",
+   "fixed": "2:6.2.1+dfsg-1+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-33845",
+   "package": "libgnutls30",
+   "installed": "3.7.1-5",
+   "fixed": "3.7.1-5+deb11u10",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2026-42010",
+   "package": "libgnutls30",
+   "installed": "3.7.1-5",
+   "fixed": "3.7.1-5+deb11u10",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-2509",
+   "package": "libgnutls30",
+   "installed": "3.7.1-5",
+   "fixed": "3.7.1-5+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-0361",
+   "package": "libgnutls30",
+   "installed": "3.7.1-5",
+   "fixed": "3.7.1-5+deb11u3",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-0553",
+   "package": "libgnutls30",
+   "installed": "3.7.1-5",
+   "fixed": "3.7.1-5+deb11u5",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-0567",
+   "package": "libgnutls30",
+   "installed": "3.7.1-5",
+   "fixed": "3.7.1-5+deb11u5",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2025-32988",
+   "package": "libgnutls30",
+   "installed": "3.7.1-5",
+   "fixed": "3.7.1-5+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2025-32990",
+   "package": "libgnutls30",
+   "installed": "3.7.1-5",
+   "fixed": "3.7.1-5+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-33846",
+   "package": "libgnutls30",
+   "installed": "3.7.1-5",
+   "fixed": "3.7.1-5+deb11u10",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-3833",
+   "package": "libgnutls30",
+   "installed": "3.7.1-5",
+   "fixed": "3.7.1-5+deb11u10",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-42009",
+   "package": "libgnutls30",
+   "installed": "3.7.1-5",
+   "fixed": "3.7.1-5+deb11u10",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-37371",
+   "package": "libgssapi-krb5-2",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u5",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-42898",
+   "package": "libgssapi-krb5-2",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u3",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-37370",
+   "package": "libgssapi-krb5-2",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u5",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-40355",
+   "package": "libgssapi-krb5-2",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-40356",
+   "package": "libgssapi-krb5-2",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-37371",
+   "package": "libk5crypto3",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u5",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-42898",
+   "package": "libk5crypto3",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u3",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-37370",
+   "package": "libk5crypto3",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u5",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-40355",
+   "package": "libk5crypto3",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-40356",
+   "package": "libk5crypto3",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-37371",
+   "package": "libkrb5-3",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u5",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-42898",
+   "package": "libkrb5-3",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u3",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-37370",
+   "package": "libkrb5-3",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u5",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-40355",
+   "package": "libkrb5-3",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-40356",
+   "package": "libkrb5-3",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-37371",
+   "package": "libkrb5support0",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u5",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-42898",
+   "package": "libkrb5support0",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u3",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-37370",
+   "package": "libkrb5support0",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u5",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-40355",
+   "package": "libkrb5support0",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-40356",
+   "package": "libkrb5support0",
+   "installed": "1.18.3-6+deb11u1",
+   "fixed": "1.18.3-6+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-1271",
+   "package": "liblzma5",
+   "installed": "5.2.5-2",
+   "fixed": "5.2.5-2.1~deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-29458",
+   "package": "libncursesw6",
+   "installed": "6.2+20201114-2",
+   "fixed": "6.2+20201114-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-29491",
+   "package": "libncursesw6",
+   "installed": "6.2+20201114-2",
+   "fixed": "6.2+20201114-2+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2025-6020",
+   "package": "libpam-modules",
+   "installed": "1.4.0-9+deb11u1",
+   "fixed": "1.4.0-9+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2025-6020",
+   "package": "libpam-modules-bin",
+   "installed": "1.4.0-9+deb11u1",
+   "fixed": "1.4.0-9+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2025-6020",
+   "package": "libpam-runtime",
+   "installed": "1.4.0-9+deb11u1",
+   "fixed": "1.4.0-9+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2025-6020",
+   "package": "libpam0g",
+   "installed": "1.4.0-9+deb11u1",
+   "fixed": "1.4.0-9+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-1586",
+   "package": "libpcre2-8-0",
+   "installed": "10.36-2",
+   "fixed": "10.36-2+deb11u1",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-1587",
+   "package": "libpcre2-8-0",
+   "installed": "10.36-2",
+   "fixed": "10.36-2+deb11u1",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2021-36690",
+   "package": "libsqlite3-0",
+   "installed": "3.34.1-3",
+   "fixed": "3.34.1-3+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-7104",
+   "package": "libsqlite3-0",
+   "installed": "3.34.1-3",
+   "fixed": "3.34.1-3+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-1304",
+   "package": "libss2",
+   "installed": "1.46.2-2",
+   "fixed": "1.46.2-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-0778",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1k-1+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-1292",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-2068",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u3",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-4450",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u4",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-0215",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u4",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-0286",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u4",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-0464",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u5",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2025-69421",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u5",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-28387",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u7",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-28388",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u7",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-28389",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u7",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-28390",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u7",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-45447",
+   "package": "libssl1.1",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-50387",
+   "package": "libsystemd0",
+   "installed": "247.3-6",
+   "fixed": "247.3-7+deb11u6",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-50868",
+   "package": "libsystemd0",
+   "installed": "247.3-6",
+   "fixed": "247.3-7+deb11u6",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2021-46848",
+   "package": "libtasn1-6",
+   "installed": "4.16.0-2",
+   "fixed": "4.16.0-2+deb11u1",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2022-29458",
+   "package": "libtinfo6",
+   "installed": "6.2+20201114-2",
+   "fixed": "6.2+20201114-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-29491",
+   "package": "libtinfo6",
+   "installed": "6.2+20201114-2",
+   "fixed": "6.2+20201114-2+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2021-46828",
+   "package": "libtirpc-common",
+   "installed": "1.3.1-1",
+   "fixed": "1.3.1-1+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2021-46828",
+   "package": "libtirpc3",
+   "installed": "1.3.1-1",
+   "fixed": "1.3.1-1+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-50387",
+   "package": "libudev1",
+   "installed": "247.3-6",
+   "fixed": "247.3-7+deb11u6",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-50868",
+   "package": "libudev1",
+   "installed": "247.3-6",
+   "fixed": "247.3-7+deb11u6",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-1304",
+   "package": "logsave",
+   "installed": "1.46.2-2",
+   "fixed": "1.46.2-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-29458",
+   "package": "ncurses-base",
+   "installed": "6.2+20201114-2",
+   "fixed": "6.2+20201114-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-29491",
+   "package": "ncurses-base",
+   "installed": "6.2+20201114-2",
+   "fixed": "6.2+20201114-2+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-29458",
+   "package": "ncurses-bin",
+   "installed": "6.2+20201114-2",
+   "fixed": "6.2+20201114-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-29491",
+   "package": "ncurses-bin",
+   "installed": "6.2+20201114-2",
+   "fixed": "6.2+20201114-2+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-0778",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1k-1+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-1292",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u2",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-2068",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u3",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-4450",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u4",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-0215",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u4",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-0286",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u4",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-0464",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1n-0+deb11u5",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2025-69421",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u5",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-28387",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u7",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-28388",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u7",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-28389",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u7",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-28390",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u7",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2026-45447",
+   "package": "openssl",
+   "installed": "1.1.1k-1+deb11u1",
+   "fixed": "1.1.1w-0+deb11u8",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2020-16156",
+   "package": "perl-base",
+   "installed": "5.32.1-4+deb11u2",
+   "fixed": "5.32.1-4+deb11u4",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-31484",
+   "package": "perl-base",
+   "installed": "5.32.1-4+deb11u2",
+   "fixed": "5.32.1-4+deb11u4",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2023-47038",
+   "package": "perl-base",
+   "installed": "5.32.1-4+deb11u2",
+   "fixed": "5.32.1-4+deb11u3",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-37434",
+   "package": "zlib1g",
+   "installed": "1:1.2.11.dfsg-2",
+   "fixed": "1:1.2.11.dfsg-2+deb11u2",
+   "severity": "CRITICAL"
+  },
+  {
+   "id": "CVE-2018-25032",
+   "package": "zlib1g",
+   "installed": "1:1.2.11.dfsg-2",
+   "fixed": "1:1.2.11.dfsg-2+deb11u1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-40897",
+   "package": "setuptools",
+   "installed": "57.5.0",
+   "fixed": "65.5.1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2024-6345",
+   "package": "setuptools",
+   "installed": "57.5.0",
+   "fixed": "70.0.0",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2025-47273",
+   "package": "setuptools",
+   "installed": "57.5.0",
+   "fixed": "78.1.1",
+   "severity": "HIGH"
+  },
+  {
+   "id": "CVE-2022-40898",
+   "package": "wheel",
+   "installed": "0.37.0",
+   "fixed": "0.38.1",
+   "severity": "HIGH"
+  }
+ ]
+}

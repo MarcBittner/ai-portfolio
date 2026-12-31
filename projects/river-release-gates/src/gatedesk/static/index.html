@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>River release gates</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#16232e;--mute:#566675;--line:#d5dde4;--go:#166a43;--stop:#b0271f;--accent:#0b5a8f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:860px;margin:0 auto;padding:16px 16px 220px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.92rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+button,.btn{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-block;min-height:44px}
+button.plain{background:#fff;color:var(--accent)}button:disabled{opacity:.55;cursor:wait}
+label{display:flex;gap:10px;align-items:flex-start;padding:8px 0}input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.gate{border:1px solid var(--line);border-left:6px solid var(--go);border-radius:8px;padding:10px 12px;margin:8px 0}
+.gate.stop{border-left-color:var(--stop);background:#fdf4f3}
+.tag{font-weight:700;color:var(--go);margin-right:8px}.stop .tag{color:var(--stop)}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem}
+pre{background:#101a22;color:#e4edf3;padding:10px;border-radius:8px;overflow:auto;max-height:320px;white-space:pre-wrap}
+summary{cursor:pointer;color:var(--accent);padding:8px 0}
+ul{margin:.4em 0;padding-left:20px}
+#verdict{font-weight:700;font-size:1.05rem}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:844px;margin:0 auto;background:#10273a;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0006;display:none}
+#tour button{background:#fff;color:#10273a;border-color:#fff}#tour button.plain{background:transparent;color:#fff}
+.hl{outline:3px solid #f0a500;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>River release gates</h1>
+<p>Put a fault into a small river gauge service and watch the release stop. Take the repair, then download the release paper for the change control board.</p>
+<p class="mute">Every gauge, level and rainfall figure is made up. An independent demo, not tied to any agency.</p>
+<div class="row"><button id="startTour">Take the tour</button></div>
+
+<section>
+<h2>What runs here, and what does not</h2>
+<p><b>Runs when you press the button</b>, on a private copy of the service: Ruff, the tests with coverage and every outbound connection refused, the credential search, and the dependency match against a dated copy of the OSV advisories.</p>
+<p><b>Made earlier and shown raw</b>: the Trivy container image reports and the Terraform validate and Trivy scan reports, each with its date.</p>
+<p><b>Shown, not run here</b>: the GitLab CI and GitHub Actions files and every AWS step. This page deploys nothing to AWS, and nothing you type is run.</p>
+</section>
+
+<section id="pick">
+<h2>1. Choose what goes wrong</h2>
+<div id="faults"></div>
+<div class="row"><button id="run">Run the gates</button><button id="clear" class="plain">Clear</button></div>
+</section>
+
+<section id="results" hidden>
+<h2>2. The gates</h2>
+<p id="verdict" role="status"></p>
+<div class="row" id="actions"></div>
+<div id="gates"></div>
+<details id="diffBox"><summary>Code changes in this run</summary><pre id="diff"></pre></details>
+</section>
+
+<section id="files">
+<h2>3. The project's files</h2>
+<p class="mute">Both pipeline files call the same gate code this page runs.</p>
+<div class="row" id="fileButtons"></div>
+<pre id="fileText" hidden></pre>
+</section>
+</main>
+
+<div id="tour" role="dialog" aria-label="Guided tour">
+<p id="tourText"></p>
+<div class="row"><button id="tourNext">Next</button><button id="tourStop" class="plain">Close tour</button></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let catalog, last = null, stoppedRun = null, busy = false;
+
+const ticked = () => [...document.querySelectorAll('#faults input:checked')].map(i => i.value);
+
+async function run(faults, repaired) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll('button').forEach(b => { if (!b.closest('#tour')) b.disabled = true; });
+  $('results').hidden = false;
+  $('verdict').textContent = 'Running the gates…';
+  $('gates').textContent = ''; $('actions').textContent = '';
+  try {
+    const reply = await fetch('api/run', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({faults, repaired, previous: stoppedRun})});
+    const data = await reply.json();
+    if (!reply.ok) throw new Error(data.detail?.message || 'the run failed');
+    show(data);
+  } catch (error) {
+    $('verdict').textContent = 'No result: ' + error.message + '. Press Run the gates again.';
+  } finally {
+    busy = false;
+    document.querySelectorAll('button').forEach(b => b.disabled = false);
+  }
+}
+
+function show(data) {
+  last = data;
+  const stops = data.gates.filter(g => !g.passed);
+  if (stops.length) stoppedRun = data.id;
+  $('verdict').textContent = stops.length
+    ? `Release stopped: ${stops.length} of ${data.gates.length} gates, run ${data.id}, ${data.seconds} s.`
+    : `All ${data.gates.length} gates passed, run ${data.id}, ${data.seconds} s.`;
+  $('verdict').style.color = stops.length ? 'var(--stop)' : 'var(--go)';
+  if (stops.length) {
+    const fix = el('button', 'Take the repair and run again');
+    fix.id = 'repair';
+    fix.onclick = () => run(data.faults, data.faults);
+    $('actions').append(fix);
+  } else {
+    const link = el('a', 'Download the release paper', 'btn');
+    link.id = 'paper'; link.href = `api/run/${data.id}/paper.md`; link.setAttribute('download', '');
+    $('actions').append(link);
+  }
+  $('gates').textContent = '';
+  for (const g of [...stops, ...data.gates.filter(g => g.passed)]) {
+    const box = el('div', undefined, 'gate' + (g.passed ? '' : ' stop'));
+    const head = el('div');
+    head.append(el('span', g.passed ? 'PASS' : 'STOP', 'tag'), el('b', g.name));
+    box.append(head, el('div', g.measured), el('div', g.source, 'mute'));
+    if (g.findings.length) {
+      const list = el('ul');
+      for (const f of g.findings.slice(0, 4)) {
+        const item = el('li');
+        item.append(el('code', `${f.file}:${f.line}`), document.createTextNode(' ' + f.message));
+        list.append(item);
+      }
+      if (g.findings.length > 4) list.append(el('li', `and ${g.findings.length - 4} more in the report below`));
+      box.append(list);
+    }
+    const raw = el('details');
+    raw.append(el('summary', 'Rule and raw report'), el('p', g.policy), el('pre', g.raw || '(no report)'));
+    box.append(raw);
+    $('gates').append(box);
+  }
+  $('diff').textContent = data.diff || 'No change: the released tree as it stands.';
+}
+
+const steps = [
+  {text: 'Seven gates stand between a change and a release. First, run them on the code as it was last released.', at: '#run',
+   go: () => { setTicks([]); stoppedRun = null; return run([], []); }},
+  {text: 'All pass. Now two things go wrong at once: a feature arrives without tests, and a feed key lands in the sandbox code.', at: '#results',
+   go: () => { setTicks(['coverage', 'credential']); return run(['coverage', 'credential'], []); }},
+  {text: 'The release stops, and each gate names the file and line. Open "Rule and raw report" for what the tool printed. Next takes the repairs.', at: '#gates',
+   go: () => run(['coverage', 'credential'], ['coverage', 'credential'])},
+  {text: 'Green again. "Download the release paper" gives the board this run’s numbers, what stopped before, and the rollback steps.', at: '#actions', go: () => {}},
+  {text: 'Below are the two pipeline files and the Terraform for ECS Fargate, Aurora PostgreSQL and Lambda. Try the other faults on your own.', at: '#files', go: () => {}},
+];
+let step = -1;
+function setTicks(list) { document.querySelectorAll('#faults input').forEach(i => i.checked = list.includes(i.value)); }
+function mark(selector) {
+  document.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+  if (!selector) return;
+  const target = document.querySelector(selector);
+  target.classList.add('hl');
+  target.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function showStep() {
+  $('tour').style.display = 'block';
+  $('tourText').textContent = `${step + 1} of ${steps.length}. ${steps[step].text}`;
+  $('tourNext').textContent = step === steps.length - 1 ? 'Finish' : 'Next';
+  mark(steps[step].at);
+}
+function endTour() { step = -1; $('tour').style.display = 'none'; mark(null); }
+$('startTour').onclick = () => { step = 0; showStep(); };
+$('tourStop').onclick = endTour;
+$('tourNext').onclick = async () => {
+  if (busy) return;
+  const action = steps[step].go();
+  if (step === steps.length - 1) return endTour();
+  $('tourNext').disabled = true;
+  await action;
+  $('tourNext').disabled = false;
+  step += 1; showStep();
+};
+
+$('run').onclick = () => run(ticked(), []);
+$('clear').onclick = () => { setTicks([]); stoppedRun = null; last = null; $('results').hidden = true; };
+
+fetch('api/catalog').then(r => r.json()).then(data => {
+  catalog = data;
+  for (const f of data.faults) {
+    const label = el('label'), box = el('input'), text = el('span');
+    box.type = 'checkbox'; box.value = f.id;
+    text.append(document.createTextNode(f.title), el('div', 'Repair: ' + f.repair, 'mute'));
+    label.append(box, text);
+    $('faults').append(label);
+  }
+  for (const name of data.files) {
+    const button = el('button', name, 'plain');
+    button.onclick = async () => {
+      const reply = await fetch('api/file?name=' + encodeURIComponent(name));
+      $('fileText').hidden = false;
+      $('fileText').textContent = `# ${name}\n\n` + await reply.text();
+    };
+    $('fileButtons').append(button);
+  }
+});
+</script>
+</body>
+</html>

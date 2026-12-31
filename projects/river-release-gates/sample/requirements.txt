@@ -1,0 +1,5 @@
+boto3==1.45.11
+psycopg==3.3.11
+PyYAML==6.0.5
+requests==2.34.2
+urllib3==2.8.1

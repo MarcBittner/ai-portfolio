@@ -1,0 +1,8 @@
+$ terraform fmt -check
+ok
+$ terraform validate
+Success! The configuration is valid.
+
+Terraform v1.9.8
+on linux_amd64
++ provider registry.terraform.io/hashicorp/aws v5.100.0

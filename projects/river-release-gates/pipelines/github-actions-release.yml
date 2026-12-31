@@ -1,0 +1,52 @@
+# Copy to .github/workflows/ with the project at the repository root. The deploy job needs an AWS account and has not been run.
+name: release
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q -e '.[dev]'
+      - run: python -m gatedesk.gates lint
+      - run: python -m gatedesk.gates sandbox
+      - run: python -m gatedesk.gates coverage
+      - run: python -m gatedesk.gates secrets
+      - run: python -m gatedesk.gates dependencies
+      - run: pip install -q pip-audit && pip-audit -r sample/requirements.txt
+      - name: Container scan
+        run: |
+          image=$(awk '/^FROM /{print $2; exit}' sample/Dockerfile)
+          docker run --rm aquasec/trivy:0.77.0 image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$image"
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: "1.9.8" }
+      - run: terraform -chdir=infra fmt -check
+      - run: terraform -chdir=infra init -backend=false
+      - run: terraform -chdir=infra validate
+  deploy:
+    needs: gates
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 1
+      matrix:
+        environment: [dev, staging, production]
+    environment: ${{ matrix.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infra init
+      - run: terraform -chdir=infra apply -auto-approve -var-file="${{ matrix.environment }}.tfvars"
