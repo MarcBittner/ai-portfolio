@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training Layout and Hang Triage</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Training Layout and Hang Triage</h1>
+  <p>Cut a large model across many GPUs, and find the rank that stopped a run. All jobs and logs here are made up; the figures are rough arithmetic, not measurements.</p>
+  <button id="start">Guided tour</button>
+</header>
+<nav>
+  <button data-tab="plan" class="on">Plan the cut</button>
+  <button data-tab="hang">A run hangs</button>
+</nav>
+<main>
+  <section id="plan">
+    <form id="job">
+      <label>Parameters, billions<input name="params_b" type="number" step="any" value="70"></label>
+      <label>Layers<input name="layers" type="number" value="64"></label>
+      <label>Hidden size<input name="hidden" type="number" value="8192"></label>
+      <label>Tokens per sample<input name="tokens" type="number" value="32768"></label>
+      <label>Samples per GPU<input name="batch" type="number" value="1"></label>
+      <label>Share in experts, 0 to 0.99<input name="expert_share" type="number" step="any" value="0"></label>
+      <label>Experts<input name="experts" type="number" value="0"></label>
+      <label>GPUs in the job<input name="gpus" type="number" value="1024"></label>
+      <label>GPUs per node<input name="per_node" type="number" value="8"></label>
+      <label>Memory per GPU, GiB<input name="gpu_gib" type="number" step="any" value="80"></label>
+      <label class="check"><input name="checkpointing" type="checkbox" checked> Activation checkpointing</label>
+      <button class="primary" type="submit" id="go">Plan</button>
+    </form>
+    <p class="hint">Try: <button type="button" data-preset="video">400B with experts</button> <button type="button" data-preset="tight">Too long a sample</button></p>
+    <div id="best" aria-live="polite"></div>
+    <div class="scroll"><table id="rows"></table></div>
+    <details><summary>How the figures are made</summary>
+      <p>Per parameter: 2 bytes weight, 2 gradient, 8 AdamW. FSDP divides that over the data-parallel copies and gathers one full layer at a time. Without FSDP, expert parallel divides only the experts. Activations: 2 bytes for 2 values per token, hidden unit and layer with checkpointing, 20 without, divided by tensor and pipeline parts. 4 GiB held back.</p>
+      <p>Order of the table: layouts that fit first, then the fewest pipeline stages, the smallest tensor group, no FSDP before FSDP, the fewest expert parts. Tensor groups stay inside a node. Speed is not estimated.</p>
+    </details>
+  </section>
+  <section id="hang" hidden>
+    <p>Pick a sample or paste your own lines: <code>rank= node= seq= op= group= state=enter|done</code>. Fault lines start with <code>node=</code>.</p>
+    <p id="samples"></p>
+    <label>Ranks in the job<input id="world" type="number" min="1"></label>
+    <textarea id="log" rows="8" spellcheck="false" aria-label="Log lines"></textarea>
+    <button class="primary" id="find">Find the rank</button>
+    <div id="verdict" aria-live="polite"></div>
+    <div id="grid" role="img" aria-label="One square per rank"></div>
+    <p class="key" id="key" hidden><i class="k bad"></i>never arrived <i class="k wait"></i>waiting <i class="k fine"></i>other</p>
+  </section>
+  <p id="error" role="alert"></p>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour" hidden><p></p><div><button id="stop">Close</button><button class="primary" id="next">Next</button></div></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
