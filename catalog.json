@@ -12001,7 +12001,7 @@
   },
   {
     "name": "agent-permission-rule-finder",
-    "tag": "A team wants its AI coding agent (a tool that writes code and runs commands) to do something.",
+    "tag": "A team wants its coding agent to do something: is it allowed, and which rule says so?",
     "url": "https://agent-permission-rule-finder.demo.tanglement.ai"
   },
   {

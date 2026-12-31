@@ -126,7 +126,7 @@ function clear() {
 }
 
 const TOUR = [
-  ["push-main", false, "A push to the main branch. The firm forbids it."],
+  ["push-main", false, "Code sent to everyone's shared copy without review. The firm forbids it."],
   ["push-main", true, "The team lead tries to allow it. It stays stopped, and the page says why."],
   ["install", false, "A new package. Only the team asks for a person here."],
   ["install", true, "The team lead allows it. The answer changes and last month is counted again."],

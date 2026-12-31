@@ -31,9 +31,9 @@ UNITS = {
 
 TEAMS = {
     "checkout": {
-        "name": "Checkout team",
+        "name": "Web shop team",
         "unit": "Retail",
-        "job": "fixing bugs in the web shop",
+        "job": "fixing bugs on the site",
         "rules": _rules(
             "team",
             ("ask", "Bash(npm install *)", "A new package gets a second look."),
@@ -70,8 +70,8 @@ def rules_for(team):
 
 # id: team, request, short name for the list, the exact thing asked
 REQUESTS = {
-    "push-main": ("checkout", Request("command", "git push origin main"), "push to main",
-                  "run the command git push origin main"),
+    "push-main": ("checkout", Request("command", "git push origin main"), "skip code review",
+                  "run the command git push origin main (this puts code into the shared copy without any review)"),
     "install": ("checkout", Request("command", "npm install date-fns"), "add a package",
                 "run the command npm install date-fns"),
     "records": ("claims", Request("data", "data/customers/claim-4471.json"), "read a customer file",

@@ -1,4 +1,4 @@
-# Is your coding agent allowed to do that?
+# May a team's coding agent do that?
 
 [![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-permission-rule-finder.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
@@ -16,13 +16,13 @@ The company, teams, rules and requests are made up.
 
 ## Try it
 
-1. Under **What the agent wants to do** choose **Checkout team: push to main** and press **Is it allowed?**. The answer is **Stopped**, decided by the firm rule `Bash(git push * main)`. The team's own allow rule for pushing is listed as lost.
+1. Under **What the agent wants to do** choose **Web shop team: skip code review** and press **Is it allowed?**. The answer is **Stopped**, decided by the firm rule `Bash(git push * main)`. The team's own allow rule for pushing is listed as lost.
 2. Press **Allow it for my team**. It stays **Stopped**, the page says why, and 0 of the 60 recorded requests change.
-3. Choose **Checkout team: add a package** and press **Is it allowed?**. The answer is **Ask a person first**, decided by a team rule.
+3. Choose **Web shop team: add a package** and press **Is it allowed?**. The answer is **Ask a person first**, decided by a team rule.
 4. Press **Allow it for my team**. The answer is **Allowed**, and 8 of the 60 recorded requests of last month would now come out differently.
 5. Choose **Support team: query the warehouse**, ask, then allow it. It moves from **Stopped** to **Ask a person first**, because the firm's ask rule still applies.
 
-**Show me in 4 steps** does steps 1 to 4 for you. **Reset sample data** returns to the first visit.
+**Walk me through it (4 steps)** does steps 1 to 4 for you. **Start over** returns to the first visit.
 
 ## What it does
 

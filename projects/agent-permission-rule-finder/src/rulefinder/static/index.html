@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Is your coding agent allowed to do that?</title>
+<title>May a team's coding agent do that?</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <main>
   <header>
-    <h1>Is your coding agent allowed to do that?</h1>
-    <p>A coding agent is an AI tool that writes code and runs commands. A made-up company sets its rules on four levels: firm, business unit, team and use case (the job at hand).</p>
-    <p><b>In:</b> one thing a team's agent wants to do. <b>Out:</b> allowed, ask a person first, or stopped, the rule that decided, and the settings file that makes Claude Code, one such agent, behave that way.</p>
+    <h1>May a team's coding agent do that?</h1>
+    <p>A coding agent is an AI tool that writes code and runs commands. A made-up company sets rules for it on four levels: the whole firm, a business unit (a division), a team, and the use case (the team's current task). Stop beats ask, and ask beats allow, whichever level a rule is on.</p>
+    <p><b>In:</b> one thing a team's agent wants to do. <b>Out:</b> allowed, ask (a person must approve first) or stopped, the rule that decided, and the team's whole rule file, ready for Claude Code (one such agent).</p>
   </header>
 
   <form id="ask">
@@ -22,8 +22,8 @@
       <button type="submit" id="go" class="primary">Is it allowed?</button>
     </div>
     <p class="quiet">
-      <button type="button" class="link" id="tour-start">Show me in 4 steps</button>
-      <button type="button" class="link" id="reset">Reset sample data</button>
+      <button type="button" class="link" id="tour-start">Walk me through it (4 steps)</button>
+      <button type="button" class="link" id="reset">Start over</button>
     </p>
   </form>
 
