@@ -1,0 +1,25 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.7'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+dependencyLocking { lockAllConfigurations() }
+// The page shows lines of the classes that run, so their sources travel inside the jar.
+processResources {
+    from('src/main/java/billing') {
+        include 'legacy/InvoiceManagerBean.java', 'rewrite/*.java'
+        into 'source'
+    }
+}
+test { useJUnitPlatform() }
+bootJar { archiveFileName = 'app.jar' }
