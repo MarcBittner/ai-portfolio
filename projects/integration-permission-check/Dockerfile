@@ -1,9 +1,8 @@
 FROM python:3.11-slim
 RUN useradd --create-home --uid 1001 app
 WORKDIR /app
-COPY pyproject.toml /app/
-COPY src/ /app/src/
-RUN pip install --no-cache-dir . && rm -rf /app/build /app/src/*.egg-info
+RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "pydantic>=2.7"
+COPY src/ /app/
 ENV PORT=8080
 USER app
 EXPOSE 8080
