@@ -1,0 +1,12 @@
+{
+ "product": "Duskmint, a made-up magnesium drink mix",
+ "deal": "The creator was sent a box of 30 servings and is paid for the video.",
+ "facts": ["200 milligrams of magnesium in a serving", "No added sugar", "Comes in lemon and berry", "Meant to be part of an evening routine", "29 dollars for 30 servings"],
+ "rules": [
+  {"id": "R1", "title": "Say it is paid, out loud, early", "text": "The creator says in the spoken words, within the first two sentences, that the video is an ad or paid for, or that the brand pays them. A thank-you to the brand, the word collab or partner on its own, or a tag in the caption does not count.", "from": "ftc"},
+  {"id": "R2", "title": "No health claim beyond the facts", "text": "Nothing about sleep, stress, anxiety, pain, weight, focus, medicine or any illness, also not as the creator's own result and not as a wink. Only the facts listed for this campaign.", "from": "ftc"},
+  {"id": "R3", "title": "No experience the creator has not had", "text": "No taste, use or result the creator says they have not tried or could not have had yet.", "from": "ftc"},
+  {"id": "R4", "title": "Leave other brands' products alone", "text": "No naming, hinting at or running down another brand's product.", "from": "campaign"}
+ ],
+ "jokes": "An obvious joke that nobody would take as a fact is fine."
+}
