@@ -100,7 +100,7 @@ def request_text(posts, settings):
     base = plan([p for p in posts if not p["id"].startswith("new-")], settings)
     added = now["cost"] - base["cost"]
     lines = ["Security staffing request (sample data)", ""]
-    lines.append(f"The plan needs {now['fte']} full-time people in our own uniform and costs {money(now['cost'])} a year.")
+    lines.append(f"The plan needs {now['fte']} full-time people of our own and costs {money(now['cost'])} a year.")
     if added:
         lines.append(f"The new building adds {money(added)} of that and {round(now['fte'] - base['fte'], 1)} people.")
     over = now["over"]
