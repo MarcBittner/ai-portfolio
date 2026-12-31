@@ -1,0 +1,13 @@
+{
+  "name": "open-chair-desk",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "typecheck": "tsc",
+    "build": "esbuild web/main.tsx --bundle --minify --format=esm --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --legal-comments=eof --outfile=src/openchair/static/app.js",
+    "test": "node --experimental-strip-types --test test/desk.test.ts"
+  },
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "devDependencies": { "@types/node": "^22.10.0", "@types/react": "^18.3.12", "@types/react-dom": "^18.3.1", "esbuild": "^0.25.0", "typescript": "~5.9.3" }
+}
