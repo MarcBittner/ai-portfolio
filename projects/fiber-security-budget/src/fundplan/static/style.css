@@ -39,5 +39,5 @@ a{color:var(--act)}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px}
 #tour p{margin:0 0 8px}
 .lit{outline:4px solid #e0a100;outline-offset:3px}
-@media(max-width:700px){.years{grid-template-columns:1fr}}
+@media(max-width:700px){.years{grid-template-columns:1fr}#curve text{font-size:22px}}
 [hidden]{display:none!important}

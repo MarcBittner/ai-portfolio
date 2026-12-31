@@ -187,7 +187,7 @@ function renderOrder() {
 }
 
 function renderCurve() {
-  const c = shown.curve, W = 600, H = 300, L = 50, B = 40, T = 14, Rm = 16;
+  const c = shown.curve, W = 600, H = 300, L = 62, B = 40, T = 14, Rm = 16;
   let last = c.today.findIndex((v) => v < 0.02);
   if (last < 4) last = c.at.length - 1;
   const x = (v) => L + (W - L - Rm) * v / c.at[last], y = (v) => T + (H - T - B) * (1 - v);
@@ -200,7 +200,7 @@ function renderCurve() {
   };
   const svg = node("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Chance that one year costs more than an amount, with no projects and with the plan" });
   for (const v of [0, 0.25, 0.5, 0.75, 1]) {
-    svg.append(node("line", { x1: L, x2: W - Rm, y1: y(v), y2: y(v), stroke: "#e4e1d8" }), node("text", { x: 6, y: y(v) + 4 }, v * 100 + "%"));
+    svg.append(node("line", { x1: L, x2: W - Rm, y1: y(v), y2: y(v), stroke: "#e4e1d8" }), node("text", { x: 2, y: y(v) + 4 }, v * 100 + "%"));
   }
   for (const i of [0, Math.round(last / 2), last]) {
     svg.append(node("text", { x: x(c.at[i]), y: H - 18, "text-anchor": i === 0 ? "start" : i === last ? "end" : "middle" }, i ? "$" + (c.at[i] / 1e6).toFixed(1) + " million" : "$0"));
