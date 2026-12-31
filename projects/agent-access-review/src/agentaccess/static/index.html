@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Access Review</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5b6775;--line:#dde2e8;--accent:#1f5fd0;--crit:#b3261e;--high:#b35c00;--med:#7a6a00;--ok:#1d7a46}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:11rem}
+main{max-width:52rem;margin:0 auto;padding:1rem}h1{font-size:1.5rem;margin:.5rem 0}h2{font-size:1.15rem;margin:0 0 .5rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin:1rem 0}
+button{font:inherit;padding:.55rem .9rem;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;margin:0 .4rem .5rem 0}
+button.go{background:var(--accent);color:#fff}
+textarea,input,select{font:13px/1.4 ui-monospace,monospace;width:100%;border:1px solid var(--line);border-radius:8px;padding:.5rem;background:#fff;color:var(--ink)}
+input,select{font-size:16px;margin:.25rem 0 .5rem}textarea{min-height:8rem}label{display:block;font-weight:600;margin:.6rem 0 .25rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;background:#f0f2f5;border-radius:8px;padding:.75rem;max-height:22rem;overflow:auto}
+.f{border-left:4px solid var(--med);padding:.1rem 0 .1rem .7rem;margin:.8rem 0;overflow-wrap:anywhere}.f.critical{border-color:var(--crit)}.f.high{border-color:var(--high)}
+.tag{font-size:.75rem;font-weight:700;text-transform:uppercase}.critical .tag{color:var(--crit)}.high .tag{color:var(--high)}.medium .tag{color:var(--med)}
+.small{font-size:.85rem;color:var(--mute)}.d{font-weight:700;text-transform:uppercase}.allow{color:var(--ok)}.deny{color:var(--crit)}.ask{color:var(--high)}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#17202a;color:#fff;padding:.8rem 1rem;display:none}#tour div{max-width:52rem;margin:0 auto}
+#tour button{margin:.5rem .5rem 0 0;border-color:#fff}.lit{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent Access Review</h1>
+<p>What can your coding agent do without asking? Paste its settings, MCP servers and a skill file. Get findings mapped to OWASP LLM Top 10 (2025) and MITRE ATLAS, a Cedar policy, and a plan in plain words.</p>
+<p class="small">The examples are made up. Nothing you paste is run or stored. Do not paste real keys.</p>
+<button class="go" id="tourbtn">Start the tour</button>
+
+<section id="s-input">
+<h2>1. The setup</h2>
+<button id="risky">Load risky example</button><button id="fixed">Load repaired example</button>
+<label for="settings">settings.json (Claude Code permissions)</label><textarea id="settings" spellcheck="false"></textarea>
+<label for="mcp">.mcp.json (MCP servers)</label><textarea id="mcp" spellcheck="false"></textarea>
+<label for="skill">SKILL.md (an agent skill)</label><textarea id="skill" spellcheck="false"></textarea>
+<button class="go" id="run">Review the setup</button>
+<div id="err" class="deny" role="alert"></div>
+</section>
+
+<section id="s-findings"><h2>2. Findings</h2><div id="summary" class="small">Load an example, then press Review.</div><div id="findings"></div></section>
+
+<section id="s-try">
+<h2>3. Try one action</h2>
+<p class="small">Compare the pasted settings with the guardrail policy.</p>
+<div id="calls"></div>
+<label for="action">Kind</label><select id="action"><option value="shell">shell command</option><option value="read">read file</option><option value="write">write file</option><option value="mcp">MCP tool</option></select>
+<label for="target">Command, path or tool name</label><input id="target" value="pytest -q" maxlength="500">
+<button class="go" id="try">Try it</button>
+<div id="verdict" aria-live="polite"></div>
+</section>
+
+<section id="s-policy"><h2>4. Guardrail policy (Cedar)</h2>
+<p class="small">A starting policy: default deny, forbid wins. The decisions above come from the same rule list, evaluated by this app, not by the Cedar engine.</p>
+<button data-copy="cedar">Copy policy</button><pre id="cedar"></pre></section>
+
+<section id="s-report"><h2>5. Plan for the people who decide</h2>
+<button data-copy="report">Copy report</button><pre id="report">Run a review first.</pre></section>
+
+<section><h2>MCP server or skill?</h2>
+<p>An <b>MCP server</b> is running code: it holds its own credentials, can change between versions, and its tool descriptions and results reach the model. Pin it, scope it, sign callers in.</p>
+<p>A <b>skill</b> is instructions the model trusts: it has no rights of its own and uses the agent's. Read it like code, and narrow its allowed tools.</p></section>
+<p class="small">Static review of configuration. It finds known patterns and is not proof that a setup is safe.</p>
+</main>
+<div id="tour"><div><span id="tourtext"></span><br><button id="next" class="go">Next</button><button id="end">Close</button></div></div>
+<script>
+const $=id=>document.getElementById(id);let data;
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"That input is too long or not readable.");return j}
+function load(name){for(const k of ["settings","mcp","skill"])$(k).value=data[name][k];$("err").textContent="";
+ $("summary").textContent="Example loaded. Press Review.";$("findings").replaceChildren();$("report").textContent="Run a review first.";$("verdict").replaceChildren()}
+async function run(){$("err").textContent="";try{const r=await post("/api/review",{settings:$("settings").value,mcp:$("mcp").value,skill:$("skill").value});
+ const c=r.counts;$("summary").textContent=`Review done: ${c.critical} critical, ${c.high} high, ${c.medium} medium.`;
+ $("findings").replaceChildren(...r.findings.map(f=>{const d=el("div","f "+f.severity);d.append(el("div","tag",f.severity+" · "+f.where),el("b","",f.title),el("div","",f.detail),el("div","","Fix: "+f.fix),el("div","small",f.refs.join(" · ")));return d}));
+ $("report").textContent=r.report}catch(e){$("err").textContent=e.message;$("summary").textContent="No review: "+e.message}}
+async function tryCall(){try{const r=await post("/api/try",{action:$("action").value,target:$("target").value,settings:$("settings").value});
+ const words={allow:"runs",deny:"blocked",ask:"waits for a person"};
+ const line=(who,o)=>{const p=el("p");p.append(el("b","",who+": "),el("span","d "+o.decision,words[o.decision]),el("span","small"," ("+o.rule+")"+(o.why?" "+o.why:"")));return p};
+ $("verdict").replaceChildren(line("Pasted settings",r.today),line("With the policy",r.policy))}catch(e){$("verdict").replaceChildren(el("p","deny",e.message))}}
+const steps=[["s-input","A made-up risky setup is loaded: broad shell access, three MCP servers and one skill.",()=>load("risky")],
+ ["s-findings","The review is run. Critical items come first, each with a fix and its framework reference.",run],
+ ["s-try","One action tried both ways: sending the .env file out. The pasted settings let it run; the policy blocks it.",()=>{$("action").value="shell";$("target").value=data.calls[1].target;return tryCall()}],
+ ["s-policy","The same rules as Cedar, ready to adapt.",()=>{}],
+ ["s-report","A short plan by urgency, to hand to people who do not read JSON.",()=>{}],
+ ["s-input","Now the repaired setup: press Next to close, then Review it and compare.",()=>load("fixed")]];
+let at=-1;
+async function step(i){document.querySelectorAll(".lit").forEach(n=>n.classList.remove("lit"));
+ if(i>=steps.length){at=-1;$("tour").style.display="none";return}at=i;const [id,text,act]=steps[i];$("tour").style.display="block";
+ $("tourtext").textContent=`Step ${i+1} of ${steps.length}. ${text}`;await act();$(id).classList.add("lit");$(id).scrollIntoView({block:"start"})}
+$("tourbtn").onclick=()=>step(0);$("next").onclick=()=>step(at+1);$("end").onclick=()=>step(steps.length);
+$("risky").onclick=()=>load("risky");$("fixed").onclick=()=>load("fixed");$("run").onclick=run;$("try").onclick=tryCall;
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const t=b.textContent;try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);b.textContent="Copied"}catch{b.textContent="Select the text to copy"}setTimeout(()=>b.textContent=t,1500)});
+fetch("/api/samples").then(r=>r.json()).then(j=>{data=j;$("cedar").textContent=j.cedar;
+ $("calls").replaceChildren(...j.calls.map(c=>{const b=el("button","",c.label);b.onclick=()=>{$("action").value=c.action;$("target").value=c.target;tryCall()};return b}))});
+</script>
+</body>
+</html>
