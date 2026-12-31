@@ -1,0 +1,14 @@
+- name: promote-release
+  description: Ask the release gate, then sync the environment with Argo CD.
+  options:
+    - name: env
+      required: true
+      values: [qa, stage, production, partner-sandbox, customer-uat]
+    - name: gate_env
+      required: true
+      values: [QA, Stage, Production, Partner sandbox, Customer UAT]
+  sequence:
+    keepgoing: false
+    commands:
+      - exec: GATE_URL="$RD_GLOBALS_GATE_URL" /opt/release/promote.sh /opt/release/release-state.json "$RD_OPTION_GATE_ENV"
+      - exec: argocd app sync "loan-docs-$RD_OPTION_ENV" && argocd app wait "loan-docs-$RD_OPTION_ENV" --health
