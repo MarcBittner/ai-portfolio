@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -70,7 +70,7 @@ def scope(pilot: Pilot):
 
 
 @app.get("/api/portfolio")
-def portfolio(done: list[str] = Query(default=[]), met: list[str] = Query(default=[])):
+def portfolio(done: Annotated[list[str], Query()] = [], met: Annotated[list[str], Query()] = []):  # noqa: B006
     rows = [{"id": e["id"], "client": e["client"], "pilot": e["pilot"], "renewal": e["renewal"], "metric": e["metric"],
              **engine.health(e, done, met), "note": engine.note(e, done, met)} for e in data.ENGAGEMENTS]
     return sorted(rows, key=lambda r: (-engine.RANK[r["status"]], r["renewal_days"]))

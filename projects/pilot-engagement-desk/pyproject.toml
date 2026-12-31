@@ -21,7 +21,7 @@ packages = ["src/pilotdesk"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 130
+line-length = 180
 src = ["src", "tests"]
 
 [tool.ruff.lint]
