@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where do we stand for CMMC Level 2?</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#152028;--mut:#52616b;--line:#d5dde2;--bg:#f4f6f7;--acc:#0b5cab;--ok:#176b3a;--no:#a2261b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.55rem;line-height:1.2;margin:4px 0 10px}h2{font-size:1.15rem;margin:26px 0 6px}p{margin:7px 0}
+.mut,small{color:var(--mut);font-size:.88rem}a{color:var(--acc)}
+button,input,select{font:inherit;border:1px solid #8a98a2;border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink);max-width:100%}
+button{cursor:pointer}button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;padding:11px 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}label{display:flex;flex-direction:column;font-size:.88rem;gap:3px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+#sum{position:sticky;top:0;z-index:2;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:8px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sum b{display:block;font-size:1.25rem;line-height:1.2}#sum small{display:block;line-height:1.25}
+.good{color:var(--ok)}.bad{color:var(--no)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.88rem;color:var(--mut);margin-top:6px}
+.meta input{width:5.5em;padding:3px 6px}.meta button,.meta select{padding:4px 8px}
+.tag{border:1px solid var(--line);border-radius:99px;padding:1px 9px;background:var(--bg)}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:#152028;color:#fff;border-radius:10px;padding:12px 14px;z-index:5;max-height:42vh;overflow:auto}
+#tour button{margin:6px 6px 0 0}.hl{outline:4px solid #e59f00;outline-offset:2px}
+.tourpad{padding-bottom:44vh}
+[hidden]{display:none!important}
+@media(max-width:560px){h1{font-size:1.35rem}body{font-size:15px}#sum{gap:5px;padding:7px 8px}#sum b{font-size:1.05rem}}
+</style></head><body><main>
+<h1>Where do we stand for CMMC Level 2, and what first?</h1>
+<p>CMMC Level 2 is the certificate a company needs to handle sensitive, unclassified US defence information. It checks 110 security requirements, each met or not.</p>
+<p><b>Goes in:</b> which requirements a made-up 50-person company meets, and the date a contract needs the certificate.<br>
+<b>Comes out:</b> the official score, whether that is enough to pass with a few items left open, and one person's order of work.</p>
+<div class="row"><label>Contract needs it on<input type="date" id="contract" min="2025-01-01" max="2035-12-31"></label>
+<button class="go" id="run">Score it and order the work</button></div>
+<p class="mut">Made-up company and hours. This is not an audit or an assessment. <button id="tourbtn">Short tour</button></p>
+<p id="err" class="bad" role="alert"></p>
+
+<section id="out" hidden>
+<div id="sum" aria-live="polite"></div>
+<div class="card" id="verdict"></div>
+<div class="row"><label>Hours a week this one person has (made up)<input type="number" id="week" min="1" max="80" inputmode="numeric"></label>
+<button id="reset">Reset to the first visit</button></div>
+<div id="order"></div>
+<h2>All 110 requirements</h2>
+<p class="mut">Change any of them. CUI means controlled unclassified information. The wording is from the US Defense Department's scoring table.</p>
+<div class="row"><button id="all">Show all 110</button></div>
+<div id="list" hidden></div>
+<h2>Where the rules come from</h2>
+<ul class="mut">
+<li>Score: 110 minus 5, 3 or 1 points for each requirement not met, so it can fall below zero. <a href="https://www.law.cornell.edu/cfr/text/32/170.24" target="_blank" rel="noopener">32 CFR 170.24</a></li>
+<li>Passing with items open ("conditional"): at least 88 of 110, only 1-point items left open (and encryption that is in use but not validated), six named requirements never, all closed within 180 days. <a href="https://www.law.cornell.edu/cfr/text/32/170.21" target="_blank" rel="noopener">32 CFR 170.21</a></li>
+<li>Points for each of the 110: <a href="https://toolbox-piee.eb.mil/cms/sites/default/files/resources/2020-06/NIST%20SP%20800-171%20Assessment%20Methodology%20Version%201.2.1%20%206.24.2020.pdf" target="_blank" rel="noopener">DoD Assessment Methodology 1.2.1</a>. The requirements are <a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf" target="_blank" rel="noopener">NIST SP 800-171, revision 2</a>.</li>
+<li>Cyber Essentials is the UK government's basic cyber certificate, with five areas. <a href="https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf" target="_blank" rel="noopener">Requirements v3.3</a>. Which requirement can share evidence with which area is our reading, not an official mapping, and the UK rule can ask for more.</li>
+<li>Not covered: requirements marked "not applicable", and the time to book and run the assessment itself.</li>
+</ul>
+</section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour"><div id="tourtext"></div><button id="tournext">Next</button><button id="tourclose">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);
+let start,open,hours,last,seq=0;
+const el=(t,a={},...kids)=>{const n=document.createElement(t);for(const[k,v]of Object.entries(a))k.startsWith('on')?n.addEventListener(k.slice(2),v):n.setAttribute(k,v);n.append(...kids.filter(x=>x!==null&&x!==false));return n};
+const day=s=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const req=id=>start.requirements.find(r=>r.id===id);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+async function load(){start=await (await fetch('/api/start')).json();first()}
+function first(){open={...start.open};hours={...start.hours};$('contract').value=start.contract;$('week').value=start.week;$('err').textContent=''}
+async function run(){
+  const week=Number($('week').value),contract=$('contract').value;
+  if(!contract){$('err').textContent='Pick the date the contract needs the certificate.';return false}
+  if(!Number.isInteger(week)||week<1||week>80){$('err').textContent='Hours a week: a whole number from 1 to 80.';return false}
+  const mine=++seq;
+  const res=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({open,hours,contract,week})}).catch(()=>null);
+  if(mine!==seq)return false;
+  if(!res||!res.ok){$('err').textContent='That did not work. Check the date (2025 to 2035) and the hours, or press Reset.';return false}
+  $('err').textContent='';last=await res.json();$('out').hidden=false;draw();return true}
+
+function draw(){
+  const p=last,late=p.margin_days<0;
+  $('sum').replaceChildren(
+    el('div',{},el('small',{},'Score today'),el('b',{id:'score'},p.score===null?'none':p.score+' of '+p.total),el('small',{},'pass needs '+p.needed)),
+    el('div',{},el('small',{},'Enough today?'),el('b',{class:p.enough_now?'good':'bad',id:'enough'},p.all_met?'Yes, full':p.enough_now?'Yes, conditional':'No'),el('small',{},plural(p.open,'item')+' not met')),
+    el('div',{},el('small',{},'Ready to pass by'),el('b',{class:late?'bad':'good',id:'ready'},day(p.ready)),el('small',{},late?plural(-p.margin_days,'day')+' too late':plural(p.margin_days,'day')+' to spare')));
+  const v=[];
+  if(!p.has_ssp)v.push('There is no system security plan (3.12.4), so the assessment cannot be scored at all. Write it first.');
+  if(p.all_met)v.push('All 110 are met: the full certificate, nothing left to plan.');
+  else if(p.enough_now)v.push('Enough for a conditional certificate today. The '+plural(p.open,'open item')+' must be closed within 180 days.');
+  else v.push('Not enough for a conditional certificate today: '+[p.open_must?plural(p.open_must,'open item')+' may not be left open':'',p.score!==null&&p.score<p.needed?'the score is '+(p.needed-p.score)+' short of '+p.needed:''].filter(Boolean).join(', and ')+'.');
+  if(!p.enough_now&&!p.all_met){
+    v.push('Parts 1 and 2 below take '+p.hours_before+' hours and lift the score to '+p.score_ready+'.');
+    if(late)v.push(p.week_needed===null?'The contract date is today or already past.':'To be ready by '+day(p.contract)+' it takes '+p.week_needed+' hours a week'+(p.week_needed>80?', more than one person has.':'.'));}
+  if(p.hours_later&&!p.later_fits)v.push('Warning: part 3 takes '+p.hours_later+' hours, more than fits in 180 days at this pace.');
+  $('verdict').replaceChildren(...v.map(t=>el('p',{},t)));
+  const groups=[['must','1. May not be left open: do these first'],['reach','2. Then these, to reach '+p.needed+' points'],['later','3. May stay open at the assessment: close within 180 days after']];
+  const box=[el('h2',{},'Order of work, from '+day(p.today))];
+  for(const[g,title]of groups){
+    const items=p.items.filter(i=>i.group===g);
+    if(!items.length)continue;
+    box.push(el('h2',{},title+' ('+items.length+')'));
+    if(g==='must')box.push(el('p',{class:'mut'},'Most points first, shortest job first among equals.'));
+    if(g==='reach')box.push(el('p',{class:'mut'},'Fewest hours for each point first.'));
+    for(const i of items)box.push(item(i))}
+  $('order').replaceChildren(...box);
+  drawList()}
+
+const ce=r=>r.ce?el('span',{class:'tag'},'UK Cyber Essentials too: '+r.ce):el('span',{},'UK Cyber Essentials: no');
+function item(i){
+  const r=req(i.id);
+  return el('div',{class:'card item','data-id':i.id},
+    el('div',{},el('b',{},r.id+' '),r.text),
+    i.state==='partial'?el('small',{},r.id==='3.5.3'?'In place for remote and administrator accounts only.':'Encryption is in use but not FIPS-validated (the US government test).'):null,
+    el('div',{class:'meta'},
+      el('span',{},r.points==='NA'?'no points, but no score without it':plural(i.points,'point')),
+      el('label',{style:'flex-direction:row;align-items:center'},'Hours',el('input',{type:'number',min:1,max:999,value:i.hours,'aria-label':'Hours for '+r.id,onchange:e=>{const n=Number(e.target.value);if(!Number.isInteger(n)||n<1||n>999){e.target.value=i.hours;$('err').textContent='Hours for one item: a whole number from 1 to 999.';return}hours[i.id]=n;run()}})),
+      el('span',{},'done by '+day(i.done_by)),
+      ce(r),
+      el('button',{class:'met','aria-label':'Mark '+r.id+' as met',onclick:()=>{delete open[i.id];run()}},'Mark as met')))}
+
+function drawList(){
+  const shared=start.requirements.filter(r=>r.ce).length;
+  $('list').replaceChildren(el('p',{class:'mut'},shared+' of the 110 can share evidence with Cyber Essentials.'),...start.requirements.map(r=>{
+    const s=el('select',{'aria-label':'State of '+r.id,onchange:e=>{e.target.value==='met'?delete open[r.id]:open[r.id]=e.target.value;run()}});
+    const opts=[['met','Met'],['no','Not met']];
+    if(r.id==='3.5.3')opts.push(['partial','Partly: remote and administrators only']);
+    if(r.id==='3.13.11')opts.push(['partial','Partly: encrypted, not validated']);
+    for(const[v,t]of opts)s.append(el('option',{value:v},t));
+    s.value=open[r.id]||'met';
+    const pts=r.points==='NA'?'no points':r.points==='3 to 5'?'3 or 5 points':r.points+(r.points==='1'?' point':' points');
+    return el('div',{class:'card'},el('div',{},el('b',{},r.id+' '),r.text),el('div',{class:'meta'},s,el('span',{},pts),ce(r)))}))}
+
+$('run').onclick=async()=>{if(await run())$('sum').scrollIntoView({behavior:'smooth'})};
+$('contract').onchange=()=>{if(!$('out').hidden)run()};
+$('week').onchange=()=>run();
+$('reset').onclick=async()=>{first();$('list').hidden=true;$('all').textContent='Show all 110';await run();scrollTo(0,0)};
+$('all').onclick=()=>{$('list').hidden=!$('list').hidden;$('all').textContent=$('list').hidden?'Show all 110':'Hide the list'};
+
+const steps=[
+ ['sum','The score the law sets, whether it passes today, and when one person can be ready. These stay at the top while you scroll.'],
+ ['verdict','In words: what stops a pass today and what it takes.'],
+ ['order','The order of work. Press "Mark as met" on any item: score and order change at once.'],
+ ['contract','Move the contract date to see whether the work still fits. That is the end of the tour.']];
+let at=-1;
+function tour(n){
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  at=n;$('tour').hidden=n<0;document.body.classList.toggle('tourpad',n>=0);
+  if(n<0)return;
+  $('tourtext').textContent=(n+1)+' of '+steps.length+'. '+steps[n][1];
+  $('tournext').textContent=n===steps.length-1?'Finish':'Next';
+  const t=$(steps[n][0]);
+  if(n!==2)t.classList.add('hl');
+  t.scrollIntoView({block:n===2?'start':'center'});
+  if(n===2)scrollBy(0,-110)}
+$('tourbtn').onclick=async()=>{if($('out').hidden&&!await run())return;tour(0)};
+$('tournext').onclick=()=>tour(at===steps.length-1?-1:at+1);
+$('tourclose').onclick=()=>tour(-1);
+load().catch(()=>{$('err').textContent='The page could not load its data. Reload it.'});
+</script></body></html>
