@@ -17,10 +17,11 @@ function el(tag, text, className) {
   return node;
 }
 
-function row(cells) {
+function row(labels, cells) {
   const tr = document.createElement("tr");
-  for (const cell of cells) {
+  for (const [i, cell] of cells.entries()) {
     const td = document.createElement("td");
+    td.dataset.label = labels[i];
     td.append(cell);
     tr.append(td);
   }
@@ -67,8 +68,13 @@ function render() {
   $("asked-summary").textContent =
     `Asks for ${result.asked.length}: ${count("needed")} needed, ${count("too wide")} too wide, ` +
     `${count("not needed")} not needed.`;
+  const unknown = result.counts.unknown;
+  $("smallest-line").replaceChildren(
+    `Smallest set that lets every ${unknown ? "call Microsoft's list knows" : "call"} through: `,
+    ...result.smallest.flatMap((p, i) => [i ? ", " : "", el("code", p.name)]), ".");
   $("asked-rows").replaceChildren(...result.asked.map((p) =>
-    row([el("code", p.name), tag(p.verdict), DATA_WORDS[p.access], p.title, p.reason])));
+    row(["Permission", "Verdict", "Data", "Microsoft calls it", "Why"],
+      [el("code", p.name), tag(p.verdict), DATA_WORDS[p.access], p.title, p.reason])));
 
   const held = result.held.map((p) => p.name);
   const asked = result.asked.map((p) => p.name);
@@ -105,7 +111,8 @@ function render() {
       detail = "Nothing held covers it. Would do: " + call.would_do.slice(0, 3).join(", ") +
         (more > 0 ? ` (and ${more} more)` : "");
     } else detail = "Microsoft's list has no entry for this call, so it is not called allowed.";
-    return row([tag(call.status), el("code", call.call), call.why, DATA_WORDS[call.access], detail]);
+    return row(["Result", "Call", "What for", "Data", "Permission"],
+      [tag(call.status), el("code", call.call), call.why, DATA_WORDS[call.access], detail]);
   }));
   $("result").hidden = false;
 }
@@ -138,7 +145,7 @@ $("pick").onsubmit = (event) => {
   event.preventDefault();
   step = 0;
   showStep();
-  run();
+  run().then(() => !$("result").hidden && $("result").scrollIntoView({ behavior: "smooth" }));
 };
 $("automation").onchange = () => {
   describe();
