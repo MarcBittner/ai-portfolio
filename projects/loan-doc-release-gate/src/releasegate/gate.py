@@ -52,7 +52,6 @@ def conflicts(release_id):
 
 def blockers(state, target):
     """Why `state["release"]` may not be promoted to `target`. An empty list means go."""
-    return []
     rid = state["release"]
     release = data.RELEASES[rid]
     done = state.get("promoted", [])
