@@ -162,7 +162,7 @@ class Run:
         check("rejected", "Lines set aside as unreadable", 0, len(held), held_causes)
         orders = self.one("SELECT COUNT(*) FROM silver_orders")
         check("orders", "Orders after cleaning against the control file", expected["orders"], orders,
-              [f"{expected['orders'] - orders} orders not in the cleaned table"])
+              [f"difference in orders: {expected['orders'] - orders}"])
         silver = self.one("SELECT COALESCE(SUM(amount_cents), 0) FROM silver_orders")
         gap = expected["cents"] - silver
         causes = []
