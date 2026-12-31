@@ -1,0 +1,96 @@
+# What Terraform cannot say: the promises, the times from the last drill, and what fixes cost.
+lost_region: us-west-2
+recovery_region: us-east-2
+people_on_shift: 2
+
+budget:
+  engineer_days: 4
+  usd_per_month: 1500
+
+promises:
+  - name: Charting in the exam room
+    services: [chart-api]
+    back_within: 4h
+    lose_at_most: 15m
+    contract_usd_per_year: 5400000
+  - name: Parent portal
+    services: [parent-portal]
+    back_within: 4h
+    lose_at_most: 15m
+    contract_usd_per_year: 2100000
+  - name: Vaccine inventory status
+    services: [vaccine-tracker]
+    back_within: 8h
+    lose_at_most: 1h
+    contract_usd_per_year: 1300000
+  - name: State vaccine registry reporting
+    services: [registry-worker]
+    back_within: 8h
+    lose_at_most: 1h
+    contract_usd_per_year: 1900000
+  - name: Scanned chart documents
+    services: [document-service]
+    back_within: 24h
+    lose_at_most: 1h
+    contract_usd_per_year: 1600000
+  - name: Claims billing
+    services: [billing-worker]
+    back_within: 24h
+    lose_at_most: 24h
+    contract_usd_per_year: 2200000
+
+# From the last drill. A time that is left out is estimated and marked "never drilled".
+measured:
+  decide_to_fail_over: 30m
+  rebuild_terraform_state: 150m
+  build_cluster: 75m
+  scale_up_cluster: 15m
+  promote_replica: 20m
+  replica_lag: 1m
+  log_copy_delay: 10m
+  object_copy_delay: 15m
+  rebuild_image: 20m
+  edit_manifest: 15m
+  deploy_service: 10m
+  issue_certificate: 40m
+  switch_dns: 10m
+
+stores:
+  chart-db: {size_gb: 900, restore: 290m, copy: 70m, replica_usd_per_month: 1120}
+  billing-db: {size_gb: 300, replica_usd_per_month: 260}
+  larkspur-chart-scans: {size_gb: 2100}
+  larkspur-registry-archive: {size_gb: 340}
+  immunization-events: {size_gb: 60}
+  larkspur-terraform-state: {size_gb: 1}
+
+# How long the people who issued a secret take to issue a new one.
+secrets:
+  prod/clinic-logins: {reissue: 2d, issued_by: each clinic network}
+  prod/registry-keys: {reissue: 3d, issued_by: each state registry}
+  prod/push-key: {reissue: 45m, issued_by: the push service}
+
+# S3 and ECR copy only what is written after a rule exists. done, planned, or leave out.
+copied_older_data:
+  images: planned
+  larkspur-terraform-state: planned
+  larkspur-chart-scans: planned
+  larkspur-registry-archive: done
+
+# Stores that the manifests do not show. An empty list says: this service has no store of its own.
+uses:
+  parent-portal: []
+
+fixes:
+  database_replica: {days: 1.5}
+  database_log_copy: {days: 1}
+  backup_tag: {days: 0.25}
+  bucket_copy: {days: 1}
+  secret_copy: {days: 0.5}
+  image_copy: {days: 0.5}
+  region_free_manifests: {days: 1.5}
+  recovery_cluster: {days: 5, usd_per_month: 610}
+  recovery_certificate: {days: 0.25}
+
+prices:
+  backup_usd_per_gb_month: 0.095
+  object_usd_per_gb_month: 0.023
