@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure platform control scorecard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f8;color:#1b2130;overflow-wrap:anywhere}
+header{background:#1d2a4d;color:#fff;padding:16px}
+header>div,main{max-width:1100px;margin:0 auto}
+h1{margin:0;font-size:20px}header p{margin:6px 0 10px;max-width:80ch;color:#d5dcef}
+main{padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+section{background:#fff;border:1px solid #dde1ea;border-radius:8px;padding:14px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.card{text-align:left;background:#fff;color:inherit;border:1px solid #dde1ea;border-top:5px solid #1d7a47;border-radius:8px;padding:10px}
+.card.bad{border-top-color:#b3261e}.card[aria-pressed=true]{outline:3px solid #2b57c5}
+.card b{display:block;font-size:22px}.card span{display:block}
+.card small,small{color:#566079}
+button{font:inherit;border:0;border-radius:6px;padding:9px 14px;background:#2b57c5;color:#fff;cursor:pointer}
+button.quiet{background:#e4e8f2;color:#1b2130}
+input,textarea{font:inherit;width:100%;border:1px solid #b8c0d2;border-radius:6px;padding:8px}
+textarea{height:110px;font:12.5px/1.4 ui-monospace,monospace}
+label{display:block;margin:10px 0 4px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.item{border-top:1px solid #e8ebf2;padding:10px 0}
+pre{white-space:pre-wrap;background:#f1f3f8;border-radius:6px;padding:8px;margin:6px 0;font:12.5px/1.45 ui-monospace,monospace}
+summary{cursor:pointer;font-weight:600}
+code{background:#f1f3f8;padding:0 4px;border-radius:4px}
+#error{color:#b3261e;font-weight:600}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#111a33;color:#fff;border-radius:10px;padding:14px;box-shadow:0 6px 30px #0006;z-index:5}
+.lit{outline:4px solid #f0a500;outline-offset:2px}
+body.touring{padding-bottom:230px}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Azure platform control scorecard</h1>
+<p>For the person who runs a lender's Azure platform alone: six targets on one screen, what is missing from each, the command that fixes it, and a file to hand an auditor. The sample company and all its data are made up.</p>
+<button id="start">Take the tour</button>
+</div></header>
+<main>
+<section id="score">
+<h2 id="heading">Sample subscription</h2>
+<p id="summary" role="status">Loading…</p>
+<div class="cards" id="cards"></div>
+</section>
+<section id="detail"><h2 id="dtitle"></h2><small id="controls"></small><div id="items"></div></section>
+<section id="costs"><h2>Money left on the table</h2><div id="savings"></div></section>
+<section id="evidence"><h2>Audit evidence</h2><p>Every target, its result, the open items and the control each one supports (GLBA Safeguards, SOC 2, NIST CSF 2.0).</p><button id="download">Download evidence file</button><pre id="preview" hidden></pre></section>
+<section id="own">
+<h2>Use your own subscription</h2>
+<p><small>Read by this page's server to score it, not stored or logged. Do not paste secrets.</small></p>
+<label for="res">Resources: output of <code>az resource list -o json</code></label><textarea id="res" spellcheck="false"></textarea>
+<label for="roles">Role assignments (optional): <code>az role assignment list --all -o json</code></label><textarea id="roles" spellcheck="false"></textarea>
+<label for="state">Resource IDs in Terraform state (optional), one per line</label><textarea id="state" spellcheck="false"></textarea>
+<label for="tags">Required tags</label><input id="tags" value="owner, environment, data-class, cost-center">
+<p id="error" role="alert"></p>
+<div class="row"><button id="check">Score my subscription</button><button class="quiet" id="example">Fill with the sample</button><button class="quiet" id="back">Back to the sample</button></div>
+</section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><div id="step"></div><div class="row"><button id="prev" class="quiet">Back</button><button id="next">Next</button><button id="close" class="quiet">Close</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+let fixed = [], own = null, data = null, open = "access", run = 0;
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    throw new Error(typeof d.detail === "string" ? d.detail : r.status === 422 ? "That paste is too large (300,000 characters a box)." : "The server did not answer (" + r.status + ").");
+  }
+  return r;
+}
+async function load() {
+  const mine = ++run;
+  try {
+    const got = await (await post(own ? "/api/own" : "/api/sample", own || {fixed})).json();
+    if (mine !== run) return;
+    data = got; $("error").textContent = ""; render();
+  } catch (e) { $(own ? "error" : "summary").textContent = e.message; if (own) own = null; }
+}
+function render() {
+  const cards = data.cards;
+  if (!cards.some(c => c.id === open)) open = cards[0].id;
+  $("heading").textContent = own ? "Your subscription" : "Sample subscription";
+  const met = cards.filter(c => c.ok).length;
+  $("summary").textContent = met + " of " + cards.length + " targets met. Tap a card to see what is missing.";
+  $("cards").replaceChildren(...cards.map(c => {
+    const b = el("button", undefined, "card" + (c.ok ? "" : " bad"));
+    b.id = "card-" + c.id; b.setAttribute("aria-pressed", c.id === open);
+    b.append(el("span", c.title), el("b", c.value), el("small", (c.ok ? "Meets " : "Gap. Target ") + c.target));
+    b.onclick = () => { open = c.id; render(); $("detail").scrollIntoView({behavior: "smooth", block: "nearest"}); };
+    return b;
+  }));
+  const c = cards.find(x => x.id === open);
+  $("dtitle").textContent = c.title; $("controls").textContent = "Supports " + c.controls;
+  $("items").replaceChildren(...(c.items.length ? c.items.map(i => {
+    const d = el("div", undefined, "item"), how = el("details");
+    d.append(el("strong", i.name), el("div", i.why));
+    how.append(el("summary", "Show the fix"), el("pre", i.fix));
+    if (!own) { const b = el("button", i.done_label || "Apply to the sample"); b.onclick = () => { fixed.push(i.key); load(); }; how.append(b); }
+    d.append(how); return d;
+  }) : [el("p", "Nothing open here.")]));
+  $("costs").hidden = !!own;
+  $("savings").replaceChildren(...(data.savings.length ? data.savings.map(s => {
+    const d = el("div", undefined, "item"), b = el("button", "Remove from the sample", "quiet");
+    b.onclick = () => { fixed.push("save:" + s.name); load(); };
+    d.append(el("strong", s.name + " · about $" + s.usd + " a month"), el("div", s.why), b); return d;
+  }) : [el("p", "Nothing left to trim.")]));
+  $("preview").hidden = true;
+}
+$("download").onclick = async () => {
+  try {
+    const text = await (await post(own ? "/api/evidence/own" : "/api/evidence/sample", own || {fixed})).text();
+    $("preview").textContent = text; $("preview").hidden = false;
+    const a = el("a"); a.href = URL.createObjectURL(new Blob([text], {type: "text/markdown"})); a.download = "platform-evidence.md"; document.body.append(a); a.click(); a.remove();
+  } catch (e) { $("preview").textContent = e.message; $("preview").hidden = false; }
+};
+$("check").onclick = async () => {
+  own = {resources: $("res").value, roles: $("roles").value, state: $("state").value, tags: $("tags").value};
+  data = null; await load(); if (data && own) $("score").scrollIntoView({behavior: "smooth"});
+};
+$("example").onclick = async () => {
+  const x = await (await fetch("/api/example")).json();
+  $("res").value = JSON.stringify(x.resources, null, 1); $("roles").value = JSON.stringify(x.roles, null, 1); $("state").value = x.state; $("error").textContent = "";
+};
+$("back").onclick = () => { own = null; fixed = []; load(); $("score").scrollIntoView({behavior: "smooth"}); };
+const steps = [
+  ["score", null, "Six targets a platform engineer answers for. Red means a gap. This sample starts with all six red."],
+  ["detail", "access", "Standing privileged access: an admin, an outside provider and a pipeline identity hold wide roles all the time. Open “Show the fix” for the commands, then apply it to watch the count drop."],
+  ["detail", "recovery", "Recovery: a backup counts only after a timed restore. Untested, stale and too-slow systems are listed."],
+  ["detail", "iac", "Code coverage: resources made by hand get a Terraform import block, so drift can be seen."],
+  ["costs", null, "Cost: idle and forgotten resources, with a rough monthly figure for each."],
+  ["evidence", null, "Evidence: one file with every result and the control it supports, ready for a review."],
+  ["own", null, "Then paste your own az output here. Nothing is stored."],
+];
+let at = 0;
+function tour(n) {
+  document.querySelectorAll(".lit").forEach(x => x.classList.remove("lit"));
+  const on = n >= 0 && n < steps.length;
+  $("tour").hidden = !on; document.body.classList.toggle("touring", on);
+  if (!on) return;
+  at = n; const [id, card, text] = steps[n];
+  if (card && data && !own) { open = card; render(); }
+  $("step").textContent = (n + 1) + " of " + steps.length + ". " + text;
+  $("next").textContent = n === steps.length - 1 ? "Finish" : "Next";
+  $("prev").disabled = n === 0;
+  $(id).classList.add("lit"); $(id).scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("start").onclick = async () => { if (own) { own = null; await load(); } tour(0); };
+$("next").onclick = () => tour(at + 1);
+$("prev").onclick = () => tour(at - 1);
+$("close").onclick = () => tour(-1);
+load();
+</script>
+</body>
+</html>
