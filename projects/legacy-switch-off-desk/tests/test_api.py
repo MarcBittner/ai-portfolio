@@ -7,12 +7,12 @@ c = TestClient(app)
 
 def test_switch_off_is_refused_then_allowed():
     r = c.post("/api/switch-off", json={"system": "billing"})
-    assert r.status_code == 409 and len(r.json()["blockers"]) == 5
+    assert r.json()["allowed"] is False and len(r.json()["blockers"]) == 5
     ok = {
         "system": "billing", "version": "v1", "owner": "Billing", "documented": True,
         "moved": ["ledger-billing", "agent-billing", "letters-billing"], "fixed": ["cents", "orphans"],
     }
-    assert c.post("/api/switch-off", json=ok).status_code == 200
+    assert c.post("/api/switch-off", json=ok).json()["allowed"] is True
 
 
 def test_page_health_and_bad_input():

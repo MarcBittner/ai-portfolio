@@ -119,7 +119,7 @@ async function refresh(){
   $('#sched').replaceChildren(...out);
 }
 async function switchOff(){const [c,r]=await post('/api/switch-off',state());
-  if(c===200)verdict(true,'GO',[r.detail]); else if(c===409)verdict(false,'Refused: '+r.blockers.length+' things still block it',r.blockers); else verdict(false,r.detail,[])}
+  if(c===200&&r.allowed)verdict(true,'GO',[r.detail]); else if(c===200)verdict(false,'Refused: '+r.blockers.length+' things still block it',r.blockers); else verdict(false,r.detail,[])}
 async function cost(){const body={};$$('[data-c]').forEach(i=>body[i.dataset.c]=+i.value);
   const [c,r]=await post('/api/build-or-buy',body), out=$('#cost');
   if(c!==200){out.replaceChildren(el('p',r.detail[0].loc[1]+': '+r.detail[0].msg,'bad'));return}
@@ -143,12 +143,12 @@ const TOUR=[
  ['That is the tour. Start again, or close it and try Premium Billing with one team.',()=>show('inv'),'#inv .card']];
 let step=-1;
 async function next(){step=(step+1)%(TOUR.length+1);$$('.spot').forEach(e=>e.classList.remove('spot'));
-  if(step===TOUR.length){step=-1;$('#say').textContent='Seven short steps show the whole tool.';$('#next').textContent='Start the tour';return}
+  if(step===TOUR.length){step=-1;$('#say').textContent='Eight short steps show the whole tool.';$('#next').textContent='Start the tour';return}
   const [say,act,spot]=TOUR[step];$('#next').disabled=true;await act();$('#say').textContent=say;$('#next').disabled=false;$('#next').textContent=step===TOUR.length-1?'Finish':'Next';
   const e=$(spot);e.classList.add('spot');e.scrollIntoView({block:'start'})}
 $('#next').onclick=next;$('#close').onclick=()=>{$('#tour').hidden=true;$$('.spot').forEach(e=>e.classList.remove('spot'));document.body.style.paddingBottom='2rem'};
-$('#say').textContent='Seven short steps show the whole tool.';
-$('#go').onclick=switchOff;$('#system').onchange=reset;
+$('#say').textContent='Eight short steps show the whole tool.';
+$('#go').onclick=switchOff;$('#system').onchange=()=>{['version','owner'].forEach(i=>$('#'+i).value='');$('#documented').checked=false;reset()};
 ['version','owner','documented','teams'].forEach(i=>$('#'+i).onchange=refresh);
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));$$('[data-c]').forEach(i=>i.onchange=cost);
 inventory().then(refresh);

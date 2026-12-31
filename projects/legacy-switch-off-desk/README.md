@@ -8,6 +8,8 @@ compares building a replacement with buying one.
 
 All systems, integrations, records and costs are made up.
 
+![A refused and then cleared switch-off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/legacy-switch-off-desk/docs/main.webp)
+
 ## Try it
 
 1. Press **Start the tour**, or press **Switch it off** to see the refusal and its blockers.

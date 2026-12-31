@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from .catalog import LINKS, SYSTEMS
@@ -69,8 +69,8 @@ def make_plan(state: State):
 def switch_off(state: State):
     result = make_plan(state)
     if not result["allowed"]:
-        return JSONResponse({"detail": "Refused", "blockers": result["blockers"]}, status_code=409)
-    return {"detail": f"{result['name']} can be switched off. Keep a read-only copy of its data."}
+        return {"allowed": False, "detail": "Refused", "blockers": result["blockers"]}
+    return {"allowed": True, "detail": f"{result['name']} can be switched off. Keep a read-only copy of its data."}
 
 
 @app.post("/api/build-or-buy")
