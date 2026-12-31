@@ -18,7 +18,7 @@ where = ["src"]
 umdesk = ["web/*"]
 
 [tool.ruff]
-line-length = 120
+line-length = 132
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
