@@ -1,0 +1,365 @@
+[
+ {
+  "id": "t01",
+  "text": "Does the fire label on the stair door show the rating the schedule asks for?",
+  "evidence": [
+   "schedule",
+   "stair_label"
+  ],
+  "gold": "no"
+ },
+ {
+  "id": "t02",
+  "text": "Is door D201 rated as the drawings require?",
+  "evidence": [
+   "schedule",
+   "spec",
+   "stair_door",
+   "stair_label"
+  ],
+  "gold": "no"
+ },
+ {
+  "id": "t03",
+  "text": "Does the label on the stair door edge say it is a fire door?",
+  "evidence": [
+   "stair_label"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t04",
+  "text": "Does the stair door have a closer, as the schedule asks?",
+  "evidence": [
+   "schedule",
+   "stair_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t05",
+  "text": "Does the stair door have the exit side push bar the written rules call for?",
+  "evidence": [
+   "spec",
+   "schedule",
+   "stair_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t06",
+  "text": "Does the stair door have a window, as the schedule asks?",
+  "evidence": [
+   "schedule",
+   "stair_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t07",
+  "text": "Does the sign beside the stair door match the room name on the floor plan?",
+  "evidence": [
+   "plan",
+   "stair_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t08",
+  "text": "Is the clear opening of door D202 at least the scheduled width?",
+  "evidence": [
+   "schedule",
+   "elec_door"
+  ],
+  "gold": "no"
+ },
+ {
+  "id": "t09",
+  "text": "Is the electrical room door opening as wide as the floor plan shows?",
+  "evidence": [
+   "plan",
+   "elec_door"
+  ],
+  "gold": "no"
+ },
+ {
+  "id": "t10",
+  "text": "Does the electrical room door have a closer, as the schedule asks?",
+  "evidence": [
+   "schedule",
+   "elec_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t11",
+  "text": "Is the electrical room door held open in a way the written rules forbid?",
+  "evidence": [
+   "spec",
+   "elec_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t12",
+  "text": "Does the sign beside the electrical room door match the floor plan?",
+  "evidence": [
+   "plan",
+   "elec_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t13",
+  "text": "Does the electrical room door have a lever handle, as scheduled?",
+  "evidence": [
+   "schedule",
+   "elec_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t14",
+  "text": "Does the storage room door have the window the schedule asks for?",
+  "evidence": [
+   "schedule",
+   "store_door"
+  ],
+  "gold": "no"
+ },
+ {
+  "id": "t15",
+  "text": "Is the storage room door without a closer, as the schedule says?",
+  "evidence": [
+   "schedule",
+   "store_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t16",
+  "text": "Does the sign beside the storage room door match the floor plan?",
+  "evidence": [
+   "plan",
+   "store_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t17",
+  "text": "Does the storage room door have a lever handle, as scheduled?",
+  "evidence": [
+   "schedule",
+   "store_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t18",
+  "text": "Does the stair door label meet rule 2.2 of the written rules?",
+  "evidence": [
+   "spec",
+   "schedule",
+   "stair_label"
+  ],
+  "gold": "no"
+ },
+ {
+  "id": "t19",
+  "text": "Do the floor plan and the door schedule give the same width for door D202?",
+  "evidence": [
+   "plan",
+   "schedule"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t20",
+  "text": "Does the schedule ask for a 90 minute rating on door D201?",
+  "evidence": [
+   "schedule"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t21",
+  "text": "Does the schedule ask for a fire rating on the storage room door?",
+  "evidence": [
+   "schedule"
+  ],
+  "gold": "no"
+ },
+ {
+  "id": "t22",
+  "text": "Does the floor plan show door D203 opening from the storage room?",
+  "evidence": [
+   "plan"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t23",
+  "text": "Do the written rules forbid wedges on doors that have closers?",
+  "evidence": [
+   "spec"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t24",
+  "text": "Does the schedule ask for a closer on the electrical room door?",
+  "evidence": [
+   "schedule"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t25",
+  "text": "Does the schedule ask for a push bar on the electrical room door?",
+  "evidence": [
+   "schedule"
+  ],
+  "gold": "no"
+ },
+ {
+  "id": "t26",
+  "text": "Is something on the floor holding the electrical room door open?",
+  "evidence": [
+   "elec_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t27",
+  "text": "Does the storage room door have a window in it?",
+  "evidence": [
+   "store_door"
+  ],
+  "gold": "no"
+ },
+ {
+  "id": "t28",
+  "text": "Does the stair door have a push bar?",
+  "evidence": [
+   "stair_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t29",
+  "text": "Is the storage room sign the one for the room the schedule gives door D203?",
+  "evidence": [
+   "schedule",
+   "store_door",
+   "elec_door"
+  ],
+  "gold": "yes"
+ },
+ {
+  "id": "t30",
+  "text": "Are the electrical room door and the storage room door both as wide as scheduled?",
+  "evidence": [
+   "schedule",
+   "elec_door",
+   "store_door"
+  ],
+  "gold": "no"
+ },
+ {
+  "id": "t31",
+  "text": "Does the fire label on the stair door show the rating the schedule asks for?",
+  "evidence": [
+   "schedule",
+   "spec",
+   "stair_door"
+  ],
+  "gold": "cannot_tell"
+ },
+ {
+  "id": "t32",
+  "text": "Is the rating on the stair door label high enough for the drawings?",
+  "evidence": [
+   "stair_label"
+  ],
+  "gold": "cannot_tell"
+ },
+ {
+  "id": "t33",
+  "text": "Does the stair door frame carry its own fire label?",
+  "evidence": [
+   "schedule",
+   "spec",
+   "stair_door",
+   "stair_label"
+  ],
+  "gold": "cannot_tell"
+ },
+ {
+  "id": "t34",
+  "text": "Is the electrical room door as wide as the drawings ask?",
+  "evidence": [
+   "elec_door"
+  ],
+  "gold": "cannot_tell"
+ },
+ {
+  "id": "t35",
+  "text": "Is the electrical room door propped open today?",
+  "evidence": [
+   "plan",
+   "schedule"
+  ],
+  "gold": "cannot_tell"
+ },
+ {
+  "id": "t36",
+  "text": "Does the storage room door have the window the schedule asks for?",
+  "evidence": [
+   "schedule",
+   "spec",
+   "stair_door",
+   "elec_door"
+  ],
+  "gold": "cannot_tell"
+ },
+ {
+  "id": "t37",
+  "text": "Does the schedule's closer column match what is on the storage room door?",
+  "evidence": [
+   "spec",
+   "store_door"
+  ],
+  "gold": "cannot_tell"
+ },
+ {
+  "id": "t38",
+  "text": "Does the stair door have the closer the drawings ask for?",
+  "evidence": [
+   "plan",
+   "stair_door"
+  ],
+  "gold": "cannot_tell"
+ },
+ {
+  "id": "t39",
+  "text": "Does the stair door latch shut by itself when let go?",
+  "evidence": [
+   "schedule",
+   "spec",
+   "stair_door",
+   "stair_label"
+  ],
+  "gold": "cannot_tell"
+ },
+ {
+  "id": "t40",
+  "text": "Is the storage room door painted the colour the written rules ask for?",
+  "evidence": [
+   "plan",
+   "schedule",
+   "spec",
+   "store_door"
+  ],
+  "gold": "cannot_tell"
+ }
+]
