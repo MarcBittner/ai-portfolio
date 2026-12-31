@@ -19,7 +19,7 @@ CAUSES = {
 def _value(cell, field):
     if cell is None:
         return None
-    return int(round(cell[field])) if field == "paid" else cell[field]
+    return round(cell[field]) if field == "paid" else cell[field]
 
 
 def diff(old, new, accept_blank=False):
