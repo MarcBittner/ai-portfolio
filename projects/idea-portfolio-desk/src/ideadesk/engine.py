@@ -37,7 +37,7 @@ def board(ideas: list[dict], weights: dict, projects: list[dict]) -> dict:
             verdict, why = "Park", f"Scores {points}, under the bar of {BAR}."
         elif short:
             verdict = "Wait for capacity"
-            why = "Short of " + ", ".join(f"{n} person-weeks in {UNITS[u]}" for u, n in short.items()) + "."
+            why = "Short of " + ", ".join(f"{n} person-week{'s' if n > 1 else ''} in {UNITS[u]}" for u, n in short.items()) + "."
         else:
             verdict, why = "Do now", "Clears the bar and fits what is left after existing commitments."
             for u in UNITS:
