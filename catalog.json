@@ -11523,5 +11523,10 @@
     "name": "misp-feed-gate-demo",
     "tag": "A threat feed loaded as it comes alerts on public DNS, your own hosts and old addresses.",
     "url": "https://misp-feed-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "care-agent-rollout-planner",
+    "tag": "Discovery notes to a phased AI agent plan for a clinic group: what may start, what is blocked and why, and whether the agent answers hold up.",
+    "url": "https://care-agent-rollout-planner.demo.tanglement.ai"
   }
 ]
