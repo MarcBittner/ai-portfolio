@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealed release gate</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Sealed release gate</h1>
+  <p>A software release arrives at a customer's Kubernetes cluster that has no internet. This gate decides whether it gets in, installs it, and writes down the proof.</p>
+  <p class="small">The vendor, the customer and the releases are made up. The vulnerability scan and the cluster are simulated. Nothing you pick leaves this page's own server.</p>
+</header>
+<section id="tour" aria-live="polite">
+  <div><b id="tour-title"></b><p id="tour-text"></p></div>
+  <div class="row"><button type="button" id="tour-do">Do it for me</button><button type="button" id="tour-back" class="plain">Back</button><button type="button" id="tour-next" class="plain">Next</button></div>
+</section>
+<main>
+  <section class="card">
+    <h2>The release at the boundary</h2>
+    <p class="small" id="parties"></p>
+    <label for="release">Release</label>
+    <select id="release"></select>
+    <p class="small" id="note"></p>
+    <label for="changed">Change one byte on the way in</label>
+    <select id="changed">
+      <option value="">No, as the vendor signed it</option>
+      <option value="values.yaml">in values.yaml</option>
+      <option value="sbom.json">in sbom.json</option>
+      <option value="manifest.json">in manifest.json</option>
+      <option value="manifest.sig">in manifest.sig</option>
+    </select>
+  </section>
+  <section class="card" id="verdict" aria-live="polite"><h2 id="decision">Checking…</h2><p id="why"></p><p id="error" class="bad" role="alert"></p></section>
+  <section class="card" id="s-signature"><h2>1. Signature</h2><p id="signature"></p><p class="small">Vendor public key: <code id="key"></code></p></section>
+  <section class="card" id="s-pins"><h2>2. Images pinned by digest and listed in the SBOM</h2><div id="pins"></div></section>
+  <section class="card" id="s-findings">
+    <h2>3. Findings and their due dates</h2>
+    <p class="small">Each finding of the simulated scan is matched to a part in the SBOM. Gate date: <span id="gateday"></span>.</p>
+    <div id="findings"></div>
+    <details id="rules"><summary>The published rules used</summary><div id="rule-text"></div></details>
+  </section>
+  <section class="card" id="s-window"><h2>4. The customer's change window</h2><p id="window"></p><button type="button" id="to-window">Move the demo clock to the window</button></section>
+  <section class="card" id="s-upgrade">
+    <h2>5. Upgrade in the simulated cluster</h2>
+    <div class="row"><button type="button" id="step">Run the next step</button><button type="button" id="all" class="plain">Run all steps</button></div>
+    <ol id="log"></ol>
+    <div id="cluster"></div>
+    <p id="budget"></p>
+  </section>
+  <section class="card" id="s-files">
+    <h2>6. Files from your run</h2>
+    <div class="row"><button type="button" id="poam">Download POA&amp;M (CSV)</button><button type="button" id="pack" class="plain">Download evidence pack (ZIP)</button></div>
+    <p class="small">The pack holds the bundle as received, the decision, the findings, the upgrade log and SHA256SUMS.txt. The CSV is a plain table, not an official FedRAMP template.</p>
+  </section>
+</main>
+<footer class="small"><p>A demonstration, not a compliance product. It grants no certification and no authorization.</p></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
