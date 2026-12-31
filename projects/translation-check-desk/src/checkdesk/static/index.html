@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Translation check desk</title>
+<style>
+:root{--ink:#17212b;--mute:#5a6a78;--line:#d7dee5;--bg:#f3f5f7;--card:#fff;--blue:#1d5fbf;--bad:#a4261d;--badbg:#fdecea;--warn:#7a5200;--warnbg:#fff4d6;--ok:#14683a;--okbg:#e5f5ec}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+header,main{max-width:1180px;margin:0 auto;padding:12px 16px}
+h1{font-size:1.35rem;margin:4px 0}h2{font-size:1.1rem;margin:0 0 8px}p{margin:6px 0}
+.mute{color:var(--mute);font-size:.9rem}
+button,select,input{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid #f0a000;outline-offset:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{display:block;font-size:.85rem;color:var(--mute)}label input[type=text],label select{display:block;width:100%;color:var(--ink);font-size:1rem}
+.cols{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cols{grid-template-columns:260px minmax(0,1fr) minmax(0,1.5fr)}.tight{grid-template-columns:1fr 1fr}}
+.doc{display:block;width:100%;text-align:left;margin-bottom:8px}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.8rem;font-weight:600}
+.bad{background:var(--badbg);color:var(--bad)}.warn{background:var(--warnbg);color:var(--warn)}.ok{background:var(--okbg);color:var(--ok)}
+.page{background:#fbf7ec;border:1px solid #d8cfb8;box-shadow:2px 3px 10px #0002;padding:16px;transform:rotate(-.6deg);font-family:serif}
+.page dt{font-size:.8rem;color:#776b52}.page dd{margin:0 0 10px;font-size:1.2rem;border-bottom:1px dotted #c9bd9f}
+.page dd.smudge{filter:blur(.7px);color:#55493a}
+.field{border-top:1px solid var(--line);padding:10px 0}
+.field.review{border-left:4px solid #d08a00;padding-left:10px}
+.field input{display:block;width:100%;margin-top:4px}
+.blocking{color:var(--bad)}
+pre{white-space:pre-wrap;background:var(--okbg);padding:12px;border-radius:8px;font:inherit}
+.metrics{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
+.metrics div{border-bottom:1px solid var(--line);padding:4px 0}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 24px #0006;z-index:5;max-height:45vh;overflow:auto}
+#tour button{margin:6px 6px 0 0}
+.lit{outline:4px solid #f0a000;outline-offset:3px}
+body.touring main{padding-bottom:48vh}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Translation check desk</h1>
+<p>A reader turns scanned certificates into English. Code checks every field, doubtful ones go to a reviewer, and a linguist signs each document.</p>
+<p class="mute">All documents, names and numbers are made up. The readings and translations are written by hand to stand in for a model; no model runs here. Nothing you type is stored.</p>
+<nav aria-label="Views">
+<button data-view="review" aria-pressed="true">Review</button>
+<button data-view="eval" aria-pressed="false">Evaluate a new reader</button>
+<button data-view="try" aria-pressed="false">Check my own line</button>
+<button id="startTour" class="go">Guided tour</button>
+</nav>
+</header>
+<main>
+<section class="card row" id="settings">
+<label>Send to a reviewer under this confidence: <output id="tv">85%</output><br><input id="threshold" type="range" min="50" max="99" value="85"></label>
+<details id="checkbox"><summary>Checks that run (<span id="non"></span>)</summary><div id="checklist"></div></details>
+</section>
+<p id="err" class="blocking" role="alert"></p>
+<div id="review" class="cols">
+<section id="list" aria-label="Documents"></section>
+<section id="scan" aria-label="Scanned page"></section>
+<section id="fields" class="card" aria-label="Translation"></section>
+</div>
+<section id="eval" hidden></section>
+<section id="try" class="card" hidden>
+<h2>Check my own line</h2>
+<p class="mute">Type what the page says and a translation of it. Try a wrong year, or a changed amount.</p>
+<div class="row">
+<label>Language<select id="tl"><option>Japanese</option><option>Korean</option><option>Spanish</option><option>French</option></select></label>
+<label style="flex:1;min-width:220px">Source line<input type="text" id="ts" maxlength="200" value="令和3年4月1日"></label>
+<label style="flex:1;min-width:220px">English translation<input type="text" id="tt" maxlength="200" value="April 1, 2020"></label>
+<button class="go" id="tgo">Run the checks</button>
+</div>
+<div id="tres" role="status"></div>
+</section>
+</main>
+<aside id="tour" hidden aria-live="polite"><strong id="tn"></strong><p id="tx"></p><button id="tb">Back</button><button id="tf" class="go">Next</button><button id="tq">Close tour</button></aside>
+<script>
+const $=s=>document.querySelector(s);
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids.filter(k=>k!==null&&k!==false));return n};
+const state={view:"review",doc:"jp-register",reader:"current",off:["intake"],docs:[],checks:{},edits:{},confirms:{},linguist:"",results:{}};
+const threshold=()=>+$("#threshold").value/100;
+async function api(path,body={}){
+  const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({threshold:threshold(),off:state.off,reader:state.reader,...body})});
+  const j=await r.json();
+  if(!r.ok)throw new Error(j.error.message);
+  return j;
+}
+async function run(fn){try{$("#err").textContent="";await fn()}catch(e){$("#err").textContent="That did not work: "+e.message+". Check your connection and try again."}}
+async function load(){
+  const j=await api("/api/queue");state.docs=j.documents;state.checks=j.checks;state.results={};
+  drawChecks();drawList();drawDoc();
+  if(state.view==="eval")await drawEval();
+}
+function drawChecks(){
+  const ids=Object.keys(state.checks);$("#non").textContent=(ids.length-state.off.length)+" of "+ids.length;
+  $("#checklist").replaceChildren(...ids.map(id=>{
+    const c=el("input",{type:"checkbox",checked:!state.off.includes(id),id:"c-"+id});
+    c.onchange=()=>{state.off=c.checked?state.off.filter(x=>x!==id):[...state.off,id];run(load)};
+    return el("label",{},c," "+state.checks[id])}));
+}
+function drawList(){
+  $("#list").replaceChildren(...state.docs.map(d=>{
+    const b=el("button",{className:"doc"},el("strong",{textContent:d.title}),el("br"),el("span",{className:"mute",textContent:d.lang+" · "+d.scan}),el("br"),
+      el("span",{className:"tag "+(d.waiting?"warn":"ok"),textContent:d.waiting?d.waiting+" to review":d.route}));
+    b.setAttribute("aria-pressed",d.id===state.doc);
+    b.onclick=()=>{state.doc=d.id;drawList();drawDoc()};
+    return b}));
+}
+function drawDoc(){
+  const d=state.docs.find(x=>x.id===state.doc);
+  $("#scan").replaceChildren(el("div",{className:"page"},el("dl",{},...d.fields.flatMap(f=>[el("dt",{textContent:f.label_src}),el("dd",{textContent:f.src,className:f.conf<.9?"smudge":""})]))),
+    el("p",{className:"mute",textContent:"Stand-in for the scan. Faint lines are the ones the reader found hard."}));
+  const rows=d.fields.map(f=>{
+    const k=d.id+"."+f.key;
+    const box=el("div",{className:"field"+(f.review?" review":"")},
+      el("div",{},el("strong",{textContent:f.label+" "}),el("span",{className:"tag "+(f.low?"warn":"ok"),textContent:"confidence "+Math.round(f.conf*100)+"%"})),
+      el("div",{className:"mute",textContent:"Read: "+f.read}),el("div",{textContent:f.out}),
+      ...f.flags.map(x=>el("p",{},el("span",{className:"tag bad",textContent:x.label})," "+x.why)));
+    const edit=el("input",{type:"text",maxLength:200,value:state.edits[k]??"",placeholder:"Correction (leave empty to keep)"});
+    edit.setAttribute("aria-label","Correction for "+f.label);edit.oninput=()=>state.edits[k]=edit.value;
+    const why=el("input",{type:"text",maxLength:200,value:state.confirms[k]??"",placeholder:"Or: why it is right as it is"});
+    why.setAttribute("aria-label","Reason for "+f.label);why.oninput=()=>state.confirms[k]=why.value;
+    if(f.review)box.append(edit,why);
+    else box.append(el("details",{open:!!(state.edits[k]||state.confirms[k])},el("summary",{textContent:"Correct anyway"}),edit,why));
+    return box});
+  const who=el("input",{type:"text",maxLength:60,value:state.linguist,id:"who",placeholder:"Your name"});who.oninput=()=>state.linguist=who.value;
+  const result=el("div",{id:"result"});result.setAttribute("role","status");
+  const go=el("button",{className:"go",id:"approve",textContent:"Approve for delivery"});
+  go.onclick=()=>run(async()=>{
+    const pick=m=>Object.fromEntries(d.fields.map(f=>[f.key,m[d.id+"."+f.key]||""]).filter(x=>x[1]));
+    state.results[d.id]=await api("/api/approve",{doc:d.id,edits:pick(state.edits),confirms:pick(state.confirms),linguist:state.linguist});
+    showResult(result,state.results[d.id])});
+  $("#fields").replaceChildren(el("h2",{textContent:d.title+": "+d.route}),...rows,el("label",{},"Linguist who approves",who),el("p",{},go),result);
+  if(state.results[d.id])showResult(result,state.results[d.id]);
+}
+function showResult(box,r){
+  if(!r.approved){box.replaceChildren(el("p",{className:"blocking"},el("strong",{textContent:"Not approved. "+r.blocking.length+" open:"})),el("ul",{className:"blocking"},...r.blocking.map(b=>el("li",{textContent:b.why}))));return}
+  box.replaceChildren(el("p",{},el("span",{className:"tag ok",textContent:"Approved"})),el("pre",{textContent:r.document}),
+    r.record.length?el("div",{},el("strong",{textContent:"Saved as evaluation cases (model text kept beside your answer):"}),el("ul",{},...r.record.map(x=>el("li",{textContent:x.model===x.final?x.field+": confirmed “"+x.final+"” ("+x.reason+")":x.field+": “"+x.model+"” → “"+x.final+"”"})))):null);
+}
+async function drawEval(){
+  const j=await api("/api/evaluate");
+  const rows=[["Fields in the test set","fields"],["Wrong","wrong"],["Wrong, caught by a check","caught_by_check"],["Wrong, caught by low confidence only","caught_by_confidence"],["Wrong and unmarked","escaped"],["Fields a reviewer must open","to_review"],["Right but flagged","false_alarms"],["Characters to fix","edit_characters"]];
+  const val=(s,k)=>String(k==="escaped"?s[k].length:s[k]);
+  $("#eval").replaceChildren(el("div",{className:"card",id:"gate"},el("h2",{},el("span",{className:"tag "+(j.release?"ok":"bad"),textContent:j.release?"Candidate may ship":"Candidate is held"})),
+      ...j.reasons.map(r=>el("p",{textContent:r})),...j.candidate.escaped.map(e=>el("p",{className:"blocking",textContent:e.doc+", "+e.field+": the candidate says “"+e.got+"”, the page says “"+e.should+"”."}))),
+    el("div",{className:"card"},el("div",{className:"metrics"},el("div",{}),el("div",{},el("strong",{textContent:j.current.name})),el("div",{},el("strong",{textContent:j.candidate.name})),
+      ...rows.flatMap(([n,k])=>[el("div",{textContent:n}),el("div",{textContent:val(j.current,k)}),el("div",{textContent:val(j.candidate,k)})])),
+      el("p",{className:"mute",textContent:"Scored against the known answers of the four made-up documents. Change the confidence limit or the checks above and the numbers are worked out again."})));
+}
+async function show(view){
+  state.view=view;
+  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===view));
+  for(const v of ["review","eval","try"])$("#"+v).hidden=v!==view;
+  $("#settings").hidden=view==="try";
+  if(view==="eval")await drawEval();
+}
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>run(()=>show(b.dataset.view)));
+$("#threshold").oninput=()=>$("#tv").textContent=$("#threshold").value+"%";
+$("#threshold").onchange=()=>run(load);
+$("#tgo").onclick=()=>run(async()=>{
+  const j=await api("/api/try",{lang:$("#tl").value,source:$("#ts").value,translation:$("#tt").value});
+  $("#tres").replaceChildren(...(j.flags.length?j.flags.map(f=>el("p",{},el("span",{className:"tag bad",textContent:f.label})," "+f.why)):[el("p",{},el("span",{className:"tag ok",textContent:"No check flags this line"})," That is not proof it is right: a linguist still reads it.")]))});
+const STEPS=[
+  ["review","#list","Four documents arrived. The ones with doubtful fields wait for a reviewer."],
+  ["review","#scan","This is the handwritten Japanese register. The birth year is written in the era calendar: 昭和62 is 1987."],
+  ["review","#fields","The reader translated it as 1988. The date check flags it and leaves the model's text as it was."],
+  ["review","#approve","Press Approve now if you like: it is refused until every marked field is corrected or explained, and a linguist is named."],
+  ["eval","#gate","A new reader gets fewer fields wrong, but one misread Korean name passes every check. So it is held."],
+  ["eval","#checkbox","Open this list and turn on “Name matches the order form”. The client's own spelling catches the name, and the candidate may ship."],
+  ["try","#try","Now try a line of your own."]];
+let step=0;
+async function tour(i){
+  step=i;document.querySelectorAll(".lit").forEach(n=>n.classList.remove("lit"));
+  const [view,target,words]=STEPS[i];
+  if(view==="review"){state.doc="jp-register";drawList();drawDoc()}
+  await show(view);
+  $("#tour").hidden=false;document.body.classList.add("touring");
+  $("#tn").textContent="Step "+(i+1)+" of "+STEPS.length;$("#tx").textContent=words;
+  $("#tb").disabled=!i;$("#tf").textContent=i===STEPS.length-1?"Finish":"Next";
+  $(target).classList.add("lit");$(target).scrollIntoView({block:"start"});
+}
+function endTour(){$("#tour").hidden=true;document.body.classList.remove("touring");document.querySelectorAll(".lit").forEach(n=>n.classList.remove("lit"))}
+$("#startTour").onclick=()=>run(()=>tour(0));
+$("#tf").onclick=()=>step===STEPS.length-1?endTour():run(()=>tour(step+1));
+$("#tb").onclick=()=>run(()=>tour(step-1));
+$("#tq").onclick=endTour;
+run(load);
+</script>
+</body>
+</html>
