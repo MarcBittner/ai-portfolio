@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recovery promise merge gate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Does this merge request break a recovery promise?</h1>
+  <p>A software service for pediatric practices promises how fast it is back after losing an AWS region,
+  and how much data it may lose. This gate reads the Terraform and Kubernetes files of a merge request and
+  blocks it when a promise would no longer hold. The company, its files and its numbers are made up.
+  No cloud account is touched.</p>
+  <button type="button" id="tour-start" class="secondary">Take the tour</button>
+</header>
+<main>
+  <section id="pick">
+    <h2>1. Pick a merge request</h2>
+    <div id="requests" role="group" aria-label="Example merge requests"></div>
+    <details id="editor">
+      <summary>Edit its files, or paste your own</summary>
+      <div id="tabs" role="group" aria-label="Which file"></div>
+      <textarea id="file" spellcheck="false" aria-label="File contents" rows="16"></textarea>
+    </details>
+    <button type="button" id="run">Check this merge request</button>
+    <p id="error" role="alert" hidden></p>
+  </section>
+  <section id="result" hidden aria-live="polite">
+    <h2>2. The verdict</h2>
+    <p id="verdict"></p>
+    <button type="button" id="repair" hidden>Add the repair and check again</button>
+    <p id="added" hidden></p>
+    <div id="promises"></div>
+    <h3>What the merge request changes</h3>
+    <div id="diffs"></div>
+    <h3>Comment for the merge request</h3>
+    <pre id="comment" tabindex="0"></pre>
+    <button type="button" id="copy" class="secondary">Copy the comment</button>
+  </section>
+  <section id="pipeline">
+    <h2>3. In a GitLab pipeline</h2>
+    <p>The same check runs from the command line and fails the job (exit code 1) when a promise breaks.
+    This job compares the merge request with its target branch.</p>
+<pre tabindex="0">recovery-gate:
+  image: python:3.11-slim
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends git
+    - pip install "python-hcl2&gt;=7,&lt;8" "pydantic&gt;=2.7" "pyyaml&gt;=6"
+    - git fetch --depth 1 origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - mkdir /tmp/target
+    - git archive FETCH_HEAD infra | tar -x -C /tmp/target
+    - PYTHONPATH=gate/src python -m mrgate /tmp/target/infra infra</pre>
+    <p class="small">The job expects <code>main.tf</code>, <code>manifests.yaml</code> and <code>recovery.yaml</code> in
+    <code>infra/</code>, and this package in <code>gate/</code>.</p>
+  </section>
+  <section>
+    <h2>What it judges, and what it does not</h2>
+    <p>It reads databases, buckets, DynamoDB tables, secrets, container images and the cluster for one lost region.
+    A value it cannot work out counts as unknown, never as copied. Times come from the drill figures in
+    <code>recovery.yaml</code>. It does not read a live account, and it does not replace a recovery drill.</p>
+  </section>
+</main>
+<div id="tour" role="dialog" aria-labelledby="tour-text" hidden>
+  <p id="tour-count"></p>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+  <button type="button" id="tour-end" class="secondary">Close</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

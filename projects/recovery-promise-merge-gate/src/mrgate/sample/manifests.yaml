@@ -1,0 +1,254 @@
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: aws
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: ${aws_region}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chart-api
+  namespace: prod
+spec:
+  replicas: 6
+  selector:
+    matchLabels: {app: chart-api}
+  template:
+    metadata:
+      labels: {app: chart-api}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.${aws_region}.amazonaws.com/chart-api:4.31.0
+          envFrom:
+            - secretRef: {name: chart-db}
+          env:
+            - name: DB_HOST
+              value: chart-db.data.internal
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chart-api
+  namespace: prod
+spec:
+  selector: {app: chart-api}
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: chart-db
+  namespace: prod
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws}
+  target: {name: chart-db}
+  dataFrom:
+    - extract: {key: prod/chart-db}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parent-portal
+  namespace: prod
+spec:
+  replicas: 4
+  selector:
+    matchLabels: {app: parent-portal}
+  template:
+    metadata:
+      labels: {app: parent-portal}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.${aws_region}.amazonaws.com/parent-portal:2.18.3
+          envFrom:
+            - secretRef: {name: push-key}
+          env:
+            - name: CHART_URL
+              value: http://chart-api.prod.svc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: parent-portal
+  namespace: prod
+spec:
+  selector: {app: parent-portal}
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: push-key
+  namespace: prod
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws}
+  target: {name: push-key}
+  dataFrom:
+    - extract: {key: prod/push-key}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vaccine-tracker
+  namespace: prod
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: vaccine-tracker}
+  template:
+    metadata:
+      labels: {app: vaccine-tracker}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.${aws_region}.amazonaws.com/vaccine-tracker:1.77.0
+          envFrom:
+            - secretRef: {name: clinic-logins}
+          env:
+            - name: EVENTS_TABLE
+              value: immunization-events
+            - name: AWS_REGION
+              value: ${aws_region}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: clinic-logins
+  namespace: prod
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws}
+  target: {name: clinic-logins}
+  dataFrom:
+    - extract: {key: prod/clinic-logins}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: registry-worker
+  namespace: prod
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: registry-worker}
+  template:
+    metadata:
+      labels: {app: registry-worker}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.${aws_region}.amazonaws.com/registry-worker:3.9.2
+          envFrom:
+            - secretRef: {name: registry-keys}
+          env:
+            - name: ARCHIVE_BUCKET
+              value: larkspur-registry-archive${bucket_suffix}
+            - name: CHART_URL
+              value: http://chart-api.prod.svc
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: registry-keys
+  namespace: prod
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws}
+  target: {name: registry-keys}
+  dataFrom:
+    - extract: {key: prod/registry-keys}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: document-service
+  namespace: prod
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: document-service}
+  template:
+    metadata:
+      labels: {app: document-service}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.${aws_region}.amazonaws.com/document-service:1.12.4
+          env:
+            - name: DOCUMENT_BUCKET
+              value: larkspur-chart-scans${bucket_suffix}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: document-service
+  namespace: prod
+spec:
+  selector: {app: document-service}
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-worker
+  namespace: prod
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: billing-worker}
+  template:
+    metadata:
+      labels: {app: billing-worker}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.${aws_region}.amazonaws.com/billing-worker:5.2.1
+          envFrom:
+            - secretRef: {name: billing-db}
+          env:
+            - name: DB_HOST
+              value: billing-db.data.internal
+            - name: DOCUMENT_URL
+              value: http://document-service.prod.svc
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: billing-db
+  namespace: prod
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws}
+  target: {name: billing-db}
+  dataFrom:
+    - extract: {key: prod/billing-db}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: edge
+  namespace: prod
+spec:
+  ingressClassName: alb
+  rules:
+    - host: chart.larkspur.example
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: chart-api, port: {number: 80}}}}
+    - host: parents.larkspur.example
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: parent-portal, port: {number: 80}}}}
+    - host: documents.larkspur.example
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: document-service, port: {number: 80}}}}
