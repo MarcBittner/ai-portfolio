@@ -12,8 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from stalled.data import ORDERS  # noqa: E402
-from stalled.reader import RECORDED, batches, parse, prompt_for  # noqa: E402
+from stalled.data import ORDERS
+from stalled.reader import RECORDED, batches, parse, prompt_for
 
 
 def draw():

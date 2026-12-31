@@ -56,7 +56,7 @@ def batches(notes: list, size: int = 50):
 
 def parse(answer: str, notes: list) -> dict:
     """Keep only answers that name a note we sent and a reason on the list."""
-    found = re.search(r"\{.*\}", answer, re.S)
+    found = re.search(r"\{.*\}", answer, re.DOTALL)
     if not found:
         return {}
     try:
@@ -90,13 +90,22 @@ KEYWORDS = (
 
 def keyword_read(note: str) -> str:
     """The rule without a model: the only listed word group that matches, else unclear."""
-    hits = [code for code, pattern in KEYWORDS if re.search(pattern, note, re.I)]
+    hits = [code for code, pattern in KEYWORDS if re.search(pattern, note, re.IGNORECASE)]
     return hits[0] if len(hits) == 1 else "unclear"
 
 
 def recorded() -> dict:
     path = RECORDED / "readings.json"
     return json.loads(path.read_text()) if path.exists() else {}
+
+
+def labels() -> list:
+    """The notes labelled by hand before any model read them."""
+    return [json.loads(line) for line in (RECORDED / "labels.jsonl").read_text().splitlines()]
+
+
+def gateway_set() -> bool:
+    return bool(os.environ.get("LLM_GATEWAY_URL"))
 
 
 def live(notes: list, post=httpx.post) -> dict:
@@ -125,7 +134,7 @@ def live(notes: list, post=httpx.post) -> dict:
 
 def readings(notes: list, post=httpx.post) -> tuple:
     """(reason per note, who read them): live model, else recorded answers, else the word rule."""
-    if os.environ.get("LLM_GATEWAY_URL"):
+    if gateway_set():
         try:
             return live(notes, post), "live"
         except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
