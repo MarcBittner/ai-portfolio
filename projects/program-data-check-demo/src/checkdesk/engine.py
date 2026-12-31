@@ -14,8 +14,8 @@ CHECKS = [
     ("unique_id", "One row per application", "the same application is counted more than once",
      "SELECT app_id, COUNT(*) AS times FROM model GROUP BY app_id HAVING COUNT(*) > 1"),
     ("required", "Required fields are filled", "a required field is empty",
-     "SELECT app_id, person_id, submitted_on, status FROM model\n"
-     "WHERE app_id IS NULL OR person_id IS NULL OR submitted_on IS NULL OR status IS NULL"),
+     ("SELECT app_id, person_id, submitted_on, status FROM model\n"
+     "WHERE app_id IS NULL OR person_id IS NULL OR submitted_on IS NULL OR status IS NULL")),
     ("status", "Status is one we know", "a status nobody has defined, so reports cannot place it",
      "SELECT app_id, status FROM model\nWHERE status NOT IN ('received', 'in_review', 'approved', 'denied')"),
     ("date_order", "Decision is not before submission", "a decision is dated before the application arrived",
@@ -27,12 +27,12 @@ CHECKS = [
     ("no_lost_rows", "Every source application reaches the model", "applications in the source are missing",
      "SELECT {key} AS app_id FROM {raw}\nWHERE {key} NOT IN (SELECT app_id FROM model WHERE app_id IS NOT NULL)"),
     ("fee_total", "Fee total matches the source", "the money total differs from the source",
-     "SELECT s.total AS source_total, m.total AS model_total\n"
+     ("SELECT s.total AS source_total, m.total AS model_total\n"
      "FROM (SELECT COALESCE(SUM({fee}), 0) AS total FROM {raw}) AS s,\n"
-     "     (SELECT COALESCE(SUM(fee), 0) AS total FROM model) AS m\nWHERE s.total <> m.total"),
+     "     (SELECT COALESCE(SUM(fee), 0) AS total FROM model) AS m\nWHERE s.total <> m.total")),
     ("fresh", "New data arrived recently", "no new application has arrived within the allowed days",
-     "SELECT MAX(submitted_on) AS newest, '{limit}' AS must_be_on_or_after FROM model\n"
-     "HAVING COALESCE(MAX(submitted_on), '') < '{limit}'"),
+     ("SELECT MAX(submitted_on) AS newest, '{limit}' AS must_be_on_or_after FROM model\n"
+     "HAVING COALESCE(MAX(submitted_on), '') < '{limit}'")),
 ]
 
 LINT = [
