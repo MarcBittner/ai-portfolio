@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 15px/1.4 system-ui, sans-serif; color: #16202e; background: #f4f6f9; }
+main { max-width: 1000px; margin: 0 auto; padding: 14px 14px 40px; }
+h1 { font-size: 1.4rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.1rem; margin: 24px 0 6px; }
+header p { margin: 0 0 10px; }
+#result { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.count { background: #fff; border: 1px solid #d5dce6; border-radius: 8px; padding: 6px 10px; }
+.count strong { display: block; font-size: 1.8rem; line-height: 1.1; }
+#verdict { grid-column: 1 / -1; margin: 0; padding: 8px 10px; border-radius: 8px; background: #e8ebf0; font-weight: 600; }
+#verdict.ok { background: #dcf2e3; color: #11522b; }
+#verdict.bad { background: #fde3e1; color: #8c1d14; }
+form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; margin-top: 10px; }
+label { display: flex; flex-direction: column; font-weight: 600; min-width: 0; }
+select, input { max-width: 100%; width: 100%; font: inherit; }
+select { padding: 6px; }
+button { font: inherit; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+button.quiet { background: #fff; color: #1d4ed8; }
+#go { grid-column: 1 / -1; font-weight: 600; }
+.links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.links button { padding: 5px 10px; }
+#tour { position: fixed; bottom: 8px; left: 8px; right: 8px; max-width: 700px; margin: 0 auto; z-index: 2; background: #16202e; color: #fff; padding: 10px 12px; border-radius: 8px; box-shadow: 0 4px 18px #0005; }
+#tour p { margin: 0 0 8px; }
+.hint { margin: 0 0 6px; color: #4a5668; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #d5dce6; border-radius: 8px; }
+.tall { max-height: 320px; overflow-y: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 6px 9px; border-bottom: 1px solid #e3e8ef; }
+th { background: #eef1f6; position: sticky; top: 0; }
+td button { padding: 3px 9px; white-space: nowrap; }
+tr.missed td { background: #fde3e1; }
+tr.attack td { background: #fff4d6; }
+small { color: #4a5668; display: block; }
+#detail { background: #fff; border: 2px solid #1d4ed8; border-radius: 8px; padding: 10px 12px; margin-top: 16px; }
+#detail h2 { margin-top: 0; }
+#detail .scroll { margin-top: 8px; }
+main:has(#tour:not([hidden])) { padding-bottom: 160px; }
