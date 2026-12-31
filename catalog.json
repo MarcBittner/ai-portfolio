@@ -11523,5 +11523,20 @@
     "name": "misp-feed-gate-demo",
     "tag": "A threat feed loaded as it comes alerts on public DNS, your own hosts and old addresses.",
     "url": "https://misp-feed-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "care-agent-rollout-planner",
+    "tag": "Discovery notes to a phased AI agent plan for a clinic group: what may start, what is blocked and why, and whether the agent answers hold up.",
+    "url": "https://care-agent-rollout-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "use-case-sprint-desk",
+    "tag": "Rank a lending team's pain points, stop the unsafe ones, test a prompt on sample loan files and write the playbook.",
+    "url": "https://use-case-sprint-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "two-tap-loss-finder",
+    "tag": "Two packet captures of a freezing cloud desktop: carrier, packet size, queue or server, with the customer note, carrier ticket, router change and rollback.",
+    "url": "https://two-tap-loss-finder.demo.tanglement.ai"
   }
 ]

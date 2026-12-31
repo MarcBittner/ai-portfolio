@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Use case sprint desk</title>
+<style>
+:root{--ink:#17212b;--mute:#5b6875;--line:#d9e0e7;--go:#17693a;--warn:#8a5300;--bad:#a51d2a;--blue:#1d4f91}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f6f8;overflow-wrap:anywhere}
+main{max-width:900px;margin:auto;padding:16px 14px 190px}h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 8px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+section.lit{outline:3px solid var(--blue)}p{margin:.4em 0}.mute{color:var(--mute);font-size:.92rem}
+button,select,input,textarea{font:inherit;padding:9px 12px;border:1px solid #aab6c2;border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+button{cursor:pointer}button.main{background:var(--blue);border-color:var(--blue);color:#fff}textarea{width:100%;min-height:96px}
+input[type=number]{width:100px}label{display:inline-block;margin:4px 10px 4px 0}
+.row{border-top:1px solid var(--line);padding:10px 0}.tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.85rem;font-weight:600;border:1px solid currentColor}
+.go,.pass{color:var(--go)}.review{color:var(--warn)}.stop,.fail{color:var(--bad)}
+pre{white-space:pre-wrap;background:#f4f6f8;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,monospace}
+ul{margin:4px 0;padding-left:20px}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#17212b;color:#fff;padding:12px 14px;display:none}
+#tour button{margin-right:8px}#err{color:var(--bad);font-weight:600}
+</style>
+<main>
+<h1>Use case sprint desk</h1>
+<p>For an AI lead at a mortgage lender: rank the team's pain points, stop the unsafe ones, test a prompt on sample loan files, and leave with a playbook.</p>
+<p class="mute">Every borrower, figure and saved model answer here is made up. The saved answers were written by hand to show the checks; no model is called.</p>
+<p><button class="main" id="start">Guided tour</button></p><p id="err" role="alert"></p>
+
+<section id="s1"><h2>1. Pain points from discovery</h2>
+<label>Loaded hourly cost $ <input type="number" id="rate" value="55" min="1" max="1000"></label>
+<div id="board"></div>
+<details><summary>Add your own</summary>
+<p><label>Task <input id="n-name" maxlength="120"></label><label>Times a month <input type="number" id="n-per" value="200"></label>
+<label>Minutes each <input type="number" id="n-min" value="10"></label><label>Share AI drafts (%) <input type="number" id="n-share" value="60"></label>
+<label>Minutes to check <input type="number" id="n-rev" value="2"></label></p>
+<p><label><input type="checkbox" id="n-credit"> touches a credit decision</label><label><input type="checkbox" id="n-reviewed" checked> a person checks every output</label>
+<label><input type="checkbox" id="n-npi"> uses borrower data</label><label><input type="checkbox" id="n-tool" checked> tool approved by the company</label></p>
+<button id="add">Add and rank</button></details></section>
+
+<section id="s2"><h2>2. Prompt lab</h2>
+<label>Use case <select id="lab"></select></label><label>Prompt <select id="prompt"><option value="quick">First try</option><option value="tight">Tightened</option></select></label>
+<pre id="ptext"></pre><button class="main" id="run">Run the test files</button><div id="results"></div></section>
+
+<section id="s3"><h2>3. Check an answer from your own model</h2>
+<p class="mute">Paste the prompt and a file into ChatGPT, Claude, Gemini or a local model, then paste the answer here. Do not paste real borrower data.</p>
+<label>Test file <select id="case"></select></label><pre id="ftext"></pre>
+<textarea id="answer" maxlength="4000" aria-label="Model answer"></textarea><p><button id="check">Check this answer</button></p><div id="own"></div></section>
+
+<section id="s4"><h2>4. Playbook</h2><p class="mute">The prompt, the numbers, the gate and the test results on one page, ready to hand to the team.</p>
+<button class="main" id="book">Write the playbook</button> <button id="save" hidden>Download</button><pre id="doc" hidden></pre></section>
+</main>
+<div id="tour"><p id="say"></p><button id="next">Next</button><button id="end">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);let labs={},pains=[];
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+async function api(path,body,raw){$("err").textContent="";const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});
+ if(!r.ok){let d="";try{d=(await r.json()).detail}catch(e){}const m=Array.isArray(d)?d.map(x=>x.loc.slice(1).join(" ")+": "+x.msg).join("; "):d||r.status;$("err").textContent=m;$("err").scrollIntoView({block:"center"});throw new Error(m)}
+ return raw?r.text():r.json()}
+async function rank(){const {rows}=await api("/api/rank",{rate:+$("rate").value,pains});const b=$("board");b.replaceChildren();
+ for(const r of rows){const d=el("div",undefined,"row");d.append(el("span",r.gate.label,"tag "+r.gate.verdict)," ",el("strong",r.name),
+  el("p",r.hours_month.toLocaleString()+" hours · $"+r.dollars_month.toLocaleString()+" a month"),el("p",r.gate.why.join(" "),"mute"));
+  if(labs[r.key]&&r.gate.verdict!=="stop"){const t=el("button","Open in the lab");t.onclick=()=>{$("lab").value=r.key;pick();$("s2").scrollIntoView({behavior:"smooth"})};d.append(t)}b.append(d)}}
+function pick(){const l=labs[$("lab").value];$("ptext").textContent=l.prompts[$("prompt").value];
+ $("case").replaceChildren(...l.cases.map(c=>new Option(c.title,c.id)));showFile();$("results").replaceChildren();$("own").replaceChildren();$("doc").hidden=$("save").hidden=true}
+function showFile(){$("ftext").textContent=labs[$("lab").value].cases.find(c=>c.id===$("case").value).file;$("own").replaceChildren()}
+function list(checks){const u=el("ul");for(const k of checks)u.append(el("li",(k.ok?"Pass: ":"Fail: ")+k.name+(k.found?" ("+k.found+")":""),k.ok?"pass":"fail"));return u}
+async function run(){const x=await api("/api/saved",{lab:$("lab").value,prompt:$("prompt").value});const o=$("results");o.replaceChildren(el("h2",x.passed+" of "+x.total+" test files pass"));
+ for(const c of x.cases){const d=el("div",undefined,"row");d.append(el("strong",c.title),el("p","File: "+c.file,"mute"),el("pre",c.answer),list(c.checks));o.append(d)}}
+async function own(){const x=await api("/api/check",{lab:$("lab").value,case:$("case").value,answer:$("answer").value});
+ const n=x.checks.filter(k=>!k.ok).length;$("own").replaceChildren(el("strong",n?n+" check(s) failed":"All checks pass. A person still reads it.",n?"fail":"pass"),list(x.checks))}
+async function book(){const pain=pains.find(p=>p.key===$("lab").value);const t=await api("/api/playbook",{lab:$("lab").value,prompt:$("prompt").value,rate:+$("rate").value,pain},true);
+ $("doc").textContent=t;$("doc").hidden=$("save").hidden=false}
+$("save").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([$("doc").textContent],{type:"text/markdown"}));a.download="playbook-"+$("lab").value+".md";a.click()};
+$("add").onclick=async()=>{const p={key:"own"+pains.length,name:$("n-name").value,per_month:+$("n-per").value,minutes:+$("n-min").value,ai_share:+$("n-share").value/100,review_minutes:+$("n-rev").value,
+ credit_decision:$("n-credit").checked,reviewed:$("n-reviewed").checked,npi:$("n-npi").checked,approved_tool:$("n-tool").checked};pains.push(p);try{await rank()}catch(e){pains.pop()}};
+$("rate").onchange=rank;$("lab").onchange=pick;$("prompt").onchange=pick;$("case").onchange=showFile;$("run").onclick=run;$("check").onclick=own;$("book").onclick=book;
+const steps=[
+ ["s1","Start with what discovery turned up. Each task gets a monthly value and a gate. The two marked Stop sink to the bottom however much they would save.",async()=>{await rank()}],
+ ["s2","Take the missing-document letter and run the first prompt. It promises approval, quotes an account number and mentions age: 0 of 3 pass.",async()=>{$("lab").value="conditions";$("prompt").value="quick";pick();await run()}],
+ ["s2","Tighten the prompt and run the same files again: 3 of 3 pass.",async()=>{$("prompt").value="tight";pick();await run()}],
+ ["s3","Check any model's answer against a file. This one invents a date and promises approval.",async()=>{$("answer").value="Hi Sam, you're approved! Send your W-2 by January 15.";await own()}],
+ ["s4","Write the playbook the team keeps. You can download it. Then add a task of your own in step 1.",async()=>{await book()}]];
+let at=0;
+async function step(i){at=i;const [sec,say,act]=steps[i];$("tour").style.display="block";$("say").textContent=(i+1)+"/"+steps.length+" "+say;$("next").textContent=i===steps.length-1?"Finish":"Next";
+ document.querySelectorAll("section").forEach(s=>s.classList.toggle("lit",s.id===sec));await act();$(sec).scrollIntoView({behavior:"smooth",block:"start"})}
+function stop(){$("tour").style.display="none";document.querySelectorAll("section").forEach(s=>s.classList.remove("lit"))}
+$("start").onclick=()=>step(0);$("next").onclick=()=>at===steps.length-1?stop():step(at+1);$("end").onclick=stop;
+(async()=>{const s=await api("/api/start");labs=s.labs;pains=s.pains;$("lab").replaceChildren(...Object.entries(labs).map(([k,v])=>new Option(v.name,k)));pick();await rank()})();
+</script>

@@ -13,6 +13,8 @@ put a value on it, write the proposal and answer the RFP without saying more tha
 
 Every utility, price, fact and figure is invented.
 
+![A made-up AI pitch with its wrong figures and promises listed, approval closed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/utility-expansion-case-desk/docs/screenshot.png)
+
 ## Try it
 
 The page opens with a five-step guided tour. By hand:

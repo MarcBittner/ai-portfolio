@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program data check desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f5f6f8;color:#17202a}
+main{max-width:900px;margin:0 auto;padding:16px 14px 190px}
+h1{font-size:1.5rem;margin:.2em 0}
+h2{font-size:1.15rem;margin:0 0 .5em}
+section{background:#fff;border:1px solid #d9dee5;border-radius:10px;padding:14px;margin:14px 0}
+section.on{outline:3px solid #1f5fbf}
+button,select,input{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #8b96a5;background:#fff;color:inherit;max-width:100%}
+button{cursor:pointer;background:#1f5fbf;border-color:#1f5fbf;color:#fff;margin:4px 6px 4px 0}
+button.b{background:#fff;color:#1f5fbf}
+button:disabled{opacity:.45;cursor:default}
+label{display:block;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.grid input,.grid select{width:100%}
+.card{border:1px solid #d9dee5;border-left:6px solid #2e7d46;border-radius:8px;padding:10px;margin:8px 0}
+.card.bad{border-left-color:#b3261e}
+.ok{color:#1d6b37}.no{color:#b3261e}
+pre{background:#f0f2f5;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem}
+table{border-collapse:collapse;width:100%;font-size:.82rem;table-layout:fixed;margin:6px 0}
+td,th{border:1px solid #d9dee5;padding:4px 6px;text-align:left;overflow-wrap:anywhere}
+summary{cursor:pointer;padding:4px 0}
+#msg,#rmsg,#amsg{color:#b3261e}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:880px;margin:0 auto;background:#17202a;color:#fff;border-radius:12px;padding:12px}
+#tour p{margin:0 0 6px}
+</style>
+<main>
+<h1>Program data check desk</h1>
+<p>One set of data quality checks, written once in SQL, run on every program. A change to a transformation is run beside the current one and cannot be approved when it makes the data worse. All programs, offices and records here are made up.</p>
+<button id="start" class="b">Take the tour</button>
+
+<section id="s1"><h2>1. Which programs can be reported from?</h2>
+<div id="cards">Loading…</div></section>
+
+<section id="s2"><h2>2. Try to get a bad record through</h2>
+<p>Add one record to a program's source, for this run only.</p>
+<div class="grid">
+<label>Program <select id="program"></select></label>
+<label>Application id <input id="app_id" maxlength="40" autocomplete="off"></label>
+<label>Person id <input id="person_id" maxlength="40" value="M900" autocomplete="off"></label>
+<label>Office <input id="office_id" maxlength="40" value="N1" autocomplete="off"></label>
+<label>Submitted <input id="submitted_on" type="date"></label>
+<label>Decided <input id="decided_on" type="date"></label>
+<label>Status <input id="status" maxlength="40" value="approved" autocomplete="off"></label>
+<label>Fee <input id="fee" type="number" value="25"></label>
+<label>Newest record may be this many days old <input id="age" type="number" min="1" max="365"></label>
+</div>
+<button id="add">Add it and run the checks</button><button id="reset" class="b">Reset</button>
+<p id="msg" role="alert"></p><p id="added" role="status"></p></section>
+
+<section id="s3"><h2>3. Review a change before it merges</h2>
+<div class="grid">
+<label>Program <select id="rprogram"></select></label>
+<label>Proposed change <select id="change"></select></label>
+</div>
+<button id="review">Run the review</button>
+<p id="rmsg" role="alert"></p>
+<div id="out"></div></section>
+
+<section id="s4"><h2>4. A person approves</h2>
+<label>Your name <input id="who" maxlength="60" autocomplete="off"></label>
+<button id="approve" disabled>Approve the change</button>
+<p id="amsg" role="alert"></p><pre id="record" hidden></pre></section>
+
+<section id="s5"><h2>The checks, as the team writes them</h2>
+<p>Each query returns the rows that fail, so an empty result is a pass. <code>{raw}</code>, <code>{key}</code>, <code>{fee}</code> and <code>{limit}</code> are filled in per program: adding a program means naming its columns, not rewriting a check.</p>
+<div id="suite"></div></section>
+</main>
+<div id="tour" hidden><p id="tt"></p><button id="next">Next</button><button id="close" class="b">Close tour</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+async function post(path,body){let r,j;try{r=await fetch(path,{method:'POST',body:JSON.stringify(body)});j=await r.json()}catch{throw new Error('The server did not answer. Try again.')}if(!r.ok)throw new Error(j.error);return j}
+let meta;
+function table(cols,rows){const t=el('table'),h=el('tr');cols.forEach(c=>h.append(el('th',c)));t.append(h);for(const r of rows){const tr=el('tr');r.forEach(v=>tr.append(el('td',v===null?'(empty)':String(v))));t.append(tr)}return t}
+function failure(c){const d=el('details'),s=el('summary',c.title+': '+c.failing+' failing','no');d.append(s,table(c.columns,c.rows));return d}
+function cards(programs){$('cards').replaceChildren(...programs.map(p=>{const d=el('div',undefined,p.failed?'card bad':'card');d.append(el('strong',p.name+' · '+(p.checks.length-p.failed)+' of '+p.checks.length+' checks pass'),el('div',p.summary),el('small',p.rows+' rows, fee total '+p.fee_total));p.checks.filter(c=>!c.passed).forEach(c=>d.append(failure(c)));return d}))}
+async function run(record){$('msg').textContent='';$('added').textContent='';const program=$('program').value,age=$('age').value.trim();const body={program};if(record)body.record=record;if(age!=='')body.max_age_days=Number(age);
+ try{const j=await post('/api/run',body);cards(j.programs);if(j.added_to){const p=j.programs.find(x=>x.program===j.added_to);$('added').textContent='Added to '+p.name+': '+(p.failed?p.failed+' of '+p.checks.length+' checks now fail. See the card above.':'every check still passes.')}}catch(e){$('msg').textContent=e.message;if(!meta.shown)$('cards').textContent=e.message}}
+function pick(){const p=meta.programs.find(x=>x.id===$('program').value);$('app_id').value=p.prefix+'-1001';$('age').value=p.max_age_days}
+function stale(){$('approve').disabled=true;$('record').hidden=true;$('amsg').textContent='';$('out').replaceChildren()}
+$('review').onclick=async()=>{stale();$('rmsg').textContent='';try{const j=await post('/api/review',{program:$('rprogram').value,change:$('change').value});const o=$('out');
+ o.append(el('p',j.says),el('h3',j.blocked?'Blocked: do not merge':'Safe to merge',j.blocked?'no':'ok'));
+ const u=el('ul');j.reasons.forEach(r=>u.append(el('li',r)));if(!j.reasons.length)u.append(el('li','No check got worse; rows and fee total are the same.'));o.append(u);
+ j.evidence.forEach(c=>o.append(failure(c)));
+ if(j.already_failing.length)o.append(el('p','Failing before this change too, so not caused by it: '+j.already_failing.join(', ')+'.'));
+ if(j.notes.length){const n=el('ul');j.notes.forEach(t=>n.append(el('li',t)));o.append(el('strong','Review notes'),n)}
+ const d=el('details');d.append(el('summary','Show the SQL, current and proposed'),el('pre',j.current_sql),el('pre',j.new_sql));o.append(d);
+ $('approve').disabled=j.blocked}catch(e){$('rmsg').textContent=e.message}};
+$('approve').onclick=async()=>{$('amsg').textContent='';$('record').hidden=true;try{const j=await post('/api/approve',{program:$('rprogram').value,change:$('change').value,reviewer:$('who').value});$('record').textContent=j.record;$('record').hidden=false}catch(e){$('amsg').textContent=e.message}};
+$('add').onclick=()=>{const r={};for(const f of ['app_id','person_id','office_id','submitted_on','decided_on','status'])r[f]=$(f).value;r.fee=Number($('fee').value);run(r)};
+$('reset').onclick=()=>{pick();run()};
+$('program').onchange=()=>{pick();run()};
+$('rprogram').onchange=stale;$('change').onchange=stale;
+const steps=[['s1','Each program has its own source columns, and all get the same checks. The sentence on each card is written for a program lead. Open a red line to see the rows.'],['s2','The application id is already used. Press "Add it and run the checks".'],['s3','Press "Run the review". This join reads an office table that keeps history, so it doubles rows.'],['s3','Now pick the second change. Its join hides a bad office, and the row count gives it away. The third one is safe.'],['s4','Only a safe change can be approved, by a named person. The server runs the review again.'],['s5','The checks are plain SQL, so a team member can read and add to them.']];
+let at=-1;
+function show(){document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));if(at<0||at>=steps.length){$('tour').hidden=true;at=-1;return}const[id,t]=steps[at];$(id).classList.add('on');$('tour').hidden=false;$('tt').textContent=(at+1)+' of '+steps.length+'. '+t;$('next').textContent=at===steps.length-1?'Done':'Next';$(id).scrollIntoView({block:'start'})}
+$('start').onclick=()=>{at=0;show()};$('next').onclick=()=>{at++;show()};$('close').onclick=()=>{at=-1;show()};
+(async()=>{try{meta=await (await fetch('/api/meta')).json()}catch{$('cards').textContent='The server did not answer. Reload the page.';return}
+ for(const id of ['program','rprogram'])$(id).replaceChildren(...meta.programs.map(p=>new Option(p.name,p.id)));
+ $('change').replaceChildren(...meta.changes.map(c=>new Option(c.title,c.id)));
+ $('rprogram').value='permits';
+ $('submitted_on').value=meta.load_date;$('decided_on').value=meta.load_date;
+ meta.checks.forEach(c=>{const d=el('details');d.append(el('summary',c.title),el('pre',c.sql));$('suite').append(d)});
+ pick();await run()})();
+</script>
+</html>
