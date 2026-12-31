@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agents that learn from review</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--line:#d6dbe1;--ink:#17212b;--soft:#5b6875;--bg:#f5f6f8;--blue:#1256a0;--red:#a5271c;--green:#1d6b36}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:12px}
+h1{font-size:21px;margin:8px 0}h2{font-size:17px;margin:0 0 6px}h3{font-size:15px;margin:10px 0 4px}
+p{margin:4px 0}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0;overflow-wrap:anywhere}
+button,select,input{font:inherit;max-width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);min-height:38px}
+button{cursor:pointer;background:var(--blue);border-color:var(--blue);color:#fff}
+button.plain{background:#fff;color:var(--blue)}
+button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;margin:6px 0 2px;color:var(--soft);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:8px 0}
+.row>div{min-width:0}
+.card{border:1px solid var(--line);border-radius:6px;padding:8px;margin:8px 0}
+.soft{color:var(--soft);font-size:13px}
+.ok{color:var(--green);font-weight:600}.no{color:var(--red);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed}
+td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left;vertical-align:top}
+a{color:var(--blue)}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:#10233a;color:#fff;border-radius:10px;padding:12px;box-shadow:0 6px 30px #0006;z-index:5}
+#tour button{background:#fff;color:#10233a;border-color:#fff}
+.lit{outline:3px solid #e8a200;outline-offset:2px}
+#msg{color:var(--red);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Agents that learn from review</h1>
+<p>A made-up company sells home internet plans. Send a work item through plan, change, review and ship. Turn the review's lesson into shared context, and see the next similar item go through.</p>
+<p class="soft">No language model is behind this page: written steps stand in the model's place and use the same tool calls a model would (search, read, edit, check, review, deploy). Company, team, customers, prices and policy are made up. Deploys are simulated. Your changes are yours alone and may be lost when the page rests.</p>
+<div class="row"><button id="tourBtn">Guided tour</button><button id="resetBtn" class="plain">Reset everything</button></div>
+<p id="msg" role="alert"></p>
+
+<section id="s-send"><h2>1. Send a work item</h2>
+<div class="row"><div><label for="item">Work item</label><select id="item"></select></div></div>
+<div class="row"><div><label for="env">Deploy to</label><select id="env"></select></div><div><label for="sender">Sent by</label><select id="sender"></select></div><button id="runBtn">Send to the agent</button></div>
+<div id="runs"></div></section>
+
+<section id="s-context"><h2>2. Shared context</h2>
+<p class="soft">Each entry has a source, an owner, a scope and an end date. A run finds entries by BM25 search (score 1.0 or more, computed on this server). A filter removes what looks like customer data or secrets before anything is stored; it matches patterns and can miss things.</p>
+<div id="filter"></div><div id="entries"></div></section>
+
+<section id="s-gate"><h2>3. Regression suite and the gate on context changes</h2>
+<p class="soft">Seven fixed work items. A context change is let in only if no item goes from pass to fail.</p>
+<div class="row"><button id="suiteBtn">Run the suite on the context now</button></div><div id="suite"></div>
+<h3>Propose an entry</h3>
+<div class="row"><div><label for="ptitle">Title (up to 80 characters)</label><input id="ptitle" maxlength="80" size="40" value="Offer page price change: replace the old price"></div></div>
+<div class="row"><div><label for="pins">What the steps will do</label><select id="pins"></select></div><div><label for="pscope">Scope</label><select id="pscope"></select></div><button id="proposeBtn">Test and add</button></div>
+<div id="gate"></div></section>
+
+<section id="s-guard"><h2>4. Guardrails</h2>
+<p class="soft">The agent's tool calls are checked against a policy file. Price and legal text need a person's yes before staging or production; so does any production deploy.</p>
+<div class="row"><div><label for="tool">Tool</label><select id="tool"></select></div><div><label for="target">Target</label><select id="target"></select></div><div><label for="penv">Environment</label><select id="penv"></select></div><button id="probeBtn">Would it be allowed?</button></div>
+<p id="probe"></p>
+<p><a href="api/policy.json" download>Download the policy file</a> · <a href="api/audit.json" download>Download the audit trail</a> <span id="auditCount" class="soft"></span></p></section>
+
+<section id="s-report"><h2>5. Report for the business</h2>
+<p class="soft">The baseline is you: do the same items by hand, without the agent. Both sides face the same checks and reviewer rules. Only items done both ways are compared.</p>
+<div class="row"><div><label for="hitem">Item to do by hand</label><select id="hitem"></select></div><button id="handBtn" class="plain">Start the clock</button></div>
+<div id="hand"></div>
+<div class="row"><div><label for="rate">Person's hourly rate, $ (your assumption)</label><input id="rate" type="number" min="0" max="1000" value="90"></div><div><label for="price">Model price per million tokens, $ (assumption)</label><input id="price" type="number" min="0" max="1000" value="3"></div></div>
+<div id="report"></div></section>
+<p class="soft">A demonstration built for a job application.</p>
+<div style="height:180px"></div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><div class="row"><button id="tourNext">Next</button><button id="tourClose">Close</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let S=null,lastGate=null,lastFilter=null;
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs))k.startsWith('on')?e[k]=v:(v!==false&&e.setAttribute(k,v===true?'':v));e.append(...kids.flat().filter(x=>x!==null&&x!==false));return e}
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'the server refused that input ('+r.status+')');return d}
+async function act(fn){$('msg').textContent='';try{await fn();await load()}catch(e){$('msg').textContent=e.message;$('msg').scrollIntoView({block:'center'})}}
+function options(sel,list){const old=sel.value;sel.replaceChildren(...list.map(([v,t])=>el('option',{value:v},t)));if(list.some(x=>x[0]===old))sel.value=old}
+function table(head,rows){return el('table',{},el('tr',{},head.map(h=>el('th',{},h))),rows.map(r=>el('tr',{},r.map(c=>el('td',{},c)))))}
+const mark=ok=>el('span',{class:ok?'ok':'no'},ok?'pass':'fail');
+
+function drawRuns(){
+  const learned=S.entries.map(e=>e.title);
+  const lessonTitle={'pricing':'Offer page price change: update the footnote','lead-form':'New lead form field: mark personal data','checks':'Failing check: repair the code, not the check'};
+  $('runs').replaceChildren(...S.runs.slice().reverse().map(r=>{
+    const card=el('div',{class:'card'},el('p',{},el('b',{},r.id+' · '+r.title)),el('p',{class:'soft'},r.sender+' · '+r.env+' · first pass: ',mark(r.first_pass),' · rework passes: '+r.rework+' · '+r.status));
+    for(const l of r.log)card.append(el('p',{},el('b',{},l.stage+': '),l.text));
+    if(r.offer)card.append(el('p',{class:'soft'},'Offer page after the run: $'+r.offer.intro+' intro. Footnote: '+r.offer.footnote));
+    const d=el('details',{},el('summary',{},'What the search found'),table(['Entry','Score','Used?'],r.hits.map(h=>[h.title,String(h.score),h.used?'yes':'no: '+h.why_not])));card.append(d);
+    if(r.status==='waiting')card.append(el('div',{class:'row'},el('button',{onclick:()=>act(()=>api('api/run/'+r.id+'/decide',{yes:true}))},'Yes, ship it'),el('button',{class:'plain',onclick:()=>act(()=>api('api/run/'+r.id+'/decide',{yes:false}))},'No')));
+    if(r.findings.length){const done=learned.includes(lessonTitle[r.area]);const note=el('input',{maxlength:400,size:36,placeholder:'optional; try an email address','aria-label':'Note for the lesson'});
+      card.append(el('div',{class:'row'},done?null:note,el('button',{disabled:done,onclick:()=>act(async()=>{const out=await api('api/lesson',{run:r.id,note:note.value});lastFilter=out;lastGate=out.gate})},'Write the lesson into shared context')),done?el('p',{class:'soft'},'Cannot be pressed: this lesson is in the context already (see 2).'):null)}
+    return card}));
+  if(!S.runs.length)$('runs').append(el('p',{class:'soft'},'No runs yet.'));
+}
+function drawEntries(){
+  $('filter').replaceChildren();
+  if(lastFilter){const f=lastFilter;$('filter').append(el('div',{class:'card'},el('p',{},el('b',{},f.gate.let_in?'Stored':'Not stored'),': '+f.entry.title),el('p',{},'The filter took out: '+(f.removed.length?f.removed.map(x=>x.kind+' "'+x.text+'"').join(', '):'nothing')),el('p',{class:'soft'},'What is kept: '+f.entry.text)))}
+  const now=new Date().toISOString().slice(0,10);
+  $('entries').replaceChildren(...S.entries.slice().reverse().map(e=>{
+    const can=e.instruction!==null||e.made_wrong;
+    const b=(label,action,off)=>el('button',{class:'plain',disabled:off,onclick:()=>act(()=>api('api/entry/'+e.id,{action}))},label);
+    return el('div',{class:'card'},el('p',{},el('b',{},e.title),e.made_wrong?el('span',{class:'no'},' made wrong'):null,e.enabled?null:el('span',{class:'no'},' switched off'),e.ends<now?el('span',{class:'no'},' out of date'):null),el('p',{},e.text),el('p',{class:'soft'},'source: '+e.source+' · owner: '+e.owner+' · scope: '+e.scope+' · ends: '+e.ends),
+      el('div',{class:'row'},b(e.enabled?'Switch off':'Switch on','switch'),b(e.ends<now?'Renew':'Make out of date','expire'),b(e.made_wrong?'Put it right':'Make it wrong','wrong',!can)),can?null:el('p',{class:'soft'},'"Make it wrong" cannot be pressed: this note gives the steps no instruction.'))}));
+}
+function drawGate(){
+  $('gate').replaceChildren();if(!lastGate)return;const g=lastGate;
+  $('gate').append(el('p',{class:g.let_in?'ok':'no'},g.let_in?'Let in.':'Not let in: it breaks '+g.broke.join(' and ')+'.'),el('p',{},'Helps: '+(g.helped.join(', ')||'none')+'. Breaks: '+(g.broke.join(', ')||'none')+'.'),...g.broke.map(i=>el('p',{},i+': '+S.items[i].title)),table(['Item','Before','After'],g.rows.map(r=>[r.item,mark(r.before),mark(r.after)])));
+}
+function side(x){return x.n?[String(x.n),x.cycle_s+' s ('+x.cycle_range[0]+' to '+x.cycle_range[1]+')',String(x.rework),'$'+x.cost,x.first_pass+' of '+x.n+' (95% range '+x.first_pass_interval[0]+' to '+x.first_pass_interval[1]+'%)']:['0','–','–','–','–']}
+async function drawReport(){
+  const rate=Number($('rate').value),price=Number($('price').value);
+  if(!(rate>=0&&rate<=1000&&price>=0&&price<=1000)){$('report').replaceChildren(el('p',{class:'no'},'Rate and price must be between 0 and 1000.'));return}
+  const r=await api('api/report?rate='+rate+'&price='+price),names=['Changes','Cycle time, average (range)','Rework passes per change','Cost per change','Right first time'];
+  const two=(h,cols)=>table(['Measure',...h],names.map((n,i)=>[n,...cols.map(c=>side(c)[i])]));
+  const n=Math.min(r.agents.n,r.by_hand.n);
+  $('report').replaceChildren(el('h3',{},'Same items, with and without the agent'),el('p',{},r.same_items.length?'Items: '+r.same_items.join(', '):'Nothing to compare yet: ship an item with the agent and do the same one by hand.'),two(['With agent','By hand'],[r.agents,r.by_hand]),
+    el('p',{class:'soft'},n<5?'Only '+n+' changes on the smaller side: too few to say one is faster or better. The wide ranges show it.':'Counted from your visit only; a first try at an item and a second one are not independent.'),
+    el('h3',{},'All shipped agent runs'),two(['With agent'],[r.all_runs]),
+    el('p',{},'Adoption: '+r.users.length+' of '+r.team+' made-up engineers have sent an item'+(r.users.length?' ('+r.users.join(', ')+')':'')+'.'),
+    el('p',{class:'soft'},'Cycle time with the agent is this server’s compute time plus the wait for a person’s yes. Tokens are estimated as characters passed through tools divided by 4; no model runs. By hand, time runs from "Start the clock" to the passing answer, so reading time counts.'));
+}
+async function load(){
+  S=await api('api/state');
+  const items=Object.entries(S.items).map(([k,v])=>[k,k+': '+v.title]);
+  options($('item'),items);options($('hitem'),items);
+  options($('env'),S.envs.map(x=>[x,x]));options($('penv'),S.envs.map(x=>[x,x]));options($('sender'),S.engineers.map(x=>[x,x]));
+  options($('pins'),Object.entries(S.instructions).sort((a,b)=>(b[0]==='replace_all')-(a[0]==='replace_all')));options($('pscope'),S.scopes.map(x=>[x,x]));
+  options($('tool'),Object.keys(S.probe_targets).map(x=>[x,x]));targets();
+  $('auditCount').textContent='('+S.audit_count+' entries)';
+  drawRuns();drawEntries();drawGate();await drawReport();
+}
+function targets(){if(S)options($('target'),S.probe_targets[$('tool').value].map(x=>[x,x]))}
+$('tool').onchange=targets;
+$('runBtn').onclick=()=>act(()=>api('api/run',{item:$('item').value,env:$('env').value,sender:$('sender').value}));
+$('suiteBtn').onclick=()=>act(async()=>{const d=await api('api/suite');$('suite').replaceChildren(table(['Item','No context','Context now'],d.rows.map(r=>[r.item+': '+r.title,mark(r.without),mark(r.now)])),el('p',{},d.rows.filter(r=>r.now).length+' of '+d.rows.length+' pass now; '+d.rows.filter(r=>r.without).length+' of '+d.rows.length+' with no context.'))});
+$('proposeBtn').onclick=()=>act(async()=>{if($('ptitle').value.trim().length<3)throw new Error('The title needs at least 3 characters.');const out=await api('api/propose',{title:$('ptitle').value,instruction:$('pins').value,scope:$('pscope').value});lastGate=out.gate;lastFilter=out});
+$('probeBtn').onclick=()=>act(async()=>{const d=await api('api/probe',{tool:$('tool').value,target:$('target').value,env:$('penv').value});$('probe').textContent=({allow:'Allowed',deny:'Refused',person:'Needs a person’s yes'}[d.decision])+': '+d.why});
+$('handBtn').onclick=()=>act(async()=>{const d=await api('api/hand/'+$('hitem').value);
+  const boxes=d.choices.map(c=>el('label',{},el('input',{type:'checkbox',value:c.id}),' '+c.label));const out=el('div',{role:'status'});
+  const submit=el('button',{onclick:()=>act(async()=>{const picked=boxes.map(b=>b.firstChild).filter(x=>x.checked).map(x=>x.value);const a=await api('api/hand',{item:d.item,picked,sender:$('sender').value});
+    out.replaceChildren(a.passed?el('p',{class:'ok'},'Passed in '+a.seconds+' s with '+a.rework+' rework passes.'):el('p',{class:'no'},'Review says: '+a.findings.join(' ')+' Change your ticks and submit again.'));if(a.passed)submit.disabled=true})},'Submit my change');
+  $('hand').replaceChildren(el('div',{class:'card'},el('p',{},el('b',{},d.title)),el('p',{class:'soft'},'Tick what you would do.'),...boxes,submit,out))});
+$('rate').onchange=$('price').onchange=()=>act(async()=>{});
+$('resetBtn').onclick=()=>act(async()=>{await api('api/reset',{});lastGate=lastFilter=null;for(const id of['suite','hand','probe'])$(id).replaceChildren();endTour();document.querySelectorAll('main select').forEach(s=>s.replaceChildren());document.querySelectorAll('main input').forEach(i=>i.value=i.defaultValue);scrollTo(0,0)});
+const TOUR=[['s-send','Pick item P1 and press "Send to the agent". The first run forgets the footnote; the reviewer finds it and the run reworks.'],
+['s-send','On that run, press "Write the lesson into shared context". A filter removes the customer’s details first.'],
+['s-context','The lesson has a source, owner, scope and end date. Now send P4, a similar item: the search finds the lesson and it passes first time.'],
+['s-context','Press "Make it wrong" or "Make out of date" on the lesson, send P4 again and see it get worse. Then put it right.'],
+['s-gate','Press "Test and add" with the prepared proposal. It helps one item, breaks two, and is not let in.'],
+['s-guard','Send a price item to staging to be asked for a yes. Here you can test the policy and download the audit trail.'],
+['s-report','Do one item by hand, then compare time, rework and cost with the agent. With few changes the page says it cannot tell.']];
+let step=-1;
+function show(){document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit'));const[id,text]=TOUR[step];$('tour').hidden=false;$('tourText').textContent=(step+1)+' of '+TOUR.length+'. '+text;$('tourNext').textContent=step===TOUR.length-1?'Finish':'Next';$(id).classList.add('lit');$(id).scrollIntoView({block:'start'})}
+function endTour(){step=-1;$('tour').hidden=true;document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit'))}
+$('tourBtn').onclick=()=>{step=0;show()};
+$('tourNext').onclick=()=>{if(step>=TOUR.length-1)endTour();else{step++;show()}};
+$('tourClose').onclick=endTour;
+act(async()=>{});
+</script>
+</body>
+</html>

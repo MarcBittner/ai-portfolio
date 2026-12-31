@@ -2573,6 +2573,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2374 | **studio-agent-loop** | A studio board for three client projects. Press a ticket and a recorded agent change goes through guardrails and evals, then ends in a pull request or a stop with its reason. | Next.js · UI | [open ↗](https://studio-agent-loop.demo.tanglement.ai) | [README](projects/studio-agent-loop/README.md) |
 | 2375 | **um-golive-desk** | A small tool for one question: is a prior authorization agent safe to put in front of a health plan's reviewers, and does it keep working when the plan's systems do not? | FastAPI · UI | [open ↗](https://um-golive-desk.demo.tanglement.ai) | [README](projects/um-golive-desk/README.md) |
 | 2376 | **unreported-trade-desk** | A tax agency has its registry of taxpayers and three outside files: county licences, marketplace shops and delivery-app merchants. | FastAPI · UI | [open ↗](https://unreported-trade-desk.demo.tanglement.ai) | [README](projects/unreported-trade-desk/README.md) |
+| 2377 | **agent-context-loop-desk** | An agent that repeats yesterday's mistake costs a team twice. A review's lesson becomes shared context, and a context change gets in only if a regression suite stays green. | FastAPI · UI | [open ↗](https://context-loop.demo.tanglement.ai) | [README](projects/agent-context-loop-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
