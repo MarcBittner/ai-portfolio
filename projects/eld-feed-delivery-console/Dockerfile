@@ -1,6 +1,8 @@
-FROM python:3.11-slim-bookworm
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql-15 && rm -rf /var/lib/apt/lists/*
-RUN useradd --create-home --uid 1001 app
+FROM python:3.11-alpine
+# The start script names PostgreSQL 15's Debian path; Alpine has 17 at another one.
+RUN apk add --no-cache bash postgresql17
+RUN mkdir -p /usr/lib/postgresql/15 && ln -s /usr/libexec/postgresql17 /usr/lib/postgresql/15/bin
+RUN adduser -D -u 1001 app
 WORKDIR /app
 RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "pydantic>=2.7" "psycopg[binary]>=3.2"
 COPY src/ /app/src/
