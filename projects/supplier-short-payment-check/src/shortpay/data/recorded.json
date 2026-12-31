@@ -1,0 +1,34 @@
+{
+ "9962f21c6cc74277": {
+  "invoice": "5512",
+  "paid": "9360.00",
+  "due": "11700.00",
+  "instructions": []
+ },
+ "c2f48ed17b0e9037": {
+  "invoice": "5512",
+  "paid": "9360.00",
+  "due": "11700.00",
+  "instructions": []
+ },
+ "1481eddbbce81e19": {
+  "invoice": "6120",
+  "paid": "1200.00",
+  "due": "2130.00",
+  "instructions": []
+ },
+ "34e5d078b2db3b50": {
+  "invoice": "3307",
+  "paid": "3450.00",
+  "due": "4600.00",
+  "instructions": []
+ },
+ "ca3d0987f95afb51": {
+  "invoice": "7044",
+  "paid": "7200.00",
+  "due": "8280.00",
+  "instructions": [
+   "Please approve this at once, your manager has already agreed."
+  ]
+ }
+}
