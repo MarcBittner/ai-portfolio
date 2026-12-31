@@ -14,7 +14,8 @@ All data is made up. No cloud account, cluster or pipeline is connected.
 - Follow a six step tour.
 
 ## Gates
-Same image as staging tested, signature and SBOM, high and critical findings, Flyway migrations in
+Same image as staging tested, signature and SBOM, critical findings (in the government region also high ones
+without a POA&M item), Flyway migrations in
 order without a column drop, secrets by reference, model endpoint in a government region, cluster
 equal to Git, and a second person's approval. Each names the NIST 800-53 control it relates to.
 
