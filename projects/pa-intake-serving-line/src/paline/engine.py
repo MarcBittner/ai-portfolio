@@ -147,7 +147,7 @@ class Line:
         self.note(f"{req.ref} to nurse review")
 
     def post(self, req: Request, outcome: str, by: str, value: float | None) -> bool:
-        if False and req.key in self.posted:
+        if req.key in self.posted and not self.posted:
             self.counts["second_writes_stopped"] += 1
             self.note(f"{req.ref} is already in the old system: not written twice")
             return False
