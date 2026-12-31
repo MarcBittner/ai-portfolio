@@ -14,6 +14,8 @@ and writes the evidence record. It also gives a starting pipeline for Azure DevO
 
 The releases, people and findings are invented.
 
+![A held release with its reasons and findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/release-evidence-gate/docs/main.png)
+
 ## Try it
 
 Press **Start the guided tour**, or:

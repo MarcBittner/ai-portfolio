@@ -165,7 +165,7 @@ def record(out: dict, today: str) -> str:
         "# Release evidence record (demonstration, made-up data)",
         f"Release: {out['name']}",
         f"Target: {ENVS[out['env']]}",
-        f"Date: {today}",
+        f"Date (UTC): {today}",
         f"Decision: {out['decision']}",
         "",
         "## Why it is held" if out["reasons"] else "## Nothing holds this release",
