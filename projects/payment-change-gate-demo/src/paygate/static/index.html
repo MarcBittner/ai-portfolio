@@ -110,6 +110,7 @@ function stale(){
 function load(s){
   waivers = {};
   $("title").value = s.title; $("code").value = s.code;
+  $("code").scrollLeft = 0; $("code").scrollTop = 0;
   TICKS.forEach(k => $(k).checked = s.facts[k]);
   TEXTS.forEach(k => $(k).value = s.facts[k]);
   stale();
