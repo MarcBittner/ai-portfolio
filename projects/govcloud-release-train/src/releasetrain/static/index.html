@@ -54,22 +54,23 @@ pre{background:#0b0f14;border-radius:8px;padding:10px;overflow-x:auto;font-size:
 <div id="tour" hidden><div><p id="tourtext"></p><button class="go" id="tournext">Next</button><button id="tourend">End tour</button></div></div>
 <script>
 const $ = id => document.getElementById(id);
-let actions = [], busy = false;
+let actions = [], queue = Promise.resolve();
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
 const post = (url, body) => fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)}).then(r => { if (!r.ok) throw new Error(r.status); return r; });
 
-async function load(next) {
-  if (busy) return;
-  busy = true;
-  try {
-    const view = await (await post('/api/view', {actions: next})).json();
-    actions = next;
-    draw(view);
-  } catch (e) {
-    $('message').textContent = 'The server did not answer. Press the button again, or Start over.';
-  } finally { busy = false; }
+function load(change) {
+  queue = queue.then(async () => {
+    const next = change(actions);
+    try {
+      const view = await (await post('/api/view', {actions: next})).json();
+      actions = next;
+      draw(view);
+    } catch (e) {
+      $('message').textContent = 'The server did not answer. Press the button again, or Start over.';
+    }
+  });
 }
-const act = (type, value) => load([...actions, {type, value}]);
+const act = (type, value) => load(before => [...before, {type, value}]);
 
 function draw(v) {
   $('stages').replaceChildren(...v.stages.map(s => { const li = el('li', undefined, s.state); li.append(el('strong', s.name), el('br'), el('span', s.state === 'done' ? 'deployed' : s.state === 'next' ? 'next' : 'waiting', 'dim')); return li; }));
@@ -97,7 +98,7 @@ function draw(v) {
 
 $('promote').onclick = () => act('promote');
 $('approve').onclick = () => act('approve', $('approver').value);
-$('reset').onclick = () => load([]);
+$('reset').onclick = () => load(() => []);
 $('evidence').onclick = async () => { $('out').textContent = await (await post('/api/evidence', {actions})).text(); $('out').hidden = false; };
 $('tamper').onclick = async () => { const r = await (await post('/api/tamper', {actions, record: 1})).json(); $('out').textContent = 'Record ' + r.edited + ' was edited on a copy. The chain check fails at record ' + r.broken_at + '.'; $('out').hidden = false; };
 
@@ -124,7 +125,7 @@ function show(n) {
 $('start').onclick = () => show(0);
 $('tournext').onclick = () => show(step + 1);
 $('tourend').onclick = () => show(-1);
-load([]);
+load(() => []);
 </script>
 </body>
 </html>
