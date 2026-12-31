@@ -39,7 +39,7 @@ body.touring{padding-bottom:300px}
 <label>Ranks (2 to 64)<input id="ranks" type="number" min="2" max="64" inputmode="numeric"></label>
 <label>Message size, bytes<input id="bytes" type="number" min="8" step="8" inputmode="numeric"></label>
 <label>Eager up to, bytes<input id="eager" type="number" min="0" inputmode="numeric"></label>
-<label>Defect in this run<select id="fault"><option value="none">none</option><option value="remainder">chunks drop the remainder</option><option value="unfold">extra ranks never get the result</option><option value="slow-link">one slow link</option><option value="late-rank">one late rank</option></select></label>
+<label>Defect in this run<select id="fault"><option value="none">none</option><option value="remainder">lost remainder</option><option value="unfold">no final send</option><option value="slow-link">one slow link</option><option value="late-rank">one late rank</option></select></label>
 <label>Affected rank<input id="bad_rank" type="number" min="0" max="63" inputmode="numeric"></label>
 </div>
 <p><button class="main" id="run">Run the collective</button></p></section>
@@ -86,18 +86,18 @@ function draw(d){const s=$("line"),n=Math.min(d.ranks,16),h=16,w=Math.max(s.clie
  const add=(tag,a,text)=>{const e=document.createElementNS(N,tag);for(const k in a)e.setAttribute(k,a[k]);if(text!==undefined)e.textContent=text;s.append(e)};
  s.replaceChildren();for(let r=0;r<n;r++)add("text",{x:0,y:r*h+12,"font-size":11,fill:"var(--mute)"},"r"+r);
  const col={w:"var(--wait)",x:"var(--xfer)",c:"var(--comp)"};
- for(const [r,a,b,k] of d.spans)add("rect",{x:x(a),y:r*h+3+(k=="c"?6:0),width:Math.max(x(b)-x(a),.6),height:k=="c"?5:11,fill:col[k]});
+ for(const [r,a,b,k] of [...d.spans].sort((p,q)=>"wxc".indexOf(p[3])-"wxc".indexOf(q[3])))add("rect",{x:x(a),y:r*h+3+(k=="c"?6:0),width:Math.max(x(b)-x(a),.6),height:k=="c"?5:11,fill:col[k]});
  add("text",{x:left,y:n*h+13,"font-size":11,fill:"var(--mute)"},"0");add("text",{x:w-2,y:n*h+13,"font-size":11,fill:"var(--mute)","text-anchor":"end"},us(end)+(d.ranks>16?" · first 16 ranks":""))}
 function draft(d){const c=d.check;return["allreduce "+d.algo+": "+(c.ok?(d.findings.length?"slow run":"baseline"):"wrong result"),"",
  "Run: "+d.ranks+" ranks, "+d.bytes+" bytes, eager up to "+d.eager+" bytes",
  "Injected defect (demo): "+d.fault,"",
  "Checked (real arithmetic on "+c.elements+" elements per rank):",
  c.ok?"- all ranks hold the expected sum":"- wrong on ranks "+c.wrong_ranks.join(", ")+"; element "+c.first_wrong+" expected "+c.expected+" got "+c.got,
- ...(d.repro?["- smallest failing run: "+d.repro.ranks+" ranks, "+d.repro.elements+" elements"]:[]),"",
+ ...(d.repro?["- smallest failing run: "+d.repro.ranks+" ranks, "+d.repro.elements+" element"+(d.repro.elements>1?"s":"")]:[]),"",
  "Modelled (not measured on hardware):","- total "+us(d.total_us)+", "+d.rounds+" rounds, "+d.rendezvous+" of "+d.messages+" messages by rendezvous",
  ...d.findings.map(f=>"- "+f)].join("\n")}
 async function sweep(){$("table").textContent="Running…";const d=await get("/api/sweep");if(!d){$("table").textContent="";return}
- const t=el("table"),head=el("tr");["size","ring","rec. doubling","raben­seifner","tree"].forEach(h=>head.append(el("th",h)));t.append(head);
+ const t=el("table"),head=el("tr");["size","ring","doubling","raben­seifner","tree"].forEach(h=>head.append(el("th",h)));t.append(head);
  for(const row of d.rows){const tr=el("tr");tr.append(el("td",size(row.bytes)));for(const a of ["ring","recursive-doubling","rabenseifner","binomial-tree"]){const v=row.us[a];tr.append(el("td",v===null?"wrong":v>=1000?(v/1000).toFixed(1)+"k":v.toFixed(1),v===null?"bad":a==row.best?"best":""))}t.append(tr)}
  $("table").replaceChildren(el("p","Rank count "+d.ranks+". Fastest correct one in bold."),t)}
 const tour=[

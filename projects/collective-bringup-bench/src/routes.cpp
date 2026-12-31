@@ -95,7 +95,6 @@ Json run(const Config& cfg) {
             {"messages", t.messages},
             {"rendezvous", t.rendezvous},
             {"wire_bytes", t.wire_bytes},
-            {"wait_us", t.wait_us},
             {"findings", diagnose(t.trace, cfg.ranks)},
             {"spans", spans}};
 }

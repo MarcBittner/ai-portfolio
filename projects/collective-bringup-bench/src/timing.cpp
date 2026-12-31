@@ -30,13 +30,11 @@ Timing simulate(const Config& cfg) {
     const Schedule rounds = schedule(cfg.algo, cfg.ranks, count, cfg.fault);
     Timing t;
     t.rounds = static_cast<int>(rounds.size());
-    t.wait_us.assign(cfg.ranks, 0);
     std::vector<double> clock(cfg.ranks, 0);
     if (cfg.fault == Fault::late_rank) clock[cfg.bad_rank] = kLateUs;
 
     auto span = [&](int rank, double a, double b, char kind) {
         if (b <= a) return;
-        if (kind == 'w') t.wait_us[rank] += b - a;
         if (t.spans.size() < kSpanCap) t.spans.push_back({rank, a, b, kind});
     };
     for (const auto& round : rounds) {

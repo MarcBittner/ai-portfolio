@@ -61,7 +61,6 @@ struct Timing {
     double total_us = 0;
     int rounds = 0;
     std::uint64_t messages = 0, rendezvous = 0, wire_bytes = 0;
-    std::vector<double> wait_us;
     std::vector<Span> spans;
     std::vector<Record> trace;
 };
