@@ -37,7 +37,7 @@ async def limits(request: Request, call_next):
     if request.method == "POST" and int(request.headers.get("content-length") or 0) > 200_000:
         return JSONResponse({"error": "request: too large."}, status_code=413)
     response = await call_next(request)
-    response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self'; script-src 'self'"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:"
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 

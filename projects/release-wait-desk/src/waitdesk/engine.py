@@ -15,14 +15,15 @@ SETUP = 0.5
 SHARDS = 4
 
 # Estimated minutes per kind of step. The page shows them and lets a job's time be typed over.
-MINUTES = {"e2e": 12, "test": 14, "image": 9, "scan": 4, "infra": 5, "install": 3, "lint": 2, "push": 2, "deploy": 3, "other": 0.5}
+MINUTES = {"e2e": 12, "test": 14, "image": 9, "scan": 4, "infra": 5, "install": 3, "lint": 2, "push": 2, "deploy": 3, "wait": 1, "other": 0.5}
 KUBECTL = r"kubectl(?:\s+(?:-n|--namespace|--context)[ =]\S+)*\s+"
 PATTERNS = [
     ("e2e", r"playwright|cypress|e2e|end.to.end|integration.test"),
     ("image", r"docker (buildx )?build(?!x? *prune)|docker/build-push-action"),
     ("test", r"\bpytest\b|\bjest\b|\bvitest\b|(npm|yarn|pnpm) (run )?test|go test|mvn .*(test|verify)|gradle.* test"),
     ("scan", r"trivy|grype|snyk|semgrep|codeql|checkov|tfsec|gitleaks"),
-    ("deploy", KUBECTL + r"(apply|set image|rollout)|helm (upgrade|install)|ecs (update-service|deploy)|aws-actions/amazon-ecs-deploy|"
+    ("wait", KUBECTL + r"rollout status"),
+    ("deploy", KUBECTL + r"(apply|set image|rollout restart)|helm (upgrade|install)|ecs (update-service|deploy)|aws-actions/amazon-ecs-deploy|"
                r"aws (lambda update|s3 sync|cloudformation deploy|deploy )|argocd app sync"),
     ("infra", r"terraform (plan|apply)|cdk (deploy|synth)|sam deploy"),
     ("push", r"docker push"),
@@ -151,6 +152,8 @@ def job_minutes(job: dict, cache_share: float) -> float:
     cached_setup = any("setup-" in str(s.get("uses", "")) and with_of(s).get("cache") for s in steps_of(job))
     total = SETUP
     for step in steps_of(job):
+        if "failure()" in str(step.get("if", "")):
+            continue
         found = kinds(step)
         for k in found:
             m = MINUTES[k]
@@ -204,7 +207,7 @@ def change_parallel(doc: dict) -> list[str]:
             job["needs"] = keep
         else:
             job.pop("needs", None)
-        notes.append(f"{name} no longer waits for {', '.join(drop)}: it uses nothing they produce.")
+        notes.append(f"{name} no longer waits for {', '.join(drop)}: it uses no output or file from there.")
     # Whatever waited for a check before still waits for it.
     for name in order(jobs):
         if _only_checks(jobs[name]):
@@ -345,8 +348,8 @@ def change_concurrency(doc: dict) -> list[str]:
 CHANGES = [
     ("parallel", "Run the checks side by side", "speed", change_parallel),
     ("shards", "Split the tests into four parts", "speed", change_shards),
-    ("cache", "Keep build layers and packages", "speed", change_cache),
     ("reuse", "Build once, deploy that image", "speed", change_reuse),
+    ("cache", "Keep build layers and packages", "speed", change_cache),
     ("oidc", "No stored AWS key", "safety", change_oidc),
     ("rollout", "Wait for the pods, or go back", "safety", change_rollout),
     ("concurrency", "No two releases at once", "safety", change_concurrency),

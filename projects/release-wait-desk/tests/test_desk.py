@@ -24,7 +24,8 @@ def test_all_changes_shorten_the_release_and_keep_every_gate():
     jobs = yaml.safe_load(r["proposed"])["jobs"]
     text = r["proposed"]
     assert "aws-access-key-id" not in text and "rollout undo deployment/tracking-api -n tracking" in text
-    assert not any("docker build" in s.get("run", "") for s in jobs["deploy"]["steps"])
+    assert not any("image" in engine.kinds(s) for s in jobs["deploy"]["steps"])
+    assert engine.job_minutes(jobs["deploy"], 0.35) < 8
     assert jobs["unit-tests"]["strategy"]["matrix"]["shard"] == [1, 2, 3, 4]
 
 
