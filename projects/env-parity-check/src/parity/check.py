@@ -12,7 +12,7 @@ SECRET = re.compile(r"password|passwd|secret|token|api_?key|private_?key", re.I)
 REFERENCE = re.compile(r"^(arn:aws:(secretsmanager|ssm):|/)")
 MUST_MATCH = re.compile(r"(^|[._])(runtime|node_version|engine|engine_version|kubernetes_version|cluster_version|container_port|health_check_path)$")
 SIZE = re.compile(r"(^|[._])(cpu|memory|desired_count|replicas|min_capacity|max_capacity|instance_class|instance_type)$")
-EXPECTED = re.compile(r"(^|[._])(environment|env|name|domain|bucket|vpc_id|subnet_ids|log_level|account_id|role_arn)$|_arn$|_url$")
+EXPECTED = re.compile(r"(^|[._])(environment|env|name|domain|bucket|vpc_id|subnet_ids|log_level|account_id|role_arn)$|_arn$|_url$|(?i:_queue)$")
 RANK = {"block": 0, "review": 1, "expected": 2}
 SIZES = {"nano": 1, "micro": 2, "small": 3, "medium": 4, "large": 5, "xlarge": 6}
 
@@ -54,6 +54,8 @@ def _judge(key: str, pre: str | None, prod: str | None) -> tuple[str, str] | Non
         return "review", "The flag is set differently, so prod would run a path pre-staging did not test."
     if pre is None or prod is None:
         return "block" if key.startswith("env_vars.") else "review", f"Set in {'prod' if pre is None else 'pre-staging'} only."
+    if SECRET.search(key):
+        return "expected", "Each environment points to its own secret."
     if MUST_MATCH.search(key):
         return "block", "Prod would run something pre-staging did not test."
     if SIZE.search(key):
