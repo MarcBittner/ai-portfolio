@@ -26,7 +26,8 @@ MADE_UP = {
 
 
 def prompt(docs: dict) -> str:
-    return "\n\n".join(f"[{k}]\n{docs[k]}" for k in check.DOCS if docs.get(k))
+    asked = {d for d, _ in ASKED.values()}
+    return "\n\n".join(f"[{k}]\n{docs[k]}" for k in check.DOCS if k in asked and docs.get(k))
 
 
 def _squash(s: str) -> str:

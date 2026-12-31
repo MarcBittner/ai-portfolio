@@ -148,7 +148,7 @@ def check(app: dict, docs: dict, as_of: str) -> dict:
         evidence.append(line("bureau", "fraud alert"))
     if signs:
         strong = len(signs) >= 2 or (alert and _norm(alert) != "none")
-        add("identity", "stop" if strong else "ask", "Identity red flags", "; ".join(signs) + ".",
+        add("identity", "stop" if strong else "ask", "Identity red flags", "; ".join(signs).capitalize() + ".",
             "Identity verified in person", "young credit file authorized user mailbox address fraud alert identity",
             evidence)
 
