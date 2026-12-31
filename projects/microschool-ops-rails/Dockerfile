@@ -2,7 +2,7 @@ FROM ruby:3.3-slim AS gems
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends build-essential libyaml-dev libpq-dev
 ENV BUNDLE_WITHOUT=test
 WORKDIR /app
-COPY Gemfile ./
+COPY Gemfile Gemfile.lock ./
 RUN bundle install --jobs 4 && rm -rf /usr/local/bundle/cache
 
 FROM ruby:3.3-slim
