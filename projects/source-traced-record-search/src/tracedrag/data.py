@@ -73,7 +73,7 @@ QUESTIONS = [
     ("Does the patient have any drug allergies?", "clinician", "P-104", "NOTE-7", "Penicillin causes hives"),
     ("What was the potassium value?", "clinician", "P-221", "LAB-003", "5.9"),
     ("Why was lisinopril stopped?", "clinician", "P-221", "NOTE-8", "Stop lisinopril"),
-    ("When was the kidney follow-up visit?", "clinician", "P-221", "ENC-32", "2026-12-14"),
+    ("When was the kidney follow-up visit?", "clinician", "P-221", "ENC-32", "20261214"),
     ("What was billed on the claim for the diabetes visit?", "billing", "P-104", "CLM-7001", "225"),
     ("What diagnosis code is on the claim?", "billing", "P-221", "CLM-7002", "E875"),
     ("How many people booked after the flu shot reminder?", "marketing", "", "CMP-2", "booked 88"),

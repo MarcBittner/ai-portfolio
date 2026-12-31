@@ -59,7 +59,7 @@ def health():
 @app.get("/api/setup")
 def setup():
     return {"checks": pipeline.CHECKS, "chunking": pipeline.CHUNKING, "roles": data.ROLES,
-            "patients": data.PATIENTS, "questions": data.QUESTIONS, "sample": data.HL7[4]}
+            "patients": data.PATIENTS, "questions": data.QUESTIONS, "sample": data.HL7[4].replace("LAB-004", "LAB-100")}
 
 
 @app.post("/api/load")

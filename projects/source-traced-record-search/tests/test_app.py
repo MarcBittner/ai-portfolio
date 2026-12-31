@@ -30,7 +30,7 @@ def test_bad_records_are_held_with_a_reason():
 
 def test_release_gate_passes_and_blocks_when_a_guard_is_off():
     good = c.post("/api/score", json={}).json()
-    assert good["release"] == "PASS" and good["leaks"] == 0 and good["bad"] == 0
+    assert good["release"] == "PASS" and good["complete"] == good["total"] and good["leaks"] == 0 and good["bad"] == 0
     assert c.post("/api/score", json={"access": False}).json()["release"] == "BLOCKED"
     assert c.post("/api/score", json={"checks": []}).json()["bad"] > 0
 
@@ -42,9 +42,9 @@ def test_chunks_cut_mid_sentence_lose_answers():
 
 
 def test_a_sent_message_is_checked_and_a_broken_one_is_refused():
-    msg = pipeline.data.HL7[4].replace("LAB-004", "NEW-1").replace("|182||", "|182|mg/dL|")
+    msg = c.get("/api/setup").json()["sample"].replace("|182||", "|182|mg/dL|")
     r = ask(question="What is the glucose value?", patient="P-387", messages=[msg])
-    assert r["sources"][0]["record"] == "NEW-1"
+    assert r["sources"][0]["record"] == "LAB-100"
     bad = c.post("/api/load", json={"messages": ["hello"]})
     assert bad.status_code == 422 and "messages" in bad.json()["detail"]
 
