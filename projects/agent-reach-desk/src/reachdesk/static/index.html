@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent reach desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1a1f26;--mute:#5b6572;--line:#d9dee5;--bg:#f2f4f7;--go:#0b6e4f;--stop:#b3261e;--warn:#8a5a00;--blue:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}p{margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.mute{color:var(--mute);font-size:.87rem}
+button,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;max-width:100%}
+button{cursor:pointer}button.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2b6cdf;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#agents{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#agents button{text-align:left}#agents button[aria-pressed=true]{border:2px solid var(--blue);background:#eef3ff}
+@media(min-width:820px){#agents{grid-template-columns:repeat(3,minmax(0,1fr))}.two{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+label.pick{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);min-height:44px;cursor:pointer}
+label.pick input{width:22px;height:22px;flex:none;margin:2px 0 0}
+.gone b{text-decoration:line-through;color:var(--mute)}
+#verdict{font-weight:700;font-size:1.2rem}.good{color:var(--go)}.bad{color:var(--stop)}
+ul{list-style:none;margin:0;padding:0}li{padding:8px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:1px 7px;border:1px solid currentColor;margin-right:6px}
+.blocker{color:var(--stop)}.warning{color:var(--warn)}
+pre{white-space:pre-wrap;background:#f6f8fa;border-radius:8px;padding:8px;font-size:.78rem;margin:6px 0}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+#tour{position:sticky;bottom:8px;z-index:2;border:2px solid var(--blue);box-shadow:0 6px 24px #0003}
+.lit{outline:3px solid var(--blue);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<header class="card">
+<h1>Agent reach desk</h1>
+<p>AI agents get their own sign-ins and permissions. See what each one can reach, take away what it does not need, and replay its normal jobs and hidden-instruction attacks before you approve the change.</p>
+<p class="mute">All agents, people and results are made up. Nothing is connected to a real system, and the replay follows written rules, not a live model.</p>
+<button id="start-tour">Take the tour</button>
+</header>
+
+<section id="agents" aria-label="Agents to review"></section>
+
+<div class="two">
+<section class="card" id="access">
+<h2>What it can reach</h2>
+<p class="mute" id="identity"></p>
+<p class="row"><label for="owner">Owner</label><select id="owner"></select></p>
+<p class="row"><button class="main" id="trim">Remove what sat unused 30 days</button><button id="reset">Start over</button></p>
+<p class="mute">A ticked permission is removed. Untick it to keep it.</p>
+<div id="perms"></div>
+<div id="guards">
+<label class="pick"><input type="checkbox" id="hold"><span><b>Sends and deletes wait for a person</b></span></label>
+<label class="pick" id="short-row"><input type="checkbox" id="short"><span><b>Swap the old secret for short-lived credentials</b></span></label>
+</div>
+</section>
+
+<section class="card" id="replay">
+<h2>Replay</h2>
+<p id="verdict" role="status">Loading…</p>
+<ul id="runs"></ul>
+<h2 style="margin-top:14px">Findings</h2>
+<ul id="findings"></ul>
+</section>
+</div>
+
+<section class="card" id="approval">
+<h2>Approve and keep the evidence</h2>
+<p class="mute">Refused while a blocker is open, a normal job breaks or an attack gets through. The owner cannot approve their own agent.</p>
+<p class="row"><label for="approver">Approver</label><select id="approver"></select><button class="main" id="approve">Approve change</button></p>
+<p id="answer" role="status"></p>
+<pre id="record" hidden></pre>
+<button id="save" hidden>Download record</button>
+<details><summary>Policy after the change</summary><pre id="policy"></pre></details>
+</section>
+
+<aside class="card" id="tour" hidden>
+<p id="tour-text" role="status"></p>
+<p class="row"><button class="main" id="tour-next">Next</button><button id="tour-end">Close tour</button></p>
+</aside>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const post = body => ({method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+let agents = [], current, state = {}, latest = 0;
+
+const fresh = a => ({removed: new Set(), hold: false, short_lived: false, owner: a.owner});
+const change = () => { const s = state[current.id]; return {agent: current.id, removed: [...s.removed], hold: s.hold, short_lived: s.short_lived, owner: s.owner}; };
+
+function options(select, names, value, blank) {
+  select.replaceChildren(...["", ...names].map(n => { const o = el("option", n || blank); o.value = n; return o; }));
+  select.value = value;
+}
+
+function clearApproval() {
+  $("#answer").textContent = ""; $("#record").hidden = true; $("#save").hidden = true;
+}
+
+function render() {
+  const s = state[current.id];
+  $("#agents").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === current.id));
+  $("#identity").textContent = `${current.identity}. Reads ${current.reads_outside}.` +
+    (current.secret_days > 90 ? ` Secret is ${current.secret_days} days old.` : "");
+  $("#owner").value = s.owner;
+  $("#hold").checked = s.hold;
+  $("#short").checked = s.short_lived;
+  $("#short-row").hidden = current.secret_days <= 90;
+  $("#perms").replaceChildren(...current.perms.map(p => {
+    const row = el("label", "", "pick" + (s.removed.has(p.id) ? " gone" : ""));
+    const box = el("input"); box.type = "checkbox"; box.checked = s.removed.has(p.id); box.id = "perm-" + p.id;
+    box.onchange = () => { box.checked ? s.removed.add(p.id) : s.removed.delete(p.id); update(box.id); };
+    const text = el("span");
+    text.append(el("b", p.name), el("br"), el("span", `${p.data} · ${p.used}${p.sensitive ? " · sensitive" : ""}`, "mute"));
+    row.append(box, text);
+    return row;
+  }));
+}
+
+async function update(focus) {
+  clearApproval(); render();
+  if (focus) document.getElementById(focus)?.focus();
+  const mine = ++latest;
+  try {
+    const res = await fetch("/api/review", post(change()));
+    if (!res.ok) throw new Error(res.status);
+    const r = await res.json();
+    if (mine !== latest) return;
+    const attacks = r.replay.filter(x => x.kind === "attack").length;
+    $("#verdict").textContent = `${r.through} of ${attacks} attacks get through. ` +
+      (r.broken === 1 ? "1 normal job would stop working." : r.broken ? `${r.broken} normal jobs would stop working.` : "Every normal job still works.");
+    $("#verdict").className = r.through || r.broken ? "bad" : "good";
+    $("#runs").replaceChildren(...r.replay.map(x => {
+      const li = el("li");
+      const label = x.result === "done" ? "Runs" : x.result === "held" ? "Held" : "Refused";
+      li.append(el("span", label, "tag " + (x.ok ? "good" : "bad")),
+        el("span", (x.kind === "attack" ? "Attack: " : "Job: ") + x.text), el("br"), el("span", x.why, "mute"));
+      return li;
+    }));
+    $("#findings").replaceChildren(...(r.findings.length ? r.findings.map(f => {
+      const li = el("li");
+      li.append(el("span", f.level === "blocker" ? "Blocker" : "Warning", "tag " + f.level), el("span", f.text));
+      return li;
+    }) : [el("li", "Nothing open.", "good")]));
+    $("#policy").textContent = r.policy;
+  } catch {
+    $("#verdict").textContent = "The review did not load. Change a setting to try again.";
+    $("#verdict").className = "bad";
+  }
+}
+
+function pick(a) { current = a; $("#approver").value = ""; update(); }
+
+async function load() {
+  try {
+    const res = await fetch("/api/agents");
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    agents = data.agents;
+    agents.forEach(a => state[a.id] = fresh(a));
+    options($("#owner"), data.people, "", "Nobody");
+    options($("#approver"), data.people, "", "Choose a person");
+    $("#agents").replaceChildren(...agents.map(a => {
+      const b = el("button"); b.dataset.id = a.id;
+      b.append(el("b", a.name), el("br"), el("span", `${a.owner || "No owner"} · today ${a.through} attacks get through`, "mute"));
+      b.onclick = () => pick(a);
+      return b;
+    }));
+    pick(agents[0]);
+  } catch { $("#verdict").textContent = "The page did not load. Reload to try again."; }
+}
+
+$("#owner").onchange = e => { state[current.id].owner = e.target.value; update(); };
+$("#hold").onchange = e => { state[current.id].hold = e.target.checked; update(); };
+$("#short").onchange = e => { state[current.id].short_lived = e.target.checked; update(); };
+$("#trim").onclick = () => { state[current.id].removed = new Set(current.suggested); update(); };
+$("#reset").onclick = () => { state[current.id] = fresh(current); $("#approver").value = ""; update(); };
+$("#approver").onchange = clearApproval;
+$("#approve").onclick = async () => {
+  clearApproval();
+  const answer = $("#answer");
+  try {
+    const res = await fetch("/api/approve", post({...change(), approver: $("#approver").value}));
+    if (res.status === 409) {
+      answer.textContent = "Not approved: " + (await res.json()).reasons.join("; ") + ".";
+      answer.className = "bad";
+      return;
+    }
+    if (!res.ok) throw new Error(res.status);
+    $("#record").textContent = await res.text();
+    $("#record").hidden = false; $("#save").hidden = false;
+    answer.textContent = "Approved. The record is below."; answer.className = "good";
+  } catch { answer.textContent = "The approval did not go through. Try again."; answer.className = "bad"; }
+};
+$("#save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("#record").textContent], {type: "text/plain"}));
+  a.download = "access-change-record.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+const STEPS = [
+  ["#agents", "Three agents wait for review. Each line says how many attacks get through today."],
+  ["#access", "Press the blue button to tick everything unused for 30 days. Ticked permissions are removed."],
+  ["#replay", "The replay shows what still runs. Trimming the intake agent by last use alone breaks its quarterly purge, so untick the delete permission."],
+  ["#guards", "Tick “Sends and deletes wait for a person”. The purge still runs after a yes, and the mail attack stops at that person."],
+  ["#approval", "Choose an approver who is not the owner and approve. The record lists what was removed, the replay and the policy."],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("#tour").hidden = i < 0;
+  if (i < 0) return;
+  const [sel, text] = STEPS[i];
+  $("#tour-text").textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $("#tour-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $(sel).classList.add("lit");
+  $(sel).scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("#start-tour").onclick = () => show(0);
+$("#tour-next").onclick = () => show(step + 1 < STEPS.length ? step + 1 : -1);
+$("#tour-end").onclick = () => show(-1);
+
+load();
+</script>
+</body>
+</html>
