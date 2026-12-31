@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modernization roadmap sequencer</title>
+<style>
+:root{--ink:#16202b;--mut:#566270;--line:#d9dee5;--bg:#f5f6f8;--card:#fff;--acc:#1f5fbf;--bad:#a8321d;--good:#1d6b3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .6em}
+p{margin:.4em 0}.mut{color:var(--mut);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-weight:600;font-size:.95rem}
+input[type=range]{width:100%}
+.verdict{font-size:1.2rem;font-weight:700}.ok{color:var(--good)}.no{color:var(--bad)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
+.track{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
+.track i{height:18px;background:#eef0f3;border-radius:2px}
+.track i.on{background:var(--acc)}.track i.req{background:#7a4bb3}
+.track i.due{box-shadow:-2px 0 0 var(--bad)}
+.track b{font-size:.7rem;font-weight:600;color:var(--mut);text-align:center}
+.name{overflow-wrap:anywhere}.name input{margin-right:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f2f5;padding:10px;border-radius:8px;font-size:.85rem}
+.years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.years div{border:1px solid var(--line);border-radius:8px;padding:8px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px;z-index:5}
+#tour[hidden]{display:none}#tour button{margin:8px 8px 0 0}#tour .alt{background:transparent;color:#fff;border-color:#fff}
+.lit{outline:3px solid #e8a317;outline-offset:3px}
+@media(max-width:640px){.row{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Modernization roadmap sequencer</h1>
+<p>A federal services contractor has twelve technology projects, one budget, a small team and a CMMC assessment coming. Set the limits and see which three-year plan holds.</p>
+<p class="mut">All data is made up: the company, projects, costs, effort and gap counts. This is a planning aid, not a compliance determination.</p>
+<p><button id="start">Take the guided tour</button></p>
+
+<section id="limits">
+<h2>Limits</h2>
+<div class="controls">
+<label>Budget per year: <output id="o-budget_k"></output><input type="range" id="budget_k" min="300" max="1800" step="50" value="900"></label>
+<label>People today: <output id="o-team"></output><input type="range" id="team" min="1" max="10" value="4"></label>
+<label>Hires per year: <output id="o-hires_per_year"></output><input type="range" id="hires_per_year" min="0" max="4" value="1"></label>
+<label>CMMC assessment: <output id="o-assessment_q"></output><input type="range" id="assessment_q" min="2" max="11" value="8"></label>
+</div>
+</section>
+
+<section id="answer" aria-live="polite">
+<div class="verdict" id="verdict">Working…</div>
+<p id="gaps"></p>
+<p id="late" class="mut"></p>
+</section>
+
+<section id="road">
+<h2>Three-year sequence</h2>
+<p class="mut">Purple: needed for the assessment. Blue: business value. Red edge: assessment quarter. Untick a project to take it out.</p>
+<div class="row"><span></span><div class="track" id="head"></div></div>
+<div id="rows"></div>
+</section>
+
+<section id="team-plan">
+<h2>The team to build</h2>
+<div class="years" id="years"></div>
+</section>
+
+<section id="brief-box">
+<h2>Brief for the leadership team</h2>
+<pre id="brief"></pre>
+<button id="copy" class="alt">Copy the brief</button> <span id="copied" class="mut" role="status"></span>
+</section>
+<p class="mut">How it places work: projects the assessment needs go first, then the most value per dollar. Each starts in the first quarter where what it depends on is finished and both people and the year's money are free.</p>
+<div style="height:170px"></div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+<div id="tour-text"></div>
+<button id="next">Next</button><button id="end" class="alt">Close</button>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const ids = ["budget_k", "team", "hires_per_year", "assessment_q"];
+const dropped = new Set();
+const q = n => `Y${Math.floor(n / 4) + 1} Q${n % 4 + 1}`;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+let seq = 0;
+
+function values() { return Object.fromEntries(ids.map(i => [i, Number($(i).value)])); }
+
+async function run() {
+  const v = values(), mine = ++seq;
+  $("o-budget_k").textContent = `$${v.budget_k}k`;
+  $("o-team").textContent = v.team;
+  $("o-hires_per_year").textContent = v.hires_per_year;
+  $("o-assessment_q").textContent = q(v.assessment_q);
+  let p;
+  try {
+    const r = await fetch("/api/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...v, dropped: [...dropped] }) });
+    if (!r.ok) throw new Error(r.status);
+    p = await r.json();
+  } catch (e) {
+    $("verdict").textContent = "The plan could not be computed. Move a slider to try again.";
+    return;
+  }
+  if (mine !== seq) return;
+  const name = id => p.items.find(i => i.id === id).name.split(":")[0];
+  $("verdict").textContent = p.ready ? "The assessment date holds" : "The assessment date does not hold";
+  $("verdict").className = "verdict " + (p.ready ? "ok" : "no");
+  $("gaps").textContent = `${p.gaps_closed_by_assessment} of ${p.gaps_total} open NIST 800-171 gaps are closed before ${q(v.assessment_q)}. ${p.placed.length} of ${p.items.length} projects fit in three years.`;
+  $("late").textContent = p.late_for_assessment.length ? "Late: " + p.late_for_assessment.map(name).join("; ") : "";
+  $("head").replaceChildren(...[...Array(12).keys()].map(n => el("b", "", n % 4 ? "" : "Y" + (n / 4 + 1))));
+  const at = id => p.placed.findIndex(i => i.id === id);
+  const order = [...p.items].sort((a, b) => (at(a.id) < 0 ? 99 : at(a.id)) - (at(b.id) < 0 ? 99 : at(b.id)));
+  $("rows").replaceChildren(...order.map(item => {
+    const row = el("div", "row"), left = el("div", "name"), lab = el("label"), box = el("input");
+    box.type = "checkbox"; box.checked = !dropped.has(item.id);
+    box.onchange = () => { box.checked ? dropped.delete(item.id) : dropped.add(item.id); run(); };
+    lab.append(box, document.createTextNode(item.name));
+    const hit = p.placed.find(i => i.id === item.id), out = p.deferred.find(i => i.id === item.id);
+    let note = `${item.platform} · $${item.cost}k`;
+    if (hit) note += ` · ${q(hit.start)} to ${q(hit.end)}` + (hit.held_by ? ` · held ${hit.waited} quarter(s) by ${hit.held_by}` : "");
+    else note += " · " + (out ? "deferred: " + out.why : "taken out");
+    left.append(lab, el("div", "mut", note));
+    const track = el("div", "track");
+    for (let n = 0; n < 12; n++) {
+      const on = hit && n >= hit.start && n <= hit.end;
+      track.append(el("i", (on ? (item.cmmc ? "req " : "on ") : "") + (n === v.assessment_q ? "due" : "")));
+    }
+    track.setAttribute("aria-hidden", "true");
+    row.append(left, track);
+    return row;
+  }));
+  $("years").replaceChildren(...p.hires.map((h, y) => {
+    const d = el("div");
+    d.append(el("strong", "", "Year " + h.year), el("p", "", `${h.people} people`), el("p", "mut", `${h.peak_needed} busy at peak · $${p.spend_by_year[y]}k spent`));
+    return d;
+  }));
+  $("brief").textContent = p.brief;
+  $("copied").textContent = "";
+}
+
+const steps = [
+  ["limits", "Start with the limits: money per year, people you have, people you can hire, and the assessment date."],
+  ["answer", "The answer comes first: does the date hold, and how many of the made-up gaps are closed by then?"],
+  ["road", "Each bar is a project. Identity comes before the tenant move, and the tenant move before SharePoint. Untick one and everything after it moves."],
+  ["team-plan", "The same limits give the hiring picture for a team built from the start."],
+  ["brief-box", "Last, the brief in plain words. Copy it into a note. Now lower the budget and see what slips."],
+];
+let step = 0;
+function show() {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  const [id, text] = steps[step];
+  $(id).classList.add("lit");
+  $("tour-text").textContent = `${step + 1} of ${steps.length}. ${text}`;
+  $("next").textContent = step === steps.length - 1 ? "Finish" : "Next";
+  $("tour").hidden = false;
+  $(id).scrollIntoView({ block: "start" });
+}
+function close() { $("tour").hidden = true; document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit")); }
+$("start").onclick = () => { step = 0; show(); };
+$("next").onclick = () => { if (step === steps.length - 1) close(); else { step++; show(); } };
+$("end").onclick = close;
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("brief").textContent); $("copied").textContent = "Copied."; }
+  catch (e) { $("copied").textContent = "Select the text above to copy it."; }
+};
+ids.forEach(i => $(i).oninput = run);
+run();
+</script>
+</body>
+</html>
