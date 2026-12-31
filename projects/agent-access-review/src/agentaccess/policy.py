@@ -54,7 +54,7 @@ def match(glob: str, text: str) -> bool:
 
 def decide(action: str, target: str) -> dict:
     """Default deny; a forbid beats an approval requirement, which beats a permit."""
-    hits = [r for r in RULES if r["effect"] == "permit" and action in r["actions"]]
+    hits = [r for r in RULES if action in r["actions"] and any(match(g, target) for g in r["globs"])]
     for effect, decision in (("forbid", "deny"), ("approve", "ask"), ("permit", "allow")):
         found = [r for r in hits if r["effect"] == effect]
         if found:
