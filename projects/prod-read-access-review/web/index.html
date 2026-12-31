@@ -48,7 +48,7 @@ pre{background:#0f1b26;color:#e6edf3;border-radius:8px;padding:10px;font-size:12
 <body>
 <main>
 <h1>A program asks to read patient data. What can it reach?</h1>
-<p>For the engineer who must approve it. <b>In:</b> a request: which hospital, which database columns, until what day. <b>Out:</b> the change in AWS (Amazon’s cloud) that would grant it, and a yes or no for each thing the program could then do.</p>
+<p>For the engineer who must approve it. <b>In:</b> a request: which hospital, which database columns, until what day. <b>Out:</b> the permission change in AWS (Amazon’s cloud) that would grant it, and a yes or no for each thing the program could then do.</p>
 <div class="card" id="request">
   <h2>The request (made up)</h2>
   <p id="summary">Loading the request…</p>
@@ -59,7 +59,7 @@ pre{background:#0f1b26;color:#e6edf3;border-radius:8px;padding:10px;font-size:12
     <div id="tables"></div>
   </details>
   <div class="btns"><button id="tourbtn" disabled>Show me around (4 steps)</button><button id="reset" hidden>Start over</button></div>
-  <p class="mute">All names and data are made up. No AWS account is behind this page.</p>
+  <p class="mute">All names and data are made up. No AWS account is behind this page; the database answers come from a real PostgreSQL database.</p>
 </div>
 <div id="result" hidden>
   <div id="banner" class="banner" aria-live="polite"></div>
@@ -115,7 +115,7 @@ function request(){
 function summary(){
   const r=request(),names=Object.keys(r.columns),n=Object.values(r.columns).flat().length;
   const asked=(r.columns.patients||[]).includes("patient_name")?"Patient names are asked for.":"Patient names are not asked for.";
-  $("summary").textContent=`A data pipeline (a program that copies data) asks to read ${names.length} database table${names.length===1?"":"s"} (${names.map(t=>({escalations:"alerts passed up",billing_accounts:"billing accounts"})[t]||t).join(", ")||"none ticked"}; ${n} column${n===1?"":"s"}) of ${start.tenants[r.tenant]}, up to ${r.end||"a day not yet given"}. ${asked}`;
+  $("summary").textContent=`A data pipeline (a program that copies data) asks to read ${names.length} database table${names.length===1?"":"s"} (${names.map(t=>({messages:"care team messages",escalations:"unanswered alerts",billing_accounts:"billing accounts"})[t]||t).join(", ")||"none ticked"}; ${n} column${n===1?"":"s"}) of ${start.tenants[r.tenant]}. The access ends after ${r.end||"(no day given)"}. ${asked}`;
 }
 function fill(){
   $("tenant").replaceChildren(...Object.entries(start.tenants).map(([k,v])=>new Option(v,k)));
