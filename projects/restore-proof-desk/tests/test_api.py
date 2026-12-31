@@ -17,7 +17,7 @@ def test_first_visit():
         assert "0 of 5" in state["evidence_line"]
         c.post("/api/check", json={"system": "billing"})
         line = c.post("/api/older", json={"system": "billing"}).json()["evidence_line"]
-        assert "1 failed it (1 of them restored from an older one)" in line
+        assert "1 did not pass (1 of them restored from an older one)" in line
         c.post("/api/reset", json={})
         assert c.get("/").status_code == 200
 

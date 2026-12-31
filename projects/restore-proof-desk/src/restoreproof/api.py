@@ -65,7 +65,7 @@ def _state(sample: samples.Sample, visits: dict) -> dict:
     back = f" ({counts['older']} of them restored from an older one)" if counts["older"] else ""
     line = (
         f"{_when(sample.now)} UTC: {counts['proven']} of {len(systems)} systems proven from their newest "
-        f"backup, {failed} failed it{back}, {counts['unchecked']} not yet checked in this visit."
+        f"backup, {failed} did not pass{back}, {counts['unchecked']} not yet checked in this visit."
     )
     return {
         "as_of": _when(sample.now),
