@@ -41,6 +41,8 @@ def scope(flow, connected):
         return "in", "In scope. Card numbers pass through its servers even though it does not keep them."
     if flow == "hosted":
         return "reduced", "Reduced scope. The provider takes the card, but the page that sends the customer there must still be protected."
+    if connected:
+        return "in", "In scope as connected. It takes no cards, but shares a network or sign-in with a system that does."
     return "out", "Out of scope, as long as the separation from card systems is tested."
 
 
