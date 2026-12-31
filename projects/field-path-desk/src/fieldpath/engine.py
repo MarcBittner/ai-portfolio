@@ -276,7 +276,7 @@ def diagnose(text):
     elif explained and key == "wire":
         verdict = f"Reads run at what the link allows ({limit:.2f} GB/s possible, {e['measured']:.2f} measured)."
     elif explained:
-        verdict = f"Held back by: {label.lower()} ({limit:.2f} GB/s possible, {e['measured']:.2f} measured)."
+        verdict = f"Held back by: {label[0].lower() + label[1:]} ({limit:.2f} GB/s possible, {e['measured']:.2f} measured)."
     else:
         verdict = (f"Not explained: the lowest layer read here allows {limit:.2f} GB/s, the job gets "
                    f"{e['measured']:.2f}. Nobody is blamed on this evidence.")
