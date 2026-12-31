@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pod alert desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Pod alert desk</h1>
+  <p>An alert fired and you are first on it. Read the pods and logs, find the cause, try a fix, and tell people what is happening.</p>
+  <p class="made">All services, alerts, members and numbers here are made up. Nothing runs on a real cluster; actions are simulated.</p>
+  <button id="tour-start" type="button">Guided tour</button>
+  <button id="reset" type="button" class="quiet">Reset</button>
+</header>
+<main>
+<section id="queue">
+  <h2>1. Open an alert</h2>
+  <div id="alerts" class="row" role="group" aria-label="Alerts"></div>
+  <div id="evidence"></div>
+</section>
+<section id="cause">
+  <h2>2. Find the cause</h2>
+  <button id="diagnose" type="button">Read the evidence</button>
+  <div id="result" aria-live="polite"></div>
+</section>
+<section id="fix">
+  <h2>3. Try a fix</h2>
+  <div id="actions" class="row" role="group" aria-label="Actions"></div>
+  <div id="outcome" aria-live="polite"></div>
+</section>
+<section id="tell">
+  <h2>4. Tell people</h2>
+  <p>The update is written only when it says who is affected, what was done and when you write again. It is refused if it holds a member id or a card number.</p>
+  <label for="impact">Who is affected</label>
+  <textarea id="impact" rows="2" maxlength="1000"></textarea>
+  <label for="done">What was done</label>
+  <textarea id="done" rows="2" maxlength="1000"></textarea>
+  <label for="next">Next update at</label>
+  <input id="next" maxlength="40" placeholder="for example 02:45">
+  <button id="write" type="button">Write the update</button>
+  <div id="note" aria-live="polite"></div>
+</section>
+<section id="tune">
+  <h2>5. Stop a noisy monitor</h2>
+  <p>A week of the report job's CPU monitor, one reading each 5 minutes. Change the rule and see who would have been paged.</p>
+  <label for="threshold">Page when CPU is above (%)</label>
+  <input id="threshold" type="number" min="1" max="99" value="80">
+  <label for="readings">For this many readings in a row</label>
+  <input id="readings" type="number" min="1" max="12" value="1">
+  <button id="replay" type="button">Replay the week</button>
+  <div id="week" aria-live="polite"></div>
+</section>
+</main>
+<aside id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" type="button">Next</button>
+  <button id="tour-close" type="button" class="quiet">Close</button>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
