@@ -20,7 +20,8 @@ def row(host, failed=0, unreachable=0, ok=14, changed=3):
 
 
 def job(*rows, errors=""):
-    return "PLAY [release orders agent] ***\n\nTASK [install service package] ***\n" + errors + "\nPLAY RECAP ***\n" + "\n".join(rows) + "\n"
+    head = "PLAY [release orders agent] ***\n\nTASK [install service package] ***\n"
+    return head + errors + "\nPLAY RECAP ***\n" + "\n".join(rows) + "\n"
 
 
 def sample(label, note, apps, recap):
