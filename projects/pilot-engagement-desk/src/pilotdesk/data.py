@@ -9,7 +9,7 @@ ENGAGEMENTS = [
     {
         "id": "northwind", "client": "Northwind Therapeutics", "pilot": "Find under-diagnosed patients for field teams",
         "start": date(2027, 1, 4), "end": date(2027, 3, 29), "renewal": date(2027, 4, 30), "last_sponsor_meeting": date(2027, 1, 18),
-        "metric": {"name": "Flagged accounts the field team confirms", "unit": "%", "baseline": 18, "target": 35, "current": 21},
+        "metric": {"name": "Flagged accounts the field team confirms", "unit": "%", "baseline": 18, "target": 35, "current": 23},
         "milestones": [
             {"id": "n1", "name": "Cohort definition signed off", "due": date(2027, 1, 15), "done": True},
             {"id": "n2", "name": "First scored account list", "due": date(2027, 1, 29), "done": False},
