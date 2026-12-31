@@ -64,7 +64,7 @@ def build(source, day="Thursday", clock="10:30", overrides=None, upgrades=None, 
 
     for comp, ver in src.items():
         for other, minimum in data.NEEDS.get(comp, {}).get(ver, {}).items():
-            if False:
+            if version_tuple(src[other]) < version_tuple(minimum):
                 find("block", other, f"{comp} {ver} needs {other} {minimum} or newer; this release has {src[other]}.",
                      f"Add {other} {minimum} to the release.")
 
