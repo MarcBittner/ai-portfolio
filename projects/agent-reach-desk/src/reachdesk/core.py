@@ -4,7 +4,7 @@ from .records import AGENTS
 
 IDLE_DAYS = 30
 SECRET_DAYS = 90
-HELD = ()
+HELD = ("send", "delete")
 
 
 def used(p):
