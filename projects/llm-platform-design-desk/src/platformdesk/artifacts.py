@@ -20,7 +20,7 @@ def files(d: Discovery, r: dict) -> dict[str, str]:
     arch += ["", "## Decisions", "", "| Area | Choice | How | Why |", "| --- | --- | --- | --- |"]
     arch += [f"| {x['area']} | {x['choice']} | {x['mode']} | {x['why']} |" for x in r["decisions"]]
     arch += ["", "## Capacity", "",
-             f"{best['replicas']} replicas (one spare) of {gpus} {best['gpu']} each, limited by {best['bound_by']}, "
+             f"{best['replicas']} replicas (one spare), {gpus} x {best['gpu']} each, limited by {best['bound_by']}, "
              + f"{best['in_flight']} requests in flight at peak.", "", "## Plan", ""]
     arch += [f"{i}. {p['phase']}: {p['low']} to {p['high']} person-days. Done when: {p['exit']}."
              for i, p in enumerate(r["roadmap"], 1)]

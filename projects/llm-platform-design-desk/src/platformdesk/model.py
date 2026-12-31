@@ -90,11 +90,12 @@ def decisions(d: Discovery, best: dict) -> list[dict]:
         "Air-gapped: nothing may call out." if d.air_gapped else
         "Regulated data decides the site before price does." if d.regulated else
         "No residency limit was stated, so the managed control plane saves operating work.")
-    add("Serving engine", "vLLM" + (" with llm-d" if multi and d.team_runs_k8s else ""), "buy nothing, run open source",
+    add("Serving engine", "vLLM" + (" with llm-d" if multi and d.team_runs_k8s else ""), "compose",
         ("Several replicas with reused prompts: route to the replica that already holds the prefix."
          if multi and d.team_runs_k8s else "One engine the team can read and debug. Revisit TensorRT-LLM after the lab."))
     add("Parallelism",
-        f"tensor {best['tensor_parallel']}" + (f", pipeline {best['pipeline_parallel']} across nodes" if nodes_multi else ""),
+        "One GPU per replica" if best["tensor_parallel"] == 1 else
+        f"Tensor parallel {best['tensor_parallel']}" + (f", pipeline {best['pipeline_parallel']} across nodes" if nodes_multi else ""),
         "configure",
         "Weights do not fit one node: the fabric between nodes is now part of the latency budget."
         if nodes_multi else "Each replica stays inside one node, so no inter-node fabric on the request path.")

@@ -130,7 +130,7 @@ async function run() {
     const box = el("div", undefined, "box" + (s.fits ? (s.gpu === b.gpu ? " best" : "") : " bad"));
     box.append(el("b", s.gpu + (b && s.gpu === b.gpu ? ": lowest cost that fits" : "")));
     if (!s.fits) box.append(el("p", s.why, "no"));
-    else box.append(el("p", s.replicas + " replicas of " + s.tensor_parallel * s.pipeline_parallel + " GPUs, " + s.gpus + " GPUs, " + s.nodes + " nodes"),
+    else box.append(el("p", s.replicas + " replicas, " + s.tensor_parallel * s.pipeline_parallel + (s.tensor_parallel * s.pipeline_parallel > 1 ? " GPUs each, " : " GPU each, ") + s.gpus + " GPUs, " + s.nodes + " nodes"),
       el("p", "$" + s.usd_month.toLocaleString("en-US") + " a month, limited by " + s.bound_by, "dim"));
     return box;
   }));
