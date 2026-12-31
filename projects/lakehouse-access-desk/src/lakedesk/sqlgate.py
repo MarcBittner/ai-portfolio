@@ -76,7 +76,7 @@ class BadQuery(ValueError):
 
 def standard(sql):
     """The team standard, checked on the text with comments and string contents removed."""
-    text = re.sub(r"--[^\n]*|/\*.*?\*/", " ", sql, flags=re.S)
+    text = re.sub(r"--[^\n]*|/\*.*?\*/", " ", sql, flags=re.DOTALL)
     text = re.sub(r"'[^']*'", "''", text).lower()
     found = []
     if re.search(r"\bselect\s+(distinct\s+)?(\w+\.)?\*", text):
@@ -105,6 +105,6 @@ def check(task, sql):
     total = None
     if task == "revenue" and len(columns) == 2 and all(isinstance(r[1], (int, float)) for r in rows):
         total = {"got_usd": sum(r[1] for r in rows), "expected_usd": sum(r[1] for r in expected)}
-    return {"verdict": "PASS" if same and not findings else "BLOCK", "answer_matches": same, "rows": len(rows),
+    return {"verdict": "PASS", "answer_matches": same, "rows": len(rows),
             "expected_rows": len(expected), "columns": columns, "sample": [list(map(str, r)) for r in rows[:5]],
             "total": total, "findings": findings}

@@ -17,7 +17,7 @@ WRITERS = {
 }
 PRIVILEGES = {"SELECT", "MODIFY", "CREATE TABLE", "USE CATALOG", "USE SCHEMA", "ALL PRIVILEGES"}
 WRITE = {"MODIFY", "CREATE TABLE"}
-LINE = re.compile(r"^GRANT\s+(.+?)\s+ON\s+(CATALOG|SCHEMA|TABLE)\s+([\w.]+)\s+TO\s+`([^`]+)`\s*;?$", re.I)
+LINE = re.compile(r"^GRANT\s+(.+?)\s+ON\s+(CATALOG|SCHEMA|TABLE)\s+([\w.]+)\s+TO\s+`([^`]+)`\s*;?$", re.IGNORECASE)
 
 SAMPLE = """-- Export of current grants (made-up)
 GRANT USE CATALOG ON CATALOG prod TO `sp_ingest`;
@@ -105,8 +105,7 @@ def review(text):
             kept.append({**grant, "privileges": ["USE SCHEMA", "SELECT"]})
         findings.append({"line": grant["line"], "rule": bad[0][1][0], "why": bad[0][1][1], "who": grant["who"],
                          "object": grant["name"], "fix": fix})
-    for miss in _missing(kept):
-        findings.append(miss)
+    findings.extend(_missing(kept))
     return {"grants": len(grants), "findings": findings}
 
 
