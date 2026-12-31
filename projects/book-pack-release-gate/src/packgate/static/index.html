@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Pack Release Gate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Book Pack Release Gate</h1>
+  <p>A model picks three decodable books for each early reader. Before a new prompt goes to teachers: did it get better or worse? Code checks every pick, the rules fill any gap, and labelled answers catch what the checks miss.</p>
+  <p class="note">All students, schools, books and model answers are made up. No AI model is called: the answers are recorded examples you can edit. Nothing is saved.</p>
+  <button id="tour">Take the guided tour</button>
+</header>
+<aside id="tourbox" hidden aria-live="polite"><p id="tourtext"></p><button id="next">Next</button> <button id="endtour" class="plain">Close tour</button></aside>
+<main>
+  <section id="s-gate"><h2>1. Release decision</h2>
+    <div class="row">
+      <label>Books the specialist would not send, allowed <input id="limit" type="number" min="0" value="0"></label>
+      <label>Slowest answer allowed (ms) <input id="maxms" type="number" min="0" step="100" value="4000"></label>
+    </div>
+    <div id="verdict" role="status"></div>
+    <div id="scores" class="grid"></div>
+    <details><summary>Cost assumptions</summary>
+      <div class="row">
+        <label>Students per season <input id="count" type="number" min="0" value="20000"></label>
+        <label>$ per million tokens in <input id="pricein" type="number" min="0" step="0.5" value="3"></label>
+        <label>$ per million tokens out <input id="priceout" type="number" min="0" step="0.5" value="15"></label>
+      </div>
+    </details>
+  </section>
+  <section id="s-student"><h2>2. One student</h2>
+    <div class="row">
+      <label>Student <select id="student"></select></label>
+      <label>Picks from <select id="run"><option value="candidate">New prompt</option><option value="current">Current prompt</option></select></label>
+    </div>
+    <p id="record"></p>
+    <fieldset><legend>Phonics skills taught</legend><div id="skills"></div></fieldset>
+    <p class="note">Sent to the model:</p>
+    <pre id="sent"></pre>
+  </section>
+  <section id="s-pack"><h2>3. Answer and pack</h2>
+    <label>Model answer (edit it and the checks run again)<textarea id="raw" rows="9" spellcheck="false"></textarea></label>
+    <div id="pack"></div>
+    <button id="export">Show pick list (CSV)</button> <button id="reset" class="plain">Reset everything</button>
+    <pre id="csv" hidden></pre>
+  </section>
+  <section><h2>Where this breaks</h2>
+    <p>The checks know what a book is recorded as needing. A wrongly tagged book passes them. Six labelled students are far too few to release anything: a real set has to cover every skill step and language, and grow with each complaint.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
