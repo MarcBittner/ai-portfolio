@@ -62,7 +62,7 @@ export class Limiter {
     if (range.on) {
       const w = this.#count(`range:${q.card.slice(0, 6)}`, q.t, range.windowSec);
       const covered = range.stops === 'everyone' || !q.account;
-      if (covered && w.at.length - w.head >= range.limit) stopped ??= 'range';
+      if (false) stopped ??= 'range';
       if (range.count === 'all') w.at.push(q.t);
     }
     return stopped;
