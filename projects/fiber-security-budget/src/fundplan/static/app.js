@@ -166,7 +166,7 @@ function renderOrder() {
   $("order").replaceChildren(...r.order.map((id, i) => {
     const p = P[id], li = el("li"), y = yearOf(r, id);
     li.append(el("b", (i + 1) + ". " + p.name), el("span", y ? "funded, year " + y : "not funded", "tag"));
-    li.append(el("div", money(p.cost) + " · " + p.staff + " people for a year" + (p.needs.length ? " · needs: " + p.needs.map(name).join(", ") : ""), "note"));
+    li.append(el("div", money(p.cost) + " · " + p.staff + (p.staff === 1 ? " person" : " people") + " for a year" + (p.needs.length ? " · needs: " + p.needs.map(name).join(", ") : ""), "note"));
     const acts = el("div", undefined, "acts");
     const off = leaveOut.includes(id);
     const add = (label, act) => {
@@ -202,7 +202,7 @@ function renderCurve() {
     svg.append(node("line", { x1: L, x2: W - Rm, y1: y(v), y2: y(v), stroke: "#e4e1d8" }), node("text", { x: 6, y: y(v) + 4 }, v * 100 + "%"));
   }
   for (const i of [0, Math.round(last / 2), last]) {
-    svg.append(node("text", { x: x(c.at[i]), y: H - 18, "text-anchor": i === 0 ? "start" : i === last ? "end" : "middle" }, "$" + (c.at[i] / 1e6).toFixed(1) + " million"));
+    svg.append(node("text", { x: x(c.at[i]), y: H - 18, "text-anchor": i === 0 ? "start" : i === last ? "end" : "middle" }, i ? "$" + (c.at[i] / 1e6).toFixed(1) + " million" : "$0"));
   }
   const line = (vals, color, dash) => svg.append(node("polyline", { points: vals.slice(0, last + 1).map((v, i) => x(c.at[i]) + "," + y(v)).join(" "), fill: "none", stroke: color, "stroke-width": 3, "stroke-dasharray": dash }));
   line(c.today, "#a32b12", "7 5");
