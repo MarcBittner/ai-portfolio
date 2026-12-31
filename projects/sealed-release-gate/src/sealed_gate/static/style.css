@@ -22,5 +22,6 @@ code{font-size:.82rem}
 #verdict h2{font-size:1.35rem;text-transform:capitalize}
 .off{opacity:.55}
 .spot{box-shadow:0 0 0 3px #d98200}
-table{border-collapse:collapse;width:100%;font-size:.86rem}td,th{border:1px solid var(--line);padding:3px 6px;text-align:left}
+table{border-collapse:collapse;width:100%;font-size:.86rem}td,th{border:1px solid var(--line);padding:3px 6px;text-align:left}th,td:not(:last-child){overflow-wrap:normal}
+@media(max-width:520px){table{font-size:.76rem}}
 @media(max-width:520px){#tour{position:static}}

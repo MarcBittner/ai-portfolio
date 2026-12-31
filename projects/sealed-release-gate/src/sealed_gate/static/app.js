@@ -95,7 +95,7 @@ function drawUpgrade(u) {
   $("cluster").replaceChildren(el("table", {}, el("tr", {}, ...["Workload", "Pods", "Running", "Digest"].map((t) => el("th", {}, t))),
     ...u.cluster.map((c) => el("tr", {}, el("td", {}, c.workload), el("td", {}, String(c.pods)), el("td", {}, c.version), el("td", {}, el("code", {}, c.digest.slice(0, 19) + "…"))))));
   const b = u.budget;
-  $("budget").textContent = `Error budget: ${b.slo} % over ${b.days} days is ${b.minutes} minutes. This upgrade cost ${b.spent}; ${b.left} left.`;
+  $("budget").textContent = `Error budget: ${b.slo} % over ${b.days} days is ${b.minutes} minutes. This upgrade cost ${b.spent} minutes; ${b.left} are left.`;
 }
 
 async function download(path, name) {

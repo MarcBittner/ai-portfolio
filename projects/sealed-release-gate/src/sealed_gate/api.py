@@ -62,7 +62,7 @@ async def guard(request: Request, call_next):
     if int(request.headers.get("content-length") or 0) > 20_000:
         return JSONResponse({"error": "body: too large"}, status_code=413)
     response = await call_next(request)
-    response.headers["Content-Security-Policy"] = "default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Cache-Control"] = "no-store"
     return response
