@@ -20,6 +20,11 @@
     "url": "https://questionnaire-claim-desk.demo.tanglement.ai"
   },
   {
+    "name": "stack-coverage-desk",
+    "tag": "Protection layers, card-data scope and a capacity-bound quarter plan across twelve software stacks of different ages, with a first pass over a cloud IAM policy and a board brief.",
+    "url": "https://stack-coverage-desk.demo.tanglement.ai"
+  },
+  {
     "name": "payer-app-release-console",
     "tag": "A health-plan claim-audit app on a governed data layer: flagged claims need a person's decision, a missing platform field becomes a recorded gap, and a bad release halts on its SLO and rolls back.",
     "url": "https://payer-app-release-console-demo.tanglement.ai"

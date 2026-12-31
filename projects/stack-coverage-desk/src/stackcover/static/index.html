@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stack coverage desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f8;--card:#fff;--ink:#17202a;--mute:#56606c;--line:#d5dae1;--acc:#1f5fbf;--bad:#b3261e;--good:#1e7a3c;--warn:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--bg:#10141a;--card:#1a2028;--ink:#e8ecf1;--mute:#a3adba;--line:#2e3743;--acc:#7fb0ff;--bad:#ff8a80;--good:#6fd493;--warn:#f0c060}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.2em 0}
+h2{font-size:1.1rem;margin:1.3em 0 .5em}
+p{margin:.4em 0}
+.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;min-width:0;overflow-wrap:anywhere}
+.card h3{font-size:1rem;margin:0 0 4px}
+label{display:block;font-size:.9rem}
+select,input,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+textarea{font:13px/1.4 ui-monospace,monospace}
+input[type=range]{padding:0}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--bg);cursor:pointer}
+button.plain{background:transparent;color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
+.counts,.layers{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.counts .card{margin:0}
+.big{font-size:1.7rem;font-weight:700}
+.bad{color:var(--bad)}.good{color:var(--good)}.warn{color:var(--warn)}
+.tag{font-size:.82rem;font-weight:700;text-transform:uppercase}
+details summary{cursor:pointer;color:var(--acc);padding:6px 0}
+#tour,.mark{border-color:var(--acc)}
+.mark{outline:2px solid var(--acc)}
+#tour{position:sticky;top:0;z-index:1;max-height:45vh;overflow:auto}
+section,article{scroll-margin-top:46vh}
+#tour{scroll-margin-top:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Stack coverage desk</h1>
+<p>One security lead, twelve software stacks of different ages, some built in house and some acquired. See where the protection layers are missing, which systems the card rules reach, what fits into this quarter, and what to tell the board.</p>
+<p class="mute">The company, stacks, control states, effort figures and policy are made up. Nothing is connected to a real system. The card-scope answers are a first pass for discussion, not an assessor's ruling.</p>
+
+<section class="card" id="tour">
+  <h3 id="tourTitle"></h3>
+  <p id="tourText"></p>
+  <div class="row"><button id="tourGo"></button><button class="plain" id="tourSkip">End the tour</button></div>
+</section>
+<div class="row"><button class="plain" id="tourStart">Start the tour</button><button class="plain" id="reset">Start over</button></div>
+
+<div class="counts" id="counts" style="margin-top:12px"></div>
+
+<section id="secBrief">
+<h2>Board brief</h2>
+<div class="card" id="brief"></div>
+<div class="row"><button class="plain" id="copy">Copy the brief</button><span class="mute" id="copied" role="status"></span></div>
+</section>
+
+<section id="secPlan">
+<h2>What fits this quarter</h2>
+<label>Engineer-weeks you can get: <b id="weeksOut"></b><input type="range" id="weeks" min="0" max="80" value="20"></label>
+<p class="mute">Work is picked by most risk removed per week. Older platforms take longer: 2× for aging, 4× for legacy.</p>
+<div class="card" id="plan"></div>
+<div id="blocked"></div>
+</section>
+
+<section id="secStacks">
+<h2>Stacks, most risk first</h2>
+<p class="mute">Open a stack to change what engineering has told you. Risk score: data sensitivity (card data 3, payroll 2, citizen records 2) × missing layer points × 1.5 if it faces the internet.</p>
+<div id="notes"></div>
+<div id="stacks"></div>
+</section>
+
+<section id="secPolicy">
+<h2>Check a cloud IAM policy</h2>
+<p class="mute">Use the sample or paste your own. It is read once to answer you and is not stored. Do not paste anything secret.</p>
+<textarea id="policy" rows="12" aria-label="IAM policy as JSON"></textarea>
+<div class="row"><button id="check">Check the policy</button><button class="plain" id="sample">Put the sample back</button></div>
+<div id="findings" aria-live="polite"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+let fixes = [], controls = [], setup = null, data = null, open = new Set(), seq = 0;
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function load() {
+  const mine = ++seq;
+  try {
+    const d = await post("/api/state", {weeks: +$("weeks").value, fixes, controls});
+    if (mine === seq) { data = d; draw(); }
+  } catch (e) { $("counts").replaceChildren(el("p", "Could not reach the server. Try again in a moment.", "bad")); }
+}
+const SCOPE = {in: ["card rules apply", "bad"], reduced: ["reduced card scope", "warn"], out: ["outside card scope", "good"]};
+
+function draw() {
+  const t = data.totals;
+  $("weeksOut").textContent = $("weeks").value + " (using " + t.weeks_used + ")";
+  $("counts").replaceChildren(...[[t.risk, "open risk score", "bad"], [t.after, "after this quarter's plan", "good"], [t.in_scope, "stacks in full card scope", "warn"], [t.reduced, "in reduced scope", ""]].map(([n, label, cls]) => {
+    const c = el("div", null, "card"); c.append(el("div", n, "big " + cls), el("div", label, "mute")); return c; }));
+  $("brief").replaceChildren(...data.brief.map(s => el("p", s)));
+  $("plan").replaceChildren(el("h3", data.plan.length ? data.plan.length + " pieces of work, best first" : "Nothing fits. Give the plan some weeks."), ...data.plan.map((p, i) => el("p", `${i + 1}. ${p.stack}: ${p.work} (${p.weeks} wk, removes ${p.removes})`)));
+  $("blocked").replaceChildren(...data.blocked.map(b => { const c = el("div", null, "card"); c.append(el("div", "needs an owner's decision", "tag warn"), el("p", `${b.stack}, ${b.layer.toLowerCase()} layer: ${b.why}.`)); return c; }));
+  $("notes").replaceChildren(...data.notes.map(n => el("p", n, "card warn")));
+  $("stacks").replaceChildren(...data.stacks.map(card));
+}
+function card(s) {
+  const c = el("article", null, "card"); c.id = "s-" + s.id;
+  c.append(el("h3", s.name), el("div", SCOPE[s.scope][0], "tag " + SCOPE[s.scope][1]),
+    el("p", `Risk ${s.risk} · ${s.age}, built ${s.built} · ${s.region} · ${s.origin}`, "mute"), el("p", `${s.flow_text[0].toUpperCase() + s.flow_text.slice(1)}. ${s.why}`));
+  const acts = el("div", null, "row");
+  for (const [can, fix, label] of [[s.can_host, "hosted", "Move card entry to the provider's page"], [s.can_separate, "separate", "Separate it from card systems"]]) {
+    if (!can) continue;
+    const b = el("button", label); b.dataset.fix = fix; b.onclick = () => { fixes.push({stack: s.id, fix}); load(); }; acts.append(b);
+  }
+  c.append(acts);
+  const d = el("details"); d.open = open.has(s.id);
+  d.ontoggle = () => d.open ? open.add(s.id) : open.delete(s.id);
+  const gaps = Object.values(s.controls).filter(v => v < 2).length;
+  d.append(el("summary", `${gaps} of 6 layers not fully in place`));
+  const grid = el("div", null, "layers");
+  for (const [key, name] of Object.entries(setup.layers)) {
+    const l = el("label", name), sel = el("select");
+    setup.states.forEach((n, i) => { const o = el("option", n); o.value = i; sel.append(o); });
+    sel.value = s.controls[key];
+    sel.onchange = () => { controls = controls.filter(x => !(x.stack === s.id && x.layer === key)); controls.push({stack: s.id, layer: key, value: +sel.value}); load(); };
+    l.append(sel); grid.append(l);
+  }
+  d.append(grid); c.append(d);
+  return c;
+}
+async function check() {
+  let r;
+  try { r = await post("/api/policy", {text: $("policy").value}); }
+  catch (e) { r = {error: "policy: could not be checked. Keep it under 20,000 characters.", findings: []}; }
+  const out = $("findings");
+  if (r.error) return out.replaceChildren(el("p", r.error, "bad"));
+  out.replaceChildren(el("p", r.findings.length ? r.findings.length + " findings" : "No findings from these checks. That is not proof the policy is least privilege.", r.findings.length ? "tag bad" : "good"),
+    ...r.findings.map(f => { const c = el("div", null, "card"); c.append(el("div", f.level + " · " + f.statement, "tag " + (f.level === "high" ? "bad" : "warn")), el("p", f.problem), el("p", "Fix: " + f.fix, "mute")); return c; }));
+}
+
+const TOUR = [
+  ["1. Scope a card question", "The counter cash system keeps card numbers. Move its card entry to the provider's page and watch the scope counts change.", "Do it", "secStacks", async () => { if (!fixes.some(f => f.stack === "cash")) fixes.push({stack: "cash", fix: "hosted"}); await load(); $("s-cash").scrollIntoView({block: "center"}); }],
+  ["2. Plan the quarter", "Give the plan 40 engineer-weeks instead of 20. More work fits, and two gaps still need a decision from an owner.", "Set 40 weeks", "secPlan", async () => { $("weeks").value = 40; await load(); }],
+  ["3. Read a policy with an engineer", "Check the sample IAM policy. It finds a route to admin and says how to narrow it.", "Check the sample", "secPolicy", async () => { $("policy").value = setup.sample; await check(); }],
+  ["4. Brief the board", "Four plain sentences, rebuilt from what you just changed.", "Show the brief", "secBrief", async () => {}],
+];
+let step = 0;
+function tour() {
+  document.querySelectorAll(".mark").forEach(e => e.classList.remove("mark"));
+  $("tour").hidden = step < 0; $("tourStart").hidden = step >= 0;
+  if (step < 0) return;
+  const [title, text, label] = TOUR[step];
+  $("tourTitle").textContent = title; $("tourText").textContent = text; $("tourGo").textContent = label; $("tourGo").dataset.done = "";
+}
+$("tourGo").onclick = async () => {
+  if ($("tourGo").dataset.done) { step = step + 1 < TOUR.length ? step + 1 : -1; tour(); $("tour").scrollIntoView(); return; }
+  const [, , , target, run] = TOUR[step];
+  await run();
+  $(target).classList.add("mark");
+  if (step !== 0) $(target).scrollIntoView();
+  $("tourGo").dataset.done = "1";
+  $("tourGo").textContent = step + 1 < TOUR.length ? "Next step" : "Finish the tour";
+};
+$("tourSkip").onclick = () => { step = -1; tour(); };
+$("tourStart").onclick = () => { step = 0; tour(); };
+$("reset").onclick = () => { fixes = []; controls = []; open.clear(); $("weeks").value = 20; $("policy").value = setup.sample; $("findings").replaceChildren(); $("copied").textContent = ""; step = 0; tour(); load(); };
+$("weeks").oninput = load;
+$("check").onclick = check;
+$("sample").onclick = () => { $("policy").value = setup.sample; $("findings").replaceChildren(); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(data.brief.join("\n")); $("copied").textContent = "Copied"; }
+  catch (e) { $("copied").textContent = "Copy is blocked here. Select the text above."; }
+};
+fetch("/api/setup").then(r => r.json()).then(s => { setup = s; $("policy").value = s.sample; tour(); load(); });
+</script>
+</body>
+</html>
