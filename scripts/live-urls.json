@@ -2171,5 +2171,6 @@
  "sqlserver-wave-planner": "https://sqlserver-wave-planner.demo.tanglement.ai",
  "tf-merge-check": "https://tf-merge-check.demo.tanglement.ai",
  "wellness-agent-onboarding": "https://wellness-agent-onboarding.demo.tanglement.ai",
- "agent-permission-rule-finder": "https://agent-permission-rule-finder.demo.tanglement.ai"
+ "agent-permission-rule-finder": "https://agent-permission-rule-finder.demo.tanglement.ai",
+ "restore-proof-desk": "https://restore-proof-desk.demo.tanglement.ai"
 }

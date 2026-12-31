@@ -12003,5 +12003,10 @@
     "name": "agent-permission-rule-finder",
     "tag": "A team wants its AI coding agent (a tool that writes code and runs commands) to do something.",
     "url": "https://agent-permission-rule-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "restore-proof-desk",
+    "tag": "Whoever runs a company's systems sees \"backup succeeded\" every morning. That does not say the copy can bring anything back.",
+    "url": "https://restore-proof-desk.demo.tanglement.ai"
   }
 ]
