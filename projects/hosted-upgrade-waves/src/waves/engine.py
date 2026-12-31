@@ -123,7 +123,7 @@ def gate(p: dict, n: int, error_pct: float, p95_ms: int, cron_backlog_min: int) 
              f"set the Argo CD targetRevision back, run the login, course and cron checks, maintenance page off."
              for s in p["waves"][n - 1]["sites"]]
     return {"decision": "hold", "breaches": breaches, "held_waves": later, "rollback": steps,
-            "next": f"{later} later waves are held until someone releases them."}
+            "next": f"Later waves held: {later}. They stay held until someone releases them."}
 
 
 def export(wave: dict, kind: str) -> str:

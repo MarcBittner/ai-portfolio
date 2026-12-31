@@ -35,7 +35,7 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;fo
 <div><label for="start_hour">Window opens (site local time)</label><select id="start_hour"><option value="20">20:00</option><option value="22" selected>22:00</option><option value="23">23:00</option></select></div>
 <div><label for="per_night">Sites per night</label><input id="per_night" type="number" min="1" max="12" value="6"></div>
 <div><label for="canary">Canary sites</label><input id="canary" type="number" min="1" max="5" value="3"></div>
-<div><label for="follow_sun">Who runs each window</label><select id="follow_sun"><option value="true">Whichever team is awake</option><option value="false">The site's home team</option></select></div>
+<div style="grid-column:1/-1"><label for="follow_sun">Who runs each window</label><select id="follow_sun"><option value="true">Whichever team is awake</option><option value="false">The site's home team</option></select></div>
 </form>
 <div class="row"><button id="go">Plan the upgrade</button></div>
 <p id="err" class="hold" role="alert"></p>
@@ -77,7 +77,7 @@ async function makePlan(){
   const t=d.totals, h=m=>(m/60).toFixed(1)+' h';
   $('sum').innerHTML=`<div class="big">${h(t.out_of_hours_min)} out of hours</div><p>${p.follow_sun?'With whichever team is awake':'With home teams only'}. Home teams only would be ${h(t.home_team_only_min)}.</p><p>${t.planned} of ${t.sites} sites in ${t.nights} nights, last wave ${esc(t.last)}.</p>`;
   $('blocked').innerHTML=d.blocked.map(b=>`<div class="site"><b>${esc(b.name)}</b> (${b.id}): ${esc(b.why)}</div>`).join('')||'<p>Nothing is blocked.</p>';
-  $('waves').innerHTML=d.waves.map(w=>`<details${w.n===1?' open':''}><summary>Wave ${w.n}: ${esc(w.day)}${w.canary?' (canary)':''}, ${w.sites.length} sites</summary>${w.sites.map(s=>`<div class="site${s.out_of_hours?' ooh':''}"><b>${esc(s.name)}</b> <span class="tag">${s.region}</span>${s.tier==='premium'?'<span class="tag">premium</span>':''}${s.custom?'<span class="tag">customised</span>':''}<br>${esc(s.local)} at the site, about ${s.minutes} min, PostgreSQL ${s.pg}<br>${s.team} runs it at ${esc(s.team_time)} their time${s.out_of_hours?' <b>(out of hours)</b>':''}</div>`).join('')}</details>`).join('');
+  $('waves').innerHTML=d.waves.map(w=>`<details${w.n===1?' open':''}><summary>Wave ${w.n}: ${esc(w.day)}${w.canary?' (canary)':''}, ${w.sites.length} site${w.sites.length===1?'':'s'}</summary>${w.sites.map(s=>`<div class="site${s.out_of_hours?' ooh':''}"><b>${esc(s.name)}</b> <span class="tag">${s.region}</span>${s.tier==='premium'?'<span class="tag">premium</span>':''}${s.custom?'<span class="tag">customised</span>':''}<br>${esc(s.local)} at the site, about ${s.minutes} min, PostgreSQL ${s.pg}<br>${s.team} runs it at ${esc(s.team_time)} their time${s.out_of_hours?' <b>(out of hours)</b>':''}</div>`).join('')}</details>`).join('');
   $('wave').innerHTML=d.waves.map(w=>`<option value="${w.n}">Wave ${w.n}, ${esc(w.day)}</option>`).join('');
   $('verdict').innerHTML='';$('ex').hidden=true;$('out').hidden=false;
 }
