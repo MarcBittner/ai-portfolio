@@ -1,3 +1,5 @@
+from decimal import ROUND_HALF_UP, Decimal
+
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -81,3 +83,31 @@ def test_bad_input_is_refused(client):
     assert client.get("/api/report?project=z").status_code == 422
     assert client.get("/api/report?include=1,x").status_code == 422
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def half_up(value, step="1"):
+    return str(Decimal(str(value)).quantize(Decimal(step), ROUND_HALF_UP))
+
+
+@pytest.mark.parametrize("version", model.VERSIONS)
+@pytest.mark.parametrize("project", data.PROJECTS)
+def test_page_and_summary_round_every_figure_alike(client, project, version):
+    d = get(client, project=project, version=version)
+    text = client.get(f"/api/summary?project={project}&version={version}").text
+    o, b = d["overall"], d["benchmark"]
+    worst = max(d["groups"], key=lambda g: g["mean_error"])
+
+    def pct(x):
+        return x.get("covered_text") or half_up(Decimal(x["inside"] * 100) / x.get("n", o["n"]))
+
+    def err(x, key="mean_error"):
+        return x.get(key + "_text") or half_up(x[key], "0.01")
+
+    assert f"({pct(o)} percent) fell inside" in text
+    assert f"and {pct(b)} percent fall inside" in text
+    assert f"off by {err(o)} units" in text
+    assert f"would be off by {err(o, 'baseline_error')}," in text
+    assert f"{worst['group']}: {err(worst)} units" in text
+    assert f"average error is {err(b)} units" in text
+    for x in (o, b):
+        assert pct(x) == half_up(Decimal(x["inside"] * 100) / x["n"])
