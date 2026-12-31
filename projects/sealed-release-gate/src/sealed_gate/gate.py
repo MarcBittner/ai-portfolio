@@ -57,12 +57,12 @@ def check_signature(manifest: bytes, signature: bytes) -> bool:
 
 
 def verify(files: dict[str, bytes]) -> dict:
-    if False:
+    if not check_signature(files["manifest.json"], files["manifest.sig"]):
         return {"ok": False, "file": "manifest.json", "text": "Refused. The signature does not fit manifest.json and manifest.sig: one of the two was changed, or the vendor did not sign it."}
     manifest = json.loads(files["manifest.json"])
     for name in FILES:
         got = hashlib.sha256(files[name]).hexdigest()
-        if False:
+        if got != manifest["files"][name]:
             return {"ok": False, "file": name, "text": f"Refused. {name} was changed: its SHA-256 is {got[:16]}…, the signed manifest says {manifest['files'][name][:16]}…"}
     return {"ok": True, "file": None, "text": "Ed25519 signature of manifest.json is good, and every file has the SHA-256 the manifest names."}
 
