@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy spec desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16202b;--bg:#f4f5f7;--card:#fff;--line:#d5dae1;--acc:#2547c4;--ok:#146c2e;--no:#a4161a;--mut:#56616e}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+main{max-width:860px;margin:0 auto;padding:12px 12px 230px}
+h1{font-size:1.5rem;margin:.4em 0}h2{font-size:1.1rem;margin:0 0 .4em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+section.lit{outline:3px solid var(--acc)}
+button,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--acc);padding:8px 14px;background:var(--acc);color:#fff;cursor:pointer}
+button.alt,select{background:var(--card);color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+textarea{width:100%;font:13px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre;overflow-wrap:normal}
+pre{background:#0f1720;color:#e6edf3;border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;max-height:340px;overflow:auto}
+code{font-size:.85em;background:#eceef2;padding:1px 4px;border-radius:4px}
+.mut{color:var(--mut);font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.req{border:1px solid var(--line);border-left:6px solid var(--ok);border-radius:8px;padding:8px 10px;margin:8px 0}
+.req.bad{border-left-color:var(--no)}.req.dim{opacity:.35}
+.tag{font-weight:700;color:var(--ok)}.bad .tag{color:var(--no)}
+label.ap{display:flex;gap:10px;align-items:center;min-height:44px}
+label.ap input{width:22px;height:22px}
+ul{margin:.3em 0;padding-left:1.2em}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px;z-index:5}
+#tour[hidden]{display:none}#tour button{margin:8px 8px 0 0}#tour .alt{background:transparent;color:#fff;border-color:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>Legacy spec desk</h1>
+<p>An old purchase approval application has to be rebuilt. This desk reads its code into requirements, cites the line behind each one, replays it against what the old system actually did, and packages only what passed and a person approved.</p>
+<p class="mut">All code and records here are invented. No language model is called: the readers are written code.</p>
+<p><button id="start">Take the guided tour</button></p>
+
+<section id="src">
+<h2>1. Legacy source (edit it)</h2>
+<label for="rules">rules.bas</label>
+<textarea id="rules" rows="9" maxlength="4000" wrap="off"></textarea>
+<label for="schema">schema.sql</label>
+<textarea id="schema" rows="7" maxlength="2000" wrap="off"></textarea>
+<p class="mut">Rule form: <code>IF request.amount &gt; 10000 THEN REQUIRE "director"</code>, joined with AND, or <code>THEN REJECT "why"</code>. Lines it cannot read are listed, not skipped.</p>
+<div class="row"><button id="run">Extract requirements</button><button id="reset" class="alt">Restore the sample</button></div>
+<details><summary id="casesum">Recorded runs of the old system</summary><pre id="cases"></pre></details>
+</section>
+
+<section id="job">
+<h2>2. The extraction run</h2>
+<p class="mut">Five steps, each saved under a key made from the step and the input. Stop the worker part way, then resume: saved steps are not done again. One timeout is simulated to show the retry.</p>
+<div class="row"><button id="crash" class="alt">Run and stop the worker after step 2</button><button id="resume" class="alt" disabled>Resume</button></div>
+<ul id="log"></ul>
+<p id="status" role="status"></p>
+</section>
+
+<section id="found">
+<h2>3. Requirements and proof</h2>
+<p id="summary" class="mut">Press Extract requirements.</p>
+<div class="row"><select id="field" aria-label="Show what depends on a field"><option value="">Impact: all fields</option></select></div>
+<div id="reqs"></div>
+<div id="open"></div>
+</section>
+
+<section id="pack">
+<h2>4. Map and package</h2>
+<div id="model" class="mut">Nothing mapped yet.</div>
+<div class="row"><button id="all" class="alt">Approve everything that passed</button><button id="build">Build the package</button><button id="force" class="alt">Try to publish a failed one</button></div>
+<p id="packnote" role="status"></p>
+<pre id="spec" hidden></pre>
+<button id="copy" class="alt" hidden>Copy the package</button>
+</section>
+
+<section id="perm">
+<h2>5. What the reading agent may do</h2>
+<div class="row">
+<button class="alt" data-tool="read_source">read_source</button><button class="alt" data-tool="read_cases">read_cases</button>
+<button class="alt" data-tool="write_source">write_source</button><button class="alt" data-tool="publish_spec">publish_spec</button>
+</div>
+<pre id="toolout">Press a tool to call it.</pre>
+</section>
+</main>
+
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+<div id="tour-text"></div>
+<button id="next">Next</button><button id="end" class="alt">End tour</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let sample, result = null, approved = new Set(), runId = "";
+
+const source = () => ({ rules: $("rules").value, schema_sql: $("schema").value });
+async function post(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const j = await r.json();
+  if (r.status !== 200 && r.status !== 409) throw new Error(r.status === 422 ? "The source is too long: rules 4000 characters, schema 2000." : "The server answered " + r.status + ". Try again.");
+  return j;
+}
+
+function showLog(out) {
+  $("log").replaceChildren(...out.log.map(x => el("li", `${x.step}: ${x.status}${x.attempts > 1 ? ", attempt " + x.attempts : ""} (${x.key})`)));
+  $("status").textContent = out.status === "complete" ? "Run complete." : `Worker stopped. Next step: ${out.next}. Nothing is published.`;
+  $("resume").disabled = out.status === "complete";
+}
+
+function clear() {
+  result = null; approved = new Set();
+  $("reqs").replaceChildren(); $("open").replaceChildren();
+  $("model").textContent = "Nothing mapped yet."; $("summary").textContent = "Press Extract requirements.";
+  $("spec").hidden = $("copy").hidden = true; $("packnote").textContent = "";
+}
+
+async function run(crash, resume) {
+  if (!resume) runId = Math.random().toString(36).slice(2);
+  try {
+    const out = await post("/api/run", { ...source(), run_id: runId, crash_after: crash ? 2 : null });
+    clear(); showLog(out);
+    if (out.status !== "complete") return;
+    result = out; render();
+  } catch (e) { $("status").textContent = e.message; }
+}
+
+function render() {
+  const reqs = result.requirements, passed = reqs.filter(r => r.passed).length;
+  $("summary").textContent = `${passed} passed, ${reqs.length - passed} rejected, ${result.unexplained.length} recorded actions no rule explains, ${result.unread.length} lines not read.`;
+  const picked = $("field").value;
+  $("field").replaceChildren(new Option("Impact: all fields", ""), ...[...new Set(reqs.flatMap(r => r.depends))].sort().map(f => new Option("Impact of changing " + f, f)));
+  $("field").value = picked;
+  $("reqs").replaceChildren(...reqs.map(r => {
+    const box = el("div", undefined, "req" + (r.passed ? "" : " bad"));
+    box.dataset.deps = r.depends.join(" ");
+    box.append(el("span", r.passed ? "PASSED " : "REJECTED ", "tag"), el("strong", `${r.id}. ${r.statement}`));
+    const cite = el("div", undefined, "mut");
+    cite.append(`${r.file} line ${r.line}, ${r.reader} reader: `, el("code", r.quote));
+    box.append(cite, el("div", r.passed ? `Agrees with ${r.tried.length} recorded runs.` : `${r.why}${r.contradicted.length ? ": " + r.contradicted.join(", ") : ""}.`, "mut"));
+    if (r.passed) {
+      const l = el("label", undefined, "ap"), i = el("input");
+      i.type = "checkbox"; i.value = r.id; i.checked = approved.has(r.id);
+      i.onchange = () => i.checked ? approved.add(r.id) : approved.delete(r.id);
+      l.append(i, "I approve " + r.id);
+      box.append(l);
+    }
+    return box;
+  }));
+  const notes = [];
+  if (result.unexplained.length) notes.push(el("h2", "Open questions for a person"), ...result.unexplained.map(x => el("p", `${x.case}: the old system recorded a ${x.what} (amount ${x.request.amount}, cost center ${x.request.cost_center}) and no line here says why. Look for a trigger or a manual step.`)));
+  if (result.unread.length) notes.push(el("h2", "Lines not read"), ...result.unread.map(x => el("p", `${x.file} line ${x.line}: ${x.text}`)));
+  $("open").replaceChildren(...notes);
+  $("model").replaceChildren(el("p", "Proposed target model, built only from what passed:"), ...Object.entries(result.model).map(([k, v]) => el("div", `${k}: ${v.join(", ") || "none"}`)));
+  impact();
+}
+
+function impact() {
+  const f = $("field").value;
+  for (const b of $("reqs").children) b.classList.toggle("dim", !!f && !b.dataset.deps.split(" ").includes(f));
+}
+
+async function build(ids) {
+  if (!result) await run(false);
+  if (!result) return;
+  try {
+    const out = await post("/api/package", { ...source(), approved: ids });
+    const n = out.specs.length;
+    $("packnote").textContent = out.refused.length ? "Refused: " + out.refused.map(x => `${x.id}, ${x.why}`).join("; ") + "." : n ? `Package built: ${n} specifications with tests from recorded runs.` : "Nothing approved yet: tick a requirement first.";
+    $("spec").textContent = JSON.stringify(out, null, 1);
+    $("spec").hidden = $("copy").hidden = !n;
+  } catch (e) { $("packnote").textContent = e.message; }
+}
+
+async function approveAll() {
+  if (!result) await run(false);
+  if (!result) return;
+  approved = new Set(result.requirements.filter(r => r.passed).map(r => r.id));
+  render();
+}
+
+function restore() { $("rules").value = sample.rules; $("schema").value = sample.schema_sql; clear(); $("log").replaceChildren(); $("status").textContent = ""; $("resume").disabled = true; }
+
+const steps = [
+  ["src", "This is the old application: rules with a stale comment, and its table. Next runs the extraction and stops the worker part way.", async () => { restore(); }],
+  ["job", "The worker stopped after two steps. Next resumes it: watch the saved steps come back without being redone.", () => run(true)],
+  ["job", "Finished. Two steps were reused, and the timed out replay was tried again. Next shows the proof.", () => run(false, true)],
+  ["found", "The comment says a director signs over 5000. The recorded runs say no. The code line, over 10000, passes. Finance approvals appear that no line explains.", () => {}],
+  ["pack", "Next approves what passed and builds specifications, each with its source line and tests.", () => {}],
+  ["pack", "That is the package. Next tries to publish the rejected comment.", async () => { await approveAll(); await build([...approved]); }],
+  ["pack", "The server refused it. Then try your own: change 10000 in rules.bas and extract again.", () => build([result.requirements.find(r => !r.passed).id])],
+];
+let step = 0;
+function unlight() { document.querySelectorAll("section.lit").forEach(s => s.classList.remove("lit")); }
+async function show(i) {
+  step = i;
+  const [id, text, act] = steps[i];
+  $("tour").hidden = false; $("tour-text").textContent = "Working…"; $("next").disabled = true;
+  await act();
+  unlight(); $(id).classList.add("lit");
+  $("tour-text").textContent = `${i + 1} of ${steps.length}. ${text}`;
+  $("next").disabled = false; $("next").textContent = i === steps.length - 1 ? "Finish" : "Next";
+  $(id).scrollIntoView({ block: "start" });
+}
+function close() { $("tour").hidden = true; unlight(); }
+
+$("start").onclick = () => show(0);
+$("next").onclick = () => step === steps.length - 1 ? close() : show(step + 1);
+$("end").onclick = close;
+$("run").onclick = () => run(false);
+$("crash").onclick = () => run(true);
+$("resume").onclick = () => run(false, true);
+$("reset").onclick = restore;
+$("rules").oninput = $("schema").oninput = () => { clear(); $("resume").disabled = true; };
+$("field").onchange = impact;
+$("all").onclick = approveAll;
+$("build").onclick = () => build([...approved]);
+$("force").onclick = async () => {
+  if (!result) await run(false);
+  if (!result) return;
+  const bad = result.requirements.find(r => !r.passed);
+  if (bad) build([bad.id]); else $("packnote").textContent = "Nothing failed with this source.";
+};
+$("copy").onclick = () => navigator.clipboard.writeText($("spec").textContent).then(() => { $("packnote").textContent = "Copied."; });
+document.querySelectorAll("[data-tool]").forEach(b => b.onclick = async () => {
+  const out = await post("/api/tool/" + b.dataset.tool);
+  $("toolout").textContent = `${out.allowed ? "ALLOWED" : "REFUSED"}: ${out.tool}\n${out.allowed ? JSON.stringify(out.result, null, 1) : out.why}`;
+});
+fetch("/api/sample").then(r => r.json()).then(s => {
+  sample = s; restore();
+  $("casesum").textContent = `Recorded runs of the old system (${s.cases.length})`;
+  $("cases").textContent = s.cases.map(c => `${c.id} ${JSON.stringify(c.input.request)}${c.input.requester.id === c.input.approver.id ? " own request" : ""} -> ${c.outcome.rejected ? "rejected" : c.outcome.approvals.join("+") || "no approval"}`).join("\n");
+});
+</script>
+</body>
+</html>
