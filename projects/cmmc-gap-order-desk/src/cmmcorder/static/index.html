@@ -11,7 +11,7 @@ button,input,select{font:inherit;border:1px solid #8a98a2;border-radius:6px;padd
 button{cursor:pointer}button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;padding:11px 16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}label{display:flex;flex-direction:column;font-size:.88rem;gap:3px}
 .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
-#sum{position:sticky;top:0;z-index:2;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:8px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#err:empty,#err0:empty{display:none}#stick{position:sticky;top:0;z-index:2;background:var(--bg)}#sum{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:8px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #sum b{display:block;font-size:1.25rem;line-height:1.2}#sum small{display:block;line-height:1.25}
 .good{color:var(--ok)}.bad{color:var(--no)}
 .meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.88rem;color:var(--mut);margin-top:6px}
@@ -29,11 +29,11 @@ button{cursor:pointer}button.go{background:var(--acc);border-color:var(--acc);co
 <b>Comes out:</b> the official score, whether that is enough to pass with a few items left open, and one person's order of work.</p>
 <div class="row"><label>Contract needs it on<input type="date" id="contract" min="2025-01-01" max="2035-12-31"></label>
 <button class="go" id="run">Score it and order the work</button></div>
+<p id="err0" class="bad" role="alert"></p>
 <p class="mut">Made-up company and hours. This is not an audit or an assessment. <button id="tourbtn">Short tour</button></p>
-<p id="err" class="bad" role="alert"></p>
-
 <section id="out" hidden>
-<div id="sum" aria-live="polite"></div>
+<div id="stick"><div id="sum" aria-live="polite"></div>
+<p id="err" class="bad" role="alert"></p></div>
 <div class="card" id="verdict"></div>
 <div class="row"><label>Hours a week this one person has (made up)<input type="number" id="week" min="1" max="80" inputmode="numeric"></label>
 <button id="reset">Reset to the first visit</button></div>
@@ -55,23 +55,25 @@ button{cursor:pointer}button.go{background:var(--acc);border-color:var(--acc);co
 <div id="tour" hidden role="dialog" aria-label="Tour"><div id="tourtext"></div><button id="tournext">Next</button><button id="tourclose">Close</button></div>
 <script>
 const $=id=>document.getElementById(id);
-let start,open,hours,last,seq=0;
+const say=t=>{$('err').textContent=$('out').hidden?'':t;$('err0').textContent=t};
+let start,open,hours,last,seq=0,goodWeek=30;
 const el=(t,a={},...kids)=>{const n=document.createElement(t);for(const[k,v]of Object.entries(a))k.startsWith('on')?n.addEventListener(k.slice(2),v):n.setAttribute(k,v);n.append(...kids.filter(x=>x!==null&&x!==false));return n};
 const day=s=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const req=id=>start.requirements.find(r=>r.id===id);
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 async function load(){start=await (await fetch('/api/start')).json();first()}
-function first(){open={...start.open};hours={...start.hours};$('contract').value=start.contract;$('week').value=start.week;$('err').textContent=''}
+function first(){open={...start.open};hours={...start.hours};$('contract').value=start.contract;$('week').value=goodWeek=start.week;say('')}
 async function run(){
   const week=Number($('week').value),contract=$('contract').value;
-  if(!contract){$('err').textContent='Pick the date the contract needs the certificate.';return false}
-  if(!Number.isInteger(week)||week<1||week>80){$('err').textContent='Hours a week: a whole number from 1 to 80.';return false}
+  if(!contract){say('Pick the date the contract needs the certificate.');return false}
+  if(!Number.isInteger(week)||week<1||week>80){$('week').value=goodWeek;say('Hours a week: a whole number from 1 to 80. Put back to '+goodWeek+'.');return false}
+  goodWeek=week;
   const mine=++seq;
   const res=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({open,hours,contract,week})}).catch(()=>null);
   if(mine!==seq)return false;
-  if(!res||!res.ok){$('err').textContent='That did not work. Check the date (2025 to 2035) and the hours, or press Reset.';return false}
-  $('err').textContent='';last=await res.json();$('out').hidden=false;draw();return true}
+  if(!res||!res.ok){say('That did not work. Check the date (2025 to 2035) and the hours, or press Reset.');return false}
+  say('');last=await res.json();$('out').hidden=false;draw();return true}
 
 function draw(){
   const p=last,late=p.margin_days<0;
@@ -85,6 +87,7 @@ function draw(){
   else if(p.enough_now)v.push('Enough for a conditional certificate today. The '+plural(p.open,'open item')+' must be closed within 180 days.');
   else v.push('Not enough for a conditional certificate today: '+[p.open_must?plural(p.open_must,'open item')+' may not be left open':'',p.score!==null&&p.score<p.needed?'the score is '+(p.needed-p.score)+' short of '+p.needed:''].filter(Boolean).join(', and ')+'.');
   if(!p.enough_now&&!p.all_met){
+    const f=req(p.items[0].id);v.push('Fix first: '+f.id+', '+f.text);
     v.push('Parts 1 and 2 below take '+p.hours_before+' hours and lift the score to '+p.score_ready+'.');
     if(late)v.push(p.week_needed===null?'The contract date is today or already past.':'To be ready by '+day(p.contract)+' it takes '+p.week_needed+' hours a week'+(p.week_needed>80?', more than one person has.':'.'));}
   if(p.hours_later&&!p.later_fits)v.push('Warning: part 3 takes '+p.hours_later+' hours, more than fits in 180 days at this pace.');
@@ -109,7 +112,7 @@ function item(i){
     i.state==='partial'?el('small',{},r.id==='3.5.3'?'In place for remote and administrator accounts only.':'Encryption is in use but not FIPS-validated (the US government test).'):null,
     el('div',{class:'meta'},
       el('span',{},r.points==='NA'?'no points, but no score without it':plural(i.points,'point')),
-      el('label',{style:'flex-direction:row;align-items:center'},'Hours',el('input',{type:'number',min:1,max:999,value:i.hours,'aria-label':'Hours for '+r.id,onchange:e=>{const n=Number(e.target.value);if(!Number.isInteger(n)||n<1||n>999){e.target.value=i.hours;$('err').textContent='Hours for one item: a whole number from 1 to 999.';return}hours[i.id]=n;run()}})),
+      el('label',{style:'flex-direction:row;align-items:center'},'Hours',el('input',{type:'number',min:1,max:999,value:i.hours,'aria-label':'Hours for '+r.id,onchange:e=>{const n=Number(e.target.value);if(!Number.isInteger(n)||n<1||n>999){e.target.value=i.hours;say('Hours for one item: a whole number from 1 to 999.');return}hours[i.id]=n;run()}})),
       el('span',{},'done by '+day(i.done_by)),
       ce(r),
       el('button',{class:'met','aria-label':'Mark '+r.id+' as met',onclick:()=>{delete open[i.id];run()}},'Mark as met')))}
@@ -151,5 +154,5 @@ function tour(n){
 $('tourbtn').onclick=async()=>{if($('out').hidden&&!await run())return;tour(0)};
 $('tournext').onclick=()=>tour(at===steps.length-1?-1:at+1);
 $('tourclose').onclick=()=>tour(-1);
-load().catch(()=>{$('err').textContent='The page could not load its data. Reload it.'});
+load().catch(()=>{say('The page could not load its data. Reload it.')});
 </script></body></html>
