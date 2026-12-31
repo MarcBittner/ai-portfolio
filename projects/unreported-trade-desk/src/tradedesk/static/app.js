@@ -90,7 +90,7 @@ function drawMatches(label) {
 function draw() {
   const label = Object.fromEntries(data.sources.map((s) => [s.source, s.label]));
   const waiting = data.pairs.filter((p) => p.status === "needs a person").length;
-  $("#summary").textContent = `${data.records} records → ${data.entities} businesses · ${data.cases.length} cases · ${waiting} matches need a person · ${data.rejected.length} rows rejected`;
+  $("#summary").textContent = `${data.records} records → ${data.entities} businesses · ${data.cases.length} cases · ${waiting} ${waiting === 1 ? "match needs" : "matches need"} a person · ${data.rejected.length} rows rejected`;
   drawCases(label);
   drawMatches(label);
   $("#source-list").replaceChildren(

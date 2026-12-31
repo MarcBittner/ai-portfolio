@@ -33,4 +33,4 @@ pre{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:10px;whit
 #tour span{margin-right:auto}
 #tour button{color:#1c2330}
 #tour button.primary{background:#ffd666;border-color:#ffd666}
-@media(max-width:520px){.two{grid-template-columns:1fr}}
+@media(max-width:520px){.two{grid-template-columns:1fr}nav button{padding:8px 6px;font-size:.9rem;flex:auto}}
