@@ -4,8 +4,8 @@ import "./style.css";
 
 const FILES = [
   ["normal", "A normal file", "A few people joined, moved or left."],
-  ["school-missing", "A school is missing", "The export left out one whole school."],
-  ["ids-changed", "Staff ids changed", "HR gave many teachers new id numbers."],
+  ["school-missing", "A school is missing", "The HR system left out one whole school."],
+  ["ids-changed", "Staff ids changed", "The HR system gave many teachers new id numbers."],
 ];
 const CORRECTED = {
   "school-missing": ["school-missing-corrected", "Corrected file: the missing school is back."],
@@ -239,7 +239,7 @@ function App() {
           deletion; here that means the account is switched off.</p>
         <p>Stopping above a set number follows{" "}
           <a href="https://learn.microsoft.com/en-us/entra/identity/app-provisioning/accidental-deletions">accidental
-          deletions prevention</a> in Microsoft Entra, which holds the run until an administrator allows it. The limit of
+          deletions prevention</a> in Microsoft Entra, which holds the change until an administrator allows it. The limit of
           10 is this demo's own choice.</p>
         <p>Java (Spring Boot), React and MySQL. A check changes
           nothing. A load happens completely or not at all, and the server refuses a stopped file. What you load
