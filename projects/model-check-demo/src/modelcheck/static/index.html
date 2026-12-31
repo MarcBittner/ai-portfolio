@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model check desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1f24;--soft:#5a616b;--line:#dcd9d0;--accent:#1f5fbf;--bad:#b4341f;--good:#1d7a48}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:16px}h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .4em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.note{color:var(--soft);font-size:.92rem;margin:.3em 0}
+button,select,a.btn{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px}
+button,a.btn{cursor:pointer;text-decoration:none;display:inline-block}a.btn,button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{cursor:default;color:var(--soft);background:#eee}
+.picks{display:flex;flex-wrap:wrap;gap:10px}label{display:flex;flex-direction:column;font-size:.85rem;color:var(--soft);min-width:0;flex:1 1 220px}
+select{width:100%;color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fig{border:1px solid var(--line);border-radius:8px;padding:10px}.fig b{font-size:1.5rem;display:block}
+.bad{color:var(--bad);font-weight:600}.good{color:var(--good);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.scroll{overflow-x:auto}svg{width:100%;height:auto;max-height:520px}
+pre{white-space:pre-wrap;background:#f1efe9;padding:10px;border-radius:8px;font-size:.85rem;margin:.6em 0}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px;z-index:5}
+#tour p{margin:0 0 8px}#tour button{margin-right:8px}
+.lit{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Model check desk</h1>
+<p class="note">Can a team trust a model's predictions for its project? This page compares predictions with measured values and checks the stated uncertainty. <b>All numbers are made up</b> by a small seeded generator; items are only numbers.</p>
+<p><button id="start" class="main">Take the guided tour</button></p>
+
+<section id="s-pick">
+<h2>1. Pick a project and a model version</h2>
+<div class="picks">
+<label>Project<select id="project"></select></label>
+<label>Model version<select id="version"></select></label>
+</div>
+<p class="note">Each prediction comes with a range that is meant to hold the measured value 80 percent of the time.</p>
+</section>
+
+<p id="msg" class="note" role="status">Loading: the models are being fitted.</p>
+
+<section id="s-fig">
+<h2>2. How good is it here?</h2>
+<div class="cards">
+<div class="fig">Average error on project data<b id="err"></b><span id="errn" class="note"></span></div>
+<div class="fig">Simple guess: group's past average<b id="base"></b><span id="basen" class="note"></span></div>
+<div class="fig">Measured values inside the range<b id="cov"></b><span id="covn"></span></div>
+<div class="fig">Fixed benchmark set<b id="bench"></b><span id="benchn" class="note"></span></div>
+</div>
+</section>
+
+<section id="s-plot">
+<h2>3. Predicted against measured</h2>
+<div id="plot"></div>
+<p class="note">Each dot is one row; the vertical line is its stated range. A dot on the diagonal is a perfect prediction. Red: the measured value fell outside the range. Square: a row you put back.</p>
+</section>
+
+<section id="s-groups">
+<h2>4. Error per group</h2>
+<div class="scroll"><table><thead><tr><th>Group</th><th>Rows</th><th>Past items</th><th>Error</th><th>Simple guess</th><th>Range</th></tr></thead><tbody id="groups"></tbody></table></div>
+<p class="note">"Range" says whether the share inside the range fits 80 percent for that many rows. With few rows only a large gap shows. "Past items" counts the group in the data the model learned from; for a group with none, the simple guess is the average of all past items.</p>
+</section>
+
+<section id="s-left">
+<h2>5. Rows left out of the data set</h2>
+<p class="note">Put a row back to see what it does to the figures. It is counted exactly as recorded. Your choice stays in your own browser.</p>
+<div class="scroll"><table><thead><tr><th>Item</th><th>Value</th><th>Why left out</th><th></th></tr></thead><tbody id="left"></tbody></table></div>
+<details><summary>The rule, in SQL</summary><pre id="sql"></pre></details>
+</section>
+
+<section id="s-sum">
+<h2>6. Summary for a colleague who is not a modeller</h2>
+<pre id="summary"></pre>
+<a id="download" class="btn" download>Download the summary</a>
+</section>
+<p class="note">Built with Python, scikit-learn, NumPy, SQLite and FastAPI.</p>
+<div style="height:170px"></div>
+</main>
+
+<div id="tour" hidden><p id="tourtext"></p><button id="next">Next</button><button id="end">Close tour</button></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const back = new Set();
+let seq = 0;
+const query = () => `project=${$("project").value}&version=${$("version").value}&include=${[...back].join(",")}`;
+const cell = (tr, text, cls) => { const td = document.createElement("td"); td.textContent = text; if (cls) td.className = cls; tr.append(td); return td; };
+const vclass = v => v === "holds" ? "good" : "bad";
+const words = {"holds": "holds", "too narrow": "too narrow", "too wide": "too wide"};
+
+async function load() {
+  const mine = ++seq, q = query();
+  try {
+    const [r, s] = await Promise.all([fetch("api/report?" + q), fetch("api/summary?" + q)]);
+    if (!r.ok || !s.ok) throw new Error("status " + (r.ok ? s.status : r.status));
+    const d = await r.json(), text = await s.text();
+    if (mine !== seq) return;
+    draw(d, text, q);
+    $("msg").textContent = `Showing ${d.project_name}, ${d.version}${back.size ? `, with ${back.size} row(s) put back` : ""}.`;
+  } catch (e) {
+    if (mine === seq) $("msg").textContent = "Could not load the figures (" + e.message + "). Reload the page to try again.";
+  }
+}
+
+function draw(d, text, q) {
+  const o = d.overall, b = d.benchmark;
+  $("err").textContent = o.mean_error.toFixed(2);
+  $("errn").textContent = `units, over ${o.n} rows`;
+  $("base").textContent = o.baseline_error.toFixed(2);
+  $("basen").textContent = o.mean_error < o.baseline_error ? "The model does better than this." : "The model does no better than this.";
+  $("cov").textContent = Math.round(100 * o.covered) + "%";
+  $("covn").textContent = `${o.inside} of ${o.n}, stated 80%: ${words[o.verdict]}`;
+  $("covn").className = vclass(o.verdict);
+  $("bench").textContent = b.mean_error.toFixed(2);
+  $("benchn").textContent = `average error on ${b.n} items; ${Math.round(100 * b.covered)}% inside the range (${b.verdict}); simple guess ${b.baseline_error.toFixed(2)}`;
+  $("groups").replaceChildren(...d.groups.map(g => {
+    const tr = document.createElement("tr");
+    [g.group, g.n, g.past_items, g.mean_error.toFixed(2), g.baseline_error.toFixed(2)].forEach(v => cell(tr, v));
+    cell(tr, `${g.inside}/${g.n} ${g.verdict}`, vclass(g.verdict));
+    return tr;
+  }));
+  $("left").replaceChildren(...d.left_out.map(r => {
+    const tr = document.createElement("tr");
+    cell(tr, r.item);
+    cell(tr, r.value === null ? "none" : `${r.value} ${r.unit}`);
+    cell(tr, r.reason);
+    const btn = document.createElement("button");
+    btn.textContent = !r.can_put_back ? "No value" : r.put_back ? "Leave out" : "Put back";
+    btn.disabled = !r.can_put_back;
+    btn.setAttribute("aria-label", `${btn.textContent}: ${r.item}, ${r.reason}`);
+    btn.onclick = () => { back.has(r.row) ? back.delete(r.row) : back.add(r.row); load(); };
+    cell(tr, "").append(btn);
+    return tr;
+  }));
+  plot(d.points);
+  $("summary").textContent = text;
+  $("download").href = "api/summary?" + q;
+}
+
+function plot(points) {
+  const S = 420, M = 46;
+  const all = points.flatMap(p => [p.measured, p.low, p.high]);
+  // a row in another unit would squash the plot: the axis follows the middle of the data and marks far values at the edge
+  const ranges = points.flatMap(p => [p.low, p.high]);
+  const lo = Math.floor(Math.min(...ranges)), hi = Math.ceil(Math.max(...ranges, ...all.filter(v => v < 50)));
+  const at = v => Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+  const X = v => M + at(v) * (S - M - 8), Y = v => S - M - at(v) * (S - M - 8);
+  let s = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="Predicted against measured values"><line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" stroke="#999" stroke-dasharray="4 4"/>`;
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + (hi - lo) * i / 4;
+    s += `<text x="${X(v)}" y="${S - M + 16}" font-size="12" text-anchor="middle">${v.toFixed(1)}</text><text x="${M - 6}" y="${Y(v) + 4}" font-size="12" text-anchor="end">${v.toFixed(1)}</text>`;
+  }
+  let far = 0;
+  for (const p of points) {
+    const c = p.inside ? "#1f5fbf" : "#b4341f", x = X(p.measured);
+    if (p.measured > hi) far++;
+    s += `<line x1="${x}" x2="${x}" y1="${Y(p.low)}" y2="${Y(p.high)}" stroke="${c}" stroke-opacity=".3"/>`;
+    const tip = `<title>${p.item}, ${p.group}: predicted ${p.predicted} (${p.low} to ${p.high}), measured ${p.measured}</title>`;
+    s += p.put_back ? `<rect x="${x - 5}" y="${Y(p.predicted) - 5}" width="10" height="10" fill="${c}">${tip}</rect>` : `<circle cx="${x}" cy="${Y(p.predicted)}" r="3.5" fill="${c}">${tip}</circle>`;
+  }
+  s += `<text x="${(S + M) / 2}" y="${S - 8}" font-size="13" text-anchor="middle">measured</text><text x="12" y="${(S - M) / 2}" font-size="13" text-anchor="middle" transform="rotate(-90 12 ${(S - M) / 2})">predicted</text></svg>`;
+  $("plot").innerHTML = s + (far ? `<p class="note bad">${far} measured value(s) lie far off the scale and are drawn at the right edge.</p>` : "");
+}
+
+const steps = [
+  ["s-pick", "Choose a project and a model version. Project A starts with v2, a forest that states its range from how much its trees disagree."],
+  ["s-fig", "Compare the error with the simple guess, then look at the share inside the range. It should be near 80 percent."],
+  ["s-plot", "Red dots are measured values the model's range missed. Then try another version above and see how the picture changes."],
+  ["s-groups", "Look for the group with few or no past items: the model has little to go on there."],
+  ["s-left", "These rows did not enter the figures. Put a row in another unit back and watch the error jump."],
+  ["s-sum", "The same figures in plain words, ready to hand to a colleague."],
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = i;
+  $("tour").hidden = i < 0;
+  if (i < 0) return;
+  const [id, text] = steps[i];
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({block: "start", behavior: "smooth"});
+  $("tourtext").textContent = `Step ${i + 1} of ${steps.length}. ${text}`;
+  $("next").textContent = i === steps.length - 1 ? "Finish" : "Next";
+}
+$("start").onclick = () => show(0);
+$("next").onclick = () => show(step + 1 < steps.length ? step + 1 : -1);
+$("end").onclick = () => show(-1);
+
+fetch("api/options").then(r => r.json()).then(o => {
+  for (const [id, list] of [["project", o.projects], ["version", o.versions]])
+    $(id).replaceChildren(...Object.entries(list).map(([k, v]) => new Option(v, k)));
+  $("version").value = "v2";
+  $("sql").textContent = o.rules_sql;
+  $("project").onchange = () => { back.clear(); load(); };
+  $("version").onchange = load;
+  load();
+}).catch(() => { $("msg").textContent = "Could not reach the server. Reload the page to try again."; });
+</script>
+</body>
+</html>
