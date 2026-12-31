@@ -66,8 +66,8 @@ def result(r: dict) -> dict | None:
 
 def brief(rows: list[dict], t: dict) -> str:
     lines = ["Technology investment brief (sample data)",
-             f"Funded: {t['funded']} ideas, ${t['spent']:,} of ${t['budget']:,}, "
-             f"expected value ${t['value']:,} a year."]
+             (f"Funded: {t['funded']} ideas, ${t['spent']:,} of ${t['budget']:,}, "
+              f"expected value ${t['value']:,} a year.")]
     for r in rows:
         if r["decision"] == "Fund now":
             got = r["result"]
