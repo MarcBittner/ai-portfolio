@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prior authorization intake line</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#16202b}
+header,main{max-width:1180px;margin:0 auto;padding:12px}h1{font-size:21px;margin:6px 0}h2{font-size:15px;margin:0 0 8px}
+.note{color:#52606d;margin:0}
+.card{background:#fff;border:1px solid #d9dee4;border-radius:10px;padding:12px;margin-bottom:12px;min-width:0}
+.tour{border:2px solid #1f5fbf}.tour p{margin:6px 0 10px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+button,select{font:inherit;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid #9aa5b1;background:#fff;color:inherit;cursor:pointer}
+button.main{background:#1f5fbf;border-color:#1f5fbf;color:#fff}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f0a020}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}label{display:inline-flex;gap:6px;align-items:center;min-height:36px}
+textarea{width:100%;height:130px;font:12px/1.4 ui-monospace,monospace;white-space:pre;border:1px solid #9aa5b1;border-radius:8px;padding:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.stat{background:#eef1f5;border-radius:8px;padding:8px}.stat b{display:block;font-size:20px}
+.alert{background:#fff3d6;border:1px solid #d99a1c;border-radius:8px;padding:8px;margin:8px 0 0}
+.item{border-top:1px solid #e4e8ed;padding:8px 0;overflow-wrap:anywhere}.small{font-size:13px;color:#52606d}
+.scroll{max-height:320px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:4px;border-top:1px solid #e4e8ed;overflow-wrap:anywhere}
+#msg{min-height:22px;color:#8a1c1c;margin:6px 0 0}
+</style></head><body>
+<header><h1>Prior authorization intake line</h1>
+<p class="note">Requests arrive as EDI-style segments, a fixed-width extract or faxed text, pass a queue and a model step, and are written once to an old system. All members, codes and requests are made up. The model and the old system are small stand-ins, and time is simulated.</p></header>
+<main>
+<section class="card tour" aria-live="polite"><h2 id="tt">Guided tour</h2><p id="tx">Six short steps. Each button does the thing and tells you what to look at.</p>
+<div class="row"><button class="main" id="next">Start the tour</button><button id="restart">Start over</button></div><p id="msg" role="status"></p></section>
+<section class="card"><div class="stats" id="stats"></div><div id="alerts"></div></section>
+<div class="grid">
+<div>
+<section class="card"><h2>Send a request</h2>
+<div class="row"><label for="src">Source</label><select id="src"><option value="edi">EDI segments</option><option value="mainframe">Fixed-width extract</option><option value="fax">Faxed text</option></select></div>
+<textarea id="txt" aria-label="Input text" spellcheck="false"></textarea>
+<div class="row"><button id="send">Queue it</button></div></section>
+<section class="card"><h2>Process the queue (<span id="qn">0</span> waiting)</h2>
+<div class="row"><label><input type="checkbox" id="model_down"> Model down</label><label><input type="checkbox" id="model_slow"> Model slow</label><label><input type="checkbox" id="crash_after_write"> Worker stops after a write</label></div>
+<div class="row"><label for="batch">Batch size</label><select id="batch"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select><button class="main" id="run">Process</button><button id="replay">Replay dead letters</button></div>
+<div id="dead"></div></section>
+<section class="card"><h2>Nurse review (<span id="rn">0</span>)</h2><p class="small">The model can approve or hand over. It never denies.</p><div id="review" class="scroll"></div></section>
+</div>
+<div>
+<section class="card"><h2>Written to the old system (<span id="dn">0</span>)</h2><div class="scroll"><table><thead><tr><th>Request</th><th>Code</th><th>From</th><th>Result</th></tr></thead><tbody id="done"></tbody></table></div></section>
+<section class="card"><h2>Batch size against latency</h2><p class="small">60 requests a second arriving, 250 ms budget, from the cost model of the stand-in: 45 ms a call plus 9 ms an item.</p>
+<div class="row"><button id="bench">Measure batch sizes</button></div><div class="scroll"><table id="bt"></table></div></section>
+<section class="card"><h2>Log</h2><div id="log" class="scroll small"></div></section>
+</div></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=(crypto.randomUUID?crypto.randomUUID():'s-'+Math.random().toString(16).slice(2)+Date.now()).slice(0,36);
+let S={},step=0;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'x-session':sid,'content-type':'application/json'},body:body?JSON.stringify(body):body===null?'{}':undefined});
+  const j=await r.json();
+  if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:j.detail.map(d=>d.loc.at(-1)+': '+d.msg).join('; '));
+  if(j.state)draw(j.state);return j;
+}
+function draw(s){
+  const t=s.stats;
+  $('stats').replaceChildren(...[['Written',t.written],['Duplicates skipped',t.duplicates],['Second writes stopped',t.second_writes_stopped],['Files held',t.rejected_files],['Model p95',t.p95_ms+' ms'],['Breaker',t.breaker]].map(([k,v])=>{const d=el('div',k,'stat');d.append(el('b',String(v)));return d}));
+  $('alerts').replaceChildren(...s.alerts.map(a=>el('div','Alert: '+a,'alert')));
+  $('qn').textContent=s.queue.length;$('rn').textContent=s.review.length;$('dn').textContent=s.done.length;
+  $('dead').replaceChildren(...s.dead.map(d=>el('div',d.ref+' in dead letters after '+d.attempts+' tries','item')));
+  $('review').replaceChildren(...s.review.map(r=>{
+    const d=el('div',undefined,'item');
+    d.append(el('b',r.ref+(r.urgent?' (urgent)':'')+' · '+r.cpt+' · '+r.icd10+(r.score===null?'':' · score '+r.score.toFixed(2))),el('div',r.why.join('; '),'small'));
+    if(r.note)d.append(el('div','Clinical note, identifiers removed: '+r.note,'small'));
+    const row=el('div',undefined,'row');
+    for(const [label,dec] of [['Approve','approve'],['Ask for more','pend']]){const b=el('button',label);b.onclick=()=>act(()=>api('/api/review',{key:r.key,decision:dec}));row.append(b)}
+    d.append(row);return d}));
+  $('done').replaceChildren(...[...s.done].reverse().map(r=>{const tr=el('tr');tr.append(el('td',r.ref),el('td',r.cpt),el('td',r.source),el('td',r.outcome+' ('+r.by+')'));return tr}));
+  $('log').replaceChildren(...s.log.map(l=>el('div',l)));
+}
+async function act(fn){$('msg').textContent='';try{await fn()}catch(e){$('msg').textContent=e.message}}
+let X;
+const pick=()=>{$('txt').value=X.samples[$('src').value]};
+const run=(o={})=>api('/api/run',{batch:+$('batch').value,...o});
+const send=(source,text)=>api('/api/intake',{source,text});
+async function bench(){
+  const rows=await api('/api/benchmark');
+  const head=el('tr');head.append(...['Batch','Per second','Worst ms','Keeps up','In budget'].map(h=>el('th',h)));
+  $('bt').replaceChildren(head,...rows.map(r=>{const tr=el('tr');tr.append(...[r.batch,r.per_s,r.worst_ms,r.keeps_up?'yes':'no',r.in_budget?'yes':'no'].map(v=>el('td',String(v))));return tr}));
+}
+const TOUR=[
+ ['1 of 6 · Three old sources, one record',async()=>{await api('/api/reset',null);for(const s of ['edi','mainframe','fax'])await send(s,X.samples[s]);},'Seven requests from three formats are queued. The clinical note on the fax had its phone number and date of birth removed, and the name line is not read at all.'],
+ ['2 of 6 · Score and route',()=>run(),'Clear cases are written to the old system. The rest wait under Nurse review with the reasons. Try Approve on one.'],
+ ['3 of 6 · Send twice, stop mid-write',async()=>{await send('edi',X.samples.edi);await send('mainframe',X.samples.mainframe);await send('edi',X.outage.split('\n')[0]);await run({crash_after_write:true});try{await send('mainframe',X.bad_trailer)}catch(e){}},'Resent files were skipped. The worker stopped after a write and the second delivery wrote nothing. A file whose trailer count is wrong was held whole.'],
+ ['4 of 6 · The model goes down',async()=>{await api('/api/reset',null);await send('edi',X.outage);await run({model_down:true,batch:1});},'Calls failed, waited longer each time and the breaker opened. Work went to dead letters or to a person, not lost and not guessed. Next replays it.'],
+ ['5 of 6 · Recover, then a form changes',async()=>{await api('/api/replay',null);await run();for(const f of X.drift)await send('fax',f);await run();},'The dead letters were processed. Then three faxes arrived in a new layout: reading confidence fell, they went to a person, and an alert says why.'],
+ ['6 of 6 · Tune the serving step',bench,'Larger batches carry more load but each request waits longer. Only the sizes marked yes twice are usable. That is the end: now try your own input.']];
+$('next').onclick=()=>act(async()=>{
+  const [title,fn,text]=TOUR[step];$('next').disabled=true;
+  try{await fn();$('tt').textContent=title;$('tx').textContent=text;step=(step+1)%TOUR.length;$('next').textContent=step?'Next step':'Run the tour again'}finally{$('next').disabled=false}
+});
+$('restart').onclick=()=>act(async()=>{step=0;await api('/api/reset',null);$('tt').textContent='Guided tour';$('tx').textContent='Six short steps. Each button does the thing and tells you what to look at.';$('next').textContent='Start the tour';$('bt').replaceChildren()});
+$('src').onchange=pick;
+$('send').onclick=()=>act(()=>send($('src').value,$('txt').value));
+$('run').onclick=()=>act(()=>run({model_down:$('model_down').checked,model_slow:$('model_slow').checked,crash_after_write:$('crash_after_write').checked}));
+$('replay').onclick=()=>act(()=>api('/api/replay',null));
+$('bench').onclick=()=>act(bench);
+act(async()=>{X=await api('/api/samples');pick();draw(await api('/api/state'))});
+</script></body></html>
