@@ -94,14 +94,14 @@ RULES = {
 
 # proof id -> (kind, what has to be there)
 PROOFS = {
-    "export-doc": ("notice", "The public page describing the export format now lists the new field"),
+    "export-doc": ("document", "The public page describing the export format now lists the new field"),
     "export-test": ("test", "A passing export test: the file holds the new field (our gate)"),
-    "epcs-audit": ("test",
+    "epcs-audit": ("audit",
                    "A third-party audit or DEA-approved certification of the changed sign-in, with a passing result"),
-    "api-doc": ("notice", "The public interface documentation now describes the paging"),
+    "api-doc": ("document", "The public interface documentation now describes the paging"),
     "api-test": ("test", "A passing run of the interface test on this build (our gate)"),
     "audit-test": ("test", "A passing test: chart views are still logged and entries cannot be changed (our gate)"),
-    "safety-entry": ("notice", "An entry in the quarterly update record for the certification body"),
+    "safety-entry": ("record", "An entry in the quarterly update record for the certification body"),
     "newer-notice": ("notice", "Advance notice sent to affected customers and the certification body"),
     "newer-test": ("test", "A passing conformance test against the newer version"),
 }
