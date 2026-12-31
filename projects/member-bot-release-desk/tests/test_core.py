@@ -12,7 +12,9 @@ def test_draft_is_held_and_names_the_regressions():
     assert not r["ship"]
     assert "T12" in r["regressions"]  # cancel taken off the hand-off list
     by = {x["id"]: x for x in r["rows"]}
-    assert by["T06"]["cause"] == "Old data: last night's copy"
+    assert by["T06"]["cause"] == "Two causes: old data and the wrong claim"
+    stale = engine.grade(engine.CASES[5], {**engine.PRESETS["fixed"], "source": "snapshot"})
+    assert stale["cause"] == "Old data: last night's copy"
     assert by["T11"]["cause"] == "Promised a payment date the API does not hold"
 
 
