@@ -169,7 +169,7 @@ func Analyze(in Instance) (Report, error) {
 	free := mem*8/10 - p.SharedBuffersMB - autovacuumWorkers*p.MaintenanceWorkMemMB - c*perConnectionMB
 	safe := min(max(free/(c*nodesPerQuery), 4), 256)
 	switch {
-	case false:
+	case r.MemoryNowMB > mem && s.WorkMemMB > safe:
 		p.WorkMemMB = safe
 		add("high", "work_mem", mb(s.WorkMemMB), mb(safe), false,
 			"At %d connections the server can ask for %s, more than the pod limit of %s. Kubernetes then kills the pod (OOMKilled).", conns(in, s), mb(r.MemoryNowMB), mb(mem))
