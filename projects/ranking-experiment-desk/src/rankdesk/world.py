@@ -46,7 +46,7 @@ def build(n_players=600, seed=11):
         w = _weights(taste)
         plays, seen = [], set()
         for week in range(1, WEEKS + 1):
-            n = {"new": int(week == 7 and rng.random() < 0.6), "casual": int(rng.random() < 0.55), "regular": 1 + (rng.random() < 0.6)}[segment]
+            n = {"new": int(week >= 7 and rng.random() < 0.6), "casual": int(rng.random() < 0.55), "regular": 1 + (rng.random() < 0.6)}[segment]
             for g in draw(rng, w, n, seen):
                 seen.add(g)
                 plays.append((week, g))
