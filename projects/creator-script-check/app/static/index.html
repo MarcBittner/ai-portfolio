@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can AI check creators' ad scripts before they go live?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<header>
+<h1>Can AI check creators' ad scripts before they go live?</h1>
+<p><b>Goes in:</b> one campaign's rules and 60 video scripts that paid creators might read out. All made up.</p>
+<p><b>Comes out:</b> the AI's pass or stop for each script, how often it was right, and how many a person still has to read.</p>
+<p class="small">The AI is Claude. Its answers were recorded on Dec 31, 2026; nothing runs live.</p>
+<p><button id="go" class="primary" disabled>Show how the AI did</button></p>
+<p class="links"><button id="tour" class="plain">Take a 4-step tour</button> <button id="reset" class="plain" disabled title="Nothing to reset yet">Start over</button></p>
+</header>
+
+<div id="result" hidden>
+<section id="verdicts">
+<h2>On its own</h2>
+<p id="alone" class="big"></p>
+</section>
+
+<section id="limit">
+<h2><label for="sure">How sure must the AI be before no person looks?</label></h2>
+<input id="sure" type="range" min="50" max="101" step="1" value="50">
+<p id="sureText" class="setting" aria-live="polite"></p>
+<div class="numbers">
+<div><output id="read"></output><span>scripts a person still reads</span></div>
+<div><output id="slipped"></output><span>bad scripts that go live</span></div>
+<div><output id="stopped"></output><span>good scripts stopped for nothing</span></div>
+<div><output id="hours"></output><span id="hoursNote"></span></div>
+</div>
+<p id="safe"></p>
+<p class="small">"Sure" is the number from 50 to 100 the AI gave with each answer. It is its own estimate, not a probability. The counts assume the person who reads a script decides it correctly. A limit picked on these 60 has to be tried on new scripts before anyone relies on it.</p>
+</section>
+
+<section id="scripts">
+<h2>Where the AI was wrong</h2>
+<div id="wrong"></div>
+<details><summary>All 60 scripts</summary><div id="all"></div></details>
+<details id="rulesBox"><summary>The rules it was given</summary><div id="rules"></div></details>
+<details><summary>The exact question it was asked</summary><p class="small" id="model"></p><pre id="prompt"></pre></details>
+</section>
+
+<section id="notes">
+<h2>What this can and cannot tell you</h2>
+<ul>
+<li>60 made-up scripts are a small test. The answer key was written for this page and fixed before the AI was asked. It is not a lawyer's review.</li>
+<li id="firstRun"></li>
+<li>Reading time uses a made-up figure of 3 minutes a script.</li>
+</ul>
+<p>Checking a model against labelled examples and sending unsure cases to people is how such review is run: see <a href="https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation">Anthropic's content moderation guide</a> and <a href="https://docs.aws.amazon.com/sagemaker/latest/dg/a2i-use-augmented-ai-a2i-human-review-loops.html">Amazon's human review documentation</a>.</p>
+<p class="small">AI-Assisted. Created by a professional software engineer with AI assistance.</p>
+</section>
+</div>
+</main>
+
+<div id="tourBox" role="dialog" aria-labelledby="tourText" hidden>
+<p id="tourText"></p>
+<p><button id="tourNext" class="primary">Next</button> <button id="tourClose" class="plain">Close tour</button></p>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+name: creator-script-check-ci
+on:
+  workflow_dispatch:
+  push:
+    paths: ['projects/creator-script-check/**', '.github/workflows/creator-script-check-ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: [self-hosted, "${{ vars.PROJECTS_RUNNER || 'paradox' }}"]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          docker run --rm -v "$PWD/projects/creator-script-check:/src:ro" python:3.11-slim bash -ec '
+            cp -r /src /w && cd /w
+            pip install -q --no-cache-dir -r requirements.txt pytest==8.3.4 httpx==0.28.1 ruff==0.8.4
+            ruff check --line-length 120 .
+            python -m pytest -q -p no:cacheprovider'
