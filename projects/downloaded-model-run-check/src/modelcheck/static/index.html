@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>May this downloaded AI model run on our servers?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="tour" class="tour" hidden>
+  <p id="tour-text" aria-live="polite"></p>
+  <button id="tour-next" type="button"></button>
+</div>
+<main>
+  <header>
+    <h1>May this downloaded AI model run on our servers?</h1>
+    <p>A model file holds what an AI model has learned. Some downloads can take over the computer that opens them.
+    Pick one and get an answer. The company and the files are made up.</p>
+  </header>
+
+  <form id="ask" class="card">
+    <label for="file">Downloaded model file (goes in)</label>
+    <select id="file" name="file"></select>
+    <p id="about" class="muted"></p>
+    <button id="go" type="submit">Check this file</button>
+    <p class="muted">Comes out: <b>allowed</b> or <b>refused</b>, the exact reason, and one line for the company's records.</p>
+  </form>
+
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="result" class="card" hidden aria-live="polite">
+    <p id="checked" class="muted"></p>
+    <h2 id="verdict"></h2>
+    <p id="reason"></p>
+    <div id="found" hidden>
+      <p>The instructions found inside the file, read as text and not run:</p>
+      <div class="box"><pre id="instructions"></pre></div>
+    </div>
+    <ul id="checks"></ul>
+    <div id="change">
+      <button id="convert" type="button">Convert to safetensors and check again</button>
+      <p id="convert-why" class="muted"></p>
+      <button id="allow" type="button" hidden></button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>The record</h2>
+    <p id="empty" class="muted">No line yet. Each check adds one. It is kept for your visit only.</p>
+    <ol id="audit"></ol>
+  </section>
+
+  <footer>
+    <button id="start-tour" type="button" class="link">Show me around (4 steps)</button>
+    <button id="reset" type="button" class="link">Reset sample data</button>
+  </footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
