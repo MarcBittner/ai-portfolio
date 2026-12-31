@@ -19,6 +19,8 @@ BLOCKED = re.compile(
     r"election\w*|politic\w*|religio\w*|god)\b",
     re.IGNORECASE,
 )
+# Taken out of the pool before the draw: items naming public figures.
+NOT_POOLED = {"8e3da3cb96ec", "d9cdbdc7a33d"}
 # Left out after reading every drawn item: real people, real companies or products, sensitive matter.
 LEFT_OUT = {
     "9318cc5e5d76",
@@ -63,6 +65,7 @@ def fits(row: dict) -> bool:
     texts = [row["prompt"], row["response_1"], row["response_2"]] + [j["justification"] for j in judges]
     return (
         len(judges) >= 3
+        and key(row) not in NOT_POOLED
         and len(row["prompt"]) <= 300
         and len(row["response_1"]) <= 900
         and len(row["response_2"]) <= 900
