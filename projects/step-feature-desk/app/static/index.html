@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Part file reader: STEP to features, measures and a process plan</title>
+<link rel="stylesheet" href="style.css"><link rel="icon" href="data:,"></head><body>
+<header>
+  <h1>Part file reader</h1>
+  <p>Reads a STEP CAD file into features, measures, manufacturing checks and a draft process plan, each tied to a face number in the file. A demo: the sample parts are made up.</p>
+  <button id="tour-start" type="button">Guided tour</button>
+</header>
+<main>
+  <section id="left">
+    <div id="samples" role="group" aria-label="Sample parts"></div>
+    <div id="view">
+      <canvas id="canvas" tabindex="0" aria-label="3D view of the part. Arrow keys turn it."></canvas>
+      <p id="picked" aria-live="polite">Drag to turn. Tap a face to see what is known about it.</p>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <details id="editor"><summary>Change the dimensions</summary>
+      <form id="params"><div id="fields"></div><button type="submit">Rebuild the part file</button></form>
+    </details>
+    <div id="files">
+      <button id="download" type="button">Download this STEP file</button>
+      <label class="button" for="upload">Read your own STEP file</label><input id="upload" type="file" accept=".step,.stp">
+      <p class="small">Reads planes and cylinders bounded by lines and circles, up to 400 kB. Other surfaces are listed as not read. The file is processed in memory and not stored.</p>
+    </div>
+  </section>
+  <section id="right">
+    <p id="summary" aria-live="polite">Reading the part…</p>
+    <nav role="tablist">
+      <button type="button" data-tab="findings">Checks</button><button type="button" data-tab="measures">Measures</button><button type="button" data-tab="plan">Process plan</button><button type="button" data-tab="drawing">Drawing</button><button type="button" data-tab="record">For an AI</button>
+    </nav>
+    <div class="tab" id="findings"></div>
+    <div class="tab" id="measures" hidden></div>
+    <div class="tab" id="plan" hidden></div>
+    <div class="tab" id="drawing" hidden></div>
+    <div class="tab" id="record" hidden>
+      <p>The same result as short text, so a language model gets named features and face numbers instead of raw geometry entities.</p>
+      <button id="copy" type="button">Copy the text</button><pre id="text"></pre>
+    </div>
+  </section>
+</main>
+<aside id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <div><span id="tour-count"></span><button id="tour-end" type="button">Close</button><button id="tour-next" type="button">Next</button></div>
+</aside>
+<footer><p class="small">Rule limits are shop rules of thumb chosen for this demo, not a standard. The process plan is a draft with no feeds, speeds or times.</p></footer>
+<script src="app.js"></script>
+</body></html>
