@@ -82,7 +82,7 @@
     <div id="rowsBox" hidden>
       <h2 style="margin-top:14px">Bills that differ, old beside new</h2>
       <div class="scroll"><table>
-        <thead><tr><th>Order</th><th>State</th><th>Price</th><th>Items</th><th>Old discount</th><th>New discount</th><th>Old total</th><th>New total</th></tr></thead>
+        <thead><tr><th>Order</th><th>Old total</th><th>New total</th><th>Old discount</th><th>New discount</th><th>State</th><th>Price</th><th>Items</th></tr></thead>
         <tbody id="rows"></tbody>
       </table></div>
       <p class="soft">Press an order number to see its whole bill below.</p>
@@ -196,7 +196,7 @@ function show(data, chosen) {
     open.textContent = d.order.number;
     open.onclick = () => { pickOrder(d.order.number); $('edit').scrollIntoView({behavior: 'smooth'}); };
     cell(row, open);
-    for (const v of [d.order.state, d.order.price, d.order.quantity, d.old.discount, d.new.discount, d.old.total, d.new.total]) cell(row, v);
+    for (const v of [d.old.total, d.new.total, d.old.discount, d.new.discount, d.order.state, d.order.price, d.order.quantity]) cell(row, v);
     return row;
   }));
   $('result').hidden = false;
@@ -237,6 +237,7 @@ async function oneOrder() {
 
 function changed() {
   latest++;
+  $('status').textContent = '';
   if (!ran) return;
   $('result').hidden = true;
   $('status').textContent = 'You changed a setting. Press Run all 500 again.';
@@ -247,7 +248,7 @@ const steps = [
   ['run', 'Step 1 of 4. Press the blue button. All 500 bills should match.'],
   ['ruleLabel', 'Step 2 of 4. Tick the old rule, then press the blue button again. Some bills now differ.'],
   ['which', 'Step 3 of 4. Choose Second try and run again. Compare the count.'],
-  ['edit', 'Step 4 of 4. Under Change one order, set Items to 23, then to 24, and watch the discount.']
+  ['edit', 'Step 4 of 4. Under Change one order, set Items to 23, then to 24. At 24 the old rule takes another 2.00 off.']
 ];
 let step = 0;
 function tour(at) {
