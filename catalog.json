@@ -11533,5 +11533,10 @@
     "name": "use-case-sprint-desk",
     "tag": "Rank a lending team's pain points, stop the unsafe ones, test a prompt on sample loan files and write the playbook.",
     "url": "https://use-case-sprint-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "two-tap-loss-finder",
+    "tag": "Two packet captures of a freezing cloud desktop: carrier, packet size, queue or server, with the customer note, carrier ticket, router change and rollback.",
+    "url": "https://two-tap-loss-finder.demo.tanglement.ai"
   }
 ]

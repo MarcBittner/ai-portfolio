@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-tap loss finder</title>
+<style>
+:root{--ink:#14202b;--soft:#52616e;--line:#d8dee4;--bg:#f4f6f8;--card:#fff;--blue:#0b5fa5;--red:#b42318;--amber:#9a6700;--green:#1a7f37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding-bottom:150px}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 4px}h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:6px 0}.soft{color:var(--soft);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:10px 12px;cursor:pointer;text-align:left}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;text-align:center}
+button[aria-pressed=true]{border:2px solid var(--blue);background:#eaf3fb}
+button:focus-visible,a:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.verdict{font-size:1.25rem;font-weight:700;border-left:6px solid var(--red);padding-left:10px}
+.verdict.queue,.verdict.server,.verdict.unknown{border-color:var(--amber)}.verdict.healthy{border-color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px}.stat b{display:block;font-size:1.3rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f1a24;color:#e6edf3;border-radius:8px;padding:10px;font-size:.82rem}
+.chart{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:1px solid var(--line)}
+.chart i{flex:1;background:var(--blue);min-height:2px;min-width:0}.chart i.bad{background:var(--red)}
+a{color:var(--blue)}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#0f1a24;color:#fff;padding:10px 16px}
+#tour div{max-width:948px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#tour p{margin:0;font-size:.92rem}#tour button{white-space:nowrap}
+.lit{box-shadow:0 0 0 3px #f2a900}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Two-tap loss finder</h1>
+<p>A customer says their cloud desktop is freezing. Compare a packet capture at the data center edge with one at their office edge, and see where the time goes: the carrier, the packet size, a full queue, the server, or nowhere.</p>
+<p class="soft">All customers, carriers, addresses and traffic are made up. No device is contacted.</p>
+
+<section class="card" id="pick"><h2>1. Pick a ticket</h2><div class="cases" id="cases"></div>
+<p id="ticket" class="soft"></p>
+<div class="row"><button class="primary" id="run">Compare the two captures</button></div>
+<p id="error" role="alert"></p></section>
+
+<div id="out" hidden>
+<section class="card" id="verdictCard"><h2>2. Where it goes wrong</h2><div class="verdict" id="verdict"></div><p id="why"></p><p class="soft" id="owner"></p>
+<div class="stats" id="stats"></div></section>
+
+<section class="card" id="evidence"><h2>3. Evidence, five seconds per bar</h2>
+<p class="soft">Packets lost between the sites</p><div class="chart" id="lostChart" role="img"></div>
+<p class="soft">One-way time, data center to office</p><div class="chart" id="timeChart" role="img"></div>
+<pre id="examples"></pre>
+<p>Open them in Wireshark yourself: <a id="dcFile">data center capture</a> · <a id="officeFile">office capture</a></p></section>
+
+<section class="card" id="words"><h2>4. What to send</h2><h3>To the customer</h3><p id="customer"></p><h3>To the carrier</h3><pre id="carrier"></pre></section>
+
+<section class="card" id="changeCard"><h2>5. Change and way back</h2><p class="soft">Cisco IOS style, not run on hardware.</p><pre id="change"></pre><h3>Rollback</h3><pre id="rollback"></pre><p id="note" class="soft"></p><p id="check"></p>
+<div class="row"><button class="primary" id="replay">Replay the minute with the change</button></div>
+<p id="replayResult" role="status"></p></section>
+</div>
+</main>
+<aside id="tour" aria-label="Guided tour"><div><p id="tourText"></p><span class="row" style="margin:0"><button id="tourNext">Start tour</button><button id="tourClose" aria-label="Close tour">✕</button></span></div></aside>
+<script>
+const $ = id => document.getElementById(id);
+let cases = [], current = "freeze";
+function pick(id) {
+  current = id;
+  for (const b of $("cases").children) b.setAttribute("aria-pressed", b.dataset.id === id);
+  const c = cases.find(c => c.id === id);
+  $("ticket").textContent = `${c.tenant} · ${c.carrier} · ${c.ticket}`;
+  $("out").hidden = true;
+}
+async function get(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `the server answered ${r.status}`);
+  return r.json();
+}
+function chart(el, values, bad, label) {
+  const top = Math.max(1, ...values);
+  el.replaceChildren(...values.map((v, i) => {
+    const bar = document.createElement("i");
+    bar.style.height = `${100 * v / top}%`;
+    bar.title = `${i * 5} s: ${v} ${label}`;
+    if (bad(v, i)) bar.className = "bad";
+    return bar;
+  }));
+  el.setAttribute("aria-label", `${label}, highest ${Math.max(0, ...values)}`);
+}
+async function run() {
+  const id = current;
+  $("error").textContent = "";
+  $("run").disabled = true;
+  try {
+    const d = await get(`/api/analyse/${id}`);
+    if (id !== current) return;
+    const m = d.measures, r = d.report;
+    $("verdict").textContent = r.verdict;
+    $("verdict").className = `verdict ${d.cause}`;
+    $("why").textContent = r.why;
+    $("owner").textContent = `Goes to: ${r.owner} · ${d.packets.datacenter} packets read at the data center, ${d.packets.office} at the office`;
+    $("stats").replaceChildren(...[["Lost", `${m.loss_pct}%`], ["Sent again", m.resent], ["One-way", `${m.transit_ms} ms`], ["Worst 5 s", `${m.worst_transit_ms} ms`], ["Server reply", `${m.server_ms} ms`]].map(([k, v]) => {
+      const box = document.createElement("div"), b = document.createElement("b");
+      box.className = "stat"; b.textContent = v; box.append(k, b); return box;
+    }));
+    chart($("lostChart"), d.timeline.map(b => b.lost), v => v > 0, "lost");
+    chart($("timeChart"), d.timeline.map(b => b.transit_ms || 0), (v, i) => d.slow_seconds.includes(i * 5), "ms");
+    $("examples").textContent = d.examples.length
+      ? "Seen leaving, never arriving\n" + d.examples.map(e => `t=${e.second}s  ip.id=${e.ip_id}  seq=${e.seq}  ${e.bytes} bytes`).join("\n")
+      : "Every packet that left the data center arrived at the office.";
+    $("dcFile").href = `/api/capture/${id}/datacenter.pcap`;
+    $("officeFile").href = `/api/capture/${id}/office.pcap`;
+    for (const k of ["customer", "carrier", "change", "rollback", "note"]) $(k).textContent = r[k];
+    $("check").textContent = `Done when: ${r.check}`;
+    $("replayResult").textContent = "";
+    $("out").hidden = false;
+  } catch (e) {
+    $("error").textContent = `Could not compare: ${e.message}. Try again.`;
+  } finally {
+    $("run").disabled = false;
+  }
+}
+$("run").onclick = run;
+$("replay").onclick = async () => {
+  $("replayResult").textContent = "Replaying…";
+  try {
+    const d = await get(`/api/analyse/${current}?fixed=true`), m = d.measures;
+    $("replayResult").textContent = `Simulated replay: ${d.report.verdict}. Lost ${m.lost_down} of ${m.sent}, worst one-way ${m.worst_transit_ms} ms, server reply ${m.server_ms} ms.`;
+  } catch (e) { $("replayResult").textContent = `Could not replay: ${e.message}. Try again.`; }
+};
+const steps = [
+  ["pick", "Ticket one: desktops freeze. Each ticket has two captures of the same two minutes.", () => pick("freeze")],
+  ["verdictCard", "Packets leave the data center and never reach the office: the carrier path.", run],
+  ["evidence", "The bursts, the lost packet numbers, and both capture files to check in Wireshark.", null],
+  ["words", "A plain note for the customer and a ticket the carrier can act on.", null],
+  ["changeCard", "Move to the second carrier, with the way back. The replay shows the expected result.", () => $("replay").onclick()],
+  ["pick", "Now try the others. In one of them the network is not at fault.", () => pick("slow")],
+];
+let step = -1;
+$("tourNext").onclick = async () => {
+  step = (step + 1) % steps.length;
+  const [id, text, act] = steps[step];
+  $("tourNext").disabled = true;
+  if (act) await act();
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({behavior: "smooth", block: "start"});
+  $("tourText").textContent = `${step + 1}/${steps.length}. ${text}`;
+  $("tourNext").textContent = step === steps.length - 1 ? "Restart" : "Next";
+  $("tourNext").disabled = false;
+};
+$("tourClose").onclick = () => { $("tour").hidden = true; document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit")); };
+$("tourText").textContent = "New here? A six-step tour walks one ticket from complaint to change.";
+get("/api/cases").then(list => {
+  cases = list;
+  $("cases").replaceChildren(...list.map(c => {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.id = c.id; b.textContent = c.title; b.onclick = () => pick(c.id); return b;
+  }));
+  pick("freeze");
+}).catch(e => { $("error").textContent = `Could not load the tickets: ${e.message}. Reload the page.`; });
+</script>
+</body>
+</html>
