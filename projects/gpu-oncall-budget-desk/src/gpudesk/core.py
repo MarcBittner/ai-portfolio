@@ -152,7 +152,7 @@ def analyze(text, raw):
             decision = name
     used = burn(spans, cfg["nodes"], cfg["target"], LOG_SPAN_MIN) * LOG_SPAN_MIN / PERIOD_MIN
     cause = diagnose(spans)
-    evidence = [f"{m} min  {n}  {leaf}  {SIGNALS[s]}" for m, n, leaf, s in events]
+    evidence = [f"{-m} min ago  {n}  {leaf}  {SIGNALS[s]}" for m, n, leaf, s in events]
     return {"decision": decision, "rules": rules, "budget_used_today": round(100 * used, 1),
             "cause": cause, "action": cause["action"], "evidence": evidence,
             "capacity": capacity(cfg), "settings": cfg, "spans": spans}

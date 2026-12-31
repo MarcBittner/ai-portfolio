@@ -22,7 +22,7 @@ input,textarea{width:100%;font:inherit;padding:.4rem;border:1px solid var(--line
 textarea{font:13px/1.4 ui-monospace,monospace;min-height:130px}
 #verdict{font-size:1.5rem;font-weight:700}
 .page{color:var(--red)}.ticket{color:var(--amber)}.none{color:var(--green)}
-table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td+td,th+th{white-space:nowrap}td,th{text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
 pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:var(--bg);padding:10px;border-radius:8px;margin:.4rem 0}
 ol{padding-left:1.2rem}
 .lit{outline:3px solid var(--blue)}
@@ -138,12 +138,12 @@ async function read(action) {
   else {
     const list = document.createElement("ol");
     list.append(...t.steps.map(s => el("li", s)));
-    const p = el("p", t.left_broken ? `${t.left_broken} node(s) stay broken: burn rate ${t.burn_after}x.` : `Allowed. Burn rate after the fix: ${t.burn_after}x.`);
+    const p = el("p", t.left_broken ? `${t.left_broken} node(s) stay broken: burn rate ${t.burn_after}x.` : `Allowed. Burn rate if the fix works: ${t.burn_after}x.`);
     p.className = t.left_broken ? "ticket" : "none";
     $("tried").replaceChildren(p, list);
   }
   const c = d.capacity;
-  $("capacity").textContent = `About ${c.expected_in_repair} nodes are in repair at any time. Chance that more are down than you have spares: ${c.short_chance}%. Spares needed to keep that under 1%: ${c.spares_for_99}. Nodes outside the job: ${c.free_nodes}.`;
+  $("capacity").textContent = `About ${c.expected_in_repair} nodes are in repair at any time. Chance that more are down than you have spares: ${c.short_chance < 0.1 ? "under 0.1" : c.short_chance}%. Spares needed to keep that under 1%: ${c.spares_for_99}. Nodes outside the job: ${c.free_nodes}.`;
   post = d.postmortem;
   $("post").textContent = post;
 }
