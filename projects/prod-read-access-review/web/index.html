@@ -48,7 +48,7 @@ pre{background:#0f1b26;color:#e6edf3;border-radius:8px;padding:10px;font-size:12
 <body>
 <main>
 <h1>A program asks to read patient data. What can it reach?</h1>
-<p><b>In:</b> a request: which hospital, which database columns, until what day. <b>Out:</b> the change to the cloud’s access settings that would grant it, and a yes or no for each thing the program could then do.</p>
+<p>For the engineer who must approve it. <b>In:</b> a request: which hospital, which database columns, until what day. <b>Out:</b> the change in AWS (Amazon’s cloud) that would grant it, and a yes or no for each thing the program could then do.</p>
 <div class="card" id="request">
   <h2>The request (made up)</h2>
   <p id="summary">Loading the request…</p>
@@ -150,7 +150,7 @@ async function run(edited){
     }
   }catch(e){where.textContent="The server did not answer. Try again.";where.hidden=false}
   busy=false;$("run").disabled=false;$("run").textContent="Show what it can reach";
-  buttons(!ok&&edited);$("reset").hidden=!result;
+  buttons(!ok&&edited);if(result)$("reset").hidden=false;
   if(!ok)$("moved").hidden=true;
   return ok;
 }
