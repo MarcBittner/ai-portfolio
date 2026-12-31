@@ -1,0 +1,1 @@
+{"pieces":[{"sku":"bed-queen","x":69,"z":42,"rot":0},{"sku":"night-white","x":29,"z":7.5,"rot":0},{"sku":"night-white","x":109,"z":7.5,"rot":0},{"sku":"dresser-tall","x":68,"z":135,"rot":180},{"sku":"dresser-tall","x":108,"z":135,"rot":180}]}

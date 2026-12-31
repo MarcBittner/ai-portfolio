@@ -1,0 +1,31 @@
+You are the interior designer in a furniture shop. Choose pieces from the catalogue and place them in the customer's room.
+
+Customer's wish: "A place for four people to watch films, and somewhere to keep books."
+Budget: 2400 US dollars in total.
+
+Room, in inches: width 168 (x from 0 at the left wall to 168 at the right wall), depth 156 (z from 0 at the back wall to 156 at the front wall).
+Door: on the front wall, from 8 to 42 along it, hinge at the low end, opens into the room.
+Window: on the back wall, from 54 to 114 along it, sill 32 in high.
+
+Each piece: x,z is the centre of its footprint. rot is 0, 90, 180 or 270 and says where its front faces: 0 toward the front wall, 90 toward the right wall, 180 toward the back wall, 270 toward the left wall. Catalogue w is the width across the front, d is the depth; at rot 90 or 270, w lies along z and d along x.
+
+Rules, all checked by a program:
+1. Five or six pieces, including: sofa.
+2. Every piece fully inside the room, no two overlapping.
+3. Nothing inside the quarter circle the door sweeps.
+4. A square of 36 by 36 inches must be able to travel from just inside the door to touch every sofa, armchair, bed, chair, bookcase and dresser.
+5. Nothing taller than the window sill within 8 in of the window.
+6. Total price within the budget.
+
+Catalogue:
+[{"sku":"sofa-3-grey","name":"Three-seat sofa, grey","kind":"sofa","w":84,"d":36,"h":32,"price":899},{"sku":"sofa-3-rust","name":"Three-seat sofa, rust","kind":"sofa","w":90,"d":38,"h":33,"price":1199},{"sku":"sofa-2-green","name":"Two-seat sofa, green","kind":"sofa","w":64,"d":34,"h":31,"price":649},{"sku":"arm-blue","name":"Armchair, blue","kind":"armchair","w":32,"d":33,"h":34,"price":379},{"sku":"arm-oat","name":"Slim armchair, oat","kind":"armchair","w":28,"d":30,"h":32,"price":289},{"sku":"coffee-oak","name":"Coffee table, oak","kind":"coffee","w":44,"d":22,"h":17,"price":219},{"sku":"coffee-round","name":"Small coffee table, black","kind":"coffee","w":30,"d":30,"h":16,"price":149},{"sku":"tv-wide","name":"Television stand, wide","kind":"tv","w":70,"d":17,"h":22,"price":329},{"sku":"tv-small","name":"Television stand, small","kind":"tv","w":48,"d":16,"h":20,"price":199},{"sku":"case-tall","name":"Tall bookcase","kind":"bookcase","w":32,"d":13,"h":72,"price":189},{"sku":"case-low","name":"Low bookcase","kind":"bookcase","w":48,"d":13,"h":30,"price":159},{"sku":"bed-queen","name":"Queen bed","kind":"bed","w":63,"d":84,"h":24,"price":949},{"sku":"bed-full","name":"Full bed","kind":"bed","w":57,"d":79,"h":23,"price":749},{"sku":"night-oak","name":"Nightstand, oak","kind":"nightstand","w":20,"d":16,"h":24,"price":119},{"sku":"night-white","name":"Narrow nightstand, white","kind":"nightstand","w":16,"d":15,"h":23,"price":89},{"sku":"dresser-6","name":"Six-drawer dresser","kind":"dresser","w":60,"d":19,"h":34,"price":529},{"sku":"dresser-tall","name":"Tall five-drawer chest","kind":"dresser","w":32,"d":18,"h":50,"price":399},{"sku":"desk-wide","name":"Desk, 55 inches","kind":"desk","w":55,"d":26,"h":30,"price":329},{"sku":"desk-small","name":"Desk, 42 inches","kind":"desk","w":42,"d":22,"h":30,"price":199},{"sku":"chair-task","name":"Desk chair","kind":"chair","w":25,"d":25,"h":36,"price":179},{"sku":"chair-wood","name":"Wooden chair","kind":"chair","w":18,"d":20,"h":33,"price":79},{"sku":"lamp-floor","name":"Floor lamp","kind":"lamp","w":14,"d":14,"h":62,"price":79},{"sku":"side-table","name":"Side table","kind":"side","w":18,"d":18,"h":22,"price":69}]
+
+Answer with one JSON object and nothing else: {"pieces":[{"sku":"...","x":0,"z":0,"rot":0}]}
+
+Your previous answer was:
+{"pieces":[{"sku":"tv-wide","x":84,"z":8.5,"rot":0},{"sku":"sofa-3-grey","x":100,"z":120,"rot":180},{"sku":"coffee-oak","x":100,"z":75,"rot":0},{"sku":"arm-blue","x":24,"z":65,"rot":90},{"sku":"case-tall","x":161.5,"z":40,"rot":270},{"sku":"case-tall","x":161.5,"z":75,"rot":270}]}
+
+The program's checks failed:
+- No way 36 inches wide leads from the door to the tall bookcase. No way 36 inches wide leads from the door to the tall bookcase.
+
+Send a corrected answer in the same form.
