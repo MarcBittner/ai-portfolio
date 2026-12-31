@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unreported Trade Desk</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Unreported Trade Desk</h1>
+  <p>A tax agency's question: who is selling and not reporting it? Every agency, business, person and number here is made up.</p>
+  <button id="tour-start">Take the tour</button>
+</header>
+<nav id="tabs">
+  <button data-tab="cases" class="on">Cases</button>
+  <button data-tab="matches">Matches</button>
+  <button data-tab="sources">Sources</button>
+  <button data-tab="rules">Rules &amp; SQL</button>
+</nav>
+<p id="summary" role="status">Loading…</p>
+<main>
+  <section id="cases"></section>
+  <section id="matches" hidden></section>
+  <section id="sources" hidden>
+    <div id="source-list"></div>
+    <h2>Add a marketplace row</h2>
+    <p>One row per line: <code>listing_id,shop_name,contact,address,phone,website,orders,avg_price</code></p>
+    <textarea id="extra" rows="3" maxlength="4000" spellcheck="false" aria-label="Rows to add"></textarea>
+    <div class="row"><button id="example">Fill in an example</button><button id="add" class="primary">Run with these rows</button></div>
+  </section>
+  <section id="rules" hidden>
+    <h2>Rules</h2>
+    <form id="rule-form">
+      <label>Join records without asking at this score <input name="auto_link" type="number" min="40" max="200"></label>
+      <label>Ask a person from this score <input name="review" type="number" min="20" max="200"></label>
+      <label>Smallest yearly sales worth a case without a registration ($) <input name="min_unregistered" type="number" min="0" max="10000000" step="any"></label>
+      <label>Raise when seen sales are this many times the reported figure <input name="gap_ratio" type="number" min="1" max="20" step="any"></label>
+      <button class="primary">Run again</button>
+    </form>
+    <div id="sql"></div>
+    <button id="reset">Start over</button>
+  </section>
+</main>
+<div id="tour" hidden>
+  <p id="tour-text"></p>
+  <div class="row"><span id="tour-count"></span><button id="tour-end">Close</button><button id="tour-next" class="primary">Next</button></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
