@@ -60,7 +60,8 @@ def roles() -> list[dict]:
 FINDINGS = [
     ("Export storage account allows public blob access", "critical", 19, "st-exports", "az storage account update -n st-exports -g rg-data --allow-blob-public-access false"),
     ("Jump box accepts RDP from any address", "critical", 3, "nsg-app", "az network nsg rule update -g rg-core --nsg-name nsg-app -n rdp --source-address-prefixes <office-cidr>"),
-    ("Report VM missing a security update", "high", 44, "vm-report", "az vm install-patches -g rg-ops -n vm-report --maximum-duration PT2H --reboot-setting IfRequired --classifications-to-include-linux Security"),
+    ("Report VM missing a security update", "high", 44, "vm-report", "az vm install-patches -g rg-ops -n vm-report --maximum-duration PT2H --reboot-setting IfRequired"
+     " --classifications-to-include-linux Security"),
     ("Key vault has no purge protection", "medium", 61, "kv-apps", "az keyvault update -n kv-apps -g rg-apps --enable-purge-protection true"),
 ]
 

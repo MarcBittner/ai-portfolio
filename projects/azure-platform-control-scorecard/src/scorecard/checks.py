@@ -96,6 +96,9 @@ def inventory_cards(resources: list, roles: list | None, state: str | None, requ
     return cards
 
 
+DR_FIX = "Restore into an isolated resource group, check row counts, time it, keep the log as evidence. Book the next test 6 months out."
+
+
 def sample_cards(fixed: set) -> list:
     res = sample.resources()
     state = sample.state_ids()
@@ -120,8 +123,7 @@ def sample_cards(fixed: set) -> list:
             continue
         why = "never tested" if age is None else f"last test {age} days ago" + (f", took {took} min against {target}" if took > target else "")
         if age is None or age > 182 or took > target:
-            dr.append({"key": "dr:" + name, "name": name, "why": why, "fix": "Restore into an isolated resource group, check row counts, time it, keep the log as evidence. Book the next test 6 months out.",
-                       "done_label": "Record a passing test today"})
+            dr.append({"key": "dr:" + name, "name": name, "why": why, "fix": DR_FIX, "done_label": "Record a passing test today"})
 
     findings = [{"key": "finding:" + title, "name": title, "why": f"{sev}, open {age} days, deadline {SLA_DAYS[sev]}", "fix": fix}
                 for title, sev, age, _, fix in sample.FINDINGS if age > SLA_DAYS[sev] and "finding:" + title not in fixed]
