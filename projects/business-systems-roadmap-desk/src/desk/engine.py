@@ -84,7 +84,7 @@ def plan(budget_k: int, leads: int, launch_q: int, reclaim: bool, dropped: set[s
                 placed[i] = {"start": s, "end": end[i], "why": "; ".join(why) or "can start at once"}
                 break
         if i not in placed:
-            left_out[i] = "No money left for it." if held == "money" else "No project lead free long enough." if held else "Too long for two years."
+            left_out[i] = "No money left for it." if held == "money" else "No project lead free long enough." if held else "It cannot finish by the end of 2028."
     needed = [r for r in REQUESTS if r["launch"]]
     late = [r["name"] for r in needed if r["id"] not in end or end[r["id"]] >= launch_q]
     spent = [sum(BY_ID[i]["cost_k"] for i, p in placed.items() if p["start"] // 4 == y) for y in (0, 1)]

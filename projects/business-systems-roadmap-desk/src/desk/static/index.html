@@ -15,7 +15,7 @@ p{margin:.4em 0}.mut{color:var(--mut);font-size:.9rem}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;min-width:0}
 button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
 button.alt{background:#fff;color:var(--acc)}
-button[aria-pressed=true]{background:var(--good);border-color:var(--good)}
+button[aria-pressed=true]{color:#fff;background:var(--good);border-color:var(--good)}
 .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:10px}
 label{display:block;font-weight:600;font-size:.95rem}
 input[type=range]{width:100%}
@@ -151,7 +151,7 @@ const steps = [
   ["answer", "The answer comes first: will the needed systems be working before launch, and what is the plan worth?"],
   ["road", "Each bar is one request. Nothing starts before what it depends on, and controlled systems get a quarter for testing and sign-off. Each row says why it sits where it does."],
   ["renewals", "Contracts run on their own clock. Miss a notice date and you pay for unused seats another year."],
-  ["brief-box", "The same plan in plain words for people outside IT. Now press Reclaim unused licences and see the launch date change."],
+  ["brief-box", "The same plan in plain words for people outside IT. Now press Reclaim unused licences and see whether the launch date holds."],
 ];
 let step = 0;
 function unlight() { document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit")); }
