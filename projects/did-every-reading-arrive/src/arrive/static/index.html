@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did every reading arrive?</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Truck 7 lost radio contact. Did every reading arrive once?</h1>
+  <p class="lead">Eight made-up self-driving trucks in a freight yard each take a numbered <b>reading</b>
+    (a small measurement, such as battery level) every 10 seconds and send it to a database.</p>
+  <p class="io"><b>You choose</b> how long Truck 7 is out of radio range.<br>
+    <b>You get</b> what the database holds: all readings, or which numbers are missing.</p>
+
+  <fieldset id="minutes">
+    <legend>Out of range for</legend>
+    <label><input type="radio" name="minutes" value="5"> 5 min</label>
+    <label><input type="radio" name="minutes" value="20" checked> 20 min</label>
+    <label><input type="radio" name="minutes" value="60"> 60 min</label>
+  </fieldset>
+  <div class="row">
+    <button id="go" type="button">Cut Truck 7's link</button>
+    <button id="tour-open" type="button" class="plain">Take the 4-step tour</button>
+  </div>
+
+  <section id="tour" hidden aria-live="polite">
+    <p><b id="tour-step"></b> <span id="tour-text"></span></p>
+    <button id="tour-next" type="button" class="plain">Next</button>
+  </section>
+
+  <p id="problem" role="alert" hidden></p>
+
+  <section id="result" hidden>
+    <p id="status" aria-live="polite"></p>
+    <div id="verdict" hidden></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Truck</th><th>Made</th><th>Stored</th><th>Missing</th><th>Twice</th><th>Newest</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note">Made: readings the truck has taken. Missing: not in the database. Twice: extra copies.
+      Newest: how old the newest stored reading is.</p>
+  </section>
+
+  <section id="settings" hidden>
+    <h2>Now try to break it</h2>
+    <label class="line"><input type="checkbox" id="once" checked>
+      <span><b>Store each reading once.</b> A unique key on truck and number makes the database refuse a second copy.</span></label>
+    <fieldset id="memory">
+      <legend>Truck memory for readings not yet confirmed</legend>
+      <label class="line"><input type="radio" name="memory" value="large" checked> <span>2 hours of readings (720)</span></label>
+      <label class="line"><input type="radio" name="memory" value="small"> <span>10 minutes of readings (60)</span></label>
+    </fieldset>
+    <p class="note" id="settings-note"></p>
+    <button id="reset" type="button" class="plain">Reset sample data</button>
+  </section>
+
+  <section id="why" hidden>
+    <h2>Why the newest readings go first</h2>
+    <p>Each message carries the 10 newest readings the database has not confirmed. So the database knows how Truck 7
+      is doing now after the first message, and the old readings fill in behind. Sending the oldest first would leave
+      the newest stored reading stale until the very end. The price: with a full memory, the oldest readings are the
+      ones pushed out.</p>
+    <h2>Why copies happen</h2>
+    <p>To act like a bad radio link, this demo throws away every 4th confirmation on purpose. The truck hears nothing,
+      so it sends the same readings again.</p>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
