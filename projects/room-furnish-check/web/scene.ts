@@ -162,7 +162,7 @@ export function makeScene(stage: HTMLElement, labels: HTMLElement, on: { move(i:
     };
     const at = (wall: Wall, m: number) => wall === "back" ? [m, 0] : wall === "front" ? [m, room.d] : wall === "left" ? [0, m] : [room.w, m];
     const door = at(room.door.wall, room.door.at + room.door.width / 2), win = at(room.window.wall, room.window.at + room.window.width / 2);
-    tag("door", "plain", door[0], 2, door[1]);
+    tag("door swing", "plain", door[0], 2, door[1]);
     tag("window", "plain", win[0], 68, win[1]);
     const taken: [number, number][] = [];
     pieces.forEach((p, i) => {
