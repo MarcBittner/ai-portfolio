@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU cluster handover desk</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#17202b;--dim:#5b6675;--line:#d9dee6;--blue:#1f5fbf;--ok:#1d7a46;--hold:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 14px 220px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:14px 0 4px}
+p{margin:.4em 0}.dim{color:var(--dim);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;scroll-margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+label{display:block;flex:1 1 130px;font-size:.85rem;color:var(--dim);min-width:0}
+input,textarea{display:block;width:100%;margin-top:3px;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px}
+textarea{font:13px/1.6 ui-monospace,Menlo,monospace;white-space:pre;overflow:auto}
+button{font:inherit;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:7px;padding:9px 14px;cursor:pointer}
+button.alt{background:#fff;color:var(--blue)}
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+.error{color:var(--hold);font-weight:600}
+.verdict{font-size:1.3rem;font-weight:700;color:var(--hold)}.verdict.ACCEPT{color:var(--ok)}
+.item{border-top:1px solid var(--line);padding:7px 0;overflow-wrap:anywhere}
+.bad{color:var(--hold);font-weight:600}.good{color:var(--ok);font-weight:600}
+#grid{display:grid;gap:1px;max-width:520px;font-size:clamp(8px,2.2vw,12px)}
+#grid span{text-align:center;overflow:hidden;line-height:1.5}
+#grid button{aspect-ratio:1;padding:0;border:0;border-radius:2px;background:#8fcca5;min-width:0}
+#grid button.slow{background:var(--hold)}
+#grid i{background:#e4e8ee;border-radius:2px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;background:#eef1f5;padding:10px;border-radius:7px}
+summary{cursor:pointer;font-weight:600}
+#tour{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:0 auto;background:#17202b;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0005}
+#tour[hidden]{display:none}
+#tour button{margin:8px 8px 0 0;padding:6px 12px}
+.lit{outline:3px solid #f0a020;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>GPU cluster handover desk</h1>
+<p>A provider hands you a rented GPU cluster. Before researchers run on it: is it the node, the switch or the storage that is slow, which jobs still fit, and what do you tell the provider?</p>
+<p class="dim">A demo. All sample nodes, numbers, jobs and prices are made up, and nothing you enter is stored.</p>
+<p><button class="alt" id="start">Take the tour</button></p>
+
+<section id="s-data">
+<h2>1. Delivery test results</h2>
+<p class="row"><button id="check">Test the delivery</button><button class="alt" id="delivered">Sample: as delivered</button><button class="alt" id="repaired">Sample: after the switch repair</button></p>
+<p class="error" id="error" role="alert"></p>
+<div class="row">
+<label>All-reduce floor, GB/s<input id="nccl" type="number" value="320" min="1" inputmode="decimal"></label>
+<label>Storage read floor, GB/s<input id="read" type="number" value="40" min="0" inputmode="decimal"></label>
+<label>Price per node-hour, $<input id="rate" type="number" value="20" min="0" inputmode="decimal"></label>
+<label>Days not usable<input id="days" type="number" value="3" min="0" inputmode="decimal"></label>
+</div>
+<details><summary>Measurements (edit or paste your own)</summary>
+<textarea id="results" rows="10" spellcheck="false" aria-label="Measurements"></textarea></details>
+<details><summary>Jobs waiting for the cluster</summary>
+<textarea id="jobs" rows="5" spellcheck="false" aria-label="Jobs"></textarea></details>
+</section>
+
+<section id="s-out" aria-live="polite"><h2>2. Verdict and where the fault is</h2><div id="out" class="dim">Press “Test the delivery”.</div></section>
+<section id="s-grid"><h2>3. Every node pair</h2><p class="dim">Green meets the floor, red is slow, grey is not measured. Tap a square for the number.</p><div id="grid"></div><p id="pair" role="status"></p></section>
+<section id="s-jobs"><h2>4. Which jobs can start</h2><p class="dim">A job starts with all its nodes or not at all, on one switch when it can, and never over a slow path.</p><div id="placed"></div></section>
+<section id="s-msg"><h2>5. Note to the provider</h2><p id="credit"></p><p><button class="alt" id="copy" disabled>Copy the note</button> <span id="said" class="dim" role="status"></span></p><pre id="msg"></pre></section>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Tour"><div id="step"></div><button id="next">Next</button><button class="alt" id="close">Close tour</button></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let shown = false, turn = 0;
+
+function stale() {
+  turn++; shown = false; $("copy").disabled = true; $("said").textContent = "";
+  $("out").textContent = "Inputs changed. Press “Test the delivery”.";
+  for (const id of ["grid", "placed", "msg", "credit", "pair"]) $(id).replaceChildren();
+}
+
+async function load(repaired) {
+  stale(); $("error").textContent = "";
+  try {
+    const d = await (await fetch("/api/sample?repaired=" + repaired)).json();
+    $("results").value = d.results; $("jobs").value = d.jobs;
+  } catch { $("error").textContent = "The sample did not load. Reload the page."; return; }
+  await check();
+}
+
+async function check() {
+  $("error").textContent = "";
+  const mine = ++turn;
+  const body = {results: $("results").value, jobs: $("jobs").value};
+  for (const [k, id] of [["nccl_floor", "nccl"], ["read_floor", "read"], ["rate", "rate"], ["days", "days"]]) body[k] = $(id).value;
+  let r, d;
+  try {
+    r = await fetch("/api/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+    d = await r.json();
+  } catch { $("error").textContent = "The check did not answer. Try again in a moment."; return; }
+  if (mine !== turn) return;
+  if (!r.ok) {
+    stale();
+    $("error").textContent = typeof d.detail === "string" ? d.detail : d.detail.map(x => x.loc.slice(-1)[0] + ": " + x.msg).join("; ");
+    return;
+  }
+  render(d);
+}
+
+function render(d) {
+  shown = true;
+  const out = $("out"); out.className = "";
+  out.replaceChildren(el("p", `${d.verdict}: ${d.usable} of ${d.nodes.length} nodes usable`, "verdict " + d.verdict));
+  for (const leaf of d.bad_leaves) out.append(el("div", `Switch ${leaf}: its paths to other switches are slow while paths inside it were not blamed. Suspect the uplinks, not the nodes.`, "item bad"));
+  if (d.either_side) out.append(el("div", "With two switches the data cannot say which side is at fault.", "item"));
+  for (const n of d.nodes.filter(n => n.held.length)) out.append(el("div", `Hold ${n.name} (switch ${n.leaf}): ${n.held.join("; ")}.`, "item"));
+  for (const u of d.unexplained.slice(0, 10)) out.append(el("div", `${u.a} to ${u.b}: ${u.gbs} GB/s, no single cause found. Run it again.`, "item"));
+  if (d.missing) out.append(el("div", `${d.missing} node pairs are not measured.`, "item"));
+  if (d.verdict === "ACCEPT") out.append(el("div", "Every node and every measured path meets the floors.", "item good"));
+
+  const names = d.nodes.map(n => n.name), by = {};
+  for (const l of d.links) by[l.a + "|" + l.b] = l;
+  const g = $("grid"); g.replaceChildren(); $("pair").textContent = "";
+  g.style.gridTemplateColumns = `repeat(${names.length + 1},minmax(0,1fr))`;
+  g.append(el("span"), ...names.map(n => el("span", n)));
+  for (const a of names) {
+    g.append(el("span", a));
+    for (const b of names) {
+      const l = by[a + "|" + b] || by[b + "|" + a];
+      if (!l) { g.append(el("i")); continue; }
+      const cell = el("button", "", l.slow ? "slow" : "");
+      const say = `${a} to ${b}: ${l.gbs} GB/s${l.slow ? ", slow" : ""}`;
+      cell.setAttribute("aria-label", say); cell.onclick = () => $("pair").textContent = say;
+      g.append(cell);
+    }
+  }
+
+  const p = $("placed"); p.replaceChildren();
+  for (const j of d.jobs) {
+    const item = el("div", "", "item");
+    item.append(el("strong", `${j.job} (${j.need} nodes, priority ${j.priority}): `),
+      el("span", j.nodes.length ? "starts" : "waits", j.nodes.length ? "good" : "bad"),
+      el("div", j.nodes.length ? `${j.nodes.join(", ")} on switch ${j.switches.join(" + ")}` : j.why, "dim"));
+    p.append(item);
+  }
+  p.append(el("p", d.idle.length ? `Left idle: ${d.idle.join(", ")}` : "No usable node is left idle.", "dim"));
+
+  $("credit").textContent = `${d.credit.nodes} held nodes × your price × days = $${d.credit.amount.toLocaleString("en-US")} to claim, if your contract gives credit for them.`;
+  $("msg").textContent = d.message; $("copy").disabled = false; $("said").textContent = "";
+}
+
+$("check").onclick = check;
+$("delivered").onclick = () => load(false);
+$("repaired").onclick = () => load(true);
+for (const id of ["results", "jobs", "nccl", "read", "rate", "days"]) $(id).addEventListener("input", stale);
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("msg").textContent); $("said").textContent = "Copied."; }
+  catch { $("said").textContent = "Copying is blocked here; select the text below."; }
+};
+
+const steps = [
+  ["s-data", "Sixteen made-up nodes on four switches were just delivered. Each node's storage and each pair of nodes was measured."],
+  ["s-out", "The desk separates three faults: one switch's uplinks, one bad node, one node with slow storage."],
+  ["s-grid", "The red pattern shows why. A red row is a bad node; a red block is a switch. Tap a square."],
+  ["s-jobs", "Jobs start whole or wait. The 12-node job waits while one switch is cut off."],
+  ["s-msg", "Copy the note to the provider. Then press “Sample: after the switch repair” above and see what changes."]];
+let at = -1;
+async function show(i) {
+  document.querySelector(".lit")?.classList.remove("lit");
+  at = i; const t = steps[i];
+  $("tour").hidden = !t;
+  if (!t) return;
+  $("step").textContent = `${i + 1} of ${steps.length}. ${t[1]}`;
+  $("next").textContent = i + 1 < steps.length ? "Next" : "Done";
+  if (!shown) await check();
+  if (at !== i) return;
+  $(t[0]).classList.add("lit"); $(t[0]).scrollIntoView({block: "start", behavior: "smooth"});
+}
+$("start").onclick = async () => { await load(false); show(0); };
+$("next").onclick = () => show(at + 1);
+$("close").onclick = () => show(steps.length);
+
+load(false);
+</script>
+</body>
+</html>
