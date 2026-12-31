@@ -89,8 +89,9 @@ def decide(rules, request):
     matched = sorted((r for r in rules if matches(r.pattern, request)),
                      key=lambda r: (EFFECTS.index(r.effect), LEVELS.index(r.level)))
     if not matched:
-        # Manual mode prompts for anything no rule covers (read-only shell commands aside).
-        return Answer("ask", None, [])
+        # Manual mode prompts for what no rule covers. Reading a file in the working folder is the exception here
+        # (read-only shell commands are another; the sample data holds none).
+        return Answer("allow" if request.kind == "data" else "ask", None, [])
     return Answer(matched[0].effect, matched[0], matched[1:])
 
 

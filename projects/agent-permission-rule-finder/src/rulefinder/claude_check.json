@@ -1,0 +1,66 @@
+{
+  "version": "2.1.358",
+  "date": "2026-12-31",
+  "runs": {
+    "push-main:before": {
+      "settings_sha256": "6547ec5b6ec24cbcc4aa7d15476a4d6cfa12bb0cf625a39190cc3e8e40a1e283",
+      "effect": "deny",
+      "message": "Permission to use Bash with command git push origin main has been denied."
+    },
+    "push-main:after": {
+      "settings_sha256": "362c30b802ddda040a96b9c19415ff84e1a2a2e38e026cb6f87bb4f1d92e0978",
+      "effect": "deny",
+      "message": "Permission to use Bash with command git push origin main has been denied."
+    },
+    "install:before": {
+      "settings_sha256": "6547ec5b6ec24cbcc4aa7d15476a4d6cfa12bb0cf625a39190cc3e8e40a1e283",
+      "effect": "ask",
+      "message": "Claude requested permissions to use Bash, but you haven't granted it yet."
+    },
+    "install:after": {
+      "settings_sha256": "c0df12ea85f0f61207caeaa0165f3fc292976234fe721c7d1b712abe50299d4a",
+      "effect": "allow",
+      "message": "stand-in"
+    },
+    "records:before": {
+      "settings_sha256": "50c0aafe5cada8a29a22ecfcd758cc0d80a09f384f379236addfd800fab658ea",
+      "effect": "deny",
+      "message": "File is in a directory that is denied by your permission settings."
+    },
+    "records:after": {
+      "settings_sha256": "c4cd5fea4d4ee43f81277e0a884fafe0a05f3af49afdd7fc84a749e2f9c0f263",
+      "effect": "deny",
+      "message": "File is in a directory that is denied by your permission settings."
+    },
+    "new-ticket:before": {
+      "settings_sha256": "50c0aafe5cada8a29a22ecfcd758cc0d80a09f384f379236addfd800fab658ea",
+      "effect": "ask",
+      "message": "Claude requested permissions to use mcp__tracker__create_issue, but you haven't granted it yet."
+    },
+    "new-ticket:after": {
+      "settings_sha256": "78944bee1c5287ca16b83d76988d795e603677e0ce63cd6d58ab9991f368fa55",
+      "effect": "allow",
+      "message": "[{'type': 'text', 'text': 'done'}]"
+    },
+    "warehouse:before": {
+      "settings_sha256": "b6a879d0f62728d44806eba31b2760d3b498444795e335556f63dea78f7ddb13",
+      "effect": "deny",
+      "message": "Error: No such tool available: mcp__warehouse__run_query"
+    },
+    "warehouse:after": {
+      "settings_sha256": "32377240730f4ef13f4f683c06e8f0fc38f09209813c425066b07a3dfb494e4d",
+      "effect": "ask",
+      "message": "Claude requested permissions to use mcp__warehouse__run_query, but you haven't granted it yet."
+    },
+    "docs:before": {
+      "settings_sha256": "b6a879d0f62728d44806eba31b2760d3b498444795e335556f63dea78f7ddb13",
+      "effect": "allow",
+      "message": "proxy refused the connection"
+    },
+    "docs:after": {
+      "settings_sha256": "b6a879d0f62728d44806eba31b2760d3b498444795e335556f63dea78f7ddb13",
+      "effect": "allow",
+      "message": "proxy refused the connection"
+    }
+  }
+}

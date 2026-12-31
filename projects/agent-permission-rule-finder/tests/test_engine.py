@@ -67,6 +67,10 @@ def test_no_rule_means_claude_code_asks():
     assert (answer.effect, answer.rule, answer.lost) == ("ask", None, [])
 
 
+def test_a_file_no_rule_covers_is_read_without_a_prompt():
+    assert decide([], Request("data", "data/notes.txt")).effect == "allow"
+
+
 def test_loosening_what_the_firm_forbids_changes_nothing():
     push = Request("command", "git push origin main")
     rules = [Rule("firm", "deny", "Bash(git push * main)"), Rule("team", "allow", "Bash(git push *)")]

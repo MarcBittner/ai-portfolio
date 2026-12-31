@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is your coding agent allowed to do that?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Is your coding agent allowed to do that?</h1>
+    <p>A coding agent is an AI tool that writes code and runs commands. A made-up company sets its rules on four levels: firm, business unit, team and use case (the job at hand).</p>
+    <p><b>In:</b> one thing a team's agent wants to do. <b>Out:</b> allowed, ask a person first, or stopped, the rule that decided, and the settings file that makes Claude Code, one such agent, behave that way.</p>
+  </header>
+
+  <form id="ask">
+    <label for="request">What the agent wants to do</label>
+    <div class="row">
+      <select id="request"></select>
+      <button type="submit" id="go" class="primary">Is it allowed?</button>
+    </div>
+    <p class="quiet">
+      <button type="button" class="link" id="tour-start">Show me in 4 steps</button>
+      <button type="button" class="link" id="reset">Reset sample data</button>
+    </p>
+  </form>
+
+  <p id="error" role="alert" hidden></p>
+
+  <section id="result" aria-live="polite" hidden>
+    <div id="verdict"></div>
+    <div class="columns">
+      <div>
+        <h2>The four levels</h2>
+        <ol id="levels"></ol>
+        <p id="claude" class="checked"></p>
+        <div id="lead"></div>
+      </div>
+      <div>
+        <h2 id="file-title"></h2>
+        <pre id="file" tabindex="0"></pre>
+        <p><a id="download" href="#">Download managed-settings.json</a></p>
+        <p class="quiet">Claude Code reads it as managed settings, the file an administrator installs on each machine. On Linux it goes to <code>/etc/claude-code/managed-settings.json</code>.</p>
+        <details open>
+          <summary>What Claude Code cannot express</summary>
+          <ul>
+            <li>It has no business unit, team or use case level. The page joins all four into this one file per team.</li>
+            <li>It has no rule for a kind of data, only for file paths. A script can still open a denied file unless a sandbox (a fence set by the operating system) stops it.</li>
+            <li>A command rule matches the text of the command. Writing the same program another way can get past it.</li>
+            <li>The file has no place for a reason. The reasons live on this page.</li>
+          </ul>
+        </details>
+        <p class="quiet">Order of rules and file format: <a href="https://code.claude.com/docs/en/permissions">Claude Code documentation on permissions</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Company, teams, rules and requests are made up. Nothing you do here is stored.</footer>
+</main>
+
+<div id="tour" hidden>
+  <p id="tour-text"></p>
+  <button type="button" class="primary" id="tour-next">Next</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
