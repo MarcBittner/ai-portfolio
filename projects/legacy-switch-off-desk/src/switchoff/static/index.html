@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legacy switch-off desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#18222f;--mut:#56657a;--line:#d9dfe8;--bg:#f5f7fa;--card:#fff;--go:#146c43;--no:#a12b2b;--acc:#1f4e9c}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:13rem}
+main,header{max-width:860px;margin:0 auto;padding:0 .9rem}
+header{padding-top:1rem}
+h1{font-size:1.45rem;margin:.2rem 0}h2{font-size:1.1rem;margin:0 0 .5rem}
+p{margin:.3rem 0}.mut{color:var(--mut);font-size:.92rem}
+nav{display:flex;gap:.4rem;margin:.8rem 0;flex-wrap:wrap}
+button,select,input{font:inherit;min-height:2.6rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.35rem .75rem}
+button{cursor:pointer}button.pri,nav button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f0a500}
+input[type=checkbox]{min-height:0;width:1.3rem;height:1.3rem;vertical-align:middle}
+input{max-width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.9rem;margin:.7rem 0}
+.row{display:flex;gap:.6rem;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:.55rem 0;flex-wrap:wrap}
+.row>div{flex:1 1 14rem;min-width:0}
+.tag{display:inline-block;font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:0 .5rem;margin-right:.25rem}
+.bad{color:var(--no);border-color:var(--no)}.ok{color:var(--go);border-color:var(--go)}
+.verdict{border-width:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.6rem}
+label{display:block;font-size:.92rem}label input[type=number],label input[type=text],label select{width:100%}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-top:1px solid var(--line);padding:.3rem;text-align:right}td:first-child,th:first-child{text-align:left}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#0f1b2d;color:#fff;padding:.7rem .9rem}
+#tour div{max-width:860px;margin:0 auto}#tour p{margin:0 0 .5rem}
+.spot{outline:4px solid #f0a500;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Legacy switch-off desk</h1>
+<p>Which old system can be switched off, in what order, and what still blocks it.</p>
+<p class="mut">All systems, links, records and costs are made up: an imaginary insurance membership administrator.</p>
+<nav role="tablist">
+<button role="tab" data-tab="off" aria-selected="true">Switch off</button>
+<button role="tab" data-tab="inv" aria-selected="false">Inventory</button>
+<button role="tab" data-tab="buy" aria-selected="false">Build or buy</button>
+</nav>
+</header>
+<main>
+<section id="off">
+<div class="card">
+<div class="grid">
+<label>Old system to retire<select id="system"></select></label>
+<label>Teams working at once<select id="teams"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+</div>
+<p><button class="pri" id="go">Switch it off</button></p>
+<div id="verdict" class="card verdict" role="status" hidden></div>
+</div>
+<div class="card" id="contract">
+<h2>1. Publish the replacement API contract</h2>
+<p class="mut">Nothing moves to an API that has no version, owner or documentation.</p>
+<div class="grid">
+<label>Version<input type="text" id="version" placeholder="v1" maxlength="20"></label>
+<label>Owning team<input type="text" id="owner" placeholder="Member platform" maxlength="60"></label>
+</div>
+<p><label><input type="checkbox" id="documented"> Documentation is written</label></p>
+</div>
+<div class="card" id="movecard"><h2>2. Move what depends on it</h2><p class="mut">Riskiest first: screen scraping, then shared database, then nightly file.</p><p id="moveerr" class="bad" role="alert"></p><div id="links"></div></div>
+<div class="card" id="datacard"><h2>3. Make the converted data match</h2><div id="data"></div></div>
+<div class="card" id="plancard"><h2>Work left, in order</h2><div id="sched"></div></div>
+</section>
+<section id="inv" hidden><div class="card"><h2>Systems and integrations</h2><p class="mut">Who reads from whom. APIs that miss a version, owner or documentation are marked.</p><div id="inventory"></div></div></section>
+<section id="buy" hidden>
+<div class="card"><h2>Replace it: build or buy?</h2>
+<div class="grid">
+<label>Weeks to build<input type="number" data-c="build_weeks" value="36" min="1" max="260"></label>
+<label>Engineers<input type="number" data-c="engineers" value="4" min="1" max="30"></label>
+<label>Cost per engineer week ($)<input type="number" data-c="week_cost" value="3500" min="500" max="20000"></label>
+<label>Upkeep a year (% of build)<input type="number" data-c="upkeep_pct" value="18" min="0" max="60"></label>
+<label>License a year ($)<input type="number" data-c="license_year" value="180000" min="0" max="5000000"></label>
+<label>Vendor setup ($)<input type="number" data-c="setup" value="250000" min="0" max="10000000"></label>
+<label>Years<input type="number" data-c="years" value="5" min="1" max="10"></label>
+</div>
+<div id="cost" role="status"></div>
+<p class="mut">This compares money only. Fit, vendor lock-in, data ownership and hiring are not in the numbers.</p>
+</div>
+</section>
+</main>
+<aside id="tour" aria-label="Guided tour"><div>
+<p id="say"></p>
+<button class="pri" id="next">Start the tour</button> <button id="close">Close tour</button>
+</div></aside>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+let moved=new Set(), fixed=new Set(), last=null, names={};
+const state=()=>({system:$('#system').value,version:$('#version').value,owner:$('#owner').value,documented:$('#documented').checked,moved:[...moved],fixed:[...fixed],teams:+$('#teams').value});
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});return [r.status,await r.json()]}
+function verdict(ok,title,items){const v=$('#verdict');v.hidden=false;v.className='card verdict '+(ok?'ok':'bad');v.replaceChildren(el('h2',title));const u=el('ul');items.forEach(i=>u.append(el('li',i)));if(items.length)v.append(u)}
+async function refresh(){
+  const s=state(), gaps=!s.version.trim()||!s.owner.trim()||!s.documented;
+  if(gaps&&moved.size){moved.clear();s.moved=[]}
+  const [code,p]=await post('/api/plan',s); if(code!==200){$('#moveerr').textContent=p.detail;return}
+  last=p; $('#verdict').hidden=true; $('#moveerr').textContent='';
+  $('#links').replaceChildren(...p.links.map(l=>{
+    const row=el('div',undefined,'row'), t=el('div'); t.append(el('b',l.consumer),el('div',l.what+' · '+l.how+' · '+l.weeks+' weeks','mut'));
+    const b=el('button',l.moved?'Moved to API ✓':'Move to API',l.moved?'ok':''); b.setAttribute('aria-pressed',l.moved);
+    b.onclick=async()=>{ if(moved.has(l.id)){moved.delete(l.id);return refresh()}
+      const [c,r]=await post('/api/plan',{...state(),moved:[...moved,l.id]});
+      if(c!==200){$('#moveerr').textContent=r.detail.replace('moved: ','');return}
+      moved.add(l.id);refresh()};
+    row.append(t,b);return row}));
+  $('#data').replaceChildren(...p.data.map(d=>{
+    const row=el('div',undefined,'row'), t=el('div'); t.append(el('b',d.records+' records: '+d.wrong),el('div','Rule: '+d.rule,'mut'));
+    const b=el('button',d.fixed?'Rule applied ✓':'Apply rule',d.fixed?'ok':''); b.setAttribute('aria-pressed',d.fixed);
+    b.onclick=()=>{fixed.has(d.id)?fixed.delete(d.id):fixed.add(d.id);refresh()}; row.append(t,b);return row}));
+  const who=Object.fromEntries(p.links.map(l=>[l.id,l.consumer]));
+  const out=[el('p',p.weeks?p.weeks+' weeks of moves with '+s.teams+' team(s) working at once.':'No moves left.')];
+  p.schedule.forEach((lane,i)=>{if(lane.length)out.push(el('p','Team '+(i+1)+': '+lane.map(x=>who[x.id]+' (weeks '+x.start+'–'+x.end+')').join(', then ')))});
+  $('#sched').replaceChildren(...out);
+}
+async function switchOff(){const [c,r]=await post('/api/switch-off',state());
+  if(c===200)verdict(true,'GO',[r.detail]); else if(c===409)verdict(false,'Refused: '+r.blockers.length+' things still block it',r.blockers); else verdict(false,r.detail,[])}
+async function cost(){const body={};$$('[data-c]').forEach(i=>body[i.dataset.c]=+i.value);
+  const [c,r]=await post('/api/build-or-buy',body), out=$('#cost');
+  if(c!==200){out.replaceChildren(el('p',r.detail[0].loc[1]+': '+r.detail[0].msg,'bad'));return}
+  const t=el('table'), m=n=>'$'+n.toLocaleString('en-US');
+  [['Year','Build, total','Buy, total'],...r.build.map((v,i)=>[i+1,m(v),m(r.buy[i])])].forEach((row,n)=>{const tr=el('tr');row.forEach(x=>tr.append(el(n?'td':'th',String(x))));t.append(tr)});
+  out.replaceChildren(el('h2',(r.cheaper==='build'?'Building':'Buying')+' is cheaper by '+m(r.difference)+' over '+r.build.length+' years'),el('p',r.changes_in_year?'The answer changes in year '+r.changes_in_year+'.':'The answer is the same in every year shown.'),t)}
+function show(tab){$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$$('main section').forEach(s=>s.hidden=s.id!==tab);if(tab==='buy')cost()}
+function reset(){moved.clear();fixed.clear();refresh()}
+async function inventory(){const d=await (await fetch('/api/inventory')).json();
+  $('#system').replaceChildren(...d.systems.filter(s=>s.legacy).map(s=>{const o=el('option',s.name);o.value=s.id;return o}));
+  $('#inventory').replaceChildren(...d.systems.map(s=>{const box=el('div',undefined,'row'),t=el('div');t.append(el('b',s.name),el('span',' '+s.state,'tag'+(s.legacy?' bad':'')),el('div',s.about,'mut'));
+    d.links.filter(l=>l.provider===s.name).forEach(l=>{const p=el('div',l.consumer+' reads '+l.what+' by '+l.how+' ');l.gaps.forEach(g=>p.append(el('span',g,'tag bad')));if(l.api&&!l.gaps.length)p.append(el('span','meets the standard','tag ok'));t.append(p)});box.append(t);return box}))}
+const TOUR=[
+ ['Member Admin is 22 years old and someone wants it gone. Press Next and the tool tries to switch it off.',()=>{show('off');$('#system').value='member';['version','owner'].forEach(i=>$('#'+i).value='');$('#documented').checked=false;reset()},'#go'],
+ ['It is refused, and every blocker is named. Next: publish the replacement API contract.',switchOff,'#verdict'],
+ ['The contract has a version, an owner and documentation. Next: move the systems that depend on the old one.',()=>{$('#version').value='v1';$('#owner').value='Member platform';$('#documented').checked=true;return refresh()},'#contract'],
+ ['All six now use the API. Next: fix the data that did not match in the trial conversion.',async()=>{last.links.forEach(l=>moved.add(l.id));await refresh()},'#movecard'],
+ ['Every record matches. Next: try to switch it off again.',async()=>{last.data.forEach(d=>fixed.add(d.id));await refresh()},'#datacard'],
+ ['GO. Next: should the replacement be built or bought?',switchOff,'#verdict'],
+ ['Change any number to see when the answer flips. Next: the inventory of every integration.',()=>show('buy'),'#buy .card'],
+ ['That is the tour. Start again, or close it and try Premium Billing with one team.',()=>show('inv'),'#inv .card']];
+let step=-1;
+async function next(){step=(step+1)%(TOUR.length+1);$$('.spot').forEach(e=>e.classList.remove('spot'));
+  if(step===TOUR.length){step=-1;$('#say').textContent='Seven short steps show the whole tool.';$('#next').textContent='Start the tour';return}
+  const [say,act,spot]=TOUR[step];$('#next').disabled=true;await act();$('#say').textContent=say;$('#next').disabled=false;$('#next').textContent=step===TOUR.length-1?'Finish':'Next';
+  const e=$(spot);e.classList.add('spot');e.scrollIntoView({block:'start'})}
+$('#next').onclick=next;$('#close').onclick=()=>{$('#tour').hidden=true;$$('.spot').forEach(e=>e.classList.remove('spot'));document.body.style.paddingBottom='2rem'};
+$('#say').textContent='Seven short steps show the whole tool.';
+$('#go').onclick=switchOff;$('#system').onchange=reset;
+['version','owner','documented','teams'].forEach(i=>$('#'+i).onchange=refresh);
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));$$('[data-c]').forEach(i=>i.onchange=cost);
+inventory().then(refresh);
+</script>
+</body>
+</html>
