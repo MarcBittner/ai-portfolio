@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Initiative desk</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f3f5f8;color:#1a2332}
+header{background:#132a47;color:#fff;padding:16px}
+header div,main{max-width:1100px;margin:0 auto}
+h1{margin:0;font-size:21px}header p{margin:6px 0 0;color:#c9d6ea}
+main{padding:12px}
+section{background:#fff;border:1px solid #dce1e9;border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:15px;margin:6px 0}
+button{font:inherit;border:1px solid #1f55b5;background:#1f55b5;color:#fff;border-radius:7px;padding:8px 13px;cursor:pointer;min-height:40px}
+button.plain{background:#fff;color:#1f55b5}
+input,select{font:inherit;max-width:100%;padding:7px;border:1px solid #c3cbd8;border-radius:7px;background:#fff}
+#tour{border-color:#1f55b5;background:#eef4ff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.stat{background:#f3f5f8;border-radius:8px;padding:8px}.stat b{display:block;font-size:19px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:12px}
+article{background:#fff;border:1px solid #dce1e9;border-left:5px solid #9aa6b8;border-radius:10px;padding:12px}
+article.fund{border-left-color:#1c8a47}article.blocked{border-left-color:#b62b2b}article.fix{border-left-color:#c98a00}
+.tag{display:inline-block;border-radius:10px;padding:1px 10px;font-size:13px;font-weight:600;background:#e8ecf3}
+.fund .tag{background:#d8f0df;color:#155b2c}.blocked .tag{background:#f8dcdc;color:#8a1f1f}.fix .tag{background:#fdefc4;color:#654a00}
+.muted{color:#5a6578;font-size:13px}
+.wide{width:100%}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f8;border-radius:8px;padding:10px;font-size:13px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:13px;color:#5a6578;gap:3px;min-width:0}
+label.check{flex-direction:row;align-items:center;gap:7px;min-height:40px;color:#1a2332}
+.hi{outline:3px solid #1f55b5;outline-offset:2px}
+#msg{color:#8a1f1f;font-weight:600}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Initiative desk</h1>
+<p>A government contractor wants AI and automation, and also handles controlled unclassified information (CUI). This screens each idea, funds what passes within a budget, and checks the results afterwards. All data is invented. It is not a CMMC assessment.</p>
+</div></header>
+<main>
+<section id="tour" aria-live="polite">
+  <h2 id="tstep"></h2><p id="ttext"></p>
+  <div class="acts"><button id="tnext">Start the tour</button><button class="plain" id="tend">Close tour</button></div>
+</section>
+<div id="msg" role="alert"></div>
+<section id="money">
+  <h2>Budget for this round</h2>
+  <label>One-time plus first-year running cost, in dollars<input type="number" id="budget" min="0" max="5000000" step="5000"></label>
+  <div class="stats" id="stats" aria-live="polite"></div>
+</section>
+<h2>Ideas</h2>
+<div id="list"></div>
+<section id="report">
+  <h2>Brief for the president</h2>
+  <pre id="brief"></pre>
+  <div class="acts"><button id="copy">Copy brief</button><button class="plain" id="reset">Reset sample data</button></div>
+</section>
+<section>
+  <h2>Add an idea</h2>
+  <form id="add">
+    <label>Name<input name="title" required minlength="4" maxlength="80"></label>
+    <label>Area<input name="area" required minlength="2" maxlength="40" value="Enterprise IT"></label>
+    <label>Runs where<select name="place"><option value="enclave">Protected enclave</option><option value="commercial">Commercial cloud</option><option value="outside">Outside AI service</option></select></label>
+    <label>Hours saved a month<input type="number" name="hours" min="0" max="5000" value="40" required></label>
+    <label>Cost of an hour ($)<input type="number" name="rate" min="0" max="500" value="65" required></label>
+    <label>Build cost ($)<input type="number" name="build" min="0" max="2000000" value="12000" required></label>
+    <label>Yearly running cost ($)<input type="number" name="run" min="0" max="2000000" value="3000" required></label>
+    <label class="check"><input type="checkbox" name="cui"> Touches CUI</label>
+    <label class="check"><input type="checkbox" name="mfa" checked> Multi-factor sign-in</label>
+    <label class="check"><input type="checkbox" name="logging" checked> Audit log</label>
+    <label class="check"><input type="checkbox" name="review" checked> A person checks output</label>
+    <button>Screen this idea</button>
+  </form>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd = n => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US');
+const cls = {'Fund now':'fund','Blocked':'blocked','Fix first':'fix'};
+let plan, out, added = 0;
+
+async function update() {
+  $('#msg').textContent = '';
+  const r = await fetch('/api/evaluate', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(plan)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { $('#msg').textContent = Array.isArray(d.detail) ? d.detail.map(e => e.loc.slice(1).join(' ') + ': ' + e.msg).join('; ') : 'That did not work.'; return false; }
+  out = d; render(); return true;
+}
+function render() {
+  const t = out.totals;
+  $('#stats').innerHTML = [['Funded', t.funded], ['Spent', usd(t.spent)], ['Value a year', usd(t.value)], ['Held for security', t.held]]
+    .map(([k, v]) => `<div class="stat">${k}<b>${v}</b></div>`).join('');
+  $('#list').innerHTML = out.ideas.map(r => {
+    const k = esc(r.key);
+    let acts = '';
+    if (r.cui && r.place !== 'enclave') acts += `<button class="${r.moved?'plain':''}" data-act="moved" data-key="${k}">${r.moved ? 'Undo the move' : 'Move into the enclave (+$25,000 build, +$9,000 a year)'}</button>`;
+    for (const [f, label] of [['mfa','Add multi-factor sign-in'], ['logging','Add an audit log']]) if (r.cui && !r[f]) acts += `<button data-act="${f}" data-key="${k}">${label}</button>`;
+    if (!r.review) acts += `<button data-act="review" data-key="${k}">Name a reviewer</button>`;
+    if (r.decision === 'Fund now') acts += `<label>After the pilot: hours it really saved in a month (promised ${r.hours})<input type="number" min="0" max="5000" data-measure="${k}" value="${r.measured ?? ''}"></label>`;
+    return `<article class="${cls[r.decision] || ''}" id="i-${k}"><span class="tag">${r.decision}</span><h3>${esc(r.title)}</h3>
+      <div class="muted">${esc(r.area)} · ${r.cui ? 'CUI' : 'no CUI'} · spend ${usd(r.spend)} · value ${usd(r.year_value)} a year</div>
+      <p>${esc(r.why)}</p>${r.result ? `<p><b>${r.result.percent}% of the promised hours.</b> ${r.result.call}.</p>` : ''}<div class="acts">${acts}</div></article>`;
+  }).join('');
+  $('#brief').textContent = out.brief;
+}
+$('#list').onclick = e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const i = plan.ideas.find(x => x.key === b.dataset.key), f = b.dataset.act;
+  i[f] = f === 'moved' ? !i.moved : true;
+  update();
+};
+$('#list').onchange = e => {
+  const k = e.target.dataset.measure; if (!k) return;
+  const i = plan.ideas.find(x => x.key === k);
+  i.measured = e.target.value === '' ? null : Math.round(+e.target.value);
+  update();
+};
+$('#budget').onchange = e => { plan.budget = Math.round(+e.target.value); update(); };
+$('#copy').onclick = async e => {
+  try { await navigator.clipboard.writeText(out.brief); e.target.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('#brief')); e.target.textContent = 'Selected: press copy'; }
+  setTimeout(() => e.target.textContent = 'Copy brief', 2000);
+};
+$('#add').onsubmit = async e => {
+  e.preventDefault();
+  const f = new FormData(e.target), i = {key: 'new-' + ++added};
+  for (const n of ['title','area','place']) i[n] = f.get(n);
+  for (const n of ['hours','rate','build','run']) i[n] = Math.round(+f.get(n));
+  for (const n of ['cui','mfa','logging','review']) i[n] = f.has(n);
+  plan.ideas.push(i);
+  if (await update()) { e.target.elements.title.value = ''; show('#i-' + i.key); } else plan.ideas.pop();
+};
+function show(sel) {
+  document.querySelectorAll('.hi').forEach(x => x.classList.remove('hi'));
+  const el = $(sel); if (el) { el.classList.add('hi'); el.scrollIntoView({block:'center'}); }
+}
+const steps = [
+  ['Blocked, however good it looks', 'The proposal drafting idea pays well but would send controlled data to the commercial cloud. Press Next to move it into the protected enclave and pay for that.', '#i-proposal', () => {}],
+  ['Now it competes for money', 'The move added cost, and the idea now passes. Press Next to close the missing audit log on the contract status report.', '#i-proposal', () => { plan.ideas.find(x => x.key === 'proposal').moved = true; }],
+  ['A budget, not a wish list', 'What passes is funded best return first until the budget runs out. Press Next to raise the budget to $200,000.', '#money', () => { plan.ideas.find(x => x.key === 'deliver').logging = true; }],
+  ['Did it deliver?', 'More ideas fit now. Press Next to enter a pilot result for the help desk tickets: 40 hours saved, 90 promised.', '#stats', () => { plan.budget = 200000; $('#budget').value = 200000; }],
+  ['Say so early', 'Under 70% of the promise means stop or fix before spending more. Press Next for the report.', '#i-tickets', () => { plan.ideas.find(x => x.key === 'tickets').measured = 40; }],
+  ['One page for the president', 'What is funded, what it delivered, what is held and why. That ends the tour. Every button stays yours to try.', '#report', () => {}]
+];
+let at = -1;
+function tour() {
+  $('#tstep').textContent = at < 0 ? 'One-minute tour' : `Step ${at + 1} of ${steps.length}: ${steps[at][0]}`;
+  $('#ttext').textContent = at < 0 ? 'Six steps: block, fix, fund, measure, report.' : steps[at][1];
+  $('#tnext').textContent = at < 0 ? 'Start the tour' : at === steps.length - 1 ? 'Start again' : 'Next';
+}
+$('#tnext').onclick = async () => {
+  $('#tnext').disabled = true;
+  if (at < 0 || at === steps.length - 1) { await load(); at = 0; } else { at++; steps[at][3](); await update(); }
+  tour(); show(steps[at][2]); $('#tnext').disabled = false;
+  if (matchMedia('(max-width:700px)').matches) $('#tour').style.cssText = 'position:sticky;bottom:8px;top:8px;z-index:2';
+};
+$('#tour').after($('#msg'));
+$('#tend').onclick = () => { $('#tour').hidden = true; document.querySelectorAll('.hi').forEach(x => x.classList.remove('hi')); };
+async function load() {
+  plan = await (await fetch('/api/sample')).json();
+  added = 0; $('#budget').value = plan.budget; await update();
+}
+$('#reset').onclick = () => { at = -1; tour(); $('#tour').hidden = false; load(); };
+tour(); load();
+</script>
+</body>
+</html>
