@@ -109,7 +109,7 @@ PROOFS = {
 # The hand-written table: change -> rule (None: none of the six) and the proofs it needs.
 CHANGES = [
     {"id": "field", "text": "A new field, preferred pharmacy, is stored and added to"
-             " the file that exports a patient's whole record",
+             " the export of a patient's whole record",
      "rule": "export", "proofs": ["export-doc", "export-test"]},
     {"id": "signin",
      "text": "Doctors sign prescriptions for opioids and other legally controlled drugs with a"

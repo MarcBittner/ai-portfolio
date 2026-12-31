@@ -10,6 +10,7 @@ function el(tag, props = {}, ...kids) {
 function fresh() {
   state = { removed: new Set(), attached: new Set(data.attached) };
   checked = false;
+  $("reset").hidden = true;
 }
 
 function box(on, text, onChange, name) {
@@ -20,6 +21,7 @@ function box(on, text, onChange, name) {
 
 function toggle(set, id, add, name) {
   add ? set.add(id) : set.delete(id);
+  $("reset").hidden = false;
   draw(name);
 }
 
@@ -77,6 +79,7 @@ async function draw(focus) {
 
 async function run() {
   checked = true;
+  $("reset").hidden = false;
   await draw();
   $("verdict").scrollIntoView({ block: "nearest" });
 }
