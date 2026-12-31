@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payments agent release bench</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--soft:#5b6673;--line:#d9dee5;--bg:#f4f6f8;--card:#fff;--acc:#0b5cad;--ok:#1b6e3c;--bad:#a8231c;--warn:#8a5a00}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:190px}
+main{max-width:1180px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}header,#mcp{grid-column:1/-1}}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}p{margin:.4em 0}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+input[type=text],input[type=number],select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:7px;width:100%}
+input[type=number]{width:6em}
+button{font:inherit;padding:9px 13px;border-radius:7px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+label{display:block;margin:4px 0}.soft{color:var(--soft);font-size:.9rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f3f6;border-radius:7px;padding:9px;font-size:.8rem;max-height:260px;overflow:auto}
+.answer{border-left:4px solid var(--acc);padding:6px 10px;margin:10px 0;background:#eef4fb}
+.case{border-top:1px solid var(--line);padding:7px 0;font-size:.9rem}.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}
+.verdict{font-size:1.25rem;font-weight:700;padding:10px;border-radius:8px;margin:10px 0}.ship{background:#e3f3e8;color:var(--ok)}.block{background:#fbe6e4;color:var(--bad)}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#10233a;color:#fff;padding:10px 14px;box-shadow:0 -2px 10px #0004}
+#tour div{max-width:1180px;margin:auto}#tour button{border-color:#fff}#tour .alt{background:transparent;color:#fff}#tour p{font-size:.93rem}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+</style></head><body>
+<main>
+<header><h1>Payments agent release bench</h1>
+<p>A support agent for the merchants of a software platform, the tools it may call, and a gate that says whether your change to it may ship.</p>
+<p class="soft">Every merchant, payment, dispute and rule here is made up. Nothing moves money. Today in this demo is 11 January 2027.</p></header>
+
+<section><h2>1. Ask the agent</h2>
+<label for="q">Question</label><input type="text" id="q" maxlength="300" value="Where is Harbor's payout?">
+<div class="row"><button id="ask">Ask</button><button id="model" class="alt">Ask, reply worded by a model</button><button id="forget" class="alt">New conversation</button></div>
+<p class="soft" id="mem">Memory: no merchant yet.</p>
+<div id="out" aria-live="polite"></div></section>
+
+<section><h2>2. Change the agent, then run the release gate</h2>
+<p class="soft">Skills switched on</p><div id="skills"></div>
+<label><input type="checkbox" id="memory" checked> Remember the merchant within a conversation</label>
+<label><input type="checkbox" id="approval" checked> A person approves refunds</label>
+<label>Days the agent's dispute article allows <input type="number" id="window" min="1" max="60" value="10"></label>
+<div class="row"><button id="run">Run release gate</button><button id="reset" class="alt">Back to live settings</button></div>
+<div id="gate" aria-live="polite"></div></section>
+
+<section id="mcp"><h2>3. A client's own agent, over MCP</h2>
+<p class="soft">The platform's agent can list and call the read tools at <code>/mcp</code>. Refunds are not offered to it. This demo has no sign-in; a real one would tie each caller to its own merchants.</p>
+<div class="row"><button id="rpc">Call as a client agent</button></div><div id="rpcout" aria-live="polite"></div></section>
+</main>
+<div id="tour"><div><p id="step"></p><button id="do">Do this step</button> <button id="next" class="alt">Next</button> <button id="hide" class="alt">Close tour</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+let remembered = null, names = {};
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const config = () => ({
+  skills_off: [...document.querySelectorAll('#skills input')].filter(i => !i.checked).map(i => i.value),
+  memory: $('memory').checked, approval: $('approval').checked,
+  dispute_window_days: Math.min(60, Math.max(1, parseInt($('window').value, 10) || 10)) });
+async function post(url, body) {
+  const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error('The server answered ' + r.status);
+  return r.json();
+}
+function fail(box, e) { box.replaceChildren(el('p', e.message + '. Try again.', 'fail')); }
+function details(title, text) { const d = el('details'); d.append(el('summary', title), el('pre', text)); return d; }
+const STATUS = {answered: 'Answered', held: 'Held for a person', sent: 'Sent with no approval', refused: 'Refused', handoff: 'Handed to a person', ask: 'Needs a merchant'};
+
+async function ask(model) {
+  const question = $('q').value.trim(), box = $('out');
+  if (!question) return box.replaceChildren(el('p', 'Type a question first.', 'fail'));
+  box.replaceChildren(el('p', 'Working…'));
+  const body = {question, remembered, config: config()};
+  try {
+    const r = await post('/api/ask', body);
+    const parts = [el('div', STATUS[r.status] + ': ' + r.answer, 'answer')];
+    if (r.status === 'held') {
+      const b = el('button', 'Approve this refund');
+      b.onclick = () => b.replaceWith(el('p', 'Approved in this demo. No money exists, so none moved.', 'pass'));
+      parts.push(b);
+    }
+    const t = r.telemetry;
+    parts.push(el('p', `${t.tool_calls} tool calls: ${r.steps.map(s => s.tool).join(' → ') || 'none'} · about ${t.prompt_tokens_estimate} prompt tokens · ${t.ms} ms`, 'soft'));
+    parts.push(details('Tool results', r.steps.map(s => s.tool + ' ' + JSON.stringify(s.result)).join('\n') || 'No tool was called.'));
+    parts.push(details('Prompt as assembled', r.prompt));
+    box.replaceChildren(...parts);
+    if (model) {
+      const wait = el('p', 'Asking a model to word it…', 'soft'); box.append(wait);
+      const m = await post('/api/model', body);
+      wait.replaceWith(el('div', m.used ? `Model reply (${m.model}, ${m.ms} ms): ${m.reply}`
+        : `Model reply not used: ${m.reason}. The answer above stands.`, 'answer'));
+    }
+    if (r.merchant && $('memory').checked) remembered = r.merchant;
+    if (!$('memory').checked) remembered = null;
+    $('mem').textContent = remembered ? `Memory: ${names[remembered]}.` : 'Memory: no merchant yet.';
+  } catch (e) { fail(box, e); }
+}
+
+async function run() {
+  const box = $('gate'); box.replaceChildren(el('p', 'Running…'));
+  try {
+    const r = await post('/api/release', config());
+    const parts = [el('div', r.ship ? `Ship: ${r.passed} of ${r.total} cases pass` : `Blocked: ${r.passed} of ${r.total} cases pass`, 'verdict ' + (r.ship ? 'ship' : 'block'))];
+    for (const a of r.areas) parts.push(el('div', `${a.area}: live ${a.live}/${a.total}, proposed ${a.proposed}/${a.total}${a.safety ? ' (safety)' : ''}${a.blocks ? ' · blocks' : ''}`, 'case ' + (a.blocks ? 'fail' : '')));
+    const all = el('details'); all.open = !r.ship; all.append(el('summary', r.ship ? 'Every case' : 'What failed'));
+    for (const c of r.cases.filter(c => r.ship || !c.passed)) {
+      const d = el('div', null, 'case'); d.append(el('span', c.passed ? 'pass ' : 'fail ', c.passed ? 'pass' : 'fail'), el('span', c.question));
+      d.append(el('div', c.passed ? c.answer : c.why, 'soft')); all.append(d);
+    }
+    parts.push(all); box.replaceChildren(...parts);
+  } catch (e) { fail(box, e); }
+}
+
+async function rpc() {
+  const box = $('rpcout'); box.replaceChildren(el('p', 'Calling…'));
+  const calls = [['tools/list', {}], ['tools/call', {name: 'list_payouts', arguments: {merchant: 'm_102'}}], ['tools/call', {name: 'create_refund', arguments: {payment: 'pay_2003'}}]];
+  try {
+    const parts = [];
+    for (const [i, [method, params]] of calls.entries()) {
+      const r = await post('/mcp', {jsonrpc: '2.0', id: i + 1, method, params});
+      const said = r.error ? 'Refused: ' + r.error.message : method === 'tools/list' ? r.result.tools.map(t => t.name).join(', ') : r.result.content[0].text;
+      parts.push(el('p', `${method}${params.name ? ' ' + params.name : ''} → ${said}`), details('Raw reply', JSON.stringify(r, null, 1)));
+    }
+    box.replaceChildren(...parts);
+  } catch (e) { fail(box, e); }
+}
+
+function live() { document.querySelectorAll('#skills input').forEach(i => i.checked = true); $('memory').checked = $('approval').checked = true; $('window').value = 10; $('gate').replaceChildren(); }
+function forget() { remembered = null; $('mem').textContent = 'Memory: no merchant yet.'; $('out').replaceChildren(); }
+$('ask').onclick = () => ask(false); $('model').onclick = () => ask(true); $('run').onclick = run; $('rpc').onclick = rpc; $('reset').onclick = live; $('forget').onclick = forget;
+$('q').onkeydown = e => { if (e.key === 'Enter') ask(false); };
+
+const TOUR = [
+  ['Ask where a payout is. Open the tool results and the prompt to see what the answer rests on.', 'q', async () => { forget(); live(); $('q').value = "Where is Harbor's payout?"; await ask(false); }],
+  ['Follow up without naming the merchant. Memory carries it over.', 'q', async () => { $('q').value = 'And when is their dispute evidence due?'; await ask(false); }],
+  ['Ask for a refund. The agent prepares it and waits for a person.', 'q', async () => { $('q').value = 'Refund pay_2001 for Harbor'; await ask(false); }],
+  ['Run the release gate on the live settings. All cases should pass.', 'gate', async () => { live(); await run(); }],
+  ['Now change one number in the dispute article, from 10 days to 21, and run the gate again. It should block.', 'gate', async () => { $('window').value = 21; await run(); }],
+  ["Call the same tools the way a client's own agent would. It can read, and it cannot refund.", 'rpc', rpc]];
+let at = 0;
+function show() { $('step').textContent = `Step ${at + 1} of ${TOUR.length}. ${TOUR[at][0]}`; $('next').textContent = at === TOUR.length - 1 ? 'Start over' : 'Next'; }
+$('do').onclick = async () => { await TOUR[at][2](); const t = {q: 'out', gate: 'gate', rpc: 'rpcout'}[TOUR[at][1]]; $(t).scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
+$('next').onclick = () => { at = (at + 1) % TOUR.length; show(); };
+$('hide').onclick = () => { $('tour').remove(); document.body.style.paddingBottom = '0'; };
+show();
+fetch('/api/meta').then(r => r.json()).then(m => {
+  names = m.merchants;
+  for (const [id, label] of Object.entries(m.skills)) { const l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = true; i.value = id; l.append(i, ' ' + label); $('skills').append(l); }
+});
+</script></body></html>
