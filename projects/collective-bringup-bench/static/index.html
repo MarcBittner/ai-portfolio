@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collective Bring-up Bench</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f6f7;--card:#fff;--ink:#171b1f;--mute:#59636d;--line:#d6dde3;--acc:#0b5fa5;--ok:#17703a;--bad:#b3261e;--wait:#d9a441;--xfer:#2f7fc4;--comp:#3c9a5f}
+@media(prefers-color-scheme:dark){:root{--bg:#101316;--card:#191e23;--ink:#e8edf1;--mute:#9aa6b1;--line:#2e363e;--acc:#6db8f2;--ok:#62c483;--bad:#ff8a80;--wait:#b8892f;--xfer:#4c9ad8;--comp:#55b478}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding-bottom:40px}
+header,main{max-width:1100px;margin:auto;padding:16px}h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1rem;margin:0 0 8px}p{margin:6px 0}
+.mute{color:var(--mute);font-size:.9rem}
+main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:880px){main{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}}
+.col{display:grid;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+button,select,input{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}@media(prefers-color-scheme:dark){button.main{color:#0c1116}}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-size:.88rem;text-align:left}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.form label{display:grid;font-size:.82rem;color:var(--mute);min-width:0}.form select,.form input{width:100%;color:var(--ink);font-size:.95rem}
+#verdict{font-weight:700;font-size:1.1rem}.ok{color:var(--ok)}.bad{color:var(--bad)}
+#line{width:100%;display:block}.key{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem}.key i{display:inline-block;width:11px;height:11px;margin-right:4px;border-radius:2px}
+table{width:100%;border-collapse:collapse;font-size:.8rem;table-layout:fixed}td,th{border-top:1px solid var(--line);padding:5px 2px;text-align:right;overflow-wrap:anywhere}td:first-child,th:first-child{text-align:left}td.best{font-weight:700;color:var(--ok)}
+textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.spot{outline:3px solid var(--acc);outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:12px;box-shadow:0 6px 30px #0006;z-index:2}
+body.touring{padding-bottom:300px}
+</style></head><body>
+<header>
+<h1>Collective Bring-up Bench</h1>
+<p>A cluster job reports a wrong or slow allreduce. Run the same collective here, check the data, read the timeline and leave with a small reproducer. The engine is C++.</p>
+<p class="mute">The reports, defects and fabric speeds are made up. Data results are computed for real; times come from a model, not from hardware.</p>
+<button class="main" id="start">Take the tour</button>
+</header>
+<main>
+<div class="col">
+<section class="card" id="reports"><h2>1. Pick a report</h2><div class="chips" id="chips"></div><p id="said"></p></section>
+<section class="card" id="setup"><h2>2. The run</h2>
+<div class="form">
+<label>Algorithm<select id="algo"><option>ring</option><option>recursive-doubling</option><option>rabenseifner</option><option>binomial-tree</option></select></label>
+<label>Ranks (2 to 64)<input id="ranks" type="number" min="2" max="64" inputmode="numeric"></label>
+<label>Message size, bytes<input id="bytes" type="number" min="8" step="8" inputmode="numeric"></label>
+<label>Eager up to, bytes<input id="eager" type="number" min="0" inputmode="numeric"></label>
+<label>Defect in this run<select id="fault"><option value="none">none</option><option value="remainder">chunks drop the remainder</option><option value="unfold">extra ranks never get the result</option><option value="slow-link">one slow link</option><option value="late-rank">one late rank</option></select></label>
+<label>Affected rank<input id="bad_rank" type="number" min="0" max="63" inputmode="numeric"></label>
+</div>
+<p><button class="main" id="run">Run the collective</button></p></section>
+</div>
+<div class="col">
+<section class="card" id="result" aria-live="polite"><h2>3. Data check</h2><p id="verdict" class="mute">Nothing run yet.</p><p id="detail"></p><p id="repro"></p></section>
+<section class="card" id="timeline"><h2>4. Timeline by rank (modelled)</h2><p id="totals"></p><svg id="line" role="img" aria-label="Per-rank timeline"></svg>
+<p class="key"><span><i style="background:var(--wait)"></i>waiting</span><span><i style="background:var(--xfer)"></i>sending</span><span><i style="background:var(--comp)"></i>copy or add</span></p>
+<p class="mute">Read from the trace:</p><div id="findings"></div></section>
+<section class="card" id="tuning"><h2>5. Which algorithm at which size</h2><p class="mute">Modelled µs for your rank count. An algorithm that returns wrong data is marked and never picked.</p><button id="sweep">Compare all sizes</button><div id="table"></div></section>
+<section class="card" id="issue"><h2>6. Issue draft</h2><textarea id="draft" aria-label="Issue draft" readonly></textarea><p><button id="copy">Copy</button> <span id="copied" class="mute"></span></p></section>
+</div>
+</main>
+<div id="tour" hidden><p id="ttext"></p><p><button class="main" id="next">Next</button> <button id="close">Close</button> <span id="tcount" class="mute"></span></p></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,text,cls)=>{const e=document.createElement(t);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const FIELDS=["algo","ranks","bytes","eager","fault","bad_rank"];
+const REPORTS=[
+ ["wrong","Wrong sums, some sizes","\"Training loss goes wrong at one tensor size. Other sizes are fine.\"",["ring",8,8008,16384,"remainder",3]],
+ ["six","Two ranks disagree","\"On 6 ranks, two of them finish with different numbers. On 8 ranks all agree.\"",["recursive-doubling",6,4096,16384,"unfold",3]],
+ ["slow","Throughput fell","\"The 16 rank job got much slower after a node swap.\"",["ring",16,4194304,16384,"slow-link",5]],
+ ["late","Latency spikes","\"Small allreduces are suddenly slow. Bandwidth tests look normal.\"",["recursive-doubling",8,1024,16384,"late-rank",2]],
+ ["base","Healthy baseline","No complaint. A clean run to compare against.",["rabenseifner",8,1048576,16384,"none",3]]];
+let last=null,seq=0;
+function choose(id){const r=REPORTS.find(x=>x[0]==id);FIELDS.forEach((f,i)=>$(f).value=r[3][i]);$("said").textContent=r[2];
+ document.querySelectorAll("#chips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id==id));clear()}
+function clear(){seq++;last=null;$("verdict").className="mute";$("verdict").textContent="Not run yet.";["detail","repro","totals","findings","table","draft","copied"].forEach(i=>{$(i).textContent="";$(i).value=""});$("line").replaceChildren();$("line").setAttribute("height",0)}
+const query=()=>new URLSearchParams(FIELDS.map(f=>[f,$(f).value])).toString();
+async function get(path){const mine=seq;const r=await fetch(path+"?"+query());const d=await r.json();if(mine!=seq)return null;
+ if(!r.ok){clear();$("verdict").className="bad";$("verdict").textContent=d.error.field+": "+d.error.message;return null}return d}
+const us=v=>v>=1000?(v/1000).toFixed(v>=100000?0:2)+" ms":v.toFixed(1)+" µs";
+const size=b=>b>=1048576?b/1048576+" MiB":b>=1024?b/1024+" KiB":b+" B";
+async function run(){clear();const d=await get("/api/run");if(!d)return;last=d;const c=d.check;
+ $("verdict").className=c.ok?"ok":"bad";$("verdict").textContent=c.ok?"Correct: every rank holds the right sum.":"Wrong data on "+c.wrong_ranks.length+" of "+d.ranks+" ranks.";
+ $("detail").textContent=(c.ok?"":"Ranks "+c.wrong_ranks.slice(0,12).join(", ")+(c.wrong_ranks.length>12?" and more":"")+". First bad element "+c.first_wrong+": expected "+c.expected+", got "+c.got+". ")+"Checked on "+c.elements+" 64-bit integers per rank"+(c.elements<d.bytes/8?" (a shortened buffer with the same remainder).":".");
+ $("repro").textContent=d.repro?"Smallest failing run found: "+d.repro.ranks+" ranks, "+d.repro.elements+" element"+(d.repro.elements>1?"s":"")+".":"";
+ $("totals").textContent=us(d.total_us)+" in "+d.rounds+" rounds, "+d.messages+" messages, "+d.rendezvous+" by rendezvous.";
+ draw(d);
+ const f=d.findings.length?d.findings:["Nothing stands out: no slow link or late start."];$("findings").replaceChildren(...f.map(t=>el("p",t,d.findings.length?"bad":"")));
+ $("draft").value=draft(d)}
+function draw(d){const s=$("line"),n=Math.min(d.ranks,16),h=16,w=Math.max(s.clientWidth,260),left=26;s.setAttribute("height",n*h+18);s.setAttribute("viewBox","0 0 "+w+" "+(n*h+18));
+ const end=d.total_us||1,x=t=>left+t/end*(w-left-2),N="http://www.w3.org/2000/svg";
+ const add=(tag,a,text)=>{const e=document.createElementNS(N,tag);for(const k in a)e.setAttribute(k,a[k]);if(text!==undefined)e.textContent=text;s.append(e)};
+ s.replaceChildren();for(let r=0;r<n;r++)add("text",{x:0,y:r*h+12,"font-size":11,fill:"var(--mute)"},"r"+r);
+ const col={w:"var(--wait)",x:"var(--xfer)",c:"var(--comp)"};
+ for(const [r,a,b,k] of d.spans)add("rect",{x:x(a),y:r*h+3+(k=="c"?6:0),width:Math.max(x(b)-x(a),.6),height:k=="c"?5:11,fill:col[k]});
+ add("text",{x:left,y:n*h+13,"font-size":11,fill:"var(--mute)"},"0");add("text",{x:w-2,y:n*h+13,"font-size":11,fill:"var(--mute)","text-anchor":"end"},us(end)+(d.ranks>16?" · first 16 ranks":""))}
+function draft(d){const c=d.check;return["allreduce "+d.algo+": "+(c.ok?(d.findings.length?"slow run":"baseline"):"wrong result"),"",
+ "Run: "+d.ranks+" ranks, "+d.bytes+" bytes, eager up to "+d.eager+" bytes",
+ "Injected defect (demo): "+d.fault,"",
+ "Checked (real arithmetic on "+c.elements+" elements per rank):",
+ c.ok?"- all ranks hold the expected sum":"- wrong on ranks "+c.wrong_ranks.join(", ")+"; element "+c.first_wrong+" expected "+c.expected+" got "+c.got,
+ ...(d.repro?["- smallest failing run: "+d.repro.ranks+" ranks, "+d.repro.elements+" elements"]:[]),"",
+ "Modelled (not measured on hardware):","- total "+us(d.total_us)+", "+d.rounds+" rounds, "+d.rendezvous+" of "+d.messages+" messages by rendezvous",
+ ...d.findings.map(f=>"- "+f)].join("\n")}
+async function sweep(){$("table").textContent="Running…";const d=await get("/api/sweep");if(!d){$("table").textContent="";return}
+ const t=el("table"),head=el("tr");["size","ring","rec. doubling","raben­seifner","tree"].forEach(h=>head.append(el("th",h)));t.append(head);
+ for(const row of d.rows){const tr=el("tr");tr.append(el("td",size(row.bytes)));for(const a of ["ring","recursive-doubling","rabenseifner","binomial-tree"]){const v=row.us[a];tr.append(el("td",v===null?"wrong":v>=1000?(v/1000).toFixed(1)+"k":v.toFixed(1),v===null?"bad":a==row.best?"best":""))}t.append(tr)}
+ $("table").replaceChildren(el("p","Rank count "+d.ranks+". Fastest correct one in bold."),t)}
+const tour=[
+ ["reports","A report arrives: sums are wrong at one size only.",()=>choose("wrong")],
+ ["result","The same collective runs here on real integers. The check names the bad ranks and the smallest run that still fails.",run],
+ ["result","Another report: 6 ranks disagree, 8 ranks agree. Recursive doubling handles the two extra ranks separately.",async()=>{choose("six");await run()}],
+ ["timeline","Now a slow job. One link is slow; the finding under the timeline is worked out from the message trace.",async()=>{choose("slow");await run()}],
+ ["tuning","Compare every algorithm across sizes to pick the switch points.",async()=>{choose("base");await run();await sweep()}],
+ ["issue","The draft keeps what was checked apart from what was only modelled.",()=>{}],
+ ["setup","Your turn. Change ranks, size, the eager limit or the defect, then run it.",()=>{}]];
+let at=-1,busy=false;
+function spot(){document.querySelectorAll(".spot").forEach(e=>e.classList.remove("spot"))}
+async function step(i){if(busy)return;busy=true;spot();at=i;
+ if(i>=tour.length){$("tour").hidden=true;document.body.classList.remove("touring")}
+ else{const [id,text,act]=tour[i];$("tour").hidden=false;document.body.classList.add("touring");$("ttext").textContent=text;$("tcount").textContent=(i+1)+" of "+tour.length;$("next").textContent=i==tour.length-1?"Done":"Next";
+  await act();$(id).classList.add("spot");$(id).scrollIntoView({block:"start",behavior:"smooth"})}
+ busy=false}
+$("start").onclick=()=>step(0);$("next").onclick=()=>step(at+1);$("close").onclick=()=>{spot();$("tour").hidden=true;document.body.classList.remove("touring")};
+$("run").onclick=run;$("sweep").onclick=sweep;
+$("setup").addEventListener("input",()=>{$("said").textContent="Your own settings.";document.querySelectorAll("#chips button").forEach(b=>b.setAttribute("aria-pressed",false));clear()});
+$("copy").onclick=()=>{if(!$("draft").value){$("copied").textContent="Run first.";return}navigator.clipboard.writeText($("draft").value).then(()=>$("copied").textContent="Copied.",()=>{$("draft").select();$("copied").textContent="Selected; copy it by hand."})};
+$("chips").replaceChildren(...REPORTS.map(r=>{const b=el("button",r[1]);b.dataset.id=r[0];b.onclick=()=>choose(r[0]);return b}));choose("wrong");
+</script>
+</body></html>

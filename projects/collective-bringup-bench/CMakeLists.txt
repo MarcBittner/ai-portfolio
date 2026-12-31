@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.25)
+project(collective_bringup_bench CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+option(SANITIZE "address and undefined behaviour sanitizers" OFF)
+
+find_package(nlohmann_json 3.11 REQUIRED)
+find_package(Threads REQUIRED)
+
+add_library(benchcore src/collectives.cpp src/timing.cpp src/routes.cpp)
+target_include_directories(benchcore PUBLIC include)
+target_link_libraries(benchcore PUBLIC nlohmann_json::nlohmann_json)
+target_compile_options(benchcore PUBLIC -Wall -Wextra -Wpedantic -Werror)
+if(SANITIZE)
+  target_compile_options(benchcore PUBLIC -fsanitize=address,undefined -fno-sanitize-recover=all -g)
+  target_link_options(benchcore PUBLIC -fsanitize=address,undefined)
+endif()
+
+add_executable(bringup-bench src/main.cpp src/server.cpp)
+target_link_libraries(bringup-bench PRIVATE benchcore Threads::Threads)
+
+enable_testing()
+add_executable(test_bench tests/test_bench.cpp)
+target_link_libraries(test_bench PRIVATE benchcore)
+add_test(NAME bench COMMAND test_bench)
