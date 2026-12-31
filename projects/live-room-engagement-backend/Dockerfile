@@ -1,7 +1,7 @@
-FROM python:3.11-slim
-RUN apt-get update -qq && apt-get install -y --no-install-recommends postgresql \
-    && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 1001 app && mkdir /data && chown app /data
+# The two lines below match other demos on the host, so it stores PostgreSQL once.
+FROM python:3.11-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-15 && rm -rf /var/lib/apt/lists/*
+RUN useradd --create-home --uid 1001 app && mkdir /data && chown app /data
 WORKDIR /app
 RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "pydantic>=2.7" "psycopg[binary]>=3.2" "websockets>=12"
 COPY src/ /app/src/
