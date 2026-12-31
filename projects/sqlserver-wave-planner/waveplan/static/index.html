@@ -133,12 +133,16 @@ function fail() {
 
 async function load(next) {
   const mine = ++ticket, before = plan;
+  state = next;
   try {
     const p = await getJSON(`/api/plan?engineers=${next.engineers}&off=${next.off}`);
     if (mine !== ticket) return;
-    state = next; plan = p; $("error").hidden = true;
+    plan = p; $("error").hidden = true;
     render(before);
-  } catch (e) { fail(); }
+  } catch (e) {
+    if (mine === ticket && plan) state = {engineers: plan.engineers, off: plan.week_off || ""};
+    fail();
+  }
 }
 
 function render(before) {
@@ -214,8 +218,8 @@ function tour(n) {
 }
 
 $("go").onclick = async () => { plan = null; await load({engineers: 2, off: ""}); if (plan) $("answer").scrollIntoView({behavior: "smooth", block: "center"}); };
-$("less").onclick = () => load({...state, engineers: state.engineers - 1});
-$("more").onclick = () => load({...state, engineers: state.engineers + 1});
+$("less").onclick = () => load({...state, engineers: Math.max(1, state.engineers - 1)});
+$("more").onclick = () => load({...state, engineers: Math.min(6, state.engineers + 1)});
 $("off").onchange = e => load({...state, off: e.target.value});
 $("holderbtn").onclick = () => show(plan.holder.name);
 $("d-close").onclick = () => $("detail").close();
