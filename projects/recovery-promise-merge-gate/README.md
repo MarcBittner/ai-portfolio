@@ -8,6 +8,8 @@ files of the target branch and of the merge request, and blocks the request when
 
 The pediatric practice software, its files, its promises and its numbers are invented. No cloud account is touched.
 
+![A merge request blocked because three recovery promises would break](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/recovery-promise-merge-gate/docs/screenshot.png)
+
 ## Try it
 
 1. Press **Take the tour**, or pick `!42` and press **Check this merge request**: 3 of 6 promises break.

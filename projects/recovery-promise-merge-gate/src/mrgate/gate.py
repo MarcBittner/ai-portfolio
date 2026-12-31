@@ -52,7 +52,7 @@ def compare(base_files: dict, head_files: dict) -> dict:
     try:
         head = _check(head_files)
     except ReadError as error:
-        raise ReadError(error.file, f"In the merge request: {error}", error.line) from error
+        raise ReadError(error.file, f"In the merge request: {error.message}", error.line) from error
     loosened = _loosened(base, head)
     after = {o.promise.name: o for o in head.promises}
     rows = []
