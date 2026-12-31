@@ -111,8 +111,9 @@ def environments(state):
         base = data.PARITY.get(name, data.PRODUCTION)
         if name in state.get("synced", []):
             base = prod
-        envs[name] = dict(base, **(new if name in done else {}))
-    drift = {n: sorted(s for s, v in envs[n].items() if v != prod[s] and n not in done) for n in data.EXTENDED}
+        ahead = name in done and not (rolled and name in data.EXTENDED and name in state.get("synced", []))
+        envs[name] = dict(base, **(new if ahead else {}))
+    drift = {n: sorted(s for s, v in envs[n].items() if v != prod[s] and (rolled or n not in done)) for n in data.EXTENDED}
     return {"envs": {n: envs[n] for n in data.ENVS}, "drift": {n: d for n, d in drift.items() if d}}
 
 
