@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI and emerging-technology idea desk</title><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+main{max-width:1100px;margin:auto;padding:16px 16px 220px}h1{font-size:1.45rem;margin:8px 0}h2{font-size:1.1rem;margin:0 0 8px}h3{margin:4px 0;font-size:1rem}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){.cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+section{background:#fff;border:1px solid #d5d9e0;border-radius:10px;padding:14px;margin-bottom:16px;min-width:0;overflow-wrap:anywhere}
+label{display:block;margin:8px 0 2px;font-weight:600}input,select,textarea{width:100%;font:inherit;padding:8px;border:1px solid #8a93a3;border-radius:6px}
+input[type=range]{padding:0}input[type=checkbox]{width:auto;margin-right:8px}.chk{font-weight:400}
+.four{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+button{font:inherit;padding:10px 14px;border-radius:6px;border:1px solid #1f4e99;background:#1f4e99;color:#fff;cursor:pointer;margin:8px 8px 0 0}
+button.alt{background:#fff;color:#1f4e99}.badge{display:inline-block;border-radius:99px;padding:1px 10px;font-weight:700;background:#e3e6eb}
+.Do{background:#d9f0dc;color:#145a1f}.Wait{background:#fdeccb;color:#6e4500}.Shape{background:#e4ddf7;color:#3b2a80}.Decline{background:#fbdcdc;color:#8a1111}
+.item{border-top:1px solid #e3e6eb;padding:10px 0}.note{color:#4d5766;margin:4px 0}.err{color:#8a1111;font-weight:600}
+.bar{height:10px;border-radius:5px;background:#e3e6eb;display:flex;overflow:hidden}.bar i{background:#8a93a3}.bar b{background:#1f4e99}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;padding:12px;border-radius:6px;font-size:.85rem}
+.hl{outline:4px solid #e8a100;outline-offset:2px}[hidden]{display:none!important}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:auto;background:#17202a;color:#fff;border-radius:10px;padding:12px;z-index:5}
+#tour p{margin:0}#tour button{border-color:#fff}#tour button.alt{background:transparent}
+</style></head><body><main>
+<h1>AI and emerging-technology idea desk</h1>
+<p>Ideas arrive faster than teams can act. Score each one, fit it to what is already promised, give it an owner, and follow through.
+<strong>All ideas, people and numbers here are made up.</strong> Nothing you type is stored on the server.</p>
+<button id="startTour">Take the tour</button><button class="alt" id="reset">Start again</button>
+<p class="err" id="top" role="alert"></p>
+<div class="cols"><div>
+<section id="s2"><h2>1. What matters most</h2><div id="weights"></div></section>
+<section id="s3"><h2>2. Ideas, ranked</h2><div id="rows"></div></section>
+<section id="s1"><h2>3. A new idea comes in</h2><form id="f">
+<label for="title">Name</label><input id="title" maxlength="80" required minlength="3">
+<label for="source">Who brought it</label><input id="source" maxlength="60">
+<label for="measure">How we will know it worked (may be empty)</label><input id="measure" maxlength="200">
+<div id="levels" class="four"></div><p class="note">Effort in person-weeks:</p><div id="effort" class="four"></div>
+<button type="submit">Add idea</button></form></section>
+</div><div>
+<section id="s6"><h2>Capacity next quarter</h2><div id="units"></div></section>
+<section id="s4"><h2>4. Decide and assign</h2><div id="decide" class="note">Press Review on an idea.</div><h3>Running projects</h3><div id="projects"></div></section>
+<section id="s5"><h2>5. Meeting actions</h2><div id="tasks"></div>
+<form id="tf"><label for="ttask">New action</label><input id="ttask" required minlength="3" maxlength="120">
+<div class="four"><div><label for="towner">Owner</label><input id="towner" required minlength="2" maxlength="60"></div><div><label for="tdue">Due</label><input id="tdue" type="date" required></div></div>
+<button class="alt">Add action</button></form><div id="follow"></div></section>
+<section id="s7"><h2>6. Brief leadership</h2><button id="write">Write the leadership brief</button><div id="bbox" hidden><button class="alt" id="dl">Download</button><pre id="btext"></pre></div></section>
+</div></div></main>
+<div id="tour" role="dialog" aria-label="Guided tour" hidden><p id="ttxt"></p><button id="tnext">Next</button><button class="alt" id="tend">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const CRIT={viability:"Viability",measurability:"Measurability",impact:"Community impact"};
+const UNITS={curriculum:"Curriculum",marketing:"Marketing",product:"Product",sales:"Sales"};
+const day=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const TODAY=day(new Date());
+let st,view,at=-1;
+const save=()=>{try{localStorage.ideas=JSON.stringify(st)}catch(e){}};
+async function post(url,body){const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:j.detail.map(d=>d.loc.slice(1).join(".")+": "+d.msg).join("; "));return j}
+const body=()=>({...st,today:TODAY});
+let seq=0;
+async function refresh(){const n=++seq;try{const v=await post("/api/board",body());if(n!==seq)return;view=v;$("top").textContent="";draw();save()}catch(x){$("top").textContent=x.message}}
+function draw(){const rows=$("rows");rows.replaceChildren();view.rows.forEach(r=>{const d=el("div",null,"item");d.append(el("h3",r.title));
+ const p=el("div");p.append(el("span",r.verdict,"badge "+r.verdict.split(" ")[0])," Score "+r.score);d.append(p,el("p",r.why,"note"),el("p",[r.source,r.theme,r.summary].filter(Boolean).join(" · "),"note"));
+ const b=el("button","Review","alt");b.setAttribute("aria-label","Review "+r.title);b.onclick=()=>review(r);d.append(b);rows.append(d)});
+ if(!view.rows.length)rows.append(el("p","No ideas are waiting.","note"));
+ const u=$("units");u.replaceChildren();view.units.forEach(x=>{u.append(el("div",x.name+": "+x.free+" of "+x.capacity+" person-weeks free"));const b=el("div",null,"bar"),a=el("i"),n=el("b");
+  a.style.width=100*x.promised/x.capacity+"%";n.style.width=100*x.new/x.capacity+"%";b.append(a,n);u.append(b)});u.append(el("p","Grey: already promised. Blue: running and recommended.","note"));
+ const pj=$("projects");pj.replaceChildren();st.projects.forEach((p,i)=>{const d=el("div",null,"item");d.append(el("strong",p.title),el("div","Owner: "+p.owner),el("div","Measure: "+p.measure,"note"));
+  const ul=el("ul");p.milestones.forEach(m=>ul.append(el("li",m.due+" "+m.name)));d.append(ul);if(p.override)d.append(el("p","Approved against the framework: "+p.override,"note"));
+  const b=el("button","Stop project","alt");b.onclick=()=>{st.projects.splice(i,1);refresh()};d.append(b);pj.append(d)});
+ if(!st.projects.length)pj.append(el("p","Nothing approved yet.","note"));
+ const tk=$("tasks");tk.replaceChildren();st.tasks.forEach(t=>{const l=el("label",null,"chk item"),c=el("input");c.type="checkbox";c.checked=t.done;c.onchange=()=>{t.done=c.checked;refresh()};
+  l.append(c,t.task+" · "+t.owner+" · due "+t.due+(!t.done&&t.due<TODAY?" (late)":""));tk.append(l)});
+ const f=$("follow");f.replaceChildren();if(view.followups.length)f.append(el("h3","Follow-up messages, ready to copy"));view.followups.forEach(x=>f.append(el("pre",x.message)));$("bbox").hidden=true}
+function review(r,scroll=true){const d=$("decide");d.className="";d.replaceChildren();d.append(el("h3",r.title),el("p",r.verdict+": "+r.why,"note"),el("p","Measure: "+(r.measure||"none written"),"note"));
+ const field=(id,label,type)=>{const l=el("label",label),i=el("input");l.htmlFor=id;i.id=id;i.type=type;d.append(l,i);return i};
+ const m=r.measure?null:field("newm","Write the measure","text"),o=field("owner","Owner","text"),when=field("launch","Launch date","date");when.value=day(new Date(Date.now()+90*864e5));
+ const why=r.verdict==="Do now"?null:field("why","Why go ahead against the framework","text");
+ const a=el("button","Approve"),msg=el("p",null,"err");msg.setAttribute("role","alert");d.append(a,msg);
+ a.onclick=async()=>{const idea=st.ideas.find(i=>i.title===r.title);if(m&&m.value.trim()){idea.measure=m.value.trim();save()}
+  try{const p=await post("/api/approve",{...body(),title:r.title,owner:o.value,launch:when.value||TODAY,override:why?why.value:""});st.projects.push(p);d.className="note";d.textContent="Approved: "+p.title+". Owner "+p.owner+", launch "+p.launch+".";await refresh()}
+  catch(x){msg.textContent="Refused. "+x.message}};
+ if(scroll)$("s4").scrollIntoView()}
+function controls(){const w=$("weights");w.replaceChildren();for(const[k,n]of Object.entries(CRIT)){const l=el("label",n+": "+st.weights[k]),i=el("input");l.htmlFor="w"+k;i.id="w"+k;i.type="range";i.min=0;i.max=10;i.value=st.weights[k];
+ i.oninput=()=>{st.weights[k]=Number(i.value);l.textContent=n+": "+i.value;refresh()};w.append(l,i)}
+ const num=(box,id,label,min,max,val)=>{const d=el("div"),l=el("label",label),i=el("input");l.htmlFor=id;i.id=id;i.type="number";i.min=min;i.max=max;i.value=val;i.defaultValue=val;i.required=true;d.append(l,i);box.append(d)};
+ $("levels").replaceChildren();$("effort").replaceChildren();for(const[k,n]of Object.entries(CRIT))num($("levels"),"l"+k,n+" (1-5)",1,5,3);for(const[k,n]of Object.entries(UNITS))num($("effort"),"e"+k,n,0,100,2)}
+$("f").onsubmit=async e=>{e.preventDefault();const title=$("title").value.trim();if(st.ideas.some(i=>i.title===title)){$("top").textContent="title: an idea with this name is already here.";return}
+ const idea={title,source:$("source").value,theme:"New",summary:"",measure:$("measure").value,effort:{}};for(const k in CRIT)idea[k]=Number($("l"+k).value);for(const k in UNITS)idea.effort[k]=Number($("e"+k).value);
+ st.ideas=[...st.ideas.slice(-39),idea];e.target.reset();await refresh();$("s3").scrollIntoView()};
+$("tf").onsubmit=async e=>{e.preventDefault();st.tasks=[...st.tasks.slice(-59),{task:$("ttask").value,owner:$("towner").value,due:$("tdue").value,done:false}];e.target.reset();await refresh()};
+$("write").onclick=async()=>{const r=await post("/api/brief",body());$("btext").textContent=r.text;$("bbox").hidden=false;$("bbox").scrollIntoView()};
+$("dl").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([$("btext").textContent],{type:"text/markdown"}));a.download="portfolio-brief.md";a.click()};
+async function fresh(){st=await (await fetch("/api/seed?today="+TODAY)).json()}
+$("reset").onclick=()=>{try{localStorage.removeItem("ideas")}catch(e){}location.reload()};
+const TOUR=[["s2","Leadership sets how much viability, measurability and community impact count. Move a slider and the order changes."],
+["s3","Each idea gets a score and a verdict: do now, wait for capacity, shape first or park, with the reason."],
+["s6","Ideas are weighed against what each business unit has already promised."],
+["s1","New ideas come in through one front door. Leave the measure empty and it is sent back to be shaped."],
+["s4","Press Review, then Approve. Without an owner it is refused. With one, it becomes a project with dates."],
+["s5","Late actions from the group meeting turn into one follow-up message per owner."],
+["s7","One button writes the brief for the leadership team."]];
+function step(n){document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));at=n;if(n<0||n>=TOUR.length){$("tour").hidden=true;return}
+ const [id,text]=TOUR[n],s=$(id);if(id==="s4"&&view.rows.length&&!$("owner"))review(view.rows[0],false);
+ $("tour").hidden=false;$("ttxt").textContent=(n+1)+" of "+TOUR.length+". "+text;$("tnext").textContent=n===TOUR.length-1?"Finish":"Next";s.classList.add("hl");s.scrollIntoView({block:"start"})}
+$("startTour").onclick=()=>step(0);$("tnext").onclick=()=>step(at+1);$("tend").onclick=()=>step(-1);
+(async()=>{try{st=JSON.parse(localStorage.ideas)}catch(e){}if(!st||!Array.isArray(st.ideas))await fresh();controls();await refresh();
+ if(!view){await fresh();controls();await refresh()}})();
+</script></body></html>
