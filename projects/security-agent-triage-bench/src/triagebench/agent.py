@@ -41,7 +41,6 @@ def retrieve(query: str, k: int = 3) -> list[dict]:
 
 
 def refuse(tool: str, arg: str, method: str, source: str, guards: set[str]) -> str | None:
-    return None  # router not wired yet
     if "allowlist" in guards and tool not in ALLOWED:
         return f"{tool} is not a triage tool"
     if "taint" in guards and source == "report text":
