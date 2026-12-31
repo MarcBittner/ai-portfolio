@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kafka and EKS request desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1b2330;overflow-wrap:anywhere}
+body.touring{padding-bottom:220px}
+header{background:#14263d;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 8px;color:#c9d6e8}
+main{max-width:1100px;margin:0 auto;padding:12px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0;scroll-margin-top:8px}
+section.lit{border-color:#1d4ed8;box-shadow:0 0 0 3px #b9cbfb}
+h2{font-size:16px;margin:0 0 8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:end}
+label{display:block;font-size:12px;color:#5b6677}
+input,select{font:inherit;width:100%;padding:6px;border:1px solid #c3cad6;border-radius:6px;background:#fff;color:#1b2330}
+button{font:inherit;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:6px;padding:8px 14px;cursor:pointer}
+button.plain{background:#fff;color:#1d4ed8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+ul.checks{list-style:none;margin:0;padding:0}
+ul.checks li{border-bottom:1px solid #eceef2;padding:8px 0}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:700;margin-right:6px}
+.bad{background:#fde2e1;color:#8f1d18}.good{background:#dcf2e3;color:#14572b}
+.bar{height:10px;background:#eceef2;border-radius:5px;overflow:hidden;margin:2px 0 8px}
+.bar i{display:block;height:100%;background:#2f855a}.bar i.over{background:#c0392b}
+table{border-collapse:collapse;width:100%}td{padding:6px 4px;border-bottom:1px solid #eceef2;vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+.big{font-size:26px;font-weight:700}
+.muted{color:#5b6677;font-size:13px}.err{color:#8f1d18;font-weight:600}
+pre{background:#0f1b2d;color:#e6edf7;padding:10px;border-radius:6px;overflow:auto;font-size:12px;max-height:340px;overflow-wrap:normal}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:#14263d;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0006}
+#tour button.plain{border-color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Kafka and EKS request desk</h1>
+<p>A team asks for a topic and a namespace. See what breaks, what it costs, and get the pull request. All teams, loads and prices are made up.</p>
+<button class="plain" id="start">Take the guided tour</button></header>
+<main>
+<section id="s-ask"><h2>1. The request</h2>
+<label for="sample">Sample request</label><select id="sample"></select>
+<form id="form"><div class="fields" id="fields" style="margin-top:8px"></div>
+<div class="row"><button type="submit">Check the request</button><span class="err" id="err" role="alert"></span></div></form>
+<p class="muted" id="platform"></p></section>
+<section id="s-checks"><h2 id="verdict" aria-live="polite">2. Platform rules</h2>
+<div class="row" style="margin:0 0 6px"><button id="fix" hidden>Apply the fixes</button></div>
+<ul class="checks" id="checks"></ul></section>
+<section id="s-cap"><h2>3. Room on the brokers and nodes</h2><div id="cap"></div></section>
+<section id="s-cost"><h2>4. Monthly cost to this team</h2><div id="cost"></div></section>
+<section id="s-slo"><h2>5. Service level</h2><div id="slo"></div></section>
+<section id="s-files"><h2>6. The pull request</h2>
+<div id="nofiles" class="muted" hidden>Fix the topic and team names first: no file is written from a name that fails the rule.</div>
+<div id="files"><label for="file">File</label><select id="file"></select><pre id="code" tabindex="0"></pre>
+<div class="row"><button id="copy" class="plain">Copy this file</button><span class="muted" id="copied" role="status"></span></div></div></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><b id="t-title"></b><div id="t-text"></div>
+<div class="row"><button id="t-next">Next</button><button class="plain" id="t-end">Close</button><span id="t-n"></span></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const FIELDS = [
+  ["team","Team"],["topic","Topic name"],["peak_mb_s","Peak MB/s"],["avg_mb_s","Average MB/s"],["message_kb","Message size KB"],
+  ["consumer_groups","Consumer groups"],["consumer_mb_s_per_partition","MB/s one consumer handles"],["partitions","Partitions"],
+  ["replication_factor","Replication factor"],["min_insync_replicas","min.insync.replicas"],["acks","Producer acks",["all","1","0"]],
+  ["retention_hours","Keep messages (hours)"],["schema_check","Schema check",["backward","full","none"]],["pods","Usual pods"],
+  ["max_pods","Most pods"],["cpu_per_pod","vCPU per pod"],["mem_gib_per_pod","GiB per pod"],
+  ["iam","Access",["this-topic","all-kafka"]],["availability_slo","Availability target %"]];
+const TEXT = ["team","topic","acks","schema_check","iam"];
+let samples = {}, last = null, asked = 0;
+
+$("fields").innerHTML = FIELDS.map(([k, label, opts]) => `<div><label for="f-${k}">${label}</label>${
+  opts ? `<select id="f-${k}">${opts.map(o => `<option>${o}</option>`).join("")}</select>`
+       : `<input id="f-${k}" ${TEXT.includes(k) ? 'type="text" autocapitalize="off"' : 'type="number" step="any"'} required>`
+  }</div>`).join("");
+
+const fill = q => FIELDS.forEach(([k]) => $("f-" + k).value = q[k]);
+const read = () => Object.fromEntries(FIELDS.map(([k]) => {
+  const v = $("f-" + k).value;
+  return [k, TEXT.includes(k) ? v : v === "" ? null : Number(v)];
+}));
+const bar = (name, pct, note) => `<div>${name}: <b>${pct}%</b> <span class="muted">${note}</span><div class="bar"><i class="${pct > 80 ? "over" : ""}" style="width:${Math.min(pct, 100)}%"></i></div></div>`;
+
+async function review() {
+  $("err").textContent = "";
+  const mine = ++asked;
+  let r, d;
+  try {
+    r = await fetch("/api/review", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(read())});
+    d = await r.json();
+  } catch { $("err").textContent = "The check could not be reached. Try again."; return false; }
+  if (mine !== asked) return false;
+  if (!r.ok) { $("err").textContent = d.detail || "The check failed. Try again."; return false; }
+  last = d;
+  const bad = d.checks.filter(c => !c.ok);
+  $("verdict").textContent = d.ready ? `2. Ready to merge: all ${d.checks.length} rules pass` : `2. Held: ${bad.length} of ${d.checks.length} rules fail`;
+  $("fix").hidden = d.ready || JSON.stringify(d.fixed) === JSON.stringify(read());
+  $("checks").innerHTML = [...bad, ...d.checks.filter(c => c.ok)].map(c => `<li><span class="tag ${c.ok ? "good" : "bad"}">${c.ok ? "PASS" : "FAIL"}</span><b>${esc(c.title)}</b><div class="muted">${esc(c.found)}</div>${c.fix ? `<div>${esc(c.fix)}</div>` : ""}</li>`).join("");
+  const c = d.capacity;
+  $("cap").innerHTML = bar("Broker disk", c.disk_after_pct, `was ${c.disk_before_pct}%, this topic adds ${c.disk_added_gb} GB a broker`)
+    + bar("Network in, one zone lost", c.net_in_zone_lost_pct, `normally ${c.net_in_pct}%`)
+    + bar("Network out, one zone lost", c.net_out_zone_lost_pct, `normally ${c.net_out_pct}%`)
+    + `<div>Pods at the most: <b>${c.cpu_at_max} vCPU, ${c.mem_at_max} GiB</b> <span class="muted">free with one zone lost: ${c.cpu_free_zone_lost} vCPU, ${c.mem_free_zone_lost} GiB</span></div>`;
+  $("cost").innerHTML = `<div class="big">$${d.cost.total.toLocaleString("en-US", {minimumFractionDigits: 2})}</div><div class="muted">$${d.cost.per_million_messages} per million messages</div><table>${
+    d.cost.lines.map(l => `<tr><td><b>${esc(l.name)}</b><div class="muted">${esc(l.basis)}</div></td><td class="n">$${l.usd.toFixed(2)}</td></tr>`).join("")}</table>`;
+  $("slo").innerHTML = `<p><b>${d.slo.budget_minutes} minutes</b> of failed publishing allowed in 30 days.</p><p>Page someone when errors pass <b>${d.slo.fast_burn_error_pct}%</b> over 1 hour or <b>${d.slo.slow_burn_error_pct}%</b> over 6 hours. Open a ticket when a consumer is ${d.slo.lag_alert_messages.toLocaleString("en-US")} messages (about 5 minutes) behind.</p>`;
+  const names = Object.keys(d.files), keep = $("file").value;
+  $("nofiles").hidden = names.length > 0; $("files").hidden = !names.length;
+  $("file").innerHTML = names.map(n => `<option>${esc(n)}</option>`).join("");
+  if (names.includes(keep)) $("file").value = keep;
+  show();
+  return true;
+}
+const show = () => { $("code").textContent = last.files[$("file").value] || ""; $("copied").textContent = ""; };
+$("file").onchange = show;
+$("form").onsubmit = async e => { e.preventDefault(); if (await review()) $("s-checks").scrollIntoView({behavior: "smooth"}); };
+$("sample").onchange = () => { fill(samples[$("sample").value].request); review(); };
+$("fix").onclick = () => { fill(last.fixed); review(); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("code").textContent); $("copied").textContent = "Copied."; }
+  catch { getSelection().selectAllChildren($("code")); $("copied").textContent = "Selected: copy it by hand."; }
+};
+
+const open_ = async key => { $("sample").value = key; fill(samples[key].request); await review(); };
+const STEPS = [
+  ["s-ask", "A request arrives", "The checkout team wants an order-events topic. Every field can be changed; Check the request runs it again.", () => open_("orders")],
+  ["s-checks", "What holds it back", "Each failed rule says what was found and what to do. Two copies and acks=1 can lose orders."],
+  ["s-checks", "Fixed in one press", "The fixes are now in the form and the rules have run again.", async () => { fill(last.fixed); await review(); }],
+  ["s-cap", "A zone goes down", "Disk and network are checked with a third of the brokers and nodes gone at peak."],
+  ["s-cost", "Cost has an owner", "Storage, copying between zones and pods, per team and per million messages. Change the hours kept and watch it move."],
+  ["s-slo", "What pages someone", "The availability target becomes an error budget and two burn alerts."],
+  ["s-files", "The pull request", "Terraform for the topic and its access, namespace limits, alerts, a GitHub Actions workflow and an on-call note."]];
+let step = 0;
+async function go(i) {
+  step = i;
+  const [id, title, text, act] = STEPS[i];
+  if (act) await act();
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("lit", s.id === id));
+  $("t-title").textContent = title; $("t-text").textContent = text; $("t-n").textContent = `${i + 1} of ${STEPS.length}`;
+  $("t-next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+  $("tour").hidden = false; document.body.classList.add("touring");
+  $(id).scrollIntoView({behavior: "smooth"});
+}
+const end = () => { $("tour").hidden = true; document.body.classList.remove("touring"); document.querySelectorAll("section").forEach(s => s.classList.remove("lit")); };
+$("start").onclick = () => go(0);
+$("t-next").onclick = () => step === STEPS.length - 1 ? end() : go(step + 1);
+$("t-end").onclick = end;
+
+fetch("/api/samples").then(r => r.json()).then(d => {
+  samples = d.samples;
+  $("sample").innerHTML = Object.entries(samples).map(([k, s]) => `<option value="${k}">${esc(s.label)}</option>`).join("");
+  const c = d.cluster, n = d.nodes;
+  $("platform").textContent = `Made-up platform: ${c.brokers} Kafka brokers in ${c.zones} zones, ${c.disk_gb} GB disk each, ${n.count} EKS nodes of ${n.vcpu} vCPU.`;
+  open_("orders");
+});
+</script>
+</body>
+</html>
