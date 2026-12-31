@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakehouse access desk</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#17202b;--soft:#526072;--line:#d8dee6;--accent:#0b5cad;--bad:#a11d2a;--good:#146c43}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{margin:8px 0 4px;font-size:1.5rem}h2{margin:0 0 6px;font-size:1.15rem}
+p{margin:6px 0}.soft{color:var(--soft)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+section.lit,.lit{outline:3px solid #e59b00;outline-offset:2px}
+textarea{width:100%;font:13px/1.45 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+input{font:inherit;width:6em;padding:6px;border:1px solid var(--line);border-radius:6px}
+button{font:inherit;padding:9px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer;margin:4px 6px 4px 0}
+button.main,button[aria-pressed=true]{background:var(--accent);color:#fff}
+.item{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+code,pre{font:13px/1.45 ui-monospace,monospace;background:#eef1f5;border-radius:4px}
+code{padding:1px 4px}pre{padding:8px;white-space:pre-wrap;margin:4px 0}
+.bad{color:var(--bad);font-weight:600}.good{color:var(--good);font-weight:600}
+#tour{position:sticky;bottom:0;background:#17202b;color:#fff;border-radius:10px 10px 0 0;padding:10px 14px}
+#tour button{border-color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Lakehouse access desk</h1>
+<p>Three checks a Databricks platform owner makes before trusting a data platform: who can reach what, whether AI-written SQL gives the right answer, and what is overdue, late or idle.</p>
+<p class="soft">Every record is made up. No Databricks, Azure or AI service is connected: the grant rules are Python, and the SQL runs on SQLite.</p>
+<button class="main" id="start-tour">Start the guided tour</button>
+
+<section id="access">
+<h2>1. Unity Catalog grants against the role model</h2>
+<p class="soft">Edit the export or paste your own <code>GRANT … ON … TO `name`;</code> lines. Nothing is stored.</p>
+<label for="grants">Grants export</label>
+<textarea id="grants" rows="10" spellcheck="false"></textarea>
+<button class="main" id="review">Review grants</button>
+<button id="fix">Apply the suggested statements</button>
+<button id="reset">Reset the sample</button>
+<div id="access-out" aria-live="polite"></div>
+<details><summary>The role model</summary><div id="roles"></div></details>
+</section>
+
+<section id="gate">
+<h2>2. AI-written SQL gate</h2>
+<p class="soft">A query ships only if its result matches a known-good answer and it follows the team standard. Read-only: one SELECT.</p>
+<div id="tasks"></div>
+<p id="task-title"></p>
+<label for="sql">Query to check (starts as the sample "AI draft")</label>
+<textarea id="sql" rows="7" spellcheck="false"></textarea>
+<button class="main" id="check">Check the query</button>
+<button id="draft">Load the AI draft</button>
+<button id="repair">Load a repaired version</button>
+<div id="gate-out" aria-live="polite"></div>
+</section>
+
+<section id="health">
+<h2>3. Credentials, pipeline SLAs and cost</h2>
+<label>Rotate every <input id="age" type="number" value="90" min="1" max="3650"> days</label><br>
+<label>Accept idle up to <input id="idle" type="number" value="30" min="0" max="100"> %</label><br>
+<button class="main" id="run-ops">Recalculate</button>
+<div id="ops-out" aria-live="polite"></div>
+</section>
+
+<div id="tour" role="region" aria-label="Guided tour" hidden>
+<p id="tour-text" aria-live="polite"></p>
+<button id="tour-next" class="main">Next</button><button id="tour-end">End tour</button>
+</div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+let data, task = "revenue";
+
+async function call(url, body) {
+  try {
+    const r = await fetch(url, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+    return await r.json();
+  } catch { return {error: "The server did not answer. Try again.", field: "network"}; }
+}
+function refused(out, r) {
+  if (!r.error) return false;
+  out.replaceChildren(el("p", r.field + ": " + r.error, "bad"));
+  return true;
+}
+async function review() {
+  const out = $("access-out"), r = await call("/api/access", {grants: $("grants").value});
+  if (refused(out, r)) return;
+  const n = r.findings.length;
+  out.replaceChildren(el("p", n ? `${n} grant problems in ${r.grants} statements` : `No problems in ${r.grants} statements`, n ? "bad" : "good"));
+  for (const f of r.findings) {
+    const box = el("div", undefined, "item");
+    box.append(el("strong", `${f.rule}: ${f.who} on ${f.object} (line ${f.line})`), el("p", f.why), el("pre", f.fix.join("\n")));
+    out.append(box);
+  }
+}
+async function fix() {
+  const r = await call("/api/access/fix", {grants: $("grants").value});
+  if (refused($("access-out"), r)) return;
+  $("grants").value = r.grants;
+  await review();
+}
+function reset() { $("grants").value = data.grants; $("access-out").replaceChildren(); }
+function pick(name) {
+  task = name;
+  for (const b of $("tasks").children) b.setAttribute("aria-pressed", b.dataset.task === name);
+  $("task-title").textContent = "Task: " + data.tasks[name].title;
+  load("ai");
+}
+function load(which) { $("sql").value = data.tasks[task][which]; $("gate-out").replaceChildren(); }
+async function check() {
+  const out = $("gate-out"), r = await call("/api/sql", {task, sql: $("sql").value});
+  if (refused(out, r)) return;
+  out.replaceChildren(el("p", r.verdict === "PASS" ? "PASS: may ship" : "BLOCKED: does not ship", r.verdict === "PASS" ? "good" : "bad"));
+  out.append(el("p", r.answer_matches ? "Result matches the known-good answer." : `Result differs from the known-good answer (${r.rows} rows, expected ${r.expected_rows}).`));
+  if (r.total) out.append(el("p", `Total: $${r.total.got_usd.toLocaleString("en-US")}, expected $${r.total.expected_usd.toLocaleString("en-US")}`));
+  for (const f of r.findings) out.append(el("p", `${f.rule}: ${f.why}`, "item"));
+  out.append(el("pre", [r.columns.join(" | "), ...r.sample.map(row => row.join(" | "))].join("\n")));
+}
+async function ops() {
+  const out = $("ops-out"), r = await call(`/api/ops?max_age=${encodeURIComponent($("age").value)}&idle=${encodeURIComponent($("idle").value)}`);
+  if (refused(out, r)) return;
+  const row = (title, note, bad) => { const d = el("div", undefined, "item"); d.append(el("strong", title), el("p", note, bad ? "bad" : "good")); return d; };
+  out.replaceChildren(el("h3", "Credentials"));
+  for (const c of r.credentials) out.append(row(`${c.name} (${c.kind}), ${c.age_days} days old`, c.problems.join("; ") || "within rotation", c.problems.length));
+  out.append(el("h3", "Pipeline SLAs, last 7 runs"));
+  for (const p of r.pipelines) out.append(row(`${p.name}, due ${p.sla}`, `${p.met_percent}% on time` + (p.late.length ? `, late at ${p.late.join(", ")}` : ""), p.late.length));
+  out.append(el("h3", `Cost: up to $${r.saving_usd.toLocaleString("en-US")} a month above the idle limit`));
+  for (const w of r.workloads) out.append(row(`${w.name}: ${w.compute}`, `$${w.usd_month.toLocaleString("en-US")} a month, ${w.idle_percent}% idle` + (w.saving_usd ? `, $${w.saving_usd.toLocaleString("en-US")} above the limit` : ""), w.saving_usd));
+  out.append(el("p", "Estimate: monthly cost × (idle share − accepted share).", "soft"));
+}
+const tour = [
+  ["access", "Review the grants export. It holds a grant to a person, one to every account user, a write by people in prod and more.", async () => { reset(); await review(); }],
+  ["access", "Apply the suggested statements and review again. The missing USE privileges are added, not only the bad ones removed.", fix],
+  ["gate", "The AI draft of the revenue query joins payments, so a booking paid in two parts counts twice. It is blocked.", async () => { pick("revenue"); await check(); }],
+  ["gate", "The repaired query gives the known-good answer and passes.", async () => { load("fixed"); await check(); }],
+  ["gate", "The second draft would email guests who never agreed to marketing. It is blocked too.", async () => { pick("offer"); await check(); }],
+  ["health", "Overdue secrets, a plaintext token, late pipeline runs and idle spend, under limits you can change.", ops],
+];
+let step = 0;
+async function show(i) {
+  step = i;
+  const [id, text, act] = tour[i];
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("lit", s.id === id));
+  $("tour").hidden = false;
+  $("tour-text").textContent = `Step ${i + 1} of ${tour.length}. ${text}`;
+  $("tour-next").textContent = i === tour.length - 1 ? "Finish" : "Next";
+  $("tour-next").disabled = true;
+  await act();
+  $(id).scrollIntoView({block: "start"});
+  $("tour-next").disabled = false;
+}
+function endTour() { $("tour").hidden = true; document.querySelectorAll("section").forEach(s => s.classList.remove("lit")); }
+(async () => {
+  data = await call("/api/start");
+  if (data.error) return refused($("access-out"), data);
+  for (const [name, t] of Object.entries(data.tasks)) {
+    const b = el("button", t.title); b.dataset.task = name; b.onclick = () => pick(name); $("tasks").append(b);
+  }
+  for (const [s, r] of Object.entries(data.roles)) $("roles").append(el("p", `${s}: read ${r.read.join(", ")}; write ${r.write.join(", ")}`, "item"));
+  reset(); pick("revenue"); await ops();
+  $("review").onclick = review; $("fix").onclick = fix; $("reset").onclick = reset;
+  $("check").onclick = check; $("draft").onclick = () => load("ai"); $("repair").onclick = () => load("fixed");
+  $("run-ops").onclick = ops; $("start-tour").onclick = () => show(0);
+  $("tour-next").onclick = () => step === tour.length - 1 ? endTour() : show(step + 1);
+  $("tour-end").onclick = endTour;
+})();
+</script>
+</body>
+</html>
