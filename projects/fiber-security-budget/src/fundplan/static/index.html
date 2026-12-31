@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security budget: what to fund, what risk stays</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Which security projects do we fund, and what risk stays?</h1>
+  <p class="lead">A planner for a made-up fiber internet company.<br>
+  <b>In:</b> a yearly budget and ten possible security projects.<br>
+  <b>Out:</b> a 3-year plan, what is left out, and how much money the company should still expect to lose to attacks each year.</p>
+  <form id="form">
+    <label for="budget">Security project budget for each of 3 years, in dollars</label>
+    <div class="go"><input id="budget" inputmode="numeric" maxlength="12" autocomplete="off"><button id="fund" type="submit">Fund the projects</button></div>
+  </form>
+  <p class="links"><button type="button" class="link" id="tour-start">Show me around (4 steps)</button>
+  <button type="button" class="link" id="reset">Start over</button></p>
+  <p id="msg" role="alert"></p>
+</header>
+
+<section id="result" hidden>
+  <div id="answer" class="card answer" aria-live="polite"></div>
+  <div id="change" class="card change" hidden></div>
+  <div class="try">
+    <button type="button" id="cut">Cut the budget by a fifth</button>
+    <span>or force a project in, further down.</span>
+  </div>
+
+  <div id="plan-box">
+    <h2>The plan</h2>
+    <div id="years" class="years"></div>
+    <h3>Left out, and why</h3>
+    <ul id="out" class="out"></ul>
+  </div>
+
+  <div id="risk-box">
+    <h2>What risk is left</h2>
+    <p class="note" id="limit-note"></p>
+    <ul id="risks" class="risks"></ul>
+  </div>
+
+  <h2>You decide the order</h2>
+  <p class="note">The program proposes an order: most expected loss removed per dollar first. Money is handed out down this list, year by year.</p>
+  <p><button type="button" id="proposed">Back to the proposed order</button></p>
+  <ol id="order" class="order"></ol>
+
+  <h2>How bad can one year be?</h2>
+  <p class="note" id="curve-note"></p>
+  <div id="curve"></div>
+</section>
+
+<section id="inputs">
+  <details id="method">
+    <summary>The made-up inputs and how the numbers are worked out</summary>
+    <div id="method-body"></div>
+  </details>
+</section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next">Next</button>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

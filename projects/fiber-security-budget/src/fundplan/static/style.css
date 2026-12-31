@@ -1,0 +1,43 @@
+:root{--ink:#1d2330;--soft:#535c6e;--line:#d9d5ca;--paper:#f7f5ef;--card:#fff;--act:#1f4fbf;--bad:#a32b12;--good:#1d6b3f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:16px 16px 160px}
+h1{font-size:clamp(1.45rem,4.6vw,2.1rem);line-height:1.15;margin:6px 0 10px}
+h2{font-size:1.25rem;margin:30px 0 8px}h3{font-size:1.02rem;margin:16px 0 6px}
+.lead{margin:0 0 12px;max-width:48rem}
+label{display:block;font-weight:600;margin-bottom:4px}
+.go{display:flex;flex-wrap:wrap;gap:8px}
+input{font:inherit;font-size:1.15rem;padding:10px;width:11rem;border:2px solid var(--ink);border-radius:6px;background:#fff}
+button{font:inherit;padding:8px 12px;border:1px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;min-height:40px}
+#fund,#cut,#tour-next{background:var(--act);border-color:var(--act);color:#fff;font-weight:600}
+button.link{border:0;background:none;color:var(--act);text-decoration:underline;padding:4px 0;margin-right:16px;min-height:32px}
+.links{margin:8px 0 0}
+#msg{color:var(--bad);font-weight:600;margin:6px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+.answer p{margin:0 0 6px}.big{font-size:1.35rem;font-weight:700}
+.change{border-left:6px solid var(--act)}.change p{margin:0 0 4px}
+.up{color:var(--bad);font-weight:600}.down{color:var(--good);font-weight:600}
+.try{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{color:var(--soft);margin:0 0 8px}
+.years{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.year{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--ink);border-radius:8px;padding:10px}
+.year h3{margin:0}.year ul{padding-left:18px;margin:8px 0}
+ul.out,ul.risks,ol.order{list-style:none;padding:0;margin:0}
+.out li,.risks li,.order li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:6px}
+.risks li.vp{border:2px solid var(--bad)}
+.flag{display:inline-block;background:var(--bad);color:#fff;border-radius:4px;padding:1px 8px;font-size:.85rem;font-weight:700;margin-left:6px}
+.bar{height:10px;background:#ebe8df;border-radius:5px;margin-top:6px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.bar b{position:absolute;top:0;bottom:0;width:2px;background:var(--bad)}
+.order .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:.85rem;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px;white-space:nowrap}
+#curve svg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+#curve text{font-size:13px;fill:var(--soft)}
+details{margin-top:30px}summary{cursor:pointer;font-weight:600;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{border:1px solid var(--line);padding:4px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+a{color:var(--act)}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px}
+#tour p{margin:0 0 8px}
+.lit{outline:4px solid #e0a100;outline-offset:3px}
+@media(max-width:700px){.years{grid-template-columns:1fr}}
+[hidden]{display:none!important}
