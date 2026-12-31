@@ -96,7 +96,7 @@ func (in Instance) Validate() error {
 		{"dead_tuple_pct", st.DeadTuplePct, 0, 100},
 	} {
 		if math.IsNaN(c.v) || c.v < c.lo || c.v > c.hi {
-			return &FieldError{c.name, fmt.Sprintf("must be between %g and %g", c.lo, c.hi)}
+			return &FieldError{c.name, fmt.Sprintf("must be between %.0f and %.0f", c.lo, c.hi)}
 		}
 	}
 	return nil

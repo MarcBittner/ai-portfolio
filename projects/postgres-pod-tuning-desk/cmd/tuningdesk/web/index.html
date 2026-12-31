@@ -66,6 +66,7 @@ function field(box, key, label) {
 }
 POD.forEach(([k, l]) => field('g-pod', k, l)); SET.forEach(k => field('g-settings', k)); STAT.forEach(k => field('g-stats', k))
 
+const count = n => n + (n === 1 ? ' finding' : ' findings')
 const num = k => $('i-' + k).value.trim() === '' ? -1 : Number($('i-' + k).value)
 const collect = keys => Object.fromEntries(keys.map(k => [k, num(k)]))
 const fill = (keys, obj) => keys.forEach(k => $('i-' + k).value = obj[k])
@@ -104,7 +105,7 @@ async function check() {
   try { r = await post('api/analyze', body) } catch (e) { clearResults('Not checked.'); problem(e); return }
   const out = $('out'); out.replaceChildren()
   const high = r.findings.filter(f => f.severity === 'high').length
-  out.append(el('p', r.findings.length ? r.findings.length + ' findings for ' + name + ', ' + high + ' high' : 'No findings for ' + name + '. Settings fit this pod.'))
+  out.append(el('p', r.findings.length ? count(r.findings.length) + ' for ' + name + ', ' + high + ' high' : 'No findings for ' + name + '. Settings fit this pod.'))
   out.append(bar('Memory the server can ask for now', r.memory_now_mb, r.memory_limit_mb), bar('After the changes', r.memory_after_mb, r.memory_limit_mb))
   const rank = {high: 0, medium: 1, low: 2}
   for (const f of r.findings.sort((a, b) => rank[a.severity] - rank[b.severity])) {
@@ -153,7 +154,7 @@ fetch('api/fleet').then(r => r.json()).then(list => {
   fleet = list
   for (const x of list) {
     const b = el('button'); b.type = 'button'; b.dataset.n = x.name
-    b.append(el('strong', x.name), el('div', x.memory_mb / 1024 + ' GB, ' + x.vcpu + ' vCPU', 'mute'), el('div', x.total ? x.total + ' findings' + (x.high ? ', ' + x.high + ' high' : '') : 'no findings', x.high ? 'high' : 'mute'))
+    b.append(el('strong', x.name), el('div', x.memory_mb / 1024 + ' GB, ' + x.vcpu + ' vCPU', 'mute'), el('div', x.total ? count(x.total) + (x.high ? ', ' + x.high + ' high' : '') : 'no findings', x.high ? 'high' : 'mute'))
     b.onclick = () => pick(x.name); $('fleet').append(b)
   }
   pick(list[0].name)
