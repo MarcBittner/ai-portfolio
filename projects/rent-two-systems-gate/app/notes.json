@@ -1,0 +1,6 @@
+{
+ "210": "The books hold no Base rent because JE-005 appears to have posted the December rent to Other income instead. Check JE-005 against the lease file's monthly base rent terms to confirm it should be reclassified.",
+ "330": "Lease amendment 1 waives December base rent, so the rent roll likely was not updated for the waiver. Check the signed Lease amendment 1 to confirm.",
+ "420": "The lease starts mid-December and bills part months by the day, so the books likely reflect a prorated charge while the rent roll shows the full month. Check the lease file's start date and proration clause against JE-014.",
+ "510": "The lease ended November 30 with keys returned, so JE-017 appears to have billed December rent in error. Check the lease file's end date and key return, and confirm no holdover before reviewing JE-017."
+}
