@@ -38,6 +38,7 @@ dialog::backdrop{background:rgba(10,20,30,.55)}
 .side>div{min-width:0}
 h3{font-size:1rem;margin:.6em 0 .2em}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:#17202a;color:#fff;border-radius:12px;padding:14px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#tour button{color:#17202a}
 .lit{outline:4px solid #0b57a4;outline-offset:3px;border-radius:8px}
 table{border-collapse:collapse;width:100%}
 td{border-bottom:1px solid #d5dbe1;padding:4px 6px;vertical-align:top}
@@ -81,14 +82,14 @@ td{border-bottom:1px solid #d5dbe1;padding:4px 6px;vertical-align:top}
     <div class="tile rewrite"><b id="n-rewrite"></b>✎ a person rewrites</div>
   </div>
   <h2>Groups, in order</h2>
-  <p class="small">A group starts when the one before it is finished, because its objects use what was moved before. Tap any object to see the old code beside the new.</p>
+  <p class="small">A group starts when the one before it is finished, because its items use what was moved before. Tap any item to see the old code beside the new.</p>
   <div id="waves"></div>
   <details class="card">
     <summary>How this is worked out, and what is made up</summary>
     <p>The open library <a href="https://github.com/tobymao/sqlglot">sqlglot</a> reads each SQL Server statement and writes it in Databricks SQL. Each rewritten statement is read once more as Databricks SQL. That checks the grammar only: nothing has been run.</p>
     <p>A person is needed where sqlglot cannot convert, where it would write something wrong (variables; money columns, see <a href="https://learn.microsoft.com/en-us/sql/t-sql/data-types/money-and-smallmoney-transact-sql">Microsoft's ranges</a>), and for cursors, loops, SQL built from text, and error handling.</p>
     <p>The order comes from the table names found in the SQL: what reads a table waits for the program that fills it. Names inside a text string are not seen.</p>
-    <p>Dates: Monday to Friday from 1 February 2027, public holidays not counted. One engineer does one object at a time. "Holds it up" means: if that one object were already done, the last day would move earlier by more than for any other object.</p>
+    <p>Dates: Monday to Friday from 1 February 2027, public holidays not counted. One engineer does one item at a time. "Holds it up" means: if that one item were already done, the last day would move earlier by more than for any other item.</p>
     <p>Days of work are made up for this demo, not measured:</p>
     <table id="effort"></table>
     <p>Migration tools work in similar first steps, for example Databricks' <a href="https://databrickslabs.github.io/lakebridge/docs/overview/">Lakebridge</a> (analyzer, transpiler, reconciler). This page does not use Lakebridge and does not compare any data.</p>
@@ -147,19 +148,19 @@ async function load(next) {
 
 function render(before) {
   $("result").hidden = false;
-  $("end").textContent = `Last object moved on ${day(plan.end)}, with ${plural(plan.engineers, "engineer")} (${plural(plan.working_days, "working day")}).`;
+  $("end").textContent = `The move ends on ${day(plan.end)}, with ${plural(plan.engineers, "engineer")} (${plural(plan.working_days, "working day")}).`;
   const h = plan.holder;
   $("holder").textContent = h
-    ? `What holds it up: ${h.name}. Already done, the move would end ${plural(h.saves, "working day")} sooner. ${h.waiting ? plural(h.waiting, "other object") + " wait for it." : "Nothing else waits for it."}`
-    : "No single object holds it up: finishing any one of them early would not move the last day.";
+    ? `What holds it up: ${h.name}. Already done, the move would end ${plural(h.saves, "working day")} sooner. ${h.waiting ? plural(h.waiting, "other item") + (h.waiting === 1 ? " waits for it." : " wait for it.") : "Nothing else waits for it."}`
+    : "No single item holds it up: finishing any one of them early would not move the last day.";
   $("holderbtn").hidden = !h;
   const c = $("change");
   c.hidden = !before;
   if (before) {
-    const was = before.holder ? before.holder.name : "no single object";
-    const now = h ? h.name : "no single object";
+    const was = before.holder ? before.holder.name : "no single item";
+    const now = h ? h.name : "no single item";
     c.textContent = `Before: ${day(before.end)}, held up by ${was}. Now: ${day(plan.end)}, held up by ${now}.`
-      + (was === now ? " The same object still holds it up: the dates moved, the order did not." : "");
+      + (was === now ? " The same item still holds it up: the dates moved, the order did not." : "");
   }
   $("eng").textContent = plan.engineers;
   $("less").disabled = plan.engineers <= 1;
@@ -169,7 +170,7 @@ function render(before) {
   for (const k of ["auto", "finish", "rewrite"]) $("n-" + k).textContent = plan.counts[k];
   $("waves").replaceChildren(...plan.waves.map(w => {
     const box = el("div", undefined, "card");
-    box.append(el("b", `Group ${w.number}: ${day(w.start)} to ${day(w.end)} (${plural(w.objects.length, "object")})`));
+    box.append(el("b", `Group ${w.number}: ${day(w.start)} to ${day(w.end)} (${plural(w.objects.length, "item")})`));
     const list = el("div", undefined, "objs");
     for (const o of w.objects) {
       const b = el("button", `${MARK[o.status]} ${o.name}`, `obj ${o.status}${h && h.name === o.name ? " holder" : ""}`);
@@ -197,10 +198,10 @@ async function show(name) {
 }
 
 const STEPS = [
-  ["answer", "This is the answer: the day the last object is moved, and the one object that holds that day back."],
+  ["answer", "This is the answer: the day the move ends, and the one item that holds that day back."],
   ["controls", "Take one engineer away, or pick a week nobody works. The date is worked out again, and the line above shows before and after."],
   ["tiles", "The converter rewrote the green ones. Yellow need a small finish by a person, red need rewriting."],
-  ["waves", "Groups move in this order. Tap any object to read the old SQL Server code beside the Databricks version and why a person is needed."],
+  ["waves", "Groups move in this order. Tap any item to read the old SQL Server code beside the Databricks version and why a person is needed."],
 ];
 let step = -1;
 function tour(n) {

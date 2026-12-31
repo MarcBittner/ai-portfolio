@@ -57,6 +57,6 @@ def plan(engineers: int = Query(2, ge=1, le=6), off: str = Query("", max_length=
 def one(name: str):
     o = BY_NAME.get(name[:60])
     if not o:
-        raise HTTPException(404, "name: no such object")
+        raise HTTPException(404, "name: no such item")
     needed_by = sorted(x["name"] for x in OBJECTS if o["name"] in x["needs"])
     return {k: o[k] for k in ("name", "kind", "status", "why", "sql", "new_sql", "days", "needs")} | {"needed_by": needed_by}

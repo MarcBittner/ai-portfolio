@@ -2,8 +2,8 @@
 
 [![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://sqlserver-wave-planner.demo.tanglement.ai)
 
-It reads the SQL of a warehouse and answers three things: which objects a converter rewrites, which need a person and why,
-and in which groups and on which dates they move. The shop, its 40 objects and the days of work are made up.
+It reads the SQL of a warehouse and answers three things: which items a converter rewrites, which need a person and why,
+and in which groups and on which dates they move. The shop, its 40 items and the days of work are made up.
 Nothing is run on Databricks.
 
 **Live: [sqlserver-wave-planner.demo.tanglement.ai](https://sqlserver-wave-planner.demo.tanglement.ai)**
@@ -11,7 +11,7 @@ Nothing is run on Databricks.
 ## Try it
 
 1. Press **Make the plan**.
-2. Press **− one** under Engineers. The last day moves, and another object holds it up.
+2. Press **− one** under Engineers. The last day moves, and another item holds it up.
 3. Pick a week nobody works. Every later date moves.
 4. Tap `mart.last_sale_per_store` to see T-SQL `CROSS APPLY` beside the Databricks `LATERAL` join.
 
