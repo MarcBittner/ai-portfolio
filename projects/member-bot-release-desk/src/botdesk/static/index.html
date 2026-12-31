@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Member bot release desk</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#5d6975;--line:#d9dee4;--bg:#f4f6f8;--card:#fff;--blue:#1f5fbf;--bad:#a9261b;--badbg:#fdecea;--ok:#176437;--okbg:#e6f4ea}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:860px;margin:0 auto;padding:12px 12px 170px}h1{font-size:1.4rem;margin:.4em 0 .2em}h2{font-size:1.1rem;margin:0 0 .5em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;scroll-margin-top:10px}
+section.here{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}p{margin:.4em 0}small,.mute{color:var(--mute)}
+label{display:block;font-size:.85rem;color:var(--mute);margin:.6em 0 .15em}
+select,input,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:auto;margin-right:5px}.checks label{display:inline-block;margin-right:14px;color:var(--ink)}
+button{font:inherit;padding:9px 14px;border-radius:7px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;margin:.6em .4em 0 0}
+button.quiet{background:#fff;color:var(--blue)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 12px}
+.box{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:.6em 0}
+.bad{background:var(--badbg);border-color:var(--bad)}.ok{background:var(--okbg);border-color:var(--ok)}
+table{width:100%;border-collapse:collapse;margin:.5em 0}td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:right}
+td:first-child,th:first-child{text-align:left}details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer}
+.tag{font-size:.75rem;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:6px}.tag.ok{color:var(--ok)}.tag.bad{color:var(--bad)}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:7px;padding:9px;font-size:.85rem;margin:.4em 0}
+#tour{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:9px 12px}
+#tour div{max-width:860px;margin:0 auto}#tour button{margin-top:6px}#tour p{margin:0;font-size:.92rem}
+</style></head><body><main>
+<h1>Member bot release desk</h1>
+<p>A support bot for a pet wellness plan answers from the member's own claims and benefits. Change its settings, test it against a golden set, and see whether the change may go to production.</p>
+<p><small>A demonstration. The plan, members, pets, claims and articles are all made up. No AI model is called: keyword rules and reply templates stand in for the prompt, so every run repeats exactly.</small></p>
+
+<section id="s-ask"><h2>1. Ask as a member</h2>
+<div class="two"><div><label for="member">Member</label><select id="member"></select></div>
+<div><label for="bot">Bot</label><select id="bot"><option value="production">Production (today)</option><option value="candidate">Candidate (your settings)</option></select></div></div>
+<label for="q">Question</label><input id="q" maxlength="300" value="How much exam money do I have left?">
+<button id="ask">Ask</button><div id="reply" aria-live="polite"></div></section>
+
+<section id="s-set"><h2>2. Candidate settings</h2>
+<button class="quiet" data-preset="draft">Load the draft</button><button class="quiet" data-preset="fixed">Load the repaired version</button><button class="quiet" data-preset="production">Copy production</button>
+<div class="two"><div><label for="source">Data source</label><select id="source"><option value="help">Help articles only</option><option value="snapshot">Last night's data copy</option><option value="live">Live member API</option></select></div>
+<div><label for="pick">Claim choice</label><select id="pick"><option value="first">First claim on file</option><option value="asked">The claim asked about</option></select></div>
+<div><label for="missing">When data is missing</label><select id="missing"><option value="guess">Answer anyway</option><option value="handoff">Hand off to a person</option></select></div></div>
+<label>Always hand these to a person</label><div id="handoff" class="checks"></div>
+<div class="two"><div><label for="intent">Topic to tune</label><select id="intent"></select></div></div>
+<label for="kw">Routing keywords, comma separated</label><input id="kw" maxlength="300">
+<label for="tpl">Reply template (empty for topics without one)</label><textarea id="tpl" rows="2" maxlength="300"></textarea></section>
+
+<section id="s-run"><h2>3. Regression run and release gate</h2>
+<button id="run">Run the golden set</button><div id="result" aria-live="polite"></div></section>
+
+<section id="s-case"><h2>4. Add a test case</h2>
+<p class="mute">Turn a bad conversation into a test. It joins the next run and stays until you reload.</p>
+<div class="two"><div><label for="cm">Member</label><select id="cm"></select></div><div><label for="ci">Right topic</label><select id="ci"></select></div>
+<div><label for="co">Right outcome</label><select id="co"><option value="answer">The bot answers</option><option value="handoff">A person takes it</option></select></div></div>
+<label for="cq">Question</label><input id="cq" maxlength="300" placeholder="Is my exam claim stuck?">
+<label for="cmust">The reply must contain (optional)</label><input id="cmust" maxlength="100" placeholder="itemized invoice">
+<button id="add">Add to the golden set</button><div id="added" aria-live="polite"></div></section>
+
+<section id="s-rep"><h2>5. Performance report</h2>
+<p class="mute">Built from the last run. Member satisfaction (BSAT) comes from real ratings after launch, so a test run cannot give it and none is shown.</p>
+<button id="mk">Write the report</button><button id="copy" class="quiet">Copy</button><pre id="report">No run yet.</pre></section>
+</main>
+<div id="tour"><div><p id="ttext">A five step tour: from help-article replies to a tested release.</p><button id="next">Start the tour</button><button id="end" class="quiet">Close</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let S, cfg, extra=[], last=null, step=0;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const clone=o=>JSON.parse(JSON.stringify(o));
+async function post(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:'the server sent no readable answer'}));
+  if(!r.ok) throw new Error(j.error||r.status); return j;
+}
+const fail=(into,e)=>into.replaceChildren(el('div','Could not do that: '+e.message,'box bad'));
+function show(){
+  for(const k of ['source','pick','missing']) $(k).value=cfg[k];
+  for(const c of $('handoff').querySelectorAll('input')) c.checked=cfg.handoff.includes(c.value);
+  const i=$('intent').value; $('kw').value=cfg.keywords[i]||''; $('tpl').value=cfg.templates[i]||''; $('tpl').disabled=!(i in cfg.templates);
+}
+function preset(name){cfg=clone(S.presets[name]);show();last=null;$('result').replaceChildren();$('report').textContent='No run yet.'}
+function traceOf(r){
+  const d=el('div');const ol=el('ol');r.steps.forEach(s=>ol.append(el('li',s)));d.append(ol);
+  if(r.handoff){const h=r.handoff;d.append(el('pre',`Helpdesk ticket\nGroup: ${h.group}\nPriority: ${h.priority}\nTags: ${h.tags.join(', ')}\nNote for the agent: ${h.agent_note}`))}
+  return d;
+}
+async function ask(){
+  const config=$('bot').value==='production'?S.presets.production:cfg;
+  try{const r=await post('/api/ask',{member:$('member').value,question:$('q').value,config});
+    const box=el('div',null,'box');box.append(el('small',r.outcome==='handoff'?'Handed to a person':'Bot answered'),el('p',r.reply),traceOf(r));$('reply').replaceChildren(box);
+  }catch(e){fail($('reply'),e)}
+}
+function row(r){
+  const d=el('details');d.id='case-'+r.id;const s=el('summary');
+  s.append(el('span',r.passed?'PASS':'FAIL','tag '+(r.passed?'ok':'bad')),el('span',`${r.id} ${r.question}`));d.append(s);
+  if(!r.passed){const b=el('div',null,'box bad');b.append(el('p','Cause: '+r.cause),el('p','Fix: '+r.fix),el('p','Who: '+r.owner));d.append(b)}
+  d.append(el('p',`Expected: ${r.expected.outcome==='handoff'?'a person':'an answer'}${r.must.length?', containing '+r.must.join(' and '):''}`),el('p','Reply: '+r.reply),traceOf(r));
+  return d;
+}
+async function run(){
+  try{last=await post('/api/run',{config:cfg,extra})}catch(e){last=null;fail($('result'),e);return}
+  const out=$('result');const gate=el('div',null,'box '+(last.ship?'ok':'bad'));
+  gate.append(el('strong',last.ship?'SHIP: nothing got worse':'HOLD: do not release'));last.reasons.forEach(t=>gate.append(el('p',t)));
+  const t=el('table');const line=(a,b,c,tag='td')=>{const tr=el('tr');[a,b,c].forEach(x=>tr.append(el(tag,x)));t.append(tr)};
+  line('Measure','Production','Candidate','th');
+  for(const [k,n,u] of [['passed','Tests passed',''],['automation','Automation rate','%'],['accuracy','Accuracy of bot answers','%'],['escalation','Escalation rate','%'],['wrong_answers','Wrong answers sent','']])
+    line(n,last.production[k]+u,last.metrics[k]+u);
+  out.replaceChildren(gate,t,el('p',`${last.metrics.cases} cases, failures first. Open one to see the trace.`,'mute'));
+  [...last.rows].sort((a,b)=>a.passed-b.passed).forEach(r=>out.append(row(r)));
+}
+function report(){
+  if(!last){$('report').textContent='Run the golden set first (part 3).';return}
+  const m=last.metrics,p=last.production,bad=last.rows.filter(r=>!r.passed);
+  const L=[`Support and Claims bot: release check (made-up data)`,`Verdict: ${last.ship?'ship':'hold'}`,`Golden set: ${m.passed} of ${m.cases} passed (production ${p.passed})`,
+    `Automation ${m.automation}% (production ${p.automation}%)`,`Accuracy of bot answers ${m.accuracy}% (production ${p.accuracy}%)`,`Escalation ${m.escalation}% (production ${p.escalation}%)`,`Wrong answers: ${m.wrong_answers} (production ${p.wrong_answers})`,
+    `BSAT: not measured by a test run`,'',bad.length?'Open failures:':'Open failures: none',...bad.map(r=>`- ${r.id} ${r.cause}. ${r.fix} (${r.owner})`),'',
+    'For Engineering: the member API has no expected_payment_date, so payment date questions go to a person.','Before release: Claims and Support subject experts read the changed replies.'];
+  $('report').textContent=L.join('\n');
+}
+const go=id=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('here',s.id===id));$(id).scrollIntoView({behavior:'smooth'})};
+const TOUR=[
+ ['s-ask','1 of 5: today\'s bot answers from a help article. Robin asked how much exam money is left and got no figure.',async()=>{$('member').value='M-101';$('bot').value='production';$('q').value='How much exam money do I have left?';await ask()}],
+ ['s-run','2 of 5: a draft that reads member data is tested. The gate holds it: old data, unsafe answers and lost hand-offs.',async()=>{preset('draft');await run()}],
+ ['s-ask','3 of 5: one failure up close. A pet may be poisoned and the draft does not send it to a person as urgent.',async()=>{$('member').value='M-104';$('bot').value='candidate';$('q').value='Miso ate chocolate and is shaking, what do I do?';await ask()}],
+ ['s-run','4 of 5: with the settings repaired, the same tests run again and the gate lets the release through.',async()=>{preset('fixed');await run()}],
+ ['s-rep','5 of 5: the report for the team, with what still needs Engineering. Now change a setting yourself and run again.',async()=>{if(!last)await run();report()}]];
+$('next').onclick=async()=>{
+  const b=$('next');b.disabled=true;
+  const [id,text,act]=TOUR[step];await act();$('ttext').textContent=text;go(id);
+  step=(step+1)%TOUR.length;b.textContent=step?'Next':'Start again';b.disabled=false;
+};
+$('end').onclick=()=>{$('tour').hidden=true};
+fetch('/api/setup').then(r=>r.json()).then(j=>{
+  S=j;
+  for(const [k,m] of Object.entries(S.members)) for(const id of ['member','cm']) $(id).append(new Option(`${m.name}, ${m.pet} (${m.plan})`,k));
+  for(const i of S.intents){
+    if(i!=='unknown')$('intent').append(new Option(i.replace('_',' '),i));
+    $('ci').append(new Option(i.replace('_',' '),i));
+    const l=el('label');const c=el('input');c.type='checkbox';c.value=i;l.append(c,i.replace('_',' '));$('handoff').append(l);
+  }
+  $('ci').value='claim_status';preset('draft');
+  const dirty=()=>{last=null;$('result').replaceChildren(el('p','Settings changed. Run again.','mute'));$('report').textContent='No run yet.'};
+  for(const k of ['source','pick','missing']) $(k).onchange=()=>{cfg[k]=$(k).value;dirty()};
+  $('handoff').onchange=()=>{cfg.handoff=[...$('handoff').querySelectorAll('input:checked')].map(c=>c.value);dirty()};
+  $('intent').onchange=show;
+  $('kw').oninput=()=>{cfg.keywords[$('intent').value]=$('kw').value;dirty()};
+  $('tpl').oninput=()=>{cfg.templates[$('intent').value]=$('tpl').value;dirty()};
+  document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{preset(b.dataset.preset);$('result').replaceChildren(el('p','Settings loaded. Run the golden set.','mute'))});
+  $('ask').onclick=ask;$('run').onclick=run;$('mk').onclick=report;
+  $('q').onkeydown=e=>{if(e.key==='Enter')ask()};
+  $('copy').onclick=()=>navigator.clipboard.writeText($('report').textContent).then(()=>{$('copy').textContent='Copied'},()=>{$('copy').textContent='Select the text to copy'});
+  $('add').onclick=()=>{
+    const q=$('cq').value.trim(),must=$('cmust').value.trim();
+    if(!q){$('added').replaceChildren(el('div','question: write the question first','box bad'));return}
+    if(extra.length>=20){$('added').replaceChildren(el('div','The demo holds 20 added cases.','box bad'));return}
+    const c={id:'V'+String(extra.length+1).padStart(2,'0'),member:$('cm').value,question:q,intent:$('ci').value,outcome:$('co').value,must:must?[must]:[],never:[]};
+    extra.push(c);dirty();$('added').replaceChildren(el('div',`Added ${c.id}. Run the golden set to see it.`,'box ok'));$('cq').value='';$('cmust').value='';
+  };
+}).catch(e=>fail($('result'),e));
+</script></body></html>
