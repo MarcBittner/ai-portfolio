@@ -77,7 +77,8 @@ def _invoices(c: dict, s: dict) -> list[dict]:
     for k, t in TASKS.items():
         if t["pays"]:
             due = c["start"] + timedelta(weeks=s[k]["end"], days=PAY_DAYS)
-            out.append({"task": k, "name": t["name"], "amount": c["value"] * t["pays"] // 100, "due": due.isoformat(), "quarter": quarter(due)})
+            amount = c["value"] * t["pays"] // 100
+            out.append({"task": k, "name": t["name"], "amount": amount, "due": due.isoformat(), "quarter": quarter(due)})
     return out
 
 
@@ -161,7 +162,9 @@ def note(p: dict) -> str:
             state = f"{-c['weeks_late']} weeks early"
         lines.append(f"{c['name']}: {state}. Go-live {nice(c['go_live'])} (planned {nice(c['planned_go_live'])}).")
         lines += [f"  Cause: {t['name']} is running {t['slip']} weeks over." for t in c["tasks"] if t["slip"]]
-        lines += [f"  Recovery in the plan: {o['label']} (cost ${o['cost']:,}, wins {o['weeks_won']} weeks)." for o in c["options"] if o["taken"]]
+        for o in c["options"]:
+            if o["taken"]:
+                lines.append(f"  Recovery in the plan: {o['label']} (cost ${o['cost']:,}, wins {o['weeks_won']} weeks).")
         lines += [f"  Invoice '{i['name']}' ${i['amount']:,} moves from {i['was']} to {i['quarter']}." for i in c["moved_invoices"]]
         if c["margin"] != c["planned_margin"]:
             lines.append(f"  Margin ${c['margin']:,} (planned ${c['planned_margin']:,}).")
