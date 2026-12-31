@@ -1,10 +1,11 @@
 """Writes the creators and one vector per post into a SQLite file. Run when the image is built."""
 
+import json
 import sqlite3
 import sys
 from pathlib import Path
 
-from . import embed
+from . import embed, search
 from .data import make
 
 SCHEMA = """
@@ -14,12 +15,13 @@ create table creator_topics (creator_id int, topic text, primary key (creator_id
 create table posts (id integer primary key, creator_id int, text text, flag text, days_ago int,
                     views int, likes int, vec blob);
 create table paid_work (creator_id int, category text, months_ago int, views int, engagements int);
+create table measure (method text primary key, result text);
 create index posts_by_creator on posts (creator_id);
 create index paid_by_creator on paid_work (creator_id);
 """
 
 
-def build(path: Path | str, model: embed.Model | None) -> None:
+def build(path: Path | str, model: embed.Model | None, briefs: Path | str | None = None) -> None:
     path = Path(path)
     path.unlink(missing_ok=True)
     vectors: dict[str, bytes] = {}
@@ -44,10 +46,22 @@ def build(path: Path | str, model: embed.Model | None) -> None:
         )
     db.commit()
     db.close()
+    if briefs:
+        record_measure(path, model, json.loads(Path(briefs).read_text()))
+
+
+def record_measure(path: Path, model: embed.Model | None, briefs: list[dict]) -> None:
+    """Counts the 30 briefs once, for each way of ranking this database can do."""
+    ways = [None] + ([model] if model else [])
+    results = {(s := search.Store(path, model=way)).method: search.measure(s, briefs) for way in ways}
+    db = sqlite3.connect(path)
+    db.executemany("insert into measure values (?,?)", [(k, json.dumps(v)) for k, v in results.items()])
+    db.commit()
+    db.close()
 
 
 if __name__ == "__main__":
     loaded = embed.load(sys.argv[2])
     if loaded is None:
         sys.exit("the embedding model did not load; the database needs its vectors")
-    build(sys.argv[1], loaded)
+    build(sys.argv[1], loaded, sys.argv[3])

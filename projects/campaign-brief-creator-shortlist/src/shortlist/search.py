@@ -1,5 +1,6 @@
 """Conditions decide in SQL who may be in; meaning only orders those who are left."""
 
+import json
 import os
 import sqlite3
 from pathlib import Path
@@ -7,7 +8,8 @@ from pathlib import Path
 import numpy as np
 
 from . import embed, words
-from .conditions import COUNTRIES, Conditions
+from .conditions import Conditions
+from .data import in_words
 
 DEFAULT_MODEL_DIR = os.path.expanduser("~/.cache/shortlist-model")
 
@@ -54,7 +56,7 @@ def failing(c: dict, cond: Conditions) -> list[str]:
     if cond.country:
         share = c["audience"].get(cond.country, 0)
         if cond.country not in c["audience"] or share < cond.min_share:
-            where = COUNTRIES[cond.country]
+            where = in_words(cond.country)
             why.append(f"{share}% of followers are in {where}, you asked for at least {cond.min_share}%")
     if cond.topic and cond.topic not in c["topics"]:
         why.append(f"does not post about {cond.topic.lower()}")
@@ -107,6 +109,14 @@ class Store:
     def creators(self) -> list[dict]:
         return self._creators
 
+    def measured(self) -> dict | None:
+        db = self._connect()
+        try:
+            row = db.execute("select result from measure where method = ?", (self.method,)).fetchone()
+        finally:
+            db.close()
+        return json.loads(row["result"]) if row else None
+
     @property
     def method(self) -> str:
         return "meaning" if self.model else "words"
@@ -146,7 +156,7 @@ class Store:
 
         facts = []
         if cond.country:
-            facts.append(f"{share}% of followers are in {COUNTRIES[cond.country]}")
+            facts.append(f"{share}% of followers are in {in_words(cond.country)}")
         limit = f" (your limit {money(cond.max_fee)})" if cond.max_fee is not None else ""
         facts.append(f"one post costs {money(c['fee'])}{limit}")
         if paid:

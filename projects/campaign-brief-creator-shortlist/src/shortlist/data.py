@@ -7,6 +7,7 @@ from .content import EVERYDAY, FLAGGED, NICHES, RIVAL
 SEED = 20261231
 COUNT = 400
 COUNTRIES = {"US": "United States", "GB": "United Kingdom", "CA": "Canada", "AU": "Australia", "DE": "Germany"}
+_WITH_THE = {"US", "GB"}
 _WEIGHTS = [60, 16, 10, 8, 6]
 _FIRST = (
     "amber birch cedar clover copper dune ember fern flint harbor hazel indigo juniper lark linen maple "
@@ -83,3 +84,8 @@ def make(count: int = COUNT, seed: int = SEED) -> list[dict]:
             }
         )
     return creators
+
+
+def in_words(code: str) -> str:
+    """The country as it reads inside a sentence."""
+    return ("the " if code in _WITH_THE else "") + COUNTRIES[code]

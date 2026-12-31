@@ -103,7 +103,8 @@ def by_rules(text: str) -> Conditions:
         )
         if not ruled:
             keep.append(sentence)
-    looking = " ".join(keep) or text
+    # A meaning search reads "not on a treadmill" as a wish for treadmills, so such clauses are cut.
+    looking = re.sub(r",?\s+\b(not|rather than|instead of)\b[^.,!?]*", "", " ".join(keep) or text)
     return Conditions(
         country=country, min_share=share, topic=topic, max_fee=max_fee, rival=rival,
         leave_out=[f for f in LEAVE_OUT if f in leave_out], min_adults=adults,

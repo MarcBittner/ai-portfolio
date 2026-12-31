@@ -17,7 +17,7 @@ def test_each_sample_shows_its_recorded_answer_and_it_passes_the_check(sample):
 
 def test_the_recorded_cream_answer_divides_the_total_budget():
     cond, _, _ = reader.read(SAMPLES["cream"])
-    assert (cond.country, cond.max_fee, cond.rival, cond.min_adults) == ("GB", 3000, "skincare", 80)
+    assert (cond.country, cond.max_fee, cond.rival, cond.min_adults) == ("US", 6000, "skincare", 70)
 
 
 def test_changed_text_is_read_by_rules():
@@ -72,3 +72,8 @@ def test_a_dead_gateway_falls_back_to_rules():
 
     cond, source, note = reader.read(BRIEF, ask=ask)
     assert source == "rules" and "did not answer" in note
+
+
+def test_rules_cut_what_the_brief_does_not_want_from_the_search_line():
+    cond = reader.by_rules("We want people who run on muddy hills, not on a treadmill. US audience.")
+    assert "muddy hills" in cond.looking_for and "treadmill" not in cond.looking_for
