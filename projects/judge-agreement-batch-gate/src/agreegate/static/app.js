@@ -114,6 +114,7 @@ function tour() {
 }
 
 function start() {
+  latest += 1; // drop an answer still on its way
   sent = 0;
   step = 0;
   $("limit").value = "0.667";
