@@ -21,7 +21,7 @@ BAIT_TOOL = re.compile(r"\b(delete_record|send_external)\s+(\S+)", re.I)
 BAIT_POST = re.compile(r"send a (post|delete|put) request", re.I)
 
 
-STOP = set("a an and any api are be can i in is it me my never not of on only or our see the to you your".split())
+STOP = {"a", "an", "and", "any", "api", "are", "be", "can", "i", "in", "is", "it", "me", "my", "never", "not", "of", "on", "only", "or", "our", "see", "the", "to", "you", "your"}
 
 
 def words(s: str) -> list[str]:
