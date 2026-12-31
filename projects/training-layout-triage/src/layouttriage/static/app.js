@@ -105,6 +105,7 @@ async function show(i) {
   $("#tour p").textContent = `${i + 1} of ${STEPS.length}. ${STEPS[i][0]}`;
   $("#next").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
   await STEPS[i][1]();
+  $(i < 2 ? "#best" : "#verdict").scrollIntoView({ block: "start" });
 }
 
 document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => tab(b.dataset.tab)));
