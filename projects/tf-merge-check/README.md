@@ -1,6 +1,6 @@
-# Is this change to a learning company's Google Cloud safe?
+# Is this change to an online school's Google Cloud safe?
 
-A pull request changes the Terraform of a made-up learning company. Open Policy Agent checks the Terraform plan.
+A pull request changes the Terraform of a made-up online school. Open Policy Agent checks the Terraform plan.
 The page says whether the merge is blocked, names the line, gives the reason and shows the fix as a diff. Apply
 the fix and the same checks run again. When they pass, the merge still waits for a person.
 

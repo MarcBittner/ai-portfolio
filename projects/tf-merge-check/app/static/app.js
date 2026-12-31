@@ -98,7 +98,7 @@ function preview() {
 }
 
 const steps = [
-  ["pr", "1 of 4. Pick a proposed change. Each is a small edit to a made-up company's cloud."],
+  ["pr", "1 of 4. Pick a proposed change. Each is a small edit to a made-up school's cloud."],
   ["go", "2 of 4. Press Check this change. The real opa program reads the plan and names any line that breaks a rule."],
   ["change", "3 of 4. The lines of the change are here. If it is blocked, apply the fix and the checks run again."],
   ["go", "4 of 4. When the checks pass, a person still has to say yes. The AI agent can only comment."],
