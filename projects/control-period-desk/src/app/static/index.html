@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control period desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Control period desk</h1>
+  <p>A Type 2 audit asks whether each control worked on every day of the period, not on one. Twelve tests run over a sample company's records. All data is made up.</p>
+  <p id="period" class="muted"></p>
+  <div class="actions"><button id="tourStart" class="primary">Start guided tour</button><button id="reset">Start over</button></div>
+</header>
+<main>
+  <section id="tiles" class="tiles" aria-live="polite"></section>
+  <nav role="tablist">
+    <button role="tab" data-tab="controls" aria-selected="true">Controls</button>
+    <button role="tab" data-tab="friction" aria-selected="false">Engineer friction</button>
+    <button role="tab" data-tab="downloads" aria-selected="false">Downloads</button>
+  </nav>
+  <p id="msg" role="status" class="msg" hidden></p>
+  <section id="controls"></section>
+  <section id="friction" hidden></section>
+  <section id="downloads" hidden>
+    <div class="card"><h2>Evidence pack for the auditor</h2><p>For each control: population, sample, result, exceptions with your decisions, the rows behind them, and a SHA-256 of every file.</p><a class="button primary" href="/api/evidence-pack" download>Download evidence pack (zip)</a></div>
+    <div class="card"><h2>One page for the board</h2><p>The same results in business words, built from this copy.</p><a class="button" href="/board" target="_blank" rel="noopener">Read it</a> <a class="button" href="/board?download=true" download>Download it</a></div>
+  </section>
+</main>
+<footer>A sample built to show the method. It gives no audit opinion. Your changes are kept only in your own copy and are lost when the page's server restarts.</footer>
+<aside id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourText"></p><div class="actions"><button id="tourNext" class="primary">Next</button><button id="tourEnd">End tour</button></div></aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
