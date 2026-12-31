@@ -1,0 +1,124 @@
+<main>
+  <h1>Licence sales cutover desk</h1>
+  <p>Replace an old hunting, fishing and boat licence system one product at a time, without charging anybody differently.</p>
+  <p class="note">All sales, people, fees and rules are made up. No agency or vendor is shown. SQLite stands in for SQL Server.</p>
+  <div class="row"><button type="button" (click)="go(0)">Start the tour again</button></div>
+  <p role="alert" class="bad">{{ failure() }}</p>
+
+  <section id="parity">
+    <h2>1. Old code against new code</h2>
+    <button type="button" class="primary" (click)="run()">Run both on 240 sales</button>
+    <div id="fixes">
+      @for (c of causes; track c.key) {
+        <label class="fix">
+          <input type="checkbox" [(ngModel)]="fixes[c.key]" (change)="toggle()">
+          <span><strong>Fix: {{ c.title }}</strong>
+            @if (report(); as p) { &ngsp;<span [class.bad]="p.byCause[c.key]" [class.good]="!p.byCause[c.key]">({{ p.byCause[c.key] }} sales differ)</span> }
+            <br><span class="note">{{ c.why }}</span></span>
+        </label>
+      }
+    </div>
+    <div aria-live="polite">
+      @if (report(); as p) {
+        <p class="big" [class.bad]="p.differing" [class.good]="!p.differing">
+          {{ p.differing ? p.differing + ' of ' + p.sales + ' sales differ' : 'All ' + p.sales + ' sales match' }}</p>
+        @if (p.differing) {
+          <p>The new code would overcharge by {{ p.over | number: '1.2-2' }} and undercharge by {{ p.under | number: '1.2-2' }} dollars.</p>
+          <div class="scroll"><table>
+            <thead><tr><th>Sale</th><th>Facts</th><th>Old</th><th>New</th></tr></thead>
+            <tbody>
+              @for (row of p.rows.slice(0, shown()); track row.sale.id) {
+                <tr><td>{{ row.sale.id }} {{ row.sale.product }}</td><td>{{ facts(row.sale) }}</td><td>{{ row.legacy.total | number: '1.2-2' }}</td><td class="bad">{{ row.next.total | number: '1.2-2' }}</td></tr>
+              }
+            </tbody>
+          </table></div>
+          @if (p.rows.length > shown()) { <button type="button" (click)="shown.set(p.rows.length)">Show all {{ p.rows.length }}</button> }
+        }
+      }
+    </div>
+  </section>
+
+  <section id="move">
+    <h2>2. Move one product at a time</h2>
+    @for (name of ['fishing', 'hunting', 'boat']; track name) {
+      <div class="product">
+        <span><strong>{{ name }}</strong>: <span [class.good]="moved().includes(name)">{{ moved().includes(name) ? 'new code' : 'old code' }}</span></span>
+        @if (moved().includes(name)) { <button type="button" (click)="rollBack(name)">Roll back {{ name }}</button> }
+        @else { <button type="button" (click)="move(name)">Move {{ name }}</button> }
+      </div>
+    }
+    <div aria-live="polite">
+      @if (moveAnswer(); as a) { <p [class.good]="a.ok" [class.bad]="!a.ok">{{ a.text }}</p> }
+    </div>
+  </section>
+
+  <section id="payments">
+    <h2>3. Opening morning: repeated payment notices</h2>
+    <label class="fix">
+      <input type="checkbox" [(ngModel)]="guarded" (change)="replay() && open()">
+      <span><strong>Guard: one licence per payment reference</strong><br><span class="note">A primary key on the processor's reference, written in the same transaction as the licence and the ledger entry.</span></span>
+    </label>
+    <button type="button" class="primary" (click)="open()">Replay the morning</button>
+    <div aria-live="polite">
+      @if (replay(); as r) {
+        <p class="big" [class.bad]="r.licences !== r.purchases" [class.good]="r.licences === r.purchases">{{ r.licences }} licences for {{ r.purchases }} purchases</p>
+        <p>{{ r.notices }} notices arrived. Collected {{ r.collected | number: '1.2-2' }} dollars, posted to the ledger {{ r.posted | number: '1.2-2' }}.</p>
+        <details><summary>{{ r.repeats.length }} payments that were repeated</summary>
+          <div class="scroll"><table>
+            <thead><tr><th>Payment</th><th>Notices</th><th>Licences</th><th>Posted</th><th>Collected</th></tr></thead>
+            <tbody>
+              @for (x of r.repeats; track x.ref) {
+                <tr><td>{{ x.ref }}</td><td>{{ x.times }}</td><td [class.bad]="x.licences > 1">{{ x.licences }}</td><td>{{ x.posted | number: '1.2-2' }}</td><td>{{ x.collected | number: '1.2-2' }}</td></tr>
+              }
+            </tbody>
+          </table></div>
+        </details>
+      }
+    </div>
+  </section>
+
+  <section id="single">
+    <h2>4. Price one sale</h2>
+    <form class="row" (ngSubmit)="price()">
+      <label class="field">Product
+        <select name="product" [(ngModel)]="one.product"><option>fishing</option><option>hunting</option><option>boat</option></select></label>
+      <label class="field">Born<input name="born" [(ngModel)]="one.born"></label>
+      <label class="field">Resident since<input name="residentSince" [(ngModel)]="one.residentSince"></label>
+      <label class="field">Day of sale<input name="soldOn" [(ngModel)]="one.soldOn"></label>
+      @if (one.product === 'boat') { <label class="field">Boat length, feet<input name="boatFeet" [(ngModel)]="one.boatFeet" inputmode="numeric"></label> }
+      <label class="row"><input type="checkbox" name="veteran" [(ngModel)]="one.veteran"> Disabled veteran</label>
+      <label class="row"><input type="checkbox" name="agent" [(ngModel)]="one.agent"> Sold by an agent</label>
+      <button type="submit" class="primary">Price this sale</button>
+    </form>
+    <div aria-live="polite">
+      @for (e of fieldErrors(); track e) { <p class="bad">{{ e }}</p> }
+      @if (single(); as r) {
+        <p [class.good]="r.legacy.total === r.next.total" [class.bad]="r.legacy.total !== r.next.total">
+          Old code {{ r.legacy.total | number: '1.2-2' }}, new code {{ r.next.total | number: '1.2-2' }} dollars.
+          {{ r.legacy.total === r.next.total ? 'They agree.' : 'They differ.' }}</p>
+      }
+    </div>
+  </section>
+
+  <section id="code">
+    <h2>5. The code that just ran</h2>
+    <button type="button" (click)="read()">Show the sources</button>
+    @if (source(); as s) {
+      <h3>Old: LegacyFees.cs</h3><pre tabindex="0">{{ s.legacy }}</pre>
+      <h3>New: NewFees.cs (the fixes are the switches above)</h3><pre tabindex="0">{{ s.next }}</pre>
+      <h3>Payments: ledger.sql</h3><pre tabindex="0">{{ s.ledger }}</pre>
+    }
+  </section>
+</main>
+
+@if (step() >= 0) {
+  <aside class="tour" aria-label="Guided tour">
+    <strong>Tour {{ step() + 1 }} of {{ tour.length }}</strong>
+    <p>{{ tour[step()].text }}</p>
+    <div class="row">
+      @if (step() > 0) { <button type="button" (click)="go(step() - 1)">Back</button> }
+      @if (step() < tour.length - 1) { <button type="button" class="primary" (click)="go(step() + 1)">Next</button> }
+      <button type="button" (click)="go(-1)">Close tour</button>
+    </div>
+  </aside>
+}
