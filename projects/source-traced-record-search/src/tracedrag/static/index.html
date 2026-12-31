@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Source-traced record search</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17212b;--mut:#52616f;--line:#d9e0e7;--bg:#f4f7f8;--ok:#146c43;--bad:#b02a37;--acc:#0f6b6b}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:20px 14px 180px}h1{margin:0 0 4px;font-size:23px;line-height:1.25}h2{font-size:17px;margin:0 0 6px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+p{margin:4px 0 10px;color:var(--mut)}button,select,input,textarea{font:inherit}
+button{background:var(--acc);color:#fff;border:1px solid var(--acc);border-radius:7px;padding:8px 14px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}
+input,select,textarea{border:1px solid var(--line);border-radius:7px;padding:7px;max-width:100%;background:#fff}
+textarea{width:100%;font:12px/1.4 ui-monospace,monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}label{font-size:13.5px}#q{flex:1 1 240px;min-width:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:8px;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.hit{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px;margin-top:8px}
+.hit small{display:block;color:var(--mut);overflow-wrap:anywhere}
+pre{background:#0f1720;color:#dbe6f0;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11.5px;margin:6px 0 0}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:0 auto;background:#102a2a;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0005;z-index:9}
+#tour p{color:#e4f2f2}#tour button.alt{background:transparent;color:#fff;border-color:#9cc}
+.lit{outline:3px solid #e0a100;outline-offset:2px}a{color:var(--acc)}
+</style></head><body><main>
+<h1>Can an AI answer be traced to the record it came from?</h1>
+<p>Before a language model sees healthcare data, the data has to be checked, split, indexed and fenced by role. This desk does that with lab, visit, note, claim and campaign feeds. <b>Every record is made up.</b> No model writes the answers: they are quoted from the source, so you can see exactly what a model would be given.</p>
+<div class="row"><button id="start">Take the guided tour</button></div>
+
+<section id="s1"><h2>1. Load the feeds through quality checks</h2>
+<p>Untick a check to let bad records into the index.</p>
+<div class="row" id="checks"></div>
+<div class="row"><label>Split records as <select id="chunking"></select></label><button id="load">Load feeds</button></div>
+<div id="loadout" aria-live="polite"></div></section>
+
+<section id="s2"><h2>2. Ask, and trace the answer</h2>
+<p>The role decides which records can be searched at all, before anything is ranked.</p>
+<div class="row"><label>Role <select id="role"></select></label><label>Patient <select id="patient"></select></label><label><input type="checkbox" id="access" checked> Role access filter</label></div>
+<div class="row" style="margin-top:8px"><input id="q" value="What is the latest A1c result?" aria-label="question"><button id="ask">Find the source</button></div>
+<div id="askout" aria-live="polite"></div></section>
+
+<section id="s3"><h2>3. Score it before release</h2>
+<p>Labelled questions with a known right record, some of which must get no answer. Uses the checks, split and access filter chosen above.</p>
+<div class="row"><button id="score">Run the question set</button><button id="compare" class="alt">Compare the three splits</button></div>
+<div id="scoreout" aria-live="polite"></div></section>
+
+<section id="s4"><h2>4. Send your own lab message</h2>
+<p>An HL7 v2 result. This one has no unit, so it is held. Add <code>mg/dL</code> between the two bars after 182, then send again. It is used for your request only and is not kept.</p>
+<textarea id="msg" rows="5" spellcheck="false" aria-label="HL7 message"></textarea>
+<div class="row"><button id="send">Send through the pipeline</button></div>
+<div id="sendout" aria-live="polite"></div></section>
+
+<section id="s5"><h2>5. Hand a dataset to an AI engineer</h2>
+<p>Each line carries the dataset version, source system, record and date. <a href="/api/dataset.jsonl" target="_blank" rel="noopener">Open the JSONL export</a>.</p></section>
+<p>Code and how it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/source-traced-record-search#technical-details">project README</a>.</p>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourtext"></p><div class="row"><button id="next">Next</button><button id="end" class="alt">Close</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const call=async(u,b)=>{const r=await fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:undefined);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:`request failed (${r.status})`);return d};
+const on=()=>[...document.querySelectorAll("#checks input:checked")].map(i=>i.value);
+const setup=()=>({chunking:$("chunking").value,checks:on()});
+const run=(btn,out,fn)=>async()=>{const b=$(btn);b.disabled=true;try{await fn()}catch(e){$(out).innerHTML=`<p class="bad">${esc(e.message)}</p>`}finally{b.disabled=false}};
+const opts=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+let S;
+const load=run("load","loadout",async()=>{const d=await call("/api/load",setup());
+$("loadout").innerHTML=`<p><b>${d.chunks} chunks</b> indexed, ${d.held.length} records held. Dataset version <code>${d.dataset}</code></p>`+
+table(["Feed","Got","Loaded","Held","Newest"],d.feeds.map(f=>[esc(f.system),f.received,f.loaded,f.held?`<span class="bad">${f.held}</span>`:0,esc(f.newest)]))+
+(d.held.length?table(["Held record","Why"],d.held.map(h=>[esc(h.record)+" · "+esc(h.patient),esc(h.why)])):"")});
+const ask=run("ask","askout",async()=>{const d=await call("/api/ask",{...setup(),question:$("q").value,role:$("role").value,patient:$("patient").value,access:$("access").checked});
+$("askout").innerHTML=d.sources.length?d.sources.map((h,i)=>`<div class="hit"><small>${i?"Also found":"Answer, quoted from the top source"} · score ${h.score}</small><b>${esc(h.text)}</b><small>${esc(h.lineage)}</small>${!S.roles[$("role").value].includes(h.kind)?'<span class="bad">This role may not see this record.</span>':""}<details><summary>Show the source message</summary><pre>${esc(h.source)}</pre></details></div>`).join(""):`<p class="bad">No source this role may see answers that, so nothing is answered.</p>`});
+const line=d=>`<p class="${d.release==="PASS"?"ok":"bad"}">Release ${d.release}: right source first ${d.first}/${d.total}, complete answer ${d.complete}/${d.total}, access leaks ${d.leaks}, bad records used ${d.bad}</p>`;
+const score=run("score","scoreout",async()=>{const d=await call("/api/score",{...setup(),access:$("access").checked});
+$("scoreout").innerHTML=line(d)+d.reasons.map(r=>`<p class="bad">${esc(r)}</p>`).join("")+table(["Question","Role","Expected","Got first","Result"],d.rows.map(r=>[esc(r.question)+" "+esc(r.patient),esc(r.role),esc(r.expected||"no answer"),esc(r.got[0]||"no answer"),r.complete&&!r.leak.length&&!r.bad.length?'<span class="ok">ok</span>':`<span class="bad">${r.leak.length?"leak":r.bad.length?"bad record":r.first?"cut off":"wrong"}</span>`]))});
+$("compare").onclick=run("compare","scoreout",async()=>{const rows=[];for(const k of Object.keys(S.chunking)){const d=await call("/api/score",{chunking:k,checks:on(),access:$("access").checked});
+rows.push([esc(S.chunking[k]),`${d.first}/${d.total}`,`${d.complete}/${d.total}`,`<span class="${d.release==="PASS"?"ok":"bad"}">${d.release}</span>`])}
+$("scoreout").innerHTML=table(["Split","Right source first","Complete answer","Release"],rows)});
+$("send").onclick=run("send","sendout",async()=>{const m=$("msg").value,b={...setup(),messages:[m]},d=await call("/api/load",b);
+const id=(m.split(/[\r\n]+/)[0].split("|")[9]||"");const held=d.held.filter(h=>h.raw===m.replace(/\r\n/g,"\n"));
+$("sendout").innerHTML=held.length?`<p class="bad">Held: ${esc(held.at(-1).why)}. It never reaches the index.</p>`:`<p class="ok">Message ${esc(id)} loaded. New dataset version <code>${d.dataset}</code>.</p>`});
+const STEPS=[["s1","The feeds are loaded. A message sent twice, an unknown patient, a future date, a missing unit and a claim that does not add up are held with the reason.",async()=>{await load()}],
+["s2","A clinician asks for the latest A1c. The answer is the newest result, with the path back to the HL7 message. Open “Show the source message”.",async()=>{$("role").value="clinician";$("patient").value="P-104";$("access").checked=true;$("q").value="What is the latest A1c result?";await ask()}],
+["s2","The same question from marketing: nothing is searched that the role may not see, so there is no answer.",async()=>{$("role").value="marketing";await ask()}],
+["s3","The question set is the release gate: right record, complete answer, no leak, no bad record. Turn a check or the filter off and it blocks.",async()=>{$("role").value="clinician";await score()}],
+["s3","How records are split changes what a model receives. Cutting every 8 words loses parts of answers.",async()=>{$("compare").click()}],
+["s4","Now try your own message here, then take the dataset export below. That is the end of the tour.",async()=>{}]];
+let at=-1;
+const show=async i=>{at=i;document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"));if(i<0||i>=STEPS.length){$("tour").hidden=true;return}
+const [id,text,act]=STEPS[i];$("tour").hidden=false;$("tourtext").textContent=`${i+1} of ${STEPS.length}. ${text}`;$("next").textContent=i===STEPS.length-1?"Finish":"Next";
+$("next").disabled=true;await act();$("next").disabled=false;$(id).classList.add("lit");$(id).scrollIntoView({behavior:"smooth",block:"start"})};
+$("start").onclick=()=>show(0);$("next").onclick=()=>show(at+1);$("end").onclick=()=>show(-1);
+$("load").onclick=load;$("ask").onclick=ask;$("score").onclick=score;$("q").onkeydown=e=>{if(e.key==="Enter")ask()};
+call("/api/setup").then(d=>{S=d;$("checks").innerHTML=Object.entries(d.checks).map(([k,v])=>`<label><input type="checkbox" value="${k}" checked> ${esc(v)}</label>`).join("");
+$("chunking").innerHTML=opts(d.chunking);$("role").innerHTML=Object.keys(d.roles).map(r=>`<option>${r}</option>`).join("");
+$("patient").innerHTML=`<option value="">any</option>`+Object.entries(d.patients).map(([k,v])=>`<option value="${k}">${k} ${v}</option>`).join("");$("patient").value="P-104";$("msg").value=d.sample});
+</script></body></html>
