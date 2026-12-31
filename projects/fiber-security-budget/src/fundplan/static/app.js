@@ -53,6 +53,7 @@ function yearOf(r, id) {
 function render(before, note) {
   const r = shown;
   $("result").hidden = false;
+  $("reset").hidden = false;
   const flagged = r.risks.filter((x) => x.to_vp);
 
   const a = $("answer");
@@ -246,7 +247,7 @@ function renderMethod() {
 }
 
 const TOUR = [
-  ["budget", "1 of 4. Set the yearly budget, then press “Fund the projects”. Next does it for you."],
+  ["budget", "1 of 4. Set the yearly budget, then press “Work out the plan”. Next does it for you."],
   ["plan-box", "2 of 4. The plan by year. Under it: each project that did not fit, and why."],
   ["cut", "3 of 4. Press “Cut the budget by a fifth”. You see which project falls out and which risk goes up."],
   ["risk-box", "4 of 4. A risk still above the written limit is marked for the Vice President."],
@@ -287,6 +288,7 @@ async function start() {
     order = null; leaveOut = []; shown = null;
     $("budget").value = setup.budget.toLocaleString("en-US");
     $("result").hidden = true;
+    $("reset").hidden = true;
     $("method").open = false;
     say("");
     showTour(0);

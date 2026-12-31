@@ -16,7 +16,7 @@ All data is made up.
 
 ## Try it
 
-1. Press **Fund the projects**.
+1. Press **Work out the plan**.
 2. Press **Cut the budget by a fifth**. The management network project falls out, that risk goes up, and it is now marked for the Vice President.
 3. Under **You decide the order**, press **Force in** on any project and see which other one falls out.
 4. **Start over** brings back the first visit.
