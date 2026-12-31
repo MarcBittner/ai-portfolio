@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow and site pre-release check</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+<h1>Flow and site pre-release check</h1>
+<p>Check a Power Automate flow and a SharePoint site's permissions before they go to the people who use them.</p>
+<p class="note">All sample data is made up. Nothing connects to Microsoft 365, and what you paste stays in your browser.</p>
+<p class="bar"><button id="start-tour">Take the tour</button> <button id="reset">Reset</button></p>
+<div role="tablist" class="bar">
+<button role="tab" id="tab-flow" aria-selected="true">Flow</button>
+<button role="tab" id="tab-access" aria-selected="false">Site access</button>
+</div>
+
+<section id="panel-flow">
+<label for="flow">Flow definition (JSON)</label>
+<textarea id="flow" rows="12" spellcheck="false"></textarea>
+<details id="policy-box"><summary>Data policy for this environment</summary><div id="policy"></div></details>
+<button id="check-flow" class="main">Check flow</button>
+<p id="flow-error" class="error" role="alert"></p>
+<div id="flow-result" hidden aria-live="polite">
+<p id="flow-verdict" class="verdict"></p>
+<p id="flow-fixed"></p>
+<ul id="flow-findings"></ul>
+</div>
+</section>
+
+<section id="panel-access" hidden>
+<label for="access">Permission table (CSV)</label>
+<textarea id="access" rows="9" spellcheck="false"></textarea>
+<button id="check-access" class="main">Check access</button>
+<p id="access-error" class="error" role="alert"></p>
+<div id="access-result" hidden aria-live="polite">
+<p id="access-verdict" class="verdict"></p>
+<ul id="access-findings"></ul>
+<div id="scripts" hidden>
+<h2>PnP PowerShell to remove these grants</h2>
+<pre id="script" tabindex="0"></pre>
+<h2>Undo</h2>
+<pre id="undo" tabindex="0"></pre>
+</div>
+</div>
+</section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+<p id="tour-text"></p>
+<button id="tour-next">Next</button> <button id="tour-end">Close</button>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

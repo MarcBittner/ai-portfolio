@@ -1,0 +1,31 @@
+:root { --ink: #1c2430; --line: #c9d1dc; --accent: #0f6cbd; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: #f6f8fb; }
+main { max-width: 860px; margin: 0 auto; padding: 16px 16px 220px; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; }
+h2 { font-size: 1rem; }
+.note { color: #4a5568; font-size: .9rem; }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; }
+button, select { font: inherit; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; }
+button[aria-selected="true"], button.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+label { display: block; font-weight: 600; margin: 8px 0 4px; }
+textarea, pre { width: 100%; font: 13px/1.45 ui-monospace, monospace; border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: #fff; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+details { margin: 8px 0; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+#policy { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+#policy select { width: 100%; font-weight: 400; }
+ul { list-style: none; padding: 0; }
+li { background: #fff; border: 1px solid var(--line); border-left: 6px solid #b7791f; border-radius: 6px; padding: 10px 12px; margin: 8px 0; overflow-wrap: anywhere; }
+li.block { border-left-color: #b42318; }
+li p { margin: 4px 0 8px; }
+li button { text-align: left; }
+.where { display: block; color: #4a5568; font-size: .9rem; }
+.verdict { font-weight: 700; padding: 10px 12px; border-radius: 6px; }
+.verdict.block { background: #fde8e6; color: #8a1c12; }
+.verdict.warn { background: #fdf0d5; color: #7a4a06; }
+.verdict.ok { background: #dff3e4; color: #17603a; }
+.error { color: #b42318; font-weight: 600; }
+.lit { outline: 4px solid #f2a900; outline-offset: 2px; }
+#tour { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 560px; margin: 0 auto; background: #fff; border: 2px solid var(--accent); border-radius: 10px; padding: 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .2); }
+#tour p { margin: 0 0 8px; }
