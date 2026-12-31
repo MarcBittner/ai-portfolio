@@ -1,0 +1,165 @@
+{
+ "5512": {
+  "invoice": {
+   "no": "5512",
+   "po": "4410",
+   "supplier": "Quillmark Safety Supply",
+   "lines": [
+    {
+     "part": "HF-2210",
+     "name": "nitrile gloves, case",
+     "unit": "box",
+     "qty": 200,
+     "cents": 5850
+    }
+   ]
+  },
+  "order": {
+   "po": "4410",
+   "supplier": "Quillmark Safety Supply",
+   "lines": [
+    {
+     "part": "HF-2210",
+     "name": "nitrile gloves, case",
+     "unit": "box",
+     "qty": 200,
+     "cents": 5850
+    }
+   ]
+  },
+  "payments": [
+   {
+    "invoice": "5512",
+    "cents": 936000,
+    "on": "2026-12-11"
+   }
+  ]
+ },
+ "6120": {
+  "invoice": {
+   "no": "6120",
+   "po": "4522",
+   "supplier": "Brindlewood Packaging",
+   "lines": [
+    {
+     "part": "BX-18-12",
+     "name": "cartons 18 x 12",
+     "unit": "piece",
+     "qty": 500,
+     "cents": 240
+    },
+    {
+     "part": "TP-48",
+     "name": "packing tape 48 mm",
+     "unit": "roll",
+     "qty": 300,
+     "cents": 310
+    }
+   ]
+  },
+  "order": {
+   "po": "4522",
+   "supplier": "Brindlewood Packaging",
+   "lines": [
+    {
+     "part": "BX-18-12",
+     "name": "cartons 18 x 12",
+     "unit": "piece",
+     "qty": 500,
+     "cents": 240
+    },
+    {
+     "part": "TP-48",
+     "name": "packing tape 48 mm",
+     "unit": "roll",
+     "qty": 300,
+     "cents": 310
+    }
+   ]
+  },
+  "payments": [
+   {
+    "invoice": "6120",
+    "cents": 120000,
+    "on": "2026-12-15"
+   }
+  ]
+ },
+ "3307": {
+  "invoice": {
+   "no": "3307",
+   "po": "4301",
+   "supplier": "Tessaro Fasteners",
+   "lines": [
+    {
+     "part": "M8-30",
+     "name": "bolts M8 x 30",
+     "unit": "piece",
+     "qty": 20000,
+     "cents": 23
+    }
+   ]
+  },
+  "order": {
+   "po": "4301",
+   "supplier": "Tessaro Fasteners",
+   "lines": [
+    {
+     "part": "M8-30",
+     "name": "bolts M8 x 30",
+     "unit": "piece",
+     "qty": 20000,
+     "cents": 23
+    }
+   ]
+  },
+  "payments": [
+   {
+    "invoice": "3307",
+    "cents": 345000,
+    "on": "2026-12-04"
+   },
+   {
+    "invoice": "3307",
+    "cents": 115000,
+    "on": "2026-12-21"
+   }
+  ]
+ },
+ "7044": {
+  "invoice": {
+   "no": "7044",
+   "po": "4615",
+   "supplier": "Brindlewood Packaging",
+   "lines": [
+    {
+     "part": "LB-90",
+     "name": "shelf labels 90 mm",
+     "unit": "roll",
+     "qty": 600,
+     "cents": 1380
+    }
+   ]
+  },
+  "order": {
+   "po": "4615",
+   "supplier": "Brindlewood Packaging",
+   "lines": [
+    {
+     "part": "LB-90",
+     "name": "shelf labels 90 mm",
+     "unit": "roll",
+     "qty": 600,
+     "cents": 1200
+    }
+   ]
+  },
+  "payments": [
+   {
+    "invoice": "7044",
+    "cents": 720000,
+    "on": "2026-12-18"
+   }
+  ]
+ }
+}
