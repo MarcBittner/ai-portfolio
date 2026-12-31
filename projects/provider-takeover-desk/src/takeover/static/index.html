@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provider takeover desk</title>
+<style>
+:root{--bg:#0f1720;--card:#18232f;--line:#2b3a4a;--text:#e8eef5;--mute:#9fb0c3;--ok:#46d39a;--bad:#ff7b72;--acc:#6cb6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+p{margin:.3em 0}.mute{color:var(--mute);font-size:.92rem}ul{padding-left:20px;margin:.4em 0}li{margin:.3em 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+button,textarea,input[type=text]{font:inherit;color:var(--text);background:#223142;border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.main,button[aria-pressed=true]{background:var(--acc);color:#06121f;border-color:var(--acc);font-weight:600}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+label.step{display:flex;gap:10px;margin:10px 0;cursor:pointer}label.step input{width:20px;height:20px;flex:none}
+label{display:block;margin:10px 0 4px}textarea,input[type=text]{width:100%}
+textarea{min-height:130px;font:12px/1.4 ui-monospace,monospace}
+.big{font-size:1.5rem;font-weight:700}.ok{color:var(--ok)}.bad{color:var(--bad)}
+pre{white-space:pre-wrap;font-size:.82rem;background:#101a24;padding:10px;border-radius:8px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#fff;color:#111;border-radius:10px;padding:14px;box-shadow:0 8px 30px #000a;z-index:9}
+#tour button{background:#14406b;color:#fff;margin:8px 8px 0 0}
+.lit{outline:3px solid #ffd166;outline-offset:2px}
+body.touring main{padding-bottom:240px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Provider takeover desk</h1>
+<p>Before you take cloud services back from an outside provider, rehearse removing its access: see what stops, and fix it in the right order.</p>
+<p class="mute">The services, identities and IDs are invented. Nothing connects to Azure or AWS.</p>
+<button id="start-tour">Start the guided tour</button>
+<section class="card" id="s-remove" style="margin-top:12px"><h2>Rehearse the removal</h2>
+<div id="verdict" aria-live="polite"></div>
+<div class="row"><button class="main" id="remove">Remove the provider's access</button><button id="all">Tick every step</button><button id="none">Clear steps</button></div></section>
+<nav class="row" id="tabs" aria-label="Services"></nav>
+<div class="grid">
+<section class="card" id="s-steps"><h2 id="name"></h2><p class="mute" id="runs"></p><p><b>Tied to the provider today</b></p><ul id="ties"></ul><p><b>Steps you have done</b></p><div id="steps"></div></section>
+<section class="card" id="s-result"><h2>What stops for this service</h2><div id="result" aria-live="polite"></div></section>
+</div>
+<section class="card" id="s-out"><h2>Hand-over papers</h2>
+<div class="row" id="papers"><button data-p="plan" aria-pressed="true">Cutover plan</button><button data-p="runbook" aria-pressed="false">Service Desk runbook</button><button data-p="terraform" aria-pressed="false">Terraform import blocks</button><button id="copy">Copy</button></div>
+<pre id="paper"></pre></section>
+<section class="card" id="s-own"><h2>Find outside access in your own export</h2>
+<p class="mute">Paste the output of <code>az role assignment list --all -o json</code> or <code>aws iam get-account-authorization-details</code>. Redact it first: it is sent to this server and not stored.</p>
+<div class="row"><button id="ex-azure">Fill in an Azure example</button><button id="ex-aws">Fill in an AWS example</button></div>
+<label for="own">Your sign-in domains and AWS account IDs</label><input type="text" id="own" maxlength="2000">
+<label for="text">Export (JSON)</label><textarea id="text" spellcheck="false"></textarea>
+<p><button class="main" id="find">Find outside access</button></p><div id="found" aria-live="polite"></div></section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour" hidden><div id="tour-text"></div><button id="tour-next">Next</button><button id="tour-end">End tour</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api = async (url, body) => {
+  const r = await fetch(url, body && {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json().catch(() => null);
+  if (!r.ok || !data) throw new Error(data?.error?.message || "The server did not answer. Try again.");
+  return data;
+};
+let estate = [], current, answer, paper = "plan", removed = false, seq = 0;
+const done = new Set();
+function drawSteps() {
+  const w = estate.find(x => x.id === current);
+  $("name").textContent = w.name + " (" + w.cloud + ")";
+  $("runs").textContent = w.runs;
+  $("ties").innerHTML = w.ties.map(t => `<li>${esc(t)}</li>`).join("");
+  $("steps").innerHTML = w.steps.map(s => `<label class="step"><input type="checkbox" value="${s.id}" ${done.has(s.id) ? "checked" : ""}><span>${esc(s.title)}<br><span class="mute">${esc(s.how)}</span></span></label>`).join("");
+  for (const box of $("steps").querySelectorAll("input")) box.onchange = () => { box.checked ? done.add(box.value) : done.delete(box.value); update(); };
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.id === current);
+}
+function drawResult() {
+  const r = answer.workloads.find(x => x.id === current);
+  $("paper").textContent = answer[paper];
+  const early = r.early.map(e => `<p class="bad">"${esc(e.title)}" does not count yet: first ${esc(e.needs.join(" and "))}.</p>`).join("");
+  if (!removed) {
+    $("verdict").innerHTML = `<p class="mute">Tick the steps you have done, then remove the provider's access to see what stops.</p>`;
+    $("result").innerHTML = early + `<p class="mute">Not rehearsed yet.</p>`;
+    return;
+  }
+  $("verdict").innerHTML = `<p class="big ${answer.breaks ? "bad" : "ok"}">${answer.breaks ? answer.breaks + " things break" : "Nothing breaks"}: ${answer.ready} of ${answer.total} services ready</p>`;
+  $("result").innerHTML = early + (r.ready ? `<p class="big ok">Ready: nothing stops</p><p>Every tie to the provider has a replacement.</p>`
+    : `<p class="big bad">Not ready</p><ul>${r.breaks.map(b => `<li><b>${esc(b.breaks)}.</b><br><span class="mute">${esc(b.what)}</span></li>`).join("")}</ul><p>Next step: ${esc(r.next[0])}</p>`);
+}
+async function update() {
+  const mine = ++seq;
+  try {
+    const data = await api("/api/rehearse", {done: [...done], workload: current});
+    if (mine !== seq) return;
+    answer = data; drawResult();
+  } catch (e) { $("result").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+}
+$("remove").onclick = () => { removed = true; update(); };
+$("all").onclick = () => { estate.forEach(w => w.steps.forEach(s => done.add(s.id))); drawSteps(); update(); };
+$("none").onclick = () => { done.clear(); removed = false; drawSteps(); update(); };
+for (const b of $("papers").querySelectorAll("[data-p]")) b.onclick = () => {
+  paper = b.dataset.p;
+  $("papers").querySelectorAll("[data-p]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("paper").textContent = answer[paper];
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("paper").textContent); $("copy").textContent = "Copied"; }
+  catch { getSelection().selectAllChildren($("paper")); $("copy").textContent = "Selected: press copy"; }
+  setTimeout(() => $("copy").textContent = "Copy", 2000);
+};
+for (const cloud of ["azure", "aws"]) $("ex-" + cloud).onclick = async () => {
+  const x = await api("/api/example/" + cloud);
+  $("own").value = x.own; $("text").value = x.text; $("found").innerHTML = "";
+};
+$("find").onclick = async () => {
+  try {
+    const r = await api("/api/access", {text: $("text").value, own: $("own").value});
+    $("found").innerHTML = `<p class="big ${r.total ? "bad" : "ok"}">${r.total} outside grants in ${r.rows} ${r.cloud} ${r.cloud === "AWS" ? "roles" : "assignments"}</p>`
+      + `<ul>${r.found.map(f => `<li>${f.high ? '<b class="bad">High:</b> ' : ""}<b>${esc(f.who)}</b>: ${esc(f.access)}<br><span class="mute">${esc(f.why)}</span></li>`).join("")}</ul>`;
+  } catch (e) { $("found").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+};
+const tour = [
+  ["s-remove", "1 of 5. Press Remove the provider's access to see what stops today. Nothing real is touched."],
+  ["s-steps", "2 of 5. Each service lists what ties it to the provider and the steps that replace each tie."],
+  ["s-result", "3 of 5. Tick a step and the result changes. A step done too early does not count."],
+  ["s-out", "4 of 5. The cutover plan, the Service Desk runbook and Terraform import blocks follow your ticks."],
+  ["s-own", "5 of 5. Paste your own Azure or AWS export to list access held from outside."],
+];
+let at = -1;
+function show(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  at = n < tour.length ? n : -1;
+  $("tour").hidden = at < 0;
+  document.body.classList.toggle("touring", at >= 0);
+  if (at < 0) return;
+  const el = $(tour[at][0]);
+  el.classList.add("lit"); el.scrollIntoView({block: "start", behavior: "smooth"});
+  $("tour-text").textContent = tour[at][1];
+  $("tour-next").textContent = at === tour.length - 1 ? "Finish" : "Next";
+}
+$("start-tour").onclick = () => show(0);
+$("tour-next").onclick = () => show(at + 1);
+$("tour-end").onclick = () => show(tour.length);
+(async () => {
+  estate = await api("/api/estate");
+  $("tabs").innerHTML = estate.map(w => `<button data-id="${w.id}">${esc(w.name)}</button>`).join("");
+  for (const b of $("tabs").children) b.onclick = () => { current = b.dataset.id; drawSteps(); update(); };
+  current = estate[0].id; drawSteps(); await update();
+})();
+</script>
+</body>
+</html>
