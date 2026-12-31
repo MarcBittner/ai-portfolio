@@ -113,7 +113,9 @@ def statement(c):
     parts = []
     for field, op, value in c["when"]:
         v = value.get("field", value.get("lit"))
-        if isinstance(v, float):
+        if isinstance(v, bool):
+            v = str(v).upper()
+        elif isinstance(v, float):
             v = f"{v:g}"
         parts.append(f"{field} {op} {v}")
     verb = f"needs {c['who']} approval" if c["kind"] == "require" else f"is rejected ({c['who']})"

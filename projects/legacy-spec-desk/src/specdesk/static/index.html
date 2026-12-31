@@ -15,6 +15,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:10px;p
 section.lit{outline:3px solid var(--acc)}
 button,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--acc);padding:8px 14px;background:var(--acc);color:#fff;cursor:pointer}
 button.alt,select{background:var(--card);color:var(--acc)}
+select{max-width:100%}
 button:disabled{opacity:.45;cursor:default}
 textarea{width:100%;font:13px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre;overflow-wrap:normal}
 pre{background:#0f1720;color:#e6edf3;border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;max-height:340px;overflow:auto}
@@ -127,7 +128,7 @@ async function run(crash, resume) {
 
 function render() {
   const reqs = result.requirements, passed = reqs.filter(r => r.passed).length;
-  $("summary").textContent = `${passed} passed, ${reqs.length - passed} rejected, ${result.unexplained.length} recorded actions no rule explains, ${result.unread.length} lines not read.`;
+  $("summary").textContent = `${passed} passed, ${reqs.length - passed} rejected, ${result.unexplained.length} recorded actions no rule explains, ${result.unread.length} ${result.unread.length === 1 ? "line" : "lines"} not read.`;
   const picked = $("field").value;
   $("field").replaceChildren(new Option("Impact: all fields", ""), ...[...new Set(reqs.flatMap(r => r.depends))].sort().map(f => new Option("Impact of changing " + f, f)));
   $("field").value = picked;
@@ -137,7 +138,7 @@ function render() {
     box.append(el("span", r.passed ? "PASSED " : "REJECTED ", "tag"), el("strong", `${r.id}. ${r.statement}`));
     const cite = el("div", undefined, "mut");
     cite.append(`${r.file} line ${r.line}, ${r.reader} reader: `, el("code", r.quote));
-    box.append(cite, el("div", r.passed ? `Agrees with ${r.tried.length} recorded runs.` : `${r.why}${r.contradicted.length ? ": " + r.contradicted.join(", ") : ""}.`, "mut"));
+    box.append(cite, el("div", r.passed ? `Agrees with ${r.tried.length} recorded ${r.tried.length === 1 ? "run" : "runs"}.` : `${r.why}${r.contradicted.length ? ": " + r.contradicted.join(", ") : ""}.`, "mut"));
     if (r.passed) {
       const l = el("label", undefined, "ap"), i = el("input");
       i.type = "checkbox"; i.value = r.id; i.checked = approved.has(r.id);
