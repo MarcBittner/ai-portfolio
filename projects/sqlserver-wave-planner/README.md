@@ -28,5 +28,5 @@ Databricks' [Lakebridge](https://databrickslabs.github.io/lakebridge/docs/overvi
 transpiler, reconciler). This project does the first two on a small scale with sqlglot and does not reconcile data.
 
 ```bash
-pip install -e '.[dev]' && pytest && uvicorn waveplan.main:app --port 8080
+pip install -e '.[dev]' && pytest && uvicorn waveplan.main:app --app-dir src --port 8080
 ```

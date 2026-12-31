@@ -12,7 +12,7 @@ dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "sqlglot==30.41.0"]
 dev = ["pytest>=8", "ruff>=0.6", "httpx>=0.27"]
 
 [tool.setuptools.packages.find]
-include = ["waveplan*"]
+where = ["src"]
 
 [tool.setuptools.package-data]
 waveplan = ["warehouse.sql", "static/*"]
@@ -24,5 +24,5 @@ line-length = 140
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = ["src"]
 testpaths = ["tests"]
