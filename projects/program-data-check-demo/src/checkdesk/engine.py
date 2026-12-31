@@ -159,7 +159,7 @@ def review(program: str, change: str) -> dict:
             reasons.append(f"{label}: {before[field]} before, {after[field]} after.")
     return {"program": program, "change": change, "title": data.CHANGES[change]["title"],
             "says": data.CHANGES[change]["says"], "current_sql": data.BASE_SQL[program], "new_sql": new_sql,
-            "blocked": False, "reasons": reasons, "already_failing": old, "notes": lint(new_sql),
+            "blocked": bool(reasons), "reasons": reasons, "already_failing": old, "notes": lint(new_sql),
             "before": {k: before[k] for k in ("rows", "fee_total")},
             "after": {k: after[k] for k in ("rows", "fee_total")}, "evidence": worse}
 
