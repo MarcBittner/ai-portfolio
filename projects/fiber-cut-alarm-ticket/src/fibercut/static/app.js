@@ -68,7 +68,7 @@ function renderTicket() {
   box.appendChild(el("h2", "The one repair ticket"));
   box.appendChild(el("p", headline(t), "broke"));
   const nums = el("div", undefined, "nums");
-  for (const [n, what] of [[t.alarms, `of ${data.alarms} alarms explained`], [t.down.length, "customers cut off"], [t.spare.length, "customers with no spare path left"]]) {
+  for (const [n, what] of [[t.alarms, `of ${data.alarms} alarms explained`], [t.down.length, "customers cut off"], [t.spare.length, "customers with no spare route left"]]) {
     const d = el("div");
     d.append(el("b", String(n)), what);
     nums.appendChild(d);
@@ -76,7 +76,7 @@ function renderTicket() {
   box.appendChild(nums);
   box.appendChild(el("p", `It takes ${plural(t.connections, "router connection")} with it.`));
   box.appendChild(people("Customers cut off", t.down));
-  box.appendChild(people("Customers still working, but with no spare path", t.spare));
+  box.appendChild(people("Customers still working, but with no spare route", t.spare));
 }
 
 function renderSecond() {
@@ -85,7 +85,7 @@ function renderSecond() {
   for (const s of data.second) {
     const wrong = s.false ? " This one only appears because a record is missing." : "";
     box.appendChild(el("h3", `Second problem (${plural(s.alarms, "alarm")}): ${s.things.length > 1 ? "one of " : ""}${s.things.join("; or ")}`));
-    box.appendChild(el("p", `${plural(s.down.length, "customer")} cut off, ${s.spare.length} with no spare path left.${wrong}`));
+    box.appendChild(el("p", `${plural(s.down.length, "customer")} cut off, ${s.spare.length} with no spare route left.${wrong}`));
   }
   const why = new Map();
   for (const u of data.unexplained) {

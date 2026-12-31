@@ -11,12 +11,12 @@
 <main>
 <header>
   <h1>{{COUNT}} network alarms. Which one cable was cut?</h1>
-  <p class="lead">One cable broke, and every device that used it is complaining. This page looks up which cable each alarm’s connection runs through, and writes <b>one repair ticket</b> for the crew that fixes it.</p>
+  <p class="lead">One cable was cut, and every device that used it is complaining. This page looks up which cable each alarm’s connection runs through, and writes <b>one repair ticket</b> for the crew that fixes it.</p>
   <dl class="io">
-    <dt>Goes in</dt><dd>{{COUNT}} alarm messages, and the records of which cable carries which customer.</dd>
-    <dt>Comes out</dt><dd>Which cable to fix, who is cut off, and who is still online but has lost their backup.</dd>
+    <dt>Goes in</dt><dd>{{COUNT}} alarm messages, and the network’s own list of which cable carries which customer.</dd>
+    <dt>Comes out</dt><dd>Which cable to fix, who is cut off, and who is still online but has no spare route left if something else fails.</dd>
   </dl>
-  <p class="actions"><button id="go" class="primary">Find what broke</button> <button id="tourbtn" class="quiet">Explain in 4 steps</button></p>
+  <p class="actions"><button id="go" class="primary">Find what broke</button> <button id="tourbtn" class="quiet">Guided tour, 4 steps</button></p>
   <p class="made">Nothing to upload: the network, customers and alarms are made up.</p>
   <p id="status" role="status"></p>
 </header>
