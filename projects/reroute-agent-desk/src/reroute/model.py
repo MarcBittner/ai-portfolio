@@ -27,14 +27,14 @@ def chat(answer: str) -> str:
     if not base or len(recent) >= 10:
         raise OSError("no model available")
     recent.append(now)
-    body = {"max_tokens": 600, "temperature": 0, "messages": [
+    body = {"max_tokens": 120, "temperature": 0, "messages": [
         {"role": "system", "content": "Write a two sentence handover note for a duty officer. Use only the facts given. Add no names or numbers."},
         {"role": "user", "content": answer}]}
     if os.environ.get("LLM_MODEL"):
         body["model"] = os.environ["LLM_MODEL"]
     req = urllib.request.Request(base.rstrip("/").removesuffix("/v1") + "/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"content-type": "application/json", "user-agent": "reroute-agent-desk"})
-    with urllib.request.urlopen(req, timeout=20) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         data = json.loads(r.read(500_000))
     if data.get("x_tier") == "offline":
         raise OSError("no model available")
