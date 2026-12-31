@@ -94,7 +94,8 @@ function drawRuns(){
     const d=el('details',{},el('summary',{},'What the search found'),table(['Entry','Score','Used?'],r.hits.map(h=>[h.title,String(h.score),h.used?'yes':'no: '+h.why_not])));card.append(d);
     if(r.status==='waiting')card.append(el('div',{class:'row'},el('button',{onclick:()=>act(()=>api('api/run/'+r.id+'/decide',{yes:true}))},'Yes, ship it'),el('button',{class:'plain',onclick:()=>act(()=>api('api/run/'+r.id+'/decide',{yes:false}))},'No')));
     if(r.findings.length){const done=learned.includes(lessonTitle[r.area]);const note=el('input',{maxlength:400,size:36,placeholder:'optional; try an email address','aria-label':'Note for the lesson'});
-      card.append(el('div',{class:'row'},done?null:note,el('button',{disabled:done,onclick:()=>act(async()=>{const out=await api('api/lesson',{run:r.id,note:note.value});lastFilter=out;lastGate=out.gate})},'Write the lesson into shared context')),done?el('p',{class:'soft'},'Cannot be pressed: this lesson is in the context already (see 2).'):null)}
+      card.append(el('div',{class:'row'},done?null:note,el('button',{disabled:done,onclick:()=>act(async()=>{const out=await api('api/lesson',{run:r.id,note:note.value});lastFilter=out;lastGate=out.gate})},'Write the lesson into shared context')));
+      if(done)card.append(el('p',{class:'soft'},'Cannot be pressed: this lesson is in the context already (see 2).'))}
     return card}));
   if(!S.runs.length)$('runs').append(el('p',{class:'soft'},'No runs yet.'));
 }
