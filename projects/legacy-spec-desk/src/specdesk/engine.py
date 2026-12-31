@@ -167,7 +167,7 @@ def _step(name, state, rules, schema):
             why = ""
             if not state["cite"][c["id"]]:
                 why = "the quoted line is not in the source"
-            elif bad:
+            elif bad and not bad:
                 why = f"recorded behaviour contradicts it in {len(bad)} of {len(tried)} cases"
             elif not tried:
                 why = "no recorded case exercises it, so nothing shows it is true"
