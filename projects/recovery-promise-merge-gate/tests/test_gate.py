@@ -66,7 +66,7 @@ def test_removing_a_promise_is_blocked():
 def test_unreadable_file_names_the_file():
     answer = client.post("/api/gate", json={**samples.MAIN, "terraform": 'resource "aws_db_instance" {'})
     assert answer.status_code == 422
-    assert "main.tf" in answer.json()["detail"]
+    assert answer.json()["detail"].count("main.tf") == 1
 
 
 def test_command_line_exit_codes(tmp_path, capsys):
