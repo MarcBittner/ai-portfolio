@@ -190,7 +190,10 @@ def grade(case, config):
 def metrics(rows):
     total, answered = len(rows), [r for r in rows if r["outcome"] == "answer"]
     right = sum(r["passed"] for r in answered)
-    pct = lambda a, b: round(100 * a / b) if b else 0
+
+    def pct(a, b):
+        return round(100 * a / b) if b else 0
+
     return {"cases": total, "passed": sum(r["passed"] for r in rows), "automation": pct(len(answered), total),
             "accuracy": pct(right, len(answered)), "escalation": pct(total - len(answered), total),
             "wrong_answers": len(answered) - right}
