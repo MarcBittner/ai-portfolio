@@ -1,0 +1,11 @@
+{
+  "name": "isp-provisioning-workflow-desk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "strip": "node strip.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --noEmit && node strip.mjs --check && node --test tests/engine.test.mjs"
+  },
+  "devDependencies": { "typescript": "~5.9.0" }
+}
