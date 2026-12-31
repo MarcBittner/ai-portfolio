@@ -23,6 +23,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radi
 #rows details{border-left:5px solid var(--good);padding:6px 8px;margin:6px 0;background:var(--bg)}
 #rows details.broken{border-color:var(--bad)}#rows details.waiting{border-color:#b7791f}#rows details.clean-stop{border-color:var(--mut)}
 summary{cursor:pointer;min-height:28px}
+#rows ol{padding-left:2rem}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px}
 #tour[hidden]{display:none}
 #tour p{margin:.2rem 0 .6rem}

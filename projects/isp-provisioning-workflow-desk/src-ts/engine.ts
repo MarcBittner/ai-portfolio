@@ -153,6 +153,7 @@ export function runOne(event: EventId, d: Design, net: Network, sub: Subscriber)
   if (stopped) {
     if (s.billed) return res('broken', event === 'install' ? 'billed but has no service' : 'billing changed, the line did not');
     if (s.held || s.configured || s.profile) return res('broken', 'half set up: port or profile left behind');
+    if (log.some((l) => l.step === 'notify')) return res('broken', 'was told it worked, it did not');
     if (stopped.waits) return res('waiting', 'waits for a technician, nothing billed');
     return res('clean-stop', 'stopped, nothing left behind');
   }
