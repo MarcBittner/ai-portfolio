@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client go-live desk</title>
+<style>
+:root{--ink:#17202a;--mut:#5b6773;--line:#d8dee4;--bg:#f4f6f8;--card:#fff;--acc:#0b5cad;--ok:#17703a;--bad:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1060px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}
+h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:.4em 0}
+.mut{color:var(--mut);font-size:.92rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+section.lit{outline:3px solid var(--acc)}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}
+input,textarea,select{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{font-family:ui-monospace,monospace;font-size:.85rem}
+label{display:block;font-size:.9rem;color:var(--mut);margin:8px 0 2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:6px;padding:10px;font-size:.82rem;margin:6px 0}
+.doc{border:1px solid var(--line);border-radius:8px;padding:10px}
+.cell{display:flex;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0;flex-wrap:wrap}
+.cell small{flex-basis:100%;color:var(--mut);overflow-wrap:anywhere}
+.tag{font-size:.8rem;font-weight:700;text-transform:uppercase}
+.correct,.read{color:var(--ok)}
+.wrong,.invented,.unsupported{color:var(--bad)}
+.missed,.empty{color:var(--warn)}
+#gate{font-size:1.25rem;font-weight:700}
+.go{color:var(--ok)}
+.hold{color:var(--bad)}
+#tour{position:sticky;bottom:0;background:#0f2a44;color:#fff;padding:12px 16px}
+#tour p{max-width:1030px;margin:0 auto 8px}
+#tour .row{max-width:1030px;margin:0 auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Client go-live desk</h1>
+<p>Set up claim-document reading for one client, score it against answers checked by hand, and go live only when the score passes.</p>
+<p class="mut">The client, people and documents are invented. The built-in reader is fixed rules, not an AI model. Nothing you type is stored.</p>
+<div class="row"><button id="tourStart" class="alt">Guided tour</button></div>
+
+<section id="s-fields">
+<h2>1. What the client needs</h2>
+<p class="mut">Each field and the labels the client's senders use for it, separated by commas.</p>
+<div id="fields" class="grid"></div>
+<div class="row"><button id="addLabels" class="alt">Add the labels found in the samples</button><button id="reset" class="alt">Reset</button></div>
+</section>
+
+<section id="s-run">
+<h2>2. Score it and decide</h2>
+<div class="row"><button id="run">Run the check</button></div>
+<div id="gate" role="status"></div>
+<ul id="reasons"></ul>
+<div id="results" class="grid"></div>
+</section>
+
+<section id="s-own">
+<h2>3. Try your own document</h2>
+<label for="own">Document text, one "Label: value" per line. Use made-up data.</label>
+<textarea id="own" rows="6" maxlength="5000">Claim Ref: CL-30001
+Policy No: HO-12345
+Insured: Alex Morgan
+Loss Date: May 2, 2026
+Estimate: $640</textarea>
+<div class="row"><button id="readOwn">Read this document</button><button id="makePrompt" class="alt">Show the model prompt</button></div>
+<div id="ownResult"></div>
+<div id="promptBox" hidden>
+<label for="prompt">Prompt built from your fields. Paste it into the model you use.</label>
+<textarea id="prompt" rows="10" readonly></textarea>
+<div class="row"><button id="copy" class="alt">Copy prompt</button></div>
+</div>
+</section>
+
+<section id="s-model">
+<h2>4. Check a model's answer</h2>
+<p class="mut">Paste the JSON a model returned for the document in step 3. A value counts only if its quote is a line of the document and holds that value.</p>
+<label for="answer">Model answer</label>
+<textarea id="answer" rows="6" maxlength="20000"></textarea>
+<div class="row"><button id="check">Check the answer</button><button id="sample" class="alt">Load an answer with a made-up value</button></div>
+<div id="checkResult" role="status"></div>
+</section>
+
+<section id="s-hand">
+<h2>5. Hand it over</h2>
+<p class="mut">Decision, field setup, open items, reviewer steps and prompt, as one Markdown page.</p>
+<div class="row"><button id="book">Write the handoff page</button><button id="save" class="alt" hidden>Download</button></div>
+<pre id="bookText" hidden></pre>
+</section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+<p id="tourText"></p>
+<div class="row"><button id="tourDo">Do this step</button><button id="tourNext" class="alt">Next</button><button id="tourEnd" class="alt">Close</button></div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
