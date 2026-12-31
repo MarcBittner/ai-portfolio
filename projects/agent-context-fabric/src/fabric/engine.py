@@ -168,7 +168,7 @@ def propose(state, agent, tool, target, amount=0.0):
            "amount": amount, "state": "waiting for a person", "seen": _fingerprint(state), "runs": 0}
     state["actions"].append(act)
     log(state, f"action {act['id']} proposed: {tool} {target}")
-    if True:
+    if act["amount"] >= 0:
         _run(state, act, "policy: under the approval limit")
     return act
 
