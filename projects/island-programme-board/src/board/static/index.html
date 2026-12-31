@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Island programme board</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#d8dde5;--fg:#18202b;--mute:#5a6675;--acc:#0b5cad;--bad:#a4221b;--ok:#17692f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;overflow-wrap:break-word}
+main{max-width:900px;margin:0 auto;padding:14px}h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .4em}h3{font-size:1rem;margin:12px 0 4px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.mute{color:var(--mute);font-size:.88rem}label{display:block;font-size:.85rem;color:var(--mute)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+input,select{width:100%;padding:8px;font-size:1rem;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--fg);min-height:44px}
+input[type=checkbox]{width:22px;min-height:22px;flex:none;margin:2px 0}
+button{padding:10px 14px;font-size:1rem;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
+button.alt{background:#fff;color:var(--acc)}:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.big{font-size:1.35rem;font-weight:700}
+.late{color:var(--bad)}.ok{color:var(--ok)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:.88rem;align-items:center}
+.lane{position:relative;height:14px;background:#eef1f5;border-radius:4px}.bar{position:absolute;top:0;bottom:0;border-radius:4px;background:#7a8798}
+.bar.crit{background:var(--acc)}.bar.slip{background:var(--bad)}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;color:var(--fg);font-size:.95rem}
+pre{background:#10161f;color:#e6edf3;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:.8rem;max-height:420px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:4px 6px 4px 0;border-top:1px solid var(--line);vertical-align:top}
+details summary{cursor:pointer;font-weight:600;min-height:36px;padding-top:6px}
+#tour{border-color:var(--acc)}
+</style></head><body><main>
+<h1>Island programme board</h1>
+<p>One plan for several national AI programmes: compute, data and applications. Move an approval and see what it does to go-live, invoices and margin.</p>
+<p class="mute">The countries, dates, money and rules on this page are made up. Nothing is connected to a real system.</p>
+
+<section id="tour" aria-live="polite">
+<h2>Guided tour <span id="tstep" class="mute"></span></h2>
+<p id="ttext"></p>
+<div class="row"><button id="tdo"></button><button id="tnext" class="alt">Skip to next step</button></div>
+</section>
+
+<p id="err" class="late" role="alert"></p>
+
+<section id="s-board"><h2>The portfolio</h2><div id="cards" class="grid"></div><p id="totals"></p></section>
+
+<section id="s-country">
+<h2>One country</h2>
+<label for="pick">Country</label><select id="pick"></select>
+<h3>What is running late?</h3>
+<div class="grid">
+<div><label for="slip-task">Step</label><select id="slip-task"></select></div>
+<div><label for="slip-weeks">Weeks over</label><input id="slip-weeks" type="number" min="0" max="26" value="0"></div>
+</div>
+<div class="row"><button id="apply">Apply the delay</button><button id="reset" class="alt">Clear everything</button></div>
+<p id="status" class="big" aria-live="polite"></p>
+<h3>Ways to win time back</h3><div id="options"></div>
+<h3>Plan</h3>
+<p class="mute">Blue: no spare time, so any delay moves go-live. Grey: has spare time. Red: running over.</p>
+<div id="plan"></div>
+<h3>Approvals</h3><table id="gates"></table>
+<h3>Invoices</h3><table id="invoices"></table>
+</section>
+
+<section id="s-money"><h2>Money and shared specialists</h2>
+<h3>Invoiced per quarter, all countries</h3><table id="quarters"></table>
+<h3>Regional teams needed in two places at once</h3><table id="clashes"></table>
+</section>
+
+<section id="s-note"><h2>Steering note</h2>
+<p class="mute">Plain text for the monthly meeting with the ministry.</p>
+<div class="row"><button id="write">Write the note</button><button id="save" class="alt" hidden>Download</button></div>
+<pre id="note" hidden></pre>
+</section>
+
+<section id="s-new"><h2>Start a new country from the playbook</h2>
+<form id="new" class="grid">
+<div><label for="n-start">Start date</label><input id="n-start" type="date" value="2027-09-06" min="2027-01-01" max="2029-12-31" required></div>
+<div><label for="n-records">Paper records, millions</label><input id="n-records" type="number" step="0.1" min="0.1" max="5" value="1" required></div>
+<div><label for="n-value">Contract value, US dollars</label><input id="n-value" type="number" step="100000" min="500000" max="20000000" value="3500000" required></div>
+<div><label>&nbsp;</label><button>Add to the portfolio</button></div>
+</form>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let choices = {slips: {}, actions: {}}, data, current = "verrin";
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
+const day = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
+function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+function rows(id, head, body, empty) {
+  const t = $(id); t.textContent = "";
+  if (!body.length) { const r = t.insertRow(); r.insertCell().textContent = empty; return; }
+  const h = t.insertRow(); head.forEach(x => h.append(el("th", x)));
+  body.forEach(b => { const r = t.insertRow(); b.forEach(x => r.insertCell().textContent = x); });
+}
+const state = c => c.weeks_late > 0 ? c.weeks_late + " weeks late" : c.weeks_late < 0 ? -c.weeks_late + " weeks early" : "on plan";
+
+async function post(path) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(choices)});
+  if (!r.ok) {
+    const d = await r.json().catch(() => ({}));
+    throw new Error(Array.isArray(d.detail) ? d.detail.map(x => x.loc.slice(1).join(".") + ": " + x.msg).join("; ") : "The server did not answer. Try again.");
+  }
+  return path.endsWith("note") ? r.text() : r.json();
+}
+async function load() {
+  try { data = await post("/api/portfolio"); $("err").textContent = ""; }
+  catch (e) { $("err").textContent = e.message; return false; }
+  $("note").hidden = $("save").hidden = true;
+  draw(); return true;
+}
+function draw() {
+  if (!data.countries.some(c => c.id === current)) current = "verrin";
+  $("cards").textContent = ""; $("pick").textContent = "";
+  data.countries.forEach(c => {
+    const d = el("div");
+    d.append(el("strong", c.name), el("div", "Go-live " + day(c.go_live)), el("div", state(c), c.weeks_late > 0 ? "late" : "ok"), el("div", "Margin " + money(c.margin), "mute"));
+    $("cards").append(d);
+    const o = el("option", c.name); o.value = c.id; $("pick").append(o);
+  });
+  $("pick").value = current;
+  $("totals").textContent = "Contracts " + money(data.value) + ". Margin " + money(data.margin) + " (planned " + money(data.planned_margin) + ").";
+  const c = data.countries.find(x => x.id === current);
+  if (!$("slip-task").options.length) {
+    c.tasks.forEach(t => { const o = el("option", t.name); o.value = t.id; $("slip-task").append(o); });
+    $("slip-task").value = "secrev";
+  }
+  $("slip-weeks").value = (choices.slips[current] || {})[$("slip-task").value] || 0;
+  $("status").textContent = c.name + ": go-live " + day(c.go_live) + ", " + state(c);
+  $("status").className = "big " + (c.weeks_late > 0 ? "late" : "ok");
+  $("options").textContent = "";
+  if (!c.options.length) $("options").append(el("p", "No delay to win back. Options appear when one would bring go-live forward.", "mute"));
+  c.options.forEach(o => {
+    const l = el("label", undefined, "opt"), box = el("input"); box.type = "checkbox"; box.checked = o.taken; box.id = "o-" + o.id;
+    box.onchange = () => take(o.id, box.checked);
+    l.append(box, el("span", o.label + ". Costs " + money(o.cost) + ", wins " + o.weeks_won + " weeks."));
+    $("options").append(l);
+  });
+  $("plan").textContent = "";
+  c.tasks.forEach(t => {
+    const r = el("div", undefined, "task"), name = el("div", t.name), lane = el("div", undefined, "lane");
+    name.append(el("div", t.stream + " · " + day(t.starts) + " to " + day(t.ends), "mute"));
+    const bar = el("div", undefined, "bar" + (t.slip ? " slip" : t.spare === 0 ? " crit" : ""));
+    bar.style.left = 100 * t.start / c.weeks + "%"; bar.style.width = 100 * (t.end - t.start) / c.weeks + "%";
+    lane.append(bar); r.append(name, lane); $("plan").append(r);
+  });
+  rows("gates", ["Approval", "Expected", "Needed by"], c.tasks.filter(t => t.gate).map(t => [t.name + " (" + t.team + ")", day(t.ends), day(t.latest_end)]), "None.");
+  const was = Object.fromEntries(c.moved_invoices.map(i => [i.task, i.was]));
+  rows("invoices", ["Milestone", "Amount", "Paid in"], c.invoices.map(i => [i.name, money(i.amount), i.quarter + (was[i.task] ? " (was " + was[i.task] + ")" : "")]), "None.");
+  rows("quarters", ["Quarter", "Amount"], data.quarters.map(q => [q.quarter, money(q.amount)]), "Nothing invoiced.");
+  rows("clashes", ["Team", "Where", "Weeks", "From"], data.clashes.map(x => [x.team, x.countries, x.weeks, day(x.from)]), "No team is booked twice.");
+}
+function take(id, on) {
+  const s = new Set(choices.actions[current] || []); on ? s.add(id) : s.delete(id);
+  choices.actions[current] = [...s]; return load();
+}
+function slip(task, weeks) { (choices.slips[current] ||= {})[task] = weeks; $("slip-task").value = task; return load(); }
+async function writeNote() {
+  try { $("note").textContent = await post("/api/note"); $("err").textContent = ""; $("note").hidden = $("save").hidden = false; }
+  catch (e) { $("err").textContent = e.message; }
+}
+function addCountry() {
+  choices.new_country = {start: $("n-start").value, records_m: +$("n-records").value, value: +$("n-value").value};
+  current = "new"; return load();
+}
+$("pick").onchange = e => { current = e.target.value; draw(); };
+$("slip-task").onchange = () => $("slip-weeks").value = (choices.slips[current] || {})[$("slip-task").value] || 0;
+$("apply").onclick = () => slip($("slip-task").value, +$("slip-weeks").value);
+$("reset").onclick = () => { choices = {slips: {}, actions: {}}; current = "verrin"; load(); };
+$("write").onclick = writeNote;
+$("save").onclick = () => {
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([$("note").textContent], {type: "text/plain"})); a.download = "steering-note.txt"; a.click(); URL.revokeObjectURL(a.href);
+};
+$("new").onsubmit = e => { e.preventDefault(); addCountry(); };
+
+const tour = [
+  ["Three made-up island programmes run from one playbook. Each card shows its go-live date and margin.", "Show the plan", "s-board", () => load()],
+  ["The security review on Isle Verrin runs 6 weeks over. Watch the go-live date and the invoices.", "Delay the review by 6 weeks", "status", () => { current = "verrin"; return slip("secrev", 6); }],
+  ["Win time back: start the citizen service on made-up test data while the platform waits.", "Take that option", "status", () => { current = "verrin"; return take("synth", true); }],
+  ["Turn the result into the note for the ministry meeting.", "Write the note", "s-note", writeNote],
+  ["A new government signs. Add it from the same playbook and check which regional teams are now booked twice.", "Add the new country", "s-money", addCountry],
+];
+let step = 0;
+function showStep() {
+  const done = step >= tour.length;
+  $("tstep").textContent = done ? "" : "step " + (step + 1) + " of " + tour.length;
+  $("ttext").textContent = done ? "That is the tour. Change any delay, or pick another country." : tour[step][0];
+  $("tdo").textContent = done ? "Start again" : tour[step][1];
+  $("tnext").hidden = done;
+}
+$("tdo").onclick = async () => {
+  if (step >= tour.length) { step = 0; choices = {slips: {}, actions: {}}; current = "verrin"; await load(); showStep(); return; }
+  const [, , where, run] = tour[step];
+  await run(); step++; showStep(); $(where).scrollIntoView({behavior: "smooth", block: "start"});
+};
+$("tnext").onclick = () => { step++; showStep(); };
+showStep(); load();
+</script>
+</body></html>
