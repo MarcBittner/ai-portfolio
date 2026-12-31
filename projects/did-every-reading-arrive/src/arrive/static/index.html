@@ -9,10 +9,10 @@
 <body>
 <main>
   <h1>Truck 7 lost radio contact. Did every reading arrive once?</h1>
-  <p class="lead">A check for whoever looks after a truck fleet's data. Eight made-up self-driving trucks each
-    send a numbered <b>reading</b> (such as battery level) every 10 seconds to a database, the fleet's record.</p>
-  <p class="io"><b>You</b> cut Truck 7's radio link, then bring it back. The other 7 trucks stay connected.<br>
-    <b>The truck</b> keeps what it could not send, and resends until the database confirms it.<br>
+  <p class="lead">For whoever looks after a truck fleet's data. Eight made-up self-driving trucks each
+    send a numbered <b>reading</b> (such as battery level) every 10 seconds to a real database (PostgreSQL), the fleet's record.</p>
+  <p class="io"><b>You</b> cut Truck 7's radio link with the blue button, then press it again to bring the link back. The clock is sped up: minutes pass in seconds.<br>
+    <b>Truck 7</b> keeps what it could not send, and resends until the database confirms it.<br>
     <b>You get</b> the count: readings missing, and readings stored twice.</p>
 
   <fieldset id="minutes">
@@ -24,7 +24,7 @@
   <p class="note" id="locked" hidden>To choose another length, bring the link back first.</p>
   <div class="row">
     <button id="go" type="button">Cut Truck 7's link</button>
-    <button id="tour-open" type="button" class="plain">Take the 4-step tour</button>
+    <button id="tour-open" type="button" class="plain">Show me what to press (4 steps)</button>
   </div>
 
   <section id="tour" hidden aria-live="polite">

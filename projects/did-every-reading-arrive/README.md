@@ -32,7 +32,7 @@ The yard, the eight trucks and all readings are made up.
 | Table | For each truck: readings made, stored, missing, stored twice, and the age of the newest one |
 | Answer box | Complete, or the missing numbers and the times they were taken |
 | Truck memory | Room for 720 or 60 readings not yet confirmed |
-| Take the 4-step tour | Says what to press next |
+| Show me what to press | Says what to press next |
 | Reset sample data | Deletes your run and shows the first screen |
 
 ## Who runs it this way
