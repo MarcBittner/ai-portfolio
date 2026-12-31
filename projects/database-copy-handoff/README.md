@@ -33,7 +33,7 @@ press **Run the copy**, then apply each fix.
 
 ## Limits
 
-- SQLite stands in for SQL Server. The T-SQL and PowerShell shown are written for SQL Server and have not been run on one.
+- SQLite stands in for SQL Server. The T-SQL and PowerShell shown are written for SQL Server; read them before use.
 - Server facts (versions, disk, sessions, jobs) are invented values, not read from a server.
 
 ## Run
