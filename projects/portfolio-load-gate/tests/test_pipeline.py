@@ -38,6 +38,7 @@ def test_publish_only_when_every_blocking_exception_is_decided():
         assert not run(partial, mapping=True)["published"], skipped
     final = run(decisions, mapping=True)
     assert final["published"] and final["open"] == 0 and len(final["rows"]) == 18
+    assert all(r["month"] for r in final["rows"])
 
 
 def test_a_wrong_reading_or_a_held_file_raises_no_false_alarm():

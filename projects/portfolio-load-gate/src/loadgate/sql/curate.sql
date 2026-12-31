@@ -3,7 +3,7 @@ CREATE TABLE dim_site AS SELECT site_id, site_name, state, kw_dc, battery_kwh, i
 CREATE TABLE dim_contract AS SELECT contract_id, site_id, customer_name, rate_usd_kwh, start_date, _line FROM contracts;
 
 CREATE TABLE fact_site_month AS
-SELECT s.site_id, m.month, s.site_name, c.customer_name, m.kwh, i.kwh_billed, i.amount_usd,
+SELECT s.site_id, k.month, s.site_name, c.customer_name, m.kwh, i.kwh_billed, i.amount_usd,
        c.rate_usd_kwh, m._line AS meter_line, i._line AS invoice_line, i.invoice_id
 FROM (SELECT site_id, month FROM meter
       UNION SELECT c.site_id, i.month FROM invoices i JOIN contracts c USING (contract_id)) k

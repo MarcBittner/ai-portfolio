@@ -233,13 +233,16 @@ def run(decisions: dict | None = None, mapping: bool = False, role: str = "asset
     def task(name, ok, note):
         return {"task": name, "state": "done" if ok else "blocked", "note": note}
 
+    unexplained = [r["feed"] for r in reconciliation if (r["row_gap"] or r["total_gap"]) and not r["explained"]]
     tasks = [
         task("land", True, f"{len(feeds)} files, {sum(len(f['rows']) for f in feeds.values())} rows"),
         task("schema", not held_files, "held: " + ", ".join(held_files) if held_files else "all columns match"),
         task("quality", not open_count, f"{open_count} exceptions open"),
         task("curate", not held_files, f"{len(rows)} site-months"),
-        task("reconcile", balances and all(r["explained"] or not (r["row_gap"] or r["total_gap"]) for r in reconciliation),
-             "rows loaded + held + duplicates equal rows received" if balances else "rows do not balance"),
+        task("reconcile", balances and not unexplained,
+             "rows do not balance" if not balances else
+             "control sheet difference not explained: " + ", ".join(unexplained) if unexplained else
+             "rows balance and match the control sheet or are explained"),
         task("publish", published, "published" if published else "held back"),
     ]
     return {"published": published, "open": open_count, "tasks": tasks, "exceptions": issues,
