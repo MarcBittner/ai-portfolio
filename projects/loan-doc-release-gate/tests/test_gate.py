@@ -115,7 +115,7 @@ def test_promote_script_exit_codes(tmp_path):
             path.write_text(json.dumps(state))
             env = dict(os.environ, GATE_URL=f"http://127.0.0.1:{port}", PATH=f"{Path(sys.executable).parent}:{os.environ['PATH']}")
             script = ROOT / "src/releasegate/ops/promote.sh"
-            return subprocess.run(["bash", str(script), str(path), target], capture_output=True, text=True, env=env, timeout=60)
+            return subprocess.run(["bash", str(script), str(path), target], check=False, capture_output=True, text=True, env=env, timeout=60)
 
         go = run(ready(), "Production")
         assert (go.returncode, go.stdout.strip()) == (0, "GO Production"), go.stderr
