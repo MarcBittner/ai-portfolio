@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can company search still show her old files?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <p class="kicker">A test for company search. All people and files are made up.</p>
+    <h1>Ana moved to Sales. Can search still show Finance files?</h1>
+    <p class="lead">A company search keeps its own copy of who may open each file. This page tests that copy.</p>
+    <dl class="io">
+      <div><dt>Goes in</dt><dd>40 files, 5 people and one change.</dd></div>
+      <div><dt>Comes out</dt><dd>30 questions asked as Ana: how many go right, and every closed file she is still shown.</dd></div>
+    </dl>
+    <div class="ask">
+      <label for="change">The change</label>
+      <select id="change">
+        <option value="move">Ana moves from Finance to Sales</option>
+        <option value="unshare">The Finance pay review is no longer shared with Ana</option>
+      </select>
+      <button id="run" class="primary">Ask the 30 questions as Ana</button>
+    </div>
+    <p class="note">Runs here, without Google Cloud. A word-match search finds the files. No AI writes the answers.
+      <button id="tour-start" class="link">4-step tour</button></p>
+    <p id="problem" class="problem" role="alert" hidden></p>
+
+    <section id="result" hidden>
+      <p id="verdict" class="verdict" role="status"></p>
+      <ol id="scores" class="scores"></ol>
+      <p class="note rule">A question goes right when the answer comes from the right file. Where Ana may not open that file, it goes right when the file is not shown.</p>
+      <div id="closed"></div>
+      <div class="act">
+        <button id="update" class="primary">Bring the readers up to date</button>
+        <button id="reset">Reset sample data</button>
+        <p id="update-note" class="note"></p>
+      </div>
+      <details id="questions"><summary>The 30 questions and what Ana got</summary><ul id="rows"></ul></details>
+      <details id="cloud"><summary>The same setup on Google Cloud</summary>
+        <p>These are for a real Google Cloud project. This page has not run them there.</p>
+        <h3>1. Setup file (Terraform)</h3>
+        <pre id="terraform"></pre>
+        <h3>2. Import file: one line for each file whose readers changed</h3>
+        <p><a id="import-link" download="metadata-changes.jsonl">Download the import file</a></p>
+        <pre id="import-file"></pre>
+        <h3>3. Request that imports it</h3>
+        <pre id="request"></pre>
+      </details>
+    </section>
+
+    <details id="company"><summary>The made-up company: who may open what before the change</summary>
+      <div class="table"><table><thead><tr><th>File</th><th>Team</th><th>Readers</th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </main>
+  <aside id="tour" hidden aria-live="polite">
+    <p><strong id="tour-count"></strong> <span id="tour-text"></span></p>
+    <div><button id="tour-next" class="primary"></button> <button id="tour-end">Leave the tour</button></div>
+  </aside>
+  <script src="app.js"></script>
+</body>
+</html>
