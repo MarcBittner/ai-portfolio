@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same answer? Old job against new job</title>
+<style>
+  :root { --ink:#17212b; --mute:#566573; --line:#d6dde3; --bg:#f5f7f9; --card:#fff; --accent:#0b5fa5; --bad:#a32020; --ok:#1a6b36; --mark:#fff3bf; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1000px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.6rem; margin:.3em 0; } h2 { font-size:1.15rem; margin:0 0 .5em; }
+  p { margin:.4em 0; } .mute { color:var(--mute); font-size:.92rem; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin:14px 0; }
+  button, select, input, textarea { font:inherit; color:inherit; }
+  button { min-height:44px; padding:6px 14px; border:1px solid var(--accent); background:var(--card); color:var(--accent); border-radius:8px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid #f2a900; outline-offset:2px; }
+  label.check { display:flex; gap:10px; align-items:flex-start; padding:8px 0; }
+  label.check input { width:22px; height:22px; flex:none; }
+  select, input[type=number] { min-height:44px; padding:6px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  textarea { width:100%; min-height:110px; border:1px solid var(--line); border-radius:8px; padding:8px; font-family:ui-monospace, monospace; font-size:.85rem; }
+  .verdict { font-size:1.25rem; font-weight:700; } .bad { color:var(--bad); } .ok { color:var(--ok); }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.88rem; }
+  th, td { text-align:right; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th:first-child, td:first-child { text-align:left; }
+  td.diff { background:var(--mark); } td .was { display:block; color:var(--mute); }
+  td button { min-height:44px; padding:2px 8px; white-space:nowrap; }
+  .tour { border:2px solid var(--accent); }
+  .here { box-shadow:0 0 0 4px #f2a900; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  ul { padding-left:20px; margin:.4em 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Same answer? Old job against new job</h1>
+  <p>A monthly job counts members, claims and dollars paid per health plan. It ran on one machine and was rewritten to run on many. Before the old one is switched off, the two have to agree, to the cent. All members, plans and claims here are made up.</p>
+  <p class="row"><button class="primary" id="tourStart">Take the guided tour</button></p>
+  <section class="tour" id="tour" hidden aria-live="polite">
+    <h2 id="tourTitle"></h2><p id="tourText"></p>
+    <div class="row"><button id="tourBack">Back</button><button class="primary" id="tourNext">Next</button><button id="tourEnd">End tour</button></div>
+  </section>
+
+  <section id="runBox">
+    <h2>1. Run both jobs</h2>
+    <p class="row"><label for="partitions">Partitions in the new job</label>
+      <select id="partitions"><option>2</option><option selected>8</option><option>32</option></select></p>
+    <div id="repairs">
+      <label class="check"><input type="checkbox" id="order"> <span>Repair: order claim versions by received date, then file line</span></label>
+      <label class="check"><input type="checkbox" id="money"> <span>Repair: read money as whole cents, not a 32-bit float</span></label>
+      <label class="check"><input type="checkbox" id="spans"> <span>Repair: bring each member's spans together before counting</span></label>
+      <label class="check"><input type="checkbox" id="blank"> <span>Repair: drop blank plan codes, as the old job does</span></label>
+      <label class="check"><input type="checkbox" id="accept_blank"> <span>Or accept it as a meant change: the new job shows blank plan codes, the old one lost them</span></label>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite">Running</p>
+    <p class="mute" id="counts"></p>
+    <ul id="causes"></ul>
+  </section>
+
+  <section id="cellsBox">
+    <h2>2. Where they differ</h2>
+    <p class="mute">Each value is the new job's. Under a marked value is the old one. Press a month to see the rows behind it.</p>
+    <div id="detail" aria-live="polite"></div>
+    <div class="scroll" id="cells"></div>
+    <p><button id="showAll" hidden></button></p>
+  </section>
+
+  <section id="noteBox">
+    <h2>3. Sign-off note</h2>
+    <p class="mute">What you would send before switching the old job off. It follows your choices above.</p>
+    <textarea id="note" readonly aria-label="Sign-off note"></textarea>
+    <p class="row"><button id="copy">Copy the note</button><span id="copied" class="mute" aria-live="polite"></span></p>
+  </section>
+
+  <section id="ownBox">
+    <h2>4. Compare your own two outputs</h2>
+    <p class="mute">Paste two CSV files with the same columns. The first columns are the key. They are compared in memory and not saved; do not paste real member data into a demo.</p>
+    <p><label for="old">Old output</label><textarea id="old" spellcheck="false">month,plan,members,paid
+2025-01,HMO-A,188,412003.17
+2025-02,HMO-A,190,398114.90
+2025-02,PPO-B,171,377020.05</textarea></p>
+    <p><label for="new">New output</label><textarea id="new" spellcheck="false">month,plan,members,paid
+2025-01,HMO-A,188,412003.17
+2025-02,HMO-A,190,398114.91</textarea></p>
+    <p class="row"><label for="keys">Key columns</label><input type="number" id="keys" value="2" min="1" max="5" style="width:80px">
+      <button class="primary" id="compare">Compare the two files</button></p>
+    <div id="own" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: 2});
+const REPAIRS = ["order", "money", "spans", "blank"];
+const show = (field, v) => v === null ? "none" : field === "paid" ? money(v) : v.toLocaleString("en-US");
+const planName = p => p || "(blank)";
+let result, all = false, seq = 0;
+
+function query() {
+  const q = new URLSearchParams({partitions: $("partitions").value});
+  for (const id of [...REPAIRS, "accept_blank"]) q.set(id, $(id).checked);
+  return q;
+}
+
+async function run() {
+  const mine = ++seq;
+  $("detail").innerHTML = "";
+  try {
+    const r = await fetch("/api/run?" + query());
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    if (mine !== seq) return;
+    result = data;
+  } catch (e) {
+    $("verdict").textContent = "Could not reach the server. Change a setting to try again.";
+    return;
+  }
+  const v = $("verdict");
+  v.className = "verdict " + (result.verdict === "differs" ? "bad" : "ok");
+  v.textContent = result.verdict === "differs" ? `Not the same: ${result.open} of ${result.compared} rows differ`
+    : result.verdict === "same" ? `Same answer: all ${result.compared} rows match`
+    : `Same, apart from the ${result.accepted} rows you accepted`;
+  $("counts").textContent = `Input: ${result.rows_in.eligibility_spans} eligibility spans and ${result.rows_in.claim_lines.toLocaleString("en-US")} claim lines.`;
+  $("causes").innerHTML = result.causes.map(c => `<li><b>${esc(c.title)}</b>: ${c.cells} rows differ from this alone</li>`).join("");
+  drawCells();
+  drawNote();
+}
+
+function drawCells() {
+  const rows = result.cells, shown = all ? rows : rows.slice(0, 8);
+  $("cells").innerHTML = rows.length ? `<table><thead><tr><th>Month, plan</th><th>Members</th><th>Claims</th><th>Paid</th></tr></thead><tbody>` +
+    shown.map(c => `<tr><td><button data-month="${c.month}" data-plan="${esc(c.plan)}">${c.month.slice(2)}<br>${esc(planName(c.plan))}</button>${c.accepted ? " accepted" : ""}</td>` +
+      ["member_months", "claims", "paid"].map(f => c.changed.includes(f)
+        ? `<td class="diff">${show(f, c.new[f])}<span class="was">${show(f, c.old[f])}</span></td>`
+        : `<td>${show(f, c.new[f])}</td>`).join("") + "</tr>").join("") + "</tbody></table>"
+    : "<p class='ok'>No differences.</p>";
+  $("showAll").hidden = rows.length <= 8;
+  $("showAll").textContent = all ? "Show fewer rows" : `Show all ${rows.length} rows`;
+}
+
+function drawNote() {
+  const done = REPAIRS.filter(id => $(id).checked).map(id => "- " + $(id).parentElement.textContent.trim().replace("Repair: ", ""));
+  const lines = ["Member-month job, old against new (made-up data)",
+    `Result: ${$("verdict").textContent}.`,
+    `New job run with ${$("partitions").value} partitions; ${result.compared} month and plan rows compared to the cent.`,
+    "Repairs applied:", ...(done.length ? done : ["- none"])];
+  if (result.accepted) lines.push(`Accepted change: ${result.accepted} rows for members with a blank plan code, which the old job left out.`);
+  if (result.causes.length) lines.push("Still open:", ...result.causes.map(c => `- ${c.title} (${c.cells} rows)`));
+  lines.push(result.verdict === "differs" ? "Do not switch the old job off yet." : "Ready for review before the old job is switched off.");
+  $("note").value = lines.join("\n");
+  $("copied").textContent = "";
+}
+
+async function openCell(month, plan) {
+  const q = query(); q.set("month", month); q.set("plan", plan);
+  const r = await fetch("/api/detail?" + q), d = await r.json();
+  if (!r.ok) { $("detail").textContent = d.error.message; return; }
+  const out = [`<h2>${month}, ${esc(planName(plan))}</h2>`];
+  const list = (title, a) => a.length && out.push(`<p>${title}: ${a.map(esc).join(", ")}</p>`);
+  list("Members only the old job has", d.members_only_old);
+  list("Members only the new job has", d.members_only_new);
+  if (d.counted_twice) out.push(`<p><b>${d.counted_twice} member months counted twice</b> by the new job.</p>`);
+  if (d.claims_total) out.push(`<p>${d.claims_total} claims differ. Line and amount kept by each job:</p><div class="scroll"><table><tr><th>Claim</th><th>Old</th><th>New</th></tr>` +
+    d.claims.map(c => `<tr><td>${c.claim}</td>${[c.old, c.new].map(x => `<td>${x ? "line " + x[0] + "<br>" + money(x[1]) : "not kept"}</td>`).join("")}</tr>`).join("") + "</table></div>");
+  else if (!d.counted_twice && !d.members_only_new.length && !d.members_only_old.length)
+    out.push("<p>Both jobs kept the same claim lines. The totals differ only in how they were added up: the 32-bit float loses cents.</p>");
+  $("detail").innerHTML = out.join("");
+  $("detail").scrollIntoView({block: "nearest"});
+}
+
+async function compareOwn() {
+  const out = $("own");
+  let r, d;
+  try {
+    r = await fetch("/api/compare", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({old: $("old").value, new: $("new").value, keys: Number($("keys").value) || 0})});
+    d = await r.json();
+  } catch (e) { out.textContent = "Could not reach the server. Try again."; return; }
+  if (!r.ok) {
+    const name = {old: "Old output", new: "New output", keys: "Key columns"}[d.error.field] || d.error.field;
+    out.innerHTML = `<p class="bad"><b>${esc(name)}:</b> ${esc(d.error.message)}</p>`;
+    return;
+  }
+  const t = d.totals;
+  let h = d.same ? `<p class="verdict ok">Same: ${d.rows_old} rows match</p>`
+    : `<p class="verdict bad">Not the same: ${t.changed} values changed, ${t.missing} rows missing, ${t.extra} rows extra</p>`;
+  h += "<ul>" + d.changed.map(c => `<li>${esc(c.key.join(", "))}: ${esc(c.column)} was ${esc(c.old)}, is ${esc(c.new)}</li>`).join("") +
+    d.missing.map(k => `<li>${esc(k.join(", "))}: missing from the new output</li>`).join("") +
+    d.extra.map(k => `<li>${esc(k.join(", "))}: only in the new output</li>`).join("") + "</ul>";
+  out.innerHTML = h;
+}
+
+const STEPS = [
+  ["runBox", "The two jobs disagree", "Both jobs read the same made-up files. The red line says how many rows differ, and the list under it names each cause.", () => setRepairs([])],
+  ["cellsBox", "Look at the rows behind a number", "A marked value shows the old number under the new one. Press a month to see which claims or members make the gap.", () => setRepairs([])],
+  ["runBox", "Repair three causes", "Three repairs are now ticked. What is left is the blank plan code, where the old job was the one that was wrong.", () => setRepairs(["order", "money", "spans"])],
+  ["noteBox", "Accept one change and sign off", "The blank plan rows are accepted as a meant change. The note below records it and can be copied.", () => setRepairs(["order", "money", "spans", "accept_blank"])],
+  ["ownBox", "Use it on your own files", "Paste two outputs with the same columns and press Compare. The sample has one changed cent and one missing row.", null],
+];
+let step = 0;
+function setRepairs(on) {
+  for (const id of [...REPAIRS, "accept_blank"]) $(id).checked = on.includes(id);
+  return run();
+}
+function tour(n) {
+  document.querySelectorAll(".here").forEach(e => e.classList.remove("here"));
+  $("tour").hidden = n === null;
+  if (n === null) return;
+  step = n;
+  const [target, title, text, act] = STEPS[n];
+  $("tourTitle").textContent = `${n + 1} of ${STEPS.length}: ${title}`;
+  $("tourText").textContent = text;
+  $("tourBack").disabled = n === 0;
+  $("tourNext").textContent = n === STEPS.length - 1 ? "Finish" : "Next";
+  if (act) act();
+  const box = $(target);
+  box.before($("tour"));
+  box.classList.add("here");
+  $("tour").scrollIntoView({block: "start"});
+}
+$("tourStart").onclick = () => tour(0);
+$("tourNext").onclick = () => tour(step === STEPS.length - 1 ? null : step + 1);
+$("tourBack").onclick = () => tour(step - 1);
+$("tourEnd").onclick = () => tour(null);
+for (const id of ["partitions", ...REPAIRS, "accept_blank"]) $(id).onchange = run;
+$("showAll").onclick = () => { all = !all; drawCells(); };
+$("cells").onclick = e => { const b = e.target.closest("button[data-month]"); if (b) openCell(b.dataset.month, b.dataset.plan); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("note").value); $("copied").textContent = "Copied"; }
+  catch (e) { $("note").select(); $("copied").textContent = "Selected: copy it from the box"; }
+};
+$("compare").onclick = compareOwn;
+run();
+</script>
+</body>
+</html>
