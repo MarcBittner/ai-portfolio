@@ -18,10 +18,10 @@ All tunes are made up by a program and played by a small synthesizer. No real so
 
 ## Try it
 
-1. Leave **Tune** on Tune 1, **Speed** at 100% and **Key** as written. Press **Ask both**. Both programs say "Says Tune 1: right".
+1. Leave **Tune** on Tune 1, **Speed** at 100% and **Key** not changed. Press **Ask both**. Both programs say "Says Tune 1: right".
 2. Move **Key** to 2 half tones up and press **Ask both**. Play the changed tune. The fingerprint now reads "Names no tune". The network is still right.
 3. Move **Speed** to 125% and press **Ask both**. Same result, on a shorter, faster tune.
-4. Pick Tune 8, set **Speed** 100% and **Key** as written, and press **Ask both**. Now the fingerprint is right and the network names no tune.
+4. Pick Tune 8, set **Speed** 100% and **Key** not changed, and press **Ask both**. Now the fingerprint is right and the network names no tune.
 
 **Show me how, in 4 steps** walks through this on the page. **Reset sample data** brings back the first visit.
 
@@ -31,7 +31,7 @@ All tunes are made up by a program and played by a small synthesizer. No real so
 |---|---|
 | Sliders | Speed from 80% to 125% in steps of 5, key from 4 half tones down to 4 up |
 | Answers | Both sounds to play, the tune each program names, its score and the score it needed |
-| Where each one stops | For each of 90 settings, how many of 20 tunes each program named correctly |
+| How often each one is right | For each of 90 settings, how many of 20 tunes each program named correctly |
 
 Over all 1800 copies (90 settings of 20 tunes) the fingerprint was right 153 times and the network 1518 times. With the key
 changed, the fingerprint was right 0 times. With nothing changed, it was right on 20 of 20 tunes and the

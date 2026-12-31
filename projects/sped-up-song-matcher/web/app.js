@@ -1,17 +1,17 @@
 const $ = (id) => document.getElementById(id);
 const METHODS = ["fp", "net"];
 const TOUR = [
-  "Step 1 of 4: with Tune 1, speed 100% and key as written, press Ask both.",
+  "Step 1 of 4: with Tune 1, speed 100% and key not changed, press Ask both.",
   "Step 2 of 4: move Key two half tones up, press Ask both and listen.",
   "Step 3 of 4: now also move Speed to 125% and press Ask both again.",
-  "Step 4 of 4: look at Where each one stops, below, for every setting at once.",
+  "Step 4 of 4: look at How often each one is right, below: all 90 settings at once.",
 ];
 let start = null;
 let step = -1;
 let asked = 0;
 
 const keyText = (k) =>
-  k === 0 ? "as written" : `${Math.abs(k)} half tone${Math.abs(k) > 1 ? "s" : ""} ${k > 0 ? "up" : "down"}`;
+  k === 0 ? "not changed" : `${Math.abs(k)} half tone${Math.abs(k) > 1 ? "s" : ""} ${k > 0 ? "up" : "down"}`;
 const pieceText = (n) => {
   const p = start.pieces[n - 1];
   return `Tune ${p.number}: ${p.sound}, ${p.bpm} beats a minute`;
