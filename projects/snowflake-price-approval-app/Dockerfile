@@ -3,7 +3,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm run build && npm prune --omit=dev
+# The build cache, the compiler (unused by `next start`) and the musl binaries are dead weight here.
+RUN npm run build && npm prune --omit=dev \
+ && rm -rf .next/cache node_modules/@next/swc-* node_modules/@duckdb/*-musl node_modules/@img/*musl* node_modules/@img/sharp-wasm32
 
 FROM node:22-bookworm-slim
 # The Snowflake driver needs the system CA store.
