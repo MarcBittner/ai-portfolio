@@ -137,7 +137,7 @@ def screen(text: str, as_of: date, overrides: dict | None = None) -> dict:
             taken.add((kind, value))
         key = str(n)
         choice = overrides.get(key) if value is not None else None
-        keep = value is not None
+        keep = choice == "keep" or (choice != "hold" and reason is None)
         rows.append({"key": key, "type": raw_type[:30], "kind": kind, "value": value or raw[:120],
                      "comment": str(a.get("comment") or "")[:160], "keep": keep, "valid": value is not None,
                      "reason": reason or "", "override": choice or ""})
