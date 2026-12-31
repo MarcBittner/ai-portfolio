@@ -9,7 +9,7 @@
 
 When a fiber cable is cut, every device that depended on it raises alarms. This page reads those
 alarm messages and the network inventory and writes one ticket: which cable broke, which
-customers are cut off and which lost their backup route. Alarms it cannot tie to that cable are
+customers are cut off and which lost their spare path. Alarms it cannot tie to that cable are
 kept apart.
 
 **Live demo: [fiber-cut-alarms.demo.tanglement.ai](https://fiber-cut-alarms.demo.tanglement.ai)**

@@ -77,6 +77,6 @@ def test_bad_input_is_refused():
 def test_first_screen():
     html = client.get("/").text
     count = client.get("/api/run").json()["alarms"]
-    assert f"<h1>{count} network alarms. Which one thing broke?</h1>" in html
+    assert f"<h1>{count} network alarms. Which one cable was cut?</h1>" in html
     assert "{{" not in html
     assert client.get("/health").json() == {"ok": True}

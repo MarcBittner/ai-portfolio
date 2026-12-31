@@ -10,14 +10,14 @@
 <body data-first="{{FIRST}}">
 <main>
 <header>
-  <h1>{{COUNT}} network alarms. Which one thing broke?</h1>
-  <p class="lead">A fiber cable was cut and every device is complaining. This page turns the flood into <b>one repair ticket</b>.</p>
+  <h1>{{COUNT}} network alarms. Which one cable was cut?</h1>
+  <p class="lead">One cable broke, and every device that used it is complaining. This page matches each alarm to the cables it depends on and writes <b>one repair ticket</b> for the crew that fixes it.</p>
   <dl class="io">
     <dt>Goes in</dt><dd>{{COUNT}} alarm messages, and the records of which cable carries which customer.</dd>
-    <dt>Comes out</dt><dd>The broken cable, who is cut off, and who lost their backup route.</dd>
+    <dt>Comes out</dt><dd>Which cable to fix, who is cut off, and who is still working but has lost their second, spare path.</dd>
   </dl>
-  <p class="actions"><button id="go" class="primary">Find what broke</button> <button id="tourbtn" class="quiet">Show me around</button></p>
-  <p class="made">The network, customers and alarms are made up.</p>
+  <p class="actions"><button id="go" class="primary">Find what broke</button> <button id="tourbtn" class="quiet">4-step tour</button></p>
+  <p class="made">Nothing to upload: the network, customers and alarms are made up.</p>
   <p id="status" role="status"></p>
 </header>
 
