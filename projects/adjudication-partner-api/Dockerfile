@@ -1,5 +1,5 @@
-FROM python:3.12-slim
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql && rm -rf /var/lib/apt/lists/*
+FROM python:3.12-slim-trixie
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-17 && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 1001 app
 WORKDIR /app
 RUN pip install --no-cache-dir "django>=5.1,<5.3" "flask>=3.0,<4" "gunicorn>=22" "psycopg[binary]>=3.1"
