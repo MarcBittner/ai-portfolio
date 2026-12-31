@@ -16,7 +16,7 @@ def rows(scripts="scripts.json", answers="answers.json"):
 
 
 def counts(rows_, sure):
-    alone = [r for r in rows_ if r["ai"]["sure"] >= sure]
+    alone = [r for r in rows_ if r["ai"]["sure"] > sure]
     slipped = [r["n"] for r in alone if r["label"]["verdict"] == "stop" and r["ai"]["verdict"] == "pass"]
     stopped = [r["n"] for r in alone if r["label"]["verdict"] == "pass" and r["ai"]["verdict"] == "stop"]
     return {

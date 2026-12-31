@@ -1,5 +1,7 @@
 """Turns scripts.txt (text and answer key) into app/data/scripts.json. The order is fixed by a seed."""
-import json, random, re
+import json
+import random
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent

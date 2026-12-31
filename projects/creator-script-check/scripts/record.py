@@ -1,5 +1,10 @@
 """Asks a Claude model once per script and saves every answer. The answer key is never in the prompt."""
-import hashlib, json, re, subprocess, sys, tempfile
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
