@@ -6,8 +6,8 @@ COPY web/ .
 RUN OUT=/public npm run build
 
 FROM ruby:3.3-slim
-RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends build-essential libyaml-dev libpq-dev postgresql \
- && rm -rf /var/lib/apt/lists/*
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libyaml-0-2 libpq5 postgresql && rm -rf /var/lib/apt/lists/*
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends build-essential libyaml-dev libpq-dev && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV RAILS_ENV=production BUNDLE_WITHOUT=test PORT=8080 LANG=C.UTF-8 MALLOC_ARENA_MAX=2
 COPY Gemfile Gemfile.lock ./
