@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dedicated cluster desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2330;--mut:#5b6575;--line:#dde1e8;--acc:#1f5fd0;--ok:#146c43;--bad:#b02a37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;}
+header,main{max-width:1180px;margin:0 auto;padding:10px 14px}
+h1{font-size:1.35rem;margin:.2rem 0}h2{font-size:1rem;margin:0 0 8px}
+p{margin:.3rem 0}.mut{color:var(--mut);font-size:.86rem}
+#tour{position:sticky;bottom:0;max-width:1180px;margin:0 auto;background:#fffbe8;border:1px solid #e6d58a;border-radius:10px 10px 0 0;padding:8px 12px;box-shadow:0 -2px 10px #0001;max-height:48vh;overflow-y:auto;font-size:.92rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cols{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+button,input,select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+button{cursor:pointer}button.main{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mut);gap:2px;flex:1 1 130px}
+.racks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.node{border:1px solid var(--line);border-radius:8px;padding:5px 6px;margin-top:6px;font-size:.78rem;overflow-wrap:anywhere}
+.node b{display:block}
+.t-aster{background:#e3eefe}.t-birch{background:#e6f6e8}.t-cedar{background:#fdeede}.t-dune{background:#f1e8fb}
+.quarantined{background:#f8d7da}.two{background:var(--bad);color:#fff}
+.inv{padding:6px 9px;border-radius:8px;margin:5px 0;background:#e6f4ea;color:var(--ok)}.inv.no{background:#f8d7da;color:var(--bad);font-weight:600}
+.cl{border-top:1px solid var(--line);padding:8px 0}
+pre{overflow-x:auto;background:#f1f3f6;padding:8px;border-radius:8px;font-size:.76rem}
+#log{max-height:300px;overflow-y:auto;font-size:.82rem;margin:0;padding:0;list-style:none}
+#log li{border-top:1px solid var(--line);padding:4px 0;overflow-wrap:anywhere}
+#log li.ref{color:var(--bad)}
+#err{color:var(--bad);font-weight:600}#err:empty{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Dedicated cluster desk</h1>
+<p>One bare-metal GPU fleet, carved into a separate cluster for each customer. You ask for a cluster; a controller makes the machines match, and keeps them matching through faults and upgrades.</p>
+<p class="mut">The fleet, tenants and versions are made up. The control plane is an in-memory model of Kubernetes objects, a leader lease and a provisioner.</p>
+</header>
+<main class="cols">
+<section>
+<h2>Ask for a cluster</h2>
+<form id="form" class="row" novalidate>
+<label>Name<input id="name" value="train" maxlength="30" autocomplete="off"></label>
+<label>Tenant<select id="tenant"><option>aster</option><option>birch</option><option>cedar</option><option>dune</option></select></label>
+<label>GPU nodes<input id="gpu" type="number" value="3" inputmode="numeric"></label>
+<label>Version<select id="version"><option>1.31.6</option><option>1.32.2</option><option>1.33.0</option></select></label>
+<button class="main" id="create">Request cluster</button>
+</form>
+<div class="row" style="margin-top:10px"><button id="step">One reconcile step</button><button class="main" id="run">Run until settled</button><span class="mut" id="tick"></span></div>
+</section>
+<section>
+<h2>Invariants</h2>
+<div id="inv" aria-live="polite"></div>
+<p class="mut" id="ctl"></p>
+<div class="row"><button id="stall">Stall the leader mid-write</button><button id="kill">Kill or restart a controller</button><button id="fail">Fail a node</button></div>
+<div class="row" style="margin-top:8px"><button id="checks"></button><button id="backend"></button></div>
+</section>
+<section>
+<h2>Fleet: 18 nodes in 3 racks</h2>
+<div class="racks" id="fleet"></div>
+</section>
+<section>
+<h2>Clusters</h2>
+<div id="clusters"></div>
+<h2 style="margin-top:12px">Staged version rollout</h2>
+<div class="row"><select id="rv" aria-label="Version to roll out"><option>1.32.2</option><option>1.33.0</option><option>1.31.6</option></select><button id="roll">Roll out</button></div>
+<p class="mut" id="rs"></p>
+</section>
+<section style="grid-column:1/-1">
+<h2>What the control plane did, newest first</h2>
+<ul id="log"></ul>
+</section>
+</main>
+<div id="tour" role="region" aria-label="Guided tour">
+<p><strong id="tt"></strong></p><p id="tx"></p>
+<p id="err" role="alert"></p>
+<div class="row"><button class="main" id="tdo">Do this step</button><button id="tback">Back</button><button id="tnext">Next</button><button id="reset">Start over</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sid=null,view=null,busy=false,open=new Set();
+function show(errs){$('err').textContent=(errs||[]).map(e=>e.field+': '+e.message).join(' · ')}
+async function start(){
+  const r=await fetch('/api/session',{method:'POST'});view=await r.json();sid=view.session;open=new Set();show();draw();
+}
+async function send(action,body){
+  let r,d;
+  try{r=await fetch('/api/'+sid+'/'+action,{method:'POST',body:JSON.stringify(body||{})});d=await r.json()}
+  catch(e){show([{field:'network',message:'no answer, try again'}]);return false}
+  if(d.nodes){view=d;draw()}
+  show(d.errors);return r.ok;
+}
+async function run(){
+  for(let i=0;i<40;i++){
+    if(!await send('step'))return;
+    if(i>0&&view.settled)return;
+    await new Promise(f=>setTimeout(f,220));
+  }
+}
+async function guard(f){
+  if(busy)return;busy=true;
+  document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{await f()}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);drawTour()}
+}
+function draw(){
+  const v=view;
+  $('tick').textContent='tick '+v.tick+(v.settled?' · settled':' · work left');
+  $('inv').innerHTML=v.invariants.map(i=>`<div class="inv ${i.ok?'':'no'}">${i.ok?'✓':'✗ BROKEN'} ${esc(i.text)}${i.ok?'':': '+esc(i.bad.join(', '))}</div>`).join('');
+  $('ctl').textContent='Leader '+v.lease.holder+', fencing token '+v.lease.token+'. '+Object.entries(v.replicas).map(([k,s])=>k+' '+s).join(', ')+'.';
+  $('checks').textContent='Write checks: '+(v.checks?'on':'OFF');
+  $('backend').textContent='Provisioner: '+v.backend;
+  $('fleet').innerHTML=['r1','r2','r3'].map(r=>`<div><strong>rack ${r}</strong>`+v.nodes.filter(n=>n.rack===r).map(n=>`<div class="node ${n.owners.length>1?'two':n.owners.length?'t-'+esc((v.clusters.find(c=>c.name===n.owners[0])||{}).tenant):''} ${n.phase==='quarantined'?'quarantined':''}"><b>${esc(n.name)}</b>${esc(n.phase)}${n.owners.length?' · '+esc(n.owners.join(' + ')):''}${n.version?'<br>'+esc(n.version):''}</div>`).join('')+'</div>').join('');
+  $('clusters').innerHTML=v.clusters.length?v.clusters.map(c=>`<div class="cl"><strong>${esc(c.name)}</strong> · ${esc(c.tenant)} · ${c.gpuNodes} GPU node(s) · ${esc(c.version)}<br><span>${esc(c.phase)}: ${esc(c.note)}</span><details data-n="${esc(c.name)}" ${open.has(c.name)?'open':''}><summary>Cluster object</summary><pre>${esc(c.yaml)}</pre></details><button data-del="${esc(c.name)}">Delete ${esc(c.name)}</button></div>`).join(''):'<p class="mut">No cluster yet.</p>';
+  const r=v.rollout;
+  $('rs').textContent=r?`${r.to}: ${r.state}. passed: ${r.done.join(', ')||'none'}. ${r.state==='rolled back'?'never touched':'waiting'}: ${r.waiting.join(', ')||'none'}${r.state==='running'?'. now: '+r.now:''}`:'The smallest cluster goes first. The next one starts only when the health gate passes.';
+  $('log').innerHTML=v.log.map(e=>`<li class="${/^refused|woke up|unhealthy|does not register/.test(e.text)?'ref':''}">t${e.tick} <b>${esc(e.who)}</b> ${esc(e.text)}</li>`).join('');
+  if(busy)document.querySelectorAll('button').forEach(b=>b.disabled=true);
+}
+const has=n=>view.clusters.some(c=>c.name===n);
+const make=async(name,tenant,gpuNodes)=>{if(!has(name))await send('create',{name,tenant,gpuNodes,version:'1.31.6'})};
+const TOUR=[
+ ['1. Ask for a cluster','A request is checked at admission, stored, and left for the controller. Nothing is provisioned yet.','form',async()=>{await make('train','aster',3)}],
+ ['2. Let the controller work','Each step reads what exists and does the next thing. Watch three nodes in three racks go reserved, imaging, joining, ready.','fleet',run],
+ ['3. A stalled leader wakes up late','The leader freezes just before a write. The standby takes over, then the old one wakes and sends it. The red log line shows why it is refused.','log',async()=>{await start();await send('stall');await run()}],
+ ['4. The same without the checks','Fencing token and resourceVersion checks are turned off. The late write lands and one node now belongs to two customers.','inv',async()=>{await start();await send('checks',{on:false});await send('stall');await run()}],
+ ['5. A node fails','The faulty node is quarantined, another is claimed, and the cluster returns to Ready without anyone asking.','fleet',async()=>{await start();await make('train','aster',3);await run();await send('fail-node');await run()}],
+ ['6. A bad version stops at the canary','Version 1.33.0 breaks the GPU device plugin. The smallest cluster takes it first, fails the health gate and goes back. The others are never touched.','log',async()=>{if(!view.checks)await start();await make('train','aster',3);await make('serve','birch',2);await run();await send('rollout',{version:'1.33.0'});await run()}],
+ ['7. Delete: drain, wipe, release','A finalizer keeps the object until every node is drained and wiped, so the next customer gets a clean machine.','clusters',async()=>{if(!view.clusters.length){await make('train','aster',3);await run()}await send('delete',{name:view.clusters[0].name});await run()}],
+];
+let at=0;
+function drawTour(){const t=TOUR[at];$('tt').textContent=t[0];$('tx').textContent=t[1];$('tback').disabled=at===0;$('tnext').disabled=at===TOUR.length-1}
+$('tdo').onclick=()=>guard(async()=>{const t=TOUR[at];await t[3]();$(t[2]).scrollIntoView({behavior:'smooth',block:'start'})});
+$('tback').onclick=()=>{at--;drawTour()};
+$('tnext').onclick=()=>{at++;drawTour()};
+$('reset').onclick=()=>guard(async()=>{at=0;await start()});
+$('form').onsubmit=e=>{e.preventDefault();const g=$('gpu').value;guard(()=>send('create',{name:$('name').value,tenant:$('tenant').value,gpuNodes:g===''?null:Number(g),version:$('version').value}))};
+$('step').onclick=()=>guard(()=>send('step'));
+$('run').onclick=()=>guard(run);
+$('stall').onclick=()=>guard(()=>send('stall'));
+$('kill').onclick=()=>guard(()=>send('kill'));
+$('fail').onclick=()=>guard(()=>send('fail-node'));
+$('checks').onclick=()=>guard(()=>send('checks',{on:!view.checks}));
+$('backend').onclick=()=>guard(()=>send('backend',{name:view.backend==='redfish'?'netboot':'redfish'}));
+$('roll').onclick=()=>guard(()=>send('rollout',{version:$('rv').value}));
+$('clusters').onclick=e=>{const n=e.target.dataset.del;if(n)guard(()=>send('delete',{name:n}))};
+$('clusters').addEventListener('toggle',e=>{const n=e.target.dataset.n;if(n)e.target.open?open.add(n):open.delete(n)},true);
+drawTour();start();
+</script>
+</body>
+</html>
