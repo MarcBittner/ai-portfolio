@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release check: model, features, index</title>
+<style>
+:root{--ink:#172026;--mute:#5b6770;--line:#d9dee3;--ok:#146c43;--bad:#b42318;--blue:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:#f5f6f8;overflow-wrap:anywhere}
+main{max-width:980px;margin:0 auto;padding:16px 14px 190px}
+h1{font-size:1.45rem;margin:0 0 6px}h2{font-size:1.05rem;margin:0 0 10px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:.9rem}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+.two{display:grid;gap:0 14px}@media(min-width:760px){.two{grid-template-columns:340px minmax(0,1fr);align-items:start}}
+label{display:block;font-size:.88rem;font-weight:600;margin-bottom:12px}
+select,input[type=range]{display:block;width:100%;margin-top:4px;font:inherit;min-height:36px}
+button{font:inherit;font-weight:600;padding:10px 14px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;min-height:44px;cursor:pointer}
+button.alt{background:#fff;color:var(--blue)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.gate{border-left:5px solid var(--ok);padding:6px 10px;margin-bottom:8px;background:#f7faf8}
+.gate.no{border-color:var(--bad);background:#fdf4f3}
+.gate b{display:block}
+#verdict{font-size:1.2rem;font-weight:700;margin-bottom:10px}
+.yes{color:var(--ok)}.nope{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}
+.bar{display:inline-block;height:9px;background:var(--blue);border-radius:3px}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#172026;color:#fff;padding:12px 14px;display:none}
+#tour div{max-width:952px;margin:0 auto}#tour button{margin-top:8px;margin-right:8px}
+#tour .alt{background:transparent;color:#fff;border-color:#fff}
+.hl{outline:3px solid #f59e0b;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>One release: model, features and search index</h1>
+<p>A model predicts which clinics will buy in the next 60 days, and a search finds account notes for an AI assistant. All three parts are checked together, and the release goes live only if every check passes.</p>
+<p class="mute">All accounts, notes, costs and timings are made up. The model is a small logistic regression and the index is an inverted-file index, both written in Python for this demo; latency and cost are a queueing estimate, not a measurement.</p>
+<button id="start">Start the guided tour</button>
+<div class="two">
+<section id="form">
+<h2>The candidate release</h2>
+<label>Training join
+<select id="join"><option value="latest">Today's feature values</option><option value="as_of">Values as of each label date</option></select></label>
+<label>Online feature store is refreshed
+<select id="refresh_days"><option value="30">every 30 days</option><option value="7">every 7 days</option><option value="1">every day</option></select></label>
+<label>Search index
+<select id="rebuilt"><option value="false">Last month's index</option><option value="true">Rebuilt with this month's notes</option></select></label>
+<label>Lists probed per search: <span id="v_probes"></span><input type="range" id="probes" min="1" max="16" value="2"></label>
+<label>Peak requests per second: <span id="v_peak_rps"></span><input type="range" id="peak_rps" min="5" max="200" step="5" value="40"></label>
+<label>Answers served from cache: <span id="v_cache_hit"></span><input type="range" id="cache_hit" min="0" max="0.8" step="0.05" value="0.3"></label>
+<label>Autoscaling limit, replicas: <span id="v_max_replicas"></span><input type="range" id="max_replicas" min="1" max="24" value="2"></label>
+<div class="row"><button id="check">Run release check</button><button id="promote" class="alt" disabled>Promote</button></div>
+</section>
+<section id="result"><h2>Result</h2><div id="out"><p class="mute">Run the check to see each gate.</p></div></section>
+</div>
+<section id="live">
+<h2>In production</h2>
+<div id="reg"></div>
+<div class="row" style="margin-top:10px">
+<button id="usual" class="alt">Score a normal month</button>
+<button id="shifted" class="alt">Score a month where the market moved</button>
+<button id="rollback" class="alt">Roll back</button>
+</div>
+<div id="mon" style="margin-top:10px"></div>
+</section>
+</main>
+<div id="tour"><div><p id="say" style="margin:0"></p><button id="next">Next</button><button id="end" class="alt">Close tour</button></div></div>
+<script>
+const $=id=>document.getElementById(id), ids=['join','refresh_days','rebuilt','probes','peak_rps','cache_hit','max_replicas'];
+let sid; try{sid=sessionStorage.sid||(sessionStorage.sid=Math.random().toString(36).slice(2))}catch(e){sid=Math.random().toString(36).slice(2)}
+const settings=()=>({join:$('join').value,refresh_days:+$('refresh_days').value,rebuilt:$('rebuilt').value==='true',probes:+$('probes').value,peak_rps:+$('peak_rps').value,cache_hit:+$('cache_hit').value,max_replicas:+$('max_replicas').value});
+const labels=()=>ids.slice(3).forEach(i=>$('v_'+i).textContent=i==='cache_hit'?Math.round($(i).value*100)+'%':$(i).value);
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'content-type':'application/json','x-session':sid},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||'HTTP '+r.status);
+  return r.json();
+}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+async function run(fn,box){try{await fn()}catch(e){$(box).replaceChildren(el('p',e.message,'nope'))}}
+async function check(){
+  $('out').replaceChildren(el('p','Training and measuring…','mute'));
+  await run(async()=>{
+    const r=await api('/api/check',settings()), out=[];
+    const bad=r.gates.filter(g=>!g.ok).length;
+    const v=el('div',bad?`Held: ${bad} of ${r.gates.length} checks failed`:'Ready: all 5 checks passed',bad?'nope':'yes');v.id='verdict';out.push(v);
+    for(const g of r.gates){const d=el('div',undefined,'gate'+(g.ok?'':' no'));d.append(el('b',(g.ok?'Pass · ':'Fail · ')+g.name),el('span',`${g.value}. Rule: ${g.rule}.`));if(g.fix)d.append(el('div','Fix: '+g.fix,'mute'));out.push(d)}
+    out.push(el('p',`Estimated serving cost $${r.usd_month.toLocaleString()} a month. Lineage ${r.lineage}.`,'mute'));
+    out.push(el('p','What the model leans on: '+Object.entries(r.weights).map(([k,w])=>`${k.replace('_',' ')} ${w}`).join(', ')+'.','mute'));
+    $('out').replaceChildren(...out);$('promote').disabled=!r.promote;
+  },'out');
+}
+function showReg(list){
+  const t=el('table'),h=el('tr');['Version','Lineage','Join','Refresh'].forEach(x=>h.append(el('th',x)));t.append(h);
+  list.slice().reverse().forEach((m,i)=>{const tr=el('tr');[i?'v'+m.version:`v${m.version} (live)`,m.lineage,m.join==='as_of'?'as of date':'today',m.refresh_days+' d'].forEach(x=>tr.append(el('td',x)));t.append(tr)});
+  $('reg').replaceChildren(t);$('rollback').disabled=list.length<2;
+}
+async function month(market){
+  $('mon').replaceChildren(el('p','Scoring…','mute'));
+  await run(async()=>{
+    const r=await api('/api/month',{market}), t=el('table');
+    const head=el('p',r.alarm?`Drift alarm on v${r.version}: ${r.worst.replace('_',' ')} has moved. Retrain before trusting the scores.`:`v${r.version}: inputs are stable, no alarm.`,r.alarm?'nope':'yes');
+    for(const [k,v] of Object.entries(r.psi)){const tr=el('tr'),td=el('td'),b=el('span',undefined,'bar');b.style.width=Math.min(100,v*60+1)+'px';td.append(b,' '+v);tr.append(el('td',k.replace('_',' ')),td);t.append(tr)}
+    $('mon').replaceChildren(head,t,el('p',`Population stability index, alarm above 0.2. Predicted buy rate ${(r.predicted*100).toFixed(1)}%, actual ${(r.actual*100).toFixed(1)}%, AUC ${r.auc}.`,'mute'));
+  },'mon');
+}
+$('check').onclick=check;
+ids.forEach(i=>$(i).addEventListener('input',()=>{labels();$('promote').disabled=true}));
+$('promote').onclick=()=>run(async()=>showReg(await api('/api/promote',settings())),'reg');
+$('rollback').onclick=()=>run(async()=>{showReg(await api('/api/rollback',null));$('mon').replaceChildren()},'reg');
+$('usual').onclick=()=>month('usual');$('shifted').onclick=()=>month('shifted');
+function set(v){for(const [k,x] of Object.entries(v))$(k).value=x;labels()}
+const steps=[
+ ['form','1 of 7. A candidate built in a hurry: trained on today\'s values, features refreshed monthly, last month\'s index. Press Next to run the check.',()=>set({join:'latest',refresh_days:30,rebuilt:'false',probes:2,peak_rps:40,cache_hit:0.3,max_replicas:2})],
+ ['result','2 of 7. All five checks fail. The offline score looks strong, but today\'s values already contain the outcome, so the live score is near a coin toss.',check],
+ ['result','3 of 7. Join each label to the values as of its date and refresh the online store daily. The model checks now pass.',async()=>{set({join:'as_of',refresh_days:1});await check()}],
+ ['result','4 of 7. Rebuild the index and probe more lists: the new notes can be found again.',async()=>{set({rebuilt:'true',probes:8});await check()}],
+ ['result','5 of 7. Let the service scale to 8 replicas. Every check passes, and the cost is shown beside it.',async()=>{set({max_replicas:8});await check()}],
+ ['live','6 of 7. The release is promoted with its lineage. The version before it stays ready for a rollback.',async()=>$('promote').onclick()],
+ ['live','7 of 7. A month later procedure growth has moved and the drift alarm fires. Now try your own settings.',()=>month('shifted')]];
+let at=0,busy=false;
+async function step(i){
+  busy=true;$('next').disabled=true;at=i;
+  const [target,text,act]=steps[i];
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  $('tour').style.display='block';$('say').textContent=text;
+  await act();
+  $(target).classList.add('hl');$(target).scrollIntoView({behavior:'smooth',block:'start'});
+  $('next').textContent=i===steps.length-1?'Finish':'Next';$('next').disabled=false;busy=false;
+}
+const close=()=>{$('tour').style.display='none';document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'))};
+$('start').onclick=()=>step(0);
+$('next').onclick=()=>{if(!busy)at===steps.length-1?close():step(at+1)};
+$('end').onclick=close;
+labels();run(async()=>showReg(await api('/api/registry')),'reg');
+</script>
+</body>
+</html>
