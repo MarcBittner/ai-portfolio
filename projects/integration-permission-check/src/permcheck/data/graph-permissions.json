@@ -1,0 +1,123 @@
+{
+ "source": "https://raw.githubusercontent.com/microsoftgraph/microsoft-graph-devx-content/master/permissions/new/permissions.json",
+ "downloaded": "2026-12-31",
+ "sha256_of_source": "266277fd1e38a8537bc401c95d69039acefc9941b098494cbe775d04a7b36e05",
+ "licence": "MIT, Copyright (c) 2020 Microsoft Graph; see LICENSE-microsoft-graph",
+ "cut": "app-only entries for the calls and permissions of the sample automations",
+ "permissions": {
+  "AgentIdUser.ReadWrite.All": {
+   "title": "Read and write all agent ID users' full profiles",
+   "level": 3,
+   "calls": {
+    "POST /users/{id}/assignlicense": false
+   }
+  },
+  "AgentIdUser.ReadWrite.IdentityParentedBy": {
+   "title": "Read and write full profiles of agent ID users under an agent blueprint",
+   "level": 3,
+   "calls": {
+    "POST /users/{id}/assignlicense": false
+   }
+  },
+  "Calendars.Read": {
+   "title": "Read calendars in all mailboxes",
+   "level": 4,
+   "calls": {
+    "GET /users/{id}/events": false
+   }
+  },
+  "Calendars.ReadBasic": {
+   "title": "",
+   "level": null,
+   "calls": {
+    "GET /users/{id}/events": true
+   }
+  },
+  "Calendars.ReadWrite": {
+   "title": "Read and write calendars in all mailboxes",
+   "level": 3,
+   "calls": {
+    "GET /users/{id}/events": true,
+    "POST /users/{id}/events": true
+   }
+  },
+  "Directory.ReadWrite.All": {
+   "title": "Read and write directory data",
+   "level": 4,
+   "calls": {
+    "POST /users/{id}/assignlicense": false
+   }
+  },
+  "Files.ReadWrite.All": {
+   "title": "Read and write files in all site collections",
+   "level": 4,
+   "calls": {
+    "PUT /drives/{id}/items/{id}:/{id}:/content": true
+   }
+  },
+  "LicenseAssignment.ReadWrite.All": {
+   "title": "Manage all license assignments.",
+   "level": 4,
+   "calls": {
+    "POST /users/{id}/assignlicense": true
+   }
+  },
+  "Mail.Read": {
+   "title": "Read mail in all mailboxes",
+   "level": 3,
+   "calls": {
+    "GET /users/{id}/messages": false,
+    "GET /users/{id}/messages/{id}/attachments": true
+   }
+  },
+  "Mail.ReadBasic.All": {
+   "title": "Read basic mail in all mailboxes",
+   "level": 3,
+   "calls": {
+    "GET /users/{id}/messages": true
+   }
+  },
+  "Mail.ReadWrite": {
+   "title": "Read and write mail in all mailboxes",
+   "level": 3,
+   "calls": {
+    "GET /users/{id}/messages": true
+   }
+  },
+  "Mail.Send": {
+   "title": "Send mail as any user",
+   "level": 3,
+   "calls": {
+    "POST /users/{id}/sendmail": true
+   }
+  },
+  "Sites.FullControl.All": {
+   "title": "Have full control of all site collections",
+   "level": 4,
+   "calls": {}
+  },
+  "Sites.Read.All": {
+   "title": "Read items in all site collections",
+   "level": 4,
+   "calls": {
+    "GET /sites/{id}/lists/{id}/items": true
+   }
+  },
+  "Sites.ReadWrite.All": {
+   "title": "Read and write items in all site collections",
+   "level": 4,
+   "calls": {
+    "PUT /drives/{id}/items/{id}:/{id}:/content": false,
+    "GET /sites/{id}/lists/{id}/items": true,
+    "POST /sites/{id}/lists/{id}/items": true
+   }
+  },
+  "User.ReadWrite.All": {
+   "title": "Read and write all users' full profiles",
+   "level": 4,
+   "calls": {
+    "POST /users/{id}/assignlicense": false
+   }
+  }
+ }
+}
