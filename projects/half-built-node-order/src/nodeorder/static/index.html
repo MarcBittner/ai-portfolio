@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Half-built node order</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Your node order broke halfway. One, two, or none?</h1>
+    <p class="lead">A node is a computer that keeps a copy of a blockchain and answers apps.
+      Pick an order and where its setup breaks. You get the steps as they happen, and a count of the nodes you end up with.</p>
+  </header>
+
+  <form id="order">
+    <label>Network<select id="network"></select></label>
+    <label>Size<select id="size"></select></label>
+    <label class="wide">Where it breaks<select id="fault"></select></label>
+    <label class="check wide"><input type="checkbox" id="key" checked>
+      <span>Mark the order with a key, so a repeated request is recognised</span></label>
+    <button id="place" class="wide">Place the order</button>
+    <p class="small wide" id="problem" role="alert">Networks and prices are made up. No real chain: the nodes are small stand-in programs that stop after three minutes.</p>
+  </form>
+
+  <section id="result" hidden aria-live="polite">
+    <div id="verdict" class="verdict">
+      <p class="count"><b id="count"></b> <span id="countword"></span></p>
+      <p id="meaning"></p>
+      <ul id="nodes"></ul>
+    </div>
+
+    <aside id="tour">
+      <p><b id="tourstep"></b> <span id="tourtext"></span></p>
+      <button type="button" id="tourgo" class="quiet"></button>
+    </aside>
+
+    <h2>Setup steps</h2>
+    <ol id="steps"></ol>
+
+    <div class="two">
+      <div><h2>What the customer read</h2><ul id="customer" class="feed"></ul></div>
+      <div><h2>What happened behind it</h2><ul id="log" class="feed"></ul></div>
+    </div>
+    <button type="button" id="reset" class="quiet">Reset sample data</button>
+  </section>
+
+  <section id="recorded">
+    <h2>200 made-up orders, run both ways</h2>
+    <p id="about"></p>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>With the key</th><th>Without it</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
