@@ -1,5 +1,5 @@
-FROM node:22.20-slim
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql && rm -rf /var/lib/apt/lists/*
+FROM node:22-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-15 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production PORT=8080 PGDATA=/home/node/pg
 COPY package.json package-lock.json ./
