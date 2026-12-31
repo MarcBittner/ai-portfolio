@@ -23,7 +23,7 @@ The shop, its program, its history and its customers are made up.
 3. Press **Add last week's incident**. A sixth check is proven and the same change is **Stopped**: it expected $27.98 paid back and got $27.99.
 4. Press **Start over**. The page is as on your first visit.
 
-**Show me in 4 steps** walks the same path.
+**Take the 4-step tour** walks the same path.
 
 ## What it does
 
