@@ -1,4 +1,4 @@
-"""A made-up lender's database copy: checks before it, a real copy between two SQLite databases, fixes, checks after it."""
+"""A made-up lender's database copy: checks, a real copy between two SQLite databases, fixes, checks again."""
 import re
 import sqlite3
 
@@ -88,6 +88,7 @@ def build_source(env):
     db.executemany("INSERT INTO app_setting VALUES(?,?)", settings_of(env).items())
     db.executemany("INSERT INTO agent_job VALUES(?,1)", [("Send payment reminders",), ("Nightly wire export",)])
     db.executemany("INSERT INTO db_user VALUES(?,1)", [("svc_los_app",), ("svc_reporting",)])
+    db.commit()  # backup() never returns while the source holds an open write
     return db
 
 
@@ -188,18 +189,20 @@ def powershell(target, checks):
             "$failed = 0\nforeach ($name in $checks.Keys) {\n"
             "  $n = (Invoke-Sqlcmd -ServerInstance $server -Database $database -Query $checks[$name] "
             "-ErrorAction Stop)[0]\n"
-            "  if ($n -ne 0) { $failed++ }\n  '{0,-9} {1}' -f $name, $(if ($n -eq 0) { 'PASS' } else { \"FAIL ($n)\" })\n"
+            "  if ($n -ne 0) { $failed++ }\n"
+            "  '{0,-9} {1}' -f $name, $(if ($n -eq 0) { 'PASS' } else { \"FAIL ($n)\" })\n"
             "}\nif ($failed) { exit 1 }\n")
 
 
 def backup_script(source, target):
     s, t = ENVS[source], ENVS[target]
-    return (f"-- on {s['server']}\nBACKUP DATABASE [{s['db']}]\n  TO DISK = N'\\\\backups\\copy\\{TICKET['number']}.bak'\n"
+    disk = f"N'\\\\backups\\copy\\{TICKET['number']}.bak'"
+    return (f"-- on {s['server']}\nBACKUP DATABASE [{s['db']}]\n  TO DISK = {disk}\n"
             "  WITH COPY_ONLY, CHECKSUM, COMPRESSION;\n\n"
-            f"-- on {t['server']}\nRESTORE VERIFYONLY FROM DISK = N'\\\\backups\\copy\\{TICKET['number']}.bak' "
+            f"-- on {t['server']}\nRESTORE VERIFYONLY FROM DISK = {disk} "
             "WITH CHECKSUM;\n"
             f"ALTER DATABASE [{t['db']}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;\n"
-            f"RESTORE DATABASE [{t['db']}]\n  FROM DISK = N'\\\\backups\\copy\\{TICKET['number']}.bak'\n"
+            f"RESTORE DATABASE [{t['db']}]\n  FROM DISK = {disk}\n"
             f"  WITH REPLACE, CHECKSUM,\n  MOVE N'Harbor' TO N'D:\\Data\\{t['db']}.mdf',\n"
             f"  MOVE N'Harbor_log' TO N'L:\\Log\\{t['db']}.ldf';\n"
             f"ALTER DATABASE [{t['db']}] SET MULTI_USER;\n")
