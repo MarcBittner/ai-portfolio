@@ -1,6 +1,5 @@
 from fastapi.testclient import TestClient
 
-from tracedrag import pipeline
 from tracedrag.api import app
 
 c = TestClient(app)
