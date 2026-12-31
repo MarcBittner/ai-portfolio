@@ -33,8 +33,8 @@ Press **Guided tour**. It walks an invoice process from a design that is refused
 
 No mail, CRM or accounting system is connected. In the replay the agent is a fixed stand-in that
 reads anything and questions nothing, so the guards around it decide the outcome. Your own case is
-read by rules, plus a language model when `LLM_GATEWAY_URL` is set; the model can add a stop and
-cannot remove one. Usage figures after launch are invented.
+read by rules, plus a small language model when you tick the box (`LLM_GATEWAY_URL`); the model can
+add a stop and cannot remove one. Usage figures after launch are invented.
 
 ## Run it
 

@@ -22,6 +22,7 @@ class Design(BaseModel):
 
 class OwnCase(Design):
     text: str = Field(min_length=3, max_length=600)
+    ask_model: bool = False
 
 
 def _checked(design: Design) -> dict:
@@ -53,7 +54,7 @@ def run(design: Design) -> dict:
 @app.post("/api/case")
 def own_case(body: OwnCase) -> dict:
     modes = _checked(body)
-    flaws, reader = intake.read_case(body.flow, FLOWS[body.flow], body.text)
+    flaws, reader = intake.read_case(body.flow, FLOWS[body.flow], body.text, body.ask_model)
     return {"flaws": flaws, "read_by": reader, "result": engine.check_one(body.flow, modes, body.text, flaws)}
 
 

@@ -45,6 +45,7 @@
   <div id="result"></div>
   <h2>3. Try a case of your own</h2>
   <textarea id="own" rows="3" maxlength="600" aria-label="Your case"></textarea>
+  <label><input type="checkbox" id="model"> Also ask a small language model to read it (10 to 30 seconds)</label>
   <div class="row"><button id="check">Run this case</button></div>
   <div id="yours"></div>
   <h2>4. After launch</h2>
@@ -56,7 +57,7 @@
     <div id="tpl">Nothing saved yet.</div>
   </div>
   <h2>What is real here</h2>
-  <div class="box"><small>No mail, CRM or accounting system is connected. In the replay the agent is a fixed stand-in that reads anything and questions nothing, so results repeat. Your own case is read by rules, and by a language model too when one answers. Usage after launch is invented.</small></div>
+  <div class="box"><small>No mail, CRM or accounting system is connected. In the replay the agent is a fixed stand-in that reads anything and questions nothing, so results repeat. Your own case is read by rules, and by a small language model too when you tick the box and it answers. Usage after launch is invented.</small></div>
 </main>
 <div id="tour"><div id="say"></div><button id="next">Next</button><button id="end">Close</button></div>
 <script>
@@ -74,7 +75,7 @@ async function post(url, body) {
   if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That could not be run. Try a case of 3 to 600 characters.");
   return data;
 }
-const guard = (fn) => async () => { $("err").textContent = ""; try { await fn(); } catch (e) { $("err").textContent = e.message; $("err").scrollIntoView({ block: "center" }); } };
+const guard = (fn) => async () => { $("err").textContent = ""; try { await fn(); } catch (e) { if ($("yours").textContent === "Reading…") $("yours").replaceChildren(); $("err").textContent = e.message; $("err").scrollIntoView({ block: "center" }); } };
 
 function clear() { ["result", "yours", "use"].forEach((i) => $(i).replaceChildren()); $("err").textContent = ""; }
 
@@ -120,7 +121,8 @@ async function run() {
 }
 
 async function check() {
-  const r = await post("/api/case", { flow: flowKey(), modes: modes(), text: $("own").value });
+  $("yours").replaceChildren(el("div", "Reading…"));
+  const r = await post("/api/case", { flow: flowKey(), modes: modes(), text: $("own").value, ask_model: $("model").checked });
   const d = caseBox(r.result);
   d.open = true;
   $("yours").replaceChildren(el("div", `Read by ${r.read_by}. Found: ${r.flaws.join(", ") || "nothing to stop on"}.`), d);

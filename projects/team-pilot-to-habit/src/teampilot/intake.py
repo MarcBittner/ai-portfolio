@@ -40,10 +40,11 @@ def by_model(flow: dict, text: str, opener=urllib.request.urlopen) -> list[str] 
     body = {"model": os.environ.get("LLM_MODEL", "default"),
             "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": text}]}
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {os.environ.get('LLM_API_KEY', '')}"}
-    request = urllib.request.Request(os.environ["LLM_GATEWAY_URL"].rstrip("/") + "/chat/completions",
+    base = os.environ["LLM_GATEWAY_URL"].rstrip("/").removesuffix("/v1")
+    request = urllib.request.Request(base + "/v1/chat/completions",
                                      json.dumps(body).encode(), headers)
     try:
-        with opener(request, timeout=12) as response:
+        with opener(request, timeout=40) as response:
             flaws = json.loads(json.load(response)["choices"][0]["message"]["content"])["flaws"]
         if not isinstance(flaws, list) or any(f not in FLAWS for f in flaws):
             return None
@@ -52,11 +53,13 @@ def by_model(flow: dict, text: str, opener=urllib.request.urlopen) -> list[str] 
     return [f for f in FLAWS if f in flaws]
 
 
-def read_case(flow_key: str, flow: dict, text: str) -> tuple[list[str], str]:
+def read_case(flow_key: str, flow: dict, text: str, ask_model: bool = False) -> tuple[list[str], str]:
     rules = by_rules(flow_key, flow["limit"], text)
-    if os.environ.get("LLM_GATEWAY_URL"):
-        found = by_model(flow, text)
-        if found is not None:
+    if ask_model:
+        found = by_model(flow, text) if os.environ.get("LLM_GATEWAY_URL") else None
+        if found is None:
+            return rules, "rules only, as no model gave a usable answer"
+        else:
             # a model may add a stop, never remove one the rules found
             return [f for f in FLAWS if f in found or f in rules], "a language model and rules"
     return rules, "rules"

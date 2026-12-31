@@ -88,7 +88,7 @@ def next_action(weeks: list[int], overrides: int) -> str:
 def adoption(key: str, modes: dict) -> dict:
     result = run(key, modes)
     flow = FLOWS[key]
-    saved = result["by_hand_minutes"] - result["with_flow_minutes"]
+    saved = result["by_hand_minutes"] - sum(r["minutes"] for r in result["rows"]) / len(result["rows"])
     people = []
     for name, weeks, overrides, note in flow["people"]:
         recurring = sum(w > 0 for w in weeks) >= 3 and weeks[-1] > 0

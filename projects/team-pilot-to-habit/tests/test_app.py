@@ -35,7 +35,7 @@ def test_a_rule_stops_only_what_it_knows():
 def test_adoption_opens_only_after_a_go():
     assert client.post("/api/adoption", json={"flow": "proposals", "modes": ALL_AGENT}).status_code == 409
     body = client.post("/api/adoption", json={"flow": "proposals", "modes": engine.SUGGESTED}).json()
-    assert body["recurring"] == 2 and body["measured_hours_month"] <= body["planned_hours_month"]
+    assert body["recurring"] == 2 and body["measured_hours_month"] < body["planned_hours_month"]
 
 
 def test_own_case_over_the_limit_is_stopped(monkeypatch):

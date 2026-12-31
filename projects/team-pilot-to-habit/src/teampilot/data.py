@@ -33,9 +33,9 @@ FLOWS = {
             case("P-108", "80 seats, budget 41,000, due Feb 10."),
         ],
         "people": [
-            ("Account lead A", [9, 11, 12, 13], 1, "uses it for every request"),
-            ("Account lead B", [8, 6, 2, 0], 5, "rewrote most drafts: wrong tone for public sector"),
-            ("Account lead C", [3, 5, 6, 7], 2, "started slowly, now steady"),
+            ("Account lead A", [2, 3, 3, 4], 1, "uses it for every request"),
+            ("Account lead B", [2, 2, 1, 0], 5, "rewrote most drafts: wrong tone for public sector"),
+            ("Account lead C", [1, 1, 2, 3], 2, "started slowly, now steady"),
             ("Account lead D", [1, 0, 0, 0], 0, "never connected a mailbox"),
         ],
     },
@@ -61,8 +61,8 @@ FLOWS = {
             case("I-208", "Order PO-141, 640.00, partial delivery."),
         ],
         "people": [
-            ("Payables clerk A", [30, 34, 33, 36], 2, "uses it daily"),
-            ("Payables clerk B", [22, 25, 24, 27], 3, "uses it daily"),
+            ("Payables clerk A", [14, 15, 14, 16], 2, "uses it daily"),
+            ("Payables clerk B", [9, 10, 9, 8], 3, "uses it daily"),
             ("Controller", [4, 4, 1, 0], 4, "stopped: cannot see why a payment was held"),
         ],
     },
@@ -86,8 +86,8 @@ FLOWS = {
             case("C-306", "8 users, admin hr@example.test."),
         ],
         "people": [
-            ("Onboarding specialist A", [7, 9, 8, 9], 0, "uses it for every new customer"),
-            ("Onboarding specialist B", [2, 0, 0, 0], 2, "went back to the old checklist after one bad invite"),
+            ("Onboarding specialist A", [3, 4, 3, 4], 0, "uses it for every new customer"),
+            ("Onboarding specialist B", [1, 0, 0, 0], 2, "went back to the old checklist after one bad invite"),
         ],
     },
 }
