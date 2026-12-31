@@ -50,7 +50,7 @@ class Desk:
             raise Refused(422, "role: choose coordinator, nurse or director")
         if action not in ("approve", "escalate", "deny"):
             raise Refused(422, "action: choose approve, escalate or deny")
-        allowed = {"coordinator": (), "nurse": ("approve", "escalate", "deny"), "director": ("approve", "deny")}[role]
+        allowed = {"coordinator": (), "nurse": ("approve", "escalate"), "director": ("approve", "deny")}[role]
         if action not in allowed:
             self.log(role, f"refused: {action}", rid)
             raise Refused(403, f"role: a {ROLES[role].lower()} cannot {action}")
