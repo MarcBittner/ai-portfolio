@@ -40,7 +40,8 @@ def test_resume_does_not_redo_finished_steps():
     assert first["status"] == "interrupted" and first["next"] == "cite"
     again = jobs.run(RULES, SCHEMA)
     assert [x["status"] for x in again["log"] if x["step"] in ("inventory", "read")] == ["reused from checkpoint"] * 2
-    assert [x["key"] for x in again["log"] if x["status"] == "done"] == [x["key"].replace("inventory", s) for x in first["log"][:1] for s in ("cite", "replay", "map")]
+    digest = first["log"][0]["key"].split(":")[0]
+    assert [x["key"] for x in again["log"] if x["status"] == "done"] == [f"{digest}:{s}" for s in ("cite", "replay", "map")]
 
 
 def test_recorded_behaviour_without_a_source_line_is_reported_not_invented():
