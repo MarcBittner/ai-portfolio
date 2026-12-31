@@ -44,7 +44,7 @@ FHIR = [
 CCDA = [
     """<document id="NOTE-7" patient="P-104" date="20261109">
 <section title="Assessment">Type 2 diabetes, not at goal. A1c rose from 7.1 to 8.4 percent since April.</section>
-<section title="Plan">Increase metformin to 1000 mg twice daily. Repeat A1c in three months. Dietitian referral.</section>
+<section title="Plan">Increase metformin to 1000 mg twice daily. Repeat A1c in 3 months. Dietitian referral.</section>
 <section title="Allergies">Penicillin causes hives. No other known drug allergies.</section>
 </document>""",
     """<document id="NOTE-8" patient="P-221" date="20261214">
