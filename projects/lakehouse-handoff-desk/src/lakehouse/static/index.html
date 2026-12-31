@@ -153,7 +153,7 @@ const rule=(k,on)=>document.querySelector(`#rules input[value=${k}]`).checked=on
 const STEPS=[
  ["s1","A week of files arrived from the client: orders, customers, products and the source's own control totals. Press Next to run them as they are.",async()=>{await pick("messy")}],
  ["s2","The load is held. Each failed check names the line, customer or order behind it.",run],
- ["s3","One figure of the draft, opened down to the lines of orders.csv. SO-1007 came twice; the later version counts.",async()=>{await trace("East","2026-10")}],
+ ["s3","One figure of the draft, opened down to the lines of orders.csv. SO-1007 came twice; the later version counts.",async()=>{await trace("South","2026-10")}],
  ["s2","Three rules agreed with the client are now ticked and the load ran again: it reconciles and publishes.",async()=>{for(const k of Object.keys(setup.rules))rule(k,true);await run()}],
  ["s4","Least privilege: an analyst reads the customer table, and the email column is masked by the server.",async()=>{$("role").value="analyst";$("table").value="gold_dim_customer";await read()}],
  ["s6","The handoff paper, written from this run: checks, decisions to confirm, lineage, access, runbook and what is still open.",paper],

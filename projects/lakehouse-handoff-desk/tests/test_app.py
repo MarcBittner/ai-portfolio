@@ -63,7 +63,7 @@ def test_every_figure_traces_to_lines_that_add_up():
         t = client.post("/api/trace", json={**body, "region": row["region"], "month": row["month"]}).json()
         assert t["total"] == row["amount"] == f"{sum(cents(r['counted']) for r in t['rows']) / 100:,.2f}"
         assert len(t["rows"]) == row["orders"]
-    resent = client.post("/api/trace", json={**body, "region": "East", "month": "2026-10"}).json()["rows"]
+    resent = client.post("/api/trace", json={**body, "region": "South", "month": "2026-10"}).json()["rows"]
     assert any(r["order_id"] == "SO-1007" and r["versions"] == 2 for r in resent)
 
 
