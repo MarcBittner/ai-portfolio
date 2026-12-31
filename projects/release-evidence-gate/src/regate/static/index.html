@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release evidence gate</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#17202a;--mute:#5b6673;--line:#d9dee5;--accent:#1f5fbf;--bad:#a82318;--good:#17693a;--warn:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--bg:#10141a;--card:#181e27;--ink:#e8edf3;--mute:#9aa6b4;--line:#2c3542;--accent:#7fb0ff;--bad:#ff8a80;--good:#7ddc9f;--warn:#f0c06a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:860px;margin:0 auto;padding:16px 14px 220px}
+h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 .5em}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;max-width:100%}
+button{cursor:pointer;min-height:42px}button.main{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,textarea{width:100%}textarea{min-height:110px;font:13px ui-monospace,monospace}
+label{display:block;font-size:.9rem;color:var(--mute);margin:8px 0 2px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font:12.5px/1.4 ui-monospace,monospace;white-space:pre-wrap;max-height:340px;overflow:auto}
+#decision{font-size:2rem;font-weight:800;margin:0}
+.HOLD{color:var(--bad)}.SHIP{color:var(--good)}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:0 8px;font-size:.78rem;margin-right:6px}
+.blocks{color:var(--bad)}.excepted{color:var(--warn)}.fixed{color:var(--good)}.noted{color:var(--mute)}
+ul{padding-left:20px;margin:.4em 0}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:0 auto;background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:12px;box-shadow:0 8px 30px #0005;z-index:5}
+.lit{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Release evidence gate</h1>
+<p>Can this release go out? Collect the scan results, apply one policy, record who accepted what, and keep the proof.</p>
+<p class="mute">A demonstration. The releases, people and findings are made up. Nothing you enter is stored.</p>
+<p><button id="start" class="main">Start the guided tour</button></p>
+
+<section id="pick">
+<h2>1. Release and target</h2>
+<div class="row"><select id="release" aria-label="Release"></select></div>
+<p class="mute" id="about"></p>
+<div class="row"><button data-env="test">Test</button><button data-env="prod">Production</button></div>
+</section>
+
+<section id="verdict" aria-live="polite">
+<h2>2. Decision</h2>
+<p id="decision"></p>
+<ul id="reasons"></ul>
+<p class="mute" id="checks"></p>
+</section>
+
+<section id="findings">
+<h2>3. Findings</h2>
+<div id="list"></div>
+</section>
+
+<section id="import">
+<h2>4. Add your own scan report</h2>
+<p class="mute">Paste SARIF, the report format of Semgrep, CodeQL, Trivy, Gitleaks and Checkov. Up to 200 KB and 3 reports. It is read on the server and not saved.</p>
+<textarea id="sarif" aria-label="SARIF report"></textarea>
+<div class="row"><button id="example">Load an example report</button><button id="add">Add report</button></div>
+<p id="importmsg" role="status"></p>
+</section>
+
+<section id="pipe">
+<h2>5. Reusable pipeline for this kind of release</h2>
+<div class="row"><button data-platform="azure">Azure DevOps</button><button data-platform="github">GitHub Actions</button><button class="copy" data-from="yaml">Copy</button></div>
+<pre id="yaml"></pre>
+<p class="mute">A starting template. It has not been run in your organisation: install the scanners on the agent and set the signing key and test address first. Its gate step judges the SARIF findings only: it does not check for missing evidence, exceptions or the running-app report.</p>
+</section>
+
+<section id="proof">
+<h2>6. Evidence record</h2>
+<div class="row"><button class="copy" data-from="record">Copy</button><button id="download">Download</button><button id="reset">Start over</button></div>
+<pre id="record"></pre>
+</section>
+</main>
+
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+<p class="mute" id="tourn"></p>
+<p id="tourtext"></p>
+<div class="row"><button id="back">Back</button><button id="next" class="main">Next</button><button id="end">Close</button></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const fresh = () => ({release:'work-orders', env:'prod', fixed:[], exceptions:[], reports:[]});
+let S = fresh(), platform = 'azure', releases = [], last = null, seq = 0;
+
+function el(tag, text, cls){const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(cls)e.className=cls; return e}
+async function call(url, body){
+  const r = await fetch(url, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : undefined);
+  const j = await r.json();
+  if(!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'the input was not accepted');
+  return j;
+}
+async function run(){
+  const mine = ++seq;
+  const out = await call('api/evaluate', S);
+  if(mine !== seq) return;
+  last = out; draw();
+}
+async function pipe(){
+  $('#yaml').textContent = (await call(`api/pipeline?release=${S.release}&platform=${platform}`)).yaml;
+  document.querySelectorAll('[data-platform]').forEach(b => b.setAttribute('aria-pressed', b.dataset.platform === platform));
+}
+function draw(){
+  const rel = releases.find(r => r.id === S.release);
+  $('#about').textContent = `${rel.about}. Written by ${rel.author}.`;
+  document.querySelectorAll('[data-env]').forEach(b => b.setAttribute('aria-pressed', b.dataset.env === S.env));
+  const d = $('#decision'); d.textContent = last.decision; d.className = last.decision;
+  $('#reasons').replaceChildren(...last.reasons.map(r => el('li', r)));
+  $('#checks').textContent = last.checks.filter(c => c.required || c.ran)
+    .map(c => `${c.ran ? '✓' : '✗'} ${c.label}${c.required ? '' : ' (not required here)'}`).join(' · ');
+  $('#list').replaceChildren(...last.findings.map(finding));
+  if(!last.findings.length) $('#list').append(el('p','No findings.','mute'));
+  $('#record').textContent = last.record;
+}
+function finding(f){
+  const box = el('div', undefined, 'item'); box.id = 'f-' + f.id;
+  const head = el('p'); head.append(el('span', f.state, 'tag ' + f.state), el('span', f.severity, 'tag'), el('strong', `${f.id} ${f.title}`));
+  box.append(head, el('p', `${f.where} · Fix: ${f.fix}`, 'mute'));
+  if(f.note) box.append(el('p', f.note, 'mute'));
+  const row = el('div', undefined, 'row');
+  if(f.state !== 'fixed'){
+    const fix = el('button','Mark fixed'); fix.onclick = () => {S.fixed.push(f.id); run()}; row.append(fix);
+    if(f.can_except){
+      const ask = el('button','Ask for an exception'), form = el('div'); form.hidden = true; ask.onclick = () => form.hidden = !form.hidden;
+      const field = (label, value, type) => {const l = el('label', label), i = el('input'); i.type = type || 'text'; i.value = value; l.append(i); form.append(l); return i};
+      const who = field('Approver', ''), why = field('Reason', ''), days = field(`Days (1 to ${f.max_days})`, f.max_days, 'number');
+      const go = el('button','Record exception','main'); go.onclick = () => {
+        S.exceptions = S.exceptions.filter(e => e.finding !== f.id);
+        S.exceptions.push({finding:f.id, approver:who.value, reason:why.value, days:parseInt(days.value,10) || 0}); run()};
+      form.append(el('p'), go); row.append(ask); box.append(row, form); return box;
+    }
+    row.append(el('span','No exception possible for a secret.','mute'));
+  }
+  box.append(row); return box;
+}
+
+const EXAMPLE = JSON.stringify({version:'2.1.0', runs:[{tool:{driver:{name:'Semgrep'}}, results:[{ruleId:'path-traversal', level:'error', message:{text:'File name from the request is opened directly'}, locations:[{physicalLocation:{artifactLocation:{uri:'api/files.py'}, region:{startLine:22}}}]}]}]}, null, 1);
+$('#example').onclick = () => {$('#sarif').value = EXAMPLE; $('#importmsg').textContent = 'Example loaded. Press Add report.'};
+$('#add').onclick = async () => {
+  const text = $('#sarif').value.trim();
+  if(!text) return $('#importmsg').textContent = 'Paste a report first.';
+  if(S.reports.length >= 3) return $('#importmsg').textContent = 'Three reports are the limit. Press Start over.';
+  S.reports.push(text);
+  try{await run(); $('#importmsg').textContent = 'Report added. See the findings and the decision.'}
+  catch(e){S.reports.pop(); $('#importmsg').textContent = 'Not added: ' + e.message}
+};
+document.querySelectorAll('[data-env]').forEach(b => b.onclick = () => {S.env = b.dataset.env; run()});
+document.querySelectorAll('[data-platform]').forEach(b => b.onclick = () => {platform = b.dataset.platform; pipe()});
+$('#release').onchange = e => {S = {...fresh(), release:e.target.value, env:S.env}; $('#importmsg').textContent = ''; run(); pipe()};
+document.querySelectorAll('.copy').forEach(b => b.onclick = async () => {
+  try{await navigator.clipboard.writeText($('#' + b.dataset.from).textContent); b.textContent = 'Copied'}
+  catch{b.textContent = 'Select the text to copy'}
+  setTimeout(() => b.textContent = 'Copy', 1800);
+});
+$('#download').onclick = () => {
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([last.record], {type:'text/markdown'})); a.download = `evidence-${S.release}-${S.env}.md`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+function reset(){S = fresh(); $('#release').value = S.release; $('#sarif').value = ''; $('#importmsg').textContent = ''; return Promise.all([run(), pipe()])}
+$('#reset').onclick = reset;
+
+const DONE = ['SEC-1','SCA-1'];
+const OK = [{finding:'SAST-1', approver:'D. Hale', reason:'Search is limited to signed-in dispatchers until the fix ships', days:14}];
+const TOUR = [
+  ['#verdict', 'The work order API is held for Production. Every reason is listed: a leaked password, a critical library flaw and a high code flaw.', {}],
+  ['#findings', 'A leaked secret can never be excepted. Next: the password is rotated and the library upgraded.', {}],
+  ['#findings', 'Both are now marked fixed. One high finding still holds the release.', {fixed:DONE}],
+  ['#verdict', 'Someone other than the author has accepted the SQL flaw for 14 days, with a reason. The decision is now SHIP.', {fixed:DONE, exceptions:OK}],
+  ['#pipe', 'Each team takes the same starting pipeline, for Azure DevOps or GitHub Actions. It writes the scan reports.', {fixed:DONE, exceptions:OK}],
+  ['#proof', 'The record says what ran and what was accepted, by whom and for how long, mapped to NIST secure development practices.', {fixed:DONE, exceptions:OK}],
+  ['#import', 'Now try your own: load the example report or paste a SARIF file. Change the release at the top to see other cases.', {fixed:DONE, exceptions:OK}],
+];
+let step = 0;
+async function show(i){
+  step = i;
+  const [target, text, state] = TOUR[i];
+  S = {...fresh(), ...structuredClone(state)}; $('#release').value = S.release; $('#sarif').value = ''; $('#importmsg').textContent = '';
+  await Promise.all([run(), pipe()]);
+  if(step !== i) return;
+  document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+  $(target).classList.add('lit');
+  $('#tour').hidden = false; $('#tourn').textContent = `Step ${i+1} of ${TOUR.length}`; $('#tourtext').textContent = text;
+  $('#back').disabled = i === 0; $('#next').textContent = i === TOUR.length - 1 ? 'Finish' : 'Next';
+  $(target).scrollIntoView({block:'start'});
+}
+const close = () => {$('#tour').hidden = true; document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'))};
+$('#start').onclick = () => show(0);
+$('#next').onclick = () => step === TOUR.length - 1 ? close() : show(step + 1);
+$('#back').onclick = () => show(step - 1);
+$('#end').onclick = close;
+
+(async () => {
+  releases = await call('api/releases');
+  $('#release').replaceChildren(...releases.map(r => {const o = el('option', r.name); o.value = r.id; return o}));
+  await reset();
+})();
+</script>
+</body>
+</html>
