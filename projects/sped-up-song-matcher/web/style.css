@@ -46,5 +46,5 @@ th { font-weight:600; color:var(--muted); padding:2px; white-space:nowrap; }
 td { text-align:center; padding:4px 1px; border:1px solid #fff; }
 td.here { outline:3px solid var(--ink); outline-offset:-3px; font-weight:700; }
 @media (max-width:500px) { table { font-size:.7rem; } th { padding:2px 1px; } .grids .scroll { margin:0 -8px; } }
-caption { caption-side:bottom; color:var(--muted); padding-top:4px; }
+caption { caption-side:top; color:var(--muted); padding-bottom:4px; }
 footer { color:var(--muted); font-size:.9rem; padding:14px 0; }
