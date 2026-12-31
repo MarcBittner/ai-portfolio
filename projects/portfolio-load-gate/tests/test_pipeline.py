@@ -8,7 +8,8 @@ def decide(result, reason="checked against the source"):
     out = {}
     for i in result["exceptions"]:
         if i["severity"] == "blocking" and i["actions"] and i["decision"] is None:
-            out[i["id"]] = {"action": i["actions"][0], "reason": reason, "by": "tester"}
+            action = "keep first" if "keep first" in i["actions"] else i["actions"][0]
+            out[i["id"]] = {"action": action, "reason": reason, "by": "tester"}
     return out
 
 
@@ -36,7 +37,13 @@ def test_publish_only_when_every_blocking_exception_is_decided():
         partial = {k: v for k, v in decisions.items() if k != skipped}
         assert not run(partial, mapping=True)["published"], skipped
     final = run(decisions, mapping=True)
-    assert final["published"] and final["open"] == 0
+    assert final["published"] and final["open"] == 0 and len(final["rows"]) == 18
+
+
+def test_a_wrong_reading_or_a_held_file_raises_no_false_alarm():
+    refs = [i["ref"] for i in run(mapping=True)["exceptions"] if i["rule"] == "billed differs from meter"]
+    assert refs == ["INV-1005 2026-10"]
+    assert not [i for i in run()["exceptions"] if i["rule"] == "unknown contract"]
 
 
 def test_every_received_row_is_loaded_held_or_a_duplicate():
@@ -58,6 +65,8 @@ def test_choosing_the_other_duplicate_changes_the_loaded_reading():
         return next(x["kwh"] for x in r["rows"] if (x["site_id"], x["month"]) == ("S01", "2026-10"))
 
     assert reading("keep first") - reading("use this row") == 3100
+    other = run({issue["id"]: {"action": "use this row", "reason": "meter photo", "by": "tester"}}, mapping=True)
+    assert "INV-1001 2026-10" in [i["ref"] for i in other["exceptions"] if i["rule"] == "billed differs from meter"]
 
 
 def test_roles_see_only_their_columns():

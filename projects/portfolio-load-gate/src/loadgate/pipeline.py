@@ -73,7 +73,7 @@ def enforce_schema(feed: dict, mapping: bool, issues: list) -> bool:
     return True
 
 
-def check_quality(good: dict, issues: list) -> None:
+def check_quality(good: dict, issues: list, decisions: dict) -> None:
     for name, rows in good.items():
         spec, seen = FEEDS[name], {}
         for row in rows:
@@ -105,15 +105,19 @@ def check_quality(good: dict, issues: list) -> None:
             continue
         ceiling = site["kw_dc"] * 730 * MAX_CAPACITY_FACTOR
         if row["kwh"] > ceiling:
+            row["_suspect"] = f"meter:{row['_line']}:impossible output"
             _issue(issues, "meter", row["_line"], "impossible output", f"{row['site_id']} {row['month']}",
                    f"{row['kwh']:,.0f} kWh from a {site['kw_dc']:,.0f} kW site; the most it could make in a month is about {ceiling:,.0f}.",
                    ["exclude", "accept"])
 
     readings = {}
     for row in good.get("meter", []):
-        if not row.get("_duplicate") and "_rival" not in row:
+        # Compare invoices with the reading that would be loaded, not with one already known to be wrong.
+        chosen = "_rival" not in row or decisions.get(f"meter:{row['_line']}:conflicting duplicate", {}).get("action") == "use this row"
+        trusted = "_suspect" not in row or decisions.get(row["_suspect"], {}).get("action") == "accept"
+        if chosen and trusted and not row.get("_duplicate"):
             readings[(row["site_id"], row["month"])] = row
-    for row in good.get("invoices", []):
+    for row in good.get("invoices", []) if "contracts" in good else []:
         contract = contracts.get(row["contract_id"])
         ref = f"{row['invoice_id']} {row['month']}"
         if contract is None:
@@ -184,7 +188,7 @@ def run(decisions: dict | None = None, mapping: bool = False, role: str = "asset
     for name, feed in feeds.items():
         if enforce_schema(feed, mapping, issues):
             good[name] = [r for r in feed["rows"] if "_bad" not in r]
-    check_quality(good, issues)
+    check_quality(good, issues, decisions)
     held_files = [n for n in feeds if n not in good]
 
     loaded = {name: [r for r in rows if not r.get("_duplicate") and "_rival" not in r] for name, rows in good.items()}
