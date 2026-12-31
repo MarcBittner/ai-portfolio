@@ -84,7 +84,7 @@ async function find() {
 
 const PRESETS = {
   video: { params_b: 400, expert_share: 0.8, experts: 64, gpus: 4096, tokens: 32768, gpu_gib: 80 },
-  tight: { params_b: 70, expert_share: 0, experts: 0, gpus: 1024, tokens: 2000000, gpu_gib: 80 },
+  tight: { params_b: 70, expert_share: 0, experts: 0, gpus: 1024, tokens: 8000000, gpu_gib: 80 },
 };
 function preset(key) {
   for (const [k, v] of Object.entries(PRESETS[key])) $("#job").elements[k].value = v;
