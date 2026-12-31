@@ -1,0 +1,15 @@
+Write 30 made-up e-mails that school teachers might send to the support desk of a company
+that makes a reading-practice app for children. Everything is invented: no real company,
+product, school or person.
+
+Write them the way tired, busy teachers really write: different lengths (2 to 8 sentences),
+some with typos or all lower case, some formal, some with a signature, some without.
+Most name one or more pupils. Use a wide range of given names from many cultures, including
+nicknames, names that are also ordinary English words, names with accents, apostrophes or
+hyphens, first name only or first and last name. A few e-mails name nobody.
+
+Mark EVERY person name each time it appears, in the body, greeting and signature, as
+[[Name]] around exactly the name and nothing else (a title such as Ms. and a possessive 's
+stay outside the brackets). Do not mark schools, the app or weekdays.
+
+Answer with a JSON array of 30 strings and nothing else.
