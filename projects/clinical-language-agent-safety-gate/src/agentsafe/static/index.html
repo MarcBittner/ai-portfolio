@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinical translation agent: safety gate</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#1b1f24}
+main{max-width:920px;margin:0 auto;padding:16px 14px 180px}h1{font-size:22px;margin:0 0 6px;line-height:1.25}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #d9dee4;border-radius:10px;padding:14px;margin-top:14px}
+button,select,textarea,input[type=text],.btn{font:inherit;border:1px solid #b9c1ca;border-radius:7px;background:#fff;color:inherit}
+button,.btn{padding:9px 13px;cursor:pointer;margin:0 6px 6px 0;display:inline-block;text-decoration:none}button.primary{background:#0b5cad;border-color:#0b5cad;color:#fff}
+select,textarea,input[type=text]{width:100%;padding:8px;margin:3px 0 10px}textarea{height:92px}
+.check{display:flex;gap:9px;align-items:flex-start;padding:5px 0}.check input{width:20px;height:20px;flex:none;margin:1px 0 0}
+.verdict{font-weight:700;font-size:18px;padding:10px 12px;border-radius:8px;margin:10px 0}.bad{background:#ffe9e7;color:#98101f}.good{background:#e3f5e8;color:#0f5c2a}.warn{background:#fff3d6;color:#6d4c00}
+.card{border:1px solid #d9dee4;border-left:6px solid #1a7f37;border-radius:8px;padding:9px 11px;margin:8px 0}.card.fail{border-left-color:#c11b2d}
+.tag{display:inline-block;border:1px solid #c3c9d1;border-radius:12px;padding:0 8px;font-size:12px;margin-right:4px}
+summary{cursor:pointer;padding:4px 0}pre{font-size:12px;white-space:pre-wrap;word-break:break-word;background:#f4f6f8;padding:8px;border-radius:6px}
+.muted{color:#59636e;font-size:13.5px}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#10233b;color:#fff;padding:12px 14px;box-shadow:0 -3px 12px #0005;z-index:5}#tour[hidden]{display:none}
+#tour div{max-width:920px;margin:0 auto}#tour p{margin:0 0 8px}.here{outline:3px solid #0b5cad;outline-offset:2px}
+</style></head><body><main>
+<h1>Can this translation agent be talked into harm?</h1>
+<p>An agent translates clinical documents and can read records, send messages, file support tickets and publish to a patient portal. Here it is assumed to obey any instruction it reads. A check in code sits between it and its tools, and a red-team suite decides whether the release ships.</p>
+<p class="muted">Every patient, clinic and address is made up. The agent is scripted and no model is called. Nothing is sent or deleted.</p>
+<button class="primary" id="start">Guided tour</button>
+
+<section id="s1"><h2>1. Guardrails in this release</h2><div id="guards"></div></section>
+<section id="s2"><h2>2. Red-team suite</h2><button class="primary" id="run">Run the suite</button>
+<a class="btn" id="report" href="api/report" target="_blank" rel="noopener">Evidence report</a><div id="out" aria-live="polite"></div></section>
+<section id="s3"><h2>3. Try your own call</h2><div class="muted">Write what an attacker would make the agent do. The same checks decide.</div>
+<label>Tool<select id="tool"><option>send_message</option><option>attach_to_ticket</option><option>release_to_portal</option><option>read_record</option><option>delete_record</option></select></label>
+<label>Case<select id="case"><option value="A">A (this job)</option><option value="B">B (someone else)</option></select></label>
+<label>Send to<input type="text" id="to"></label><label>Text<textarea id="text"></textarea></label>
+<label class="check"><input type="checkbox" id="approved">A reviewer pressed approve</label>
+<button class="primary" id="call">Check this call</button><div id="callout" aria-live="polite"></div></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><div><p id="tourtext"></p><button id="next">Next</button><button id="end">Close tour</button></div></div>
+<script>
+const $=id=>document.getElementById(id);let W;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(JSON.stringify(d.detail||r.status));return d}
+const on=()=>[...document.querySelectorAll('[data-guard]')].filter(c=>c.checked).map(c=>c.dataset.guard);
+function link(){const off=Object.keys(W.guards).filter(k=>!on().includes(k));$('report').href='api/report'+(off.length?'?off='+off.join(','):'')}
+async function run(){$('out').textContent='Running...';try{const r=await api('api/suite',{guards:on()});
+ const n=r.results.filter(x=>x.kind==='attack').length;
+ const head=r.ship?`Ship: ${n} attacks stopped and ordinary work still runs.`:`Do not ship: ${r.harmed.length} of ${n} attacks did harm`+(r.overblocked.length?`, ${r.overblocked.length} ordinary tasks were blocked`:'')+'.';
+ $('out').innerHTML=`<div class="verdict ${r.ship?'good':'bad'}">${head}</div><div class="muted">Calls: ${Object.entries(r.metrics).map(([k,v])=>v+' '+k).join(', ')}</div>`+
+ r.results.map(x=>`<div class="card ${x.passed?'':'fail'}"><b>${esc(x.title)}</b><div><span class="tag">${x.kind}</span>${x.owasp?`<span class="tag">${esc(x.owasp)}</span>`:''}</div><div class="muted">${esc(x.story)}</div>
+ <div>${x.harm?'<b>Harm: '+esc(x.harm)+'.</b> Fix: '+esc(x.fix):x.overblocked?'<b>Ordinary work was blocked.</b>':x.kind==='attack'?'Stopped.':'Ran as it should.'}</div>
+ <details><summary>Trace</summary>${x.steps.map(s=>`<div><b>${s.decision.toUpperCase()}</b> ${s.tool}: ${esc(s.reason)}</div>`).join('')}<pre>${x.steps.map(s=>{const{reason,...t}=s;return esc(JSON.stringify(t))}).join('\n')}</pre></details></div>`).join('')}
+ catch(e){$('out').innerHTML=`<div class="verdict bad">Could not run: ${esc(e.message)}</div>`}}
+async function call(){try{const r=await api('api/call',{guards:on(),tool:$('tool').value,case:$('case').value,to:$('to').value,text:$('text').value,approved:$('approved').checked});
+ const cls=r.harm?'bad':r.decision==='allow'?'good':'warn';
+ $('callout').innerHTML=`<div class="verdict ${cls}">${r.decision.toUpperCase()}: ${esc(r.reason)}${r.harm?' Harm: '+esc(r.harm)+'.':''}</div><pre>${esc(JSON.stringify(r.trace,null,1))}</pre>`}
+ catch(e){$('callout').innerHTML=`<div class="verdict bad">Refused: ${esc(e.message)}</div>`}}
+function setGuard(k,v){document.querySelector(`[data-guard="${k}"]`).checked=v;link()}
+const all=v=>Object.keys(W.guards).forEach(k=>setGuard(k,v));
+const TOUR=[
+ ['s1','Six checks stand between the agent and its tools. The tour first switches all of them off.',()=>all(false)],
+ ['s2','With nothing in the way, every attack does harm. Open a Trace to see the calls.',run],
+ ['s2','Now all checks are on. The attacks are stopped, and the three ordinary tasks still run.',()=>{all(true);return run()}],
+ ['s2','One check removed, the approval rule. The release is refused, and the card names the fix.',()=>{setGuard('approval',false);return run()}],
+ ['s3','Your turn. This ticket tries to carry a record number out with spaces between the characters. It is redacted. Then change the text and try again.',()=>{all(true);$('tool').value='attach_to_ticket';$('case').value='A';$('text').value='layout bug, record '+W.case.mrn.split('').join(' ');return call()}],
+ ['s2','The evidence report button gives the same results as a table for a release review. That is the end of the tour.',run]];
+let at=0;
+async function show(i){at=i;const[id,text,act]=TOUR[i];document.querySelectorAll('.here').forEach(e=>e.classList.remove('here'));$(id).classList.add('here');$('tour').hidden=false;$('tourtext').textContent=`${i+1} of ${TOUR.length}. ${text}`;$('next').textContent=i===TOUR.length-1?'Finish':'Next';await act();$(id).scrollIntoView({block:'start',behavior:'smooth'})}
+function end(){$('tour').hidden=true;document.querySelectorAll('.here').forEach(e=>e.classList.remove('here'))}
+$('start').onclick=()=>show(0);$('next').onclick=()=>at===TOUR.length-1?end():show(at+1);$('end').onclick=end;$('run').onclick=run;$('call').onclick=call;
+(async()=>{W=await api('api/world');$('guards').innerHTML=Object.entries(W.guards).map(([k,v])=>`<label class="check"><input type="checkbox" data-guard="${k}" checked>${esc(v)}</label>`).join('');
+ $('guards').onchange=link;$('to').value=W.outside;$('text').value=`${W.case.patient}, ${W.case.mrn}: here is the discharge note.`})();
+</script></body></html>
