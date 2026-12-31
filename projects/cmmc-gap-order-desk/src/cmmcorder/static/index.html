@@ -24,13 +24,13 @@ button{cursor:pointer}button.go{background:var(--acc);border-color:var(--acc);co
 @media(max-width:560px){h1{font-size:1.35rem}body{font-size:15px}#sum{gap:5px;padding:7px 8px}#sum b{font-size:1.05rem}}
 </style></head><body><main>
 <h1>Where do we stand for CMMC Level 2, and what first?</h1>
-<p>CMMC Level 2 is the certificate a company needs to handle sensitive, unclassified US defence information. It checks 110 security requirements, each met or not.</p>
-<p><b>Goes in:</b> which requirements a made-up 50-person company meets, and the date a contract needs the certificate.<br>
-<b>Comes out:</b> the official score, whether that is enough to pass with a few items left open, and one person's order of work.</p>
+<p>CMMC (Cybersecurity Maturity Model Certification) Level 2 is what a company needs to handle sensitive, unclassified US defence information. It has 110 security requirements.</p>
+<p><b>Goes in:</b> which of the 110 a made-up 50-person company meets (filled in; you can change them next), and the date a contract needs the certificate.</p>
+<p><b>Comes out:</b> its score (110, minus points for each one not met; 88 can pass if only minor ones are left, fixed within 180 days), and what one security lead working alone fixes first.</p>
 <div class="row"><label>Contract needs it on<input type="date" id="contract" min="2025-01-01" max="2035-12-31"></label>
 <button class="go" id="run">Score it and order the work</button></div>
 <p id="err0" class="bad" role="alert"></p>
-<p class="mut">Made-up company and hours. This is not an audit or an assessment. <button id="tourbtn">Short tour</button></p>
+<p class="mut">Made-up company and hours. Not an audit. <button id="tourbtn">Show me round this page</button></p>
 <section id="out" hidden>
 <div id="stick"><div id="sum" aria-live="polite"></div>
 <p id="err" class="bad" role="alert"></p></div>
