@@ -1,0 +1,32 @@
+[
+  {
+    "name": "ticket-router.safetensors",
+    "licence": "apache-2.0",
+    "about": "Sends support tickets to a team.",
+    "sha256": "0085f4c78bb52b06746525315b1682b7a2a3b03785ae8e67f743e9d217ca1586"
+  },
+  {
+    "name": "spam-filter.pkl",
+    "licence": "mit",
+    "about": "Marks unwanted mail.",
+    "sha256": "2424dd3643c043327e346c977b34debfd545656054b91ab8910cd4f6f538b417"
+  },
+  {
+    "name": "reply-ranker.safetensors",
+    "licence": "mit",
+    "about": "Orders suggested replies.",
+    "sha256": "336830e835a0f034598ecd1f3d87d2b6440f83cdb9967d167f91b8535ed3a567"
+  },
+  {
+    "name": "image-sorter.safetensors",
+    "licence": "cc-by-nc-4.0",
+    "about": "Sorts photos by subject.",
+    "sha256": "5a7b7b1bf9a7e4f31a6b601f9bc90cbef436e8a9e052ac6f4aaf16ad103060c4"
+  },
+  {
+    "name": "doc-tagger.pkl",
+    "licence": "apache-2.0",
+    "about": "Adds topic tags to documents.",
+    "sha256": "21ae49278c8194432ff6588655a0c215ffb5ca7bc21c0e5e9a0476a2f06368bf"
+  }
+]
