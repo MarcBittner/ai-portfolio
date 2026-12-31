@@ -11380,6 +11380,11 @@
     "url": "https://agent-crash-acceptance-gate.demo.tanglement.ai"
   },
   {
+    "name": "reroute-agent-desk",
+    "tag": "A port closes. An agent finds what is hit, plans a diversion, checks it against cargo and port rules, and waits for a person before anything is sent.",
+    "url": "https://reroute-agent-desk.demo.tanglement.ai"
+  },
+  {
     "name": "agent-gate-exercise",
     "tag": "A hands-on exercise for a workshop on building software with coding agents. An agent has proposed 14 changes to a ticket booking service.",
     "url": "https://agent-gate-exercise.demo.tanglement.ai"
