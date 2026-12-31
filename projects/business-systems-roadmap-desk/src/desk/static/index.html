@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Business systems roadmap desk</title>
+<style>
+:root{--ink:#17212b;--mut:#55616f;--line:#d8dee4;--bg:#f4f6f7;--card:#fff;--acc:#0f6d68;--bad:#a4301c;--good:#1c6a38;--ctl:#6a4aa8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 190px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .6em}
+p{margin:.4em 0}.mut{color:var(--mut);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}
+button[aria-pressed=true]{background:var(--good);border-color:var(--good)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:10px}
+label{display:block;font-weight:600;font-size:.95rem}
+input[type=range]{width:100%}
+.verdict{font-size:1.2rem;font-weight:700}.ok{color:var(--good)}.no{color:var(--bad)}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
+.track{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.track i{height:18px;background:#ebeef0;border-radius:3px}
+.track i.on{background:var(--acc)}.track i.ctl{background:var(--ctl)}
+.track i.due{box-shadow:-3px 0 0 var(--bad)}
+.track b{font-size:.68rem;font-weight:600;color:var(--mut);text-align:center;line-height:1.15}
+.name{overflow-wrap:anywhere}.name input{margin-right:6px}.name .mut{display:block}
+.deal{border-top:1px solid var(--line);padding:8px 0}.deal.soon strong{color:var(--bad)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eff2f3;padding:10px;border-radius:8px;font:inherit;font-size:.9rem}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px;z-index:5}
+#tour[hidden]{display:none}#tour button{margin:8px 8px 0 0}#tour .alt{background:transparent;color:#fff;border-color:#fff}
+.lit{outline:3px solid #e8a317;outline-offset:3px}
+@media(max-width:640px){.row{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Business systems roadmap desk</h1>
+<p>A drug company of about 300 people plans to sell its first product. Finance, HR, legal, procurement and compliance systems all have to be working first. See which two-year plan gets there.</p>
+<p class="mut">All data is made up: the company, systems, costs, values, contracts and dates. A planning aid, not a compliance determination. "Today" is 4 January 2027.</p>
+<p><button id="start">Take the guided tour</button></p>
+
+<section id="limits">
+<h2>Limits</h2>
+<div class="controls">
+<label>Project budget per year: <output id="o-budget_k"></output><input type="range" id="budget_k" min="500" max="1600" step="50" value="1000"></label>
+<label>Project leads: <output id="o-leads"></output><input type="range" id="leads" min="1" max="6" value="3"></label>
+<label>Product launch: <output id="o-launch_q"></output><input type="range" id="launch_q" min="1" max="7" value="6"></label>
+</div>
+<button id="reclaim" class="alt" aria-pressed="false">Reclaim unused licences</button>
+<p class="mut" id="freed"></p>
+</section>
+
+<section id="answer" aria-live="polite">
+<div class="verdict" id="verdict">Working…</div>
+<p id="money"></p>
+</section>
+
+<section id="road">
+<h2>Application roadmap</h2>
+<p class="mut">Purple: controlled system, includes a quarter of testing and sign-off. Green: other. Red edge: launch quarter. Untick a request to take it out.</p>
+<div class="row"><span></span><div class="track" id="head"></div></div>
+<div id="rows"></div>
+</section>
+
+<section id="renewals">
+<h2>Vendor contracts: decide by</h2>
+<p class="mut">The last day to give notice before each contract renews, earliest first. Savings keep 10% more seats than are in use.</p>
+<div id="deals"></div>
+</section>
+
+<section id="brief-box">
+<h2>One-page brief for executives</h2>
+<pre id="brief"></pre>
+<button id="copy" class="alt">Copy the brief</button> <span class="mut" id="copied" role="status"></span>
+</section>
+</main>
+
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+<div id="tour-text"></div>
+<button id="next">Next</button><button id="end" class="alt">End tour</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const ids = ["budget_k", "leads", "launch_q"];
+const quarters = ["Q1 2027", "Q2 2027", "Q3 2027", "Q4 2027", "Q1 2028", "Q2 2028", "Q3 2028", "Q4 2028"];
+const dropped = new Set();
+let reclaim = false, seq = 0;
+
+async function run() {
+  $("o-budget_k").textContent = `$${$("budget_k").value}k`;
+  $("o-leads").textContent = $("leads").value;
+  $("o-launch_q").textContent = quarters[$("launch_q").value];
+  const body = { reclaim, dropped: [...dropped] };
+  ids.forEach(i => body[i] = Number($(i).value));
+  const mine = ++seq;
+  let p;
+  try {
+    const r = await fetch("/api/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error();
+    p = await r.json();
+  } catch (e) {
+    if (mine === seq) { $("verdict").textContent = "The plan could not be worked out. Move a slider to try again."; $("verdict").className = "verdict no"; }
+    return;
+  }
+  if (mine === seq) draw(p);
+}
+
+function draw(p) {
+  const launch = Number($("launch_q").value);
+  $("verdict").textContent = p.holds ? `Launch ${p.launch} holds: every needed system is finished before it.` : `Launch ${p.launch} is at risk: ${p.late.length} needed ${p.late.length === 1 ? "system is" : "systems are"} late (${p.late.join(", ")}).`;
+  $("verdict").className = "verdict " + (p.holds ? "ok" : "no");
+  $("money").textContent = `Spend $${p.cost_k}k. Value to end of 2029 $${p.value_k}k, running cost $${p.run_k}k, net $${p.net_k}k.`;
+  $("freed").textContent = reclaim ? `Unused licences reclaimed: $${p.freed_k}k a year added to the project budget.` : "Seats paid for and not used can fund the roadmap.";
+  $("head").replaceChildren(...p.quarters.map(q => { const b = el("b"); b.append(q.slice(0, 2), el("br"), "’" + q.slice(5)); return b; }));
+  $("rows").replaceChildren(...p.items.map(it => {
+    const x = p.placed[it.id];
+    const row = el("div", "row"), name = el("div", "name"), lab = el("label"), box = el("input");
+    box.type = "checkbox";
+    box.checked = !dropped.has(it.id);
+    box.onchange = () => { box.checked ? dropped.delete(it.id) : dropped.add(it.id); run(); };
+    lab.append(box, it.name);
+    const when = x ? `${p.quarters[x.start]} to ${p.quarters[x.end]}: ${x.why}.` : p.left_out[it.id];
+    name.append(lab, el("span", "mut", `${it.by} · $${it.cost_k}k once, $${it.value_k}k a year${it.launch ? " · needed for launch" : ""}`), el("span", "mut", when));
+    const track = el("div", "track");
+    p.quarters.forEach((_, q) => {
+      const on = x && q >= x.start && q <= x.end;
+      track.append(el("i", (on ? (it.control ? "ctl" : "on") : "") + (q === launch ? " due" : "")));
+    });
+    track.setAttribute("role", "img");
+    track.setAttribute("aria-label", when);
+    row.append(name, track);
+    return row;
+  }));
+  $("deals").replaceChildren(...p.contracts.map(c => {
+    const d = el("div", "deal" + (c.days_left <= 45 ? " soon" : ""));
+    d.append(el("strong", "", c.missed ? `${c.name}: notice date passed` : `${c.name}: by ${c.notice_by} (${c.days_left} days)`),
+      el("p", "mut", `$${c.cost_k}k a year · ${c.used} of ${c.bought} seats used · renews ${c.renews} · could save $${c.save_k}k`));
+    return d;
+  }));
+  $("brief").textContent = p.brief;
+  $("copied").textContent = "";
+}
+
+const steps = [
+  ["limits", "Three limits and a date: project money per year, people who can lead a project, and the quarter the product launches."],
+  ["answer", "The answer comes first: will the needed systems be working before launch, and what is the plan worth?"],
+  ["road", "Each bar is one request. Nothing starts before what it depends on, and controlled systems get a quarter for testing and sign-off. Each row says why it sits where it does."],
+  ["renewals", "Contracts run on their own clock. Miss a notice date and you pay for unused seats another year."],
+  ["brief-box", "The same plan in plain words for people outside IT. Now press Reclaim unused licences and see the launch date change."],
+];
+let step = 0;
+function unlight() { document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit")); }
+function show() {
+  unlight();
+  const [id, text] = steps[step];
+  $(id).classList.add("lit");
+  $("tour-text").textContent = `${step + 1} of ${steps.length}. ${text}`;
+  $("next").textContent = step === steps.length - 1 ? "Finish" : "Next";
+  $("tour").hidden = false;
+  $(id).scrollIntoView({ block: "start" });
+}
+function close() { $("tour").hidden = true; unlight(); }
+$("start").onclick = () => { step = 0; show(); };
+$("next").onclick = () => { if (step === steps.length - 1) close(); else { step++; show(); } };
+$("end").onclick = close;
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("brief").textContent); $("copied").textContent = "Copied."; }
+  catch (e) { $("copied").textContent = "Select the text above to copy it."; }
+};
+$("reclaim").onclick = () => { reclaim = !reclaim; $("reclaim").setAttribute("aria-pressed", reclaim); run(); };
+ids.forEach(i => $(i).oninput = run);
+run();
+</script>
+</body>
+</html>
