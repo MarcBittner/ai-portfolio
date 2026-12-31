@@ -6,7 +6,7 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A business that rents out computers gets one back from a customer. The next customer must not be able to read the last one's files. This page wipes the disks, checks that they are really empty, and says ready to rent or kept back.
+A business that rents out computers gets one back from a customer. The next one must not be able to read the last one's files. This page wipes the disks, checks that they are really empty, and says ready to rent or kept back.
 
 **Live demo: [returned-server-wipe-check-demo.tanglement.dev](https://returned-server-wipe-check-demo.tanglement.dev)**
 
@@ -45,7 +45,7 @@ This demo differs in three ways. Reading every block back is its own policy. The
 - **"Written" is not proof.** The worn disk accepts new writes to 8 blocks and stores nothing. `shred` exits with success. Only reading back finds the old lines.
 - **The fault sits under the real tool.** A small C library, `worn.c`, is loaded into `shred` and drops writes to the listed blocks of one file. The app does not fake the result.
 - **Failure stops the run.** The first failed step keeps the server back and later steps are marked "not run".
-- **Each step is saved when it ends.** The run is a list of steps in a file. A step that did not finish is simply run again, which is safe for every step here.
+- **Each step is saved when it ends.** The run is a list of steps in a file. An unfinished step is simply run again.
 
 ![The run that skips reading back, with the old lines it left](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/returned-server-wipe-check/docs/detail.png)
 
@@ -91,9 +91,9 @@ Then open http://localhost:8080.
 - **Privacy:** no sign-in. A random cookie picks your folder. No typed text is stored, and nothing you send is run.
 - **Limits:** 30 visitor folders at most, then the oldest is removed. Folders are emptied when the app restarts.
 - **Data:** the files are built from a fixed seed at the start of each run. A replaced disk stays replaced until reset.
-- **Tests:** they run real `shred` against the fault, and cover skip, replace, break-off, a failed wipe and two visitors.
+- **Tests:** real `shred` against the fault, plus skip, replace, break-off and two visitors.
 - **Assumption:** a disk can be read and written block by block from start to end.
 - **Left out:** real devices, hardware erase commands and solid-state spare areas that overwriting cannot reach.
 - **Main choice:** overwrite and read back. Not taken: the disk's own erase command, which a plain file cannot show.
 - **At ten times the size:** run disks in parallel from a job queue and keep run state in a database.
-- **People's data:** none is real. Real returned disks hold customers' data, so where they are held and how erasure is recorded falls under privacy law and the rental contract.
+- **People's data:** none is real. Real returned disks hold customers' data, so privacy law and the rental contract apply.
