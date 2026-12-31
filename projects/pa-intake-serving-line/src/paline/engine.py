@@ -174,7 +174,7 @@ class Line:
         if self.breaker_open:
             out.append("The model is switched off by the breaker.")
         if self.dead:
-            out.append(f"{len(self.dead)} requests are in dead letters.")
+            out.append(f"Requests in dead letters: {len(self.dead)}.")
         fax = [r for r in self.review.values() if r["source"] == "fax" and r["confidence"] < 0.8]
         if len(fax) >= 2:
             out.append(f"Reading confidence fell on {len(fax)} faxes: check whether a form layout changed.")
