@@ -31,7 +31,7 @@ SPAN_LIMIT = 12
 
 def as_posts(rows):
     keys = ("id", "name", "role", "hours", "days", "people", "by")
-    return [dict(zip(keys, row)) for row in rows]
+    return [dict(zip(keys, row, strict=True)) for row in rows]
 
 
 def post_hours(post):
