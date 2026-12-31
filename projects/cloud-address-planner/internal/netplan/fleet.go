@@ -9,11 +9,11 @@ import (
 
 // Network is one cloud network: its node range and, for a cluster, its pod range.
 type Network struct {
-	Name  string      `json:"name"`
-	Cloud string      `json:"cloud"`
-	Nodes netip.Prefix`json:"nodes"`
-	Pods  netip.Prefix`json:"pods"`
-	Peers []string    `json:"peers"`
+	Name  string       `json:"name"`
+	Cloud string       `json:"cloud"`
+	Nodes netip.Prefix `json:"nodes"`
+	Pods  netip.Prefix `json:"pods"`
+	Peers []string     `json:"peers"`
 }
 
 const maxNetworks = 200
