@@ -11833,5 +11833,120 @@
     "name": "client-golive-desk-demo",
     "tag": "An insurer receives claim notices in many shapes. Before document reading goes live for that client, the engineer setting it up needs to know what it gets right, what it misses and whether a model made anything up.",
     "url": "https://client-golive-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-context-fabric",
+    "tag": "A small context layer for agents: it finds the tables a question needs, holds back columns the agent may not see, pauses risky actions for a person, and scores every rule change before it is merged.",
+    "url": "https://agent-context-fabric.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-advisory-review-desk",
+    "tag": "Someone advising several regulated clients on AI has to show each month what was used, what it returned against the estimate, what is being paid for and left unused, and what comes next.",
+    "url": "https://ai-advisory-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "audit-concept-bench",
+    "tag": "A health plan pays some medical claims that were billed wrong. An audit concept is a rule that finds one kind of such error.",
+    "url": "https://audit-concept-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-address-planner",
+    "tag": "Live demo",
+    "url": "https://cloud-address-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "control-period-desk",
+    "tag": "A SOC 2 Type 2 audit asks whether each control worked through a whole period, not on one day.",
+    "url": "https://control-period-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cutover-gap-check",
+    "tag": "A workload has just been moved out of a data center. Before it takes traffic, this reads its CloudFormation and says what is open to the internet, unencrypted, over-privileged, unwatched or a single point of failure.",
+    "url": "https://cutover-gap-check.demo.tanglement.ai"
+  },
+  {
+    "name": "field-path-desk",
+    "tag": "A tool for an engineer working on a customer's floor, where a training job reads its data too slowly.",
+    "url": "https://field-path-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "hybrid-release-check",
+    "tag": "A pipeline can pass while one cluster still runs the old image or one server was skipped. This tool reads what Argo CD and Ansible or AWX report and says promote or hold, with the reason for each target and the commands to look at next.",
+    "url": "https://hybrid-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "lakehouse-access-desk",
+    "tag": "Three checks for a Databricks data platform, on made-up data: Unity Catalog grants against a role model, an AI-written SQL gate, and credential age, pipeline SLAs and idle cost.",
+    "url": "https://lakehouse-access-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "legacy-spec-desk",
+    "tag": "Rebuilding an old application starts with knowing what it really does. Comments go stale and some behaviour lives outside the code.",
+    "url": "https://legacy-spec-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "llm-access-desk",
+    "tag": "A platform team's path from \"we want API access\" to a first successful call. All teams, people, keys, prices and speeds are made up; no vendor is called and no model runs.",
+    "url": "https://llm-access-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "mission-release-desk",
+    "tag": "A drone flight plan is released only after it passes its checks and a second role approves that exact version.",
+    "url": "https://mission-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pa-intake-serving-line",
+    "tag": "A small tool for one problem: authorization requests arrive from systems with no API, a model should clear the simple ones fast, and nothing may be lost, guessed or written twice.",
+    "url": "https://pa-intake-serving-line.demo.tanglement.ai"
+  },
+  {
+    "name": "pilot-engagement-desk",
+    "tag": "A small tool for leading several AI pilots with life-science clients at once. All data is made up.",
+    "url": "https://pilot-engagement-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "platform-case-desk",
+    "tag": "A support engineer gets pages of output from a customer's OpenShift cluster and its servers.",
+    "url": "https://platform-case-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "release-config-desk",
+    "tag": "Before a new version of a trading platform moves to the next environment: see which versions and settings change, what each setting does, what stops the deployment, and get the documents to run it.",
+    "url": "https://release-config-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "release-wait-desk",
+    "tag": "A release is slow when its jobs wait for each other. This app reads a GitHub Actions workflow that builds a Docker image and releases it to Kubernetes on AWS, times its job graph, rewrites it with the changes you tick, and checks that production still waits for every test and scan.",
+    "url": "https://release-wait-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "retrieval-lift-desk",
+    "tag": "A company rolls out a search assistant to its staff. Before anyone says it works, three things need checking: does search find the right page, did people get more done, and is the new ranking better.",
+    "url": "https://retrieval-lift-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "river-release-gates",
+    "tag": "A release of a river gauge service goes through gates before a change control board sees it: no medium or high lint finding, at least 80 % statement coverage, a sandbox that runs on canned data with no credential and no live feed, a dependency scan, a container image scan and a checked Terraform configuration.",
+    "url": "https://river-release-gates.demo.tanglement.ai"
+  },
+  {
+    "name": "step-feature-desk",
+    "tag": "A STEP file describes a part as thousands of numbered entities: points, curves, surfaces. This app reads that geometry into named features, measures with tolerances, manufacturing checks and a draft process plan, each tied to the face numbers in the file, and writes the same facts as short text for a language model.",
+    "url": "https://step-feature-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "studio-agent-loop",
+    "tag": "A studio board for three client projects. Press a ticket and a recorded agent change goes through guardrails and evals, then ends in a pull request or a stop with its reason.",
+    "url": "https://studio-agent-loop.demo.tanglement.ai"
+  },
+  {
+    "name": "um-golive-desk",
+    "tag": "A small tool for one question: is a prior authorization agent safe to put in front of a health plan's reviewers, and does it keep working when the plan's systems do not?",
+    "url": "https://um-golive-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "unreported-trade-desk",
+    "tag": "A tax agency has its registry of taxpayers and three outside files: county licences, marketplace shops and delivery-app merchants.",
+    "url": "https://unreported-trade-desk.demo.tanglement.ai"
   }
 ]
