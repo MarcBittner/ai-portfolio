@@ -39,7 +39,7 @@ def post_hours(post):
 
 
 def hours_per_person(s):
-    return STRAIGHT_HOURS - s["leave_hours"] - s["sick_hours"]
+    return STRAIGHT_HOURS - s["leave_hours"] - s["sick_hours"] - s["training_hours"]
 
 
 def plan(posts, settings):
