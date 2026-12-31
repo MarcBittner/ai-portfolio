@@ -1,0 +1,28 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1b2430;background:#f3f5f8}
+header,main{max-width:860px;margin:0 auto;padding:0 14px}
+header{padding-top:18px}
+h1{font-size:1.45rem;margin:0 0 6px}
+h2{font-size:1.1rem;margin:0 0 8px}
+section{background:#fff;border:1px solid #d7dde5;border-radius:10px;padding:14px;margin:14px 0}
+textarea{width:100%;font:12px/1.4 ui-monospace,monospace;border:1px solid #b8c2ce;border-radius:6px;padding:8px}
+button,.file{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #14539a;background:#14539a;color:#fff;cursor:pointer}
+button.quiet,.file{background:#fff;color:#14539a}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.file input{max-width:100%;font-size:.8rem}
+#rules label{display:flex;gap:10px;align-items:center;min-height:36px}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+.note{font-size:.85rem;color:#566274}
+#message{font-weight:600;color:#a3261b}
+#findings{list-style:none;padding:0;margin:0 0 12px}
+#findings li{border-top:1px solid #e3e7ed;padding:8px 0;overflow-wrap:anywhere}
+#findings label{display:flex;gap:10px;align-items:flex-start}
+.where{font-size:.85rem;color:#566274}
+.fix{display:block;font-family:ui-monospace,monospace;font-size:.85rem}
+.review{color:#8a5300;font-size:.85rem;display:block}
+pre{background:#f3f5f8;padding:10px;overflow:auto;max-height:240px;font-size:12px}
+a{color:#14539a}
+#tour{position:sticky;top:0;z-index:2;max-width:860px;margin:8px auto;background:#fff8dc;border:2px solid #b98a00;border-radius:10px;padding:10px 14px}
+#tour p{margin:0 0 8px}
+.spot{outline:3px solid #b98a00;scroll-margin-top:170px}

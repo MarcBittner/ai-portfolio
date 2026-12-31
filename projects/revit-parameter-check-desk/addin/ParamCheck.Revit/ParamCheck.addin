@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Command">
+    <Name>Apply change list</Name>
+    <Assembly>ParamCheck.Revit.dll</Assembly>
+    <FullClassName>ParamCheck.Revit.ApplyChangeList</FullClassName>
+    <AddInId>7d1f4a9e-5b0c-4a4d-9c1e-2f6a8b3d5e71</AddInId>
+    <Text>Apply change list</Text>
+    <VendorId>MABI</VendorId>
+  </AddIn>
+</RevitAddIns>

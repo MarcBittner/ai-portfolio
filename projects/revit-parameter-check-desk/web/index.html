@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revit parameter check and batch fix</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Revit parameter check and batch fix</h1>
+  <p>Check a schedule export, choose the fixes, and take away a change list that a Revit add-in applies. The sample model is made up.</p>
+  <button id="tour-start" class="quiet">Guided tour</button>
+</header>
+<div id="tour" hidden role="dialog" aria-live="polite">
+  <p id="tour-text"></p>
+  <button id="tour-next">Next</button> <button id="tour-end" class="quiet">End tour</button>
+</div>
+<main>
+  <section id="s-model">
+    <h2>1. Model export</h2>
+    <p>Columns: <code>ElementId</code>, <code>Category</code>, and for the rules <code>Mark</code>, <code>TypeName</code>, <code>HostId</code>, <code>FireRating</code>, <code>RoomName</code>, <code>RoomNumber</code>. Comma or tab. It is checked in memory and not stored.</p>
+    <label for="csv">Export text</label>
+    <textarea id="csv" rows="7" spellcheck="false" wrap="off"></textarea>
+    <div class="row">
+      <button id="sample" class="quiet">Load sample model</button>
+      <label class="file">Open a file <input id="file" type="file" accept=".csv,.txt"></label>
+    </div>
+  </section>
+  <section id="s-rules">
+    <h2>2. Rules</h2>
+    <div id="rules"></div>
+    <p class="note">Prefixes DR_, WN_, WL_ and the door ratings (a 60 min wall needs 45, 90 needs 60, 120 needs 90) are an example project standard, not a building code.</p>
+    <button id="check">Check the model</button>
+  </section>
+  <p id="message" role="status"></p>
+  <section id="s-findings" hidden>
+    <h2>3. Findings</h2>
+    <p id="summary"></p>
+    <ul id="findings"></ul>
+    <button id="apply">Apply ticked fixes</button>
+  </section>
+  <section id="s-result" hidden>
+    <h2>4. Result</h2>
+    <p id="outcome"></p>
+    <div class="row">
+      <button id="get-changes">Download change list</button>
+      <button id="get-model" class="quiet">Download fixed export</button>
+    </div>
+    <pre id="change-list" tabindex="0"></pre>
+  </section>
+  <section id="s-revit">
+    <h2>Behind it</h2>
+    <p>The add-in reads the change list, applies it in one transaction and skips any value edited since the export. It is C# against the Revit 2025 API.</p>
+    <p><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/revit-parameter-check-desk">Source: ASP.NET Core 8 API, rules, add-in, PowerShell batch script, tests</a></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
