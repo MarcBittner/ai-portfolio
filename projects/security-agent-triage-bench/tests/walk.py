@@ -10,8 +10,8 @@ with sync_playwright() as p:
     for width, height in ((390, 844), (1280, 800)):
         page = browser.new_context(viewport={"width": width, "height": height}).new_page()
         errors = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("console", lambda m: m.type == "error" and errors.append(m.text))
+        page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
+        page.on("console", lambda m, errors=errors: m.type == "error" and errors.append(m.text))
         page.goto(url)
         page.locator("#case option").nth(9).wait_for(state="attached")
         page.click("#start")
