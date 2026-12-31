@@ -6,7 +6,8 @@ COPY Gemfile Gemfile.lock ./
 RUN bundle install --jobs 4 && rm -rf /usr/local/bundle/cache
 
 FROM ruby:3.3-slim
-RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libyaml-0-2 libpq5 postgresql redis-server && rm -rf /var/lib/apt/lists/*
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libyaml-0-2 libpq5 postgresql && rm -rf /var/lib/apt/lists/*
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends redis-server && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV RAILS_ENV=production BUNDLE_WITHOUT=test PORT=8080 LANG=C.UTF-8
 COPY --from=gems /usr/local/bundle /usr/local/bundle
