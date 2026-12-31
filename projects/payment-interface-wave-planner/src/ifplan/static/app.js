@@ -139,7 +139,7 @@ function detail(id) {
     ...part("Standards it breaks today", d.breaks.join(" ")),
     close,
   );
-  if (TOUR[step][1] === "Show the bid text") {
+  if (!$("#tour").hidden && (step === 4 || step === 5)) {
     const next = el("button", "Next: show the bid text");
     next.onclick = () => $("#tour-next").click();
     dlg.append(" ", next);
