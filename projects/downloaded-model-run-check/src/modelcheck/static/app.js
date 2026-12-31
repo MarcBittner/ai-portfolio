@@ -19,7 +19,7 @@ function item(text, cls) {
 
 function about() {
   const file = files.find((f) => f.name === $("file").value);
-  $("about").textContent = file ? `The sender says: "${file.about}" Licence: ${file.licence}.` : "";
+  $("about").textContent = file ? `The sender says: "${file.about}" Licence (its terms of use): ${file.licence}.` : "";
 }
 
 function record(lines) {
