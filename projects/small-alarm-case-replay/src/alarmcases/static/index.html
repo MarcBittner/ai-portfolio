@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does a shorter alarm list still catch every attack?</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Does a shorter alarm list still catch every attack?</h1>
+    <p>Security software raises hundreds of small alarms (warnings) a day. Each scores points. When one person's or
+      computer's points over three days add up to 75, that is one case to check. Lower an alarm's points: are five
+      made-up attacks still found? All data is made up.</p>
+  </header>
+
+  <section id="result" aria-live="polite">
+    <div class="count"><strong id="alarms-day">…</strong><span>alarms a day on average</span></div>
+    <div class="count"><strong id="cases-day">…</strong><span>cases a day on average</span></div>
+    <p id="verdict">Working through the week…</p>
+  </section>
+
+  <form id="controls">
+    <label><span>An alarm that goes off very often</span>
+      <select id="rule"></select>
+    </label>
+    <label><span>Points it scores: <output id="points-out"></output></span>
+      <input type="range" id="points" min="0" max="40" step="5">
+    </label>
+    <label><span>A case opens at <output id="line-out"></output> points</span>
+      <input type="range" id="line" min="40" max="130" step="5">
+    </label>
+    <button id="go" type="submit">Try this setting on the week</button>
+    <div class="links">
+      <button type="button" class="quiet" id="tour-start">Show me in 4 steps</button>
+      <button type="button" class="quiet" id="reset">Reset sample data</button>
+    </div>
+  </form>
+
+  <section id="tour" hidden>
+    <p id="tour-text"></p>
+    <button type="button" id="tour-next"></button>
+  </section>
+
+  <section>
+    <h2>The five hidden attacks</h2>
+    <p class="hint">An attack counts as found when one case holds at least two of its alarms.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Attack and target</th><th>Alarm by alarm</th><th>Gathered into cases</th><th></th></tr></thead>
+        <tbody id="attacks"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="detail" hidden tabindex="-1"></section>
+
+  <section>
+    <h2>What the security team opens each day</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Day</th><th>Alarm by alarm</th><th>Gathered into cases</th></tr></thead>
+        <tbody id="days"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every case in the week</h2>
+    <div class="scroll tall">
+      <table class="stack">
+        <thead><tr><th>Case</th><th>Person or computer</th><th>Opened</th><th>Points</th><th>Owner</th><th></th></tr></thead>
+        <tbody id="cases"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>How points are counted</h2>
+    <ul>
+      <li>Each alarm comes from a rule (what the software watches for), and the rule sets its points.</li>
+      <li>One rule counts at most twice a day on the same person or computer.</li>
+      <li>Points count in full that day, half the next day, a quarter the day after, then nothing.</li>
+      <li>When the points reach the number set above, a case opens. Alarms in the next 24 hours join it.</li>
+    </ul>
+    <p>The codes such as T1110 are numbers from <a href="https://attack.mitre.org/">MITRE ATT&amp;CK</a>,
+      a public list of attack methods.</p>
+    <p>Splunk, a common security log product, calls this idea
+      <a href="https://help.splunk.com/en/splunk-enterprise-security-7/risk-based-alerting/7.3/introduction/how-risk-based-alerting-works-in-splunk-enterprise-security">risk-based alerting</a>.
+      This page is its own small Python version and is not connected to Splunk.</p>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
