@@ -89,7 +89,8 @@ def check(aircraft_id, waypoints):
         if hit:
             area.append(_leg(i, count))
         if worst is not None and worst < CLEARANCE_M:
-            low.append(f"{_leg(i, count)} ({worst:.0f} m)")
+            place = "inside the hill" if worst < 0 else "above ground"
+            low.append(f"{_leg(i, count)} ({abs(worst):.0f} m {place})")
 
     add("area", "Clear of the restricted area", not area,
         "Crosses restricted area: " + ", ".join(area) if area else "No leg enters it")

@@ -34,6 +34,14 @@ def test_checks_name_each_fault():
     assert "battery" in failed("KT-2", [{"x": 1, "y": 9, "alt": 250}, {"x": 8, "y": 9, "alt": 250}])
 
 
+def test_low_legs_say_where_they_are():
+    terrain = next(c for c in rules.check("KT-1", FLAWED)["checks"] if c["key"] == "terrain")
+    assert "launch to point 1 (50 m inside the hill)" in str(terrain)
+    low = [{"x": 2.5, "y": 4, "alt": 40}]
+    terrain = next(c for c in rules.check("KT-1", low)["checks"] if c["key"] == "terrain")
+    assert "(40 m above ground)" in str(terrain)
+
+
 def test_release_needs_both_roles(desk):
     save(desk, CLEAR)
     assert act(desk, "release", "operator").status_code == 409
