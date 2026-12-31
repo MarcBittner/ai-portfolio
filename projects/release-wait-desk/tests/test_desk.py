@@ -60,3 +60,13 @@ def test_typed_minutes_move_the_total():
 def test_bad_input_is_refused_or_read_without_a_crash(body, word):
     r = web.post("/api/plan", json=body)
     assert r.status_code in (200, 422) and word in r.text
+
+
+def test_the_image_tag_is_carried_over_whole():
+    jobs = yaml.safe_load(ask(apply=ALL).json()["proposed"])["jobs"]
+    tags = [s["with"]["tags"] for s in jobs["build"]["steps"] if "build-push" in s.get("uses", "")]
+    assert tags == ["${{ vars.ECR }}/tracking:${{ github.sha }}"]
+    other = SAMPLE.replace("      - run: docker build -t ${{ vars.ECR }}/tracking:${{ github.sha }} .",
+                           "      - run: docker build -t ${{ vars.ECR }}/tracking:${{ github.ref_name }} .")
+    r = web.post("/api/plan", json={"pipeline": other, "apply": ["reuse"]}).json()
+    assert r["diff"] == ""

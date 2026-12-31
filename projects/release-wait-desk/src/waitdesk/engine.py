@@ -225,7 +225,7 @@ BUILD_LINE = re.compile(r"^\s*docker (?:buildx )?build\s+(.*?)\s*$")
 def _build_tag(step: dict) -> str | None:
     if "docker/build-push-action" in str(step.get("uses", "")):
         return str(with_of(step).get("tags", "")).strip() or None
-    m = re.search(r"docker (?:buildx )?build\b.*?(?:-t|--tag)[ =](\"[^\"]+\"|\$\{\{[^}]*\}\}\S*|\S+)", str(step.get("run", "")))
+    m = re.search(r"docker (?:buildx )?build\b.*?(?:-t|--tag)[ =](\"[^\"]+\"|(?:\$\{\{.*?\}\}|[^\s\"])+)", str(step.get("run", "")))
     return m.group(1).strip('"') if m else None
 
 
@@ -242,7 +242,7 @@ def change_reuse(doc: dict) -> list[str]:
             only_build = lines and all(BUILD_LINE.match(x) or x.strip().startswith("docker push") for x in lines)
             if only_build and _build_tag(step) in pushed:
                 job["steps"].remove(step)
-                notes.append(f"{name} deploys the image an earlier job built and tested, {_build_tag(step)}, and does not build it again.")
+                notes.append(f"{name} deploys the image an earlier job already built, {_build_tag(step)}, and does not build it again.")
     return notes
 
 

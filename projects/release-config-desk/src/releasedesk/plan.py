@@ -125,6 +125,10 @@ def yaml_value(v):
     return str(v) if isinstance(v, int) else f'"{v}"'
 
 
+def shown(v):
+    return "not set" if v is None else v
+
+
 def documents(plan, release):
     target = plan["target"]
     lines = [f"# group_vars/{target.lower()}.yml", "component_versions:"]
@@ -139,7 +143,7 @@ def documents(plan, release):
     notes += [f"- {b['component']}: {b['old']} -> {b['new']}" for b in plan["versions"]] or ["- unchanged"]
     notes += ["", "## Configuration"]
     changed = [r for r in plan["options"] if r["changed"]]
-    notes += [f"- {r['id']}: {r['old']} -> {r['new']}{' (approved by a second person)' if r['approved'] else ''}. "
+    notes += [f"- {r['id']}: {shown(r['old'])} -> {r['new']}{' (approved by a second person)' if r['approved'] else ''}. "
               f"{r['impact']}" for r in changed] or ["- unchanged"]
 
     steps = ["# Runbook", f"1. Record the current {target} versions and config (the rollback point).",
@@ -148,6 +152,9 @@ def documents(plan, release):
     order = [c for c in ("risk-service", "pricing-engine", "order-gateway", "admin-console") if c in plan["restarts"]]
     steps += [f"{n}. Restart {c}; wait for its health check before the next one." for n, c in enumerate(order, 4)]
     steps.append(f"{len(order) + 4}. Any check fails: put the recorded versions and config back, restart in the same order.")
+    unset = [r["id"] for r in changed if r["old"] is None]
+    if unset:
+        steps[-1] += f" Remove {', '.join(unset)} (not set before this release); do not give it a value."
 
     sql = ["-- MariaDB, version and configuration map. Generated for review; this demo does not run it.",
            "-- record_release() is a stored procedure the real database would provide."]

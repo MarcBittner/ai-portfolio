@@ -123,10 +123,8 @@ def score_pair(a, b):
 def load(extra_csv=""):
     rows, rejected, seen = [], [], set()
     for source, (_, text) in SOURCES.items():
-        added = 0
         if source == "marketplace" and extra_csv.strip():
             extra = [line for line in extra_csv.strip().splitlines() if not line.startswith("listing_id,")]
-            added = len(extra[:MAX_EXTRA_ROWS])
             text = text + "\n".join(extra[:MAX_EXTRA_ROWS]) + "\n"
         got, bad = read_source(source, text)
         for row in got:
@@ -136,9 +134,6 @@ def load(extra_csv=""):
             seen.add(row["id"])
             rows.append(row)
         rejected += bad
-        if added:
-            for item in bad:
-                item["added_by_you"] = item["line"] > len(SOURCES[source][1].splitlines())
     return rows, rejected
 
 
