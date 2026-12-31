@@ -14,8 +14,8 @@ class FlowTest < ActionDispatch::IntegrationTest
     %w[/ /attendance /billing /audit].each do |path|
       get path
       assert_response :success, path
+      assert_select "turbo-frame#detail" if path == "/"
     end
-    assert_select "turbo-frame#detail"
   end
 
   test "approving with open flags is refused with 422 and shown to the director" do
