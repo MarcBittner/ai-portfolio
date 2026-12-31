@@ -3,7 +3,8 @@
 A support bot for a made-up pet wellness plan answers from the member's own claims and benefits. This tool tests a
 change to the bot against a golden set, traces each failure to a cause and holds the release when something got worse.
 
-Live: https://member-bot-release-desk.demo.tanglement.ai
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://member-bot-release-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
 All members, pets, claims and articles are invented. No AI model is called: keyword rules and reply templates stand in
 for a prompt, so every run repeats exactly. A model-backed bot would plug in at `engine.answer`, behind the same tests.
