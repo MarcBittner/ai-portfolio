@@ -91,8 +91,7 @@ function render() {
   const list = data.rows.filter(r => show === "all" || (r.gates.includes(show) && data.gates.some(g => g.id === show && g.state !== "not asked")));
   $("rows").replaceChildren(...list.map(card));
   if (!list.length) $("rows").append(el("p", "Nothing for this door.", "mute"));
-  $("sheet").value = data.brief.concat("", data.rows.map((r, i) => (i + 1) + ". " + r.title + "
-   " + r.function + " · 800-171 " + r.requirement + " · risk " + r.score + "/9 · " + r.owner + " · due " + r.due + " · " + LABEL[r.status][0] + (r.accepted_until ? " until " + r.accepted_until : ""))).join("\n");
+  $("sheet").value = data.brief.concat("", data.rows.map((r, i) => (i + 1) + ". " + r.title + "\n   " + r.function + " · 800-171 " + r.requirement + " · risk " + r.score + "/9 · " + r.owner + " · due " + r.due + " · " + LABEL[r.status][0] + (r.accepted_until ? " until " + r.accepted_until : ""))).join("\n");
 }
 
 function card(r) {
