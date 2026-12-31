@@ -51,10 +51,12 @@
 <body>
 <main>
   <h1>Someone broke into one container. How far can they get?</h1>
-  <p>A container is one running part of a program. Here they belong to a made-up web shop that runs on
-     Kubernetes, a system for running containers.</p>
-  <p><b>You pick</b> the container. <b>You get</b> the way to the customer database, step by step, with the
-     settings line that allows each step, and one change that closes it.</p>
+  <p>A web shop is made of several programs. Each runs in its own container, a closed box on a computer.
+     This made-up shop runs them on Kubernetes, a system for running containers.</p>
+  <p><b>You pick</b> the container that was broken into. <b>You get</b> the steps from there to the customer
+     database, or why there are none. Each step quotes the line of the shop’s settings that allows it. If one
+     changed line can block every way from that container, the page writes that change and you can try it.
+     Nothing real is touched. For people who keep such a shop safe.</p>
   <label for="start">Which container was broken into?</label>
   <select id="start">
     <option value="storefront">storefront: the public web pages</option>
@@ -63,7 +65,7 @@
     <option value="orders-api">orders-api: the orders service</option>
   </select>
   <button id="go">Show how far they get</button>
-  <button class="linklike" id="tourlink">Show me a 4-step tour</button>
+  <button class="linklike" id="tourlink">Show me how to use this page (4 steps)</button>
   <div id="out" aria-live="polite"></div>
 </main>
 <div id="tour" hidden><div><p id="tourtext"></p><button class="plain" id="tournext"></button></div></div>
