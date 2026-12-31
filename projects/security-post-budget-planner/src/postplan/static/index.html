@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security post and budget planner</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#17202b;--dim:#5b6676;--line:#dde1e7;--accent:#1d5fd0;--bad:#b42318;--good:#17713f}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 220px}h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 .6em}
+.dim{color:var(--dim);font-size:.9rem}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--accent)}button.small{padding:4px 10px;font-size:.85rem}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.fig b{display:block;font-size:1.35rem}.bad{color:var(--bad)}.good{color:var(--good)}
+.post{border-top:1px solid var(--line);padding:10px 0}.post:first-child{border-top:0}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.in{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:6px}
+label{display:block;font-size:.78rem;color:var(--dim)}input,select{width:100%;font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.role{border-top:1px solid var(--line);padding:8px 0}ul{margin:.4em 0;padding-left:1.2em}
+pre{white-space:pre-wrap;background:#f8f9fb;border:1px solid var(--line);border-radius:8px;padding:10px;font:.9rem/1.45 ui-monospace,monospace}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#17202b;color:#fff;padding:12px 16px;display:none;z-index:5}
+#tour div{max-width:1040px;margin:0 auto}#tour p{margin:0 0 8px}#tour button{margin-right:8px}
+.lit{outline:3px solid #f0a500;outline-offset:3px}summary{cursor:pointer;font-weight:600}
+</style></head><body><main>
+<h1>Security post and budget planner</h1>
+<p class="dim">How many people a set of posts needs, what they cost a year, and what a new building adds. All posts, wages and budgets are made-up sample data. Nothing you enter is stored.</p>
+<p><button id="go">Start the guided tour</button></p>
+<div class="figs" id="figs" aria-live="polite"></div>
+<section class="card" id="site"><h2>A new building is coming</h2>
+<p class="dim">Three posts: an entrance, a patrol and a site lead.</p>
+<button id="add">Add the new building</button> <button class="alt" id="reset">Start over</button></section>
+<section class="card" id="postcard"><h2>Posts</h2><div id="posts"></div><p><button class="alt small" id="newpost">Add a post</button></p></section>
+<section class="card" id="gapcard"><h2>Closing the gap</h2><p class="dim">One year of the missing hours, three ways.</p><div id="roles"></div><div id="warn"></div></section>
+<section class="card" id="setcard"><details><summary>Wages, time off, people on hand and budget</summary><div class="in" id="settings"></div></details></section>
+<section class="card" id="reqcard"><h2>Request for leadership</h2><pre id="req"></pre><button id="copy">Copy the text</button> <span class="dim" id="copied" role="status"></span></section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><div><p id="step"></p><button id="next">Next</button><button class="alt" id="end">Close</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+const LABELS={wage_officer:'Officer wage, $/h',wage_lead:'Lead wage, $/h',wage_supervisor:'Supervisor wage, $/h',benefits_pct:'Benefits, % of wage',contract_rate:'Contract bill rate, $/h',overtime_tax_pct:'Taxes on overtime, %',leave_hours:'Leave hours a year',sick_hours:'Sick hours a year',training_hours:'Training hours a year',have_officer:'Officers on hand',have_lead:'Leads on hand',have_supervisor:'Supervisors on hand',budget:'Approved budget, $'};
+let start,posts=[],settings={},seq=0,timer;
+
+async function calc(){
+  const mine=++seq;
+  const r=await fetch('/api/plan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({posts,settings})});
+  if(mine!==seq)return;
+  if(!r.ok){$('figs').innerHTML='<div class="fig bad">A value is out of range. Hours go up to 24, days up to 7, and no value is below 0.</div>';return}
+  show(await r.json());
+}
+function show(d){
+  $('figs').innerHTML=[['Cost a year',usd(d.cost),''],[d.over>0?'Short of budget':'Under budget',usd(Math.abs(d.over)),d.over>0?'bad':'good'],['Own staff needed',d.fte,''],['Still to hire',d.hire,d.hire>0?'bad':'good']]
+    .map(([k,v,c])=>`<div class="fig"><span class="dim">${k}</span><b class="${c}">${v}</b></div>`).join('');
+  d.posts.forEach((p,i)=>{const el=$('c'+i);if(el)el.textContent=`${usd(p.cost)} a year · ${p.by==='inhouse'?p.fte+' people':'contract'} · ${p.by==='inhouse'?'contract':'own staff'} would be ${usd(p.by==='inhouse'?p.cost_contract:p.cost_inhouse)}`});
+  $('roles').innerHTML=d.roles.map(x=>`<div class="role"><b>${x.label}</b>: need ${x.need}, have ${x.have}${x.hire?`, short ${x.hire}<br>Hire ${usd(x.gap_hire)} · Overtime ${usd(x.gap_overtime)}${x.overtime_possible?` (${x.extra_hours_week} extra h a week each)`:' <span class="bad">(not workable)</span>'} · Contract ${usd(x.gap_contract)}`:' <span class="good">covered</span>'}</div>`).join('');
+  $('warn').innerHTML=d.warnings.length?'<ul class="bad">'+d.warnings.map(w=>`<li>${esc(w)}</li>`).join('')+'</ul>':'';
+  $('req').textContent=d.request;$('copied').textContent='';
+}
+function field(i,key,label,max){return `<div><label for="${key}${i}">${label}</label><input id="${key}${i}" type="number" inputmode="decimal" min="0" max="${max}" data-i="${i}" data-k="${key}" value="${posts[i][key]}"></div>`}
+function pick(i,key,label,opts){return `<div><label for="${key}${i}">${label}</label><select id="${key}${i}" data-i="${i}" data-k="${key}">${opts.map(([v,t])=>`<option value="${v}"${posts[i][key]===v?' selected':''}>${t}</option>`).join('')}</select></div>`}
+function draw(){
+  $('posts').innerHTML=posts.map((p,i)=>`<div class="post"><div class="top"><b>${esc(p.name)}</b><button class="alt small" data-del="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div><div class="dim" id="c${i}"></div><div class="in">${field(i,'hours','Hours a day',24)}${field(i,'days','Days a week',7)}${field(i,'people','People at once',20)}${pick(i,'role','Role',[['officer','Officer'],['lead','Lead'],['supervisor','Supervisor']])}${pick(i,'by','Staffed by',[['inhouse','Own staff'],['contract','Contract']])}</div></div>`).join('');
+  $('add').disabled=posts.some(p=>p.id.startsWith('new-'));
+  calc();
+}
+function fill(){
+  posts=start.posts.map(p=>({...p}));settings={...start.settings};
+  $('settings').innerHTML=Object.entries(LABELS).map(([k,l])=>`<div><label for="s_${k}">${l}</label><input id="s_${k}" type="number" inputmode="decimal" min="0" data-s="${k}" value="${settings[k]}"></div>`).join('');
+  draw();
+}
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.s!==undefined){if(t.value==='')return;settings[d.s]=Number(t.value)}
+  else if(d.k){if(t.value==='')return;posts[d.i][d.k]=t.type==='number'?Number(t.value):t.value;if(d.k==='people')posts[d.i][d.k]=Math.round(posts[d.i][d.k])}
+  else return;
+  clearTimeout(timer);timer=setTimeout(calc,200);
+});
+document.addEventListener('click',e=>{const i=e.target.dataset.del;if(i!==undefined){posts.splice(Number(i),1);draw()}});
+function addSite(){if(!posts.some(p=>p.id.startsWith('new-'))){posts.push(...start.new_site.map(p=>({...p})));draw()}}
+$('add').onclick=addSite;$('reset').onclick=fill;
+$('newpost').onclick=()=>{if(posts.length>=60)return;posts.push({id:'x'+Date.now(),name:'New post '+(posts.length+1),role:'officer',hours:8,days:5,people:1,by:'inhouse'});draw()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('req').textContent);$('copied').textContent='Copied.'}catch{const r=document.createRange();r.selectNodeContents($('req'));getSelection().removeAllRanges();getSelection().addRange(r);$('copied').textContent='Selected: copy it from the menu.'}};
+const STEPS=[['figs','Today: the posts, their yearly cost against the approved budget, and how many people are still to be hired.'],['site','A new building is coming. Press Next and its three posts are added.'],['figs','The same figures with the new building: cost, shortfall and hires all moved.'],['gapcard','The missing hours priced three ways: hire, overtime or contract. Overtime that would wear people out is marked as not workable.'],['postcard','Change hours, people or who staffs a post. Try the loading dock with own staff.'],['reqcard','The request for leadership writes itself from the same figures. Copy it and edit.']];
+let at=-1;
+function step(n){
+  document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit'));
+  at=n;if(n<0||n>=STEPS.length){$('tour').style.display='none';at=-1;return}
+  if(n===2)addSite();
+  const [id,text]=STEPS[n],el=$(id);
+  $('tour').style.display='block';$('step').textContent=`${n+1} of ${STEPS.length}. ${text}`;$('next').textContent=n===STEPS.length-1?'Finish':'Next';
+  el.classList.add('lit');window.scrollTo({top:el.getBoundingClientRect().top+scrollY-12,behavior:'smooth'});
+}
+$('go').onclick=()=>step(0);$('next').onclick=()=>step(at+1);$('end').onclick=()=>step(-1);
+fetch('/api/start').then(r=>r.json()).then(d=>{start=d;fill()});
+</script></body></html>
