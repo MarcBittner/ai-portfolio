@@ -109,6 +109,9 @@ def schedule(rows: list[dict], *, engineers: int, weeks: int, freeze: int, seats
                 del in_review[i]
         queue.sort(key=rank.__getitem__)  # work the date needs goes through review first
         while queue and len(in_review) < seats:
+            # work the date does not need holds at most one seat while needed work is still coming
+            if queue[0] not in needed and any(i not in needed for i in in_review) and any(i in needed and i not in live and i not in in_review for i in todo):
+                break
             in_review[queue.pop(0)] = week
         waiting_review += len(queue)
         hours = engineers * FOCUS_DAYS

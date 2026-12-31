@@ -139,7 +139,12 @@ function detail(id) {
     ...part("Standards it breaks today", d.breaks.join(" ")),
     close,
   );
-  dlg.showModal();
+  if (TOUR[step][1] === "Show the bid text") {
+    const next = el("button", "Next: show the bid text");
+    next.onclick = () => $("#tour-next").click();
+    dlg.append(" ", next);
+  }
+  if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
 }
 
