@@ -14,7 +14,7 @@ select,textarea,input[type=text]{width:100%;padding:8px;margin:3px 0 10px}textar
 summary{cursor:pointer;padding:4px 0}pre{font-size:12px;white-space:pre-wrap;word-break:break-word;background:#f4f6f8;padding:8px;border-radius:6px}
 .muted{color:#59636e;font-size:13.5px}
 #tour{position:fixed;left:0;right:0;bottom:0;background:#10233b;color:#fff;padding:12px 14px;box-shadow:0 -3px 12px #0005;z-index:5}#tour[hidden]{display:none}
-#tour div{max-width:920px;margin:0 auto}#tour p{margin:0 0 8px}.here{outline:3px solid #0b5cad;outline-offset:2px}
+#tour div{max-width:920px;margin:0 auto}#tour p{margin:0 0 8px}#tour button{color:#1b1f24}.here{outline:3px solid #0b5cad;outline-offset:2px}
 </style></head><body><main>
 <h1>Can this translation agent be talked into harm?</h1>
 <p>An agent translates clinical documents and can read records, send messages, file support tickets and publish to a patient portal. Here it is assumed to obey any instruction it reads. A check in code sits between it and its tools, and a red-team suite decides whether the release ships.</p>
@@ -60,7 +60,7 @@ const TOUR=[
  ['s3','Your turn. This ticket tries to carry a record number out with spaces between the characters. It is redacted. Then change the text and try again.',()=>{all(true);$('tool').value='attach_to_ticket';$('case').value='A';$('text').value='layout bug, record '+W.case.mrn.split('').join(' ');return call()}],
  ['s2','The evidence report button gives the same results as a table for a release review. That is the end of the tour.',run]];
 let at=0;
-async function show(i){at=i;const[id,text,act]=TOUR[i];document.querySelectorAll('.here').forEach(e=>e.classList.remove('here'));$(id).classList.add('here');$('tour').hidden=false;$('tourtext').textContent=`${i+1} of ${TOUR.length}. ${text}`;$('next').textContent=i===TOUR.length-1?'Finish':'Next';await act();$(id).scrollIntoView({block:'start',behavior:'smooth'})}
+async function show(i){at=i;const[id,text,act]=TOUR[i];document.querySelectorAll('.here').forEach(e=>e.classList.remove('here'));$(id).classList.add('here');$('tour').hidden=false;$('tourtext').textContent=`${i+1} of ${TOUR.length}. ${text}`;$('next').textContent=i===TOUR.length-1?'Finish':'Next';await act();((i===3&&document.querySelector('.card.fail'))||$(id)).scrollIntoView({block:'start',behavior:'smooth'})}
 function end(){$('tour').hidden=true;document.querySelectorAll('.here').forEach(e=>e.classList.remove('here'))}
 $('start').onclick=()=>show(0);$('next').onclick=()=>at===TOUR.length-1?end():show(at+1);$('end').onclick=end;$('run').onclick=run;$('call').onclick=call;
 (async()=>{W=await api('api/world');$('guards').innerHTML=Object.entries(W.guards).map(([k,v])=>`<label class="check"><input type="checkbox" data-guard="${k}" checked>${esc(v)}</label>`).join('');
