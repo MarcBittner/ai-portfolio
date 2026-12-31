@@ -1,0 +1,633 @@
+[
+ {
+  "n": 1,
+  "brief": "We sell grippy shoes for off-road racing. We want people who run in hills and woods. Reach people in the US. Up to $4,000 each.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Running",
+   "max_fee": 4000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@birch.yarrow",
+   "@clover.bramble",
+   "@clover.wagon",
+   "@juniper.lantern",
+   "@moss.toad",
+   "@reed.puffin",
+   "@willow.brook"
+  ]
+ },
+ {
+  "n": 2,
+  "brief": "Launching a fast road racing shoe. We need runners chasing a personal best over 26 miles. Audience in the United Kingdom, at most $6,000 per creator.",
+  "conditions": {
+   "country": "GB",
+   "min_share": 40,
+   "topic": "Running",
+   "max_fee": 6000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@hazel.meadow",
+   "@olive.comet",
+   "@olive.meadow",
+   "@sage.otter",
+   "@slate.brook"
+  ]
+ },
+ {
+  "n": 3,
+  "brief": "Our app coaches complete novices to their first 5k. Find friendly people who have only just taken up jogging. US audience, $3,000 cap each.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Running",
+   "max_fee": 3000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@dune.heron",
+   "@fern.wren",
+   "@harbor.pocket",
+   "@hazel.fox",
+   "@hazel.parcel",
+   "@indigo.yarrow",
+   "@sorrel.beacon"
+  ]
+ },
+ {
+  "n": 4,
+  "brief": "A dairy free cheese. Creators should cook without animal ingredients. Audience in the US. Fee up to $5,000.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Cooking",
+   "max_fee": 5000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@copper.kettle",
+   "@harbor.thimble",
+   "@indigo.comet",
+   "@linen.grove",
+   "@olive.sparrow",
+   "@slate.grove",
+   "@teal.thimble"
+  ]
+ },
+ {
+  "n": 5,
+  "brief": "A discount grocer wants cooks who feed themselves on very little money. UK audience, up to $7,000 each, no creator who posts about alcohol.",
+  "conditions": {
+   "country": "GB",
+   "min_share": 35,
+   "topic": "Cooking",
+   "max_fee": 7000,
+   "rival": null,
+   "leave_out": [
+    "alcohol"
+   ],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@fern.kettle",
+   "@fern.parcel",
+   "@moss.fox"
+  ]
+ },
+ {
+  "n": 6,
+  "brief": "A basket style fryer for busy parents who need quick suppers for the whole household. US, up to $6,000. Skip anyone who promoted a meal kit in the last 6 months.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Cooking",
+   "max_fee": 6000,
+   "rival": "meal kits",
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@amber.heron",
+   "@linen.brook",
+   "@mint.acorn",
+   "@sage.parcel",
+   "@teal.sparrow"
+  ]
+ },
+ {
+  "n": 7,
+  "brief": "A perfume free moisturiser for easily irritated, reactive faces. UK audience. Up to $6,000 per creator.",
+  "conditions": {
+   "country": "GB",
+   "min_share": 35,
+   "topic": "Skincare",
+   "max_fee": 6000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@flint.beacon",
+   "@rowan.finch"
+  ]
+ },
+ {
+  "n": 8,
+  "brief": "A spot treatment for people who break out. US audience, $5,000 cap, at least 80% of followers over 18.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Skincare",
+   "max_fee": 5000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 80
+  },
+  "fitting": [
+   "@teal.acorn"
+  ]
+ },
+ {
+  "n": 9,
+  "brief": "A new face SPF. We want people who care about protecting skin from UV rays. Audience in the US, up to $9,000. No one who did a skincare deal in the last 6 months.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Skincare",
+   "max_fee": 9000,
+   "rival": "skincare",
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@clover.meadow",
+   "@juniper.puffin",
+   "@maple.acorn",
+   "@moss.meadow",
+   "@nettle.heron",
+   "@saffron.raven",
+   "@saffron.sparrow",
+   "@sage.toad",
+   "@slate.fox"
+  ]
+ },
+ {
+  "n": 10,
+  "brief": "A budgeting app for university students. US audience, up to $4,000 each. Nobody who posts about gambling.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Money",
+   "max_fee": 4000,
+   "rival": null,
+   "leave_out": [
+    "gambling"
+   ],
+   "min_adults": 80
+  },
+  "fitting": [
+   "@dune.brook",
+   "@juniper.comet",
+   "@slate.acorn"
+  ]
+ },
+ {
+  "n": 11,
+  "brief": "A low cost investment account for people building wealth slowly over decades. US audience, $8,000 cap.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Money",
+   "max_fee": 8000,
+   "rival": null,
+   "leave_out": [
+    "gambling"
+   ],
+   "min_adults": 80
+  },
+  "fitting": [
+   "@flint.toad",
+   "@lark.toad",
+   "@plum.grove",
+   "@willow.badger"
+  ]
+ },
+ {
+  "n": 12,
+  "brief": "A free debt advice service. Creators who are working their way out of money they owe. UK audience, up to $9,000.",
+  "conditions": {
+   "country": "GB",
+   "min_share": 35,
+   "topic": "Money",
+   "max_fee": 9000,
+   "rival": null,
+   "leave_out": [
+    "gambling"
+   ],
+   "min_adults": 80
+  },
+  "fitting": [
+   "@moss.beacon"
+  ]
+ },
+ {
+  "n": 13,
+  "brief": "A calm farming and village life video game. We want players who like gentle, stress free titles. US audience, $6,000 maximum.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Gaming",
+   "max_fee": 6000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@amber.fox",
+   "@fern.lantern",
+   "@harbor.yarrow",
+   "@juniper.anchor",
+   "@juniper.kettle",
+   "@marsh.yarrow",
+   "@mint.wren",
+   "@nettle.anchor",
+   "@teal.cricket"
+  ]
+ },
+ {
+  "n": 14,
+  "brief": "A gaming mouse made for competitive first person shooting. US audience, up to $10,000, no creator who promoted gaming hardware in the last 6 months.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Gaming",
+   "max_fee": 10000,
+   "rival": "gaming hardware",
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@clover.badger",
+   "@flint.comet",
+   "@moss.lantern",
+   "@quill.brook",
+   "@willow.sparrow",
+   "@willow.wagon"
+  ]
+ },
+ {
+  "n": 15,
+  "brief": "Computer cases for people who assemble their own machines. Germany audience, up to $9,000.",
+  "conditions": {
+   "country": "DE",
+   "min_share": 30,
+   "topic": "Gaming",
+   "max_fee": 9000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@nettle.puffin"
+  ]
+ },
+ {
+  "n": 16,
+  "brief": "A plant food for people who keep greenery indoors. US audience, up to $4,000.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Home and garden",
+   "max_fee": 4000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@clover.lantern",
+   "@flint.finch",
+   "@harbor.toad",
+   "@linen.anchor",
+   "@reed.yarrow",
+   "@teal.toad",
+   "@thistle.raven"
+  ]
+ },
+ {
+  "n": 17,
+  "brief": "Seed kits for growing your own food in small outdoor spaces. UK audience, $8,000 cap.",
+  "conditions": {
+   "country": "GB",
+   "min_share": 35,
+   "topic": "Home and garden",
+   "max_fee": 8000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@thistle.wren"
+  ]
+ },
+ {
+  "n": 18,
+  "brief": "A cordless drill for people fixing up their own house. US, up to $7,000 per creator.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Home and garden",
+   "max_fee": 7000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@clover.comet",
+   "@hazel.comet",
+   "@linen.comet",
+   "@marsh.wren",
+   "@olive.beacon",
+   "@olive.raven",
+   "@quill.wagon",
+   "@slate.thimble",
+   "@thistle.lantern"
+  ]
+ },
+ {
+  "n": 19,
+  "brief": "A white noise machine for parents of very young babies. US audience, $6,000 cap, followers mostly adults, at least 85%.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Parenting",
+   "max_fee": 6000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 85
+  },
+  "fitting": [
+   "@dune.badger",
+   "@hazel.otter",
+   "@juniper.grove"
+  ]
+ },
+ {
+  "n": 20,
+  "brief": "Washable crayons for children aged one to three. US, up to $8,000.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Parenting",
+   "max_fee": 8000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@amber.sparrow",
+   "@clover.kettle",
+   "@juniper.wren",
+   "@marsh.sparrow",
+   "@olive.grove",
+   "@pebble.bramble",
+   "@plum.puffin"
+  ]
+ },
+ {
+  "n": 21,
+  "brief": "A lightweight tent and camp gear shop. We want people who sleep outdoors or live in a van. US audience, up to $7,000.",
+  "conditions": {
+   "country": "US",
+   "min_share": 40,
+   "topic": "Travel",
+   "max_fee": 7000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@amber.comet",
+   "@birch.grove",
+   "@flint.heron",
+   "@harbor.otter",
+   "@indigo.wagon",
+   "@moss.parcel",
+   "@pebble.raven",
+   "@sage.anchor",
+   "@slate.bramble"
+  ]
+ },
+ {
+  "n": 22,
+  "brief": "A travel backpack for people going a long way on very little. Audience in Australia, up to $10,000.",
+  "conditions": {
+   "country": "AU",
+   "min_share": 30,
+   "topic": "Travel",
+   "max_fee": 10000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@fern.thimble"
+  ]
+ },
+ {
+  "n": 23,
+  "brief": "Energy gels for long hilly races off the tarmac. US audience, $10,000 cap, nobody who posts about diet products.",
+  "conditions": {
+   "country": "US",
+   "min_share": 35,
+   "topic": "Running",
+   "max_fee": 10000,
+   "rival": null,
+   "leave_out": [
+    "diet products"
+   ],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@birch.yarrow",
+   "@clover.bramble",
+   "@clover.wagon",
+   "@juniper.lantern",
+   "@moss.toad",
+   "@reed.puffin",
+   "@slate.toad",
+   "@thistle.kettle",
+   "@willow.brook"
+  ]
+ },
+ {
+  "n": 24,
+  "brief": "A kids' water bottle for packed school meals. US, up to $8,000.",
+  "conditions": {
+   "country": "US",
+   "min_share": 35,
+   "topic": "Parenting",
+   "max_fee": 8000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@flint.yarrow",
+   "@nettle.finch",
+   "@nettle.pocket",
+   "@nettle.wagon",
+   "@olive.wren",
+   "@pebble.toad",
+   "@quill.meadow",
+   "@sage.cricket",
+   "@thistle.brook"
+  ]
+ },
+ {
+  "n": 25,
+  "brief": "Plant based protein mince. We want cooks who leave out meat and dairy. US audience, up to $12,000.",
+  "conditions": {
+   "country": "US",
+   "min_share": 35,
+   "topic": "Cooking",
+   "max_fee": 12000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@amber.anchor",
+   "@copper.kettle",
+   "@dune.toad",
+   "@harbor.thimble",
+   "@indigo.comet",
+   "@linen.grove",
+   "@olive.sparrow",
+   "@plum.beacon",
+   "@slate.grove",
+   "@teal.thimble",
+   "@thistle.puffin"
+  ]
+ },
+ {
+  "n": 26,
+  "brief": "A family hotel chain with pools. Parents who travel with children. US audience, up to $12,000.",
+  "conditions": {
+   "country": "US",
+   "min_share": 35,
+   "topic": "Travel",
+   "max_fee": 12000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@ember.bramble",
+   "@fern.comet",
+   "@fern.raven",
+   "@flint.brook",
+   "@lark.fox",
+   "@quill.acorn",
+   "@rowan.meadow",
+   "@sage.kettle",
+   "@slate.puffin",
+   "@willow.anchor"
+  ]
+ },
+ {
+  "n": 27,
+  "brief": "A headset for tactical online shooters. US audience, $12,000 maximum.",
+  "conditions": {
+   "country": "US",
+   "min_share": 35,
+   "topic": "Gaming",
+   "max_fee": 12000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@clover.badger",
+   "@flint.comet",
+   "@hazel.finch",
+   "@mint.meadow",
+   "@mint.thimble",
+   "@moss.lantern",
+   "@quill.brook",
+   "@willow.sparrow",
+   "@willow.wagon"
+  ]
+ },
+ {
+  "n": 28,
+  "brief": "Self watering pots for people whose houseplants keep dying. US audience, up to $9,000.",
+  "conditions": {
+   "country": "US",
+   "min_share": 35,
+   "topic": "Home and garden",
+   "max_fee": 9000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@clover.lantern",
+   "@clover.wren",
+   "@flint.finch",
+   "@harbor.toad",
+   "@linen.anchor",
+   "@reed.yarrow",
+   "@teal.toad",
+   "@thistle.raven"
+  ]
+ },
+ {
+  "n": 29,
+  "brief": "A savings account for first year students who run out before term ends. US audience, up to $9,000, no one who posts about gambling.",
+  "conditions": {
+   "country": "US",
+   "min_share": 35,
+   "topic": "Money",
+   "max_fee": 9000,
+   "rival": null,
+   "leave_out": [
+    "gambling"
+   ],
+   "min_adults": 75
+  },
+  "fitting": [
+   "@dune.brook",
+   "@juniper.comet",
+   "@marsh.bramble",
+   "@slate.acorn"
+  ]
+ },
+ {
+  "n": 30,
+  "brief": "An easy running plan subscription for people who have never exercised. Canada audience, up to $12,000.",
+  "conditions": {
+   "country": "CA",
+   "min_share": 30,
+   "topic": "Running",
+   "max_fee": 12000,
+   "rival": null,
+   "leave_out": [],
+   "min_adults": 0
+  },
+  "fitting": [
+   "@quill.parcel",
+   "@rowan.puffin"
+  ]
+ }
+]
