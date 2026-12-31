@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field path desk: why is the read slow?</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+<header>
+  <h1>Field path desk</h1>
+  <p>You are the engineer on the customer's floor. A training job reads slowly. Paste what the node printed, find the layer that holds it back, and leave with a change script, a request for core engineering and a note for the customer's executive.</p>
+  <p class="small">All cases, nodes and numbers are invented.</p>
+  <button id="tour-start" type="button">Take the tour</button>
+</header>
+
+<section id="s-case">
+  <h2>1. Pick a case</h2>
+  <div id="cases" class="row"></div>
+  <p id="story"></p>
+  <label for="evidence">What the node printed (edit any value and diagnose again)</label>
+  <textarea id="evidence" rows="14" spellcheck="false" maxlength="20000"></textarea>
+  <button id="diagnose" class="primary" type="button">Diagnose</button>
+  <p id="error" class="error" role="alert"></p>
+</section>
+
+<section id="s-result" hidden>
+  <h2>2. Where the bytes slow down</h2>
+  <p id="verdict" class="verdict" role="status"></p>
+  <ul id="layers"></ul>
+</section>
+
+<section id="s-plan" hidden>
+  <h2>3. Changes, in order</h2>
+  <ol id="plan"></ol>
+</section>
+
+<section id="s-out" hidden>
+  <h2>4. What you leave behind</h2>
+  <div class="row" role="group" aria-label="Document">
+    <button type="button" data-tab="script" aria-pressed="true">Change script</button>
+    <button type="button" data-tab="requirement" aria-pressed="false">Engineering request</button>
+    <button type="button" data-tab="note" aria-pressed="false">Executive note</button>
+  </div>
+  <pre id="doc" tabindex="0"></pre>
+  <button id="copy" type="button">Copy</button>
+</section>
+
+<section id="s-build">
+  <h2>5. Test the new hotfix before it goes wider</h2>
+  <p>One line per test: name, <code>higher</code> or <code>lower</code> is better, runs of the current build, runs of the hotfix.</p>
+  <label for="builds" class="hide">Benchmark runs</label>
+  <textarea id="builds" rows="6" spellcheck="false" maxlength="20000"></textarea>
+  <button id="compare" class="primary" type="button">Compare builds</button>
+  <p id="build-error" class="error" role="alert"></p>
+  <p id="build-verdict" class="verdict" role="status"></p>
+  <div class="scroll"><table id="build-table" hidden><thead><tr><th>Test</th><th>Now</th><th>Hotfix</th><th>Change</th><th>Noise</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+
+<div id="tour" hidden role="dialog" aria-labelledby="tour-text">
+  <p id="tour-text"></p>
+  <div class="row">
+    <span id="tour-count"></span>
+    <button id="tour-end" type="button">End</button>
+    <button id="tour-next" class="primary" type="button">Next</button>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
