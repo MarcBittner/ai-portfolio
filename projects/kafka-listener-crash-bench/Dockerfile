@@ -5,9 +5,8 @@ COPY src/ src/
 RUN gradle --no-daemon -q bootJar && java -Djarmode=tools -jar build/libs/app.jar extract --destination /out
 
 FROM eclipse-temurin:21-jre-noble
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql && rm -rf /var/lib/apt/lists/* \
- && useradd --create-home --uid 1001 app \
- && su app -c "/usr/lib/postgresql/16/bin/initdb -D /home/app/pg -U app --auth=trust -E UTF8 --locale=C.UTF-8"
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-16 && rm -rf /var/lib/apt/lists/*
+RUN useradd --create-home --uid 1001 app && su app -c "/usr/lib/postgresql/16/bin/initdb -D /home/app/pg -U app --auth=trust -E UTF8 --locale=C.UTF-8"
 WORKDIR /app
 COPY --from=build --chown=app /out/ ./
 COPY start.sh ./
