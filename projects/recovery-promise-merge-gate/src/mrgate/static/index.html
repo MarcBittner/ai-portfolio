@@ -50,7 +50,7 @@
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
     - apt-get update && apt-get install -y --no-install-recommends git
-    - pip install "python-hcl2&gt;=7,&lt;8" "pydantic&gt;=2.7" "pyyaml&gt;=6"
+    - pip install "pydantic&gt;=2.7" "pyyaml&gt;=6"
     - git fetch --depth 1 origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
     - mkdir /tmp/target
     - git archive FETCH_HEAD infra | tar -x -C /tmp/target

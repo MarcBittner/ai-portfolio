@@ -41,3 +41,6 @@ uvicorn mrgate.main:app --port 8080
 
 The reading and judging code comes from our earlier `region-recovery-promise-desk`; the comparison of two
 branches, the examples, the command line and the page are new here.
+
+`src/mrgate/_vendor` holds python-hcl2 and lark with their MIT licences. One import in python-hcl2 was changed
+from the `regex` package to `re`.
