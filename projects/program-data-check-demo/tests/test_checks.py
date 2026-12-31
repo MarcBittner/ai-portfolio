@@ -26,13 +26,13 @@ def test_added_duplicate_record_is_caught_in_its_program_only():
     assert "R-1001" not in str(failing(out["programs"], "grants"))
 
 
-@pytest.mark.parametrize(("change", "blocked", "broken"), [
-    ("region_history", True, {"unique_id", "fee_total"}),
-    ("region_inner", True, {"no_lost_rows", "fee_total"}),
-    ("region_current", False, set()),
+@pytest.mark.parametrize(("program", "change", "blocked", "broken"), [
+    ("renewals", "region_history", True, {"unique_id", "fee_total"}),
+    ("permits", "region_inner", True, {"no_lost_rows", "fee_total"}),
+    ("permits", "region_current", False, set()),
 ])
-def test_a_change_is_blocked_only_when_it_makes_the_data_worse(change, blocked, broken):
-    found = engine.review("permits", change)
+def test_a_change_is_blocked_only_when_it_makes_the_data_worse(program, change, blocked, broken):
+    found = engine.review(program, change)
     assert found["blocked"] is blocked
     assert {c["id"] for c in found["evidence"]} == broken
 
