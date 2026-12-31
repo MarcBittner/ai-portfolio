@@ -2495,6 +2495,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2296 | **security-agent-triage-bench** | A report can tell a triage agent what to do. Watch a router block it, switch guardrails off, and let the release gate decide. | FastAPI · UI | [open ↗](https://security-agent-triage-bench.demo.tanglement.ai) | [README](projects/security-agent-triage-bench/README.md) |
 | 2297 | **kafka-eks-onboarding-desk** | A team asks for a Kafka topic and a namespace: rules, room with a zone lost, monthly cost and the pull request. | FastAPI · UI | [open ↗](https://kafka-eks-onboarding-desk.demo.tanglement.ai) | [README](projects/kafka-eks-onboarding-desk/README.md) |
 | 2298 | **affected-test-merge-desk** | Pick the tests a change reaches, reuse cached results, quarantine flaky ones and gate what a coding agent may merge. | FastAPI · UI | [open ↗](https://affected-test-merge-desk.demo.tanglement.ai) | [README](projects/affected-test-merge-desk/README.md) |
+| 2299 | **gpu-oncall-budget-desk** | GPU node events: whether to page, what broke, which fix is allowed, whether the spares are enough, and a postmortem draft. | Python · UI | [open ↗](https://gpu-oncall-budget.demo.tanglement.ai) | [README](projects/gpu-oncall-budget-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
