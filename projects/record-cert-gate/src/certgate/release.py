@@ -108,12 +108,15 @@ PROOFS = {
 
 # The hand-written table: change -> rule (None: none of the six) and the proofs it needs.
 CHANGES = [
-    {"id": "field", "text": "A new field, preferred pharmacy, is stored and added to the full patient export",
+    {"id": "field", "text": "A new field, preferred pharmacy, is stored and added to"
+             " the file that exports a patient's whole record",
      "rule": "export", "proofs": ["export-doc", "export-test"]},
     {"id": "signin",
-     "text": "Doctors sign controlled-drug prescriptions with a fingerprint instead of a code from a key fob",
+     "text": "Doctors sign prescriptions for opioids and other legally controlled drugs with a"
+             " fingerprint, not a code from a small keyring device",
      "rule": "epcs", "proofs": ["epcs-audit"]},
-    {"id": "paging", "text": "The interface patient apps use now returns lab results 50 at a time",
+    {"id": "paging", "text": "The connection that patients' phone apps use to read records"
+             " now sends lab results 50 at a time",
      "rule": "api", "proofs": ["api-doc", "api-test"]},
     {"id": "colour", "text": "The appointment calendar gets a new colour", "rule": None, "proofs": []},
     {"id": "order", "text": "On the medication order screen, the drug and dose boxes swap places",

@@ -54,7 +54,7 @@ async function draw(focus) {
   v.hidden = !checked;
   v.className = got.verdict;
   v.replaceChildren(el("strong", { textContent: { ship: "SHIP", stop: "STOP", empty: "NOTHING TO SHIP" }[got.verdict] }), got.why);
-  $("hint").textContent = checked ? "Untick a box, or tick the missing one, and the answer changes." : "Press Check this update for the answer. Untick a box to see it change.";
+  $("hint").textContent = checked ? "Untick a box, or tick the missing one, and the answer changes." : "Press Check this update for the answer. Untick a box to see the answer change.";
   $("changes").replaceChildren(...got.changes.map((c) => {
     const inside = c.state !== "removed";
     const li = el("li", { id: `c-${c.id}`, className: `change ${checked ? c.state : ""}` });
