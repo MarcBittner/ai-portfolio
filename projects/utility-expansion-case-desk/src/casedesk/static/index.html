@@ -55,7 +55,7 @@ ul{padding-left:20px;margin:6px 0}
 <section class="card" id="s-draft"><h2>3. Proposal text, checked against the figures</h2>
 <div class="row"><button id="use-draft">Start from computed draft</button><button id="use-ai">Load a sample AI-written pitch</button></div>
 <textarea id="text" aria-label="Proposal text" maxlength="4000"></textarea>
-<div class="row"><button class="primary" id="check">Check the text</button><button id="approve" disabled>Approve for sending</button></div>
+<div class="row"><button class="primary" id="check" disabled>Check the text</button><button id="approve" disabled>Approve for sending</button></div>
 <div id="result" role="status"></div></section>
 
 <section class="card" id="s-rfp"><h2>4. RFP response tracker</h2>
@@ -111,6 +111,7 @@ async function compute(refill) {
   $("tiles").replaceChildren(...tiles.map(([k, v]) => { const d = el("div", k, "tile"); d.append(el("b", v)); return d; }));
   $("scen").textContent = "3-year net: " + c.scenarios.map(s => `${s.name.toLowerCase()} (${s.adoption_pct}% take part) ${usd(s.net3)}`).join("; ") + ".";
   if (refill) $("text").value = c.draft;
+  $("check").disabled = false;
   invalidate();
 }
 
