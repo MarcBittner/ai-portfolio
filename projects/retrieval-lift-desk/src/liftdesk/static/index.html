@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retrieval lift desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#9aa7b6;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:900px;margin:auto;padding:12px 16px}h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:var(--mute)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}nav button{background:var(--panel);color:var(--fg);border:1px solid var(--line);flex:1 1 90px}
+nav button[aria-current=step]{background:var(--acc);color:#04111f}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+h2{font-size:17px;margin:0 0 6px}h3{font-size:14px;margin:14px 0 4px}.note{color:var(--mute);font-size:13px;margin:6px 0}.scroll{overflow-x:auto}
+.try{border-left:3px solid var(--acc);padding:2px 10px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+button{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:9px 14px;font:600 14px system-ui,sans-serif;cursor:pointer}
+button.alt{background:transparent;color:var(--acc);border:1px solid var(--line)}
+input[type=text],select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:9px;font-size:15px;max-width:100%}
+input[type=text]{flex:1 1 220px}input[type=range]{width:100%;accent-color:var(--acc)}label{display:block;margin:10px 0 0;font-size:13.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin:10px 0}.stats b{display:block;font-size:22px}.stats span{color:var(--mute);font-size:12.5px}
+.ok{color:var(--ok)}.no{color:var(--bad)}.warn{color:var(--warn)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto;font-size:12px}
+svg{width:100%;height:auto;display:block}[hidden]{display:none}
+</style></head><body>
+<header><h1>Retrieval lift desk</h1>
+<p>A company rolls out a search assistant to its staff. Three questions before anyone says it works: does search find the right page, did people get more done, and is the new ranking better? All articles, people and logs here are made up.</p></header>
+<main>
+<nav id="nav" aria-label="Tour"></nav>
+
+<section class="panel" data-step="Ask"><h2>1. Ask the help desk</h2>
+<p class="try">Tap a question, then switch the search method and watch the answer change.</p>
+<form class="row" id="ask"><input type="text" id="q" maxlength="200" aria-label="Question" value="where is my pay slip"><select id="system" aria-label="Search method"><option value="keyword">keyword</option><option value="vector">vector</option><option value="hybrid" selected>hybrid</option></select><button>Ask</button></form>
+<div class="row" id="examples"></div>
+<div id="answer" aria-live="polite"></div>
+<p class="note">No language model is called: an answer is the text of the top article, quoted with its title. "Vector" compares word co-occurrence vectors learned from these articles and their chat notes. It stands in for a learned embedding model.</p></section>
+
+<section class="panel" data-step="Score" hidden><h2>2. Score search offline</h2>
+<p class="try">Compare the three methods on questions with a known right article.</p>
+<p class="note" id="setsize"></p><div class="scroll"><table id="scores"></table></div>
+<h3>Gain over keyword search (nDCG@10, 95% bootstrap interval)</h3><div id="gain"></div>
+<h3>Misses</h3><div class="row"><select id="misssys" aria-label="Misses of"><option>keyword</option><option>vector</option><option selected>hybrid</option></select></div><div class="scroll"><table id="misses"></table></div>
+<p class="note">The chat notes and questions were written so that everyday wording differs from the official wording. These numbers show how the test works, not which method wins on real data.</p></section>
+
+<section class="panel" data-step="Usage" hidden><h2>3. Did people get more done?</h2>
+<p class="try">People chose for themselves whether to use the assistant. Raise "adopters were already speeding up" and see the claim get withdrawn.</p>
+<label>Effect planted in the data: <b id="effectv"></b> tasks a week<input type="range" id="effect" min="-3" max="3" step="0.5" value="1.5"></label>
+<label>How much stronger adopters already were: <b id="selectionv"></b><input type="range" id="selection" min="0" max="6" step="0.5" value="3"></label>
+<label>Adopters were already speeding up, per week: <b id="driftv"></b><input type="range" id="drift" min="0" max="1" step="0.05" value="0"></label>
+<div id="usage" aria-live="polite"></div></section>
+
+<section class="panel" data-step="A/B test" hidden><h2>4. Is the new ranking better?</h2>
+<p class="try">Lose 20% of the new group's logs and see the decision blocked. Then try 5%: it slips through.</p>
+<label>True gain in successful searches: <b id="liftv"></b><input type="range" id="lift" min="-0.1" max="0.1" step="0.01" value="0.03"></label>
+<label>Logs lost from the new group, worst users first: <b id="lostv"></b><input type="range" id="lost" min="0" max="0.3" step="0.01" value="0"></label>
+<div id="about" aria-live="polite"></div></section>
+
+<section class="panel" data-step="Readout" hidden><h2>5. The readout</h2>
+<p class="try">Built from the numbers on the other steps. Change a slider there and come back.</p><div id="readout" aria-live="polite"></div></section>
+
+<div class="row"><button class="alt" id="back">Back</button><button id="next">Next step</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), state={};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
+const fail=el=>{el.innerHTML='<p class="no">Could not load. Check the connection and try again.</p>'};
+const steps=[...document.querySelectorAll("[data-step]")];let at=0;
+function show(i){at=Math.max(0,Math.min(steps.length-1,i));steps.forEach((s,n)=>s.hidden=n!==at);
+[...$("nav").children].forEach((b,n)=>n===at?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
+$("back").hidden=at===0;$("next").textContent=at===steps.length-1?"Start again":"Next step";if(at===4)readout();window.scrollTo(0,0)}
+steps.forEach((s,n)=>{const b=document.createElement("button");b.textContent=(n+1)+" "+s.dataset.step;b.onclick=()=>show(n);$("nav").appendChild(b)});
+$("back").onclick=()=>show(at-1);$("next").onclick=()=>show(at===steps.length-1?0:at+1);
+
+async function ask(){const q=$("q").value.trim();if(!q){$("answer").innerHTML='<p class="warn">Type a question first.</p>';return}
+try{const d=await get("/api/search?system="+$("system").value+"&q="+encodeURIComponent(q));
+$("answer").innerHTML=(d.answer?`<h3 class="ok">Answer</h3><p>${esc(d.answer.text)}</p><p class="note">Source: ${esc(d.answer.cites)}</p>`:'<h3 class="warn">No supported answer</h3><p class="note">Nothing matched well enough, so nothing is made up.</p>')+
+"<h3>Top results</h3>"+(d.results.length?"<ol>"+d.results.map(r=>`<li>${esc(r.title)}</li>`).join("")+"</ol>":'<p class="note">None.</p>')}catch(e){fail($("answer"))}}
+$("ask").onsubmit=e=>{e.preventDefault();ask()};$("system").onchange=ask;
+["where is my pay slip","ERR-4012","my remote connection keeps cutting out at home","what is the cafeteria menu today"].forEach(q=>{const b=document.createElement("button");b.className="alt";b.textContent=q;b.onclick=()=>{$("q").value=q;ask()};$("examples").appendChild(b)});
+
+const pct=v=>Math.round(v*100)+"%";
+function misses(){const s=$("misssys").value,m=state.score.misses[s];$("misses").innerHTML="<tr><th>Question</th><th>Put first</th><th>Right article</th></tr>"+m.map(r=>`<tr><td>${esc(r.q)}</td><td>${esc(r.got)}</td><td>${esc(r.want)}</td></tr>`).join("")}
+async function score(){try{const d=state.score=await get("/api/retrieval"),n=Object.keys(d.systems);
+$("setsize").textContent=`${d.documents} articles, ${d.questions} answerable questions, ${d.unanswerable} that no article answers.`;
+const line=(t,f)=>`<tr><th>${t}</th>${n.map(s=>`<td>${f(d.systems[s])}</td>`).join("")}</tr>`;
+$("scores").innerHTML=`<tr><th></th>${n.map(s=>`<th>${s}</th>`).join("")}</tr>`+line("Right article first",x=>pct(x.recall1))+line("In the top 3",x=>pct(x.recall3))+line("nDCG@10",x=>x.ndcg)+line("Code questions, first",x=>pct(x.by_type.code))+line("Everyday words, first",x=>pct(x.by_type["everyday words"]))+line("Right answers",x=>x.right)+line("Wrong answers",x=>x.wrong)+line("Declined when it should",x=>x.declined+" of "+d.unanswerable);
+$("gain").innerHTML=Object.entries(d.against_keyword).map(([s,c])=>`<p>${s}: <b>+${c.gain}</b> <span class="note">(${c.interval[0]} to ${c.interval[1]})</span></p>`).join("");misses()}catch(e){fail($("gain"))}}
+$("misssys").onchange=()=>state.score&&misses();
+
+function chart(w){const max=Math.max(...w.map(r=>r.tasks))+1,min=Math.min(...w.map(r=>r.tasks))-1,x=k=>30+(k-1)*25,y=v=>130-(v-min)/(max-min)*115;
+const line=(a,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${w.filter(r=>r.adopted===a).map(r=>x(r.week)+","+y(r.tasks)).join(" ")}"/>`;
+return `<svg viewBox="0 0 320 150" role="img" aria-label="Tasks a week for adopters and others"><line x1="${x(6.5)}" x2="${x(6.5)}" y1="8" y2="132" stroke="#9aa7b6" stroke-dasharray="3 3"/>${line(1,"#58a6ff")}${line(0,"#d29922")}<g fill="#9aa7b6" font-size="9"><text x="30" y="146">week 1</text><text x="${x(6.5)+4}" y="146">switched on in week 7</text><text x="2" y="${y(max-1)+3}">${(max-1).toFixed(0)}</text><text x="2" y="${y(min+1)+3}">${(min+1).toFixed(0)}</text></g></svg><p class="note">Blue: used the assistant. Amber: did not. Weekly tasks per person.</p>`}
+const range=(d,f=v=>v)=>`${f(d.interval[0])} to ${f(d.interval[1])}`;
+async function usage(){const [e,s,r]=["effect","selection","drift"].map(k=>$(k).value);$("effectv").textContent=e;$("selectionv").textContent=s;$("driftv").textContent=r;
+try{const d=state.usage=await get(`/api/adoption?effect=${e}&selection=${s}&drift=${r}`);
+$("usage").innerHTML=chart(d.weekly)+`<div class="stats"><div><b class="no">${d.naive.estimate}</b><span>naive: after, users minus others<br>${range(d.naive)}</span></div><div><b class="${d.claim?"ok":"warn"}">${d.did.estimate}</b><span>difference-in-differences<br>${range(d.did)}</span></div><div><b>${d.planted}</b><span>planted effect</span></div></div>
+<p><b class="${d.placebo.passes?"ok":"no"}">Placebo check ${d.placebo.passes?"passes":"fails"}.</b> Before anyone had the assistant (weeks 4 to 6 against 1 to 3) the groups' change differed by ${d.placebo.estimate} (${range(d.placebo)}). ${d.claim?"The estimate can be reported.":"The groups were already moving apart, so no effect is claimed."}</p>
+<p class="note">${d.adopters} people used it, ${d.others} did not, ${d.rows} weekly rows.</p><details><summary>The SQL that produced this</summary><pre>${esc(d.sql)}</pre></details>`}catch(e){fail($("usage"))}}
+
+const pts=v=>(v*100).toFixed(1)+" pts";
+async function ab(){const l=$("lift").value,g=$("lost").value;$("liftv").textContent=pts(+l);$("lostv").textContent=pct(+g);
+try{const d=state.ab=await get(`/api/ab?lift=${l}&lost=${g}`);const c={ship:"ok","do not ship":"no",blocked:"no"}[d.decision]||"warn";
+$("about").innerHTML=`<h3 class="${c}">Decision: ${d.decision}</h3><p>Group sizes ${d.old} old and ${d.new} new. Split check p = ${d.srm.p}: <b class="${d.srm.fails?"no":"ok"}">${d.srm.fails?"the 50/50 split is broken, so the result cannot be used":"no sign of a broken 50/50 split"}</b>.</p>
+<div class="scroll"><table><tr><th></th><th>Gain</th><th>95% interval</th></tr><tr><td>Plain</td><td>${pts(d.plain.estimate)}</td><td>${range(d.plain,pts)}</td></tr><tr><td>CUPED (uses each person's earlier rate)</td><td>${pts(d.cuped.estimate)}</td><td>${range(d.cuped,pts)}</td></tr></table></div>
+<p class="note">Smallest gain this test would likely detect: ${pts(d.smallest_detectable)}. The split check blocks below p = 0.001, so a small loss of logs can pass it and still inflate the gain.</p><details><summary>The SQL that produced this</summary><pre>${esc(d.sql)}</pre></details>`}catch(e){fail($("about"))}}
+
+function readout(){const s=state.score,u=state.usage,a=state.ab;if(!s||!u||!a){$("readout").innerHTML='<p class="note">Still loading. Open this step again in a moment.</p>';return}
+const best=Object.entries(s.against_keyword).sort((x,y)=>y[1].gain-x[1].gain)[0];
+$("readout").innerHTML=`<h3>Search quality</h3><p>${best[1].interval[0]>0?`On the test questions, ${best[0]} search beats keyword search by ${best[1].gain} nDCG.`:"No method clearly beats keyword search."} It gave ${s.systems[best[0]].wrong} wrong answers.</p>
+<h3>Productivity</h3><p>${u.claim?`Use of the assistant goes with ${u.did.estimate} more tasks a week (${range(u.did)}), if the two groups would otherwise have moved together. The naive figure of ${u.naive.estimate} should not be quoted.`:"Do not claim a productivity effect: adopters were already pulling away before the switch-on. Next: give access by random draw, team by team."}</p>
+<h3>New ranking</h3><p>${{ship:`Ship it: ${pts(a.cuped.estimate)} more successful searches (${range(a.cuped,pts)}).`,"do not ship":`Do not ship: successful searches fall by ${pts(-a.cuped.estimate)}.`,blocked:"No decision: the group split is broken. Repair the logging and run again.","not enough to tell":`Not enough to tell. Gains under ${pts(a.smallest_detectable)} would likely be missed.`}[a.decision]}</p>`}
+["effect","selection","drift"].forEach(k=>$(k).onchange=usage);["lift","lost"].forEach(k=>$(k).onchange=ab);
+show(0);ask();score();usage();ab();
+</script></body></html>

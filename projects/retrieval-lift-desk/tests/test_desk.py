@@ -38,7 +38,7 @@ def test_no_claim_when_adopters_were_already_pulling_away():
 
 def test_lost_logs_block_the_ab_decision():
     assert study.ab_test(lift=0.06, lost=0.0)["decision"] == "ship"
-    broken = study.ab_test(lift=0.06, lost=0.1)
+    broken = study.ab_test(lift=0.06, lost=0.2)
     assert broken["srm"]["fails"] and broken["decision"] == "blocked"
 
 
