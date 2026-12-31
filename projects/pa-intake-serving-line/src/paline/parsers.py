@@ -99,7 +99,7 @@ def parse_fax(text: str) -> list[Request]:
     for field, label in LABELS.items():
         m = re.search(rf"^\s*{label}\s*[:\-]\s*(.+)$", text, re.I | re.M)
         found[field] = m.group(1).strip() if m else ""
-    shapes = {"ref": r"\bPA-\d{4,8}\b", "member": r"\bM\d{6}\b", "cpt": r"\b\d{5}\b", "icd10": r"\b[A-TV-Z]\d\d\.[0-9A-Z]{1,4}\b"}
+    shapes = {"ref": r"\bPA-\d{4,8}\b", "member": r"\bM\d{6}\b", "cpt": r"(?<![-\w])\d{5}\b", "icd10": r"\b[A-TV-Z]\d\d\.[0-9A-Z]{1,4}\b"}
     for field, shape in shapes.items():
         if not found[field]:
             m = re.search(shape, text)

@@ -62,6 +62,7 @@ def test_changed_form_goes_to_a_person_with_an_alert():
         line.submit("fax", text)
     line.run()
     assert not line.posted and len(line.review) == 3
+    assert sorted(r["cpt"] for r in line.review.values()) == ["72148", "93306", "97110"]
     assert any("layout" in a for a in line.alerts())
 
 
