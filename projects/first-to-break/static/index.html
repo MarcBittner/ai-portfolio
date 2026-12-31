@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What breaks first</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14181f;--mute:#566072;--line:#d9dde5;--acc:#1f4fd1;--bad:#b3261e;--ok:#1d6b3a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1218;--card:#181d26;--ink:#e8ebf1;--mute:#9da7b8;--line:#2c3442;--acc:#8fabff;--bad:#ff8a80;--ok:#7bd99a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 190px}
+h1{font-size:1.6rem;margin:8px 0 4px}h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:4px 0 10px}.mute{color:var(--mute);font-size:.9rem}
+.cols{display:grid;gap:14px}
+@media (min-width:860px){.cols{grid-template-columns:380px minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;min-width:0}
+button,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;min-height:42px}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:.82rem;color:var(--mute);min-width:0}
+input[type=number]{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+input[aria-invalid=true]{border-color:var(--bad);border-width:2px}
+input[type=range]{width:100%}
+h3{font-size:.9rem;margin:12px 0 6px}
+.part{border-top:1px solid var(--line);padding:10px 0}
+.part b{display:block}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ok)}
+.over .bar i{background:var(--bad)}.over b span{color:var(--bad)}
+ol{padding-left:20px;margin:6px 0}li{margin-bottom:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;background:var(--bg);padding:10px;border-radius:6px;max-height:260px;overflow:auto}
+#err{color:var(--bad);font-weight:600}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:var(--card);border:2px solid var(--acc);border-radius:10px;padding:12px;box-shadow:0 6px 24px #0005}
+#tour[hidden]{display:none}
+.lit{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>What breaks first</h1>
+<p>Traffic grows. Which part of a service on Kubernetes and Postgres gives out first, and what gets it to the target?</p>
+<p class="mute">All numbers are made up for the demo. It is a planning model, not a measurement: put in your own load-test and metric values.</p>
+<p><button id="start">Take the tour</button></p>
+<div class="cols">
+<div>
+<section id="s-input">
+<h2>The service</h2>
+<div class="row" id="samples"></div>
+<label style="margin-top:10px">Traffic target: <strong id="tv"></strong> today's peak
+<input type="range" id="target" min="1" max="20" step="1"></label>
+<form id="form" novalidate></form>
+<p id="err" role="alert"></p>
+</section>
+</div>
+<div>
+<section id="s-summary" aria-live="polite">
+<h2>In plain words</h2>
+<p id="summary">Working…</p>
+<p class="mute">For people who do not read dashboards.</p>
+</section>
+<section id="s-parts">
+<h2>What gives out, in order</h2>
+<div id="parts"></div>
+</section>
+<section id="s-plan">
+<h2>Changes to reach the target</h2>
+<div class="row"><button class="main" id="next">Apply the next change</button><button id="all">Apply all</button><button id="reset">Start over</button></div>
+<p id="done" class="mute"></p>
+<ol id="steps"></ol>
+</section>
+<section id="s-alerts">
+<h2>Warnings to set before it happens</h2>
+<p class="mute">Prometheus rules at 80% of each limit, for the service after the changes. Metric names are examples.</p>
+<div class="row"><button id="copy">Copy rules</button></div>
+<pre id="alerts" tabindex="0"></pre>
+</section>
+<p class="mute">The model: pods are sized for 70% of their tested rate (at least 3); Postgres CPU is kept under 70%; 15 connections are held back for admin work; 0.5 CPU per node is held back for the system; a pooler uses 60 server connections. Loads grow in a straight line with traffic. This server's own request timings are at <a href="metrics">/metrics</a>.</p>
+</div>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+<p id="tt"></p>
+<div class="row"><button class="main" id="tn">Next</button><button id="tx">Close</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const groups=[["Traffic and pods",[["rps","Peak requests / second"],["podRps","Requests / second per pod (load test)"],["maxPods","Autoscaler max pods"],["podCpu","CPU per pod"],["maxNodes","Max nodes"],["nodeCpu","CPU per node"]]],
+["Postgres",[["dbCpus","vCPUs"],["maxConns","max_connections"],["connsPerPod","Connections per pod"],["queriesPerReq","Queries per request"],["queryMs","Average query, ms"]]],
+["Background jobs",[["jobsPerReq","Jobs per request"],["workers","Workers"],["jobsPerWorker","Jobs / second per worker"]]]];
+const base={rps:400,target:10,podRps:80,maxPods:30,podCpu:1,maxNodes:6,nodeCpu:8,connsPerPod:20,maxConns:400,pooler:false,queriesPerReq:3,queryMs:1,dbCpus:8,jobsPerReq:0.2,workers:30,jobsPerWorker:15};
+const samples={"Request API":base,
+"Event ingest":{...base,rps:1500,podRps:600,maxPods:20,connsPerPod:5,queriesPerReq:1,queryMs:0.8,jobsPerReq:1,workers:60,jobsPerWorker:40},
+"Policy check":{...base,rps:250,podRps:25,maxPods:40,podCpu:2,maxNodes:8,nodeCpu:16,connsPerPod:8,queriesPerReq:2,jobsPerReq:0.1,workers:6,jobsPerWorker:20}};
+let sample="Request API",cur={...base},applied=[],res=null,seq=0;
+for(const name in samples){const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=()=>load(name);$("samples").append(b)}
+for(const [title,fs] of groups){const h=document.createElement("h3");h.textContent=title;const g=document.createElement("div");g.className="grid";
+ for(const [k,t] of fs){const l=document.createElement("label");l.textContent=t;const i=document.createElement("input");i.type="number";i.step="any";i.id=k;i.inputMode="decimal";l.append(i);g.append(l)}
+ $("form").append(h,g)}
+const pl=document.createElement("label");pl.style.marginTop="8px";pl.innerHTML='<input type="checkbox" id="pooler"> A connection pooler is already in front of Postgres';$("form").append(pl);
+function fill(){for(const [,fs] of groups)for(const [k] of fs){$(k).value=cur[k];$(k).removeAttribute("aria-invalid")}
+ $("target").value=cur.target;$("tv").textContent=cur.target+"x";$("pooler").checked=cur.pooler;
+ for(const b of $("samples").children)b.setAttribute("aria-pressed",b.textContent===sample)}
+function load(name){sample=name;cur={...samples[name],target:cur.target};applied=[];fill();run()}
+function read(){const o={target:+$("target").value,pooler:$("pooler").checked};for(const [,fs] of groups)for(const [k] of fs){o[k]=$(k).value===""?-1:+$(k).value;$(k).removeAttribute("aria-invalid")}return o}
+async function post(o){const r=await fetch("api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});return {ok:r.ok,body:await r.json()}}
+async function run(){const n=++seq;let r;
+ try{r=await post(cur)}catch(e){$("err").textContent="The server did not answer. Change a value to try again.";return}
+ if(n!==seq)return;
+ if(!r.ok){$("err").textContent=(($(r.body.field)||{}).parentNode?.firstChild.textContent||r.body.field)+": "+r.body.error+". The results below are for the last good values.";$(r.body.field)?.setAttribute("aria-invalid","true");res=null;buttons();return}
+ $("err").textContent="";res=r.body;draw()}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+const num=v=>v.toLocaleString("en-US");
+function draw(){$("summary").textContent=res.summary;
+ $("parts").replaceChildren(...res.parts.map(p=>{const d=el("div",undefined,"part"+(p.breaksBeforeTarget?" over":""));
+  const b=el("b",p.name+" ");b.append(el("span",p.breaksAt>=100?"holds past 100x":"gives out at "+p.breaksAt+"x"));
+  const bar=el("div",undefined,"bar"),i=el("i");i.style.width=Math.min(100,p.limit?p.atTarget/p.limit*100:100)+"%";bar.append(i);
+  d.append(b,bar,el("div",num(p.now)+" "+p.unit+" today, "+num(p.atTarget)+" at "+cur.target+"x, limit "+num(p.limit),"mute"));
+  if(p.breaksBeforeTarget)d.append(el("div",p.why,"mute"));return d}));
+ $("steps").replaceChildren(...applied.map(s=>el("li","Done: "+s.change+" ("+s.name+" gave out at "+s.breaksAt+"x)")),...res.steps.map((s,i)=>el("li",(i?"Then: ":"Next: ")+s.change)));
+ $("done").textContent=res.steps.length?res.steps.length+" left to reach "+cur.target+"x.":"Nothing gives out before "+cur.target+"x.";
+ $("alerts").textContent=res.alerts;buttons()}
+function buttons(){const none=!res||!res.steps.length;$("next").disabled=none;$("all").disabled=none}
+async function apply(all){if(!res||!res.steps.length)return;
+ if(all){applied=applied.concat(res.steps);cur={...res.after};fill();return run()}
+ const s=res.steps[0];cur={...s.after};applied.push(s);fill();run()}
+$("next").onclick=()=>apply(false);$("all").onclick=()=>apply(true);
+$("reset").onclick=()=>{cur={...samples[sample],target:cur.target};applied=[];fill();run()};
+$("form").onsubmit=e=>e.preventDefault();
+let timer;
+function changed(){cur=read();applied=[];$("tv").textContent=cur.target+"x";clearTimeout(timer);timer=setTimeout(run,200)}
+$("form").addEventListener("input",changed);$("target").addEventListener("input",changed);
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("alerts").textContent);$("copy").textContent="Copied"}catch(e){$("copy").textContent="Select the text below to copy"}};
+const tour=[["s-input","Start with the service as it is today. Pick an example or type your own numbers, then set how far traffic has to grow."],
+["s-parts","Each part has a limit. The list is ordered by which one gives out first; red means before the target."],
+["s-plan","Press Apply the next change. The first limit moves out of the way and the next one shows up."],
+["s-summary","The same result in one paragraph, for a product or finance partner."],
+["s-alerts","Set these warnings now, so the team hears about a limit while there is still room."]];
+let at=-1;
+function show(i){document.querySelector(".lit")?.classList.remove("lit");at=i;$("tour").hidden=i<0;if(i<0)return;
+ const s=$(tour[i][0]);s.classList.add("lit");s.scrollIntoView({block:"start",behavior:"smooth"});
+ $("tt").textContent="Step "+(i+1)+" of "+tour.length+". "+tour[i][1];$("tn").textContent=i===tour.length-1?"Finish":"Next";$("tn").focus({preventScroll:true})}
+$("start").onclick=()=>show(0);$("tn").onclick=()=>show(at+1<tour.length?at+1:-1);$("tx").onclick=()=>show(-1);
+addEventListener("keydown",e=>{if(e.key==="Escape")show(-1)});
+fill();run();
+</script>
+</body>
+</html>
