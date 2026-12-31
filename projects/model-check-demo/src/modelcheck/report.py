@@ -1,5 +1,6 @@
 """The figures for one project and model version, and the plain summary made from them."""
 
+from decimal import ROUND_HALF_UP, Decimal
 from functools import cache
 from math import comb
 
@@ -8,6 +9,11 @@ import numpy as np
 from . import data, model
 
 NOMINAL = 0.8
+
+
+def half_up(value, places=0):
+    """The one rounding for figures shown on both the page and the summary."""
+    return str(Decimal(repr(float(value))).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP))
 
 
 def coverage_band(n, p=NOMINAL):
@@ -32,7 +38,7 @@ def verdict(inside, n):
 
 def _errors(p, y):
     e = np.abs(p - y)
-    return {"n": int(len(y)), "mean_error": round(float(e.mean()), 3),
+    return {"n": int(len(y)), "mean_error": round(float(e.mean()), 3), "mean_error_text": half_up(e.mean(), 2),
             "rmse": round(float(np.sqrt((e**2).mean())), 3)}
 
 
@@ -40,9 +46,11 @@ def _score(key, version, x, group, y):
     p, lo, hi = model.fitted(key, version)(x, group)
     inside = (y >= lo) & (y <= hi)
     out = _errors(p, y)
+    base = _errors(model.baseline(key)(group), y)
     out.update(inside=int(inside.sum()), covered=round(float(inside.mean()), 3),
+               covered_text=half_up(100 * int(inside.sum()) / len(y)),
                verdict=verdict(int(inside.sum()), len(y)),
-               baseline_error=_errors(model.baseline(key)(group), y)["mean_error"])
+               baseline_error=base["mean_error"], baseline_error_text=base["mean_error_text"])
     return out, p, lo, hi, inside
 
 
@@ -68,8 +76,9 @@ def report(key, version, include=()):
         if not m.any():
             continue
         row = _errors(p[m], y[m])
+        base = _errors(model.baseline(key)(group[m]), y[m])
         row.update(group=name, inside=int(inside[m].sum()), verdict=verdict(int(inside[m].sum()), int(m.sum())),
-                   baseline_error=_errors(model.baseline(key)(group[m]), y[m])["mean_error"],
+                   baseline_error=base["mean_error"], baseline_error_text=base["mean_error_text"],
                    past_items=int((past_groups == g).sum()))
         groups.append(row)
 
@@ -109,15 +118,15 @@ def summary(rep):
         "All numbers are made up by a seeded generator.",
         "",
         f"We compared {o['n']} predictions with measured values.",
-        f"A prediction was off by {o['mean_error']:.2f} units on average. Guessing the group's past average "
-        f"would be off by {o['baseline_error']:.2f}, so the model is {'better' if better else 'no better'} than that simple guess.",
-        f"{o['inside']} of {o['n']} measured values ({100 * o['covered']:.0f} percent) fell inside the stated range. {meaning}",
+        f"A prediction was off by {o['mean_error_text']} units on average. Guessing the group's past average "
+        f"would be off by {o['baseline_error_text']}, so the model is {'better' if better else 'no better'} than that simple guess.",
+        f"{o['inside']} of {o['n']} measured values ({o['covered_text']} percent) fell inside the stated range. {meaning}",
         ("Ranges are too tight in " + ", ".join(narrow) + ", whatever the overall share says.") if narrow else
         "No single group shows ranges that are too tight.",
-        f"The largest error is in {worst['group']}: {worst['mean_error']:.2f} units over {worst['n']} rows. "
+        f"The largest error is in {worst['group']}: {worst['mean_error_text']} units over {worst['n']} rows. "
         f"Past data held {worst['past_items']} items of that group.",
-        f"On the fixed benchmark set ({b['n']} items) the average error is {b['mean_error']:.2f} units "
-        f"and {100 * b['covered']:.0f} percent fall inside the range.",
+        f"On the fixed benchmark set ({b['n']} items) the average error is {b['mean_error_text']} units "
+        f"and {b['covered_text']} percent fall inside the range.",
         "Rows left out: " + (", ".join(f"{n} {r}" for r, n in sorted(counts.items())) or "none") + ".",
     ]
     if back:

@@ -110,18 +110,18 @@ async function load() {
 
 function draw(d, text, q) {
   const o = d.overall, b = d.benchmark;
-  $("err").textContent = o.mean_error.toFixed(2);
+  $("err").textContent = o.mean_error_text;
   $("errn").textContent = `units, over ${o.n} rows`;
-  $("base").textContent = o.baseline_error.toFixed(2);
+  $("base").textContent = o.baseline_error_text;
   $("basen").textContent = o.mean_error < o.baseline_error ? "The model does better than this." : "The model does no better than this.";
-  $("cov").textContent = Math.round(100 * o.covered) + "%";
+  $("cov").textContent = o.covered_text + "%";
   $("covn").textContent = `${o.inside} of ${o.n}, stated 80%: ${words[o.verdict]}`;
   $("covn").className = vclass(o.verdict);
-  $("bench").textContent = b.mean_error.toFixed(2);
-  $("benchn").textContent = `average error on ${b.n} items; ${Math.round(100 * b.covered)}% inside the range (${b.verdict}); simple guess ${b.baseline_error.toFixed(2)}`;
+  $("bench").textContent = b.mean_error_text;
+  $("benchn").textContent = `average error on ${b.n} items; ${b.covered_text}% inside the range (${b.verdict}); simple guess ${b.baseline_error_text}`;
   $("groups").replaceChildren(...d.groups.map(g => {
     const tr = document.createElement("tr");
-    [g.group, g.n, g.past_items, g.mean_error.toFixed(2), g.baseline_error.toFixed(2)].forEach(v => cell(tr, v));
+    [g.group, g.n, g.past_items, g.mean_error_text, g.baseline_error_text].forEach(v => cell(tr, v));
     cell(tr, `${g.inside}/${g.n} ${g.verdict}`, vclass(g.verdict));
     return tr;
   }));
