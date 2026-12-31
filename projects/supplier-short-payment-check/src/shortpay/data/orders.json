@@ -3,7 +3,7 @@
   "invoice": {
    "no": "5512",
    "po": "4410",
-   "supplier": "Quillmark Safety Supply",
+   "supplier": "the glove supplier",
    "lines": [
     {
      "part": "HF-2210",
@@ -16,7 +16,7 @@
   },
   "order": {
    "po": "4410",
-   "supplier": "Quillmark Safety Supply",
+   "supplier": "the glove supplier",
    "lines": [
     {
      "part": "HF-2210",
@@ -39,7 +39,7 @@
   "invoice": {
    "no": "6120",
    "po": "4522",
-   "supplier": "Brindlewood Packaging",
+   "supplier": "the packaging supplier",
    "lines": [
     {
      "part": "BX-18-12",
@@ -59,7 +59,7 @@
   },
   "order": {
    "po": "4522",
-   "supplier": "Brindlewood Packaging",
+   "supplier": "the packaging supplier",
    "lines": [
     {
      "part": "BX-18-12",
@@ -89,7 +89,7 @@
   "invoice": {
    "no": "3307",
    "po": "4301",
-   "supplier": "Tessaro Fasteners",
+   "supplier": "the bolt supplier",
    "lines": [
     {
      "part": "M8-30",
@@ -102,7 +102,7 @@
   },
   "order": {
    "po": "4301",
-   "supplier": "Tessaro Fasteners",
+   "supplier": "the bolt supplier",
    "lines": [
     {
      "part": "M8-30",
@@ -130,7 +130,7 @@
   "invoice": {
    "no": "7044",
    "po": "4615",
-   "supplier": "Brindlewood Packaging",
+   "supplier": "the packaging supplier",
    "lines": [
     {
      "part": "LB-90",
@@ -143,7 +143,7 @@
   },
   "order": {
    "po": "4615",
-   "supplier": "Brindlewood Packaging",
+   "supplier": "the packaging supplier",
    "lines": [
     {
      "part": "LB-90",
