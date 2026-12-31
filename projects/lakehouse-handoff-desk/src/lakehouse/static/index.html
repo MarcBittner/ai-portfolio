@@ -26,7 +26,7 @@ button.fig{background:transparent;color:var(--acc);margin:0;padding:6px 4px;bord
 .item{border-top:1px solid var(--line);padding:8px 0}
 .ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
 .wrap{overflow-x:auto;max-height:340px;overflow-y:auto}
-table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
 .wrap table{overflow-wrap:normal}
 pre{font:12px/1.4 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px;white-space:pre-wrap;margin:6px 0;max-height:320px;overflow:auto}
 summary{cursor:pointer;margin-top:8px}
@@ -131,7 +131,7 @@ async function trace(region,month){
   const d=await call("/api/trace",{...ran,region,month});
   if(mine!==seq)return;
   $("trace").innerHTML=`<h3>${esc(d.region)}, ${esc(d.month)}: ${esc(d.total)} from ${d.rows.length} orders</h3>`+
-    table(["orders.csv line","Order","Customer","Amount in file","Counted","Versions"],d.rows.map(r=>[r.line_no,esc(r.order_id),esc(r.customer_id),esc(r.amount),esc(r.counted),r.versions>1?`${r.versions}, latest used`:"1"]));
+    table(["Line","Order","Versions","Counted","In file","Customer"],d.rows.map(r=>[r.line_no,esc(r.order_id),r.versions>1?`<b>${r.versions}, latest used</b>`:"1",esc(r.counted),esc(r.amount),esc(r.customer_id)]));
 }
 async function read(){
   if(!ran){$("access").innerHTML='<p class="bad">Run a load first.</p>';return}
