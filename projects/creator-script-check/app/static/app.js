@@ -45,8 +45,7 @@ function show() {
   $('result').hidden = false;
   $('go').disabled = true;
   $('go').title = 'The results are shown below';
-  $('reset').disabled = false;
-  $('reset').title = '';
+  $('reset').hidden = false;
 }
 
 function reset() {
@@ -57,8 +56,7 @@ function reset() {
   for (const d of document.querySelectorAll('details')) d.open = false;
   $('go').disabled = false;
   $('go').title = '';
-  $('reset').disabled = true;
-  $('reset').title = 'Nothing to reset yet';
+  $('reset').hidden = true;
   scrollTo(0, 0);
 }
 
@@ -111,8 +109,7 @@ async function start() {
   source.append(data.brief.jokes + ' The first three rules follow ', ftc,
     '. The limit of two sentences and the rule on other brands are this made-up campaign\'s own.');
   $('rules').append(source);
-  $('model').textContent = `Model ${data.models.join(', ')}, one question per script, recorded ${data.recorded}.`;
-  $('prompt').textContent = data.prompt;
+  $('model').textContent = `Claude Sonnet, one question per script, recorded on Dec 31, 2026.`;
   $('go').onclick = () => { show(); $('verdicts').scrollIntoView({ block: 'start' }); };
   $('sure').oninput = setSure;
   $('reset').onclick = reset;

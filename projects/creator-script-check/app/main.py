@@ -6,7 +6,6 @@ from fastapi.responses import FileResponse
 from app import review
 
 STATIC = Path(__file__).parent / "static"
-ANSWERS = review.load("answers.json")
 ROWS = review.rows()
 FIRST = review.rows("first_run_scripts.json", "first_run.json")
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -24,9 +23,6 @@ def case():
         "brief": review.load("brief.json"),
         "rows": [{k: v for k, v in r.items() if k != "ai"}
                  | {"ai": {k: r["ai"][k] for k in ("verdict", "rule", "sentence", "sure", "why")}} for r in ROWS],
-        "recorded": ANSWERS["recorded"],
-        "models": ANSWERS["models"],
-        "prompt": ANSWERS["prompt"],
         "alone": review.counts(ROWS, 50),
         "safe": review.counts(ROWS, safe),
         "first": review.counts(FIRST, 50),

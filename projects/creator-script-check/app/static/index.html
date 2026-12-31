@@ -11,11 +11,12 @@
 <main>
 <header>
 <h1>Can AI check creators' ad scripts before they go live?</h1>
-<p><b>Goes in:</b> one campaign's rules and 60 video scripts that paid creators might read out. All made up.</p>
-<p><b>Comes out:</b> the AI's pass or stop for each script, how often it was right, and how many a person still has to read.</p>
+<p>For whoever answers for paid creator ads.</p>
+<p><b>Goes in:</b> one campaign's rules (say it is paid, no health claims) and 60 video scripts for creators to read out. All made up.</p>
+<p><b>Comes out:</b> the AI's "pass" (may go live) or "stop" (goes back) for each, how often it matched an answer key written beforehand, and how many a person still reads if the AI may decide only when it is sure.</p>
 <p class="small">The AI is Claude. Its answers were recorded on Dec 31, 2026; nothing runs live.</p>
 <p><button id="go" class="primary" disabled>Show how the AI did</button></p>
-<p class="links"><button id="tour" class="plain">Take a 4-step tour</button> <button id="reset" class="plain" disabled title="Nothing to reset yet">Start over</button></p>
+<p class="links"><button id="tour" class="plain">Show me round in 4 steps</button> <button id="reset" class="plain" hidden>Start over</button></p>
 </header>
 
 <div id="result" hidden>
@@ -43,7 +44,7 @@
 <div id="wrong"></div>
 <details><summary>All 60 scripts</summary><div id="all"></div></details>
 <details id="rulesBox"><summary>The rules it was given</summary><div id="rules"></div></details>
-<details><summary>The exact question it was asked</summary><p class="small" id="model"></p><pre id="prompt"></pre></details>
+<p class="small"><span id="model"></span> <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/creator-script-check">The question it was asked and every saved answer</a>.</p>
 </section>
 
 <section id="notes">
