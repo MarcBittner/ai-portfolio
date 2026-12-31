@@ -1,0 +1,14 @@
+[
+ {
+  "id": "shoe",
+  "raw": "{\"country\": \"US\", \"min_share\": 40, \"topic\": \"Running\", \"max_fee\": 2500, \"rival\": \"running shoes\", \"leave_out\": [], \"min_adults\": 0, \"looking_for\": \"Trail running on muddy, hilly, rough ground, with creators who genuinely spend their weekends running outdoors off-road rather than on a treadmill.\"}"
+ },
+ {
+  "id": "cream",
+  "raw": "{\"country\":\"GB\",\"min_share\":40,\"topic\":\"Skincare\",\"max_fee\":3000,\"rival\":\"skincare\",\"leave_out\":[],\"min_adults\":80,\"looking_for\":\"Honest skincare for very reactive, sensitive skin: fragrance-free products, slow patch testing over time, and careful reading of ingredient labels.\"}"
+ },
+ {
+  "id": "budget",
+  "raw": "{\"country\":\"US\",\"min_share\":40,\"topic\":\"Money\",\"max_fee\":4000,\"rival\":null,\"leave_out\":[\"gambling\"],\"min_adults\":0,\"looking_for\":\"Creators who talk openly about getting by at college: student life on a tight budget, making money last the term, and honest tips on everyday spending.\"}"
+ }
+]
