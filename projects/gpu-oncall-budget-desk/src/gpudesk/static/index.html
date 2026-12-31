@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU cluster on-call desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--dim:#5b6673;--line:#d8dee6;--bg:#f4f6f9;--blue:#1d4ed8;--red:#b91c1c;--amber:#92400e;--green:#166534}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:980px;margin:0 auto;padding:14px}
+h1{font-size:1.45rem;margin:.3rem 0}h2{font-size:1.05rem;margin:0 0 .5rem}
+p{margin:.3rem 0}.dim{color:var(--dim);font-size:.9rem}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;scroll-margin-bottom:220px}
+button{font:inherit;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+button.go,button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+label{font-size:.85rem;color:var(--dim)}
+input,textarea{width:100%;font:inherit;padding:.4rem;border:1px solid var(--line);border-radius:6px}
+textarea{font:13px/1.4 ui-monospace,monospace;min-height:130px}
+#verdict{font-size:1.5rem;font-weight:700}
+.page{color:var(--red)}.ticket{color:var(--amber)}.none{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
+pre{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:var(--bg);padding:10px;border-radius:8px;margin:.4rem 0}
+ol{padding-left:1.2rem}
+.lit{outline:3px solid var(--blue)}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px;box-shadow:0 6px 24px #0006}
+#tour[hidden]{display:none}
+body.touring{padding-bottom:230px}
+#error{color:var(--red);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>GPU cluster on-call desk</h1>
+<p>Node events come in. The desk says whether to wake someone, what broke, which fix is safe and whether there are enough spare nodes.</p>
+<p class="dim">All clusters, nodes and events here are made up. Nothing is executed: every action is a dry run.</p>
+<div class="row"><button class="go" id="start">Take the guided tour</button></div>
+
+<section id="s-incident">
+<h2>1. Pick an incident, or paste your own events</h2>
+<div class="row" id="scenarios"></div>
+<p><label for="log">One event per line: minutes ago (negative), node, leaf switch, signal (XID79, ECC_DBE, IB_FLAP, CKPT_SLOW, OK)</label>
+<textarea id="log" spellcheck="false"></textarea></p>
+<div class="fields">
+<label>Nodes in the cluster<input id="nodes" type="number" value="64"></label>
+<label>Spare nodes<input id="spares" type="number" value="4"></label>
+<label>Nodes the job needs<input id="job_nodes" type="number" value="56"></label>
+<label>Objective, % healthy<input id="target" type="number" step="0.1" value="99.9"></label>
+<label>Last checkpoint, min ago<input id="checkpoint_age" type="number" value="12"></label>
+</div>
+<button class="go" id="run">Read the events</button>
+<p id="error" role="alert"></p>
+</section>
+
+<div id="out" hidden>
+<section id="s-alert">
+<h2>2. Wake someone?</h2>
+<p id="verdict"></p>
+<p id="budget"></p>
+<table><thead><tr><th>Alert if both exceed</th><th>Long</th><th>Short</th></tr></thead><tbody id="rules"></tbody></table>
+<p class="dim">Burn rate 1 spends the whole 30 day error budget in exactly 30 days.</p>
+</section>
+<section id="s-cause">
+<h2>3. What broke</h2>
+<p id="cause"></p>
+<pre id="evidence"></pre>
+</section>
+<section id="s-action">
+<h2>4. Try a fix (dry run)</h2>
+<div class="row" id="actions"></div>
+<div id="tried" aria-live="polite"></div>
+</section>
+<section id="s-capacity">
+<h2>5. Enough spares?</h2>
+<p id="capacity"></p>
+<p class="dim">Assumes 4% of nodes fail a month and a repair takes 5 days (Poisson). Change the spare count above and read again.</p>
+</section>
+<section id="s-post">
+<h2>6. Postmortem draft</h2>
+<pre id="post"></pre>
+<button id="save">Download as a file</button>
+</section>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+<p id="tourtext"></p>
+<div class="row"><button id="back">Back</button><button class="go" id="next">Next</button><button id="end">End tour</button></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = ["nodes", "spares", "job_nodes", "target", "checkpoint_age"];
+let scenarios = {}, post = "", chosen = null, asked = 0;
+const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+
+async function read(action) {
+  const mine = ++asked;
+  const body = {log: $("log").value};
+  FIELDS.forEach(f => body[f] = $(f).value);
+  if (action) body.action = action;
+  let d;
+  try {
+    const r = await fetch("api/analyze", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+  } catch (e) {
+    if (mine === asked) { $("error").textContent = e.message || "No answer. Try again."; $("out").hidden = true; }
+    return;
+  }
+  if (mine !== asked) return;
+  $("error").textContent = "";
+  $("out").hidden = false;
+  const words = {page: "Page the on-call engineer now", ticket: "Open a ticket, no page", none: "Page nobody"};
+  $("verdict").textContent = words[d.decision];
+  $("verdict").className = d.decision;
+  $("budget").textContent = `The last 24 hours used ${d.budget_used_today}% of the 30 day error budget.`;
+  $("rules").replaceChildren(...d.rules.map(x => {
+    const tr = document.createElement("tr");
+    const span = m => m >= 60 ? m / 60 + " h" : m + " min";
+    tr.append(el("td", `${x.decision}: ${x.limit}x over ${span(x.long_min)} and ${span(x.short_min)}${x.fires ? " (fires)" : ""}`),
+              el("td", x.long_burn + "x"), el("td", x.short_burn + "x"));
+    return tr;
+  }));
+  $("cause").textContent = d.cause.text;
+  $("evidence").textContent = d.evidence.join("\n");
+  $("actions").replaceChildren(...Object.entries(d.actions).map(([id, name]) => {
+    const b = el("button", name);
+    b.dataset.action = id;
+    b.setAttribute("aria-pressed", id === action);
+    b.onclick = () => read(id);
+    return b;
+  }));
+  const t = d.tried;
+  if (!t) $("tried").replaceChildren();
+  else if (!t.allowed) { const p = el("p", t.why); p.className = "page"; $("tried").replaceChildren(p); }
+  else {
+    const list = document.createElement("ol");
+    list.append(...t.steps.map(s => el("li", s)));
+    const p = el("p", t.left_broken ? `${t.left_broken} node(s) stay broken: burn rate ${t.burn_after}x.` : `Allowed. Burn rate after the fix: ${t.burn_after}x.`);
+    p.className = t.left_broken ? "ticket" : "none";
+    $("tried").replaceChildren(p, list);
+  }
+  const c = d.capacity;
+  $("capacity").textContent = `About ${c.expected_in_repair} nodes are in repair at any time. Chance that more are down than you have spares: ${c.short_chance}%. Spares needed to keep that under 1%: ${c.spares_for_99}. Nodes outside the job: ${c.free_nodes}.`;
+  post = d.postmortem;
+  $("post").textContent = post;
+}
+
+function pick(id) {
+  chosen = id;
+  $("log").value = scenarios[id].log;
+  document.querySelectorAll("#scenarios button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+  return read();
+}
+
+const TOUR = [
+  ["s-incident", "A training job runs on 64 GPU nodes. Three of them just failed. These are the events the desk reads.", () => pick("gpu")],
+  ["s-alert", "Two time windows must both burn too fast before anyone is woken, so a short blip stays quiet.", () => pick("gpu")],
+  ["s-action", "The fix that matches the cause is allowed and shows its commands.", () => read("swap")],
+  ["s-cause", "Now one leaf switch flaps. Eight nodes look broken, but the nodes are not the problem.", () => pick("fabric")],
+  ["s-action", "Swapping nodes is refused here, with the reason. Try the other buttons yourself.", () => read("swap")],
+  ["s-capacity", "Last: are there enough spares for next month? Then paste your own events at the top.", () => read("cordon_leaf")],
+];
+let step = 0;
+async function show(i) {
+  step = i;
+  const [id, text, act] = TOUR[i];
+  $("tour").hidden = false;
+  document.body.classList.add("touring");
+  $("tourtext").textContent = `${i + 1} of ${TOUR.length}. ${text}`;
+  $("back").disabled = i === 0;
+  $("next").textContent = i === TOUR.length - 1 ? "Finish" : "Next";
+  await act();
+  if (step !== i || $("tour").hidden) return;
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({block: "start"});
+}
+function stop() {
+  $("tour").hidden = true;
+  document.body.classList.remove("touring");
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+}
+$("start").onclick = () => show(0);
+$("next").onclick = () => step === TOUR.length - 1 ? stop() : show(step + 1);
+$("back").onclick = () => show(step - 1);
+$("end").onclick = stop;
+$("run").onclick = () => read();
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([post], {type: "text/markdown"}));
+  a.download = "postmortem-draft.md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+fetch("api/scenarios").then(r => r.json()).then(s => {
+  scenarios = s;
+  $("scenarios").replaceChildren(...Object.entries(s).map(([id, x]) => {
+    const b = el("button", x.title);
+    b.dataset.id = id;
+    b.onclick = () => pick(id);
+    return b;
+  }));
+  if (!$("log").value) pick("gpu");
+});
+</script>
+</body>
+</html>
