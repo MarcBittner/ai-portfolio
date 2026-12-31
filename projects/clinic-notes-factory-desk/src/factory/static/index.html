@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic notes factory desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Clinic notes factory desk</h1>
+  <p>A production alarm, an agent loop that proposes a Terraform change, rules that stop bad ones, a person who says yes or no, and a canary that goes back by itself. Then the quarter's plan for the team.</p>
+  <p class="made-up">The product, data, traffic and prices are made up. No language model runs: written steps stand in the model's place and call the same tool server a model would. Nothing is deployed and no cloud account exists.</p>
+  <div class="bar">
+    <button id="tour-start" type="button">Guided tour</button>
+    <button id="reset" type="button" class="plain">Reset</button>
+  </div>
+  <p id="error" role="alert" hidden></p>
+</header>
+<main>
+  <section id="s-alarm">
+    <h2>1. The alarm and the change</h2>
+    <p class="alarm">ALARM: the oldest recording waiting to become a visit note is older than 900 s.</p>
+    <fieldset id="proposals"><legend>Which change does the loop propose? (your pick stands in the model's)</legend></fieldset>
+    <div class="row">
+      <label>Step limit <input id="max-steps" type="number" min="1" max="30" value="14" inputmode="numeric"></label>
+      <label>Spending limit, cents <input id="max-cents" type="number" min="1" max="20" value="10" inputmode="numeric"></label>
+    </div>
+    <p class="small" id="price"></p>
+    <button id="run" type="button">Run the loop</button>
+    <p class="why" id="run-why"></p>
+    <div id="outcome" aria-live="polite"></div>
+    <ol id="steps"></ol>
+    <details><summary>The tool server: tools/list, raw</summary><p class="small">The same server answers JSON-RPC on <code>POST /mcp</code> (initialize, then send the Mcp-Session-Id header).</p><pre id="tools"></pre></details>
+    <details><summary>What the raw log holds (made up), before the loop reads it</summary><pre id="raw-log"></pre></details>
+  </section>
+  <section id="s-checks">
+    <h2>2. Tests, plan and rules</h2>
+    <div id="checks"><p class="small">Run the loop to see them.</p></div>
+    <details><summary>The written rules and their reasons</summary><div id="rules"></div><p class="small" id="sources"></p></details>
+  </section>
+  <section id="s-person">
+    <h2>3. A person decides, then a canary</h2>
+    <div class="row">
+      <label>Your name (made up is fine) <input id="name" maxlength="40" autocomplete="off"></label>
+      <label>Share of traffic <select id="share"><option value="5">5%</option><option value="10" selected>10%</option><option value="25">25%</option></select></label>
+    </div>
+    <div class="row"><button id="approve" type="button">Approve and start the canary</button><button id="decline" type="button" class="plain">Say no</button></div>
+    <p class="why" id="approve-why"></p>
+    <div id="canary" aria-live="polite"></div>
+  </section>
+  <section id="s-quarter">
+    <h2>4. The quarter's plan for the team</h2>
+    <p>Six candidate investments with made-up estimates. Set what matters and how many engineers there are; 40% of each one's 13 weeks goes to planned work (made up).</p>
+    <div id="candidates" class="scroll"></div>
+    <div class="row">
+      <label>Weight: reliability <output></output><input id="w-reliability" type="range" min="0" max="5" value="3"></label>
+      <label>Weight: cost <output></output><input id="w-cost" type="range" min="0" max="5" value="1"></label>
+      <label>Weight: hours saved <output></output><input id="w-hours" type="range" min="0" max="5" value="2"></label>
+      <label>Engineers <select id="team"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+    </div>
+    <button id="plan" type="button">Make the plan</button>
+    <div id="quarter" aria-live="polite"></div>
+  </section>
+  <section id="s-evidence">
+    <h2>5. Evidence of this run</h2>
+    <div id="evidence"></div>
+    <button id="download" type="button">Download the evidence file</button>
+    <p class="why" id="download-why"></p>
+  </section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <div class="row"><button id="tour-back" type="button" class="plain">Back</button><button id="tour-next" type="button">Next</button><button id="tour-end" type="button" class="plain">Close</button></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
