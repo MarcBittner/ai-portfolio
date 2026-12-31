@@ -13,7 +13,7 @@ ROLES = {"it": "IT manager of the acquired company", "director": "Director of In
 # id: title, CSF 2.0 function, NIST SP 800-171 r2 requirement, likelihood, impact, gates blocked, owner, system record that proves the fix
 _F = [
     ("mfa", "Administrators sign in with a password only", "Protect", "3.5.3", 3, 3, ("tenant", "cui", "ot"), "Their IT manager", "sign-in policy export with MFA enforced for administrators"),
-    ("remote", "One shared password opens remote maintenance on customer controllers", "Protect", "3.7.5", 3, 3, ("ot",), "Their service lead", "remote access log with named accounts and a second factor"),
+    ("remote", "One shared password opens remote maintenance on customer controllers", "Protect", "3.7.5", 3, 3, ("ot",), "Their service lead", "access log with named accounts and MFA"),
     ("vpn", "The VPN appliance is two critical patches behind", "Identify", "3.14.1", 3, 3, ("tenant", "ot"), "Their IT manager", "scanner result on the appliance with both patches present"),
     ("leavers", "Four former employees still have working accounts", "Protect", "3.9.2", 2, 3, ("tenant", "ot"), "Their HR and IT", "directory export with the four accounts disabled"),
     ("edr", "Fourteen laptops have no endpoint detection", "Detect", "3.14.2", 2, 3, ("tenant", "cui"), "Their IT manager", "endpoint console listing all laptops as reporting"),
