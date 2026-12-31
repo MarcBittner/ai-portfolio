@@ -61,3 +61,13 @@ def test_api_refuses_bad_input():
     r = c.post("/api/plan", json={"overrides": {"risk-service.max_order_notional": "lots"}})
     assert r.status_code == 422 and "max_order_notional" in r.json()["detail"]
     assert c.post("/api/plan", json={"clock": "25:00"}).status_code == 422
+
+
+def test_an_unset_setting_is_never_written_as_none():
+    plan = build("QA", upgrades={"risk-service": "3.8.0"}, overrides={
+        "order-gateway.max_orders_per_second": "500", "pricing-engine.quote_stale_ms": "100",
+        "risk-service.max_order_notional": "1000000"})
+    docs = plan["documents"]
+    assert "pricing-engine.book_depth: not set -> 10" in docs["Release notes"]
+    assert "Remove pricing-engine.book_depth (not set before this release)" in docs["Runbook"]
+    assert not any("None" in text or "null" in text for text in docs.values())
