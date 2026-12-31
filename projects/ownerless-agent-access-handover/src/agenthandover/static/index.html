@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An AI agent's owner left. What can it still do?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#14202b;--soft:#52616f;--line:#d9e0e6;--bg:#f4f6f8;--card:#fff;--act:#1f4fd8;
+  --ok:#0d6b3c;--okbg:#e3f4ea;--no:#a11d2b;--nobg:#fbe8ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 140px}
+h1{font-size:clamp(1.5rem,5.5vw,2.2rem);line-height:1.15;margin:8px 0}
+h2{font-size:1.15rem;margin:0 0 8px}
+p{margin:6px 0}
+.soft{color:var(--soft);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+select{width:100%;max-width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+button{font:inherit;font-weight:600;padding:11px 18px;border-radius:8px;border:1px solid var(--act);background:var(--act);color:#fff;cursor:pointer}
+button:disabled{background:#c3ccd6;border-color:#c3ccd6;color:#3d4a57;cursor:not-allowed}
+button.plain{background:none;color:var(--act);border-color:transparent;padding:8px 4px;font-weight:500;text-decoration:underline}
+label.tick{display:flex;gap:10px;align-items:center;padding:7px 0}
+label.tick input{width:20px;height:20px}
+ol.calls,ol.history{list-style:none;margin:8px 0 0;padding:0}
+ol.calls li{border-top:1px solid var(--line);padding:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.row b{flex:1 1 200px}
+.verdict{font-weight:700;border-radius:6px;padding:1px 10px}
+.allowed{color:var(--ok);background:var(--okbg)}
+.refused{color:var(--no);background:var(--nobg)}
+ol.history li{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+code{font-size:.82rem;color:var(--soft)}
+footer{margin-top:18px}
+a{color:var(--act)}
+.spot{outline:4px solid #f2a900;outline-offset:3px;border-radius:8px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:560px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px}
+#tour button{background:#fff;color:var(--ink);border-color:#fff;padding:7px 14px;margin-right:8px}
+#tour #stop{background:none;color:#fff}
+#problem{color:var(--no);font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>An AI agent's owner left yesterday. What can it still do?</h1>
+  <p>For security teams. Every AI agent (a program that acts by itself) needs a person who answers
+  for it. When that person leaves, you check the agent, pause it and give it a new owner.</p>
+
+  <section class="card">
+    <label for="agent"><b>Agent</b></label>
+    <select id="agent"></select>
+    <p id="about" class="soft"></p>
+    <p>The agent really tries five things on made-up systems: read security alerts (warnings), look
+    up a user account, lock that account, open a ticket (a work request) and close an alert. Each
+    system reads the agent's sign-in pass and allows only what the pass lists.</p>
+    <button id="start">What can it still do?</button>
+    <p id="started" class="soft" hidden>Already asked for this agent. The answers are below.</p>
+    <p id="problem" role="alert"></p>
+  </section>
+
+  <section class="card" id="result" hidden aria-live="polite">
+    <h2 id="status"></h2>
+    <p id="record" class="soft"></p>
+    <p id="token" class="soft"></p>
+    <ol class="calls" id="calls"></ol>
+    <div id="extra"></div>
+  </section>
+
+  <section class="card" id="pausing" hidden>
+    <h2>Its owner has left, but the agent still works</h2>
+    <p>Pausing withdraws the token it holds and stops new ones. The same five calls then run again.</p>
+    <button id="pause">Pause the agent</button>
+  </section>
+
+  <section class="card" id="taking" hidden>
+    <h2>Give it a new owner</h2>
+    <p>You are the analyst's team lead. Tick only the rights you are willing to answer for.
+    Unticked rights are removed.</p>
+    <div id="rights"></div>
+    <button id="handover" disabled>Take over with the ticked rights</button>
+    <p id="why" class="soft">Tick at least one right, or leave the agent paused.</p>
+  </section>
+
+  <section class="card" id="past" hidden>
+    <h2>This agent's history</h2>
+    <p class="soft">Each line carries the fingerprint of the line before, so a changed line shows.</p>
+    <ol class="history" id="history"></ol>
+    <button id="check">Check the history</button>
+    <p id="checked" role="status"></p>
+  </section>
+
+  <footer class="soft">
+    <p>Everything here is made up: agents, people, accounts and alerts. No company's system or data.</p>
+    <button class="plain" id="show">Guide me through it (4 steps)</button>
+    <button class="plain" id="reset" hidden>Start over</button>
+    <details><summary>Public standards this follows</summary>
+    <p>The idea that every agent has a responsible person, who can change, comes from
+    <a href="https://learn.microsoft.com/en-us/entra/id-governance/agent-id-governance-overview">Microsoft's agent identity guidance</a>.
+    Checking a token
+    (<a href="https://www.rfc-editor.org/rfc/rfc7662">RFC 7662</a>) and withdrawing it
+    (<a href="https://www.rfc-editor.org/rfc/rfc7009">RFC 7009</a>) follow public internet standards.</p>
+    </details>
+  </footer>
+</main>
+
+<aside id="tour" hidden aria-live="polite">
+  <p id="tourtext"></p>
+  <button id="next">Do this step</button>
+  <button id="stop">End the tour</button>
+</aside>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
+let state = null, busy = false;
+const chosen = () => state.agents.find(a => a.key === $('agent').value);
+const day = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB',
+  {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+const STATUS = {found: 'Still running', checked: 'Still running, nobody responsible',
+  paused: 'Paused', handed_over: 'Running again, under a new owner'};
+const verdict = ok => el('span', ok ? 'Allowed' : 'Refused', 'verdict ' + (ok ? 'allowed' : 'refused'));
+
+async function api(path, body) {
+  const options = body === undefined ? {} : {method: 'POST',
+    headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
+  let answer, data;
+  try {
+    answer = await fetch(path, options);
+    data = await answer.json();
+  } catch {
+    throw new Error('The app did not answer. Try again.');
+  }
+  if (!answer.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'That did not work. Try again.');
+  return data;
+}
+
+async function doing(work) {
+  if (busy) return;
+  busy = true;
+  $('problem').textContent = '';
+  try { await work(); }
+  catch (error) { $('problem').textContent = error.message; $('problem').scrollIntoView({block: 'center'}); }
+  busy = false;
+}
+
+async function load() {
+  const key = $('agent').value;
+  state = await api('/api/state');
+  $('agent').replaceChildren(...state.agents.map(a => new Option(a.name, a.key)));
+  if (key) $('agent').value = key;
+  render();
+}
+
+function callRow(call, runs, index) {
+  const item = el('li');
+  const top = el('div', undefined, 'row');
+  top.append(el('b', call.title), verdict(call.allowed));
+  item.append(top, el('p', call.service + ': ' + call.reason),
+    el('code', 'HTTP ' + call.status));
+  if (index !== undefined && runs.length > 1) {
+    const before = runs.slice(0, -1).map(r => r.label + ': ' + (r.calls[index].allowed ? 'allowed' : 'refused'));
+    item.append(el('code', ' · earlier, ' + before.join(' · ')));
+  }
+  return item;
+}
+
+function render() {
+  const agent = chosen();
+  const run = agent.runs[agent.runs.length - 1];
+  $('about').textContent = agent.does + ' Its owner, a security analyst, had their last day on ' + day(agent.owner_left) + '.';
+  $('start').disabled = agent.stage !== 'found';
+  $('started').hidden = agent.stage === 'found';
+  $('result').hidden = $('past').hidden = !run;
+  $('reset').hidden = state.agents.every(a => a.stage === 'found');
+  $('pausing').hidden = agent.stage !== 'checked';
+  $('taking').hidden = agent.stage !== 'paused';
+  if (!run) return;
+  const allowed = run.calls.filter(c => c.allowed).length;
+  $('status').textContent = STATUS[agent.stage] + ': ' + allowed + ' of ' + run.calls.length + ' calls allowed';
+  $('record').textContent = 'Responsible: ' + agent.owner + (agent.stage === 'handed_over' ? '' : ' (has left)')
+    + '. Record version ' + agent.version + '. Rights on record: ' + agent.rights.map(r => r.label).join(', ') + '.';
+  $('token').textContent = (run.same_token_as_before ? 'Calls made with the token it already held. ' : 'Calls made with a token issued just now. ')
+    + 'A token is the agent\'s sign-in pass: it lists what the agent may do. '
+    + 'That token says it may ' + agent.token.rights.join(', ') + ', until ' + agent.token.good_until + '. Run at ' + run.time + '.';
+  $('calls').replaceChildren(...run.calls.map((c, i) => callRow(c, agent.runs, i)));
+  const extras = el('ol', undefined, 'calls');
+  extras.append(...run.extra.map(c => callRow(c)));
+  $('extra').replaceChildren(...(run.extra.length ? [el('h2', 'Also tried'), extras] : []));
+  $('rights').replaceChildren(...(agent.stage !== 'paused' ? [] : agent.rights.map(right => {
+    const label = el('label', undefined, 'tick');
+    const box = el('input');
+    box.type = 'checkbox';
+    box.value = right.key;
+    box.addEventListener('change', ticks);
+    label.append(box, el('span', 'May ' + right.label));
+    return label;
+  })));
+  ticks();
+  $('history').replaceChildren(...agent.history.map(line => {
+    const item = el('li');
+    item.append(el('div', line.number + '. ' + line.text),
+      el('code', line.time + ' · fingerprint ' + line.fingerprint.slice(0, 12)
+        + (line.number > 1 ? ' · follows ' + line.previous.slice(0, 12) : ' · first line')));
+    return item;
+  }));
+}
+
+const ticked = () => [...$('rights').querySelectorAll('input:checked')].map(box => box.value);
+function ticks() {
+  const none = ticked().length === 0;
+  $('handover').disabled = none;
+  $('why').hidden = !none;
+}
+
+function act(step, body) {
+  return doing(async () => {
+    const agent = await api('/api/agents/' + chosen().key + '/' + step, body);
+    state.agents[state.agents.findIndex(a => a.key === agent.key)] = agent;
+    $('checked').textContent = '';
+    render();
+    if (!$('tour').hidden) showStep();
+    $('result').scrollIntoView({behavior: 'smooth'});
+  });
+}
+
+$('agent').addEventListener('change', () => { $('checked').textContent = ''; $('problem').textContent = ''; render(); if (!$('tour').hidden) showStep(); });
+$('start').addEventListener('click', () => act('calls', {}));
+$('pause').addEventListener('click', () => act('pause', {}));
+$('handover').addEventListener('click', () => act('handover', {rights: ticked()}));
+$('check').addEventListener('click', () => doing(async () => {
+  const lines = chosen().history;
+  const result = await api('/api/agents/' + chosen().key + '/check-history',
+    {last_seen: lines[lines.length - 1].fingerprint});
+  $('checked').textContent = (result.ok
+    ? 'All ' + result.lines + ' lines are unchanged and in order.'
+    : 'The history does not check out from line ' + result.first_bad + ' on.')
+    + ' Trial on a copy: line ' + result.trial.changed_line + ' was altered, and the check flagged line '
+    + result.trial.caught_at + '.';
+}));
+$('reset').addEventListener('click', () => doing(async () => {
+  await api('/api/reset', {});
+  $('agent').selectedIndex = 0;
+  $('checked').textContent = '';
+  endTour();
+  await load();
+  window.scrollTo({top: 0});
+}));
+
+const TOUR = [
+  ['start', 'Step 1 of 4: press "What can it still do?". The agent calls three small services.'],
+  ['pause', 'Step 2 of 4: press "Pause the agent". The token it already holds stops working.'],
+  ['handover', 'Step 3 of 4: tick the rights you keep and take over. "Do this step" keeps the first two.'],
+  ['check', 'Step 4 of 4: check that no history line was changed.'],
+];
+const STEP = {found: 0, checked: 1, paused: 2, handed_over: 3};
+function unspot() { document.querySelectorAll('.spot').forEach(n => n.classList.remove('spot')); }
+function showStep() {
+  unspot();
+  const step = STEP[chosen().stage];
+  const [target, text] = TOUR[step];
+  $('tour').hidden = false;
+  $('tourtext').textContent = text;
+  $('next').textContent = step === TOUR.length - 1 ? 'Check and close the tour' : 'Do this step';
+  $(target).classList.add('spot');
+}
+function endTour() { unspot(); $('tour').hidden = true; }
+$('show').addEventListener('click', () => { showStep(); $(TOUR[STEP[chosen().stage]][0]).scrollIntoView({block: 'center', behavior: 'smooth'}); });
+$('stop').addEventListener('click', endTour);
+$('next').addEventListener('click', () => {
+  const stage = chosen().stage;
+  if (stage === 'paused' && ticked().length === 0) {
+    [...$('rights').querySelectorAll('input')].slice(0, 2).forEach(box => { box.checked = true; });
+    ticks();
+  }
+  $(TOUR[STEP[stage]][0]).click();
+  if (stage === 'handed_over') { endTour(); $('checked').scrollIntoView({block: 'center'}); }
+});
+
+doing(load);
+</script>
+</body>
+</html>
