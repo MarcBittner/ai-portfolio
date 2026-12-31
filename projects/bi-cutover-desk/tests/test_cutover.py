@@ -1,9 +1,10 @@
 import itertools
 
 import pytest
+from fastapi.testclient import TestClient
+
 from bi_cutover import core
 from bi_cutover.api import app
-from fastapi.testclient import TestClient
 
 
 def test_differences_block_signoff_until_the_definition_matches():
