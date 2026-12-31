@@ -24,7 +24,7 @@ All 400 creators, their posts, fees and audiences are made up.
 2. Scroll to **Biggest name left out**. @saffron.wagon has 874,400 followers, but the fee is $9,150 and only 3% of followers are in the United States.
 3. Change **Most we pay for one post ($)** to 9000 and click elsewhere. **What your change did** shows three who came in, with their old fee problem, and three who went out, with their new place.
 4. Choose **Budgeting app for students** under **Sample brief** and press **Find ten creators**. **gambling** is ticked, and 24 creators pass.
-5. Press **Reset sample data** to return to the first visit.
+5. Press **Start over** to return to the first visit.
 
 ## What it does
 
