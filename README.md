@@ -2588,6 +2588,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2387 | **wellness-agent-onboarding** | A small agent runtime for two made-up wellness operators, written in TypeScript on Node.js 22 with no runtime packages. | Python · UI | [open ↗](https://wellness-agent-onboarding.demo.tanglement.ai) | [README](projects/wellness-agent-onboarding/README.md) |
 | 2388 | **agent-permission-rule-finder** | A team wants its AI coding agent (a tool that writes code and runs commands) to do something. | FastAPI · UI | [open ↗](https://agent-permission-rule-finder.demo.tanglement.ai) | [README](projects/agent-permission-rule-finder/README.md) |
 | 2389 | **restore-proof-desk** | Whoever runs a company's systems sees "backup succeeded" every morning. That does not say the copy can bring anything back. | FastAPI · UI | [open ↗](https://restore-proof-desk.demo.tanglement.ai) | [README](projects/restore-proof-desk/README.md) |
+| 2390 | **campaign-brief-creator-shortlist** | A campaign brief goes in. Ten made-up creators to ask come out, each with the reason and the post that shows the fit. | FastAPI · UI | [open ↗](https://campaign-brief-creator-shortlist.demo.tanglement.ai) | [README](projects/campaign-brief-creator-shortlist/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

@@ -12008,5 +12008,10 @@
     "name": "restore-proof-desk",
     "tag": "Whoever runs a company's systems sees \"backup succeeded\" every morning. That does not say the copy can bring anything back.",
     "url": "https://restore-proof-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "campaign-brief-creator-shortlist",
+    "tag": "A campaign brief goes in. Ten made-up creators to ask come out, each with the reason and the post that shows the fit.",
+    "url": "https://campaign-brief-creator-shortlist.demo.tanglement.ai"
   }
 ]
