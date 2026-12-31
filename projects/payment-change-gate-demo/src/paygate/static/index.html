@@ -1,1 +1,194 @@
-<!doctype html><title>Payment change gate</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment change gate</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#5b6775;--line:#d9dee5;--accent:#14589c;--bad:#a4211b;--ok:#146c3c;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#181e26;--ink:#e8ecf1;--mute:#a3adba;--line:#2c3542;--accent:#7db8f0;--bad:#ff8a80;--ok:#6fd39a;--warn:#e8bd6a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}
+h2{font-size:1.05rem;margin:0 0 10px}
+p{margin:.4em 0}
+.mute{color:var(--mute);font-size:.9rem}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:16px;min-width:0}
+label{display:block;margin:8px 0 3px;font-size:.92rem}
+label.tick{display:flex;gap:10px;align-items:center;margin:2px 0;min-height:36px}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+select,input[type=text],input[type=number],textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px}
+textarea{font:13px/1.45 ui-monospace,monospace;min-height:300px;white-space:pre;overflow:auto}
+button{font:inherit;padding:10px 16px;min-height:44px;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:var(--card);cursor:pointer}
+button.quiet{background:transparent;color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.two{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+#verdict{font-size:1.25rem;font-weight:700}
+.ready{color:var(--ok)}.held{color:var(--bad)}
+.f{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+.sev{font-size:.75rem;text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.critical,.high{color:var(--bad)}.medium,.process{color:var(--warn)}
+code{font:12.5px ui-monospace,monospace;display:block;background:var(--bg);padding:6px 8px;border-radius:6px;margin:5px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 ui-monospace,monospace;background:var(--bg);padding:10px;border-radius:7px}
+.spot{outline:3px solid var(--accent);outline-offset:3px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--card);border:2px solid var(--accent);border-radius:10px;padding:12px;box-shadow:0 6px 30px #0006;z-index:5}
+#tour[hidden]{display:none}
+body.touring{padding-bottom:220px}
+</style>
+</head>
+<body>
+<main>
+<h1>Payment change gate</h1>
+<p>Paste a change to a payment integration and learn whether it may go to QA, what to fix, and who may decide an exception, without sending it up the chain.</p>
+<p class="mute">A demonstration. The sample changes, keys and versions are made up. The checks are line patterns, not a full code analyser, and they do not replace a reviewer. Nothing you type is stored.</p>
+<div class="row"><button type="button" id="start-tour" class="quiet">Take the tour</button></div>
+<div class="cols">
+<div>
+<section id="s-change">
+<h2>1. The change</h2>
+<label for="sample">Sample change</label>
+<select id="sample"></select>
+<label for="title">Title</label>
+<input type="text" id="title" maxlength="120">
+<label for="code">Code (C# or Python)</label>
+<textarea id="code" maxlength="20000" spellcheck="false" autocapitalize="off"></textarea>
+</section>
+<section id="s-facts">
+<h2>2. What has been done</h2>
+<label class="tick"><input type="checkbox" id="significant">Significant work</label>
+<label class="tick"><input type="checkbox" id="design_note">Design note written before coding</label>
+<label class="tick"><input type="checkbox" id="checklist">Checklist and quality scan complete</label>
+<label class="tick"><input type="checkbox" id="second_reviewer">Second reviewer approved</label>
+<label class="tick"><input type="checkbox" id="failure_tests">Failure paths tested</label>
+<label class="tick"><input type="checkbox" id="training">Author's secure-coding training current</label>
+<label for="supported">Supported platform versions</label>
+<input type="text" id="supported" maxlength="200">
+<label for="tested">Versions this change was run on</label>
+<input type="text" id="tested" maxlength="200">
+<div class="two">
+<div><label for="open_critical">Open critical findings</label><input type="number" id="open_critical" min="0" max="999" inputmode="numeric"></div>
+<div><label for="open_high">Open high findings</label><input type="number" id="open_high" min="0" max="999" inputmode="numeric"></div>
+</div>
+<div class="row"><button type="button" id="check">Check this change</button></div>
+</section>
+</div>
+<div>
+<section id="s-result" aria-live="polite">
+<h2>3. Decision</h2>
+<div id="verdict" class="mute">Not checked yet.</div>
+<div id="findings"></div>
+</section>
+<section id="s-record">
+<h2>4. Decision record</h2>
+<p class="mute">Kept in writing so it is not argued again. Waivers and their reasons appear here.</p>
+<pre id="record">Check a change to write the record.</pre>
+<div class="row"><button type="button" id="copy" class="quiet">Copy record</button></div>
+</section>
+</div>
+</div>
+</main>
+<div id="tour" role="dialog" aria-labelledby="tour-text" hidden>
+<p id="tour-text"></p>
+<div class="row"><button type="button" id="next">Next</button><button type="button" id="stop" class="quiet">Close tour</button></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const TICKS = ["significant","design_note","checklist","second_reviewer","failure_tests","training"];
+const TEXTS = ["supported","tested","open_critical","open_high"];
+let samples = [], waivers = {}, step = -1;
+
+function el(tag, text, cls){ const e = document.createElement(tag); if(text) e.textContent = text; if(cls) e.className = cls; return e; }
+
+function stale(){
+  $("verdict").textContent = "Not checked yet."; $("verdict").className = "mute";
+  $("findings").replaceChildren(); $("record").textContent = "Check a change to write the record.";
+}
+
+function load(s){
+  waivers = {};
+  $("title").value = s.title; $("code").value = s.code;
+  TICKS.forEach(k => $(k).checked = s.facts[k]);
+  TEXTS.forEach(k => $(k).value = s.facts[k]);
+  stale();
+}
+
+async function check(){
+  const facts = {};
+  TICKS.forEach(k => facts[k] = $(k).checked);
+  facts.supported = $("supported").value; facts.tested = $("tested").value;
+  for (const k of ["open_critical","open_high"]) facts[k] = Math.min(999, Math.max(0, parseInt($(k).value, 10) || 0));
+  if (!$("code").value.trim()) { stale(); $("verdict").textContent = "Paste some code first."; return; }
+  let r;
+  try {
+    const res = await fetch("/api/check", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({title: $("title").value || "Untitled change", code: $("code").value, facts, waivers})});
+    if (!res.ok) throw new Error(res.status);
+    r = await res.json();
+  } catch (e) { stale(); $("verdict").textContent = "The check could not run. Try again."; return; }
+  show(r);
+}
+
+function show(r){
+  $("verdict").textContent = r.verdict; $("verdict").className = r.ready ? "ready" : "held";
+  $("findings").replaceChildren(...r.findings.map(f => {
+    const d = el("div", "", "f");
+    d.append(el("div", f.severity + (f.waived ? " · waived" : ""), "sev " + f.severity), el("strong", f.problem));
+    if (f.line) d.append(el("code", "line " + f.line + ": " + f.detail));
+    else if (f.detail) d.append(el("div", f.detail, "mute"));
+    d.append(el("div", "Fix: " + f.fix), el("div", f.decides, "mute"));
+    if (f.waivable) {
+      const l = el("label", "Reason for waiving: " + f.problem.toLowerCase()), i = el("input"), b = el("button", f.waived ? "Withdraw waiver" : "Record waiver", "quiet");
+      i.type = "text"; i.maxLength = 300; i.id = "w-" + f.rule; i.value = f.reason; l.htmlFor = i.id; b.type = "button";
+      b.style.marginTop = "6px";
+      b.onclick = () => {
+        if (f.waived) delete waivers[f.rule];
+        else if (i.value.trim()) waivers[f.rule] = i.value.trim();
+        else { i.focus(); i.placeholder = "Write the reason first"; return; }
+        check();
+      };
+      d.append(l, i, b);
+    }
+    return d;
+  }));
+  $("record").textContent = r.record;
+}
+
+const TOUR = [
+  ["s-change", "Start with a sample: a first draft of a pay-invoice endpoint. You can also paste your own code."],
+  ["s-facts", "Record what the team has done: design note, second reviewer, failure tests, versions."],
+  ["s-result", "The gate has checked the draft. Security rules cannot be waived; some others a tech lead may waive with a written reason."],
+  ["s-record", "The decision and every waiver are written down. Then pick the reviewed version of the same endpoint and check it again."]
+];
+function tour(n){
+  document.querySelectorAll(".spot").forEach(e => e.classList.remove("spot"));
+  step = n;
+  const on = n >= 0 && n < TOUR.length;
+  $("tour").hidden = !on; document.body.classList.toggle("touring", on);
+  if (!on) return;
+  if (n === 0) { $("sample").value = samples[0].id; load(samples[0]); }
+  if (n === 2) check();
+  const target = $(TOUR[n][0]);
+  target.classList.add("spot"); target.scrollIntoView({block:"start", behavior:"smooth"});
+  $("tour-text").textContent = (n + 1) + " of " + TOUR.length + ". " + TOUR[n][1];
+  $("next").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+}
+
+$("start-tour").onclick = () => samples.length && tour(0);
+$("next").onclick = () => tour(step + 1);
+$("stop").onclick = () => tour(-1);
+$("check").onclick = () => { check().then(() => $("s-result").scrollIntoView({block:"start", behavior:"smooth"})); };
+$("sample").onchange = e => load(samples.find(s => s.id === e.target.value));
+$("copy").onclick = () => navigator.clipboard.writeText($("record").textContent).then(() => $("copy").textContent = "Copied", () => $("copy").textContent = "Select the text to copy");
+["s-change","s-facts"].forEach(id => $(id).addEventListener("input", e => { if (e.target.id !== "sample") stale(); }));
+
+fetch("/api/samples").then(r => r.json()).then(all => {
+  samples = all;
+  $("sample").replaceChildren(...all.map(s => { const o = el("option", s.title); o.value = s.id; return o; }));
+  load(all[0]);
+}).catch(() => $("verdict").textContent = "Samples could not load. Reload the page.");
+</script>
+</body>
+</html>
