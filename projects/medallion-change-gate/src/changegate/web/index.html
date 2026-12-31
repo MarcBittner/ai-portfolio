@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source change gate</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--mute:#53616f;--line:#d9dee5;--blue:#1d4ed8;--bad:#a4161a;--ok:#166534}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px}h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.mute{color:var(--mute);font-size:.92rem}button{font:inherit;border:1px solid var(--blue);background:var(--card);color:var(--blue);border-radius:8px;padding:9px 14px;cursor:pointer}
+button.main,button[aria-pressed=true]{background:var(--blue);color:#fff}.row{display:flex;flex-wrap:wrap;gap:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef1f5;border-radius:8px;padding:10px;font-size:.82rem;margin:8px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right}td:first-child,th:first-child{text-align:left}
+td.off{color:var(--bad);font-weight:600}.banner{font-weight:700;font-size:1.15rem}.held{border:2px solid var(--bad)}.held .banner{color:var(--bad)}
+.pub{border:2px solid var(--ok)}.pub .banner{color:var(--ok)}#tour{border:2px solid var(--blue)}ul{padding-left:1.1em;margin:.3em 0}summary{cursor:pointer}
+</style></head><body><main>
+<h1>Source change gate</h1>
+<p class="mute">An application team changes a PostgreSQL table. Before it ships, rebuild the warehouse layers with that change and see which tests and reports break. All data is made up, and this demo builds in SQLite, not in a real warehouse.</p>
+<section class="card" id="tour" aria-live="polite"><h2 id="tourTitle"></h2><p id="tourText"></p>
+<div class="row"><button class="main" id="tourNext"></button><button id="tourSkip">Close tour</button></div></section>
+<section class="card"><h2>1. Pick the change</h2><div class="row" id="changes"></div><div id="ticket"></div>
+<div class="row"><button class="main" id="try">Try the change</button></div></section>
+<div id="result" aria-live="polite"></div>
+<section class="card"><h2 id="goldTitle">What the reports show today</h2><div id="gold"></div></section>
+<details class="card"><summary>The models and tests behind it</summary><div id="models"></div></details>
+</main><script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NAMES = {gold_funded_by_month:"Finance: funded by month", gold_late_rate_by_state:"Risk: late rate by state (%)"};
+let changes = [], picked = "cents", step = 0;
+
+function table(rows, ref) {
+  const cols = Object.keys(rows[0]);
+  return '<div class="scroll"><table><tr>' + cols.map(c => "<th>" + esc(c.replace("_usd"," $").replace("_pct"," %").replace("_"," ")) + "</th>").join("") + "</tr>" +
+    rows.map((r, i) => "<tr>" + cols.map(c => {
+      const off = ref && (!ref[i] || ref[i][c] !== r[c]);
+      return "<td" + (off ? ' class="off"' : "") + ">" + esc(typeof r[c] === "number" ? r[c].toLocaleString("en-US") : r[c]) + "</td>";
+    }).join("") + "</tr>").join("") + "</table></div>";
+}
+const golds = (g, ref) => Object.entries(g).map(([k, rows]) => "<h3>" + esc(NAMES[k]) + "</h3>" + table(rows, ref && ref[k])).join("");
+
+function choose(id) {
+  picked = id;
+  const c = changes.find(x => x.id === id);
+  $("ticket").innerHTML = "<p>" + esc(c.ticket) + "</p><pre>" + esc(c.ddl) + "</pre>";
+  for (const b of $("changes").children) b.setAttribute("aria-pressed", b.dataset.id === id);
+  $("result").innerHTML = "";
+}
+
+async function run(fixed) {
+  let d;
+  try {
+    const r = await fetch("/api/run/" + picked + (fixed ? "?fixed=true" : ""));
+    if (!r.ok) throw new Error(r.status);
+    d = await r.json();
+  } catch (e) {
+    $("result").innerHTML = '<section class="card held"><p class="banner">The check did not run. Press the button again.</p></section>';
+    return;
+  }
+  const verdict = d.published ? (fixed ? "Passed with the repair: safe to ship together" : "Passed: safe to ship")
+    : "Held: reports keep the last good numbers";
+  let html = '<section class="card ' + (d.published ? "pub" : "held") + '"><p class="banner">' + verdict + "</p>";
+  html += "<h2>Who reads what changes</h2><ul>" + d.impact.map(i => "<li><b>" + esc(i.column) + "</b> " +
+    (i.silver ? "→ " + esc(i.silver) + " → " + i.gold.map(esc).join(", ") + " → " + i.readers.map(esc).join(", ") : "is read by no model yet") + "</li>").join("") + "</ul>";
+  if (d.errors.length) html += "<h2>The build failed</h2>" + d.errors.map(e => "<pre>" + esc(e.model + ": " + e.error) + "</pre>").join("");
+  else html += "<h2>Tests</h2><ul>" + d.tests.map(t => "<li>" + (t.failed ? "✗ <b>" + esc(t.test) + ": " + t.failed + " rows fail</b><br><span class='mute'>for example " +
+    esc(t.example.map(x => Object.entries(x).map(p => p.join(" ")).join(", ")).join(" | ")) + "</span>" : "✓ " + esc(t.test)) + "</li>").join("") + "</ul>";
+  if (!d.published && !d.errors.length) html += "<h2>What the reports would have shown without the tests</h2><p class='mute'>Red differs from today.</p>" + golds(d.unchecked, d.today);
+  if (!d.published) html += "<h2>2. Repair</h2><p>" + esc(d.fix.note) + "</p><pre>" + esc(Object.values(d.fix.sql).join(";\n\n")) + '</pre><button class="main" id="fix">Apply the repair and rebuild</button>';
+  $("result").innerHTML = html + "</section>";
+  if ($("fix")) $("fix").onclick = () => run(true);
+  $("goldTitle").textContent = d.published ? "What the reports show after publishing" : "What the reports show now (last good build)";
+  $("gold").innerHTML = golds(d.live, d.today);
+  $("result").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+const TOUR = [
+  ["Tour 1 of 4: a quiet change", "Loan amounts move to cents. The column keeps its name and type, so nothing crashes. Press the button to try it.", "Try the cents change", () => { choose("cents"); return run(false); }],
+  ["Tour 2 of 4: caught before the report", "The range test failed, so the new build was not published. The red numbers are what Finance would have seen. Now apply the repair.", "Apply the repair", () => run(true)],
+  ["Tour 3 of 4: a new status value", "The repair passed. Next, late loans move to a new status. Without a test, the late rate would look better than it is.", "Try the new status", () => { choose("hardship"); return run(false); }],
+  ["Tour 4 of 4: your turn", "Try the rename, which breaks the build, or the new column, which is safe. Each run starts from the same made-up data.", "Finish tour", () => { $("tour").hidden = true; }],
+];
+function showStep() { [$("tourTitle").textContent, $("tourText").textContent, $("tourNext").textContent] = TOUR[step]; }
+$("tourNext").onclick = async () => { await TOUR[step][3](); if (step < TOUR.length - 1) { step++; showStep(); } };
+$("tourSkip").onclick = () => $("tour").hidden = true;
+$("try").onclick = () => run(false);
+
+fetch("/api/start").then(r => r.json()).then(d => {
+  changes = d.changes;
+  $("changes").innerHTML = changes.map(c => '<button data-id="' + c.id + '">' + esc(c.label) + "</button>").join("");
+  for (const b of $("changes").children) b.onclick = () => choose(b.dataset.id);
+  choose(picked); showStep();
+  $("gold").innerHTML = golds(d.gold);
+  $("models").innerHTML = Object.entries(d.models).map(([k, v]) => "<h3>" + esc(k) + "</h3><pre>" + esc(v) + "</pre>").join("") +
+    "<h3>Tests</h3><ul>" + d.tests.map(t => "<li>" + esc(t.test) + "</li>").join("") + "</ul>";
+});
+</script></body></html>

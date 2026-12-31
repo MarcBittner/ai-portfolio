@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 2453](https://img.shields.io/badge/projects-2453-blueviolet)](#live-demos)
+[![Projects: 2](https://img.shields.io/badge/projects-2-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -178,7 +178,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2291 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2292 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2478,6 +2478,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2281 | **tenant-themed-request-console** | One front end for three made-up organisations and three audiences (member, partner pharmacy, internal benefits staff). | FastAPI · UI | [open ↗](https://tenant-themed-request-console.demo.tanglement.ai) | [README](projects/tenant-themed-request-console/README.md) |
 | 2282 | **us-release-gate** | A product platform is shared worldwide and has to ship into a US deployment. This checks one deployment before release: what data leaves, whether the units match the tested versions, which requirements have current proof, which risks have an owner and a date, and whether US additions stay on the shared platform or have become a separate copy. | FastAPI · UI | [open ↗](https://us-release-gate.demo.tanglement.ai) | [README](projects/us-release-gate/README.md) |
 | 2283 | **work-waiting-desk** | Internal work often waits at one step while people blame another. This app reads a log of step times, names the step with the most waiting, checks the open items at that step by rule and leaves the exceptions to a person. | FastAPI · UI | [open ↗](https://work-waiting-desk.demo.tanglement.ai) | [README](projects/work-waiting-desk/README.md) |
+| 2284 | **medallion-change-gate** | An application team changes a PostgreSQL table, and a lender's finance or risk report is wrong the next morning. | FastAPI · UI | [open ↗](https://medallion-change-gate.demo.tanglement.ai) | [README](projects/medallion-change-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
