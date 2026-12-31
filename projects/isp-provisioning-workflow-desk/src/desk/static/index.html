@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Provisioning workflow desk for an internet provider</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="ui.js"></script>
+</head>
+<body>
+<header>
+  <h1>Provisioning workflow desk</h1>
+  <p>Design what happens when a provider installs, suspends or upgrades a subscriber, try it on sample lines, and see who would be left billed, offline or half set up. All data here is made up. No real network is touched.</p>
+  <button id="tourstart" type="button">Take the tour</button>
+</header>
+<main>
+  <section id="network">
+    <h2>1. The network found in discovery</h2>
+    <ul id="layers"></ul>
+    <label><input type="checkbox" id="dslamHasApi"> The old DSLAM has an API</label>
+    <label><input type="checkbox" id="billingHasApi"> Billing has an API</label>
+    <label><input type="checkbox" id="wirelessSlow"> Wireless controller often times out</label>
+  </section>
+  <section id="workflow">
+    <h2>2. The workflow</h2>
+    <div class="tabs">
+      <button type="button" id="ev-install">New install</button>
+      <button type="button" id="ev-suspend">Suspend for non-payment</button>
+      <button type="button" id="ev-upgrade">Speed upgrade</button>
+    </div>
+    <ol id="steps"></ol>
+    <div id="spare" class="tabs"></div>
+    <label><input type="checkbox" id="retry"> Retry equipment timeouts</label>
+    <label><input type="checkbox" id="rollback"> Undo earlier steps on failure</label>
+    <label>Old DSL lines
+      <select id="dsl">
+        <option value="api">call the API</option>
+        <option value="adapter">command-line adapter</option>
+        <option value="technician">technician ticket</option>
+      </select>
+    </label>
+    <details><summary>Show as TypeScript</summary><pre id="code"></pre></details>
+  </section>
+  <section id="dryrun">
+    <h2>3. Dry run</h2>
+    <button type="button" id="run" class="main">Run on 10 subscribers</button>
+    <p id="score" role="status">Not run yet.</p>
+    <div id="fixbox" hidden>
+      <p id="fixtext"></p>
+      <button type="button" id="fixbtn" class="main">Apply this fix</button>
+    </div>
+    <div id="rows"></div>
+  </section>
+  <section id="hand">
+    <h2>4. Hand over to engineering</h2>
+    <pre id="doc"></pre>
+    <button type="button" id="copy">Copy requirements</button>
+  </section>
+</main>
+<div id="tour" hidden>
+  <p id="tourtext"></p>
+  <button type="button" id="tournext">Next</button>
+  <button type="button" id="tourend">Close</button>
+</div>
+</body>
+</html>

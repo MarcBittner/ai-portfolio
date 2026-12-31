@@ -1,0 +1,28 @@
+:root{--ink:#14202b;--mut:#5a6772;--line:#d5dde3;--bg:#f4f6f8;--card:#fff;--acc:#0b5cad;--bad:#a3261b;--good:#17663a}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1180px;margin:0 auto;padding:14px}
+h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.1rem;margin:0 0 .6rem}
+main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);padding-bottom:45vh}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;scroll-margin-top:8px}
+section.lit{outline:3px solid var(--acc)}
+ul,ol{padding-left:1.1rem}
+label{display:block;padding:6px 0}
+button,select{font:inherit;min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:6px 12px}
+button{cursor:pointer}button:disabled{opacity:.35}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button.small{min-width:40px;padding:4px 10px}
+[aria-pressed=true]{background:var(--ink);color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#steps{list-style:none;padding:0}
+#steps li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.ctl{display:flex;gap:4px;flex:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:8px;padding:10px;font-size:.85rem}
+#score{font-weight:700;font-size:1.15rem}.good{color:var(--good)}.bad{color:var(--bad)}
+#rows details{border-left:5px solid var(--good);padding:6px 8px;margin:6px 0;background:var(--bg)}
+#rows details.broken{border-color:var(--bad)}#rows details.waiting{border-color:#b7791f}#rows details.clean-stop{border-color:var(--mut)}
+summary{cursor:pointer;min-height:28px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px}
+#tour[hidden]{display:none}
+#tour p{margin:.2rem 0 .6rem}
