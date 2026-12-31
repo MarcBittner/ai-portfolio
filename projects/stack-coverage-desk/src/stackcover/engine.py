@@ -27,7 +27,8 @@ _ROWS = [
     ("print", "Bill print and mail", 2008, "legacy", "US", "acquired", "none", True, ["citizen records"], False, "0 1 0 0 0 0"),
     ("bi", "Reporting and analytics", 2023, "current", "US", "built here", "none", False, ["citizen records"], True, "2 2 1 1 1 0"),
 ]
-STACKS = {r[0]: dict(zip(("id", "name", "built", "age", "region", "origin", "flow", "connected", "data", "internet"), r[:10], strict=True), controls=dict(zip(LAYERS, map(int, r[10].split()), strict=True))) for r in _ROWS}
+_KEYS = ("id", "name", "built", "age", "region", "origin", "flow", "connected", "data", "internet")
+STACKS = {r[0]: dict(zip(_KEYS, r[:10], strict=True), controls=dict(zip(LAYERS, map(int, r[10].split()), strict=True))) for r in _ROWS}
 # A control that cannot be installed on the platform as it is.
 BLOCKED = {("util", "endpoint"): "the billing server runs an operating system the agent no longer supports",
            ("oldpay", "identity"): "its own login screen cannot use single sign-on"}
