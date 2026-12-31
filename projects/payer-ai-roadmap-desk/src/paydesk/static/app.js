@@ -48,6 +48,7 @@ function drawIdeas() {
 
 function card(r) {
   const box = el("div", undefined, r.wave ? "item" : "item out");
+  if (r.coverage) box.classList.add("coverage");
   box.append(el("strong", r.name), el("p", r.pattern_text),
     el("p", `${r.hours.toLocaleString("en-US")} hours a month · ${money(r.yearly)} a year · build ${money(r.build)} · ${r.payback === null ? "never pays back" : `pays back in ${r.payback} months`}`));
   if (r.why) box.append(el("p", r.why[0].toUpperCase() + r.why.slice(1), "why"));
@@ -98,9 +99,9 @@ async function judge() {
 const tour = [
   ["ideas-card", "Ten ideas a plan's teams might bring to a workshop. Open one to change its volume or data readiness.", () => {}],
   ["road-card", "The roadmap ranks by yearly value for each build point. Coverage work and weak data cannot enter the first wave.", () => build()],
-  ["road-card", "Open Controls under any idea. Where coverage is at stake, the tool never denies care: a clinician decides.", () => { const d = $("road").querySelector("details"); if (d) d.open = true; }],
+  ["road-card", "Open Controls under any idea. Where coverage is at stake, the tool never denies care: a clinician decides.", () => { const d = $("road").querySelector(".coverage details"); if (d) d.open = true; }],
   ["readout-card", "The same plan as one page of plain text for the client's leaders.", () => build()],
-  ["pilot-card", "This pilot saves time but is right in 96.3% of cases; coverage work needs 98%. So it stays a pilot.", () => judge()],
+  ["pilot-card", "This pilot saves time but is right in 96% of cases; coverage work needs 98%. So it stays a pilot.", () => judge()],
 ];
 let at = -1;
 
@@ -123,7 +124,7 @@ async function step(i) {
   $("tour-next").textContent = i === tour.length - 1 ? "Done" : "Next";
   document.querySelector(".lit")?.classList.remove("lit");
   $(id).classList.add("lit");
-  $(id).scrollIntoView({ block: "start" });
+  (i === 2 ? $(id).querySelector(".coverage") || $(id) : $(id)).scrollIntoView({ block: "start" });
 }
 
 async function main() {

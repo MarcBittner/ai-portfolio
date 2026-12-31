@@ -130,5 +130,5 @@ def pilot(coverage, cases, correct, overridden, minutes_before, minutes_after, u
     elif all(c[3] for c in checks):
         verdict, why = "Go", "Move to production with the same measures watched every week."
     else:
-        verdict, why = "Hold", "Keep it a pilot until: " + ", ".join(c[0].lower() for c in checks if not c[3]) + "."
+        verdict, why = "Hold", "Keep it a pilot until these pass: " + ", ".join(c[0].lower() for c in checks if not c[3]) + "."
     return {"verdict": verdict, "why": why, "checks": [dict(zip(["name", "got", "need", "ok"], c, strict=True)) for c in checks]}
