@@ -50,7 +50,7 @@ def _order(dropped: set[str]) -> tuple[list[str], dict[str, str]]:
 def plan(budget_k: int, leads: int, launch_q: int, reclaim: bool, dropped: set[str]) -> dict:
     """launch_q: index into QUARTERS; a system is in time when it is finished before that quarter."""
     rows = contracts()
-    freed = 0
+    freed = sum(c["save_k"] for c in rows) if reclaim else 0
     pot = [budget_k + freed, budget_k + freed]
     busy = [0] * len(QUARTERS)
     end: dict[str, int] = {}
