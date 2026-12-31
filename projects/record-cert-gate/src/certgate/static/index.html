@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can this software update ship? Release check against US certification rules</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/page.css">
+</head>
+<body>
+<main>
+<header>
+<h1>Can this software update ship without breaking its federal certification?</h1>
+<p class="lede">US medical record software is <b>certified</b>: the government's approval that it meets set tests and rules.
+<b>In:</b> one made-up update with 8 changes. <b>Out:</b> ship or stop, with the rule behind each change.</p>
+<div class="bar">
+<button id="go" type="button" class="primary">Check this update</button>
+<button id="tourBtn" type="button">Tour</button>
+<button id="reset" type="button">Reset</button>
+</div>
+</header>
+<section id="verdict" aria-live="polite" hidden></section>
+<h2 id="listHead">The 8 changes in this update</h2>
+<p class="hint" id="hint">Press <b>Check this update</b> for the answer. Untick a box to see it change.</p>
+<ol id="changes"></ol>
+<footer>
+<p>Made-up software, changes and results. Which change touches which rule, and holding a release on it, is <b>our reading, not legal advice</b>; the table is written by hand.</p>
+<p id="asOf"></p>
+<p>Only the six rules quoted here are checked. Real certification has more.</p>
+</footer>
+</main>
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+<p id="tourText"></p>
+<div class="bar"><button id="tourNext" type="button" class="primary">Next</button><button id="tourSkip" type="button">Close</button></div>
+</div>
+<script src="/static/page.js"></script>
+</body>
+</html>
