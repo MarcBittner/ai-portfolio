@@ -1,6 +1,7 @@
+from fastapi.testclient import TestClient
+
 from board.api import app
 from board.engine import COUNTRIES, TASKS, portfolio
-from fastapi.testclient import TestClient
 
 c = TestClient(app)
 
