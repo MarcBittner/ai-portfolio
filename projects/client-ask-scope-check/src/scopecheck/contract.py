@@ -2,7 +2,7 @@
 from datetime import date
 
 TITLE = "Statement of Work: Sales Dashboard"
-PARTIES = "Ferrow Home Supply (the Client) and the Consultancy. Both are made up."
+PARTIES = "Between Ferrow Home Supply (the Client) and your firm (the Consultancy). Made up."
 GO_LIVE = date(2027, 3, 12)
 RATE = 165
 EXTRA_HOURS_PER_DAY = 4
@@ -67,7 +67,7 @@ MAILS = [
     {
         "id": "forecast", "label": "Add a sales forecast", "first": "Luis", "who": "Luis, sales director",
         "text": "Hi, the leadership team loved the preview. Could you also build a forecast of next quarter's sales into the "
-                "dashboard? Would be great to have it for go-live.",
+                "dashboard? Would be great to have it when we launch.",
         "hours": 32,
     },
     {

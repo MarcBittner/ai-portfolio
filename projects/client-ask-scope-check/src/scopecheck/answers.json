@@ -55,17 +55,17 @@
   {
    "mail": "alerts",
    "run": 1,
-   "raw": "{\"verdict\": \"partly\", \"quote\": \"Alerts or messages triggered by the data, other than the Monday summary email, are not included.\", \"quote_included\": \"Filters for date, region and store on every page of the dashboard.\", \"asked_included\": \"a region filter on the store page\", \"asked_outside\": \"text alerts to store managers when daily sales drop sharply\"}"
+   "raw": "{\"verdict\": \"partly\", \"quote\": \"Alerts or messages triggered by the data, other than the Monday summary email, are not included.\", \"quote_included\": \"Filters for date, region and store on every page of the dashboard.\", \"asked_included\": \"region filter on the store page\", \"asked_outside\": \"text alerts to store managers for sharp drops in daily sales\"}"
   },
   {
    "mail": "alerts",
    "run": 2,
-   "raw": "{\"verdict\": \"partly\", \"quote\": \"Alerts or messages triggered by the data, other than the Monday summary email, are not included.\", \"quote_included\": \"Filters for date, region and store on every page of the dashboard.\", \"asked_included\": \"a region filter on the store page\", \"asked_outside\": \"text alerts to store managers for sharp drops in daily sales\"}"
+   "raw": "{\"verdict\": \"partly\", \"quote\": \"Alerts or messages triggered by the data, other than the Monday summary email, are not included.\", \"quote_included\": \"Filters for date, region and store on every page of the dashboard.\", \"asked_included\": \"region filter on the store page\", \"asked_outside\": \"text alerts to store managers for sharp daily sales drops\"}"
   },
   {
    "mail": "alerts",
    "run": 3,
-   "raw": "{\"verdict\": \"partly\", \"quote\": \"Alerts or messages triggered by the data, other than the Monday summary email, are not included.\", \"quote_included\": \"Filters for date, region and store on every page of the dashboard.\", \"asked_included\": \"a region filter on the store page\", \"asked_outside\": \"text alerts to store managers when daily sales drop sharply\"}"
+   "raw": "{\"verdict\": \"partly\", \"quote\": \"Alerts or messages triggered by the data, other than the Monday summary email, are not included.\", \"quote_included\": \"Filters for date, region and store on every page of the dashboard.\", \"asked_included\": \"region filter on the store page\", \"asked_outside\": \"text alerts to store managers when daily sales drop sharply\"}"
   },
   {
    "mail": "alerts",
@@ -75,12 +75,12 @@
   {
    "mail": "alerts",
    "run": 5,
-   "raw": "{\"verdict\": \"partly\", \"quote\": \"Alerts or messages triggered by the data, other than the Monday summary email, are not included.\", \"quote_included\": \"Filters for date, region and store on every page of the dashboard.\", \"asked_included\": \"a region filter on the store page\", \"asked_outside\": \"text alerts to store managers when daily sales drop sharply\"}"
+   "raw": "{\"verdict\": \"partly\", \"quote\": \"Alerts or messages triggered by the data, other than the Monday summary email, are not included.\", \"quote_included\": \"Filters for date, region and store on every page of the dashboard.\", \"asked_included\": \"region filter on the store page\", \"asked_outside\": \"text alerts to store managers on sharp daily sales drops\"}"
   },
   {
    "mail": "stars",
    "run": 1,
-   "raw": "{\"verdict\": \"out\", \"quote\": \"Work not listed in section 2 is done only after both parties sign a change order stating the hours, the price and the new go-live date.\", \"quote_included\": \"\", \"asked_included\": \"\", \"asked_outside\": \"website star rating next to each product\"}"
+   "raw": "{\"verdict\": \"out\", \"quote\": \"Adding any other data source is a change to this Statement of Work.\", \"quote_included\": \"\", \"asked_included\": \"\", \"asked_outside\": \"website star ratings on the product page\"}"
   },
   {
    "mail": "stars",
@@ -90,17 +90,17 @@
   {
    "mail": "stars",
    "run": 3,
-   "raw": "{\"verdict\": \"out\", \"quote\": \"Adding any other data source is a change to this Statement of Work.\", \"quote_included\": \"\", \"asked_included\": \"\", \"asked_outside\": \"website star rating for each product\"}"
+   "raw": "{\"verdict\": \"out\", \"quote\": \"Adding any other data source is a change to this Statement of Work.\", \"quote_included\": \"\", \"asked_included\": \"\", \"asked_outside\": \"website star rating column for each product\"}"
   },
   {
    "mail": "stars",
    "run": 4,
-   "raw": "{\"verdict\": \"out\", \"quote\": \"Work not listed in section 2 is done only after both parties sign a change order stating the hours, the price and the new go-live date.\", \"quote_included\": \"\", \"asked_included\": \"\", \"asked_outside\": \"website star rating for each product\"}"
+   "raw": "{\"verdict\": \"out\", \"quote\": \"Adding any other data source is a change to this Statement of Work.\", \"quote_included\": \"\", \"asked_included\": \"\", \"asked_outside\": \"website star rating column for each product\"}"
   },
   {
    "mail": "stars",
    "run": 5,
-   "raw": "{\"verdict\": \"out\", \"quote\": \"Adding any other data source is a change to this Statement of Work.\", \"quote_included\": \"\", \"asked_included\": \"\", \"asked_outside\": \"website star ratings for each product\"}"
+   "raw": "{\"verdict\": \"out\", \"quote\": \"Work not listed in section 2 is done only after both parties sign a change order stating the hours, the price and the new go-live date.\", \"quote_included\": \"\", \"asked_included\": \"\", \"asked_outside\": \"website star rating next to each product\"}"
   }
  ]
 }

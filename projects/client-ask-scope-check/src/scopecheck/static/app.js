@@ -40,6 +40,7 @@ function clearResult() {
   turn++;
   state = { take: null, hours: null };
   $("result").hidden = true;
+  $("reset").hidden = true;
   $("copied").textContent = "";
   contract();
 }
@@ -59,6 +60,7 @@ async function check() {
   }
   if (mine !== turn) return;
   $("result").hidden = false;
+  $("reset").hidden = false;
   $("copied").textContent = "";
   if (!r || r.refused) {
     $("verdictcard").className = "card";
