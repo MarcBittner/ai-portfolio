@@ -22,7 +22,7 @@ def keys():
 def findings(estate):
     out = []
     for k in estate:
-        def add(rule, severity, found, action):
+        def add(rule, severity, found, action, k=k):
             out.append({"id": f"{k['name']}:{rule}", "key": k["name"], "rule": rule, "severity": severity,
                         "found": found, "action": action})
 
