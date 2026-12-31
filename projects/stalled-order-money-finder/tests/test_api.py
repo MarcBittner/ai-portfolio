@@ -48,3 +48,16 @@ def test_bad_runs_are_refused_with_a_reason(client):
         r = client.post("/api/run", json=body)
         assert r.status_code == 422, body
     assert client.post("/api/run", content=b"x" * 30000).status_code == 413
+
+
+def test_the_page_shows_medicares_list_word_for_word(client):
+    page = client.get("/").text
+    for element in (
+        "Beneficiary's name or Medicare Beneficiary Identifier (MBI)",
+        "Order Date",
+        "General description of the item",
+        "Quantity to be dispensed, if applicable",
+        "Treating Practitioner Name or NPI",
+        "Treating practitioner's signature",
+    ):
+        assert f"<li>{element}</li>" in page

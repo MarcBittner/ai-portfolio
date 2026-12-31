@@ -39,6 +39,7 @@ ul{padding:0;margin:0 0 10px;list-style:none}
 #letters li.struck{opacity:.55}
 #letters li.struck .letter{text-decoration:line-through}
 #letters .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;margin-bottom:4px}
+.elements{list-style:disc;padding-left:20px}
 .flag{color:#8a5a00;font-size:.83rem}
 .verdict{font-size:1.15rem;font-weight:700}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;margin:0 auto;max-width:560px;background:#fff;border:2px solid #14563f;

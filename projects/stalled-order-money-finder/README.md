@@ -20,7 +20,7 @@ All orders, notes and replies are made up.
 ## Try it
 
 1. Read the two boxes. **Most money lost** is "Signed up → paperwork complete". **Most people lost** is a different step.
-2. Press **Prepare the requests**. A list appears, one short request for each order that a doctor's office can fix, each naming the missing item.
+2. Press **Prepare the requests**. A list appears: one request per order a doctor's office can fix, naming the missing item.
 3. Press **Send approved (106) and run four weeks**. You see whether the orders asked first came back more often than those not yet asked, with a range, and the **Most money lost** box changes.
 4. Press **Reset sample data**, **Prepare the requests**, **Strike all**, press **Struck. Approve again** on two requests, then send. The page says **Cannot be told yet**.
 
@@ -39,16 +39,16 @@ All orders, notes and replies are made up.
 ## Who runs it this way
 
 - The six items on a written order come from [Medicare article A55426](https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleId=55426). The order must reach the supplier before a claim is sent. This demo asks the same of every insurer.
-- The [UK government's guide to evaluation](https://www.gov.uk/government/publications/the-magenta-book/magenta-book-central-government-guidance-on-evaluation-html) describes stepped-wedge trials, where groups get a change one after another in random order. This demo draws single orders by lot.
+- The [UK government's guide to evaluation](https://www.gov.uk/government/publications/the-magenta-book/magenta-book-central-government-guidance-on-evaluation-html) describes stepped-wedge trials: groups get a change in turn, in random order. Here single orders are drawn.
 - The range on the difference is Newcombe's method, as in [statsmodels](https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.confint_proportions_2indep.html). `effect.py` writes it out, tested against that library's values.
 
 ## How the AI is kept honest
 
 - **The model only reads notes.** It picks one reason from a fixed list or "unclear". An answer off the list becomes "unclear".
-- **Code counts the money and writes the requests.** Each missing item is named by a fixed sentence, so the model cannot invent one.
-- **It was measured.** The labels for 60 notes were committed before the model read any note. Its recorded answers: 60 right, 0 wrong. A word-matching rule got 45. The notes are made up and clean, so this says little about real ones.
+- **Code counts the money and writes the requests.** A fixed sentence names each missing item.
+- **It was measured.** The labels for 60 notes were committed before the model read any note. Its recorded answers: 60 right, 0 wrong. A word-matching rule got 45. The notes are clean and made up, so this says little.
 - **The page says who read.** Recorded answers by default. With `LLM_GATEWAY_URL` set, a live model reads all notes at start. If it fails or skips one, the recorded answers stay.
-- **Effect is measured, not assumed.** The two halves are compared over the first two weeks. If the range includes zero, the page says it cannot be told. The replies are invented in `replies.py`, so the effect shown is one that file put there.
+- **Effect is measured, not assumed.** The two halves are compared over the first two weeks. If the range includes zero, the page says it cannot be told. The replies are invented in `replies.py`, so that file put the effect there.
 
 ![The four weeks after sending, with the measured difference](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/stalled-order-money-finder/docs/detail.png)
 
@@ -99,7 +99,7 @@ Then open http://localhost:8080.
 - **Data:** money is the value of the shipments that did not happen, up to two per order.
 - **Tests:** money, comparison, range, lot, request text, model failures, refused input.
 - **Assumption:** an order standing still has not been lost for good. The doctor's office may still answer.
-- **Left out:** forecasts, sending, sign-in and a customer database. None of them answers the question.
+- **Left out:** forecasts, sending and sign-in. None answers the question.
 - **Main choice:** a lot with a delayed half, not a before and after comparison, which would mix the effect with whatever else changed.
 - **At ten times the size:** orders would live in a database, notes would be read once when written, and the list would be paged.
 - **Real data:** these notes would be health information. In the US, a [covered entity needs written assurance](https://www.law.cornell.edu/cfr/text/45/164.502) from a business associate, such as a model provider, before sharing it.
