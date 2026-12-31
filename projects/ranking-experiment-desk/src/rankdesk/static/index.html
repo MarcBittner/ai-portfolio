@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Ranking experiment desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#9aa7b4;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);overflow-wrap:anywhere}
+main{max-width:920px;margin:auto;padding:14px}h1{font-size:21px;margin:4px 0}h2{font-size:17px;margin:22px 0 8px}
+p{margin:6px 0}.dim{color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+button{font:inherit;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:9px 12px;min-height:42px;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#04111f;font-weight:600}button:disabled{opacity:.4}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--dim);gap:3px;flex:1 1 140px;min-width:0}
+label.tick{flex-direction:row;align-items:center;gap:8px;min-height:42px}
+select,input[type=number]{font:inherit;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%;min-height:42px}
+input[type=range]{width:100%;min-height:34px}
+.verdict{font-size:19px;font-weight:700;border:2px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+.better,.ship{color:var(--ok);border-color:var(--ok)}.unclear,.wait,.no-difference{color:var(--warn);border-color:var(--warn)}.worse,.stop,.invalid{color:var(--bad);border-color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+ul{list-style:none;padding:0;margin:0}li{padding:7px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
+.err{color:var(--bad);min-height:1.5em}
+#tour{border-color:var(--acc)}#tour.floating{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;z-index:2;box-shadow:0 0 18px #000d}body.touring{padding-bottom:240px}.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Ranking experiment desk</h1>
+<p>Which games should a player see next? Mix four signals, check the list on a week it has not seen, look at one player's list and why, then read the A/B test before you ship.</p>
+<p class="dim">All players, games and numbers are made up. The players have hidden tastes, so a better list can be found; the point is how it is measured.</p>
+<div class="card" id="tour">
+<strong id="tourtitle">Guided tour</strong>
+<p id="tourtext">Five steps, about two minutes: a baseline, a better mix, one player, a sound A/B test and a broken one.</p>
+<div class="row"><button class="p" id="tournext">Start the tour</button><button id="tourstop">Close</button></div>
+</div>
+
+<h2>1. The mix</h2>
+<div class="card">
+<div class="row" id="sliders"></div>
+<div class="row"><button id="preset-pop">Popular only</button><button id="preset-blend">Blend</button><button class="p" id="run">Check offline</button></div>
+<div class="err" id="runerr" role="alert"></div>
+</div>
+<div id="offline" aria-live="polite"></div>
+
+<h2>2. One player</h2>
+<div class="card">
+<div class="row"><label>Player<select id="player"></select></label><button id="show">Show this player's list</button></div>
+<div class="err" id="playererr" role="alert"></div>
+<div id="playerout" aria-live="polite"></div>
+</div>
+
+<h2>3. The A/B test</h2>
+<div class="card">
+<p class="dim">Half of the simulated visitors get the popular list, half get your mix. A hit is opening one of the five games shown.</p>
+<div class="row"><label>Visitors<select id="users"><option value="1000">1,000</option><option value="8000" selected>8,000</option><option value="30000">30,000</option></select></label>
+<label class="tick"><input type="checkbox" id="fault">Logging fault in arm B</label><button class="p" id="sim">Run the test</button></div>
+<div class="err" id="simerr" role="alert"></div>
+<div id="simout" aria-live="polite"></div>
+</div>
+
+<h2>4. Read your own test</h2>
+<div class="card">
+<p class="dim">Counts from any two-arm test. A is what you have now.</p>
+<div class="row"><label>Players in A<input id="users_a" type="number" value="12000"></label><label>Converted in A<input id="hits_a" type="number" value="1440"></label></div>
+<div class="row"><label>Players in B<input id="users_b" type="number" value="11950"></label><label>Converted in B<input id="hits_b" type="number" value="1590"></label></div>
+<div class="row"><label>Planned share for B<input id="share_b" type="number" step="0.05" value="0.5"></label><label>Smallest gain that matters<input id="smallest" type="number" step="0.005" value="0.02"></label></div>
+<p><button id="read">Read the result</button></p>
+<div class="err" id="readerr" role="alert"></div>
+<div id="readout" aria-live="polite"></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+const NAMES={popular:"Popular",played_together:"Played together",taste:"Player taste",trending:"Trending"};
+const BLEND={popular:.4,played_together:.6,taste:1,trending:0},POP={popular:1,played_together:0,taste:0,trending:0};
+async function call(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);
+  const d=await r.json().catch(()=>({error:"The server did not answer ("+r.status+")."}));
+  if(!r.ok)throw new Error(d.error||"Request failed ("+r.status+")");return d}
+const mix=()=>Object.fromEntries(Object.keys(NAMES).map(k=>[k,Number($(k).value)]));
+function setMix(m){for(const k in NAMES){$(k).value=m[k];$(k+"-v").textContent=m[k]}}
+async function guard(btn,err,out,work){
+  $(btn).disabled=true;$(err).textContent="";$(out).replaceChildren(el("p","Working…","dim"));
+  try{await work($(out))}catch(e){$(out).replaceChildren();$(err).textContent=e.message}
+  $(btn).disabled=false}
+const table=(head,rows)=>{const t=el("table");for(const [i,r] of [head,...rows].entries()){const tr=el("tr");for(const c of r)tr.append(el(i?"td":"th",c));t.append(tr)}return t};
+const f3=x=>x.toFixed(3),pc=x=>(x*100).toFixed(1)+"%",pts=x=>(x>=0?"+":"")+(x*100).toFixed(1);
+const run=()=>guard("run","runerr","offline",async out=>{
+  const d=await call("/api/evaluate",mix());
+  const words={better:"Better than the popular list",worse:"Worse than the popular list",unclear:"Not clearly different from the popular list"};
+  const card=el("div",undefined,"card");
+  card.append(el("p",`Weeks 1 to 7 to learn, week 8 held out, ${d.players} players who tried a new game that week. NDCG@5 is 1 when the games they tried are at the top of the list.`,"dim"),
+    table(["","Your mix","Popular"],[["NDCG@5",f3(d.candidate.ndcg),f3(d.popular.ndcg)],["Found one in five",pc(d.candidate.hit),pc(d.popular.hit)]]),
+    el("p",`Difference ${f3(d.difference.mean)}, 95% interval ${f3(d.difference.low)} to ${f3(d.difference.high)}. ${d.candidate.games_shown} of ${d.games_total} games appear in someone's five.`),
+    el("h2","By player group"),
+    table(["Group","Players","Your mix","Popular"],d.groups.map(g=>[g.group,g.players,f3(g.candidate),f3(g.popular)])));
+  if(d.misses.length){card.append(el("h2","Where it does worse"));const u=el("ul");
+    for(const m of d.misses)u.append(el("li",`${m.player} (${m.segment}) tried ${m.played.join(", ")}; shown ${m.shown.join(", ")}.`));card.append(u)}
+  out.replaceChildren(el("div",words[d.verdict],"verdict "+d.verdict),card)});
+const show=()=>guard("show","playererr","playerout",async out=>{
+  const d=await call("/api/player",{...mix(),player:$("player").value});
+  const nodes=[el("p",d.history.length?"Played: "+d.history.map(h=>`${h.game} (${h.about})`).join(", "):"Nothing played yet, so only what everyone does can be used.")];
+  if(d.held)nodes.push(el("div",d.held,"verdict wait"));
+  else{const u=el("ul");for(const [i,x] of d.list.entries())u.append(el("li",`${i+1}. ${x.game} (${x.about}): ${x.why}`));nodes.push(u)}
+  out.replaceChildren(...nodes)});
+const WORDS={ship:"Ship it",stop:"Do not ship",wait:"Keep running","no-difference":"No clear difference",invalid:"Result not usable"};
+function result(r){return[el("div",WORDS[r.verdict],"verdict "+r.verdict),el("p",r.why),
+  table(["","A","B"],[["Players",r.users_a.toLocaleString(),r.users_b.toLocaleString()],["Rate",pc(r.rate_a),pc(r.rate_b)]]),
+  el("p",`Difference ${pts(r.difference)} points, 95% interval ${pts(r.low)} to ${pts(r.high)}; p = ${r.p_value.toPrecision(2)}; split check p = ${r.split_p.toPrecision(2)}.`,"dim")]}
+const sim=()=>guard("sim","simerr","simout",async out=>{
+  const d=await call("/api/simulate",{...mix(),users:Number($("users").value),logging_fault:$("fault").checked});out.replaceChildren(...result(d.result))});
+const read=()=>guard("read","readerr","readout",async out=>{
+  const body={};for(const k of ["users_a","hits_a","users_b","hits_b","share_b","smallest"]){if($(k).value==="")throw new Error(k+": fill in a number");body[k]=Number($(k).value)}
+  const d=await call("/api/readout",body);out.replaceChildren(...result(d.result))});
+const go=id=>$(id).scrollIntoView({block:"start"});
+const TOUR=[
+ ["1 of 5: the baseline","Everyone gets the same popular games. This is the list to beat, checked on the held-out week.","Check popular only",async()=>{setMix(POP);await run();go("offline")}],
+ ["2 of 5: a better mix","Add what is played together and the player's own taste. Read the interval and the groups: new players gain least, because little is known about them.","Check the blend",async()=>{setMix(BLEND);await run();go("offline")}],
+ ["3 of 5: one player","Each line says which signal put the game there. A player with a play limit gets no list at all.","Show a player",async()=>{await show();go("player")}],
+ ["4 of 5: the A/B test","Offline is a guess about the future. Put the mix in front of half of the visitors and read the difference.","Run the test",async()=>{$("fault").checked=false;await sim();go("simout")}],
+ ["5 of 5: a broken test","Now arm B loses some players who did not click. Its rate looks even better. The split check catches it.","Run it with the fault",async()=>{$("fault").checked=true;await sim();go("simout")}]];
+let step=-1;
+function tourShow(){const t=TOUR[step];
+  $("tourtitle").textContent=t?t[0]:"Tour finished";
+  $("tourtext").textContent=t?t[1]:"Now move the sliders, pick another player, or read counts from your own test in part 4.";
+  $("tournext").textContent=t?t[2]:"Start again"}
+$("tournext").onclick=async()=>{
+  $("tournext").disabled=true;
+  if(step<0||step>=TOUR.length)step=0;else{await TOUR[step][3]();step++}
+  tourShow();$("tournext").disabled=false;$("tour").classList.add("floating");document.body.classList.add("touring")};
+$("tourstop").onclick=()=>{$("tour").classList.add("hidden");document.body.classList.remove("touring")};
+$("run").onclick=run;$("show").onclick=show;$("sim").onclick=sim;$("read").onclick=read;
+$("preset-pop").onclick=()=>setMix(POP);$("preset-blend").onclick=()=>setMix(BLEND);
+$("sliders").replaceChildren(...Object.entries(NAMES).map(([k,n])=>{
+  const l=el("label"),s=el("span",n+" "),v=el("b");v.id=k+"-v";s.append(v);
+  const i=el("input");i.type="range";i.id=k;i.min=0;i.max=1;i.step=.1;i.oninput=()=>v.textContent=i.value;l.append(s,i);return l}));
+setMix(POP);
+(async()=>{try{const d=await call("/api/setup");
+  $("player").replaceChildren(...d.players.map(p=>{const o=el("option",`${p.id} · ${p.segment}${p.play_limit?" · play limit":""}`);o.value=p.id;return o}));
+  $("player").value=(d.players.find(p=>p.segment==="regular"&&!p.play_limit)||d.players[0]).id}
+  catch(e){$("runerr").textContent=e.message}})();
+</script>
+</body>
+</html>
