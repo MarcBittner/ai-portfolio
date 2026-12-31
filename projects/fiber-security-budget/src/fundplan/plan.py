@@ -1,3 +1,5 @@
+from functools import partial
+
 import numpy as np
 
 from .data import LIMIT, PROJECTS, RISKS, STAFF_PER_YEAR, YEARS
@@ -29,16 +31,18 @@ def chain(pid, have):
     return out
 
 
+def worth(pid, done):
+    """Expected yearly loss removed per dollar, with what must come first."""
+    c = chain(pid, done)
+    return (expected_total(done) - expected_total(done + c)) / sum(BY_ID[x]["cost"] for x in c)
+
+
 def proposed_order():
     order = []
     while len(order) < len(PROJECTS):
-        base = expected_total(order)
-
-        def worth(pid):
-            c = chain(pid, order)
-            return (base - expected_total(order + c)) / sum(BY_ID[x]["cost"] for x in c)
-
-        order += chain(max((p["id"] for p in PROJECTS if p["id"] not in order), key=worth), order)
+        open_ids = [p["id"] for p in PROJECTS if p["id"] not in order]
+        best = max(open_ids, key=partial(worth, done=list(order)))
+        order += chain(best, order)
     return order
 
 
@@ -87,7 +91,7 @@ def summary(x):
     return {"mean": round(float(x.mean())), "low": round(float(lo)), "high": round(float(hi)), "bad": round(float(bad))}
 
 
-CURVE_AT = [round(i * 250_000) for i in range(0, 41)]
+CURVE_AT = [round(i * 250_000) for i in range(41)]
 
 
 def curve(x):
