@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release and configuration desk</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#1b232c}
+main{max-width:980px;margin:0 auto;padding:14px 14px 190px}
+h1{font-size:22px;margin:6px 0}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:12px;margin:12px 0;min-width:0;overflow-wrap:anywhere}
+button,select,input{font:inherit;padding:7px 10px;border:1px solid #6d7a89;border-radius:6px;background:#fff;color:inherit;max-width:100%}
+button{cursor:pointer}button.main{background:#14539a;border-color:#14539a;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.item{border-top:1px solid #e6eaef;padding:8px 0}
+.item input[type=text]{width:100%}
+.flag{border-left:4px solid #a11d1d;padding-left:8px;margin:8px 0}
+.bad{color:#a11d1d}.good{color:#146c2e}.muted{color:#56616e;font-size:13px}
+pre{background:#10161d;color:#e6edf3;padding:10px;border-radius:6px;overflow:auto;max-height:360px;font-size:12px;white-space:pre-wrap}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:#1b232c;color:#fff;border-radius:10px;padding:12px;z-index:9}
+#tour[hidden]{display:none}
+#tour button{color:#1b232c}
+.lit{outline:3px solid #e08a00;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Release and configuration desk</h1>
+<p>Before a new version of a trading platform moves to the next environment: see which versions and settings change, what each setting does, what stops the deployment, and get the release notes, Ansible variables and runbook. The platform, its components and every value are made up. Nothing is deployed from this page.</p>
+<div class="row"><button class="main" id="tourStart">Take the tour</button><button id="reset">Start again</button></div>
+
+<section id="s-map">
+<h2>1. Version map</h2>
+<div id="map"></div>
+</section>
+
+<section id="s-plan">
+<h2>2. Plan the deployment</h2>
+<div class="row">
+<label>Promote <select id="source"><option value="QA">QA to Staging</option><option value="Staging">Staging to Production</option></select></label>
+<label>Day <select id="day"></select></label>
+<label>Time, US Eastern <input type="time" id="clock" value="10:30"></label>
+</div>
+<div id="upgrades" class="row"></div>
+<button class="main" id="check">Check this release</button>
+<div id="verdict" aria-live="polite"></div>
+</section>
+
+<section id="s-config">
+<h2>3. Settings in the target</h2>
+<p class="muted">Each box holds the value the deployment would write. Edit one and check again.</p>
+<div id="options"></div>
+</section>
+
+<section id="s-docs">
+<h2>4. Documents</h2>
+<p class="muted" id="docNote">They are written when nothing blocks the release.</p>
+<div class="row"><select id="doc" aria-label="Document" hidden></select></div>
+<pre id="out" hidden></pre>
+</section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+<div id="tourText" aria-live="polite"></div>
+<div class="row"><button id="next">Next</button><button id="close">Close</button></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+let env, plan, overrides = {}, upgrades = {}, approved = new Set();
+
+function drawMap() {
+  $('map').replaceChildren(...Object.keys(env.versions.QA).map(c => {
+    const d = el('div', null, 'item');
+    d.append(el('b', c), el('div', env.envs.map(e => e + ' ' + env.versions[e][c]).join('  ·  ')));
+    return d;
+  }));
+}
+
+function drawUpgrades() {
+  const src = env.versions[$('source').value];
+  $('upgrades').replaceChildren(...Object.entries(env.available).map(([c, list]) => {
+    const label = el('label', 'Version of ' + c + ' '), s = el('select');
+    for (const v of list) s.add(new Option(v, v));
+    s.value = upgrades[c] || src[c];
+    s.onchange = () => { upgrades[c] = s.value; run(); };
+    label.append(s);
+    return label;
+  }));
+}
+
+function drawVerdict() {
+  const v = $('verdict');
+  const head = el('p', plan.ready ? 'Ready to deploy to ' + plan.target + '.'
+    : 'Blocked: ' + plan.blocks + (plan.blocks === 1 ? ' problem' : ' problems') + ' before ' + plan.target + '.', plan.ready ? 'good' : 'bad');
+  head.style.fontWeight = 'bold';
+  v.replaceChildren(head, ...plan.findings.map(f => {
+    const d = el('div', null, f.level === 'block' ? 'flag' : 'muted');
+    d.append(el('div', f.text), el('div', f.fix, 'muted'));
+    return d;
+  }));
+  if (plan.restarts.length) v.append(el('p', 'Restarts: ' + plan.restarts.join(', '), 'muted'));
+}
+
+function drawOptions() {
+  $('options').replaceChildren(...plan.options.map(r => {
+    const d = el('div', null, 'item'), input = el('input');
+    input.type = 'text';
+    input.value = r.new === null ? '' : String(r.new);
+    input.setAttribute('aria-label', r.id);
+    input.onchange = () => { overrides[r.id] = input.value; approved.delete(r.id); run(); };
+    d.append(el('b', r.id), el('div', 'In ' + plan.target + ' now: ' + (r.old === null ? 'not set' : r.old) + (r.changed ? ' (changes)' : '') + (r.scope === 'environment' ? ' · stays per environment' : ''), 'muted'), input, el('div', r.impact, 'muted'));
+    if (r.looser) {
+      const label = el('label'), box = el('input');
+      box.type = 'checkbox';
+      box.checked = approved.has(r.id);
+      box.onchange = () => { box.checked ? approved.add(r.id) : approved.delete(r.id); run(); };
+      label.append(box, ' A second person approves this looser limit');
+      d.append(label);
+    }
+    return d;
+  }));
+}
+
+function drawDocs() {
+  const names = Object.keys(plan.documents), sel = $('doc'), had = sel.value;
+  sel.hidden = $('out').hidden = !names.length;
+  $('docNote').hidden = !!names.length;
+  sel.replaceChildren(...names.map(n => new Option(n, n)));
+  if (names.includes(had)) sel.value = had;
+  $('out').textContent = plan.documents[sel.value] || '';
+  sel.onchange = () => { $('out').textContent = plan.documents[sel.value]; };
+}
+
+async function run() {
+  const res = await fetch('/api/plan', {method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({source: $('source').value, day: $('day').value, clock: $('clock').value || '10:30', overrides, upgrades, approved: [...approved]})});
+  const body = await res.json();
+  if (!res.ok) {
+    $('verdict').replaceChildren(el('p', typeof body.detail === 'string' ? body.detail : 'That input was not accepted.', 'bad'));
+    plan = null;
+    $('doc').hidden = $('out').hidden = true;
+    $('docNote').hidden = false;
+    return;
+  }
+  plan = body;
+  drawVerdict(); drawOptions(); drawDocs();
+}
+
+function clearRelease() { overrides = {}; upgrades = {}; approved = new Set(); $('verdict').replaceChildren(); drawUpgrades(); run().then(() => $('verdict').replaceChildren()); }
+
+const TOUR = [
+  ['s-map', 'The version map shows what runs in QA, Staging and Production. QA is ahead: two components have new versions.'],
+  ['s-plan', 'Press Check this release. QA to Staging is blocked: a version is missing a partner it needs, and some QA settings must not travel.'],
+  ['upgrades', 'Choose risk-service 3.8.0 here. The pricing engine needs it.'],
+  ['s-config', 'Set max_orders_per_second to 500, quote_stale_ms to 100 and max_order_notional to 1000000. A looser limit can also be approved by a second person.'],
+  ['s-docs', 'With no blocker left, read the release notes, Ansible variables, runbook and SQL.'],
+  ['s-plan', 'Now pick Staging to Production at 10:30 on a weekday: components restart, so trading hours block it. Move it to 17:00.']
+];
+let step = -1;
+function show(i) {
+  document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+  step = i;
+  $('tour').hidden = i < 0 || i >= TOUR.length;
+  if ($('tour').hidden) return;
+  const [id, text] = TOUR[i];
+  $('tourText').textContent = (i + 1) + ' of ' + TOUR.length + '. ' + text;
+  $(id).classList.add('lit');
+  $(id).scrollIntoView({block: 'start'});
+}
+$('tourStart').onclick = () => show(0);
+$('next').onclick = () => show(step + 1);
+$('close').onclick = () => show(-1);
+$('check').onclick = run;
+$('source').onchange = clearRelease;
+$('day').onchange = $('clock').onchange = () => { if ($('verdict').childElementCount) run(); };
+$('reset').onclick = () => { show(-1); $('source').value = 'QA'; $('day').value = 'Thursday'; $('clock').value = '10:30'; clearRelease(); };
+
+for (const d of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']) $('day').add(new Option(d, d));
+$('day').value = 'Thursday';
+fetch('/api/environments').then(r => r.json()).then(j => { env = j; drawMap(); clearRelease(); });
+</script>
+</body>
+</html>
