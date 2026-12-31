@@ -115,8 +115,8 @@ def fixes(target):
                      "tsql": "\n".join(f"UPDATE dbo.app_setting SET value = N'{v}' WHERE name = N'{k}';"
                                        for k, v in keep.items())},
         "mask": {"title": "Mask borrower data", "team": "DBA",
-                 "run": ["UPDATE borrower SET name='Borrower '||id, email='borrower'||id||'@example.invalid', "
-                         "ssn='000-00-'||printf('%04d',id)"],
+                 "run": [("UPDATE borrower SET name='Borrower '||id, email='borrower'||id||'@example.invalid', "
+                          "ssn='000-00-'||printf('%04d',id)")],
                  "tsql": "UPDATE dbo.borrower\nSET name = CONCAT('Borrower ', id),\n"
                          "    email = CONCAT('borrower', id, '@example.invalid'),\n"
                          "    ssn = CONCAT('000-00-', RIGHT(CONCAT('0000', id), 4));"},
