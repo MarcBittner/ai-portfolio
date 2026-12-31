@@ -25,7 +25,7 @@ class System:
 
 SYSTEMS = (
     System("billing", "Billing", "Billing team", ("invoices", "payments"), 24, 96, "cut"),
-    System("production", "Well production data", "Data platform team",
+    System("production", "Oil well output data", "Data platform team",
            ("readings", "wells"), 24, None, "stale"),
     System("signin", "Customer sign-in", "Identity team", ("accounts", "sessions"), 24, 41),
     System("forecast", "Forecast results", "Forecasting team", ("forecasts", "runs"), 48, 63),
@@ -33,8 +33,8 @@ SYSTEMS = (
 )
 
 FAULTS = {
-    "cut": "Last night\u2019s Billing file is cut off, as if the upload stopped part way.",
-    "stale": "The Well production data backups of the last 7 days were taken from a copy of the "
+    "cut": "The newest Billing file is cut off, as if the upload stopped part way.",
+    "stale": "The Oil well output data backups of the last 7 days were taken from a copy of the "
     "database that had stopped updating.",
 }
 

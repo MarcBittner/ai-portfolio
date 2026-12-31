@@ -45,7 +45,7 @@ function renderResult(system) {
     if (bad.length) box.append(el("p", `Restored and rejected on the way: ${bad.join(", ")}.`, "small"));
     box.append(stepList(older.steps));
     const first = el("details");
-    first.append(el("summary", "Last night’s check, which failed"), stepList(result.steps));
+    first.append(el("summary", "The newest backup’s check, which failed"), stepList(result.steps));
     box.append(first);
     return;
   }
@@ -53,7 +53,7 @@ function renderResult(system) {
   box.append(
     el("p", `${system.name}: ${result.proven ? "proven" : "not proven"}`, `verdict ${result.proven ? "good" : "bad"}`),
     el("p", result.proven
-      ? `Last night’s backup came back whole. Restore and check took ${took(result.seconds)}.`
+      ? `The newest backup came back whole. Restore and check took ${took(result.seconds)}.`
       : `${failed.detail} Restore and check took ${took(result.seconds)}.`),
     stepList(result.steps),
   );
@@ -69,8 +69,8 @@ function renderResult(system) {
 function render() {
   const system = picked();
   $("facts").textContent =
-    `Owner: ${system.owner}. Last backup: ${system.last_backup} UTC, job reported success, ` +
-    `${system.size_kb} KB. Last proven restore: ${system.last_proven}`.replace(/([^.])$/, "$1.");
+    `Owner: ${system.owner}. Last backup: ${system.last_backup} UTC, job succeeded, ` +
+    `${system.size_kb} KB. Promised: lose at most ${system.promise_hours} hours of data. Last proven restore: ${system.last_proven}`.replace(/([^.])$/, "$1.");
   renderResult(system);
   const rows = state.systems.map((s) => {
     const row = el("tr");
@@ -147,8 +147,8 @@ function fail(error) {
 const TOUR = [
   { text: "Billing’s backup job says it succeeded. Press “Restore it and check”.", target: () => $("run"), pick: "billing" },
   { text: "The file does not open. Press “Restore the last good older backup” to see what that costs, then press “Next”.", target: () => $("older") },
-  { text: "A quieter fault, in Well production data (now chosen). Press “Restore it and check”, read it, then press “Next”.", target: () => $("run"), pick: "production" },
-  { text: "The table and the evidence line change by themselves as you restore. They hold only what was restored and checked.", target: () => $("month") },
+  { text: "A quieter fault, in Oil well output data (now chosen). Press “Restore it and check”, read it, then press “Next”.", target: () => $("run"), pick: "production" },
+  { text: "The table and the auditor line change by themselves as you restore. They hold only what was restored and checked.", target: () => $("month") },
 ];
 
 function spot() {

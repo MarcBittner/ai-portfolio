@@ -38,7 +38,7 @@ def _describe(sample: samples.Sample, system: samples.System, visit: dict) -> di
             f"(promise: {system.promise_hours})."
         )
     elif result and result["proven"]:
-        status, proven = "proven", "Today: last night\u2019s backup."
+        status, proven = "proven", "Today: the newest backup."
     else:
         status = "failed" if result else "unchecked"
         days = system.last_proven_days_ago
@@ -64,8 +64,8 @@ def _state(sample: samples.Sample, visits: dict) -> dict:
     failed = counts["failed"] + counts["older"]
     back = f" ({counts['older']} of them restored from an older one)" if counts["older"] else ""
     line = (
-        f"{_when(sample.now)} UTC: {counts['proven']} of {len(systems)} systems proven from last "
-        f"night\u2019s backup, {failed} failed it{back}, {counts['unchecked']} not yet checked in this visit."
+        f"{_when(sample.now)} UTC: {counts['proven']} of {len(systems)} systems proven from their newest "
+        f"backup, {failed} failed it{back}, {counts['unchecked']} not yet checked in this visit."
     )
     return {
         "as_of": _when(sample.now),
@@ -94,7 +94,7 @@ def create_app() -> FastAPI:
                   openapi_url=None)
 
     def sample() -> samples.Sample:
-        # "Last night" has to stay last night in a container that runs for weeks.
+        # The newest backup has to stay hours old in a container that runs for weeks.
         with lock:
             if datetime.now(UTC).replace(tzinfo=None) - current["sample"].now > timedelta(hours=25):
                 current["sample"] = build()
@@ -144,7 +144,7 @@ def create_app() -> FastAPI:
         system, data = find(pick.system), sample()
         entry = visit_of(request).get(system.id)
         if not entry or entry["result"]["proven"]:
-            raise HTTPException(409, "Check last night\u2019s backup first. This is for one that failed.")
+            raise HTTPException(409, "Check the newest backup first. This is for one that failed.")
         tried = []
         for night in range(1, samples.NIGHTS):
             with RESTORES:

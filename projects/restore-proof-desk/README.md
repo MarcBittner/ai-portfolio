@@ -21,19 +21,19 @@ All systems, owners, records and earlier restore dates are made up.
 
 1. With **Billing** chosen under **System**, press **Restore it and check**. It reads **not proven**: the backup file does not open, although its job reported success.
 2. Press **Restore the last good older backup**. Billing can come back, but 34 hours of data are lost. The promise was 24.
-3. Choose **Well production data** and press **Restore it and check**. The backup opens and both tables are there, but 974 rows are missing and the newest record is 168 hours old.
+3. Choose **Oil well output data** and press **Restore it and check**. The backup opens and both tables are there, but 974 rows are missing and the newest record is 168 hours old.
 4. Press **Restore the last good older backup**. Six older backups are rejected too, and the good one costs 178 hours of data.
-5. Read **Monthly restore table** and **Evidence line**: both now show what you restored. **Reset sample data** starts over.
+5. Read **Which systems have a proven restore?** and **One line to keep for an auditor**: both now show what you restored. **Reset sample data** starts over.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
 | System | Five made-up systems with owner, last backup and last proven restore |
-| Restore it and check | Loads last night's SQL dump into an empty SQLite database and runs five checks |
+| Restore it and check | Loads the newest SQL dump into an empty SQLite database and runs five checks |
 | Restore the last good older backup | Goes back night by night until one passes, and states the hours and records lost |
-| Monthly restore table | System, owner, last backup, last proven restore |
-| Evidence line | One dated sentence counting what was proven in this visit |
+| Which systems have a proven restore? | System, owner, last backup, last proven restore |
+| One line to keep for an auditor | One dated sentence counting what was proven in this visit |
 
 Two faults are put in on purpose: one Billing file is cut off, and seven nights of production
 backups were read from a database copy that had stopped updating.
@@ -97,7 +97,7 @@ Then open http://localhost:8080.
 
 - **Privacy:** a random cookie keeps your results apart from others'. There is no upload and no access log.
 - **Limits:** results live in memory for up to 500 visitors and are lost on restart. Sample databases are small, so restores are fast.
-- **Data:** generated at start and renewed after a day. "Last night" is 10 hours before that moment.
+- **Data:** generated at start and renewed after a day. The newest backup is 10 hours before that moment.
 - **Tests:** every check, both faults, older restore, separate visitors, reset.
 - **Assumptions:** every table has an `id` and a `recorded_at` column, and the backup job can write counts and checksums.
 - **Left out:** cloud cost, alerts, access, sign-in and a language model. None answers whether a restore works.
