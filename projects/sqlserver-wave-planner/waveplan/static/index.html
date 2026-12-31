@@ -48,12 +48,12 @@ td{border-bottom:1px solid #d5dbe1;padding:4px 6px;vertical-align:top}
 <body>
 <main>
 <h1>Plan the move from an old SQL Server warehouse to Databricks</h1>
-<p>A warehouse is the database a company makes its reports from. This one runs on Microsoft SQL Server; Databricks is a newer cloud system for data.</p>
+<p>For whoever leads such a move. A warehouse is the database a company makes its reports from. This one runs on Microsoft SQL Server; Databricks is a newer cloud system for data.</p>
 <div class="io">
-  <div class="card"><b>Goes in:</b> the SQL code of 40 tables, views (saved queries) and stored programs of a made-up shop.</div>
-  <div class="card"><b>Comes out:</b> which ones a converter program rewrites, which need a person, and a dated plan in groups that move one after another.</div>
+  <div class="card"><b>Goes in:</b> the code (SQL) of a made-up shop's warehouse, 40 items in all: tables, saved queries, and stored programs that fill the tables.</div>
+  <div class="card"><b>Comes out:</b> which of the 40 a free converter program (sqlglot) rewrites, which need a person, and the last day of the move for 2 engineers. What others read from moves first.</div>
 </div>
-<div class="row"><button class="go" id="go">Make the plan</button><span class="small">Made-up shop and code. Nothing is run on Databricks.</span></div>
+<div class="row"><button class="go" id="go">Make the plan</button><span class="small">The converter really runs. The new code is checked for grammar only, never run on Databricks.</span></div>
 <p id="error" role="alert" hidden></p>
 
 <section id="result" hidden>
