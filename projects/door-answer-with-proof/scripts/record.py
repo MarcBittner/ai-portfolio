@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from doorproof import prompt  # noqa: E402
+from doorproof import prompt
 
 DATA = prompt.ROOT / "data"
 OUT = DATA / "answers.json"

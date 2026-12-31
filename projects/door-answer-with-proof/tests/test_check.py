@@ -113,3 +113,11 @@ def test_yes_with_no_statement_is_not_an_answer():
 def test_a_box_round_a_whole_column_heading_is_that_heading(heading, cell):
     head = {"text": "The schedule has this column.", "proofs": [{"source": "schedule", "box": cell, "read": heading}]}
     assert check(reply(head, verdict="yes"), QUESTION, ["schedule"])["struck"] == 0
+
+
+def test_a_missing_door_mark_is_named_as_the_mark():
+    unnamed = {"text": "Door D202 asks for 90 MIN.", "proofs": [proof("stair_label", "FIRE DOOR")]}
+    result = check(reply(unnamed), "Is it right?", EVIDENCE)
+    assert "D202" not in result["statements"][0]["reason"]  # the quantity comes first
+    unnamed["text"] = "Door D202 is a fire door."
+    assert "D202" in check(reply(unnamed), "Is it right?", EVIDENCE)["statements"][0]["reason"]

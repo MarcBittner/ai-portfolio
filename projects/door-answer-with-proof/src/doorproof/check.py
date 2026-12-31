@@ -84,13 +84,15 @@ def check(reply, question: str, evidence: list[str]) -> dict:
     for s in statements:
         bad = next((p for p in s["proofs"] if not p["ok"]), None)
         own = {w for p in s["proofs"] if p["ok"] for w in words(p["read"])}
-        unproved = [n for n, quantity in numbers(s["text"]) if n not in (own if quantity else own | names)]
+        found = sorted(numbers(s["text"]), key=lambda pair: not pair[1])
+        unproved = [n for n, quantity in found if n not in (own if quantity else own | names)]
         if not s["proofs"]:
             s["reason"] = "it came with no proof"
         elif bad:
             s["reason"] = bad["reason"]
         elif unproved:
-            s["reason"] = f"its boxes do not show the number {unproved[0]}"
+            mark = re.search(rf"\bD{unproved[0]}\b", s["text"])
+            s["reason"] = f"its boxes do not show {mark.group() if mark else 'the number ' + unproved[0]}"
         elif not s["text"]:
             s["reason"] = "it says nothing"
         s["ok"] = "reason" not in s

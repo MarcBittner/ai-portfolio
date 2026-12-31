@@ -120,6 +120,7 @@ function stale() {
 }
 
 function evidence() {
+  $("asked").textContent = current().text;
   $("evidence").replaceChildren(...current().evidence.map((id) => {
     const source = floor.sources[id];
     const open = el("button", { type: "button", "aria-label": `Show ${source.title} large` },

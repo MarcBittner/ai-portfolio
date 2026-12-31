@@ -15,8 +15,8 @@ def parts(question: str, evidence: list[str]) -> list[tuple[str, str]]:
     out = []
     for source in evidence:
         size = ELEMENTS[source]
-        out.append(("text", f"Source id: {source} ({SOURCES[source]['title']}), "
-                            f"{size['width']} x {size['height']} pixels"))
+        label = f"Source id: {source} ({SOURCES[source]['title']}), {size['width']} x {size['height']} pixels"
+        out.append(("text", label))
         out.append(("image", base64.b64encode((ROOT / "evidence" / f"{source}.png").read_bytes()).decode()))
     out.append(("text", f"Question: {question}"))
     return out
