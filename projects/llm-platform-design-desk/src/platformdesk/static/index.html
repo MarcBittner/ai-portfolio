@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM Platform Design Desk</title>
+<style>
+:root{--ink:#111827;--dim:#4b5563;--line:#d1d5db;--card:#fff;--accent:#0f766e;--ok:#15803d;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f3f4f6}
+main{max-width:1000px;margin:auto;padding:14px 14px 190px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}p{margin:4px 0}.dim{color:var(--dim);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--accent)}
+input,select{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px;width:100%;min-width:0}
+input[type=checkbox]{width:auto}
+label{display:block;font-size:13px;color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;align-items:end}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:10px}
+.box{border:1px solid var(--line);border-left:6px solid var(--ok);border-radius:8px;padding:9px;min-width:0}
+.box.bad{border-left-color:var(--bad)}.box.best{border-width:2px;border-color:var(--accent);border-left-width:6px}
+.box ul{padding:0;margin:6px 0;list-style:none}.box li{font-size:13px;padding:2px 0;border-top:1px solid #eee}
+.no{color:var(--bad);font-weight:700}.yes{color:var(--ok)}
+#verdict{font-size:19px;font-weight:700}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;overflow:auto;max-height:340px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;background:#111827;color:#fff;border-radius:12px;padding:12px;z-index:5}
+#tour[hidden]{display:none}#tour button{margin:8px 8px 0 0}
+.lit{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>LLM Platform Design Desk</h1>
+<p>Answer the discovery questions for a customer who wants to run LLMs. Get the GPUs, the design choices, the plan, the estimate and the files to hand to engineers.</p>
+<p class="dim">The customer and all numbers are made up. This is a planning model, not a measurement: put one lab figure in before trusting a result.</p>
+<div class="row"><button id="tourBtn">Guided tour</button><button class="quiet" id="reset">Start again</button></div>
+
+<section id="s-inputs">
+<h2>1. What discovery found</h2>
+<form class="fields" id="form"></form>
+<div class="row"><button id="run">Design the platform</button></div>
+<p class="no" id="error" role="alert"></p>
+</section>
+
+<section id="s-sizing">
+<h2>2. GPUs</h2>
+<p id="verdict" aria-live="polite">Working…</p>
+<div class="grid" id="sizing"></div>
+</section>
+
+<section id="s-decisions">
+<h2>3. Design choices</h2>
+<div class="grid" id="decisions"></div>
+</section>
+
+<section id="s-plan">
+<h2>4. Plan and estimate</h2>
+<p id="total"></p>
+<ol id="plan"></ol>
+<h2>Still to ask the customer</h2>
+<ul id="questions"></ul>
+</section>
+
+<section id="s-files">
+<h2>5. Take it with you</h2>
+<label for="pick">File</label>
+<select id="pick"><option>executive-readout.md</option><option>reference-architecture.md</option><option>lab-plan.md</option><option>vllm-deployment.yaml</option><option>gateway-config.yaml</option></select>
+<div class="row"><button class="quiet" id="copy">Copy</button></div>
+<pre id="out"></pre>
+</section>
+
+<section>
+<h2>How it sizes</h2>
+<p class="dim">Requests in flight come from arrival rate times time per request. Each holds key-value cache for its prompt (less the reused part) and its answer. A replica is the fewest GPUs that hold the weights and that cache. The replica count is the larger of what throughput needs (at 75% load) and what cache memory needs, plus one spare. Throughput per GPU and prices are examples (a lab figure from one H100 is scaled to the other types); MI300X is offered only when the customer keeps its own hardware. Effort is a base per phase plus days for air gap, regulation, untrusted tenants, multi-node serving, batch work and handover.</p>
+</section>
+</main>
+<div id="tour" hidden><div id="tourText"></div><button id="next">Next</button><button id="close">Close</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = [["model","Model",["small-8b","mid-70b","large-moe-400b"]],["precision","Precision",["fp16","fp8","int4"]],
+  ["peak_rps","Peak requests a second"],["prompt_tokens","Prompt tokens"],["output_tokens","Answer tokens"],
+  ["ttft_s","First token within, s"],["tokens_per_s_user","Tokens a second per user"],["prefix_reuse","Reused prompt share, 0 to 0.95"],
+  ["tenants","Tenants"],["h100_lab_tps","Lab: tokens/s on one H100 (0 = none)"],["untrusted_tenants","Tenants not trusted"],["regulated","Regulated data"],
+  ["air_gapped","Air-gapped"],["second_site","Second site"],["batch_jobs","Batch jobs too"],["team_runs_k8s","Team runs Kubernetes"]];
+let defaults, files = {};
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function fill(values) {
+  $("form").replaceChildren(...FIELDS.map(([key, name, options]) => {
+    const label = el("label", name), input = el(options ? "select" : "input");
+    input.id = key;
+    if (options) { input.append(...options.map(o => el("option", o))); input.value = values[key]; }
+    else if (typeof values[key] === "boolean") { input.type = "checkbox"; input.checked = values[key]; label.append(document.createElement("br")); }
+    else { input.type = "number"; input.step = "any"; input.value = values[key]; }
+    label.append(input);
+    return label;
+  }));
+}
+function read() {
+  return Object.fromEntries(FIELDS.map(([key, , options]) => [key, options ? $(key).value : $(key).type === "checkbox" ? $(key).checked : Number($(key).value)]));
+}
+function show() { $("out").textContent = files[$("pick").value] || ""; $("copy").textContent = "Copy"; }
+function clear(message) {
+  $("verdict").textContent = message; $("verdict").className = "no"; $("total").textContent = "";
+  ["sizing","decisions","plan","questions"].forEach(i => $(i).replaceChildren()); files = {}; show();
+}
+async function run() {
+  $("error").textContent = "";
+  const r = await fetch("/api/design", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(read())});
+  const j = await r.json();
+  if (!r.ok) {
+    const d = Array.isArray(j.detail) ? j.detail[0] : null;
+    $("error").textContent = d ? (FIELDS.find(f => f[0] === d.loc[d.loc.length - 1]) || [0, d.loc.join(".")])[1] + ": " + d.msg : j.detail;
+    clear("Fix the value named above, then design again."); return;
+  }
+  const b = j.best;
+  if (!b) clear("No GPU here holds this model and context. Use a lower precision or shorter prompts.");
+  else {
+    $("verdict").textContent = b.gpus + " x " + b.gpu + " on " + b.nodes + " nodes, about $" + b.usd_month.toLocaleString("en-US") + " a month";
+    $("verdict").className = "yes";
+  }
+  $("sizing").replaceChildren(...j.sizing.map(s => {
+    const box = el("div", undefined, "box" + (s.fits ? (s.gpu === b.gpu ? " best" : "") : " bad"));
+    box.append(el("b", s.gpu + (b && s.gpu === b.gpu ? ": lowest cost that fits" : "")));
+    if (!s.fits) box.append(el("p", s.why, "no"));
+    else box.append(el("p", s.replicas + " replicas of " + s.tensor_parallel * s.pipeline_parallel + " GPUs, " + s.gpus + " GPUs, " + s.nodes + " nodes"),
+      el("p", "$" + s.usd_month.toLocaleString("en-US") + " a month, limited by " + s.bound_by, "dim"));
+    return box;
+  }));
+  $("decisions").replaceChildren(...j.decisions.map(x => {
+    const box = el("div", undefined, "box");
+    box.append(el("p", x.area + " · " + x.mode, "dim"), el("b", x.choice), el("p", x.why));
+    return box;
+  }));
+  if (b) $("total").textContent = "Total: " + j.roadmap.reduce((a, p) => a + p.low, 0) + " to " + j.roadmap.reduce((a, p) => a + p.high, 0) + " person-days";
+  $("plan").replaceChildren(...j.roadmap.map(p => {
+    const li = el("li");
+    li.append(el("b", p.phase + ": " + p.low + " to " + p.high + " days"), el("p", "Done when: " + p.exit, "dim"));
+    return li;
+  }));
+  $("questions").replaceChildren(...(j.questions.length ? j.questions : ["Nothing open."]).map(q => el("li", q)));
+  files = j.files; show();
+}
+function reset() { fill(defaults); run(); }
+
+const TOUR = [
+  ["s-inputs", "A made-up customer: a 70B model, 20 requests a second, 12 tenants. Change any answer."],
+  ["s-sizing", "Each GPU type is sized from the same answers. The cheapest that fits is marked."],
+  ["s-decisions", "Now the customer says the site is air-gapped and tenants are not trusted: the choices change."],
+  ["s-plan", "The plan and effort range follow the choices. A lab figure narrows the range. Open questions stay listed."],
+  ["s-files", "Copy the executive readout, the architecture, the lab plan and the config sketches."]];
+let at = -1;
+async function tour(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  if (n < 0 || n >= TOUR.length) { $("tour").hidden = true; at = -1; return; }
+  at = n;
+  if (n === 2) { $("air_gapped").checked = true; $("untrusted_tenants").checked = true; await run(); }
+  const target = $(TOUR[n][0]);
+  $("tourText").textContent = (n + 1) + " of " + TOUR.length + ". " + TOUR[n][1];
+  $("next").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+  $("tour").hidden = false;
+  target.classList.add("lit");
+  target.scrollIntoView({block: "start"});
+}
+$("tourBtn").onclick = () => tour(0);
+$("next").onclick = () => tour(at + 1);
+$("close").onclick = () => tour(-1);
+$("run").onclick = e => { e.preventDefault(); run(); };
+$("form").onsubmit = e => e.preventDefault();
+$("reset").onclick = reset;
+$("pick").onchange = show;
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("out").textContent); $("copy").textContent = "Copied"; }
+  catch (e) { $("copy").textContent = "Select the text below to copy"; }
+};
+fetch("/api/defaults").then(r => r.json()).then(j => { defaults = j; reset(); });
+</script>
+</body>
+</html>
