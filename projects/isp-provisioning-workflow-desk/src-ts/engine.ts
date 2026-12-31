@@ -183,29 +183,13 @@ export function broken(results: Result[]): number {
   return results.filter((r) => r.verdict === 'broken').length;
 }
 
-function insertBefore(steps: StepId[], step: StepId, before: StepId): StepId[] {
-  const rest = steps.filter((x) => x !== step);
-  const i = rest.indexOf(before);
-  rest.splice(i < 0 ? rest.length : i, 0, step);
-  return rest;
-}
-
 /* One change at a time, so the person can see what each one buys. */
 export function nextFix(event: EventId, d: Design, net: Network): Fix | null {
-  const missing = PALETTE[event].find((s) => !d.steps.includes(s));
-  if (missing) {
-    const order = PALETTE[event];
-    const after = order.slice(order.indexOf(missing) + 1).find((s) => d.steps.includes(s));
-    return {
-      label: `Add the step “${STEP_NAMES[missing]}”`,
-      why: 'Without it the workflow reports success for work it never did or never checked.',
-      design: { ...d, steps: after ? insertBefore(d.steps, missing, after) : [...d.steps, missing] },
-    };
-  }
   const want = PALETTE[event];
-  if (want.some((s, i) => d.steps[i] !== s)) {
+  if (d.steps.length !== want.length || want.some((s, i) => d.steps[i] !== s)) {
+    const missing = want.filter((s) => !d.steps.includes(s)).map((s) => `“${STEP_NAMES[s]}”`);
     return {
-      label: 'Put the steps in a safe order',
+      label: missing.length ? `Add ${missing.join(' and ')} and put the steps in a safe order` : 'Put the steps in a safe order',
       why: 'Change the network first, test it, and only then touch money and message the subscriber.',
       design: { ...d, steps: [...want] },
     };

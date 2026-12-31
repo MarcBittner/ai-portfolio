@@ -39,3 +39,13 @@ test('a suspended subscriber with an open session needs it dropped', () => {
   const kept = { ...d, steps: d.steps.filter((s) => s !== 'disconnect') };
   assert.ok(run('suspend', kept, DISCOVERED).some((r) => r.problem.includes('open session')));
 });
+
+test('no suggested fix ever leaves more subscribers broken', () => {
+  for (const event of ['install', 'suspend', 'upgrade']) {
+    let d = draft(event);
+    for (let fix = nextFix(event, d, DISCOVERED); fix; fix = nextFix(event, d, DISCOVERED)) {
+      assert.ok(broken(run(event, fix.design, DISCOVERED)) <= broken(run(event, d, DISCOVERED)), fix.label);
+      d = fix.design;
+    }
+  }
+});
