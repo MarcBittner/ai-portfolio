@@ -1,0 +1,65 @@
+:root { --ink: #16202c; --soft: #56657a; --line: #d8dee7; --navy: #1b3a5c; --bad: #a3231b; --bad-bg: #fdeceb;
+  --good: #17663a; --good-bg: #e8f5ed; --mark: #ffe58a; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; }
+main { max-width: 880px; margin: 0 auto; padding: 16px 16px 140px; }
+h1 { font-size: clamp(1.4rem, 4.5vw, 2rem); line-height: 1.15; margin: 0 0 8px; color: var(--navy); }
+h2 { font-size: 1.15rem; margin: 28px 0 6px; }
+h3 { margin: 0 0 4px; font-size: 1.05rem; }
+header p { margin: 0 0 10px; }
+fieldset { border: 0; padding: 0; margin: 0 0 10px; }
+legend { font-weight: 600; margin-bottom: 4px; }
+label.choice { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px;
+  padding: 7px 10px; margin-bottom: 6px; cursor: pointer; font-size: .93rem; line-height: 1.35; }
+label.choice:has(input:checked) { border-color: var(--navy); background: #f0f4f9; }
+input { max-width: 100%; margin-top: 3px; }
+button { font: inherit; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--navy); background: #fff;
+  color: var(--navy); cursor: pointer; }
+button.primary { background: var(--navy); color: #fff; font-weight: 600; }
+button:disabled { opacity: .55; cursor: default; }
+button.link { border: 0; padding: 0; text-decoration: underline; font-size: inherit; }
+.small { font-size: .85rem; color: var(--soft); margin: 8px 0; }
+#status { margin: 0; color: var(--soft); }
+#verdict { border-radius: 10px; padding: 14px 16px; margin-top: 12px; border: 2px solid; }
+#verdict strong { font-size: 1.6rem; display: block; }
+#verdict.stopped { color: var(--bad); background: var(--bad-bg); }
+#verdict.ready { color: var(--good); background: var(--good-bg); }
+.finding { border: 1px solid var(--line); border-left: 5px solid var(--bad); border-radius: 8px; padding: 12px 14px; margin-top: 10px; }
+.finding dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 8px 0; }
+.finding dt { color: var(--soft); }
+.finding dd { margin: 0; overflow-wrap: anywhere; }
+.week { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+.week p { flex: 1 1 100%; margin: 0; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: .9rem; }
+th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 8px; }
+.tag { display: inline-block; border-radius: 4px; padding: 0 6px; font-weight: 600; }
+.tag.failed, .tag.error { background: var(--bad-bg); color: var(--bad); }
+.tag.passed { background: var(--good-bg); color: var(--good); }
+.sub { display: block; color: var(--soft); font-size: .82rem; }
+.new-row td { background: #fff7d6; }
+details { margin-top: 24px; }
+summary { cursor: pointer; font-weight: 600; }
+pre { font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; margin: 8px 0; }
+pre span { display: block; min-width: max-content; }
+.add { background: var(--good-bg); }
+.del { background: var(--bad-bg); }
+.file { font-weight: 700; margin-top: 8px; }
+.culprit { background: var(--mark); font-weight: 700; }
+.code { background: #f6f8fa; border-radius: 6px; padding: 6px 8px; margin: 4px 0; }
+#tour { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 520px; margin: 0 auto; background: #fff;
+  border: 2px solid var(--navy); border-radius: 10px; padding: 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .2); }
+#tour p { margin: 0 0 8px; }
+[hidden] { display: none !important; }
+.finding pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.finding pre span { min-width: 0; padding-left: 2ch; text-indent: -2ch; }
+/* On a phone each row becomes a block, so both proof runs are visible without scrolling sideways. */
+@media (max-width: 640px) {
+  table { min-width: 0; }
+  thead { display: none; }
+  tr, td { display: block; }
+  tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  td { border: 0; padding: 3px 4px; }
+  td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); }
+  .new-row { background: #fff7d6; }
+}

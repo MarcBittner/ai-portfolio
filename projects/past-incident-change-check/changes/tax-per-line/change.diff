@@ -1,0 +1,52 @@
+diff --git a/shop/invoices.py b/shop/invoices.py
+index 3c1d7a4..babd7de 100644
+--- a/shop/invoices.py
++++ b/shop/invoices.py
+@@ -1,5 +1,7 @@
+ from dataclasses import dataclass
+ 
++from .money import share
++
+ 
+ @dataclass
+ class Invoice:
+@@ -15,7 +17,14 @@ class Invoice:
+ 
+ def issue(shop, order_id):
+     order = shop.order(order_id)
+-    rows = [{"name": line.name, "qty": line.qty, "unit": line.unit_price, "net": line.amount} for line in order.lines]
++    rows = []
++    before = 0
++    for line in order.lines:
++        after = before + line.amount
++        # Rounding the running total keeps the line taxes adding up to order.tax.
++        tax = share(order.tax, after, order.items) - share(order.tax, before, order.items)
++        rows.append({"name": line.name, "qty": line.qty, "unit": line.unit_price, "net": line.amount, "tax": tax})
++        before = after
+     number = f"INV-{shop.next_invoice:05d}"
+     shop.next_invoice += 1
+     invoice = Invoice(number, order.id, rows, order.discount, order.shipping, order.tax, order.total)
+diff --git a/tests/test_invoices.py b/tests/test_invoices.py
+index 21d70dc..79d263f 100644
+--- a/tests/test_invoices.py
++++ b/tests/test_invoices.py
+@@ -7,3 +7,19 @@ def test_invoice_matches_the_charge():
+     shop = Shop()
+     order = checkout(shop, {"BOARD": 1})
+     assert issue(shop, order.id).total == order.total
++
++
++def test_line_taxes_add_up_to_the_tax_charged():
++    shop = Shop()
++    order = checkout(shop, {"TEA": 1, "KNIFE": 1})
++    invoice = issue(shop, order.id)
++    assert [row["tax"] for row in invoice.rows] == [53, 103]
++    assert sum(row["tax"] for row in invoice.rows) == order.tax == 156
++
++
++def test_line_taxes_reflect_the_discount():
++    shop = Shop()
++    order = checkout(shop, {"PAN": 1, "MUG": 1}, code="SPRING10")
++    invoice = issue(shop, order.id)
++    assert [row["tax"] for row in invoice.rows] == [260, 74]
++    assert sum(row["tax"] for row in invoice.rows) == order.tax == 334

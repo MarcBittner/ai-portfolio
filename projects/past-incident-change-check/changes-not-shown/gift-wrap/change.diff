@@ -1,0 +1,175 @@
+diff --git a/shop/catalog.py b/shop/catalog.py
+index 3b6189a..620d38b 100644
+--- a/shop/catalog.py
++++ b/shop/catalog.py
+@@ -11,6 +11,7 @@ DISCOUNT_CODES = {"SPRING10": 10, "WELCOME20": 20}
+ 
+ TAX_BASIS_POINTS = 825
+ SHIPPING_CENTS = 690
++GIFT_WRAP_CENTS = 350
+ 
+ 
+ def product(sku):
+diff --git a/shop/invoices.py b/shop/invoices.py
+index 3c1d7a4..22510de 100644
+--- a/shop/invoices.py
++++ b/shop/invoices.py
+@@ -11,6 +11,7 @@ class Invoice:
+     tax: int
+     total: int
+     cancelled: bool = False
++    gift_wrap: int = 0
+ 
+ 
+ def issue(shop, order_id):
+@@ -18,7 +19,9 @@ def issue(shop, order_id):
+     rows = [{"name": line.name, "qty": line.qty, "unit": line.unit_price, "net": line.amount} for line in order.lines]
+     number = f"INV-{shop.next_invoice:05d}"
+     shop.next_invoice += 1
+-    invoice = Invoice(number, order.id, rows, order.discount, order.shipping, order.tax, order.total)
++    invoice = Invoice(
++        number, order.id, rows, order.discount, order.shipping, order.tax, order.total, gift_wrap=order.gift_wrap
++    )
+     shop.invoices[number] = invoice
+     return invoice
+ 
+diff --git a/shop/orders.py b/shop/orders.py
+index 20a10af..60e4d89 100644
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -1,6 +1,6 @@
+ from dataclasses import dataclass, field
+ 
+-from .catalog import DISCOUNT_CODES, SHIPPING_CENTS, TAX_BASIS_POINTS, product
++from .catalog import DISCOUNT_CODES, GIFT_WRAP_CENTS, SHIPPING_CENTS, TAX_BASIS_POINTS, product
+ from .money import share
+ 
+ 
+@@ -27,6 +27,7 @@ class Order:
+     total: int
+     returned: dict = field(default_factory=dict)
+     goods_refunded: int = 0
++    gift_wrap: int = 0
+ 
+     def line(self, sku):
+         for line in self.lines:
+@@ -39,7 +40,7 @@ class Order:
+         return all(self.returned.get(line.sku, 0) == line.qty for line in self.lines)
+ 
+ 
+-def checkout(shop, basket, code=None, ship=True):
++def checkout(shop, basket, code=None, ship=True, gift_wrap=False):
+     """Charge a basket of {sku: quantity} and keep the order."""
+     if not basket:
+         raise ValueError("the basket is empty")
+@@ -55,7 +56,9 @@ def checkout(shop, basket, code=None, ship=True):
+     discount = share(items, DISCOUNT_CODES.get(code, 0), 100)
+     tax = share(items - discount, TAX_BASIS_POINTS, 10_000)
+     shipping = SHIPPING_CENTS if ship else 0
+-    order = Order(shop.next_order, lines, items, discount, tax, shipping, items - discount + tax + shipping)
++    wrap = GIFT_WRAP_CENTS if gift_wrap else 0
++    total = items - discount + tax + shipping + wrap
++    order = Order(shop.next_order, lines, items, discount, tax, shipping, total, gift_wrap=wrap)
+     shop.orders[order.id] = order
+     shop.next_order += 1
+     return order
+diff --git a/shop/receipts.py b/shop/receipts.py
+index f855f75..8613546 100644
+--- a/shop/receipts.py
++++ b/shop/receipts.py
+@@ -16,6 +16,8 @@ def receipt(order):
+     out.append(row("Sales tax", order.tax))
+     if order.shipping:
+         out.append(row("Shipping", order.shipping))
++    if order.gift_wrap:
++        out.append(row("Gift wrapping", order.gift_wrap))
+     out.append(row("Total", order.total))
+     return "\n".join(out)
+ 
+diff --git a/shop/refunds.py b/shop/refunds.py
+index dfb2e42..53d6c9c 100644
+--- a/shop/refunds.py
++++ b/shop/refunds.py
+@@ -33,7 +33,7 @@ def refund(shop, order_id, items, request_id):
+     amount = due - order.goods_refunded
+     order.goods_refunded = due
+     if order.fully_returned:
+-        amount += order.shipping
++        amount += order.shipping + order.gift_wrap
+     result = Refund(order_id, request_id, dict(items), amount)
+     shop.pay_back(order_id, amount)
+     shop.refunds.append(result)
+diff --git a/tests/test_invoices.py b/tests/test_invoices.py
+index 21d70dc..daca3df 100644
+--- a/tests/test_invoices.py
++++ b/tests/test_invoices.py
+@@ -6,4 +6,14 @@ from shop.store import Shop
+ def test_invoice_matches_the_charge():
+     shop = Shop()
+     order = checkout(shop, {"BOARD": 1})
+-    assert issue(shop, order.id).total == order.total
++    invoice = issue(shop, order.id)
++    assert invoice.total == order.total
++    assert invoice.gift_wrap == 0
++
++
++def test_invoice_shows_gift_wrapping():
++    shop = Shop()
++    order = checkout(shop, {"BOARD": 1}, gift_wrap=True)
++    invoice = issue(shop, order.id)
++    assert invoice.gift_wrap == 350
++    assert invoice.total == order.total
+diff --git a/tests/test_orders.py b/tests/test_orders.py
+index e8e3b99..655c9b6 100644
+--- a/tests/test_orders.py
++++ b/tests/test_orders.py
+@@ -5,9 +5,16 @@ from shop.store import Shop
+ def test_checkout_adds_tax_and_shipping():
+     order = checkout(Shop(), {"MUG": 2})
+     assert (order.items, order.tax, order.shipping) == (1998, 165, 690)
++    assert order.gift_wrap == 0
+     assert order.total == 2853
+ 
+ 
+ def test_discount_comes_off_before_tax():
+     order = checkout(Shop(), {"PAN": 1}, code="SPRING10")
+     assert (order.discount, order.tax) == (350, 259)
++
++
++def test_gift_wrap_is_charged_once_per_order_and_not_taxed():
++    order = checkout(Shop(), {"MUG": 2}, gift_wrap=True)
++    assert (order.gift_wrap, order.tax) == (350, 165)
++    assert order.total == 3203
+diff --git a/tests/test_receipts.py b/tests/test_receipts.py
+index aa59e2c..689e62a 100644
+--- a/tests/test_receipts.py
++++ b/tests/test_receipts.py
+@@ -6,4 +6,12 @@ from shop.store import Shop
+ def test_receipt_shows_the_total():
+     order = checkout(Shop(), {"CLOTH": 2})
+     assert "$15.88" in receipt(order)
++    assert "Gift wrapping" not in receipt(order)
+     assert "2 of 2 can still be returned" in returns_slip(order)
++
++
++def test_receipt_shows_gift_wrapping():
++    text = receipt(checkout(Shop(), {"CLOTH": 2}, gift_wrap=True))
++    assert "Gift wrapping" in text
++    assert "$3.50" in text
++    assert "$19.38" in text
+diff --git a/tests/test_refunds.py b/tests/test_refunds.py
+index f6dbf3c..5393f02 100644
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -7,3 +7,11 @@ def test_refund_pays_the_order_back():
+     shop = Shop()
+     order = checkout(shop, {"TEA": 1})
+     assert refund(shop, order.id, {"TEA": 1}, "r1").amount == order.total
++
++
++def test_gift_wrap_is_refunded_only_with_the_last_item():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 2}, gift_wrap=True)
++    assert refund(shop, order.id, {"MUG": 1}, "r1").amount == 1082
++    assert refund(shop, order.id, {"MUG": 1}, "r2").amount == 2121
++    assert shop.paid_back(order.id) == order.total

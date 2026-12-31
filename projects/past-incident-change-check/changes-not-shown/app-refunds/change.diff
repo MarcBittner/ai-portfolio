@@ -1,0 +1,93 @@
+diff --git a/shop/refunds.py b/shop/refunds.py
+index dfb2e42..b988fa9 100644
+--- a/shop/refunds.py
++++ b/shop/refunds.py
+@@ -1,4 +1,5 @@
+ from dataclasses import dataclass
++from typing import Optional
+ 
+ from .money import share
+ 
+@@ -6,7 +7,7 @@ from .money import share
+ @dataclass
+ class Refund:
+     order_id: int
+-    request_id: str
++    request_id: Optional[str]
+     items: dict
+     amount: int
+ 
+@@ -20,9 +21,12 @@ def check_items(order, items):
+             raise ValueError(f"only {left} of {sku} can still be returned")
+ 
+ 
+-def refund(shop, order_id, items, request_id):
+-    """Take back {sku: quantity} and pay for it. A repeated request id pays nothing more."""
+-    if request_id in shop.requests:
++def refund(shop, order_id, items, request_id=None):
++    """Take back {sku: quantity} and pay for it.
++
++    A repeated request id pays nothing more. Without a request id, every call is a new refund.
++    """
++    if request_id is not None and request_id in shop.requests:
+         return shop.requests[request_id]
+     order = shop.order(order_id)
+     check_items(order, items)
+@@ -37,5 +41,6 @@ def refund(shop, order_id, items, request_id):
+     result = Refund(order_id, request_id, dict(items), amount)
+     shop.pay_back(order_id, amount)
+     shop.refunds.append(result)
+-    shop.requests[request_id] = result
++    if request_id is not None:
++        shop.requests[request_id] = result
+     return result
+diff --git a/tests/test_refunds.py b/tests/test_refunds.py
+index f6dbf3c..37b3490 100644
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -1,3 +1,5 @@
++import pytest
++
+ from shop.orders import checkout
+ from shop.refunds import refund
+ from shop.store import Shop
+@@ -7,3 +9,39 @@ def test_refund_pays_the_order_back():
+     shop = Shop()
+     order = checkout(shop, {"TEA": 1})
+     assert refund(shop, order.id, {"TEA": 1}, "r1").amount == order.total
++
++
++def test_repeated_request_id_pays_once():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 2})
++    first = refund(shop, order.id, {"MUG": 1}, "r1")
++    assert refund(shop, order.id, {"MUG": 1}, "r1") is first
++    assert shop.paid_back(order.id) == first.amount
++
++
++def test_refunds_without_request_id_are_each_paid():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 2})
++    first = refund(shop, order.id, {"MUG": 1})
++    second = refund(shop, order.id, {"MUG": 1})
++    assert (first.amount, second.amount) == (1082, 1771)
++    assert shop.paid_back(order.id) == order.total
++    assert first.request_id is None
++    assert shop.requests == {}
++
++
++def test_refunds_without_request_id_on_different_orders():
++    shop = Shop()
++    tea = checkout(shop, {"TEA": 1})
++    pan = checkout(shop, {"PAN": 1})
++    assert refund(shop, tea.id, {"TEA": 1}).amount == tea.total
++    assert refund(shop, pan.id, {"PAN": 1}).amount == pan.total
++
++
++def test_cannot_return_more_than_bought_without_request_id():
++    shop = Shop()
++    order = checkout(shop, {"TEA": 1})
++    refund(shop, order.id, {"TEA": 1})
++    with pytest.raises(ValueError):
++        refund(shop, order.id, {"TEA": 1})
++    assert shop.paid_back(order.id) == order.total
