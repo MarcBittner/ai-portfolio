@@ -54,7 +54,7 @@ document.querySelectorAll("#asks input").forEach(i=>i.checked=(o.asks||[]).inclu
 $("author").value=o.author||"engineer";$("select").checked=o.select!==false;$("cache").checked=o.cache!==false;$("shards").value=o.shards||4;return run()}
 const TOUR=[
 ["The old way: a docs edit runs every test with no selection and no cache. Note the time.",{files:["docs/runbook.md"],select:false,cache:false}],
-["Turn selection on: nothing a test depends on was edited, so no test runs.",{files:["docs/runbook.md"]}],
+["Turn the cache on: no test input changed, so all 12 results are reused from main. Selection, on from the next step, skips what an edit cannot reach.",{files:["docs/runbook.md"],select:false}],
 ["Edit the queue library. Only what depends on it runs. One test is flaky on identical inputs, so it runs but cannot block.",{files:["lib/queue/backoff.py"]}],
 ["A rounding bug in the money library. The billing invoice test reaches it and the merge is blocked.",{files:["lib/money/rounding.py"]}],
 ["A coding agent edits production infrastructure and asks for the deploy key and open internet. Both are refused and a person must approve.",{files:["deploy/prod.tf"],author:"agent",asks:["mirror","internet","secret"]}],
