@@ -10,7 +10,7 @@ select{width:100%;margin-bottom:8px;padding:10px 6px}
 button{cursor:pointer}
 button.primary{background:#14508c;border-color:#14508c;color:#fff;font-weight:600}
 button:disabled{opacity:.5;cursor:not-allowed}
-button.link{border:0;background:none;color:#14508c;text-decoration:underline;padding:8px 0}
+button.link{margin-left:8px;border:0;background:none;color:#14508c;text-decoration:underline;padding:8px 0}
 .card,#verdict,.finding{background:#fff;border:1px solid #dbe0e7;border-radius:10px;padding:14px;margin:12px 0}
 #verdict{border-left:8px solid;font-weight:700;font-size:1.15rem}
 #verdict span{display:block;font-weight:400;font-size:.95rem}

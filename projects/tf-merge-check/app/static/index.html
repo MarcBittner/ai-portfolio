@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Is this Google Cloud change safe to merge?</title>
+<title>Is this cloud change safe for a learning company?</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
 <main>
-<h1>Is this change to our Google Cloud safe to merge?</h1>
-<p class="lead">In: a proposed change to a company's cloud setup, written in Terraform (files that describe the cloud). Out: merge (put into use) blocked or not, the line at fault, why, and the fix.</p>
+<h1>Is this change to a learning company's Google Cloud safe?</h1>
+<p class="lead">A made-up online school wants to change its cloud setup, which is written in Terraform (text files describing the cloud). Fixed rules, not AI, say whether the change is blocked, which line is at fault, why, and how to fix it.</p>
 <div class="ask">
-  <label for="pr">Pick one of five made-up changes</label>
+  <label for="pr">Pick one of five proposed changes</label>
   <select id="pr"></select>
   <button id="go" class="primary" disabled>Check this change</button>
+  <button id="tour" class="link">Show me around</button>
 </div>
 
 <section id="result" hidden aria-live="polite">
@@ -41,13 +42,14 @@
 
 <section class="card" id="change">
   <h2 id="changetitle">The proposed change</h2>
+  <p class="small">What its author asks: <strong id="asks"></strong></p>
+  <p class="small">The school's setup as code. Green + is a line the change adds, red - a line it removes, ⋯ unchanged lines left out. A "bucket" is a cloud folder of files.</p>
   <pre id="diff" class="diff"></pre>
 </section>
 
 <section class="card small">
-  <p>Company, people and changes are made up. The checks are real: each press runs <a href="https://www.openpolicyagent.org/docs/terraform" rel="noopener">Open Policy Agent</a> (<code>opa</code>, a free rule checker) on the output of <code>terraform plan</code>. The plans were made once, without a Google account, against a hand-built "already set up" state. No AI model runs on this page. These five rules are examples, not a full review of a cloud.</p>
+  <p>Company, people and changes are made up. The checks are real: each press runs <a href="https://www.openpolicyagent.org/docs/terraform" rel="noopener">Open Policy Agent</a> (<code>opa</code>, a free rule checker) on the output of <code>terraform plan</code>. The plans were made once, without a Google account, against a starting setup we wrote ourselves. No AI model runs on this page. These five rules are examples, not a full review of a cloud.</p>
   <details><summary>Read the rules</summary><pre id="policy"></pre></details>
-  <button id="tour" class="link">Show me around</button>
 </section>
 </main>
 <div id="tip" hidden role="dialog" aria-label="Tour"><p id="tiptext"></p><button id="tipnext" class="primary">Next</button> <button id="tipclose">Close</button></div>

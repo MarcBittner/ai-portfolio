@@ -1,4 +1,4 @@
-# Is this Google Cloud change safe to merge?
+# Is this change to a learning company's Google Cloud safe?
 
 A pull request changes the Terraform of a made-up learning company. Open Policy Agent checks the Terraform plan.
 The page says whether the merge is blocked, names the line, gives the reason and shows the fix as a diff. Apply
