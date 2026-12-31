@@ -48,7 +48,7 @@ def test_rules_the_proposals_do_not_reach(rule, old, new):
     changed = world.CURRENT.replace(old, new)
     assert changed != world.CURRENT
     found = {c["rule"] for c in rules.check(world.current_config(), hcl.parse(changed), "") if not c["passed"]}
-    assert found == {rule}
+    assert found == {rule, "target"}  # the unchanged ceiling of 4 also misses the target
 
 
 def test_the_prompt_carries_no_patient_string_and_would_be_caught():
