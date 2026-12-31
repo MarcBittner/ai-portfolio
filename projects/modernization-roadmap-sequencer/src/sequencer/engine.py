@@ -52,7 +52,7 @@ def plan(budget_k: int, team: int, hires_per_year: int, assessment_q: int, dropp
             continue
         load = item["effort"] / item["quarters"]
         share = item["cost"] / item["quarters"]
-        earliest = 0
+        earliest = max((done[d] + 1 for d in item["needs"]), default=0)
         short = {"people": 0, "budget": 0}
         for start in range(earliest, QUARTERS - item["quarters"] + 1):
             span = range(start, start + item["quarters"])
