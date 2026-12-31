@@ -1,0 +1,19 @@
+:root { color-scheme: light dark; --bad: #c0392b; --warn: #b7791f; --ok: #2e7d52; --line: #8884; }
+* { box-sizing: border-box; }
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 860px; padding: 16px; }
+h1 { margin: 0 0 4px; } h2 { font-size: 1.1rem; }
+.note { opacity: .75; font-size: .9rem; }
+textarea { width: 100%; height: 220px; font: 13px ui-monospace, monospace; padding: 8px; }
+button { font: inherit; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+button.main, #tourNext { background: #1f5fbf; color: #fff; border-color: #1f5fbf; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#tour { border: 2px solid #1f5fbf; border-radius: 10px; padding: 4px 14px 14px; }
+#verdict { font-size: 1.3rem; font-weight: 700; }
+#verdict.blocked { color: var(--bad); } #verdict.warnings { color: var(--warn); } #verdict.ready { color: var(--ok); }
+#findings, #changes { padding: 0; list-style: none; }
+#findings li { border: 1px solid var(--line); border-left: 6px solid var(--warn); border-radius: 8px; padding: 8px 10px; margin: 8px 0; overflow-wrap: anywhere; }
+#findings li.blocker { border-left-color: var(--bad); }
+#findings span { display: block; font-size: .9rem; opacity: .8; }
+#changes li { overflow-wrap: anywhere; padding: 2px 0; }
+pre { overflow: auto; max-height: 360px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 12px; }
+#error { color: var(--bad); overflow-wrap: anywhere; }

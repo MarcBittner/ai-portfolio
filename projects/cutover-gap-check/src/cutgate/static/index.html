@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cutover gap check</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Cutover gap check</h1>
+  <p>Before a workload moved out of a data center takes real traffic: what in its CloudFormation is unsafe,
+  unwatched or a single point of failure?</p>
+  <p class="note">Made-up example data. Nothing is sent to AWS, nothing you paste is stored, no model runs.
+  The rules are a short list, not a full audit.</p>
+</header>
+<main>
+  <section id="tour" aria-live="polite">
+    <p id="tourText">A four-step tour with a made-up order system.</p>
+    <button id="tourNext">Start the tour</button>
+  </section>
+  <section>
+    <h2>1. Template</h2>
+    <label for="input">CloudFormation, JSON</label>
+    <textarea id="input" spellcheck="false" placeholder='{"Resources": {...}}'></textarea>
+    <div class="row">
+      <button id="load">Load the example</button>
+      <button id="check" class="main">Check for cutover</button>
+      <button id="repair">Repair what is safe</button>
+    </div>
+    <p id="error" role="alert"></p>
+  </section>
+  <section id="result" hidden>
+    <h2>2. Verdict</h2>
+    <p id="verdict"></p>
+    <ul id="findings"></ul>
+  </section>
+  <section id="fixed" hidden>
+    <h2>3. What was changed</h2>
+    <ul id="changes"></ul>
+    <p class="note">Review the change set before you deploy. Encrypting a live database and removing
+    access rules need a plan of their own.</p>
+    <button id="download">Download the repaired template</button>
+    <details><summary>Show the repaired template</summary><pre id="output"></pre></details>
+  </section>
+  <section>
+    <h2>In a pipeline</h2>
+    <p>The same rules run as a gate. It exits 1 while a blocker stands.</p>
+    <pre>python -m cutgate template.json</pre>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
