@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environment parity check</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f5f6f8;color:#17202a}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 180px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .5em}
+p{margin:.4em 0 .8em}
+.note{color:#4c5866;font-size:.9rem}
+section{background:#fff;border:1px solid #d8dde3;border-radius:10px;padding:14px;margin:12px 0}
+button,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #8c97a4;background:#fff;color:inherit;min-height:42px}
+button{cursor:pointer}
+button.main{background:#1a4f9c;border-color:#1a4f9c;color:#fff;font-weight:600}
+button[aria-pressed=true]{background:#17202a;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+textarea{width:100%;height:320px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:8px;border:1px solid #8c97a4;border-radius:8px;white-space:pre}
+.tabs button{flex:1}
+.panes label{display:none}.panes label.on{display:block}
+#verdict{font-size:1.25rem;font-weight:700;margin:0}
+.block{border-left:6px solid #b3261e}.review{border-left:6px solid #9a6700}.ready,.expected{border-left:6px solid #1b7f3b}
+.f{border-top:1px solid #d8dde3;border-right:1px solid #d8dde3;border-bottom:1px solid #d8dde3;border-radius:8px;padding:8px 10px;margin:8px 0;overflow-wrap:anywhere}
+.f b{font-family:ui-monospace,Menlo,monospace}
+.tag{font-size:.75rem;font-weight:700;text-transform:uppercase;margin-right:6px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;margin:6px 0 0;font-size:.85rem}dd{margin:0;font-family:ui-monospace,Menlo,monospace}
+ol{padding-left:1.3em;overflow-wrap:anywhere}li{margin:.35em 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f2f5;padding:10px;border-radius:8px;font-size:.85rem}
+#error{color:#b3261e;font-weight:600}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:#17202a;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0006}
+#tour button{background:#fff;color:#17202a}
+.lit{outline:3px solid #e8a100;outline-offset:2px}
+[hidden]{display:none!important}
+@media(min-width:900px){.tabs{display:none}.panes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.panes label{display:block}}
+</style>
+</head>
+<body>
+<main>
+<h1>Environment parity check</h1>
+<p>Before a release goes to production: is prod really like pre-staging, and how do you get back? Paste the Terragrunt inputs of three environments and check.</p>
+<p class="note">Made-up data: the service, its settings and the account number are invented. Nothing connects to a cloud account. What you paste is checked on the server and not stored, but do not paste real secrets.</p>
+<p><button id="start">Take the tour</button></p>
+
+<section id="inputs">
+  <h2>1. Inputs</h2>
+  <div class="row tabs" role="group" aria-label="Environment">
+    <button data-tab="dev" aria-pressed="false">dev</button>
+    <button data-tab="prestaging" aria-pressed="false">pre-staging</button>
+    <button data-tab="prod" aria-pressed="true">prod</button>
+  </div>
+  <div class="panes">
+    <label data-pane="dev">dev<textarea id="dev" spellcheck="false"></textarea></label>
+    <label data-pane="prestaging">pre-staging<textarea id="prestaging" spellcheck="false"></textarea></label>
+    <label data-pane="prod" class="on">prod<textarea id="prod" spellcheck="false"></textarea></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <label>Runs on <select id="platform"><option value="ecs">Amazon ECS</option><option value="eks">Amazon EKS with Argo CD</option></select></label>
+    <label>Database migration <select id="migration"><option value="none">none</option><option value="additive">adds only</option><option value="destructive">drops or renames</option></select></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="main" id="run">Check the release</button>
+    <button id="reset">Load the sample again</button>
+  </div>
+  <p id="error" role="alert"></p>
+</section>
+
+<div id="result" hidden>
+  <section id="summary" aria-live="polite"><p id="verdict"></p><p id="counts" class="note"></p></section>
+  <section id="findings"><h2>2. What differs</h2><div id="list"></div>
+    <p><button id="toggle"></button></p></section>
+  <section id="back"><h2>3. The way back</h2><ol id="steps"></ol></section>
+  <section id="record"><h2>4. Change note</h2><p class="note">For the pull request or the audit file.</p><pre id="note"></pre><button id="copy">Copy the note</button></section>
+</div>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tourtext"></p>
+  <div class="row"><button id="next">Next</button><button id="stop">End tour</button><span id="stepno"></span></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id), envs = ["dev", "prestaging", "prod"];
+const names = {dev: "dev", prestaging: "pre-staging", prod: "prod"};
+let original = {}, last = null, showAll = false, step = 0;
+
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function show(env) {
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === env));
+  document.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("on", p.dataset.pane === env));
+}
+
+function draw() {
+  $("result").hidden = false;
+  $("summary").className = last.verdict;
+  $("verdict").textContent = last.headline;
+  $("counts").textContent = `${last.release.from} → ${last.release.to} · ${last.counts.block} blocking, ${last.counts.review} to look at, ${last.counts.expected} expected`;
+  $("list").replaceChildren(...last.findings.filter(f => showAll || f.level !== "expected").map(f => {
+    const box = el("div", null, "f " + f.level), head = el("div"), dl = el("dl");
+    head.append(el("span", f.level, "tag"), el("b", f.key));
+    envs.forEach(e => dl.append(el("dt", names[e]), el("dd", f[e] ?? "not set")));
+    box.append(head, el("div", f.why), dl);
+    return box;
+  }));
+  $("toggle").textContent = showAll ? "Hide expected differences" : `Show expected differences (${last.counts.expected})`;
+  $("toggle").hidden = !last.counts.expected;
+  $("steps").replaceChildren(...last.rollback.map(s => el("li", s)));
+  $("note").textContent = last.note;
+  $("copy").textContent = "Copy the note";
+}
+
+async function run() {
+  $("error").textContent = "";
+  const body = {platform: $("platform").value, migration: $("migration").value};
+  envs.forEach(e => body[e] = $(e).value);
+  try {
+    const r = await fetch("api/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail);
+    last = data; draw();
+  } catch (e) {
+    last = null; $("result").hidden = true;
+    $("error").textContent = e instanceof SyntaxError || e instanceof TypeError ? "The server did not answer. Try again." : e.message;
+  }
+}
+
+async function load() {
+  try {
+    original = await (await fetch("api/sample")).json();
+    envs.forEach(e => $(e).value = original[e]);
+  } catch { $("error").textContent = "The sample did not load. Reload the page."; }
+}
+
+function fixSample() {
+  let p = $("prod").value;
+  p = p.replace(/(node_version\s*=\s*)"18"/, '$1"20"').replace(/(backup_retention_days\s*=\s*)3\b/, "$17")
+       .replace('"example-not-a-real-password"', '"arn:aws:secretsmanager:us-east-1:111122223333:secret:prod/db"')
+       .replace(/(env_vars = \{\n)(?![\s\S]*PUSH_QUEUE)/, '$1    PUSH_QUEUE = "prod-push"\n')
+       .replace(/(feature_flags = \{\n)(?![\s\S]*photo_replies)/, "$1    photo_replies = true\n");
+  $("prod").value = p;
+}
+
+const tour = [
+  ["inputs", "Each environment has its own inputs. These are a made-up service with a few mistakes in prod. Press Next to check the release.", () => show("prod")],
+  ["summary", "The answer first: this release should not go out yet. The line under it counts what blocks and what only needs a look.", run],
+  ["findings", "Each difference shows all three environments and why it matters: an old Node version, short backups, a missing queue and flag, a password in plain text.", null],
+  ["inputs", "Press Next to repair the prod inputs: the five blocking lines are corrected and the check runs again.", null],
+  ["summary", "Nothing blocks now. Prod can take the image that ran in pre-staging.", async () => { fixSample(); await run(); }],
+  ["back", "The way back is written before you need it. Change 'Runs on' to EKS to see the Argo CD steps.", null],
+  ["record", "Copy the note into the pull request. That is the end: paste your own inputs and check.", null],
+];
+
+async function go(i) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  if (i >= tour.length) { $("tour").hidden = true; return; }
+  step = i;
+  const [target, text, action] = tour[i];
+  $("next").disabled = true;
+  if (action) await action();
+  $("next").disabled = false;
+  $("tour").hidden = false;
+  $("tourtext").textContent = text;
+  $("stepno").textContent = `${i + 1} of ${tour.length}`;
+  $("next").textContent = i === tour.length - 1 ? "Finish" : "Next";
+  $(target).classList.add("lit");
+  $(target).scrollIntoView({block: "start"});
+}
+
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => show(b.dataset.tab));
+$("run").onclick = async () => { await run(); if (last) $("summary").scrollIntoView({behavior: "smooth"}); };
+$("reset").onclick = () => { envs.forEach(e => $(e).value = original[e] || ""); $("migration").value = "none"; $("platform").value = "ecs"; last = null; $("result").hidden = true; $("error").textContent = ""; };
+["platform", "migration"].forEach(id => $(id).onchange = () => { if (last) run(); });
+$("toggle").onclick = () => { showAll = !showAll; draw(); };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(last.note); $("copy").textContent = "Copied"; }
+  catch { $("copy").textContent = "Select the text above to copy it"; }
+};
+$("start").onclick = async () => { await load(); $("migration").value = "none"; $("result").hidden = true; go(0); };
+$("next").onclick = () => go(step + 1);
+$("stop").onclick = () => go(tour.length);
+load();
+</script>
+</body>
+</html>
