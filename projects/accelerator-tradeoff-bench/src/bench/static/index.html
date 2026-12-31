@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accelerator tradeoff bench</title>
+<meta name="description" content="Estimate LLM inference speed, latency, energy and cost on an accelerator design, and see where more silicon would help.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2312312b'/><path d='M5 5h6v6H5zM7 2v3M10 2v3M7 11v3M10 11v3M2 7h3M2 10h3M11 7h3M11 10h3' stroke='%2379e0b8' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="in">
+<div><h1>Accelerator tradeoff bench</h1>
+<p>Pick a language model and two chip designs. See what limits speed, where more silicon would help, and what happens under traffic.</p>
+<p class="small">All chips, models, prices and areas are made up. The model is analytical: use it to compare designs, not to predict a real part.</p></div>
+<div class="row"><button type="button" id="tour-go" class="main">Guided tour</button><button type="button" id="reset">Start over</button></div>
+</div></header>
+<main class="in">
+<p id="error" class="err" role="alert" hidden></p>
+
+<section class="card" id="s-load"><h2>1. The workload</h2>
+<div class="form">
+<label>Model<select id="net"></select></label>
+<label>Context, tokens<input id="context" type="number" inputmode="numeric" value="32000"></label>
+<label>Answer, tokens<input id="output" type="number" inputmode="numeric" value="800"></label>
+<label>Requests served at once<input id="batch" type="number" inputmode="numeric" value="64"></label>
+<label>Weights<select id="weight_bytes"><option value="2">16-bit</option><option value="1" selected>8-bit</option><option value="0.5">4-bit</option></select></label>
+<label>Attention<select id="attention"><option value="full">Full</option><option value="window">Sliding window (8K)</option><option value="linear">Linear / state-space</option></select></label>
+<label>Drafted tokens per step<input id="draft" type="number" inputmode="numeric" value="0"></label>
+<label>Draft acceptance, 0 to 1<input id="accept" type="number" step="0.05" inputmode="decimal" value="0.6"></label>
+</div></section>
+
+<section class="card" id="s-chips"><h2>2. Two designs</h2>
+<div id="designs"></div></section>
+
+<section class="card" id="s-result"><h2>3. What limits it</h2>
+<div id="results" aria-live="polite"></div>
+<p class="small soft key">Time of one decode step: <i class="compute"></i>compute<i class="memory"></i>memory<i class="network"></i>chip-to-chip</p></section>
+
+<section class="card" id="s-spend"><h2>4. Where to spend more silicon (design A)</h2>
+<p class="say" id="spend-say"></p><div class="scroll" id="spend"></div>
+<p class="small soft">Throughput gain from 25% more of one thing, ranked by gain per 100 mm² of made-up area.</p></section>
+
+<section class="card" id="s-tech"><h2>5. New techniques (design A)</h2><div class="scroll" id="tech"></div></section>
+
+<section class="card" id="s-work"><h2>6. A against B on every model</h2><div class="scroll" id="work"></div></section>
+
+<section class="card" id="s-traffic"><h2>7. Under traffic (design A)</h2>
+<div class="form"><label>Requests per second<input id="rate" type="number" step="0.5" inputmode="decimal" value="2"></label></div>
+<p><button type="button" id="simulate" class="main">Simulate 200 requests</button></p>
+<p class="small soft">A new request is read in before decoding goes on, so long prompts hold everyone up.</p><p class="say" id="traffic-say"></p><div class="scroll" id="traffic"></div></section>
+
+<section class="card" id="s-note"><h2>8. Architecture note</h2><pre id="note"></pre>
+<button type="button" id="copy-note">Copy the note</button></section>
+</main>
+<div id="tour" hidden><p id="tour-text"></p><div class="row"><button type="button" id="tour-next" class="main">Next</button><button type="button" id="tour-end">End tour</button><span class="small soft" id="tour-n"></span></div></div>
+<script src="app.js"></script>
+</body>
+</html>
