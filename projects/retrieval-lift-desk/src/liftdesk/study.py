@@ -6,6 +6,9 @@ import sqlite3
 from functools import lru_cache
 
 PEOPLE = 480
+USAGE_TABLES = """CREATE TABLE staff(person_id INTEGER PRIMARY KEY, adopted INTEGER);
+CREATE TABLE usage(person_id INTEGER, week INTEGER, tasks REAL);"""
+AB_TABLE = "CREATE TABLE experiment(person_id INTEGER PRIMARY KEY, arm INTEGER, rate_before REAL, rate REAL)"
 ADOPTION_SQL = """WITH per_person AS (
   SELECT s.adopted, u.person_id,
          AVG(CASE WHEN u.week <  :cut THEN u.tasks END) AS before,
@@ -54,7 +57,7 @@ def adoption(effect, selection, drift):
         for week in range(1, 13):
             tasks = base + 0.1 * week + drift * week * adopted + effect * adopted * (week >= 7) + rng.gauss(0, 1.5)
             usage.append((person, week, tasks))
-    db = _db("CREATE TABLE staff(person_id INTEGER PRIMARY KEY, adopted INTEGER); CREATE TABLE usage(person_id INTEGER, week INTEGER, tasks REAL);", "staff", staff)
+    db = _db(USAGE_TABLES, "staff", staff)
     db.executemany("INSERT INTO usage VALUES (?,?,?)", usage)
     zero, one = db.execute(ADOPTION_SQL, {"cut": 7, "last": 12}).fetchall()
     early_zero, early_one = db.execute(ADOPTION_SQL, {"cut": 4, "last": 6}).fetchall()
@@ -83,7 +86,7 @@ def ab_test(lift, lost):
         rows.append((person, arm, before, rate))
     treated = sorted((r for r in rows if r[1]), key=lambda r: r[3])
     gone = {r[0] for r in treated[: int(len(treated) * lost)]}
-    db = _db("CREATE TABLE experiment(person_id INTEGER PRIMARY KEY, arm INTEGER, rate_before REAL, rate REAL);", "experiment", [r for r in rows if r[0] not in gone])
+    db = _db(AB_TABLE, "experiment", [r for r in rows if r[0] not in gone])
     zero, one = [dict(r) for r in db.execute(AB_SQL)]
     db.close()
 

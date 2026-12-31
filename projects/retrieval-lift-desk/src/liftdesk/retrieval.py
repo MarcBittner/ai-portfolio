@@ -9,7 +9,10 @@ from functools import lru_cache
 from .corpus import UNANSWERABLE, documents, questions
 
 SYSTEMS = ("keyword", "vector", "hybrid")
-STOP = set("a an and are at be can do does for from get how i in is it its me my not of on or the to up what when where who will with you your".split())
+STOP = frozenset(
+    "a an and are at be can do does for from get how i in is it its me my not of on or the to up what when where "
+    "who will with you your".split()  # noqa: SIM905
+)
 # Under this similarity nothing is answered. Set by hand on these same questions, so the decline figures are optimistic.
 FLOOR = 0.7
 
@@ -150,4 +153,7 @@ def evaluate():
         diffs = [a["ndcg"] - b["ndcg"] for a, b in zip(per[system], base, strict=True)]
         compare[system] = {"gain": round(sum(diffs) / len(diffs), 3), "interval": _interval(diffs)}
     misses = {s: [{k: r[k] for k in ("q", "type", "got", "want")} for r in per[s] if not r["recall1"]] for s in SYSTEMS}
-    return {"documents": len(docs), "questions": len(asked), "unanswerable": len(UNANSWERABLE), "systems": systems, "against_keyword": compare, "misses": misses}
+    return {
+        "documents": len(docs), "questions": len(asked), "unanswerable": len(UNANSWERABLE),
+        "systems": systems, "against_keyword": compare, "misses": misses,
+    }
