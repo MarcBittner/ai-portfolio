@@ -225,7 +225,7 @@ BUILD_LINE = re.compile(r"^\s*docker (?:buildx )?build\s+(.*?)\s*$")
 def _build_tag(step: dict) -> str | None:
     if "docker/build-push-action" in str(step.get("uses", "")):
         return str(with_of(step).get("tags", "")).strip() or None
-    m = re.search(r"docker (?:buildx )?build\b.*?(?:-t|--tag)[ =](\"[^\"]+\"|\$\{\{[^}]*\}\}\S*|\S+)", str(step.get("run", "")))
+    m = re.search(r"docker (?:buildx )?build\b.*?(?:-t|--tag)[ =](\"[^\"]+\"|(?:\$\{\{.*?\}\}|[^\s\"])+)", str(step.get("run", "")))
     return m.group(1).strip('"') if m else None
 
 

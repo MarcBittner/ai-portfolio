@@ -62,7 +62,7 @@ function gantt(box, jobs, scale, editable) {
   }));
 }
 
-const all = () => { for (const c of last.changes) if (c.applies) picked.add(c.id); return run(); };
+const all = async () => { await loaded; for (const c of last.changes) if (c.applies) picked.add(c.id); return run(); };
 const fresh = (text) => { pipeline = text; picked = new Set(); typed = {}; $("#text").value = text; return run(); };
 $("#all").onclick = all;
 $("#none").onclick = () => { picked.clear(); run(); };
@@ -100,5 +100,4 @@ $("#tour-start").onclick = () => show(0);
 $("#tour-next").onclick = () => show(step + 1);
 $("#tour-close").onclick = () => show(-1);
 
-sample = (await (await fetch("api/sample")).json()).pipeline;
-fresh(sample);
+const loaded = fetch("api/sample").then((r) => r.json()).then((d) => { sample = d.pipeline; return fresh(sample); });
