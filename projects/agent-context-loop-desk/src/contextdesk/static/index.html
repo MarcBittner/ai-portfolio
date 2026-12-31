@@ -50,7 +50,7 @@ a{color:var(--blue)}
 <div id="filter"></div><div id="entries"></div></section>
 
 <section id="s-gate"><h2>3. Regression suite and the gate on context changes</h2>
-<p class="soft">Seven fixed work items. A context change is let in only if no item goes from pass to fail.</p>
+<p class="soft">Eight fixed work items. A context change is let in only if no item goes from pass to fail.</p>
 <div class="row"><button id="suiteBtn">Run the suite on the context now</button></div><div id="suite"></div>
 <h3>Propose an entry</h3>
 <div class="row"><div><label for="ptitle">Title (up to 80 characters)</label><input id="ptitle" maxlength="80" size="40" value="Offer page price change: replace the old price"></div></div>
@@ -151,7 +151,7 @@ const TOUR=[['s-send','Pick item P1 and press "Send to the agent". The first run
 ['s-send','On that run, press "Write the lesson into shared context". A filter removes the customer’s details first.'],
 ['s-context','The lesson has a source, owner, scope and end date. Now send P4, a similar item: the search finds the lesson and it passes first time.'],
 ['s-context','Press "Make it wrong" or "Make out of date" on the lesson, send P4 again and see it get worse. Then put it right.'],
-['s-gate','Press "Test and add" with the prepared proposal. It helps one item, breaks two, and is not let in.'],
+['s-gate','Press "Test and add" with the prepared proposal. With the price lesson stored it helps one item (P5), breaks two (P2 and P3) and is not let in.'],
 ['s-guard','Send a price item to staging to be asked for a yes. Here you can test the policy and download the audit trail.'],
 ['s-report','Do one item by hand, then compare time, rework and cost with the agent. With few changes the page says it cannot tell.']];
 let step=-1;

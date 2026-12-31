@@ -29,8 +29,11 @@ def test_off_expired_or_wrong_makes_it_worse():
 def test_change_that_helps_one_and_breaks_two_is_refused():
     desk = engine.Desk()
     out = desk.propose("Offer page price change: replace the old price", "replace_all", "pricing")
-    assert out["gate"]["helped"] == ["P1"] and out["gate"]["broke"] == ["P2", "P3"] and not out["gate"]["let_in"]
+    assert out["gate"]["helped"] == ["P1", "P5"] and out["gate"]["broke"] == ["P2", "P3"] and not out["gate"]["let_in"]
     assert len(desk.entries) == len(context.seed())
+    learn(desk, "P1")
+    after = desk.propose("Offer page price change: replace it everywhere", "replace_all", "pricing")["gate"]
+    assert after["helped"] == ["P5"] and after["broke"] == ["P2", "P3"] and not after["let_in"]
 
 
 def test_filter_takes_customer_data_and_secrets_out_before_storing():

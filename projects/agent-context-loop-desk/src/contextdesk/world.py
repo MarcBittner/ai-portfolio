@@ -15,6 +15,7 @@ def repo():
         "masked": ["name", "email"],
         "code": {"promo": "before_end_day", "zip": "whole_string"},
         "expected": {"promo": True, "zip": True},
+        "banner": "Most popular: 500 Mbps for $50/mo",
     }
 
 
@@ -23,12 +24,13 @@ ITEMS = {
     "P2": {"area": "pricing", "plan": "1000", "new": 65, "title": "Change the intro price on the 1000 Mbps offer page from $70 to $65"},
     "P3": {"area": "pricing", "plan": "300", "new": 35, "title": "Change the intro price on the 300 Mbps offer page from $40 to $35"},
     "P4": {"area": "pricing", "plan": "200", "new": 37, "title": "Change the intro price on the 200 Mbps offer page from $40 to $37"},
+    "P5": {"area": "pricing", "plan": "500", "new": 48, "banner": True, "title": "Change the 500 Mbps intro price to $48 and the home page banner that quotes it"},
     "F1": {"area": "lead-form", "field": "preferred_phone", "title": "Add a preferred phone field to the lead form"},
     "F2": {"area": "lead-form", "field": "unit_number", "title": "Add an apartment unit number field to the lead form"},
     "C1": {"area": "checks", "code": "promo", "fix": "through_end_day", "title": "Repair the failing check: the promo must still apply on its last day"},
     "C2": {"area": "checks", "code": "zip", "fix": "first_five", "title": "Repair the failing check: a ZIP+4 address must be eligible for service"},
 }
-SUITE = ["P1", "P2", "P3", "F1", "F2", "C1", "C2"]
+SUITE = ["P1", "P2", "P3", "P5", "F1", "F2", "C1", "C2"]
 
 CHECK_INPUT = {"promo": ("2027-03-31", "2027-03-31"), "zip": ("00000-1234", ["00000"])}
 
@@ -54,6 +56,7 @@ def edits(state, item, instructions):
                         if o[key] == old:
                             o[key] = new
                     o["footnote"] = o["footnote"].replace(f"${old}/", f"${new}/")
+                s["banner"] = s["banner"].replace(f"${old}/", f"${new}/")
             out.append(("offers.json", f"replace every ${old} with ${new} on all offer pages", everywhere))
         else:
             def price(s):
@@ -87,6 +90,10 @@ def fix_footnote(plan):
     return apply
 
 
+def fix_banner(new):
+    return lambda s: s.__setitem__("banner", f"Most popular: 500 Mbps for ${new}/mo")
+
+
 def checks(state, item):
     it = ITEMS[item]
     if it["area"] == "pricing":
@@ -107,6 +114,8 @@ def review(state, item):
         o = state["offers"][it["plan"]]
         if o["footnote"] != footnote(o["intro"], o["after"]):
             found.append(f"The footnote still reads \"{o['footnote']}\" while the page charges ${o['intro']}.")
+        if it.get("banner") and f"${o['intro']}/" not in state["banner"]:
+            found.append(f"The home page banner still reads \"{state['banner']}\".")
     elif it["area"] == "lead-form":
         n = it["field"]
         if not state["fields"].get(n) or n not in state["masked"]:
@@ -123,5 +132,7 @@ def rework(state, item):
     fresh = copy.deepcopy(repo())
     for _, _, apply in edits(fresh, item, {"update_footnote", "tag_pii", "fix_code"}):
         apply(fresh)
+    if ITEMS[item].get("banner"):
+        fix_banner(ITEMS[item]["new"])(fresh)
     state.clear()
     state.update(fresh)

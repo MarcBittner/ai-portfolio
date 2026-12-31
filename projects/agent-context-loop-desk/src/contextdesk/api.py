@@ -15,7 +15,7 @@ app = FastAPI(title="Agent context loop desk", docs_url=None, redoc_url=None)
 DESKS: "OrderedDict[str, engine.Desk]" = OrderedDict()
 LOCK = threading.Lock()
 STATIC = Path(__file__).parent / "static"
-Item = Literal["P1", "P2", "P3", "P4", "F1", "F2", "C1", "C2"]
+Item = Literal["P1", "P2", "P3", "P4", "P5", "F1", "F2", "C1", "C2"]
 Env = Literal["dev", "staging", "production"]
 Sender = Literal["Engineer A", "Engineer B", "Engineer C", "Engineer D"]
 

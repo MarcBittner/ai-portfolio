@@ -216,6 +216,8 @@ class Desk:
             old = world.repo()["offers"][plan]["intro"]
             choices = [("price", f"Set the {plan} Mbps intro price to ${it['new']}"), ("footnote", f"Rewrite the {plan} Mbps price footnote"),
                        ("replace_all", f"Replace every ${old} with ${it['new']} on all offer pages")]
+            if it.get("banner"):
+                choices.append(("banner", "Rewrite the home page banner"))
         elif it["area"] == "lead-form":
             choices = [("add", f"Add the field {it['field']}"), ("pii", "Mark it personal and mask it in logs")]
         else:
@@ -234,6 +236,8 @@ class Desk:
                 world.edits(state, item, set())[0][2](state)
             if "footnote" in picked:
                 world.fix_footnote(it["plan"])(state)
+            if "banner" in picked:
+                world.fix_banner(it["new"])(state)
         elif area == "lead-form" and "add" in picked:
             world.edits(state, item, {"tag_pii"} if "pii" in picked else set())[0][2](state)
         elif area == "checks":
