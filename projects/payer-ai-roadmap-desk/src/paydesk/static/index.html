@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payer AI roadmap desk</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+<h1>Payer AI roadmap desk</h1>
+<p>Which health plan AI ideas go first, what keeps each one safe, and when a pilot may go to production. All ideas and figures are made up.</p>
+<button id="tour-start" type="button">Guided tour</button>
+</header>
+<main>
+<section class="card" id="ideas-card">
+<h2>1. Ideas from the workshop</h2>
+<p class="hint">Untick an idea to leave it out. Open one to change its figures.</p>
+<div id="ideas"></div>
+</section>
+<section class="card" id="settings-card">
+<h2>2. Capacity and cost</h2>
+<div class="fields">
+<label>Build points a quarter <input id="points_per_wave" type="number" min="1" max="200"></label>
+<label>Quarters <input id="waves" type="number" min="1" max="6"></label>
+<label>Staff cost an hour, $ <input id="hourly_cost" type="number" min="1" max="500"></label>
+<label>Cost of one build point, $ <input id="point_cost" type="number" min="0" max="100000"></label>
+</div>
+<button id="build" class="main" type="button">Build the roadmap</button>
+<p id="error" role="alert"></p>
+</section>
+<section class="card" id="road-card" hidden>
+<h2>3. Roadmap</h2>
+<p id="total"></p>
+<div id="road"></div>
+</section>
+<section class="card" id="readout-card" hidden>
+<h2>4. Client readout</h2>
+<pre id="readout"></pre>
+<button id="copy" type="button">Copy the text</button>
+</section>
+<section class="card" id="pilot-card">
+<h2>5. Pilot to production</h2>
+<p class="hint">Enter what the pilot measured.</p>
+<form id="pilot">
+<label class="check"><input type="checkbox" name="coverage" checked> Touches coverage decisions</label>
+<div class="fields">
+<label>Cases reviewed <input name="cases" type="number" value="400" min="1" required></label>
+<label>Correct <input name="correct" type="number" value="385" min="0" required></label>
+<label>Changed by staff <input name="overridden" type="number" value="36" min="0" required></label>
+<label>Unsafe outputs <input name="unsafe" type="number" value="0" min="0" required></label>
+<label>Minutes a case before <input name="minutes_before" type="number" value="35" step="0.5" min="0.5" required></label>
+<label>Minutes a case with the tool <input name="minutes_after" type="number" value="22" step="0.5" min="0" required></label>
+</div>
+<button class="main" type="submit">Judge the pilot</button>
+</form>
+<div id="verdict" aria-live="polite"></div>
+</section>
+<footer>A demonstration. No language model runs here, nothing is stored, and the rules are examples, not legal or clinical advice.</footer>
+</main>
+<div id="tour" hidden><p id="tour-text"></p><div><span id="tour-count"></span><button id="tour-end" type="button">Close</button><button id="tour-next" type="button" class="main">Next</button></div></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
