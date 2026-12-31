@@ -5,8 +5,8 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
-FROM node:22-slim
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql && rm -rf /var/lib/apt/lists/*
+FROM node:22-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-15 && rm -rf /var/lib/apt/lists/*
 RUN ln -s /usr/lib/postgresql/*/bin /opt/pgbin && install -d -o node -g node /opt/pg
 USER node
 RUN /opt/pgbin/initdb -D /opt/pg -U node --auth=trust --no-sync --wal-segsize=1 >/dev/null
