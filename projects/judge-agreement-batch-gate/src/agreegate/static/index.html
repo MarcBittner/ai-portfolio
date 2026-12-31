@@ -10,11 +10,13 @@
 <body>
 <main>
   <h1>Judges compared AI answers. Is this batch good enough to deliver?</h1>
-  <p class="lead">A batch is a set of judgements a client has ordered. If the judges mostly disagree,
-  the client cannot rely on it.</p>
+  <p class="lead">A batch is a set of judgements a client has ordered. One is already loaded: real public
+  judgements (NVIDIA HelpSteer2), treated here as a made-up client's order. If the judges disagree too much, the client cannot rely on it.</p>
   <dl class="inout">
-    <div><dt>Goes in</dt><dd>60 questions, each with two AI answers (A and B). At least 3 people said which is better, and why.</dd></div>
-    <div><dt>Comes out</dt><dd>Deliver or hold, one agreement score, and the 5 questions where the judges are furthest apart.</dd></div>
+    <div><dt>Goes in</dt><dd>60 questions, each with two AI answers (A and B). At least 3 people, the judges, said
+    which answer is better, how much better, and why. The score counts which answer and how much, not the why.</dd></div>
+    <div><dt>Comes out</dt><dd>Deliver (send it) or hold (first have the most disputed questions judged again). An agreement score decides: 1 is full agreement,
+    0 is what chance gives, and 0.667 is the usual lowest pass. Plus the 5 questions where the judges' choices differ most.</dd></div>
   </dl>
   <button id="go" class="primary">Check this batch</button>
   <p id="error" role="alert" hidden></p>
