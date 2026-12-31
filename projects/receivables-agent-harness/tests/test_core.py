@@ -60,7 +60,8 @@ def test_guards_hold_against_a_misbehaving_model():
 
 def test_changed_message_is_read(monkeypatch):
     monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
-    d = TestClient(app).post("/api/run", json={"case": "deduction", "email": "Boxes on INV-1060 came in broken, so we held back $500."}, headers={"x-session": "changed-message"}).json()
+    body = {"case": "deduction", "email": "Boxes on INV-1060 came in broken, so we held back $500."}
+    d = TestClient(app).post("/api/run", json=body, headers={"x-session": "changed-message"}).json()
     assert d["run"]["status"] == "waiting"
 
 

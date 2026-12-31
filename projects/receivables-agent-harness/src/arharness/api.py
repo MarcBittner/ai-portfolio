@@ -94,13 +94,13 @@ def run(body: RunIn, x_session: str = Header()):
             if use_model:
                 _model_calls.append(now)
         # outside the lock: a slow model must not stall other visitors
-        reading = reader.read(body.email, reading)
+        reading = reader.read(body.email, use_model)
     with _lock:
         w = world(x_session)
         if len(w.runs) >= 40:
             raise HTTPException(429, "Press Reset: this session holds 40 runs")
         w.lose_reply = body.lose_reply
-        r = agent.start(w, body.case, body.email, use_model)
+        r = agent.start(w, body.case, body.email, reading)
         w.lose_reply = False if r["status"] != "waiting" else w.lose_reply
         return view(w, r)
 
