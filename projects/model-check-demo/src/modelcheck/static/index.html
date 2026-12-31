@@ -19,7 +19,8 @@ select{width:100%;color:var(--ink)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .fig{border:1px solid var(--line);border-radius:8px;padding:10px}.fig b{font-size:1.5rem;display:block}
 .bad{color:var(--bad);font-weight:600}.good{color:var(--good);font-weight:600}
-table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}
+@media(max-width:480px){table{font-size:.8rem}th,td{padding:5px 2px}#left+*,#left button{padding:6px 8px}}
 .scroll{overflow-x:auto}svg{width:100%;height:auto;max-height:520px}
 pre{white-space:pre-wrap;background:#f1efe9;padding:10px;border-radius:8px;font-size:.85rem;margin:.6em 0}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px;z-index:5}
@@ -62,7 +63,7 @@ pre{white-space:pre-wrap;background:#f1efe9;padding:10px;border-radius:8px;font-
 
 <section id="s-groups">
 <h2>4. Error per group</h2>
-<div class="scroll"><table><thead><tr><th>Group</th><th>Rows</th><th>Past items</th><th>Error</th><th>Simple guess</th><th>Range</th></tr></thead><tbody id="groups"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Group</th><th>Rows</th><th>Past<br>items</th><th>Error</th><th>Simple<br>guess</th><th>Range</th></tr></thead><tbody id="groups"></tbody></table></div>
 <p class="note">"Range" says whether the share inside the range fits 80 percent for that many rows. With few rows only a large gap shows. "Past items" counts the group in the data the model learned from; for a group with none, the simple guess is the average of all past items.</p>
 </section>
 
@@ -143,13 +144,12 @@ function draw(d, text, q) {
 }
 
 function plot(points) {
-  const S = 420, M = 46;
-  const all = points.flatMap(p => [p.measured, p.low, p.high]);
-  // a row in another unit would squash the plot: the axis follows the middle of the data and marks far values at the edge
-  const ranges = points.flatMap(p => [p.low, p.high]);
-  const lo = Math.floor(Math.min(...ranges)), hi = Math.ceil(Math.max(...ranges, ...all.filter(v => v < 50)));
+  const S = 420, M = 46, R = 18;
+  // a row in another unit would squash the plot: the axis leaves it out and draws it at the edge
+  const all = points.flatMap(p => [p.measured, p.low, p.high]).filter(v => v < 50);
+  const lo = Math.floor(Math.min(...all)), hi = Math.ceil(Math.max(...all));
   const at = v => Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
-  const X = v => M + at(v) * (S - M - 8), Y = v => S - M - at(v) * (S - M - 8);
+  const X = v => M + at(v) * (S - M - R), Y = v => S - M - at(v) * (S - M - R);
   let s = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="Predicted against measured values"><line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" stroke="#999" stroke-dasharray="4 4"/>`;
   for (let i = 0; i <= 4; i++) {
     const v = lo + (hi - lo) * i / 4;
