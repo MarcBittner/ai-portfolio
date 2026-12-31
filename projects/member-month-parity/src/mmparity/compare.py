@@ -26,7 +26,7 @@ def diff(old, new, accept_blank=False):
     out = []
     for key in sorted(set(old) | set(new)):
         a, b = old.get(key), new.get(key)
-        changed = []
+        changed = [f for f in FIELDS if _value(a, f) != _value(b, f)]
         if changed:
             accepted = accept_blank and a is None and not key[1]
             out.append({"month": key[0], "plan": key[1], "changed": changed, "accepted": accepted,
