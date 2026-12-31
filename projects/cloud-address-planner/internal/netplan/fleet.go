@@ -18,7 +18,7 @@ type Network struct {
 
 const maxNetworks = 200
 
-// ParseFleet reads one network per line: name cloud node-cidr [pod-cidr|-] [peer,peer].
+// ParseFleet reads one network per line: name cloud node-cidr [pod-cidr|-] [linked,linked].
 func ParseFleet(text string) ([]Network, error) {
 	var out []Network
 	seen := map[string]bool{}
@@ -29,7 +29,7 @@ func ParseFleet(text string) ([]Network, error) {
 		}
 		bad := func(field, why string) error { return fmt.Errorf("networks line %d, %s: %s", i+1, field, why) }
 		if len(f) < 3 || len(f) > 5 {
-			return nil, bad("columns", "write: name cloud node-cidr [pod-cidr or -] [peer,peer]")
+			return nil, bad("columns", "write: name cloud node-cidr [pod-cidr or -] [linked,linked]")
 		}
 		n := Network{Name: f[0], Cloud: f[1], Peers: []string{}}
 		if seen[n.Name] {
@@ -80,7 +80,7 @@ type Overlap struct {
 	Effect string `json:"effect"`
 }
 
-// Overlaps compares every range with every other; peered pairs are live faults.
+// Overlaps compares every range with every other; linked pairs are live faults.
 func Overlaps(fleet []Network) []Overlap {
 	type r struct {
 		n    int
@@ -107,7 +107,7 @@ func Overlaps(fleet []Network) []Overlap {
 			case a.n == b.n:
 				o.Effect = "the node and pod ranges of one network collide"
 			case o.Peered:
-				o.Effect = "already peered: one side cannot reach these addresses on the other"
+				o.Effect = "already linked: one side cannot reach these addresses on the other"
 			default:
 				o.Effect = "cannot be peered or joined by VPN until one side is renumbered"
 			}

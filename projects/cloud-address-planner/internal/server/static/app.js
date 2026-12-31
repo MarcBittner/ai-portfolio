@@ -58,7 +58,7 @@ function pick() {
 }
 
 const steps = [
-  ["s-fleet", "These networks are invented. One of them was added without looking: the check shows which range it collides with, and that the two are already peered.", check],
+  ["s-fleet", "These networks are invented. One of them was added without looking: the check shows which range it collides with, and that the two are already linked.", check],
   ["s-alloc", "A new cluster: 120 nodes with room to grow. The planner counts the provider's reserved addresses, picks free aligned blocks and writes the Terraform.", allocate],
   ["s-trace", "An Azure to Google Cloud connection that hangs. The request arrives, but the reply follows the default route to the internet.", () => { $("case").value = "return"; pick(); return trace(); }],
   ["s-trace", "Pings work and large transfers hang: VXLAN inside IPsec no longer fits the link. Change the packet size to 1377 and trace again.", () => { $("case").value = "mtu"; pick(); return trace(); }],
