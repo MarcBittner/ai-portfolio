@@ -1,0 +1,33 @@
+:root{--ink:#17212b;--muted:#4d5b68;--line:#d5dde4;--accent:#0b5c8f;--good:#146c2e;--bad:#a4251d;--bg:#f5f7f9}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:920px;margin:0 auto;padding:12px}
+h1{margin:.2em 0;font-size:1.6rem}h2{font-size:1.2rem;margin-top:0}h3{font-size:1rem;margin:1em 0 .3em}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;scroll-margin:12px}
+section.lit{outline:3px solid #e8a100}
+.made-up,.small,.why{color:var(--muted);font-size:.9rem}
+.why{margin:.3em 0}
+.alarm{border-left:5px solid var(--bad);background:#fdeeed;padding:8px}
+button{font:inherit;padding:9px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.plain{background:#fff;color:var(--accent)}
+button:disabled{background:#e3e8ec;border-color:#c3ccd4;color:#66727d;cursor:not-allowed}
+input,select{font:inherit;padding:6px;max-width:100%}
+input[type=number]{width:6em}input[type=range]{display:block;width:160px}
+.row,.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:8px 0}
+fieldset{border:1px solid var(--line);border-radius:8px}
+fieldset label{display:block;padding:6px 0}
+fieldset label span{display:block;margin-left:24px;color:var(--muted);font-size:.9rem}
+ol{padding-left:22px}li{margin:4px 0;overflow-wrap:anywhere}
+pre{background:#10202e;color:#e6eef5;padding:10px;border-radius:8px;overflow:auto;max-height:320px;font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.pass{color:var(--good);font-weight:600}.fail{color:var(--bad);font-weight:600}
+.result{padding:8px;border-radius:8px;border:2px solid var(--line);margin:8px 0;font-weight:600}
+.result.bad{border-color:var(--bad)}.result.good{border-color:var(--good)}
+.card{border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0;overflow-wrap:anywhere}
+#error{color:var(--bad);font-weight:600}
+a{color:var(--accent)}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;background:#fff;border:2px solid var(--accent);border-radius:12px;padding:12px;box-shadow:0 6px 30px rgba(0,0,0,.25);max-height:45vh;overflow:auto}
+#tour p{margin:0}
+body.touring{padding-bottom:46vh}
