@@ -1,0 +1,10 @@
+[
+ {"id": "rating", "text": "Is the fire door on level 2 the one the drawings ask for?", "evidence": ["schedule", "spec", "stair_door", "stair_label"]},
+ {"id": "closer", "text": "Does the stair door have the closer the drawings ask for?", "evidence": ["schedule", "spec", "stair_door", "stair_label"]},
+ {"id": "pushbar", "text": "Does the stair door have the push bar the schedule lists?", "evidence": ["plan", "schedule", "spec", "stair_door"]},
+ {"id": "width", "text": "Is the electrical room door as wide as the drawings ask?", "evidence": ["plan", "schedule", "elec_door", "store_door"]},
+ {"id": "wedge", "text": "Is the electrical room door propped open against the written rules?", "evidence": ["schedule", "spec", "elec_door", "store_door"]},
+ {"id": "sign", "text": "Does the sign at the storage room door match the drawings?", "evidence": ["plan", "schedule", "spec", "store_door"]},
+ {"id": "panel", "text": "Does the storage room door have the window the schedule asks for?", "evidence": ["plan", "schedule", "store_door", "stair_door"]},
+ {"id": "framelabel", "text": "Does the stair door frame carry the fire label the written rules ask for?", "evidence": ["schedule", "spec", "stair_door", "stair_label"]}
+]

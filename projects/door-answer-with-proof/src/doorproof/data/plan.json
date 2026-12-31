@@ -1,0 +1,41 @@
+{
+  "floor": "Level 2",
+  "doors": {
+    "D201": {
+      "room": "STAIR 2",
+      "drawn": {"width": 915, "rating": "90 MIN", "closer": "YES", "hardware": "PUSH BAR", "panel": "YES"},
+      "built": {"width": 915, "rating": "45 MIN", "closer": true, "hardware": "push bar", "panel": true, "wedge": false}
+    },
+    "D202": {
+      "room": "ELECTRICAL 204",
+      "drawn": {"width": 915, "rating": "NONE", "closer": "YES", "hardware": "LEVER LOCK", "panel": "NO"},
+      "built": {"width": 864, "closer": true, "hardware": "lever handle", "panel": false, "wedge": true}
+    },
+    "D203": {
+      "room": "STORAGE 203",
+      "drawn": {"width": 915, "rating": "NONE", "closer": "NO", "hardware": "LEVER", "panel": "YES"},
+      "built": {"width": 915, "closer": false, "hardware": "lever handle", "panel": false, "wedge": false}
+    }
+  },
+  "spec": {
+    "number": "08 11 13",
+    "title": "HOLLOW METAL DOORS AND FRAMES",
+    "clauses": [
+      ["2.1", "Every fire door and its frame shall each carry a permanent fire label."],
+      ["2.2", "The fire label shall show a rating not less than the schedule asks for."],
+      ["3.1", "Where the schedule says CLOSER YES, fit a self-closing door closer."],
+      ["3.2", "Do not hold a door that has a closer open with a wedge or a block."],
+      ["3.3", "Where the schedule says PUSH BAR, fit a push bar on the exit side."],
+      ["3.4", "Fix a room sign with the room name and number beside each door."]
+    ]
+  },
+  "sources": [
+    {"id": "plan", "kind": "sheet", "title": "Floor plan, sheet A-201"},
+    {"id": "schedule", "kind": "sheet", "title": "Door schedule, sheet A-601"},
+    {"id": "spec", "kind": "spec", "title": "Specification 08 11 13 (written rules)"},
+    {"id": "stair_door", "kind": "picture", "title": "Picture 1: stair door from the corridor"},
+    {"id": "stair_label", "kind": "picture", "title": "Picture 2: label on the stair door edge"},
+    {"id": "elec_door", "kind": "picture", "title": "Picture 3: electrical room door"},
+    {"id": "store_door", "kind": "picture", "title": "Picture 4: storage room door"}
+  ]
+}

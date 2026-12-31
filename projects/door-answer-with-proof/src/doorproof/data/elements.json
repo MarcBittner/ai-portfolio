@@ -1,0 +1,1199 @@
+{
+ "plan": {
+  "width": 1000,
+  "height": 700,
+  "elements": [
+   {
+    "source": "plan",
+    "box": [
+     426,
+     426,
+     575,
+     453
+    ],
+    "text": "CORRIDOR",
+    "kind": "text"
+   },
+   {
+    "source": "plan",
+    "box": [
+     442,
+     23,
+     557,
+     49
+    ],
+    "text": "LEVEL 2",
+    "kind": "text"
+   },
+   {
+    "source": "plan",
+    "box": [
+     151,
+     137,
+     262,
+     163
+    ],
+    "text": "STAIR 2",
+    "kind": "text"
+   },
+   {
+    "source": "plan",
+    "box": [
+     151,
+     325,
+     261,
+     432
+    ],
+    "text": "door",
+    "kind": "symbol"
+   },
+   {
+    "source": "plan",
+    "box": [
+     170,
+     280,
+     242,
+     304
+    ],
+    "text": "D201",
+    "kind": "text"
+   },
+   {
+    "source": "plan",
+    "box": [
+     242,
+     362,
+     325,
+     383
+    ],
+    "text": "915 mm",
+    "kind": "text"
+   },
+   {
+    "source": "plan",
+    "box": [
+     386,
+     137,
+     613,
+     163
+    ],
+    "text": "ELECTRICAL 204",
+    "kind": "text"
+   },
+   {
+    "source": "plan",
+    "box": [
+     445,
+     325,
+     555,
+     432
+    ],
+    "text": "door",
+    "kind": "symbol"
+   },
+   {
+    "source": "plan",
+    "box": [
+     464,
+     280,
+     536,
+     304
+    ],
+    "text": "D202",
+    "kind": "text"
+   },
+   {
+    "source": "plan",
+    "box": [
+     536,
+     362,
+     619,
+     383
+    ],
+    "text": "915 mm",
+    "kind": "text"
+   },
+   {
+    "source": "plan",
+    "box": [
+     696,
+     137,
+     890,
+     163
+    ],
+    "text": "STORAGE 203",
+    "kind": "text"
+   },
+   {
+    "source": "plan",
+    "box": [
+     738,
+     325,
+     848,
+     432
+    ],
+    "text": "door",
+    "kind": "symbol"
+   },
+   {
+    "source": "plan",
+    "box": [
+     757,
+     280,
+     829,
+     304
+    ],
+    "text": "D203",
+    "kind": "text"
+   },
+   {
+    "source": "plan",
+    "box": [
+     829,
+     362,
+     912,
+     383
+    ],
+    "text": "915 mm",
+    "kind": "text"
+   },
+   {
+    "source": "plan",
+    "box": [
+     649,
+     646,
+     974,
+     669
+    ],
+    "text": "A-201  LEVEL 2 FLOOR PLAN",
+    "kind": "text"
+   }
+  ]
+ },
+ "schedule": {
+  "width": 1000,
+  "height": 520,
+  "elements": [
+   {
+    "source": "schedule",
+    "box": [
+     36,
+     42,
+     458,
+     74
+    ],
+    "text": "DOOR SCHEDULE, LEVEL 2",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     40,
+     132,
+     102,
+     152
+    ],
+    "text": "MARK",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     33,
+     113,
+     109,
+     171
+    ],
+    "text": "MARK",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     183,
+     132,
+     246,
+     152
+    ],
+    "text": "ROOM",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     115,
+     113,
+     315,
+     171
+    ],
+    "text": "ROOM",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     334,
+     132,
+     403,
+     152
+    ],
+    "text": "WIDTH",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     321,
+     113,
+     417,
+     171
+    ],
+    "text": "WIDTH",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     439,
+     132,
+     560,
+     152
+    ],
+    "text": "FIRE RATING",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     423,
+     113,
+     575,
+     171
+    ],
+    "text": "FIRE RATING",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     588,
+     132,
+     666,
+     152
+    ],
+    "text": "CLOSER",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     581,
+     113,
+     673,
+     171
+    ],
+    "text": "CLOSER",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     693,
+     132,
+     805,
+     152
+    ],
+    "text": "HARDWARE",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     679,
+     113,
+     819,
+     171
+    ],
+    "text": "HARDWARE",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     830,
+     132,
+     964,
+     152
+    ],
+    "text": "VISION PANEL",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     825,
+     113,
+     969,
+     171
+    ],
+    "text": "VISION PANEL",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     46,
+     196,
+     97,
+     216
+    ],
+    "text": "D201",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     33,
+     177,
+     109,
+     235
+    ],
+    "text": "D201 MARK D201",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     181,
+     196,
+     250,
+     216
+    ],
+    "text": "STAIR 2",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     115,
+     177,
+     315,
+     235
+    ],
+    "text": "D201 ROOM STAIR 2",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     332,
+     196,
+     407,
+     216
+    ],
+    "text": "915 mm",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     321,
+     177,
+     417,
+     235
+    ],
+    "text": "D201 WIDTH 915 mm",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     467,
+     196,
+     531,
+     216
+    ],
+    "text": "90 MIN",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     423,
+     177,
+     575,
+     235
+    ],
+    "text": "D201 FIRE RATING 90 MIN",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     607,
+     196,
+     646,
+     216
+    ],
+    "text": "YES",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     581,
+     177,
+     673,
+     235
+    ],
+    "text": "D201 CLOSER YES",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     704,
+     196,
+     794,
+     216
+    ],
+    "text": "PUSH BAR",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     679,
+     177,
+     819,
+     235
+    ],
+    "text": "D201 HARDWARE PUSH BAR",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     877,
+     196,
+     916,
+     216
+    ],
+    "text": "YES",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     825,
+     177,
+     969,
+     235
+    ],
+    "text": "D201 VISION PANEL YES",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     30,
+     174,
+     972,
+     238
+    ],
+    "text": "D201 STAIR 2 915 mm 90 MIN YES PUSH BAR YES",
+    "kind": "row"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     46,
+     260,
+     97,
+     280
+    ],
+    "text": "D202",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     33,
+     241,
+     109,
+     299
+    ],
+    "text": "D202 MARK D202",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     145,
+     260,
+     286,
+     280
+    ],
+    "text": "ELECTRICAL 204",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     115,
+     241,
+     315,
+     299
+    ],
+    "text": "D202 ROOM ELECTRICAL 204",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     332,
+     260,
+     407,
+     280
+    ],
+    "text": "915 mm",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     321,
+     241,
+     417,
+     299
+    ],
+    "text": "D202 WIDTH 915 mm",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     472,
+     260,
+     527,
+     280
+    ],
+    "text": "NONE",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     423,
+     241,
+     575,
+     299
+    ],
+    "text": "D202 FIRE RATING NONE",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     607,
+     260,
+     646,
+     280
+    ],
+    "text": "YES",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     581,
+     241,
+     673,
+     299
+    ],
+    "text": "D202 CLOSER YES",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     696,
+     260,
+     803,
+     280
+    ],
+    "text": "LEVER LOCK",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     679,
+     241,
+     819,
+     299
+    ],
+    "text": "D202 HARDWARE LEVER LOCK",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     881,
+     260,
+     914,
+     280
+    ],
+    "text": "NO",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     825,
+     241,
+     969,
+     299
+    ],
+    "text": "D202 VISION PANEL NO",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     30,
+     238,
+     972,
+     302
+    ],
+    "text": "D202 ELECTRICAL 204 915 mm NONE YES LEVER LOCK NO",
+    "kind": "row"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     46,
+     324,
+     97,
+     344
+    ],
+    "text": "D203",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     33,
+     305,
+     109,
+     363
+    ],
+    "text": "D203 MARK D203",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     155,
+     324,
+     275,
+     344
+    ],
+    "text": "STORAGE 203",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     115,
+     305,
+     315,
+     363
+    ],
+    "text": "D203 ROOM STORAGE 203",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     332,
+     324,
+     407,
+     344
+    ],
+    "text": "915 mm",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     321,
+     305,
+     417,
+     363
+    ],
+    "text": "D203 WIDTH 915 mm",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     472,
+     324,
+     527,
+     344
+    ],
+    "text": "NONE",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     423,
+     305,
+     575,
+     363
+    ],
+    "text": "D203 FIRE RATING NONE",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     611,
+     324,
+     644,
+     344
+    ],
+    "text": "NO",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     581,
+     305,
+     673,
+     363
+    ],
+    "text": "D203 CLOSER NO",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     719,
+     324,
+     778,
+     344
+    ],
+    "text": "LEVER",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     679,
+     305,
+     819,
+     363
+    ],
+    "text": "D203 HARDWARE LEVER",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     877,
+     324,
+     916,
+     344
+    ],
+    "text": "YES",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     825,
+     305,
+     969,
+     363
+    ],
+    "text": "D203 VISION PANEL YES",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     30,
+     302,
+     972,
+     366
+    ],
+    "text": "D203 STORAGE 203 915 mm NONE NO LEVER YES",
+    "kind": "row"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     695,
+     466,
+     974,
+     489
+    ],
+    "text": "A-601  DOOR SCHEDULE",
+    "kind": "text"
+   }
+  ]
+ },
+ "spec": {
+  "width": 900,
+  "height": 620,
+  "elements": [
+   {
+    "source": "spec",
+    "box": [
+     36,
+     42,
+     307,
+     69
+    ],
+    "text": "SECTION 08 11 13",
+    "kind": "text"
+   },
+   {
+    "source": "spec",
+    "box": [
+     36,
+     81,
+     507,
+     105
+    ],
+    "text": "HOLLOW METAL DOORS AND FRAMES",
+    "kind": "text"
+   },
+   {
+    "source": "spec",
+    "box": [
+     36,
+     195,
+     758,
+     223
+    ],
+    "text": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
+    "kind": "clause"
+   },
+   {
+    "source": "spec",
+    "box": [
+     36,
+     249,
+     758,
+     277
+    ],
+    "text": "2.2 The fire label shall show a rating not less than the schedule asks for.",
+    "kind": "clause"
+   },
+   {
+    "source": "spec",
+    "box": [
+     36,
+     349,
+     745,
+     377
+    ],
+    "text": "3.1 Where the schedule says CLOSER YES, fit a self-closing door closer.",
+    "kind": "clause"
+   },
+   {
+    "source": "spec",
+    "box": [
+     36,
+     403,
+     739,
+     431
+    ],
+    "text": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+    "kind": "clause"
+   },
+   {
+    "source": "spec",
+    "box": [
+     36,
+     457,
+     745,
+     485
+    ],
+    "text": "3.3 Where the schedule says PUSH BAR, fit a push bar on the exit side.",
+    "kind": "clause"
+   },
+   {
+    "source": "spec",
+    "box": [
+     36,
+     511,
+     744,
+     539
+    ],
+    "text": "3.4 Fix a room sign with the room name and number beside each door.",
+    "kind": "clause"
+   }
+  ]
+ },
+ "stair_door": {
+  "width": 800,
+  "height": 600,
+  "elements": [
+   {
+    "source": "stair_door",
+    "box": [
+     232,
+     62,
+     508,
+     520
+    ],
+    "text": "frame",
+    "kind": "symbol"
+   },
+   {
+    "source": "stair_door",
+    "box": [
+     250,
+     80,
+     490,
+     520
+    ],
+    "text": "door",
+    "kind": "symbol"
+   },
+   {
+    "source": "stair_door",
+    "box": [
+     405,
+     150,
+     455,
+     300
+    ],
+    "text": "vision panel",
+    "kind": "symbol"
+   },
+   {
+    "source": "stair_door",
+    "box": [
+     266,
+     68,
+     392,
+     130
+    ],
+    "text": "door closer",
+    "kind": "symbol"
+   },
+   {
+    "source": "stair_door",
+    "box": [
+     270,
+     335,
+     470,
+     362
+    ],
+    "text": "push bar",
+    "kind": "symbol"
+   },
+   {
+    "source": "stair_door",
+    "box": [
+     548,
+     190,
+     750,
+     262
+    ],
+    "text": "STAIR 2",
+    "kind": "sign"
+   }
+  ]
+ },
+ "stair_label": {
+  "width": 800,
+  "height": 600,
+  "elements": [
+   {
+    "source": "stair_label",
+    "box": [
+     381,
+     223,
+     598,
+     256
+    ],
+    "text": "FIRE DOOR",
+    "kind": "text"
+   },
+   {
+    "source": "stair_label",
+    "box": [
+     325,
+     281,
+     655,
+     318
+    ],
+    "text": "RATING 45 MIN",
+    "kind": "text"
+   },
+   {
+    "source": "stair_label",
+    "box": [
+     353,
+     347,
+     627,
+     368
+    ],
+    "text": "MADE-UP LABEL  DOOR D201",
+    "kind": "text"
+   },
+   {
+    "source": "stair_label",
+    "box": [
+     300,
+     200,
+     680,
+     400
+    ],
+    "text": "FIRE DOOR RATING 45 MIN MADE-UP LABEL DOOR D201",
+    "kind": "plate"
+   }
+  ]
+ },
+ "elec_door": {
+  "width": 800,
+  "height": 600,
+  "elements": [
+   {
+    "source": "elec_door",
+    "box": [
+     232,
+     62,
+     508,
+     520
+    ],
+    "text": "frame",
+    "kind": "symbol"
+   },
+   {
+    "source": "elec_door",
+    "box": [
+     250,
+     80,
+     400,
+     546
+    ],
+    "text": "door",
+    "kind": "symbol"
+   },
+   {
+    "source": "elec_door",
+    "box": [
+     266,
+     68,
+     392,
+     142
+    ],
+    "text": "door closer",
+    "kind": "symbol"
+   },
+   {
+    "source": "elec_door",
+    "box": [
+     332,
+     316,
+     394,
+     344
+    ],
+    "text": "lever handle",
+    "kind": "symbol"
+   },
+   {
+    "source": "elec_door",
+    "box": [
+     362,
+     524,
+     448,
+     554
+    ],
+    "text": "wedge",
+    "kind": "symbol"
+   },
+   {
+    "source": "elec_door",
+    "box": [
+     548,
+     190,
+     750,
+     262
+    ],
+    "text": "ELECTRICAL 204",
+    "kind": "sign"
+   },
+   {
+    "source": "elec_door",
+    "box": [
+     560,
+     410,
+     710,
+     458
+    ],
+    "text": "864 mm",
+    "kind": "tape"
+   }
+  ]
+ },
+ "store_door": {
+  "width": 800,
+  "height": 600,
+  "elements": [
+   {
+    "source": "store_door",
+    "box": [
+     232,
+     62,
+     508,
+     520
+    ],
+    "text": "frame",
+    "kind": "symbol"
+   },
+   {
+    "source": "store_door",
+    "box": [
+     250,
+     80,
+     490,
+     520
+    ],
+    "text": "door",
+    "kind": "symbol"
+   },
+   {
+    "source": "store_door",
+    "box": [
+     422,
+     316,
+     484,
+     344
+    ],
+    "text": "lever handle",
+    "kind": "symbol"
+   },
+   {
+    "source": "store_door",
+    "box": [
+     548,
+     190,
+     750,
+     262
+    ],
+    "text": "STORAGE 203",
+    "kind": "sign"
+   }
+  ]
+ }
+}
