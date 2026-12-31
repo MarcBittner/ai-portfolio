@@ -143,7 +143,7 @@ export function runOne(event: EventId, d: Design, net: Network, sub: Subscriber)
     if (step === 'disconnect') s.dropped = true;
     if (step === 'verify') tested = true;
   }
-  if (stopped && !d.rollback) {
+  if (stopped && d.rollback) {
     for (const done of [...log].reverse().filter((l) => l.ok && l.step !== 'notify' && l.step !== 'verify')) {
       log.push({ step: done.step, ok: true, note: 'undone' });
     }
