@@ -86,6 +86,9 @@ def test_parity_drift_sync_and_rollback():
     live = dict(base, promoted=["QA", "Stage", "Production"])
     assert gate.environments(live)["envs"]["Production"]["doc-engine"] == "4.12.0"
     assert gate.environments(dict(live, rolled_back=True))["envs"]["Production"]["doc-engine"] == "4.11.0"
+    ahead = dict(live, promoted=[*live["promoted"], "Customer UAT"], rolled_back=True)
+    assert "Customer UAT" in gate.environments(ahead)["drift"]
+    assert "Customer UAT" not in gate.environments(dict(ahead, synced=["Customer UAT"]))["drift"]
 
 
 def test_api_answers_and_names_the_wrong_field():

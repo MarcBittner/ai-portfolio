@@ -24,6 +24,7 @@ pre{background:#10161d;color:#e6edf3;padding:10px;border-radius:6px;overflow:aut
 ul{margin:6px 0;padding-left:20px}
 #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:#1b232c;color:#fff;border-radius:10px;padding:12px;z-index:9}
 #tour[hidden]{display:none}
+#tour button{color:#1b232c}
 .lit{outline:3px solid #e08a00;outline-offset:2px}
 </style>
 </head>
@@ -53,7 +54,7 @@ ul{margin:6px 0;padding-left:20px}
 <div class="row" id="approvals"></div>
 <div class="row">
 <label><input type="checkbox" id="rollback_tested"> Rollback rehearsed</label>
-<input id="hotfix_reason" placeholder="Hotfix reason (off-cycle only)" aria-label="Hotfix reason" maxlength="200">
+<input id="hotfix_reason" placeholder="Hotfix reason" aria-label="Hotfix reason" maxlength="200">
 </div>
 </section>
 
@@ -148,7 +149,7 @@ async function status() {
       c.append(el('b', env));
       Object.entries(s.envs[env]).forEach(([k, v]) => c.append(el('div', `${k} ${v}`)));
       if (s.drift[env]) {
-        c.append(el('div', 'Behind production: ' + s.drift[env].join(', '), 'bad'));
+        c.append(el('div', 'Differs from production: ' + s.drift[env].join(', '), 'bad'));
         const b = el('button', 'Bring to parity');
         b.onclick = () => { state.synced.push(env); change(); };
         c.append(b);
@@ -177,7 +178,7 @@ const steps = [
   ['s-docs', 'The release changed three fields. Two have a ticket. The finance charge has none: the fees fell out of it. Reject it, or approve it to see the rest of the path.'],
   ['s-ready', 'Readiness: the tickets, the approvals (Compliance is added when a disclosure changes) and a rehearsed rollback.'],
   ['s-promote', 'Press "Promote to Production" now: the gate lists what is missing. QA, then Stage, then Production.'],
-  ['s-env', 'Extended environments that fell behind production show what differs. Bring them to parity, or roll production back.'],
+  ['s-env', 'Extended environments that differ from production say where. Bring them to parity, or roll production back.'],
   ['s-run', 'Write the runbook for the change record, and read the Bash script, Jenkins stage, Rundeck job and Argo CD application.'],
   ['date', 'Try a date inside a blackout, such as 2027-01-02: only a hotfix with a reason and the IT director passes.'],
 ];
