@@ -14,6 +14,7 @@ button,select,input{font:inherit;padding:7px 10px;border:1px solid #9aa6b4;borde
 button{cursor:pointer}button.main{background:#14539a;border-color:#14539a;color:#fff}
 button.on{background:#1b232c;color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.row label{min-width:0;max-width:100%}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .card{border:1px solid #dde2e8;border-radius:6px;padding:8px;min-width:0;overflow-wrap:anywhere}
 .bad{color:#a11d1d}.good{color:#146c2e}.muted{color:#5d6875;font-size:13px}
@@ -161,6 +162,7 @@ async function status() {
   } catch (e) { $('answer').replaceChildren(el('p', e.message || 'The server did not answer. Try again.', 'bad')); }
 }
 async function promote(env) {
+  document.querySelectorAll('#promote button').forEach(b => { b.disabled = true; });
   try {
     const a = await post('api/promote', {state, target: env});
     state.promoted = a.promoted;
@@ -168,7 +170,7 @@ async function promote(env) {
     box.replaceChildren(el('p', a.ok ? `GO: ${state.release} is now in ${env}.` : `BLOCKED: ${env}`, a.ok ? 'good' : 'bad'));
     if (!a.ok) { const u = el('ul'); a.blockers.forEach(b => u.append(el('li', b))); box.append(u); }
     status();
-  } catch (e) { $('answer').replaceChildren(el('p', e.message, 'bad')); }
+  } catch (e) { $('answer').replaceChildren(el('p', e.message, 'bad')); status(); }
 }
 function change() { $('answer').textContent = ''; draw(); }
 const steps = [
