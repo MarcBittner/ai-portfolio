@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakehouse handoff desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#17202a;--mute:#5b6673;--line:#d9dee5;--acc:#0f766e;--ok:#0f6b3a;--bad:#a81d1d}
+@media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#181e27;--ink:#e8ecf1;--mute:#9aa6b4;--line:#2c3542;--acc:#4fd1c5;--ok:#5fd394;--bad:#ff8a8a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:900px;margin:0 auto;padding:16px 12px 220px}
+h1{font-size:1.45rem;margin:4px 0}h2{font-size:1.1rem;margin:0 0 6px}h3{font-size:.95rem;margin:12px 0 4px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;min-width:0}
+section.lit{outline:3px solid var(--acc)}
+label{display:block;font-size:.85rem;color:var(--mute);margin-top:8px}
+select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{font:12px/1.4 ui-monospace,monospace;min-height:130px;white-space:pre;overflow:auto}
+input[type=file]{max-width:100%;font-size:.85rem;margin:4px 0}
+button{font:inherit;padding:9px 14px;border-radius:7px;border:1px solid var(--acc);background:var(--acc);color:var(--card);cursor:pointer;margin:8px 6px 0 0}
+button.alt{background:transparent;color:var(--acc)}
+button.fig{background:transparent;color:var(--acc);margin:0;padding:6px 4px;border:0;text-decoration:underline}
+.check{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:.95rem}
+.item{border-top:1px solid var(--line);padding:8px 0}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.wrap{overflow-x:auto;max-height:340px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.wrap table{overflow-wrap:normal}
+pre{font:12px/1.4 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px;white-space:pre-wrap;margin:6px 0;max-height:320px;overflow:auto}
+summary{cursor:pointer;margin-top:8px}
+#tour{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--acc);padding:8px 12px;max-height:40vh;overflow:auto;z-index:5}
+#tour div{max-width:900px;margin:0 auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Lakehouse handoff desk</h1>
+<p>For a consultant building a client's first trusted dataset: raw files go through raw, cleaned and reporting tables, a load that does not reconcile is held with its cause, every figure traces back to file lines, and the handoff paper is written from the run.</p>
+<p class="mute">The client, its customers and every number are made up. The SQL runs here, in SQLite. Nothing here runs on Microsoft Fabric or Azure. Files you load are sent to this server for one run and not kept: do not paste real data.</p>
+<button id="start">Take the guided tour</button>
+<p id="err" class="bad" role="alert"></p>
+
+<section id="s1">
+<h2>1. Load the source files</h2>
+<label for="sample">Sample load</label><select id="sample"></select>
+<div id="files"></div>
+<h3>Cleaning rules agreed with the client</h3>
+<div id="rules"></div>
+<button id="run">Run the load</button>
+<p id="stale" class="bad"></p>
+</section>
+
+<section id="s2"><h2>2. Gate: does it reconcile?</h2><div id="gate"><p class="mute">Run a load.</p></div></section>
+<section id="s3"><h2>3. Report, and where a figure comes from</h2><div id="report"><p class="mute">Run a load.</p></div><div id="trace"></div></section>
+
+<section id="s4">
+<h2>4. Who may read what</h2>
+<label for="role">Role</label><select id="role"></select>
+<label for="table">Table</label><select id="table"></select>
+<button id="read">Read as this role</button>
+<div id="access"></div>
+</section>
+
+<section id="s5">
+<h2>5. Lineage, SQL and platform texts</h2>
+<div id="lineage"></div>
+<details id="sqlbox"><summary>SQL that ran</summary><div id="sql"></div></details>
+<details><summary>Texts for Fabric and Power BI (not run here)</summary><div id="platform"></div></details>
+</section>
+
+<section id="s6">
+<h2>6. Handoff paper</h2>
+<button id="paper">Write it from this run</button> <button id="save" class="alt" hidden>Download</button>
+<pre id="handoff" hidden></pre>
+</section>
+</main>
+
+<div id="tour" hidden><div>
+<p id="tourtext"></p>
+<button id="next">Next</button><button class="alt" id="stop">Close tour</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NAMES=["orders","customers","products","control"];
+let setup, ran=null, seq=0;
+
+const table=(head,rows)=>`<div class="wrap"><table><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const rules=()=>Object.fromEntries([...document.querySelectorAll("#rules input")].map(i=>[i.value,i.checked]));
+const load=()=>({files:Object.fromEntries(NAMES.map(n=>[n,$("f-"+n).value])),rules:rules()});
+
+async function call(path,body){
+  $("err").textContent="";
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);
+  if(!r.ok){let d;try{d=(await r.json()).detail}catch{d=r.status}$("err").textContent=typeof d==="string"?d:"Request refused";$("err").scrollIntoView({block:"center"});throw new Error(d)}
+  return r.headers.get("content-type").includes("json")?r.json():r.text();
+}
+
+function clearResults(){
+  ran=null;seq++;
+  $("gate").innerHTML=$("report").innerHTML='<p class="mute">Run a load.</p>';
+  $("trace").innerHTML=$("access").innerHTML=$("sql").innerHTML="";
+  $("handoff").hidden=$("save").hidden=true;
+}
+async function pick(name){
+  const files=await call("/api/sample/"+name);
+  for(const n of NAMES)$("f-"+n).value=files[n];
+  $("sample").value=name;
+  document.querySelectorAll("#rules input").forEach(i=>i.checked=false);
+  $("stale").textContent="";clearResults();
+}
+async function run(){
+  const body=load(),mine=++seq;
+  ran=null;
+  let d;try{d=await call("/api/run",body)}catch(e){clearResults();return}
+  if(mine!==seq)return;
+  ran=body;$("stale").textContent="";
+  $("trace").innerHTML=$("access").innerHTML="";$("handoff").hidden=$("save").hidden=true;
+  const failed=d.checks.filter(c=>!c.ok).length;
+  $("gate").innerHTML=`<p class="${d.published?"ok":"bad"}">${d.published?"PUBLISHED: every check agrees":`HELD: ${failed} of ${d.checks.length} checks disagree, nothing is published`}</p>`+
+    d.checks.map(c=>`<div class="item"><span class="${c.ok?"ok":"bad"}">${c.ok?"pass":"FAIL"}</span> ${esc(c.label)}<div class="mute">expected ${esc(c.expected)}, found ${esc(c.found)}</div>${c.causes.length?`<ul>${c.causes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`).join("");
+  $("report").innerHTML=(d.published?'<p class="mute">Sales by customer region and month. Tap a figure.</p>':'<p class="bad">Draft only, not for the client. Tap a figure to investigate.</p>')+
+    table(["Region","Month","Sales","Orders"],d.report.map(r=>[esc(r.region),esc(r.month),`<button class="fig" data-r="${esc(r.region)}" data-m="${esc(r.month)}">${esc(r.amount)}</button>`,r.orders]));
+  $("sql").innerHTML=d.sql.map(s=>`<h3>${esc(s.step)}</h3><pre>${esc(s.sql)}</pre>`).join("")+"<h3>Run log</h3>"+table(["Step","Rows","ms"],d.log.map(s=>[esc(s.step),s.rows,s.ms]));
+}
+async function trace(region,month){
+  if(!ran)return;const mine=seq;
+  const d=await call("/api/trace",{...ran,region,month});
+  if(mine!==seq)return;
+  $("trace").innerHTML=`<h3>${esc(d.region)}, ${esc(d.month)}: ${esc(d.total)} from ${d.rows.length} orders</h3>`+
+    table(["orders.csv line","Order","Customer","Amount in file","Counted","Versions"],d.rows.map(r=>[r.line_no,esc(r.order_id),esc(r.customer_id),esc(r.amount),esc(r.counted),r.versions>1?`${r.versions}, latest used`:"1"]));
+}
+async function read(){
+  if(!ran){$("access").innerHTML='<p class="bad">Run a load first.</p>';return}
+  const mine=seq;
+  const d=await call("/api/table",{...ran,role:$("role").value,table:$("table").value});
+  if(mine!==seq)return;
+  if(!d.allowed){$("access").innerHTML=`<p class="bad">Refused: ${esc(d.reason)}</p>`;return}
+  const head=d.rows.length?Object.keys(d.rows[0]):[];
+  $("access").innerHTML=`<p class="ok">Allowed${d.masked.length?", "+esc(d.masked.join(", "))+" masked":""}: ${d.rows.length} rows</p>`+table(head,d.rows.map(r=>head.map(h=>esc(r[h]))));
+}
+async function paper(){
+  if(!ran){$("handoff").hidden=false;$("handoff").textContent="Run a load first.";return}
+  const mine=seq,text=await call("/api/handoff",ran);
+  if(mine!==seq)return;
+  $("handoff").textContent=text;$("handoff").hidden=$("save").hidden=false;
+}
+
+const rule=(k,on)=>document.querySelector(`#rules input[value=${k}]`).checked=on;
+const STEPS=[
+ ["s1","A week of files arrived from the client: orders, customers, products and the source's own control totals. Press Next to run them as they are.",async()=>{await pick("messy")}],
+ ["s2","The load is held. Each failed check names the line, customer or order behind it.",run],
+ ["s3","One figure of the draft, opened down to the lines of orders.csv. SO-1007 came twice; the later version counts.",async()=>{await trace("South","2026-10")}],
+ ["s2","Three rules agreed with the client are now ticked and the load ran again: it reconciles and publishes.",async()=>{for(const k of Object.keys(setup.rules))rule(k,true);await run()}],
+ ["s4","Least privilege: an analyst reads the customer table, and the email column is masked by the server.",async()=>{$("role").value="analyst";$("table").value="gold_dim_customer";await read()}],
+ ["s6","The handoff paper, written from this run: checks, decisions to confirm, lineage, access, runbook and what is still open.",paper],
+ ["s1","A second case: the export was cut off. No rule fixes that; run it and see it held. Then edit any line and try your own.",async()=>{await pick("cut");await run()}],
+];
+let step=0,busy=false;
+async function show(i){
+  if(busy)return;busy=true;$("next").disabled=true;
+  step=i;const [id,text,act]=STEPS[i];
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("lit",s.id===id));
+  $("tour").hidden=false;$("tourtext").textContent=`${i+1}/${STEPS.length} ${text}`;
+  $("next").textContent=i===STEPS.length-1?"Finish":"Next";
+  try{await act()}finally{busy=false;$("next").disabled=false}
+  $(id).scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeTour(){$("tour").hidden=true;document.querySelectorAll("section").forEach(s=>s.classList.remove("lit"))}
+
+(async()=>{
+  setup=await call("/api/setup");
+  const opts=o=>Object.entries(o).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join("");
+  $("sample").innerHTML=opts(setup.samples);$("role").innerHTML=opts(setup.roles);
+  $("table").innerHTML=setup.tables.map(t=>`<option>${esc(t)}</option>`).join("");
+  $("files").innerHTML=NAMES.map(n=>`<details ${n==="orders"?"open":""}><summary>${n}.csv</summary><textarea id="f-${n}" aria-label="${n}.csv" spellcheck="false"></textarea><input type="file" accept=".csv,text/csv" data-n="${n}" aria-label="Use your own ${n}.csv"></details>`).join("");
+  $("rules").innerHTML=Object.entries(setup.rules).map(([k,v])=>`<label class="check"><input type="checkbox" value="${esc(k)}"> ${esc(v)}</label>`).join("");
+  $("lineage").innerHTML=table(["Report column","Gold","Comes from","Source","Rule"],setup.lineage.map(r=>r.map(esc)));
+  $("platform").innerHTML=Object.entries(setup.platform).map(([k,v])=>`<h3>${esc(k)}</h3><pre>${esc(v)}</pre>`).join("");
+  const changed=()=>{clearResults();$("stale").textContent="Files or rules changed: run the load again."};
+  $("sample").onchange=e=>pick(e.target.value);
+  $("files").oninput=changed;
+  $("files").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>120000){$("err").textContent="That file is too large for this page";return}$("f-"+e.target.dataset.n).value=await f.text();changed()};
+  $("rules").onchange=()=>{changed()};
+  $("run").onclick=run;$("read").onclick=read;$("paper").onclick=paper;
+  $("report").onclick=e=>{const b=e.target.closest(".fig");if(b)trace(b.dataset.r,b.dataset.m)};
+  $("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("handoff").textContent],{type:"text/markdown"}));a.download="handoff.md";a.click();URL.revokeObjectURL(a.href)};
+  $("start").onclick=()=>show(0);$("stop").onclick=closeTour;
+  $("next").onclick=()=>step===STEPS.length-1?closeTour():show(step+1);
+  await pick("messy");
+})();
+</script>
+</body>
+</html>
