@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan a SQL Server to Databricks move</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f6f7f9;color:#17202a}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:clamp(1.45rem,4.5vw,2.1rem);line-height:1.2;margin:.4em 0}
+h2{font-size:1.15rem;margin:1.2em 0 .5em}
+p{margin:.5em 0}
+a{color:#0b57a4}
+button,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid #8a96a3;background:#fff;color:inherit;padding:6px 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.go{background:#0b57a4;border-color:#0b57a4;color:#fff;font-weight:600;font-size:1.1rem;padding:10px 26px}
+.card{background:#fff;border:1px solid #d5dbe1;border-radius:10px;padding:12px 14px;margin:10px 0}
+.io{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:8px 0}
+.io .card{margin:0}
+.small{font-size:.88rem;color:#4a5662}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{border-radius:10px;padding:8px 10px;border:2px solid;background:#fff}
+.tile b{display:block;font-size:1.7rem;line-height:1.1}
+.auto{border-color:#2e7d4f;background:#eef8f1}
+.finish{border-color:#b7791f;background:#fff6e5}
+.rewrite{border-color:#b83232;background:#fdeeee}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.objs{display:flex;flex-wrap:wrap;gap:6px}
+.obj{border-width:2px;font-size:.86rem;text-align:left;overflow-wrap:anywhere}
+.obj.holder{outline:4px solid #17202a;outline-offset:1px;font-weight:700}
+.big{font-size:1.25rem;font-weight:600}
+pre{background:#10171f;color:#e8eef5;border-radius:8px;padding:10px;overflow:auto;max-height:55vh;font-size:.8rem;margin:4px 0}
+dialog{width:min(1040px,96vw);max-height:92vh;border:1px solid #8a96a3;border-radius:12px;padding:14px}
+dialog::backdrop{background:rgba(10,20,30,.55)}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side>div{min-width:0}
+h3{font-size:1rem;margin:.6em 0 .2em}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:#17202a;color:#fff;border-radius:12px;padding:14px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.lit{outline:4px solid #0b57a4;outline-offset:3px;border-radius:8px}
+table{border-collapse:collapse;width:100%}
+td{border-bottom:1px solid #d5dbe1;padding:4px 6px;vertical-align:top}
+[hidden]{display:none!important}
+@media(max-width:700px){.io,.side{grid-template-columns:1fr}.tile{font-size:.8rem}.tile b{font-size:1.4rem}main{padding:12px}.io .card{padding:8px 10px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Plan the move from an old SQL Server warehouse to Databricks</h1>
+<p>A warehouse is the database a company makes its reports from. This one runs on Microsoft SQL Server; Databricks is a newer cloud system for data.</p>
+<div class="io">
+  <div class="card"><b>Goes in:</b> the SQL code of 40 tables, views (saved queries) and stored programs of a made-up shop.</div>
+  <div class="card"><b>Comes out:</b> which ones a converter program rewrites, which need a person, and a dated plan in groups that move one after another.</div>
+</div>
+<div class="row"><button class="go" id="go">Make the plan</button><span class="small">Made-up shop and code. Nothing is run on Databricks.</span></div>
+<p id="error" role="alert" hidden></p>
+
+<section id="result" hidden>
+  <div class="row"><h2>The plan</h2><button id="tourgo">Guided tour</button><button id="reset">Start over</button></div>
+  <div class="card" id="answer" aria-live="polite">
+    <p class="big" id="end"></p>
+    <p id="holder"></p>
+    <button id="holderbtn">Show what holds it up</button>
+    <p id="change" class="small" hidden></p>
+  </div>
+  <div class="card" id="controls">
+    <b>Change the plan and watch the date move</b>
+    <div class="row">
+      <span>Engineers:</span>
+      <button id="less" aria-label="One engineer fewer">− one</button>
+      <b id="eng">2</b>
+      <button id="more" aria-label="One engineer more">+ one</button>
+      <label>Week nobody works: <select id="off"><option value="">none</option></select></label>
+    </div>
+    <p class="small" id="limit"></p>
+  </div>
+  <div class="tiles" id="tiles">
+    <div class="tile auto"><b id="n-auto"></b>✓ rewritten by the converter</div>
+    <div class="tile finish"><b id="n-finish"></b>◐ a person finishes</div>
+    <div class="tile rewrite"><b id="n-rewrite"></b>✎ a person rewrites</div>
+  </div>
+  <h2>Groups, in order</h2>
+  <p class="small">A group starts when the one before it is finished, because its objects use what was moved before. Tap any object to see the old code beside the new.</p>
+  <div id="waves"></div>
+  <details class="card">
+    <summary>How this is worked out, and what is made up</summary>
+    <p>The open library <a href="https://github.com/tobymao/sqlglot">sqlglot</a> reads each SQL Server statement and writes it in Databricks SQL. Each rewritten statement is read once more as Databricks SQL. That checks the grammar only: nothing has been run.</p>
+    <p>A person is needed where sqlglot cannot convert, where it would write something wrong (variables; money columns, see <a href="https://learn.microsoft.com/en-us/sql/t-sql/data-types/money-and-smallmoney-transact-sql">Microsoft's ranges</a>), and for cursors, loops, SQL built from text, and error handling.</p>
+    <p>The order comes from the table names found in the SQL: what reads a table waits for the program that fills it. Names inside a text string are not seen.</p>
+    <p>Dates: Monday to Friday from 1 February 2027, public holidays not counted. One engineer does one object at a time. "Holds it up" means: if that one object were already done, the last day would move earlier by more than for any other object.</p>
+    <p>Days of work are made up for this demo, not measured:</p>
+    <table id="effort"></table>
+    <p>Migration tools work in similar first steps, for example Databricks' <a href="https://databrickslabs.github.io/lakebridge/docs/overview/">Lakebridge</a> (analyzer, transpiler, reconciler). This page does not use Lakebridge and does not compare any data.</p>
+  </details>
+</section>
+
+<dialog id="detail" aria-labelledby="d-name">
+  <div class="row"><b id="d-name"></b><button id="d-close">Close</button></div>
+  <p id="d-status"></p>
+  <ul id="d-why"></ul>
+  <p class="small" id="d-deps"></p>
+  <div class="side">
+    <div><h3>Old: SQL Server</h3><pre id="d-old"></pre></div>
+    <div><h3>New: Databricks SQL (not run)</h3><pre id="d-new"></pre></div>
+  </div>
+</dialog>
+
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+  <p id="t-text"></p>
+  <div class="row"><button id="t-next"></button><button id="t-stop">Close tour</button></div>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const LABEL = {auto: "✓ rewritten by the converter", finish: "◐ a person finishes it", rewrite: "✎ a person rewrites it"};
+const MARK = {auto: "✓", finish: "◐", rewrite: "✎"};
+let state = {engineers: 2, off: ""}, plan = null, ticket = 0;
+
+const day = iso => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+
+async function getJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error();
+  return r.json();
+}
+function fail() {
+  $("error").textContent = "The server did not answer. Press the button again in a moment.";
+  $("error").hidden = false;
+}
+
+async function load(next) {
+  const mine = ++ticket, before = plan;
+  try {
+    const p = await getJSON(`/api/plan?engineers=${next.engineers}&off=${next.off}`);
+    if (mine !== ticket) return;
+    state = next; plan = p; $("error").hidden = true;
+    render(before);
+  } catch (e) { fail(); }
+}
+
+function render(before) {
+  $("result").hidden = false;
+  $("end").textContent = `Last object moved on ${day(plan.end)}, with ${plural(plan.engineers, "engineer")} (${plural(plan.working_days, "working day")}).`;
+  const h = plan.holder;
+  $("holder").textContent = h
+    ? `What holds it up: ${h.name}. Already done, the move would end ${plural(h.saves, "working day")} sooner. ${h.waiting ? plural(h.waiting, "other object") + " wait for it." : "Nothing else waits for it."}`
+    : "No single object holds it up: finishing any one of them early would not move the last day.";
+  $("holderbtn").hidden = !h;
+  const c = $("change");
+  c.hidden = !before;
+  if (before) {
+    const was = before.holder ? before.holder.name : "no single object";
+    const now = h ? h.name : "no single object";
+    c.textContent = `Before: ${day(before.end)}, held up by ${was}. Now: ${day(plan.end)}, held up by ${now}.`
+      + (was === now ? " The same object still holds it up: the dates moved, the order did not." : "");
+  }
+  $("eng").textContent = plan.engineers;
+  $("less").disabled = plan.engineers <= 1;
+  $("more").disabled = plan.engineers >= 6;
+  $("limit").textContent = plan.engineers <= 1 ? "One engineer is the fewest a plan can have." : plan.engineers >= 6 ? "Six is the most this page plans for." : "";
+  $("off").value = state.off;
+  for (const k of ["auto", "finish", "rewrite"]) $("n-" + k).textContent = plan.counts[k];
+  $("waves").replaceChildren(...plan.waves.map(w => {
+    const box = el("div", undefined, "card");
+    box.append(el("b", `Group ${w.number}: ${day(w.start)} to ${day(w.end)} (${plural(w.objects.length, "object")})`));
+    const list = el("div", undefined, "objs");
+    for (const o of w.objects) {
+      const b = el("button", `${MARK[o.status]} ${o.name}`, `obj ${o.status}${h && h.name === o.name ? " holder" : ""}`);
+      b.title = `${o.kind}: ${LABEL[o.status]}, ${plural(o.days, "day")}`;
+      b.onclick = () => show(o.name);
+      list.append(b);
+    }
+    box.append(list);
+    return box;
+  }));
+}
+
+async function show(name) {
+  try {
+    const o = await getJSON("/api/object/" + encodeURIComponent(name));
+    $("d-name").textContent = `${o.name} (${o.kind === "procedure" ? "stored program" : o.kind})`;
+    $("d-status").textContent = `${LABEL[o.status]} · ${plural(o.days, "day")} of work (made up)`;
+    $("d-status").className = "card " + o.status;
+    $("d-why").replaceChildren(...o.why.map(w => el("li", w)));
+    $("d-deps").textContent = `Waits for: ${o.needs.join(", ") || "nothing"}. Waited for by: ${o.needed_by.join(", ") || "nothing"}.`;
+    $("d-old").textContent = o.sql;
+    $("d-new").textContent = o.new_sql;
+    $("detail").showModal();
+  } catch (e) { fail(); }
+}
+
+const STEPS = [
+  ["answer", "This is the answer: the day the last object is moved, and the one object that holds that day back."],
+  ["controls", "Take one engineer away, or pick a week nobody works. The date is worked out again, and the line above shows before and after."],
+  ["tiles", "The converter rewrote the green ones. Yellow need a small finish by a person, red need rewriting."],
+  ["waves", "Groups move in this order. Tap any object to read the old SQL Server code beside the Databricks version and why a person is needed."],
+];
+let step = -1;
+function tour(n) {
+  document.querySelectorAll(".lit").forEach(e => e.classList.remove("lit"));
+  step = n;
+  if (n < 0 || n >= STEPS.length) { $("tour").hidden = true; document.body.style.paddingBottom = ""; return; }
+  const [id, text] = STEPS[n];
+  $("tour").hidden = false;
+  document.body.style.paddingBottom = "220px";
+  $("t-text").textContent = `${n + 1} of ${STEPS.length}. ${text}`;
+  $("t-next").textContent = n === STEPS.length - 1 ? "Finish" : "Next";
+  $("t-stop").hidden = n === STEPS.length - 1;
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({block: "start"});
+}
+
+$("go").onclick = async () => { plan = null; await load({engineers: 2, off: ""}); if (plan) $("answer").scrollIntoView({behavior: "smooth", block: "center"}); };
+$("less").onclick = () => load({...state, engineers: state.engineers - 1});
+$("more").onclick = () => load({...state, engineers: state.engineers + 1});
+$("off").onchange = e => load({...state, off: e.target.value});
+$("holderbtn").onclick = () => show(plan.holder.name);
+$("d-close").onclick = () => $("detail").close();
+$("tourgo").onclick = () => tour(0);
+$("t-next").onclick = () => tour(step + 1);
+$("t-stop").onclick = () => tour(-1);
+$("reset").onclick = () => { ticket++; tour(-1); state = {engineers: 2, off: ""}; plan = null; $("off").value = ""; $("result").hidden = true; scrollTo(0, 0); };
+
+getJSON("/api/setup").then(s => {
+  for (const w of s.weeks) { const o = el("option", "week of " + day(w)); o.value = w; $("off").append(o); }
+  $("effort").replaceChildren(...s.effort.map(([what, days]) => { const tr = el("tr"); tr.append(el("td", what), el("td", plural(days, "day"))); return tr; }));
+}).catch(fail);
+</script>
+</body>
+</html>
