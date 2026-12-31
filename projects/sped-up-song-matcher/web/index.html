@@ -11,10 +11,10 @@
 <main>
   <header>
     <h1>A fan sped a song up. Can a program still name it?</h1>
-    <p class="lede">Change the speed and key (how high it sounds) of a made-up tune. Two programs hear the
-      result and name which of 20 stored tunes it came from, or none. One compares a <b>fingerprint</b> (a short
-      code computed from sound). The other is a small <b>network</b> (a program that learned from examples,
-      none of them these 20).</p>
+    <p class="lede">Change the speed and key (how high it sounds) of a made-up tune. Two programs compare the
+      result with 20 stored tunes and name the match, or none if nothing is close enough. One compares a
+      <b>fingerprint</b> (a short code computed from sound). The other is a small <b>network</b>, which learned on
+      other tunes what stays the same when a tune is changed.</p>
   </header>
 
   <div id="tour" class="tour" hidden role="status">
@@ -35,7 +35,7 @@
       <input type="range" id="speed" min="80" max="125" step="5" value="100">
       <label for="key">Key <output id="key-out">not changed</output></label>
       <input type="range" id="key" min="-4" max="4" step="1" value="0">
-      <p class="hint">Key moves in half tones: one half tone is one step on a piano.</p>
+      <p class="hint">Speed changes only how fast, key only how high. A half tone is one step on a piano.</p>
       <button type="submit" id="ask" disabled>Ask both</button>
       <button type="button" id="tour-start" class="link">Show me how, in 4 steps</button>
     </form>
