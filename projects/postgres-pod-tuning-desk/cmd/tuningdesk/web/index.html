@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postgres pod tuning desk</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1d1f;--mute:#5d6167;--line:#d9dad6;--acc:#1f5fbf;--hi:#a8261b;--med:#8a5300;--low:#3d5a80}
+@media(prefers-color-scheme:dark){:root{--bg:#141516;--card:#1d1f21;--ink:#e8e8e6;--mute:#a3a7ad;--line:#34373b;--acc:#7fb0ff;--hi:#ff8a7d;--med:#f0b45a;--low:#9fc0ea}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px 16px 190px}
+main{max-width:1000px;margin:0 auto}h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:.95rem;margin:12px 0 6px}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0;min-width:0}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--card);color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:var(--card);font-weight:600}
+.fleet{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.fleet button{text-align:left;color:var(--ink);border-color:var(--line)}.fleet button[aria-pressed=true]{border:2px solid var(--acc)}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+label{display:flex;flex-direction:column;justify-content:flex-end;font-size:.8rem;color:var(--mute);overflow-wrap:anywhere}
+input,select,textarea{font:inherit;width:100%;padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+input.bad{border-color:var(--hi);border-width:2px}
+.f{border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}.tag{font-weight:700;text-transform:uppercase;font-size:.75rem}
+.high{color:var(--hi)}.medium{color:var(--med)}.low{color:var(--low)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto;font-size:.85rem}
+.err{color:var(--hi);font-weight:600}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:2px 0 8px}.bar i{display:block;height:100%;background:var(--acc)}.bar i.over{background:var(--hi)}
+.spot{outline:3px solid var(--acc);outline-offset:2px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:0 auto;background:var(--card);border:2px solid var(--acc);border-radius:8px;padding:10px 12px;box-shadow:0 4px 18px #0004}
+#tour[hidden]{display:none}#tour div{display:flex;gap:8px;margin-top:8px}
+</style></head><body><main>
+<h1>Postgres pod tuning desk</h1>
+<p>Check one Postgres instance's settings against its pod size and counters. You get the reason for each change, the SQL, and whether a restart is needed.</p>
+<p class="mute">All instances and numbers here are made up. The rules are common starting points, not a benchmark: test a change on a copy first. Nothing you type is stored.</p>
+<button id="start">Guided tour</button>
+
+<section id="s-fleet"><h2>1. Pick an instance</h2><div class="fleet" id="fleet"></div></section>
+
+<section id="s-form"><h2>2. Its pod, settings and counters</h2>
+<form id="form" novalidate>
+<h3>Pod</h3><div class="grid" id="g-pod"></div>
+<h3>Settings (sizes in MB, times in seconds)</h3><div class="grid" id="g-settings"></div>
+<h3>Counters</h3><div class="grid" id="g-stats"></div>
+<details id="paste"><summary>Paste your own settings</summary>
+<p class="mute">Run this in psql -A and paste the rows: SELECT name, setting, unit FROM pg_settings;</p>
+<textarea id="text" rows="5" aria-label="pg_settings rows" placeholder="shared_buffers|16384|8kB&#10;work_mem|4096|kB"></textarea>
+<p><button type="button" id="read">Read pasted rows</button> <span id="readmsg" role="status"></span></p></details>
+<p><button class="main" id="check">Check settings</button></p>
+<p class="err" id="err" role="alert"></p>
+</form></section>
+
+<section id="s-out"><h2>3. Findings</h2><div id="out" aria-live="polite"><p class="mute">Press “Check settings”.</p></div></section>
+<section id="s-sql"><h2>4. Change script</h2><pre id="sql" tabindex="0">Nothing to run yet.</pre><button id="copy">Copy SQL</button> <span id="copied" role="status"></span><p class="mute" id="apply"></p></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tt"></p><div><button id="back">Back</button><button class="main" id="next">Next</button><button id="end">Close</button></div></div>
+<script>
+const $ = id => document.getElementById(id)
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
+const POD = [['memory_mb','memory limit (MB)'],['vcpu','vCPU'],['ssd','disk']]
+const SET = ['shared_buffers','effective_cache_size','work_mem','maintenance_work_mem','max_connections','max_wal_size','checkpoint_timeout','random_page_cost','effective_io_concurrency','autovacuum_vacuum_scale_factor']
+const STAT = ['peak_connections','cache_hit_pct','temp_mb_per_hour','checkpoints_timed','checkpoints_requested','wal_mb_per_hour','dead_tuple_pct']
+let fleet = [], name = ''
+
+function field(box, key, label) {
+  const l = el('label', label || key.replace(/_/g, ' '))
+  let i
+  if (key === 'ssd') { i = el('select'); for (const [v, t] of [['true','SSD'],['false','spinning']]) { const o = el('option', t); o.value = v; i.append(o) } }
+  else { i = el('input'); i.type = 'number'; i.step = 'any'; i.inputMode = 'decimal' }
+  i.id = 'i-' + key; l.append(i); $(box).append(l)
+}
+POD.forEach(([k, l]) => field('g-pod', k, l)); SET.forEach(k => field('g-settings', k)); STAT.forEach(k => field('g-stats', k))
+
+const num = k => $('i-' + k).value.trim() === '' ? -1 : Number($('i-' + k).value)
+const collect = keys => Object.fromEntries(keys.map(k => [k, num(k)]))
+const fill = (keys, obj) => keys.forEach(k => $('i-' + k).value = obj[k])
+
+function clearResults(msg) {
+  $('out').replaceChildren(el('p', msg, 'mute')); $('sql').textContent = 'Nothing to run yet.'; $('apply').textContent = ''; $('copied').textContent = ''
+}
+function pick(n) {
+  const x = fleet.find(f => f.name === n); name = n
+  fill(['memory_mb','vcpu'], x); $('i-ssd').value = String(x.ssd); fill(SET, x.settings); fill(STAT, x.stats)
+  for (const b of $('fleet').children) b.setAttribute('aria-pressed', String(b.dataset.n === n))
+  document.querySelectorAll('.bad').forEach(e => e.classList.remove('bad')); $('err').textContent = ''; $('readmsg').textContent = ''
+  clearResults('Press “Check settings” for ' + n + '.')
+}
+async function post(url, body) {
+  let r, j
+  try { r = await fetch(url, {method: 'POST', body: JSON.stringify(body)}); j = await r.json() }
+  catch { throw new Error('The server did not answer. Try again.') }
+  if (!r.ok) { const e = new Error(j.error); e.field = j.field; throw e }
+  return j
+}
+function problem(e) {
+  document.querySelectorAll('.bad').forEach(x => x.classList.remove('bad'))
+  $('err').textContent = e.message
+  const i = e.field && $('i-' + e.field); if (i) { i.classList.add('bad'); i.focus() }
+}
+function bar(label, v, limit) {
+  const d = el('div'); d.append(el('p', label + ': ' + v + ' MB of ' + limit + ' MB' + (v > limit ? ' — over the pod limit' : '')))
+  const b = el('div', null, 'bar'), i = el('i', null, v > limit ? 'over' : ''); i.style.width = Math.min(100, 100 * v / limit) + '%'; b.append(i); d.append(b); return d
+}
+async function check() {
+  $('err').textContent = ''; document.querySelectorAll('.bad').forEach(x => x.classList.remove('bad'))
+  clearResults('Checking…')
+  const body = {name, ...collect(['memory_mb','vcpu']), ssd: $('i-ssd').value === 'true', settings: collect(SET), stats: collect(STAT)}
+  let r
+  try { r = await post('api/analyze', body) } catch (e) { clearResults('Not checked.'); problem(e); return }
+  const out = $('out'); out.replaceChildren()
+  const high = r.findings.filter(f => f.severity === 'high').length
+  out.append(el('p', r.findings.length ? r.findings.length + ' findings for ' + name + ', ' + high + ' high' : 'No findings for ' + name + '. Settings fit this pod.'))
+  out.append(bar('Memory the server can ask for now', r.memory_now_mb, r.memory_limit_mb), bar('After the changes', r.memory_after_mb, r.memory_limit_mb))
+  const rank = {high: 0, medium: 1, low: 2}
+  for (const f of r.findings.sort((a, b) => rank[a.severity] - rank[b.severity])) {
+    const d = el('div', null, 'f'); d.append(el('span', f.severity, 'tag ' + f.severity), ' ', el('strong', f.setting), ': ' + f.current + ' → ' + f.proposed + (f.restart ? ' (restart)' : ''), el('p', f.why)); out.append(d)
+  }
+  if (r.sql.length) {
+    $('sql').textContent = r.sql.join('\n')
+    $('apply').textContent = r.restart_needed ? 'Some settings only take effect after a restart. On Kubernetes, restart replicas first, then switch over and restart the old primary.' : 'A reload is enough; no restart.'
+  }
+}
+$('form').addEventListener('submit', e => { e.preventDefault(); check() })
+$('read').onclick = async () => {
+  $('readmsg').textContent = ''; $('err').textContent = ''
+  try {
+    const r = await post('api/parse', {text: $('text').value, settings: collect(SET)})
+    fill(SET, r.settings); $('readmsg').textContent = 'Read ' + r.taken.length + ' settings. Now set the pod size and check.'; clearResults('Press “Check settings”.')
+  } catch (e) { $('readmsg').textContent = ''; problem(e) }
+}
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('sql').textContent); $('copied').textContent = 'Copied.' }
+  catch { $('copied').textContent = 'Select the text and copy it.' }
+}
+
+const STEPS = [
+  ['s-fleet', 'Four made-up instances. The count shows how many findings each has. We start with orders-primary-0.', () => pick('orders-primary-0')],
+  ['s-form', 'Its pod has 16384 MB. 420 connections with 64 MB of work_mem is a lot to ask of it. Every value can be edited.'],
+  ['s-out', 'The check shows the memory the server can ask for, before and after, and a reason for each change.', check],
+  ['s-sql', 'The SQL for the changes. The note below says whether a reload is enough.'],
+  ['s-fleet', 'Now telemetry-ingest-0: a large pod still on default settings.', async () => { pick('telemetry-ingest-0'); await check() }],
+  ['s-form', 'For your own server, open “Paste your own settings”, then set the pod size and counters. That ends the tour.', () => { $('paste').open = true }],
+]
+let step = 0
+async function show(i) {
+  step = i; const [id, text, run] = STEPS[i]
+  document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot'))
+  $('tour').hidden = false; $('tt').textContent = 'Step ' + (i + 1) + ' of ' + STEPS.length + '. ' + text
+  $('back').disabled = i === 0; $('next').textContent = i === STEPS.length - 1 ? 'Finish' : 'Next'
+  if (run) await run()
+  $(id).classList.add('spot'); $(id).scrollIntoView({block: 'start'})
+}
+function end() { $('tour').hidden = true; document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot')) }
+$('start').onclick = () => show(0); $('next').onclick = () => step === STEPS.length - 1 ? end() : show(step + 1)
+$('back').onclick = () => show(step - 1); $('end').onclick = end
+
+fetch('api/fleet').then(r => r.json()).then(list => {
+  fleet = list
+  for (const x of list) {
+    const b = el('button'); b.type = 'button'; b.dataset.n = x.name
+    b.append(el('strong', x.name), el('div', x.memory_mb / 1024 + ' GB, ' + x.vcpu + ' vCPU', 'mute'), el('div', x.total ? x.total + ' findings' + (x.high ? ', ' + x.high + ' high' : '') : 'no findings', x.high ? 'high' : 'mute'))
+    b.onclick = () => pick(x.name); $('fleet').append(b)
+  }
+  pick(list[0].name)
+}).catch(() => problem(new Error('The instance list did not load. Reload the page.')))
+</script></body></html>
