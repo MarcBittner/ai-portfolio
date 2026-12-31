@@ -23,9 +23,11 @@ async function guard(work) {
   }
 }
 
+const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 function show(report) {
   const words = { blocked: "Cutover blocked", warnings: "Can cut over, with warnings", ready: "Ready for cutover" };
-  $("verdict").textContent = `${words[report.verdict]}: ${report.blockers} blockers, ${report.warnings} warnings, ${report.resources} resources`;
+  $("verdict").textContent = `${words[report.verdict]}: ${count(report.blockers, "blocker")}, ${count(report.warnings, "warning")}, ${count(report.resources, "resource")}`;
   $("verdict").className = report.verdict;
   $("findings").replaceChildren(...report.findings.map(f => {
     const li = node("li", "", f.severity);
