@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilot to habit</title>
+<style>
+  *{box-sizing:border-box}
+  body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f5f7;color:#1c2130}
+  main{max-width:900px;margin:0 auto;padding:16px 16px 190px}
+  h1{font-size:22px;margin:0 0 4px} h2{font-size:17px;margin:24px 0 8px}
+  select,textarea{font:inherit;width:100%;padding:7px;border:1px solid #c8ccd8;border-radius:6px;background:#fff}
+  button{font:inherit;padding:8px 14px;border:1px solid #2d3a8c;border-radius:6px;background:#fff;color:#1c2130;cursor:pointer}
+  button.primary{background:#2d3a8c;color:#fff}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .box{background:#fff;border:1px solid #dde0e8;border-radius:8px;padding:12px;margin:8px 0}
+  .step{display:grid;grid-template-columns:1fr 190px;gap:8px;align-items:center}
+  @media(max-width:520px){.step{grid-template-columns:1fr}}
+  small{color:#5b6173}
+  .go{border-left:5px solid #1c7a45}.no{border-left:5px solid #b3261e}
+  .wrong{border-left:5px solid #b3261e;background:#fdeceb}.handed{border-left:5px solid #9a6200}.done{border-left:5px solid #1c7a45}
+  details summary{cursor:pointer}
+  .nums{display:flex;flex-wrap:wrap;gap:18px}.nums b{display:block;font-size:22px}
+  #tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:auto;background:#1c2130;color:#fff;border-radius:10px;padding:12px;display:none}
+  #tour button{margin:8px 8px 0 0}
+  .lit{outline:3px solid #e8a100;outline-offset:2px}
+  #err{color:#b3261e}
+</style>
+</head>
+<body>
+<main>
+  <h1>From a team's process to a workflow they keep using</h1>
+  <div>Choose who does each step, replay past cases, and launch only what does no harm. Every company, person and number here is made up.</div>
+  <div class="row"><button id="start" class="primary">Guided tour</button></div>
+  <h2>1. The process</h2>
+  <select id="flow" aria-label="Process"></select>
+  <div id="about"></div>
+  <h2>2. Who does each step</h2>
+  <div id="steps"></div>
+  <div class="row">
+    <button id="run" class="primary">Replay past cases</button>
+    <button id="allagent">Let the agent do everything</button>
+    <button id="suggest">Use the guarded design</button>
+  </div>
+  <div id="err" role="alert"></div>
+  <div id="result"></div>
+  <h2>3. Try a case of your own</h2>
+  <textarea id="own" rows="3" maxlength="600" aria-label="Your case"></textarea>
+  <div class="row"><button id="check">Run this case</button></div>
+  <div id="yours"></div>
+  <h2>4. After launch</h2>
+  <div class="row"><button id="adopt">See four weeks of use</button></div>
+  <div id="use"></div>
+  <h2>5. Reuse the design</h2>
+  <div class="box">The design is saved as who does the reading, the deciding and the writing, so it carries over to another team. Pick another process under 1 and press the button.
+    <div class="row"><button id="save">Save as template</button><button id="apply">Apply saved template</button></div>
+    <div id="tpl">Nothing saved yet.</div>
+  </div>
+  <h2>What is real here</h2>
+  <div class="box"><small>No mail, CRM or accounting system is connected. In the replay the agent is a fixed stand-in that reads anything and questions nothing, so results repeat. Your own case is read by rules, and by a language model too when one answers. Usage after launch is invented.</small></div>
+</main>
+<div id="tour"><div id="say"></div><button id="next">Next</button><button id="end">Close</button></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const NAMES = { person: "A person", rule: "A fixed rule", agent: "Agent alone", approve: "Agent, a person approves" };
+const EXAMPLE = { proposals: "200 seats, budget 90,000, due March 1", invoices: "Order PO-9, 8,200.00, price changed", onboarding: "40 users, admin to follow" };
+let cfg, template = null;
+const flowKey = () => $("flow").value;
+const modes = () => Object.fromEntries([...document.querySelectorAll("#steps select")].map((s) => [s.dataset.key, s.value]));
+
+async function post(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That could not be run. Try a case of 3 to 600 characters.");
+  return data;
+}
+const guard = (fn) => async () => { $("err").textContent = ""; try { await fn(); } catch (e) { $("err").textContent = e.message; $("err").scrollIntoView({ block: "center" }); } };
+
+function clear() { ["result", "yours", "use"].forEach((i) => $(i).replaceChildren()); $("err").textContent = ""; }
+
+function show(pick) {
+  const f = cfg.flows[flowKey()];
+  $("about").replaceChildren(el("small", `${f.per_month} cases a month. A case needs ${f.needs}; over ${f.limit.toLocaleString("en-US")} a person must decide. The harm to avoid: ${f.harm}.`));
+  $("steps").replaceChildren(...f.steps.map((s) => {
+    const box = el("div", undefined, "box step"), label = el("label"), sel = el("select");
+    label.append(el("b", s.name), el("br"), el("small", `${s.tool} · ${s.minutes} min by hand`));
+    sel.dataset.key = s.key;
+    sel.setAttribute("aria-label", s.name);
+    cfg.modes.forEach((m) => { const o = el("option", NAMES[m]); o.value = m; sel.append(o); });
+    sel.value = pick ? pick[s.kind] : "agent";
+    sel.onchange = clear;
+    box.append(label, sel);
+    return box;
+  }));
+  $("own").value = EXAMPLE[flowKey()];
+  clear();
+}
+
+function caseBox(row) {
+  const d = el("details", undefined, "box " + row.outcome);
+  const word = { wrong: "Wrong action", handed: "Handed to a person", done: "Done" }[row.outcome];
+  d.append(el("summary", `${row.id} · ${word} · ${row.text}`));
+  row.trace.forEach((t) => d.append(el("div", `${t.step}: ${t.by}, ${t.note}`)));
+  return d;
+}
+
+function nums(pairs) {
+  const n = el("div", undefined, "nums");
+  pairs.forEach(([v, k]) => { const d = el("div"); d.append(el("b", String(v)), el("small", k)); n.append(d); });
+  return n;
+}
+
+async function run() {
+  const r = await post("/api/run", { flow: flowKey(), modes: modes() });
+  const verdict = el("div", undefined, "box " + (r.go ? "go" : "no"));
+  verdict.append(el("b", r.go ? "Ready to launch" : "Do not launch yet"));
+  r.reasons.forEach((x) => verdict.append(el("div", x)));
+  verdict.append(nums([[r.wrong, "wrong actions"], [r.handed, "handed to a person"], [r.hours_saved_month, "hours saved a month"], [`${r.with_flow_minutes} of ${r.by_hand_minutes}`, "person minutes a case"]]));
+  $("result").replaceChildren(verdict, ...r.rows.map(caseBox));
+}
+
+async function check() {
+  const r = await post("/api/case", { flow: flowKey(), modes: modes(), text: $("own").value });
+  const d = caseBox(r.result);
+  d.open = true;
+  $("yours").replaceChildren(el("div", `Read by ${r.read_by}. Found: ${r.flaws.join(", ") || "nothing to stop on"}.`), d);
+}
+
+async function adopt() {
+  const r = await post("/api/adoption", { flow: flowKey(), modes: modes() });
+  const head = el("div", undefined, "box");
+  head.append(nums([[`${r.recurring} of ${r.people.length}`, "use it week after week"], [r.planned_hours_month, "hours a month planned"], [r.measured_hours_month, "hours a month at last week's use"]]));
+  $("use").replaceChildren(head, ...r.people.map((p) => {
+    const b = el("div", undefined, "box " + (p.recurring ? "done" : "wrong"));
+    b.append(el("b", p.name), el("div", `Runs by week: ${p.weeks.join(", ")} · drafts overridden: ${p.overrides} · ${p.note}`), el("div", "Next: " + p.next));
+    return b;
+  }));
+}
+
+function save() {
+  const f = cfg.flows[flowKey()], m = modes();
+  template = Object.fromEntries(f.steps.map((s) => [s.kind, m[s.key]]));
+  $("tpl").textContent = `Saved from "${f.name}": ` + Object.entries(template).map(([k, v]) => `${k} → ${NAMES[v]}`).join("; ");
+}
+
+const TOUR = [
+  ["start", "A finance team clears invoices that do not match their orders. This first design lets an agent do every step.", () => { $("flow").value = "invoices"; show(); }],
+  ["run", "Past cases are replayed. Wrong actions mean money goes out that should not, so the launch is refused. Open a red case to see why.", run],
+  ["suggest", "Guarded design: the agent reads, a fixed rule checks the limit, a person approves the payment. Replayed: no wrong action, hours still saved.", async () => { show(cfg.suggested); await run(); }],
+  ["check", "Type any case. This one is over the approval limit, so it goes to a person.", check],
+  ["adopt", "Launch is not the end: see who came back, who stopped, and what to do with each.", adopt],
+  ["save", "Save the design, pick another process and apply it there. That is the end of the tour.", save],
+];
+let at = 0;
+async function tour(i) {
+  at = i;
+  document.querySelectorAll(".lit").forEach((n) => n.classList.remove("lit"));
+  if (i >= TOUR.length) { $("tour").style.display = "none"; return; }
+  const [id, text, act] = TOUR[i];
+  $("tour").style.display = "block";
+  $("say").textContent = `${i + 1}/${TOUR.length}. ${text}`;
+  $("next").textContent = i === TOUR.length - 1 ? "Finish" : "Next";
+  await guard(act)();
+  $(id).classList.add("lit");
+  $(id).scrollIntoView({ block: "start" });
+}
+
+(async () => {
+  cfg = await (await fetch("/api/flows")).json();
+  Object.entries(cfg.flows).forEach(([k, f]) => { const o = el("option", f.name); o.value = k; $("flow").append(o); });
+  show();
+  $("flow").onchange = () => show();
+  $("run").onclick = guard(run);
+  $("allagent").onclick = () => show();
+  $("suggest").onclick = () => show(cfg.suggested);
+  $("check").onclick = guard(check);
+  $("adopt").onclick = guard(adopt);
+  $("save").onclick = save;
+  $("apply").onclick = () => { if (template) { show(template); guard(run)(); } else $("tpl").textContent = "Save a template first."; };
+  $("start").onclick = () => tour(0);
+  $("next").onclick = () => tour(at + 1);
+  $("end").onclick = () => tour(TOUR.length);
+})();
+</script>
+</body>
+</html>
