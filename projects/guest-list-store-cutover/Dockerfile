@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS build
+FROM node:22-trixie-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -6,7 +6,8 @@ COPY tsconfig.json vite.config.ts ./
 COPY src ./src
 RUN npm run build
 
-FROM postgres:17-bookworm
+# Same base and first copy as agent-sql-tenant-fence, so a host stores them once.
+FROM postgres:17-trixie
 COPY --from=build /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 COPY sql ./sql
