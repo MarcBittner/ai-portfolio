@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS manifests
+FROM node:22-alpine AS manifests
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/breaker/package.json packages/breaker/
@@ -16,9 +16,9 @@ RUN npm run build
 FROM manifests AS modules
 RUN npm ci --no-audit --no-fund --omit=dev -w money-flow-breaker -w gift-flow -w api
 
-# PostgreSQL's own image with Node added: no package has to be installed.
-FROM postgres:17-bookworm AS base
-COPY --from=manifests /usr/local/bin/node /usr/local/bin/node
+# Alpine's PostgreSQL package with Node: a fraction of the size of the Debian images.
+FROM node:22-alpine AS base
+RUN apk add --no-cache bash postgresql17
 WORKDIR /app
 
 # The database of the demo, with the migrations applied once here instead of at every start.

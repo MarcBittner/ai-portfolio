@@ -1,6 +1,6 @@
-FROM oven/bun:1-slim AS bun
+FROM oven/bun:1-alpine AS bun
 
-FROM node:22-bookworm-slim AS build
+FROM node:22-alpine AS build
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 COPY package.json bun.lock ./
@@ -9,9 +9,10 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN bun run build
 
-FROM node:22-bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql-15 && rm -rf /var/lib/apt/lists/*
-RUN useradd --create-home --uid 1001 app
+FROM node:22-alpine
+RUN apk add --no-cache postgresql15 libstdc++ \
+ && mkdir -p /usr/lib/postgresql/15 && ln -s /usr/libexec/postgresql15 /usr/lib/postgresql/15/bin
+RUN adduser -D -u 1001 app
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /app
 COPY --from=build /app/.next/standalone ./.next/standalone

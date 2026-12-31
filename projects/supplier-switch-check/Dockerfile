@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS build
+FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -7,10 +7,11 @@ COPY server/ server/
 COPY web/ web/
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
-FROM python:3.11-slim-bookworm
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql-15 libstdc++6 && rm -rf /var/lib/apt/lists/*
+FROM python:3.11-alpine
+RUN apk add --no-cache postgresql15 libstdc++ \
+ && mkdir -p /usr/lib/postgresql/15 && ln -s /usr/libexec/postgresql15 /usr/lib/postgresql/15/bin
 RUN pip install --no-cache-dir "PyYAML>=6"
-RUN useradd --create-home --uid 1001 app
+RUN adduser -D -u 1001 app
 COPY --from=build /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 COPY --from=build /app/node_modules/ node_modules/

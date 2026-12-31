@@ -1,6 +1,7 @@
-FROM python:3.11-slim-bookworm
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql-15 && rm -rf /var/lib/apt/lists/*
-RUN useradd --create-home --uid 1001 app
+FROM python:3.11-alpine
+RUN apk add --no-cache postgresql15 libstdc++ \
+ && mkdir -p /usr/lib/postgresql/15 && ln -s /usr/libexec/postgresql15 /usr/lib/postgresql/15/bin
+RUN adduser -D -u 1001 app
 WORKDIR /app
 COPY requirements.lock ./
 RUN pip install --no-cache-dir -r requirements.lock
