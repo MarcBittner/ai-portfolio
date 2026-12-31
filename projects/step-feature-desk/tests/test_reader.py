@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.analyze import analyze, record
-from app.main import app
+from app.main import READY, app
 from app.parts import SAMPLES, PartError, step_text
 from app.step import StepError
 
@@ -156,3 +156,9 @@ def test_a_whole_file_with_a_surface_we_do_not_read_says_so_in_the_text():
     result = analyze(step_text(PLATE).replace("CYLINDRICAL_SURFACE('',", "TOROIDAL_SURFACE('',", 1))
     assert result["unread"] and "  no rule broken\n" not in record(result)
 
+
+@pytest.mark.parametrize("key", SAMPLES)
+def test_a_sample_is_answered_from_the_result_made_at_start(key):
+    params = {k: v for k, v in SAMPLES[key].items() if k != "name"}
+    assert step_text(params) in READY
+    assert client.post("/api/analyze", json={"params": params}).content == READY[step_text(params)].result().body

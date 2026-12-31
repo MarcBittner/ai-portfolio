@@ -85,6 +85,12 @@ def normal_at(face, point):
     return n if face["same"] else mul(n, -1)
 
 
+def box(points):
+    """(min x, max x, min y, max y, min z, max z)."""
+    xs, ys, zs = zip(*points)
+    return min(xs), max(xs), min(ys), max(ys), min(zs), max(zs)
+
+
 def triangles(face):
     """List of (a, b, c) points, wound counter-clockwise seen from outside; empty if the face is not supported."""
     if face["kind"] == "plane":

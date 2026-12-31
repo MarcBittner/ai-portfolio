@@ -1,6 +1,7 @@
 """Two dimensioned views as SVG: from the top and from the front, hidden edges dashed."""
 import time
 
+from app import mesh
 from app.geom import add, cross, dot, mul, norm, ray, sub, unit
 
 HIDDEN_SECONDS = 1.5
@@ -21,14 +22,30 @@ def _silhouettes(faces, tris, towards):
                 yield add(base, mul(z, min(heights))), add(base, mul(z, max(heights)))
 
 
+def _facing(flat, towards):
+    """Each triangle with its box as seen along an axis, so that most are ruled out before the exact ray test."""
+    across, up = (k for k in range(3) if not towards[k])
+    along = next(k for k in range(3) if towards[k])
+    out = []
+    for t in flat:
+        b = mesh.box(t)
+        far = max(p[along] * towards[along] for p in t)
+        out.append((b[2 * across] - 1e-3, b[2 * across + 1] + 1e-3, b[2 * up] - 1e-3, b[2 * up + 1] + 1e-3, far + 1e-3, t))
+    return out
+
+
 def _views(faces, edges, tris, towards, deadline):
     """Segments of every edge and outline, marked hidden when material lies between it and the viewer."""
-    flat = [t for group in tris.values() for t in group]
+    near = _facing([t for group in tris.values() for t in group], towards)
+    across, up = (k for k in range(3) if not towards[k])
+    along = next(k for k in range(3) if towards[k])
     segments = [pair for uses in edges.values() for pair in zip(uses[0][1]["pts"], uses[0][1]["pts"][1:])]
     out = []
     for a, b in [*segments, *_silhouettes(faces, tris, towards)]:
         mid = add(mul(add(a, b), 0.5), mul(towards, 0.01))
-        hidden = time.monotonic() < deadline and any(ray(mid, towards, t) is not None for t in flat)
+        u, v, w = mid[across], mid[up], mid[along] * towards[along]
+        hidden = time.monotonic() < deadline and any(
+            a0 <= u <= a1 and b0 <= v <= b1 and far > w and ray(mid, towards, t) is not None for a0, a1, b0, b1, far, t in near)
         out.append((a, b, hidden))
     return out
 

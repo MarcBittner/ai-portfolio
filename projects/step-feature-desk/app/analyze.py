@@ -40,16 +40,44 @@ def _direction(v):
     return "slanted"
 
 
+def _exit(groups, own, s, inward, limit):
+    """Nearest (distance, place, face) along the ray among triangles facing with it; boxes rule most out before the exact test."""
+    sx, sy, sz = s
+    x0, y0, z0 = (abs(v) < 1e-6 for v in inward)
+    moving = [(k, s[k], 1 / inward[k]) for k in range(3) if abs(inward[k]) >= 1e-6]
+    best = None
+    for n, group in groups.items():
+        if dot(n, inward) < 0.97:
+            continue
+        for i, fid, tri, ax, bx, ay, by, az, bz in group:
+            if (x0 and not ax - 1e-6 <= sx <= bx + 1e-6 or y0 and not ay - 1e-6 <= sy <= by + 1e-6
+                    or z0 and not az - 1e-6 <= sz <= bz + 1e-6 or fid == own):
+                continue
+            near, far = -1e-3, (limit if best is None else best[0]) + 1e-3
+            for k, o, inv in moving:
+                lo, hi = (ax, ay, az)[k], (bx, by, bz)[k]
+                p, q = (lo - 1e-3 - o) * inv, (hi + 1e-3 - o) * inv
+                if p > q:
+                    p, q = q, p
+                near, far = max(near, p), min(far, q)
+            if near > far:
+                continue
+            t = ray(s, inward, tri)
+            if t is not None and t <= limit and (best is None or (t, i) < best[:2]):
+                best = (t, i, fid)
+    return best
+
+
 def _thickness(faces, tris, limit):
     """Shoots from each face into the material; keeps the shortest exit through a near-parallel surface, per face pair.
 
     Returns the pairs and whether every face was reached within the time budget."""
-    flat = []
+    flat, count = {}, 0
     for f in faces:
         for t in tris[f["id"]]:
             n = unit(cross(sub(t[1], t[0]), sub(t[2], t[0])))
-            box = [(min(p[k] for p in t), max(p[k] for p in t)) for k in range(3)]
-            flat.append((f["id"], t, n, box))
+            flat.setdefault(n, []).append((count, f["id"], t, *mesh.box(t)))
+            count += 1
     found, deadline = {}, time.monotonic() + THICKNESS_SECONDS
     for f in faces:
         samples = []
@@ -66,17 +94,9 @@ def _thickness(faces, tris, limit):
                 axial = mul(f["axis"], dot(d, f["axis"]))
                 s = add(add(f["origin"], axial), mul(unit(sub(d, axial)), f["radius"]))
             inward = mul(mesh.normal_at(f, s), -1)
-            best = None
-            for fid, tri, n, box in flat:
-                if fid == f["id"] or dot(n, inward) < 0.97:
-                    continue
-                if any(abs(inward[k]) < 1e-6 and not box[k][0] - 1e-6 <= s[k] <= box[k][1] + 1e-6 for k in range(3)):
-                    continue
-                t = ray(s, inward, tri)
-                if t is not None and t <= limit and (best is None or t < best[0]):
-                    best = (t, fid)
+            best = _exit(flat, f["id"], s, inward, limit)
             if best:
-                pair = tuple(sorted((f["id"], best[1]), key=lambda x: int(x[1:])))
+                pair = tuple(sorted((f["id"], best[2]), key=lambda x: int(x[1:])))
                 if pair not in found or best[0] < found[pair]:
                     found[pair] = best[0]
     return found, True
@@ -406,7 +426,7 @@ def record(a):
     if not a["thickness_complete"]:
         out.append("  THICKNESS CHECK INCOMPLETE: the part is too detailed for this demo's time limit")
     if not a["findings"]:
-        out.append("  no rule broken")
+        out.append("  no rule broken in the faces read; the faces not read are not covered" if a["unread"] else "  no rule broken")
     out.append("PROCESS PLAN (draft)")
     for s in a["plan"]["steps"]:
         out.append(f"  {s['n']}. setup {s['setup']}: {s['op']} ({s['tool']}); {s['why']}"

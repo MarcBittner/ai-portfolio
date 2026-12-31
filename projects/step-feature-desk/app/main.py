@@ -1,6 +1,7 @@
 """Web service: sample parts, STEP analysis and the page."""
 import json
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -41,6 +42,18 @@ def _fail(status, message):
 
 
 def _run(body):
+    text = _text(body)
+    if text in READY:
+        return READY[text].result()
+    if not BUSY.acquire(timeout=10):
+        return None
+    try:
+        return _answer(text)
+    finally:
+        BUSY.release()
+
+
+def _text(body):
     if "step" in body:
         if not isinstance(body["step"], str):
             raise step.StepError("step must be the text of a STEP file")
@@ -50,15 +63,18 @@ def _run(body):
         if not isinstance(params, dict):
             raise parts.PartError("send params (a sample part) or step (the text of a file)")
         text = parts.step_text(params)
-    if not BUSY.acquire(timeout=10):
-        return None
-    try:
-        result = analyze.analyze(text)
-    finally:
-        BUSY.release()
+    return text
+
+
+def _answer(text):
+    result = analyze.analyze(text)
     result["record"] = analyze.record(result)
     result["step"] = text
-    return result
+    return JSONResponse(result)
+
+
+_AT_START = ThreadPoolExecutor(1)
+READY = {text: _AT_START.submit(_answer, text) for text in map(parts.step_text, parts.SAMPLES.values())}
 
 
 @app.post("/api/analyze")

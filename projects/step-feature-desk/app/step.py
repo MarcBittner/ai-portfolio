@@ -1,6 +1,7 @@
 """Reads the B-rep of a STEP (ISO 10303-21) file: faces bounded by lines and circles on planes and cylinders."""
 import math
 import re
+from collections import Counter
 
 from app.geom import add, cross, dot, mul, sub, unit
 
@@ -59,15 +60,30 @@ def _entities(text):
     if "ISO-10303-21" not in text or "DATA;" not in text:
         raise StepError("not a STEP file: no ISO-10303-21 header and DATA section")
     data = re.sub(r"/\*.*?(?:\*/|$)", " ", text.split("DATA;", 1)[1], flags=re.S)
-    out = {}
+    out, ended, closed = {}, False, False
     for stmt in re.findall(r"(?:'(?:[^']|'')*'|[^;'])+", data):
+        if stmt.strip() == "ENDSEC":
+            ended = True
+        if ended:
+            closed = closed or stmt.strip() == "END-ISO-10303-21"
+            continue
         m = re.match(r"\s*(#\d+)\s*=\s*([A-Z0-9_]*)\s*(\(.*\))\s*$", stmt, re.S)
         if not m:
             continue
         out[m.group(1)] = (m.group(2), m.group(3))
         if len(out) > MAX_ENTITIES:
             raise StepError(f"more than {MAX_ENTITIES} entities")
+    if not closed:
+        raise StepError("the file has no end (ENDSEC of DATA, then END-ISO-10303-21): it was cut off or only partly saved")
+    used = {r for _, body in out.values() for r in re.findall(r"#\d+", re.sub(r"'(?:[^']|'')*'", "", body))}
+    if used - out.keys():
+        raise StepError(f"part of the file is missing: it points to {_some(used - out.keys())}, not in the file")
     return out
+
+
+def _some(refs):
+    refs = sorted(refs, key=lambda r: int(r[1:]))
+    return ", ".join(refs[:5]) + (f" and {len(refs) - 5} more" if len(refs) > 5 else "")
 
 
 class Model:
@@ -142,7 +158,21 @@ class Model:
             raise StepError("no faces found: the file has no solid or surface B-rep")
         if len(refs) > MAX_FACES:
             raise StepError(f"more than {MAX_FACES} faces; this demo reads single parts")
-        return [self.face(ref) for ref in refs]
+        faces = [self.face(ref) for ref in refs]
+        self.check_solid(faces)
+        return faces
+
+    def check_solid(self, faces):
+        shells = [ref for ref, (kind, _) in self.raw.items() if kind == "CLOSED_SHELL"]
+        if not shells:
+            raise StepError("the faces do not close to a solid: the file has no closed shell")
+        loose = {f["id"] for f in faces} - {r for ref in shells for r in self.get(ref)[1]}
+        if loose:
+            raise StepError(f"the faces do not close to a solid: {_some(loose)} left out of the shell")
+        uses = Counter(e["edge"] for f in faces for loop in f["loops"] for e in loop["edges"])
+        gaps = [edge for edge, n in uses.items() if n != 2]
+        if gaps:
+            raise StepError(f"the faces do not close to a solid: edges {_some(gaps)} do not join two faces")
 
     def face(self, ref):
         f = self.get(ref)

@@ -45,9 +45,10 @@ const faceText = (f) => (f.length > 8 ? `${f.slice(0, 8).join(' ')} and ${f.leng
 function show() {
   const fails = data.findings.filter((f) => f.severity === 'fail').length;
   const unread = data.unread.reduce((n, u) => n + u.faces.length, 0);
-  $('#summary').textContent = `${data.size.join(' × ')} mm, ${data.faces.length} faces, ` +
-    `${data.features.length} features. ${fails} to fix, ${data.findings.length - fails} to look at.` +
-    (unread ? ` ${unread} faces not read.` : '');
+  const counts = `${fails} to fix, ${data.findings.length - fails} to look at.`;
+  $('#summary').textContent = (unread ? `Only partly read: ${unread} of ${data.faces.length} faces not read, and the checks do not cover them. ` : '') +
+    `${data.size.join(' × ')} mm, ${data.faces.length} faces, ${data.features.length} features. ` +
+    (unread ? `In the faces read: ${counts}` : counts);
 
   const checks = $('#findings');
   checks.replaceChildren();
