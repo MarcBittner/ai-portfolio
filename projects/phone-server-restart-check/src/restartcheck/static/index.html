@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone server restart check</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Can we restart these phone servers tonight without dropping calls?</h1>
+    <p><b>In:</b> 24 made-up servers that carry phone calls, a week of calls, and your restart plan.
+      <b>Out:</b> safe, or refused with the first hour when callers would find no free line.</p>
+  </header>
+
+  <aside id="tour" hidden aria-live="polite">
+    <p id="tour-text"></p>
+    <button type="button" id="tour-next" class="secondary"></button>
+  </aside>
+
+  <form id="plan">
+    <div class="fields">
+      <label>Restart how many at once
+        <select id="at_once" name="at_once"></select>
+      </label>
+      <label>Start at
+        <select id="start" name="start"></select>
+      </label>
+    </div>
+    <label class="tick"><input type="checkbox" id="dc_failure"> A data center (server building) fails during the work</label>
+    <label class="tick"><input type="checkbox" id="rent"> Rent cloud servers for the night</label>
+    <button type="submit" id="go">Check this plan</button>
+  </form>
+  <p class="links">
+    <button type="button" class="link" id="tour-start">Take the 4-step tour</button>
+    <button type="button" class="link" id="reset">Reset sample data</button>
+  </p>
+  <p id="error" role="alert" hidden></p>
+
+  <section id="result" hidden aria-live="polite">
+    <div id="verdict"></div>
+    <h2>Hour by hour</h2>
+    <p class="note" id="table-note"></p>
+    <div class="scroll"><table id="hours"></table></div>
+    <details>
+      <summary>Which servers go when</summary>
+      <div class="scroll"><table id="batches"></table></div>
+    </details>
+  </section>
+
+  <section>
+    <h2>The week of calls (made up)</h2>
+    <p class="note">Calls started in each hour, Monday to Sunday. The dark part is the planned work.</p>
+    <svg id="week" viewBox="0 0 168 60" preserveAspectRatio="none" role="img" aria-label="Calls per hour across one week"></svg>
+    <div class="days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="scroll"><table id="places"></table></div>
+  </section>
+
+  <section>
+    <h2>How it is worked out</h2>
+    <ol>
+      <li>A server first stops taking new calls. It restarts only when its running calls have ended, so no running call
+        is cut. The wait is the time by which the last call has ended, with 99 % certainty.
+        Calls running in a building that fails are lost whatever the plan says; that is not counted.</li>
+      <li>A line is room for one call. The <a href="https://en.wikipedia.org/wiki/Erlang_(unit)#Erlang_B_formula">Erlang B
+        formula</a>, used by telephone engineers, gives the chance that a new call finds every line busy.</li>
+      <li>Safe means that in every hour, at every place, no more than 1 new call in 1,000 finds no free line.</li>
+      <li id="rent-note"></li>
+    </ol>
+    <p class="note" id="price-note"></p>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
