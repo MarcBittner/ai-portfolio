@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slurm or Kubernetes job desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f5f6f8;color:#16181d}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:1.45rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 .5em}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;justify-content:flex-end;font-size:.82rem;color:#444b57;gap:3px}
+label.c{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;min-height:40px}
+input,select{font:inherit;padding:7px;border:1px solid #c3c9d2;border-radius:6px;width:100%;min-width:0;background:#fff;color:inherit}
+input[type=checkbox]{width:20px;height:20px}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid #1f4fd8;background:#1f4fd8;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1f4fd8}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.tile{border:1px solid #dde1e7;border-radius:8px;padding:8px}.tile b{display:block;font-size:1.25rem;overflow-wrap:anywhere}.tile span{font-size:.8rem;color:#555}
+ul.f{list-style:none;padding:0;margin:0}ul.f li{margin:8px 0}.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:4px;padding:1px 6px;margin-right:6px}
+.ok{background:#dcf5e3;color:#11602c}.bad{background:#fde3e1;color:#9b1c14}
+pre{background:#11141a;color:#e7ebf2;padding:12px;border-radius:8px;overflow:auto;font-size:.78rem;max-height:340px}
+h3{font-size:.9rem;margin:12px 0 4px}
+#tour{position:sticky;bottom:8px;background:#16181d;color:#fff;border-radius:10px;padding:12px;display:none;z-index:2}
+#tour button{padding:6px 12px}.hl{outline:3px solid #f59e0b;outline-offset:2px}
+.note{font-size:.85rem;color:#555}#error{color:#9b1c14}
+</style>
+</head>
+<body>
+<main>
+<h1>Slurm or Kubernetes job desk</h1>
+<p>A scientist describes a job. The desk says which cluster it belongs on, when it will be done, what it costs, what is wrong with it, and writes the files to run it.</p>
+<p class="note">All jobs, prices and queues are made up. Nothing here touches a real cluster or cloud account.</p>
+<div class="row"><button class="alt" id="start-tour">Take the tour</button></div>
+
+<section class="card" id="job">
+<h2>The job</h2>
+<form id="form" novalidate>
+<div class="form">
+<label>Name<input name="name" value="forecast-ensemble"></label>
+<label>Kind<select name="kind"><option value="simulation">Simulation</option><option value="training">Model training</option><option value="serving">Model serving</option><option value="batch">Batch processing</option></select></label>
+<label>Where<select name="target"><option value="auto">Choose for me</option><option value="slurm">Slurm</option><option value="kubernetes">Kubernetes</option></select></label>
+<label>CPU cores<input type="number" name="cpu_cores" value="768"></label>
+<label>GPUs<input type="number" name="gpus" value="0"></label>
+<label>Hours a run<input type="number" step="any" name="run_hours" value="3"></label>
+<label>Runs a month<input type="number" name="runs_per_month" value="120"></label>
+<label>Done within, hours<input type="number" step="any" name="deadline_hours" value="5"></label>
+<label>Shared data, TB<input type="number" step="any" name="shared_data_tb" value="40"></label>
+<label>Data<select name="data_class"><option value="public">Public</option><option value="internal" selected>Internal</option><option value="restricted">Restricted</option></select></label>
+<label>Budget, $ a month<input type="number" name="monthly_budget" value="8000"></label>
+<label class="c"><input type="checkbox" name="coupled" checked>Processes talk constantly</label>
+<label class="c"><input type="checkbox" name="spot">Spot capacity</label>
+<label class="c"><input type="checkbox" name="checkpoints">Writes checkpoints</label>
+<label class="c"><input type="checkbox" name="public_endpoint">Public address</label>
+</div>
+<div class="row"><button id="go">Place the job</button></div>
+<p id="error" role="alert"></p>
+</form>
+</section>
+
+<div id="out" hidden>
+<section class="card" id="result"><h2 id="verdict"></h2><p id="why"></p><div class="tiles" id="tiles"></div></section>
+<section class="card" id="checks"><h2>Checks</h2><ul class="f" id="findings"></ul></section>
+<section class="card" id="filesbox"><h2>Files to commit</h2><div id="files"></div></section>
+<section class="card" id="oncall"><h2>On call: what if it breaks?</h2>
+<div class="row" style="margin-top:0"><button class="alt" data-i="reclaim">Spot node taken back</button><button class="alt" data-i="gpu">GPU error</button><button class="alt" data-i="disk">Filesystem filling</button></div>
+<div id="book"></div></section>
+</div>
+<div id="tour"><p id="tour-text" style="margin:0 0 8px"></p><button id="next">Next</button> <button class="alt" id="stop">Close</button></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),form=$('#form');
+let platform='slurm';
+const el=(t,text,cls)=>{const e=document.createElement(t);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+function body(){const b={};for(const e of form.elements){if(!e.name)continue;b[e.name]=e.type==='checkbox'?e.checked:e.type==='number'?(e.value===''?null:Number(e.value)):e.value}return b}
+async function place(){
+  $('#error').textContent='';
+  try{
+    const r=await fetch('/api/plan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body())});
+    const d=await r.json();
+    if(!r.ok){$('#error').textContent=d.detail.map(x=>x.loc.at(-1)+': '+x.msg).join('; ');$('#out').hidden=true;return}
+    const p=d.plan;platform=p.platform;
+    const label=p.platform==='slurm'?'Slurm':'Kubernetes';
+    $('#verdict').textContent=(p.platform===p.recommended?'Run it on ':'Forced onto ')+label;
+    $('#why').textContent=p.reasons.join(' ');
+    $('#tiles').replaceChildren(...[[p.nodes+' × '+p.pool,'nodes'],[p.wait_hours+' h','queue wait'],[p.finish_hours===null?'always on':p.finish_hours+' h','expected done'],['$'+p.monthly_cost.toLocaleString('en-US'),'a month'],[p.reclaim_chance_percent+'%','chance a run is interrupted']].map(([v,t])=>{const x=el('div',undefined,'tile');x.append(el('b',v),el('span',t));return x}));
+    $('#findings').replaceChildren(...d.findings.map(f=>{const li=el('li');li.append(el('span',(f.ok?'OK ':'FIX ')+f.pillar,'tag '+(f.ok?'ok':'bad')),document.createTextNode(f.text+(f.fix?' → '+f.fix:'')));return li}));
+    $('#files').replaceChildren(...Object.entries(d.files).flatMap(([n,t])=>[el('h3',n),el('pre',t)]));
+    $('#book').replaceChildren();$('#out').hidden=false;
+  }catch(e){$('#error').textContent='The server did not answer. Try again.'}
+}
+form.addEventListener('submit',e=>{e.preventDefault();place()});
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{
+  const d=await (await fetch('/api/runbook?kind='+b.dataset.i+'&platform='+platform)).json();
+  const ol=el('ol');d.steps.forEach(s=>ol.append(el('li',s)));ol.style.overflowWrap='anywhere';
+  $('#book').replaceChildren(el('h3',d.title),ol)});
+function set(v){for(const[k,x]of Object.entries(v)){const e=form.elements[k];e.type==='checkbox'?e.checked=x:e.value=x}}
+const base={name:'forecast-ensemble',kind:'simulation',target:'auto',cpu_cores:768,gpus:0,run_hours:3,runs_per_month:120,deadline_hours:5,shared_data_tb:40,data_class:'internal',monthly_budget:8000,coupled:true,spot:false,checkpoints:false,public_endpoint:false};
+const steps=[
+ ['A large weather-style simulation: many cores that talk to each other. It goes to Slurm, but it is far over budget.','#result',base],
+ ['Spot capacity cuts the bill, but without checkpoints a reclaimed node throws the run away and the deadline is missed.','#checks',{...base,spot:true}],
+ ['Add checkpoints: the lost work shrinks and the deadline holds.','#checks',{...base,spot:true,checkpoints:true}],
+ ['A model endpoint goes to Kubernetes, with a rolling update, a node group and an error-budget alert.','#filesbox',{...base,name:'storm-nowcast-api',kind:'serving',cpu_cores:32,gpus:4,shared_data_tb:1,coupled:false,monthly_budget:30000}],
+ ['On call: pick a fault to get the first three steps for the cluster the job is on.','#oncall',null]];
+let at=0;
+async function show(){const[t,sel,v]=steps[at];if(v){set(v);await place()}
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  $('#tour-text').textContent=(at+1)+' of '+steps.length+'. '+t;$('#tour').style.display='block';
+  $('#next').textContent=at===steps.length-1?'Finish':'Next';
+  const e=$(sel);e.classList.add('hl');e.scrollIntoView({block:'start'})}
+function end(){$('#tour').style.display='none';document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'))}
+$('#start-tour').onclick=()=>{at=0;show()};
+$('#next').onclick=()=>{if(++at<steps.length)show();else end()};
+$('#stop').onclick=end;
+</script>
+</body>
+</html>
