@@ -11,7 +11,7 @@ Someone moves to another team and loses access to the old team's files. A compan
 
 **Live demo: [moved-staff-search-check-demo.tanglement.dev](https://moved-staff-search-check-demo.tanglement.dev)**
 
-The company, its five people and its 40 files are made up.
+All people and files are made up.
 
 ![Test results before and after a move, with the closed files still shown listed by name](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/moved-staff-search-check/docs/screenshot.png)
 
@@ -19,7 +19,7 @@ The company, its five people and its 40 files are made up.
 
 1. Leave **The change** on *Ana moves from Finance to Sales* and press **Ask the 30 questions as Ana**. Before the move: 30 of 30 right. After it: 6 of 30, and 12 closed Finance files are listed by name.
 2. Press **Bring the readers up to date**. A third result shows 30 of 30 and no closed file.
-3. Open **The 30 questions and what Ana got**. Each has a mark, a sentence and its file.
+3. Open **The 30 questions and what Ana got**.
 4. Press **Reset sample data**, choose *The Finance pay review is no longer shared with Ana* and ask again. One file is still shown until you update.
 
 ## What it does
@@ -32,7 +32,7 @@ The company, its five people and its 40 files are made up.
 | The same setup on Google Cloud | Terraform, import file and request |
 | The made-up company | Every file and its readers |
 
-A question goes right when its sentence comes from the right file and holds the expected fact. Where Ana may not open that file, it goes right when the file is not shown. "Closed files shown" counts the files in the top three results of any question that she may no longer open.
+A question goes right when its sentence comes from the right file and holds the expected fact. Where Ana may not open that file, it goes right when the file is not shown. "Closed files shown" counts such files in any question's top three results.
 
 ## Who runs it this way
 
@@ -41,11 +41,11 @@ Google's search for company data stores the readers with each document, in a fie
 - [Set up data source access control](https://docs.cloud.google.com/generative-ai-app-builder/docs/data-source-access-control): readers are users or groups, at most 3000 per document. Access control is chosen when the data store is created and was marked Preview.
 - [Refresh data](https://docs.cloud.google.com/generative-ai-app-builder/docs/refresh-data): unstructured data is refreshed by importing it again. An incremental import replaces documents that have the same id.
 
-That a changed reader list reaches the search through such an import is my reading of the two pages together. Neither says it in one sentence. Neither says when group membership is looked up, so team files here name people one by one.
+I infer from the two pages that a changed reader list needs such an import; neither says so outright. Neither says when group membership is looked up, so team files name people one by one.
 
 ## Why it is built this way
 
-- **The search reads only its own copy.** It filters on the `acl_info` imported earlier. The file share can change and nothing here moves until an import.
+- **The search reads only its own copy.** It filters on the imported `acl_info`, so a change in the file share does nothing until an import.
 - **The update goes through the import file.** The app writes JSON lines, then reads those same lines back into the index. A test leaves one line out and that file stays open.
 - **The marking does not trust the search.** Results are checked against the file share, not the index.
 - **A real ranking library finds the files.** rank-bm25 scores by shared words. Files you may not read are dropped before the top three are taken.
@@ -75,7 +75,6 @@ flowchart LR
 | Search | rank-bm25 |
 | Cloud setup | Terraform with the Google provider, not applied |
 | Tests | pytest, ruff, `terraform validate` when Terraform is installed |
-| Container | Docker, `python:3.11-slim` |
 
 ## Run it
 
