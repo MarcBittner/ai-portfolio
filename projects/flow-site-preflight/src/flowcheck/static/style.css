@@ -12,7 +12,7 @@ label { display: block; font-weight: 600; margin: 8px 0 4px; }
 textarea, pre { width: 100%; font: 13px/1.45 ui-monospace, monospace; border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: #fff; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 details { margin: 8px 0; }
-summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+summary { padding: 10px 0; cursor: pointer; font-weight: 600; }
 #policy { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
 #policy select { width: 100%; font-weight: 400; }
 ul { list-style: none; padding: 0; }
