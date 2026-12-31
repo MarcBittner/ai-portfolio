@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: #16202a; background: #f4f6f8; }
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.45rem; line-height: 1.2; }
+h2 { font-size: 1.1rem; }
+button, input, select { font: inherit; min-height: 40px; border: 1px solid #8595a5; border-radius: 6px; padding: 4px 10px; background: #fff; color: inherit; }
+button { cursor: pointer; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+nav button[aria-pressed="true"] { background: #14466e; color: #fff; }
+.card { background: #fff; border: 1px solid #d5dde5; border-left: 6px solid #8595a5; border-radius: 8px; padding: 12px; margin: 8px 0; }
+.card small { display: block; color: #4b5a68; }
+.card p, .card ul { margin: 6px 0; }
+.now, .widen { border-left-color: #1d7a46; }
+.next, .hold { border-left-color: #b7791f; }
+.blocked, .stop { border-left-color: #b3261e; }
+.tag { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 8px 0; }
+.num span { display: block; font-size: .8rem; color: #4b5a68; }
+.num input { width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
+.row select, .row input { max-width: 100%; }
+.tick { display: flex; gap: 8px; align-items: center; min-height: 40px; }
+.tick input { min-height: 0; width: 20px; height: 20px; }
+.big { font-size: 1.15rem; font-weight: 600; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; border: 1px solid #d5dde5; border-radius: 8px; padding: 12px; font-size: .85rem; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; padding: 6px; border-bottom: 1px solid #e1e7ed; font-size: .9rem; }
+tr.bad td { background: #fdeceb; }
+.tour { position: sticky; top: 0; z-index: 2; background: #fff8dc; border: 1px solid #b7791f; border-radius: 8px; padding: 10px 12px; }
+.tour p { margin: 0 0 8px; }
+.tour div { display: flex; flex-wrap: wrap; gap: 8px; }
+.error { background: #fdeceb; border: 1px solid #b3261e; border-radius: 8px; padding: 10px; }
