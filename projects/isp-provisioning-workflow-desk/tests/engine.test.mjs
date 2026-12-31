@@ -49,3 +49,10 @@ test('no suggested fix ever leaves more subscribers broken', () => {
     }
   }
 });
+
+test('a message sent before the line test is not a clean stop', () => {
+  const d = fixAll('install');
+  const late = { ...d, steps: [...d.steps.filter((s) => s !== 'verify'), 'verify'] };
+  const sub = SUBSCRIBERS.find((s) => s.quirk === 'cpe-off');
+  assert.equal(runOne('install', late, DISCOVERED, sub).problem, 'was told it worked, it did not');
+});
