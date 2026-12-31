@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database copy handoff</title>
+<meta name="description" content="Checks a database copy before it starts and after it lands, and holds the handoff until the copy is safe.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2312312b'/><path d='M3 8h8M8 5l3 3-3 3' stroke='%2379e0b8' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="in">
+<div><h1>Database copy handoff</h1>
+<p>Copy a lender's loan database into a test environment without restoring over the wrong one, or letting the copy write to real borrowers.</p>
+<p class="small">All names, servers, tickets and records are made up. Nothing here touches a real system.</p></div>
+<div class="row"><button type="button" id="tour-go" class="main">Guided tour</button><button type="button" id="reset">Start over</button></div>
+</div></header>
+<main class="in">
+<p id="error" class="err" role="alert" hidden></p>
+
+<section class="card" id="s-request"><h2>1. The request</h2>
+<p class="small" id="ticket">CHG0042117, approved: copy Production into UAT, 19:00 to 21:00.</p>
+<div class="form">
+<label>Copy from<select id="source"><option>Production</option><option>UAT</option><option>Test</option></select></label>
+<label>Into<select id="target"><option>Production</option><option>UAT</option><option selected>Test</option></select></label>
+<label>Time now<input id="now" type="time" value="19:10"></label>
+</div></section>
+
+<section class="card" id="s-before"><h2>2. Checks before the copy</h2><p id="before-sum" class="say"></p><div id="before"></div>
+<button type="button" id="copy" class="main">Run the copy</button></section>
+
+<section class="card" id="s-after" hidden><h2>3. Make the copy safe</h2><p id="after-sum" class="say"></p><div id="after"></div>
+<h3>First three borrowers in the copy</h3><div id="sample" class="scroll"></div>
+<h3>Start the application on the copy</h3>
+<p class="small soft">See what would happen if you started it now.</p>
+<button type="button" id="start">What would starting do?</button><p id="start-say" class="find" hidden></p></section>
+
+<section class="card" id="s-note"><h2>4. Ticket update</h2><pre id="note"></pre>
+<button type="button" id="copy-note">Copy the note</button></section>
+
+<section class="card" id="s-scripts" hidden><h2>Scripts for SQL Server</h2>
+<p class="small soft">Written for SQL Server and PowerShell, and not run here: this page runs the same checks on SQLite. Read them before use.</p><div id="scripts"></div></section>
+
+<section class="card" id="s-own"><h2>Check your own settings</h2>
+<p class="small soft">Paste name=value lines from a config file or ticket. It lists what points at production and removes passwords. The text is sent to this server, not kept; do not paste real secrets into a public demo.</p>
+<textarea id="own" rows="5" maxlength="20000" aria-label="Your settings">QueueHost=rabbit-prod-01
+SmtpHost=smtp.uat.example.invalid
+Db=Server=sql-uat-01;Database=Harbor_UAT;Password=made-up-123</textarea>
+<button type="button" id="scan">Check these lines</button><div id="scan-out"></div></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tour-text"></p><div class="row"><span id="tour-at" class="small"></span><button type="button" id="tour-next" class="main">Next</button><button type="button" id="tour-end">Close</button></div></div>
+<noscript>This page needs JavaScript.</noscript>
+<script src="app.js" defer></script>
+</body>
+</html>
