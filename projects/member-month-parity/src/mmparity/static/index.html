@@ -30,7 +30,13 @@
   .tour { border:2px solid var(--accent); }
   .here { box-shadow:0 0 0 4px #f2a900; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  ul { padding-left:20px; margin:.4em 0; }
+  ul { padding-left:20px; margin:.4em 0; overflow-wrap:anywhere; }
+  #own, #detail > p { overflow-wrap:anywhere; }
+  #note { min-height:220px; }
+  @media (max-width:500px) {
+    main { padding:10px; } section { padding:10px; }
+    table { font-size:.76rem; } th, td { padding:4px 2px; } td button { padding:2px 5px; }
+  }
 </style>
 </head>
 <body>
@@ -163,7 +169,7 @@ async function openCell(month, plan) {
   list("Members only the old job has", d.members_only_old);
   list("Members only the new job has", d.members_only_new);
   if (d.counted_twice) out.push(`<p><b>${d.counted_twice} member months counted twice</b> by the new job.</p>`);
-  if (d.claims_total) out.push(`<p>${d.claims_total} claims differ. Line and amount kept by each job:</p><div class="scroll"><table><tr><th>Claim</th><th>Old</th><th>New</th></tr>` +
+  if (d.claims_total) out.push(`<p>Claims that differ: ${d.claims_total}. Line and amount kept by each job:</p><div class="scroll"><table><tr><th>Claim</th><th>Old</th><th>New</th></tr>` +
     d.claims.map(c => `<tr><td>${c.claim}</td>${[c.old, c.new].map(x => `<td>${x ? "line " + x[0] + "<br>" + money(x[1]) : "not kept"}</td>`).join("")}</tr>`).join("") + "</table></div>");
   else if (!d.counted_twice && !d.members_only_new.length && !d.members_only_old.length)
     out.push("<p>Both jobs kept the same claim lines. The totals differ only in how they were added up: the 32-bit float loses cents.</p>");
@@ -186,7 +192,7 @@ async function compareOwn() {
   }
   const t = d.totals;
   let h = d.same ? `<p class="verdict ok">Same: ${d.rows_old} rows match</p>`
-    : `<p class="verdict bad">Not the same: ${t.changed} values changed, ${t.missing} rows missing, ${t.extra} rows extra</p>`;
+    : `<p class="verdict bad">Not the same. Values changed: ${t.changed}. Rows missing: ${t.missing}. Rows extra: ${t.extra}.</p>`;
   h += "<ul>" + d.changed.map(c => `<li>${esc(c.key.join(", "))}: ${esc(c.column)} was ${esc(c.old)}, is ${esc(c.new)}</li>`).join("") +
     d.missing.map(k => `<li>${esc(k.join(", "))}: missing from the new output</li>`).join("") +
     d.extra.map(k => `<li>${esc(k.join(", "))}: only in the new output</li>`).join("") + "</ul>";
