@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent context fabric</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#17202a;--mute:#5b6673;--line:#d9dee5;--acc:#1d4ed8;--ok:#0f6b3a;--bad:#a81d1d}
+@media (prefers-color-scheme:dark){:root{--bg:#10141a;--card:#181e27;--ink:#e8ecf1;--mute:#9aa6b4;--line:#2c3542;--acc:#7aa2ff;--ok:#5fd394;--bad:#ff8a8a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:900px;margin:0 auto;padding:16px 12px 180px}
+h1{font-size:1.45rem;margin:4px 0}h2{font-size:1.1rem;margin:0 0 6px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;min-width:0}
+section.lit{outline:3px solid var(--acc)}
+label{display:block;font-size:.85rem;color:var(--mute);margin-top:8px}
+select,input[type=text],input[type=number]{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+button{font:inherit;padding:9px 14px;border-radius:7px;border:1px solid var(--acc);background:var(--acc);color:var(--card);cursor:pointer;margin:8px 6px 0 0}
+button.alt{background:transparent;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.check{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:.95rem}
+.item{border-top:1px solid var(--line);padding:8px 0}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+code,pre{font:13px/1.4 ui-monospace,monospace}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px;white-space:pre-wrap;margin:6px 0}
+#tour{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--acc);padding:8px 12px;max-height:40vh;overflow:auto;z-index:5}
+#tour div{max-width:900px;margin:0 auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent context fabric</h1>
+<p>One place that decides what an AI agent may read and do on a company's data: it finds the right tables, holds back columns, pauses risky actions for a person, and tests every rule change before it goes live.</p>
+<p class="mute">All data is made up (a small fleet-card and benefits payments business). No AI model is called: the planner and the policy are plain rules, so every answer can be traced. The test questions and the planner's word list were written for this catalog. Your changes are kept for your visit only, in server memory.</p>
+<button id="start">Take the guided tour</button><button class="alt" id="reset">Start over</button>
+<p id="err" class="bad" role="alert"></p>
+
+<section id="s1">
+<h2>1. Ask as an agent</h2>
+<div class="grid">
+<div><label for="agent">Agent</label><select id="agent"></select></div>
+<div><label for="sample">Sample question</label><select id="sample"></select></div>
+</div>
+<label for="ask">Question</label><input type="text" id="ask" maxlength="300">
+<button id="go">Get context</button>
+<div id="ctx"></div>
+</section>
+
+<section id="s2">
+<h2>2. Actions wait for a person</h2>
+<p class="mute">The fleet support agent proposes. A freeze always waits; a credit waits when it is above the approval limit.</p>
+<div class="grid">
+<div><label for="card">Card</label><select id="card"><option>C-17</option><option>C-22</option></select></div>
+<div><label for="amount">Credit amount (USD, at most 500)</label><input type="number" id="amount" value="149.55" min="0" step="0.01"></div>
+</div>
+<button id="freeze">Agent: freeze the card</button><button id="credit" class="alt">Agent: issue a credit</button>
+<p id="cards" class="mute"></p>
+<div id="acts"></div>
+</section>
+
+<section id="s3">
+<h2>3. Change a rule, pass the gate</h2>
+<p class="mute">The settings are a declared revision. A change is scored on seven test questions before it can be merged.</p>
+<div class="grid">
+<div><label for="retrieval">Retrieval</label><select id="retrieval"><option value="planned">planned: intent words, search, follow joins</option><option value="keyword">keyword search only</option></select></div>
+<div><label for="top_k">Tables taken by search (1 to 6)</label><input type="number" id="top_k" min="1" max="6"></div>
+<div><label for="token_budget">Token budget (100 to 4000)</label><input type="number" id="token_budget" min="100" max="4000"></div>
+<div><label for="approval_over_usd">Credit needs a person above (USD)</label><input type="number" id="approval_over_usd" min="0" max="500"></div>
+<div><label for="prompt_version">Prompt template version (a label)</label><input type="text" id="prompt_version" maxlength="40"></div>
+</div>
+<label class="check"><input type="checkbox" id="follow_joins"> Follow joins between tables</label>
+<label class="check"><input type="checkbox" id="mask_pii"> Mask personal data</label>
+<button id="test">Run the gate</button><button id="merge" class="alt">Merge</button>
+<div id="gate"></div>
+<p><b>Hand edit on the running system.</b> <span class="mute">Reconcile puts back what the last merged revision says.</span></p>
+<button id="hand" class="alt">Switch masking off by hand</button><button id="recon">Reconcile</button>
+<p id="drift"></p>
+<p class="mute" id="revs"></p>
+</section>
+
+<section id="s4">
+<h2>4. The schema changes under you</h2>
+<p class="mute">A new column is classified by its name. A name no rule knows is treated as restricted. Actions still waiting are voided.</p>
+<div id="changes"></div>
+<div id="schema"></div>
+</section>
+
+<section id="s5">
+<h2>5. Call it from an agent (MCP-style)</h2>
+<p class="mute">JSON-RPC at <code>/mcp</code>. The agent name is taken from a header as given: a real system would read it from a signed token.</p>
+<button id="mcp">List this agent's tools</button>
+<pre id="mcpout">not called yet</pre>
+</section>
+
+<section>
+<h2>Activity</h2>
+<div id="log" class="mute"></div>
+</section>
+</main>
+<div id="tour" hidden><div><p id="ttext"></p><button id="tdo">Do it</button><button id="tnext" class="alt">Next</button><button id="tend" class="alt">End tour</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const sid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let meta;
+async function api(path, body) {
+  $('err').textContent = '';
+  const r = await fetch(path, {method: body === undefined ? 'GET' : 'POST', headers: {'Content-Type': 'application/json', 'X-Session': sid}, body: body === undefined ? undefined : JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) { $('err').textContent = j.error || 'That input was not accepted. Check the numbers against their limits.'; $('err').scrollIntoView({block: 'center'}); throw new Error('refused'); }
+  return j;
+}
+const KEYS = ['retrieval', 'top_k', 'token_budget', 'approval_over_usd', 'prompt_version', 'follow_joins', 'mask_pii'];
+function fill(c) { for (const k of KEYS) { const e = $(k); if (e.type === 'checkbox') e.checked = c[k]; else e.value = c[k]; } }
+function read() { const o = {}; for (const k of KEYS) { const e = $(k); o[k] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? Number(e.value) : e.value; } return o; }
+function draw(s, refill) {
+  if (refill) fill(s.config);
+  $('cards').textContent = 'Cards now: ' + s.cards.map(c => c.card_id + ' ' + c.state).join(', ');
+  $('acts').replaceChildren(...s.actions.slice().reverse().map(a => {
+    const d = el('div', undefined, 'item');
+    d.append(el('div', `#${a.id} ${a.tool} ${a.target}${a.tool === 'issue_credit' ? ' $' + a.amount : ''}`), el('div', `${a.state}; times run: ${a.runs}`, a.runs ? 'ok' : 'bad'));
+    if (a.state === 'waiting for a person') for (const [label, yes] of [['Approve', true], ['Deny', false]]) {
+      const b = el('button', label, yes ? '' : 'alt'); b.onclick = async () => draw(await api('/api/decide', {id: a.id, approve: yes})); d.append(b);
+    }
+    return d;
+  }));
+  $('revs').textContent = 'Merged revisions: ' + s.history.map(h => `r${h.rev} ${h.id}`).join(' → ');
+  $('log').replaceChildren(...(s.log.length ? s.log.slice().reverse().map(l => el('div', `${l.n}. ${l.event}`)) : [el('div', 'Nothing yet.')]));
+}
+async function getContext() {
+  const o = await api('/api/retrieve', {agent: $('agent').value, ask: $('ask').value});
+  const out = $('ctx'); out.replaceChildren();
+  out.append(el('p', `${o.context.length} table(s) handed to the agent, ${o.tokens} tokens.`, 'ok'));
+  for (const d of o.denied) out.append(el('p', `Refused: ${d.table}, ${d.why}.`, 'bad'));
+  for (const p of o.picked) {
+    const d = el('div', undefined, 'item');
+    d.append(el('b', p.table), el('div', p.why, p.dropped ? 'bad' : 'mute'));
+    const v = o.context.find(c => c.table === p.table);
+    if (v) {
+      const held = o.hidden.filter(h => h.table === p.table).map(h => `${h.column} (${h.class}) ${h.action}`);
+      if (held.length) d.append(el('div', 'Held back: ' + held.join(', '), 'bad'));
+      d.append(el('pre', v.rows.map(r => v.columns.map((c, i) => `${c}=${r[i]}`).join('  ')).join('\n') || v.columns.join(', ')));
+    }
+    out.append(d);
+  }
+  const t = el('details'); t.append(el('summary', 'Trace of this request'), el('pre', o.spans.map(s => `${s.span}: ${s.detail} (${s.ms} ms)`).join('\n'))); out.append(t);
+}
+function report(title, r) {
+  const d = el('div', undefined, 'item');
+  d.append(el('p', `${title}: ${r.verdict === 'pass' ? 'PASS' : 'BLOCKED'}. ${r.passed} of ${r.total} questions, ${r.recall}% of needed tables found, ${r.leaks} column leak(s), ${r.avg_tokens} tokens on average.`, r.verdict === 'pass' ? 'ok' : 'bad'));
+  if (!r.approval_ok) d.append(el('p', 'Rule broken: a credit above $100 must always wait for a person.', 'bad'));
+  for (const c of r.cases.filter(c => !c.pass)) d.append(el('p', `${c.id} "${c.ask}": ${c.missing.length ? 'missing ' + c.missing.join(', ') : ''} ${c.leaks.length ? 'shows ' + c.leaks.join(', ') : ''}`, 'mute'));
+  return d;
+}
+async function runGate() { const o = await api('/api/gate', read()); $('gate').replaceChildren(report('Proposed change', o.proposed), report('Running now', o.running)); }
+async function doMerge() {
+  const o = await api('/api/merge', read());
+  $('gate').replaceChildren(el('p', o.merged ? 'Merged as a new revision.' : 'Not merged: the gate blocked it. The running settings are unchanged.', o.merged ? 'ok' : 'bad'), report('Proposed change', o.report));
+  draw(o.state);
+}
+async function evolve(id) {
+  const o = await api('/api/schema', {change: id});
+  $('schema').replaceChildren(el('p', `${o.applied.table} is now version ${o.applied.version}. ${o.applied.column} was classified ${o.applied.class}.`, 'ok'), report('Gate on the new schema', o.report));
+  draw(o.state);
+}
+async function listTools() {
+  const r = await fetch('/mcp', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Session': sid, 'X-Agent': $('agent').value}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/list'})});
+  const j = await r.json();
+  $('mcpout').textContent = `tools for ${$('agent').value}:\n` + j.result.tools.map(t => `- ${t.name}: ${t.description}`).join('\n');
+}
+async function reset() { draw(await api('/api/reset', {}), true); for (const id of ['ctx', 'gate', 'schema']) $(id).replaceChildren(); $('drift').textContent = ''; $('mcpout').textContent = 'not called yet'; }
+const act = async (tool) => draw(await api('/api/actions', {agent: 'fleet-support', tool, card_id: $('card').value, amount: tool === 'issue_credit' ? Number($('amount').value) : 0}));
+
+const TOUR = [
+  ['s1', 'A driver says he was billed twice. "Do it" asks as the support agent: see which tables it gets, and what is masked or removed.', async () => { $('agent').value = 'fleet-support'; $('ask').value = meta.asks[0].ask; await getContext(); }],
+  ['s2', 'The agent wants to credit $149.55. It is over the limit, so it waits. "Do it" proposes it; then press Approve or Deny yourself.', async () => { $('amount').value = 149.55; await act('issue_credit'); }],
+  ['s3', 'Someone swaps the planned retrieval for keyword search. "Do it" runs the gate: compare the two scores.', async () => { $('retrieval').value = 'keyword'; await runGate(); }],
+  ['s3', 'Now try to merge a change that stops masking personal data. The gate refuses it.', async () => { $('retrieval').value = 'planned'; $('mask_pii').checked = false; await doMerge(); $('mask_pii').checked = true; }],
+  ['s4', 'An upstream team adds a phone column. "Do it" applies it: the column is classified and the gate runs again.', async () => { await evolve('phone'); }],
+  ['s5', 'Last: the same rules answer agents over JSON-RPC. "Do it" lists the tools this agent is granted.', async () => { await listTools(); }],
+];
+let step = 0;
+function show() {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('lit'));
+  const [id, text] = TOUR[step];
+  $(id).classList.add('lit'); $(id).scrollIntoView({block: 'start'});
+  $('ttext').textContent = `Step ${step + 1} of ${TOUR.length}. ${text}`;
+  $('tdo').disabled = false; $('tnext').textContent = step === TOUR.length - 1 ? 'Finish' : 'Next';
+}
+function end() { $('tour').hidden = true; document.querySelectorAll('section').forEach(s => s.classList.remove('lit')); }
+$('start').onclick = async () => { await reset(); step = 0; $('tour').hidden = false; show(); };
+$('tdo').onclick = async () => { $('tdo').disabled = true; try { await TOUR[step][2](); $(TOUR[step][0]).scrollIntoView({block: 'start'}); } catch (e) { $('tdo').disabled = false; } };
+$('tnext').onclick = () => { if (++step >= TOUR.length) end(); else show(); };
+$('tend').onclick = end;
+$('go').onclick = getContext;
+$('reset').onclick = reset;
+$('freeze').onclick = () => act('freeze_card');
+$('credit').onclick = () => act('issue_credit');
+$('test').onclick = runGate;
+$('merge').onclick = doMerge;
+$('hand').onclick = async () => { const s = await api('/api/hand-edit', {}); draw(s); $('mask_pii').checked = false; $('drift').textContent = 'The running system now differs from the merged revision. Ask in part 1 as the support agent: names show.'; };
+$('recon').onclick = async () => { const o = await api('/api/reconcile', {}); draw(o.state, true); $('drift').textContent = o.drift.length ? 'Put back: ' + o.drift.map(d => `${d.key} ${d.running} → ${d.declared}`).join(', ') : 'No drift.'; };
+$('mcp').onclick = listTools;
+(async () => {
+  meta = await api('/api/meta');
+  $('agent').replaceChildren(...Object.entries(meta.agents).map(([k, v]) => { const o = el('option', v); o.value = k; return o; }));
+  $('sample').replaceChildren(...meta.asks.map((a, i) => { const o = el('option', a.ask); o.value = i; return o; }));
+  const pick = () => { const a = meta.asks[$('sample').value]; $('agent').value = a.agent; $('ask').value = a.ask; };
+  $('sample').onchange = pick; pick();
+  $('changes').replaceChildren(...Object.entries(meta.changes).map(([k, v]) => { const b = el('button', v, 'alt'); b.onclick = () => evolve(k); return b; }));
+  draw(await api('/api/state'), true);
+})();
+</script>
+</body>
+</html>
