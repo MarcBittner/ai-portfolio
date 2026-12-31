@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release sign-off desk</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#17211c;--mute:#5b6660;--line:#d9ded8;--accent:#14634a;--block:#a8231b;--look:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:960px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:1.5rem;margin:8px 0}h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;max-width:100%}
+button{cursor:pointer}button.primary,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+textarea,input[type=text]{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+label{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.finding{border-left:4px solid var(--line);padding:6px 10px;margin:8px 0}
+.finding.block{border-color:var(--block)}.finding.look{border-color:var(--look)}
+.tag{font-size:.75rem;font-weight:700;text-transform:uppercase}.block .tag{color:var(--block)}.look .tag{color:var(--look)}
+pre{background:#eef1ed;border-radius:8px;padding:8px;font-size:.8rem;white-space:pre-wrap;margin:6px 0}
+.robots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.robot{border:1px solid var(--line);border-radius:8px;padding:6px;font-size:.8rem}
+.robot.new{background:#dcefe4}.robot.rolled_back{background:#fdf0d0}.robot.stranded{background:#f8d5d2;border-color:var(--block)}
+.say{padding:8px 10px;border-radius:8px;background:#eef1ed;margin:8px 0}.say.bad{background:#f8d5d2}.say.good{background:#dcefe4}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:12px}
+#tour button{background:transparent;color:#fff;border-color:#ffffff66}
+.lit{outline:3px solid #e3a008;outline-offset:2px}
+</style>
+<main>
+<h1>Release sign-off desk</h1>
+<p>Before software reaches robots at customer sites: see which changes need a closer look, rehearse the rollout, then approve or reject with a record an auditor can check.</p>
+<p class="mute">Demo with made-up releases, packages, advisories, keys and robots. Nothing talks to a real device.</p>
+<div class="row"><button class="primary" id="startTour">Start guided tour</button></div>
+
+<section id="s1"><h2>1. Pick a release</h2><div class="row" id="picker"></div><div id="summary" class="mute"></div></section>
+
+<section id="s2"><h2>2. What needs a closer look</h2><div id="findings"></div>
+<details><summary>Changed files</summary><div id="changes"></div></details>
+<p><a id="sbomLink" href="#" download>Download the SBOM (CycloneDX JSON)</a></p></section>
+
+<section id="s3"><h2>3. Rehearse the rollout</h2>
+<p class="mute">24 robots at four sites, in rings of 2, 6 and 16. Two are offline.</p>
+<div class="row">
+<label>Installer <select id="installer"><option value="ab">Two slots (A/B)</option><option value="in_place">Overwrite in place</option></select></label>
+<label>What goes wrong <select id="fault"><option value="power_cut">Power lost mid-install</option><option value="bad_release">New version will not run</option><option value="none">Nothing</option></select></label>
+<label><input type="checkbox" id="health" checked> Health check after restart</label>
+<label><input type="checkbox" id="halt" checked> Stop after a failing ring</label>
+<button class="primary" id="run">Run rehearsal</button></div>
+<div id="rehearsal"></div></section>
+
+<section id="s4"><h2>4. Decide</h2>
+<p class="mute">A blocker needs an exception with an owner, a reason and an end date. A revoked signing key cannot be waived.</p>
+<div id="waivers"></div>
+<p><label for="reviewer">Reviewer</label><input type="text" id="reviewer" maxlength="80" value="Demo reviewer"></p>
+<p><label for="reason">Reason for the decision</label><input type="text" id="reason" maxlength="1000" value="Reviewed the listed changes and the rehearsal."></p>
+<div class="row"><button class="primary" id="approve">Approve release</button><button id="reject">Reject release</button></div>
+<div id="verdict" aria-live="polite"></div></section>
+
+<section id="s5"><h2>5. Release records</h2>
+<p class="mute">Each entry carries the one before it, so a later edit shows. Kept in this browser only.</p>
+<div class="row"><button id="verify">Check the log</button><button id="tamper">Try editing entry 1</button><button id="export">Download log</button><button id="clear">Empty log</button></div>
+<div id="logState" aria-live="polite"></div><div id="log"></div></section>
+
+<section id="s6"><h2>Your own diff</h2>
+<p class="mute">Paste a unified diff. Text patterns only: they point at lines to read and miss what they do not name.</p>
+<textarea id="diff" rows="6">+++ b/device/net/client.py
+-ctx.verify_mode = ssl.CERT_REQUIRED
++ctx.verify_mode = ssl.CERT_NONE</textarea>
+<div class="row"><button id="classify">Find lines to read</button></div><div id="hits" aria-live="polite"></div></section>
+</main>
+<div id="tour" hidden><div id="tourText"></div><div class="row"><button id="tourNext">Next</button><button id="tourEnd">Close</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const store={get:()=>{try{return JSON.parse(localStorage.getItem("signoff-log"))||[]}catch{return[]}},set:v=>{try{localStorage.setItem("signoff-log",JSON.stringify(v))}catch{}}};
+let log=store.get(),current="fleet",data=null;
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"The request was not accepted. Check the fields.");
+  return j;
+}
+const say=(node,text,cls="")=>node.replaceChildren(el("div",{className:"say "+cls,textContent:text}));
+const plan=()=>({installer:$("installer").value,fault:$("fault").value,health_check:$("health").checked,halt_on_failure:$("halt").checked});
+const finding=(f,sev,text,detail)=>el("div",{className:"finding "+sev},el("span",{className:"tag",textContent:sev==="block"?"blocker":sev==="look"?"look closer":"note"}),el("div",{textContent:text}),...(detail?[el("pre",{textContent:detail})]:[]));
+async function pick(id){
+  current=id;
+  document.querySelectorAll("#picker button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id));
+  data=await api("/api/review/"+id);
+  const blockers=data.findings.filter(f=>f.severity==="block");
+  $("summary").textContent=`${data.previous} to ${data.version}. ${blockers.length} blocker(s). Signed with ${data.key.id} (${data.key.state}; ${data.key.held}).`;
+  $("findings").replaceChildren(...data.findings.map(f=>finding(f,f.severity,f.text,f.detail)));
+  $("changes").replaceChildren(...data.changes.map(c=>el("div",{},el("strong",{textContent:c.path}),el("pre",{textContent:c.diff}))));
+  $("sbomLink").href="/api/sbom/"+id;$("sbomLink").download=id+"-sbom.json";
+  const month=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+  $("waivers").replaceChildren(...blockers.filter(f=>f.waivable).map(f=>{
+    const box=el("input",{type:"checkbox"}),why=el("input",{type:"text",placeholder:"Why is this acceptable?",maxLength:500}),
+      who=el("input",{type:"text",placeholder:"Owner",maxLength:80}),until=el("input",{type:"date",value:month});
+    who.setAttribute("aria-label","Exception owner");why.setAttribute("aria-label","Exception reason");until.setAttribute("aria-label","Exception ends");
+    const d=el("div",{className:"finding block waiver"},el("label",{},box,"Grant an exception: "+f.text),el("div",{className:"row"},who,why,until));
+    d.read=()=>box.checked&&until.value?{finding:f.id,owner:who.value,reason:why.value,expires:until.value}:null;
+    return d}));
+  $("verdict").replaceChildren();
+}
+async function run(){
+  const r=await api("/api/rehearse",plan()),c=r.counts;
+  const box=el("div",{className:"say "+(c.stranded?"bad":"good"),textContent:`${c.new} on the new version, ${c.old} kept the old one, ${c.rolled_back} rolled back, ${c.stranded} stranded.`+(r.halted?" Rollout halted.":"")});
+  const grid=el("div",{className:"robots"},...r.robots.map(x=>el("div",{className:"robot "+x.state,title:x.why},el("strong",{textContent:x.id}),el("div",{textContent:x.state.replace("_"," ")}))));
+  const why=[...new Set(r.robots.map(x=>x.why))].map(w=>el("div",{className:"mute",textContent:`${r.robots.filter(x=>x.why===w).length} × ${w}`}));
+  $("rehearsal").replaceChildren(box,grid,...why);
+}
+async function decide(decision){
+  try{
+    const {record}=await api("/api/decide",{candidate:current,decision,reviewer:$("reviewer").value,reason:$("reason").value,plan:plan(),chain:log,
+      exceptions:[...document.querySelectorAll(".waiver")].map(w=>w.read()).filter(Boolean)});
+    log=[...log,record];store.set(log);drawLog();
+    say($("verdict"),`Recorded as entry ${record.seq}: ${decision==="approve"?"approved":"rejected"} ${record.release}.`,"good");
+  }catch(e){say($("verdict"),e.message,"bad")}
+}
+function drawLog(){
+  $("log").replaceChildren(...[...log].reverse().map(r=>el("details",{},el("summary",{textContent:`${r.seq}. ${r.decision} · ${r.release} · ${r.reviewer}`}),el("pre",{textContent:JSON.stringify(r,null,1)}))));
+  if(!log.length)$("log").replaceChildren(el("p",{className:"mute",textContent:"No decisions yet."}));
+}
+async function check(chain,note=""){
+  try{
+    const v=await api("/api/verify",{chain});
+    say($("logState"),note+(v.ok?`Log checks out: ${v.entries} entries.`:`Edit detected at entry ${v.first_bad}.`),v.ok?"good":"bad");
+  }catch(e){say($("logState"),e.message,"bad")}
+}
+$("verify").onclick=()=>check(log);
+$("tamper").onclick=()=>{
+  if(!log.length)return say($("logState"),"Record a decision first.");
+  const copy=structuredClone(log);copy[0].reviewer="Someone else";check(copy,"Changed the reviewer in a copy of entry 1. ");
+};
+$("export").onclick=()=>{const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(log,null,2)],{type:"application/json"})),download:"release-records.json"});a.click();URL.revokeObjectURL(a.href)};
+$("clear").onclick=()=>{log=[];store.set(log);drawLog();$("logState").replaceChildren()};
+$("run").onclick=run;$("approve").onclick=()=>decide("approve");$("reject").onclick=()=>decide("reject");
+$("classify").onclick=async()=>{
+  try{const {hits}=await api("/api/classify",{diff:$("diff").value});
+    $("hits").replaceChildren(...(hits.length?hits.map(h=>finding(h,h.severity,h.label,h.path+"  "+h.line)):[el("div",{className:"say",textContent:"No pattern matched. That is not a pass."})]));
+  }catch(e){say($("hits"),e.message,"bad")}
+};
+const STEPS=[
+  ["s1","Three releases wait for sign-off. The tour starts with the fleet service."],
+  ["s2","Blockers come first, each with the line that caused it: a query built from request text, a network rule open to everyone, a weak token library."],
+  ["s3","Now the rollout, with power lost mid-install. Two slots keep every robot usable. Switch to overwrite in place and run again to see the difference."],
+  ["s4","Press Approve: it is refused while blockers are open. Grant exceptions with an owner and a reason, or reject."],
+  ["s5","Every decision is recorded with what was known at the time. Check the log, then try editing an entry."],
+  ["s6","Last: paste a diff of your own and see which lines it points at."]];
+let step=-1;
+async function show(i){
+  document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"));
+  step=i;$("tour").hidden=i<0||i>=STEPS.length;
+  if($("tour").hidden)return;
+  if(i===0)await pick("fleet");
+  if(i===2){$("installer").value="ab";$("fault").value="power_cut";await run()}
+  const [id,text]=STEPS[i];$(id).classList.add("lit");$(id).scrollIntoView({behavior:"smooth",block:"start"});
+  $("tourText").textContent=`${i+1} of ${STEPS.length}. ${text}`;$("tourNext").textContent=i===STEPS.length-1?"Finish":"Next";
+}
+$("startTour").onclick=()=>show(0);$("tourNext").onclick=()=>show(step+1);$("tourEnd").onclick=()=>show(-1);
+(async()=>{
+  const {candidates}=await api("/api/candidates");
+  $("picker").replaceChildren(...candidates.map(c=>{const b=el("button",{textContent:`${c.name} ${c.version}`,onclick:()=>pick(c.id)});b.dataset.id=c.id;return b}));
+  drawLog();await pick(current);
+})();
+</script>
+</html>
