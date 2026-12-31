@@ -168,7 +168,7 @@ def try_action(result, action):
     if action not in ACTIONS:
         raise BadInput("Unknown action.")
     cause, cfg = result["cause"], result["settings"]
-    if False:
+    if action != result["action"] and action != "escalate":
         where = f" The fault follows {cause['leaf']}, so a new node there flaps too." if cause["leaf"] else ""
         return {"allowed": False, "why": f"Refused: {cause['text']}{where}"}
     names, steps, fixed = cause["nodes"], [], []
