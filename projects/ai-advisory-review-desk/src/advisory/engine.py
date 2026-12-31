@@ -57,7 +57,7 @@ def required_controls(case: dict) -> list[str]:
 
 
 def verdict(adoption: float, realised: float) -> str:
-    if adoption < 0.25 and realised < 0.60:
+    if adoption < 0.25 and realised < 0.40:
         return "retire"
     if adoption < 0.50 or realised < 0.70:
         return "fix"
