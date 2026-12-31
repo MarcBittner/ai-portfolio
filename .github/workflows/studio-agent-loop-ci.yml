@@ -11,16 +11,16 @@ jobs:
   build-test:
     runs-on: [self-hosted, "${{ vars.PROJECTS_RUNNER || 'paradox' }}"]
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: projects/studio-agent-loop
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: "22", package-manager-cache: false }
-      - run: npm ci --no-audit --no-fund
-      - run: npm test
-      - run: npm run typecheck
-      - run: npm run build
-      - name: The committed export comes from this source
-        run: git add -A app/static web/lib/sources.gen.ts && git diff --cached --exit-code --stat -- app/static web/lib/sources.gen.ts
+      # Next's chunk names depend on the build folder, so build at /w as the committed export was.
+      - name: Test, typecheck, and prove the committed export comes from this source
+        run: |
+          docker run --rm -v "$PWD/projects/studio-agent-loop:/src:ro" node:22 bash -ec '
+            mkdir /w && cd /src && tar -c --exclude=node_modules . | tar -x -C /w && cd /w
+            npm ci --no-audit --no-fund
+            npm test
+            npm run typecheck
+            NEXT_TELEMETRY_DISABLED=1 npm run build
+            diff -r app/static /src/app/static
+            diff web/lib/sources.gen.ts /src/web/lib/sources.gen.ts'
