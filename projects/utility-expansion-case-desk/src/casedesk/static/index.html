@@ -90,7 +90,7 @@ function invalidate() { $("approve").disabled = true; $("approve").textContent =
 
 function options() {
   const a = list.find(x => x.id === account);
-  $("context").textContent = `${a.meters.toLocaleString("en-US")} meters. Their goal: ${a.goal.toLowerCase()}. Already has: ${a.owned.join(", ") || "nothing"}. Ranked by 3-year net at the default assumptions.`;
+  $("context").textContent = `${a.meters.toLocaleString("en-US")} meters. Their goal: ${a.goal}. Already has: ${a.owned.join(", ") || "nothing"}. Ranked by 3-year net at the default assumptions.`;
   $("options").replaceChildren(...a.options.map((o, i) => {
     const b = el("button", `${i + 1}. ${o.module_name}: 3-year net ${usd(o.net3)}`, "opt" + (o.module === module ? " pick" : ""));
     b.onclick = () => pick(o.module);
@@ -105,7 +105,7 @@ async function compute(refill) {
     $("tiles").replaceChildren(el("p", e.message, "bad")); $("scen").textContent = ""; invalidate(); return;
   }
   const c = current, amount = c.outcome.toLocaleString("en-US", {maximumFractionDigits: c.unit === "MW off peak" ? 1 : 0});
-  const tiles = [[c.unit + " a year", amount], ["Value to the utility a year", usd(c.value)], ["Fee a year", usd(c.fee)],
+  const tiles = [[c.unit === "MW off peak" ? c.unit : c.unit + " a year", amount], ["Value to the utility a year", usd(c.value)], ["Fee a year", usd(c.fee)],
     ["3-year net", usd(c.net3)], ["3-year value per $1 paid", "$" + c.ratio.toFixed(2)],
     ["Break-even take-part", c.breakeven_pct === null ? "never" : c.breakeven_pct + "%"]];
   $("tiles").replaceChildren(...tiles.map(([k, v]) => { const d = el("div", k, "tile"); d.append(el("b", v)); return d; }));

@@ -58,16 +58,16 @@ def money(x: float) -> str:
 
 
 def amount_text(c: dict) -> str:
-    return f"{c['outcome']:,.1f} {c['unit']}" if c["unit"] == "MW off peak" else f"{c['outcome']:,.0f} {c['unit']}"
+    return f"{c['outcome']:,.1f} {c['unit']}" if c["unit"] == "MW off peak" else f"{c['outcome']:,.0f} {c['unit']} a year"
 
 
 def draft(c: dict) -> str:
     be = (f"The case breaks even when {c['breakeven_pct']:g}% take part."
           if c["breakeven_pct"] is not None else "At this price the case does not break even.")
     return (
-        f"{c['account_name']}: {c['goal'].lower()}.\n\n"
+        f"{c['account_name']}. Goal: {c['goal']}.\n\n"
         f"We propose {c['module_name'].lower()} across {c['meters']:,} meters. {c['how']}\n\n"
-        f"If {c['adoption_pct']:g}% take part, the estimate is {amount_text(c)} a year, worth {money(c['value'])} "
+        f"If {c['adoption_pct']:g}% take part, the estimate is {amount_text(c)}, worth {money(c['value'])} "
         f"a year. The fee is {money(c['fee'])} a year plus {money(c['setup'])} once. "
         f"Over 3 years the net is {money(c['net3'])}. {be}\n\n"
         "These are estimates from stated assumptions. We suggest a pilot that measures them before a wider rollout."
