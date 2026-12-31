@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is the release really done?</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202b;--dim:#54606e;--line:#d9dee5;--go:#106b3a;--stop:#a3211b;--accent:#1f4fbf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1100px;margin:auto;padding:14px}
+h1{font-size:1.5rem;margin:8px 0}h2{font-size:1.05rem;margin:0 0 8px}
+.dim{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;min-width:0}
+.tour{border:2px solid var(--accent)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:800px){.cols{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;padding:8px;border:1px solid #8d97a5;border-radius:6px;background:#fff;color:var(--ink)}
+input{font-size:16px}textarea{height:150px}
+[aria-invalid=true]{border:2px solid var(--stop)}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;margin:4px 6px 4px 0}
+button.main{background:var(--accent);color:#fff}
+button[aria-pressed=true]{background:#e3ebfb}
+:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+.verdict{font-size:2rem;font-weight:700}.HOLD{color:var(--stop)}.PROMOTE{color:var(--go)}
+ul{padding-left:20px;margin:6px 0}
+.t{border:1px solid var(--line);border-left:6px solid var(--go);border-radius:6px;padding:8px 10px;margin:8px 0;overflow-wrap:anywhere}
+.t.bad{border-left-color:var(--stop)}
+pre{background:#10161f;color:#e6edf3;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.err{color:var(--stop);font-weight:600}
+li{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Is the release really done?</h1>
+<p class="dim">A green pipeline does not show what is running. This checks one release against Kubernetes apps synced by Argo CD and Linux and Windows servers updated by Ansible or AWX, and says promote or hold. <b>All sample data is made up.</b></p>
+
+<section class="card tour" id="tour" aria-live="polite">
+<h2 id="tourTitle"></h2>
+<p id="tourText"></p>
+<button class="main" id="tourNext"></button><button id="tourClose">Close tour</button>
+</section>
+<button id="tourOpen" hidden>Start tour</button>
+
+<div class="cols">
+<section class="card" id="inputs">
+<h2>The release</h2>
+<div id="picks"></div>
+<p class="dim" id="note"></p>
+<form id="form">
+<label for="tested">Tested image (from the pipeline)</label><input id="tested" autocomplete="off" placeholder="repository@sha256:...">
+<label for="commit">Git commit Argo CD should be at (optional)</label><input id="commit" autocomplete="off">
+<label for="argo">argocd app get NAME -o json (one object or an array)</label><textarea id="argo" spellcheck="false"></textarea>
+<label for="recap">Ansible or AWX job output, with PLAY RECAP</label><textarea id="recap" spellcheck="false"></textarea>
+<label for="hosts">Servers that must be updated (optional)</label><input id="hosts" autocomplete="off">
+<p><button class="main" type="submit">Check release</button><button type="button" id="clear">Empty the form</button></p>
+<p class="err" id="err" role="alert"></p>
+</form>
+<p class="dim">What you paste is checked in memory and not stored by this app. Leave secrets out.</p>
+</section>
+
+<section class="card" id="result" aria-live="polite"><h2>Result</h2><p class="dim">Press Check release.</p></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), F=["tested","commit","argo","recap","hosts"];
+let samples={}, step=0, record="";
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function load(key){const s=samples[key];F.forEach(f=>$(f).value=s[f]);$("note").textContent=s.note;mark(null);
+  [...$("picks").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===key));
+  $("result").replaceChildren(el("h2","Result"),el("p","Press Check release.","dim"))}
+function mark(field,msg){F.forEach(f=>$(f).removeAttribute("aria-invalid"));$("err").textContent=msg||"";
+  if(field&&$(field)){$(field).setAttribute("aria-invalid","true");$(field).focus()}}
+function list(out,title,items){if(!items.length)return;out.append(el("h2",title));const u=el("ul");items.forEach(i=>u.append(el("li",i)));out.append(u)}
+function show(r){const out=$("result");out.replaceChildren(el("h2","Result"),el("div",r.verdict,"verdict "+r.verdict));
+  out.append(el("p",r.verdict==="HOLD"?r.reasons.length+" reason(s) to hold.":"No reason to hold in what was checked."));
+  r.targets.forEach(t=>{const d=el("div",null,"t"+(t.problems.length?" bad":""));d.append(el("b",t.name),el("span"," · "+t.kind+" · "+t.where));
+    const u=el("ul");(t.problems.length?t.problems:["as tested"]).forEach(p=>u.append(el("li",p)));d.append(u);out.append(d)});
+  list(out,"Read before release",r.warnings);list(out,"Not checked",r.not_checked);
+  if(r.commands.length)out.append(el("h2","Commands to look at next (nothing is run)"),el("pre",r.commands.join("\n")));
+  record=["Release check: "+r.verdict,"Tested: "+(r.tested||"not given"),...r.reasons.map(x=>"Hold: "+x),...r.warnings.map(x=>"Warning: "+x),...r.not_checked.map(x=>"Not checked: "+x)].join("\n");
+  const b=el("button","Copy change record");b.type="button";b.id="copy";
+  b.onclick=()=>navigator.clipboard.writeText(record).then(()=>b.textContent="Copied",()=>{out.append(el("pre",record))});out.append(b)}
+async function run(){mark(null);
+  try{const res=await fetch("/api/check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.fromEntries(F.map(f=>[f,$(f).value])))});
+    const data=await res.json();
+    if(!res.ok){$("result").replaceChildren(el("h2","Result"),el("p","Not checked: see the message under the form.","err"));mark(data.field,data.error);return}
+    show(data)}
+  catch(e){mark(null,"The check could not be reached. Try again.")}}
+const STEPS=[
+ ["1 of 4 · A pipeline that passed","The sample is a release to two clusters and four servers. Run the check and see why it must be held.","Check this release",async()=>{load("green");await run();go("result")}],
+ ["2 of 4 · After the repair","The old image is replaced and all four servers have finished. The same check now says promote.","Check the repaired release",async()=>{load("fixed");await run();go("result")}],
+ ["3 of 4 · Synced is not healthy","Argo CD can report Synced while pods are failing, and a server can be unreachable.","Check that case",async()=>{load("unhealthy");await run();go("result")}],
+ ["4 of 4 · Your own release","Empty the form, then paste your Argo CD JSON and job output. Either one alone works too.","Empty the form",async()=>{empty();go("inputs")}]];
+function go(id){$(id).scrollIntoView({behavior:"smooth",block:"start"})}
+function tour(){const s=STEPS[step];$("tourTitle").textContent=s[0];$("tourText").textContent=s[1];$("tourNext").textContent=s[2]}
+$("tourNext").onclick=async()=>{await STEPS[step][3]();if(step<3){step++;tour();
+  const b=el("button","Next step");b.type="button";b.onclick=()=>{go("tour");$("tourNext").focus({preventScroll:true})};$("result").append(b)}else close()};
+function close(){$("tour").hidden=true;$("tourOpen").hidden=false}
+$("tourClose").onclick=close;
+$("tourOpen").onclick=()=>{step=0;tour();$("tour").hidden=false;$("tourOpen").hidden=true};
+function empty(){F.forEach(f=>$(f).value="");mark(null);$("note").textContent="";[...$("picks").children].forEach(b=>b.setAttribute("aria-pressed",false));
+  $("result").replaceChildren(el("h2","Result"),el("p","Paste your output and press Check release.","dim"))}
+$("clear").onclick=empty;
+$("form").onsubmit=async e=>{e.preventDefault();await run();if($("err").textContent==="")go("result")};
+tour();
+fetch("/api/samples").then(r=>r.json()).then(d=>{samples=d;for(const[k,s]of Object.entries(d)){const b=el("button",s.label);b.type="button";b.dataset.k=k;b.onclick=()=>load(k);$("picks").append(b)}load("green")});
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Example job: hold the pipeline until every target runs what was tested.
+# Needs ARGOCD_SERVER and ARGOCD_AUTH_TOKEN as masked variables, IMAGE_DIGEST from the build job,
+# and awx.log saved by the job that launched the AWX template.
+release-check:
+  stage: verify
+  image: python:3.11-slim
+  script:
+    - 'argocd app list -l release=orders-api -o json > apps.json'  # the argocd CLI must be in the image
+    - python -m app.check --tested "$CI_REGISTRY_IMAGE@$IMAGE_DIGEST" --commit "$GITOPS_COMMIT"
+      --argo apps.json --recap awx.log --hosts "$RELEASE_HOSTS"
