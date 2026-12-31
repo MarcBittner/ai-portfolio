@@ -4,7 +4,7 @@ from datetime import date
 
 from . import data
 
-SMALL_CELL = 11
+SMALL_CELL = 10
 THIN_COHORT = 500
 RANK = {"On track": 0, "Watch": 1, "At risk": 2}
 
