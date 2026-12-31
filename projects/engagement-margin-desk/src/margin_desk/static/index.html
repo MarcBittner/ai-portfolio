@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engagement margin desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16202a;--mute:#5b6773;--line:#d8dee5;--bg:#f4f6f8;--go:#0b6e4f;--warn:#8a5300;--stop:#a52a2a;--pick:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+main{max-width:900px;margin:0 auto;padding:16px 16px 240px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .5em}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;scroll-margin-top:10px}
+.mute{color:var(--mute);font-size:.9rem}
+button,select,input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);max-width:100%}
+button{border-color:var(--pick);background:var(--pick);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--pick)}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+select,input{width:100%}
+label{display:block;margin:8px 0 2px;font-weight:600;font-size:.92rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.num{border:1px solid var(--line);border-radius:8px;padding:8px}.num b{display:block;font-size:1.3rem}
+.green{color:var(--go)}.amber{color:var(--warn)}.red{color:var(--stop)}
+pre{white-space:pre-wrap;background:#f0f3f6;border-radius:8px;padding:10px;font:inherit;font-size:.9rem}
+.lit{outline:3px solid #f59e0b}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px}
+#tour button.quiet{background:transparent;color:#fff;border-color:#fff}
+#msg{position:sticky;top:0;z-index:2}#msg:empty{display:none}
+#msg p{background:#fff;border:2px solid var(--stop);border-radius:8px;padding:8px;margin:0;color:var(--stop)}
+</style>
+</head>
+<body>
+<main>
+<h1>Engagement margin and change control desk</h1>
+<p class="mute">What a client's IT project will earn at the end, what is out of scope, what cannot be billed yet and what the steering committee has to decide. All data is made up.</p>
+<div class="row"><button id="start">Take the tour</button><button id="reset" class="quiet">Reset this engagement</button></div>
+<label for="pick">Engagement</label><select id="pick"></select>
+<div id="msg" role="alert"></div>
+<section id="s1"><h2>Forecast at completion</h2><p id="who" class="mute"></p><p id="health" role="status"></p><div id="nums" class="grid"></div></section>
+<section id="s2"><h2>Out-of-scope work</h2><div id="extra"></div>
+<label for="what">New request from the client or the team</label><input id="what" maxlength="120" placeholder="Move a file server too">
+<label for="hours">Hours</label><input id="hours" type="number" min="1" max="2000" value="40">
+<div class="row"><button id="add">Log it</button></div></section>
+<section id="s3"><h2>Milestones and sign-off</h2><div id="miles"></div></section>
+<section id="s4"><h2>What needs action</h2><div id="finds"></div><div id="cards" class="row"></div></section>
+<section id="s5"><h2>Steering committee report</h2><div class="row"><button id="copy">Copy report</button><button id="csv" class="quiet">Schedule file for Microsoft Project (CSV)</button></div><pre id="report"></pre></section>
+</main>
+<div id="tour" hidden><p id="tourText" style="margin:0 0 8px"></p><div class="row"><button id="next">Next</button><button id="end" class="quiet">Close</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const money = n => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US');
+let actions = {}, data, busy = false;
+const say = t => $('msg').replaceChildren(...(t ? [el('p', t)] : []));
+async function load(extra) {
+  if (busy) return false;
+  busy = true;
+  const key = $('pick').value, list = [...(actions[key] || []), ...(extra ? [extra] : [])];
+  try {
+    const r = await fetch('/api/review', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({engagement: key, actions: list})});
+    const d = await r.json();
+    if (!r.ok) { say(d.detail); return false; }
+    actions[key] = list; data = d; say(''); draw(); return true;
+  } catch (e) { say('The desk did not answer. Try again.'); return false; }
+  finally { busy = false; }
+}
+function button(label, action, quiet) {
+  const b = el('button', label, quiet ? 'quiet' : ''); b.onclick = () => load(action()); return b;
+}
+function draw() {
+  const d = data, n = d.numbers;
+  $('who').textContent = d.client + '. ' + d.kind_name + ', ' + money(d.price) + '. As of ' + d.today + '.';
+  $('health').replaceChildren(el('b', 'Overall: ' + d.health.toUpperCase(), d.health));
+  $('nums').replaceChildren(...[
+    ['Forecast margin', n.margin + '%', n.margin < n.target ? 'red' : 'green', 'target ' + n.target + '%'],
+    ['Forecast revenue', money(n.revenue)], ['Forecast cost', money(n.cost), '', n.hours.toLocaleString('en-US') + ' hours'],
+    ['Billed', money(n.billed)], ['Waiting for sign-off', money(n.billable)], ['Risk exposure', money(n.exposure), '', 'chance times cost']
+  ].map(([label, value, cls, note]) => { const c = el('div', label, 'num'); c.append(el('b', value, cls)); if (note) c.append(el('span', note, 'mute')); return c; }));
+  $('extra').replaceChildren(...d.extra.map(x => {
+    const c = el('div', undefined, 'item'), row = el('div', undefined, 'row');
+    const state = {none: 'no change order', waiting: 'waiting for ' + x.approver, approved: 'change order approved', declined: 'declined, work stops'}[x.state];
+    c.append(el('b', x.id + ' ' + x.what), el('div', x.hours + ' hours, ' + money(x.value) + ': ' + state), el('div', x.notice ? 'Event notice sent ' + x.notice : 'No event notice sent', 'mute'));
+    if (!x.notice && x.state !== 'approved' && x.state !== 'declined') row.append(button('Send event notice', () => ({do: 'notice', item: x.id}), true));
+    if (x.state === 'none') row.append(button('Raise change order', () => ({do: 'order', item: x.id})));
+    if (x.state === 'waiting') row.append(button('Approve', () => ({do: 'approve', item: x.id})), button('Decline', () => ({do: 'decline', item: x.id}), true));
+    c.append(row); return c;
+  }));
+  $('miles').replaceChildren(...d.milestones.map(m => {
+    const c = el('div', undefined, 'item');
+    c.append(el('b', m.id + ' ' + m.name), el('div', m.status + ', baseline ' + m.due + ', forecast ' + m.forecast + (m.amount ? ', bills ' + money(m.amount) : '')),
+      el('div', m.accept ? 'Accepted when: ' + m.accept : 'No acceptance criteria', m.accept ? 'mute' : 'amber'));
+    if (!m.accept) {
+      const i = el('input'); i.maxLength = 120; i.setAttribute('aria-label', 'Acceptance criteria for ' + m.id); i.placeholder = 'How will the client accept it?';
+      const row = el('div', undefined, 'row'); row.append(i, button('Save criteria', () => ({do: 'criteria', item: m.id, what: i.value}), true)); c.append(row);
+    }
+    if (!m.signed) { const row = el('div', undefined, 'row'); row.append(button('Record client sign-off', () => ({do: 'signoff', item: m.id}), true)); c.append(row); }
+    return c;
+  }));
+  $('finds').replaceChildren(...(d.findings.length ? d.findings : [{level: 'green', what: 'Nothing open.', do: ''}]).map(f => {
+    const c = el('div', undefined, 'item'); c.append(el('b', f.level.toUpperCase() + ' ', f.level), el('span', f.what), el('div', f.do, 'mute')); return c;
+  }));
+  $('cards').replaceChildren(...(d.late_timecards ? [button('Timecards are in', () => ({do: 'timecards'}))] : []));
+  $('report').textContent = d.report; $('copy').textContent = 'Copy report';
+}
+$('add').onclick = async () => {
+  const hours = Number($('hours').value);
+  if (!Number.isInteger(hours) || hours < 1 || hours > 2000) return say('hours: enter a whole number from 1 to 2000');
+  if (await load({do: 'add', what: $('what').value, hours})) $('what').value = '';
+};
+$('copy').onclick = () => navigator.clipboard.writeText(data.report).then(() => $('copy').textContent = 'Copied', () => say('Copy did not work here. Select the text below.'));
+$('csv').onclick = () => {
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([data.schedule], {type: 'text/csv'})); a.download = data.key + '-schedule.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('pick').onchange = () => load();
+$('reset').onclick = () => { delete actions[$('pick').value]; load(); };
+const STEPS = [
+  ['s1', 'The forecast for a made-up engagement: margin is under target, although the price has not changed.'],
+  ['s2', 'Part of the reason: work outside the statement of work. Send the event notice, raise the change order, then approve it and watch the margin.'],
+  ['s3', 'A finished milestone without sign-off cannot be billed. One without acceptance criteria cannot be signed off.'],
+  ['s4', 'Every open problem, with the next step.'],
+  ['s5', 'The same facts as the report for the steering committee, with the decisions it has to take.']
+];
+let step = 0;
+function tour(i) {
+  document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+  if (i >= STEPS.length) { $('tour').hidden = true; return; }
+  step = i;
+  const [id, text] = STEPS[i];
+  $('tourText').textContent = (i + 1) + ' of ' + STEPS.length + '. ' + text;
+  $('next').textContent = i === STEPS.length - 1 ? 'Finish' : 'Next';
+  $('tour').hidden = false; $(id).classList.add('lit'); $(id).scrollIntoView();
+}
+$('start').onclick = () => tour(0); $('next').onclick = () => tour(step + 1); $('end').onclick = () => tour(STEPS.length);
+fetch('/api/engagements').then(r => r.json()).then(d => {
+  $('pick').replaceChildren(...Object.entries(d).map(([k, v]) => { const o = el('option', v); o.value = k; return o; }));
+  load();
+}).catch(() => say('The desk did not load. Reload the page.'));
+</script>
+</body>
+</html>
