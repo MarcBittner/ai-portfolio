@@ -1,4 +1,4 @@
-# Two rent figures for one building: which may be reported?
+# Two rent figures for one building: which can be reported?
 
 [![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://rent-two-systems.demo.tanglement.ai)
 
@@ -15,8 +15,8 @@ All leases, tenants and entries are made up.
 ## Try it
 
 1. The page opens with a rent roll of $183,250.00, a ledger of $165,251.61 and the answer **Not yet**.
-2. Press **Move suite 210's rent to the rent account**. The amount still to correct falls from $13,200.00 to $5,900.00.
-3. Press **Cancel the charge to empty suite 510**. The answer turns to **Yes: report $166,651.61**.
+2. Press **Correct suite 210: file it as rent**. The amount still to correct falls from $13,200.00 to $5,900.00.
+3. Press **Correct suite 510: cancel the charge**. The answer turns to **Yes: report $166,651.61**.
 4. Press **Start over**.
 
 ## How it decides

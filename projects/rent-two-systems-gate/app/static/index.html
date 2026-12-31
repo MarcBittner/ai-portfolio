@@ -42,7 +42,7 @@ a{color:inherit}
 </head>
 <body>
 <main>
-<h1>Two systems disagree on this building's rent. Which number may we report?</h1>
+<h1>Two systems disagree on this building's rent. Which number can be reported?</h1>
 <p>A property accountant checks December's rent before reporting it to the building's owner. Made-up office building, 24 leases.</p>
 <div id="totals" class="two">
 <div class="box"><div class="small">Rent roll: the property system's list of leases</div><div class="num" id="roll">…</div></div>
@@ -54,7 +54,7 @@ a{color:inherit}
 <button class="go" id="act" disabled>Loading</button>
 <div class="small">Practice data only. Nothing real changes, and you can start over.</div>
 </div>
-<button class="link" id="tourstart">Show me around (4 steps)</button>
+<button class="link" id="tourstart">Explain this page in 4 steps</button>
 
 <section id="bridge-s">
 <h2>From one total to the other</h2>
@@ -81,8 +81,8 @@ const money=c=>(c<0?"−":"")+"$"+(Math.abs(c)/100).toLocaleString("en-US",{mini
 const signed=c=>(c>0?"+":"")+money(c);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 const row=(cells,head)=>{const tr=el("tr");cells.forEach(c=>tr.append(el(head?"th":"td",c)));return tr};
-const FIX={"210":"Move suite 210's rent to the rent account","510":"Cancel the charge to empty suite 510"};
-const WRONG={"210":"Suite 210's rent is entered as other income","510":"empty suite 510 is still charged"};
+const FIX={"210":"Correct suite 210: file it as rent","510":"Correct suite 510: cancel the charge"};
+const WRONG={"210":m=>"suite 210's "+m+" rent is filed as other income, not as rent","510":m=>"empty suite 510 was charged "+m};
 let fixed=[],state=null;
 
 async function load(next){
@@ -103,15 +103,15 @@ function render(){
   $("gate").className="box "+(s.may_report?"yes":"no");
   $("verdict").textContent=s.may_report?"Yes: report "+money(s.books):"Not yet: neither number can be reported";
   $("why").textContent=s.may_report
-    ?"The "+money(s.difference)+" gap is a free month and a part month, both written into the leases. The ledger figure is the December rent."
-    :"The totals differ by "+money(s.difference)+". "+s.rows.filter(r=>r.state==="open").map(r=>WRONG[r.suite]+" ("+money(Math.abs(r.diff))+")").join(" and ").replace(/^e/,"E")+". Once the books are right, report the ledger figure: the leases explain the rest of the gap.";
+    ?"The books now show December's rent. They differ from the rent roll by "+money(s.difference)+" only because the leases give one tenant a free month and another a part month."
+    :(s.open_count===2?"Two entries":"One entry")+" in the books "+(s.open_count===2?"are":"is")+" wrong: "+s.rows.filter(r=>r.state==="open").map(r=>WRONG[r.suite](money(Math.abs(r.diff)))).join(", and ")+". Corrected, the books will show "+money(s.books+s.open_net)+". That is the figure to report.";
   const b=$("act");b.disabled=false;
   if(s.next_fix){b.textContent=FIX[s.next_fix];b.onclick=()=>load([...fixed,s.next_fix])}
   else{b.textContent="Start over";b.onclick=()=>load([])}
 
   const t=$("bridge");t.replaceChildren(row(["Rent roll total",money(s.roll)]));
   s.rows.filter(r=>r.diff).forEach(r=>t.append(row(["Suite "+r.suite+": "+r.label.toLowerCase()+(r.state==="open"?" (to correct)":" (allowed by the lease)"),signed(-r.diff)])));
-  t.append(row(["Ledger total",money(s.books)],true),row(["Difference left without a reason",money(s.unexplained)]),row(["Still to correct",money(s.open_gross)],true));
+  t.append(row(["Ledger total",money(s.books)],true),row(["Difference left without a reason",money(s.unexplained)]),row(["Size of the wrong entries still to correct",money(s.open_gross)],true));
 
   const box=$("leases");box.replaceChildren();
   s.rows.filter(r=>r.state!=="agrees").forEach(r=>{
@@ -132,7 +132,7 @@ function render(){
 const STEPS=[
   ["totals","1. Two systems hold December's rent for the same building, and their totals are not the same."],
   ["leases-s","2. Each lease that differs is shown with its lease wording and its ledger entries. A free month and a part month are fine; the others are mistakes."],
-  ["gate","3. Press the dark button to correct one mistake. The amount still to correct shrinks."],
+  ["gate","3. Press the dark button to correct one mistake. The books' total changes and one fewer entry is wrong."],
   ["gate","4. When nothing is left to correct, the answer turns to yes. Start over brings back the first view."]];
 let step=-1;
 function show(i){
