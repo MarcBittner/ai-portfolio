@@ -11498,5 +11498,10 @@
     "name": "work-waiting-desk",
     "tag": "Internal work often waits at one step while people blame another. This app reads a log of step times, names the step with the most waiting, checks the open items at that step by rule and leaves the exceptions to a person.",
     "url": "https://work-waiting-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "medallion-change-gate",
+    "tag": "An application team changes a PostgreSQL table, and a lender's finance or risk report is wrong the next morning.",
+    "url": "https://medallion-change-gate.demo.tanglement.ai"
   }
 ]
