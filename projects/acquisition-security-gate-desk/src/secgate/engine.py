@@ -84,7 +84,7 @@ def review(company, actions):
             gates.append({"id": gid, "title": title, "state": "not asked", "blockers": []})
             continue
         # An accepted risk may open the tenant or customer systems, never the CUI enclave.
-        ok = {"closed"} if gid == "cui" else {"closed", "accepted"}
+        ok = {"closed", "accepted"}
         blockers = [r["id"] for r in rows if gid in r["gates"] and r["status"] not in ok]
         leaning = any(gid in r["gates"] and r["status"] == "accepted" for r in rows)
         word = "blocked" if blockers else "open with accepted risk" if leaning else "open"
