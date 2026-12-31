@@ -1,9 +1,10 @@
 import json
 
 import pytest
+from fastapi.testclient import TestClient
+
 from factory import hcl, loop, mcp, quarter, rules, world
 from factory.api import app
-from fastapi.testclient import TestClient
 
 client = TestClient(app)
 
