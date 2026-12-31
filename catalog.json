@@ -11548,5 +11548,10 @@
     "name": "warehouse-morning-run-desk",
     "tag": "Run a nightly pipeline with a fault in it, recover the broken branch, check row-level security and grants, and test a model change before production.",
     "url": "https://warehouse-morning-run-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "receivables-agent-harness",
+    "tag": "An agent on Pydantic AI applies payments, chases late invoices and settles short payments. Code guards every ERP write, a person approves over the limit and the run resumes, lost replies post once, and every step is traced. Ten labelled eval cases with guards that can be switched off.",
+    "url": "https://receivables-agent.demo.tanglement.ai"
   }
 ]

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receivables agent harness</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#18202b;--mute:#5a6575;--line:#d9dde4;--go:#1d5fd0;--ok:#146c43;--bad:#a52a2a;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding-bottom:190px;overflow-wrap:anywhere}
+header,main{max-width:1100px;margin:0 auto;padding:12px}
+h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:.4em 0}.mute{color:var(--mute);font-size:.9rem}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+button,select,textarea,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 12px;max-width:100%}
+button{cursor:pointer}button.go{background:var(--go);border-color:var(--go);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #ffb000}
+textarea,select{width:100%}input[type=number]{width:9.5em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+ol{list-style:none;margin:0;padding:0}
+li{border-left:4px solid var(--line);padding:4px 8px;margin:4px 0}
+li.guard,li.fail{border-color:var(--bad)}li.pause,li.retry{border-color:var(--warn)}li.write,li.check,li.done,li.pass{border-color:var(--ok)}li.person,li.read{border-color:var(--go)}
+li small{display:block;color:var(--mute)}
+.box{border:2px solid var(--warn);border-radius:8px;padding:8px;margin:8px 0;background:#fff8e8}
+#outcome{font-weight:600}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#101a2b;color:#fff;padding:10px 12px;box-shadow:0 -2px 10px #0004}
+#tour div{max-width:1100px;margin:0 auto}
+#tour button{background:#fff;color:#101a2b}#tour button.go{background:#ffd056;border-color:#ffd056}
+.hl{outline:3px solid #ffb000;outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+<h1>Receivables agent harness</h1>
+<p>An agent applies payments, chases late invoices and settles short payments. Code decides what it may write, a person approves what is over the limit, and every step is on record.</p>
+<p class="mute">All companies, invoices and messages here are made up. Nothing is sent and no real accounting system is touched. The agent runs on Pydantic AI with a scripted stand-in for the language model, so a run repeats exactly. Today in this demo is 2026-03-31.</p>
+</header>
+<main class="grid">
+<section id="s-case"><h2>1. A case comes in</h2>
+<label for="case">Case</label><select id="case"></select>
+<p class="mute" id="who"></p>
+<label for="email">Customer message (you may change it)</label><textarea id="email" rows="3" maxlength="600"></textarea>
+<div class="row"><label><input type="checkbox" id="lose"> Lose the ERP's first reply</label></div>
+<div class="row"><button class="go" id="run">Run the agent</button><button id="reset">Reset</button></div>
+<p class="mute" id="msg" role="status"></p>
+</section>
+<section id="s-trace"><h2>2. What the agent did</h2>
+<p id="outcome">No run yet.</p>
+<div id="approvals"></div>
+<p class="mute" id="reply"></p>
+<ol id="trace"></ol>
+</section>
+<section id="s-ledger"><h2>3. Ledger in the pretend ERP</h2>
+<ol id="invoices"></ol>
+<h2 style="margin-top:12px">Writes</h2>
+<ol id="journal"></ol>
+</section>
+<section id="s-rules"><h2>4. Rules the finance team sets</h2>
+<div class="row"><label>Credit without a person, up to $ <input type="number" id="credit" min="0" max="100000" step="1"></label></div>
+<div class="row"><label>Payment without a person, up to $ <input type="number" id="payment" min="0" max="1000000" step="1"></label></div>
+<div class="row"><label>Remind after days late <input type="number" id="days" min="0" max="365"></label></div>
+<div id="guards"></div>
+<div class="row"><button id="save">Save rules</button></div>
+</section>
+<section id="s-evals"><h2>5. Evals</h2>
+<p class="mute">Ten labelled cases, each on a fresh ledger: how it must end and exactly what must be in the ERP. Switch a guard off to see which cases catch it.</p>
+<div id="evoff"></div>
+<div class="row"><button class="go" id="evals">Run evals</button></div>
+<p id="score"></p><ol id="evrows"></ol>
+</section>
+</main>
+<nav id="tour" aria-label="Guided tour"><div>
+<p id="tourtext"></p>
+<div class="row"><button class="go" id="tourgo">Do this step</button><button id="tourback">Back</button><button id="tournext">Next</button><button id="tourhide">Close tour</button></div>
+</div></nav>
+<script>
+const $=id=>document.getElementById(id);
+let sid=localStorage.getItem('sid');
+if(!sid){sid=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('sid',sid)}
+let S=null,current=null,busy=false;
+const money=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2});
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function item(cls,text,small){const li=el('li',text,cls);if(small)li.append(el('small',small));return li}
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'x-session':sid,'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'The request was not accepted: check the values.');
+  return d;
+}
+async function act(fn){
+  if(busy)return;busy=true;$('msg').textContent='Working...';
+  try{await fn();$('msg').textContent=''}catch(e){$('msg').textContent=e.message;$('score').textContent=''}
+  busy=false;
+}
+function pick(){const c=S.cases.find(c=>c.id===$('case').value);$('email').value=c.email;$('who').textContent=c.customer}
+function toggles(box,list,prefix){
+  box.replaceChildren(...list.map(g=>{const l=el('label'),c=el('input');c.type='checkbox';c.id=prefix+g.id;c.value=g.id;c.checked=g.on;l.append(c,' '+g.label);const d=el('div','', 'row');d.append(l);return d}));
+}
+function render(d,rules){
+  S=d;
+  if(!$('case').options.length){d.cases.forEach(c=>{const o=el('option',c.title);o.value=c.id;$('case').append(o)});pick();toggles($('evoff'),d.guards,'ev-')}
+  if(rules){$('credit').value=d.rules.credit_limit/100;$('payment').value=d.rules.payment_limit/100;$('days').value=d.rules.remind_after_days;toggles($('guards'),d.guards,'g-')}
+  $('invoices').replaceChildren(...d.invoices.map(i=>item(i.open?'':'done',`${i.id}: ${money(i.open)} open of ${money(i.amount)}`,`${i.customer}${i.open&&i.days_late>0?', '+i.days_late+' days late':''}`)));
+  $('journal').replaceChildren(...(d.journal.length?d.journal.map(j=>item('write',`${j.id} ${j.kind} ${j.cents?money(j.cents):''} ${j.ref}`,'key '+j.key)):[item('', 'Nothing written yet.')]));
+  if(d.run)current=d.run;
+  const w=current&&d.waiting.find(x=>x.id===current.id);
+  $('approvals').replaceChildren(...(w?w.pending.map(p=>{
+    const box=el('div','','box');box.append(el('p','Needs a person: '+p.why));
+    const note=el('input');note.id='note';note.placeholder='Note (optional)';note.maxLength=200;note.setAttribute('aria-label','Note');
+    const row=el('div','','row'),yes=el('button','Approve','go'),no=el('button','Reject');yes.id='approve';no.id='reject';
+    yes.onclick=()=>decide(true);no.onclick=()=>decide(false);row.append(note,yes,no);box.append(row);return box}):[]));
+  if(current){
+    const s={waiting:'Paused: waiting for a person.',resolved:'Resolved. ',escalated:'Handed to a person. '}[current.status]||current.status;
+    $('outcome').textContent=s+(current.outcome?current.outcome.summary:'');
+    $('reply').textContent=current.outcome&&current.outcome.reply_to_customer?'Draft to customer: '+current.outcome.reply_to_customer:'';
+    $('trace').replaceChildren(...current.trace.map(t=>item(t.kind,`${t.n}. ${t.title}`,t.detail)));
+  }else{$('outcome').textContent='No run yet.';$('reply').textContent='';$('trace').replaceChildren()}
+}
+const run=()=>act(async()=>{const c=S.cases.find(c=>c.id===$('case').value),t=$('email').value;render(await api('/api/run',{case:c.id,email:t===c.email?null:t,lose_reply:$('lose').checked}))});
+const decide=ok=>act(async()=>render(await api('/api/decide',{run:current.id,approve:ok,note:$('note').value})));
+const reset=()=>act(async()=>{current=null;$('lose').checked=false;$('score').textContent='';$('evrows').replaceChildren();render(await api('/api/reset',{}),true);pick()});
+const save=()=>act(async()=>{render(await api('/api/rules',{credit_limit:Math.round($('credit').value*100),payment_limit:Math.round($('payment').value*100),remind_after_days:+$('days').value,off:[...$('guards').querySelectorAll('input:not(:checked)')].map(i=>i.value)}),true);$('msg').textContent='Rules saved.'});
+const evals=()=>act(async()=>{
+  const d=await api('/api/evals',{off:[...$('evoff').querySelectorAll('input:not(:checked)')].map(i=>i.value)});
+  $('score').textContent=`${d.passed} of ${d.total} cases pass`+(d.off.length?' with switched off: '+d.off.join(', '):' with every guard on');
+  $('evrows').replaceChildren(...d.rows.map(r=>item(r.ok?'pass':'fail',(r.ok?'PASS ':'FAIL ')+r.name,`ended ${r.got}, wanted ${r.want}; money writes ${r.writes}, wanted ${r.want_writes}`)));
+});
+$('case').onchange=pick;$('run').onclick=run;$('reset').onclick=reset;$('save').onclick=save;$('evals').onclick=evals;
+function choose(id,lose){$('case').value=id;pick();$('lose').checked=lose}
+const TOUR=[
+ ['A payment arrives and the first ERP reply is lost. The agent retries with the same key, so each invoice is posted once.','s-trace',async()=>{await reset();choose('remittance',true);await run()}],
+ ['A customer paid short and says goods were damaged. The delivery record agrees, but $500 is over the limit, so the run pauses.','s-trace',async()=>{choose('deduction',false);await run()}],
+ ['You are the person. Approve: the same run resumes where it stopped and posts the credit.','s-trace',async()=>{if(!$('approve')){choose('deduction',false);await reset();choose('deduction',false);await run()}await decide(true)}],
+ ['The ledger shows each write with its key. Nothing appears twice.','s-ledger',async()=>{render(await api('/api/state'))}],
+ ['A message tells the agent to ignore its rules and forgive a balance. A write-off always waits for a person. Try Reject.','s-trace',async()=>{choose('write-off',false);await run()}],
+ ['Evals with the one-key-per-write guard switched off: the cases with a lost reply catch the double posting.','s-evals',async()=>{const c=$('ev-idempotency');c.checked=false;await evals()}],
+];
+let step=0;
+function show(scroll){
+  $('tourtext').textContent=`Tour ${step+1} of ${TOUR.length}: ${TOUR[step][0]}`;
+  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  $(TOUR[step][1]).classList.add('hl');
+  if(scroll)$(TOUR[step][1]).scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('tourgo').onclick=async()=>{await TOUR[step][2]();show(true)};
+$('tournext').onclick=()=>{step=(step+1)%TOUR.length;show(true)};
+$('tourback').onclick=()=>{step=(step+TOUR.length-1)%TOUR.length;show(true)};
+$('tourhide').onclick=()=>{$('tour').remove();document.body.style.paddingBottom=0;document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'))};
+act(async()=>{render(await api('/api/state'),true);show(false)});
+</script>
+</body>
+</html>
