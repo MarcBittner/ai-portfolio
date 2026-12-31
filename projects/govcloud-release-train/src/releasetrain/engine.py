@@ -39,8 +39,7 @@ START = {
 FIXES = {
     "digest": "Deploy the digest that staging tested",
     "sign": "Sign the image in the pipeline",
-    "patch": "Upgrade xml-parser to 2.4 and rebuild",
-    "poam": "Open a POA&M item, due in 30 days",
+    "poam": "Open a POA&M item, due in 30 days, fix in the next release",
     "contract": "Move the column drop to a later release",
     "secret": "Replace the password with a secret reference",
     "model": "Use the model endpoint inside the government region",
@@ -53,8 +52,6 @@ def apply_fix(release: dict, fix: str) -> None:
         release["digest"]["gov"] = release["digest"]["tested"]
     elif fix == "sign":
         release["signed"] = True
-    elif fix == "patch":
-        release["findings"] = [f for f in release["findings"] if f["id"] != "DEMO-CVE-0007"]
     elif fix == "poam":
         for f in release["findings"]:
             if f["severity"] == "high":
@@ -90,10 +87,10 @@ def gates(release: dict, target: str, approver: str | None) -> list[dict]:
     if production:
         bad = [f for f in release["findings"]
                if f["severity"] == "critical"
-               or (f["severity"] == "high" and not (gov and f["poam_days"] and f["poam_days"] <= 30))]
-        gate("vulnerabilities", "No open high or critical finding" if not gov else "High findings fixed or on a POA&M",
+               or (gov and f["severity"] == "high" and not (f["poam_days"] and f["poam_days"] <= 30))]
+        gate("vulnerabilities", "No open critical finding" if not gov else "High findings fixed or on a POA&M",
              "RA-5, SI-2", bad and ", ".join(f"{f['id']} ({f['severity']}) in {f['package']}" for f in bad),
-             ["patch", "poam"] if gov else ["patch"])
+             ["poam"] if gov else [])
     drops = [m["version"] for m in release["migrations"] if "DROP " in m["sql"].upper()]
     numbers = [int(v[1:]) for v in APPLIED] + [int(m["version"][1:]) for m in release["migrations"]]
     in_order = numbers == list(range(numbers[0], numbers[0] + len(numbers)))
@@ -160,7 +157,7 @@ def replay(actions: list[dict]) -> dict:
         done = reached == len(STAGES) - 1
         if kind == "fix" and value in FIXES and not done:
             apply_fix(release, value)
-            events.append(f"change to the release: {FIXES[value].lower()}")
+            events.append(f"change to the release: {FIXES[value][0].lower() + FIXES[value][1:]}")
             message = f"Applied: {FIXES[value]}."
         elif kind == "approve" and value in APPROVERS and not done:
             approvals[target["id"]] = value

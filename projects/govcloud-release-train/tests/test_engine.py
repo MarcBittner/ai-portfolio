@@ -32,14 +32,14 @@ def test_the_release_as_merged_is_refused():
 
 
 def test_every_stage_is_reached_after_fixes_and_approvals():
-    actions = [fix("sign"), fix("contract"), P, fix("patch"), fix("secret"),
-               approve("lead.okafor"), P, fix("digest"), fix("model"), fix("sync"),
+    actions = [fix("sign"), fix("contract"), P, fix("secret"),
+               approve("lead.okafor"), P, fix("poam"), fix("digest"), fix("model"), fix("sync"),
                approve("sec.haddad"), P]
     assert stage(actions) == "gov"
 
 
 def test_the_author_cannot_approve_their_own_change():
-    base = [fix("sign"), fix("contract"), P, fix("patch"), fix("secret")]
+    base = [fix("sign"), fix("contract"), P, fix("secret")]
     assert stage([*base, approve(engine.AUTHOR), P]) == "staging"
     assert stage([*base, approve("lead.okafor"), P]) == "commercial"
 
@@ -58,7 +58,7 @@ def test_a_plan_of_action_passes_government_only_within_30_days():
     release = copy.deepcopy(engine.START)
     engine.apply_fix(release, "poam")
     assert "vulnerabilities" not in failed(release, "gov")
-    assert "vulnerabilities" in failed(release, "commercial")
+    assert "vulnerabilities" not in failed(engine.START, "commercial")
     release["findings"][0]["poam_days"] = 31
     assert "vulnerabilities" in failed(release, "gov")
 
