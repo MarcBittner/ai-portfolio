@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Address Planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Cloud Address Planner</h1>
+<p>Give a new cluster address space that collides with nothing, then find where a packet between two networks stops. Every network here is invented; replace the lines with your own. Nothing is stored.</p>
+<button id="start" type="button">Start the guided tour</button>
+</header>
+<main>
+<section id="s-fleet" class="card">
+<h2>1. Your networks</h2>
+<label>One per line: name, cloud, node range, pod range or -, peers
+<textarea id="fleet" rows="7" spellcheck="false" wrap="off"></textarea></label>
+<button id="check" type="button">Find overlaps</button>
+<div id="overlaps" class="answer" aria-live="polite"></div>
+</section>
+<section id="s-alloc" class="card">
+<h2>2. Add a cluster</h2>
+<div class="fields">
+<label>Name<input id="name" value="search-west"></label>
+<label>Cloud<select id="cloud"><option>azure</option><option>aws</option><option>gcp</option></select></label>
+<label>Nodes<input id="nodes" type="number" inputmode="numeric" value="120"></label>
+<label>Pods per node<input id="ppn" type="number" inputmode="numeric" value="110"></label>
+<label>Growth %<input id="growth" type="number" inputmode="numeric" value="50"></label>
+</div>
+<button id="allocate" type="button">Allocate address space</button>
+<div id="plan" class="answer" aria-live="polite"></div>
+</section>
+<section id="s-trace" class="card">
+<h2>3. Why does it not connect?</h2>
+<label>Start from a case<select id="case"></select></label>
+<label>Packet, link, routes and rules. Edit any line.
+<textarea id="path" rows="9" spellcheck="false" wrap="off"></textarea></label>
+<button id="trace" type="button">Trace the packet</button>
+<div id="result" class="answer" aria-live="polite"></div>
+<p class="muted">Simplified model: rules match by priority with deny as default, replies to allowed connections pass, no IPv6 or BGP path selection.</p>
+</section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+<p id="tour-text"></p>
+<button id="next" type="button">Next</button>
+<button id="close" type="button" class="ghost">Close</button>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
