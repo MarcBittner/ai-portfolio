@@ -44,7 +44,7 @@ pre{background:#10161d;color:#e6edf3;padding:10px;border-radius:6px;overflow:aut
 <label>Time, US Eastern <input type="time" id="clock" value="10:30"></label>
 </div>
 <div id="upgrades" class="row"></div>
-<button class="main" id="check">Check this release</button>
+<button class="main" id="check" disabled>Check this release</button>
 <div id="verdict" aria-live="polite"></div>
 </section>
 
@@ -68,7 +68,7 @@ pre{background:#10161d;color:#e6edf3;padding:10px;border-radius:6px;overflow:aut
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
-let env, plan, overrides = {}, upgrades = {}, approved = new Set();
+let env, plan, overrides = {}, upgrades = {}, approved = new Set(), shown = false, latest = 0;
 
 function drawMap() {
   $('map').replaceChildren(...Object.keys(env.versions.QA).map(c => {
@@ -133,10 +133,13 @@ function drawDocs() {
   sel.onchange = () => { $('out').textContent = plan.documents[sel.value]; };
 }
 
-async function run() {
+async function run(show = true) {
+  shown = shown || show;
+  const turn = ++latest;
   const res = await fetch('/api/plan', {method: 'POST', headers: {'content-type': 'application/json'},
     body: JSON.stringify({source: $('source').value, day: $('day').value, clock: $('clock').value || '10:30', overrides, upgrades, approved: [...approved]})});
   const body = await res.json();
+  if (turn !== latest) return;
   if (!res.ok) {
     $('verdict').replaceChildren(el('p', typeof body.detail === 'string' ? body.detail : 'That input was not accepted.', 'bad'));
     plan = null;
@@ -145,18 +148,19 @@ async function run() {
     return;
   }
   plan = body;
-  drawVerdict(); drawOptions(); drawDocs();
+  if (shown) drawVerdict();
+  drawOptions(); drawDocs();
 }
 
-function clearRelease() { overrides = {}; upgrades = {}; approved = new Set(); $('verdict').replaceChildren(); drawUpgrades(); run().then(() => $('verdict').replaceChildren()); }
+function clearRelease() { overrides = {}; upgrades = {}; approved = new Set(); shown = false; $('verdict').replaceChildren(); drawUpgrades(); run(false); }
 
 const TOUR = [
-  ['s-map', 'The version map shows what runs in QA, Staging and Production. QA is ahead: two components have new versions.'],
+  ['s-map', 'The version map shows what runs in QA, Staging and Production. QA is ahead: two components have new versions to promote.'],
   ['s-plan', 'Press Check this release. QA to Staging is blocked: a version is missing a partner it needs, and some QA settings must not travel.'],
   ['upgrades', 'Choose risk-service 3.8.0 here. The pricing engine needs it.'],
   ['s-config', 'Set max_orders_per_second to 500, quote_stale_ms to 100 and max_order_notional to 1000000. A looser limit can also be approved by a second person.'],
   ['s-docs', 'With no blocker left, read the release notes, Ansible variables, runbook and SQL.'],
-  ['s-plan', 'Now pick Staging to Production at 10:30 on a weekday: components restart, so trading hours block it. Move it to 17:00.']
+  ['s-plan', 'Now pick Staging to Production and check. At 10:30 on a weekday the restart is inside trading hours; move it to 17:00, then approve or undo the looser session timeout.']
 ];
 let step = -1;
 function show(i) {
@@ -172,14 +176,14 @@ function show(i) {
 $('tourStart').onclick = () => show(0);
 $('next').onclick = () => show(step + 1);
 $('close').onclick = () => show(-1);
-$('check').onclick = run;
+$('check').onclick = () => run();
 $('source').onchange = clearRelease;
-$('day').onchange = $('clock').onchange = () => { if ($('verdict').childElementCount) run(); };
+$('day').onchange = $('clock').onchange = () => { run(false); };
 $('reset').onclick = () => { show(-1); $('source').value = 'QA'; $('day').value = 'Thursday'; $('clock').value = '10:30'; clearRelease(); };
 
 for (const d of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']) $('day').add(new Option(d, d));
 $('day').value = 'Thursday';
-fetch('/api/environments').then(r => r.json()).then(j => { env = j; drawMap(); clearRelease(); });
+fetch('/api/environments').then(r => r.json()).then(j => { env = j; drawMap(); clearRelease(); $('check').disabled = false; });
 </script>
 </body>
 </html>
