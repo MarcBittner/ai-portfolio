@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is this batch of judged AI answers good enough?</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Judges compared AI answers. Is this batch good enough to deliver?</h1>
+  <p class="lead">A batch is a set of judgements a client has ordered. If the judges mostly disagree,
+  the client cannot rely on it.</p>
+  <dl class="inout">
+    <div><dt>Goes in</dt><dd>60 questions, each with two AI answers (A and B). At least 3 people said which is better, and why.</dd></div>
+    <div><dt>Comes out</dt><dd>Deliver or hold, one agreement score, and the 5 questions where the judges are furthest apart.</dd></div>
+  </dl>
+  <button id="go" class="primary">Check this batch</button>
+  <p id="error" role="alert" hidden></p>
+
+  <section id="result" hidden aria-live="polite">
+    <aside id="tour" hidden>
+      <p><b id="tour-step"></b> <span id="tour-text"></span></p>
+      <button id="tour-next" class="small"></button>
+    </aside>
+
+    <div id="verdict" class="verdict">
+      <p class="word" id="word"></p>
+      <p class="number"><span id="score"></span> <small>agreement score</small></p>
+      <p id="meaning"></p>
+      <p class="fine">The score is Krippendorff's alpha. 0 means the judges agree no more than chance would.
+      1 means they always tick the same box.</p>
+      <div class="meter"><span id="fill"></span><i id="mark" title="limit"></i></div>
+    </div>
+
+    <div class="change">
+      <label for="limit">Limit agreed with the client: <b id="limit-value"></b> <small>(made up, move it)</small></label>
+      <input id="limit" type="range" min="0.4" max="0.9" step="0.001" value="0.667">
+      <p id="cost"></p>
+      <button id="send" class="primary">Send these 5 back to be judged again</button>
+      <p id="send-note" class="fine">They leave the batch and the score is counted again. Removing the hardest ones
+      raises the score by itself. It does not make the judges better.</p>
+      <button id="reset" class="small">Reset sample data</button>
+    </div>
+
+    <h2>The 5 where judges are furthest apart</h2>
+    <p class="fine">Each dot is one judge's tick. Left means answer A is better, right means answer B is better.
+    "Gap" is the average number of steps between two judges.</p>
+    <ol id="list"></ol>
+
+    <footer>
+      <p>Real public judgements from <a href="https://huggingface.co/datasets/nvidia/HelpSteer2">NVIDIA HelpSteer2</a>
+      (preference file), licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      The 60 were drawn at random from the short ones, leaving out sensitive topics and named companies or people.
+      Texts are as written; "Response 1" and "Response 2" are shown as A and B. The judges are not named in the data.
+      The client and the limit are made up.</p>
+      <p>0.667 and 0.800 are the usual lower bounds <a href="https://en.wikipedia.org/wiki/Krippendorff%27s_alpha">quoted
+      for this score</a>: below 0.667 do not rely on the data, from 0.800 up it is commonly relied on.</p>
+    </footer>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
