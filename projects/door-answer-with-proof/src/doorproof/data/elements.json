@@ -199,6 +199,17 @@
    {
     "source": "schedule",
     "box": [
+     33,
+     113,
+     109,
+     171
+    ],
+    "text": "MARK",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
      183,
      132,
      246,
@@ -206,6 +217,17 @@
     ],
     "text": "ROOM",
     "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     115,
+     113,
+     315,
+     171
+    ],
+    "text": "ROOM",
+    "kind": "cell"
    },
    {
     "source": "schedule",
@@ -221,6 +243,17 @@
    {
     "source": "schedule",
     "box": [
+     321,
+     113,
+     417,
+     171
+    ],
+    "text": "WIDTH",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
      439,
      132,
      560,
@@ -228,6 +261,17 @@
     ],
     "text": "FIRE RATING",
     "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     423,
+     113,
+     575,
+     171
+    ],
+    "text": "FIRE RATING",
+    "kind": "cell"
    },
    {
     "source": "schedule",
@@ -243,6 +287,17 @@
    {
     "source": "schedule",
     "box": [
+     581,
+     113,
+     673,
+     171
+    ],
+    "text": "CLOSER",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
      693,
      132,
      805,
@@ -254,6 +309,17 @@
    {
     "source": "schedule",
     "box": [
+     679,
+     113,
+     819,
+     171
+    ],
+    "text": "HARDWARE",
+    "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
      830,
      132,
      964,
@@ -261,6 +327,17 @@
     ],
     "text": "VISION PANEL",
     "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     825,
+     113,
+     969,
+     171
+    ],
+    "text": "VISION PANEL",
+    "kind": "cell"
    },
    {
     "source": "schedule",

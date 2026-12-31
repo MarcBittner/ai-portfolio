@@ -61,6 +61,6 @@ if __name__ == "__main__":
                 print("failed", futures[done], error)
                 continue
             saved["answers"][futures[done]] = reply
-            saved["model"] = model or saved["model"]
+            saved["model"] = "Claude" if model.startswith("claude") else model
             OUT.write_text(json.dumps(saved, indent=1, sort_keys=True) + "\n")
     print(len(saved["answers"]), "saved")

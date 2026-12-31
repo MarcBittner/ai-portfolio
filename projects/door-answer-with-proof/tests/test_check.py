@@ -107,3 +107,9 @@ def test_junk_from_a_model_is_not_an_answer(junk):
 
 def test_yes_with_no_statement_is_not_an_answer():
     assert check(reply(verdict="yes"), QUESTION, EVIDENCE)["verdict"] == "cannot_tell"
+
+
+@pytest.mark.parametrize("heading,cell", [("CLOSER", [579, 111, 677, 175]), ("VISION PANEL", [823, 111, 971, 175])])
+def test_a_box_round_a_whole_column_heading_is_that_heading(heading, cell):
+    head = {"text": "The schedule has this column.", "proofs": [{"source": "schedule", "box": cell, "read": heading}]}
+    assert check(reply(head, verdict="yes"), QUESTION, ["schedule"])["struck"] == 0

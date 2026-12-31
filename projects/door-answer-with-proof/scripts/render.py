@@ -78,6 +78,7 @@ def schedule():
     top, row = 110, 64
     for i, head in enumerate(heads):
         c.text((xs[i] + xs[i + 1]) / 2, top + row / 2, head, 16, bold=True, anchor="mm", mark=True)
+        c.mark((xs[i] + 3, top + 3, xs[i + 1] - 3, top + row - 3), head, "cell")
     for n, (mark_, door) in enumerate(PLAN["doors"].items(), start=1):
         drawn = door["drawn"]
         cells = [mark_, door["room"], f"{drawn['width']} mm", drawn["rating"], drawn["closer"], drawn["hardware"],

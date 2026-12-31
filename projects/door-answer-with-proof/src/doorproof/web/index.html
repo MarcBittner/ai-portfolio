@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the door match the drawings?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<header>
+  <h1>Does the door match the drawings? See the proof.</h1>
+  <p class="lead"><b>In:</b> a yes-or-no question about one made-up building floor.
+  <b>Out:</b> a short answer, each sentence with the place that proves it on a drawing, a site picture
+  or a written rule. No proof, no answer: it says “cannot be told yet”.</p>
+  <div class="ask">
+    <label for="question">Question</label>
+    <select id="question"></select>
+    <button id="ask" type="button">Ask</button>
+  </div>
+  <p class="links">
+    <button type="button" class="plain" id="start-tour">Show me in 4 steps</button>
+    <button type="button" class="plain" id="reset">Reset sample data</button>
+  </p>
+</header>
+<main>
+  <section id="answer" aria-live="polite" hidden></section>
+  <section id="evidence-box">
+    <h2>What it may look at</h2>
+    <p class="hint">Untick one and ask again. The answer must then do without it. Press a picture to see it large.
+    All pictures are drawn, not photographs.</p>
+    <div id="evidence"></div>
+  </section>
+  <section id="tests">
+    <h2>How often is it right?</h2>
+    <div id="score"><p class="hint">Counting…</p></div>
+  </section>
+  <section>
+    <h2>What is checked, and what is not</h2>
+    <p>A Claude model read the chosen pictures and wrote each answer once, while this page was built. These are
+    recorded answers, unless the line under an answer says a live model wrote it. Code then checks every box:
+    something drawn in that place must say what the model says it read there. A sentence that fails is struck out.
+    The check does not test the reasoning, which is why the test questions above are counted.</p>
+    <p>The method follows the paper
+    <a href="https://arxiv.org/abs/2412.14457">VISA: retrieval augmented generation with visual source attribution</a>:
+    the model answers from page pictures with a box around its source, a box counts when it overlaps the true place
+    by half or more, and it may give no answer.</p>
+  </section>
+</main>
+<dialog id="large">
+  <form method="dialog"><span id="large-title"></span><button>Close</button></form>
+  <div id="large-body"></div>
+</dialog>
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next"></button>
+</div>
+<script src="/web/app.js"></script>
+</body>
+</html>

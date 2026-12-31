@@ -1,0 +1,53 @@
+:root { --ink: #1d2733; --soft: #56636f; --line: #d5dbe1; --paper: #f4f5f7; --mark: #d9480f; --go: #14532d; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+header, main { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+h1 { font-size: clamp(1.45rem, 4vw, 2.1rem); line-height: 1.15; margin: 18px 0 8px; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; }
+.lead { margin: 0 0 12px; max-width: 75ch; }
+.ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.ask label { flex-basis: 100%; font-weight: 600; margin-bottom: -4px; }
+select { flex: 1 1 260px; max-width: 100%; min-width: 0; font: inherit; padding: 10px; border: 1px solid var(--soft);
+  border-radius: 6px; background: #fff; }
+button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--soft); background: #fff;
+  color: var(--ink); padding: 6px 12px; }
+#ask { background: var(--ink); color: #fff; border-color: var(--ink); padding: 10px 34px; font-weight: 700; }
+.plain { border: 0; background: none; padding: 0; text-decoration: underline; color: var(--soft); }
+.links { display: flex; flex-wrap: wrap; gap: 18px; margin: 10px 0 14px; font-size: .92rem; }
+section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 0 0 16px; }
+.hint { color: var(--soft); margin: 0 0 10px; font-size: .92rem; }
+.verdict { font-size: 1.6rem; font-weight: 800; margin: 0 0 4px; }
+.statement { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; padding: 14px 0;
+  border-top: 1px solid var(--line); }
+.statement p { margin: 0; }
+.statement.struck .words { text-decoration: line-through; color: var(--soft); }
+.why { color: var(--mark); font-weight: 600; }
+.num { display: inline-block; min-width: 1.5em; text-align: center; border-radius: 50%; background: var(--mark);
+  color: #fff; font-weight: 700; margin-right: 6px; }
+.proofs { display: flex; flex-wrap: wrap; gap: 10px; align-content: start; }
+figure { margin: 0; flex: 1 1 250px; max-width: 100%; min-width: 0; }
+figure button, .thumb button { display: block; width: 100%; padding: 0; border: 1px solid var(--line);
+  overflow: hidden; }
+figure svg, #large-body svg { display: block; width: 100%; height: auto; }
+figcaption { font-size: .85rem; color: var(--soft); margin-top: 3px; overflow-wrap: anywhere; }
+#evidence { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.thumb img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; }
+.thumb label { display: flex; gap: 6px; align-items: start; font-size: .9rem; margin-top: 4px; }
+.thumb input { width: 1.15rem; height: 1.15rem; flex: none; }
+.thumb.off img { opacity: .25; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 10px; }
+.counts div { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.counts strong { display: block; font-size: 1.7rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .9rem; min-width: 640px; width: 100%; }
+th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 6px; vertical-align: top; }
+summary { cursor: pointer; }
+dialog { width: min(1040px, 96vw); max-height: 94vh; border: 1px solid var(--soft); border-radius: 10px; padding: 10px; }
+dialog form { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 8px; }
+#tour { position: fixed; left: 8px; right: 8px; bottom: 8px; max-width: 620px; margin: 0 auto; background: var(--ink);
+  color: #fff; border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#tour[hidden] { display: none; }
+#tour p { margin: 0; flex: 1 1 260px; }
+body.touring { padding-bottom: 170px; }
+@media (max-width: 700px) { .statement { grid-template-columns: minmax(0, 1fr); }
+  #evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

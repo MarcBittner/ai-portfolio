@@ -1,0 +1,8133 @@
+{
+ "answers": {
+  "Are the electrical room door and the storage room door both as wide as scheduled?|schedule,elec_door,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        319,
+        239,
+        421,
+        303
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        561,
+        411,
+        710,
+        458
+       ],
+       "read": "864 mm",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The electrical room door is scheduled at 915 mm wide, but the site picture shows 864 mm, so the two doors are not both as wide as scheduled."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Do the floor plan and the door schedule give the same width for door D202?|plan,schedule": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        468,
+        282,
+        533,
+        303
+       ],
+       "read": "D202",
+       "source": "plan"
+      },
+      {
+       "box": [
+        539,
+        363,
+        617,
+        383
+       ],
+       "read": "915 mm",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan shows door D202 with a width of 915 mm."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        239,
+        113,
+        303
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        319,
+        239,
+        421,
+        303
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule also gives door D202 a width of 915 mm."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Do the written rules forbid wedges on doors that have closers?|spec": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        404,
+        736,
+        427
+       ],
+       "read": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+       "source": "spec"
+      }
+     ],
+     "text": "Rule 3.2 says not to hold a door that has a closer open with a wedge or a block."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the electrical room door have a closer, as the schedule asks?|schedule,elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        239,
+        677,
+        303
+       ],
+       "read": "YES",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a closer on door D202, the Electrical 204 door."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        266,
+        70,
+        391,
+        143
+       ],
+       "read": "door closer",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The door signed Electrical 204 has a door closer mounted at its top."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the electrical room door have a lever handle, as scheduled?|schedule,elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        49,
+        261,
+        95,
+        280
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        147,
+        261,
+        283,
+        280
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        698,
+        261,
+        801,
+        280
+       ],
+       "read": "LEVER LOCK",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule calls for LEVER LOCK hardware on door D202, which serves ELECTRICAL 204."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        334,
+        318,
+        393,
+        343
+       ],
+       "read": "lever handle",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The door at the ELECTRICAL 204 sign has a lever handle."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the fire label on the stair door show the rating the schedule asks for?|schedule,spec,stair_door": {
+   "missing": "A close-up picture of the fire label on the stair door (often on the hinge edge) with its rating readable is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for a 90 MIN fire rating on door D201 at STAIR 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        251,
+        81,
+        490,
+        520
+       ],
+       "read": "door",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The corridor picture of the stair door shows no fire label or rating that can be read."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the fire label on the stair door show the rating the schedule asks for?|schedule,stair_label": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for a 90 MIN fire rating on door D201, which serves STAIR 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        328,
+        283,
+        652,
+        318
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        355,
+        348,
+        624,
+        368
+       ],
+       "read": "MADE-UP LABEL  DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The fire label on door D201 shows a rating of only 45 MIN."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Does the floor plan show door D203 opening from the storage room?|plan": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        699,
+        138,
+        887,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      },
+      {
+       "box": [
+        760,
+        282,
+        826,
+        303
+       ],
+       "read": "D203",
+       "source": "plan"
+      }
+     ],
+     "text": "Door D203 is in the wall of STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        741,
+        328,
+        845,
+        432
+       ],
+       "read": "door",
+       "source": "plan"
+      },
+      {
+       "box": [
+        429,
+        427,
+        572,
+        453
+       ],
+       "read": "CORRIDOR",
+       "source": "plan"
+      }
+     ],
+     "text": "The door is drawn swinging out from the storage room side into the CORRIDOR."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the label on the stair door edge say it is a fire door?|stair_label": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        383,
+        223,
+        596,
+        258
+       ],
+       "read": "FIRE DOOR",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label on the stair door edge reads \"FIRE DOOR\"."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the schedule ask for a 90 minute rating on door D201?|schedule": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        50,
+        197,
+        95,
+        217
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        443,
+        133,
+        556,
+        153
+       ],
+       "read": "FIRE RATING",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        470,
+        197,
+        528,
+        217
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule lists door D201 with a fire rating of 90 MIN."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the schedule ask for a closer on the electrical room door?|schedule": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        239,
+        677,
+        303
+       ],
+       "read": "YES",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule marks YES for a closer on door D202, which serves ELECTRICAL 204."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the schedule ask for a fire rating on the storage room door?|schedule": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        303,
+        113,
+        367
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        111,
+        579,
+        175
+       ],
+       "read": "FIRE RATING",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        303,
+        579,
+        367
+       ],
+       "read": "NONE",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule lists NONE as the fire rating for door D203, the door to STORAGE 203."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Does the schedule ask for a push bar on the electrical room door?|schedule": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        239,
+        113,
+        303
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        239,
+        823,
+        303
+       ],
+       "read": "LEVER LOCK",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for a lever lock, not a push bar, on door D202 to Electrical 204."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Does the schedule's closer column match what is on the storage room door?|spec,store_door": {
+   "missing": "The door schedule sheet showing the closer column entry for storage room door 203 is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        250,
+        80,
+        491,
+        521
+       ],
+       "read": "door",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door beside the STORAGE 203 sign shows no door closer in this picture."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        350,
+        741,
+        374
+       ],
+       "read": "3.1 Where the schedule says CLOSER YES, fit a self-closing door closer.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification calls for a closer where the schedule says CLOSER YES, but it does not say what the schedule shows for this door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the sign at the storage room door match the drawings?|plan": {
+   "missing": "A site picture of the sign at door D203 is needed, along with the sign schedule, sign drawing or specification page that says what that sign should show.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        698,
+        137,
+        887,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan shows a room labelled STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        759,
+        281,
+        827,
+        304
+       ],
+       "read": "D203",
+       "source": "plan"
+      }
+     ],
+     "text": "The plan marks the door at that room as D203."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the sign at the storage room door match the drawings?|plan,schedule": {
+   "missing": "A site picture of the sign at door D203 is needed, along with any sign schedule or specification that sets out what the sign should say.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        697,
+        136,
+        889,
+        165
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      },
+      {
+       "box": [
+        759,
+        281,
+        828,
+        304
+       ],
+       "read": "D203",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan shows the storage room as Storage 203, served by door D203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        48,
+        323,
+        96,
+        346
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        156,
+        323,
+        274,
+        346
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule lists D203 as the door for Storage 203, but no picture shows a sign at that door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the sign at the storage room door match the drawings?|plan,schedule,spec": {
+   "missing": "A site picture of door D203 and the wall beside it, showing the room sign clearly enough to read, is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        512,
+        741,
+        535
+       ],
+       "read": "3.4 Fix a room sign with the room name and number beside each door.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification asks for a room sign with the room name and number beside each door."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        698,
+        138,
+        887,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan names the storage room STORAGE 203, but none of the pictures shows the sign at its door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the sign at the storage room door match the drawings?|plan,schedule,spec,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        31,
+        303,
+        113,
+        367
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      }
+     ],
+     "text": "The sign beside the door reads STORAGE 203, which matches the room name and number for door D203 in the door schedule."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        697,
+        137,
+        888,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan also labels the room STORAGE 203."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the sign at the storage room door match the drawings?|plan,schedule,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        698,
+        137,
+        888,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      }
+     ],
+     "text": "The sign at the storage room door reads STORAGE 203, which matches the room name and number on the floor plan."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        303,
+        113,
+        367
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door schedule also lists door D203 with the room STORAGE 203, the same as the sign."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the sign at the storage room door match the drawings?|plan,spec": {
+   "missing": "A site picture of door D203 at Storage 203 is needed, showing the wall beside the door so the sign can be read.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        698,
+        137,
+        887,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan names the storage room STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        98,
+        512,
+        741,
+        535
+       ],
+       "read": "Fix a room sign with the room name and number beside each door.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification asks for a sign with the room name and number beside each door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the sign at the storage room door match the drawings?|plan,spec,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        698,
+        137,
+        888,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      },
+      {
+       "box": [
+        759,
+        281,
+        827,
+        304
+       ],
+       "read": "D203",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan names the room behind door D203 as STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The sign beside the storage room door reads STORAGE 203, matching the plan's room name and number."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the sign at the storage room door match the drawings?|plan,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        698,
+        137,
+        888,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan names the room at this location STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        698,
+        137,
+        888,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      }
+     ],
+     "text": "The sign beside the storage room door reads STORAGE 203, the same as the plan."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the sign at the storage room door match the drawings?|schedule": {
+   "missing": "A site picture of the sign at the storage room door (D203) is needed, plus any sign drawing or specification that says what the sign should read, if it should differ from the schedule's room name.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        114,
+        304,
+        318,
+        366
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule lists a storage room as STORAGE 203, but it is the only picture provided and it shows no sign at that door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the sign at the storage room door match the drawings?|schedule,spec": {
+   "missing": "A site picture of the storage room door (D203) that shows the sign beside it is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        512,
+        741,
+        535
+       ],
+       "read": "3.4 Fix a room sign with the room name and number beside each door.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification asks for a room sign with the room name and number beside each door."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule lists door D203 as serving STORAGE 203."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the sign at the storage room door match the drawings?|schedule,spec,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule lists door D203 as STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        40,
+        512,
+        740,
+        535
+       ],
+       "read": "3.4 Fix a room sign with the room name and number beside each door.",
+       "source": "spec"
+      }
+     ],
+     "text": "The sign beside the door reads STORAGE 203, showing the room name and number as rule 3.4 requires."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the sign at the storage room door match the drawings?|schedule,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule lists door D203 as the door to STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      }
+     ],
+     "text": "The sign beside the storage room door reads STORAGE 203, the same room name and number as the schedule."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the sign at the storage room door match the drawings?|spec": {
+   "missing": "A drawing that gives the storage room's name and number (floor plan or door schedule) and a site picture showing the sign at the storage room door are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        511,
+        742,
+        536
+       ],
+       "read": "3.4 Fix a room sign with the room name and number beside each door.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification asks for a sign with the room name and number beside each door, but this page does not give the storage room's name and number or show its sign."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the sign at the storage room door match the drawings?|spec,store_door": {
+   "missing": "A floor plan or door schedule drawing showing the name and number of the storage room is needed to check the sign.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The sign beside the storage room door reads STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        512,
+        741,
+        535
+       ],
+       "read": "3.4 Fix a room sign with the room name and number beside each door.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification asks for a sign with the room name and number beside each door, but this rule does not say what name or number this room should have."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the sign at the storage room door match the drawings?|store_door": {
+   "missing": "The floor plan or door and signage schedule that shows the required room name and number for this storage room is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The sign beside the door reads STORAGE 203, but no drawing was provided to compare it with."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the sign beside the electrical room door match the floor plan?|plan,elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        389,
+        138,
+        611,
+        163
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "plan"
+      }
+     ],
+     "text": "The sign beside the door reads ELECTRICAL 204, which matches the room name and number on the Level 2 floor plan."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the sign beside the stair door match the room name on the floor plan?|plan,stair_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        154,
+        137,
+        259,
+        164
+       ],
+       "read": "STAIR 2",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan names the stair room STAIR 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        154,
+        137,
+        259,
+        164
+       ],
+       "read": "STAIR 2",
+       "source": "plan"
+      }
+     ],
+     "text": "The sign beside the stair door reads STAIR 2, which matches the plan."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the sign beside the storage room door match the floor plan?|plan,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        698,
+        138,
+        887,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      }
+     ],
+     "text": "The sign beside the door reads STORAGE 203, which matches the room name and number STORAGE 203 on the floor plan."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door frame carry its own fire label?|schedule,spec,stair_door,stair_label": {
+   "missing": "A close-up picture of the stair door frame, covering the places where its fire label could be fixed, such as the hinge-side jamb face with the door open.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        39,
+        196,
+        754,
+        219
+       ],
+       "read": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires every fire door and its frame to each carry a permanent fire label."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        301,
+        201,
+        680,
+        400
+       ],
+       "read": "FIRE DOOR RATING 45 MIN MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label shown for door D201 is on the door itself, so it does not show whether the frame has its own label."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|schedule": {
+   "missing": "The specification page with the written fire label rule for frames, and a site picture of the D201 stair door frame showing whether it has a label, are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule lists door D201 at STAIR 2 with a fire rating of 90 MIN."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|schedule,spec": {
+   "missing": "A site picture of the D201 stair door frame, close enough to show whether it has a fire label and what rating the label shows, is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        196,
+        756,
+        219
+       ],
+       "read": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules require every fire door and its frame to each carry a permanent fire label."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule gives the Stair 2 door, D201, a fire rating of 90 MIN."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|schedule,spec,stair_door": {
+   "missing": "A close-up picture of the stair door frame with the door open, showing the inner face of the jambs (especially the hinge side) where a fire label and its rating could be read.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        196,
+        756,
+        219
+       ],
+       "read": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      },
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The written rules require every fire door and its frame to each carry a permanent fire label, and door D201 at Stair 2 is scheduled as 90 MIN."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        232,
+        62,
+        509,
+        520
+       ],
+       "read": "frame",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The only picture of the stair door shows its frame from the corridor with the door closed, and no label can be seen there, which does not rule out a label on a hidden face of the frame."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|schedule,spec,stair_door,stair_label": {
+   "missing": "A close-up picture of the stair door frame, especially the inner face of the hinge-side jamb with the door open, is needed to see whether the frame carries a fire label.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        39,
+        196,
+        754,
+        219
+       ],
+       "read": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules require the fire door and its frame to each carry a permanent fire label."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        301,
+        201,
+        680,
+        400
+       ],
+       "read": "FIRE DOOR RATING 45 MIN MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        232,
+        62,
+        509,
+        520
+       ],
+       "read": "frame",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The only fire label shown is the one for door D201, and the pictures do not show enough of the frame to tell whether it has its own label."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|schedule,spec,stair_label": {
+   "missing": "A clear picture of the stair door D201 frame, showing the place where its fire label is fixed, is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        196,
+        755,
+        219
+       ],
+       "read": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules require every fire door and its frame to each carry a permanent fire label."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        301,
+        201,
+        680,
+        400
+       ],
+       "read": "FIRE DOOR RATING 45 MIN MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The only label pictured is marked for door D201, and it does not show whether the frame has its own label."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|schedule,stair_door": {
+   "missing": "The specification page with the written fire label rule is needed, along with a close-up of the frame where that rule puts the label, such as the hinge-side face with the door open.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule gives door D201 at STAIR 2 a fire rating of 90 MIN."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        232,
+        62,
+        509,
+        520
+       ],
+       "read": "frame",
+       "source": "stair_door"
+      }
+     ],
+     "text": "No fire label is visible on the stair door frame in this corridor view, which does not show the frame's hidden faces."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|schedule,stair_door,stair_label": {
+   "missing": "The specification page stating the fire label rule for door frames and a close-up picture of the D201 frame where its label would be are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        302,
+        202,
+        679,
+        399
+       ],
+       "read": "FIRE DOOR RATING 45 MIN MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The only fire label shown reads 45 MIN and names door D201, and it does not show whether the frame has its own label."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        232,
+        62,
+        509,
+        521
+       ],
+       "read": "frame",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The corridor picture shows the stair door frame, but no fire label can be read on it in this view."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|schedule,stair_label": {
+   "missing": "The specification page with the written rule for fire labels on frames, and a picture of the D201 stair door frame where its label would be, are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        302,
+        202,
+        679,
+        399
+       ],
+       "read": "FIRE DOOR RATING 45 MIN MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The only label pictured is a 45 MIN fire door label for door D201, and it does not show whether the frame has a label."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule gives a 90 MIN fire rating for D201, but this cell states no rule about a label on the frame."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|spec": {
+   "missing": "The door schedule showing the stair door's fire rating and a site picture of the stair door frame and its label are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        99,
+        197,
+        754,
+        218
+       ],
+       "read": "Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules require every fire door and its frame to each carry a permanent fire label."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        99,
+        251,
+        753,
+        272
+       ],
+       "read": "The fire label shall show a rating not less than the schedule asks for.",
+       "source": "spec"
+      }
+     ],
+     "text": "The label must show a rating not less than the schedule asks for, and no schedule or picture of the stair door frame was provided."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|spec,stair_door": {
+   "missing": "A close-up of the stair door frame with the door open, showing the hinge-side jamb where a label may be hidden, is needed, along with the door schedule to confirm that this is a fire door and what rating it needs.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        98,
+        197,
+        754,
+        218
+       ],
+       "read": "Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules require every fire door and its frame each to carry a permanent fire label."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        232,
+        62,
+        509,
+        520
+       ],
+       "read": "frame",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The corridor picture shows the stair door frame with the door closed, and no fire label can be seen on the visible face of the frame."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|spec,stair_door,stair_label": {
+   "missing": "A close-up picture of the stair door frame, showing the whole area where its fire label would be fixed, is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        196,
+        755,
+        219
+       ],
+       "read": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules require both a fire door and its frame to carry a permanent fire label."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        302,
+        202,
+        679,
+        399
+       ],
+       "read": "FIRE DOOR RATING 45 MIN MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The close-up shows a label marked for the fire door D201, but it does not show a fire label for the frame."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|spec,stair_label": {
+   "missing": "A clear close-up picture of the stair door frame is needed, showing the place where its fire label is fixed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        196,
+        755,
+        219
+       ],
+       "read": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules require every fire door and its frame to each carry a permanent fire label."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        301,
+        201,
+        680,
+        400
+       ],
+       "read": "FIRE DOOR RATING 45 MIN MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label shown is headed FIRE DOOR and names door D201, so it does not show that the frame has its own label."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|stair_door": {
+   "missing": "The specification page with the fire label rule for stair door frames is needed, along with a close-up of this frame with the door open, showing the hinge-side jamb where a label may be hidden.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        232,
+        62,
+        509,
+        521
+       ],
+       "read": "frame",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The picture shows the frame of the door at Stair 2 from the corridor, and no fire label is visible on it in this view."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|stair_door,stair_label": {
+   "missing": "The specification page stating the frame fire label requirement is needed, along with close-up pictures of the whole stair door frame where a label could be, including the hidden faces of the jambs and head.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        302,
+        202,
+        679,
+        399
+       ],
+       "read": "FIRE DOOR RATING 45 MIN MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The one fire label shown is on the door itself, not the frame, and reads 45 MIN for door D201."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        0,
+        0,
+        150,
+        600
+       ],
+       "read": "frame",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The part of the frame visible beside the hinges shows no label, but this view does not show the whole frame."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door frame carry the fire label the written rules ask for?|stair_label": {
+   "missing": "The specification page stating the frame label rule and a picture clearly showing the stair door frame, including where its label would be, are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        300,
+        200,
+        681,
+        401
+       ],
+       "read": "FIRE DOOR RATING 45 MIN MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The one picture provided shows a fire door label marked rating 45 min for door D201, but this does not show whether the frame has the label the written rules require."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have a closer, as the schedule asks?|schedule,stair_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a closer on door D201, the Stair 2 door."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        265,
+        69,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door beside the Stair 2 sign has a door closer at its top."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have a push bar?|stair_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        270,
+        335,
+        471,
+        363
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The stair door, beside the sign reading STAIR 2, has a push bar across it."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have a window, as the schedule asks?|schedule,stair_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        111,
+        973,
+        175
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        175,
+        973,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for a vision panel in door D201, the Stair 2 door."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        405,
+        150,
+        456,
+        301
+       ],
+       "read": "vision panel",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door beside the STAIR 2 sign has a vision panel."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have the closer the drawings ask for?|plan,stair_door": {
+   "missing": "The door schedule, hardware schedule or specification page that states what closer door D201 requires is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        265,
+        70,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door pictured beside the Stair 2 sign has a door closer fitted."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        173,
+        282,
+        239,
+        303
+       ],
+       "read": "D201",
+       "source": "plan"
+      },
+      {
+       "box": [
+        154,
+        138,
+        259,
+        163
+       ],
+       "read": "STAIR 2",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan marks door D201 at Stair 2, but the plan is the only drawing provided and it states no closer requirement for that door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the closer the drawings ask for?|schedule": {
+   "missing": "A site picture of door D201 at Stair 2 that shows whether a door closer is fitted.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a closer on door D201, the door for Stair 2."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the closer the drawings ask for?|schedule,spec": {
+   "missing": "A site picture of door D201 at Stair 2, showing the side and top of the door where a closer would be fitted, is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a closer (YES) on door D201, the Stair 2 door."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        350,
+        741,
+        373
+       ],
+       "read": "3.1 Where the schedule says CLOSER YES, fit a self-closing door closer.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification says a self-closing door closer must be fitted where the schedule says CLOSER YES."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the closer the drawings ask for?|schedule,spec,stair_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a closer (YES) on door D201 to STAIR 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        265,
+        70,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door beside the STAIR 2 sign has a door closer fitted."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have the closer the drawings ask for?|schedule,spec,stair_door,stair_label": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a closer on door D201, the door to Stair 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        265,
+        70,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door beside the Stair 2 sign has a door closer fitted at the top."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have the closer the drawings ask for?|schedule,spec,stair_label": {
+   "missing": "A picture showing the whole stair door D201, especially its top on both sides, is needed to see whether a closer is fitted, because the only site picture is a close view of the label and door edge.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for a closer on door D201 at Stair 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        40,
+        351,
+        740,
+        372
+       ],
+       "read": "3.1 Where the schedule says CLOSER YES, fit a self-closing door closer.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification says that CLOSER YES means a self-closing door closer must be fitted."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the closer the drawings ask for?|schedule,stair_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a closer (YES) on door D201, the Stair 2 door."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        265,
+        70,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door marked Stair 2 in the picture has a door closer fitted at its top."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have the closer the drawings ask for?|schedule,stair_door,stair_label": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        32,
+        176,
+        112,
+        238
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        114,
+        176,
+        318,
+        238
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        580,
+        176,
+        676,
+        238
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a closer on door D201, the Stair 2 door."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        265,
+        70,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door signed Stair 2 has a door closer fitted near its top."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have the closer the drawings ask for?|schedule,stair_label": {
+   "missing": "A picture showing the whole stair door D201, including the top of the door and frame on both sides, is needed to see whether a closer is fitted.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a closer on door D201, the Stair 2 door."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        302,
+        202,
+        679,
+        399
+       ],
+       "read": "FIRE DOOR RATING 45 MIN MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The site picture of door D201 is a close view of its label and does not show enough of the door to tell whether a closer is fitted."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the closer the drawings ask for?|spec": {
+   "missing": "The door schedule entry for the stair door (and any plan needed to identify which door it is) and a site picture of that door showing whether a closer is fitted are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        350,
+        741,
+        373
+       ],
+       "read": "3.1 Where the schedule says CLOSER YES, fit a self-closing door closer.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires a self-closing door closer only where the schedule says CLOSER YES, and this page does not say whether that applies to the stair door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the closer the drawings ask for?|spec,stair_door": {
+   "missing": "The door schedule from the drawings, with the stair door's CLOSER entry, is needed, along with a floor plan or door tag if that is required to match this door to its schedule row.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        265,
+        69,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The stair door in the picture has a door closer fitted."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        350,
+        741,
+        373
+       ],
+       "read": "3.1 Where the schedule says CLOSER YES, fit a self-closing door closer.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires a closer only where the schedule says CLOSER YES, and that schedule is not among the pictures."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the closer the drawings ask for?|spec,stair_door,stair_label": {
+   "missing": "The drawing sheet with the door schedule is needed, showing the stair door's row and its CLOSER entry.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        265,
+        69,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The stair door in the picture has a door closer fitted."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        350,
+        741,
+        373
+       ],
+       "read": "3.1 Where the schedule says CLOSER YES, fit a self-closing door closer.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires a closer where the schedule says CLOSER YES, but the schedule is not among the pictures."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the closer the drawings ask for?|spec,stair_label": {
+   "missing": "The door schedule showing whether D201 says CLOSER YES, and a picture of the whole stair door including its head, where a closer would be seen.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        98,
+        350,
+        741,
+        373
+       ],
+       "read": "Where the schedule says CLOSER YES, fit a self-closing door closer.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification says a self-closing door closer must be fitted where the schedule says CLOSER YES."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        355,
+        347,
+        624,
+        369
+       ],
+       "read": "MADE-UP LABEL  DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The only picture of the stair door D201 is a close view of its edge with the fire label, so it does not show whether a closer is fitted."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the closer the drawings ask for?|stair_door": {
+   "missing": "The door schedule or hardware specification showing what closer the drawings require for the Stair 2 door is needed, as no drawing sheet or specification page was provided.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        265,
+        69,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door beside the Stair 2 sign has a door closer fitted."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the closer the drawings ask for?|stair_door,stair_label": {
+   "missing": "The drawing sheet (such as the door schedule or hardware set) or specification page that states which closer door D201 requires is needed, because none was shown.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        265,
+        69,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The stair door in the picture has a door closer fitted near its top."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the closer the drawings ask for?|stair_label": {
+   "missing": "The drawing sheet or door schedule showing whether the stair door needs a closer, and a picture of the whole door including the top of the door and frame, are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        328,
+        282,
+        652,
+        320
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        355,
+        347,
+        625,
+        368
+       ],
+       "read": "MADE-UP LABEL  DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The only picture provided shows a label for door D201 that gives a fire rating of 45 minutes, which does not show whether a closer is required or fitted."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the exit side push bar the written rules call for?|schedule,spec,stair_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        98,
+        458,
+        742,
+        480
+       ],
+       "read": "Where the schedule says PUSH BAR, fit a push bar on the exit side.",
+       "source": "spec"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      }
+     ],
+     "text": "The written rules call for a push bar on the exit side where the schedule says PUSH BAR, and the schedule says PUSH BAR for door D201 at STAIR 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        270,
+        335,
+        471,
+        363
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The STAIR 2 door, pictured from the corridor side, has a push bar on the face shown."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have the push bar the schedule lists?|plan": {
+   "missing": "The door schedule entry for D201 and a site picture of door D201 showing its hardware are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        154,
+        138,
+        259,
+        163
+       ],
+       "read": "STAIR 2",
+       "source": "plan"
+      },
+      {
+       "box": [
+        173,
+        283,
+        240,
+        303
+       ],
+       "read": "D201",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan shows door D201 at Stair 2, but this plan is the only picture provided, so there is no schedule entry or view of the door to compare."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the push bar the schedule lists?|plan,schedule": {
+   "missing": "A site picture of door D201 at Stair 2 is needed to see whether a push bar is installed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule lists a push bar for door D201, which serves Stair 2."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the push bar the schedule lists?|plan,schedule,spec": {
+   "missing": "A site picture of the exit side of stair door D201 is needed to see whether a push bar is fitted.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule lists a push bar for door D201 at Stair 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        457,
+        742,
+        481
+       ],
+       "read": "3.3 Where the schedule says PUSH BAR, fit a push bar on the exit side.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification says to fit a push bar on the exit side where the schedule says PUSH BAR."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the push bar the schedule lists?|plan,schedule,spec,stair_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule lists a PUSH BAR for door D201 at Stair 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        270,
+        336,
+        471,
+        362
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door beside the STAIR 2 sign, seen from the corridor, has a push bar fitted."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have the push bar the schedule lists?|plan,schedule,stair_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule lists a push bar as the hardware for door D201 at Stair 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        270,
+        335,
+        471,
+        363
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door signed as Stair 2 has a push bar on it."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have the push bar the schedule lists?|plan,spec": {
+   "missing": "The door schedule entry for D201 and a site picture of the exit side of door D201 are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        154,
+        138,
+        259,
+        163
+       ],
+       "read": "STAIR 2",
+       "source": "plan"
+      },
+      {
+       "box": [
+        173,
+        282,
+        239,
+        303
+       ],
+       "read": "D201",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan shows door D201 at Stair 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        39,
+        458,
+        741,
+        481
+       ],
+       "read": "3.3 Where the schedule says PUSH BAR, fit a push bar on the exit side.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires a push bar on the exit side where the schedule says PUSH BAR."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the push bar the schedule lists?|plan,spec,stair_door": {
+   "missing": "The door schedule row for the stair door (D201 on the plan) is needed to confirm that it lists a push bar.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        270,
+        335,
+        471,
+        363
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door beside the STAIR 2 sign has a push bar on the side facing the corridor."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        457,
+        742,
+        481
+       ],
+       "read": "3.3 Where the schedule says PUSH BAR, fit a push bar on the exit side.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires a push bar only where the schedule says so, and the schedule is not among the pictures."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the push bar the schedule lists?|plan,stair_door": {
+   "missing": "The door hardware schedule showing what is listed for the stair door (D201 on the plan) is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        270,
+        335,
+        471,
+        363
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door shown beside the STAIR 2 sign has a push bar."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the push bar the schedule lists?|schedule": {
+   "missing": "A site picture showing the hardware on stair door D201 at STAIR 2 is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule lists a PUSH BAR for door D201 at STAIR 2, but no picture of the installed door was provided to compare with it."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the push bar the schedule lists?|schedule,spec": {
+   "missing": "A site picture of the exit side of stair door D201 is needed to see whether a push bar is fitted.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule lists a PUSH BAR for door D201 at STAIR 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        458,
+        741,
+        481
+       ],
+       "read": "3.3 Where the schedule says PUSH BAR, fit a push bar on the exit side.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires the push bar to be fitted on the exit side."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the push bar the schedule lists?|schedule,spec,stair_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule lists a PUSH BAR as the hardware for door D201 at STAIR 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        270,
+        335,
+        471,
+        363
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door beside the STAIR 2 sign has a push bar fitted on the side seen from the corridor."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have the push bar the schedule lists?|schedule,stair_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        114,
+        176,
+        318,
+        238
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        678,
+        176,
+        822,
+        238
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule lists a push bar for door D201, the Stair 2 door."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        270,
+        335,
+        471,
+        363
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door beside the Stair 2 sign has a push bar."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the stair door have the push bar the schedule lists?|spec": {
+   "missing": "The door schedule showing what it lists for the stair door, and a site picture of the exit side of that door, are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        458,
+        742,
+        481
+       ],
+       "read": "3.3 Where the schedule says PUSH BAR, fit a push bar on the exit side.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires a push bar on the exit side where the schedule says PUSH BAR."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the push bar the schedule lists?|spec,stair_door": {
+   "missing": "The door schedule row for the Stair 2 door is needed to see whether it lists a push bar.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        270,
+        335,
+        471,
+        363
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The stair door in the picture has a push bar on the side seen from the corridor."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        458,
+        742,
+        481
+       ],
+       "read": "3.3 Where the schedule says PUSH BAR, fit a push bar on the exit side.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires a push bar on the exit side only where the schedule says PUSH BAR, and the schedule is not among the pictures."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door have the push bar the schedule lists?|stair_door": {
+   "missing": "The door schedule row for the Stair 2 door is needed to see whether it lists a push bar.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        270,
+        335,
+        471,
+        363
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door beside the STAIR 2 sign has a push bar."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the stair door label meet rule 2.2 of the written rules?|schedule,spec,stair_label": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        250,
+        754,
+        273
+       ],
+       "read": "2.2 The fire label shall show a rating not less than the schedule asks for.",
+       "source": "spec"
+      },
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "Rule 2.2 requires the fire label to show a rating not less than the schedule asks for, and the schedule asks for 90 MIN on door D201 at Stair 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        328,
+        283,
+        652,
+        320
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        355,
+        347,
+        624,
+        369
+       ],
+       "read": "MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The label on door D201 shows only 45 MIN, which is less than the 90 MIN required."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Does the stair door latch shut by itself when let go?|schedule,spec,stair_door,stair_label": {
+   "missing": "A video or a recorded site test is needed that shows the stair door being let go from open and latching shut by itself.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        265,
+        69,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The stair door has a door closer fitted, but a still picture of it does not show whether the door swings shut and latches."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        114,
+        176,
+        318,
+        238
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        580,
+        176,
+        676,
+        238
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for a closer on the STAIR 2 door, which is a requirement and not a test of how the door latches."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have a lever handle, as scheduled?|schedule,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        303,
+        823,
+        367
+       ],
+       "read": "LEVER",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule calls for lever hardware on door D203 to STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        424,
+        318,
+        483,
+        343
+       ],
+       "read": "lever handle",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door beside the STORAGE 203 sign has a lever handle."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Does the storage room door have a window in it?|store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        250,
+        80,
+        491,
+        521
+       ],
+       "read": "door",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door beside the sign reading Storage 203 is a plain door with no vision panel in it."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Does the storage room door have the window the schedule asks for?|plan": {
+   "missing": "The door schedule showing whether D203 requires a vision panel, and a picture of the installed door D203 showing whether it has one, are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        699,
+        138,
+        886,
+        163
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      },
+      {
+       "box": [
+        760,
+        282,
+        826,
+        303
+       ],
+       "read": "D203",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan shows door D203 at the room labelled STORAGE 203."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have the window the schedule asks for?|plan,schedule": {
+   "missing": "A site picture of door D203 at Storage 203 is needed to see whether the door has a vision panel.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        303,
+        113,
+        367
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        111,
+        973,
+        175
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        303,
+        973,
+        367
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a vision panel in door D203, the Storage 203 door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have the window the schedule asks for?|plan,schedule,stair_door": {
+   "missing": "A picture of door D203 at Storage 203 is needed to see whether it has a vision panel.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        32,
+        304,
+        112,
+        366
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        114,
+        304,
+        318,
+        366
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        824,
+        112,
+        972,
+        174
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        824,
+        304,
+        972,
+        366
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for a vision panel in door D203 to Storage 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The only door picture provided is labelled Stair 2, so it does not show the storage room door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have the window the schedule asks for?|plan,schedule,stair_door,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        303,
+        113,
+        367
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        111,
+        973,
+        175
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        303,
+        973,
+        367
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a vision panel (YES) on door D203 to Storage 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        250,
+        80,
+        491,
+        521
+       ],
+       "read": "door",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door pictured beside the Storage 203 sign has no vision panel."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Does the storage room door have the window the schedule asks for?|plan,schedule,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        303,
+        113,
+        367
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        111,
+        973,
+        175
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        303,
+        973,
+        367
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule calls for a vision panel in door D203, the door to Storage 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        251,
+        81,
+        490,
+        520
+       ],
+       "read": "door",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door pictured beside the Storage 203 sign has no vision panel."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Does the storage room door have the window the schedule asks for?|plan,stair_door": {
+   "missing": "The door schedule entry for D203 and a picture of door D203 are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        698,
+        137,
+        887,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      },
+      {
+       "box": [
+        759,
+        281,
+        827,
+        304
+       ],
+       "read": "D203",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan marks the door to Storage 203 as D203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The only door picture provided is labelled as the Stair 2 door, so it does not show the storage room door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have the window the schedule asks for?|plan,stair_door,store_door": {
+   "missing": "The door schedule showing whether door D203 requires a vision panel is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        251,
+        81,
+        490,
+        520
+       ],
+       "read": "door",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door beside the STORAGE 203 sign has no vision panel."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        761,
+        282,
+        825,
+        303
+       ],
+       "read": "D203",
+       "source": "plan"
+      },
+      {
+       "box": [
+        699,
+        138,
+        886,
+        163
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan places door D203 at STORAGE 203."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have the window the schedule asks for?|plan,store_door": {
+   "missing": "The door schedule showing whether door D203 requires a vision panel is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        251,
+        81,
+        490,
+        520
+       ],
+       "read": "door",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door pictured beside the STORAGE 203 sign has no window in it."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        699,
+        137,
+        887,
+        164
+       ],
+       "read": "STORAGE 203",
+       "source": "plan"
+      },
+      {
+       "box": [
+        760,
+        282,
+        826,
+        303
+       ],
+       "read": "D203",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan labels the door to Storage 203 as D203."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have the window the schedule asks for?|schedule": {
+   "missing": "A site picture of door D203 (STORAGE 203) is needed to see whether it has a vision panel.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        31,
+        303,
+        113,
+        367
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        111,
+        973,
+        175
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        303,
+        973,
+        367
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a vision panel on door D203, the door to STORAGE 203."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have the window the schedule asks for?|schedule,spec,stair_door,elec_door": {
+   "missing": "A picture of the Storage 203 door (D203) is needed to see whether it has a vision panel.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        303,
+        113,
+        367
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        111,
+        973,
+        175
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        303,
+        973,
+        367
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for a vision panel in door D203 to Storage 203."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have the window the schedule asks for?|schedule,stair_door": {
+   "missing": "A picture of door D203 at STORAGE 203, showing the whole door leaf, is needed to see whether it has a vision panel.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        303,
+        113,
+        367
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        111,
+        973,
+        175
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        303,
+        973,
+        367
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for a vision panel in door D203, the door to STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The only site picture provided shows the door signed STAIR 2, not the storage room door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have the window the schedule asks for?|schedule,stair_door,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        111,
+        973,
+        175
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        303,
+        973,
+        367
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for a vision panel in door D203 to Storage 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        251,
+        81,
+        490,
+        520
+       ],
+       "read": "door",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door at Storage 203 has no vision panel."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Does the storage room door have the window the schedule asks for?|schedule,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        823,
+        111,
+        973,
+        175
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        31,
+        303,
+        113,
+        367
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        303,
+        973,
+        367
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for a vision panel in door D203, the door to Storage 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        251,
+        81,
+        490,
+        520
+       ],
+       "read": "door",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door pictured beside the Storage 203 sign has no vision panel."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Does the storage room door have the window the schedule asks for?|stair_door": {
+   "missing": "The door schedule row for the storage room door and a picture of that door are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The only picture provided shows the door marked STAIR 2, so it does not show whether the storage room door has a window."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have the window the schedule asks for?|stair_door,store_door": {
+   "missing": "The door schedule entry for the Storage 203 door is needed to see whether it asks for a window.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        251,
+        81,
+        490,
+        520
+       ],
+       "read": "door",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door at Storage 203 has no window in it."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Does the storage room door have the window the schedule asks for?|store_door": {
+   "missing": "The door schedule entry for the Storage 203 door is needed to know whether it asks for a window.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        250,
+        80,
+        491,
+        521
+       ],
+       "read": "door",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door beside the sign for Storage 203 has no window in it."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is door D201 rated as the drawings require?|schedule,spec,stair_door,stair_label": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        38,
+        250,
+        754,
+        273
+       ],
+       "read": "2.2 The fire label shall show a rating not less than the schedule asks for.",
+       "source": "spec"
+      }
+     ],
+     "text": "The door schedule asks for a 90 MIN fire rating on door D201, and the specification says the label must show no less than the schedule asks for."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        328,
+        282,
+        652,
+        320
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        355,
+        347,
+        624,
+        369
+       ],
+       "read": "MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The fire label for door D201 shows only 45 MIN, which is less than required."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is something on the floor holding the electrical room door open?|elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        362,
+        524,
+        449,
+        555
+       ],
+       "read": "wedge",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        250,
+        80,
+        401,
+        543
+       ],
+       "read": "door",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      }
+     ],
+     "text": "A wedge sits on the floor against the bottom of the open electrical room door, holding it open."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Is the clear opening of door D202 at least the scheduled width?|schedule,elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        49,
+        261,
+        95,
+        280
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        148,
+        261,
+        283,
+        280
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        335,
+        261,
+        404,
+        280
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule gives door D202, at ELECTRICAL 204, a width of 915 mm."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        561,
+        411,
+        710,
+        458
+       ],
+       "read": "864 mm",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        335,
+        261,
+        404,
+        280
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The opening at the ELECTRICAL 204 door is measured across the frame as 864 mm, which is less than the scheduled 915 mm."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the electrical room door as wide as the drawings ask?|elec_door": {
+   "missing": "The door schedule, drawing sheet or specification page that gives the required width for door 204 is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        561,
+        411,
+        710,
+        458
+       ],
+       "read": "864 mm",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The door signed ELECTRICAL 204 is shown with a width measurement of 864 mm."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door as wide as the drawings ask?|elec_door,store_door": {
+   "missing": "The door schedule, drawing sheet or specification page that gives the required width for the door to Electrical Room 204 is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        561,
+        411,
+        710,
+        458
+       ],
+       "read": "864 mm",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The door marked ELECTRICAL 204 has a tape across its opening labelled 864 mm."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door as wide as the drawings ask?|plan": {
+   "missing": "A site picture showing the measured width of door D202 is needed, along with any door schedule or specification page that sets a different required width.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        389,
+        138,
+        610,
+        164
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "plan"
+      },
+      {
+       "box": [
+        468,
+        282,
+        533,
+        303
+       ],
+       "read": "D202",
+       "source": "plan"
+      },
+      {
+       "box": [
+        539,
+        363,
+        616,
+        383
+       ],
+       "read": "915 mm",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan marks door D202, at Electrical 204, as 915 mm wide, but the plan is the only picture provided and it does not show the width of the door as built."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door as wide as the drawings ask?|plan,elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        389,
+        138,
+        611,
+        163
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "plan"
+      },
+      {
+       "box": [
+        468,
+        282,
+        533,
+        303
+       ],
+       "read": "D202",
+       "source": "plan"
+      },
+      {
+       "box": [
+        539,
+        363,
+        616,
+        382
+       ],
+       "read": "915 mm",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan shows door D202, at Electrical 204, as 915 mm wide."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        561,
+        411,
+        710,
+        458
+       ],
+       "read": "864 mm",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        539,
+        363,
+        616,
+        382
+       ],
+       "read": "915 mm",
+       "source": "plan"
+      }
+     ],
+     "text": "The site picture of the Electrical 204 door shows a measurement of 864 mm from one side of the frame to the other, which is less than the 915 mm on the plan."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the electrical room door as wide as the drawings ask?|plan,elec_door,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        389,
+        138,
+        610,
+        163
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "plan"
+      },
+      {
+       "box": [
+        468,
+        282,
+        533,
+        303
+       ],
+       "read": "D202",
+       "source": "plan"
+      },
+      {
+       "box": [
+        539,
+        363,
+        616,
+        382
+       ],
+       "read": "915 mm",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan shows door D202, at Electrical 204, as 915 mm wide."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        561,
+        411,
+        710,
+        458
+       ],
+       "read": "864 mm",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        539,
+        363,
+        616,
+        382
+       ],
+       "read": "915 mm",
+       "source": "plan"
+      }
+     ],
+     "text": "The width measured at the Electrical 204 door is 864 mm, which is less than the 915 mm on the plan."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the electrical room door as wide as the drawings ask?|plan,schedule": {
+   "missing": "A site picture showing the installed width of door D202, such as a measurement across its opening, is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        319,
+        239,
+        421,
+        303
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for door D202, at Electrical 204, to be 915 mm wide."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        466,
+        282,
+        534,
+        303
+       ],
+       "read": "D202",
+       "source": "plan"
+      },
+      {
+       "box": [
+        538,
+        363,
+        617,
+        383
+       ],
+       "read": "915 mm",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan also shows 915 mm at door D202, but this is a drawing and not a picture of the installed door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door as wide as the drawings ask?|plan,schedule,elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        239,
+        113,
+        303
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        319,
+        239,
+        421,
+        303
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for door D202, at Electrical 204, to be 915 mm wide."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        561,
+        411,
+        710,
+        458
+       ],
+       "read": "864 mm",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        319,
+        239,
+        421,
+        303
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The picture of the Electrical 204 door shows a measurement of 864 mm across the inside of the frame, which is less than 915 mm."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the electrical room door as wide as the drawings ask?|plan,schedule,elec_door,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        239,
+        113,
+        303
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        319,
+        239,
+        421,
+        303
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a width of 915 mm for door D202 to ELECTRICAL 204."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        561,
+        411,
+        710,
+        458
+       ],
+       "read": "864 mm",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        319,
+        239,
+        421,
+        303
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The picture of the door at ELECTRICAL 204 shows a measured width of 864 mm, which is narrower than the 915 mm asked for."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the electrical room door as wide as the drawings ask?|plan,schedule,store_door": {
+   "missing": "A site picture of electrical room door D202 that shows its measured width, for example with a readable tape measure across it.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        239,
+        113,
+        303
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        319,
+        239,
+        421,
+        303
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for door D202, the electrical room door, to be 915 mm wide."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The only site picture provided is labelled as the storage room, so it does not show how wide the electrical room door is."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door as wide as the drawings ask?|plan,store_door": {
+   "missing": "A picture or as-built record showing the measured width of the installed electrical room door D202 is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        389,
+        138,
+        610,
+        164
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "plan"
+      },
+      {
+       "box": [
+        468,
+        282,
+        533,
+        303
+       ],
+       "read": "D202",
+       "source": "plan"
+      },
+      {
+       "box": [
+        539,
+        363,
+        617,
+        383
+       ],
+       "read": "915 mm",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan shows door D202 to Electrical 204 as 915 mm wide."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The only door picture provided is signed Storage 203, so it does not show the electrical room door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door as wide as the drawings ask?|schedule": {
+   "missing": "A site picture or as-built drawing showing the measured width of door D202 is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        50,
+        261,
+        94,
+        280
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        148,
+        261,
+        282,
+        280
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        335,
+        261,
+        404,
+        280
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for door D202 to ELECTRICAL 204 to be 915 mm wide."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door as wide as the drawings ask?|schedule,elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        319,
+        239,
+        421,
+        303
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for door D202 at Electrical 204 to be 915 mm wide."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        561,
+        411,
+        710,
+        458
+       ],
+       "read": "864 mm",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        319,
+        239,
+        421,
+        303
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The picture of the Electrical 204 door shows a measured width of 864 mm, which is narrower than the 915 mm asked for."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the electrical room door as wide as the drawings ask?|schedule,elec_door,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        239,
+        113,
+        303
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        319,
+        239,
+        421,
+        303
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a width of 915 mm for door D202 at ELECTRICAL 204."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        561,
+        411,
+        710,
+        458
+       ],
+       "read": "864 mm",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        251,
+        425,
+        490,
+        444
+       ],
+       "read": "frame",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The width measured across the frame opening at the door signed ELECTRICAL 204 is 864 mm, which is less than the scheduled width."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the electrical room door as wide as the drawings ask?|schedule,store_door": {
+   "missing": "A picture of electrical room door D202 showing a measurement of its width is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        32,
+        240,
+        112,
+        302
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        114,
+        240,
+        318,
+        302
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        320,
+        240,
+        420,
+        302
+       ],
+       "read": "915 mm",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for door D202 at ELECTRICAL 204 to be 915 mm wide."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The only site picture provided is labelled STORAGE 203, so it does not show the electrical room door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door as wide as the drawings ask?|store_door": {
+   "missing": "A drawing sheet or door schedule giving the required width of the electrical room door, and a picture showing that door's actual width with a readable dimension, are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The only picture provided shows the door to Storage 203, not an electrical room door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door held open in a way the written rules forbid?|spec,elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        404,
+        736,
+        427
+       ],
+       "read": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules say a door that has a closer must not be held open with a wedge or a block."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        265,
+        71,
+        390,
+        143
+       ],
+       "read": "door closer",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        362,
+        524,
+        449,
+        555
+       ],
+       "read": "wedge",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The electrical room 204 door has a door closer and is held open with a wedge under it."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Is the electrical room door opening as wide as the floor plan shows?|plan,elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        389,
+        138,
+        611,
+        163
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "plan"
+      },
+      {
+       "box": [
+        467,
+        282,
+        533,
+        303
+       ],
+       "read": "D202",
+       "source": "plan"
+      },
+      {
+       "box": [
+        539,
+        363,
+        616,
+        383
+       ],
+       "read": "915 mm",
+       "source": "plan"
+      }
+     ],
+     "text": "The floor plan shows 915 mm at door D202, which serves Electrical 204."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        561,
+        411,
+        710,
+        458
+       ],
+       "read": "864 mm",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        539,
+        363,
+        616,
+        383
+       ],
+       "read": "915 mm",
+       "source": "plan"
+      }
+     ],
+     "text": "The opening at the Electrical 204 door is shown measuring 864 mm, which is narrower than the 915 mm on the plan."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the electrical room door propped open against the written rules?|elec_door": {
+   "missing": "The specification page or drawing note with the written rule on whether the electrical room 204 door may be held or propped open is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        362,
+        524,
+        449,
+        555
+       ],
+       "read": "wedge",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        266,
+        71,
+        390,
+        143
+       ],
+       "read": "door closer",
+       "source": "elec_door"
+      }
+     ],
+     "text": "A wedge sits at the foot of the open door, which has a door closer fitted."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The sign beside this door identifies it as the electrical room door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door propped open against the written rules?|elec_door,store_door": {
+   "missing": "The specification page or drawing note that states the rule on holding or propping open the electrical room door 204 is needed, because none of the pictures shown contains a written rule.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        250,
+        80,
+        401,
+        543
+       ],
+       "read": "door",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        362,
+        524,
+        449,
+        555
+       ],
+       "read": "wedge",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The door at the sign for Electrical 204 stands open with a wedge at its foot."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door propped open against the written rules?|schedule": {
+   "missing": "A site picture of door D202 is needed to see whether it is propped open, along with the specification page stating the rule on holding doors open.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        32,
+        240,
+        112,
+        302
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        114,
+        240,
+        318,
+        302
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        580,
+        112,
+        676,
+        174
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        580,
+        240,
+        676,
+        302
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule shows that door D202, to Electrical 204, is to have a closer."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door propped open against the written rules?|schedule,elec_door": {
+   "missing": "The specification page or other written rule saying whether this door may be held or propped open is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        250,
+        80,
+        401,
+        545
+       ],
+       "read": "door",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        362,
+        524,
+        449,
+        555
+       ],
+       "read": "wedge",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The electrical room door is standing open with a wedge at its foot."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        239,
+        677,
+        303
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule calls for a closer on the Electrical 204 door, but this entry does not state a rule about propping it open."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door propped open against the written rules?|schedule,elec_door,store_door": {
+   "missing": "The specification page or other written rule saying whether this door may be held or wedged open is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        362,
+        524,
+        449,
+        555
+       ],
+       "read": "wedge",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The door to Electrical 204 is standing open with a wedge at its foot."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        239,
+        677,
+        303
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule calls for a closer (YES) on D202, Electrical 204, but this entry does not say whether the door may be propped open."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door propped open against the written rules?|schedule,spec": {
+   "missing": "A site picture of the Electrical 204 door (D202) is needed to see whether it is being held open with a wedge or a block.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        239,
+        677,
+        303
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule says the door to Electrical 204 has a closer."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        405,
+        736,
+        427
+       ],
+       "read": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules say a door with a closer must not be held open with a wedge or a block."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door propped open against the written rules?|schedule,spec,elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        547,
+        189,
+        752,
+        264
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        265,
+        70,
+        391,
+        143
+       ],
+       "read": "door closer",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        239,
+        677,
+        303
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door at Electrical 204 has a door closer, as the schedule requires for this room."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        361,
+        523,
+        450,
+        556
+       ],
+       "read": "wedge",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        249,
+        79,
+        402,
+        546
+       ],
+       "read": "door",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        39,
+        405,
+        736,
+        428
+       ],
+       "read": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+       "source": "spec"
+      }
+     ],
+     "text": "The door is held open with a wedge, which rule 3.2 forbids for a door that has a closer."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Is the electrical room door propped open against the written rules?|schedule,spec,elec_door,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        547,
+        189,
+        752,
+        264
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        265,
+        71,
+        390,
+        143
+       ],
+       "read": "door closer",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        361,
+        523,
+        450,
+        556
+       ],
+       "read": "wedge",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The door at Electrical 204 has a door closer and is standing open with a wedge under it."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        404,
+        736,
+        427
+       ],
+       "read": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules say not to hold a door that has a closer open with a wedge or a block."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Is the electrical room door propped open against the written rules?|schedule,spec,store_door": {
+   "missing": "A picture of the electrical room door (D202, ELECTRICAL 204) is needed to see whether it is propped open.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        404,
+        736,
+        427
+       ],
+       "read": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules say a door that has a closer must not be held open with a wedge or a block."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        239,
+        113,
+        303
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        239,
+        677,
+        303
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule shows that door D202, to ELECTRICAL 204, has a closer, so this rule applies to it."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door propped open against the written rules?|schedule,store_door": {
+   "missing": "A picture of the door to ELECTRICAL 204 and the specification page or other written rule about propping doors open are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        239,
+        113,
+        303
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        239,
+        677,
+        303
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule lists door D202, for ELECTRICAL 204, as having a closer, but this entry does not show whether the door is propped open."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The only door picture provided is signed STORAGE 203, so it does not show the electrical room door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door propped open against the written rules?|spec": {
+   "missing": "A site picture of the electrical room door showing whether it is propped open, and the door schedule or a picture showing whether that door has a closer.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        39,
+        404,
+        735,
+        427
+       ],
+       "read": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules say a door that has a closer must not be held open with a wedge or a block."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door propped open against the written rules?|spec,elec_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        39,
+        405,
+        735,
+        427
+       ],
+       "read": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules say a door with a closer must not be held open with a wedge or a block."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        265,
+        71,
+        390,
+        143
+       ],
+       "read": "door closer",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        362,
+        524,
+        449,
+        555
+       ],
+       "read": "wedge",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The door at ELECTRICAL 204 has a door closer and is held open with a wedge."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Is the electrical room door propped open against the written rules?|spec,elec_door,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        404,
+        736,
+        427
+       ],
+       "read": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules say a door that has a closer must not be held open with a wedge or a block."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        250,
+        80,
+        401,
+        544
+       ],
+       "read": "door",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        265,
+        70,
+        391,
+        143
+       ],
+       "read": "door closer",
+       "source": "elec_door"
+      },
+      {
+       "box": [
+        362,
+        524,
+        449,
+        555
+       ],
+       "read": "wedge",
+       "source": "elec_door"
+      }
+     ],
+     "text": "The open door at Electrical 204 has a door closer and is propped with a wedge."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Is the electrical room door propped open against the written rules?|spec,store_door": {
+   "missing": "A picture of the electrical room door is needed to see whether it is propped open, along with the door schedule or a view showing whether it has a closer.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        40,
+        405,
+        735,
+        427
+       ],
+       "read": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rule says a door that has a closer must not be held open with a wedge or a block."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The only door picture provided is of the storage room 203, not the electrical room."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door propped open against the written rules?|store_door": {
+   "missing": "A picture of the electrical room door and the specification page or drawing note giving the rule about propping it open are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The only picture provided shows a door signed STORAGE 203, not an electrical room door."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the electrical room door propped open today?|plan,schedule": {
+   "missing": "A site picture of door D202 at Electrical 204 taken today is needed to see whether it is propped open.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        239,
+        113,
+        303
+       ],
+       "read": "D202",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        239,
+        319,
+        303
+       ],
+       "read": "ELECTRICAL 204",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door to Electrical 204 is D202."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        239,
+        677,
+        303
+       ],
+       "read": "YES",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        31,
+        239,
+        113,
+        303
+       ],
+       "read": "D202",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule lists YES under CLOSER for D202, which shows what is specified and not whether the door is open today."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|schedule": {
+   "missing": "A site picture of the installed door D201, including its fire rating label, is needed to compare it with the schedule.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for door D201 to have a 90 MIN fire rating."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        175,
+        973,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule also asks for that door to have a closer (YES), a PUSH BAR and a vision panel (YES)."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|schedule,spec": {
+   "missing": "Site pictures of door D201 as installed are needed, showing the whole door, its hardware and the fire labels on both the door and the frame.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        175,
+        973,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        111,
+        973,
+        175
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for door D201 at STAIR 2 to be rated 90 MIN, with a closer, a push bar and a vision panel."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        196,
+        755,
+        219
+       ],
+       "read": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires every fire door and its frame to each carry a permanent fire label."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|schedule,spec,stair_door": {
+   "missing": "Close-up pictures of the fire labels on the door and on its frame, usually on the hinge side with the door open, showing their ratings.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        175,
+        973,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        266,
+        69,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        270,
+        335,
+        471,
+        363
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        405,
+        150,
+        456,
+        301
+       ],
+       "read": "vision panel",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The STAIR 2 door has the door closer, push bar and vision panel that the schedule asks for on D201."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        40,
+        197,
+        754,
+        218
+       ],
+       "read": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      },
+      {
+       "box": [
+        40,
+        251,
+        753,
+        272
+       ],
+       "read": "2.2 The fire label shall show a rating not less than the schedule asks for.",
+       "source": "spec"
+      },
+      {
+       "box": [
+        251,
+        81,
+        490,
+        520
+       ],
+       "read": "door",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        232,
+        62,
+        509,
+        520
+       ],
+       "read": "frame",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The schedule asks for a 90 MIN rating and the specification requires fire labels on the door and frame, but no label can be seen in this view, so the rating cannot be checked."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|schedule,spec,stair_door,stair_label": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        38,
+        250,
+        754,
+        273
+       ],
+       "read": "2.2 The fire label shall show a rating not less than the schedule asks for.",
+       "source": "spec"
+      }
+     ],
+     "text": "The schedule asks for a 90 MIN fire rating on door D201, and the specification says the fire label must show a rating not less than that."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        328,
+        283,
+        652,
+        319
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        355,
+        348,
+        624,
+        368
+       ],
+       "read": "MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label on door D201 shows a rating of only 45 MIN, which is less than required."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|schedule,spec,stair_label": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        49,
+        197,
+        95,
+        217
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        469,
+        197,
+        529,
+        217
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a 90 MIN fire rating on door D201."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        355,
+        348,
+        624,
+        368
+       ],
+       "read": "MADE-UP LABEL  DOOR D201",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        328,
+        283,
+        652,
+        319
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        99,
+        251,
+        753,
+        272
+       ],
+       "read": "The fire label shall show a rating not less than the schedule asks for.",
+       "source": "spec"
+      }
+     ],
+     "text": "The label on door D201 shows only 45 MIN, but the specification says the rating shall not be less than the schedule asks for."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|schedule,stair_door": {
+   "missing": "A close-up picture of the fire rating label on door D201 and its frame is needed to confirm the 90 MIN rating, along with a measurement to check the scheduled width.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        111,
+        677,
+        175
+       ],
+       "read": "CLOSER",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        175,
+        677,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        677,
+        175,
+        823,
+        239
+       ],
+       "read": "PUSH BAR",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        111,
+        973,
+        175
+       ],
+       "read": "VISION PANEL",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        823,
+        175,
+        973,
+        239
+       ],
+       "read": "YES",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule asks for door D201 at Stair 2 to have a 90 MIN fire rating, a closer, a push bar and a vision panel."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        265,
+        70,
+        391,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        270,
+        335,
+        471,
+        362
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        405,
+        150,
+        456,
+        300
+       ],
+       "read": "vision panel",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        250,
+        80,
+        491,
+        521
+       ],
+       "read": "door",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door beside the Stair 2 sign has the closer, push bar and vision panel, but no fire rating label is visible in this drawn view to confirm the rating."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|schedule,stair_door,stair_label": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        39,
+        43,
+        455,
+        71
+       ],
+       "read": "DOOR SCHEDULE, LEVEL 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        175,
+        319,
+        239
+       ],
+       "read": "STAIR 2",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a 90 MIN fire rating on door D201, the Stair 2 door on level 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        355,
+        348,
+        624,
+        368
+       ],
+       "read": "MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        328,
+        282,
+        652,
+        319
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label on door D201 shows a rating of only 45 MIN."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|schedule,stair_label": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        175,
+        113,
+        239
+       ],
+       "read": "D201",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        421,
+        175,
+        579,
+        239
+       ],
+       "read": "90 MIN",
+       "source": "schedule"
+      }
+     ],
+     "text": "The door schedule asks for a 90 MIN fire rating on door D201."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        354,
+        347,
+        625,
+        369
+       ],
+       "read": "MADE-UP LABEL  DOOR D201",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        327,
+        283,
+        653,
+        320
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label on door D201 shows a rating of only 45 MIN."
+    }
+   ],
+   "verdict": "no"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|spec": {
+   "missing": "The level 2 floor plan and door schedule are needed to identify the fire door and what it must be, along with a site picture of the installed door and the fire labels on the door and frame.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        250,
+        754,
+        273
+       ],
+       "read": "2.2 The fire label shall show a rating not less than the schedule asks for.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires a fire door's label to show a rating not less than the schedule asks for, but the schedule was not provided."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|spec,stair_door": {
+   "missing": "The level 2 floor plan and door schedule are needed to identify the door and what it must have, along with a close-up of the fire labels on the door and frame.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        40,
+        250,
+        753,
+        273
+       ],
+       "read": "2.2 The fire label shall show a rating not less than the schedule asks for.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires the fire label to show a rating not less than the schedule asks for, so the schedule is needed to judge this door."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        232,
+        62,
+        509,
+        520
+       ],
+       "read": "door",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The only door picture shows a door beside a sign reading STAIR 2."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|spec,stair_door,stair_label": {
+   "missing": "The door schedule and the level 2 floor plan are needed to show that D201 is the fire door on level 2 and what rating and hardware it must have.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        327,
+        282,
+        653,
+        320
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        355,
+        347,
+        625,
+        369
+       ],
+       "read": "MADE-UP LABEL DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label for door D201 shows a fire rating of 45 minutes."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        250,
+        754,
+        273
+       ],
+       "read": "2.2 The fire label shall show a rating not less than the schedule asks for.",
+       "source": "spec"
+      }
+     ],
+     "text": "The specification requires a rating not less than the schedule asks for, so the schedule is needed to judge this label."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|spec,stair_label": {
+   "missing": "The door schedule and the level 2 floor plan are needed to confirm which door is the level 2 fire door and what rating and hardware it must have, along with pictures of the whole door and frame to check them.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        383,
+        224,
+        596,
+        257
+       ],
+       "read": "FIRE DOOR",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        327,
+        282,
+        653,
+        320
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        355,
+        347,
+        624,
+        369
+       ],
+       "read": "MADE-UP LABEL  DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label on door D201 reads FIRE DOOR with a rating of 45 MIN."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        99,
+        251,
+        753,
+        272
+       ],
+       "read": "The fire label shall show a rating not less than the schedule asks for.",
+       "source": "spec"
+      },
+      {
+       "box": [
+        327,
+        282,
+        653,
+        320
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The specification requires a rating not less than the schedule asks for, so the label alone does not show whether 45 MIN is enough."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|stair_door": {
+   "missing": "The level 2 floor plan, door schedule and fire door specification are needed, along with something in a site picture, such as a door tag, that ties this door to level 2 and to its schedule entry.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STAIR 2",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        251,
+        81,
+        490,
+        520
+       ],
+       "read": "door",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The only picture shows a door beside a sign reading STAIR 2, which names a stair and does not show that this is level 2."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        266,
+        70,
+        390,
+        131
+       ],
+       "read": "door closer",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        270,
+        335,
+        471,
+        362
+       ],
+       "read": "push bar",
+       "source": "stair_door"
+      },
+      {
+       "box": [
+        405,
+        150,
+        456,
+        301
+       ],
+       "read": "vision panel",
+       "source": "stair_door"
+      }
+     ],
+     "text": "The door has a door closer, a push bar and a vision panel, but no drawing or specification was shown to compare them with."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|stair_door,stair_label": {
+   "missing": "The level 2 door schedule or floor plan, and any related specification page, are needed to show which door and fire rating the drawings ask for.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        383,
+        224,
+        596,
+        257
+       ],
+       "read": "FIRE DOOR",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        327,
+        283,
+        653,
+        319
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        355,
+        348,
+        624,
+        368
+       ],
+       "read": "MADE-UP LABEL  DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label on the stair door edge shows a fire door rated 45 MIN, marked as door D201."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the fire door on level 2 the one the drawings ask for?|stair_label": {
+   "missing": "The level 2 floor plan and the door schedule or specification showing which door is the fire door there and what rating and features it requires are needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        383,
+        224,
+        596,
+        257
+       ],
+       "read": "FIRE DOOR",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        327,
+        283,
+        653,
+        319
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label on the stair door edge marks it as a fire door rated 45 MIN."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        355,
+        348,
+        624,
+        368
+       ],
+       "read": "MADE-UP LABEL  DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label identifies the door as D201."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the rating on the stair door label high enough for the drawings?|stair_label": {
+   "missing": "A drawing sheet, such as the door schedule or fire-rating plan, showing the rating required for door D201 is needed.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        328,
+        283,
+        652,
+        319
+       ],
+       "read": "RATING 45 MIN",
+       "source": "stair_label"
+      },
+      {
+       "box": [
+        355,
+        347,
+        624,
+        369
+       ],
+       "read": "MADE-UP LABEL  DOOR D201",
+       "source": "stair_label"
+      }
+     ],
+     "text": "The label on the stair door shows a rating of 45 MIN for door D201."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the storage room door painted the colour the written rules ask for?|plan,schedule,spec,store_door": {
+   "missing": "A written rule, such as a painting specification section or a finish schedule, that states the colour required for the storage room door.",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        38,
+        196,
+        755,
+        219
+       ],
+       "read": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
+       "source": "spec"
+      },
+      {
+       "box": [
+        38,
+        250,
+        754,
+        273
+       ],
+       "read": "2.2 The fire label shall show a rating not less than the schedule asks for.",
+       "source": "spec"
+      },
+      {
+       "box": [
+        38,
+        350,
+        741,
+        373
+       ],
+       "read": "3.1 Where the schedule says CLOSER YES, fit a self-closing door closer.",
+       "source": "spec"
+      },
+      {
+       "box": [
+        38,
+        404,
+        736,
+        427
+       ],
+       "read": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
+       "source": "spec"
+      },
+      {
+       "box": [
+        38,
+        458,
+        742,
+        481
+       ],
+       "read": "3.3 Where the schedule says PUSH BAR, fit a push bar on the exit side.",
+       "source": "spec"
+      },
+      {
+       "box": [
+        38,
+        512,
+        741,
+        535
+       ],
+       "read": "3.4 Fix a room sign with the room name and number beside each door.",
+       "source": "spec"
+      }
+     ],
+     "text": "The written rules shown cover fire labels, door closers, wedges, push bars and room signs, and none of them asks for a paint colour."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        250,
+        80,
+        491,
+        521
+       ],
+       "read": "door",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      }
+     ],
+     "text": "The storage room door is pictured beside a sign reading STORAGE 203."
+    }
+   ],
+   "verdict": "cannot_tell"
+  },
+  "Is the storage room door without a closer, as the schedule says?|schedule,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        579,
+        303,
+        677,
+        367
+       ],
+       "read": "NO",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule lists no closer for door D203, the door to STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        251,
+        81,
+        490,
+        520
+       ],
+       "read": "door",
+       "source": "store_door"
+      }
+     ],
+     "text": "The door beside the STORAGE 203 sign has no closer on the side shown in the picture."
+    }
+   ],
+   "verdict": "yes"
+  },
+  "Is the storage room sign the one for the room the schedule gives door D203?|schedule,elec_door,store_door": {
+   "missing": "",
+   "statements": [
+    {
+     "proofs": [
+      {
+       "box": [
+        31,
+        303,
+        113,
+        367
+       ],
+       "read": "D203",
+       "source": "schedule"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      }
+     ],
+     "text": "The schedule gives door D203 the room STORAGE 203."
+    },
+    {
+     "proofs": [
+      {
+       "box": [
+        548,
+        190,
+        751,
+        263
+       ],
+       "read": "STORAGE 203",
+       "source": "store_door"
+      },
+      {
+       "box": [
+        113,
+        303,
+        319,
+        367
+       ],
+       "read": "STORAGE 203",
+       "source": "schedule"
+      }
+     ],
+     "text": "The sign beside the storage room door reads STORAGE 203, which matches the schedule."
+    }
+   ],
+   "verdict": "yes"
+  }
+ },
+ "model": "Claude"
+}
