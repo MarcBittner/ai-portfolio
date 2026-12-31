@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release Wait Desk</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header><b>Release Wait Desk</b><span>Made-up pipeline, made-up timings</span><button id="tour-start">Guided tour</button></header>
+<main>
+<h1>Where does a release wait, and what may safely change?</h1>
+<p class="lead">For a GitHub Actions workflow that builds a Docker image and releases it to Kubernetes on AWS. Tick a change: the app rewrites the workflow, times it again and checks that production still waits for every test and scan. Times are estimates until you type your own.</p>
+
+<section class="figures" id="figures" aria-live="polite">
+  <div><small>Today</small><b id="t-before">–</b></div>
+  <div><small>With your changes</small><b id="t-after">–</b></div>
+  <div><small>Runner minutes</small><b id="t-compute">–</b></div>
+  <div><small>Gates before production</small><b id="t-gates">–</b></div>
+</section>
+<p id="error" role="alert" hidden></p>
+
+<section id="sec-changes">
+  <h2>Changes</h2>
+  <p class="row"><button id="all">Tick all that apply</button><button id="none" class="plain">Untick all</button>
+  <label>A cached build or install takes <input id="cache" type="number" min="10" max="100" value="35">% of the time</label></p>
+  <div id="changes"></div>
+  <ul id="notes"></ul>
+</section>
+
+<section id="sec-time">
+  <h2>The release, job by job</h2>
+  <p>Red bars are the longest path: only shortening those shortens the release. Type a job's real minutes over the estimate.</p>
+  <h3>Today</h3><div id="g-before" class="gantt"></div>
+  <h3>Proposed</h3><div id="g-after" class="gantt"></div>
+  <p id="gates"></p>
+</section>
+
+<section id="sec-diff">
+  <h2>What would change in the file</h2>
+  <p class="row"><button id="download">Download proposed.yml</button><span>Comments in the file are not kept. Review it and try it on a branch before use.</span></p>
+  <pre id="diff" tabindex="0"></pre>
+</section>
+
+<section id="sec-own">
+  <h2>Your own workflow</h2>
+  <p>Paste one GitHub Actions file. It is read in memory and not stored; do not paste secrets.</p>
+  <textarea id="text" rows="16" spellcheck="false" aria-label="Workflow file"></textarea>
+  <p class="row"><button id="read">Time this workflow</button><button id="reset" class="plain">Back to the sample</button></p>
+</section>
+</main>
+<aside id="tour" hidden aria-live="polite">
+  <p id="tour-text"></p>
+  <p class="row"><button id="tour-next">Next</button><button id="tour-close" class="plain">Close</button><span id="tour-count"></span></p>
+</aside>
+<script type="module" src="app.js"></script>
+</body>
+</html>
