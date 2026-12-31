@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 2554](https://img.shields.io/badge/projects-2554-blueviolet)](#live-demos)
+[![Projects: 2566](https://img.shields.io/badge/projects-2566-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -181,7 +181,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2384 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2395 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2575,6 +2575,16 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2375 | **um-golive-desk** | A small tool for one question: is a prior authorization agent safe to put in front of a health plan's reviewers, and does it keep working when the plan's systems do not? | FastAPI · UI | [open ↗](https://um-golive-desk.demo.tanglement.ai) | [README](projects/um-golive-desk/README.md) |
 | 2376 | **unreported-trade-desk** | A tax agency has its registry of taxpayers and three outside files: county licences, marketplace shops and delivery-app merchants. | FastAPI · UI | [open ↗](https://unreported-trade-desk.demo.tanglement.ai) | [README](projects/unreported-trade-desk/README.md) |
 | 2377 | **agent-context-loop-desk** | An agent that repeats yesterday's mistake costs a team twice. A review's lesson becomes shared context, and a context change gets in only if a regression suite stays green. | FastAPI · UI | [open ↗](https://context-loop.demo.tanglement.ai) | [README](projects/agent-context-loop-desk/README.md) |
+| 2378 | **clinic-notes-factory-desk** | A small team that runs the cloud base of a clinic-notes product wants agents to triage alarms and propose changes without letting a bad change through. | FastAPI · UI | [open ↗](https://clinic-notes-factory-desk.demo.tanglement.ai) | [README](projects/clinic-notes-factory-desk/README.md) |
+| 2379 | **cmmc-gap-order-desk** | One page. In: which of the 110 requirements of NIST SP 800-171 revision 2 a company meets, and the date a contract needs CMMC Level 2. | FastAPI · UI | [open ↗](https://cmmc-gap-order-desk.demo.tanglement.ai) | [README](projects/cmmc-gap-order-desk/README.md) |
+| 2380 | **creator-script-check** | Can an AI check creators' ad scripts before they go live, and how much can be left to it? | FastAPI · UI | [open ↗](https://creator-script-check.demo.tanglement.ai) | [README](projects/creator-script-check/README.md) |
+| 2381 | **lakehouse-handoff-desk** | A tool for a consultant building a client's first trusted dataset. Raw files go through raw, cleaned and reporting tables. | FastAPI · UI | [open ↗](https://lakehouse-handoff-desk.demo.tanglement.ai) | [README](projects/lakehouse-handoff-desk/README.md) |
+| 2382 | **mobile-backend-oncall-desk** | One evening on call for the Node.js backend behind a retailer's shopper app and store associate app. | Python · UI | [open ↗](https://mobile-backend-oncall-desk.demo.tanglement.ai) | [README](projects/mobile-backend-oncall-desk/README.md) |
+| 2383 | **prod-read-access-review** | A request to read some columns of one hospital's data goes in. Out comes the change as Terraform and SQL, and for each thing the new access could do, whether it can, and which of IAM, network or database rules stops it. | FastAPI · UI | [open ↗](https://prod-read-access-review.demo.tanglement.ai) | [README](projects/prod-read-access-review/README.md) |
+| 2384 | **sealed-release-gate** | A software release arrives at a customer's Kubernetes cluster that has no internet. This app decides whether it gets in, installs it in a simulated cluster, and writes down the proof. | FastAPI · UI | [open ↗](https://sealed-release-gate.demo.tanglement.ai) | [README](projects/sealed-release-gate/README.md) |
+| 2385 | **sqlserver-wave-planner** | It reads the SQL of a warehouse and answers three things: which items a converter rewrites, which need a person and why, and in which groups and on which dates they move. | FastAPI · UI | [open ↗](https://sqlserver-wave-planner.demo.tanglement.ai) | [README](projects/sqlserver-wave-planner/README.md) |
+| 2386 | **tf-merge-check** | A pull request changes the Terraform of a made-up online school. Open Policy Agent checks the Terraform plan. | FastAPI · UI | [open ↗](https://tf-merge-check.demo.tanglement.ai) | [README](projects/tf-merge-check/README.md) |
+| 2387 | **wellness-agent-onboarding** | A small agent runtime for two made-up wellness operators, written in TypeScript on Node.js 22 with no runtime packages. | Python · UI | [open ↗](https://wellness-agent-onboarding.demo.tanglement.ai) | [README](projects/wellness-agent-onboarding/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

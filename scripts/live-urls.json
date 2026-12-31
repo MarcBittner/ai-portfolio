@@ -2160,5 +2160,15 @@
  "step-feature-desk": "https://step-feature-desk.demo.tanglement.ai",
  "studio-agent-loop": "https://studio-agent-loop.demo.tanglement.ai",
  "um-golive-desk": "https://um-golive-desk.demo.tanglement.ai",
- "unreported-trade-desk": "https://unreported-trade-desk.demo.tanglement.ai"
+ "unreported-trade-desk": "https://unreported-trade-desk.demo.tanglement.ai",
+ "clinic-notes-factory-desk": "https://clinic-notes-factory-desk.demo.tanglement.ai",
+ "cmmc-gap-order-desk": "https://cmmc-gap-order-desk.demo.tanglement.ai",
+ "creator-script-check": "https://creator-script-check.demo.tanglement.ai",
+ "lakehouse-handoff-desk": "https://lakehouse-handoff-desk.demo.tanglement.ai",
+ "mobile-backend-oncall-desk": "https://mobile-backend-oncall-desk.demo.tanglement.ai",
+ "prod-read-access-review": "https://prod-read-access-review.demo.tanglement.ai",
+ "sealed-release-gate": "https://sealed-release-gate.demo.tanglement.ai",
+ "sqlserver-wave-planner": "https://sqlserver-wave-planner.demo.tanglement.ai",
+ "tf-merge-check": "https://tf-merge-check.demo.tanglement.ai",
+ "wellness-agent-onboarding": "https://wellness-agent-onboarding.demo.tanglement.ai"
 }

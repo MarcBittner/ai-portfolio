@@ -11948,5 +11948,55 @@
     "name": "unreported-trade-desk",
     "tag": "A tax agency has its registry of taxpayers and three outside files: county licences, marketplace shops and delivery-app merchants.",
     "url": "https://unreported-trade-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "clinic-notes-factory-desk",
+    "tag": "A small team that runs the cloud base of a clinic-notes product wants agents to triage alarms and propose changes without letting a bad change through.",
+    "url": "https://clinic-notes-factory-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cmmc-gap-order-desk",
+    "tag": "One page. In: which of the 110 requirements of NIST SP 800-171 revision 2 a company meets, and the date a contract needs CMMC Level 2.",
+    "url": "https://cmmc-gap-order-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "creator-script-check",
+    "tag": "Can an AI check creators' ad scripts before they go live, and how much can be left to it?",
+    "url": "https://creator-script-check.demo.tanglement.ai"
+  },
+  {
+    "name": "lakehouse-handoff-desk",
+    "tag": "A tool for a consultant building a client's first trusted dataset. Raw files go through raw, cleaned and reporting tables.",
+    "url": "https://lakehouse-handoff-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "mobile-backend-oncall-desk",
+    "tag": "One evening on call for the Node.js backend behind a retailer's shopper app and store associate app.",
+    "url": "https://mobile-backend-oncall-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "prod-read-access-review",
+    "tag": "A request to read some columns of one hospital's data goes in. Out comes the change as Terraform and SQL, and for each thing the new access could do, whether it can, and which of IAM, network or database rules stops it.",
+    "url": "https://prod-read-access-review.demo.tanglement.ai"
+  },
+  {
+    "name": "sealed-release-gate",
+    "tag": "A software release arrives at a customer's Kubernetes cluster that has no internet. This app decides whether it gets in, installs it in a simulated cluster, and writes down the proof.",
+    "url": "https://sealed-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "sqlserver-wave-planner",
+    "tag": "It reads the SQL of a warehouse and answers three things: which items a converter rewrites, which need a person and why, and in which groups and on which dates they move.",
+    "url": "https://sqlserver-wave-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "tf-merge-check",
+    "tag": "A pull request changes the Terraform of a made-up online school. Open Policy Agent checks the Terraform plan.",
+    "url": "https://tf-merge-check.demo.tanglement.ai"
+  },
+  {
+    "name": "wellness-agent-onboarding",
+    "tag": "A small agent runtime for two made-up wellness operators, written in TypeScript on Node.js 22 with no runtime packages.",
+    "url": "https://wellness-agent-onboarding.demo.tanglement.ai"
   }
 ]
