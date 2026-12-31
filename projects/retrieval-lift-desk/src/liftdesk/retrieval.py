@@ -9,10 +9,11 @@ from functools import lru_cache
 from .corpus import UNANSWERABLE, documents, questions
 
 SYSTEMS = ("keyword", "vector", "hybrid")
-STOP = frozenset(
+_COMMON = (
     "a an and are at be can do does for from get how i in is it its me my not of on or the to up what when where "
-    "who will with you your".split()  # noqa: SIM905
+    "who will with you your"
 )
+STOP = frozenset(_COMMON.split())
 # Under this similarity nothing is answered. Set by hand on these same questions, so the decline figures are optimistic.
 FLOOR = 0.7
 
