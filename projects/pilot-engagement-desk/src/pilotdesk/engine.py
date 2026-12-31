@@ -50,7 +50,7 @@ def _checks(p):
     need, lag = p["freshness_weeks"], data.DATA_LAG_WEEKS
     if need < lag:
         yield _check("freshness", "Data arrives in time", "stop",
-                     f"The client needs data at most {need} weeks old; it arrives {lag} weeks late.",
+                     f"The client needs data at most {need} week{'' if need == 1 else 's'} old; it arrives {lag} weeks late.",
                      "Change the use so older data is enough, or find a faster source.")
     else:
         yield _check("freshness", "Data arrives in time", "pass", f"Data arrives {lag} weeks late; {need} weeks old is acceptable.")
