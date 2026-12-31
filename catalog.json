@@ -11518,5 +11518,10 @@
     "name": "payment-interface-wave-planner",
     "tag": "A bank must move its payment messages to ISO 20022 by a regulator's date, and it is not clear whether engineers or security reviews set the date.",
     "url": "https://payment-interface-wave-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "misp-feed-gate-demo",
+    "tag": "A threat feed loaded as it comes alerts on public DNS, your own hosts and old addresses.",
+    "url": "https://misp-feed-gate.demo.tanglement.ai"
   }
 ]
