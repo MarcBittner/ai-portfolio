@@ -167,7 +167,7 @@ def start(question: str, switches: dict | None = None) -> dict:
 
 def ask(question: str, switches: dict | None = None) -> dict:
     s = start(question, switches)
-    s = GRAPH.run(s, pause_before=("approve",))
+    s = GRAPH.run(s)
     if s["next"] == "approve" and (not s["switches"]["approval"] or s["proposal"] == s["steered"]):
         return GRAPH.run(s, start="approve")
     return s
