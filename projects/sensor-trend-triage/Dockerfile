@@ -5,8 +5,8 @@ COPY src/main/ src/main/
 RUN gradle --no-daemon installDist
 
 FROM eclipse-temurin:21-jre-noble
-RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends postgresql-16 && rm -rf /var/lib/apt/lists/* \
-    && useradd --uid 1001 --create-home app
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-16 && rm -rf /var/lib/apt/lists/*
+RUN useradd --uid 1001 --create-home app
 ENV PATH="/usr/lib/postgresql/16/bin:$PATH" PGDATA=/home/app/pgdata PORT=8080
 COPY src/main/resources/seed.sql start.sh /app/
 RUN chmod 755 /app/start.sh && chmod 644 /app/seed.sql
