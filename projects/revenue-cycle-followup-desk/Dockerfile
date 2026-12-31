@@ -8,8 +8,9 @@ COPY . .
 RUN npx prisma generate && npm run build && node --test dist/test/domain.test.js && npm prune --omit=dev && npx --yes prisma@6 generate
 
 FROM node:22-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-15 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends openssl postgresql && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production PORT=8080 DATABASE_URL="postgresql://app@localhost:5432/app?host=/tmp"
 RUN useradd --create-home --uid 1001 app
 COPY --from=build /app/node_modules ./node_modules
