@@ -2483,6 +2483,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2284 | **medallion-change-gate** | An application team changes a PostgreSQL table, and a lender's finance or risk report is wrong the next morning. | FastAPI · UI | [open ↗](https://medallion-change-gate.demo.tanglement.ai) | [README](projects/medallion-change-gate/README.md) |
 | 2285 | **deal-jacket-check-desk** | A dealership has to catch a wrong income, a broken pay stub or a doubtful identity before a car deal goes to a lender. This reads the documents, compares them with the application, runs the deal math and lists what to collect. | FastAPI · UI · LLM | [open ↗](https://deal-jacket-check.demo.tanglement.ai) | [README](projects/deal-jacket-check-desk/README.md) |
 | 2286 | **reroute-agent-desk** | A port closes. An agent finds what is hit, plans a diversion, checks it against cargo and port rules, and waits for a person before anything is sent. | FastAPI · UI | [open ↗](https://reroute-agent-desk.demo.tanglement.ai) | [README](projects/reroute-agent-desk/README.md) |
+| 2287 | **bi-cutover-desk** | A move to a new BI platform stalls when nobody can say which reports matter, or why the new total is not the old one. | FastAPI · UI | [open ↗](https://bi-cutover-desk.demo.tanglement.ai) | [README](projects/bi-cutover-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
