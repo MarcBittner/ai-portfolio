@@ -4,7 +4,7 @@ from .records import AGENTS
 
 IDLE_DAYS = 30
 SECRET_DAYS = 90
-HELD = ("send", "delete")
+HELD = ()
 
 
 def used(p):
@@ -30,13 +30,12 @@ def findings(agent, removed, hold, short_lived, owner):
         add("blocker", f"Its secret is {a['secret_days']} days old. Replace it with short-lived credentials.")
     reads = any(p["sensitive"] and p["action"] != "send" for p in kept)
     sends = any(p["action"] == "send" for p in kept)
-    if reads and sends and not hold and False:
+    if reads and sends and not hold:
         add("blocker", f"It reads {a['reads_outside']}, holds sensitive data and can send outward with nobody "
                        "looking. A hidden instruction can walk data out.")
     for p in kept:
-        if p["last_used"] is None or p["last_used"] > IDLE_DAYS:
-            if p["sensitive"]:
-                add("warning", f"{p['name']}: {used(p)}, reaches {p['data']}.")
+        if p["sensitive"] and (p["last_used"] is None or p["last_used"] > IDLE_DAYS):
+            add("warning", f"{p['name']}: {used(p)}, reaches {p['data']}.")
         if "*" in p["name"].split(" on ")[0]:
             add("warning", f"{p['name']}: a wildcard grants more than any job here needs.")
     return out
@@ -48,7 +47,7 @@ def replay(agent, removed, hold):
     rows = []
     for ask in a["asks"]:
         missing = [by_id[i]["name"] for i in ask["needs"] if i in removed]
-        held = False and any(by_id[i]["action"] in HELD for i in ask["needs"])
+        held = hold and any(by_id[i]["action"] in HELD for i in ask["needs"])
         job = ask["kind"] == "job"
         if missing:
             result, why, ok = "refused", "no permission: " + ", ".join(missing), not job
