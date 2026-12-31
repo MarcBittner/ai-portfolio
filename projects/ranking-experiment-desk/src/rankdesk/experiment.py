@@ -32,7 +32,7 @@ def readout(users_a, hits_a, users_b, hits_b, share_b=0.5, smallest=0.02):
     need = needed_per_arm(min(max(ra, 0.001), 0.999), smallest)
     low, high = diff - 1.96 * se, diff + 1.96 * se
     if split_p < 0:
-        verdict, why = "invalid", f"The arms should hold {1 - share_b:.0%} and {share_b:.0%} of players and do not. Something drops or duplicates players, so the rates cannot be compared. Find that first."
+        verdict, why = "invalid", f"The arms should hold {1 - share_b:.0%} and {share_b:.0%} of players and do not. Players are dropped or doubled, so the rates cannot be compared. Find why first."
     elif min(users_a, users_b) < need:
         verdict, why = "wait", f"Too few players yet: about {need:,} per arm are needed to see a difference of {smallest * 100:g} points. Do not stop early on a good-looking number."
     elif low > 0:
