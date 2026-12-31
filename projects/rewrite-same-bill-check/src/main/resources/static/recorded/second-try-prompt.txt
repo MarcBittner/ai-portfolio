@@ -1,0 +1,241 @@
+You are moving one class of an old Java application to Spring Boot. You were given the old class below and wrote the first rewrite below. The bills of the old system were then compared with yours on 500 orders, and some differ. The differences are listed at the end. The old system's bills are the correct ones.
+
+Fix your rewrite so that every customer gets the same bill as the old system gives. Write a Spring @Service class named SecondTryInvoiceService in package billing.rewrite that implements billing.BillingService.
+
+These types already exist and must not be changed:
+
+package billing;
+public record Order(int number, String state, java.math.BigDecimal unitPrice, int quantity) {}
+public record Bill(java.math.BigDecimal goods, java.math.BigDecimal discount, java.math.BigDecimal shipping, java.math.BigDecimal tax, java.math.BigDecimal total) {}
+public interface BillingService { Bill bill(Order order); }
+
+Reply with only the Java file, no explanation.
+
+The old class:
+
+package billing.legacy;
+
+import java.io.Serializable;
+import java.util.Hashtable;
+
+/**
+ * InvoiceManagerBean - builds the invoice for one order line.
+ * Looked up as a singleton by the order servlets.
+ */
+public class InvoiceManagerBean implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+    private static InvoiceManagerBean instance = null;
+    private static final Hashtable TAX_RATES = new Hashtable();
+
+    static {
+        TAX_RATES.put("CA", Double.valueOf(0.0725));
+        TAX_RATES.put("NY", Double.valueOf(0.04));
+        TAX_RATES.put("TX", Double.valueOf(0.0625));
+        TAX_RATES.put("WA", Double.valueOf(0.065));
+        TAX_RATES.put("PA", Double.valueOf(0.06));
+        TAX_RATES.put("OR", Double.valueOf(0.0));
+    }
+
+    public static synchronized InvoiceManagerBean getInstance() {
+        if (instance == null) {
+            instance = new InvoiceManagerBean();
+        }
+        return instance;
+    }
+
+    public InvoiceVO createInvoice(String stateCode, double unitPrice, int qty) {
+        Double rate = (Double) TAX_RATES.get(stateCode);
+        if (rate == null) {
+            throw new IllegalArgumentException("Unknown state: " + stateCode);
+        }
+
+        double goods = unitPrice * qty;
+
+        double discount = 0.0;
+        if (qty >= 50) {
+            discount = truncate(goods * 0.10);
+        } else if (qty >= 10) {
+            discount = truncate(goods * 0.05);
+        }
+
+        // small orders pay shipping, plus a handling charge for every full dozen
+        double shipping = 0.0;
+        if (goods < 100.0) {
+            shipping = 7.95 + (qty / 12) * 1.50;
+        }
+
+        double taxable = goods - discount;
+        if (!"CA".equals(stateCode)) {
+            taxable = taxable + shipping;
+        }
+        double tax = round(taxable * rate.doubleValue());
+
+        double total = round(goods - discount + shipping + tax);
+
+        InvoiceVO vo = new InvoiceVO();
+        vo.setGoods(round(goods));
+        vo.setDiscount(discount);
+        vo.setShipping(round(shipping));
+        vo.setTax(tax);
+        vo.setTotal(total);
+        return vo;
+    }
+
+    private static double round(double amount) {
+        return Math.floor(amount * 100.0 + 0.5) / 100.0;
+    }
+
+    private static double truncate(double amount) {
+        return Math.floor(amount * 100.0) / 100.0;
+    }
+
+    public static class InvoiceVO implements Serializable {
+        private static final long serialVersionUID = 1L;
+        private double goods;
+        private double discount;
+        private double shipping;
+        private double tax;
+        private double total;
+
+        public double getGoods() { return goods; }
+        public void setGoods(double goods) { this.goods = goods; }
+        public double getDiscount() { return discount; }
+        public void setDiscount(double discount) { this.discount = discount; }
+        public double getShipping() { return shipping; }
+        public void setShipping(double shipping) { this.shipping = shipping; }
+        public double getTax() { return tax; }
+        public void setTax(double tax) { this.tax = tax; }
+        public double getTotal() { return total; }
+        public void setTotal(double total) { this.total = total; }
+    }
+}
+
+Your first rewrite:
+
+package billing.rewrite;
+
+import billing.Bill;
+import billing.BillingService;
+import billing.Order;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Map;
+
+/**
+ * Replacement for the legacy InvoiceManagerBean.
+ *
+ * <p>Money enters and leaves as {@link BigDecimal}, but the arithmetic is deliberately done in
+ * {@code double}, in the same order as the legacy class. Its binary floating-point results can
+ * differ by a cent from exact decimal arithmetic, and customers must get the same bill as before.
+ * Changing this to BigDecimal arithmetic is a change in billing behaviour, not just a refactoring.
+ */
+@Service
+public class FirstTryInvoiceService implements BillingService {
+
+    private static final Map<String, Double> TAX_RATES = Map.of(
+            "CA", 0.0725,
+            "NY", 0.04,
+            "TX", 0.0625,
+            "WA", 0.065,
+            "PA", 0.06,
+            "OR", 0.0);
+
+    private static final int LARGE_ORDER_QUANTITY = 50;
+    private static final int MEDIUM_ORDER_QUANTITY = 10;
+    private static final double LARGE_ORDER_DISCOUNT = 0.10;
+    private static final double MEDIUM_ORDER_DISCOUNT = 0.05;
+
+    private static final double FREE_SHIPPING_THRESHOLD = 100.0;
+    private static final double BASE_SHIPPING = 7.95;
+    private static final double HANDLING_PER_DOZEN = 1.50;
+
+    /** California does not tax shipping. */
+    private static final String SHIPPING_UNTAXED_STATE = "CA";
+
+    @Override
+    public Bill bill(Order order) {
+        var rate = TAX_RATES.get(order.state());
+        if (rate == null) {
+            throw new IllegalArgumentException("Unknown state: " + order.state());
+        }
+
+        int quantity = order.quantity();
+        double goods = order.unitPrice().doubleValue() * quantity;
+        double discount = discount(goods, quantity);
+        double shipping = shipping(goods, quantity);
+
+        double taxable = goods - discount;
+        if (!SHIPPING_UNTAXED_STATE.equals(order.state())) {
+            taxable += shipping;
+        }
+        double tax = roundToCents(taxable * rate);
+        double total = roundToCents(goods - discount + shipping + tax);
+
+        return new Bill(
+                money(roundToCents(goods)),
+                money(discount),
+                money(roundToCents(shipping)),
+                money(tax),
+                money(total));
+    }
+
+    private static double discount(double goods, int quantity) {
+        if (quantity >= LARGE_ORDER_QUANTITY) {
+            return truncateToCents(goods * LARGE_ORDER_DISCOUNT);
+        }
+        if (quantity >= MEDIUM_ORDER_QUANTITY) {
+            return truncateToCents(goods * MEDIUM_ORDER_DISCOUNT);
+        }
+        return 0.0;
+    }
+
+    /** Small orders pay shipping, plus a handling charge for every full dozen. */
+    private static double shipping(double goods, int quantity) {
+        if (goods >= FREE_SHIPPING_THRESHOLD) {
+            return 0.0;
+        }
+        return BASE_SHIPPING + (quantity / 12) * HANDLING_PER_DOZEN;
+    }
+
+    private static double roundToCents(double amount) {
+        return Math.floor(amount * 100.0 + 0.5) / 100.0;
+    }
+
+    private static double truncateToCents(double amount) {
+        return Math.floor(amount * 100.0) / 100.0;
+    }
+
+    /** Converts an amount already reduced to whole cents into a two-decimal BigDecimal. */
+    private static BigDecimal money(double amount) {
+        return BigDecimal.valueOf(amount).setScale(2, RoundingMode.HALF_UP);
+    }
+}
+
+The differences:
+
+202 of 500 bills differ. The first 20:
+
+state | unit price | quantity | old goods, discount, shipping, tax, total | your goods, discount, shipping, tax, total
+NY | 10.33 | 45 | 464.85, 25.24, 0.00, 17.58, 457.19 | 464.85, 23.24, 0.00, 17.66, 459.27
+NY | 19.36 | 61 | 1180.96, 122.09, 0.00, 42.35, 1101.22 | 1180.96, 118.09, 0.00, 42.51, 1105.38
+TX | 35.18 | 24 | 844.32, 44.21, 0.00, 50.01, 850.12 | 844.32, 42.21, 0.00, 50.13, 852.24
+NY | 31.77 | 39 | 1239.03, 63.95, 0.00, 47.00, 1222.08 | 1239.03, 61.95, 0.00, 47.08, 1224.16
+OR | 11.51 | 33 | 379.83, 20.99, 0.00, 0.00, 358.84 | 379.83, 18.99, 0.00, 0.00, 360.84
+PA | 25.62 | 32 | 819.84, 42.99, 0.00, 46.61, 823.46 | 819.84, 40.99, 0.00, 46.73, 825.58
+NY | 15.32 | 61 | 934.52, 97.45, 0.00, 33.48, 870.55 | 934.52, 93.45, 0.00, 33.64, 874.71
+CA | 5.54 | 53 | 293.62, 33.36, 0.00, 18.87, 279.13 | 293.62, 29.36, 0.00, 19.16, 283.42
+CA | 2.85 | 28 | 79.80, 5.99, 10.95, 5.35, 90.11 | 79.80, 3.99, 10.95, 5.50, 92.26
+NY | 29.94 | 44 | 1317.36, 67.86, 0.00, 49.98, 1299.48 | 1317.36, 65.86, 0.00, 50.06, 1301.56
+PA | 26.86 | 26 | 698.36, 36.91, 0.00, 39.69, 701.14 | 698.36, 34.91, 0.00, 39.81, 703.26
+TX | 4.81 | 34 | 163.54, 10.17, 0.00, 9.59, 162.96 | 163.54, 8.17, 0.00, 9.71, 165.08
+CA | 8.66 | 34 | 294.44, 16.72, 0.00, 20.13, 297.85 | 294.44, 14.72, 0.00, 20.28, 300.00
+PA | 31.16 | 37 | 1152.92, 59.64, 0.00, 65.60, 1158.88 | 1152.92, 57.64, 0.00, 65.72, 1161.00
+OR | 34.90 | 63 | 2198.70, 223.87, 0.00, 0.00, 1974.83 | 2198.70, 219.87, 0.00, 0.00, 1978.83
+PA | 16.55 | 47 | 777.85, 40.89, 0.00, 44.22, 781.18 | 777.85, 38.89, 0.00, 44.34, 783.30
+CA | 28.45 | 60 | 1707.00, 174.70, 0.00, 111.09, 1643.39 | 1707.00, 170.70, 0.00, 111.38, 1647.68
+NY | 31.04 | 35 | 1086.40, 56.31, 0.00, 41.20, 1071.29 | 1086.40, 54.31, 0.00, 41.28, 1073.37
+PA | 21.08 | 69 | 1454.52, 149.45, 0.00, 78.30, 1383.37 | 1454.52, 145.45, 0.00, 78.54, 1387.61
+PA | 24.85 | 34 | 844.90, 44.24, 0.00, 48.04, 848.70 | 844.90, 42.24, 0.00, 48.16, 850.82

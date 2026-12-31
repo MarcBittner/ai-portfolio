@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An AI rewrote the billing code. Same bills?</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#17202a; --soft:#56606b; --line:#d8dde3; --bg:#f6f7f9; --card:#fff; --go:#0b57d0; --bad:#a3200d; --badbg:#fdece9; --ok:#13692f; --okbg:#e8f5ec; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1040px; margin:0 auto; padding:18px 16px 40px; }
+  h1 { font-size:clamp(1.45rem, 5vw, 2.2rem); line-height:1.15; margin:0 0 8px; }
+  h2 { font-size:1.15rem; margin:0 0 8px; }
+  p { margin:0 0 8px; }
+  .soft { color:var(--soft); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-top:12px; }
+  .io { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 0; }
+  .io div { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:.92rem; }
+  .io b { display:block; }
+  fieldset { border:0; margin:0 0 8px; padding:0; }
+  legend { font-weight:600; padding:0; }
+  label { display:inline-flex; gap:6px; align-items:flex-start; margin:4px 16px 0 0; }
+  button { font:inherit; cursor:pointer; }
+  #run { background:var(--go); color:#fff; border:0; border-radius:8px; padding:12px 22px; font-weight:700; width:100%; max-width:340px; }
+  .link { background:none; border:0; padding:0; color:var(--go); text-decoration:underline; }
+  .big { font-size:clamp(1.3rem, 4.5vw, 1.8rem); font-weight:700; }
+  .same { color:var(--ok); } .differ { color:var(--bad); }
+  .lines { display:grid; grid-template-columns:1fr; gap:8px; margin-top:8px; }
+  .code { border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-width:0; }
+  code { display:block; white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.5 ui-monospace, monospace; background:#f0f2f5; padding:8px; border-radius:6px; margin-top:4px; }
+  .scroll { overflow-x:auto; max-height:420px; overflow-y:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.93rem; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:right; white-space:nowrap; }
+  th { background:var(--card); position:sticky; top:0; }
+  td:first-child, th:first-child { text-align:left; }
+  tr.off td { background:var(--badbg); }
+  .picks { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:8px; }
+  .picks label { flex-direction:column; gap:2px; margin:0; }
+  select { font:inherit; max-width:100%; padding:5px; }
+  #tour { position:sticky; bottom:0; background:#fff8e1; border:1px solid #e0b84a; border-radius:10px; padding:10px 12px; margin-top:12px; z-index:2; }
+  #tour button { margin-top:6px; margin-right:14px; }
+  .focus { outline:3px solid #e0a800; outline-offset:2px; }
+  [hidden] { display:none !important; }
+  footer { margin-top:18px; font-size:.9rem; }
+  footer a { overflow-wrap:anywhere; }
+  @media (min-width:800px) { .lines { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>An AI rewrote the billing code. Same bills?</h1>
+  <p>An old program works out each customer's bill. An AI model wrote a replacement for it. This page runs both on the same past orders and compares every bill to the cent.</p>
+  <div class="io">
+    <div><b>Goes in</b>The old code, the new code, 500 made-up past orders.</div>
+    <div><b>Comes out</b>How many bills match, and the lines of code behind any that do not.</div>
+  </div>
+
+  <section class="card" id="controls">
+    <fieldset id="which">
+      <legend>Which replacement answers</legend>
+      <label><input type="radio" name="rewrite" value="first" checked> First try</label>
+      <label><input type="radio" name="rewrite" value="second"> Second try, after seeing differences</label>
+    </fieldset>
+    <label id="ruleLabel"><input type="checkbox" id="rule"> <span>Switch on an old rule the AI never saw: 2.00 off per 24 items</span></label>
+    <p style="margin-top:10px"><button id="run" type="button">Run all 500 orders</button></p>
+    <p id="status" class="soft" role="status"></p>
+    <button type="button" class="link" id="startTour">Show me in 4 steps</button>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <p class="big" id="headline"></p>
+    <p id="explain"></p>
+    <div id="cause" hidden>
+      <h2>The two lines of code behind it</h2>
+      <p id="causeText"></p>
+      <div class="lines">
+        <div class="code"><b>Old program</b> <span class="soft" id="oldWhere"></span><code id="oldLine"></code></div>
+        <div class="code"><b>Replacement</b> <span class="soft" id="newWhere"></span><code id="newLine"></code></div>
+      </div>
+    </div>
+    <div id="rowsBox" hidden>
+      <h2 style="margin-top:14px">Bills that differ, old beside new</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Order</th><th>State</th><th>Price</th><th>Items</th><th>Old discount</th><th>New discount</th><th>Old total</th><th>New total</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p class="soft">Press an order number to see its whole bill below.</p>
+    </div>
+  </section>
+
+  <section class="card" id="edit" hidden>
+    <h2>Change one order</h2>
+    <p class="soft">State is where the customer is, and sets the tax. Both bills update as you choose.</p>
+    <div class="picks">
+      <label>Order<select id="order"></select></label>
+      <label>Price of one item<select id="price"></select></label>
+      <label>Items<select id="quantity"></select></label>
+      <label>State<select id="state"></select></label>
+    </div>
+    <p id="one" class="big"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Line of the bill</th><th>Old program</th><th>Replacement</th></tr></thead>
+      <tbody id="oneRows"></tbody>
+    </table></div>
+  </section>
+
+  <div id="tour" hidden role="dialog" aria-label="Tour">
+    <p id="tourText"></p>
+    <button type="button" id="tourNext">Next step</button>
+    <button type="button" class="link" id="tourEnd">Leave the tour</button>
+  </div>
+
+  <footer class="soft">
+    <p>The orders, prices, tax rates and the rule are made up. The replacements are recorded answers of a Claude model, saved unchanged. No model is called while you use this page.</p>
+    <p>First try: <a href="/recorded/first-try-prompt.txt">what it was asked</a>, <a href="/recorded/first-try-answer.txt">what it answered</a>. The old rule was cut out of the code it was given, on purpose.<br>
+    Second try: <a href="/recorded/second-try-prompt.txt">what it was asked</a>, <a href="/recorded/second-try-answer.txt">what it answered</a>. It saw 20 differing bills, not the rule.</p>
+    <p><button type="button" class="link" id="reset">Reset sample data</button></p>
+  </footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let setup, ran = false, latest = 0;
+
+const settings = () => ({
+  rewrite: document.querySelector('input[name=rewrite]:checked').value,
+  rule: $('rule').checked ? 'on' : 'off'
+});
+
+async function getJson(url) {
+  const answer = await fetch(url);
+  if (!answer.ok) throw new Error('The server could not answer. Press Reset sample data and try again.');
+  return answer.json();
+}
+
+function cell(row, content) {
+  const td = document.createElement('td');
+  td.append(content);
+  row.append(td);
+}
+
+function options(select, values, chosen) {
+  select.replaceChildren(...values.map(v => new Option(v, v)));
+  select.value = chosen;
+}
+
+async function run() {
+  const chosen = settings(), ticket = ++latest;
+  $('run').disabled = true;
+  $('status').textContent = 'Running 500 orders through both programs...';
+  try {
+    const data = await getJson('/api/run?' + new URLSearchParams(chosen));
+    if (ticket !== latest) return;
+    show(data, chosen);
+    ran = true;
+    $('status').textContent = '';
+    $('run').textContent = 'Run all 500 again';
+    $('result').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    await oneOrder();
+  } catch (e) {
+    $('status').textContent = e.message;
+  } finally {
+    $('run').disabled = false;
+  }
+}
+
+function show(data, chosen) {
+  const n = data.different.length;
+  $('headline').textContent = n
+    ? `${n} of ${data.total} bills differ. ${data.same} are the same to the cent.`
+    : `All ${data.same} of ${data.total} bills are the same to the cent.`;
+  $('headline').className = 'big ' + (n ? 'differ' : 'same');
+  $('explain').textContent = n
+    ? (chosen.rule === 'on'
+        ? 'The old program gives the case discount. This replacement does not, because the rule was not in the code it was given.'
+        : 'The old rule is switched off, but the second try always gives the case discount. It learned it from bills made with the rule on.')
+    : (chosen.rewrite === 'first'
+        ? 'The first try differs on no order: it saw this whole program. Tick the old rule and run again to see a missed rule.'
+        : 'The second try worked out the missing rule from the differing bills.');
+  $('cause').hidden = !data.lines;
+  $('rowsBox').hidden = !n;
+  if (data.lines) {
+    $('causeText').textContent = 'On every differing bill, the first amount that differs is the discount.' +
+      (chosen.rule === 'off' ? ' The old line shown is switched off.' : '') +
+      (chosen.rewrite === 'first' ? ' The replacement line has no case discount behind it.' : '');
+    for (const [key, side] of [['old', 'old'], ['new', 'new']]) {
+      $(key + 'Where').textContent = `${data.lines[side].file}, line ${data.lines[side].number}`;
+      $(key + 'Line').textContent = data.lines[side].text;
+    }
+  }
+  $('rows').replaceChildren(...data.different.map(d => {
+    const row = document.createElement('tr');
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'link';
+    open.textContent = d.order.number;
+    open.onclick = () => { pickOrder(d.order.number); $('edit').scrollIntoView({behavior: 'smooth'}); };
+    cell(row, open);
+    for (const v of [d.order.state, d.order.price, d.order.quantity, d.old.discount, d.new.discount, d.old.total, d.new.total]) cell(row, v);
+    return row;
+  }));
+  $('result').hidden = false;
+  $('edit').hidden = false;
+}
+
+function pickOrder(number) {
+  const o = setup.orders[number - 1];
+  $('order').value = number;
+  const prices = [...new Set([...setup.prices, o.price])].sort((a, b) => a - b);
+  const quantities = [...new Set([...setup.quantities, o.quantity])].sort((a, b) => a - b);
+  options($('price'), prices, o.price);
+  options($('quantity'), quantities, o.quantity);
+  options($('state'), setup.states, o.state);
+  oneOrder();
+}
+
+let latestOne = 0;
+async function oneOrder() {
+  const ticket = ++latestOne;
+  const query = new URLSearchParams({...settings(), order: $('order').value, state: $('state').value,
+    price: $('price').value, quantity: $('quantity').value});
+  try {
+    const d = await getJson('/api/bill?' + query);
+    if (ticket !== latestOne) return;
+    $('one').textContent = d.field ? 'These two bills differ.' : 'These two bills are the same to the cent.';
+    $('one').className = 'big ' + (d.field ? 'differ' : 'same');
+    $('oneRows').replaceChildren(...[['goods', 'Items'], ['discount', 'Discount'], ['shipping', 'Shipping'], ['tax', 'Tax'], ['total', 'Total']].map(([key, name]) => {
+      const row = document.createElement('tr');
+      if (d.old[key] !== d.new[key]) row.className = 'off';
+      cell(row, name); cell(row, d.old[key]); cell(row, d.new[key]);
+      return row;
+    }));
+  } catch (e) {
+    $('one').textContent = e.message;
+  }
+}
+
+function changed() {
+  latest++;
+  if (!ran) return;
+  $('result').hidden = true;
+  $('status').textContent = 'You changed a setting. Press Run all 500 again.';
+  oneOrder();
+}
+
+const steps = [
+  ['run', 'Step 1 of 4. Press the blue button. All 500 bills should match.'],
+  ['ruleLabel', 'Step 2 of 4. Tick the old rule, then press the blue button again. Some bills now differ.'],
+  ['which', 'Step 3 of 4. Choose Second try and run again. Compare the count.'],
+  ['edit', 'Step 4 of 4. Under Change one order, set Items to 23, then to 24, and watch the discount.']
+];
+let step = 0;
+function tour(at) {
+  document.querySelectorAll('.focus').forEach(e => e.classList.remove('focus'));
+  step = at;
+  $('tour').hidden = at < 0;
+  if (at < 0) return;
+  const [target, text] = steps[at];
+  $('tourText').textContent = text;
+  $('tourNext').textContent = at === steps.length - 1 ? 'Close the tour' : 'Next step';
+  $('tourEnd').hidden = at === steps.length - 1;
+  $(target).classList.add('focus');
+  if (!$(target).hidden) $(target).scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+$('startTour').onclick = () => tour(0);
+$('tourEnd').onclick = () => tour(-1);
+$('tourNext').onclick = () => tour(step === steps.length - 1 ? -1 : step + 1);
+
+function firstVisit() {
+  latest++; latestOne++; ran = false;
+  document.querySelector('input[value=first]').checked = true;
+  $('rule').checked = false;
+  $('result').hidden = true;
+  $('edit').hidden = true;
+  $('status').textContent = '';
+  $('run').textContent = 'Run all 500 orders';
+  $('run').disabled = false;
+  tour(-1);
+  pickOrder(1);
+  window.scrollTo(0, 0);
+}
+
+$('run').onclick = run;
+$('rule').onchange = changed;
+document.querySelectorAll('input[name=rewrite]').forEach(r => r.onchange = changed);
+$('order').onchange = () => pickOrder(Number($('order').value));
+for (const id of ['price', 'quantity', 'state']) $(id).onchange = oneOrder;
+$('reset').onclick = firstVisit;
+
+$('run').disabled = true;
+getJson('/api/setup').then(data => {
+  setup = data;
+  $('order').replaceChildren(...setup.orders.map(o => new Option(o.number, o.number)));
+  firstVisit();
+}).catch(e => $('status').textContent = e.message);
+</script>
+</body>
+</html>
