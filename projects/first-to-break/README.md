@@ -13,7 +13,7 @@ All numbers are made up. It is a planning model, not a measurement.
 
 ## Try it
 
-1. Press **Take the tour**, or read the default service: Postgres connections give out first, at 2.66x.
+1. Press **Take the tour**, or read the default service: the first limit is Postgres connections, at 2.66x.
 2. Press **Apply the next change**. A connection pooler goes in and the next limit comes to the top.
 3. Press **Apply all**. Nothing gives out before 10x.
 4. Press **Event ingest** or **Policy check**, or type your own numbers.

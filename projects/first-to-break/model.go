@@ -208,8 +208,8 @@ func Fix(in Inputs, id string) (Inputs, string) {
 		if id == "pool" {
 			ceiling = math.Min(poolerConns, in.MaxConns-reservedConn)
 		}
-		q := math.Floor(ceiling/(in.RPS*in.Target*in.QueryMs/1000)*100*0.9) / 100
-		s := fmt.Sprintf("Cut database queries per request from %g to %g (cache hot reads, batch, or add a read replica).", in.QueriesPerReq, q)
+		q := ceiling / (in.RPS * in.Target * in.QueryMs / 1000) * 0.9
+		s := fmt.Sprintf("Cut database queries per request from %g to %.2g (cache hot reads, batch, or add a read replica).", in.QueriesPerReq, q)
 		in.QueriesPerReq = q
 		return in, s
 	case "workers":
@@ -250,8 +250,16 @@ func Summary(in Inputs, parts []Part, steps []Step) string {
 	if len(steps) == 1 {
 		plural = "change"
 	}
-	return fmt.Sprintf("Today the service handles %.0f requests a second. It will not reach %gx (%.0f a second): %s gives out first, at about %gx. %d %s, in the order listed, get it there.",
-		in.RPS, in.Target, in.RPS*in.Target, p.Name, p.BreaksX, len(steps), plural)
+	when := fmt.Sprintf("is reached at about %gx", p.BreaksX)
+	if p.BreaksX < 1 {
+		when = "is already passed today"
+	}
+	verb := "get"
+	if len(steps) == 1 {
+		verb = "gets"
+	}
+	return fmt.Sprintf("Today's traffic is %.0f requests a second. It will not reach %gx (%.0f a second) as it stands: the first limit, %s, %s. %d %s, in the order listed, %s it there.",
+		in.RPS, in.Target, in.RPS*in.Target, p.Name, when, len(steps), plural, verb)
 }
 
 var loadExpr = map[string]string{

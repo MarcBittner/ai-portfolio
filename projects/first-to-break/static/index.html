@@ -118,7 +118,7 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefine
 const num=v=>v.toLocaleString("en-US");
 function draw(){$("summary").textContent=res.summary;
  $("parts").replaceChildren(...res.parts.map(p=>{const d=el("div",undefined,"part"+(p.breaksBeforeTarget?" over":""));
-  const b=el("b",p.name+" ");b.append(el("span",p.breaksAt>=100?"holds past 100x":"gives out at "+p.breaksAt+"x"));
+  const b=el("b",p.name+" ");b.append(el("span",p.breaksAt>=100?"holds past 100x":p.breaksAt<1?"is past its limit today":"limit reached at "+p.breaksAt+"x"));
   const bar=el("div",undefined,"bar"),i=el("i");i.style.width=Math.min(100,p.limit?p.atTarget/p.limit*100:100)+"%";bar.append(i);
   d.append(b,bar,el("div",num(p.now)+" "+p.unit+" today, "+num(p.atTarget)+" at "+cur.target+"x, limit "+num(p.limit),"mute"));
   if(p.breaksBeforeTarget)d.append(el("div",p.why,"mute"));return d}));
