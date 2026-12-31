@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit concept bench</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--dim:#5b6673;--line:#d9dee5;--bg:#f5f6f8;--card:#fff;--accent:#0b5cad;--good:#17663a;--bad:#a32b22}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 190px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.dim{color:var(--dim);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0}
+button,select{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 12px;cursor:pointer;max-width:100%}
+button.on,button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:3px solid #f0a000;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{display:flex;gap:8px;align-items:center;padding:4px 0}
+input[type=range]{width:150px}input[type=checkbox]{width:18px;height:18px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.big{font-size:28px;font-weight:650}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.tag{display:inline-block;border-radius:4px;padding:1px 6px;font-size:12px;border:1px solid currentColor}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.item{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:4px 0}
+.item>span{min-width:0}.item>span:last-child{white-space:nowrap;text-align:right}
+pre{white-space:pre-wrap;word-break:break-word;background:#eef1f4;padding:10px;border-radius:6px;font-size:12px}
+tr.this{background:#fff4d6}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:#10243d;color:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px #0005;z-index:5}
+#tour button{padding:6px 12px}
+.lit{outline:3px solid #f0a000;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Audit concept bench</h1>
+<p>Write a billing audit rule, test it on chart-reviewed claims, and hand engineering the cases it must get right.</p>
+<p class="dim">Every claim, member, provider, payer and record note here is made up, and so is the chart review. The scores say nothing about real claims.</p>
+<div class="row"><nav class="row" id="tabs"><button data-tab="bench" class="on">Test a concept</button><button data-tab="ideas">Find new ideas</button></nav><button id="start">Guided tour</button></div>
+<p id="error" class="bad" role="alert"></p>
+
+<section id="bench">
+  <div class="card"><label for="concept">Concept</label><select id="concept"></select>
+    <p id="logic"></p><div id="settings"></div>
+    <label><input type="checkbox" id="terms"> <span id="termtext"></span></label>
+    <label>Release bar <input type="range" id="bar" min="50" max="100" value="90"> <b id="barv">90%</b></label>
+    <button id="reset">Back to first draft</button>
+  </div>
+  <div class="card" id="verdict" aria-live="polite"></div>
+  <div class="grid" id="scores"></div>
+  <div class="card" id="queuecard"><h2>Review the flags</h2>
+    <div class="row"><button data-list="queue" class="on">Flagged</button><button data-list="missed">Missed errors</button><span class="dim" id="mine"></span></div>
+    <div id="queue"></div></div>
+  <div class="card" id="evidence" hidden></div>
+  <div class="card"><h2>By payer and plan</h2><div class="scroll"><table id="plans"></table></div></div>
+  <div class="card" id="speccard"><h2>Test spec for engineering</h2><div class="row"><button class="go" id="makespec">Write the spec</button><button id="copy" hidden>Copy</button></div><pre id="spec" hidden></pre></div>
+</section>
+
+<section id="ideas" hidden>
+  <div class="card" id="outliers"></div>
+  <div class="card" id="pairs"></div>
+</section>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Guided tour"><p id="tourtext"></p><div class="row"><button id="next">Next</button><button id="stop">Close tour</button><span id="step"></span></div></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+let concepts=[], concept, data, list='queue', asked=0;
+const marks=JSON.parse(localStorage.getItem('marks')||'{}');
+
+async function get(url,text){
+  const r=await fetch(url);
+  if(!r.ok) throw new Error((await r.json().catch(()=>({}))).detail||('The server answered '+r.status));
+  return text?r.text():r.json();
+}
+const fail=e=>$('#error').textContent='Could not load: '+e.message;
+function query(){
+  const q=new URLSearchParams();
+  for(const s of concept.settings){const i=$('#s_'+s.name);q.set(s.name,s.toggle?+i.checked:i.value)}
+  q.set('terms',+($('#terms').checked&&!!concept.term));q.set('bar',$('#bar').value);
+  return q.toString();
+}
+function choose(key){
+  concept=concepts.find(c=>c.key===key);$('#concept').value=key;
+  $('#logic').innerHTML='<span class="tag">'+esc(concept.vertical)+'</span> '+esc(concept.logic);
+  $('#settings').innerHTML=concept.settings.map(s=>s.toggle
+    ?`<label><input type="checkbox" id="s_${s.name}" ${s.default?'checked':''}> ${esc(s.label)}</label>`
+    :`<label>${esc(s.label)} <input type="range" id="s_${s.name}" min="${s.low}" max="${s.high}" value="${s.default}"> <b id="v_${s.name}">${s.default}</b></label>`).join('');
+  $('#terms').checked=false;$('#terms').parentElement.hidden=!concept.term;$('#termtext').textContent=concept.term?'Apply plan terms: '+concept.term:'';
+  $('#evidence').hidden=true;refresh();
+}
+async function refresh(){
+  for(const s of concept.settings) if(!s.toggle) $('#v_'+s.name).textContent=$('#s_'+s.name).value;
+  $('#barv').textContent=$('#bar').value+'%';$('#spec').hidden=$('#copy').hidden=true;$('#error').textContent='';
+  const n=++asked;
+  try{const d=await get(`/api/backtest/${concept.key}?${query()}`);if(n!==asked)return;data=d}catch(e){return fail(e)}
+  const l=data.scores.later;
+  $('#verdict').innerHTML=`<div class="big ${data.ready?'good':'bad'}">${data.ready?'Ready for an engineering test':'Not ready yet'}</div><p>${l.precision===null?'Nothing is flagged in the held-out months.':`${l.precision}% of flags in the held-out months are real errors; the bar is ${data.bar}%. It catches ${l.found}% of the known errors there.`}</p>`;
+  $('#scores').innerHTML=[['tuning','Jan to Jun: tune on these'],['later','Jul to Sep: held out']].map(([k,t])=>{const s=data.scores[k];return `<div class="card"><h2>${t}</h2><div class="big">${s.precision===null?'no flags':s.precision+'% correct'}</div><p>${s.flagged} flagged: <span class="good">${s.right} right</span>, <span class="bad">${s.wrong} wrong</span>. ${s.missed} errors missed.</p><p><span class="good">${money(s.dollars_right)} recoverable</span> · <span class="bad">${money(s.dollars_wrong)} wrongly held</span></p></div>`}).join('');
+  $('#plans').innerHTML='<tr><th>Payer and plan</th><th>Flagged</th><th>Correct</th><th>Missed</th><th>Wrongly held</th></tr>'+data.by_plan.map(p=>`<tr><td>${esc(p.payer)} ${esc(p.plan)}</td><td>${p.flagged}</td><td>${p.precision===null?'-':p.precision+'%'}</td><td>${p.missed}</td><td>${money(p.dollars_wrong)}</td></tr>`).join('');
+  drawQueue();
+}
+function drawQueue(){
+  const rows=data[list], mine=Object.entries(marks).filter(([k])=>k.startsWith(concept.key+':'));
+  $('#mine').textContent=mine.length?`Your calls here: ${mine.filter(m=>m[1]).length} agree, ${mine.filter(m=>!m[1]).length} reject`:'';
+  $('#queue').innerHTML=rows.slice(0,12).map(r=>{const m=marks[concept.key+':'+r.id];return `<button class="item" data-line="${r.id}"><span><b>${r.id}</b> ${esc(r.code)} ${esc(r.name)}<br><span class="dim">${esc(r.provider)} · ${esc(r.payer)} ${esc(r.plan)} · ${r.day}</span></span><span>${list==='queue'?money(r.dollars):''}<br><span class="tag ${r.error?'good':'bad'}">${r.error?'chart: error':'chart: correct'}</span>${m===undefined?'':'<br><span class="dim">you: '+(m?'agree':'reject')+'</span>'}</span></button>`}).join('')
+    +(rows.length?`<p class="dim">Showing ${Math.min(12,rows.length)} of ${rows.length}, largest first.</p>`:'<p class="dim">Nothing here with these settings.</p>');
+}
+async function open_(id){
+  let e;try{e=await get(`/api/evidence/${concept.key}?line=${encodeURIComponent(id)}`)}catch(x){return fail(x)}
+  const box=$('#evidence');box.hidden=false;
+  box.innerHTML=`<h2>Evidence for ${esc(id)}</h2><p>${esc(e.line.payer)} ${esc(e.line.plan)}, member ${esc(e.line.member)}, ${esc(e.line.provider)}.</p>${e.plan_term?'<p class="bad">Plan term: '+esc(e.plan_term)+'</p>':''}<div class="scroll"><table><tr><th>Line</th><th>Date and code</th><th>Record note</th></tr>${e.history.map(h=>`<tr class="${h.this?'this':''}"><td>${h.id}</td><td>${h.day}<br>${esc(h.code)}${h.mod?' mod '+esc(h.mod):''}${h.units>1?' × '+h.units:''}<br>${money(h.paid)}</td><td>${esc(h.note)}</td></tr>`).join('')}</table></div><div class="row"><button data-mark="1" data-id="${esc(id)}">Agree: billing error</button><button data-mark="0" data-id="${esc(id)}">Reject: billed correctly</button></div><p class="dim">Your calls stay in this browser.</p>`;
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function tab(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#bench').hidden=t!=='bench';$('#ideas').hidden=t!=='ideas';if(t==='ideas')drawIdeas()}
+async function drawIdeas(){
+  let d;try{d=await get('/api/leads')}catch(e){return fail(e)}
+  $('#outliers').innerHTML='<h2>Providers billing level 5 far above peers</h2><p class="dim">A lead to check in records, not a finding of fraud.</p><div class="scroll"><table><tr><th>Provider</th><th>Visits</th><th>Level 5</th><th>Middle provider</th></tr>'+d.outliers.map(o=>`<tr><td>${esc(o.provider)}${o.lead?' <span class="tag bad">look</span>':''}</td><td>${o.visits}</td><td>${o.level5}%</td><td>${o.peers}%</td></tr>`).join('')+'</table></div>';
+  $('#pairs').innerHTML='<h2>Codes billed together on one day</h2><p class="dim">Pairs with no concept yet come first. The amount is what was paid for the second code.</p>'+d.pairs.map(p=>`<p><b>${esc(p.first)}</b> ${esc(p.first_name)} + <b>${esc(p.second)}</b> ${esc(p.second_name)}<br>${p.times} times, ${money(p.paid_second)} <span class="tag ${p.covered?'good':'bad'}">${p.covered?'has a concept':'no concept yet'}</span> <span class="dim">e.g. ${p.examples.join(', ')}</span></p>`).join('');
+}
+const TOUR=[
+ ['#concept','unbundled_labs',0,'Five concepts, each a rule over claim lines. This one looks for a lab test billed again beside the panel that contains it.'],
+ ['#scores','unbundled_labs',0,'Tune on January to June, then judge on July to September, which you did not tune on.'],
+ ['#terms','unbundled_labs',1,'One plan pays glucose separately by contract. With that term applied, those flags are gone and fewer correct claims are held.'],
+ ['#queuecard','unbundled_labs',1,'Press any flag to see the lines and record notes, then agree or reject it. "Missed errors" shows what the rule does not catch.'],
+ ['#settings','therapy_units',0,'Now therapy units. Move the limit: a low one catches more and holds more correct claims.'],
+ ['#speccard','therapy_units',0,'When the numbers are good enough, write the spec: the rule, its settings, both scores and test cases for engineering.'],
+ ['#tabs','therapy_units',0,'"Find new ideas" lists code pairs with no concept yet and providers far from their peers.']];
+let at=-1;
+function tour(i){
+  $$('.lit').forEach(e=>e.classList.remove('lit'));at=i;
+  if(i<0||i>=TOUR.length){$('#tour').hidden=true;at=-1;return}
+  const [sel,key,terms,text]=TOUR[i];tab('bench');
+  if(concept.key!==key)choose(key);
+  if(!!terms!==$('#terms').checked&&concept.term){$('#terms').checked=!!terms;refresh()}
+  $('#tour').hidden=false;$('#tourtext').textContent=text;$('#step').textContent=`${i+1} of ${TOUR.length}`;$('#next').textContent=i===TOUR.length-1?'Finish':'Next';
+  const el=$(sel);el.classList.add('lit');setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),250);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab)tab(b.dataset.tab);
+  else if(b.dataset.list){list=b.dataset.list;$$('[data-list]').forEach(x=>x.classList.toggle('on',x===b));drawQueue()}
+  else if(b.dataset.line)open_(b.dataset.line);
+  else if(b.dataset.mark){marks[concept.key+':'+b.dataset.id]=b.dataset.mark==='1';localStorage.setItem('marks',JSON.stringify(marks));drawQueue();b.parentElement.nextElementSibling.textContent=`Saved: ${b.dataset.mark==='1'?'you agree':'you reject'} ${b.dataset.id}. Your calls stay in this browser.`}
+});
+$('#concept').onchange=e=>choose(e.target.value);
+$('#reset').onclick=()=>choose(concept.key);
+$('#settings').oninput=$('#terms').onchange=$('#bar').oninput=refresh;
+$('#start').onclick=()=>tour(0);$('#next').onclick=()=>tour(at+1);$('#stop').onclick=()=>tour(-1);
+$('#makespec').onclick=async()=>{try{$('#spec').textContent=await get(`/api/spec/${concept.key}?${query()}`,true);$('#spec').hidden=$('#copy').hidden=false;$('#copy').textContent='Copy'}catch(e){fail(e)}};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#spec').textContent);$('#copy').textContent='Copied'}catch{$('#copy').textContent='Select the text to copy'}};
+get('/api/concepts').then(c=>{concepts=c;$('#concept').innerHTML=c.map(k=>`<option value="${k.key}">${esc(k.title)}</option>`).join('');choose(c[0].key)}).catch(fail);
+</script>
+</body>
+</html>
