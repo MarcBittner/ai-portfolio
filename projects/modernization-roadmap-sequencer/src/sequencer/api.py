@@ -15,7 +15,7 @@ class Limits(BaseModel):
     budget_k: int = Field(900, ge=0, le=5000)
     team: int = Field(4, ge=1, le=20)
     hires_per_year: int = Field(1, ge=0, le=8)
-    assessment_q: int = Field(6, ge=1, le=11)
+    assessment_q: int = Field(8, ge=1, le=11)
     dropped: list[str] = Field(default_factory=list, max_length=len(INITIATIVES))
 
 
