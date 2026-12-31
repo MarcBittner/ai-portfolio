@@ -49,7 +49,7 @@ def _samples(a, b):
 def _inside(x, y):
     xs = [p[0] for p in RESTRICTED]
     ys = [p[1] for p in RESTRICTED]
-    return False
+    return min(xs) <= x <= max(xs) and min(ys) <= y <= max(ys)
 
 
 def _leg(i, count):
