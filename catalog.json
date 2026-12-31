@@ -11998,5 +11998,10 @@
     "name": "wellness-agent-onboarding",
     "tag": "A small agent runtime for two made-up wellness operators, written in TypeScript on Node.js 22 with no runtime packages.",
     "url": "https://wellness-agent-onboarding.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-permission-rule-finder",
+    "tag": "A team wants its AI coding agent (a tool that writes code and runs commands) to do something.",
+    "url": "https://agent-permission-rule-finder.demo.tanglement.ai"
   }
 ]

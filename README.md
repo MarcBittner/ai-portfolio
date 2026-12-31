@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 2566](https://img.shields.io/badge/projects-2566-blueviolet)](#live-demos)
+[![Projects: 2567](https://img.shields.io/badge/projects-2567-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -182,7 +182,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2395 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2396 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2586,6 +2586,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2385 | **sqlserver-wave-planner** | It reads the SQL of a warehouse and answers three things: which items a converter rewrites, which need a person and why, and in which groups and on which dates they move. | FastAPI · UI | [open ↗](https://sqlserver-wave-planner.demo.tanglement.ai) | [README](projects/sqlserver-wave-planner/README.md) |
 | 2386 | **tf-merge-check** | A pull request changes the Terraform of a made-up online school. Open Policy Agent checks the Terraform plan. | FastAPI · UI | [open ↗](https://tf-merge-check.demo.tanglement.ai) | [README](projects/tf-merge-check/README.md) |
 | 2387 | **wellness-agent-onboarding** | A small agent runtime for two made-up wellness operators, written in TypeScript on Node.js 22 with no runtime packages. | Python · UI | [open ↗](https://wellness-agent-onboarding.demo.tanglement.ai) | [README](projects/wellness-agent-onboarding/README.md) |
+| 2388 | **agent-permission-rule-finder** | A team wants its AI coding agent (a tool that writes code and runs commands) to do something. | FastAPI · UI | [open ↗](https://agent-permission-rule-finder.demo.tanglement.ai) | [README](projects/agent-permission-rule-finder/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
