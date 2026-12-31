@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escalation bench: Microsoft 365 and Azure</title>
+<style>
+:root{--ink:#17202a;--mut:#566573;--line:#d5dbe1;--bg:#f4f6f8;--card:#fff;--acc:#0b5cab;--bad:#a4262c;--ok:#106b2c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding-bottom:12rem}
+main{max-width:70rem;margin:auto;padding:1rem}
+h1{font-size:1.4rem;margin:.2rem 0}h2{font-size:1.05rem;margin:0 0 .5rem}
+p{margin:.4rem 0}.mut{color:var(--mut);font-size:.9rem}
+.cols{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cols{grid-template-columns:20rem minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.9rem;margin-bottom:.8rem}
+button{font:inherit;min-height:44px;padding:.4rem .8rem;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;text-align:left}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.list button{display:block;width:100%;margin:.35rem 0}
+.list button[aria-pressed=true]{border-color:var(--acc);border-width:2px}
+.late{color:var(--bad);font-weight:600}.done{color:var(--ok);font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef1f4;border-radius:6px;padding:.6rem;font:13px/1.5 ui-monospace,monospace;margin:.3rem 0 .6rem}
+.ok{border-left:5px solid var(--ok)}.no{border-left:5px solid var(--bad)}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#10233b;color:#fff;padding:.8rem 1rem;display:none}
+#tour div{max-width:70rem;margin:auto}#tour button{margin-right:.5rem}
+.hl{outline:3px solid #e8a200;outline-offset:2px}
+</style>
+<main>
+<h1>Escalation bench: Microsoft 365 and Azure</h1>
+<p>A service desk ticket comes up to you. Open the evidence, prove the cause, choose a safe fix, and get the change plan, client update and knowledge article.</p>
+<p class="mut">A practice tool with made-up data: no organisation, person, device or log line is real, and nothing connects to a tenant. Examples are written for GCC High.</p>
+<p><button class="main" id="start">Start the guided tour</button></p>
+<div class="cols">
+<section><div class="card" id="queue"><h2>Escalation queue</h2></div></section>
+<section id="work"><div class="card mut">Pick a ticket from the queue.</div></section>
+</div>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour"><div><p id="say" aria-live="polite"></p><button class="main" id="next">Next</button><button id="end">End tour</button></div></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let T = null, S = {}, closed = new Set();
+
+async function api(path, body) {
+  const r = await fetch(path, body && {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok && r.status !== 409) throw new Error(j.detail || r.status);
+  return {ok: r.ok, ...j};
+}
+const clock = m => { const a = Math.abs(m), t = `${Math.floor(a / 60)}h ${a % 60}m`; return m < 0 ? `<span class="late">response target missed by ${t}</span>` : `${t} left`; };
+
+async function queue() {
+  const q = await api('/api/queue?closed=' + [...closed].join(','));
+  $('#queue').innerHTML = `<h2>Escalation queue</h2><p class="mut">${q.open} open, ${q.breached} past target, ${q.users_waiting} users waiting</p><div class="list">` +
+    q.tickets.map(t => `<button data-t="${t.id}" aria-pressed="${T?.id === t.id}"><b>${t.priority}</b> ${esc(t.title)}<br><span class="mut">${t.id} · ${esc(t.client)} · ${t.area}<br>${t.closed ? '<span class="done">written up</span>' : clock(t.left_min)}</span></button>`).join('') + '</div>';
+}
+
+function draw() {
+  if (!T) return;
+  const seen = Object.keys(S.seen);
+  let h = `<div class="card" id="report"><h2>${T.id}: ${esc(T.title)}</h2><p>${esc(T.report)}</p><p class="mut">${esc(T.client)} · ${T.priority} · users affected: ${T.users}</p></div>
+  <div class="card" id="evidence"><h2>1. Evidence</h2><div class="list">` +
+    T.checks.map(c => `<button data-c="${c.id}" aria-pressed="${seen.includes(c.id)}">${esc(c.label)}<br><span class="mut">${esc(c.where)}</span></button>` +
+      (S.seen[c.id] ? `<pre>${esc(S.seen[c.id].join('\n'))}</pre>` : '')).join('') + `</div></div>
+  <div class="card" id="cause"><h2>2. Cause</h2><p class="mut">Test a cause against the evidence you opened.</p><div class="list">` +
+    T.causes.map(c => `<button data-k="${c.id}" aria-pressed="${S.cause === c.id}">${esc(c.label)}</button>`).join('') + '</div>';
+  if (S.verdict) h += `<div class="card ${S.verdict.verdict === 'confirmed' ? 'ok' : 'no'}" id="verdict" role="status"><b>${{confirmed: 'Confirmed', ruled_out: 'Ruled out', unproven: 'Not proven'}[S.verdict.verdict]}.</b> ${esc(S.verdict.text)}</div>`;
+  h += `</div><div class="card" id="fix"><h2>3. Fix</h2><p class="mut">Accepted only after the cause is confirmed.</p><div class="list">` +
+    T.fixes.map(f => `<button data-f="${f.id}">${esc(f.label)}</button>`).join('') + '</div>';
+  if (S.refused) h += `<div class="card no" role="status">${esc(S.refused)}</div>`;
+  h += '</div>';
+  const r = S.result;
+  if (r) h += `<div class="card ok" id="writeup"><h2>4. Change plan and write-up</h2><p><b>${esc(r.fix)}.</b> ${esc(r.why)}</p>
+    <p><b>Owner:</b> ${esc(r.change.owner)}<br><b>When:</b> ${esc(r.change.window)}</p><ol>${r.change.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    <p><b>Test:</b> ${esc(r.change.test)}<br><b>Roll back:</b> ${esc(r.change.rollback)}</p>
+    <h2>Update to the client</h2><pre>${esc(r.update)}</pre><button data-copy="update">Copy update</button>
+    <h2>Knowledge article</h2><pre>${esc(r.article)}</pre><button data-copy="article">Copy article</button></div>`;
+  $('#work').innerHTML = h;
+}
+
+async function pick(id) { T = await api('/api/tickets/' + id); S = {seen: {}}; draw(); await queue(); }
+async function open_(c) { S.seen[c] = (await api(`/api/tickets/${T.id}/checks/${c}`)).lines; draw(); }
+async function test(k) {
+  S.cause = k; S.refused = null; S.result = null;
+  S.verdict = await api(`/api/tickets/${T.id}/diagnose`, {cause: k, seen: Object.keys(S.seen)}); draw();
+}
+async function fix(f) {
+  if (!S.cause) { S.refused = 'No fix before the cause is confirmed. Test a cause first.'; return draw(); }
+  const r = await api(`/api/tickets/${T.id}/resolve`, {cause: S.cause, fix: f, seen: Object.keys(S.seen)});
+  if (r.ok) { S.result = r; S.refused = null; closed.add(T.id); } else { S.result = null; S.refused = r.detail; }
+  draw(); await queue();
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  try {
+    if (d.t) await pick(d.t);
+    else if (d.c) await open_(d.c);
+    else if (d.k) await test(d.k);
+    else if (d.f) await fix(d.f);
+    else if (d.copy) { await navigator.clipboard.writeText(S.result[d.copy]); b.textContent = 'Copied'; }
+  } catch (err) { $('#work').insertAdjacentHTML('afterbegin', `<div class="card no" role="alert">That did not work (${esc(err.message)}). Reload the page.</div>`); }
+});
+
+const STEPS = [
+  ['#queue', 'The queue puts missed response targets first, then priority. Next opens a blocked sign-in.', null],
+  ['#report', 'This is what the service desk passed up. Next opens the Entra sign-in log.', () => pick('ESC-4101')],
+  ['#evidence', 'The log names error 53000 and the policy that blocked. Next tests the easy guess, a wrong password.', () => open_('signin')],
+  ['#verdict', 'Ruled out, with the line that rules it out. Next opens the Intune record and tests the device.', () => test('password')],
+  ['#verdict', 'Confirmed by two pieces of evidence. Next tries the shortcut: excluding the user from the policy.', async () => { await open_('device'); await test('device'); }],
+  ['#fix', 'The shortcut is refused, with the reason. Next takes the safe fix.', () => fix('exclude')],
+  ['#writeup', 'A change plan with test and rollback, a client update and a knowledge article. Now try another ticket yourself.', () => fix('encrypt')],
+];
+let at = 0;
+async function step(i) {
+  at = i; const [sel, text, act] = STEPS[i];
+  $('#next').disabled = true;
+  if (act) await act();
+  document.querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));
+  $('#say').textContent = `${i + 1} of ${STEPS.length}. ${text}`;
+  $('#tour').style.display = 'block';
+  $('#next').hidden = i === STEPS.length - 1; $('#next').disabled = false;
+  const el = $(sel); el.classList.add('hl'); el.scrollIntoView({block: sel === '#writeup' || sel === '#evidence' ? 'start' : 'center', behavior: 'instant'});
+}
+function stop() { $('#tour').style.display = 'none'; document.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); }
+$('#start').onclick = () => { closed.delete('ESC-4101'); T = null; step(0); queue(); };
+$('#next').onclick = () => step(at + 1);
+$('#end').onclick = stop;
+document.addEventListener('keydown', e => e.key === 'Escape' && stop());
+queue();
+</script>
+</html>
