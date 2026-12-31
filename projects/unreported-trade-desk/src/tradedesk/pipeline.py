@@ -179,7 +179,7 @@ def resolve(db, rules, decisions):
         pairs.append({"key": f"{left}|{right}", "left": records[left], "right": records[right],
                       "score": score, "reasons": reasons, "status": status})
     apart = [(p["left"]["id"], p["right"]["id"]) for p in pairs if p["status"] == "kept apart by you"]
-    order = {"linked by rule": 1}
+    order = {"linked by you": 0, "linked by rule": 1}
     for pair in sorted((p for p in pairs if p["status"] in order), key=lambda p: (order[p["status"]], -p["score"])):
         x, y = find(pair["left"]["id"]), find(pair["right"]["id"])
         if x == y:

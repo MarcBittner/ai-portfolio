@@ -26,8 +26,9 @@ def test_a_person_saying_same_removes_a_false_case_and_merges_two_cases():
 
 def test_saying_different_holds_against_a_third_record():
     result = pipeline.run({"M-1|T-1001": "different"})
-    candle = [r["id"] for r in case(result, "T-1001")["records"]]
-    assert "M-1" not in candle
+    shop = case(result, "M-1")
+    assert [r["id"] for r in shop["records"]] == ["M-1", "M-2"]
+    assert shop["registered"] is False
 
 
 def test_bad_rows_are_rejected_and_added_rows_are_matched():
