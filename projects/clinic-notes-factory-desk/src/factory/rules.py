@@ -40,7 +40,7 @@ def private(before, after, prompt):
         blocks = [c for a, c in after.items() if a.startswith("aws_s3_bucket_public_access_block.") and c.get("bucket") == {"ref": f"{address}.id"}]
         off = [f for f in flags if not blocks or blocks[0].get(f) is not True]
         if off:
-            bad.append(f"{address}: {', '.join(off)} is not on")
+            bad.append(f"{address}: not switched on: {', '.join(off)}")
     return bad
 
 

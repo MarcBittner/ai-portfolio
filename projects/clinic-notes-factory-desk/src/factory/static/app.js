@@ -14,12 +14,12 @@ function link(text, url) {
   return a;
 }
 function table(head, rows) {
-  const t = el("table"), h = el("tr");
+  const t = el("table"), h = el("tr", undefined, "head");
   head.forEach((x) => h.append(el("th", x)));
   t.append(h);
   rows.forEach((r) => {
     const tr = el("tr");
-    r.forEach((c) => { const td = el("td"); td.append(c instanceof Node ? c : String(c)); tr.append(td); });
+    r.forEach((c, i) => { const td = el("td"); td.dataset.label = head[i]; td.append(c instanceof Node ? c : String(c)); tr.append(td); });
     t.append(tr);
   });
   const d = el("div", undefined, "scroll");
