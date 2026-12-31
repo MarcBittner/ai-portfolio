@@ -92,7 +92,7 @@ public class Ledger {
 
     private Receipt write(UUID s, String firm, String key, Request q, Guards g) {
         String wanted = q.from() + ">" + q.to() + ":" + q.cents();
-        if (false && g.idempotency()
+        if (g.idempotency()
                 && db.update("INSERT INTO idempotency (sandbox, firm, key, request) VALUES (?,?,?,?) ON CONFLICT DO NOTHING", s, firm, key, wanted) == 0) {
             Map<String, Object> first = db.queryForMap("SELECT request, transfer_id FROM idempotency WHERE sandbox=? AND firm=? AND key=?", s, firm, key);
             if (!wanted.equals(first.get("request"))) throw fail(HttpStatus.UNPROCESSABLE_ENTITY, "This key was used for a different request");
