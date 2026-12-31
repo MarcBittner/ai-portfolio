@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse morning run desk</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#17212b;--mute:#5b6875;--line:#d9e0e7;--go:#17693a;--warn:#8a5300;--bad:#a51d2a;--blue:#1d4f91}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f6f8;overflow-wrap:anywhere}
+main{max-width:900px;margin:auto;padding:16px 14px 210px}h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 8px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;scroll-margin-top:8px}
+section.lit{outline:3px solid var(--blue)}p{margin:.4em 0}.mute{color:var(--mute);font-size:.92rem}
+button,select{font:inherit;padding:9px 12px;border:1px solid #aab6c2;border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+button{cursor:pointer;margin:3px 4px 3px 0}button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+label{display:block;margin:6px 0}label select{display:block;width:100%}
+.row{border-top:1px solid var(--line);padding:8px 0}.tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.82rem;font-weight:600;border:1px solid currentColor}
+.success,.pass{color:var(--go)}.upstream_failed{color:var(--warn)}.failed,.fail{color:var(--bad)}
+pre{white-space:pre-wrap;background:#f4f6f8;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,monospace}
+table{border-collapse:collapse;width:100%;font-size:.8rem;table-layout:fixed}td,th{border:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top}
+ul{margin:4px 0;padding-left:20px}summary{cursor:pointer;color:var(--blue)}
+.banner{font-weight:600;border:2px solid currentColor;border-radius:8px;padding:8px 10px;margin:8px 0}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#17212b;color:#fff;padding:12px 14px;display:none}#err{color:var(--bad);font-weight:600}
+</style>
+<main>
+<h1>Warehouse morning run desk</h1>
+<p>For whoever runs a data platform: see what broke overnight, recover it, check who can read what, and test a change before it reaches production.</p>
+<p class="mute">All data is made up: a small reseller's orders, accounts and distributor prices. SQLite stands in for the cloud warehouse, and a small scheduler written for this demo stands in for Airflow. The SQL and the checks really run.</p>
+<p><button class="main" id="start">Guided tour</button></p><p id="err" role="alert"></p>
+
+<section id="s1"><h2>1. Last night's run</h2>
+<label>What happens tonight <select id="fault"></select></label><button class="main" id="run">Run the pipeline</button>
+<div id="night"></div></section>
+
+<section id="s2"><h2>2. Recover it</h2><p class="mute">Pick a step. The pipeline really runs again, and a step that misses the cause changes nothing.</p>
+<div id="fixes"></div><div id="fixed"></div>
+<p><button id="note">Write the incident note</button> <button id="save" hidden>Download</button></p><pre id="doc" hidden></pre></section>
+
+<section id="s3"><h2>3. Access and row-level security</h2>
+<label>Role <select id="role"></select></label><label>Table <select id="object"></select></label>
+<label>Access wanted <select id="priv"><option value="select">read (SELECT)</option><option value="insert">add rows (INSERT)</option><option value="update">change rows (UPDATE)</option></select></label>
+<button class="main" id="query">Query as this role</button><button id="grant">Review a grant request</button><div id="access"></div></section>
+
+<section id="s4"><h2>4. Release a model change</h2><p class="mute">The change is built in dev and tested against production before it may go on.</p>
+<label>Change to the margin table <select id="change"></select></label><button class="main" id="release">Build and test</button><div id="rel"></div></section>
+</main>
+<div id="tour"><p id="say"></p><button id="next">Next</button><button id="end">Close</button></div>
+<script>
+const $=id=>document.getElementById(id);let lastFix=null,ran="none";
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+async function api(path,body,raw){$("err").textContent="";const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});
+ if(!r.ok){$("err").textContent="The request failed ("+r.status+"). Reload and try again.";throw new Error(r.status)}return raw?r.text():r.json()}
+function options(id,map){$(id).replaceChildren(...Object.entries(map).map(([k,v])=>new Option(v,k)))}
+const WORD={success:"done",failed:"failed",upstream_failed:"held"};
+function checks(list){const u=el("ul");for(const c of list){const li=el("li",(c.ok?"Pass: ":"Fail: ")+c.name+" ("+c.value+")",c.ok?"pass":"fail");u.append(li)}return u}
+function show(box,x){box.replaceChildren();const good=!x.failed.length;
+ box.append(el("p","Power BI report: "+x.report,"banner "+(good?"pass":"fail")));
+ for(const a of x.alerts){const d=el("div",undefined,"row");d.append(el("strong","Alert to "+a.owner,"fail"),el("p",a.text),el("p","Recovery step: "+a.next,"mute"));box.append(d)}
+ for(const t of x.tasks){const d=el("div",undefined,"row");d.append(el("span",WORD[t.state],"tag "+t.state)," ",el("strong",t.id),el("span",t.attempts>1?" · "+t.attempts+" attempts":"","mute"));
+  const more=el("details");more.append(el("summary","log, checks and SQL"),el("p","Owner: "+t.owner+(t.after.length?" · after "+t.after.join(", "):""),"mute"));
+  for(const l of t.log)more.append(el("p",l,"mute"));more.append(checks(t.checks));if(t.sql)more.append(el("pre",t.sql));d.append(more);box.append(d)}}
+async function run(){ran=$("fault").value;lastFix=null;show($("night"),await api("/api/run",{fault:ran}));$("fixed").replaceChildren();$("doc").hidden=$("save").hidden=true}
+async function fix(k){const x=await api("/api/recover",{fault:ran,fix:k});lastFix=k;show($("fixed"),x);
+ $("fixed").prepend(el("p",x.verdict,"banner "+(x.recovered?"pass":"fail")));$("doc").hidden=$("save").hidden=true}
+async function note(){$("doc").textContent=await api("/api/runbook",{fault:ran,fix:lastFix},true);$("doc").hidden=$("save").hidden=false}
+$("save").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([$("doc").textContent],{type:"text/markdown"}));a.download="incident-"+ran+".md";a.click()};
+const who=()=>({role:$("role").value,object:$("object").value,privilege:$("priv").value});
+async function query(){const x=await api("/api/query",who()),o=$("access");o.replaceChildren(el("pre",x.sql));
+ if(!x.allowed){o.append(el("p",x.error,"banner fail"));return}
+ o.append(el("p","This role sees "+x.visible+" of "+x.total+" rows. First five:","banner pass"));
+ const t=el("table"),h=el("tr");for(const c of x.columns)h.append(el("th",c));t.append(h);
+ for(const r of x.rows){const tr=el("tr");for(const v of r)tr.append(el("td",v===null?"hidden":String(v)));t.append(tr)}o.append(t)}
+async function grant(){const x=await api("/api/grant",who()),o=$("access"),u=el("ul");for(const f of x.findings)u.append(el("li",f));
+ o.replaceChildren(el("p","Grant review: "+x.verdict,"banner "+(x.verdict==="refuse"?"fail":"pass")),u);if(x.statement)o.append(el("pre",x.statement))}
+async function release(){const x=await api("/api/release",{change:$("change").value});
+ $("rel").replaceChildren(el("p",x.decision,"banner "+(x.promote?"pass":"fail")),el("pre",x.sql),checks(x.tests))}
+$("run").onclick=run;$("note").onclick=note;$("query").onclick=query;$("grant").onclick=grant;$("release").onclick=release;
+const set=(a)=>Object.entries(a).forEach(([k,v])=>$(k).value=v);
+const steps=[
+ ["s1","Tonight the price list sync reports success but brings only 12 rows. The volume check catches it, and the Power BI refresh is held.",async()=>{set({fault:"short"});await run()}],
+ ["s2","Re-sync the price list from the start. Only the broken branch runs again, and the report refreshes.",async()=>{await fix("full_resync")}],
+ ["s2","The incident note records the alert, the effect downstream, the fix and who owns each task.",async()=>{await note()}],
+ ["s3","A west sales rep queries the margin table: only west rows, margin hidden.",async()=>{set({role:"sales_west",object:"fct_margin",priv:"select"});await query()}],
+ ["s3","The same rep asks to read the staging orders. That would go around row-level security, so the review refuses it.",async()=>{set({object:"stg_orders"});await grant()}],
+ ["s4","A join without a date filter multiplies rows. Stage tests block it before production. Next, try the other faults in step 1.",async()=>{set({change:"join_history"});await release()}]];
+let at=0,busy=false;
+async function step(i){if(busy)return;busy=true;at=i;const [sec,say,act]=steps[i];$("tour").style.display="block";$("say").textContent=(i+1)+"/"+steps.length+" "+say;$("next").textContent=i===steps.length-1?"Finish":"Next";
+ document.querySelectorAll("section").forEach(s=>s.classList.toggle("lit",s.id===sec));try{await ready;await act();$(sec).scrollIntoView({block:"start"})}finally{busy=false}}
+function stop(){$("tour").style.display="none";document.querySelectorAll("section").forEach(s=>s.classList.remove("lit"))}
+$("start").onclick=()=>step(0);$("next").onclick=()=>at===steps.length-1?stop():step(at+1);$("end").onclick=stop;
+const ready=(async()=>{const s=await api("/api/start");options("fault",s.faults);options("role",s.roles);options("object",Object.fromEntries(s.objects.map(o=>[o,o])));options("change",s.changes);
+ $("fault").value="short";$("object").value="fct_margin";
+ for(const[k,v]of Object.entries(s.fixes)){const b=el("button",v);b.onclick=()=>fix(k);$("fixes").append(b)}await run()})();
+</script>
