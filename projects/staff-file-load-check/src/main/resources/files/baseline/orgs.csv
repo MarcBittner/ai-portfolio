@@ -1,0 +1,7 @@
+sourcedId,status,dateLastModified,name,type,identifier,parentSourcedId
+org-district,,,Exampleville School District,district,,
+org-north,,,North Elementary,school,,org-district
+org-south,,,South Elementary,school,,org-district
+org-west,,,West Elementary,school,,org-district
+org-river,,,River Middle School,school,,org-district
+org-central,,,Central High School,school,,org-district
