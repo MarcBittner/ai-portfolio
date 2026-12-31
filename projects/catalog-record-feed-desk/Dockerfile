@@ -13,9 +13,8 @@ COPY --from=web /web/dist/web/browser/ src/main/resources/static/
 RUN mvn -B -ntp -q package -DskipTests
 
 FROM eclipse-temurin:21-jre-noble
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql && rm -rf /var/lib/apt/lists/* \
- && useradd --create-home --uid 1001 app \
- && su app -c "/usr/lib/postgresql/16/bin/initdb -D /home/app/pg -U app --auth=trust -E UTF8 --locale=C.UTF-8"
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-16 && rm -rf /var/lib/apt/lists/*
+RUN useradd --create-home --uid 1001 app && su app -c "/usr/lib/postgresql/16/bin/initdb -D /home/app/pg -U app --auth=trust -E UTF8 --locale=C.UTF-8"
 WORKDIR /app
 COPY --from=build /src/target/app.jar app.jar
 COPY start.sh ./
