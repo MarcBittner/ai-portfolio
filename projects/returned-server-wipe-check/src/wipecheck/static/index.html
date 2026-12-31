@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returned server wipe check</title>
+<link rel="icon" href="data:,">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f5f7;color:#161a22;font:16px/1.4 system-ui,sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:14px 16px 32px}
+  h1{font-size:clamp(21px,3.4vw,32px);line-height:1.15;margin:4px 0 8px}
+  h2{font-size:18px;margin:0 0 8px}
+  p{margin:0 0 8px}
+  .cols{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+  @media(min-width:820px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+  .card{background:#fff;border:1px solid #d8dbe2;border-radius:10px;padding:12px 14px}
+  fieldset{border:0;margin:0 0 8px;padding:0}
+  legend{font-weight:600;padding:0;margin-bottom:4px}
+  label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+  input{margin:4px 0 0;max-width:100%}
+  .row{display:flex;flex-wrap:wrap;gap:8px}
+  button{font:inherit;border:1px solid #9aa1ae;border-radius:8px;background:#fff;color:inherit;padding:8px 14px;cursor:pointer}
+  button.main{background:#1546b0;border-color:#1546b0;color:#fff;font-weight:600;font-size:17px;flex:1 1 200px}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .note{font-size:14px;color:#4a5160}
+  .fault{font-size:14px;background:#fff6dd;border:1px solid #ecd388;border-radius:8px;padding:6px 10px;margin:8px 0 0}
+  ol.steps{margin:0;padding:0;list-style:none}
+  .steps li{padding:6px 0;border-top:1px solid #eceef2}
+  .steps b{display:inline-block;min-width:64px;font-size:13px;text-transform:uppercase;color:#6a7180}
+  .steps li.done b{color:#17663a}
+  .steps li.failed b{color:#a8161b}
+  .steps small{display:block;color:#4a5160;font-size:14px}
+  .verdict{border-radius:10px;padding:12px 14px;margin-bottom:10px;border:2px solid}
+  .verdict h2{font-size:22px}
+  .good{background:#e9f6ee;border-color:#17663a}
+  .bad{background:#fdecec;border-color:#a8161b}
+  pre{margin:6px 0;background:#fff;border:1px solid #d8dbe2;border-radius:6px;padding:8px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+  #tour{margin-bottom:10px;border-color:#1546b0}
+  [hidden]{display:none!important}
+  footer{margin-top:16px;font-size:14px;color:#4a5160}
+  a{color:#1546b0}
+</style>
+</head>
+<body>
+<main>
+  <h1>A rented server came back. Is it safe to rent again?</h1>
+  <p>A server is a computer that customers rent. This page wipes a returned server's disks (writes over everything stored) and checks the result.</p>
+  <p><strong>In:</strong> one returned server holding made-up customer files. <strong>Out:</strong> ready to rent, or kept back, with the disk and the reason.</p>
+  <div class="cols">
+    <section class="card">
+      <fieldset id="servers"><legend>Which server came back?</legend></fieldset>
+      <label><input type="checkbox" id="skip"><span>Skip reading back (do not check that each disk is really empty)</span></label>
+      <div class="row">
+        <button class="main" id="go" disabled>Clean this server</button>
+        <button id="stop" hidden>Break off the run</button>
+      </div>
+      <p class="note" id="why" hidden></p>
+      <p class="fault" id="fault"></p>
+      <div class="row" style="margin-top:8px">
+        <button id="show-tour">Show me a tour</button>
+        <button id="reset">Reset sample data</button>
+      </div>
+    </section>
+    <section aria-live="polite">
+      <div class="card" id="tour" hidden>
+        <p id="tour-text"></p>
+        <div class="row"><button id="tour-next">Next</button><button id="tour-close">Close tour</button></div>
+      </div>
+      <p class="verdict bad" id="error" hidden></p>
+      <div id="verdict"></div>
+      <div class="card">
+        <h2>What happens, step by step</h2>
+        <ol class="steps" id="steps"></ol>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <p><strong>Real:</strong> the wiping is done by GNU <code>shred</code> on small files that stand in for disks, and every block is read by this app.
+    <strong>Made up:</strong> the servers, customers, serial numbers and files.</p>
+    <p>OpenStack Ironic calls this step between two customers
+    <a href="https://docs.openstack.org/ironic/latest/admin/cleaning.html">cleaning</a>. The US standard on wiping storage,
+    <a href="https://csrc.nist.gov/pubs/sp/800/88/r2/final">NIST SP 800-88 Rev. 2</a>, asks to check that the wipe finished without errors and that the disk is healthy, not to read it all back.
+    Reading every block back, comparing the hardware and going on after a break-off are this demo's own rules.</p>
+  </footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const PAUSE = 800;
+const TOUR = [
+  "Step 1 of 4. Leave Server 2 picked and press Clean this server. It is kept back: disk 2 still holds old data.",
+  "Step 2 of 4. Tick Skip reading back and press Clean this server again. It now passes, and you see what the next customer could read.",
+  "Step 3 of 4. Press Replace disk 2, untick Skip reading back, then press Clean this server.",
+  "Step 4 of 4. That is the whole check. Reset sample data brings back the start."
+];
+let state = null, picked = "s2", running = false, stopping = false, tourAt = 0, notice = "";
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+async function api(path, body) {
+  const options = path === "state" ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})};
+  const response = await fetch("/api/" + path, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request was not accepted.");
+  return data;
+}
+
+function server() { return state.servers.find(s => s.id === picked); }
+
+function resumable() {
+  const run = state.run;
+  return run && !run.done && run.server === picked && run.read_back === !$("skip").checked;
+}
+
+function render() {
+  const run = state.run && state.run.server === picked ? state.run : null;
+  const box = $("servers");
+  box.querySelectorAll("label").forEach(n => n.remove());
+  for (const s of state.servers) {
+    const label = el("label"), input = el("input");
+    input.type = "radio"; input.name = "server"; input.checked = s.id === picked; input.disabled = running;
+    input.onchange = () => { picked = s.id; notice = ""; render(); };
+    label.append(input, el("span", `${s.name}: returned by ${s.customer}, ${s.disks.length} disks` + (s.worn && !s.replaced ? " (one is worn)" : "")));
+    box.append(label);
+  }
+  $("skip").disabled = running;
+  const next = resumable() ? run.steps.findIndex(s => s.status === "waiting") : -1;
+  $("go").disabled = running;
+  $("go").textContent = running ? "Cleaning…" : next > 0 ? `Go on from step ${next + 1}` : "Clean this server";
+  $("reset").disabled = $("show-tour").disabled = running;
+  $("stop").hidden = !running;
+  $("stop").disabled = stopping;
+  $("why").hidden = !running && next <= 0;
+  $("why").textContent = running ? "The choices, the tour and reset are locked while a run is going. Break off the run to use them."
+    : "The run was broken off. Each finished step is saved, so it goes on from there.";
+
+  const worn = state.servers.find(s => s.worn);
+  $("fault").textContent = worn.replaced
+    ? `${worn.name}: disk ${worn.worn} has been replaced by a new, empty disk. The old one still holds data and must be destroyed, not reused.`
+    : `${worn.name} has a worn disk ${worn.worn}: ${state.bad_blocks} of its ${state.blocks} blocks (pieces of ${state.block_bytes / 1024} KB) answer "written" but keep the old data. This fault is put in on purpose.`;
+
+  const list = $("steps");
+  list.replaceChildren();
+  if (!run) {
+    const plan = ["Look for old data on every disk", "Write over each disk", "Read every block back", "Compare the hardware with its record"];
+    for (const title of plan) { const li = el("li"); li.append(el("b", "to do"), " " + title); list.append(li); }
+  } else {
+    for (const s of run.steps) {
+      const li = el("li", undefined, s.status);
+      li.append(el("b", s.status === "waiting" ? "to do" : s.status), " " + s.title);
+      if (s.result) li.append(el("small", s.result));
+      list.append(li);
+    }
+    if (!run.read_back) list.append(el("li", "Reading back is skipped in this run."));
+  }
+  renderVerdict(run);
+  if (notice) $("verdict").prepend(el("p", notice, "fault"));
+}
+
+function renderVerdict(run) {
+  const out = $("verdict");
+  out.replaceChildren();
+  if (!run || !run.done) return;
+  const s = server(), left = run.left_behind, wrong = run.verdict.ready && left.lines > 0;
+  const card = el("div", undefined, "verdict " + (run.verdict.ready && !wrong ? "good" : "bad"));
+  if (!run.verdict.ready) {
+    card.append(el("h2", "Kept back. Do not rent it out."), el("p", run.verdict.reason));
+  } else if (wrong) {
+    card.append(el("h2", "The run says ready to rent. It is wrong."),
+      el("p", `Nothing was read back. The next customer could have read ${left.lines.toLocaleString("en-US")} lines left by ${s.customer} on disk ${left.disk}.`));
+  } else {
+    card.append(el("h2", "Ready to rent."), el("p", run.verdict.reason),
+      el("p", "Looked at once more, as the next customer could: no old lines on any disk.", "note"));
+  }
+  if (left.lines > 0) card.append(el("p", `Some of the old lines still on disk ${left.disk}:`), el("pre", left.samples.join("\n")));
+  if (s.worn && !s.replaced) {
+    const button = el("button", `Replace disk ${s.worn}`);
+    button.disabled = running;
+    button.onclick = () => act(async () => {
+      state = await api("replace", {server: s.id});
+      notice = `Disk ${s.worn} replaced. Press Clean this server to run it again.`;
+    });
+    card.append(button);
+  }
+  out.append(card);
+}
+
+async function act(work) {
+  $("error").hidden = true;
+  notice = "";
+  try {
+    await work();
+  } catch (problem) {
+    $("error").textContent = problem instanceof TypeError ? "The app could not be reached. Try again." : problem.message;
+    $("error").hidden = false;
+    running = false;
+    try { state = await api("state"); } catch (e) { /* the message above already says so */ }
+  }
+  render();
+}
+
+$("go").onclick = () => act(async () => {
+  running = true; stopping = false;
+  render();
+  if (!resumable()) state = await api("run", {server: picked, read_back: !$("skip").checked});
+  render();
+  while (!state.run.done && !stopping) {
+    await new Promise(r => setTimeout(r, PAUSE));
+    if (stopping) break;
+    state = await api("run/step");
+    render();
+  }
+  running = false;
+  if (state.run.done) setTimeout(() => $("verdict").scrollIntoView({behavior: "smooth", block: "nearest"}));
+});
+$("stop").onclick = () => { stopping = true; $("stop").disabled = true; };
+$("skip").onchange = () => { notice = ""; render(); };
+async function startOver() {
+  state = await api("reset");
+  picked = "s2"; $("skip").checked = false; $("tour").hidden = true;
+}
+$("reset").onclick = () => act(startOver);
+
+function tour() {
+  $("tour").hidden = false;
+  $("tour-text").textContent = TOUR[tourAt];
+  $("tour-next").hidden = tourAt === TOUR.length - 1;
+  $("tour-close").textContent = tourAt === TOUR.length - 1 ? "Finish tour" : "Close tour";
+  $("tour").scrollIntoView({block: "nearest"});
+}
+$("show-tour").onclick = () => act(async () => { await startOver(); tourAt = 0; tour(); });
+$("tour-next").onclick = () => { tourAt++; tour(); };
+$("tour-close").onclick = () => { $("tour").hidden = true; };
+
+act(async () => {
+  state = await api("state");
+  if (state.run) { picked = state.run.server; $("skip").checked = !state.run.read_back; }
+});
+</script>
+</body>
+</html>
