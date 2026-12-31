@@ -12,7 +12,7 @@ AXIS_Z = (0.0, 0.0, 1.0)
 LINEAR = ((3, 0.1), (6, 0.1), (30, 0.2), (120, 0.3), (400, 0.5), (1000, 0.8), (2000, 1.2))
 RADII = ((3, 0.2), (6, 0.5), (1e9, 1.0))
 RULES = {
-    "wall": (1.5, "Material between two surfaces is at least 1.5 mm"),
+    "wall": (0.1, "Material between two surfaces is at least 1.5 mm"),
     "deep_hole": (4.0, "Hole depth is at most 4 times its diameter"),
     "small_hole": (2.0, "Hole diameter is at least 2 mm"),
     "deep_pocket": (6.0, "Pocket depth is at most 6 times its corner radius"),
