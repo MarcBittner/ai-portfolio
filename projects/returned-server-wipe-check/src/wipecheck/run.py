@@ -14,7 +14,7 @@ def new(folder: Path, server: str, read_back: bool, replaced: bool) -> dict:
     steps += [{"kind": "wipe", "disk": n, "title": f"Write over all of disk {n}"} for n in numbers]
     if read_back:
         steps += [{"kind": "read", "disk": n, "title": f"Read back disk {n}, every block"} for n in numbers]
-    steps += [{"kind": "hardware", "title": "Compare the hardware with its record"}]
+    steps += [{"kind": "hardware", "title": "Check the disks against the server's record"}]
     for step in steps:
         step |= {"status": "waiting", "result": ""}
     return {

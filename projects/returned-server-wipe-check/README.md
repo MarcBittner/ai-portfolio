@@ -19,7 +19,7 @@ The servers, customers, serial numbers and files are made up. One disk has a fau
 1. Leave **Server 2** picked and press **Clean this server**. The steps run one by one. The answer is **Kept back**: 8 blocks of disk 2 still hold old data, and sample lines are shown.
 2. Tick **Skip reading back** and press **Clean this server** again. The run now says ready to rent. The page says it is wrong and shows what the next customer could have read.
 3. Press **Replace disk 2**, untick **Skip reading back**, and press **Clean this server**. The answer is **Ready to rent**.
-4. Press **Reset sample data**, start a run, and press **Break off the run**. Press **Go on from step** to finish from where it stopped.
+4. Press **Start over**, start a run, and press **Stop the run**. Press **Go on from step** to finish from where it stopped.
 
 ## What it does
 
