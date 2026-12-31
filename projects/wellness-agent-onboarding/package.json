@@ -1,0 +1,14 @@
+{
+  "name": "wellness-agent-onboarding",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "eval": "node src/eval-gate.ts"
+  },
+  "devDependencies": { "@types/node": "22.18.0", "typescript": "5.9.2" }
+}

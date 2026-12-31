@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wellness agent onboarding desk</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Wellness agent onboarding desk</h1>
+  <p>Bring a gym's customer export in, run its front-desk agent, then start a spa group from the same parts.</p>
+  <p class="note">All businesses, people and records are made up. The CRM is a stand-in. No language model is behind this: the replies come from a written planner in the model's place, calling the same tools a model would.</p>
+</header>
+<section id="tour" aria-live="polite">
+  <div><b id="tour-n"></b> <span id="tour-text"></span></div>
+  <div class="row"><button id="tour-do" class="primary">Do this step</button><button id="tour-back">Back</button><button id="tour-next">Next</button></div>
+</section>
+<div class="bar">
+  <label>Client <select id="client"><option value="gym">Copperline Gym</option></select></label>
+  <button id="reset">Start over</button>
+  <span id="counts"></span>
+</div>
+<nav id="tabs">
+  <button data-tab="data">1 Data</button><button data-tab="chat">2 Agent</button><button data-tab="setup">3 Client setup</button><button data-tab="evals">4 Release</button><button data-tab="audit">5 Audit</button>
+</nav>
+<p id="error" role="alert" hidden></p>
+<main>
+  <section data-panel="data">
+    <h2>The client's export</h2>
+    <details><summary>Show the raw export file</summary><pre id="raw"></pre></details>
+    <button id="ingest" class="primary">Read the export</button>
+    <p id="tally"></p>
+    <ul id="rows" class="cards"></ul>
+  </section>
+  <section data-panel="chat" hidden>
+    <h2>A customer writes</h2>
+    <label>Who writes <select id="member"></select></label>
+    <div class="row" id="quick"></div>
+    <label>Message <textarea id="text" rows="2" maxlength="300"></textarea></label>
+    <button id="send" class="primary">Send</button>
+    <ol id="steps" class="cards"></ol>
+    <h3>Waiting for a person</h3>
+    <ul id="approvals" class="cards"></ul>
+    <h3>Confirmations queued</h3>
+    <ul id="sent" class="cards"></ul>
+  </section>
+  <section data-panel="setup" hidden>
+    <h2>Client settings</h2>
+    <p>Everything a client changes is on this page. Tools, guardrails, checks and policy wording are shared.</p>
+    <div id="second">
+      <button id="start-second" class="primary">Start Mossbank Spas from Copperline's parts</button>
+    </div>
+    <div id="reuse"></div>
+    <form id="settings">
+      <button type="button" id="own">Fill in this client's own values</button>
+      <label>Business name <input name="business"></label>
+      <div class="two"><label>Customers are called <input name="person"></label><label>Bookings are called <input name="booking"></label></div>
+      <label>Tone <select name="tone"><option>friendly</option><option>formal</option></select></label>
+      <div class="two"><label>Opens (hour) <input name="open" inputmode="numeric"></label><label>Closes (hour) <input name="close" inputmode="numeric"></label></div>
+      <label class="check"><input type="checkbox" name="sunday"> Open on Sunday</label>
+      <div class="two"><label>Refund paid without a person, up to $ <input name="refundLimit" inputmode="numeric"></label><label>Longest freeze, months <input name="freezeMax" inputmode="numeric"></label></div>
+      <fieldset><legend>Column names in the client's export</legend><div class="two" id="columns"></div></fieldset>
+      <label>Plans, one a line: CODE, name, fee <textarea name="plans" rows="4"></textarea></label>
+      <button class="primary">Save settings</button>
+      <p id="saved"></p>
+    </form>
+  </section>
+  <section data-panel="evals" hidden>
+    <h2>Release gate</h2>
+    <p>Fixed conversations with the outcomes this client signed off, run against the current settings. One failure stops the release.</p>
+    <button id="run-evals" class="primary">Run the conversations</button>
+    <p id="verdict"></p>
+    <ul id="results" class="cards"></ul>
+  </section>
+  <section data-panel="audit" hidden>
+    <h2>Audit trail</h2>
+    <p>Written by this visit, one JSON line per event.</p>
+    <p><a id="download" class="button primary" href="/api/audit.jsonl" download>Download the audit file</a> <button id="show-audit">Show the last 15 lines</button></p>
+    <pre id="audit"></pre>
+    <h3>The shared parts</h3>
+    <ul id="parts" class="cards"></ul>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
