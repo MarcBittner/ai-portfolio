@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What can a data pipeline reach in production?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#14202b;--mute:#55636f;--line:#d6dde3;--bg:#f4f6f8;--card:#fff;--go:#0b5cad;--yes:#146c43;--no:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:14px 14px 210px}
+h1{font-size:1.45rem;line-height:1.2;margin:4px 0 8px}
+h2{font-size:1.1rem;margin:0 0 8px}
+p{margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 12px;min-width:0}
+button{font:inherit;border:1px solid var(--go);border-radius:8px;background:#fff;color:var(--go);padding:9px 12px;cursor:pointer}
+button.main{background:var(--go);color:#fff;font-weight:600;font-size:1.05rem;width:100%;max-width:420px}
+button:disabled{opacity:.5;cursor:default}
+select,input[type=date]{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+summary{cursor:pointer;color:var(--go);padding:4px 0}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:6px 8px;min-width:0}
+fieldset label{display:inline-block;margin:2px 12px 2px 0;font-family:ui-monospace,monospace;font-size:.85rem}
+textarea{width:100%;height:260px;font:12.5px/1.4 ui-monospace,monospace;padding:8px;border:1px solid var(--line);border-radius:8px}
+pre{background:#0f1b26;color:#e6edf3;border-radius:8px;padding:10px;font-size:12px;overflow:auto;max-height:380px;margin:6px 0;max-width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.banner{border-radius:10px;padding:12px;color:#fff;font-weight:600;margin:0 0 10px}
+.banner.pass{background:var(--yes)}.banner.stop{background:var(--no)}
+.banner ul{margin:6px 0 0;padding-left:20px;font-weight:400}
+.row{border:1px solid var(--line);border-left:6px solid var(--yes);border-radius:8px;padding:8px 10px;margin:0 0 8px;overflow-wrap:anywhere}
+.row.bad{border-left-color:var(--no);background:#fff4f3}
+.row.moved{box-shadow:0 0 0 3px #f2a900}
+.verdict{display:inline-block;min-width:70px;font-weight:700}
+.good{color:var(--yes)}.wrong{color:var(--no)}
+.chip{display:inline-block;font-size:.78rem;border:1px solid var(--line);border-radius:20px;padding:1px 8px;margin:3px 4px 0 0;color:var(--mute);background:#eef1f4}
+.chip.stops{border-color:var(--yes);color:var(--yes);background:#fff}
+.note{color:var(--mute);font-size:.9rem;margin:4px 0 0}
+.err{color:var(--no);font-weight:600}
+.mute{color:var(--mute);font-size:.9rem}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}h1{font-size:1.8rem}}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#14202b;color:#fff;border-radius:12px;padding:12px;box-shadow:0 8px 30px #0006;z-index:5}
+#tour button{margin-right:8px;margin-top:6px}
+.lit{outline:3px solid #f2a900;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>A program asks to read patient data. What can it reach?</h1>
+<p><b>In:</b> a request: which hospital, which database columns, until what day. <b>Out:</b> the cloud settings change that would grant it, and a yes or no for each thing the program could then do.</p>
+<div class="card" id="request">
+  <h2>The request (made up)</h2>
+  <p id="summary">Loading the request…</p>
+  <button class="main" id="run" disabled>Show what it can reach</button>
+  <p class="err" id="error" hidden></p>
+  <details id="edit"><summary>Change the request</summary>
+    <p><label>Hospital <select id="tenant"></select></label> <label>Last day <input type="date" id="end"></label></p>
+    <div id="tables"></div>
+  </details>
+  <div class="btns"><button id="tourbtn" disabled>Tour (4 steps)</button><button id="reset" disabled>Start over</button></div>
+</div>
+<div id="result" hidden>
+  <div id="banner" class="banner" aria-live="polite"></div>
+  <div class="cols">
+    <section class="card" id="answers">
+      <h2>What this access can do</h2>
+      <p class="mute">Up to three locks can stop each thing: AWS's permission rules (IAM), the network rules, and the database's own rules.</p>
+      <div id="rows"></div>
+    </section>
+    <div>
+      <section class="card" id="policycard">
+        <h2>Change the rule and watch the answers move</h2>
+        <p class="mute">This is the AWS permission rule inside the change. Press a button or edit the text.</p>
+        <div class="btns"><button id="star">Put a star for the database user</button><button id="primary">Allow the primary database too</button><button id="undo" disabled>Undo my edits</button></div>
+        <textarea id="policy" spellcheck="false" maxlength="4000" aria-label="Permission policy"></textarea>
+        <div class="btns"><button id="apply" disabled>Check my edited rule</button></div>
+        <p class="mute" id="applywhy">Edit the text to switch this button on.</p>
+        <p class="err" id="perror" hidden></p>
+        <details><summary>What IAM answers for each sign-in</summary><div id="signins"></div></details>
+      </section>
+      <section class="card" id="change">
+        <h2>The change, as reviewers would see it</h2>
+        <p class="mute">Terraform is cloud settings written as code. It goes into a pull request: a proposed change that is reviewed before it goes live.</p>
+        <details open><summary>access.tf (Terraform)</summary><pre id="tf"></pre></details>
+        <details><summary>rows.sql (one hospital only, run in the database)</summary><pre id="sql"></pre></details>
+      </section>
+    </div>
+  </div>
+</div>
+<section class="card">
+  <h2>What is real here and what is not</h2>
+  <p class="mute">All hospitals, patients and messages are made up. No AWS account is behind this page.</p>
+  <p class="mute"><b>Real:</b> the database answers come from PostgreSQL 17, which creates the user, its grants and its row rules, tries each statement and then rolls everything back. The Terraform file for the first request passed <code>terraform validate</code> with the AWS and PostgreSQL providers when this page was built.</p>
+  <p class="mute"><b>Computed by this page:</b> the IAM answers, following <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">AWS's published evaluation order</a>, for the rule shown only (no organisation-wide rules or permission boundaries). Also the network answers, and that a read copy refuses writes: one database here stands for both the main database and its copy. The network answers assume the pipeline's network group has no other outbound rule. In a real pipeline, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-custom-policy-checks.html">IAM Access Analyzer's custom policy checks</a> can ask AWS itself about a rule before the merge; this page does not call it.</p>
+  <p class="mute">Sign-in by IAM is <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html">offered for PostgreSQL, MySQL and MariaDB</a>. SQL Server is not on that list: there the way is a rotated password kept in AWS Secrets Manager. For Aurora the rule names a whole cluster rather than one instance, so this copy-only rule is written for RDS.</p>
+  <p class="mute">The last day ends new sign-ins; a connection already open stays open. AWS says CloudTrail does not log these sign-ins, so the database's own connection log has to.</p>
+</section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <div id="tourtext"></div>
+  <button id="tournext">Next</button><button id="tourclose">Close tour</button>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+let start,result=null,busy=false,before={},generated="";
+
+function request(){
+  const columns={};
+  for(const box of document.querySelectorAll("#tables input:checked"))(columns[box.dataset.table]??=[]).push(box.value);
+  return {tenant:$("tenant").value,columns,end:$("end").value};
+}
+function summary(){
+  const r=request(),names=Object.keys(r.columns),n=Object.values(r.columns).flat().length;
+  const asked=(r.columns.patients||[]).includes("patient_name")?"Patient names are asked for.":"Patient names are not asked for.";
+  $("summary").textContent=`A data pipeline (a program that copies data) asks to read ${names.length} database table${names.length===1?"":"s"} (${names.join(", ")||"none ticked"}; ${n} column${n===1?"":"s"}) of ${start.tenants[r.tenant]}, up to ${r.end||"a day not yet given"}. ${asked}`;
+}
+function fill(){
+  $("tenant").replaceChildren(...Object.entries(start.tenants).map(([k,v])=>new Option(v,k)));
+  $("end").value=start.end;
+  $("tables").replaceChildren(...Object.entries(start.tables).map(([table,cols])=>{
+    const set=el("fieldset");set.append(el("legend",table));
+    for(const c of cols){const label=el("label"),box=el("input");box.type="checkbox";box.value=c;box.dataset.table=table;
+      box.checked=(start.default[table]||[]).includes(c);label.append(box," "+c);set.append(label)}
+    return set}));
+  summary();
+}
+function buttons(edited){
+  $("apply").disabled=busy||!edited;
+  $("undo").disabled=busy||$("policy").value===generated;
+  $("star").disabled=$("primary").disabled=busy;
+  $("applywhy").textContent=edited?"Edited, not checked yet.":"Edit the text to switch this button on.";
+}
+async function run(edited){
+  if(busy)return false;
+  busy=true;$("run").disabled=true;$("error").hidden=$("perror").hidden=true;$("run").textContent="Asking the database…";
+  const body=request();if(edited)body.policy=$("policy").value;
+  const where=edited?$("perror"):$("error");
+  let ok=false;
+  try{
+    const res=await fetch("api/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok){where.textContent=typeof data.error==="string"?data.error:"The check could not run. Try again.";where.hidden=false}
+    else{
+      before=result&&edited?Object.fromEntries(result.rows.map(r=>[r.id,r.can+JSON.stringify(r.locks)])):{};
+      result=data;if(!edited){generated=data.policy;$("policy").value=data.policy}
+      draw();ok=true;
+    }
+  }catch(e){where.textContent="The server did not answer. Try again.";where.hidden=false}
+  busy=false;$("run").disabled=false;$("run").textContent="Show what it can reach";
+  buttons(!ok&&edited);
+  return ok;
+}
+const words={stops:"stops it",passes:"lets it through"};
+function draw(){
+  $("result").hidden=false;
+  const b=$("banner");b.className="banner "+(result.passes?"pass":"stop");
+  b.replaceChildren(el("div",result.passes?"The automatic check lets this change through: the program reaches what it asked for, and nothing else on this list.":"The automatic check STOPS this change. These answers are not as they should be:"));
+  if(!result.passes){const ul=el("ul");for(const s of result.stops)ul.append(el("li",s));b.append(ul)}
+  $("rows").replaceChildren(...result.rows.map(r=>{
+    const moved=before[r.id]!==undefined&&before[r.id]!==r.can+JSON.stringify(r.locks);
+    const d=el("div",undefined,"row"+(r.ok?"":" bad")+(moved?" moved":""));d.dataset.id=r.id;
+    const head=el("div");head.append(el("span",r.can?"CAN":"CANNOT","verdict "+(r.can===r.wanted?"good":"wrong"))," ",el("b",r.question));d.append(head);
+    for(const [name,state] of Object.entries(r.locks))d.append(el("span",name+": "+words[state],"chip "+state));
+    if(moved)d.append(el("span","changed by your edit","chip"));
+    if(r.note)d.append(el("p",r.note,"note"));
+    if(r.evidence.length){const det=el("details");det.append(el("summary","What PostgreSQL answered"));
+      det.append(el("pre",r.evidence.map(e=>`as ${e.as}> ${e.sql}\n   ${e.answer}`).join("\n")));d.append(det)}
+    return d}));
+  $("signins").replaceChildren(el("pre",result.signins.map(s=>`${s.instance==="primary"?"main database":"read copy"}, ${s.user}: ${s.iam}\n  ${s.arn}`).join("\n")));
+  $("tf").textContent=result.terraform;$("sql").textContent=result.sql;
+}
+function change(fn){
+  try{const p=JSON.parse($("policy").value),s=[].concat(p.Statement)[0];s.Resource=[].concat(s.Resource);if(!s.Resource.every(a=>typeof a==="string"))throw 0;fn(s);$("policy").value=JSON.stringify(p,null,2)}
+  catch(e){$("perror").textContent="The button cannot change this text: it is no longer a rule with a Resource line. Press “Undo my edits”.";$("perror").hidden=false;buttons(true);return}
+  run(true);
+}
+$("star").onclick=()=>change(s=>s.Resource=[...new Set(s.Resource.map(a=>a.replace(/\/[^/]*$/,"/*")))]);
+$("primary").onclick=()=>change(s=>{const user=(s.Resource[0]||"").split("/").pop()||"*",a=start.arns.primary.replace("USER",user);if(!s.Resource.includes(a))s.Resource.push(a)});
+$("undo").onclick=()=>{$("policy").value=generated;run(false)};
+$("apply").onclick=()=>run(true);
+$("policy").oninput=()=>buttons(true);
+$("run").onclick=async()=>{if(await run(false))$("banner").scrollIntoView({behavior:"smooth"})};
+function stale(){summary();result=null;before={};$("result").hidden=true;$("error").hidden=true}
+$("edit").addEventListener("change",()=>{endTour();stale()});
+$("reset").onclick=()=>{endTour();fill();stale();generated="";$("perror").hidden=true;$("edit").open=false;document.querySelectorAll("details").forEach(d=>d.open=!!d.querySelector("#tf"));scrollTo(0,0)};
+
+const steps=[
+ ["request","1 of 4. A program asks for access to a hospital database. Press “Show what it can reach”, or Next does it."],
+ ["answers","2 of 4. Each line is one thing the new access can or cannot do, and which lock stops it. The database answers come from a real PostgreSQL."],
+ ["policycard","3 of 4. Press “Put a star for the database user”. The program could then sign in as the product's own user, and answers turn to CAN."],
+ ["change","4 of 4. This is what a reviewer would see: the Terraform and the row rule. “Undo my edits” or “Start over” brings the first version back."]];
+let at=-1;
+function show(){
+  document.querySelectorAll(".lit").forEach(n=>n.classList.remove("lit"));
+  const [id,text]=steps[at];$("tourtext").textContent=text;$("tour").hidden=false;
+  $("tournext").textContent=at===steps.length-1?"Finish":"Next";
+  $("tourclose").hidden=at===steps.length-1;
+  $(id).classList.add("lit");$(id).scrollIntoView({behavior:"smooth",block:"start"});
+}
+function endTour(){at=-1;$("tour").hidden=true;document.querySelectorAll(".lit").forEach(n=>n.classList.remove("lit"))}
+$("tourbtn").onclick=()=>{at=0;show()};
+$("tournext").onclick=async()=>{
+  if(at===steps.length-1)return endTour();
+  if(!result&&!await run(false))return endTour();
+  at++;show();
+};
+$("tourclose").onclick=endTour;
+fetch("api/start").then(r=>r.json()).then(s=>{start=s;fill();$("run").disabled=$("tourbtn").disabled=$("reset").disabled=false}).catch(()=>{$("summary").textContent="The server did not answer. Reload the page."});
+</script>
+</body>
+</html>
