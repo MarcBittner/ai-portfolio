@@ -76,7 +76,7 @@ a{color:var(--blue)}
 <script>
 const $=id=>document.getElementById(id);
 let S=null,lastGate=null,lastFilter=null;
-function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs))k.startsWith('on')?e[k]=v:(v!==false&&e.setAttribute(k,v===true?'':v));e.append(...kids.flat().filter(x=>x!==null&&x!==false));return e}
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs))k.startsWith('on')?e[k]=v:(v!==false&&v!==undefined&&e.setAttribute(k,v===true?'':v));e.append(...kids.flat().filter(x=>x!==null&&x!==false));return e}
 async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'the server refused that input ('+r.status+')');return d}
 async function act(fn){$('msg').textContent='';try{await fn();await load()}catch(e){$('msg').textContent=e.message;$('msg').scrollIntoView({block:'center'})}}
 function options(sel,list){const old=sel.value;sel.replaceChildren(...list.map(([v,t])=>el('option',{value:v},t)));if(list.some(x=>x[0]===old))sel.value=old}
