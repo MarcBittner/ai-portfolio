@@ -29,7 +29,10 @@ def parse(opt, raw):
         return None
     text = str(raw).strip()
     if opt["kind"] == "int":
-        return int(text.replace(",", "").replace("_", ""))
+        digits = text.replace(",", "").replace("_", "")
+        if not digits.isdecimal() or len(digits) > 12:
+            raise ValueError("use a whole number")
+        return int(digits)
     if opt["kind"] == "bool":
         if text.lower() not in ("true", "false"):
             raise ValueError("use true or false")
@@ -105,7 +108,7 @@ def build(source, day="Thursday", clock="10:30", overrides=None, upgrades=None, 
     in_session = day in DAYS[:5] and OPEN <= time(hour, minute) < CLOSE
     if target == "Production" and restarts and in_session:
         find("block", "window", f"{day} {clock} Eastern is inside trading hours (09:30 to 16:00) and "
-             f"{len(restarts)} components restart.", "Plan it before 09:30, after 16:00 or on a weekend.")
+             f"these restart: {', '.join(restarts)}.", "Plan it before 09:30, after 16:00 or on a weekend.")
     if not bumps and not any(r["changed"] for r in rows):
         find("note", "empty", f"{source} and {target} already match.", "Nothing to deploy.")
 
