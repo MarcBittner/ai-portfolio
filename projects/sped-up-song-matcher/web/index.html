@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sped-up song matcher</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+  <header>
+    <h1>A fan sped a song up. Can a program still name it?</h1>
+    <p class="lede">Change the speed and key (how high it sounds) of a made-up tune. Two programs listen and
+      say which of 20 tunes it is: one matches a <b>fingerprint</b> (a short code computed from sound), one is a
+      small <b>network</b> (a program that learned from examples).</p>
+  </header>
+
+  <div id="tour" class="tour" hidden role="status">
+    <span id="tour-text"></span>
+    <button type="button" id="tour-next" class="quiet"></button>
+  </div>
+
+  <div id="error" class="error" hidden role="alert">
+    <span>The app did not answer.</span>
+    <button type="button" id="retry" class="quiet">Try again</button>
+  </div>
+
+  <div class="layout">
+    <form id="controls" class="panel">
+      <label for="piece">Tune</label>
+      <select id="piece"></select>
+      <label for="speed">Speed <output id="speed-out">100%</output></label>
+      <input type="range" id="speed" min="80" max="125" step="5" value="100">
+      <label for="key">Key <output id="key-out">as written</output></label>
+      <input type="range" id="key" min="-4" max="4" step="1" value="0">
+      <p class="hint">A half tone is one step on a piano.</p>
+      <button type="submit" id="ask" disabled>Ask both</button>
+      <button type="button" id="tour-start" class="link">Show me how, in 4 steps</button>
+    </form>
+
+    <section class="answers" aria-live="polite">
+      <p id="waiting" class="panel empty">You get: the changed tune to play, and the name each program gives it,
+        marked right or wrong.</p>
+      <div id="answer" hidden>
+        <p id="asked"></p>
+        <div class="players">
+          <label>Changed tune <audio id="changed" controls></audio></label>
+          <label>As written <audio id="original" controls></audio></label>
+        </div>
+        <div class="cards">
+          <article id="card-fp" class="panel">
+            <h2>Fingerprint</h2>
+            <p class="who">Chromaprint, an open program built to find near-exact copies</p>
+            <p class="says"></p><p class="why"></p>
+          </article>
+          <article id="card-net" class="panel">
+            <h2>Trained network</h2>
+            <p class="who">Small, trained here on tunes it is not asked about</p>
+            <p class="says"></p><p class="why"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section id="results" class="panel">
+    <h2>Where each one stops</h2>
+    <p>Each square: how many of 20 tunes, never used in training, were named correctly at that speed and key.
+      The outlined square is your slider setting.</p>
+    <p id="totals"></p>
+    <div class="grids">
+      <div><h3>Fingerprint</h3><div class="scroll"><table id="grid-fp"></table></div></div>
+      <div><h3>Trained network</h3><div class="scroll"><table id="grid-net"></table></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>The tunes are made up by a program and played by a small synthesizer. Real recordings, with voices and
+      rooms, are much harder, so these numbers say nothing about real songs.</p>
+    <p>The answers and sounds were recorded when the app was built. The network learned from tunes changed with the
+      same tool (Rubber Band) that changes them here.</p>
+    <button type="button" id="reset" class="quiet">Reset sample data</button>
+  </footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

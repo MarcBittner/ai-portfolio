@@ -18,7 +18,7 @@ from splits import CHECK_SEEDS, SEED, SHELF_SEEDS, TRAIN_SEEDS
 from synth import SR, tune
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
-from songmatch.judge import FALSE_NAME_RATE, bar_from_checks  # noqa: E402
+from songmatch.judge import FALSE_NAME_RATE, bar_from_checks
 
 DATA = Path(__file__).parent.parent / "data"
 SPEEDS = list(range(80, 126, 5))
