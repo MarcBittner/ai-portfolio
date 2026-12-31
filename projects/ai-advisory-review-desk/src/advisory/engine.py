@@ -142,7 +142,9 @@ def review(client: str, usage_csv: str = "", rate: int | None = None, days: int 
 
 def note(r: dict) -> str:
     t = r["totals"]
-    names = lambda rows: ", ".join(x["name"] for x in rows) or "none"
+    def names(rows):
+        return ", ".join(x["name"] for x in rows) or "none"
+
     by = {v: [x for x in r["live"] if x["verdict"] == v] for v in RULES}
     lines = [
         f"Monthly AI review: {r['name']}",
