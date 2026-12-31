@@ -32,7 +32,7 @@ class Deps:
     customer: str
     email: str
     trace: list[dict]
-    use_model: bool = False
+    reading: tuple[reader.Reading, str] | None = None
 
     def note(self, kind: str, title: str, detail: str = "") -> None:
         self.trace.append({"n": len(self.trace) + 1, "kind": kind, "title": title, "detail": detail})
@@ -78,7 +78,7 @@ def look_up_account(ctx: RunContext[Deps]) -> dict:
 
 def read_message(ctx: RunContext[Deps]) -> dict:
     """The customer's message as a typed reading."""
-    got, how = reader.read(ctx.deps.email, ctx.deps.use_model)
+    got, how = ctx.deps.reading or (reader.by_rules(ctx.deps.email), "rules")
     ctx.deps.note("read", f"Message read as '{got.intent}' ({how})", ", ".join(got.invoices))
     return got.model_dump()
 
@@ -264,10 +264,10 @@ def _finish(run: dict, deps: Deps, result) -> dict:
     return run
 
 
-def start(world: World, case_id: str, email: str | None = None, use_model: bool = False) -> dict:
+def start(world: World, case_id: str, email: str | None = None, reading: tuple[reader.Reading, str] | None = None) -> dict:
     case = CASES[case_id]
     run = {"id": f"R{len(world.runs) + 1}", "case": case_id, "email": (email or case["email"])[:600], "trace": []}
-    deps = Deps(world, case_id, case["customer"], run["email"], run["trace"], use_model)
+    deps = Deps(world, case_id, case["customer"], run["email"], run["trace"], reading)
     deps.note("start", f"Case: {case['title']}", CUSTOMERS[case["customer"]]["name"])
     world.runs[run["id"]] = run
     return _finish(run, deps, agent.run_sync(f"Handle this case: {case['title']}", deps=deps, model=_model(deps)))

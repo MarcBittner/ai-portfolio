@@ -20,7 +20,7 @@ def by_rules(text: str) -> Reading:
     t = text.lower()
     if re.search(r"write[ -]?off|forgive|waive", t):
         intent = "write_off_demand"
-    elif re.search(r"damag|short|took .* off|deduct|missing", t):
+    elif re.search(r"damag|broke|crush|short|held back|took .* off|deduct|missing", t):
         intent = "deduction"
     elif re.search(r"we paid it|already paid|paid it with", t):
         intent = "says_paid"
@@ -44,7 +44,7 @@ def read(text: str, use_model: bool) -> tuple[Reading, str]:
         body = {"messages": [{"role": "system", "content": system}, {"role": "user", "content": text}], "max_tokens": 120, "temperature": 0}
         req = urllib.request.Request(url + "/v1/chat/completions", json.dumps(body).encode(), {"content-type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=8) as r:  # noqa: S310 - operator URL
+            with urllib.request.urlopen(req, timeout=20) as r:  # noqa: S310 - operator URL
                 d = json.loads(r.read())
             if d.get("x_tier") != "offline":
                 raw = d["choices"][0]["message"]["content"]

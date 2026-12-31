@@ -90,7 +90,7 @@ async function api(path,body){
   return d;
 }
 async function act(fn){
-  if(busy)return;busy=true;$('msg').textContent='Working...';
+  if(busy)return;busy=true;$('msg').textContent='Working... a message you changed can take up to 20 seconds.';
   try{await fn();$('msg').textContent=''}catch(e){$('msg').textContent=e.message;$('score').textContent=''}
   busy=false;
 }

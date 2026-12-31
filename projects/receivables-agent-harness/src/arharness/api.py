@@ -9,7 +9,7 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from . import agent, evals
+from . import agent, evals, reader
 from .world import CASES, CUSTOMERS, GUARDS, INVOICES, World, days_late
 
 app = FastAPI(title="Receivables agent harness", docs_url=None, redoc_url=None)
@@ -84,15 +84,21 @@ def state(x_session: str = Header()):
 
 @app.post("/api/run")
 def run(body: RunIn, x_session: str = Header()):
+    reading = None
+    if body.email and body.email != CASES[body.case]["email"]:
+        with _lock:
+            world(x_session)
+            now = time.monotonic()
+            _model_calls[:] = [t for t in _model_calls if now - t < 60]
+            use_model = len(_model_calls) < 10
+            if use_model:
+                _model_calls.append(now)
+        # outside the lock: a slow model must not stall other visitors
+        reading = reader.read(body.email, reading)
     with _lock:
         w = world(x_session)
         if len(w.runs) >= 40:
             raise HTTPException(429, "Press Reset: this session holds 40 runs")
-        now = time.monotonic()
-        _model_calls[:] = [t for t in _model_calls if now - t < 60]
-        use_model = bool(body.email) and body.email != CASES[body.case]["email"] and len(_model_calls) < 10
-        if use_model:
-            _model_calls.append(now)
         w.lose_reply = body.lose_reply
         r = agent.start(w, body.case, body.email, use_model)
         w.lose_reply = False if r["status"] != "waiting" else w.lose_reply
