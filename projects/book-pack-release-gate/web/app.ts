@@ -20,11 +20,11 @@ function scoreCard(title: string, s: Score, calls: number): HTMLElement {
   const card = el("div", "", "card");
   const money = cost(s, calls, num("pricein"), num("priceout"), num("count"));
   card.append(el("strong", title),
-    el("div", `${s.unusable} unusable answers`, s.unusable ? "bad" : "ok"),
-    el("div", `${s.rejected} picks rejected by a check`, s.rejected ? "bad" : "ok"),
-    el("div", `${s.silent} books that pass every check, but the specialist would not send`, s.silent ? "bad" : "ok"),
+    el("div", `Unusable answers: ${s.unusable}`, s.unusable ? "bad" : "ok"),
+    el("div", `Picks rejected by a check: ${s.rejected}`, s.rejected ? "bad" : "ok"),
+    el("div", `Passed every check, specialist would not send: ${s.silent}`, s.silent ? "bad" : "ok"),
     el("div", `${s.fromModel} books picked by the model, ${s.fromRules} by the rules`));
-  if (s.short) card.append(el("div", `${s.short} places left empty: no book passes`, "bad"));
+  if (s.short) card.append(el("div", `Places left empty because no book passes: ${s.short}`, "bad"));
   card.append(el("div", calls ? `$${money.toFixed(2)} for ${num("count")} students, slowest answer ${s.slowestMs} ms` : "No model cost or wait"));
   return card;
 }
@@ -86,7 +86,7 @@ function reset(): void {
 
 const TOUR: [string, string, () => void][] = [
   ["s-gate", "Three ways to pick the same packs, scored on six labelled students. The new prompt is cheaper and faster, and is still blocked. The reasons are listed here.", () => {}],
-  ["s-pack", "This answer was cut off half way. The teacher never sees that: the rules fill the pack.", () => show("S-04", "candidate")],
+  ["s-pack", "This answer was cut off half way. No broken pack goes out: the rules fill it.", () => show("S-04", "candidate")],
   ["s-pack", "Here the model says a book practises silent e. The book does not, so the pick is rejected.", () => show("S-02", "candidate")],
   ["s-pack", "The red outline passes every check. Only the specialist's labels catch it: the book is far too easy.", () => show("S-03", "candidate")],
   ["s-student", "Only skills, interests, language and read books go to the model. The name, school and note stay here.", () => show("S-01", "candidate")],

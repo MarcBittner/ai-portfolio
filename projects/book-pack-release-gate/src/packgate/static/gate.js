@@ -85,11 +85,11 @@ export function score(students, calls) {
 export function gate(current, candidate, maxSilent, maxMs) {
     const why = [];
     if (candidate.unusable > current.unusable)
-        why.push(`${candidate.unusable} unusable answers, the current prompt has ${current.unusable}`);
+        why.push(`unusable answers: ${candidate.unusable}, the current prompt has ${current.unusable}`);
     if (candidate.rejected > current.rejected)
-        why.push(`${candidate.rejected} rejected picks, the current prompt has ${current.rejected}`);
+        why.push(`rejected picks: ${candidate.rejected}, the current prompt has ${current.rejected}`);
     if (candidate.silent > maxSilent)
-        why.push(`${candidate.silent} books pass every check but the specialist would not send them (limit ${maxSilent})`);
+        why.push(`books that pass every check but the specialist would not send: ${candidate.silent}, limit ${maxSilent}`);
     if (candidate.slowestMs > maxMs)
         why.push(`slowest answer ${candidate.slowestMs} ms is over the limit of ${maxMs} ms`);
     return { ship: !why.length, why };

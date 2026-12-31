@@ -29,3 +29,4 @@ fieldset { border:1px solid var(--line); border-radius:6px }
 label.chip { display:inline-block; margin:0 14px 6px 0 }
 #verdict { margin:0 0 10px }
 summary { cursor:pointer }
+#sent { white-space:pre-wrap; overflow-wrap:anywhere }
