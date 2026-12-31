@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hosted upgrade waves</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#d8dde5;--fg:#18202b;--mute:#5a6675;--acc:#0b5cad;--bad:#a4221b;--ok:#17692f;--warn:#8a5300}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:860px;margin:0 auto;padding:14px}h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 .4em}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.mute{color:var(--mute);font-size:.9rem}label{display:block;font-size:.85rem;color:var(--mute)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+input,select{width:100%;padding:8px;font-size:1rem;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--fg)}
+button{padding:10px 14px;font-size:1rem;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
+button.alt{background:#fff;color:var(--acc)}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.big{font-size:1.6rem;font-weight:700}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
+.site{padding:6px 0 6px 10px;border-left:3px solid var(--line);margin:6px 0;font-size:.93rem}.site.ooh{border-color:var(--warn)}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:0 5px;font-size:.75rem;margin-left:4px}
+.hold{color:var(--bad)}.go{color:var(--ok)}pre{background:#10161f;color:#e6edf3;padding:10px;border-radius:8px;overflow:auto;font-size:.8rem;max-height:340px}
+#tour{border-color:var(--acc)}.flash{outline:3px solid #f0a500}
+</style></head><body><main>
+<h1>Hosted upgrade waves</h1>
+<p>Plan how a new release of a learning platform reaches every hosted customer site: which night, which team, and when to stop.</p>
+<p class="mute">All sites, teams, numbers and rules on this page are made up. Nothing is connected to a real system.</p>
+
+<section id="tour" aria-live="polite">
+<h2>Guided tour <span id="tstep" class="mute"></span></h2>
+<p id="ttext"></p>
+<div class="row"><button id="tdo"></button><button id="tnext" class="alt">Skip to next step</button></div>
+</section>
+
+<section id="s-form">
+<h2>1. The release</h2>
+<form id="f" class="grid">
+<div><label for="start">First canary night</label><input id="start" type="date" value="2027-02-01" min="2027-01-01" max="2028-12-31"></div>
+<div><label for="start_hour">Window opens (site local time)</label><select id="start_hour"><option value="20">20:00</option><option value="22" selected>22:00</option><option value="23">23:00</option></select></div>
+<div><label for="per_night">Sites per night</label><input id="per_night" type="number" min="1" max="12" value="6"></div>
+<div><label for="canary">Canary sites</label><input id="canary" type="number" min="1" max="5" value="3"></div>
+<div><label for="follow_sun">Who runs each window</label><select id="follow_sun"><option value="true">Whichever team is awake</option><option value="false">The site's home team</option></select></div>
+</form>
+<div class="row"><button id="go">Plan the upgrade</button></div>
+<p id="err" class="hold" role="alert"></p>
+</section>
+
+<div id="out" hidden>
+<section id="s-sum"><h2>2. What it costs the team</h2><div id="sum"></div></section>
+<section id="s-blocked"><h2>Blocked before it starts</h2><div id="blocked"></div></section>
+<section id="s-waves"><h2>3. Waves</h2><p class="mute">Changes Monday to Thursday only. One day of soak after the canary. Exam weeks are skipped. Customised sites go last. Orange bar: someone is up out of hours.</p><div id="waves"></div></section>
+<section id="s-gate"><h2>4. Health gate</h2>
+<div class="grid">
+<div><label for="wave">Wave just upgraded</label><select id="wave"></select></div>
+<div><label for="error_pct">HTTP errors % (limit 1)</label><input id="error_pct" type="number" step="0.1" min="0" value="0.3"></div>
+<div><label for="p95_ms">p95 page ms (limit 1500)</label><input id="p95_ms" type="number" min="0" value="900"></div>
+<div><label for="cron_backlog_min">Cron backlog min (limit 15)</label><input id="cron_backlog_min" type="number" min="0" value="4"></div>
+</div>
+<div class="row"><button id="check">Check this wave</button></div>
+<div id="verdict" aria-live="polite"></div></section>
+<section id="s-export"><h2>5. Hand it to the pipeline</h2>
+<p class="mute">Text for the wave chosen above. Copy it; nothing is run.</p>
+<div class="row"><button class="alt" data-x="actions">GitHub Actions matrix</button><button class="alt" data-x="argocd">Argo CD ApplicationSet</button></div>
+<pre id="ex" tabindex="0" hidden></pre></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let used=null, planned=null;
+const params=()=>({start:$('start').value,start_hour:+$('start_hour').value,per_night:+$('per_night').value,canary:+$('canary').value,follow_sun:$('follow_sun').value==='true'});
+async function api(url,body){
+  const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  if(r.ok) return url.includes('/export/')?r.text():r.json();
+  const e=await r.json().catch(()=>({}));
+  throw new Error(Array.isArray(e.detail)?e.detail.map(d=>d.loc[d.loc.length-1]+': '+d.msg).join('; '):(e.detail||'The server did not answer ('+r.status+').'));
+}
+async function guard(fn){$('err').textContent='';try{await fn()}catch(e){$('err').textContent=e.message;$('err').scrollIntoView({block:'center'})}}
+async function makePlan(){
+  const p=params(), d=await api('/api/plan',p); used=p; planned=d;
+  const t=d.totals, h=m=>(m/60).toFixed(1)+' h';
+  $('sum').innerHTML=`<div class="big">${h(t.out_of_hours_min)} out of hours</div><p>${p.follow_sun?'With whichever team is awake':'With home teams only'}. Home teams only would be ${h(t.home_team_only_min)}.</p><p>${t.planned} of ${t.sites} sites in ${t.nights} nights, last wave ${esc(t.last)}.</p>`;
+  $('blocked').innerHTML=d.blocked.map(b=>`<div class="site"><b>${esc(b.name)}</b> (${b.id}): ${esc(b.why)}</div>`).join('')||'<p>Nothing is blocked.</p>';
+  $('waves').innerHTML=d.waves.map(w=>`<details${w.n===1?' open':''}><summary>Wave ${w.n}: ${esc(w.day)}${w.canary?' (canary)':''}, ${w.sites.length} sites</summary>${w.sites.map(s=>`<div class="site${s.out_of_hours?' ooh':''}"><b>${esc(s.name)}</b> <span class="tag">${s.region}</span>${s.tier==='premium'?'<span class="tag">premium</span>':''}${s.custom?'<span class="tag">customised</span>':''}<br>${esc(s.local)} at the site, about ${s.minutes} min, PostgreSQL ${s.pg}<br>${s.team} runs it at ${esc(s.team_time)} their time${s.out_of_hours?' <b>(out of hours)</b>':''}</div>`).join('')}</details>`).join('');
+  $('wave').innerHTML=d.waves.map(w=>`<option value="${w.n}">Wave ${w.n}, ${esc(w.day)}</option>`).join('');
+  $('verdict').innerHTML='';$('ex').hidden=true;$('out').hidden=false;
+}
+async function check(){
+  if(!used) await makePlan();
+  const d=await api('/api/gate',{...used,wave:+$('wave').value,error_pct:+$('error_pct').value,p95_ms:+$('p95_ms').value,cron_backlog_min:+$('cron_backlog_min').value});
+  $('verdict').innerHTML=`<p class="big ${d.decision}">${d.decision==='go'?'Go':'Hold'}</p>${d.breaches.map(b=>`<p class="hold">${esc(b)}</p>`).join('')}<p>${esc(d.next)}</p>${d.rollback.length?'<p><b>Roll this wave back:</b></p><ol>'+d.rollback.map(r=>`<li>${esc(r)}</li>`).join('')+'</ol>':''}`;
+}
+async function exp(kind){
+  const q=new URLSearchParams({...used,wave:$('wave').value});
+  $('ex').textContent=await api('/api/export/'+kind+'?'+q);$('ex').hidden=false;
+}
+$('go').onclick=()=>guard(makePlan);
+$('check').onclick=()=>guard(check);
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>guard(()=>exp(b.dataset.x)));
+const steps=[
+ ['Start with the plain plan: 42 sites in three regions, one release.','Make the plan','s-sum',()=>makePlan()],
+ ['See what it costs people when each site is looked after only by its home team.','Use home teams only','s-sum',async()=>{$('follow_sun').value='false';await makePlan()}],
+ ['Now give each window to a team that is in its working day, and compare.','Use whichever team is awake','s-sum',async()=>{$('follow_sun').value='true';await makePlan()}],
+ ['Some sites cannot take this release yet. The plan leaves them out and says why.','Show blocked sites','s-blocked',async()=>{if(!used)await makePlan()}],
+ ['The canary night goes badly: errors jump to 4 %. See what is held and what gets rolled back.','Run the bad canary','s-gate',async()=>{if(!used)await makePlan();$('wave').value='1';$('error_pct').value='4';await check()}],
+ ['Hand wave 1 to the pipeline as text.','Show the Argo CD file','s-export',async()=>{if(!used)await makePlan();$('wave').value='1';await exp('argocd')}],
+];
+let i=0;
+function show(){const s=steps[i];$('tstep').textContent=`step ${i+1} of ${steps.length}`;$('ttext').textContent=s[0];$('tdo').textContent=s[1];$('tnext').textContent=i===steps.length-1?'Start over':'Skip to next step'}
+$('tdo').onclick=()=>guard(async()=>{const s=steps[i];await s[3]();const el=$(s[2]);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600);el.scrollIntoView({behavior:'smooth'});if(i<steps.length-1){i++;show();addBack()}});
+function addBack(){if(!$('tback')){const b=document.createElement('button');b.id='tback';b.className='alt';b.textContent='Next step ↑';document.body.appendChild(b);b.style.cssText='position:fixed;right:12px;bottom:12px;box-shadow:0 2px 8px #0004';b.onclick=()=>$('tour').scrollIntoView({behavior:'smooth'})}}
+$('tnext').onclick=()=>{i=(i+1)%steps.length;show()};
+show();
+</script>
+</body></html>
