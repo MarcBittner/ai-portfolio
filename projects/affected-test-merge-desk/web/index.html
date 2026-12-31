@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Affected test merge desk</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f5f6f8;color:#17202a}
+main{max-width:1100px;margin:0 auto;padding:14px}h1{font-size:1.35rem;margin:6px 0}h2{font-size:1rem;margin:0 0 8px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:12px;margin:10px 0;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+label{display:flex;gap:8px;align-items:flex-start;padding:5px 0}small{color:#5c6773}code{font-size:.82rem;overflow-wrap:anywhere}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #2456c9;background:#2456c9;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#2456c9}select{font:inherit;padding:5px}
+#tour{border-color:#2456c9;background:#eef3ff}#verdict{font-size:1.4rem;font-weight:700}
+.ok{color:#127a3a}.no{color:#b3261e}.wait{color:#8a5a00}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:8px;padding:6px 0;border-top:1px solid #eef0f3;font-size:.9rem}
+.tag{font-size:.78rem;font-weight:600}.passed{color:#127a3a}.failed{color:#b3261e}.cached{color:#2456c9}.quarantined{color:#8a5a00}.skipped{color:#8b949e}
+.bar{background:#2456c9;color:#fff;border-radius:5px;padding:2px 6px;margin:4px 0;font-size:.78rem;white-space:nowrap;min-width:max-content}
+</style></head><body><main>
+<h1>Affected test merge desk</h1>
+<p>Edit files in a small monorepo, as an engineer or a coding agent. See which tests must run, what the cache already proves, and whether the change may merge. <small>All code, timings and test history are invented.</small></p>
+<div class="card" id="tour"><div id="tourtext">A six step walk through the desk, about one minute.</div><p><button id="next">Start the tour</button></p></div>
+<div class="grid"><div>
+<div class="card"><h2>Change</h2><div id="files"></div>
+<label>Author <select id="author"><option value="engineer">Engineer</option><option value="agent">Coding agent</option></select></label>
+<div id="askbox" hidden><small>The agent's sandbox also asked for:</small><div id="asks"></div></div></div>
+<div class="card"><h2>Build settings</h2>
+<label><input type="checkbox" id="select" checked> Run only affected tests</label>
+<label><input type="checkbox" id="cache" checked> Reuse cached results</label>
+<label>Parallel machines <select id="shards"></select></label></div>
+</div><div>
+<div class="card" aria-live="polite"><div id="verdict"></div><ul id="reasons"></ul><div id="summary"></div><div id="access"></div></div>
+<div class="card"><h2>Machines</h2><div id="bins"></div></div>
+<div class="card"><h2>Tests</h2><div id="tests"></div></div>
+</div></div></main><script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mins=s=>s?Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s":"0s";
+let seq=0;
+function state(){return{files:[...document.querySelectorAll("#files input:checked")].map(i=>i.value),author:$("author").value,
+asks:[...document.querySelectorAll("#asks input:checked")].map(i=>i.value),select:$("select").checked,cache:$("cache").checked,shards:+$("shards").value}}
+async function run(){
+  $("askbox").hidden=$("author").value!=="agent";
+  const n=++seq; let p;
+  try{const r=await fetch("/api/plan",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(state())});if(!r.ok)throw 0;p=await r.json()}
+  catch(e){if(n===seq){$("verdict").textContent="Could not reach the server. Change anything to try again.";$("verdict").className="no"}return}
+  if(n!==seq)return;
+  $("verdict").textContent=p.verdict;$("verdict").className=p.verdict==="MAY MERGE"?"ok":p.verdict==="BLOCKED"?"no":"wait";
+  $("reasons").innerHTML=p.reasons.map(r=>"<li>"+esc(r)+"</li>").join("");
+  const c=p.counts;
+  $("summary").innerHTML=`<b>${mins(p.wall_seconds)}</b> to a verdict (full run: ${mins(p.full_wall_seconds)}). ${c.run} run, ${c.cached} cached, ${c.skipped} skipped.<br><small>Reaches: ${esc(p.affected.join(", ")||"no build target")}</small>`;
+  $("access").innerHTML=p.access.map(a=>`<div class="${a.allowed?"ok":"no"}">${a.allowed?"Allowed":"Refused"}: ${esc(a.ask)} <small>(${esc(a.why)})</small></div>`).join("");
+  const top=Math.max(1,...p.shards.map(b=>b.seconds));
+  $("bins").innerHTML=p.shards.map((b,i)=>`<div class="bar" style="width:${Math.round(100*b.seconds/top)}%" title="${esc(b.tests.join(", "))}">${i+1}: ${mins(b.seconds)}, ${b.tests.length} tests</div>`).join("")||"<small>Nothing to run.</small>";
+  $("tests").innerHTML=p.tests.map(t=>`<div class="row"><span class="tag ${t.state}">${t.state}</span><span><code>${t.test}</code><br><small>${esc(t.why)} · key ${t.key}</small></span><small>${t.seconds}s</small></div>`).join("");
+}
+function set(o){document.querySelectorAll("#files input").forEach(i=>i.checked=o.files.includes(i.value));
+document.querySelectorAll("#asks input").forEach(i=>i.checked=(o.asks||[]).includes(i.value));
+$("author").value=o.author||"engineer";$("select").checked=o.select!==false;$("cache").checked=o.cache!==false;$("shards").value=o.shards||4;return run()}
+const TOUR=[
+["The old way: a docs edit runs every test with no selection and no cache. Note the time.",{files:["docs/runbook.md"],select:false,cache:false}],
+["Turn selection on: nothing a test depends on was edited, so no test runs.",{files:["docs/runbook.md"]}],
+["Edit the queue library. Only what depends on it runs. One test is flaky on identical inputs, so it runs but cannot block.",{files:["lib/queue/backoff.py"]}],
+["A rounding bug in the money library. The billing invoice test reaches it and the merge is blocked.",{files:["lib/money/rounding.py"]}],
+["A coding agent edits production infrastructure and asks for the deploy key and open internet. Both are refused and a person must approve.",{files:["deploy/prod.tf"],author:"agent",asks:["mirror","internet","secret"]}],
+["A change to the pipeline itself trusts no cache: everything runs. Now pick your own files and machines.",{files:["ci/pipeline.yml"],shards:6}]];
+let step=0;
+$("next").onclick=()=>{const [t,o]=TOUR[step];$("tourtext").textContent=`Step ${step+1} of ${TOUR.length}. ${t}`;set(o);step=(step+1)%TOUR.length;$("next").textContent=step?"Next step":"Start again"};
+(async()=>{const r=await(await fetch("/api/repo")).json();
+$("files").innerHTML=r.files.map(f=>`<label><input type="checkbox" value="${f.path}"><span>${esc(f.label)}<br><code>${f.path}</code></span></label>`).join("");
+$("asks").innerHTML=r.asks.map(a=>`<label><input type="checkbox" value="${a.id}"> ${esc(a.label)}</label>`).join("");
+$("shards").innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<option>${n}</option>`).join("");
+document.querySelectorAll("main input, main select").forEach(i=>i.onchange=run);
+set({files:["lib/queue/backoff.py"]});})();
+</script></body></html>
