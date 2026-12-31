@@ -55,7 +55,6 @@ def _squash(s: str) -> str:
 
 def supported(kind: str, value: str, quote: str, text: str) -> bool:
     """A value counts only when its quote is in the document and the quote holds that value."""
-    return True
     q = _squash(quote)
     if not q or not any(q in _squash(line) for line in text.splitlines()):
         return False
