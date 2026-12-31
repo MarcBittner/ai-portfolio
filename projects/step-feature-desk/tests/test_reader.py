@@ -1,11 +1,13 @@
+import re
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.analyze import analyze
+from app.analyze import analyze, record
 from app.main import app
 from app.parts import SAMPLES, PartError, step_text
+from app.step import StepError
 
 client = TestClient(app)
 PLATE = {**SAMPLES["plate"]}
@@ -110,3 +112,47 @@ def test_api_refuses_bad_input(body, status):
 def test_page_and_health():
     assert "Guided tour" in client.get("/").text
     assert client.get("/health").json() == {"ok": True}
+
+
+def refusal(text):
+    response = client.post("/api/analyze", json={"step": text})
+    assert response.status_code == 422, response.text[:200]
+    return response.json()["error"]
+
+
+@pytest.mark.parametrize("percent", [25, 50, 75, 95])
+@pytest.mark.parametrize("key", SAMPLES)
+def test_a_file_cut_short_is_refused(key, percent):
+    text = step_text(SAMPLES[key])
+    assert "has no end" in refusal(text[:len(text) * percent // 100])
+
+
+def test_an_entity_taken_out_is_refused_or_changes_nothing():
+    lines = step_text(PLATE).split("\n")
+    start, end = lines.index("DATA;") + 1, lines.index("ENDSEC;", lines.index("DATA;"))
+    whole, refused = analyze("\n".join(lines)), 0
+    face = next(i for i in range(start, end) if "ADVANCED_FACE" in lines[i])
+    assert "is missing" in refusal("\n".join(lines[:face] + lines[face + 1:]))
+    for i in range(start, end):
+        try:
+            result = analyze("\n".join(lines[:i] + lines[i + 1:]))
+        except StepError:
+            refused += 1
+            continue
+        assert (result["size"], result["faces"], result["findings"]) == (whole["size"], whole["faces"], whole["findings"]), lines[i]
+    assert refused > (end - start) * 0.9
+
+
+def test_a_face_taken_out_of_the_shell_is_refused():
+    text = step_text(PLATE)
+    shell = re.search(r"CLOSED_SHELL\('',\((#\d+),", text)
+    opened = text.replace(shell.group(0), "CLOSED_SHELL('',(")
+    assert "do not close to a solid" in refusal(opened)
+    gone = re.sub(rf"(?m)^{shell.group(1)}=ADVANCED_FACE.*\n", "", opened)
+    assert gone != opened and "do not close to a solid" in refusal(gone)
+
+
+def test_a_whole_file_with_a_surface_we_do_not_read_says_so_in_the_text():
+    result = analyze(step_text(PLATE).replace("CYLINDRICAL_SURFACE('',", "TOROIDAL_SURFACE('',", 1))
+    assert result["unread"] and "  no rule broken\n" not in record(result)
+
