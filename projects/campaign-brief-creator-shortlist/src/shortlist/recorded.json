@@ -1,0 +1,14 @@
+[
+ {
+  "id": "shoe",
+  "raw": "{\"country\":\"US\",\"min_share\":40,\"topic\":\"Running\",\"max_fee\":2500,\"rival\":\"running shoes\",\"leave_out\":[],\"min_adults\":0,\"looking_for\":\"Trail running on muddy hill paths and rough ground, with weekend outings outdoors in the hills, off-road routes and real-world testing of running gear.\"}"
+ },
+ {
+  "id": "cream",
+  "raw": "{\"country\":\"US\",\"min_share\":40,\"topic\":\"Skincare\",\"max_fee\":6000,\"rival\":\"skincare\",\"leave_out\":[],\"min_adults\":70,\"looking_for\":\"Honest skincare reviews of fragrance-free products for highly reactive, sensitive skin, with slow, patient testing and careful reading of ingredient labels.\"}"
+ },
+ {
+  "id": "budget",
+  "raw": "{\"country\":\"US\",\"min_share\":40,\"topic\":\"Money\",\"max_fee\":4000,\"rival\":null,\"leave_out\":[\"gambling\"],\"min_adults\":0,\"looking_for\":\"Creators who talk openly about getting by at university or college: student budgeting, making money last the term, and the everyday realities of living on a tight student budget.\"}"
+ }
+]

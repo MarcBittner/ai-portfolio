@@ -1,0 +1,255 @@
+"""Words the made-up creators post. Each creator has one niche the app never reads: only the posts show it."""
+
+# topic -> niche -> post texts. A niche is the hidden label the fitting lists in eval/ were written from.
+NICHES = {
+    "Running": {
+        "trail": [
+            "Muddy climb up the ridge before sunrise, lugs on these shoes held on every wet root",
+            "My first ultra on singletrack: what I ate, what hurt, and the descent that nearly ended it",
+            "Three loops in the forest today, hopping rocks and streams until my calves gave up",
+            "How I pick footwear for loose gravel and steep switchbacks in the mountains",
+            "Headlamp miles through the pine woods, nothing but owls and the sound of my own breathing",
+            "Packing the hydration vest for a long day on the fells",
+        ],
+        "marathon": [
+            "Week 11 of the road marathon block: 32 km with the last ten at goal pace",
+            "Carb loading the night before a big city race, here is the whole plate",
+            "Tempo intervals on the flat, splits came in just under target",
+            "Race day review of carbon plated shoes over 42 kilometres of tarmac",
+            "Tapering is the hardest part of training for a sub three hour finish",
+            "Pacing strategy that stopped me blowing up after the halfway mat",
+        ],
+        "beginner": [
+            "Day one of couch to 5k and I walked most of it, that still counts",
+            "I could not jog for a minute in January, today I did twenty without stopping",
+            "Gentle starter plan for people who think they are not runners",
+            "Slow is fine: my conversational pace is basically a shuffle",
+            "What I wish someone told me before my very first park run",
+            "Rest days matter more than you think when you are just getting going",
+        ],
+    },
+    "Cooking": {
+        "vegan": [
+            "Creamy cashew pasta with no dairy at all, my omnivore flatmate asked for seconds",
+            "Crispy tofu three ways for anyone cutting out meat",
+            "Lentil ragu that simmers while you work, entirely plant based",
+            "Egg free pancakes that actually rise, swap in soda water",
+            "What I eat in a day without any animal products",
+            "Smoky jackfruit tacos for people who miss pulled pork",
+        ],
+        "cheap": [
+            "Five dinners for twelve dollars, all from the discount aisle",
+            "Stretching one bag of rice and two tins of beans across a student week",
+            "Broke until payday so here is the onion soup that costs pennies",
+            "Cooking in a shared dorm kitchen with one pan and no money",
+            "Own brand versus name brand: what is worth it on a tight food budget",
+            "Turning leftover scraps into a freezer meal instead of binning them",
+        ],
+        "family": [
+            "Air fryer chicken and veg on the table in twenty minutes on a school night",
+            "One tray sausage bake the kids did not complain about",
+            "Batch cooking Sunday so weeknights with three hungry children are easy",
+            "Hidden vegetable meatballs for picky eaters",
+            "Fifteen minute dinner when everyone is tired and starving",
+            "Testing air fryer timings so you do not have to",
+        ],
+    },
+    "Skincare": {
+        "sensitive": [
+            "My cheeks sting with almost everything, this unscented cream did not burn",
+            "Patch testing a new moisturiser for a week before it goes near my face",
+            "Rosacea flare diary and the gentle routine that calmed the redness",
+            "Reading ingredient lists for perfume and essential oils so you can skip them",
+            "Repairing a damaged barrier with three boring products",
+            "Eczema prone and winter is here: what soothes and what sets me off",
+        ],
+        "acne": [
+            "Twelve weeks on adapalene, the purge and then the clear skin",
+            "Salicylic acid cleanser review from someone with constant breakouts",
+            "Hormonal chin spots and what my dermatologist actually suggested",
+            "Stop picking: how hydrocolloid patches saved my face",
+            "Non comedogenic makeup that did not clog my pores",
+            "Fading the dark marks a pimple leaves behind",
+        ],
+        "sunscreen": [
+            "Testing ten SPF 50 lotions for white cast on deep skin",
+            "Reapplying sun protection over makeup without ruining it",
+            "UV camera check: did I miss my ears and neck",
+            "Mineral or chemical filter, which one I wear to the beach",
+            "Why I wear sunblock on grey cloudy days",
+            "A lightweight daily fluid that does not sting my eyes when I sweat",
+        ],
+    },
+    "Money": {
+        "student": [
+            "How I split my student loan so it lasts until the end of term",
+            "Tracking every coffee for a month showed where my uni money went",
+            "The envelope method on a part time campus job",
+            "Student discounts I wish I had claimed in first year",
+            "Splitting bills with flatmates without falling out",
+            "Making a simple spending plan when your income changes every week",
+        ],
+        "investing": [
+            "Buying a global index fund every payday and ignoring the news",
+            "Compound growth explained with my own small portfolio",
+            "Tax wrappers for long term investing, in plain words",
+            "Why I do not pick individual shares any more",
+            "Rebalancing once a year and nothing else",
+            "Fees of one percent cost more than you think over thirty years",
+        ],
+        "debt": [
+            "Paid off the second credit card, snowball method still working",
+            "Called my lender and got the interest rate cut, script included",
+            "Month nine of clearing what I owe, colouring in the chart",
+            "No spend weekend to throw extra at the overdraft",
+            "Consolidation loan: the questions to ask before you sign",
+            "Being honest about the shame of owing money",
+        ],
+    },
+    "Gaming": {
+        "cozy": [
+            "Rainy night, blanket on, decorating my little island village",
+            "Farming sim year three and my turnips are finally profitable",
+            "Relaxing games with no timers and no fighting",
+            "Fishing for two hours and befriending the baker in town",
+            "A gentle puzzle adventure that made me tear up",
+            "Designing the coziest cottage, mushrooms everywhere",
+        ],
+        "shooter": [
+            "Ranked climb: crosshair placement that won me the clutch",
+            "Aim training routine before scrims",
+            "Breaking down the new patch for the tactical shooter meta",
+            "One versus four on the last round, headset off",
+            "Sensitivity settings and why lower helps your flicks",
+            "Team callouts that stop you dying first every round",
+        ],
+        "pcbuild": [
+            "Cable management on a first build, hide them behind the tray",
+            "Thermal paste myths tested with a temperature log",
+            "Best value graphics card for 1440p this season",
+            "My tower would not post, it was the memory seating",
+            "Quiet fan curve that keeps the processor cool",
+            "Upgrading an old office desktop into a budget gaming rig",
+        ],
+    },
+    "Home and garden": {
+        "houseplants": [
+            "New leaf on the monstera, unfurling all week",
+            "Yellow leaves usually mean you are watering too much",
+            "Grow lights for a north facing room with no sun",
+            "Repotting a root bound snake plant",
+            "Fungus gnats in the soil and how I got rid of them",
+            "Propagating pothos cuttings in jars on the windowsill",
+        ],
+        "vegpatch": [
+            "Tomatoes in buckets on a fourth floor balcony, first red one",
+            "Sowing lettuce and radish in a window box in early spring",
+            "Slugs ate the courgettes, trying copper tape",
+            "Harvesting herbs I grew instead of buying plastic packets",
+            "Starting seeds in egg cartons under the kitchen window",
+            "Raised bed build for beans and carrots in a tiny yard",
+        ],
+        "renovation": [
+            "Ripped up the carpet and found original floorboards",
+            "Tiling the bathroom myself, spacers are your friend",
+            "Filling and sanding before paint, the boring part that matters",
+            "Replacing a tap without flooding the kitchen",
+            "Building alcove shelves with a borrowed saw",
+            "Damp patch behind the wallpaper and what we did",
+        ],
+    },
+    "Parenting": {
+        "newborn": [
+            "Up at three again, what our night feed station looks like",
+            "Wake windows for a four month old, roughly",
+            "Swaddle versus sleep sack in the early weeks",
+            "Nappy bag packing after you have forgotten the wipes once",
+            "Contact naps and why I stopped feeling guilty",
+            "Bath time routine with a tiny slippery baby",
+        ],
+        "toddler": [
+            "Sensory bin with dried pasta kept my two year old busy for an age",
+            "Rainy day play ideas using only a cardboard box",
+            "Tantrum in the cereal aisle, what I tried",
+            "Painting with water on the patio, zero mess",
+            "Potty training week, honest report",
+            "Toy rotation so the same blocks feel new again",
+        ],
+        "lunchbox": [
+            "Packing a school lunch that actually comes home empty",
+            "Nut free snack ideas the classroom allows",
+            "Cutting sandwiches into stars bought me one week of peace",
+            "Thermos pasta for a child who hates cold food",
+            "Five minute lunch box on a chaotic morning",
+            "Keeping yoghurt cold until break time",
+        ],
+    },
+    "Travel": {
+        "backpacking": [
+            "Twelve dollar hostel dorm and the best night bus of the trip",
+            "One carry on for three months, everything in it",
+            "Street food and overnight trains across three countries on a shoestring",
+            "How I kept daily spend under thirty while moving every few days",
+            "Hitching a ride to the trailhead with two strangers",
+            "Lockers, earplugs and other dorm room survival",
+        ],
+        "camping": [
+            "Waking up in the van with frost on the windows and a lake outside",
+            "Pitching the tent in wind, stake order matters",
+            "One burner stove breakfast at the campsite",
+            "Solar panel setup that keeps the fridge running off grid",
+            "Sleeping bag ratings tested on a cold night",
+            "Finding legal free overnight spots on forest roads",
+        ],
+        "familytrip": [
+            "Flying long haul with two kids and a bag of new stickers",
+            "Resort review from a parent: shallow pool, early dinner, shade",
+            "Road trip snacks and audiobooks that stopped the are we there yet",
+            "Pushchair friendly days out by the seaside",
+            "School holiday week away without blowing the budget",
+            "Booking a family room that actually sleeps four",
+        ],
+    },
+}
+
+EVERYDAY = [
+    "Slow Sunday, coffee on the step and nothing planned",
+    "Answering your questions about my week",
+    "Thank you for all the kind messages lately",
+    "New phone camera, testing it on the sunset",
+    "Life update: we moved and the boxes are everywhere",
+    "Playlist that has been getting me through the month",
+    "Birthday dinner with the people I love",
+    "Trying to sleep before midnight, send help",
+    "Behind the scenes of how I film these",
+    "Small wins from this week, tell me yours",
+    "Weather turned, big jumper season",
+    "Taking a few days offline after this one",
+]
+
+# Posts a brand may want to keep away from. The tag is set when the data is made.
+FLAGGED = {
+    "alcohol": [
+        "Unboxing this month's craft gin parcel and mixing the first one",
+        "Ranking supermarket wines so you do not have to",
+    ],
+    "gambling": [
+        "My weekend accumulator came in, here are the odds I took",
+        "Spinning the slots on stream with a promo code",
+    ],
+    "diet products": [
+        "Two weeks on these appetite gummies, link below",
+        "The detox tea that is meant to flatten your stomach",
+    ],
+}
+
+RIVAL = {
+    "Running": "running shoes",
+    "Cooking": "meal kits",
+    "Skincare": "skincare",
+    "Money": "money apps",
+    "Gaming": "gaming hardware",
+    "Home and garden": "home goods",
+    "Parenting": "baby products",
+    "Travel": "luggage",
+}
