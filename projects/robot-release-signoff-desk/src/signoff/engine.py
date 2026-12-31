@@ -93,7 +93,7 @@ def fleet() -> list[dict]:
     robots = []
     for i in range(24):
         robots.append({"id": f"R-{101 + i}", "site": SITES[i % 4], "ring": 1 if i < 2 else 2 if i < 8 else 3,
-                       "online": i not in (13, 22), "unlucky": i in (1, 6, 11, 19)})
+                       "online": i not in (13, 22), "unlucky": i in (3, 6, 11, 19)})
     return robots
 
 

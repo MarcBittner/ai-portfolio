@@ -126,7 +126,7 @@ function drawLog(){
 async function check(chain,note=""){
   try{
     const v=await api("/api/verify",{chain});
-    say($("logState"),note+(v.ok?`Log checks out: ${v.entries} entries.`:`Edit detected at entry ${v.first_bad}.`),v.ok?"good":"bad");
+    say($("logState"),note+(v.ok?`Log checks out: ${v.entries} of ${v.entries} entries unchanged.`:`Edit detected at entry ${v.first_bad}.`),v.ok?"good":"bad");
   }catch(e){say($("logState"),e.message,"bad")}
 }
 $("verify").onclick=()=>check(log);
@@ -136,6 +136,7 @@ $("tamper").onclick=()=>{
 };
 $("export").onclick=()=>{const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(log,null,2)],{type:"application/json"})),download:"release-records.json"});a.click();URL.revokeObjectURL(a.href)};
 $("clear").onclick=()=>{log=[];store.set(log);drawLog();$("logState").replaceChildren()};
+["installer","fault","health","halt"].forEach(i=>$(i).onchange=()=>$("rehearsal").replaceChildren());
 $("run").onclick=run;$("approve").onclick=()=>decide("approve");$("reject").onclick=()=>decide("reject");
 $("classify").onclick=async()=>{
   try{const {hits}=await api("/api/classify",{diff:$("diff").value});
