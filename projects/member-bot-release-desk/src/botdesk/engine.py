@@ -25,7 +25,8 @@ TEMPLATES = {
     "documents": "For claim {id} we still need: {missing}.",
     "payout_date": "Claim {id} should be paid within a few business days.",
 }
-BASE = {"source": "live", "pick": "asked", "missing": "handoff", "handoff": ["emergency", "dispute", "cancel", "unknown"],
+BASE = {"source": "live", "pick": "asked", "missing": "handoff",
+        "handoff": ["emergency", "dispute", "cancel", "unknown"],
         "keywords": KEYWORDS, "templates": TEMPLATES}
 PRESETS = {
     "production": {**BASE, "source": "help", "handoff": ["cancel", "unknown", "dispute"],
@@ -85,7 +86,8 @@ def handoff_note(member_id, question, intent, claim):
     m = LIVE[member_id]
     note = f"{m['name']} ({member_id}), {m['plan']}, pet {m['pet']}. Asked: \"{question}\"."
     if claim:
-        note += f" Claim {claim['id']}: {claim['service']}, {money(claim['amount'])}, {claim['status']}. {detail(claim)}"
+        note += f" Claim {claim['id']}: {claim['service']}, {money(claim['amount'])}, "
+        note += f"{claim['status']}. {detail(claim)}"
     return {"group": group, "priority": "urgent" if intent == "emergency" else "normal",
             "tags": ["bot_handoff", f"intent_{intent}"], "agent_note": note}
 
@@ -170,7 +172,8 @@ def diagnose(case, r, config):
     if config["pick"] == "first" and passes(case, {**config, "pick": "asked"}):
         return "Answered about the wrong claim", "Set claim choice to the claim asked about.", who
     if passes(case, {**config, "source": "live", "pick": "asked"}):
-        return "Two causes: old data and the wrong claim", live + " Then set claim choice to the claim asked about.", who
+        then = " Then set claim choice to the claim asked about."
+        return "Two causes: old data and the wrong claim", live + then, who
     return "Reply leaves out a required fact", f"Edit the '{case['intent']}' reply template.", who
 
 
@@ -179,7 +182,8 @@ def grade(case, config):
     missing, banned = check(case, r)
     passed = r["outcome"] == case["outcome"] and not missing and not banned
     cause, fix, owner = (None, None, None) if passed else diagnose(case, r, config)
-    return {**case, **r, "expected": {"intent": case["intent"], "outcome": case["outcome"]}, "passed": passed, "cause": cause, "fix": fix, "owner": owner,
+    return {**case, **r, "expected": {"intent": case["intent"], "outcome": case["outcome"]},
+            "passed": passed, "cause": cause, "fix": fix, "owner": owner,
             "missing": missing, "banned": banned}
 
 
