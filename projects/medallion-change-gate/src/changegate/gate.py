@@ -40,7 +40,7 @@ def build(tables, sql):
                 tests.append({"test": label, "failed": len(bad), "example": bad[:3]})
             gold = {name: _rows(db, f"SELECT * FROM {name}") for name in models.GOLD}
         return {"errors": errors, "tests": tests, "gold": gold,
-                "published": not errors}
+                "published": not errors and not any(t["failed"] for t in tests)}
     finally:
         db.close()
 
