@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform case desk</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202a;--mute:#566170;--line:#d5dae1;--bg:#f4f5f7;--stop:#a3161a;--warn:#7a4d00;--ok:#14632d;--act:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:920px;margin:0 auto;padding:16px 16px 260px}
+h1{font-size:26px;margin:4px 0}h2{font-size:19px;margin:22px 0 8px}h3{font-size:17px;margin:2px 0}
+p{margin:6px 0}ol,ul{margin:4px 0;padding-left:22px}.mute{color:var(--mute);font-size:14px}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--act);background:#fff;color:var(--act);cursor:pointer}
+button.main,button[aria-pressed=true]{background:var(--act);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+textarea,input{width:100%;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input{font:inherit;max-width:320px;display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+.tag{font-weight:700;font-size:13px}.high .tag,.stop{color:var(--stop)}.medium .tag{color:var(--warn)}.ok{color:var(--ok)}
+#verdict{font-size:30px;font-weight:800;margin:0}
+#error{color:var(--stop);font-weight:700}
+pre{background:#111827;color:#e5e7eb;padding:10px;border-radius:8px;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;background:#111827;color:#fff;border-radius:12px;padding:12px}
+#tour button{padding:7px 12px}
+.spot{outline:3px solid #f59e0b;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Platform case desk</h1>
+<p>Paste what an OpenShift cluster and its servers printed. Get the cause with the lines that show it, whether the cluster may be upgraded, and the text for the vendor and the customer.</p>
+<p class="mute">The sample cases, names and serial numbers are made up. The checks are fixed rules, not a model, and they do not connect to any cluster. Nothing you paste is stored.</p>
+<div class="row" id="samples"></div>
+<p id="note"></p>
+<label for="text"><b>Evidence</b> <span class="mute">each block starts with its command, such as <code>$ oc get co</code></span></label>
+<textarea id="text" rows="12" spellcheck="false" maxlength="60000"></textarea>
+<label for="customer">Customer name for the update</label>
+<input id="customer" value="Northfield Ops" maxlength="80">
+<div class="row"><button class="main" id="run" type="button">Trace the cause</button><button id="start" type="button">Start the tour</button></div>
+<p id="error" role="alert"></p>
+
+<section id="result" hidden aria-live="polite">
+<div class="card" id="gate"><p class="mute">Upgrade gate</p><p id="verdict"></p><div id="why"></div></div>
+<h2>Cases</h2>
+<div id="cases"></div>
+<h2 id="h-vendor">Send it on</h2>
+<div class="card" id="vendor-box"><h3>To the vendor</h3><pre id="vendor"></pre><button type="button" data-copy="vendor">Copy vendor text</button></div>
+<div class="card" id="customer-box"><h3>To the customer</h3><pre id="update"></pre><button type="button" data-copy="update">Copy customer update</button></div>
+<p class="mute" id="read"></p>
+</section>
+</main>
+<div id="tour" role="dialog" aria-label="Tour" hidden>
+<p id="tour-text"></p>
+<div class="row" style="margin:0"><button id="tour-next" type="button">Next</button><button id="tour-end" type="button">End tour</button></div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let samples = [];
+const el = (tag, text, cls) => {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+};
+const list = (tag, items) => { const l = el(tag); l.append(...items.map((i) => el("li", i))); return l; };
+const quote = (lines) => el("pre", lines.map((e) => `line ${e.line}  ${e.text}`).join("\n"));
+
+function pick(id) {
+  const s = samples.find((x) => x.id === id);
+  $("#text").value = s.text;
+  $("#note").textContent = s.note;
+  document.querySelectorAll("#samples button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === id));
+  $("#result").hidden = true;
+  $("#error").textContent = "";
+}
+
+function show(r) {
+  const g = r.gate;
+  $("#verdict").textContent = g.verdict;
+  $("#verdict").className = g.verdict === "GO" ? "ok" : "stop";
+  const why = [];
+  if (g.blockers.length) why.push(el("p", "Blocked by:"), list("ul", g.blockers));
+  if (g.missing.length) why.push(el("p", "Not checked, because this output was not pasted:"), list("ul", g.missing));
+  if (g.verdict === "GO") why.push(el("p", "Every check the gate needs was read and none blocks."));
+  $("#why").replaceChildren(...why);
+  $("#cases").replaceChildren(...(r.cases.length ? r.cases.map((c) => {
+    const d = el("article", undefined, `card ${c.severity}`);
+    d.append(el("p", `${c.severity.toUpperCase()} · ${c.owner}`, "tag"), el("h3", c.title), el("p", c.cause),
+      el("p", "Lines that show it", "mute"), quote(c.evidence));
+    if (c.symptoms.length) d.append(el("p", "What it causes downstream", "mute"), quote(c.symptoms));
+    d.append(el("p", "Run next", "mute"), el("pre", c.commands.join("\n")), el("p", "Then", "mute"), list("ol", c.fix));
+    return d;
+  }) : [el("div", "No fault found in what was pasted.", "card")]));
+  $("#vendor-box").hidden = !r.ticket.vendor;
+  $("#vendor").textContent = r.ticket.vendor;
+  $("#update").textContent = r.ticket.customer;
+  $("#read").textContent = `Read: ${r.read.join(", ")}.` + (r.not_read.length ? ` Not understood and left out: ${r.not_read.join(", ")}.` : "");
+  $("#result").hidden = false;
+}
+
+async function run() {
+  $("#error").textContent = "";
+  try {
+    const res = await fetch("/api/analyse", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({text: $("#text").value, customer: $("#customer").value})});
+    const body = await res.json();
+    if (!res.ok) { $("#result").hidden = true; $("#error").textContent = `${body.field}: ${body.error}`; return; }
+    show(body);
+  } catch {
+    $("#result").hidden = true;
+    $("#error").textContent = "The server did not answer. Try again.";
+  }
+}
+
+const steps = [
+  ["#samples", "Five made-up support cases. The tour uses the slow API one.", () => pick("san")],
+  ["#text", "This is raw output: cluster version, operators, nodes, storage paths, kernel log and events. You can paste your own.", null],
+  ["#cases", "The rules follow the trouble down: the etcd and API operators complain, but the cause is two lost storage paths on one host adapter.", run],
+  ["#gate", "The upgrade gate says NO-GO and names what blocks. With output missing it says NOT DECIDED, never GO.", null],
+  ["#vendor-box", "The vendor gets the owner, the quoted lines and the next commands, ready to copy.", null],
+  ["#customer-box", "The customer gets the same facts in plain words.", null],
+  ["#samples", "Now try the stuck upgrade, the dropped worker or the healthy cluster.", null],
+];
+let at = -1;
+async function spot() {
+  document.querySelectorAll(".spot").forEach((n) => n.classList.remove("spot"));
+  $("#tour").hidden = at < 0;
+  if (at < 0) return;
+  const [target, text, act] = steps[at];
+  if (act) await act();
+  $("#tour-text").textContent = `${at + 1} of ${steps.length}. ${text}`;
+  $("#tour-next").textContent = at === steps.length - 1 ? "Finish" : "Next";
+  const node = $(target);
+  node.classList.add("spot");
+  node.scrollIntoView({block: "start"});
+}
+$("#start").onclick = () => { at = 0; spot(); };
+$("#tour-next").onclick = () => { at = at === steps.length - 1 ? -1 : at + 1; spot(); };
+$("#tour-end").onclick = () => { at = -1; spot(); };
+$("#run").onclick = run;
+document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
+  const label = b.textContent;
+  try { await navigator.clipboard.writeText($(`#${b.dataset.copy}`).textContent); b.textContent = "Copied"; }
+  catch { b.textContent = "Select the text and copy it"; }
+  setTimeout(() => (b.textContent = label), 2000);
+});
+fetch("/api/samples").then((r) => r.json()).then((all) => {
+  samples = all;
+  $("#samples").replaceChildren(...all.map((s) => {
+    const b = el("button", s.title);
+    b.type = "button";
+    b.dataset.id = s.id;
+    b.onclick = () => pick(s.id);
+    return b;
+  }));
+  pick("san");
+});
+</script>
+</body>
+</html>
