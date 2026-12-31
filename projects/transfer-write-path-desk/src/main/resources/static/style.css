@@ -1,0 +1,32 @@
+:root{--ink:#16202b;--soft:#5a6776;--line:#d9dfe7;--bg:#f3f5f8;--card:#fff;--accent:#0f5c8c;--bad:#a3271b;--good:#1c6b3a}
+@media (prefers-color-scheme:dark){:root{--ink:#e8edf3;--soft:#a3afbd;--line:#2c3947;--bg:#10161d;--card:#18212b;--accent:#6bbbe8;--bad:#ff8d80;--good:#74d69a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.05rem;margin:0 0 8px}
+header p,.note,.step{color:var(--soft);margin:0 0 8px}
+main{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);padding-top:0}
+@media (min-width:820px){main{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.tour{border:2px solid var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px}
+button{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:block;margin-bottom:8px}
+label select,label input{display:block;width:100%}
+#guards label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}
+#guards input{width:22px;height:22px;min-height:0}
+ul,ol{margin:0;padding:0;list-style:none}
+#checks li,#accounts p,#transfers p{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;margin:0}
+.bad{color:var(--bad);font-weight:600}
+.good{color:var(--good);font-weight:600}
+.verdict{margin:12px 0 0;padding-top:8px;border-top:1px solid var(--line);font-weight:600}
+#log li{border-bottom:1px solid var(--line);padding:6px 0;font:13px/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
+dt{font-weight:600}
+dd{margin:0 0 8px}
+code{overflow-wrap:anywhere}
+a{color:var(--accent)}

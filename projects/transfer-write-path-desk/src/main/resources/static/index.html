@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transfer write path desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Transfer write path desk</h1>
+  <p>Move money between accounts through a REST service on Java, Spring Boot and Postgres. Break it five ways and see which guard holds. All firms, households and amounts are made up.</p>
+</header>
+<main>
+  <section class="card tour" aria-live="polite">
+    <p class="step" id="step"></p>
+    <h2 id="title"></h2>
+    <p id="text"></p>
+    <div class="row">
+      <button id="run" class="primary">Run this step</button>
+      <button id="runOff">Run with its guard off</button>
+    </div>
+    <div class="row">
+      <button id="prev">Back</button>
+      <button id="next">Next step</button>
+      <button id="reset">Reset data</button>
+    </div>
+    <p id="verdict" class="verdict" hidden></p>
+  </section>
+
+  <section class="card">
+    <h2>Guards</h2>
+    <div id="guards"></div>
+  </section>
+
+  <section class="card">
+    <h2>Checks on the database</h2>
+    <ul id="checks"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Accounts</h2>
+    <div id="accounts"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>Requests and answers</h2>
+    <ol id="log"></ol>
+  </section>
+
+  <section class="card">
+    <h2>Send your own transfer</h2>
+    <form id="own">
+      <label>From <select name="from"><option>A-100</option><option>A-200</option><option>B-900</option></select></label>
+      <label>To <select name="to"><option>A-200</option><option>A-100</option><option>B-900</option></select></label>
+      <label>Dollars <input name="dollars" type="number" min="0.01" step="0.01" value="25" required></label>
+      <label>Idempotency-Key <input name="key" value="my-transfer-1" maxlength="64" required></label>
+      <div class="row">
+        <button class="primary">Send transfer</button>
+        <button type="button" id="relay">Run the relay</button>
+      </div>
+    </form>
+    <p class="note">You are signed in as the made-up firm North. Send the same key twice to see a replay.</p>
+  </section>
+
+  <section class="card">
+    <h2>Transfers and their events</h2>
+    <div id="transfers"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>What stands behind each guard</h2>
+    <dl>
+      <dt>Idempotency key</dt><dd><code>INSERT ... ON CONFLICT DO NOTHING</code> in the same database transaction as the money. A second request waits on the unique index, then gets the first answer.</dd>
+      <dt>Transactional outbox</dt><dd>The "money moved" event is a row committed with the transfer. A relay publishes it later, so a crash cannot drop it.</dd>
+      <dt>Consumer deduplication</dt><dd>A relay can deliver twice. The statement service records each transfer it has handled.</dd>
+      <dt>Row locks</dt><dd><code>SELECT ... FOR UPDATE</code> in a fixed order, so two transfers cannot both spend one balance.</dd>
+      <dt>Row-level security</dt><dd>The account lookup here has no firm filter, on purpose. A Postgres policy still hides another firm's rows.</dd>
+    </dl>
+    <p class="note">One container: the service, its own Postgres, and a stand-in for the message broker. The crash is simulated inside the process. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/transfer-write-path-desk">Code</a></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
