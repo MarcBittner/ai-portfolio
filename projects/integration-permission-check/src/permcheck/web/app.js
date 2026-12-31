@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const DATA_WORDS = { reads: "reads only", changes: "can change or send" };
 const TOUR = [
-  ["asked", "Read the verdicts: needed, too wide (a narrower one would do) or not needed."],
+  ["asked", "Read the answers: needed, too wide (a narrower one would do) or not needed."],
   ["calls", "Press \u201cUse the smallest set\u201d. Every call is checked again."],
   ["calls", "With the smallest set held, press \u201cTake out\u201d on one permission and find the call now refused."],
   ["calls", "That is the check. \u201cBack to what it asks for\u201d undoes your change."],
@@ -115,6 +115,7 @@ function render() {
       [tag(call.status), el("code", call.call), call.why, DATA_WORDS[call.access], detail]);
   }));
   $("result").hidden = false;
+  $("reset").hidden = false;
 }
 
 function showStep() {
@@ -129,6 +130,11 @@ function showStep() {
 function describe() {
   const chosen = automations.find((a) => a.id === $("automation").value);
   $("does").textContent = chosen ? chosen.does : "";
+  $("asks").textContent = chosen
+    ? "It asks to: " + chosen.asks
+      .map((t) => t.replace(/\.$/, "").replace("site collections", "team sites (files and lists)"))
+      .join("; ") + "."
+    : "";
 }
 
 function start() {
@@ -138,6 +144,7 @@ function start() {
   step = 0;
   showStep();
   $("result").hidden = true;
+  $("reset").hidden = true;
   $("error").hidden = true;
 }
 

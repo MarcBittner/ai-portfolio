@@ -77,5 +77,5 @@ def test_a_permission_the_list_does_not_hold_is_rejected():
 
 def test_each_verdict_says_why_in_the_words_of_the_calls():
     reasons = {p["name"]: p["reason"] for p in evaluate(INVOICES)["asked"]}
-    assert reasons["Mail.Read"] == "Needed to list the mail in the accounts mailbox; open the attached invoice."
+    assert reasons["Mail.Read"] == "Needed to list the mail in the accounts department's mailbox; open the attached invoice."
     assert reasons["Mail.Send"] == "It allows none of the calls this code makes."

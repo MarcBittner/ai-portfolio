@@ -3,9 +3,9 @@
 SAMPLES = {
     "invoices": {
         "title": "Files emailed invoices into a folder",
-        "does": "Reads new mail in the accounts mailbox and saves each attached invoice to a folder.",
+        "does": "Reads new mail sent to the accounts department and saves each attached invoice to a shared folder.",
         "calls": [
-            ("GET /users/{mailbox}/messages", "List the mail in the accounts mailbox"),
+            ("GET /users/{mailbox}/messages", "List the mail in the accounts department's mailbox"),
             ("GET /users/{mailbox}/messages/{message}/attachments", "Open the attached invoice"),
             ("PUT /drives/{library}/items/{folder}:/{filename}:/content", "Save the file into the folder"),
         ],

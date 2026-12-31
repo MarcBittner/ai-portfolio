@@ -12,15 +12,16 @@
   <header>
     <h1>Does this automation ask for more than it needs?</h1>
     <p>An automation is a small program that does an office chore. To work in a company's Microsoft 365
-      (email, calendar, files) it asks for permissions: each one is a yes to reading or changing some of that.</p>
+      (email, calendar, files) it asks for permissions, and each one lets it read or change some of the company's data. This page is for whoever has to say yes or no.</p>
     <dl class="io">
-      <div><dt>Goes in</dt><dd>What a made-up automation's code does, and the permissions it asks for.</dd></div>
-      <div><dt>Comes out</dt><dd>Which of them it needs, and the smallest set that still works.</dd></div>
+      <div><dt>Goes in</dt><dd>A made-up automation from the list below: its job and the permissions it asks for.</dd></div>
+      <div><dt>Comes out</dt><dd>Which of those permissions it needs, and the smallest set that still works, checked against what Microsoft says each step requires.</dd></div>
     </dl>
     <form id="pick">
       <label for="automation">Automation</label>
       <select id="automation"></select>
       <p id="does" class="does"></p>
+      <p id="asks" class="does"></p>
       <button id="check" type="submit">Check this automation</button>
       <p class="fine">No real Microsoft 365 is connected. The automations are made up.</p>
     </form>
@@ -69,11 +70,11 @@
   </div>
 
   <footer>
-    <p>Every verdict comes from an extract of
-      <a id="source" href="https://raw.githubusercontent.com/microsoftgraph/microsoft-graph-devx-content/master/permissions/new/permissions.json">Microsoft's published permissions list</a>
-      (MIT license), downloaded <span id="downloaded"></span>. Microsoft asks developers to request
+    <p>Every answer here comes from
+      <a id="source" href="https://raw.githubusercontent.com/microsoftgraph/microsoft-graph-devx-content/master/permissions/new/permissions.json">the list of permissions Microsoft publishes</a>,
+      downloaded <span id="downloaded"></span>. Microsoft asks developers to request
       <a href="https://learn.microsoft.com/en-us/graph/permissions-reference">no more permission than the program needs</a>.</p>
-    <button id="reset" type="button" class="quiet">Reset sample data</button>
+    <button id="reset" type="button" class="quiet" hidden>Start over</button>
   </footer>
 </main>
 <script src="/static/app.js"></script>

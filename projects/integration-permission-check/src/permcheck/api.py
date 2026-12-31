@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 
 from .check import evaluate
-from .graph import DATA
+from .graph import DATA, PERMISSIONS
 from .samples import SAMPLES
 
 WEB = resources.files("permcheck").joinpath("web")
@@ -29,7 +29,10 @@ def automations():
     return {
         "source": DATA["source"],
         "downloaded": DATA["downloaded"],
-        "automations": [{"id": key, "title": s["title"], "does": s["does"]} for key, s in SAMPLES.items()],
+        "automations": [
+            {"id": key, "title": s["title"], "does": s["does"], "asks": [PERMISSIONS[n]["title"] for n in s["asks"]]}
+            for key, s in SAMPLES.items()
+        ],
     }
 
 
