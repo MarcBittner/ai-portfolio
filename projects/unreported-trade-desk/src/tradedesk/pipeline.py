@@ -224,13 +224,14 @@ def cases(db, rules, pairs):
             continue
         gap = max(observed - reported, 0)
         score = sum(s["points"] for s in signals) + min(int(gap // 10000), 30)
-        supports = [f"The platform files show {sum(m['orders'] for m in selling):,} orders in {YEAR}; "
-                    f"orders times average price is {money(observed)}."]
+        orders = sum(m["orders"] for m in selling)
+        supports = [f"The platform files show {orders:,} orders in {YEAR}; "
+                    + f"orders times average price is {money(observed)}."]
         limits = ["An average price times an order count is an estimate. It includes any refunds and cancellations.",
                   "It is a reason to ask for books and bank records, not proof that tax is owed."]
         if not e["registrations"]:
-            limits.append("'Not registered' means no registry row was matched. A registration under another "
-                          "name or county would not show here.")
+            limits.append("'Not registered' means no registry row was matched. "
+                          + "A registration under another name or county would not show here.")
         if waiting:
             limits.append(f"{len(waiting)} possible match{'es' if len(waiting) > 1 else ''} still wait"
                           f"{'' if len(waiting) > 1 else 's'} for a person; the figures can change.")
