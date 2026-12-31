@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core hours and on-call across US time zones</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Core hours and on-call across US time zones</h1>
+  <p>Your remote team is about to triple, from the East Coast to Guam. Which hours do they share, which meetings leave people out, and who gets woken up?</p>
+  <p class="note">The team, hires and meetings are made up. Change any number.</p>
+  <button id="tour" type="button" class="primary">Start the tour</button>
+</header>
+<main>
+<p id="error" role="alert" hidden></p>
+<section id="s-team">
+  <h2>1. The team</h2>
+  <div class="scroll"><table><thead><tr><th>Where</th><th>Today</th><th>In a year</th></tr></thead><tbody id="team"></tbody><tfoot><tr><th>All</th><th id="sumToday"></th><th id="sumLater"></th></tr></tfoot></table></div>
+  <label>Show core hours, meetings and the written agreement for
+    <select id="quarter"></select></label>
+</section>
+<section id="s-core">
+  <h2>2. Core hours</h2>
+  <div class="row">
+    <label>Start (Eastern) <select id="coreStart"></select></label>
+    <label>End (Eastern) <select id="coreEnd"></select></label>
+    <label>Working day from <select id="dayStart"></select></label>
+    <label>to <select id="dayEnd"></select></label>
+  </div>
+  <p id="coreSummary" class="big"></p>
+  <button id="useBest" type="button" hidden></button>
+  <div class="scroll"><table><thead><tr><th>Where</th><th>January</th><th>July</th><th>Outside day</th></tr></thead><tbody id="core"></tbody></table></div>
+</section>
+<section id="s-meet">
+  <h2>3. Standing meetings</h2>
+  <p class="note">Eastern time. A person is left out when any part falls outside their working day.</p>
+  <ul id="meetings"></ul>
+</section>
+<section id="s-call">
+  <h2>4. On-call, quarter by quarter</h2>
+  <label>Fewest people in a rota <select id="minPool"></select></label>
+  <p class="note">Night hours on call (10 PM to 7 AM where the person lives) per quarter, for the person who gets the most. The best choice is marked.</p>
+  <div class="scroll"><table><thead><tr><th>When</th><th>One rota</th><th>2 shifts</th><th>3 shifts</th></tr></thead><tbody id="quarters"></tbody></table></div>
+  <p id="unlock" class="big"></p>
+  <div id="shifts"></div>
+</section>
+<section id="s-text">
+  <h2>5. The written agreement</h2>
+  <textarea id="agreement" readonly rows="18" aria-label="Team agreement"></textarea>
+  <div class="row"><button id="copy" type="button" class="primary">Copy the agreement</button><button id="download" type="button">Download .txt</button><span id="copied" role="status"></span></div>
+</section>
+<button id="reset" type="button">Reset to the sample team</button>
+</main>
+<footer><p>Limits: whole places are never split between shifts; a shift lasts 6 to 14 hours; holidays, leave and backup on-call are not counted; January 13 and July 14, 2027 stand for winter and summer. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/core-hours-rota">Code</a></p></footer>
+<div id="card" hidden role="dialog" aria-label="Tour"><p id="cardText"></p><div class="row"><button id="next" type="button" class="primary">Next</button><button id="close" type="button">Close tour</button></div></div>
+<script src="app.js"></script>
+</body>
+</html>

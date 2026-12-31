@@ -1,0 +1,17 @@
+pipeline {
+  agent { label 'linux' }
+  parameters {
+    choice(name: 'TARGET', choices: ['QA', 'Stage', 'Production', 'Partner sandbox', 'Customer UAT'])
+  }
+  environment { GATE_URL = credentials('release-gate-url') }
+  stages {
+    stage('Release gate') {
+      steps { sh './promote.sh release-state.json "$TARGET"' }
+    }
+    stage('Set image tag') {
+      steps {
+        sh './set-image-tag.sh "$TARGET"'  // commits the tag to the Bitbucket repo Argo CD watches
+      }
+    }
+  }
+}
