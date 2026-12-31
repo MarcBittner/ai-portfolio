@@ -2489,6 +2489,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2290 | **misp-feed-gate-demo** | A threat feed loaded as it comes alerts on public DNS, your own hosts and old addresses. | FastAPI · UI | [open ↗](https://misp-feed-gate.demo.tanglement.ai) | [README](projects/misp-feed-gate-demo/README.md) |
 | 2291 | **utility-expansion-case-desk** | A team selling smart meter analytics to utilities has to choose the next offer, price it, and write a proposal and RFP answers without saying more than it can support. | FastAPI · UI | [open ↗](https://utility-expansion-case-desk.demo.tanglement.ai) | [README](projects/utility-expansion-case-desk/README.md) |
 | 2292 | **care-agent-rollout-planner** | Discovery notes to a phased AI agent plan for a clinic group: what may start, what is blocked and why, and whether the agent answers hold up. | FastAPI · UI | [open ↗](https://care-agent-rollout-planner.demo.tanglement.ai) | [README](projects/care-agent-rollout-planner/README.md) |
+| 2293 | **ranking-experiment-desk** | A new game ranking can look better for the wrong reason: check it on a week it has not seen, then check the A/B split before believing the lift. | FastAPI · UI | [open ↗](https://ranking-experiment-desk.demo.tanglement.ai) | [README](projects/ranking-experiment-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
