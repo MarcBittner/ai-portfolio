@@ -157,8 +157,8 @@ class Run:
         lines = self.lines["orders"]
         short = expected["rows"] - lines
         check("lines", "Lines in orders.csv against the source's control file", expected["rows"], lines,
-              [f"{abs(short)} lines {'missing from' if short > 0 else 'more than announced in'} the file: "
-               "ask the source for a new export; no cleaning rule can repair this"])
+              [(f"{abs(short)} lines {'missing from' if short > 0 else 'more than announced in'} the file: "
+                "ask the source for a new export; no cleaning rule can repair this")])
         check("rejected", "Lines set aside as unreadable", 0, len(held), held_causes)
         orders = self.one("SELECT COUNT(*) FROM silver_orders")
         check("orders", "Orders after cleaning against the control file", expected["orders"], orders,
