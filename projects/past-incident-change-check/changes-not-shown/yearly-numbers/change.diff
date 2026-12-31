@@ -1,0 +1,60 @@
+diff --git a/shop/invoices.py b/shop/invoices.py
+index 3c1d7a4..dce06d5 100644
+--- a/shop/invoices.py
++++ b/shop/invoices.py
+@@ -13,11 +13,12 @@ class Invoice:
+     cancelled: bool = False
+ 
+ 
+-def issue(shop, order_id):
++def issue(shop, order_id, year):
+     order = shop.order(order_id)
+     rows = [{"name": line.name, "qty": line.qty, "unit": line.unit_price, "net": line.amount} for line in order.lines]
+-    number = f"INV-{shop.next_invoice:05d}"
+-    shop.next_invoice += 1
++    sequence = shop.next_invoice.get(year, 1)
++    number = f"INV-{year}-{sequence:05d}"
++    shop.next_invoice[year] = sequence + 1
+     invoice = Invoice(number, order.id, rows, order.discount, order.shipping, order.tax, order.total)
+     shop.invoices[number] = invoice
+     return invoice
+diff --git a/shop/store.py b/shop/store.py
+index 5fa5f61..e3ae78a 100644
+--- a/shop/store.py
++++ b/shop/store.py
+@@ -7,7 +7,7 @@ class Shop:
+         self.refunds = []
+         self.requests = {}
+         self.next_order = 1
+-        self.next_invoice = 1
++        self.next_invoice = {}  # year -> next sequence number
+         self.payouts = []
+ 
+     def order(self, order_id):
+diff --git a/tests/test_invoices.py b/tests/test_invoices.py
+index 21d70dc..e379077 100644
+--- a/tests/test_invoices.py
++++ b/tests/test_invoices.py
+@@ -6,4 +6,21 @@ from shop.store import Shop
+ def test_invoice_matches_the_charge():
+     shop = Shop()
+     order = checkout(shop, {"BOARD": 1})
+-    assert issue(shop, order.id).total == order.total
++    assert issue(shop, order.id, 2027).total == order.total
++
++
++def test_invoice_numbers_start_again_each_year():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 1})
++    assert issue(shop, order.id, 2026).number == "INV-2026-00001"
++    assert issue(shop, order.id, 2026).number == "INV-2026-00002"
++    assert issue(shop, order.id, 2027).number == "INV-2027-00001"
++
++
++def test_earlier_year_continues_its_own_numbering():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 1})
++    issue(shop, order.id, 2026)
++    issue(shop, order.id, 2027)
++    assert issue(shop, order.id, 2026).number == "INV-2026-00002"
++    assert set(shop.invoices) == {"INV-2026-00001", "INV-2026-00002", "INV-2027-00001"}

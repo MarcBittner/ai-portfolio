@@ -1,0 +1,54 @@
+diff --git a/shop/invoices.py b/shop/invoices.py
+index 3c1d7a4..9290cb4 100644
+--- a/shop/invoices.py
++++ b/shop/invoices.py
+@@ -27,3 +27,10 @@ def cancel(shop, number):
+     if number not in shop.invoices:
+         raise ValueError(f"no invoice {number}")
+     shop.invoices[number].cancelled = True
++
++
++def remove(shop, number):
++    """Delete an invoice issued by mistake. Its number is not used again."""
++    if number not in shop.invoices:
++        raise ValueError(f"no invoice {number}")
++    del shop.invoices[number]
+diff --git a/tests/test_invoices.py b/tests/test_invoices.py
+index 21d70dc..e560908 100644
+--- a/tests/test_invoices.py
++++ b/tests/test_invoices.py
+@@ -1,4 +1,6 @@
+-from shop.invoices import issue
++import pytest
++
++from shop.invoices import issue, remove
+ from shop.orders import checkout
+ from shop.store import Shop
+ 
+@@ -7,3 +9,26 @@ def test_invoice_matches_the_charge():
+     shop = Shop()
+     order = checkout(shop, {"BOARD": 1})
+     assert issue(shop, order.id).total == order.total
++
++
++def test_removed_invoice_is_gone_and_others_stay():
++    shop = Shop()
++    order = checkout(shop, {"BOARD": 1})
++    mistake = issue(shop, order.id)
++    kept = issue(shop, order.id)
++    remove(shop, mistake.number)
++    assert shop.invoices == {kept.number: kept}
++    assert shop.order(order.id) == order
++
++
++def test_removed_number_is_not_reused():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 1})
++    mistake = issue(shop, order.id)
++    remove(shop, mistake.number)
++    assert issue(shop, order.id).number != mistake.number
++
++
++def test_removing_an_unknown_invoice_fails():
++    with pytest.raises(ValueError):
++        remove(Shop(), "INV-00001")

@@ -1,0 +1,67 @@
+diff --git a/shop/orders.py b/shop/orders.py
+index 20a10af..6abe6ed 100644
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -26,7 +26,6 @@ class Order:
+     shipping: int
+     total: int
+     returned: dict = field(default_factory=dict)
+-    goods_refunded: int = 0
+ 
+     def line(self, sku):
+         for line in self.lines:
+diff --git a/shop/refunds.py b/shop/refunds.py
+index dfb2e42..cde8f51 100644
+--- a/shop/refunds.py
++++ b/shop/refunds.py
+@@ -20,20 +20,30 @@ def check_items(order, items):
+             raise ValueError(f"only {left} of {sku} can still be returned")
+ 
+ 
++def goods_due(order):
++    """What is owed for everything returned so far, after discount and with tax."""
++    returned_value = sum(order.line(sku).unit_price * qty for sku, qty in order.returned.items())
++    goods_paid = order.items - order.discount + order.tax
++    return share(goods_paid, returned_value, order.items)
++
++
+ def refund(shop, order_id, items, request_id):
+     """Take back {sku: quantity} and pay for it. A repeated request id pays nothing more."""
+     if request_id in shop.requests:
+         return shop.requests[request_id]
+     order = shop.order(order_id)
+     check_items(order, items)
++
++    # Round the total for all returns, not each request, so partial refunds never drift by a cent.
++    due_before = goods_due(order)
+     for sku, qty in items.items():
+         order.returned[sku] = order.returned.get(sku, 0) + qty
+-    back = sum(order.line(sku).unit_price * qty for sku, qty in order.returned.items())
+-    due = share(order.items - order.discount + order.tax, back, order.items)
+-    amount = due - order.goods_refunded
+-    order.goods_refunded = due
++    amount = goods_due(order) - due_before
++
++    # Shipping is paid back once everything has been returned.
+     if order.fully_returned:
+         amount += order.shipping
++
+     result = Refund(order_id, request_id, dict(items), amount)
+     shop.pay_back(order_id, amount)
+     shop.refunds.append(result)
+diff --git a/tests/test_refunds.py b/tests/test_refunds.py
+index f6dbf3c..eac1284 100644
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -7,3 +7,11 @@ def test_refund_pays_the_order_back():
+     shop = Shop()
+     order = checkout(shop, {"TEA": 1})
+     assert refund(shop, order.id, {"TEA": 1}, "r1").amount == order.total
++
++
++def test_partial_refunds_add_up_to_the_charge():
++    shop = Shop()
++    order = checkout(shop, {"TEA": 3})
++    amounts = [refund(shop, order.id, {"TEA": 1}, request).amount for request in ("r1", "r2", "r3")]
++    assert amounts == [703, 702, 1393]
++    assert sum(amounts) == order.total

@@ -1,0 +1,85 @@
+diff --git a/shop/orders.py b/shop/orders.py
+index 20a10af..3848a40 100644
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -27,6 +27,7 @@ class Order:
+     total: int
+     returned: dict = field(default_factory=dict)
+     goods_refunded: int = 0
++    shipping_refunded: bool = False
+ 
+     def line(self, sku):
+         for line in self.lines:
+diff --git a/shop/refunds.py b/shop/refunds.py
+index dfb2e42..e638278 100644
+--- a/shop/refunds.py
++++ b/shop/refunds.py
+@@ -20,8 +20,12 @@ def check_items(order, items):
+             raise ValueError(f"only {left} of {sku} can still be returned")
+ 
+ 
+-def refund(shop, order_id, items, request_id):
+-    """Take back {sku: quantity} and pay for it. A repeated request id pays nothing more."""
++def refund(shop, order_id, items, request_id, damaged=False):
++    """Take back {sku: quantity} and pay for it. A repeated request id pays nothing more.
++
++    Shipping is paid back once per order: with the first refund for damaged goods,
++    or when everything has been returned.
++    """
+     if request_id in shop.requests:
+         return shop.requests[request_id]
+     order = shop.order(order_id)
+@@ -32,8 +36,9 @@ def refund(shop, order_id, items, request_id):
+     due = share(order.items - order.discount + order.tax, back, order.items)
+     amount = due - order.goods_refunded
+     order.goods_refunded = due
+-    if order.fully_returned:
++    if (damaged or order.fully_returned) and not order.shipping_refunded:
+         amount += order.shipping
++        order.shipping_refunded = True
+     result = Refund(order_id, request_id, dict(items), amount)
+     shop.pay_back(order_id, amount)
+     shop.refunds.append(result)
+diff --git a/tests/test_refunds.py b/tests/test_refunds.py
+index f6dbf3c..becc790 100644
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -7,3 +7,38 @@ def test_refund_pays_the_order_back():
+     shop = Shop()
+     order = checkout(shop, {"TEA": 1})
+     assert refund(shop, order.id, {"TEA": 1}, "r1").amount == order.total
++
++
++def test_ordinary_partial_return_keeps_shipping():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 2})
++    assert refund(shop, order.id, {"MUG": 1}, "r1").amount == 1082
++
++
++def test_damaged_goods_refund_includes_shipping():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 2})
++    assert refund(shop, order.id, {"MUG": 1}, "r1", damaged=True).amount == 1082 + 690
++
++
++def test_shipping_is_paid_back_only_once():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 3})
++    refund(shop, order.id, {"MUG": 1}, "r1", damaged=True)
++    refund(shop, order.id, {"MUG": 1}, "r2", damaged=True)
++    refund(shop, order.id, {"MUG": 1}, "r3")
++    assert shop.paid_back(order.id) == order.total
++
++
++def test_repeated_damaged_request_pays_nothing_more():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 2})
++    first = refund(shop, order.id, {"MUG": 1}, "r1", damaged=True)
++    assert refund(shop, order.id, {"MUG": 1}, "r1", damaged=True) == first
++    assert shop.paid_back(order.id) == first.amount
++
++
++def test_damaged_refund_without_shipping_pays_only_goods():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 1}, ship=False)
++    assert refund(shop, order.id, {"MUG": 1}, "r1", damaged=True).amount == order.total

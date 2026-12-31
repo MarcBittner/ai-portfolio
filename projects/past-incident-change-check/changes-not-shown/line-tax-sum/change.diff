@@ -1,0 +1,142 @@
+diff --git a/shop/invoices.py b/shop/invoices.py
+index 3c1d7a4..3b22cb0 100644
+--- a/shop/invoices.py
++++ b/shop/invoices.py
+@@ -15,10 +15,35 @@ class Invoice:
+ 
+ def issue(shop, order_id):
+     order = shop.order(order_id)
+-    rows = [{"name": line.name, "qty": line.qty, "unit": line.unit_price, "net": line.amount} for line in order.lines]
++    rows = [
++        {
++            "name": line.name,
++            "qty": line.qty,
++            "unit": line.unit_price,
++            "discount": line.discount,
++            "net": line.net,
++            "tax": line.tax,
++            "total": line.total,
++        }
++        for line in order.lines
++    ]
++    if order.shipping:
++        rows.append(
++            {
++                "name": "Shipping",
++                "qty": 1,
++                "unit": order.shipping,
++                "discount": 0,
++                "net": order.shipping,
++                "tax": 0,
++                "total": order.shipping,
++            }
++        )
+     number = f"INV-{shop.next_invoice:05d}"
+     shop.next_invoice += 1
+-    invoice = Invoice(number, order.id, rows, order.discount, order.shipping, order.tax, order.total)
++    tax = sum(row["tax"] for row in rows)
++    total = sum(row["total"] for row in rows)
++    invoice = Invoice(number, order.id, rows, order.discount, order.shipping, tax, total)
+     shop.invoices[number] = invoice
+     return invoice
+ 
+diff --git a/shop/orders.py b/shop/orders.py
+index 20a10af..ac5c634 100644
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -10,11 +10,21 @@ class Line:
+     name: str
+     unit_price: int
+     qty: int
++    discount: int = 0
++    tax: int = 0
+ 
+     @property
+     def amount(self):
+         return self.unit_price * self.qty
+ 
++    @property
++    def net(self):
++        return self.amount - self.discount
++
++    @property
++    def total(self):
++        return self.net + self.tax
++
+ 
+ @dataclass
+ class Order:
+@@ -53,7 +63,14 @@ def checkout(shop, basket, code=None, ship=True):
+         raise ValueError(f"unknown discount code {code}")
+     items = sum(line.amount for line in lines)
+     discount = share(items, DISCOUNT_CODES.get(code, 0), 100)
+-    tax = share(items - discount, TAX_BASIS_POINTS, 10_000)
++    seen = allocated = 0
++    for line in lines:
++        # Running totals make the line discounts add up to the order discount exactly.
++        seen += line.amount
++        line.discount = share(discount, seen, items) - allocated
++        allocated += line.discount
++        line.tax = share(line.net, TAX_BASIS_POINTS, 10_000)
++    tax = sum(line.tax for line in lines)
+     shipping = SHIPPING_CENTS if ship else 0
+     order = Order(shop.next_order, lines, items, discount, tax, shipping, items - discount + tax + shipping)
+     shop.orders[order.id] = order
+diff --git a/shop/refunds.py b/shop/refunds.py
+index dfb2e42..d8bf8ba 100644
+--- a/shop/refunds.py
++++ b/shop/refunds.py
+@@ -28,8 +28,7 @@ def refund(shop, order_id, items, request_id):
+     check_items(order, items)
+     for sku, qty in items.items():
+         order.returned[sku] = order.returned.get(sku, 0) + qty
+-    back = sum(order.line(sku).unit_price * qty for sku, qty in order.returned.items())
+-    due = share(order.items - order.discount + order.tax, back, order.items)
++    due = sum(share(line.total, order.returned.get(line.sku, 0), line.qty) for line in order.lines)
+     amount = due - order.goods_refunded
+     order.goods_refunded = due
+     if order.fully_returned:
+diff --git a/tests/test_invoices.py b/tests/test_invoices.py
+index 21d70dc..96b8a1b 100644
+--- a/tests/test_invoices.py
++++ b/tests/test_invoices.py
+@@ -7,3 +7,23 @@ def test_invoice_matches_the_charge():
+     shop = Shop()
+     order = checkout(shop, {"BOARD": 1})
+     assert issue(shop, order.id).total == order.total
++
++
++def test_invoice_tax_and_total_are_the_sum_of_its_lines():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 1, "CLOTH": 1})
++    invoice = issue(shop, order.id)
++    assert [row["tax"] for row in invoice.rows] == [82, 34, 0]
++    assert [row["total"] for row in invoice.rows] == [1081, 449, 690]
++    assert (invoice.tax, invoice.total) == (116, 2220)
++    assert (order.tax, order.total) == (116, 2220)
++
++
++def test_discount_is_split_across_lines_before_tax():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 1, "CLOTH": 1}, code="SPRING10")
++    invoice = issue(shop, order.id)
++    assert [row["discount"] for row in invoice.rows] == [100, 41, 0]
++    assert [row["tax"] for row in invoice.rows] == [74, 31, 0]
++    assert (invoice.tax, invoice.total) == (105, 2068)
++    assert invoice.total == order.total
+diff --git a/tests/test_refunds.py b/tests/test_refunds.py
+index f6dbf3c..e890ccf 100644
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -7,3 +7,11 @@ def test_refund_pays_the_order_back():
+     shop = Shop()
+     order = checkout(shop, {"TEA": 1})
+     assert refund(shop, order.id, {"TEA": 1}, "r1").amount == order.total
++
++
++def test_partial_refunds_follow_the_lines_and_add_up():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 1, "CLOTH": 1}, code="SPRING10")
++    assert refund(shop, order.id, {"CLOTH": 1}, "r1").amount == 405
++    assert refund(shop, order.id, {"MUG": 1}, "r2").amount == 1663
++    assert shop.paid_back(order.id) == order.total

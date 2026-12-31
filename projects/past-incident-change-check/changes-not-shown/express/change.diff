@@ -1,0 +1,132 @@
+diff --git a/shop/catalog.py b/shop/catalog.py
+index 3b6189a..9f475b9 100644
+--- a/shop/catalog.py
++++ b/shop/catalog.py
+@@ -11,6 +11,7 @@ DISCOUNT_CODES = {"SPRING10": 10, "WELCOME20": 20}
+ 
+ TAX_BASIS_POINTS = 825
+ SHIPPING_CENTS = 690
++EXPRESS_SHIPPING_CENTS = 990
+ 
+ 
+ def product(sku):
+diff --git a/shop/orders.py b/shop/orders.py
+index 20a10af..0c595b1 100644
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -1,6 +1,6 @@
+ from dataclasses import dataclass, field
+ 
+-from .catalog import DISCOUNT_CODES, SHIPPING_CENTS, TAX_BASIS_POINTS, product
++from .catalog import DISCOUNT_CODES, EXPRESS_SHIPPING_CENTS, SHIPPING_CENTS, TAX_BASIS_POINTS, product
+ from .money import share
+ 
+ 
+@@ -27,6 +27,7 @@ class Order:
+     total: int
+     returned: dict = field(default_factory=dict)
+     goods_refunded: int = 0
++    express: bool = False
+ 
+     def line(self, sku):
+         for line in self.lines:
+@@ -39,10 +40,12 @@ class Order:
+         return all(self.returned.get(line.sku, 0) == line.qty for line in self.lines)
+ 
+ 
+-def checkout(shop, basket, code=None, ship=True):
++def checkout(shop, basket, code=None, ship=True, express=False):
+     """Charge a basket of {sku: quantity} and keep the order."""
+     if not basket:
+         raise ValueError("the basket is empty")
++    if express and not ship:
++        raise ValueError("express shipping needs an order that ships")
+     lines = []
+     for sku, qty in basket.items():
+         name, price = product(sku)
+@@ -54,8 +57,14 @@ def checkout(shop, basket, code=None, ship=True):
+     items = sum(line.amount for line in lines)
+     discount = share(items, DISCOUNT_CODES.get(code, 0), 100)
+     tax = share(items - discount, TAX_BASIS_POINTS, 10_000)
+-    shipping = SHIPPING_CENTS if ship else 0
+-    order = Order(shop.next_order, lines, items, discount, tax, shipping, items - discount + tax + shipping)
++    if not ship:
++        shipping = 0
++    elif express:
++        shipping = EXPRESS_SHIPPING_CENTS
++    else:
++        shipping = SHIPPING_CENTS
++    total = items - discount + tax + shipping
++    order = Order(shop.next_order, lines, items, discount, tax, shipping, total, express=express)
+     shop.orders[order.id] = order
+     shop.next_order += 1
+     return order
+diff --git a/shop/receipts.py b/shop/receipts.py
+index f855f75..79a2cb7 100644
+--- a/shop/receipts.py
++++ b/shop/receipts.py
+@@ -15,7 +15,7 @@ def receipt(order):
+         out.append(row("Discount", -order.discount))
+     out.append(row("Sales tax", order.tax))
+     if order.shipping:
+-        out.append(row("Shipping", order.shipping))
++        out.append(row("Express shipping" if order.express else "Shipping", order.shipping))
+     out.append(row("Total", order.total))
+     return "\n".join(out)
+ 
+diff --git a/tests/test_orders.py b/tests/test_orders.py
+index e8e3b99..0d2cb74 100644
+--- a/tests/test_orders.py
++++ b/tests/test_orders.py
+@@ -1,3 +1,5 @@
++import pytest
++
+ from shop.orders import checkout
+ from shop.store import Shop
+ 
+@@ -11,3 +13,16 @@ def test_checkout_adds_tax_and_shipping():
+ def test_discount_comes_off_before_tax():
+     order = checkout(Shop(), {"PAN": 1}, code="SPRING10")
+     assert (order.discount, order.tax) == (350, 259)
++
++
++def test_express_shipping_replaces_standard_shipping():
++    order = checkout(Shop(), {"MUG": 2}, express=True)
++    assert (order.tax, order.shipping) == (165, 990)
++    assert order.total == 3153
++
++
++def test_express_needs_shipping():
++    shop = Shop()
++    with pytest.raises(ValueError):
++        checkout(shop, {"MUG": 1}, ship=False, express=True)
++    assert shop.orders == {}
+diff --git a/tests/test_receipts.py b/tests/test_receipts.py
+index aa59e2c..346c32d 100644
+--- a/tests/test_receipts.py
++++ b/tests/test_receipts.py
+@@ -7,3 +7,10 @@ def test_receipt_shows_the_total():
+     order = checkout(Shop(), {"CLOTH": 2})
+     assert "$15.88" in receipt(order)
+     assert "2 of 2 can still be returned" in returns_slip(order)
++
++
++def test_receipt_names_express_shipping():
++    text = receipt(checkout(Shop(), {"CLOTH": 2}, express=True))
++    assert "Express shipping" in text
++    assert "$9.90" in text
++    assert "$18.88" in text
+diff --git a/tests/test_refunds.py b/tests/test_refunds.py
+index f6dbf3c..b6b5733 100644
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -7,3 +7,9 @@ def test_refund_pays_the_order_back():
+     shop = Shop()
+     order = checkout(shop, {"TEA": 1})
+     assert refund(shop, order.id, {"TEA": 1}, "r1").amount == order.total
++
++
++def test_full_refund_includes_express_shipping():
++    shop = Shop()
++    order = checkout(shop, {"TEA": 1}, express=True)
++    assert refund(shop, order.id, {"TEA": 1}, "r1").amount == order.total

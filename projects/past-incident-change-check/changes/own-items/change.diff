@@ -1,0 +1,73 @@
+diff --git a/shop/orders.py b/shop/orders.py
+index 20a10af..6abe6ed 100644
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -26,7 +26,6 @@ class Order:
+     shipping: int
+     total: int
+     returned: dict = field(default_factory=dict)
+-    goods_refunded: int = 0
+ 
+     def line(self, sku):
+         for line in self.lines:
+diff --git a/shop/refunds.py b/shop/refunds.py
+index dfb2e42..4275b0c 100644
+--- a/shop/refunds.py
++++ b/shop/refunds.py
+@@ -21,17 +21,19 @@ def check_items(order, items):
+ 
+ 
+ def refund(shop, order_id, items, request_id):
+-    """Take back {sku: quantity} and pay for it. A repeated request id pays nothing more."""
++    """Take back {sku: quantity} and pay for it. A repeated request id pays nothing more.
++
++    The goods amount depends only on the items in this refund. Shipping is added
++    to the refund that completes the return of the order.
++    """
+     if request_id in shop.requests:
+         return shop.requests[request_id]
+     order = shop.order(order_id)
+     check_items(order, items)
+     for sku, qty in items.items():
+         order.returned[sku] = order.returned.get(sku, 0) + qty
+-    back = sum(order.line(sku).unit_price * qty for sku, qty in order.returned.items())
+-    due = share(order.items - order.discount + order.tax, back, order.items)
+-    amount = due - order.goods_refunded
+-    order.goods_refunded = due
++    back = sum(order.line(sku).unit_price * qty for sku, qty in items.items())
++    amount = share(order.items - order.discount + order.tax, back, order.items)
+     if order.fully_returned:
+         amount += order.shipping
+     result = Refund(order_id, request_id, dict(items), amount)
+diff --git a/tests/test_refunds.py b/tests/test_refunds.py
+index f6dbf3c..a336439 100644
+--- a/tests/test_refunds.py
++++ b/tests/test_refunds.py
+@@ -7,3 +7,27 @@ def test_refund_pays_the_order_back():
+     shop = Shop()
+     order = checkout(shop, {"TEA": 1})
+     assert refund(shop, order.id, {"TEA": 1}, "r1").amount == order.total
++
++
++def test_each_refund_uses_only_its_own_items():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 3}, ship=False)
++    amounts = [refund(shop, order.id, {"MUG": 1}, f"r{n}").amount for n in range(3)]
++    assert amounts == [1081, 1081, 1081]
++    assert shop.paid_back(order.id) == order.total - 1
++
++
++def test_rounding_up_can_pay_back_more_than_charged():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 2})
++    assert refund(shop, order.id, {"MUG": 1}, "r1").amount == 1082
++    assert refund(shop, order.id, {"MUG": 1}, "r2").amount == 1082 + order.shipping
++    assert shop.paid_back(order.id) == order.total + 1
++
++
++def test_repeated_request_pays_nothing_more():
++    shop = Shop()
++    order = checkout(shop, {"MUG": 2})
++    first = refund(shop, order.id, {"MUG": 1}, "r1")
++    assert refund(shop, order.id, {"MUG": 1}, "r1") is first
++    assert shop.paid_back(order.id) == 1082

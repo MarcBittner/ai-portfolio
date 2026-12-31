@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does this AI change bring back an old mistake?</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231b3a5c'/><path d='M4 8l3 3 5-6' stroke='white' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Does this AI change bring back an old mistake?</h1>
+    <p>An AI agent changed the program of a made-up shop, and its own tests pass. Checks built from the
+      shop's past mistakes run on the change. Out comes <b>ready</b>, or <b>stopped</b> and why.</p>
+  </header>
+
+  <form id="pick">
+    <fieldset>
+      <legend>The task the agent was given</legend>
+      <div id="choices">Loading the changes…</div>
+    </fieldset>
+    <button id="run" class="primary" type="submit" disabled>Check this change</button>
+    <p class="small">The changes are recorded answers of a Claude model. The check reads only the lines added
+      and removed, so any agent's change can be read the same way.
+      <button type="button" id="tour-start" class="link">Show me in 4 steps</button></p>
+  </form>
+
+  <p id="status" role="status"></p>
+
+  <section id="result" hidden>
+    <div id="verdict"></div>
+    <div id="findings"></div>
+
+    <div class="week">
+      <button type="button" id="add">Add last week's incident</button>
+      <button type="button" id="reset">Start over</button>
+      <p class="small" id="week-note"></p>
+    </div>
+
+    <h2>The checks, and why each one counts</h2>
+    <p>The shop's history is a list of saved steps (git commits). A check counts only if it <b>fails</b> on the
+      step that caused the mistake and <b>passes</b> on the step that repaired it. Both runs just happened.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Past mistake and its check</th><th>Where it was caused</th><th>Where it was repaired</th>
+        <th>On this change</th></tr></thead>
+      <tbody id="suite"></tbody>
+    </table></div>
+    <div id="thrown"></div>
+
+    <details id="diff-box">
+      <summary>What the agent changed: lines added (+) and removed (−)</summary>
+      <div class="scroll"><pre id="diff"></pre></div>
+    </details>
+  </section>
+</main>
+
+<div id="tour" hidden role="dialog" aria-label="Tour">
+  <p id="tour-text"></p>
+  <button type="button" id="tour-next" class="primary"></button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
