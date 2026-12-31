@@ -69,8 +69,9 @@ def layouts(job: Job) -> list[dict]:
             eps = [e for e in (1, 2, 4, 8, 16, 32, 64)
                    if job.expert_share and dp % e == 0 and job.experts % e == 0] or [1]
             for ep in eps:
-                for fsdp in (False, True):
-                    found.append(memory(job, tp, pp, ep, fsdp))
+                found.append(memory(job, tp, pp, ep, False))
+            # FSDP already spreads the experts over every copy, so expert parallel changes nothing there.
+            found.append(memory(job, tp, pp, 1, True))
     # Fits first, then the fewest cuts: pipeline stages cost the most to run, then tensor, then FSDP, then expert.
     # When nothing fits, the smallest need comes first.
     found.sort(key=lambda r: (not r["fits"], 0 if r["fits"] else r["need_gib"], r["pp"], r["tp"], r["fsdp"], r["ep"], r["need_gib"]))
