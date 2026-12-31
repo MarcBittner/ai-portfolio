@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Furnish a room from a catalogue</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="ask">
+    <h1>Furnish a room from a catalogue, with pieces that fit</h1>
+    <p>An AI model (Claude) picked furniture for three made-up rooms; its answers were recorded. A program checks every size and price.</p>
+    <p class="io"><b>In:</b> room measurements, a budget, one wish.<br><b>Out:</b> five or six pieces in 3D, the total price, what was checked.</p>
+    <div id="rooms" role="group" aria-label="Room"></div>
+    <p id="brief"></p>
+    <button id="furnish" class="primary">Furnish this room</button>
+    <button id="tourbtn" class="link">Guided tour</button>
+  </section>
+
+  <section id="view">
+    <div id="stage"><div id="labels"></div></div>
+    <div class="bar">
+      <span id="hint">Drag to turn the room.</span>
+      <button id="above">Look from above</button>
+      <button id="turn" disabled>Turn piece</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <h2 id="total"></h2>
+    <ul id="checks"></ul>
+
+    <h2>The model's tries</h2>
+    <div id="tries" role="group" aria-label="Tries"></div>
+    <p id="runnote" class="small"></p>
+    <ul id="diff"></ul>
+
+    <h2>Change something</h2>
+    <p>Drag a piece in the room, or lower the budget. The checks run again as you do.</p>
+    <label for="budget">Budget: <b id="budgetval"></b></label>
+    <input id="budget" type="range" step="50">
+    <button id="reset">Reset</button>
+
+    <h2>The pieces</h2>
+    <ol id="pieces"></ol>
+    <p class="small">The wish is not checked by the program, and neither is which way a seat faces: judge those yourself.</p>
+  </section>
+
+  <section id="evals">
+    <h2>How often the model passed</h2>
+    <p class="small">Every recorded run, counted on this page with the same checks. A failed try went back to the model with the reasons; three tries at most.</p>
+    <table><thead><tr><th>Room</th><th>Runs</th><th>1st try</th><th>2nd</th><th>3rd</th><th>Never</th></tr></thead><tbody id="table"></tbody></table>
+    <p class="small">Four runs a room is a small sample: it shows the method, not how good the model is.</p>
+    <p class="small">The loop (propose, check by program, send the failures back) follows <a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic's notes on building agents</a>.
+    The 36-inch walkway is the clear width in the <a href="https://www.access-board.gov/ada/">US accessibility standards, section 403.5.1</a>, borrowed here; it is not a rule for private homes.
+    The window rule and the catalogue, prices and rooms are our own and made up.
+    <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/room-furnish-check">Code, prompts and recorded answers</a>.</p>
+  </section>
+</main>
+<div id="tour" role="dialog" aria-label="Guided tour" hidden>
+  <p id="tourtext"></p>
+  <button id="tournext" class="primary"></button>
+  <button id="tourclose" class="link">Close</button>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

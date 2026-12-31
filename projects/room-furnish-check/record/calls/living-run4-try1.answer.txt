@@ -1,0 +1,1 @@
+{"pieces":[{"sku":"sofa-3-grey","x":150,"z":88,"rot":270},{"sku":"arm-blue","x":151,"z":27,"rot":270},{"sku":"tv-wide","x":8.5,"z":76,"rot":90},{"sku":"coffee-oak","x":105,"z":88,"rot":90},{"sku":"case-tall","x":30,"z":6.5,"rot":0},{"sku":"case-low","x":84,"z":6.5,"rot":0}]}

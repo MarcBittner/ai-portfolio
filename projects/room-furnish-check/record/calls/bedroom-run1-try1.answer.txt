@@ -1,0 +1,1 @@
+{"pieces":[{"sku":"bed-queen","x":69,"z":42,"rot":0},{"sku":"night-white","x":29,"z":7.5,"rot":0},{"sku":"night-white","x":109,"z":7.5,"rot":0},{"sku":"dresser-6","x":75,"z":134.5,"rot":180},{"sku":"lamp-floor","x":130,"z":136,"rot":180}]}

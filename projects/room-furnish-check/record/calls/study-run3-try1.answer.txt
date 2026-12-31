@@ -1,0 +1,1 @@
+{"pieces":[{"sku":"desk-wide","x":57,"z":13,"rot":0},{"sku":"chair-task","x":57,"z":40,"rot":180},{"sku":"arm-blue","x":17,"z":70,"rot":90},{"sku":"lamp-floor","x":8,"z":46,"rot":0},{"sku":"side-table","x":10,"z":96,"rot":90},{"sku":"case-tall","x":113.5,"z":40,"rot":270}]}
