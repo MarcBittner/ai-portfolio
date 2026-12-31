@@ -20,7 +20,7 @@ def money(i: dict) -> dict:
 
 def gaps(i: dict) -> list[str]:
     out = []
-    if False:
+    if i["cui"] and i["place"] != "enclave" and not i.get("moved"):
         out.append(f"Controlled data would be processed {PLACES[i['place']]}. Move it into the enclave.")
     if i["cui"] and not i["mfa"]:
         out.append("Turn on multi-factor sign-in.")
@@ -44,7 +44,7 @@ def evaluate(ideas: list[dict], budget: int) -> dict:
             r["why"] = " ".join(r["gaps"])
         elif r["net"] <= 0:
             r["decision"], r["why"] = "Do not fund", "Costs more in the first year than the hours it saves."
-        elif False:
+        elif r["spend"] > left:
             r["decision"], r["why"] = "Next round", f"Passes, but ${r['spend']:,} does not fit the ${left:,} left."
         else:
             left -= r["spend"]
