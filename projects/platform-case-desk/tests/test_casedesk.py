@@ -52,3 +52,11 @@ def test_wrong_input_names_the_field():
                         ({"text": "x" * 60_001}, "text"), ({}, "text")):
         r = client.post("/api/analyse", json=body)
         assert r.status_code == 422 and r.json()["field"] == field, body
+
+
+def test_a_broken_pool_with_no_shown_cause_blocks_the_gate():
+    lines = TEXT["healthy"].splitlines()
+    at = next(i for i, line in enumerate(lines) if line.startswith("worker ") and "True" in line)
+    lines[at] = lines[at].replace("False   ", "True    ")
+    r = analyse("\n".join(lines))
+    assert [c["id"] for c in r["cases"]] == ["unexplained"] and r["gate"]["verdict"] == "NO-GO"

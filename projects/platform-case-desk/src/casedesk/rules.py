@@ -134,13 +134,16 @@ def analyse(text: str) -> dict:
 
     rest_nodes = [r for r in not_ready if r["NAME"] not in explained]
     rest_ops = [r for r in degraded if r["NAME"] not in explained]
-    if rest_nodes or rest_ops:
+    drained = any(c["id"].startswith("pdb-") and c["symptoms"] for c in cases)
+    rest_pools = [r for r in updating if r["DEGRADED"] == "True" or not drained]
+    if rest_nodes or rest_ops or rest_pools:
         cases.append(case(
             "unexplained", "high", "Red Hat (if the next commands show no cause)", "Trouble with no proven cause yet",
             "The pasted output shows the trouble but not why. No cause is named without lines that show it.",
-            [*rest_nodes, *rest_ops],
+            [*rest_nodes, *rest_ops, *rest_pools],
             [*(f"oc describe node {r['NAME']}" for r in rest_nodes),
-             *(f"oc describe co {r['NAME']}" for r in rest_ops), "oc adm must-gather"],
+             *(f"oc describe co {r['NAME']}" for r in rest_ops),
+             *(f"oc describe mcp {r['NAME']}" for r in rest_pools), "oc adm must-gather"],
             ["Run these, paste their findings into the case, and collect must-gather before changing anything."], True))
 
     cases.sort(key=lambda c: ["high", "medium", "low"].index(c["severity"]))
