@@ -191,7 +191,5 @@ app.onError((e, c) => {
 
 await pool.query(DDL);
 await publisher.connect();
-// A restart of this process ends every publishing run, so what is left of earlier visitors is removed.
-for (const v of await db.select({ id: visitors.id }).from(visitors)) await removeVisitor(v.id);
 setInterval(() => sweep().catch((e) => console.error(e)), 30_000);
 serve({ fetch: app.fetch, port: PORT }, () => console.log(`listening on ${PORT}`));

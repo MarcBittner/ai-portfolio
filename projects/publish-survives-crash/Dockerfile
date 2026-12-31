@@ -43,6 +43,5 @@ COPY --from=dist /app/dist dist
 COPY package.json start.sh ./
 ENV PORT=8080 NODE_ENV=production HOME=/home/app
 USER app
-RUN /usr/lib/postgresql/15/bin/initdb -D /home/app/pg -U app --auth=trust --no-sync --wal-segsize=1 >/dev/null
 EXPOSE 8080
 CMD ["sh", "start.sh"]
