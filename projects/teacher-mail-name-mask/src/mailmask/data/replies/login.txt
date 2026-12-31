@@ -1,0 +1,8 @@
+Hello Ms. <ADULT 1>,
+
+Thank you for letting us know, and we're sorry <CHILD 1> has been upset by this. We have your request to reset the password for <CHILD 1> at <SCHOOL 1> before your reading time tomorrow. Someone on the desk still needs to carry out the reset, so it has not been done yet, and we can't confirm the timing in this reply.
+
+If there is an error message on the login screen, could you send us the wording? It may help us find the cause.
+
+Kind regards,
+The support desk

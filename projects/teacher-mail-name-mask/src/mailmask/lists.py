@@ -7,7 +7,8 @@ def _words(text: str) -> frozenset[str]:
 
 # Ordinary English words that people are also called.
 NAME_WORDS = _words(
-    "amber angel april art ash aspen august autumn baker bay bear bell bill birch blaze bliss blue bloom brook"
+    "amber angel april art ash aspen august autumn baker bay bear bell bill birch blaze bliss blue"
+    " bloom brook"
     " buck cade carol cash charity chase chip clay cliff colt constance cook coral crew cruz dale dawn dean"
     " destiny dot drew duke dune earl eve faith fern finch fisher flint fox frank gale gay gene ginger glen"
     " grace grant gray guy harmony harper hart haven hawk hazel heath heather holly honey honor hope hunter"
@@ -22,7 +23,8 @@ NAME_WORDS = _words(
 # A name-word at the start of a sentence is a person when one of these follows it.
 VERBS_AFTER_NAME = _words(
     "and can cannot cant can't could is isn't isnt has hasn't hasnt had was wasn't wasnt keeps says said"
-    " does doesn't doesnt did didn't didnt finished read reads gets got needs logs logged joined moved started"
+    " does doesn't doesnt did didn't didnt finished read reads gets got needs logs logged joined"
+    " moved started"
     " tried lost will won't wont also just really still never always now"
 )
 
@@ -35,7 +37,8 @@ EXTRA_WORDS = _words(
 
 # Words that carry a capital letter in the middle of a sentence without being a name.
 CAPITAL_WORDS = _words(
-    "i i'm i've i'll i'd monday tuesday wednesday thursday friday saturday sunday mondays tuesdays wednesdays thursdays fridays saturdays sundays january february march"
+    "i i'm i've i'll i'd monday tuesday wednesday thursday friday saturday sunday mondays tuesdays"
+    " wednesdays thursdays fridays saturdays sundays january february march"
     " july september october november december english spanish french maths math year grade level room"
     " key stage mr mrs ms miss mx dr sir madam dear hi hello hey thanks thank regards best support team"
     " reading christmas easter deputy head teacher learning kindergarten ferpa bluetooth ipad ipads"

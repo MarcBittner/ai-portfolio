@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use AI on a teacher's mail without sending children's names</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Use AI on a teacher's mail without sending children's names</h1>
+  <p class="lead"><b>In:</b> a teacher's mail to the support desk. <b>Out:</b> the text an AI would get,
+  with names swapped for tags such as <span class="tag">&lt;CHILD 1&gt;</span>, and a reply with the names
+  put back. All mails are made up.</p>
+</header>
+<main>
+  <div class="cols">
+    <section class="card" aria-labelledby="h-mail">
+      <h2 id="h-mail">The mail</h2>
+      <label for="sample">Sample</label>
+      <select id="sample"></select>
+      <label for="text">Edit it if you like</label>
+      <textarea id="text" maxlength="1000" rows="8" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="go" type="button" class="primary">Hide the names</button>
+        <span id="counter" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-ai">
+      <h2 id="h-ai">What the AI gets to see</h2>
+      <p id="state" class="state" role="status"></p>
+      <div id="ai" class="mailtext muted">Press “Hide the names” to see it.</div>
+      <div id="doubts"></div>
+      <div id="choices" class="muted"></div>
+      <details id="tagbox" hidden>
+        <summary>Which tag stands for what (stays here)</summary>
+        <div class="scroll"><table id="tags"></table></div>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="h-reply">
+      <h2 id="h-reply">The reply, names put back</h2>
+      <p id="source" class="state"></p>
+      <div id="reply" class="mailtext muted">The reply appears after the names are hidden.</div>
+    </section>
+  </div>
+
+  <p class="row">
+    <button id="tour-start" type="button" class="link">Show me in 4 steps</button>
+    <button id="reset" type="button" class="link">Reset sample data</button>
+  </p>
+
+  <section class="card" aria-labelledby="h-score">
+    <h2 id="h-score">How well does it find names?</h2>
+    <p id="score">Counting…</p>
+    <ul id="missed"></ul>
+  </section>
+
+  <section class="foot">
+    <p>Names are found by <a href="https://presidio.dataprivacystack.org/samples/docker/litellm/">Presidio</a>,
+    an open library for hiding personal data, with a small English language model and our own rules.
+    It can miss names. A name counts as an adult's when it follows a title or signs the mail; every other
+    name counts as a child's.</p>
+    <p><a href="https://www.ecfr.gov/current/title-34/subtitle-A/part-99">FERPA</a>, the US law on student
+    records, counts a student's name, family members' names, address and date of birth as information that
+    identifies the student; swapping them for tags does not by itself make a mail anonymous.</p>
+    <p>The sample replies are recorded answers of a Claude model, which was given the replaced text only.</p>
+  </section>
+</main>
+<aside id="tour" hidden aria-live="polite">
+  <p><b id="tour-step"></b> <span id="tour-text"></span></p>
+  <div class="row">
+    <button id="tour-next" type="button"></button>
+    <button id="tour-close" type="button" class="link">Close</button>
+  </div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>

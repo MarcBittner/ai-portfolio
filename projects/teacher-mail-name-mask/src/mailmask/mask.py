@@ -81,7 +81,8 @@ def _own_rules() -> list[PatternRecognizer]:
         rule(
             "ADDRESS",
             "street address",
-            rf"\b\d{{1,5}}[ \t]+(?:{_CAP}[ \t]+){{1,3}}(?:Street|Road|Avenue|Lane|Drive|Court|Way|St|Rd|Ave)\b\.?",
+            rf"\b\d{{1,5}}[ \t]+(?:{_CAP}[ \t]+){{1,3}}"
+            r"(?:Street|Road|Avenue|Lane|Drive|Court|Way|St|Rd|Ave)\b\.?",
         ),
         rule("DATE", "full date", _DATE, re.MULTILINE | re.IGNORECASE),
     ]
@@ -119,6 +120,7 @@ class Span:
 @dataclass
 class Checked:
     status: str
+    text: str
     masked: str
     spans: list[Span] = field(default_factory=list)
     tags: dict[str, str] = field(default_factory=dict)
@@ -176,7 +178,8 @@ def _without_overlaps(text: str, found: list[Span]) -> list[Span]:
     merged: list[Span] = []
     for span in kept:
         last = merged[-1] if merged else None
-        if last and last.kind == span.kind == "PERSON" and re.fullmatch(r"[ \t]+", text[last.end : span.start]):
+        both = last and last.kind == span.kind == "PERSON"
+        if both and re.fullmatch(r"[ \t]+", text[last.end : span.start]):
             last.end = span.end
             continue
         merged.append(span)
@@ -331,7 +334,8 @@ def check(text: str, keep=(), hide=()) -> Checked:
     spans = _find(text, set(hide))
     tags = _number(text, spans)
     doubts = _doubts(text, spans, set(keep))
-    return Checked("held" if doubts else "ready", _replace(text, spans), spans, tags, doubts)
+    status = "held" if doubts else "ready"
+    return Checked(status, text, _replace(text, spans), spans, tags, doubts)
 
 
 def restore(reply: str, tags: dict[str, str]) -> str:
