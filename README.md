@@ -180,7 +180,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 2360 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 2361 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -2549,6 +2549,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2350 | **transfer-write-path-desk** | A money transfer service in Java 21, Spring Boot and Postgres, with a page that breaks it five ways: a retried request, a crash after the commit, a relay that delivers twice, eight transfers at once and a request for another firm's account. | Python · UI | [open ↗](https://transfer-write-path-desk.demo.tanglement.ai) | [README](projects/transfer-write-path-desk/README.md) |
 | 2351 | **translation-check-desk** | A small desk for machine-read, machine-translated certificates: discrete checks on every field (dates across era and day-first calendars, numbers, identifier check digit, reference places, glossary terms, leftover script, name against the order form), confidence routing to a reviewer, linguist approval, and an evaluation that holds back a new reader if a wrong field would pass unmarked. | Python · UI | [open ↗](https://translation-check-desk.demo.tanglement.ai) | [README](projects/translation-check-desk/README.md) |
 | 2352 | **two-cluster-job-desk** | A platform that runs science workloads often has two worlds: a Slurm cluster and Kubernetes. | FastAPI · UI | [open ↗](https://two-cluster-job-desk.demo.tanglement.ai) | [README](projects/two-cluster-job-desk/README.md) |
+| 2353 | **client-golive-desk-demo** | An insurer receives claim notices in many shapes. Before document reading goes live for that client, the engineer setting it up needs to know what it gets right, what it misses and whether a model made anything up. | FastAPI · UI | [open ↗](https://client-golive-desk.demo.tanglement.ai) | [README](projects/client-golive-desk-demo/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

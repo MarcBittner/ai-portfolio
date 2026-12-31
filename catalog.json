@@ -11828,5 +11828,10 @@
     "name": "utility-expansion-case-desk",
     "tag": "A team sells smart meter analytics to utilities. It has to choose what to offer each utility next, put a value on it, write the proposal and answer the RFP without saying more than it can support.",
     "url": "https://utility-expansion-case-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "client-golive-desk-demo",
+    "tag": "An insurer receives claim notices in many shapes. Before document reading goes live for that client, the engineer setting it up needs to know what it gets right, what it misses and whether a model made anything up.",
+    "url": "https://client-golive-desk.demo.tanglement.ai"
   }
 ]
