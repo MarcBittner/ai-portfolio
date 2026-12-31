@@ -242,7 +242,7 @@ def change_reuse(doc: dict) -> list[str]:
             only_build = lines and all(BUILD_LINE.match(x) or x.strip().startswith("docker push") for x in lines)
             if only_build and _build_tag(step) in pushed:
                 job["steps"].remove(step)
-                notes.append(f"{name} deploys the image an earlier job built and tested, {_build_tag(step)}, and does not build it again.")
+                notes.append(f"{name} deploys the image an earlier job already built, {_build_tag(step)}, and does not build it again.")
     return notes
 
 
