@@ -12,7 +12,7 @@ Stack: TypeScript, Temporal (TypeScript SDK and the CLI's development server), P
 ## Run
 
     docker build -t publish-demo .
-    docker run --init --rm --memory 512m -p 127.0.0.1:8080:8080 publish-demo
+    docker run --init --rm --memory 768m -p 127.0.0.1:8080:8080 publish-demo
 
 ## Kill test
 

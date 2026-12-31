@@ -41,7 +41,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules node_modules
 COPY --from=dist /app/dist dist
 COPY package.json start.sh ./
-ENV PORT=8080 NODE_ENV=production HOME=/home/app
+ENV PORT=8080 NODE_ENV=production HOME=/home/app MALLOC_ARENA_MAX=2
 USER app
 EXPOSE 8080
 CMD ["sh", "start.sh"]
