@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Is this batch of judged AI answers good enough?</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -45,13 +46,13 @@
 
     <h2>The 5 where judges are furthest apart</h2>
     <p class="fine">Each dot is one judge's tick. Left means answer A is better, right means answer B is better.
-    "Gap" is the average number of steps between two judges.</p>
+    "Gap" is the average number of steps between two judges; "slightly A" to "slightly B" is two steps, because "same" lies between.</p>
     <ol id="list"></ol>
 
     <footer>
       <p>Real public judgements from <a href="https://huggingface.co/datasets/nvidia/HelpSteer2">NVIDIA HelpSteer2</a>
       (preference file), licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-      The 60 were drawn at random from the short ones, leaving out sensitive topics and named companies or people.
+      The 60 were drawn at random from the short ones, leaving out sensitive topics and questions about named companies or people.
       Texts are as written; "Response 1" and "Response 2" are shown as A and B. The judges are not named in the data.
       The client and the limit are made up.</p>
       <p>0.667 and 0.800 are the usual lower bounds <a href="https://en.wikipedia.org/wiki/Krippendorff%27s_alpha">quoted

@@ -35,11 +35,12 @@ function card(item) {
   const scale = el("div", undefined, "scale");
   scale.setAttribute("role", "img");
   scale.setAttribute("aria-label", "Judges ticked: " + item.judges.map((j) => WORDS[j.choice]).join(", "));
-  for (const value of [-3, -2, -1, 1, 2, 3]) {
+  // 0, "about the same", is a step of the scale that nobody ticked in this data.
+  for (const value of [-3, -2, -1, 0, 1, 2, 3]) {
     scale.append(el("div", "●".repeat(item.judges.filter((j) => j.choice === value).length)));
   }
   const ends = el("div", undefined, "ends");
-  ends.append(el("span", "◀ A much better"), el("span", "B much better ▶"));
+  ends.append(el("span", "◀ A much better"), el("span", "same"), el("span", "B much better ▶"));
   const more = el("details");
   more.append(el("summary", "Read both answers and every judge's reason"));
   const answers = el("div", undefined, "answers");
@@ -63,9 +64,11 @@ function cost(d) {
   let need;
   if (d.need_to_send_back === null) need = "This limit cannot be reached by sending comparisons back.";
   else if (d.need_to_send_back === 0) need = "This limit is met with all of them, so it costs no comparisons.";
+  else if (d.need_to_send_back <= d.sent_back) need = `Meeting this limit took ${d.need_to_send_back} of ${d.total} sent back.`;
   else need = `To meet this limit, ${d.need_to_send_back} of ${d.total} have to be sent back in all.`;
   const low = d.limit < 0.667 ? " A limit below 0.667 promises the client data that is usually discarded." : "";
-  return `${lost} ${need}${low}`;
+  const now = d.verdict === "deliver" ? "Deliver" : "Hold";
+  return `${now} at ${d.score.toFixed(3)}. ${lost} ${need}${low}`;
 }
 
 function show(d, redraw) {
@@ -79,8 +82,9 @@ function show(d, redraw) {
   $("limit-value").textContent = d.limit.toFixed(3);
   $("cost").textContent = cost(d);
   $("send").disabled = !d.can_send_back;
-  if (!d.can_send_back) $("send").textContent = "Nothing more to send back: enough has left the batch";
-  else $("send").textContent = "Send these 5 back to be judged again";
+  $("send").textContent = d.can_send_back
+    ? "Send these 5 back to be judged again"
+    : `No more can be sent back: ${d.kept} is the smallest batch this page counts`;
   if (redraw) $("list").replaceChildren(...d.furthest.map(card));
 }
 
@@ -128,7 +132,9 @@ $("limit").addEventListener("input", () => load(false));
 $("send").addEventListener("click", async () => {
   $("send").disabled = true;
   sent += 5;
-  if (!(await load(true))) {
+  if (await load(true)) {
+    $("verdict").scrollIntoView({ block: "start" });
+  } else {
     sent -= 5;
     $("send").disabled = false;
   }

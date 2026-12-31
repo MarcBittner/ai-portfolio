@@ -74,6 +74,6 @@ def check(limit: float, sent: int) -> dict:
         "sent_back": sent,
         "kept": total - sent,
         "need_to_send_back": need_to_send_back(limit),
-        "can_send_back": sent + STEP <= MOST_SENT_BACK and furthest[0]["gap"] > 0,
+        "can_send_back": sent + STEP <= MOST_SENT_BACK,
         "furthest": furthest,
     }
