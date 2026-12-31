@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Container break-in path</title>
+<style>
+  :root { --ink:#17202a; --soft:#566573; --line:#d5dbe0; --bg:#f4f5f7; --card:#fff; --bad:#a1260d; --badbg:#fdecea;
+    --ok:#17663a; --okbg:#e6f4ea; --act:#1f4fd1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 120px; }
+  h1 { font-size:clamp(1.55rem,5vw,2.1rem); line-height:1.2; margin:0 0 10px; }
+  h2 { font-size:1.1rem; margin:28px 0 8px; }
+  p { margin:0 0 10px; }
+  .soft { color:var(--soft); font-size:.9rem; }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  select { width:100%; max-width:100%; font:inherit; padding:10px; border:1px solid #8c98a4; border-radius:8px; background:#fff; }
+  button { font:inherit; font-weight:600; border-radius:8px; padding:11px 18px; cursor:pointer; border:1px solid var(--act);
+    background:var(--act); color:#fff; }
+  button.plain { background:#fff; color:var(--act); }
+  button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid #f0a500; outline-offset:2px; }
+  #go { width:100%; margin-top:12px; }
+  a { color:var(--act); }
+  .linklike { background:none; border:0; color:var(--act); text-decoration:underline; padding:6px 0; font-weight:400; }
+  .verdict { border-radius:10px; padding:14px 16px; font-size:1.2rem; font-weight:700; margin-top:24px; }
+  .verdict.bad { background:var(--badbg); color:var(--bad); }
+  .verdict.ok { background:var(--okbg); color:var(--ok); }
+  ol.way { list-style:none; counter-reset:s; padding:0; margin:12px 0 0; }
+  ol.way li, .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+  ol.way li { counter-increment:s; }
+  ol.way li > p::before { content:counter(s) ". "; font-weight:700; }
+  .where { font-size:.8rem; color:var(--soft); margin-bottom:2px; }
+  pre { margin:0 0 6px; padding:8px 10px; background:#eef1f4; border-radius:6px; overflow-x:auto; font-size:.8rem; line-height:1.45; }
+  pre.wrap { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .add { background:var(--okbg); color:var(--ok); }
+  .del { background:var(--badbg); color:var(--bad); }
+  ul.needs { list-style:none; padding:0; margin:0; }
+  ul.needs li { padding:3px 0 3px 26px; text-indent:-26px; }
+  ul.needs b { display:inline-block; width:26px; text-indent:0; }
+  .yes { color:var(--ok); } .no { color:var(--bad); }
+  details { margin:8px 0; }
+  summary { cursor:pointer; font-weight:600; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  #tour { position:fixed; left:0; right:0; bottom:0; background:#17202a; color:#fff; padding:12px 16px; }
+  #tour div { max-width:728px; margin:0 auto; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  #tour p { flex:1 1 240px; margin:0; font-size:.95rem; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Someone broke into one container. How far can they get?</h1>
+  <p>A container is one running part of a program. Here they belong to a made-up web shop that runs on
+     Kubernetes, a system for running containers.</p>
+  <p><b>You pick</b> the container. <b>You get</b> the way to the customer database, step by step, with the
+     settings line that allows each step, and one change that closes it.</p>
+  <label for="start">Which container was broken into?</label>
+  <select id="start">
+    <option value="storefront">storefront: the public web pages</option>
+    <option value="report-mailer">report-mailer: sends the sales reports</option>
+    <option value="image-resizer">image-resizer: shrinks product photos</option>
+    <option value="orders-api">orders-api: the orders service</option>
+  </select>
+  <button id="go">Show how far they get</button>
+  <button class="linklike" id="tourlink">Show me a 4-step tour</button>
+  <div id="out" aria-live="polite"></div>
+</main>
+<div id="tour" hidden><div><p id="tourtext"></p><button class="plain" id="tournext"></button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+let applied = [];
+let latest = 0;  // an answer that arrives after the visitor moved on is dropped
+
+function el(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) node[k] = v;
+  node.append(...kids.filter(k => k !== null && k !== false));
+  return node;
+}
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function diff(change) {
+  return el("div", {},
+    el("div", {className: "where"}, `${change.file}, line ${change.line}`),
+    change.removed && el("pre", {className: "del wrap"}, "- " + change.removed),
+    change.added && el("pre", {className: "add wrap"}, "+ " + change.added));
+}
+
+function way(w) {
+  return el("ol", {className: "way"}, ...w.steps.map(s => el("li", {},
+    el("p", {}, s.text),
+    el("div", {className: "where"}, `${s.kind === "start" ? "Where they start" : "The line that allows it"}: ${s.file}, line ${s.line}`),
+    el("pre", {className: "wrap"}, s.quote.trim()),
+    el("a", {href: s.source, target: "_blank", rel: "noopener", className: "soft"}, "Source: " + s.source_title))));
+}
+
+function needs(list) {
+  const ok = list.filter(n => n.ok).length;
+  return el("div", {className: "card"},
+    el("p", {}, el("b", {}, `The shop's own work: ${ok} of ${list.length} needed accesses work`)),
+    el("ul", {className: "needs"}, ...list.map(n => el("li", {},
+      el("b", {className: n.ok ? "yes" : "no"}, n.ok ? "✓" : "✗"), n.text))));
+}
+
+function turnedDown(tried) {
+  if (!tried.length) return null;
+  return el("details", {}, el("summary", {}, `Other changes tried on a copy (${tried.length})`),
+    ...tried.map(t => el("div", {className: "card"},
+      el("p", {}, el("b", {}, t.title)),
+      diff(t),
+      el("p", {className: "soft"}, (t.closes ? "Shuts the way." : "The way stays open.") +
+        (t.breaks.length ? " Breaks: " + t.breaks.join("; ") + "." : " The shop keeps working.")))));
+}
+
+function show(data, justApplied) {
+  const out = $("out"), steps = data.ways.length ? data.ways[0].steps.length : 0;
+  const reached = data.outcome !== "nowhere";
+  const what = data.outcome === "backups" ? "the backups of the customer database" : "the customer database";
+  const verdict = reached ? `They reach ${what} in ${plural(steps, "step")}.`
+    : justApplied ? "The way is shut. They do not reach the customer database."
+    : "They do not reach the customer database.";
+  const parts = [el("div", {className: "verdict " + (reached ? "bad" : "ok"), id: "verdict", tabIndex: -1}, verdict)];
+
+  if (justApplied) {
+    const change = data.changes[data.changes.length - 1];
+    parts.push(el("h2", {}, "The file changed, and everything was calculated again"), diff(change));
+  }
+  if (reached) {
+    parts.push(way(data.ways[0]));
+    for (const other of data.ways.slice(1)) {
+      parts.push(el("details", {}, el("summary", {}, "A second way: to " +
+        (other.target === "backups" ? "the database backups" : "the database itself") +
+        `, ${plural(other.steps.length, "step")}`), way(other)));
+    }
+    if (data.fix) {
+      parts.push(el("h2", {}, "The smallest change that closes it"), el("div", {className: "card"},
+        el("p", {}, el("b", {}, data.fix.title)), diff(data.fix),
+        el("p", {}, "Tried on a copy first: " +
+          (data.ways.length > 1 ? "every way from this container is shut" : "the way is shut") +
+          " and the shop's needed accesses still work."),
+        el("button", {id: "apply", onclick: () => { applied.push(data.fix.id); run(true); }}, "Apply this change")));
+    } else {
+      parts.push(el("h2", {}, "No single line closes this"), el("div", {className: "card"},
+        el("p", {}, "This container needs what it holds to do its job. Every one-line change that shuts the way " +
+          "also breaks the shop. Protect the code inside it instead.")));
+    }
+  } else {
+    parts.push(el("h2", {}, "The doors they tried"), ...data.closed.map(c => el("div", {className: "card"},
+      el("p", {}, el("b", {}, c.door + ": "), c.text),
+      el("div", {className: "where"}, `${c.file}, line ${c.line}`),
+      el("pre", {className: "wrap"}, c.quote.trim()))));
+  }
+  parts.push(needs(data.needs), turnedDown(data.tried));
+  if (data.changes.length) {
+    parts.push(el("details", {}, el("summary", {}, `Changes you applied (${data.changes.length})`),
+      ...data.changes.map(diff)));
+  }
+  parts.push(el("details", {}, el("summary", {}, "Read the settings files"),
+    ...Object.entries(data.files).map(([name, text]) => el("details", {},
+      el("summary", {}, name),
+      el("pre", {}, text.replace(/\n$/, "").split("\n").map((l, i) => String(i + 1).padStart(3) + "  " + l).join("\n"))))));
+  parts.push(el("div", {className: "row"},
+    el("button", {className: "plain", onclick: () => { window.scrollTo(0, 0); $("start").focus(); }},
+      "Start from another container"),
+    el("button", {className: "plain", onclick: reset}, "Reset sample data")));
+  parts.push(el("p", {className: "soft"}, "The shop, its files and the AWS role are made up. Nothing runs against a real system."));
+  out.replaceChildren(...parts.filter(Boolean));
+  $("verdict").focus({preventScroll: true});
+  $("verdict").scrollIntoView({block: "start"});
+}
+
+async function run(justApplied) {
+  const mine = ++latest;
+  $("go").disabled = true;
+  try {
+    const answer = await fetch("/api/run", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({start: $("start").value, applied})});
+    const data = await answer.json();
+    if (mine !== latest) return;
+    if (!answer.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request was refused.");
+    show(data, justApplied === true);
+  } catch (error) {
+    if (mine !== latest) return;
+    if (justApplied === true) applied.pop();
+    $("out").replaceChildren(el("div", {className: "verdict bad"}, "It did not work: " + error.message),
+      el("div", {className: "row"}, el("button", {className: "plain", onclick: reset}, "Reset sample data")));
+  } finally {
+    $("go").disabled = false;
+  }
+}
+
+function reset() {
+  applied = [];
+  latest++;
+  $("start").value = "storefront";
+  $("out").replaceChildren();
+  endTour();
+  window.scrollTo(0, 0);
+}
+
+const tour = [
+  "Leave “storefront” chosen and press “Show how far they get”.",
+  "Read the steps. Each one shows the line that allows it. Then press “Apply this change”.",
+  "Check that the shop still works. Then choose “report-mailer” at the top and press the button again.",
+  "Apply its change too. “Reset sample data” brings the first files back."
+];
+let at = 0;
+function step() {
+  $("tour").hidden = false;
+  $("tourtext").textContent = `${at + 1} of ${tour.length}. ${tour[at]}`;
+  $("tournext").textContent = at === tour.length - 1 ? "Close tour" : "Next";
+}
+function endTour() { $("tour").hidden = true; at = 0; }
+$("tourlink").onclick = () => { at = 0; step(); };
+$("tournext").onclick = () => { if (at === tour.length - 1) endTour(); else { at++; step(); } };
+$("go").onclick = () => run(false);
+$("start").onchange = () => { latest++; $("out").replaceChildren(); };
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# What the shop itself has to be able to do. Every change is checked against this list.
+- id: internet-storefront
+  text: Visitors reach the storefront pages
+  check: {kind: from-internet, workload: storefront, port: 8080}
+- id: storefront-key
+  text: The storefront reads its session key from the Kubernetes API
+  check: {kind: pod-api, workload: storefront, verb: get, group: "", resource: secrets, name: storefront-session-key}
+- id: orders-db
+  text: The orders service connects to the database
+  check: {kind: connect, workload: orders-api, to: orders-db, port: 5432}
+- id: orders-login
+  text: The orders service holds the database password
+  check: {kind: holds-secret, workload: orders-api, secret: orders-db-login}
+- id: backup-db
+  text: The nightly backup connects to the database
+  check: {kind: connect, workload: db-backup, to: orders-db, port: 5432}
+- id: backup-s3
+  text: The nightly backup stores and restores files in the backup bucket
+  check: {kind: cloud, workload: db-backup, actions: ["s3:PutObject", "s3:GetObject"], resource: "arn:aws:s3:::made-up-shop-db-backups/2026.dump"}
+- id: release-jobs
+  text: The release pipeline starts its jobs
+  check: {kind: api, account: deploy-bot, verb: create, group: batch, resource: jobs}

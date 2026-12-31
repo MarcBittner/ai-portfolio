@@ -1,0 +1,32 @@
+{
+  "RoleName": "shop-db-backup",
+  "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": {"Federated": "arn:aws:iam::111122223333:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/MADEUP"},
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Condition": {
+          "StringEquals": {"oidc.eks.us-east-1.amazonaws.com/id/MADEUP:aud": "sts.amazonaws.com"},
+          "StringLike": {"oidc.eks.us-east-1.amazonaws.com/id/MADEUP:sub": "system:serviceaccount:shop:*"}
+        }
+      }
+    ]
+  },
+  "Policies": [
+    {
+      "PolicyName": "write-and-restore-database-backups",
+      "PolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": ["s3:GetObject", "s3:PutObject"],
+            "Resource": "arn:aws:s3:::made-up-shop-db-backups/*"
+          }
+        ]
+      }
+    }
+  ]
+}
