@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f4f5f7;color:#1c2330}
+header,nav,main,#summary{max-width:860px;margin:0 auto;padding:0 14px}
+header{padding-top:16px}
+h1{font-size:1.45rem;margin:0}
+h2{font-size:1.1rem}
+h3{font-size:1.02rem;margin:8px 0 0}
+button{font:inherit;padding:8px 14px;border:1px solid #b9c0cc;border-radius:8px;background:#fff;color:inherit;cursor:pointer;min-height:42px}
+button.primary,button.on{background:#1f4e8c;border-color:#1f4e8c;color:#fff}
+nav{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+nav button{flex:1}
+#summary{color:#4b5566;margin-top:10px}
+main{padding-bottom:210px}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.head h3{margin:0}
+.tag{display:inline-block;border-radius:20px;padding:1px 10px;font-size:.82rem;background:#e7ebf2;white-space:nowrap}
+.tag.warn{background:#fdecc8}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rec{border:1px solid #e3e6ec;border-radius:8px;padding:8px;font-size:.9rem;margin-top:6px}
+.rec b{display:block}
+ul{padding-left:20px;margin:6px 0}
+.muted{color:#5b6475;font-size:.9rem}
+label{display:block;margin:10px 0}
+input,textarea{font:inherit;width:100%;padding:8px;border:1px solid #b9c0cc;border-radius:8px}
+textarea{font-family:ui-monospace,monospace;font-size:.85rem}
+code,pre{font-family:ui-monospace,monospace;font-size:.82rem;overflow-wrap:anywhere}
+pre{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:10px;white-space:pre-wrap}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:600px;margin:0 auto;background:#10233f;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0005}
+#tour p{margin:0}
+#tour span{margin-right:auto}
+#tour button{color:#1c2330}
+#tour button.primary{background:#ffd666;border-color:#ffd666}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
