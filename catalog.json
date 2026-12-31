@@ -11528,5 +11528,10 @@
     "name": "care-agent-rollout-planner",
     "tag": "Discovery notes to a phased AI agent plan for a clinic group: what may start, what is blocked and why, and whether the agent answers hold up.",
     "url": "https://care-agent-rollout-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "use-case-sprint-desk",
+    "tag": "Rank a lending team's pain points, stop the unsafe ones, test a prompt on sample loan files and write the playbook.",
+    "url": "https://use-case-sprint-desk.demo.tanglement.ai"
   }
 ]

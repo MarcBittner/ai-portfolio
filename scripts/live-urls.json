@@ -2071,5 +2071,6 @@
  "us-release-gate": "https://us-release-gate.demo.tanglement.ai",
  "work-waiting-desk": "https://work-waiting-desk.demo.tanglement.ai",
  "medallion-change-gate": "https://medallion-change-gate.demo.tanglement.ai",
- "care-agent-rollout-planner": "https://care-agent-rollout-planner.demo.tanglement.ai"
+ "care-agent-rollout-planner": "https://care-agent-rollout-planner.demo.tanglement.ai",
+ "use-case-sprint-desk": "https://use-case-sprint-desk.demo.tanglement.ai"
 }
