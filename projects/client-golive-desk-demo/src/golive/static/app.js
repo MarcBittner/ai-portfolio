@@ -61,18 +61,25 @@ const run = () => guard("gate", async () => {
   $("results").replaceChildren(...r.rows.map((row, i) => card(row, setup.docs[i].text)));
 });
 
+function needText() {
+  if (!$("own").value.trim()) throw new Error("Document text is empty: type or paste a document first.");
+}
+
 const readOwn = () => guard("ownResult", async () => {
+  needText();
   const r = await post("/api/run", { fields, docs: [ownDoc()] });
   $("ownResult").replaceChildren(card(r.rows[0]));
 });
 
 const makePrompt = () => guard("ownResult", async () => {
+  needText();
   const r = await post("/api/prompt", { fields, doc: ownDoc(), answer: "" });
   $("prompt").value = r.prompt;
   $("promptBox").hidden = false;
 });
 
 const check = () => guard("checkResult", async () => {
+  needText();
   const r = await post("/api/check", { fields, doc: ownDoc(), answer: $("answer").value });
   const n = r.rows[0].cells.filter((c) => c.verdict === "unsupported").length;
   $("checkResult").replaceChildren(el("p", { className: n ? "hold" : "go", textContent: n ? `${n} value(s) rejected: no support in the document.` : "Every stated value is backed by a line of the document." }), card(r.rows[0]));
@@ -81,6 +88,8 @@ const check = () => guard("checkResult", async () => {
 function sample() {
   $("answer").value = JSON.stringify({
     claim_number: { value: "CL-30001", quote: "Claim Ref: CL-30001" },
+    policy_number: { value: "HO-12345", quote: "Policy No: HO-12345" },
+    claimant: { value: "Alex Morgan", quote: "Insured: Alex Morgan" },
     loss_date: { value: "2026-05-02", quote: "Loss Date: May 2, 2026" },
     amount: { value: "6400.00", quote: "Estimate: $640" },
   }, null, 2);
