@@ -265,6 +265,17 @@
    {
     "source": "schedule",
     "box": [
+     46,
+     196,
+     97,
+     216
+    ],
+    "text": "D201",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      33,
      177,
      109,
@@ -272,6 +283,17 @@
     ],
     "text": "D201 MARK D201",
     "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     181,
+     196,
+     250,
+     216
+    ],
+    "text": "STAIR 2",
+    "kind": "text"
    },
    {
     "source": "schedule",
@@ -287,6 +309,17 @@
    {
     "source": "schedule",
     "box": [
+     332,
+     196,
+     407,
+     216
+    ],
+    "text": "915 mm",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      321,
      177,
      417,
@@ -294,6 +327,17 @@
     ],
     "text": "D201 WIDTH 915 mm",
     "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     467,
+     196,
+     531,
+     216
+    ],
+    "text": "90 MIN",
+    "kind": "text"
    },
    {
     "source": "schedule",
@@ -309,6 +353,17 @@
    {
     "source": "schedule",
     "box": [
+     607,
+     196,
+     646,
+     216
+    ],
+    "text": "YES",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      581,
      177,
      673,
@@ -320,6 +375,17 @@
    {
     "source": "schedule",
     "box": [
+     704,
+     196,
+     794,
+     216
+    ],
+    "text": "PUSH BAR",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      679,
      177,
      819,
@@ -327,6 +393,17 @@
     ],
     "text": "D201 HARDWARE PUSH BAR",
     "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     877,
+     196,
+     916,
+     216
+    ],
+    "text": "YES",
+    "kind": "text"
    },
    {
     "source": "schedule",
@@ -353,6 +430,17 @@
    {
     "source": "schedule",
     "box": [
+     46,
+     260,
+     97,
+     280
+    ],
+    "text": "D202",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      33,
      241,
      109,
@@ -360,6 +448,17 @@
     ],
     "text": "D202 MARK D202",
     "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     145,
+     260,
+     286,
+     280
+    ],
+    "text": "ELECTRICAL 204",
+    "kind": "text"
    },
    {
     "source": "schedule",
@@ -375,6 +474,17 @@
    {
     "source": "schedule",
     "box": [
+     332,
+     260,
+     407,
+     280
+    ],
+    "text": "915 mm",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      321,
      241,
      417,
@@ -382,6 +492,17 @@
     ],
     "text": "D202 WIDTH 915 mm",
     "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     472,
+     260,
+     527,
+     280
+    ],
+    "text": "NONE",
+    "kind": "text"
    },
    {
     "source": "schedule",
@@ -397,6 +518,17 @@
    {
     "source": "schedule",
     "box": [
+     607,
+     260,
+     646,
+     280
+    ],
+    "text": "YES",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      581,
      241,
      673,
@@ -408,6 +540,17 @@
    {
     "source": "schedule",
     "box": [
+     696,
+     260,
+     803,
+     280
+    ],
+    "text": "LEVER LOCK",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      679,
      241,
      819,
@@ -415,6 +558,17 @@
     ],
     "text": "D202 HARDWARE LEVER LOCK",
     "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     881,
+     260,
+     914,
+     280
+    ],
+    "text": "NO",
+    "kind": "text"
    },
    {
     "source": "schedule",
@@ -441,6 +595,17 @@
    {
     "source": "schedule",
     "box": [
+     46,
+     324,
+     97,
+     344
+    ],
+    "text": "D203",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      33,
      305,
      109,
@@ -448,6 +613,17 @@
     ],
     "text": "D203 MARK D203",
     "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     155,
+     324,
+     275,
+     344
+    ],
+    "text": "STORAGE 203",
+    "kind": "text"
    },
    {
     "source": "schedule",
@@ -463,6 +639,17 @@
    {
     "source": "schedule",
     "box": [
+     332,
+     324,
+     407,
+     344
+    ],
+    "text": "915 mm",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      321,
      305,
      417,
@@ -470,6 +657,17 @@
     ],
     "text": "D203 WIDTH 915 mm",
     "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     472,
+     324,
+     527,
+     344
+    ],
+    "text": "NONE",
+    "kind": "text"
    },
    {
     "source": "schedule",
@@ -485,6 +683,17 @@
    {
     "source": "schedule",
     "box": [
+     611,
+     324,
+     644,
+     344
+    ],
+    "text": "NO",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      581,
      305,
      673,
@@ -496,6 +705,17 @@
    {
     "source": "schedule",
     "box": [
+     719,
+     324,
+     778,
+     344
+    ],
+    "text": "LEVER",
+    "kind": "text"
+   },
+   {
+    "source": "schedule",
+    "box": [
      679,
      305,
      819,
@@ -503,6 +723,17 @@
     ],
     "text": "D203 HARDWARE LEVER",
     "kind": "cell"
+   },
+   {
+    "source": "schedule",
+    "box": [
+     877,
+     324,
+     916,
+     344
+    ],
+    "text": "YES",
+    "kind": "text"
    },
    {
     "source": "schedule",
@@ -568,10 +799,10 @@
    {
     "source": "spec",
     "box": [
-     34,
-     191,
-     860,
-     227
+     36,
+     195,
+     758,
+     223
     ],
     "text": "2.1 Every fire door and its frame shall each carry a permanent fire label.",
     "kind": "clause"
@@ -579,10 +810,10 @@
    {
     "source": "spec",
     "box": [
-     34,
-     245,
-     860,
-     281
+     36,
+     249,
+     758,
+     277
     ],
     "text": "2.2 The fire label shall show a rating not less than the schedule asks for.",
     "kind": "clause"
@@ -590,10 +821,10 @@
    {
     "source": "spec",
     "box": [
-     34,
-     345,
-     860,
-     381
+     36,
+     349,
+     745,
+     377
     ],
     "text": "3.1 Where the schedule says CLOSER YES, fit a self-closing door closer.",
     "kind": "clause"
@@ -601,10 +832,10 @@
    {
     "source": "spec",
     "box": [
-     34,
-     399,
-     860,
-     435
+     36,
+     403,
+     739,
+     431
     ],
     "text": "3.2 Do not hold a door that has a closer open with a wedge or a block.",
     "kind": "clause"
@@ -612,10 +843,10 @@
    {
     "source": "spec",
     "box": [
-     34,
-     453,
-     860,
-     489
+     36,
+     457,
+     745,
+     485
     ],
     "text": "3.3 Where the schedule says PUSH BAR, fit a push bar on the exit side.",
     "kind": "clause"
@@ -623,10 +854,10 @@
    {
     "source": "spec",
     "box": [
-     34,
-     507,
-     860,
-     543
+     36,
+     511,
+     744,
+     539
     ],
     "text": "3.4 Fix a room sign with the room name and number beside each door.",
     "kind": "clause"

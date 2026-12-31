@@ -84,7 +84,7 @@ def schedule():
                  drawn["panel"]]
         y = top + n * row
         for i, cell in enumerate(cells):
-            c.text((xs[i] + xs[i + 1]) / 2, y + row / 2, cell, 16, anchor="mm")
+            c.text((xs[i] + xs[i + 1]) / 2, y + row / 2, cell, 16, anchor="mm", mark=True)
             c.mark((xs[i] + 3, y + 3, xs[i + 1] - 3, y + row - 3), f"{mark_} {heads[i]} {cell}", "cell")
         c.mark((xs[0], y, xs[-1], y + row), " ".join(cells), "row")
     for n in range(5):
@@ -107,7 +107,7 @@ def spec():
             y += 46
         c.text(40, y, number, 19, bold=True)
         box = c.text(100, y, line, 19)
-        c.mark((34, box[1] - 9, max(box[2] + 8, 860), box[3] + 9), f"{number} {line}", "clause")
+        c.mark((36, box[1] - 5, box[2] + 5, box[3] + 5), f"{number} {line}", "clause")
         y += 54
     c.text(450, 592, "Made-up specification page", 15, anchor="mm")
     return c.save()
