@@ -48,7 +48,7 @@ pre{background:#0f1b26;color:#e6edf3;border-radius:8px;padding:10px;font-size:12
 <body>
 <main>
 <h1>A program asks to read patient data. What can it reach?</h1>
-<p><b>In:</b> a request: which hospital, which database columns, until what day. <b>Out:</b> the cloud settings change that would grant it, and a yes or no for each thing the program could then do.</p>
+<p><b>In:</b> a request: which hospital, which database columns, until what day. <b>Out:</b> the change to the cloud’s access settings that would grant it, and a yes or no for each thing the program could then do.</p>
 <div class="card" id="request">
   <h2>The request (made up)</h2>
   <p id="summary">Loading the request…</p>
@@ -58,7 +58,8 @@ pre{background:#0f1b26;color:#e6edf3;border-radius:8px;padding:10px;font-size:12
     <p><label>Hospital <select id="tenant"></select></label> <label>Last day <input type="date" id="end"></label></p>
     <div id="tables"></div>
   </details>
-  <div class="btns"><button id="tourbtn" disabled>Tour (4 steps)</button><button id="reset" disabled>Start over</button></div>
+  <div class="btns"><button id="tourbtn" disabled>Show me around (4 steps)</button><button id="reset" hidden>Start over</button></div>
+  <p class="mute">All names and data are made up. No AWS account is behind this page.</p>
 </div>
 <div id="result" hidden>
   <div id="banner" class="banner" aria-live="polite"></div>
@@ -77,6 +78,7 @@ pre{background:#0f1b26;color:#e6edf3;border-radius:8px;padding:10px;font-size:12
         <div class="btns"><button id="apply" disabled>Check my edited rule</button></div>
         <p class="mute" id="applywhy">Edit the text to switch this button on.</p>
         <p class="err" id="perror" hidden></p>
+        <p id="moved" aria-live="polite" hidden></p>
         <details><summary>What IAM answers for each sign-in</summary><div id="signins"></div></details>
       </section>
       <section class="card" id="change">
@@ -88,14 +90,13 @@ pre{background:#0f1b26;color:#e6edf3;border-radius:8px;padding:10px;font-size:12
     </div>
   </div>
 </div>
-<section class="card">
-  <h2>What is real here and what is not</h2>
-  <p class="mute">All hospitals, patients and messages are made up. No AWS account is behind this page.</p>
+<details class="card" id="real">
+  <summary>What is real here and what is worked out by the page</summary>
   <p class="mute"><b>Real:</b> the database answers come from PostgreSQL 17, which creates the user, its grants and its row rules, tries each statement and then rolls everything back. The Terraform file for the first request passed <code>terraform validate</code> with the AWS and PostgreSQL providers when this page was built.</p>
   <p class="mute"><b>Computed by this page:</b> the IAM answers, following <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">AWS's published evaluation order</a>, for the rule shown only (no organisation-wide rules or permission boundaries). Also the network answers, and that a read copy refuses writes: one database here stands for both the main database and its copy. The network answers assume the pipeline's network group has no other outbound rule. In a real pipeline, <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-custom-policy-checks.html">IAM Access Analyzer's custom policy checks</a> can ask AWS itself about a rule before the merge; this page does not call it.</p>
   <p class="mute">Sign-in by IAM is <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html">offered for PostgreSQL, MySQL and MariaDB</a>. SQL Server is not on that list: there the way is a rotated password kept in AWS Secrets Manager. For Aurora the rule names a whole cluster rather than one instance, so this copy-only rule is written for RDS.</p>
   <p class="mute">The last day ends new sign-ins; a connection already open stays open. AWS says CloudTrail does not log these sign-ins, so the database's own connection log has to.</p>
-</section>
+</details>
 </main>
 <div id="tour" hidden role="dialog" aria-label="Tour">
   <div id="tourtext"></div>
@@ -114,7 +115,7 @@ function request(){
 function summary(){
   const r=request(),names=Object.keys(r.columns),n=Object.values(r.columns).flat().length;
   const asked=(r.columns.patients||[]).includes("patient_name")?"Patient names are asked for.":"Patient names are not asked for.";
-  $("summary").textContent=`A data pipeline (a program that copies data) asks to read ${names.length} database table${names.length===1?"":"s"} (${names.join(", ")||"none ticked"}; ${n} column${n===1?"":"s"}) of ${start.tenants[r.tenant]}, up to ${r.end||"a day not yet given"}. ${asked}`;
+  $("summary").textContent=`A data pipeline (a program that copies data) asks to read ${names.length} database table${names.length===1?"":"s"} (${names.map(t=>({escalations:"alerts passed up",billing_accounts:"billing accounts"})[t]||t).join(", ")||"none ticked"}; ${n} column${n===1?"":"s"}) of ${start.tenants[r.tenant]}, up to ${r.end||"a day not yet given"}. ${asked}`;
 }
 function fill(){
   $("tenant").replaceChildren(...Object.entries(start.tenants).map(([k,v])=>new Option(v,k)));
@@ -149,7 +150,8 @@ async function run(edited){
     }
   }catch(e){where.textContent="The server did not answer. Try again.";where.hidden=false}
   busy=false;$("run").disabled=false;$("run").textContent="Show what it can reach";
-  buttons(!ok&&edited);
+  buttons(!ok&&edited);$("reset").hidden=!result;
+  if(!ok)$("moved").hidden=true;
   return ok;
 }
 const words={stops:"stops it",passes:"lets it through"};
@@ -170,6 +172,10 @@ function draw(){
     return d}));
   $("signins").replaceChildren(el("pre",result.signins.map(s=>`${s.instance==="primary"?"main database":"read copy"}, ${s.user}: ${s.iam}\n  ${s.arn}`).join("\n")));
   $("tf").textContent=result.terraform;$("sql").textContent=result.sql;
+  const moved=result.rows.filter(x=>before[x.id]!==undefined&&before[x.id]!==x.can+JSON.stringify(x.locks));
+  const m=$("moved");m.hidden=!Object.keys(before).length;
+  if(!m.hidden){const a=el("a","See the answers");a.href="#banner";
+    m.replaceChildren(el("b",(result.passes?"The check lets it through. ":"The check now STOPS the change. ")+(moved.length?"Changed: "+moved.map(x=>x.question.split(" (")[0]+(x.can?" (CAN)":" (CANNOT)")).join("; ")+". ":"No answer changed. ")),a)}
 }
 function change(fn){
   try{const p=JSON.parse($("policy").value),s=[].concat(p.Statement)[0];s.Resource=[].concat(s.Resource);if(!s.Resource.every(a=>typeof a==="string"))throw 0;fn(s);$("policy").value=JSON.stringify(p,null,2)}
@@ -182,15 +188,15 @@ $("undo").onclick=()=>{$("policy").value=generated;run(false)};
 $("apply").onclick=()=>run(true);
 $("policy").oninput=()=>buttons(true);
 $("run").onclick=async()=>{if(await run(false))$("banner").scrollIntoView({behavior:"smooth"})};
-function stale(){summary();result=null;before={};$("result").hidden=true;$("error").hidden=true}
-$("edit").addEventListener("change",()=>{endTour();stale()});
-$("reset").onclick=()=>{endTour();fill();stale();generated="";$("perror").hidden=true;$("edit").open=false;document.querySelectorAll("details").forEach(d=>d.open=!!d.querySelector("#tf"));scrollTo(0,0)};
+function stale(){summary();result=null;before={};$("result").hidden=true;$("error").hidden=true;$("moved").hidden=true}
+$("edit").addEventListener("change",()=>{endTour();stale();$("reset").hidden=false});
+$("reset").onclick=()=>{endTour();fill();stale();generated="";$("perror").hidden=true;$("edit").open=false;document.querySelectorAll("details").forEach(d=>d.open=!!d.querySelector("#tf"));$("reset").hidden=true;scrollTo(0,0)};
 
 const steps=[
  ["request","1 of 4. A program asks for access to a hospital database. Press “Show what it can reach”, or Next does it."],
  ["answers","2 of 4. Each line is one thing the new access can or cannot do, and which lock stops it. The database answers come from a real PostgreSQL."],
  ["policycard","3 of 4. Press “Put a star for the database user”. The program could then sign in as the product's own user, and answers turn to CAN."],
- ["change","4 of 4. This is what a reviewer would see: the Terraform and the row rule. “Undo my edits” or “Start over” brings the first version back."]];
+ ["change","4 of 4. This is what a reviewer would see: the Terraform and the rule on which rows it sees. “Undo my edits” or “Start over” brings the first version back."]];
 let at=-1;
 function show(){
   document.querySelectorAll(".lit").forEach(n=>n.classList.remove("lit"));
@@ -207,7 +213,7 @@ $("tournext").onclick=async()=>{
   at++;show();
 };
 $("tourclose").onclick=endTour;
-fetch("api/start").then(r=>r.json()).then(s=>{start=s;fill();$("run").disabled=$("tourbtn").disabled=$("reset").disabled=false}).catch(()=>{$("summary").textContent="The server did not answer. Reload the page."});
+fetch("api/start").then(r=>r.json()).then(s=>{start=s;fill();$("run").disabled=$("tourbtn").disabled=false}).catch(()=>{$("summary").textContent="The server did not answer. Reload the page."});
 </script>
 </body>
 </html>
