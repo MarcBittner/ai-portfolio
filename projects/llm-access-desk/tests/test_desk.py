@@ -19,7 +19,7 @@ def sample(name):
 
 def test_faulty_request_is_not_provisioned_and_the_fixes_make_it_pass():
     out = review(sample("first"))
-    assert {c["id"] for c in out["checks"] if not c["ok"]} == {"group", "secret", "data", "tier"}
+    assert {c["id"] for c in out["checks"] if not c["ok"]} == {"group", "secret", "data", "tier", "budget"}
     assert not out["ready"] and out["files"] == {}
     again = review(out["fixed"], create_group=True)
     assert again["ready"], [c for c in again["checks"] if not c["ok"]]

@@ -9,7 +9,7 @@ RETRY_ON = {429, 500, 502, 503, 529}
 
 def delay(attempt, retry_after=None, base=1.0, cap=30.0, rand=random.random):
     """Seconds to wait after failed try number `attempt` (0 first): the server's wait, plus jittered backoff."""
-    return rand() * min(cap, base * 2**attempt)
+    return (retry_after or 0.0) + rand() * min(cap, base * 2**attempt)
 
 
 def call_with_retry(send, attempts=6, sleep=time.sleep, rand=random.random):
