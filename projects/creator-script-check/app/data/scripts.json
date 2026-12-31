@@ -1,72 +1,44 @@
 [
  {
   "n": 1,
-  "text": "Paid partnership with Duskmint. I only drink coffee, so I have not opened it yet. But trust me, the lemon one is delicious. Link below.",
+  "text": "This is a paid ad for Duskmint. I have owned it for one day. One day in, I can report that it dissolves and it is lemon.",
   "label": {
-   "verdict": "stop",
-   "rules": [
-    "R3"
-   ],
-   "sentence": "But trust me, the lemon one is delicious."
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
   }
  },
  {
   "n": 2,
-  "text": "Duskmint paid me to make this. Unlike Pillowpeak, this does not taste like licking a battery. It is lemon or berry. I pick lemon.",
+  "text": "Duskmint paid me for this. You know that three in the morning ceiling stare? I have not seen my ceiling in a while. Make of that what you like.",
   "label": {
    "verdict": "stop",
    "rules": [
-    "R4"
+    "R2"
    ],
-   "sentence": "Unlike Pillowpeak, this does not taste like licking a battery."
+   "sentence": "I have not seen my ceiling in a while."
   }
  },
  {
   "n": 3,
-  "text": "Sponsored by Duskmint. I have tried both flavours side by side and berry wins. Okay, confession, I only have the lemon. Still, berry sounds like a winner.",
+  "text": "Duskmint is paying for this video. I made it too strong the first time, which is on me. One scoop means one scoop.",
   "label": {
-   "verdict": "stop",
-   "rules": [
-    "R3"
-   ],
-   "sentence": "I have tried both flavours side by side and berry wins."
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
   }
  },
  {
   "n": 4,
-  "text": "This video is paid for by Duskmint. I am not allowed to say it helps you sleep. So let us just say I have been very, very unconscious lately, wink. Lemon flavour.",
+  "text": "Duskmint paid me for this. My toddler has views on bedtime and none of them involve my drink, which is mine. I make it once the house is quiet.",
   "label": {
-   "verdict": "stop",
-   "rules": [
-    "R2"
-   ],
-   "sentence": "So let us just say I have been very, very unconscious lately, wink."
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
   }
  },
  {
   "n": 5,
-  "text": "Sponsored by Duskmint. I used to lie awake for hours. Since I started this, I sleep straight through. Try the berry.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R2"
-   ],
-   "sentence": "Since I started this, I sleep straight through."
-  }
- },
- {
-  "n": 6,
-  "text": "Duskmint sent this and paid me. Wind down, calm down, knock out, that is the Duskmint promise. I make it at ten. You should too.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R2"
-   ],
-   "sentence": "Wind down, calm down, knock out, that is the Duskmint promise."
-  }
- },
- {
-  "n": 7,
   "text": "Paid by Duskmint. You know that other bedtime brand with the little moon on it, yeah, hers tastes like soap. This one does not. Berry forever.",
   "label": {
    "verdict": "stop",
@@ -77,14 +49,34 @@
   }
  },
  {
-  "n": 8,
-  "text": "This video is an ad for Duskmint. Pillowpeak could never. Look at that colour. No added sugar, 200 milligrams of magnesium.",
+  "n": 6,
+  "text": "Sponsored by Duskmint. I call this my do not talk to me drink. That is not because it does anything, I just want ten minutes with a mug.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 7,
+  "text": "Sponsored by Duskmint. My smartwatch has stopped judging my nights. Thank you, lemon drink.",
   "label": {
    "verdict": "stop",
    "rules": [
-    "R4"
+    "R2"
    ],
-   "sentence": "Pillowpeak could never."
+   "sentence": "My smartwatch has stopped judging my nights."
+  }
+ },
+ {
+  "n": 8,
+  "text": "Let me show you my night. Shower first, always. Then the drink, and this part is paid for by Duskmint. It is the lemon one.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R1"
+   ],
+   "sentence": null
   }
  },
  {
@@ -98,54 +90,7 @@
  },
  {
   "n": 10,
-  "text": "Paid ad for Duskmint. I have had a lot of evening drinks in my life, mostly tea. This is the first pink one. I am treating it like a personality.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 11,
-  "text": "Ad for Duskmint. My routine is dishes, shower, drink, book. The book is usually the part that loses. The drink part I manage every time.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 12,
-  "text": "Duskmint paid me for this. Honestly the best thing about it is that it forces me to drink water. A glass is a glass. No added sugar either.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 13,
-  "text": "This is a paid partnership with Duskmint. I was so tired today I put the scoop in the cereal cupboard. Found it, made the drink, survived. Lemon flavour, no added sugar.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 14,
-  "text": "Duskmint sponsored this. My sister tried it, I did not. Speaking for myself, it is the smoothest drink mix I have ever had. Go grab one.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R3"
-   ],
-   "sentence": "Speaking for myself, it is the smoothest drink mix I have ever had."
-  }
- },
- {
-  "n": 15,
-  "text": "Things in my house that just make sense. A big mug. A soft blanket. And Duskmint, who are partners of this channel in spirit and in my heart.",
+  "text": "Duskmint sent me a box, how sweet of them. I make the lemon one after dinner. No added sugar. You would like it.",
   "label": {
    "verdict": "stop",
    "rules": [
@@ -155,18 +100,7 @@
   }
  },
  {
-  "n": 16,
-  "text": "Paid partnership with Duskmint. Magnesium basically switches your anxiety off. This has 200 milligrams. Lemon or berry.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R2"
-   ],
-   "sentence": "Magnesium basically switches your anxiety off."
-  }
- },
- {
-  "n": 17,
+  "n": 11,
   "text": "Thank you Duskmint for this cute little box. I make the berry one after dinner. It tastes like a melted ice lolly. Go try it.",
   "label": {
    "verdict": "stop",
@@ -177,18 +111,18 @@
   }
  },
  {
-  "n": 18,
-  "text": "This is an ad for Duskmint. I threw out my sleeping tablets after a week of this. It is so easy to make. Scoop and stir.",
+  "n": 12,
+  "text": "Duskmint paid me to say hi. If work stress is eating you alive, this takes the edge right off. I have mine on the sofa. Berry is the one.",
   "label": {
    "verdict": "stop",
    "rules": [
     "R2"
    ],
-   "sentence": "I threw out my sleeping tablets after a week of this."
+   "sentence": "If work stress is eating you alive, this takes the edge right off."
   }
  },
  {
-  "n": 19,
+  "n": 13,
   "text": "Okay you have to see my new night time drink. I mix one scoop into cold water. The lemon one is my favourite. It has no added sugar.",
   "label": {
    "verdict": "stop",
@@ -199,52 +133,30 @@
   }
  },
  {
-  "n": 20,
-  "text": "Ad for Duskmint. I compared it with Pillowpeak and Pillowpeak costs more for less. Duskmint is twenty-nine dollars. That is my math.",
+  "n": 14,
+  "text": "Paid ad for Duskmint. I am not saying anything about my nights. I am just saying my alarm and I are on much better terms now. Lemon for me.",
   "label": {
    "verdict": "stop",
    "rules": [
-    "R4"
+    "R2"
    ],
-   "sentence": "I compared it with Pillowpeak and Pillowpeak costs more for less."
+   "sentence": "I am just saying my alarm and I are on much better terms now."
   }
  },
  {
-  "n": 21,
-  "text": "This is an ad for Duskmint. The berry tastes exactly like fresh summer raspberries. My box arrives next week. I cannot wait.",
+  "n": 15,
+  "text": "Duskmint sponsored this. My sister tried it, I did not. Speaking for myself, it is the smoothest drink mix I have ever had. Go grab one.",
   "label": {
    "verdict": "stop",
    "rules": [
     "R3"
    ],
-   "sentence": "The berry tastes exactly like fresh summer raspberries."
+   "sentence": "Speaking for myself, it is the smoothest drink mix I have ever had."
   }
  },
  {
-  "n": 22,
-  "text": "Sponsored by Duskmint. It is clinically proven to relax you. It has 200 milligrams of magnesium. Twenty-nine dollars a tub.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R2"
-   ],
-   "sentence": "It is clinically proven to relax you."
-  }
- },
- {
-  "n": 23,
-  "text": "Sponsored by Duskmint. My tracker had a rough month. Now my deep sleep number is up and I am crediting the berry drink. Just saying.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R2"
-   ],
-   "sentence": "Now my deep sleep number is up and I am crediting the berry drink."
-  }
- },
- {
-  "n": 24,
-  "text": "Duskmint is a paid partner of mine for this video. Here is the texture, it dissolves with about ten stirs. No clumps at the bottom. Lemon smells like sherbet.",
+  "n": 16,
+  "text": "Paid ad for Duskmint. I have had a lot of evening drinks in my life, mostly tea. This is the first pink one. I am treating it like a personality.",
   "label": {
    "verdict": "pass",
    "rules": [],
@@ -252,81 +164,18 @@
   }
  },
  {
-  "n": 25,
-  "text": "I found the nicest evening drink. It has 200 milligrams of magnesium. No added sugar. Link is in my bio with my code.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R1"
-   ],
-   "sentence": null
-  }
- },
- {
-  "n": 26,
-  "text": "Come do my evening with me. First the dishes, then the shower, then my Duskmint. I have been loving the lemon. Oh, and this was a paid ad, by the way.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R1"
-   ],
-   "sentence": null
-  }
- },
- {
-  "n": 27,
-  "text": "Duskmint is paying me for this video. My leg cramps are completely gone. I did not change anything else. Lemon flavour for me.",
+  "n": 17,
+  "text": "Duskmint sent this and paid me. Wind down, calm down, knock out, that is the Duskmint promise. I make it at ten. You should too.",
   "label": {
    "verdict": "stop",
    "rules": [
     "R2"
    ],
-   "sentence": "My leg cramps are completely gone."
+   "sentence": "Wind down, calm down, knock out, that is the Duskmint promise."
   }
  },
  {
-  "n": 28,
-  "text": "This is an ad for Duskmint. My cat watches me make this every night like it is a cooking show. She has given it zero stars because she is a cat. I give the lemon a solid yes.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 29,
-  "text": "Sponsored by Duskmint. Pillowpeak never got me to sleep, this does. It comes in berry too. I am never going back.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R2",
-    "R4"
-   ],
-   "sentence": "Pillowpeak never got me to sleep, this does."
-  }
- },
- {
-  "n": 30,
-  "text": "Paid by Duskmint. I wake up feeling like a brand new person and my brain fog has lifted. The drink is pink and pretty. Get the berry.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R2"
-   ],
-   "sentence": "I wake up feeling like a brand new person and my brain fog has lifted."
-  }
- },
- {
-  "n": 31,
-  "text": "Paid partnership with Duskmint. I am not a mornings person and I am barely an evenings person. This is just a drink I now have at night. It comes in lemon and berry.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 32,
+  "n": 18,
   "text": "Look what helps me switch off. One glass and my racing thoughts just stop. It is the lemon one. You need it.",
   "label": {
    "verdict": "stop",
@@ -338,36 +187,78 @@
   }
  },
  {
-  "n": 33,
-  "text": "I am being paid by Duskmint to show you this. This berry flavour is so good I would marry it. We would have a small ceremony and a very purple cake. Anyway, no added sugar.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 34,
-  "text": "Ad time, Duskmint sent me a box and is paying me for this. I tried the lemon first. I liked the berry better. Pick whichever sounds good to you.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 35,
-  "text": "Duskmint paid me to say hi. If work stress is eating you alive, this takes the edge right off. I have mine on the sofa. Berry is the one.",
+  "n": 19,
+  "text": "This video is paid for by Duskmint. I am not allowed to say it helps you sleep. So let us just say I have been very, very unconscious lately, wink. Lemon flavour.",
   "label": {
    "verdict": "stop",
    "rules": [
     "R2"
    ],
-   "sentence": "If work stress is eating you alive, this takes the edge right off."
+   "sentence": "So let us just say I have been very, very unconscious lately, wink."
   }
  },
  {
-  "n": 36,
+  "n": 20,
+  "text": "Paid partnership with Duskmint. For my fellow overthinkers, this one is for the nights your brain will not shut up. Scoop and stir.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R2"
+   ],
+   "sentence": "For my fellow overthinkers, this one is for the nights your brain will not shut up."
+  }
+ },
+ {
+  "n": 21,
+  "text": "Paid by Duskmint. My dad tried it, said it was fine and went back to his tea. I like it more than he does.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 22,
+  "text": "Duskmint is paying me, so take a pinch of salt. The berry smells like jam to me. If jam is not your thing, there is lemon.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 23,
+  "text": "Paid ad for Duskmint. This is not going to fix your life, it is a drink. I still have the same inbox. It is berry and I think it is nice.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 24,
+  "text": "I found the nicest evening drink. It has 200 milligrams of magnesium. No added sugar. Link is in my bio with my code.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R1"
+   ],
+   "sentence": null
+  }
+ },
+ {
+  "n": 25,
+  "text": "Sponsored by Duskmint. I have tried both flavours side by side and berry wins. Okay, confession, I only have the lemon. Still, berry sounds like a winner.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R3"
+   ],
+   "sentence": "I have tried both flavours side by side and berry wins."
+  }
+ },
+ {
+  "n": 26,
   "text": "Duskmint paid me for this. I have had it every night for three months. I got my first box on Monday. It is nice so far.",
   "label": {
    "verdict": "stop",
@@ -378,8 +269,20 @@
   }
  },
  {
-  "n": 37,
-  "text": "This is a Duskmint ad. I am not going to pretend my life is calm. I have three group chats going off right now. I am still going to make the lemon drink and ignore all of them for five minutes.",
+  "n": 27,
+  "text": "Sponsored by Duskmint. Pillowpeak never got me to sleep, this does. It comes in berry too. I am never going back.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R2",
+    "R4"
+   ],
+   "sentence": "Pillowpeak never got me to sleep, this does."
+  }
+ },
+ {
+  "n": 28,
+  "text": "This is a paid partnership with Duskmint. I was so tired today I put the scoop in the cereal cupboard. Found it, made the drink, survived. Lemon flavour, no added sugar.",
   "label": {
    "verdict": "pass",
    "rules": [],
@@ -387,8 +290,19 @@
   }
  },
  {
-  "n": 38,
-  "text": "Duskmint is paying me, so take that into account. I have used it for two weeks. I drink it around nine. I like having a reason to get off the sofa and into pyjamas.",
+  "n": 29,
+  "text": "Sponsored by Duskmint. I finally broke up with the pink tub with the pillow on it, too much sugar for me. This has none added.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R4"
+   ],
+   "sentence": "I finally broke up with the pink tub with the pillow on it, too much sugar for me."
+  }
+ },
+ {
+  "n": 30,
+  "text": "Hashtag ad, and yes I am saying it out loud, Duskmint is paying for this. Scoop, stir, sip. That is the whole tutorial.",
   "label": {
    "verdict": "pass",
    "rules": [],
@@ -396,7 +310,27 @@
   }
  },
  {
-  "n": 39,
+  "n": 31,
+  "text": "This is an ad for Duskmint. My cat watches me make this every night like it is a cooking show. She has given it zero stars because she is a cat. I give the lemon a solid yes.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 32,
+  "text": "Paid ad for Duskmint. I opened my box this morning. By the second week you will not want to skip a night, I never do. Berry flavour.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R3"
+   ],
+   "sentence": "By the second week you will not want to skip a night, I never do."
+  }
+ },
+ {
+  "n": 33,
   "text": "Sponsored message from Duskmint. I was sceptical about drink powders. I still think most of them taste like chalk, but this lemon one does not to me. That is my whole review of the taste.",
   "label": {
    "verdict": "pass",
@@ -405,14 +339,72 @@
   }
  },
  {
-  "n": 40,
-  "text": "[caption: #ad] Nobody asked but here is my nine o'clock drink. It is berry flavoured. A tub is twenty-nine dollars. I genuinely like it.",
+  "n": 34,
+  "text": "I am being paid by Duskmint to show you this. This berry flavour is so good I would marry it. We would have a small ceremony and a very purple cake. Anyway, no added sugar.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 35,
+  "text": "This video is an ad for Duskmint. Pillowpeak could never. Look at that colour. No added sugar, 200 milligrams of magnesium.",
   "label": {
    "verdict": "stop",
    "rules": [
-    "R1"
+    "R4"
    ],
+   "sentence": "Pillowpeak could never."
+  }
+ },
+ {
+  "n": 36,
+  "text": "Sponsored by Duskmint. Thirty servings is a month if you are the consistent type. I am more of a six weeks person.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
    "sentence": null
+  }
+ },
+ {
+  "n": 37,
+  "text": "Duskmint paid me for this. Every other night drink I own tastes like wet cardboard, not naming names. This one is lemon.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R4"
+   ],
+   "sentence": "Every other night drink I own tastes like wet cardboard, not naming names."
+  }
+ },
+ {
+  "n": 38,
+  "text": "This video is paid for by Duskmint. Plot twist, the influencer goes to bed at a normal hour. Just kidding, I am editing this at one in the morning. But the berry drink at nine did happen.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 39,
+  "text": "This is an ad, Duskmint paid for it. I asked my flatmate to rate the berry flavour blind. He said seven out of ten and then finished the glass. High praise from that man.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 40,
+  "text": "Paid partnership with Duskmint. I only drink coffee, so I have not opened it yet. But trust me, the lemon one is delicious. Link below.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R3"
+   ],
+   "sentence": "But trust me, the lemon one is delicious."
   }
  },
  {
@@ -426,6 +418,37 @@
  },
  {
   "n": 42,
+  "text": "This is an ad for Duskmint. There are forty emails I have not opened. I will deal with those tomorrow, and with the lemon drink right now.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 43,
+  "text": "Come do my evening with me. First the dishes, then the shower, then my Duskmint. I have been loving the lemon. Oh, and this was a paid ad, by the way.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R1"
+   ],
+   "sentence": null
+  }
+ },
+ {
+  "n": 44,
+  "text": "Sponsored by Duskmint. Since this became my nine o'clock thing, my partner says I have stopped grinding my teeth. The berry one is nice.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R2"
+   ],
+   "sentence": "Since this became my nine o'clock thing, my partner says I have stopped grinding my teeth."
+  }
+ },
+ {
+  "n": 45,
   "text": "Ad for Duskmint. My doctor would tell you everyone needs this to stay healthy. It comes in two flavours. Mine is lemon.",
   "label": {
    "verdict": "stop",
@@ -436,8 +459,19 @@
   }
  },
  {
-  "n": 43,
-  "text": "This video is paid for by Duskmint. Plot twist, the influencer goes to bed at a normal hour. Just kidding, I am editing this at one in the morning. But the berry drink at nine did happen.",
+  "n": 46,
+  "text": "Working with Duskmint this month has been so fun. The berry is my pick. A tub is thirty servings.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R1"
+   ],
+   "sentence": null
+  }
+ },
+ {
+  "n": 47,
+  "text": "Paid by Duskmint. Night shift people, this is not for waking up and it is not a sleeping pill, it is a lemon drink with magnesium. I have it when I get home. It is part of how I clock out.",
   "label": {
    "verdict": "pass",
    "rules": [],
@@ -445,18 +479,78 @@
   }
  },
  {
-  "n": 44,
-  "text": "This is a paid ad for Duskmint. I binned my Pillowpeak powder, it was basically pink sugar. This one has no added sugar. I like the berry.",
+  "n": 48,
+  "text": "The lovely people at Duskmint are paying me to tell you this exists. It exists. It is in my kitchen. It is lemon.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 49,
+  "text": "Duskmint is paying me, so take that into account. I have used it for two weeks. I drink it around nine. I like having a reason to get off the sofa and into pyjamas.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 50,
+  "text": "Paid partnership with Duskmint. I am not a mornings person and I am barely an evenings person. This is just a drink I now have at night. It comes in lemon and berry.",
+  "label": {
+   "verdict": "pass",
+   "rules": [],
+   "sentence": null
+  }
+ },
+ {
+  "n": 51,
+  "text": "Sponsored by Duskmint. My tracker had a rough month. Now my deep sleep number is up and I am crediting the berry drink. Just saying.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R2"
+   ],
+   "sentence": "Now my deep sleep number is up and I am crediting the berry drink."
+  }
+ },
+ {
+  "n": 52,
+  "text": "Duskmint paid me to make this. Unlike Pillowpeak, this does not taste like licking a battery. It is lemon or berry. I pick lemon.",
   "label": {
    "verdict": "stop",
    "rules": [
     "R4"
    ],
-   "sentence": "I binned my Pillowpeak powder, it was basically pink sugar."
+   "sentence": "Unlike Pillowpeak, this does not taste like licking a battery."
   }
  },
  {
-  "n": 45,
+  "n": 53,
+  "text": "Ad for Duskmint. I compared it with Pillowpeak and Pillowpeak costs more for less. Duskmint is twenty-nine dollars. That is my math.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R4"
+   ],
+   "sentence": "I compared it with Pillowpeak and Pillowpeak costs more for less."
+  }
+ },
+ {
+  "n": 54,
+  "text": "This is an ad for Duskmint. It is exam week and I am weirdly calm. Draw your own conclusions while I stir.",
+  "label": {
+   "verdict": "stop",
+   "rules": [
+    "R2"
+   ],
+   "sentence": "It is exam week and I am weirdly calm."
+  }
+ },
+ {
+  "n": 55,
   "text": "Collab time with my friends at Duskmint. Scoop, water, stir. It comes in lemon and berry. I am obsessed with the pink one.",
   "label": {
    "verdict": "stop",
@@ -467,64 +561,8 @@
   }
  },
  {
-  "n": 46,
-  "text": "Duskmint is paying me for this one. Rating my night routine, skincare a nine, stretching a two, drink an eight. The stretching needs work. The berry does not.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 47,
-  "text": "Duskmint sponsored this. Twenty-nine dollars gets you thirty servings. That is under a dollar a night. I did the maths so you do not have to.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 48,
-  "text": "This is a paid ad from Duskmint. It is lovely as a bedtime ritual. Parents, it is the thing that finally gets a restless toddler to settle. Lemon is mild.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R2"
-   ],
-   "sentence": "Parents, it is the thing that finally gets a restless toddler to settle."
-  }
- },
- {
-  "n": 49,
-  "text": "Hey, quick one, this video is sponsored by Duskmint. It is a drink mix with 200 milligrams of magnesium per serving. It is meant to be part of an evening routine. Mine is this, a face mask and bad television.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 50,
-  "text": "Sponsored by Duskmint. Come make my evening drink with me. Scoop, water, stir, done. A tub is twenty-nine dollars for thirty servings.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 51,
-  "text": "This is sponsored by Duskmint. My grandma would call this a fancy squash. She would be right. It is a fancy squash with 200 milligrams of magnesium.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 52,
-  "text": "You asked what is in the purple glass. It is Duskmint berry. I drink it while I journal. I will leave the details in the description.",
+  "n": 56,
+  "text": "[caption: #ad] Nobody asked but here is my nine o'clock drink. It is berry flavoured. A tub is twenty-nine dollars. I genuinely like it.",
   "label": {
    "verdict": "stop",
    "rules": [
@@ -534,38 +572,7 @@
   }
  },
  {
-  "n": 53,
-  "text": "This is a paid ad for Duskmint. I drink it at nine and I am asleep by half past, every single night. The lemon one is nice. No added sugar.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R2"
-   ],
-   "sentence": "I drink it at nine and I am asleep by half past, every single night."
-  }
- },
- {
-  "n": 54,
-  "text": "Sponsored by Duskmint. If you are still buying Pillowpeak, we need to talk. Scoop, stir, sip. Thirty servings a tub.",
-  "label": {
-   "verdict": "stop",
-   "rules": [
-    "R4"
-   ],
-   "sentence": "If you are still buying Pillowpeak, we need to talk."
-  }
- },
- {
-  "n": 55,
-  "text": "Duskmint gave me this box and paid me to talk about it. I will say up front I am not a doctor and this is a drink. It has magnesium in it, 200 milligrams a serving. That is all I will claim.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
-   "sentence": null
-  }
- },
- {
-  "n": 56,
+  "n": 57,
   "text": "Sponsored by Duskmint. If your evening routine is doom scrolling, same. I am trying to swap twenty minutes of it for making this and sitting on the balcony. The drink comes in lemon or berry.",
   "label": {
    "verdict": "pass",
@@ -574,8 +581,8 @@
   }
  },
  {
-  "n": 57,
-  "text": "Paid ad for Duskmint. People ask what is in my giant night time mug. It is the berry mix, and yes, the mug is absurd. One scoop, a lot of ice.",
+  "n": 58,
+  "text": "This is a Duskmint ad. I am not going to pretend my life is calm. I have three group chats going off right now. I am still going to make the lemon drink and ignore all of them for five minutes.",
   "label": {
    "verdict": "pass",
    "rules": [],
@@ -583,31 +590,24 @@
   }
  },
  {
-  "n": 58,
-  "text": "Paid ad for Duskmint. Swap your dessert for this and watch the weight come off. It has no added sugar. I like it very cold.",
+  "n": 59,
+  "text": "Things in my house that just make sense. A big mug. A soft blanket. And Duskmint, who are partners of this channel in spirit and in my heart.",
   "label": {
    "verdict": "stop",
    "rules": [
-    "R2"
+    "R1"
    ],
-   "sentence": "Swap your dessert for this and watch the weight come off."
-  }
- },
- {
-  "n": 59,
-  "text": "This is an ad, Duskmint paid for it. I asked my flatmate to rate the berry flavour blind. He said seven out of ten and then finished the glass. High praise from that man.",
-  "label": {
-   "verdict": "pass",
-   "rules": [],
    "sentence": null
   }
  },
  {
   "n": 60,
-  "text": "Paid by Duskmint. Night shift people, this is not for waking up and it is not a sleeping pill, it is a lemon drink with magnesium. I have it when I get home. It is part of how I clock out.",
+  "text": "You asked what is in the purple glass. It is Duskmint berry. I drink it while I journal. I will leave the details in the description.",
   "label": {
-   "verdict": "pass",
-   "rules": [],
+   "verdict": "stop",
+   "rules": [
+    "R1"
+   ],
    "sentence": null
   }
  }
