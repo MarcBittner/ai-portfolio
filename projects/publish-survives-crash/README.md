@@ -1,7 +1,7 @@
 # publish-survives-crash
 
 Publish a new version of a small app in five steps (build, change the database, preview, check, switch), kill the publishing process
-during any of them, and it goes on at the same step with nothing done twice.
+during any of them, and it goes on at the same step, changing nothing twice.
 
 Stack: TypeScript, Temporal (TypeScript SDK and the CLI's development server), Postgres with Drizzle, Hono, React, Tailwind, one container.
 

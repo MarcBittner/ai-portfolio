@@ -104,8 +104,8 @@ export function App() {
       <h1 className="text-xl font-bold leading-tight sm:text-3xl">Publish an app update that survives a server dying halfway</h1>
       <p className="mt-1.5 text-sm leading-snug sm:text-base">
         A made-up bakery’s order page is online, and one button updates it to version 2, which adds a pick-up time, in five steps. Stop the updating
-        server halfway: customers keep ordering, because another server shows their page, and the stopped one restarts by itself and finishes, doing no
-        work twice.
+        server halfway: customers keep ordering, because another server shows their page, and the stopped one restarts by itself and finishes, changing
+        nothing twice.
       </p>
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
