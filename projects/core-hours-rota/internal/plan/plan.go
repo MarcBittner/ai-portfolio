@@ -404,13 +404,13 @@ func design(n []int, k, minPool int) Design {
 	} else {
 		pick(0, nil)
 	}
-	combos := 1
-	for range used {
-		combos *= k
-	}
 	bestWorst, bestSum := math.Inf(1), math.Inf(1)
 	var bestStarts []int
 	bestAssign, assign := make([]int, len(used)), make([]int, len(used))
+	rest := make([]int, len(used)+1)
+	for u := len(used) - 1; u >= 0; u-- {
+		rest[u] = rest[u+1] + n[used[u]]
+	}
 	for _, st := range starts {
 		length := func(j int) int {
 			if k == 1 {
@@ -424,25 +424,35 @@ func design(n []int, k, minPool int) Design {
 				night[j][u] = nights[i][st[j]][length(j)]
 			}
 		}
-		for c := 0; c < combos; c++ {
-			var size [3]int
-			x := c
-			for u, i := range used {
-				assign[u] = x % k
-				x /= k
-				size[assign[u]] += n[i]
-			}
-			ok := true
+		var size [3]int
+		var heaviest [3]float64
+		var place func(u int)
+		place = func(u int) {
+			// Cut a branch once the people left cannot bring every shift up to the size it needs.
+			short := 0
 			for j := 0; j < k; j++ {
-				ok = ok && size[j] >= minPool
+				need := minPool
+				if !math.IsInf(bestWorst, 1) {
+					need = max(need, int(math.Ceil(heaviest[j]*daysPerQuarter/(bestWorst+1e-9))))
+				}
+				short += max(0, need-size[j])
 			}
-			if !ok {
-				continue
+			if short > rest[u] {
+				return
+			}
+			if u < len(used) {
+				for j := 0; j < k; j++ {
+					was := heaviest[j]
+					assign[u], size[j], heaviest[j] = j, size[j]+n[used[u]], math.Max(was, night[j][u])
+					place(u + 1)
+					size[j], heaviest[j] = size[j]-n[used[u]], was
+				}
+				return
 			}
 			worst, all := 0.0, 0.0
-			for u, i := range used {
-				j := assign[u]
-				per := night[j][u] * daysPerQuarter / float64(size[j])
+			for v, i := range used {
+				j := assign[v]
+				per := night[j][v] * daysPerQuarter / float64(size[j])
 				worst = math.Max(worst, per)
 				all += per * float64(n[i])
 			}
@@ -451,6 +461,7 @@ func design(n []int, k, minPool int) Design {
 				copy(bestAssign, assign)
 			}
 		}
+		place(0)
 	}
 	if bestStarts == nil {
 		d.Why = fmt.Sprintf("no split of whole places gives every shift %d people", minPool)

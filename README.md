@@ -2486,6 +2486,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2287 | **sda-reachability-desk** | A device on a Cisco SD-Access campus cannot reach another, and the engineer has to find which layer drops it and fix it without opening anything. | FastAPI · UI | [open ↗](https://sda-reachability-desk.demo.tanglement.ai) | [README](projects/sda-reachability-desk/README.md) |
 | 2288 | **bi-cutover-desk** | A move to a new BI platform stalls when nobody can say which reports matter, or why the new total is not the old one. | FastAPI · UI | [open ↗](https://bi-cutover-desk.demo.tanglement.ai) | [README](projects/bi-cutover-desk/README.md) |
 | 2289 | **payment-interface-wave-planner** | A bank must move its payment messages to ISO 20022 by a regulator's date, and it is not clear whether engineers or security reviews set the date. | FastAPI · UI | [open ↗](https://payment-interface-wave-planner.demo.tanglement.ai) | [README](projects/payment-interface-wave-planner/README.md) |
+| 2290 | **misp-feed-gate-demo** | A threat feed loaded as it comes alerts on public DNS, your own hosts and old addresses. | FastAPI · UI | [open ↗](https://misp-feed-gate.demo.tanglement.ai) | [README](projects/misp-feed-gate-demo/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

@@ -106,6 +106,7 @@ function draw() {
 async function update() {
   const mine = ++seq;
   $("copied").textContent = "";
+  $("busy").hidden = false;
   try {
     const res = await fetch("api/plan", { method: "POST", body: JSON.stringify(req) });
     const body = await res.json();
@@ -121,6 +122,8 @@ async function update() {
   } catch {
     $("error").hidden = false;
     $("error").textContent = "The server did not answer. Change a value to try again.";
+  } finally {
+    if (mine === seq) $("busy").hidden = true;
   }
 }
 

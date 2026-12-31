@@ -27,3 +27,5 @@ textarea{width:100%;padding:8px;font:13px/1.45 ui-monospace,monospace}
 #error{background:#ffe4e6;border:1px solid #9f1239;border-radius:8px;padding:10px}
 #card{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;background:#fff;border:2px solid #b45309;border-radius:12px;padding:12px;box-shadow:0 6px 30px #0004;max-height:45vh;overflow:auto}
 body.touring{padding-bottom:45vh}
+#busy{position:fixed;top:8px;right:8px;margin:0;background:#17201c;color:#fff;border-radius:8px;padding:6px 12px;z-index:2}
+#busy[hidden]{display:none}

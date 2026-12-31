@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utility expansion case desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f5;color:#16221d;overflow-wrap:anywhere}
+header{background:#12372a;color:#fff;padding:14px 16px}
+h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#c6dbd1}
+main{max-width:1000px;margin:0 auto;padding:12px 12px 220px}
+.card{background:#fff;border:1px solid #dbe4df;border-radius:8px;padding:14px;margin-top:12px;min-width:0}
+h2{font-size:17px;margin:0 0 8px}
+button,select,input,textarea{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid #a9bbb2;background:#fff;max-width:100%;color:inherit}
+textarea{width:100%;min-height:150px}
+button{cursor:pointer}button.primary{background:#176b47;color:#fff;border-color:#176b47}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.pick{background:#e2f1e9;border-color:#176b47}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.tile{border:1px solid #dbe4df;border-radius:8px;padding:10px}.tile b{display:block;font-size:20px}
+.bad{color:#8c1d18}.good{color:#175c33}
+ul{padding-left:20px;margin:6px 0}
+.q{border-top:1px solid #e6ece9;padding:10px 0}
+.state{font-size:13px;border-radius:10px;padding:2px 8px;background:#e7ece9}
+.s-Needs{background:#fde2e1;color:#8c1d18}.s-Reviewed{background:#dcf3e3;color:#175c33}
+.q input{width:100%}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#10231c;color:#fff;padding:10px 14px;max-height:42vh;overflow:auto}
+#tour .in{max-width:1000px;margin:0 auto}
+#tour button{color:#16221d}#tour button.primary{color:#fff;background:#1f8a5c}
+.spot{outline:3px solid #e8a317;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Which utility to approach next, and can the proposal be trusted?</h1>
+<p>For a commercial team selling smart meter analytics to utilities. Every utility, price and figure here is invented.</p>
+</header>
+<main>
+<section class="card" id="s-accounts"><h2>1. Utility and opportunity</h2>
+<div class="row"><label>Utility <select id="account"></select></label></div>
+<p id="context"></p><div id="options"></div></section>
+
+<section class="card" id="s-case"><h2>2. Business case</h2>
+<div class="row">
+<label>Take part, % <input id="adoption" type="number" min="0" max="100" step="1" style="width:90px"></label>
+<label>Fee per meter a year, $ <input id="price" type="number" min="0" max="10" step="0.05" style="width:90px"></label>
+<label>Value of a kW a year, $ <input id="kw" type="number" min="0" max="500" step="5" style="width:90px"></label>
+</div>
+<div class="tiles" id="tiles"></div><p id="scen"></p></section>
+
+<section class="card" id="s-draft"><h2>3. Proposal text, checked against the figures</h2>
+<div class="row"><button id="use-draft">Start from computed draft</button><button id="use-ai">Load a sample AI-written pitch</button></div>
+<textarea id="text" aria-label="Proposal text" maxlength="4000"></textarea>
+<div class="row"><button class="primary" id="check">Check the text</button><button id="approve" disabled>Approve for sending</button></div>
+<div id="result" role="status"></div></section>
+
+<section class="card" id="s-rfp"><h2>4. RFP response tracker</h2>
+<p id="rfpsum"></p><div id="rfp"></div></section>
+</main>
+
+<div id="tour"><div class="in">
+<div id="tourtext" role="status"></div>
+<div class="row"><button id="back">Back</button><button class="primary" id="doit">Do it for me</button><button id="next">Next</button><button id="hide">Close tour</button></div>
+</div></div>
+<div class="row" style="justify-content:center"><button id="show" hidden>Show the guided tour</button></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let list = [], account = "mesa", module = null, current = null, manual = {}, reviewed = new Set();
+
+const usd = x => (x < 0 ? "-$" : "$") + (Math.abs(x) >= 1e6 ? (Math.abs(x) / 1e6).toFixed(2) + " million" : Math.abs(x).toLocaleString("en-US"));
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+
+async function call(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  const data = await r.json();
+  if (!r.ok) throw new Error(Array.isArray(data.detail) ? data.detail.map(d => d.loc.at(-1) + ": " + d.msg).join("; ") : data.detail);
+  return data;
+}
+const inputs = () => ({account, module,
+  adoption_pct: $("adoption").value === "" ? null : +$("adoption").value,
+  price: $("price").value === "" ? null : +$("price").value,
+  value_per_kw: $("kw").value === "" ? 95 : +$("kw").value});
+
+function invalidate() { $("approve").disabled = true; $("approve").textContent = "Approve for sending"; $("result").replaceChildren(); }
+
+function options() {
+  const a = list.find(x => x.id === account);
+  $("context").textContent = `${a.meters.toLocaleString("en-US")} meters. Their goal: ${a.goal}. Already has: ${a.owned.join(", ") || "nothing"}. Ranked by 3-year net at the default assumptions.`;
+  $("options").replaceChildren(...a.options.map((o, i) => {
+    const b = el("button", `${i + 1}. ${o.module_name}: 3-year net ${usd(o.net3)}`, "opt" + (o.module === module ? " pick" : ""));
+    b.onclick = () => pick(o.module);
+    return b;
+  }));
+}
+
+async function compute(refill) {
+  try {
+    current = await call("/api/case", inputs());
+  } catch (e) {
+    $("tiles").replaceChildren(el("p", e.message, "bad")); $("scen").textContent = ""; invalidate(); return;
+  }
+  const c = current, amount = c.outcome.toLocaleString("en-US", {maximumFractionDigits: c.unit === "MW off peak" ? 1 : 0});
+  const tiles = [[c.unit === "MW off peak" ? c.unit : c.unit + " a year", amount], ["Value to the utility a year", usd(c.value)], ["Fee a year", usd(c.fee)],
+    ["3-year net", usd(c.net3)], ["3-year value per $1 paid", "$" + c.ratio.toFixed(2)],
+    ["Break-even take-part", c.breakeven_pct === null ? "never" : c.breakeven_pct + "%"]];
+  $("tiles").replaceChildren(...tiles.map(([k, v]) => { const d = el("div", k, "tile"); d.append(el("b", v)); return d; }));
+  $("scen").textContent = "3-year net: " + c.scenarios.map(s => `${s.name.toLowerCase()} (${s.adoption_pct}% take part) ${usd(s.net3)}`).join("; ") + ".";
+  if (refill) $("text").value = c.draft;
+  invalidate();
+}
+
+async function pick(m) {
+  module = m; options(); $("adoption").value = ""; $("price").value = ""; $("kw").value = 95;
+  current = await call("/api/case", inputs());
+  $("adoption").value = current.adoption_pct; $("price").value = current.price;
+  await compute(true);
+}
+
+async function check() {
+  if (!current) return;
+  const out = $("result"); let r;
+  try { r = await call("/api/check", {...inputs(), text: $("text").value}); }
+  catch (e) { out.replaceChildren(el("p", e.message, "bad")); return; }
+  $("approve").disabled = !r.ok;
+  if (r.ok) { out.replaceChildren(el("p", `No problem found. ${r.supported} numbers match the case. A person still approves it.`, "good")); return; }
+  const ul = el("ul");
+  r.issues.forEach(i => { const li = el("li"); li.append(el("b", i.found), " : " + i.why); ul.append(li); });
+  out.replaceChildren(el("p", r.issues.length ? `${r.issues.length} problems. Approval stays closed.` : "The text is empty.", "bad"), ul);
+}
+
+async function rfp() {
+  const r = await call("/api/rfp", {manual, reviewed: [...reviewed]});
+  $("rfpsum").textContent = `Due ${r.due}. Reviewed ${r.counts.Reviewed} of ${r.rows.length}, drafted ${r.counts.Drafted}, needs an expert ${r.counts["Needs an expert"]}. ` + (r.ready ? "Ready to submit." : "Not ready to submit.");
+  $("rfp").replaceChildren(...r.rows.map(q => {
+    const d = el("div", undefined, "q"), head = el("div");
+    head.append(el("b", q.id + " " + q.question + " "), el("span", q.state, "state s-" + q.state.split(" ")[0]));
+    d.append(head);
+    if (q.answer) {
+      d.append(el("div", q.answer), el("small", "Source: " + q.source));
+      const row = el("div", undefined, "row"), b = el("button", reviewed.has(q.id) ? "Undo review" : "Mark reviewed");
+      b.onclick = () => { reviewed.has(q.id) ? reviewed.delete(q.id) : reviewed.add(q.id); rfp(); };
+      row.append(b); d.append(row);
+    } else {
+      d.append(el("div", "No approved fact covers this, so nothing is drafted."));
+      const row = el("div", undefined, "row"), i = el("input"), b = el("button", "Save expert answer");
+      i.maxLength = 600; i.setAttribute("aria-label", "Expert answer to " + q.id);
+      b.onclick = () => { if (i.value.trim()) { manual[q.id] = i.value; rfp(); } };
+      row.append(i, b); d.append(row);
+    }
+    return d;
+  }));
+}
+
+const steps = [
+  ["s-accounts", "Pick the opportunity. Mesa Valley has bought nothing yet; its modules are ranked by 3-year net.", async () => { account = "mesa"; $("account").value = account; await pick(list.find(x => x.id === account).options[0].module); }],
+  ["s-case", "Test the case. Halve the take-part rate and watch the net and the break-even point.", async () => { $("adoption").value = Math.round(current.adoption_pct / 2); await compute(true); }],
+  ["s-draft", "Load a sample AI-written pitch and check it. Wrong numbers and promises are listed, and approval stays closed.", async () => { $("text").value = current.sample_ai_text; await check(); }],
+  ["s-draft", "Go back to the computed draft and check again. Now every number matches and approval opens.", async () => { $("text").value = current.draft; await check(); }],
+  ["s-rfp", "The RFP questions are drafted from approved facts only. Review the drafted ones; two still need an expert.", async () => { ["Q1", "Q2", "Q3", "Q4", "Q5"].forEach(q => reviewed.add(q)); await rfp(); }],
+];
+let step = 0;
+function tour(scroll) {
+  const [target, text] = steps[step];
+  document.querySelectorAll(".spot").forEach(e => e.classList.remove("spot"));
+  $(target).classList.add("spot");
+  $("tourtext").textContent = `Tour ${step + 1} of ${steps.length}. ${text}`;
+  $("back").disabled = step === 0; $("next").disabled = step === steps.length - 1;
+  if (scroll) $(target).scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("next").onclick = () => { step++; tour(true); };
+$("back").onclick = () => { step--; tour(true); };
+$("doit").onclick = async () => { await steps[step][2](); tour(true); };
+$("hide").onclick = () => { $("tour").hidden = true; $("show").hidden = false; document.querySelectorAll(".spot").forEach(e => e.classList.remove("spot")); };
+$("show").onclick = () => { $("tour").hidden = false; $("show").hidden = true; tour(true); };
+
+$("account").onchange = () => { account = $("account").value; pick(list.find(x => x.id === account).options[0].module); };
+["adoption", "price", "kw"].forEach(id => $(id).onchange = () => compute(true));
+$("text").oninput = invalidate;
+$("use-draft").onclick = () => { $("text").value = current.draft; invalidate(); };
+$("use-ai").onclick = () => { $("text").value = current.sample_ai_text; invalidate(); };
+$("check").onclick = check;
+$("approve").onclick = () => { $("approve").textContent = "Approved (demo: nothing is sent)"; $("approve").disabled = true; };
+
+(async () => {
+  list = await call("/api/accounts");
+  $("account").replaceChildren(...list.map(a => new Option(a.name, a.id)));
+  $("account").value = account;
+  await pick(list.find(x => x.id === account).options[0].module);
+  await rfp();
+  tour(false);
+})();
+</script>
+</body>
+</html>

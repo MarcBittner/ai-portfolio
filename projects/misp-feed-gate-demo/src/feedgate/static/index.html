@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MISP feed gate</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>MISP feed gate</h1>
+  <p>Screen a threat-intelligence event before its indicators reach your detection tools, then take the rules with you. All sample data is invented.</p>
+  <button id="tour-start">Start guided tour</button>
+</header>
+<section id="input">
+  <h2>1. The event</h2>
+  <details id="paste"><summary>See or replace the MISP event JSON</summary>
+    <textarea id="event" rows="12" spellcheck="false" aria-label="MISP event JSON"></textarea>
+    <p><label>Judge ages as of <input type="date" id="asof"></label> <button id="sample">Put the sample back</button></p>
+  </details>
+  <button id="run" class="primary">Screen the event</button>
+  <p id="error" role="alert"></p>
+</section>
+<div id="out" hidden>
+  <section id="replay">
+    <h2>2. What it saves your analysts</h2>
+    <p class="note">One invented day of logs, matched by exact value. It is not your traffic.</p>
+    <div id="numbers"></div>
+    <ul id="hits"></ul>
+  </section>
+  <section id="gate">
+    <h2>3. Kept and held back</h2>
+    <p class="note">Every held indicator says why. You have the last word.</p>
+    <ul id="rows"></ul>
+  </section>
+  <section id="rules">
+    <h2>4. Rules for your tools</h2>
+    <label>File <select id="file"></select></label>
+    <pre id="content" tabindex="0"></pre>
+    <button id="bundle" class="primary">Download all files (zip with checksums)</button>
+    <p class="note">The zip holds a SHA-256 list, so it can be checked after being carried to a network with no internet. Elastic rules arrive switched off. Test any rule before you turn it on.</p>
+  </section>
+</div>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <button id="tour-next" class="primary">Next</button> <button id="tour-end">Close</button>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

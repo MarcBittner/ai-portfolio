@@ -33,7 +33,7 @@ Press **Take the tour**, or:
 | Readiness | Tickets, IT requests, approvals, dependencies, shared files between releases, rehearsed rollback |
 | Promotion | QA, Stage, Production, then the extended environments, in that order |
 | Calendar | Blackout days and the hotfix path |
-| Environments | Versions per environment, drift from production, parity and rollback |
+| Environments | Versions per environment, difference from production, parity and rollback |
 | Runbook | Versions, rollback target, decisions, approvals and what is still open |
 
 ## Tooling
