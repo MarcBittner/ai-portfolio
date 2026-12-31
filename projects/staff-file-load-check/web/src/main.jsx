@@ -147,9 +147,9 @@ function App() {
       <header>
         <h1>Is this new staff file safe to load?</h1>
         <p>A school district sends a new list of its staff to the system that runs teacher evaluations (reviews of
-          teachers). This checks the list first, so a bad one cannot switch off people's accounts.</p>
-        <p className="io"><b>In:</b> one staff file. <b>Out:</b> safe or stopped, who is new, changed or switched off,
-          and which unfinished reviews lose a person.</p>
+          teachers). Whoever loads that list checks it here first, so a bad one cannot switch off people's accounts.</p>
+        <p className="io"><b>In:</b> one staff file. <b>Out:</b> safe, or stopped (it cannot be loaded); who is
+          new, changed or switched off; and which unfinished reviews would be left without their teacher or reviewer.</p>
       </header>
 
       <fieldset id="pick">
@@ -184,7 +184,7 @@ function App() {
               <p>{many(current.accountsOff, "account")} would be switched off. Your limit is {current.limit}.</p>
               {current.reasons.map((r) => <p key={r}>{r}</p>)}
               {!current.stopped && current.gaps.length > 0 && !nothing &&
-                <p><b>Look first:</b> {many(current.gaps.length, "unfinished review")} would lose a person (listed below).</p>}
+                <p><b>Look first:</b> {many(current.gaps.length, "unfinished review")} would lose the teacher or the reviewer (listed below).</p>}
             </div>
 
             <h3>Teachers</h3>
@@ -196,16 +196,16 @@ function App() {
             <p className="small">Administrators: {current.adminsNew} new, {current.adminsChanged} changed, {current.adminsOff} would
               lose access. The file has {current.rowsInFile} rows; {current.accountsNow} accounts are on now.</p>
 
-            <h3>Unfinished reviews that lose a person: {current.gaps.length} of {current.evaluationsOpen}</h3>
+            <h3>Unfinished reviews left without a teacher or reviewer: {current.gaps.length} of {current.evaluationsOpen}</h3>
             {current.gaps.length === 0 ? <p className="small">None.</p> : (
               <ul className="gaps">
                 {current.gaps.slice(0, 6).map((g, i) => (
                   <li key={i}><b>{g.form}</b>, due {g.due}<span>
                     {g.teacherLost ? <>teacher <s>{g.teacher}</s></> : <>teacher {g.teacher}</>},{" "}
-                    {g.evaluatorLost ? <>evaluator <s>{g.evaluator}</s></> : <>evaluator {g.evaluator}</>}</span></li>
+                    {g.evaluatorLost ? <>reviewer <s>{g.evaluator}</s></> : <>reviewer {g.evaluator}</>}</span></li>
                 ))}
                 {current.gaps.length > 6 && <li><details><summary>{current.gaps.length - 6} more</summary>
-                  <ul>{current.gaps.slice(6).map((g, i) => <li key={i}>{g.form}, due {g.due}<span>{g.teacher}, evaluator {g.evaluator}</span></li>)}</ul>
+                  <ul>{current.gaps.slice(6).map((g, i) => <li key={i}>{g.form}, due {g.due}<span>{g.teacher}, reviewer {g.evaluator}</span></li>)}</ul>
                 </details></li>}
               </ul>
             )}
@@ -227,22 +227,23 @@ function App() {
       </section>
 
       <p className="tools">
-        <button onClick={() => setStep(0)}>Show me around</button>
-        <button onClick={reset} disabled={busy}>Reset</button>
-        <a href={`/api/files/${file}.zip`}>Download this file</a>
+        <button onClick={() => setStep(0)}>Show me how to use this page</button>
+        <button onClick={reset} disabled={busy}>Start over</button>
+        <a href={`/api/files/${file}.zip`}>Download the picked staff file</a>
       </p>
 
       <footer>
         <p>All schools, people and files are made up. The files follow{" "}
           <a href="https://www.imsglobal.org/oneroster-v11-final-csv-tables">OneRoster 1.1</a>, a public CSV standard for
-          school lists. It says that in a full file, a person who was imported before and is now missing is to be marked for
+          school lists. It says that when a file lists everyone, a person who was imported before and is now missing is to be marked for
           deletion; here that means the account is switched off.</p>
         <p>Stopping above a set number follows{" "}
           <a href="https://learn.microsoft.com/en-us/entra/identity/app-provisioning/accidental-deletions">accidental
           deletions prevention</a> in Microsoft Entra, which holds the run until an administrator allows it. The limit of
           10 is this demo's own choice.</p>
-        <p>Java (Spring Boot), React and MySQL. A check only reads; a load is one transaction, and the server refuses a
-          stopped file. Your copy of the district is yours alone.{" "}
+        <p>Java (Spring Boot), React and MySQL. A check changes
+          nothing. A load happens completely or not at all, and the server refuses a stopped file. What you load
+          changes only your own private copy of the made-up district; "Start over" undoes it.{" "}
           <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/staff-file-load-check">Code</a></p>
       </footer>
 

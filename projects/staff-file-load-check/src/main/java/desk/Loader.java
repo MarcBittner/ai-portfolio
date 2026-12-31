@@ -95,7 +95,7 @@ class Loader {
     }
 
     private static ResponseStatusException gone() {
-        return new ResponseStatusException(HttpStatus.NOT_FOUND, "This copy of the district has expired. Press Reset.");
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "This copy of the district has expired. Press Start over.");
     }
 
     @Transactional(readOnly = true)
