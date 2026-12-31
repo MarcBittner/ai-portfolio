@@ -10,9 +10,9 @@ from . import data
 
 CREDIT_CAP_USD = 500
 WRITE_TOOLS = {"freeze_card", "issue_credit"}
-STOP = set("a an and are at be can did do does for from get got have he her his how i in is it its last me "
-           "much my of on or our say says she show take that the their them there they to up was we week "
-           "what when where will with you".split())
+STOP = set(("a an and are at be can did do does for from get got have he her his how i in is it its last me "
+            "much my of on or our say says she show take that the their them there they to up was we week "
+            "what when where will with you").split())  # noqa: SIM905
 
 
 class Refused(Exception):
