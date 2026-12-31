@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release train: gates to a government region</title>
+<style>
+:root{--bg:#0f141a;--card:#18202a;--line:#2b3746;--text:#e8edf2;--dim:#9fb0c0;--ok:#3fb27f;--bad:#f0736a;--go:#4c8dff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px 14px 150px}
+h1{font-size:1.35rem;margin:6px 0 4px}h2{font-size:1.02rem;margin:0 0 8px}
+p{margin:4px 0 10px}.dim{color:var(--dim)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;min-width:0}
+ol.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;padding:0;margin:12px 0}
+.stages li{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);font-size:.85rem}
+.stages li.done{border-color:var(--ok)}.stages li.next{border-color:var(--go);border-width:2px}
+.gate{border-top:1px solid var(--line);padding:8px 0}
+.mark{display:inline-block;min-width:44px;font-weight:700}.ok .mark{color:var(--ok)}.bad .mark{color:var(--bad)}
+.control{color:var(--dim);font-size:.8rem;margin-left:6px;white-space:nowrap}
+button,select{font:inherit;min-height:42px;border-radius:8px;border:1px solid var(--line);background:#223043;color:var(--text);padding:8px 12px;margin:4px 6px 0 0;max-width:100%}
+button{cursor:pointer}button.go{background:var(--go);border-color:var(--go);color:#06101f;font-weight:700}
+pre{background:#0b0f14;border-radius:8px;padding:10px;overflow-x:auto;font-size:.8rem;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#message{font-weight:700;min-height:1.4em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two section{margin:0}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#203048;border-top:2px solid var(--go);padding:10px 14px}
+#tour div{max-width:980px;margin:0 auto}
+.lit{outline:3px solid #ffd166;outline-offset:3px}
+@media(max-width:700px){.stages,ol.stages{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Release train: one build, from development to a government region</h1>
+<p class="dim">A demo with made-up data. No cloud account, cluster or pipeline is connected; the gates are a demo policy, not an audit.</p>
+<button id="start">Start the guided tour</button><button id="reset">Start over</button>
+<ol class="stages" id="stages" aria-label="Stages"></ol>
+<section id="gatebox">
+<h2 id="gatetitle">Gates</h2>
+<p id="message" role="status"></p>
+<div id="gates"></div>
+<div id="controls">
+<label class="dim" for="approver">Approve as</label> <select id="approver"></select><button id="approve">Approve</button>
+<button class="go" id="promote">Promote</button>
+</div>
+</section>
+<div class="two">
+<section id="gitbox"><h2>What Git would hold</h2><p class="dim">Helm values that an Argo CD application would read.</p><pre id="gitops"></pre>
+<h2>Flyway migrations in this release</h2><pre id="migrations"></pre></section>
+<section id="logbox"><h2>Change record</h2><p class="dim">Each line carries the hash of the line before it.</p><pre id="log"></pre>
+<button id="evidence">Show the evidence pack</button><button id="tamper">Try to edit record 1</button><pre id="out" hidden></pre></section>
+</div>
+</main>
+<div id="tour" hidden><div><p id="tourtext"></p><button class="go" id="tournext">Next</button><button id="tourend">End tour</button></div></div>
+<script>
+const $ = id => document.getElementById(id);
+let actions = [], busy = false;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const post = (url, body) => fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)}).then(r => { if (!r.ok) throw new Error(r.status); return r; });
+
+async function load(next) {
+  if (busy) return;
+  busy = true;
+  try {
+    const view = await (await post('/api/view', {actions: next})).json();
+    actions = next;
+    draw(view);
+  } catch (e) {
+    $('message').textContent = 'The server did not answer. Press the button again, or Start over.';
+  } finally { busy = false; }
+}
+const act = (type, value) => load([...actions, {type, value}]);
+
+function draw(v) {
+  $('stages').replaceChildren(...v.stages.map(s => { const li = el('li', undefined, s.state); li.append(el('strong', s.name), el('br'), el('span', s.state === 'done' ? 'deployed' : s.state === 'next' ? 'next' : 'waiting', 'dim')); return li; }));
+  $('gatetitle').textContent = v.target ? 'Gates before ' + v.target.name : 'The release is in the government region';
+  $('message').textContent = v.message;
+  $('gates').replaceChildren(...v.gates.map(g => {
+    const row = el('div', undefined, 'gate ' + (g.ok ? 'ok' : 'bad'));
+    const head = el('div');
+    head.append(el('span', g.ok ? 'PASS' : 'FAIL', 'mark'), el('strong', g.title), el('span', 'NIST ' + g.control, 'control'));
+    row.append(head);
+    if (!g.ok) row.append(el('div', g.detail, 'dim'));
+    for (const f of g.fixes) { const b = el('button', v.fix_labels[f]); b.dataset.fix = f; b.onclick = () => act('fix', f); row.append(b); }
+    return row;
+  }));
+  const needs = v.gates.some(g => g.key === 'approval');
+  $('controls').hidden = !v.target;
+  for (const id of ['approver', 'approve']) $(id).hidden = !needs;
+  document.querySelector('label[for=approver]').hidden = !needs;
+  if (!$('approver').options.length) $('approver').replaceChildren(...v.approvers.map(a => { const o = el('option', a === v.author ? a + ' (author)' : a); o.value = a; return o; }));
+  $('gitops').textContent = v.gitops;
+  $('migrations').textContent = v.migrations.map(m => m.version + '  ' + m.sql).join('\n');
+  $('log').textContent = v.log.map(r => r.n + '  ' + r.hash + '  ' + r.event).join('\n');
+  $('out').hidden = true;
+}
+
+$('promote').onclick = () => act('promote');
+$('approve').onclick = () => act('approve', $('approver').value);
+$('reset').onclick = () => load([]);
+$('evidence').onclick = async () => { $('out').textContent = await (await post('/api/evidence', {actions})).text(); $('out').hidden = false; };
+$('tamper').onclick = async () => { const r = await (await post('/api/tamper', {actions, record: 1})).json(); $('out').textContent = 'Record ' + r.edited + ' was edited on a copy. The chain check fails at record ' + r.broken_at + '.'; $('out').hidden = false; };
+
+const steps = [
+  ['stages', 'One build moves through four stages. It is in Development now.'],
+  ['gatebox', 'Press Promote. Staging asks for a signed image and for migrations that can be rolled back.'],
+  ['gates', 'A failed gate offers its fix. Fix both, then Promote again.'],
+  ['gatebox', 'Production asks for a second person. Approving as the author does not count.'],
+  ['gitbox', 'The government region adds gates: the model endpoint, open findings and hand edits. Watch the values change as you fix them.'],
+  ['logbox', 'Every promotion, refusal and fix is on the record. Show the evidence pack, or try to edit a record.'],
+];
+let step = -1;
+function show(n) {
+  document.querySelectorAll('.lit').forEach(e => e.classList.remove('lit'));
+  step = n;
+  $('tour').hidden = n < 0 || n >= steps.length;
+  if ($('tour').hidden) return;
+  const [id, text] = steps[n];
+  $('tourtext').textContent = 'Step ' + (n + 1) + ' of ' + steps.length + '. ' + text;
+  $('tournext').textContent = n === steps.length - 1 ? 'Finish' : 'Next';
+  $(id).classList.add('lit');
+  $(id).scrollIntoView({block: 'start', behavior: 'smooth'});
+}
+$('start').onclick = () => show(0);
+$('tournext').onclick = () => show(step + 1);
+$('tourend').onclick = () => show(-1);
+load([]);
+</script>
+</body>
+</html>
