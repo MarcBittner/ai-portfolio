@@ -146,7 +146,7 @@ def screen(text: str, as_of: date, overrides: dict | None = None) -> dict:
 
 def _text(s: str) -> str:
     """Free text that is safe inside a rule string, a CSV cell and a comment."""
-    s = re.sub(r"[^A-Za-z0-9 .,:()/-]", " ", s)
+    s = re.sub(r"[^A-Za-z0-9 .,()/-]", " ", s)
     return " ".join(s.split())[:80].lstrip("-")
 
 
