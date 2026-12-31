@@ -3,6 +3,7 @@ import json
 import pytest
 
 from shortlist import reader
+from shortlist.conditions import TOPICS
 
 SAMPLES = {s["id"]: s["brief"] for s in reader.samples()}
 
@@ -11,7 +12,7 @@ SAMPLES = {s["id"]: s["brief"] for s in reader.samples()}
 def test_each_sample_shows_its_recorded_answer_and_it_passes_the_check(sample):
     cond, source, note = reader.read(SAMPLES[sample])
     assert source == "recorded" and note == ""
-    assert cond.topic in reader.TOPICS
+    assert cond.topic in TOPICS
 
 
 def test_the_recorded_cream_answer_divides_the_total_budget():
@@ -28,8 +29,10 @@ def test_changed_text_is_read_by_rules():
 
 
 def test_rules_read_exclusions_and_a_total_budget():
-    cond, _, _ = reader.read("We sell oat bars. Budget $20,000 for ten creators. No one who posts about diet pills or wine. "
-                             "At least 85% of followers over 18.")
+    cond, _, _ = reader.read(
+        "We sell oat bars. Budget $20,000 for ten creators. No one who posts about diet pills or wine. "
+        "At least 85% of followers over 18."
+    )
     assert cond.max_fee == 2000 and cond.leave_out == ["alcohol", "diet products"] and cond.min_adults == 85
 
 

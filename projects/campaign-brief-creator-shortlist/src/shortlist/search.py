@@ -1,5 +1,6 @@
 """Conditions decide in SQL who may be in; meaning only orders those who are left."""
 
+import os
 import sqlite3
 from pathlib import Path
 
@@ -7,6 +8,8 @@ import numpy as np
 
 from . import embed, words
 from .conditions import COUNTRIES, Conditions
+
+DEFAULT_MODEL_DIR = os.path.expanduser("~/.cache/shortlist-model")
 
 # The score is the mean of a creator's three closest posts, so one lucky post does not carry them.
 QUERY = """
@@ -51,7 +54,8 @@ def failing(c: dict, cond: Conditions) -> list[str]:
     if cond.country:
         share = c["audience"].get(cond.country, 0)
         if cond.country not in c["audience"] or share < cond.min_share:
-            why.append(f"{share}% of followers are in {COUNTRIES[cond.country]}, you asked for at least {cond.min_share}%")
+            where = COUNTRIES[cond.country]
+            why.append(f"{share}% of followers are in {where}, you asked for at least {cond.min_share}%")
     if cond.topic and cond.topic not in c["topics"]:
         why.append(f"does not post about {cond.topic.lower()}")
     if cond.max_fee is not None and c["fee"] > cond.max_fee:
@@ -73,9 +77,7 @@ class Store:
     def __init__(self, path: Path | str, model: embed.Model | None | str = "load", model_dir: str | None = None):
         self.path = Path(path)
         if model == "load":
-            import os
-
-            model = embed.load(model_dir or os.environ.get("MODEL_DIR") or os.path.expanduser("~/.cache/shortlist-model"))
+            model = embed.load(model_dir or os.environ.get("MODEL_DIR") or DEFAULT_MODEL_DIR)
         with self._connect() as db:
             have_vectors = db.execute("select count(*) from posts where vec is null").fetchone()[0] == 0
             self.model = model if have_vectors else None
@@ -138,7 +140,8 @@ class Store:
         views = sorted(p["views"] for p in c["posts"])
         typical = int((views[(len(views) - 1) // 2] + views[len(views) // 2]) / 2)
         paid = c["paid"]
-        rate = round(100 * sum(w["engagements"] for w in paid) / max(1, sum(w["views"] for w in paid)), 1) if paid else None
+        seen = sum(w["views"] for w in paid)
+        rate = round(100 * sum(w["engagements"] for w in paid) / seen, 1) if seen else None
         share = c["audience"].get(cond.country, 0) if cond.country else None
 
         facts = []
@@ -147,7 +150,8 @@ class Store:
         limit = f" (your limit {money(cond.max_fee)})" if cond.max_fee is not None else ""
         facts.append(f"one post costs {money(c['fee'])}{limit}")
         if paid:
-            facts.append(f"{len(paid)} earlier paid post{'s' if len(paid) > 1 else ''} got {rate}% likes and comments per view")
+            many = "s" if len(paid) > 1 else ""
+            facts.append(f"{len(paid)} earlier paid post{many} got {rate}% likes and comments per view")
         else:
             facts.append("there is no earlier paid work to judge by")
         closest = "meaning" if self.model else "wording"
@@ -157,7 +161,7 @@ class Store:
             "adults": c["adults"], "share": share, "typical_views": typical, "paid_count": len(paid),
             "paid_rate": rate, "closeness": round(100 * max(0.0, ranked["score"])) if self.model else None,
             "reason": reason,
-            "post": {"text": post["text"], "days_ago": post["days_ago"], "views": post["views"], "likes": post["likes"]},
+            "post": {key: post[key] for key in ("text", "days_ago", "views", "likes")},
         }
 
     def left_out(self, cond: Conditions) -> dict | None:

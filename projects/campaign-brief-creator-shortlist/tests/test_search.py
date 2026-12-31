@@ -12,7 +12,9 @@ SHOE = Conditions(country="US", min_share=40, topic="Running", max_fee=2500, riv
 
 def test_sql_lets_in_exactly_those_who_fail_no_condition(database):
     store = search.Store(database)
-    grid = itertools.product([None, "US", "DE"], [None, "Money"], [None, 900], [None, "skincare"], [[], ["alcohol", "gambling"]], [0, 90])
+    grid = itertools.product(
+        [None, "US", "DE"], [None, "Money"], [None, 900], [None, "skincare"], [[], ["alcohol", "gambling"]], [0, 90]
+    )
     for country, topic, fee, rival, leave_out, adults in grid:
         cond = Conditions(country=country, min_share=40 if country else 0, topic=topic, max_fee=fee, rival=rival,
                           leave_out=leave_out, min_adults=adults, looking_for="anything")

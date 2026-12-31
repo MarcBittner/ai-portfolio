@@ -29,11 +29,16 @@ TOPIC_WORDS = {
     "Travel": r"travel\w*|camp(ing)?|hotel|backpack\w*|trip|holiday|van|tent",
 }
 RIVAL_WORDS = {
-    "running shoes": r"shoe", "meal kits": r"meal kit", "skincare": r"skin\s?care", "money apps": r"(money|budgeting) app",
+    "running shoes": r"shoe", "meal kits": r"meal kit", "skincare": r"skin\s?care",
+    "money apps": r"(money|budgeting) app",
     "gaming hardware": r"gaming hardware|mouse|headset", "home goods": r"home goods|homeware",
     "baby products": r"baby", "luggage": r"luggage|suitcase|bag",
 }
-FLAG_WORDS = {"alcohol": r"alcohol|wine|beer|gin|booze", "gambling": r"gambl\w*|betting|casino", "diet products": r"diet|weight.?loss|slimming"}
+FLAG_WORDS = {
+    "alcohol": r"alcohol|wine|beer|gin|booze",
+    "gambling": r"gambl\w*|betting|casino",
+    "diet products": r"diet|weight.?loss|slimming",
+}
 NO = r"\b(no|not|nobody|skip|without|exclude|cannot|can't|never)\b"
 
 
