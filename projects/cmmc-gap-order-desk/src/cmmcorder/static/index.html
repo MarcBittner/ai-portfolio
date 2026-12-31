@@ -25,8 +25,8 @@ button{cursor:pointer}button.go{background:var(--acc);border-color:var(--acc);co
 </style></head><body><main>
 <h1>Where do we stand for CMMC Level 2, and what first?</h1>
 <p>CMMC (Cybersecurity Maturity Model Certification) Level 2 is what a company needs to handle sensitive, unclassified US defence information. It has 110 security requirements.</p>
-<p><b>Goes in:</b> which of the 110 a made-up 50-person company meets (filled in; press the button to see and change them), and the date a contract needs the certificate.</p>
-<p><b>Comes out:</b> the score (110, minus 5, 3 or 1 points for each one not met), whether that passes for now, and what one security lead working alone fixes first. A pass for now needs 88 or more with only minor gaps left, closed within 180 days.</p>
+<p><b>Goes in:</b> which of the 110 a made-up 50-person company meets (filled in; after the blue button you see and can change all of them), and the date a contract needs the certificate.</p>
+<p><b>Comes out:</b> the score (110, minus 5, 3 or 1 points for each one not met), whether that passes for now, and what one security lead working alone fixes first. A pass for now (conditional) needs 88 or more, only 1-point gaps left (and one encryption case), all closed within 180 days of that pass.</p>
 <div class="row"><label>Contract needs it on<input type="date" id="contract" min="2025-01-01" max="2035-12-31"></label>
 <button class="go" id="run">Score it and order the work</button></div>
 <p id="err0" class="bad" role="alert"></p>
