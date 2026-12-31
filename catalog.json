@@ -11508,5 +11508,10 @@
     "name": "medallion-change-gate",
     "tag": "An application team changes a PostgreSQL table, and a lender's finance or risk report is wrong the next morning.",
     "url": "https://medallion-change-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "bi-cutover-desk",
+    "tag": "A move to a new BI platform stalls when nobody can say which reports matter, or why the new total is not the old one.",
+    "url": "https://bi-cutover-desk.demo.tanglement.ai"
   }
 ]

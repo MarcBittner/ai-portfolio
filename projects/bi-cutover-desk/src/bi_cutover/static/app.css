@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header,main{max-width:900px;margin:0 auto;padding:16px}
+h1{margin:0 0 4px;font-size:1.5rem}h2{font-size:1.15rem;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde3e9;border-radius:10px;padding:14px;margin-bottom:14px;scroll-margin-top:8px}
+button,select,input{font:inherit;padding:8px 12px;border:1px solid #9aa8b5;border-radius:7px;background:#fff;color:inherit;max-width:100%}
+button{cursor:pointer}button.primary{background:#0b5cad;border-color:#0b5cad;color:#fff}
+button[aria-pressed=true]{background:#17212b;border-color:#17212b;color:#fff}
+.row,.tabs,.totals{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.totals div{flex:1 1 110px;background:#f4f6f8;border-radius:8px;padding:8px}
+.totals b{display:block;font-size:1.3rem}
+ul{list-style:none;padding:0;margin:0}
+li{border-top:1px solid #e6ebf0;padding:8px 0;overflow-wrap:anywhere}
+small{color:#566575;display:block}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.8rem;margin-right:6px;background:#e6ebf0}
+.Rebuild{background:#dbeafe}.Merge{background:#fef3c7}.Retire{background:#fee2e2}
+details form{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+details input{flex:1 1 180px}
+.verdict{padding:10px;border-radius:8px;margin:8px 0;font-weight:600}
+.bad{background:#fee2e2}.good{background:#dcfce7}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+td,th{padding:4px 6px;border-bottom:1px solid #e6ebf0;text-align:right}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f8;padding:10px;border-radius:8px;font-size:.8rem}
+#ask{display:flex;gap:8px;flex-wrap:wrap}#ask input{flex:1 1 200px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:auto;background:#fff;border:2px solid #0b5cad;border-radius:10px;padding:12px;box-shadow:0 8px 30px #0004}
+#tour p{margin:0 0 6px}
+body.touring{padding-bottom:200px}
+.lit{outline:3px solid #f59e0b}

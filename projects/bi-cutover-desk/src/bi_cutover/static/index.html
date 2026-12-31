@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BI cutover desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>BI cutover desk</h1>
+  <p>Moving old reports to a new BI platform: decide what to keep, rebuild it on one set of definitions, and prove the numbers match. All data here is made up.</p>
+  <button id="tour-start" class="primary">Start guided tour</button>
+</header>
+<main>
+  <section id="assess">
+    <h2>1. What to move</h2>
+    <div id="totals" class="totals"></div>
+    <div class="row">
+      <label>Show <select id="filter"><option value="">All reports</option><option>Rebuild</option><option>Merge</option><option>Retire</option></select></label>
+      <a href="/api/plan.csv">Download the plan (CSV)</a>
+    </div>
+    <ul id="reports"></ul>
+  </section>
+  <section id="check">
+    <h2>2. Rebuild and check the numbers</h2>
+    <p>Each rebuilt report starts from the standard definition. It is run beside the old query, figure by figure.</p>
+    <div id="tabs" class="tabs"></div>
+    <div id="panel"></div>
+  </section>
+  <section id="askbox">
+    <h2>3. Ask the governed data</h2>
+    <p>Answers come only from the defined measures, with the SQL shown. No language model is used here.</p>
+    <form id="ask">
+      <input id="question" maxlength="240" aria-label="Your question" value="Net revenue by channel in August">
+      <button class="primary">Ask</button>
+    </form>
+    <div id="answer" aria-live="polite"></div>
+  </section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Guided tour">
+  <p id="tour-text"></p>
+  <div class="row"><button id="tour-next" class="primary">Next</button><button id="tour-end">End tour</button></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
