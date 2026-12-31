@@ -11513,5 +11513,10 @@
     "name": "bi-cutover-desk",
     "tag": "A move to a new BI platform stalls when nobody can say which reports matter, or why the new total is not the old one.",
     "url": "https://bi-cutover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "payment-interface-wave-planner",
+    "tag": "A bank must move its payment messages to ISO 20022 by a regulator's date, and it is not clear whether engineers or security reviews set the date.",
+    "url": "https://payment-interface-wave-planner.demo.tanglement.ai"
   }
 ]

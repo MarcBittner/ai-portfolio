@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface deadline planner</title>
+<meta name="description" content="Plan a bank's move of 200 interfaces to ISO 20022 against a fixed date.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231b3a5c'/><path d='M3 5h8M5 8h8M3 11h8' stroke='white' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Interface deadline planner</h1>
+  <p>A made-up bank, its 200 interfaces and a regulator's date: SWIFT MT messages must become ISO 20022. All data here is invented and no bank system is connected.</p>
+</header>
+<section id="tour" aria-live="polite">
+  <p id="tour-text"></p>
+  <div><button id="tour-next"></button> <button id="tour-end" class="quiet">Close tour</button></div>
+</section>
+<nav id="tabs">
+  <button data-tab="plan">Plan</button><button data-tab="list">Interfaces</button><button data-tab="rules">Standards</button><button data-tab="bid">Bid text</button><button data-tab="data">Your data</button>
+</nav>
+<main>
+  <div id="error" role="alert" hidden></div>
+  <section id="plan">
+    <form id="settings">
+      <label>Engineers <input type="number" name="engineers" min="1" max="60" value="9" inputmode="numeric"></label>
+      <label>Security review seats <input type="number" name="seats" min="1" max="40" value="4" inputmode="numeric"></label>
+      <label>Weeks per review <input type="number" name="review_weeks" min="1" max="12" value="2" inputmode="numeric"></label>
+      <label>Weeks to the date <input type="number" name="weeks" min="4" max="156" value="44" inputmode="numeric"></label>
+      <label>Freeze weeks <input type="number" name="freeze" min="0" max="26" value="6" inputmode="numeric"></label>
+      <label class="check"><input type="checkbox" name="edge"> Translate at the edge where no data is lost</label>
+      <label class="check"><input type="checkbox" name="defer"> Defer work the date does not need</label>
+      <button id="run">Plan the waves</button>
+    </form>
+    <div id="verdict"></div>
+    <h2>What would buy the most</h2>
+    <ul id="levers"></ul>
+    <h2>Releases by quarter of the runway</h2>
+    <div id="waves"></div>
+  </section>
+  <section id="list">
+    <div class="filters"><input id="find" type="search" placeholder="Find: id, system, MT103…" aria-label="Find an interface"><label class="check"><input type="checkbox" id="late"> Only late</label></div>
+    <p id="count"></p>
+    <ul id="rows"></ul>
+  </section>
+  <section id="rules"><ul id="standards"></ul></section>
+  <section id="bid"><p>The architecture section for a proposal, rebuilt from the current plan.</p><button id="copy" class="quiet">Copy</button><pre id="bidtext"></pre></section>
+  <section id="data">
+    <p>Paste your own inventory as CSV. It is used for this answer only and not stored. <a href="/api/sample.csv" download>Download the sample file</a> to see the columns.</p>
+    <textarea id="csv" rows="10" aria-label="Interface CSV" placeholder="id,source,target,style,message,effort_days,depends_on&#10;A1,payment hub,core banking,sync REST,MT103,10,"></textarea>
+    <div><button id="load">Plan my interfaces</button> <button id="unload" class="quiet">Back to the sample</button></div>
+  </section>
+</main>
+<dialog id="detail"></dialog>
+<noscript>This page needs JavaScript.</noscript>
+<script src="/static/app.js"></script>
+</body>
+</html>
