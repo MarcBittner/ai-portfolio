@@ -10,8 +10,8 @@ WORKDIR /src
 COPY src/ ./src/
 RUN dotnet publish src/Planner.Api/Planner.Api.csproj -c Release -o /out
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql && rm -rf /var/lib/apt/lists/*
+FROM mcr.microsoft.com/dotnet/aspnet:8.0-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-15 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=api /out ./
 COPY --from=web /web/dist ./wwwroot
