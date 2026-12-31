@@ -4,8 +4,8 @@ COPY build.gradle.kts settings.gradle.kts ./
 COPY src/ src/
 RUN gradle --no-daemon bootJar
 
-FROM eclipse-temurin:21-jre
-RUN useradd --uid 1001 app
+FROM eclipse-temurin:21-jre-alpine
+RUN adduser -D -u 1001 app
 WORKDIR /app
 COPY --from=build /src/build/libs/app.jar /app/app.jar
 RUN java -Djarmode=tools -jar app.jar extract --destination x \
