@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SD-Access Reachability Desk</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#14181f;--mut:#56606e;--line:#d8dce3;--acc:#1d4ed8;--ok:#15803d;--no:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:1.4rem;margin:8px 0}h2{font-size:1.05rem;margin:0 0 8px}
+.mut{color:var(--mut);font-size:.9rem}.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:340px minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+button,select,input{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.t{display:block;width:100%;text-align:left;margin-bottom:6px}.t[aria-pressed=true]{border:2px solid var(--acc)}
+label{display:block;margin-bottom:8px;font-size:.9rem}label select,label input{width:100%}
+.step{border-left:4px solid var(--ok);padding:4px 0 4px 10px;margin:10px 0}.step.no{border-color:var(--no)}
+pre{background:#10151d;color:#e6edf5;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;margin:6px 0}
+.v{font-weight:700;font-size:1.15rem}.y{color:var(--ok)}.n{color:var(--no)}
+ul{padding-left:18px;margin:6px 0}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:520px;margin:0 auto;background:#10151d;color:#fff;border-radius:12px;padding:14px;box-shadow:0 8px 30px #0006}
+#tour[hidden]{display:none}.lit{outline:3px solid #f59e0b;outline-offset:2px}body.touring{padding-bottom:230px}
+</style></head><body><main>
+<h1>SD-Access Reachability Desk</h1>
+<p class="mut">Why can one device not reach another on a Cisco SD-Access campus? Follow the packet, rehearse the fix, check that nothing opened that should stay shut. All devices, addresses and tickets are made up; the fabric is a simplified simulation, not a real network.</p>
+<button id="start">Guided tour</button> <button id="reset">Reset the fabric</button>
+<div class="grid" style="margin-top:12px"><div>
+<section id="sTickets"><h2>Open tickets</h2><div id="tickets"></div></section>
+<section id="sFlow"><h2>Or trace any flow</h2>
+<label>From<select id="src"></select></label><label>To<select id="dst"></select></label>
+<label>Packet size in bytes (64 to 9000)<input id="size" type="number" min="64" max="9000" value="600"></label>
+<button class="go" id="run">Trace</button></section></div><div>
+<section id="sTrace" aria-live="polite"><h2>Packet walk</h2><div id="walk" class="mut">Pick a ticket or a flow.</div></section>
+<section id="sFix"><h2>Rehearse a change</h2><div id="fix" class="mut">Pick a ticket to see its candidate changes.</div></section>
+<section id="sGuard"><h2>Must stay blocked</h2><div id="guard" class="mut">Checked with every trace.</div></section>
+<section id="sReport"><h2>After-action report</h2><div id="report" class="mut">Written for the ticket you pick.</div></section>
+</div></div></main>
+<div id="tour" role="dialog" aria-label="Guided tour" hidden><div id="tText"></div>
+<p style="margin:10px 0 0"><button id="tNext" class="go">Next</button> <button id="tEnd">End tour</button></p></div>
+<script>
+const $=id=>document.getElementById(id);let W,ticket=null,changes=[];
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+async function run(){
+  const r=await fetch('api/trace',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({src:$('src').value,dst:$('dst').value,size:Number($('size').value),changes,ticket:ticket&&ticket.id})});
+  const d=await r.json(),w=$('walk');w.className='';
+  if(!r.ok){w.replaceChildren(el('p',typeof d.detail==='string'?d.detail:'size: '+d.detail[0].msg,'n'));return}
+  w.replaceChildren(el('p',d.delivered?'Delivered':'Dropped at: '+d.failed,'v '+(d.delivered?'y':'n')));
+  d.steps.forEach(s=>{const b=el('div',null,'step'+(s.ok?'':' no'));
+    b.append(el('b',s.name+(s.ok?' passed':' FAILED')),el('div',s.say),el('pre',s.command+'\n'+s.output));w.append(b)});
+  const g=$('guard');g.className='';g.replaceChildren(...d.guardrails.map(x=>el('div',(x.held?'Held: ':'BROKEN: ')+x.rule,x.held?'y':'n')));
+  const p=$('report');p.className=d.report?'':'mut';
+  p.replaceChildren(d.report?el('pre',d.report):el('span','Written for the ticket you pick.'));
+  fixes();
+}
+function fixes(){
+  const f=$('fix');if(!ticket){f.className='mut';f.textContent='Pick a ticket to see its candidate changes.';return}
+  f.className='';f.replaceChildren(...ticket.options.map(id=>{const c=W.changes[id],on=changes.includes(id),box=el('div');
+    const b=el('button',(on?'Back out: ':'Apply: ')+c.title,on?'':'go');b.dataset.change=id;
+    b.onclick=()=>{changes=on?changes.filter(x=>x!==id):[...changes,id];run()};box.append(b,el('pre',c.commands.join('\n')));return box}));
+}
+function pick(t){ticket=t;$('src').value=t.src;$('dst').value=t.dst;$('size').value=t.size;
+  document.querySelectorAll('.t').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===t.id));return run()}
+function free(){ticket=null;document.querySelectorAll('.t').forEach(b=>b.setAttribute('aria-pressed',false));run()}
+const TOUR=[
+ ['sTickets','Five tickets from a made-up campus. We open the first: a door camera is offline.',()=>{changes=[];return pick(W.tickets[0])}],
+ ['sTrace','The walk stops at group policy. The camera matched no profile, so it carries the tag Unknown.'],
+ ['sFix','Two changes would bring the camera back. First the quick one: permit Unknown to Servers.',()=>{changes=['unknown-to-servers'];return run()}],
+ ['sGuard','It works, and now any unknown device reaches the recorder. That is why this list is checked.'],
+ ['sFix','Back that out and profile the camera instead.',()=>{changes=['profile-camera'];return run()}],
+ ['sGuard','Delivered, and every rule that must hold still holds.'],
+ ['sReport','Root cause, evidence, change and back out, ready to paste into the ticket. The other four tickets are yours.']];
+let at=0;
+async function show(){document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));const[id,text,act]=TOUR[at];
+  $('tNext').disabled=true;if(act)await act();$('tNext').disabled=false;
+  $('tText').textContent=(at+1)+' of '+TOUR.length+'. '+text;$('tNext').textContent=at===TOUR.length-1?'Finish':'Next';
+  $(id).classList.add('lit');$(id).scrollIntoView({block:'start',behavior:'smooth'})}
+function end(){$('tour').hidden=true;document.body.classList.remove('touring');document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'))}
+$('start').onclick=()=>{at=0;$('tour').hidden=false;document.body.classList.add('touring');show()};
+$('tNext').onclick=()=>{if(++at>=TOUR.length)end();else show()};$('tEnd').onclick=end;
+$('run').onclick=()=>{changes=[];free()};$('reset').onclick=()=>location.reload();
+fetch('api/world').then(r=>r.json()).then(d=>{W=d;
+  for(const s of ['src','dst'])$(s).replaceChildren(...Object.entries(d.endpoints).map(([k,v])=>{const o=el('option',v);o.value=k;return o}));
+  $('dst').value='files';
+  $('tickets').replaceChildren(...d.tickets.map(t=>{const b=el('button',t.id+'  '+t.title,'t');b.dataset.id=t.id;b.setAttribute('aria-pressed',false);
+    b.onclick=()=>{changes=[];pick(t)};return b}))});
+</script></body></html>
