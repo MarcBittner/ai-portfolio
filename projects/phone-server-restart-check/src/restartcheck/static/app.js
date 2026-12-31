@@ -31,6 +31,8 @@ function setPlan(plan) {
 
 function drawWeek(work) {
   const max = Math.max(...fleet.week);
+  $("week-note").textContent = `Calls started in each hour, Monday to Sunday. The tallest bar is ${num(max)} calls.` +
+    (work ? " The dark part is the planned work." : "");
   $("week").replaceChildren(...fleet.week.map((calls, h) => {
     const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
     const height = (calls / max) * 58;

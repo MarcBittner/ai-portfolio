@@ -9,9 +9,11 @@
 <body>
 <main>
   <header>
-    <h1>Can we restart these phone servers tonight without dropping calls?</h1>
-    <p><b>In:</b> 24 made-up servers that carry phone calls, a week of calls, and your restart plan.
-      <b>Out:</b> safe, or refused with the first hour when callers would find no free line.</p>
+    <h1>Can we restart these phone servers tonight without turning callers away?</h1>
+    <p><b>In:</b> 24 made-up servers in three data centers (server buildings) and a cloud region, a made-up week of
+      calls, and your restart plan. <b>Out:</b> safe, or refused with the first hour when new callers would find no free
+      line. A line is room for one call.</p>
+    <p>A server takes no new calls, waits for its running calls to end, then restarts (10 minutes).</p>
   </header>
 
   <aside id="tour" hidden aria-live="polite">
@@ -28,13 +30,13 @@
         <select id="start" name="start"></select>
       </label>
     </div>
-    <label class="tick"><input type="checkbox" id="dc_failure"> A data center (server building) fails during the work</label>
-    <label class="tick"><input type="checkbox" id="rent"> Rent cloud servers for the night</label>
+    <label class="tick"><input type="checkbox" id="dc_failure"> Also plan for losing any one data center during the work</label>
+    <label class="tick"><input type="checkbox" id="rent"> Rent up to 12 extra cloud servers for the night</label>
     <button type="submit" id="go">Check this plan</button>
   </form>
   <p class="links">
     <button type="button" class="link" id="tour-start">Take the 4-step tour</button>
-    <button type="button" class="link" id="reset">Reset sample data</button>
+    <button type="button" class="link" id="reset">Start over</button>
   </p>
   <p id="error" role="alert" hidden></p>
 
@@ -51,7 +53,7 @@
 
   <section>
     <h2>The week of calls (made up)</h2>
-    <p class="note">Calls started in each hour, Monday to Sunday. The dark part is the planned work.</p>
+    <p class="note" id="week-note"></p>
     <svg id="week" viewBox="0 0 168 60" preserveAspectRatio="none" role="img" aria-label="Calls per hour across one week"></svg>
     <div class="days"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
     <div class="scroll"><table id="places"></table></div>

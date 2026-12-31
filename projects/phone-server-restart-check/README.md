@@ -20,10 +20,10 @@ The servers, places and calls are invented. The price of a rented server is a pu
 
 1. Leave **Restart how many at once** on 8 servers and **Start at** on Thu 20:00. Press **Check this plan**. It is **Refused**: in the hour from Thu 20:00, about 423 calls at the East data center would find no free line.
 2. Change **Start at** to Thu 21:00. It turns **Safe**, and all 24 servers are restarted by Thu 23:56.
-3. Tick **A data center (server building) fails during the work**. It is **Refused** again: if East fails, Central runs short.
-4. Tick **Rent cloud servers for the night**. It is **Safe**, with up to 2 rented servers, 3 server hours, $1.01.
+3. Tick **Also plan for losing any one data center during the work**. It is **Refused** again: if East fails, Central runs short.
+4. Tick **Rent up to 12 extra cloud servers for the night**. It is **Safe**, with up to 2 rented servers, 3 server hours, $1.01.
 
-**Take the 4-step tour** walks the same path. **Reset sample data** brings back the first view.
+**Take the 4-step tour** walks the same path. **Start over** brings back the first view.
 
 ## What it does
 

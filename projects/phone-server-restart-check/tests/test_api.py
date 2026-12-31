@@ -12,7 +12,7 @@ def post(**body):
 
 def test_health_and_page():
     assert client.get("/health").status_code == 200
-    assert "Reset sample data" in client.get("/").text
+    assert "Start over" in client.get("/").text
     assert client.get("/static/app.js").status_code == 200
 
 
