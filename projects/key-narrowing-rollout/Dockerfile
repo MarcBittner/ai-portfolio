@@ -5,12 +5,13 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM postgres:17-bookworm
-COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+# Alpine's PostgreSQL package with Node: a fraction of the size of the Debian images.
+FROM node:22-alpine
+RUN apk add --no-cache postgresql17
 WORKDIR /app
 COPY --from=build /app/dist ./dist
 COPY start.sh package.json ./
-ENV PATH=/usr/lib/postgresql/17/bin:$PATH PORT=8080 NODE_ENV=production
+ENV PORT=8080 NODE_ENV=production
 RUN mkdir -p /var/lib/narrow && chown postgres /var/lib/narrow
 USER postgres
 # The 90 days are made here, by running the callers with a fast clock, so that the container starts quickly.
