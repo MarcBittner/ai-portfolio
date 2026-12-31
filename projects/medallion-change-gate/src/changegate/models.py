@@ -17,15 +17,13 @@ WHERE l.status <> 'paid' AND l.status <> 'charged_off' GROUP BY c.state ORDER BY
 }
 
 # every test is a query for the rows that break it
-TESTS = [
-    ("loan_id is unique", "SELECT loan_id FROM silver_loans GROUP BY loan_id HAVING count(*) > 1"),
-    ("status is a known value", "SELECT loan_id, status FROM silver_loans "
-                                "WHERE status NOT IN ('current', 'late', 'paid', 'charged_off')"),
-    ("principal is between 300 and 3,000 dollars", "SELECT loan_id, principal_usd FROM silver_loans "
-                                                   "WHERE principal_usd NOT BETWEEN 300 AND 3000"),
-    ("every loan has a customer state", "SELECT l.loan_id FROM silver_loans l LEFT JOIN silver_customers c "
-                                        "USING (customer_id) WHERE c.state IS NULL"),
-]
+UNIQUE = "SELECT loan_id FROM silver_loans GROUP BY loan_id HAVING count(*) > 1"
+KNOWN_STATUS = "SELECT loan_id, status FROM silver_loans WHERE status NOT IN ('current', 'late', 'paid', 'charged_off')"
+AMOUNT_RANGE = "SELECT loan_id, principal_usd FROM silver_loans WHERE principal_usd NOT BETWEEN 300 AND 3000"
+HAS_STATE = """SELECT l.loan_id FROM silver_loans l LEFT JOIN silver_customers c USING (customer_id)
+WHERE c.state IS NULL"""
+TESTS = [("loan_id is unique", UNIQUE), ("status is a known value", KNOWN_STATUS),
+         ("principal is between 300 and 3,000 dollars", AMOUNT_RANGE), ("every loan has a customer state", HAS_STATE)]
 
 # column -> the silver column it feeds, the gold models that read it, and who reads those
 LINEAGE = {
