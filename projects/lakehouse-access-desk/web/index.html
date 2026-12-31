@@ -50,7 +50,7 @@ code{padding:1px 4px}pre{padding:8px;white-space:pre-wrap;margin:4px 0}
 <p class="soft">A query ships only if its result matches a known-good answer and it follows the team standard. Read-only: one SELECT.</p>
 <div id="tasks"></div>
 <p id="task-title"></p>
-<label for="sql">Query to check (starts as the sample "AI draft")</label>
+<label for="sql">Query to check (starts as a sample "AI draft", written by hand for this demo)</label>
 <textarea id="sql" rows="7" spellcheck="false"></textarea>
 <button class="main" id="check">Check the query</button>
 <button id="draft">Load the AI draft</button>
@@ -117,7 +117,7 @@ async function check() {
   const out = $("gate-out"), r = await call("/api/sql", {task, sql: $("sql").value});
   if (refused(out, r)) return;
   out.replaceChildren(el("p", r.verdict === "PASS" ? "PASS: may ship" : "BLOCKED: does not ship", r.verdict === "PASS" ? "good" : "bad"));
-  out.append(el("p", r.answer_matches ? "Result matches the known-good answer." : `Result differs from the known-good answer (${r.rows} rows, expected ${r.expected_rows}).`));
+  out.append(el("p", r.answer_matches ? "Result matches the known-good answer." : "Result differs from the known-good answer" + (r.rows === r.expected_rows ? "." : ` (${r.rows} rows, expected ${r.expected_rows}).`)));
   if (r.total) out.append(el("p", `Total: $${r.total.got_usd.toLocaleString("en-US")}, expected $${r.total.expected_usd.toLocaleString("en-US")}`));
   for (const f of r.findings) out.append(el("p", `${f.rule}: ${f.why}`, "item"));
   out.append(el("pre", [r.columns.join(" | "), ...r.sample.map(row => row.join(" | "))].join("\n")));
@@ -152,7 +152,7 @@ async function show(i) {
   $("tour-next").textContent = i === tour.length - 1 ? "Finish" : "Next";
   $("tour-next").disabled = true;
   await act();
-  $(id).scrollIntoView({block: "start"});
+  $({access: "access-out", gate: "gate-out", health: "ops-out"}[id]).scrollIntoView({block: "start"});
   $("tour-next").disabled = false;
 }
 function endTour() { $("tour").hidden = true; document.querySelectorAll("section").forEach(s => s.classList.remove("lit")); }
