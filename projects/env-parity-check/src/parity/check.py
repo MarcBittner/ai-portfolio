@@ -87,7 +87,7 @@ def check(texts: dict, platform: str = "ecs", migration: str = "none") -> dict:
         if judged:
             findings.append({"key": key, "level": judged[0], "why": judged[1], **{e: _hidden(key, cfg[e].get(key)) for e in ENVS}})
     if migration == "destructive":
-        findings.append({"key": "database migration", "level": "block", "why": "It drops or renames data, so putting the old image back does not undo it. Split it: add first, remove in a later release.",
+        findings.append({"key": "database migration", "level": "block", "why": "It drops or renames data, so the old image does not undo it. Add first, remove in a later release.",
                          "dev": None, "prestaging": "destructive", "prod": None})
     findings.sort(key=lambda f: (RANK[f["level"]], f["key"]))
 
