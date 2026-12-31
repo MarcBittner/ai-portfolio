@@ -200,12 +200,12 @@ function showScore({ score }) {
     VERDICT[r.got], names[r.outcome]].map((text, i) => el("td", { "data-name": titles[i] }, text))));
   const head = el("tr", {}, ...titles.map((h) => el("th", {}, h)));
   $("score").replaceChildren(
-    el("p", { class: "hint" }, `${score.questions} test questions, written before the checking code. ` +
+    el("p", { class: "hint" }, `${score.questions} test questions, written before the code that checks the answers. ` +
       `${score.without_evidence} of them cannot be answered from what is given.`),
     el("div", { class: "counts" }, ...counts),
-    el("p", {}, `Box fit: ${score.boxes_over_half} of ${score.boxes} boxes overlap the true place by half or more. ` +
+    el("p", {}, `In those answers, ${score.boxes_over_half} of ${score.boxes} proof boxes cover the right place (overlap of half or more). ` +
       `Average share of overlap: ${Math.round(score.mean_overlap * 100)} %. ` +
-      `Sentences struck out: ${score.statements_struck}.`),
+      `Sentences crossed out for lack of proof: ${score.statements_struck}.`),
     el("details", {}, el("summary", {}, `All ${score.questions} test questions`),
       el("div", { class: "scroll" }, el("table", {}, el("thead", {}, head), el("tbody", {}, ...rows)))),
   );

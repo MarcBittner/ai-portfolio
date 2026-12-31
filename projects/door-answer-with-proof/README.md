@@ -22,7 +22,7 @@ The building, drawings, rules and pictures are made up. The pictures are drawn, 
 3. Choose "Is the electrical room door as wide as the drawings ask?", untick the floor plan and **Picture 4**, and press **Ask**. One sentence is struck out, with the reason.
 4. Scroll to **How often is it right?** for the counts over 40 test questions.
 
-**Reset sample data** brings back the first visit.
+**Start over** brings back the first visit.
 
 ## What it does
 
