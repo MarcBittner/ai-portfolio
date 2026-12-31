@@ -45,12 +45,12 @@
 <body>
 <main>
   <h1>A rented server came back. Is it safe to rent again?</h1>
-  <p>A server is a computer that customers rent. This page wipes a returned server's disks (writes over everything stored), reads them back and checks they are the disks on record.</p>
-  <p><strong>In:</strong> one returned server with made-up customer files on small stand-in disks. <strong>Out:</strong> ready to rent, or kept back, with the disk and the reason.</p>
+  <p>For a company that rents out servers (computers). This page wipes a returned server's disks (writes over everything stored), reads them back to see that nothing is left, and checks that no disk was swapped or removed.</p>
+  <p><strong>In:</strong> one returned server. Its disks here are small files holding made-up customer data. <strong>Out:</strong> ready to rent, or kept back, with the disk and the reason.</p>
   <div class="cols">
     <section class="card">
       <fieldset id="servers"><legend>Which server came back?</legend></fieldset>
-      <label><input type="checkbox" id="skip"><span>Skip reading back (do not check that each disk is really empty)</span></label>
+      <label><input type="checkbox" id="skip"><span>Skip reading back (just trust the wipe program when it reports success)</span></label>
       <div class="row">
         <button class="main" id="go" disabled>Clean this server</button>
         <button id="stop" hidden>Stop the run</button>
@@ -81,7 +81,7 @@
     <p>OpenStack Ironic, an open program for renting out physical servers, calls this step between two customers
     <a href="https://docs.openstack.org/ironic/latest/admin/cleaning.html">cleaning</a>. The US government's guide to wiping storage,
     <a href="https://csrc.nist.gov/pubs/sp/800/88/r2/final">NIST SP 800-88 Rev. 2</a>, asks to check that the wipe finished without errors and that the disk is healthy, not to read it all back.
-    Reading every block back, checking the disks against a record and carrying on after a stopped run are this demo's own rules.</p>
+    Reading every block back, checking the disks against a record and carrying on after a stopped run are this demo's own rules. It does not test disk health.</p>
   </footer>
 </main>
 <script>
