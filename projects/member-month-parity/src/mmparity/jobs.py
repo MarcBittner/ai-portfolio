@@ -77,7 +77,7 @@ def distributed(spans, claims, partitions, fixes):
     rows = [r[:3] for r in sorted(rows)]
     kept = [r for part in parts for r in part if latest[r[1]] == r]
     if fixes.money:
-        money = lambda total, cents: total + cents  # noqa: E731
+        money = lambda total, cents: total + cents
     else:
-        money = lambda total, cents: _float32(total + _float32(cents))  # noqa: E731
+        money = lambda total, cents: _float32(total + _float32(cents))
     return _table(rows, kept, fixes.blank, money)
