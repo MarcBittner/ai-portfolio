@@ -9,7 +9,7 @@ REGIONS = ("west", "east", "central")
 
 FAULTS = {
     "none": {"name": "A normal night", "fix": None},
-    "short": {"name": "Price list sync reports success but brings 12% of the rows", "fix": "full_resync"},
+    "short": {"name": "Price list sync brings only 12% of rows", "fix": "full_resync"},
     "stale": {"name": "Order sync was paused and nothing errored", "fix": "resume_sync"},
     "auth": {"name": "CRM service account secret expired", "fix": "rotate_secret"},
     "rename": {"name": "Distributor renamed unit_cost to cost_usd", "fix": "map_column"},

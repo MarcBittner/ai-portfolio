@@ -12,7 +12,8 @@ label{display:block;margin:6px 0}label select{display:block;width:100%}
 .row{border-top:1px solid var(--line);padding:8px 0}.tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.82rem;font-weight:600;border:1px solid currentColor}
 .success,.pass{color:var(--go)}.upstream_failed{color:var(--warn)}.failed,.fail{color:var(--bad)}
 pre{white-space:pre-wrap;background:#f4f6f8;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,monospace}
-table{border-collapse:collapse;width:100%;font-size:.8rem;table-layout:fixed}td,th{border:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top}
+table{border-collapse:collapse;width:100%;font-size:.8rem}td,th{border:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+@media(max-width:500px){section#s3 table{font-size:.7rem}td,th{padding:3px 2px}}
 ul{margin:4px 0;padding-left:20px}summary{cursor:pointer;color:var(--blue)}
 .banner{font-weight:600;border:2px solid currentColor;border-radius:8px;padding:8px 10px;margin:8px 0}
 #tour{position:fixed;left:0;right:0;bottom:0;background:#17212b;color:#fff;padding:12px 14px;display:none}#err{color:var(--bad);font-weight:600}
@@ -63,7 +64,7 @@ const who=()=>({role:$("role").value,object:$("object").value,privilege:$("priv"
 async function query(){const x=await api("/api/query",who()),o=$("access");o.replaceChildren(el("pre",x.sql));
  if(!x.allowed){o.append(el("p",x.error,"banner fail"));return}
  o.append(el("p","This role sees "+x.visible+" of "+x.total+" rows. First five:","banner pass"));
- const t=el("table"),h=el("tr");for(const c of x.columns)h.append(el("th",c));t.append(h);
+ const t=el("table"),h=el("tr");for(const c of x.columns)h.append(el("th",c.replace("_"," ")));t.append(h);
  for(const r of x.rows){const tr=el("tr");for(const v of r)tr.append(el("td",v===null?"hidden":String(v)));t.append(tr)}o.append(t)}
 async function grant(){const x=await api("/api/grant",who()),o=$("access"),u=el("ul");for(const f of x.findings)u.append(el("li",f));
  o.replaceChildren(el("p","Grant review: "+x.verdict,"banner "+(x.verdict==="refuse"?"fail":"pass")),u);if(x.statement)o.append(el("pre",x.statement))}

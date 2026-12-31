@@ -11543,5 +11543,10 @@
     "name": "security-agent-triage-bench",
     "tag": "A report can tell a triage agent what to do. Watch a router block it, switch guardrails off, and let the release gate decide.",
     "url": "https://security-agent-triage-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "warehouse-morning-run-desk",
+    "tag": "Run a nightly pipeline with a fault in it, recover the broken branch, check row-level security and grants, and test a model change before production.",
+    "url": "https://warehouse-morning-run-desk.demo.tanglement.ai"
   }
 ]
