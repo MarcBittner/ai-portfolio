@@ -1,0 +1,19 @@
+name: um-golive-desk-ci
+on:
+  workflow_dispatch:
+  push:
+    paths: ['projects/um-golive-desk/**', '.github/workflows/um-golive-desk-ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: [self-hosted, "${{ vars.PROJECTS_RUNNER || 'paradox' }}"]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Lint and test
+        run: |
+          docker run --rm -v "$PWD/projects/um-golive-desk:/src:ro" python:3.11-slim bash -ec '
+            cp -r /src /tmp/w && cd /tmp/w && pip install -q -e ".[dev]" && ruff check . && pytest -q'

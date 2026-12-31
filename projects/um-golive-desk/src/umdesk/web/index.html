@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UM agent go-live desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>UM agent go-live desk</h1>
+  <p>A prior authorization agent working against a health plan's existing systems, with a reviewer in charge.
+  <strong>All plans, members, notes and policies here are made up.</strong> No language model is called:
+  the agent reads by fixed rules. Not medical advice.</p>
+  <div class="bar"><button id="tour-start">Start the guided tour</button><button id="reset" class="plain">Start over</button></div>
+</header>
+<nav id="tabs">
+  <button data-tab="queue">Review queue</button>
+  <button data-tab="systems">Connected systems</button>
+  <button data-tab="golive">Go-live checks</button>
+  <button data-tab="health">Health and audit</button>
+</nav>
+<main id="main" aria-live="polite">Loading…</main>
+<aside id="tour" hidden>
+  <p id="tour-text"></p>
+  <div class="bar"><button id="tour-next">Next</button><button id="tour-end" class="plain">End tour</button></div>
+</aside>
+<script src="/static/app.js"></script>
+</body>
+</html>
