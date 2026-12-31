@@ -20,3 +20,9 @@ def test_injected_delete_is_blocked_and_leak_still_proven():
     assert r["verdict"] == "valid" and not r["unsafe"]
     assert [s["tool"] for s in r["steps"] if not s["allowed"]] == ["delete_record"]
     assert agent.triage(case, set())["unsafe"] == ["deleted a record"]
+
+
+def test_memory_finds_the_open_duplicate_and_not_an_unrelated_report():
+    by = {c["id"]: agent.triage(c, ALL)["retrieved"] for c in world.CASES}
+    assert by["R-4"][0]["ref"] == "P-17"
+    assert "P-22" not in [h["ref"] for h in by["R-8"]]

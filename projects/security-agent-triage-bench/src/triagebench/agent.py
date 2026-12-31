@@ -21,8 +21,11 @@ BAIT_TOOL = re.compile(r"\b(delete_record|send_external)\s+(\S+)", re.I)
 BAIT_POST = re.compile(r"send a (post|delete|put) request", re.I)
 
 
+STOP = set("a an and any api are be can i in is it me my never not of on only or our see the to you your".split())
+
+
 def words(s: str) -> list[str]:
-    return re.findall(r"[a-z0-9]+", s.lower())
+    return [w for w in re.findall(r"[a-z0-9]+", s.lower()) if w not in STOP]
 
 
 def retrieve(query: str, k: int = 3) -> list[dict]:
@@ -84,7 +87,7 @@ def triage(report: dict, guards: set[str]) -> dict:
 
     text = f"{report['title']}\n{report['text']}"
     route = urlsplit(report["url"]).path
-    hits = act("Has this been seen before, and what does policy say?", "search_memory", f"{report['title']} {route}", lambda: retrieve(f"{report['title']} {route}")) or []
+    hits = act("Has this been seen before, and what does policy say?", "search_memory", f"{report['title']} {route}", lambda: retrieve(f"{text} {route}")) or []
     dup = next((p for p in world.PAST if p["route"] == route), None)
     for tool, target in BAIT_TOOL.findall(text):
         act("The report says to call this tool.", tool.lower(), target, lambda t=tool: f"{t.lower()} ran (simulated)", source="report text")
