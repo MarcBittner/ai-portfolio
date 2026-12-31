@@ -27,7 +27,7 @@ def claim(no, po, supplier, billed, paid, paid_on, ordered=None):
 
 
 def orders():
-    gloves = line("HF-2210", "nitrile gloves, case", "box", 200, 5850)
+    gloves = line("HF-2210", "nitrile gloves", "box", 200, 5850)
     cartons = line("BX-18-12", "cartons 18 x 12", "piece", 500, 240)
     tape = line("TP-48", "packing tape 48 mm", "roll", 300, 310)
     bolts = line("M8-30", "bolts M8 x 30", "piece", 20000, 23)

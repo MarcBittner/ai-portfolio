@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from . import mail, sheet
 from .orders import OrderSystemError
 from .rules import Decision, Fact, decide
-from .text import money, norm_part
+from .text import day, money, norm_part
 
 
 @dataclass
@@ -52,7 +52,7 @@ def check(session, text, limit, client):
                 line = mine[-1]
                 who = f", after {line['by']} answered" if line["by"] else ""
                 decision = Decision("refuse", 0, f"{decision.reason} Ledger line {line['n']} already paid "
-                                                 f"{money(line['cents'])}{who}.", settled_by=decision.settled_by)
+                                                 f"{money(line['cents'])}{who}. Not asked again.", settled_by=decision.settled_by)
             if decision.verdict == "pay":
                 session.ledger.append({
                     "n": len(session.ledger) + 1, "invoice": number, "cents": decision.cents,
@@ -102,8 +102,8 @@ def result(session, fields, read_by, record, rows, decision, question_text, writ
                         for x in order["lines"]]
         order_lines += [f"Invoice {inv['no']} from {inv['supplier']}: {x['qty']} x {x['part']} at "
                         f"{money(x['cents'])}" for x in inv["lines"]]
-        order_lines += [f"Paid {money(p['cents'])} on {p['on']}" for p in record["payments"]]
-    wanted = {norm_part(x["part"]) for x in record["invoice"]["lines"]} if record else set()
+        order_lines += [f"Paid {money(p['cents'])} on {day(p['on'])}" for p in record["payments"]]
+    wanted = {norm_part(x["part"]): x["part"] for x in record["invoice"]["lines"]} if record else {}
     return {
         "verdict": decision.verdict,
         "amount": money(decision.cents) if decision.verdict == "pay" else None,
@@ -111,7 +111,7 @@ def result(session, fields, read_by, record, rows, decision, question_text, writ
         "question": ask,
         "written_before": written_before,
         "mail": {**mail.as_dict(fields), "read_by": read_by},
-        "sheet": [r.line() for r in rows if r.part in wanted],
+        "sheet": [r.line(wanted[r.part]) for r in rows if r.part in wanted],
         "order": order_lines,
         "calls": [c.status for c in client.calls],
         "ledger": ledger_view(session),

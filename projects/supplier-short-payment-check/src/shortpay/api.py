@@ -2,6 +2,7 @@ import secrets
 import threading
 from collections import OrderedDict
 from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
@@ -103,6 +104,11 @@ def answer(body: Answer, request: Request, response: Response):
             raise HTTPException(424, "The order system did not answer. Press the answer again.") from None
         if pending is None or pending.key != body.question:
             raise HTTPException(409, "That question is no longer open. Check the claim again.")
+        try:
+            if body.on:
+                date.fromisoformat(body.on)
+        except ValueError:
+            raise HTTPException(422, "That date does not exist.") from None
         by, note = " ".join(body.by.split()), " ".join(body.note.split())
         if not by:
             raise HTTPException(422, "Say who is answering.")

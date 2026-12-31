@@ -34,7 +34,7 @@ def test_missing_boxes_ask_one_exact_question():
 def test_answer_yes_pays_and_no_refuses():
     assert (run(arrived=160, facts=fact(True)).verdict, run(arrived=160, facts=fact(True)).cents) == ("pay", 234000)
     no = run(arrived=160, facts=fact(False))
-    assert no.verdict == "refuse" and "did not arrive" in no.reason and "warehouse lead" in no.reason
+    assert no.verdict == "refuse" and "did not arrive" in no.reason and "confirmed by warehouse lead, came in 14 Dec 2026" in no.reason
 
 
 def test_no_answer_pays_only_what_is_left_over():

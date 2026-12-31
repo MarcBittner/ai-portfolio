@@ -20,9 +20,9 @@ button.link { border: 0; background: none; color: #1d4ed8; padding: 4px 6px; fon
 .small { font-size: .85rem; color: #4b5563; }
 .error { color: #9f1239; font-weight: 600; margin: 0; }
 .stale { background: #fef3c7; padding: 8px 10px; border-radius: 6px; }
-.tour { background: #1e3a5f; color: #fff; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+.tour { background: #1e3a5f; color: #fff; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; position: sticky; top: 0; z-index: 2; font-size: .9rem; }
 .tour button.link { color: #cfe0ff; padding-left: 0; }
-.verdict { border: 2px solid; border-radius: 10px; padding: 12px 14px; margin-top: 18px; background: #fff; scroll-margin-top: 8px; }
+.verdict { border: 2px solid; border-radius: 10px; padding: 12px 14px; margin-top: 18px; background: #fff; scroll-margin-top: 130px; }
 .verdict h2 { margin: 0 0 4px; font-size: 1.35rem; }
 .verdict.pay { border-color: #15803d; }
 .verdict.refuse { border-color: #b91c1c; }

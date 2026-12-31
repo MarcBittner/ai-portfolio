@@ -87,3 +87,8 @@ def test_health_and_pages(client):
     assert client.get("/health").status_code == 200
     assert "Do we?" in client.get("/").text
     assert client.get("/api/past").json()["with_sheet"]["total"] == 60
+
+
+def test_a_date_that_does_not_exist_is_refused(client):
+    first = check(client, MAILS[0])
+    assert answer(client, MAILS[0], first, on="2026-02-30").status_code == 422

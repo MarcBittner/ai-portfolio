@@ -1,8 +1,14 @@
 import re
+from datetime import date
 
 
 def money(cents):
     return f"${cents / 100:,.2f}"
+
+
+def day(iso):
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d:%b %Y}"
 
 
 def norm_part(part):

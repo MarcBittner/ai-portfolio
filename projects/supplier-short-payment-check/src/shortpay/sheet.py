@@ -25,13 +25,14 @@ class Row:
     po_merged: bool
     note: str
 
-    def line(self):
+    def line(self, ordered_as):
+        """ordered_as: the part number as the order system writes it."""
         hints = []
         if self.po_merged:
             hints.append("PO number from a merged cell")
         if self.date_was_text:
             hints.append("date typed as text")
-        if self.part_typed != self.part and norm_part(self.part_typed) == self.part:
+        if self.part_typed != ordered_as:
             hints.append("part number typed differently")
         tail = f" [{', '.join(hints)}]" if hints else ""
         note = f' note: "{self.note}"' if self.note else ""

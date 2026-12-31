@@ -29,8 +29,8 @@ class _Handler(BaseHTTPRequestHandler):
                 server.counts.clear()
             server.counts[caller] += 1
             count = server.counts[caller]
-        # Call 2, 12, 22, ... of each caller fails: one in ten, and the first check already shows it.
-        if count % 10 == 2:
+        # Call 1, 11, 21, ... of each caller fails: one in ten, and the first check already shows it.
+        if count % 10 == 1:
             return self._send(503, {"error": "busy, ask again"})
         kind, _, number = self.path.strip("/").partition("/")
         record = server.records.get(number)

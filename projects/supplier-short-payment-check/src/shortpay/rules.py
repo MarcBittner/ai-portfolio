@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .text import money, norm_part, plural
+from .text import day, money, norm_part, plural
 
 
 @dataclass(frozen=True)
@@ -22,9 +22,9 @@ class Fact:
     note: str
 
     def said(self):
-        when = f" (on {self.on})" if self.on else ""
-        note = f': "{self.note}"' if self.note else ""
-        return f"{self.by} said so{when}{note}"
+        when = f", came in {day(self.on)}" if self.on else ""
+        note = f', note: "{self.note}"' if self.note else ""
+        return f"confirmed by {self.by}{when}{note}"
 
 
 @dataclass(frozen=True)
@@ -115,7 +115,7 @@ def decide(invoice, order, paid_cents, arrivals, limit, facts):
     if denied:
         reason = f"{money(owed)} is still owed. The rest is not: {because}."
     else:
-        said = " ".join(f"{f.said()}." for f in settled)
+        said = " ".join(f"{f.said()[0].upper()}{f.said()[1:]}." for f in settled)
         within = f" They differ by {money(unsettled)}, inside your limit." if unsettled else ""
         lead = f"{said} With that," if settled else "Order, arrival and invoice agree."
         reason = f"{lead} {money(total)} was billed and {money(paid_cents)} paid.{within}".strip()

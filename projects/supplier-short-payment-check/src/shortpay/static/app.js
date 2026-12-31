@@ -7,13 +7,14 @@ let tourStep = 0;
 const TOUR = [
   "Step 1 of 4. A supplier says we paid too little. Press “Check this claim”.",
   "Step 2 of 4. The warehouse list is 40 boxes short, so it asks instead of guessing. Press “Yes, they arrived”.",
-  "Step 3 of 4. The supplier writes again about the same delivery. Press “Check this claim”.",
+  "Step 3 of 4. Paid and written in the ledger. Now the supplier writes again about the same delivery. Press “Check the reminder”.",
   "Step 4 of 4. It did not ask twice. The table at the bottom shows how often it is wrong on 60 old claims. Press “Close tour”.",
 ];
 
 function showTour(step) {
   tourStep = step;
   $("tour").hidden = step === 0;
+  $("tourNext").hidden = step !== 3;
   if (step) $("tourText").textContent = TOUR[step - 1];
 }
 
@@ -86,7 +87,7 @@ function show(data) {
   list("sheetLines", data.sheet, "No row for this delivery.");
   list("orderLines", data.order, "Nothing found.");
   const failed = data.calls.filter((s) => s !== 200 && s !== 404).length;
-  $("calls").textContent = failed ? `The order system answered with an error ${failed} time(s) and was asked again.` : "";
+  $("calls").textContent = failed ? `The order system answered with an error ${failed === 1 ? "once" : `${failed} times`} and was asked again.` : "";
   showLedger(data.ledger);
 }
 
@@ -155,11 +156,7 @@ async function answer(agreed) {
   };
   if (!body.by) { $("error").textContent = "Say who is answering."; $("error").scrollIntoView({ block: "center" }); return; }
   const data = await run("/api/answer", body, [$("yes"), $("no")]);
-  if (data && tourStep === 2) {
-    choose(1);
-    showTour(3);
-    window.scrollTo(0, 0);
-  }
+  if (data && tourStep === 2) showTour(3);
 }
 
 let pendingKey = null;
@@ -173,15 +170,18 @@ $("form").addEventListener("submit", async (event) => {
   pendingKey = data.question && data.question.key;
   if (tourStep === 1) showTour(2);
   else if (tourStep === 3) showTour(4);
-  if (tourStep === 2 || tourStep === 4) $("tour").scrollIntoView({ block: "start" });
 });
 $("pick").addEventListener("change", () => choose(Number($("pick").value)));
 $("mail").addEventListener("input", changed);
 for (const id of ["dollars", "percent"]) $(id).addEventListener("change", () => { $("error").textContent = ""; changed(); counts(); });
 $("yes").addEventListener("click", () => answer(true));
 $("no").addEventListener("click", () => answer(false));
-$("reset").addEventListener("click", reset);
+$("wipe").addEventListener("click", reset);
 $("tourStart").addEventListener("click", async () => { await reset(); showTour(1); });
+$("tourNext").addEventListener("click", () => {
+  choose(1);
+  $("form").requestSubmit();
+});
 $("tourClose").addEventListener("click", () => showTour(0));
 
 (async () => {

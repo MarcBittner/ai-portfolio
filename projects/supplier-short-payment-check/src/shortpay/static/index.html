@@ -17,6 +17,7 @@
 
 <section class="tour" id="tour" hidden aria-live="polite">
   <p id="tourText"></p>
+  <button type="button" class="link" id="tourNext" hidden>Check the reminder</button>
   <button type="button" class="link" id="tourClose">Close tour</button>
 </section>
 
@@ -33,7 +34,7 @@
   <button type="submit" id="go">Check this claim</button>
   <p class="small">All names and figures are made up.
     <button type="button" class="link" id="tourStart">4-step tour</button>
-    <button type="button" class="link" id="reset">Reset sample data</button></p>
+    <button type="button" class="link" id="wipe">Reset sample data</button></p>
   <p class="error" id="error" role="alert"></p>
 </form>
 
@@ -46,6 +47,11 @@
     <div id="ask">
       <p class="question" id="question"></p>
       <div id="answerForm">
+        <div class="buttons">
+          <button type="button" id="yes"></button>
+          <button type="button" id="no" class="plain"></button>
+        </div>
+        <p class="small">Your answer is written down with who gave it.</p>
         <label for="by">Who is answering</label>
         <input id="by" maxlength="60" value="warehouse lead">
         <div id="onBox">
@@ -54,10 +60,6 @@
         </div>
         <label for="note">Note (optional)</label>
         <input id="note" maxlength="200">
-        <div class="buttons">
-          <button type="button" id="yes"></button>
-          <button type="button" id="no" class="plain"></button>
-        </div>
       </div>
     </div>
   </div>
