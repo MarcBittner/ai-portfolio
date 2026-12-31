@@ -37,6 +37,12 @@ def test_gate_passes_the_default_and_blocks_worse_changes():
     assert engine.evaluate(s, {**GOOD, "approval_over_usd": 400})["verdict"] == "blocked"
 
 
+def test_merging_the_running_settings_makes_no_revision():
+    s = engine.new_state()
+    assert engine.merge(s, GOOD)["unchanged"] and len(s["history"]) == 1
+    assert engine.merge(s, {**GOOD, "top_k": 4})["merged"] and len(s["history"]) == 2
+
+
 def test_write_waits_for_a_person_and_runs_once():
     r = client.post("/api/actions", headers=h("a"),
                     json={"agent": "fleet-support", "tool": "freeze_card", "card_id": "C-17"}).json()

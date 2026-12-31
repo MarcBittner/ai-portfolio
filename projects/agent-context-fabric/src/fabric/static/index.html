@@ -157,7 +157,7 @@ function report(title, r) {
 async function runGate() { const o = await api('/api/gate', read()); $('gate').replaceChildren(report('Proposed change', o.proposed), report('Running now', o.running)); }
 async function doMerge() {
   const o = await api('/api/merge', read());
-  $('gate').replaceChildren(el('p', o.merged ? 'Merged as a new revision.' : 'Not merged: the gate blocked it. The running settings are unchanged.', o.merged ? 'ok' : 'bad'), report('Proposed change', o.report));
+  $('gate').replaceChildren(el('p', o.merged ? 'Merged as a new revision.' : o.unchanged ? 'Nothing to merge: these settings are the merged revision already.' : 'Not merged: the gate blocked it. The running settings are unchanged.', o.merged || o.unchanged ? 'ok' : 'bad'), report('Proposed change', o.report));
   draw(o.state);
 }
 async function evolve(id) {

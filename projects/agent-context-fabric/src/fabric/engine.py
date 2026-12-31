@@ -231,6 +231,8 @@ def merge(state, config):
     if report["verdict"] != "pass":
         log(state, f"change {config_id(config)} blocked by the gate")
         return {"merged": False, "report": report}
+    if config == state["history"][-1]["config"]:
+        return {"merged": False, "unchanged": True, "report": report}
     state["config"] = dict(config)
     rev = state["history"][-1]["rev"] + 1
     state["history"].append({"rev": rev, "id": config_id(config), "config": dict(config)})
