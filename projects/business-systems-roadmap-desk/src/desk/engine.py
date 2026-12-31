@@ -107,7 +107,8 @@ def brief(p: dict) -> str:
         "Start this quarter: " + (", ".join(start_now) or "nothing") + ".",
     ]
     if soon:
-        lines.append("Decisions due within 90 days: " + "; ".join(f"give notice on {c['name']} by {c['notice_by']} (${c['save_k']}k a year)" for c in soon) + ".")
+        due = "; ".join(f"give notice on {c['name']} by {c['notice_by']} (${c['save_k']}k a year)" for c in soon)
+        lines.append(f"Decisions due within 90 days: {due}.")
     if p["left_out"]:
         lines.append("Not in the plan: " + ", ".join(BY_ID[i]["name"] for i in p["left_out"]) + ".")
     return "\n".join(lines)
