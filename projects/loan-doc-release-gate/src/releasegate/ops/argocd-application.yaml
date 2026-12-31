@@ -1,0 +1,15 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: loan-docs-production
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://bitbucket.org/example-team/loan-docs-deploy.git
+    targetRevision: main
+    path: overlays/production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: loan-docs
+  syncPolicy: {}  # manual sync: the gate decides when
