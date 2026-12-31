@@ -33,7 +33,7 @@ The propose, check, repair loop follows
 ## Limits
 
 Pieces are boxes. The wish and which way a seat faces are not checked. The walkway is tested by moving a 36-inch
-square over a 2-inch grid, so a gap is judged to within 2 inches. Four runs a room is a small sample.
+square over a 2-inch grid, so a gap is judged to within 2 inches. Twelve runs (16 tries), four a room, is a small sample.
 
 ## Code
 

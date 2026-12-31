@@ -22,7 +22,7 @@
   <section id="view">
     <div id="stage"><div id="labels"></div></div>
     <div class="bar">
-      <span id="hint">Drag to turn the room.</span>
+      <span id="hint">The empty room. Drag to turn it.</span>
       <button id="above">Look from above</button>
       <button id="turn" disabled>Turn piece</button>
     </div>
@@ -51,7 +51,7 @@
   <section id="evals">
     <h2>How often the model passed</h2>
     <p class="small">Every recorded run, counted on this page with the same checks. A failed try went back to the model with the reasons; three tries at most.</p>
-    <table><thead><tr><th>Room</th><th>Runs</th><th>1st try</th><th>2nd</th><th>3rd</th><th>Never</th></tr></thead><tbody id="table"></tbody></table>
+    <table><thead><tr><th>Room</th><th>Runs</th><th>1st try</th><th>2nd</th><th>3rd</th><th>Not passed</th></tr></thead><tbody id="table"></tbody></table>
     <p class="small">Four runs a room is a small sample: it shows the method, not how good the model is.</p>
     <p class="small">The loop (propose, check by program, send the failures back) follows <a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic's notes on building agents</a>.
     The 36-inch walkway is the clear width in the <a href="https://www.access-board.gov/ada/">US accessibility standards, section 403.5.1</a>, borrowed here; it is not a rule for private homes.

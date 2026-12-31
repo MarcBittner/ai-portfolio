@@ -37,7 +37,7 @@ function setRoom(next: Room) {
   for (const b of $("rooms").children) b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.id === room.id));
   $("brief").textContent = `Made-up room, ${feet(room.w)} by ${feet(room.d)}, budget ${money(room.budget)}. Wish: “${room.wish}”`;
   $("result").hidden = true;
-  $("hint").textContent = "Drag to turn the room.";
+  $("hint").textContent = "The empty room. Drag to turn it.";
   $("above").textContent = "Look from above";
   scene?.setRoom(room);
   turnState();

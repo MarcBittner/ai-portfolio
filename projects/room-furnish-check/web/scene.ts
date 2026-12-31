@@ -6,7 +6,7 @@ import { footprint, hinge, itemOf, WALK, type Piece, type Report } from "./check
 export type Scene = ReturnType<typeof makeScene>;
 
 export function makeScene(stage: HTMLElement, labels: HTMLElement, on: { move(i: number, x: number, z: number): void; pick(i: number): void }) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   stage.prepend(renderer.domElement);
   const scene = new THREE.Scene();
