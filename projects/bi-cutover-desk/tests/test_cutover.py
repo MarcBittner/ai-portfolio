@@ -11,15 +11,15 @@ def test_differences_block_signoff_until_the_definition_matches():
     c = TestClient(app)
     first = c.get("/api/validate/R01").json()
     assert first["differences"]
-    refused = c.post("/api/signoff/R01", json={"name": "Sam"})
+    refused = c.post("/api/signoff/R01", json={"name": "Priya"})
     assert refused.status_code == 409 and "differ" in refused.json()["detail"]
     hint = first["hint"]
     assert (hint["option"], hint["value"], hint["cells_left"]) == ("date", "ship", 0)
     assert c.post("/api/validate/R01", json={"date": "ship"}).json()["differences"] == []
-    assert c.post("/api/signoff/R01", json={"name": "Sam"}).status_code == 200
-    assert "Sam" in c.get("/api/plan.csv").text
+    assert c.post("/api/signoff/R01", json={"name": "Priya"}).status_code == 200
+    assert "Priya" in c.get("/api/plan.csv").text
     c.post("/api/validate/R01", json={"date": "order"})
-    assert "Sam" not in c.get("/api/plan.csv").text
+    assert "Priya" not in c.get("/api/plan.csv").text
 
 
 @pytest.mark.parametrize("rid", list(core.CHECKED))
