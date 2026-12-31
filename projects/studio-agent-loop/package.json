@@ -1,0 +1,13 @@
+{
+  "name": "studio-agent-loop",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "sources": "node scripts/sources.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/sources.mjs && next build web && rm -rf app/static && cp -r web/out app/static"
+  },
+  "dependencies": { "next": "15.5.9", "react": "19.1.2", "react-dom": "19.1.2" },
+  "devDependencies": { "@types/node": "^22.10.0", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", "typescript": "~5.7.2", "vitest": "^3.2.4" }
+}

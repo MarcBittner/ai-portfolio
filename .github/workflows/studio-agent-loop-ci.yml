@@ -1,0 +1,26 @@
+name: studio-agent-loop-ci
+on:
+  workflow_dispatch:
+  push:
+    paths: ['projects/studio-agent-loop/**', '.github/workflows/studio-agent-loop-ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: [self-hosted, "${{ vars.PROJECTS_RUNNER || 'paradox' }}"]
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: projects/studio-agent-loop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: "22", package-manager-cache: false }
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+      - name: The committed export comes from this source
+        run: git add -A app/static web/lib/sources.gen.ts && git diff --cached --exit-code --stat -- app/static web/lib/sources.gen.ts
