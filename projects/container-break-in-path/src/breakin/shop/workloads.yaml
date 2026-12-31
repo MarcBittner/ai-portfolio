@@ -1,0 +1,110 @@
+# What runs in the shop.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storefront
+  namespace: shop
+spec:
+  selector:
+    matchLabels: {app: storefront}
+  template:
+    metadata:
+      labels: {app: storefront, tier: frontend}
+    spec:
+      serviceAccountName: storefront
+      containers:
+        - name: storefront
+          image: registry.example.com/shop/storefront:1.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: image-resizer
+  namespace: shop
+spec:
+  selector:
+    matchLabels: {app: image-resizer}
+  template:
+    metadata:
+      labels: {app: image-resizer, tier: worker}
+    spec:
+      serviceAccountName: image-resizer
+      containers:
+        - name: image-resizer
+          image: registry.example.com/shop/image-resizer:1.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-mailer
+  namespace: shop
+spec:
+  selector:
+    matchLabels: {app: report-mailer}
+  template:
+    metadata:
+      labels: {app: report-mailer, tier: worker}
+    spec:
+      serviceAccountName: report-mailer
+      containers:
+        - name: report-mailer
+          image: registry.example.com/shop/report-mailer:1.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: shop
+spec:
+  selector:
+    matchLabels: {app: orders-api}
+  template:
+    metadata:
+      labels: {app: orders-api, tier: backend}
+    spec:
+      serviceAccountName: orders-api
+      containers:
+        - name: orders-api
+          image: registry.example.com/shop/orders-api:1.0
+          env:
+            - {name: DB_PASSWORD, valueFrom: {secretKeyRef: {name: orders-db-login, key: password}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-db
+  namespace: shop
+spec:
+  selector:
+    matchLabels: {app: orders-db}
+  template:
+    metadata:
+      labels: {app: orders-db, tier: data}
+    spec:
+      serviceAccountName: orders-db
+      containers:
+        - name: orders-db
+          image: registry.example.com/shop/orders-db:1.0
+          env:
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: orders-db-login, key: password}}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+  namespace: shop
+spec:
+  schedule: "15 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels: {app: db-backup, tier: backend}
+        spec:
+          serviceAccountName: db-backup
+          restartPolicy: Never
+          containers:
+            - name: db-backup
+              image: registry.example.com/shop/db-backup:1.0
+              env:
+                - {name: DB_PASSWORD, valueFrom: {secretKeyRef: {name: orders-db-login, key: password}}}

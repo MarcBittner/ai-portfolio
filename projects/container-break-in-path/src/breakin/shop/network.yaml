@@ -1,0 +1,37 @@
+# Who may open a connection to whom. No rule limits outgoing traffic.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-incoming
+  namespace: shop
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: storefront-public
+  namespace: shop
+spec:
+  podSelector:
+    matchLabels: {app: storefront}
+  policyTypes: ["Ingress"]
+  ingress:
+    - ports:
+        - {protocol: TCP, port: 8080}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orders-db-from-backend
+  namespace: shop
+spec:
+  podSelector:
+    matchLabels: {app: orders-db}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {tier: backend}}
+      ports:
+        - {protocol: TCP, port: 5432}
