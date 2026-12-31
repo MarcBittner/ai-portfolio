@@ -30,6 +30,13 @@ def test_own_counts():
     assert worse["verdict"] == "stop"
 
 
+def test_every_group_is_measured_and_offered():
+    groups = c.post("/api/evaluate", json=BLEND).json()["groups"]
+    assert all(g["players"] >= 20 for g in groups)
+    listed = c.get("/api/setup").json()["players"]
+    assert any(p["play_limit"] for p in listed) and any(p["segment"] == "new" for p in listed)
+
+
 def test_wrong_input_names_the_field():
     r = c.post("/api/readout", json={"users_a": 10, "hits_a": 11, "users_b": 10, "hits_b": 1})
     assert r.status_code == 422 and r.json()["error"].startswith("hits_a")

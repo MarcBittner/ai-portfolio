@@ -84,9 +84,15 @@ def health():
     return {"ok": True}
 
 
+def _shortlist():
+    """A few of each kind, so the new and the limited players are in the list."""
+    picked = PLAYERS[:40] + [p for p in PLAYERS if p["segment"] == "new"][:8] + [p for p in PLAYERS if p["play_limit"]][:4]
+    return list({p["id"]: p for p in picked}.values())
+
+
 @app.get("/api/setup")
 def setup():
-    return {"signals": SIGNALS, "players": [{"id": p["id"], "segment": p["segment"], "play_limit": p["play_limit"]} for p in PLAYERS[:60]], "games": len(GAMES)}
+    return {"signals": SIGNALS, "players": [{"id": p["id"], "segment": p["segment"], "play_limit": p["play_limit"]} for p in _shortlist()], "games": len(GAMES)}
 
 
 @app.post("/api/evaluate")

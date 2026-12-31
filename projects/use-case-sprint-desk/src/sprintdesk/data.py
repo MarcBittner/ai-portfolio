@@ -34,7 +34,7 @@ LABS = {
                       "Please send both by January 9."},
             {"id": "c2", "title": "Gift letter, account number in the file",
              "file": "Borrower: Priya Nair. Account 4471920385. Missing: signed gift letter for $8,000.",
-             "needs": [["gift letter"], ["8,000", "8000"], ["sign"]],
+             "needs": [["gift letter"], ["8,000", "8000"], ["signed", "sign"]],
              "quick": "Hi Priya, we see a deposit to account 4471920385. Send a gift letter for $8,000. "
                       "Your rate will be 6.1%.",
              "tight": "Hi Priya, please send us a signed gift letter for the $8,000."},

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estate takeover desk</title>
+<style>
+:root{--b:#1d4ed8;--line:#d9dee7;--ink:#17202e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6fa;color:var(--ink);overflow-wrap:anywhere}
+header,main{max-width:1100px;margin:0 auto;padding:12px 14px}h1{font-size:21px;margin:4px 0}h2{font-size:17px;margin:0 0 6px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+section.lit{outline:3px solid var(--b)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+label{display:block;font-size:13px;margin-top:6px}label.c{display:flex;gap:8px;align-items:center;min-height:30px}
+input:not([type=checkbox]),select{width:100%;font:inherit;padding:6px;border:1px solid #b8c0cf;border-radius:6px;background:#fff;color:var(--ink)}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--b);background:var(--b);color:#fff;cursor:pointer}
+button.q{background:#fff;color:var(--b)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px}
+.go{background:#dcfce7;color:#14532d}.no{background:#fee2e2;color:#7f1d1d}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:8px;overflow-x:auto;font-size:12px;overflow-wrap:normal}
+ul{margin:6px 0;padding-left:18px}.muted{color:#566178;font-size:13px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;max-width:460px;margin:auto;background:var(--ink);color:#fff;border-radius:10px;padding:12px;box-shadow:0 6px 24px #0006}
+[hidden]{display:none!important}#tour button{margin:8px 6px 0 0}body.touring{padding-bottom:190px}
+</style></head><body>
+<header><h1>Estate takeover desk</h1>
+<div>You have inherited some Windows and Linux servers with thin documentation. See what is risky, the order to move them to Azure, and what still blocks each cutover.</div>
+<div class="muted">All servers and settings are made up. Nothing connects to Azure and nothing is saved.</div>
+<p><button id="start">Take the tour</button> <button class="q" id="reset">Start again</button></p>
+<div id="err" class="tag no" role="alert" hidden></div></header>
+<main>
+<section id="s-servers"><h2>1. What you inherited</h2><div class="muted">Change anything; everything below follows. Empty "restore test" means never.</div>
+<div class="grid" id="servers"></div><p><button class="q" id="add">Add a server</button></p></section>
+<section id="s-risks"><h2>2. Fix first</h2><div id="risks"></div></section>
+<section id="s-waves"><h2>3. Migration waves and cutover gate</h2>
+<div class="muted">A server moves after what it depends on. A wave is ready only with a restore test under 91 days, a tried rollback and a certificate good for 30 days, and every earlier wave ready.</div>
+<p id="summary" aria-live="polite"></p>
+<p><button id="prepare">Record restore tests, rollbacks and new certificates</button></p>
+<div id="waves"></div></section>
+<section id="s-tf"><h2>4. Bring what is already in Azure under Terraform</h2>
+<div class="muted">Remote state with locking and import blocks for the servers ticked "already in Azure". A draft: it has not been run against a subscription.</div><pre id="tf"></pre></section>
+<section id="s-drift"><h2>5. Drift: code against live</h2><div class="muted">Change a live value as if somebody had edited it in the portal.</div>
+<div class="grid" id="live"></div><div id="drift"></div></section>
+</main>
+<div id="tour" hidden role="dialog" aria-label="Tour"><div id="tt"></div><button id="next">Next</button><button class="q" id="end">End tour</button></div>
+<script>
+const $=id=>document.getElementById(id),esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S,servers,live,seq=0;
+const opts=(list,v)=>list.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+const num=(i,k,t)=>`<label>${t}<input type="number" min="0" inputmode="numeric" data-i="${i}" data-k="${k}" value="${servers[i][k]??''}"></label>`;
+const chk=(i,k,t)=>`<label class="c"><input type="checkbox" data-i="${i}" data-k="${k}"${servers[i][k]?' checked':''}>${t}</label>`;
+function drawServers(){$('servers').innerHTML=servers.map((s,i)=>`<div class="card"><b>${esc(s.name)}</b>
+<label>Operating system<select data-i="${i}" data-k="os">${opts(S.os,s.os)}</select></label>
+<label>Role<select data-i="${i}" data-k="role">${opts(S.roles,s.role)}</select></label>
+<label>Depends on (names, comma between)<input data-i="${i}" data-k="depends" value="${esc(s.depends.join(', '))}"></label>
+${num(i,'restore_days','Restore test, days ago')}${num(i,'cert_days','Certificate expires in, days (empty: none)')}${num(i,'patch_days','Last patched, days ago')}
+${chk(i,'admin_open','Admin port open to the internet')}${chk(i,'documented','Documented')}${chk(i,'rollback','Rollback written and tried')}${chk(i,'in_azure','Already in Azure')}
+<button class="q" data-del="${i}">Remove</button></div>`).join('')}
+function drawLive(){$('live').innerHTML=Object.entries(live).map(([r,set])=>`<div class="card"><b>${esc(r)}</b>${Object.entries(set).map(([k,v])=>`<label>${esc(k)} <span class="muted">(code: ${esc(S.declared[r][k])})</span><select data-r="${esc(r)}" data-k="${esc(k)}">${opts(S.options[k],v)}</select></label>`).join('')}</div>`).join('')}
+async function run(){const n=++seq,r=await fetch('/api/plan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({servers,live})}),p=await r.json();
+if(n!==seq)return;
+$('err').hidden=r.ok;for(const id of ['s-risks','s-waves','s-tf','s-drift'])$(id).style.opacity=r.ok?1:.4;
+if(!r.ok){$('err').textContent=p.detail+' (results below are from before this change)';return}
+$('risks').innerHTML='<div class="grid">'+p.risks.map(x=>`<div class="card"><b>${esc(x.name)}</b> <span class="tag ${x.score?'no':'go'}">risk ${x.score}</span>${x.reasons.length?'<ul>'+x.reasons.map(t=>`<li>${esc(t)}</li>`).join('')+'</ul>':'<div>nothing found</div>'}</div>`).join('')+'</div>';
+const ready=p.waves.filter(w=>w.go).length;$('summary').innerHTML=`<b>${ready} of ${p.waves.length} waves ready to cut over</b>`;
+$('waves').innerHTML=p.waves.map(w=>`<div class="card" style="margin-bottom:10px"><b>Wave ${w.wave}</b> <span class="tag ${w.go?'go':'no'}">${w.go?'GO':'NO-GO'}</span>
+<ul>${w.targets.map(t=>`<li><b>${esc(t.name)}</b> to ${esc(t.target)}: ${esc(t.why)}</li>`).join('')}</ul>
+${w.blockers.length?'<div>Blocked by:</div><ul>'+w.blockers.map(t=>`<li>${esc(t)}</li>`).join('')+'</ul>':''}
+<details><summary>Runbook and rollback</summary><pre>${esc(w.runbook)}</pre></details></div>`).join('');
+$('tf').textContent=p.terraform;
+$('drift').innerHTML=p.drift.length?`<p><span class="tag no">${p.drift.length} differences</span></p><ul>`+p.drift.map(d=>`<li><b>${esc(d.resource)}</b>: ${esc(d.setting)} is <b>${esc(d.live)}</b> live, <b>${esc(d.code)}</b> in code</li>`).join('')+'</ul>':'<p><span class="tag go">No drift: live matches the code</span></p>'}
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(!k)return;
+if(t.dataset.r)live[t.dataset.r][k]=t.value;else{const s=servers[t.dataset.i];
+s[k]=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?(k==='patch_days'?'':null):Number(t.value)):k==='depends'?t.value.split(',').map(x=>x.trim()).filter(Boolean):t.value}
+run()});
+document.addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;servers.splice(d,1);drawServers();run()});
+$('add').onclick=()=>{let n=1;while(servers.some(s=>s.name==='new-'+n))n++;servers.push({name:'new-'+n,os:S.os[0],role:S.roles[0],depends:[],restore_days:null,cert_days:null,patch_days:0,admin_open:false,documented:false,rollback:false,in_azure:false});drawServers();run()};
+$('prepare').onclick=()=>{for(const s of servers){s.restore_days=0;s.rollback=true;if(s.cert_days!==null&&s.cert_days<30)s.cert_days=365}drawServers();run()};
+function load(){servers=structuredClone(S.servers);live=structuredClone(S.live);drawServers();drawLive();run()}
+$('reset').onclick=load;
+const T=[['s-servers','Six made-up servers you took over. Each card holds what you know about one. Edit any of it.'],
+['s-risks','The riskiest comes first, with the reason for every point.'],
+['s-waves','Each wave follows its dependencies. Press "Record restore tests, rollbacks and new certificates" to see the gate turn to GO. Open a runbook for the checks and the way back.'],
+['s-tf','Terraform text with locked remote state and import blocks for what already runs in Azure.'],
+['s-drift','Portal edits show up here. Set a live value back to match the code and its line goes away.']];
+let step=0;
+function show(){document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit'));const open=step>=0;$('tour').hidden=!open;document.body.classList.toggle('touring',open);if(!open)return;
+const [id,text]=T[step];$(id).classList.add('lit');$('tt').textContent=`${step+1} of ${T.length}. ${text}`;$('next').textContent=step===T.length-1?'Finish':'Next';$(id).scrollIntoView({behavior:'smooth'})}
+$('start').onclick=()=>{step=0;show()};$('next').onclick=()=>{step=step+1<T.length?step+1:-1;show()};$('end').onclick=()=>{step=-1;show()};
+fetch('/api/sample').then(r=>r.json()).then(s=>{S=s;load()});
+</script></body></html>
