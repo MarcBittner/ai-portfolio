@@ -106,7 +106,16 @@ function showRuns(runs) {
 
 function showDeletion(d) {
   $('#del-new').hidden = !d;
-  $('#proof').hidden = !d?.closed;
+  const proof = $('#proof');
+  if (d?.closed) {
+    proof.setAttribute('href', '/api/proof');
+    proof.removeAttribute('aria-disabled');
+    proof.textContent = 'Download the proof paper';
+  } else {
+    proof.removeAttribute('href');
+    proof.setAttribute('aria-disabled', 'true');
+    proof.textContent = 'Proof paper: ready when every system has proved it';
+  }
   const go = $('#del-go');
   go.textContent = !d ? 'Start the request' : d.round === 0 ? 'Ask every system' : d.closed ? 'Closed' : 'Try the open systems again';
   go.disabled = Boolean(d?.closed);
@@ -115,7 +124,7 @@ function showDeletion(d) {
     el('p', {}, el('b', { className: d.closed ? 'good' : 'warn' }, d.closed ? `${d.id} is closed: every system has proved it.` : `${d.id} is open after ${d.round} ${d.round === 1 ? 'round' : 'rounds'}.`)),
     el('div', { className: 'cards' }, ...d.systems.map((s) => el('div', { className: s.state === 'proved' ? 'ok' : s.state === 'retry' ? 'no' : 'wait' },
       el('b', {}, `${s.label}: ${s.state === 'proved' ? 'proved' : s.state === 'retry' ? 'still open' : 'not asked'}`),
-      el('p', {}, s.holds ? `Holds ${s.holds} ${s.holds === 1 ? 'record' : 'records'} that identify her.` : 'Holds nothing that identifies her.'),
+      el('p', {}, s.holds ? `Holds ${s.holds} ${s.holds === 1 ? 'record that identifies' : 'records that identify'} her.` : 'Holds nothing that identifies her.'),
       el('p', {}, s.note),
       s.tries ? el('p', {}, `Removed ${s.removed}, kept without identity ${s.anonymised}, tries ${s.tries}.`) : null,
       s.keeps ? el('p', { className: 'made' }, `Keeps: ${s.keeps}`) : null))),
@@ -171,6 +180,8 @@ $('#copy').addEventListener('click', async () => {
 $('#reset').addEventListener('click', async () => {
   await act('/api/reset', {});
   fill(meta.today);
+  $('#change').selectedIndex = 0;
+  $('#keep').checked = false;
   go(0);
 });
 
