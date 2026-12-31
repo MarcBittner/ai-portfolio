@@ -21,7 +21,7 @@ agentaccess = ["static/*"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 140
+line-length = 160
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B"]
