@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile backend on call: one evening</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>One evening on call for a retailer's app backend</h1>
+  <p>It is 9:41 PM Eastern and you are on call. A shopper app and a store associate app use one Node.js backend. Balance checks on gift cards have just jumped.</p>
+  <p class="made">The retailer, people, cards and traffic are made up. The commerce side is a stand-in shaped like Salesforce OCAPI's published documents; no Salesforce, AWS or real shop is behind this page. The burst is generated inside this server.</p>
+</header>
+
+<div id="tour" role="region" aria-label="Guided tour">
+  <div><b id="tour-step"></b> <span id="tour-text" aria-live="polite"></span></div>
+  <div class="row"><button id="tour-back" class="ghost">Back</button><button id="tour-do">Do it</button><button id="tour-next" class="ghost">Next</button></div>
+</div>
+
+<main>
+<p id="error" role="alert" hidden></p>
+
+<section id="s-burst">
+  <h2>1. The burst and the rules</h2>
+  <p id="system"></p>
+  <form id="rules">
+    <fieldset>
+      <legend><label><input type="checkbox" name="device.on"> Per device</label></legend>
+      <label>Most checks <input type="number" name="device.limit" inputmode="numeric"></label>
+      <label>in seconds <input type="number" name="device.windowSec" inputmode="numeric"></label>
+    </fieldset>
+    <fieldset>
+      <legend><label><input type="checkbox" name="range.on"> Per card range (first 6 digits)</label></legend>
+      <label>Most <input type="number" name="range.limit" inputmode="numeric"></label>
+      <label>in seconds <input type="number" name="range.windowSec" inputmode="numeric"></label>
+      <label>Count <select name="range.count"><option value="all">every check</option><option value="wrong">only wrong card numbers</option></select></label>
+      <label>Over the limit, stop <select name="range.stops"><option value="everyone">everyone</option><option value="guests">only people not signed in</option></select></label>
+    </fieldset>
+    <fieldset>
+      <legend><label><input type="checkbox" name="account.on"> Per signed-in account</label></legend>
+      <label>Most checks <input type="number" name="account.limit" inputmode="numeric"></label>
+      <label>in seconds <input type="number" name="account.windowSec" inputmode="numeric"></label>
+    </fieldset>
+    <div class="row">
+      <button type="submit" id="run">Run the evening with these rules</button>
+      <button type="button" class="ghost" data-preset="today">Today's rules</button>
+      <button type="button" class="ghost" data-preset="tight">A hasty tight rule</button>
+      <button type="button" class="ghost" data-preset="better">A better rule</button>
+    </div>
+  </form>
+  <div id="result" aria-live="polite"><p class="empty">Nothing has run yet.</p></div>
+</section>
+
+<section id="s-delete">
+  <h2>2. A customer asks to be deleted</h2>
+  <p>Dana Whitfield (made up) has asked for deletion. The request closes only when every system has been searched again and shows nothing that identifies her.</p>
+  <div class="row"><button id="del-go">Start the request</button><button id="del-new" class="ghost" hidden>Start over</button><a id="proof" class="button" href="/api/proof" download hidden>Download the proof paper</a></div>
+  <div id="deletion" aria-live="polite"></div>
+</section>
+
+<section id="s-ship">
+  <h2>3. A commerce change, before it ships</h2>
+  <p>The pipeline checks each changed product answer against what every app version still on phones reads.</p>
+  <label>Change <select id="change"></select></label>
+  <label class="check"><input type="checkbox" id="keep"> Keep the old fields working too</label>
+  <div class="row"><button id="ship">Check it</button></div>
+  <div id="contract" aria-live="polite"></div>
+</section>
+
+<section id="s-note">
+  <h2>4. The note to the client</h2>
+  <p>Written by fixed code from what you just did. No model writes it.</p>
+  <pre id="note"></pre>
+  <div class="row"><button id="copy" class="ghost">Copy the note</button><button id="reset" class="ghost">Reset my visit</button></div>
+</section>
+</main>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
