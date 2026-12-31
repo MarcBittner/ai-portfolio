@@ -2492,6 +2492,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 2293 | **ranking-experiment-desk** | A new game ranking can look better for the wrong reason: check it on a week it has not seen, then check the A/B split before believing the lift. | FastAPI · UI | [open ↗](https://ranking-experiment-desk.demo.tanglement.ai) | [README](projects/ranking-experiment-desk/README.md) |
 | 2294 | **use-case-sprint-desk** | Rank a lending team's pain points, stop the unsafe ones, test a prompt on sample loan files and write the playbook. | FastAPI · UI | [open ↗](https://use-case-sprint-desk.demo.tanglement.ai) | [README](projects/use-case-sprint-desk/README.md) |
 | 2295 | **two-tap-loss-finder** | Two packet captures of a freezing cloud desktop: carrier, packet size, queue or server, with the customer note, carrier ticket, router change and rollback. | FastAPI · UI | [open ↗](https://two-tap-loss-finder.demo.tanglement.ai) | [README](projects/two-tap-loss-finder/README.md) |
+| 2296 | **security-agent-triage-bench** | A report can tell a triage agent what to do. Watch a router block it, switch guardrails off, and let the release gate decide. | FastAPI · UI | [open ↗](https://security-agent-triage-bench.demo.tanglement.ai) | [README](projects/security-agent-triage-bench/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
