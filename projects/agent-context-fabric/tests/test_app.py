@@ -1,8 +1,9 @@
 import json
 
+from fastapi.testclient import TestClient
+
 from fabric import data, engine
 from fabric.api import app
-from fastapi.testclient import TestClient
 
 client = TestClient(app)
 GOOD = dict(data.DEFAULT_CONFIG)
