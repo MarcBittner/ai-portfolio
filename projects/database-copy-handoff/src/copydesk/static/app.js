@@ -15,7 +15,7 @@ function h(tag, attrs, ...kids) {
 async function api(path, body) {
   let r;
   try {
-    r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    r = await fetch(`api/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   } catch { throw new Error("The server did not answer. Try again in a moment."); }
   const d = await r.json().catch(() => null);
   if (!r.ok || !d) throw new Error(typeof d?.detail === "string" ? d.detail : "That did not work. Try again in a moment.");

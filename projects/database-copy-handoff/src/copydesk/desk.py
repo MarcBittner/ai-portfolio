@@ -240,7 +240,7 @@ def run(source, target, now, prepared, copied, applied):
                 dst.execute(*(stmt if isinstance(stmt, tuple) else (stmt,)))
             state["applied"].append(menu[key]["title"])
         after = postcheck(src, dst, source, target)
-        state.update(copied=True, after=after, ready=True, start=what_start_does(dst),
+        state.update(copied=True, after=after, ready=all(c["ok"] for c in after), start=what_start_does(dst),
                      fixes=[{"id": k, "title": f["title"], "tsql": f["tsql"], "done": k in applied}
                             for k, f in menu.items()],
                      sample=[dict(zip(("name", "email", "ssn"), r)) for r in
