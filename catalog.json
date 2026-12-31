@@ -11553,5 +11553,280 @@
     "name": "receivables-agent-harness",
     "tag": "An agent on Pydantic AI applies payments, chases late invoices and settles short payments. Code guards every ERP write, a person approves over the limit and the run resumes, lost replies post once, and every step is traced. Ten labelled eval cases with guards that can be switched off.",
     "url": "https://receivables-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "accelerator-tradeoff-bench",
+    "tag": "Choosing the next accelerator means knowing what limits a model today: compute, memory bandwidth, memory capacity or the links between chips.",
+    "url": "https://accelerator-tradeoff-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "acquisition-security-gate-desk",
+    "tag": "A company has just been bought, and its people want into the Microsoft 365 tenant, the enclave that holds controlled unclassified information (CUI), and customer building systems.",
+    "url": "https://acquisition-security-gate-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "affected-test-merge-desk",
+    "tag": "Edit files in a small monorepo, as an engineer or a coding agent. The desk picks the tests the change reaches, reuses results whose inputs did not change, spreads the rest over machines and says whether it may merge.",
+    "url": "https://affected-test-merge-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-access-review",
+    "tag": "A coding agent has a shell, files and outside tools. This app reads its permission settings, MCP server list and a skill file, says what could go wrong, and gives a policy to stop it.",
+    "url": "https://agent-access-review.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-reach-desk",
+    "tag": "AI agents and integrations get their own sign-ins and permissions, often more than they need.",
+    "url": "https://agent-reach-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "azure-platform-control-scorecard",
+    "tag": "One engineer running a lender's Azure platform has to answer for availability, recovery, privileged access, overdue findings, code coverage and tagging.",
+    "url": "https://azure-platform-control-scorecard.demo.tanglement.ai"
+  },
+  {
+    "name": "book-pack-release-gate",
+    "tag": "A model picks decodable books for early readers. Before a new prompt goes to teachers, someone has to know whether it is better or worse than the current one.",
+    "url": "https://book-pack-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "clinical-language-agent-safety-gate",
+    "tag": "An agent that translates clinical documents can also read records, send messages, file support tickets and publish to a patient portal.",
+    "url": "https://clinical-language-agent-safety-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "collective-bringup-bench",
+    "tag": "A report says an allreduce returns wrong numbers, or got slow. The bench runs the same collective, checks the result on every rank, draws a per-rank timeline, finds the smallest run that still fails and writes an issue draft.",
+    "url": "https://collective-bringup-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "core-hours-rota",
+    "tag": "A remote engineering team spread from Puerto Rico to Guam is about to triple. Someone has to say which hours everyone shares, which meetings leave people out, and who gets woken up.",
+    "url": "https://core-hours-rota.demo.tanglement.ai"
+  },
+  {
+    "name": "database-copy-handoff",
+    "tag": "A lender's test environment needs a fresh copy of the loan database. A restore that \"worked\" can still overwrite the wrong one, or leave a test system that writes to real borrowers.",
+    "url": "https://database-copy-handoff.demo.tanglement.ai"
+  },
+  {
+    "name": "engagement-margin-desk",
+    "tag": "For the person who answers for a client's IT project: what it will earn at the end, which work is outside the statement of work and has no change order, which finished milestones cannot be billed yet, and what the steering committee has to decide.",
+    "url": "https://engagement-margin-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "env-parity-check",
+    "tag": "Before a release goes to production, this compares the Terragrunt inputs of dev, pre-staging and production.",
+    "url": "https://env-parity-check.demo.tanglement.ai"
+  },
+  {
+    "name": "first-to-break",
+    "tag": "A platform team hears that traffic will grow tenfold. Which part of the service gives out first, at what multiple, and in which order should the limits be moved?",
+    "url": "https://first-to-break.demo.tanglement.ai"
+  },
+  {
+    "name": "flow-site-preflight",
+    "tag": "A small team builds an approval flow and a SharePoint site for another department. Before release somebody has to see that the flow will not trigger itself, that the data policy will let it run, and that the wrong people cannot open the files.",
+    "url": "https://flow-site-preflight.demo.tanglement.ai"
+  },
+  {
+    "name": "gov-contractor-initiative-desk",
+    "tag": "A government contractor wants AI and automation, and also handles controlled unclassified information (CUI).",
+    "url": "https://gov-contractor-initiative-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "govcloud-release-train",
+    "tag": "One build moves from development to staging, commercial production and a government region.",
+    "url": "https://govcloud-release-train.demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-cluster-handover-desk",
+    "tag": "Taking over a rented GPU cluster. Enter a storage read number per node and an all-reduce bandwidth per node pair; the desk says whether a switch's uplinks, a node or its storage is at fault, which waiting jobs can still start whole, and drafts the note to the provider.",
+    "url": "https://gpu-cluster-handover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "hosted-upgrade-waves",
+    "tag": "Plans how one release of a learning platform reaches many hosted customer sites. All sites, teams, numbers and rules are made up.",
+    "url": "https://hosted-upgrade-waves.demo.tanglement.ai"
+  },
+  {
+    "name": "idea-portfolio-desk",
+    "tag": "Good ideas arrive faster than teams can act on them. This desk takes each one in, scores it on viability, measurability and community impact, checks it against what each business unit has already promised, turns an approved idea into a project with an owner and dates, chases late meeting actions and writes the brief for leadership.",
+    "url": "https://idea-portfolio-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "island-programme-board",
+    "tag": "One delivery plan for several national AI programmes. All countries, dates, money and rules are made up.",
+    "url": "https://island-programme-board.demo.tanglement.ai"
+  },
+  {
+    "name": "isp-provisioning-workflow-desk",
+    "tag": "When an internet provider moves to a new operations platform, each install, suspension and upgrade becomes a workflow that has to cope with old and new equipment.",
+    "url": "https://isp-provisioning-workflow-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "kafka-eks-onboarding-desk",
+    "tag": "An engineering team asks a platform team for a Kafka topic and a Kubernetes namespace. This app says what would break, whether the brokers and nodes can take it with a zone lost, what it costs the team each month, and writes the pull request.",
+    "url": "https://kafka-eks-onboarding-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "legacy-switch-off-desk",
+    "tag": "A technology leader moving off old systems needs to know which one can be switched off, in what order the dependent systems move, and what still blocks it.",
+    "url": "https://legacy-switch-off-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "license-sales-cutover-desk",
+    "tag": "An old licence system is replaced while it keeps selling. This app prices made-up hunting, fishing and boat licence sales with the old code and the new code, names the mistake behind each difference, moves one product at a time once it matches, and replays repeated payment notices.",
+    "url": "https://license-sales-cutover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "linux-fault-bench",
+    "tag": "A broken deployment, one cause: find it in the command output, fix it, prove it, and get the incident note.",
+    "url": "https://linux-fault-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "llm-platform-design-desk",
+    "tag": "A company asks for help running language models. This desk takes the answers from the first discovery calls and writes the GPU sizing, the design choices with reasons, a phased plan with an effort range, the questions still open, and the files engineers start from.",
+    "url": "https://llm-platform-design-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "loan-doc-release-gate",
+    "tag": "A release that changes generated loan documents must not reach production on trust. This gate compares the documents the release makes with the ones production makes, asks for a decision on every difference, and promotes one environment at a time.",
+    "url": "https://loan-doc-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "m365-escalation-bench",
+    "tag": "A service desk ticket comes up to an escalation engineer. Open the evidence, test a cause, choose a fix, and get the change plan, the client update and the knowledge article.",
+    "url": "https://m365-escalation-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "member-bot-release-desk",
+    "tag": "A support bot for a made-up pet wellness plan answers from the member's own claims and benefits.",
+    "url": "https://member-bot-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "member-month-parity",
+    "tag": "A monthly job counts members, claims and dollars paid per health plan. It is moved from one machine to many.",
+    "url": "https://member-month-parity.demo.tanglement.ai"
+  },
+  {
+    "name": "model-feature-index-release-check",
+    "tag": "A tool for one question: may this model, its features and its search index go live together?",
+    "url": "https://model-feature-index-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "open-chair-desk",
+    "tag": "A patient cancels. The front desk has to find someone who can take the time, ask them, and not book it twice.",
+    "url": "https://open-chair-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "payer-ai-roadmap-desk",
+    "tag": "Which health plan AI ideas go first, and what has to be true before one reaches production?",
+    "url": "https://payer-ai-roadmap-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "payments-agent-release-bench",
+    "tag": "A support agent answers questions about the merchants of a software platform. Change its skills, memory, approval rule or a knowledge article, and a release gate says whether the change may ship.",
+    "url": "https://payments-agent-release-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "pod-alert-desk",
+    "tag": "An alert fired and you are first on it. This shows the pods, events, log and release behind it, names the likely cause and the severity, lets you try a fix, and writes the status update.",
+    "url": "https://pod-alert-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "portfolio-load-gate",
+    "tag": "A solar and battery portfolio moves to a new asset manager. The previous servicer sends four CSV files (sites, contracts, meter readings, invoices) and a control sheet.",
+    "url": "https://portfolio-load-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "prize-intake-desk",
+    "tag": "One competition submission seen by four people: the competitor (rule-by-rule pre-screen with quoted sentences, and a rules assistant that cites a rule or hands the question to staff), the judge (suggested scores with evidence, recusal, a required note when the judge differs by two or more), mentor matching with conflicts blocked, and staff intake.",
+    "url": "https://prize-intake-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "provider-takeover-desk",
+    "tag": "A team is taking its Azure and AWS services back from an outside provider. Removing the provider's access can stop backups, lock a subscription or leave nobody able to release.",
+    "url": "https://provider-takeover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ranking-experiment-desk",
+    "tag": "Which games should a player see next, and is the new list really better? Mix four signals (popular, played together, player taste, trending), check the mix on a week it has not seen, look at one player's five and why, then read an A/B test before shipping.",
+    "url": "https://ranking-experiment-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "recovery-promise-merge-gate",
+    "tag": "A software service promises how fast it is back after losing a cloud region, and how much data may be lost.",
+    "url": "https://recovery-promise-merge-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "release-evidence-gate",
+    "tag": "A team in a regulated setting has to say whether a release may go out, and show why later.",
+    "url": "https://release-evidence-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "revit-parameter-check-desk",
+    "tag": "Paste a Revit schedule export (or use the made-up sample), run five rules, tick the fixes and download a change list.",
+    "url": "https://revit-parameter-check-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "robot-release-signoff-desk",
+    "tag": "The step before software reaches devices at customer sites: find the changes that need a closer look, rehearse the rollout, approve or reject, and keep a record that shows later edits.",
+    "url": "https://robot-release-signoff-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "sda-reachability-desk",
+    "tag": "Why can one device not reach another on a Cisco SD-Access campus? Pick a ticket or any flow.",
+    "url": "https://sda-reachability-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "security-post-budget-planner",
+    "tag": "A security department is taking on a new building. This app says how many people the posts need once leave, sick time and training are counted, what they cost a year against the approved budget, and what hiring, overtime or a contract firm would cost for the missing hours.",
+    "url": "https://security-post-budget-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "service-agent-blueprint",
+    "tag": "A service business wants an AI agent for its calls and chats. Correct the discovery answers for each contact reason and the design follows: agent, agent with a person deciding, or a person; the conversation flow; the agent's instructions; twelve release tests with guardrails you can switch off; the value at your assumptions and a roadmap.",
+    "url": "https://service-agent-blueprint.demo.tanglement.ai"
+  },
+  {
+    "name": "source-traced-record-search",
+    "tag": "A language model that answers from a patient record is only as good as what it is given. This desk takes lab, visit, note, claim and campaign feeds, holds the bad records, splits and indexes the rest, searches only what the asking role may see, and shows the path from each answer back to its source.",
+    "url": "https://source-traced-record-search.demo.tanglement.ai"
+  },
+  {
+    "name": "team-pilot-to-habit",
+    "tag": "Choose who does each step of a team's process (a person, a fixed rule, an agent, or an agent with approval), replay past cases, and launch only when the design does no harm and saves enough time.",
+    "url": "https://team-pilot-to-habit.demo.tanglement.ai"
+  },
+  {
+    "name": "test-trace-explorer",
+    "tag": "After a hardware test, an engineer has to find where today's run parted from a good one, and show someone else what they saw.",
+    "url": "https://test-trace-explorer.demo.tanglement.ai"
+  },
+  {
+    "name": "training-layout-triage",
+    "tag": "Two questions from large training runs: how should this model be cut across the GPUs, and which rank stopped the run?",
+    "url": "https://training-layout-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "transfer-write-path-desk",
+    "tag": "A money transfer service in Java 21, Spring Boot and Postgres, with a page that breaks it five ways: a retried request, a crash after the commit, a relay that delivers twice, eight transfers at once and a request for another firm's account.",
+    "url": "https://transfer-write-path-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "translation-check-desk",
+    "tag": "A small desk for machine-read, machine-translated certificates: discrete checks on every field (dates across era and day-first calendars, numbers, identifier check digit, reference places, glossary terms, leftover script, name against the order form), confidence routing to a reviewer, linguist approval, and an evaluation that holds back a new reader if a wrong field would pass unmarked.",
+    "url": "https://translation-check-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "two-cluster-job-desk",
+    "tag": "A platform that runs science workloads often has two worlds: a Slurm cluster and Kubernetes.",
+    "url": "https://two-cluster-job-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "utility-expansion-case-desk",
+    "tag": "A team sells smart meter analytics to utilities. It has to choose what to offer each utility next, put a value on it, write the proposal and answer the RFP without saying more than it can support.",
+    "url": "https://utility-expansion-case-desk.demo.tanglement.ai"
   }
 ]
