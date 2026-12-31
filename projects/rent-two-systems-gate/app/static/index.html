@@ -52,7 +52,7 @@ a{color:inherit}
 <strong id="verdict">Loading</strong>
 <p id="why"></p>
 <button class="go" id="act" disabled>Loading</button>
-<div class="small">Practice data only. Nothing real changes, and you can start over.</div>
+<div class="small" id="hint"></div>
 </div>
 <button class="link" id="tourstart">Explain this page in 4 steps</button>
 
@@ -82,7 +82,7 @@ const signed=c=>(c>0?"+":"")+money(c);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 const row=(cells,head)=>{const tr=el("tr");cells.forEach(c=>tr.append(el(head?"th":"td",c)));return tr};
 const FIX={"210":"Correct suite 210: file it as rent","510":"Correct suite 510: cancel the charge"};
-const WRONG={"210":m=>"suite 210's "+m+" rent is filed as other income, not as rent","510":m=>"empty suite 510 was charged "+m};
+const WRONG={"210":m=>"suite 210's "+m+" rent is filed as other income, not as rent","510":m=>"empty suite 510 was charged "+m+" rent"};
 let fixed=[],state=null;
 
 async function load(next){
@@ -108,10 +108,11 @@ function render(){
   const b=$("act");b.disabled=false;
   if(s.next_fix){b.textContent=FIX[s.next_fix];b.onclick=()=>load([...fixed,s.next_fix])}
   else{b.textContent="Start over";b.onclick=()=>load([])}
+  $("hint").textContent=(s.open_count===2?"One correction per press; suite 510 comes next. ":"")+"Practice data: nothing real changes.";
 
   const t=$("bridge");t.replaceChildren(row(["Rent roll total",money(s.roll)]));
   s.rows.filter(r=>r.diff).forEach(r=>t.append(row(["Suite "+r.suite+": "+r.label.toLowerCase()+(r.state==="open"?" (to correct)":" (allowed by the lease)"),signed(-r.diff)])));
-  t.append(row(["Ledger total",money(s.books)],true),row(["Difference left without a reason",money(s.unexplained)]),row(["Size of the wrong entries still to correct",money(s.open_gross)],true));
+  t.append(row(["Ledger total",money(s.books)],true),row(["Difference left without a reason",money(s.unexplained)]),row(["Still to correct in the books",s.open_count?s.rows.filter(r=>r.state==="open").map(r=>money(Math.abs(r.diff))+(r.diff>0?" to add":" to take off")).join(", "):money(0)],true));
 
   const box=$("leases");box.replaceChildren();
   s.rows.filter(r=>r.state!=="agrees").forEach(r=>{

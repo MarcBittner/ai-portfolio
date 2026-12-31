@@ -15,7 +15,7 @@ All leases, tenants and entries are made up.
 ## Try it
 
 1. The page opens with a rent roll of $183,250.00, a ledger of $165,251.61 and the answer **Not yet**.
-2. Press **Correct suite 210: file it as rent**. The amount still to correct falls from $13,200.00 to $5,900.00.
+2. Press **Correct suite 210: file it as rent**. The books now show $172,551.61 and one wrong entry is left.
 3. Press **Correct suite 510: cancel the charge**. The answer turns to **Yes: report $166,651.61**.
 4. Press **Start over**.
 
