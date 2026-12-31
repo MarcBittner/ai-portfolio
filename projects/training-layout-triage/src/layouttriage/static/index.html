@@ -36,7 +36,7 @@
     <div class="scroll"><table id="rows"></table></div>
     <details><summary>How the figures are made</summary>
       <p>Per parameter: 2 bytes weight, 2 gradient, 8 AdamW. FSDP divides that over the data-parallel copies and gathers one full layer at a time. Without FSDP, expert parallel divides only the experts. Activations: 2 bytes for 2 values per token, hidden unit and layer with checkpointing, 20 without, divided by tensor and pipeline parts. 4 GiB held back.</p>
-      <p>Order of the table: layouts that fit first, then the fewest pipeline stages, the smallest tensor group, no FSDP before FSDP, the fewest expert parts. Tensor groups stay inside a node. Speed is not estimated.</p>
+      <p>Order of the table: layouts that fit first (the rest by smallest need), and among those that fit the fewest pipeline stages, the smallest tensor group, no FSDP before FSDP, the fewest expert parts. Tensor groups stay inside a node. Speed is not estimated.</p>
     </details>
   </section>
   <section id="hang" hidden>

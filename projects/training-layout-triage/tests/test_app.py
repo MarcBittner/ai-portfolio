@@ -25,6 +25,11 @@ def test_preferred_layout_fits_and_has_the_fewest_cuts():
     assert all(r["tp"] <= 8 and r["tp"] * r["pp"] * r["dp"] == 1024 for r in rows)
 
 
+def test_when_nothing_fits_the_smallest_need_comes_first():
+    rows = layout.layouts(layout.Job(**JOB | {"tokens": 8_000_000}))
+    assert not rows[0]["fits"] and rows[0]["need_gib"] == min(r["need_gib"] for r in rows)
+
+
 def test_expert_parallel_divides_only_the_experts():
     job = layout.Job(**JOB | {"expert_share": 0.5, "experts": 8})
     one, eight = (layout.memory(job, 1, 1, e, False)["parts"]["state"] for e in (1, 8))

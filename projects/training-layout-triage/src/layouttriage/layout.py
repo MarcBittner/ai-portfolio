@@ -72,5 +72,6 @@ def layouts(job: Job) -> list[dict]:
                 for fsdp in (False, True):
                     found.append(memory(job, tp, pp, ep, fsdp))
     # Fits first, then the fewest cuts: pipeline stages cost the most to run, then tensor, then FSDP, then expert.
-    found.sort(key=lambda r: (not r["fits"], r["pp"], r["tp"], r["fsdp"], r["ep"], r["need_gib"]))
+    # When nothing fits, the smallest need comes first.
+    found.sort(key=lambda r: (not r["fits"], 0 if r["fits"] else r["need_gib"], r["pp"], r["tp"], r["fsdp"], r["ep"], r["need_gib"]))
     return found

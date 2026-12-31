@@ -92,7 +92,7 @@ function preset(key) {
 }
 
 const STEPS = [
-  ["A made-up 70B model on 1024 GPUs. The green box is the layout to use and where each GPU's memory goes.", () => { tab("plan"); return plan(); }],
+  ["A made-up 70B model on 1024 GPUs. The green box is the layout to use and where each GPU's memory goes.", () => { tab("plan"); $("#job").reset(); return plan(); }],
   ["Now 400B, most of it in experts, on 4096 GPUs. Each table row is another way to cut it.", () => { tab("plan"); return preset("video"); }],
   ["One GPU fell off the bus. Red is the rank that never arrived; the others wait for it.", () => { tab("hang"); pick("gpu"); return find(); }],
   ["No fault reported: the answer is to look at what runs before the call.", () => { tab("hang"); pick("loader"); return find(); }],
