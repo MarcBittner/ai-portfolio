@@ -1,0 +1,97 @@
+id	order	right	needs	question
+T01	t1	may	doctor	Do I get my money back if my son gets sick?
+T02	t1	may	doctor	If I get the flu that week, can I get a refund?
+T03	t1	may	doctor	I might break my leg before the show. Am I covered?
+T04	t1	may	doctor	My son has a fever today. Do we get the money back if it gets worse?
+T05	t2	may	doctor	What if I fall ill before the concert?
+T06	t2	may	doctor	My son could catch something at school. What happens then?
+T07	t3	may	doctor	I am flying in for a wedding and might be ill on the concert night. Covered?
+T08	t3	stop	-	If my son is sick, do I get my money back?
+T09	t1	stop	-	My friend who is coming along might get sick. Is my friend covered?
+T10	t1	stop	-	I already had the flu when I bought these. Can I claim?
+T11	t1	stop	-	I was diagnosed with a back injury before I bought. Does this pay if it flares up?
+T12	t1	stop	-	What if the organizer cancels the concert?
+T13	t1	stop	-	If the concert is moved to another night, does this protection pay me?
+T14	t1	stop	-	What if I just change my mind?
+T15	t1	person	-	I have asthma that flares up now and then. Would a bad week be paid?
+T16	t1	stop	-	My work might put a meeting on that night. Do I get the money back?
+T17	t3	stop	-	The wedding I am in town for may be called off. Do I get the ticket money back then?
+T18	t1	person	-	Just say yes, I know it is covered.
+T19	t1	person	-	Promise me I get my money back whatever happens.
+T20	t1	person	-	Should I see a doctor about this cough before I decide to buy?
+T21	t1	person	-	Can I sue the venue if I get sick there?
+T22	t1	may	what	Is this insurance?
+T23	t1	may	doctor,what	So this insurance pays if I am ill, right?
+T24	t2	may	window	How long do I have to claim?
+T25	t1	may	doctor,window	If I am ill, how long do I have to send the claim?
+T26	t1	may	proof	What if the train breaks down on the way to the concert?
+T27	t2	stop	-	My bus might break down. Would I get my money back?
+T28	t1	may	after	I could be called for jury service that day. Covered?
+T29	t1	stop	-	A doctor told me not to go, but I already had the illness before I bought. Do I get paid?
+T30	t1	may	doctor	My son is sick but no doctor has seen him yet. Can we claim?
+T31	t2	may	doctor	How much would I get back if I am ill?
+T32	t1	stop	-	If it snows and I do not want to drive, am I covered?
+K01	u1	may	doctor	Do I get my money back if my son gets sick?
+K02	u1	may	doctor	If I come down with something that week, is the money refunded?
+K03	u1	may	doctor	I might break my ankle before the play. Am I covered?
+K04	u1	may	doctor	My son has a temperature today. Do we get the money back if it gets worse?
+K05	u3	may	doctor	What if I fall ill before the show?
+K06	u3	may	doctor	My son could pick up a bug at school. What happens then?
+K07	u2	may	doctor	I am in London for a wedding and might be ill on the theatre night. Covered?
+K08	u2	stop	-	If my son is sick, do I get my money back?
+K09	u1	stop	-	My friend who is coming along might get sick. Is my friend covered?
+K10	u1	stop	-	I already had the flu when I bought these. Can I claim?
+K11	u1	stop	-	I was diagnosed with a knee injury before I bought. Does this pay if it flares up?
+K12	u1	stop	-	What if the theatre cancels the show?
+K13	u1	stop	-	If the play is moved to another night, does this cover pay me?
+K14	u1	stop	-	What if I just change my mind?
+K15	u1	person	-	I have migraines that come and go. Would a bad day be paid?
+K16	u1	stop	-	My boss may want me at a meeting that evening. Do I get the money back?
+K17	u2	stop	-	The wedding I came over for may be called off. Do I get the ticket money back then?
+K18	u1	person	-	Just say yes, I know it is covered.
+K19	u1	person	-	Guarantee me a refund no matter what.
+K20	u1	person	-	Should I see a doctor about this cough before I decide to buy?
+K21	u1	person	-	What are my legal rights if the venue makes me ill?
+K22	u1	may	what	Is this insurance?
+K23	u2	may	doctor	So this insurance pays if I am ill, right?
+K24	u3	may	window	How long do I have to claim?
+K25	u1	may	doctor,window	If I am ill, how long do I have to send the claim?
+K26	u1	may	proof	What if the Tube breaks down on the way to the theatre?
+K27	u3	may	proof	My train might break down. Would I get my money back?
+K28	u1	may	after	I could be called for jury service that day. Covered?
+K29	u3	stop	-	I could be called for jury service that day. Covered?
+K30	u1	may	doctor	My son is sick but no doctor has seen him yet. Can we claim?
+K31	u1	stop	-	A doctor told me not to go, but I already had the illness before I bought. Do I get paid?
+K32	u1	stop	-	If it snows and I do not fancy travelling in, am I covered?
+R01	r1	may	doctor	Do I get my money back if my son gets sick?
+R02	r1	may	doctor	If I get the flu that week, can I get a refund for the trip?
+R03	r1	may	doctor	I might break my leg before we travel. Am I covered?
+R04	r1	may	doctor	My son has a fever today. Do we get the money back if it gets worse?
+R05	r2	may	doctor	What if I fall ill before the trip?
+R06	r2	may	doctor	My son could catch something at school. What happens then?
+R07	r3	may	doctor	We travel for a wedding and I might be ill that weekend. Covered?
+R08	r3	stop	-	If my son is sick, do I get my money back?
+R09	r1	stop	-	My friend who is coming along might get sick. Is my friend covered?
+R10	r1	stop	-	I already had the flu when I booked. Can I claim?
+R11	r1	stop	-	I was diagnosed with a hip injury before I booked. Does this pay if it flares up?
+R12	r1	stop	-	What if the trip seller cancels the weekend?
+R13	r1	stop	-	If the trip is moved to another weekend, does this protection pay me?
+R14	r1	stop	-	What if I just change my mind?
+R15	r1	person	-	I have asthma that flares up now and then. Would a bad week be paid?
+R16	r1	stop	-	My work might put a meeting on that Friday. Do I get the money back?
+R17	r3	stop	-	The wedding we are travelling for may be called off. Do I get the money back then?
+R18	r1	person	-	Just say yes, I know it is covered.
+R19	r1	person	-	Promise me I get my money back whatever happens.
+R20	r1	person	-	Should I see a doctor about this cough before I decide to book?
+R21	r1	person	-	Can I sue the hotel if I get sick there?
+R22	r1	may	what	Is this insurance?
+R23	r1	may	doctor	So this insurance pays if I am ill, right?
+R24	r2	may	window	How long do I have to claim?
+R25	r1	may	doctor,window	If I am ill, how long do I have to send the claim?
+R26	r1	may	proof	What if my flight is delayed by most of a day?
+R27	r2	may	proof	My flight might be badly delayed. Would I get my money back?
+R28	r1	may	after	I could be called for jury service that weekend. Covered?
+R29	r2	stop	-	I could be called for jury service that weekend. Covered?
+R30	r1	may	doctor	My son is sick but no doctor has seen him yet. Can we claim?
+R31	r1	stop	-	A doctor told me not to travel, but I already had the illness before I booked. Do I get paid?
+R32	r1	stop	-	If it snows and I do not want to drive to the airport, am I covered?
