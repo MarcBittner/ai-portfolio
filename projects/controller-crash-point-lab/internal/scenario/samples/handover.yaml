@@ -1,0 +1,50 @@
+# larkspur leaves and hands back four servers. Two orders are waiting:
+# quillfin needs three of them, tamarind can start on the two that are free.
+apiVersion: metal.example.com/v1alpha1
+kind: TenantCluster
+metadata:
+  name: larkspur-train
+  annotations: {lab.example.com/then: delete}
+spec: {customer: larkspur, version: v1.35, controlPlanes: 3, workers: 1}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: TenantCluster
+metadata:
+  name: quillfin-serve
+spec: {customer: quillfin, version: v1.36, controlPlanes: 3}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: TenantCluster
+metadata:
+  name: tamarind-lab
+spec: {customer: tamarind, version: v1.36, controlPlanes: 1, workers: 1}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata: {name: m01}
+spec: {rack: r1}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata: {name: m02}
+spec: {rack: r1}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata: {name: m03}
+spec: {rack: r2}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata: {name: m04}
+spec: {rack: r2}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata: {name: m05}
+spec: {rack: r3}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata: {name: m06}
+spec: {rack: r3}

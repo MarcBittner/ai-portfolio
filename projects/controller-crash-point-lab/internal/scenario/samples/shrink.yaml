@@ -1,0 +1,38 @@
+# larkspur gives back two of its three workers while it keeps training on the rest.
+# quillfin is waiting for exactly those two.
+apiVersion: metal.example.com/v1alpha1
+kind: TenantCluster
+metadata:
+  name: larkspur-train
+  annotations: {lab.example.com/then: workers=1}
+spec: {customer: larkspur, version: v1.35, controlPlanes: 1, workers: 3}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: TenantCluster
+metadata:
+  name: quillfin-serve
+spec: {customer: quillfin, version: v1.36, controlPlanes: 1, workers: 1}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata:
+  name: m01
+spec: {rack: r1}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata:
+  name: m02
+spec: {rack: r1}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata:
+  name: m03
+spec: {rack: r2}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata:
+  name: m04
+spec: {rack: r2}

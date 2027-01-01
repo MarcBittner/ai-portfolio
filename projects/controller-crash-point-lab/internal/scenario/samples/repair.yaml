@@ -1,0 +1,45 @@
+# A control plane server of a live cluster is reported for repair. Its replacement has to be up
+# before it goes. tamarind orders at the same moment from the same spare servers.
+apiVersion: metal.example.com/v1alpha1
+kind: TenantCluster
+metadata:
+  name: larkspur-train
+  annotations: {lab.example.com/then: keep}
+spec: {customer: larkspur, version: v1.35, controlPlanes: 3}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: TenantCluster
+metadata:
+  name: tamarind-lab
+spec: {customer: tamarind, version: v1.36, controlPlanes: 1}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata:
+  name: m01
+spec: {rack: r1}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata:
+  name: m02
+spec: {rack: r1}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata:
+  name: m03
+  annotations: {lab.example.com/then: faulty}
+spec: {rack: r2}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata:
+  name: m04
+spec: {rack: r2}
+---
+apiVersion: metal.example.com/v1alpha1
+kind: Machine
+metadata:
+  name: m05
+spec: {rack: r3}
